@@ -68,6 +68,11 @@ module DataMigrations
     '2026-11-30-charm-series' => lambda do
       DataMigrations.rename_known_spells!({ 'friends' => 'trivial_charm', 'charm_person' => 'lesser_charm',
                                             'suggestion' => 'standard_charm' })
+    end,
+
+    # Command (was Tier 1) became a Tier 0-5 series.
+    '2026-11-30-command-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'command' => 'lesser_command' })
     end
   }.freeze
 

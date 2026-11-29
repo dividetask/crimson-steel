@@ -162,7 +162,7 @@ characters:
               - magic_vestments
               - heal_lesser_wounds
               - lesser_healing_word
-              - command
+              - lesser_command
               - lesser_ward
               - lesser_divine_favor
               - shield_of_faith

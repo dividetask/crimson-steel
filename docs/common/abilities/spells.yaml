@@ -392,6 +392,8 @@ Charm:
   duration: rank minutes
   skills: [arcana, perform_]
   properties: [language_dependent]
+  # Cast in combat or on a hostile creature, the casting check takes this.
+  hostile_penalty: { type: Circumstance, amount: -2 }
   # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
   variant_overrides:
     - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a Wisdom save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate) for rank minutes. When it ends, the creature realizes it was charmed." }
@@ -400,7 +402,7 @@ Charm:
     - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. It makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
     - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. A Tier 3 or lower creature gets no daily save; any other makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Improved Charm instead. It never realizes it was charmed." }
     - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: permanent, properties: null, description: "One creature within range makes a Wisdom save or is dominated: it obeys your commands. On a Tier 4 or lower creature this is a permanent curse that only Cleanse or similar magic ends; any other is dominated for rank days with a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Advanced Charm instead. Not language dependent; it never realizes it was charmed." }
-  description: "Bend a creature to your will: from a nudge in your favor up to lasting domination."
+  description: "Bend a creature to your will: from a nudge in your favor up to lasting domination. Cast in combat or on a hostile creature, the casting check takes a -2 Circumstance penalty."
 
 Fireball:
   type: spell
@@ -645,7 +647,8 @@ Sacred Flame:
 
 Command:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
   range: Close
   target: "1"
@@ -656,7 +659,14 @@ Command:
   duration: "1 turn"
   skills: [arcana, perform_]
   properties: [language_dependent]
-  description: "Give the target one of the following commands: drop, approach, flee, or stay."
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
+    - { description: "One creature within range makes a Wisdom save or obeys one command on its next turn: drop, approach, flee or stay." }
+    - { target: "2", duration: "2 turns", description: "Up to 2 creatures within range make a Wisdom save or obey one command for 2 turns: drop, approach, flee, stay or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Every creature in a 30-foot radius within range makes a Wisdom save or obeys one command for 2 turns: drop, approach, flee, stay or grovel." }
+    - { target: "20", duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
+    - { target: "20", duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
+  description: "Speak a one-word command that creatures must obey on a failed Wisdom save."
 
 Divine Favor:
   type: spell
@@ -1456,8 +1466,18 @@ Blur:
 
 Murderous Command:
   type: spell
-  inherits_from: Command
-  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally. Identical to Command in every other respect."
+  tier: 0
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: compelled
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  properties: [language_dependent]
+  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally on its next turn."
 
 Call of Kali Ma:
   type: spell
