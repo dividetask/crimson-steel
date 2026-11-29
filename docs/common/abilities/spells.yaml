@@ -1100,7 +1100,8 @@ Charm Person:
 
 Healing Word:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   polarity: positive
   activation_time: reaction
@@ -1109,7 +1110,18 @@ Healing Word:
   duration: instant
   skills: [healing, nature, perform_]
   reaction_trigger: "ally about to take damage from a resolved attack"
-  description: "Spoken as a reaction when an ally is about to take damage. Reduces the damage dealt by 1 per success on the Heal check."
+  # Prevents damage, so it causes no magic toxicity.
+  effect_hash:
+    prevented_per_success: [1, 1, 2, 2, 4, 4]
+    prevention_cap: [2, 4, 8, 16, 0, 0]
+  variant_overrides:
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 1 damage to the ally, up to 2. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 1 damage to the ally, up to 4. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 2 damage to the ally, up to 8. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 2 damage to the ally, up to 16. Any prevention beyond the damage is lost." }
+    - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
+    - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
+  description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
 
 Suggestion:
   type: spell

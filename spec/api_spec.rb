@@ -618,7 +618,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'does not hold up actions for a spell that rolls nothing' do
       start_combat_on_my_turn!
       me_id = api_get('/api/initiative')['me']['combatant_id']
-      _, heal = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Healing Word' && !o['disabled'] }, target_id: me_id)
+      _, heal = request_option(->(o) { o['kind'] == 'cast' && o['name'].to_s.start_with?('Detect') && !o['disabled'] }, target_id: me_id)
       expect(heal.blocking?).to be false
       expect(api_get('/api/initiative')['busy']).to be false
     end

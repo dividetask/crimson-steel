@@ -35,6 +35,11 @@ module DataMigrations
     # Spiritual Hammer was the same spell as Spiritual Weapon; it is gone.
     '2026-11-27-spiritual-hammer-is-spiritual-weapon' => lambda do
       DataMigrations.rename_known_spells!(HAMMER_RENAMES)
+    end,
+
+    # Healing Word (was Tier 1) became a Tier 0-5 series.
+    '2026-11-29-healing-word-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'healing_word' => 'lesser_healing_word' })
     end
   }.freeze
 

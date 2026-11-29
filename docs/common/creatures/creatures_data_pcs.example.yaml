@@ -62,7 +62,7 @@ characters:
             spellcasting:
               - repair
               - charm_person
-              - healing_word
+              - lesser_healing_word
               - suggestion
               - detect_magic
               - friends
@@ -160,7 +160,7 @@ characters:
               - sacred_flame
               - magic_vestments
               - heal_lesser_wounds
-              - healing_word
+              - lesser_healing_word
               - command
               - lesser_ward
               - lesser_divine_favor
