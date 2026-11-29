@@ -280,9 +280,8 @@ helpers do
         { set_dice: [{ id: 'attacker', count: dice }], set_speed: [{ id: 'attacker', speed: speed }],
           set_bpl: [{ id: 'attacker', bonus_penalty_list: bpl }] }
       end
-      # A spell strike is a Main Action (Main Action Minimum dice); a weapon
-      # attack starts at 2.
-      min_dice = w[:item_type] == 'spiritual_weapon' ? Encounter::Config.main_action_minimum : 2
+      # Every attack is a Main Action: never fewer than Main Action Minimum dice.
+      min_dice = Encounter::Config.main_action_minimum
       g = dice_count_group(prefix: w[:item_type], key: w[:item_type], group: grp, min: min_dice, max: cap,
                            aff: ->(n) { speed + n <= atk_pool }, patch: set_atk,
                            summary: ->(n) { "#{disp} — #{n} dice" }, lead_label: "#{disp} (speed #{speed})",
