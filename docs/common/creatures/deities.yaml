@@ -84,6 +84,12 @@ Domains:
       - Heal Moderate Wounds
       - Heal Advanced Wounds
       - Heal Extreme Wounds
+      - Trivial Restoration
+      - Lesser Restoration
+      - Standard Restoration
+      - Improved Restoration
+      - Advanced Restoration
+      - Superior Restoration
   Hearth: {}
   Hope: {}
   Humility: {}

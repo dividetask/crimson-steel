@@ -59,6 +59,25 @@ Heal:
       bleed_reduction: "tier*2*success"
   description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally."
 
+Restoration:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: positive
+  range: Touch
+  target: "1"
+  skills: [healing, nature, perform_]
+  items: [potion, oil]
+  # Heal's formula applied to ability damage, at double Heal's magic toxicity.
+  # It never heals major ability damage.
+  effect_hash:
+    minor_ability_damage: [2, 4, 8, 16, 32, 64]
+    moderate_ability_damage: [0, 2, 4, 8, 16, 32]
+    minimum_saturation: "tier*4"
+    saturation: "tier*10"
+  description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It never restores major ability damage."
+
 Fireball:
   type: spell
   tier: 3
@@ -658,9 +677,9 @@ Surgery:
       description: "Set up a surgeon's table in a 5-foot square. While it lasts, a creature in the square takes 1 less bleed damage and 1 less from each bleed potency increase. The healer may make a check on a creature in the square to reduce its bleed potency by 1 per success."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 4 moderate damage, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; a success cures 1 point of major damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
     - null
-    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to its major damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 1 point of major damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
-    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to its major damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 2 points of major damage; a severed limb may be reattached. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
-    - description: "Target helpless or willing creature immediately loses all temporary hitpoints. Any attempt to interfere causes the spell to fail. At the end of casting all of its major damage becomes minor damage, and lost limbs regrow. This spell causes 10 points of magic toxicity per major point converted, with a minimum of 5 points of magic toxicity per point converted."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to its major damage and major ability damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to its major damage and major ability damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 2 points of major damage or major ability damage; a severed limb may be reattached. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints. Any attempt to interfere causes the spell to fail. At the end of casting all of its major damage and major ability damage becomes minor, and lost limbs regrow. This spell causes 10 points of magic toxicity per major point converted, with a minimum of 5 points of magic toxicity per point converted."
   description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to double its major damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 1 point of major damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
 
 Message:
