@@ -40,6 +40,23 @@ module DataMigrations
     # Healing Word (was Tier 1) became a Tier 0-5 series.
     '2026-11-29-healing-word-series' => lambda do
       DataMigrations.rename_known_spells!({ 'healing_word' => 'lesser_healing_word' })
+    end,
+
+    # Ward moved from every cleric's grants to a pick (Bless / Bane / Ward /
+    # Harm); existing clerics keep Ward.
+    '2026-11-29-clerics-keep-ward' => lambda do
+      ds = Creatures::Dataset
+      names = []
+      ds.ids_in_load_order.each do |id|
+        rec = ds.get(id) or next
+        next unless File.exist?(ds.data_path_for(rec[:source].to_s))
+        entry = rec[:classes]['cleric'] or next
+        next unless entry[:choices]['spell_choice'].to_s.empty?
+        entry[:choices]['spell_choice'] = 'Ward'
+        names << [rec[:name], rec[:source]]
+      end
+      names.map(&:last).uniq.each { |src| ds.persist_source!(src) }
+      names.empty? ? 'no clerics to update' : "kept Ward for #{names.map(&:first).join(', ')}"
     end
   }.freeze
 

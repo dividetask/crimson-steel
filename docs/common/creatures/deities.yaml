@@ -70,12 +70,12 @@ Domains:
     channel_divinity: Flame Devotion
   Glory:
     spells:
-      - Trivial Glorious Weapon
-      - Lesser Glorious Weapon
-      - Standard Glorious Weapon
-      - Improved Glorious Weapon
-      - Advanced Glorious Weapon
-      - Superior Glorious Weapon
+      - Trivial Glory
+      - Lesser Glory
+      - Standard Glory
+      - Improved Glory
+      - Advanced Glory
+      - Superior Glory
       - Trivial Challenge
       - Lesser Challenge
       - Standard Challenge

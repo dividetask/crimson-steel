@@ -155,6 +155,7 @@ characters:
           choices:
             deity: Karthak
             domains: [War, Strength, Fire]
+            spell_choice: Ward
             spellcasting:
               - heal_petty_wounds
               - sacred_flame

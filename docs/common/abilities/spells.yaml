@@ -123,6 +123,31 @@ Cleanse:
     - { range: Close, target: "20", description: "Every ally within range is cured of all its afflictions. No roll is needed." }
   description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
 
+Harm:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: forced
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [healing, nature, perform_]
+  save:
+    - attribute: con
+      fail: full
+      success: half
+  # Heal's ladder as damage. The magic toxicity lands on the target, and a
+  # target already carrying magic toxicity takes extra damage.
+  effect_hash:
+    minor_damage: [2, 4, 8, 16, 32, 64]
+    moderate_damage: [0, 2, 4, 8, 16, 32]
+    major_damage: [0, 0, 0, 0, 0, 1]
+    minimum_saturation: "tier*2"
+    saturation: "tier*5"
+  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. A creature already carrying magic toxicity takes 1 extra moderate damage per 10 points it carries. A Constitution save halves the damage."
+
 Bless:
   type: spell
   status: draft   # not yet approved
@@ -133,15 +158,15 @@ Bless:
   target: "1"
   duration: rank turns
   variant_overrides:
-    - { description: "One ally within range gains a +1 Morale bonus on its next attack or save." }
-    - { target: "3", description: "Up to 3 allies within range gain a +1 Morale bonus on attacks and saves for rank turns." }
-    - { target: "20", description: "Every ally within range gains a +1 Morale bonus on attacks and saves for rank turns." }
-    - { target: "20", description: "Every ally within range gains a +2 Morale bonus on attacks and saves for rank turns." }
-    - { target: "20", range: Medium, duration: "rank minutes", description: "Every ally within range gains a +2 Morale bonus on attacks, saves and damage for rank minutes." }
-    - { target: "20", range: Long, duration: "rank minutes", description: "Every ally within range gains a +3 Morale bonus on attacks, saves and damage for rank minutes." }
-  description: "Every ally within range gains a +1 Morale bonus on attacks and saves for rank turns."
+    - { description: "One ally within range may nudge one die of its next roll by 1." }
+    - { target: "3", description: "Up to 3 allies within range may each nudge one die per roll by 1 for rank turns." }
+    - { target: "20", description: "Every ally within range may nudge one die per roll by 1 for rank turns." }
+    - { target: "20", description: "Every ally within range may nudge two dice per roll by 1 for rank turns." }
+    - { target: "20", range: Medium, duration: "rank minutes", description: "Every ally within range may nudge two dice per roll by 1 for rank minutes." }
+    - { target: "20", range: Long, duration: "rank minutes", description: "Every ally within range may nudge three dice per roll by 1 for rank minutes." }
+  description: "Every ally within range may nudge one die per roll by 1 for rank turns."
 
-Bane:
+Hex:
   type: spell
   status: draft   # not yet approved
   tier: [0, 1, 2, 3, 4, 5]
@@ -150,14 +175,15 @@ Bane:
   range: Close
   target: "1"
   duration: rank turns
+  # A curse affliction (conditions_afflictions.yaml category curse): short until Advanced.
   variant_overrides:
-    - { description: "One enemy within range makes a Wisdom save or takes a -1 Morale penalty on its next attack or save." }
-    - { target: "3", description: "Up to 3 enemies within range make a Wisdom save or take a -1 Morale penalty on attacks and saves for rank turns." }
-    - { target: "20", description: "Every enemy within range makes a Wisdom save or takes a -1 Morale penalty on attacks and saves for rank turns." }
-    - { target: "20", description: "Every enemy within range makes a Wisdom save or takes a -2 Morale penalty on attacks and saves for rank turns." }
-    - { target: "20", range: Medium, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or takes a -2 Morale penalty on attacks, saves and damage for rank minutes." }
-    - { target: "20", range: Long, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or takes a -3 Morale penalty on attacks, saves and damage for rank minutes." }
-  description: "Every enemy within range makes a Wisdom save or takes a -1 Morale penalty on attacks and saves for rank turns."
+    - { description: "One creature within range makes a Wisdom save or is cursed for rank turns: -1 on one kind of roll you choose (attacks, saves or skill checks)." }
+    - { description: "One creature within range makes a Wisdom save or is cursed for rank minutes: -1 on one kind of roll you choose (attacks, saves or skill checks)." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: -2 on one kind of roll you choose." }
+    - { target: "2", duration: "rank hours", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank hours: -2 on one kind of roll you choose." }
+    - { target: "4", duration: "rank days", description: "Up to 4 creatures within range make a Wisdom save or are cursed for rank days: -3 on one kind of roll you choose. Only Cleanse or similar magic ends it early." }
+    - { target: "4", duration: permanent, description: "Up to 4 creatures within range make a Wisdom save or are permanently cursed: -3 on one kind of roll you choose. Only Cleanse or similar magic ends it." }
+  description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: -2 on one kind of roll you choose."
 
 Frenzy:
   type: spell
@@ -652,7 +678,7 @@ Divine Favor:
       description: "Either permanently imbue one weapon within range, or imbue every weapon within range for 24 hours. Each becomes a +5 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher."
   description: "Blesses a weapon with radiant power, making it a Radiant weapon of the spell's Tier or of its own bonus, whichever is higher."
 
-Glorious Weapon:
+Glory:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]

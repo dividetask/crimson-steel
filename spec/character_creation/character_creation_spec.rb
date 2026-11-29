@@ -180,7 +180,7 @@ RSpec.describe CharacterCreation, type: :model do
         'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Fire Glory]
       )
       names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Trivial Ward')     # class-level granted spell
+      expect(names).to include('Sacred Flame')     # class-level granted spell
       expect(names).to include('Lesser Spiritual Weapon') # War-domain spell
     end
 
