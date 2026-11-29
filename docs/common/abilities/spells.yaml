@@ -48,16 +48,23 @@ Heal:
   effect_hash:
     minor_damage: [2, 4, 8, 16, 32, 64]
     moderate_damage: [0, 2, 4, 8, 16, 32]
-    major_damage: [0, 0, 0, 1, 2, 4]
+    major_damage: [0, 0, 0, 0, 0, 1]
     minimum_saturation: "tier*2"
     saturation: "tier*5"
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - { range: Close, target: "20" }
+    - { range: Close, target: "20" }
   channel:
     mode: fire
     apply_on_cast: true
     description: "Make a casting check; reduce the target's bleeding by tier*2 per success rolled."
     effect_hash:
       bleed_reduction: "tier*2*success"
-  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally."
+  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
 
 Restoration:
   type: spell
@@ -70,13 +77,23 @@ Restoration:
   skills: [healing, nature, perform_]
   items: [potion, oil]
   # Heal's formula applied to ability damage, at double Heal's magic toxicity.
-  # It never heals major ability damage.
   effect_hash:
     minor_ability_damage: [2, 4, 8, 16, 32, 64]
     moderate_ability_damage: [0, 2, 4, 8, 16, 32]
     minimum_saturation: "tier*4"
     saturation: "tier*10"
-  description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It never restores major ability damage."
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - range: Close
+      target: "20"
+      description: "Restores up to 32 minor and 16 moderate ability damage to every ally within range."
+    - range: Close
+      target: "20"
+      description: "Restores up to 64 minor and 32 moderate ability damage, and 1 major ability damage, to every ally within range."
+  description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior."
 
 Cleanse:
   type: spell
@@ -102,8 +119,8 @@ Cleanse:
     - description: "Make a casting check: each success reduces the potency of one sickness on the touched creature by 1."
     - description: "Make a casting check: each success reduces the potency of one poison on the touched creature by 1, and cures one sickness."
     - description: "Make a casting check: each success reduces the potency of one disease on the touched creature by 1, and cures one poison. All its sicknesses are cured."
-    - description: "Make a casting check: each success reduces the potency of one curse on the touched creature by 1, and cures one disease. All its sicknesses and poisons are cured."
-    - description: "Make a casting check: each success cures one curse on the touched creature. All its sicknesses, poisons and diseases are cured."
+    - { range: Close, target: "20", description: "Make a casting check for every ally within range: each success reduces the potency of one of its curses by 1, and cures one of its diseases. All their sicknesses and poisons are cured." }
+    - { range: Close, target: "20", description: "Every ally within range is cured of all its afflictions. No roll is needed." }
   description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
 
 Fireball:
@@ -224,9 +241,13 @@ Ward:
     - { duration: "rank*10 turns" }
     - { duration: "rank*10 minutes" }
     - { duration: "rank hours" }
-    - { duration: "rank days" }
-    - { duration: permanent }
-  description: "Grants the target {temp_hp} temporary hit points for the duration."
+    - { duration: "rank days", range: Close, target: "20" }
+    - duration: permanent
+      range: Close
+      target: "20"
+      modifiers:
+        - { target: damage_reduction, type: Morale, add: 5 }
+  description: "Grants the target {temp_hp} temporary hit points for the duration. At Advanced and Superior it grants them to every ally within range; Superior also grants a +5 Morale bonus to damage reduction."
 
 Detect Magic:
   type: spell
