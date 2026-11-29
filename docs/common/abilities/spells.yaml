@@ -367,14 +367,15 @@ Mockery:
       description: "Concentrate on mocking every foe in a 30-foot radius within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered. You may move the area each turn."
     - range: Medium
       target: "20"
+      save: [{ attribute: wis, fail: flustered, fumble: stunned, success: "0" }]
       channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
-      description: "Concentrate on mocking every foe within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered."
+      description: "Concentrate on mocking every foe within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered; a foe that fumbles is stunned for 1 round."
     - range: Medium
       target: "20"
       properties: null
-      save: [{ attribute: wis, fail: flustered, fumble: stunned, success: "0" }]
+      save: [{ attribute: wis, fail: stunned, fumble: stunned, success: "0" }]
       channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
-      description: "Concentrate on mocking every foe within range, words or no words: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered; a foe that fumbles is stunned for 3 rounds. Not language dependent."
+      description: "Concentrate on mocking every foe within range, words or no words: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or loses its next turn; a foe that fumbles loses its next three turns. Not language dependent."
   description: "Insults that wound: an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered. Higher Tiers keep it up with concentration and reach more foes."
 
 Fireball:
