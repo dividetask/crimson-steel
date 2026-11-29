@@ -90,6 +90,12 @@ Domains:
       - Improved Restoration
       - Advanced Restoration
       - Superior Restoration
+      - Trivial Cleanse
+      - Lesser Cleanse
+      - Standard Cleanse
+      - Improved Cleanse
+      - Advanced Cleanse
+      - Superior Cleanse
   Hearth: {}
   Hope: {}
   Humility: {}

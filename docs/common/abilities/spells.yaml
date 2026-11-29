@@ -78,6 +78,34 @@ Restoration:
     saturation: "tier*10"
   description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It never restores major ability damage."
 
+Cleanse:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: positive
+  range: Touch
+  target: "1"
+  skills: [healing]
+  # Each Tier targets one affliction category (conditions_afflictions.yaml):
+  # sickness, poison, disease, curse. A success also cures one whole
+  # affliction a Tier lower; categories two or more Tiers lower are cured
+  # outright.
+  variant_overrides:
+    - duration: "rank turns"
+      channel:
+        mode: maintain
+        description: "While channeled, the target has +1 on saves against afflictions."
+      modifiers:
+        - { target: affliction_saves, type: Guidance, add: 1 }
+      description: "While channeled, the touched creature has a +1 bonus on saves against afflictions."
+    - description: "Make a casting check: each success reduces the potency of one sickness on the touched creature by 1."
+    - description: "Make a casting check: each success reduces the potency of one poison on the touched creature by 1, and cures one sickness."
+    - description: "Make a casting check: each success reduces the potency of one disease on the touched creature by 1, and cures one poison. All its sicknesses are cured."
+    - description: "Make a casting check: each success reduces the potency of one curse on the touched creature by 1, and cures one disease. All its sicknesses and poisons are cured."
+    - description: "Make a casting check: each success reduces the potency of one curse on the touched creature by 2, and cures one disease. All its sicknesses and poisons are cured."
+  description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
+
 Fireball:
   type: spell
   tier: 3
