@@ -42,11 +42,27 @@ Domains:
   Cunning: {}
   Darkness: {}
   Death:
+    # Draft (not yet approved): Fear, Doom, Death Knell series.
     spells:
-      - Cause Fear
-      - Doom
+      - Trivial Fear
+      - Lesser Fear
+      - Standard Fear
+      - Improved Fear
+      - Advanced Fear
+      - Superior Fear
+      - Trivial Doom
+      - Lesser Doom
+      - Standard Doom
+      - Improved Doom
+      - Advanced Doom
+      - Superior Doom
+      - Trivial Death Knell
+      - Lesser Death Knell
+      - Standard Death Knell
+      - Improved Death Knell
+      - Advanced Death Knell
+      - Superior Death Knell
       - Murderous Command
-      - Death Knell
       - Call of Kali Ma
   Despair: {}
   Earth: {}
@@ -74,8 +90,26 @@ Domains:
       - Superior Last Stand
     channel_divinity: Glorious Charge
   Greed:
+    # Draft (not yet approved): Beguiling Gift, Covet, Golden Touch series.
     spells:
-      - Beguiling Gift
+      - Trivial Beguiling Gift
+      - Lesser Beguiling Gift
+      - Standard Beguiling Gift
+      - Improved Beguiling Gift
+      - Advanced Beguiling Gift
+      - Superior Beguiling Gift
+      - Trivial Covet
+      - Lesser Covet
+      - Standard Covet
+      - Improved Covet
+      - Advanced Covet
+      - Superior Covet
+      - Trivial Golden Touch
+      - Lesser Golden Touch
+      - Standard Golden Touch
+      - Improved Golden Touch
+      - Advanced Golden Touch
+      - Superior Golden Touch
   Healing:
     spells:
       - Heal Petty Wounds
@@ -137,6 +171,19 @@ Domains:
       - Improved Divine Favor
       - Advanced Divine Favor
       - Superior Divine Favor
+      # Draft (not yet approved):
+      - Trivial Frenzy
+      - Lesser Frenzy
+      - Standard Frenzy
+      - Improved Frenzy
+      - Advanced Frenzy
+      - Superior Frenzy
+      - Trivial Battle Cry
+      - Lesser Battle Cry
+      - Standard Battle Cry
+      - Improved Battle Cry
+      - Advanced Battle Cry
+      - Superior Battle Cry
     channel_divinity: Martial Devotion
   Water: {}
   Wisdom: {}

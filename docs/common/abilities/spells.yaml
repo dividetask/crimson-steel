@@ -123,6 +123,190 @@ Cleanse:
     - { range: Close, target: "20", description: "Every ally within range is cured of all its afflictions. No roll is needed." }
   description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
 
+Bless:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "One ally within range gains a +1 Morale bonus on its next attack or save." }
+    - { target: "3", description: "Up to 3 allies within range gain a +1 Morale bonus on attacks and saves for rank turns." }
+    - { target: "20", description: "Every ally within range gains a +1 Morale bonus on attacks and saves for rank turns." }
+    - { target: "20", description: "Every ally within range gains a +2 Morale bonus on attacks and saves for rank turns." }
+    - { target: "20", range: Medium, duration: "rank minutes", description: "Every ally within range gains a +2 Morale bonus on attacks, saves and damage for rank minutes." }
+    - { target: "20", range: Long, duration: "rank minutes", description: "Every ally within range gains a +3 Morale bonus on attacks, saves and damage for rank minutes." }
+  description: "Every ally within range gains a +1 Morale bonus on attacks and saves for rank turns."
+
+Bane:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "One enemy within range makes a Wisdom save or takes a -1 Morale penalty on its next attack or save." }
+    - { target: "3", description: "Up to 3 enemies within range make a Wisdom save or take a -1 Morale penalty on attacks and saves for rank turns." }
+    - { target: "20", description: "Every enemy within range makes a Wisdom save or takes a -1 Morale penalty on attacks and saves for rank turns." }
+    - { target: "20", description: "Every enemy within range makes a Wisdom save or takes a -2 Morale penalty on attacks and saves for rank turns." }
+    - { target: "20", range: Medium, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or takes a -2 Morale penalty on attacks, saves and damage for rank minutes." }
+    - { target: "20", range: Long, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or takes a -3 Morale penalty on attacks, saves and damage for rank minutes." }
+  description: "Every enemy within range makes a Wisdom save or takes a -1 Morale penalty on attacks and saves for rank turns."
+
+Frenzy:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Self
+  target: self
+  duration: rank turns
+  activation_time: bonus
+  variant_overrides:
+    - { description: "You become reckless: +1 damage, but -1 on your defense rolls, for rank turns." }
+    - { description: "You become reckless: +2 damage, but -1 on your defense rolls, for rank turns." }
+    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls, for rank turns." }
+    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +6 damage and +1 Main Action each turn, but -2 on defense rolls, for rank turns." }
+    - { range: Close, target: "20", description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls, for rank turns." }
+    - { range: Close, target: "20", duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls, for rank minutes." }
+  description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls, for rank turns."
+
+Battle Cry:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "20"
+  duration: instant
+  activation_time: bonus
+  variant_overrides:
+    - { target: self, range: Self, description: "You regain 1 Combat Pool die." }
+    - { description: "Every ally within range regains 2 Combat Pool dice." }
+    - { description: "Every ally within range regains 3 Combat Pool dice." }
+    - { range: Medium, description: "Every ally within range regains 4 Combat Pool dice and is no longer shaken or frightened." }
+    - { range: Medium, description: "Every ally within range regains 6 Combat Pool dice and is no longer shaken, frightened or panicked." }
+    - { range: Long, description: "Every ally within range regains 8 Combat Pool dice, is freed of fear, and is immune to fear for rank turns." }
+  description: "Every ally within range regains 3 Combat Pool dice."
+
+Fear:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or is shaken (-1 Morale on all checks)." }
+    - { description: "One creature within range makes a Wisdom save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "20", duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
+    - { range: Long, target: "20", duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
+  description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken."
+
+Doom:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Medium
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { target: "1", description: "One creature within range is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every creature in a 30-foot radius within range is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns." }
+    - { area: { shape: circle, size: 8 }, description: "Every enemy in a 40-foot radius within range takes a -2 Morale penalty on all checks for rank minutes." }
+    - { range: Long, area: { shape: circle, size: 12 }, duration: "rank minutes", description: "Every enemy in a 60-foot radius within range takes a -3 Morale penalty on all checks for rank minutes." }
+    - { range: Long, target: "20", duration: "rank hours", description: "Every enemy in sight takes a -4 Morale penalty on all checks for rank hours." }
+  description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns."
+
+Death Knell:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [restricted]
+  variant_overrides:
+    - { description: "Restricted necromancy. A touched dying creature makes a Charisma save or dies." }
+    - { description: "Restricted necromancy. A touched helpless creature makes a Charisma save or dies, taking major damage equal to twice its maximum hit points; the caster is restored to full health." }
+    - { description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below half its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Medium, description: "Restricted necromancy. A creature within range below half its hit points dies with no save; any other creature makes a Charisma save or dies. The caster is restored to full health." }
+  description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health."
+
+Covet:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: instant
+  variant_overrides:
+    - { description: "Pull an unattended object of up to 1 lb within range into your hand." }
+    - { description: "One creature within range makes a Strength save or drops a held item." }
+    - { description: "One creature within range makes a Strength save or a held item flies to your hand." }
+    - { range: Medium, description: "One creature within range makes a Strength save or a held or worn item of your choice flies to your hand." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Strength save or a held or worn item of your choice flies to your hand." }
+    - { range: Long, target: "20", description: "Every enemy within range makes a Strength save or drops everything it holds; you take any one item into your hand." }
+  description: "One creature within range makes a Strength save or a held item flies to your hand."
+
+Golden Touch:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: transmutation
+  range: Touch
+  target: object
+  duration: rank hours
+  variant_overrides:
+    - { description: "A touched coin-sized piece of base metal becomes gold for rank hours." }
+    - { description: "A touched object of up to 1 lb becomes gold for rank hours." }
+    - { duration: permanent, description: "A touched object of up to rank lb becomes gold permanently." }
+    - { duration: permanent, description: "A touched object of up to rank*10 lb becomes gold permanently." }
+    - { target: "1", duration: "rank turns", description: "A touched creature makes a Constitution save or is partly gilded: it is slowed and takes a -2 penalty on Dexterity checks for rank turns." }
+    - { target: "1", duration: permanent, description: "A touched creature makes a Constitution save or turns to solid gold permanently; on a success it is slowed for rank turns." }
+  description: "A touched object of up to rank lb becomes gold permanently."
+
+Beguiling Gift:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: 1 turn
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { description: "Offer one creature an object. On a failed Wisdom save it is distracted by it until the end of its next turn." }
+    - { description: "Offer one creature an object. On a failed Wisdom save it is compelled to take the object and use it. Lasts 1 round." }
+    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round." }
+    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { range: Medium, target: "20", duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
+  description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
+
 Fireball:
   type: spell
   tier: 3
@@ -1279,52 +1463,10 @@ Blur:
 
 # --- Death domain ---
 
-Cause Fear:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: frightened
-      fumble: panicked
-      success: shaken
-  duration: rank turns
-  description: "Strike a single target within range with supernatural dread. On a failed Wisdom save the target gains the frightened condition; on a fumbled save it is panicked instead; on a successful save it is merely shaken. The condition lasts 1 round per rank."
-
-Doom:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Medium
-  area:
-    shape: circle
-    size: 6
-  duration: rank turns
-  skills: [arcana, perform_]
-  effects:
-    - shaken
-  description: "A pall of doom settles over a 30-foot-radius circle within range. Every creature in the area is afflicted with the shaken effect — a -1 Morale penalty on all checks — for the duration (1 round per rank)."
-
 Murderous Command:
   type: spell
   inherits_from: Command
   description: "Give the target a single overriding command, which it carries out by attacking its nearest ally. Identical to Command in every other respect."
-
-Death Knell:
-  type: spell
-  tier: 1
-  school: pneumancy
-  range: Touch
-  target: "1"
-  skills: [restricted]
-  save:
-    - attribute: cha
-      fail: "max_hit_points*2 major damage"
-      success: "0"
-  duration: instant
-  description: "Restricted necromancy. Touch a helpless creature; it must make a Charisma save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage."
 
 Call of Kali Ma:
   type: spell
@@ -1347,20 +1489,6 @@ Call of Kali Ma:
   description: "Channel the wrath of Kali Ma into a single target, which is paralyzed for as long as the caster concentrates. At the end of each round the target may attempt a Constitution save to end the spell; while it persists the target takes major damage equal to the caster's net successes (after accounting for the save)."
 
 # --- Greed domain ---
-
-Beguiling Gift:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: compelled
-      success: "0"
-  duration: 1 turn
-  skills: [arcana, perform_]
-  description: "Offer the target an object. On a failed Wisdom save the target is compelled to take the offered object and use it. Lasts 1 round."
 
 Spark Shower:
   type: spell
