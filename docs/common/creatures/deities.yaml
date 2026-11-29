@@ -119,7 +119,12 @@ Domains:
   Vengeance: {}
   War:
     spells:
+      - Trivial Spiritual Weapon
       - Lesser Spiritual Weapon
+      - Standard Spiritual Weapon
+      - Improved Spiritual Weapon
+      - Advanced Spiritual Weapon
+      - Superior Spiritual Weapon
       - Trivial Silence
       - Lesser Silence
       - Standard Silence

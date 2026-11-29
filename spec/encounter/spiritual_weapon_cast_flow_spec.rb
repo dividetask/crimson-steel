@@ -6,7 +6,7 @@ require 'tmpdir'
 require_relative '../../app'
 
 # End-to-end coverage for the Option-2 Spiritual Weapon flow:
-#   * Casting it only conjures the weapon — it costs 2 dice and flags the
+#   * Casting it only conjures the weapon — it costs 4 dice and flags the
 #     caster; the cast itself rolls no attack and offers the target no Defense.
 #   * The conjured strike is NOT in the Attack pane.
 #   * A new Active Spells action runs the full Attack flow against a chosen
@@ -73,7 +73,7 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     dice = blob['steps'].find { |s| s['key'] == 'dice' }
     values = Array(dice['options_map'][sw['value'].to_s]).reject { |o| o['kind'] == 'info' }.map { |o| o['value'] }
     expect(values).not_to be_empty
-    expect(values).to all(end_with('|2'))              # the cast costs exactly 2 dice
+    expect(values).to all(end_with('|4'))              # the cast is a Main Action: 4 dice
     defense = blob['steps'].find { |s| s['key'] == 'defense' }
     expect((defense['options_map'] || {})["#{@target[:id]}|Spiritual Weapon"]).to eq([])
   end
@@ -136,7 +136,7 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect(atk_bpl).not_to(include(a_collection_including('flatfooted')))
   end
 
-  it "offers 2 dice up to the casting Skill's Dice Cap, spent from the Combat Pool" do
+  it "offers 4 dice up to the casting Skill's Dice Cap, spent from the Combat Pool" do
     allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_wrap_original do |orig, acc, key, **kw|
       key.to_s == 'invocation' ? { dice_cap: 6, competency_modifier: ['Competency', 3] } : orig.call(acc, key, **kw)
     end
@@ -146,8 +146,8 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     blob = builder_blob(last_response.body)
     action = blob['steps'].find { |s| s['key'] == 'action' }
     values = (action['options'] || []).reject { |o| o['kind'] == 'info' }.map { |o| o['value'] }
-    expect(values).to include('spiritual_weapon|2', 'spiritual_weapon|6')
-    expect(values).not_to include('spiritual_weapon|1', 'spiritual_weapon|7')
+    expect(values).to include('spiritual_weapon|4', 'spiritual_weapon|6')
+    expect(values).not_to include('spiritual_weapon|3', 'spiritual_weapon|7')
   end
 
   it "rolls the strike with the caster's casting-Skill Competency and a Guidance bonus equal to the Spell Tier" do
@@ -279,7 +279,7 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect(Encounter.state.granted_actions.any? { |g| g[:spell_name] == 'Lesser Spiritual Shield' }).to be(false)
   end
 
-  it "offers 2 dice up to the casting Skill's Dice Cap, spent from the Combat Pool" do
+  it "offers 4 dice up to the casting Skill's Dice Cap, spent from the Combat Pool" do
     allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_wrap_original do |orig, acc, key, **kw|
       key.to_s == 'invocation' ? { dice_cap: 6, competency_modifier: ['Competency', 3] } : orig.call(acc, key, **kw)
     end
@@ -289,8 +289,8 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     blob = builder_blob(last_response.body)
     action = blob['steps'].find { |s| s['key'] == 'action' }
     values = (action['options'] || []).reject { |o| o['kind'] == 'info' }.map { |o| o['value'] }
-    expect(values).to include('spiritual_weapon|2', 'spiritual_weapon|6')
-    expect(values).not_to include('spiritual_weapon|1', 'spiritual_weapon|7')
+    expect(values).to include('spiritual_weapon|4', 'spiritual_weapon|6')
+    expect(values).not_to include('spiritual_weapon|3', 'spiritual_weapon|7')
   end
 
   it "rolls the strike with the caster's casting-Skill Competency and a Guidance bonus equal to the Spell Tier" do
