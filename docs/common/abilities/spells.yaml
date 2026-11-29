@@ -1476,8 +1476,7 @@ Murderous Command:
       success: "0"
   duration: "1 turn"
   skills: [arcana, perform_]
-  properties: [language_dependent]
-  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally on its next turn."
+  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally on its next turn. Its narrow purpose needs no shared language."
 
 Call of Kali Ma:
   type: spell
