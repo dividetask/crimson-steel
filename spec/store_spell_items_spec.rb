@@ -16,7 +16,7 @@ RSpec.describe StoreSpellItems do
     it 'flags each form a spell offers' do
       heal = data[:spells].find { |r| r[:name] == 'Heal' }
       expect(heal).to include(scroll: true, potion: true, oil: true)   # Heal: potion + oil
-      vm = data[:spells].find { |r| r[:name] == 'Vicious Mockery' }
+      vm = data[:spells].find { |r| r[:name] == 'Mockery' }
       expect(vm).to include(scroll: true, potion: false, oil: false)   # scroll-only
     end
 
@@ -32,7 +32,7 @@ RSpec.describe StoreSpellItems do
     end
 
     it 'omits the potion/oil prices for a scroll-only spell' do
-      vm = data[:spells].find { |r| r[:name] == 'Vicious Mockery' }
+      vm = data[:spells].find { |r| r[:name] == 'Mockery' }
       expect(vm[:tiers].first[:potion]).to be_nil
       expect(vm[:tiers].first[:oil]).to be_nil
       expect(vm[:tiers].first[:scroll]).to be > 0
@@ -53,8 +53,8 @@ RSpec.describe StoreSpellItems do
     end
 
     it 'rejects a potion/oil for a scroll-only spell' do
-      expect(described_class.fields('Vicious Mockery', 'potion', 0, catalog)[:error]).not_to be_nil
-      expect(described_class.fields('Vicious Mockery', 'oil', 0, catalog)[:error]).not_to be_nil
+      expect(described_class.fields('Mockery', 'potion', 0, catalog)[:error]).not_to be_nil
+      expect(described_class.fields('Mockery', 'oil', 0, catalog)[:error]).not_to be_nil
     end
 
     it 'rejects a tier the spell does not offer and an unknown form' do

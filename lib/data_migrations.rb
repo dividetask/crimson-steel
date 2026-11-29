@@ -57,6 +57,11 @@ module DataMigrations
       end
       names.map(&:last).uniq.each { |src| ds.persist_source!(src) }
       names.empty? ? 'no clerics to update' : "kept Ward for #{names.map(&:first).join(', ')}"
+    end,
+
+    # Vicious Mockery and Biting Words became the Mockery series.
+    '2026-11-30-mockery-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'vicious_mockery' => 'trivial_mockery', 'biting_words' => 'lesser_mockery' })
     end
   }.freeze
 

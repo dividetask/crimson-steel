@@ -333,6 +333,50 @@ Beguiling Gift:
     - { range: Medium, target: "20", duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
   description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
 
+Mockery:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  attack_roll: true
+  save:
+    - attribute: wis
+      fail: flustered
+      success: "0"
+  duration: rank turns
+  skills: [perform_]
+  properties: [language_dependent]
+  # Emotional damage: every die of its attack is flavored.
+  damage_type: emotional
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Repeat the spell against the same target."
+  variant_overrides:
+    - attack_roll: null
+      channel: null
+      duration: "1 turn"
+      description: "Hurl a stinging insult at one foe within range: it makes a Wisdom save or is flustered (-1 on its next roll)."
+    - description: "Concentrate on mocking one foe within range: each turn an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered."
+    - channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
+      description: "Concentrate on mocking a foe within range: each turn an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered. You may change targets each turn."
+    - area: { shape: circle, size: 6, anchor: target }
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
+      description: "Concentrate on mocking every foe in a 30-foot radius within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered. You may move the area each turn."
+    - range: Medium
+      target: "20"
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on mocking every foe within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered."
+    - range: Medium
+      target: "20"
+      properties: null
+      save: [{ attribute: wis, fail: flustered, fumble: stunned, success: "0" }]
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on mocking every foe within range, words or no words: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered; a foe that fumbles is stunned for 3 rounds. Not language dependent."
+  description: "Insults that wound: an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered. Higher Tiers keep it up with concentration and reach more foes."
+
 Fireball:
   type: spell
   tier: 3
@@ -346,52 +390,6 @@ Fireball:
       success: "half"
   skills: [arcana]
   description: "A bead of fire bursts into a ball of flame..."
-
-Vicious Mockery:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  skills: [perform_]
-  properties: [language_dependent]
-  damage_type: emotional
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  description: "Hurl mocking words at a target, demoralizing them with stinging insults. The tier-1 successor is Biting Words."
-
-Biting Words:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  attack_roll: true
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  skills: [perform_]
-  properties: [language_dependent]
-  damage_type: emotional
-  prerequisite: Vicious Mockery
-  effects:
-    - "attribute/2 + 2 damage"
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  description: "An enhanced form of Vicious Mockery. Words bite deep — an attack roll lands the insult and deals damage in addition to applying the flustered effect on a failed Wisdom save."
 
 Create Illusion:
   type: spell
