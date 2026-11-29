@@ -61,11 +61,11 @@ characters:
           choices:
             spellcasting:
               - repair
-              - charm_person
+              - lesser_charm
               - lesser_healing_word
-              - suggestion
+              - standard_charm
               - detect_magic
-              - friends
+              - trivial_charm
               - create_illusionary_sound
               - sift
               - vacuous_vessel

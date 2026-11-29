@@ -36,8 +36,8 @@ RSpec.describe SpellList do
   end
 
   it 'lists a single-Variant Spell exactly once' do
-    expect(names.count('Friends')).to eq(1)
-    expect(find('Friends')[:tier]).to eq(0)
+    expect(names.count('Sift')).to eq(1)
+    expect(find('Sift')[:tier]).to eq(0)
   end
 
   it 'never lists Evocation among a Spell\'s Casting Skills' do

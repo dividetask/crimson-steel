@@ -183,6 +183,12 @@ Effect Names:
     mechanics:
       - kind: display
 
+  dominated:
+    description: "Dominated by a caster's Charm: it obeys the caster's commands."
+    mechanics:
+      - kind: display
+        text: "Obeys its dominator. Resolved by the DM."
+
   compelled:
     mechanics:
       - kind: display

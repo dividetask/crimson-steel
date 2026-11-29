@@ -62,6 +62,12 @@ module DataMigrations
     # Vicious Mockery and Biting Words became the Mockery series.
     '2026-11-30-mockery-series' => lambda do
       DataMigrations.rename_known_spells!({ 'vicious_mockery' => 'trivial_mockery', 'biting_words' => 'lesser_mockery' })
+    end,
+
+    # Friends, Charm Person and Suggestion became the Charm series.
+    '2026-11-30-charm-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'friends' => 'trivial_charm', 'charm_person' => 'lesser_charm',
+                                            'suggestion' => 'standard_charm' })
     end
   }.freeze
 

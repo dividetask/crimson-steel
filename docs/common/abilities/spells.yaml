@@ -378,6 +378,30 @@ Mockery:
       description: "Concentrate on mocking every foe within range, words or no words: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or loses its next turn; a foe that fumbles loses its next three turns. Not language dependent."
   description: "Insults that wound: an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered. Higher Tiers keep it up with concentration and reach more foes."
 
+Charm:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: charmed
+      success: "0"
+  duration: rank minutes
+  skills: [arcana, perform_]
+  properties: [language_dependent]
+  # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
+  variant_overrides:
+    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a Wisdom save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate) for rank minutes. When it ends, the creature realizes it was charmed." }
+    - { duration: "rank minutes", description: "One creature within range makes a Wisdom save or is charmed for rank minutes: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a Wisdom save or is charmed for rank hours, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. It makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. A Tier 3 or lower creature gets no daily save; any other makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Improved Charm instead. It never realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: permanent, properties: null, description: "One creature within range makes a Wisdom save or is dominated: it obeys your commands. On a Tier 4 or lower creature this is a permanent curse that only Cleanse or similar magic ends; any other is dominated for rank days with a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Advanced Charm instead. Not language dependent; it never realizes it was charmed." }
+  description: "Bend a creature to your will: from a nudge in your favor up to lasting domination."
+
 Fireball:
   type: spell
   tier: 3
@@ -1071,25 +1095,6 @@ Summon Mount:
   duration: "rank hours"
   description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
 
-Friends:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: guidance_effect
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Maintain the Friends effect against the targeted creatures."
-  description: "Designated creatures must make a Wisdom save. Targets that fail suffer a penalty to their effective save against Charisma-based skill checks made by the caster and the caster's allies, for the duration. Identifying the spell automatically counts as making the save."
-
 Grasp:
   type: spell
   tier: 1
@@ -1294,25 +1299,6 @@ Repair:
   resolution: dm
   description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object."
 
-Charm Person:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: charmed
-      success: "0"
-  duration: rank*10 minutes
-  skills: [arcana, perform_]
-  modifiers:
-    - amount: -2
-      type: Circumstance
-      condition: "target lacks unaware condition"
-      description: "-2 unless the target has the Unaware condition."
-  description: "Influences the target's attitude toward the caster. On a failed save the target gains the charmed condition for the duration. The charmed condition is resolved entirely by the DM."
-
 Healing Word:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -1337,26 +1323,6 @@ Healing Word:
     - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
     - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 5 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
   description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
-
-Suggestion:
-  type: spell
-  tier: 2
-  school: enchantment
-  range: Medium
-  target: "1"
-  save:
-    - attribute: wis
-      fail: compelled
-      success: "0"
-  duration: rank*10 minutes
-  skills: [arcana, perform_]
-  properties: [language_dependent]
-  modifiers:
-    - amount: 2
-      type: Circumstance
-      condition: "request is reasonable (DM discretion)"
-      description: "+2 if the suggested course of action sounds reasonable."
-  description: "You influence the actions of the target creature by suggesting a course of activity (limited to a sentence or two). The suggestion must be worded in such a manner as to make the activity sound reasonable. Asking the creature to do some obviously harmful act automatically negates the effect of the spell. The suggested course of activity can continue for the entire duration. If the suggested activity can be completed in a shorter time, the spell ends when the subject finishes what it was asked to do. You can instead specify conditions that will trigger a special activity during the duration. If the condition is not met before the spell duration expires, the activity is not performed."
 
 Blind:
   type: spell
