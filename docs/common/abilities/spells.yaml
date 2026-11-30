@@ -760,6 +760,24 @@ Magic Vestments:
       description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
+Sending:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1 minute
+  duration: instant
+  resolution: dm
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { activation_time: 1 minute, description: "Ask a spirit already present to carry a message of a few words to a person or place within 1 mile that you can describe. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a passing spirit and ask it to carry a message of a few sentences to a person or place within 10 miles that you can describe. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a passing spirit and ask it to carry a message of a few sentences to a person or place within 100 miles that you can describe. Before it goes you sense its mood and intent, and you may end the spell. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a specific spirit you have met and ask it to carry a message of a few sentences to a person or place within 1,000 miles that you can describe, and to bring back a reply. Before it goes you sense its mood and intent, and you may end the spell. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a specific spirit you have met and ask it to carry a message of a few sentences to a person or place on the same plane that you can describe, and to bring back a reply. Before it goes you sense its mood and intent, and you may end the spell. You see and hear the delivery through the spirit. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a specific spirit you have met and ask it to carry a message, and an object of up to 1 lb, to a person or place on any plane that you can describe. Before it goes you sense its mood and intent, and you may end the spell. On arrival you speak through the spirit, both ways, for rank minutes. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+  description: "Ask a spirit to carry a message. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better."
+
 Spirit Sight:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
