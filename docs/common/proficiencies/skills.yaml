@@ -112,6 +112,20 @@ Skills:
   perform_:
     attribute: cha
     description: A particular performance art.
+    # The performance arts. Instruments (sing counts as one) and
+    # non-instrument performances; a bard's performance spells each name one
+    # of each.
+    kinds:
+      sing:          { instrument: true,  description: "Singing, from ballads to chants." }
+      string:        { instrument: true,  description: "Lutes, lyres, harps, fiddles and other stringed instruments." }
+      woodwind:      { instrument: true,  description: "Flutes, recorders, panpipes, shawms and other woodwinds." }
+      percussion:    { instrument: true,  description: "Drums, bells, cymbals and other struck instruments." }
+      brass:         { instrument: true,  label: Brass/Drone, description: "Horns, trumpets and war horns, and drones such as bagpipes and hurdy-gurdies." }
+      act:           { instrument: false, description: "Acting and mime; casting a spell through acting typically means miming it." }
+      comedy:        { instrument: false, description: "Jokes, satire, slapstick and mockery." }
+      dance:         { instrument: false, description: "Dance in every form, from courtly to wild." }
+      oratory:       { instrument: false, description: "Speeches, storytelling and debate." }
+      ventriloquism: { instrument: false, description: "Throwing your voice and mimicking other voices and sounds." }
   persuasion:
     attribute: cha
     description: Earnest argument, negotiation, and inspiring trust.

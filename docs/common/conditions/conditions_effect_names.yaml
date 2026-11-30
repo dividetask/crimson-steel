@@ -183,6 +183,12 @@ Effect Names:
     mechanics:
       - kind: display
 
+  dominated:
+    description: "Dominated by a caster's Charm: it obeys the caster's commands."
+    mechanics:
+      - kind: display
+        text: "Obeys its dominator. Resolved by the DM."
+
   compelled:
     mechanics:
       - kind: display
@@ -358,8 +364,45 @@ Effect Names:
       - kind: display
         text: "Has temporary hit points from Ward; they and this condition fade together when the spell expires."
 
-  spiritual_weapon:
-    description: "A floating spiritual weapon hovers under the creature's control, striking once each turn."
+  # Advanced / Superior Challenge on a critically failed Wisdom save.
+  frenzied:
+    description: "Frenzied by a Glory caster's challenge: it deals +4 damage but takes a -2 Competency penalty."
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: 4
+        applies_to: [damage]
+      - kind: modifier
+        modifier_type: Competency
+        amount: -2
+        applies_to: [attack, ability_checks, spell_checks]
+
+  frenzied_superior:
+    description: "Frenzied by a Superior Challenge: it deals +5 damage but takes a -3 Competency penalty."
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: 5
+        applies_to: [damage]
+      - kind: modifier
+        modifier_type: Competency
+        amount: -3
+        applies_to: [attack, ability_checks, spell_checks]
+
+  challenged:
+    description: "Challenged by a Glory caster: it must attack only that caster, who deals bonus damage to it."
     mechanics:
       - kind: display
-        text: "Each turn the spiritual weapon makes one free attack (Reservoir dice). It fades when its time runs out."
+        text: "Must attack only its challenger. Ends if the challenger is out of range."
+
+  jingled:
+    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to Intelligence saves and concentration checks."
+    mechanics:
+      - kind: display
+        text: "Penalty to reactions and Perception (and, by Tier, Intelligence saves and concentration)."
+
+  spiritual_weapon:
+    description: "A floating spiritual weapon hovers under the creature's control, ready to strike when the creature channels it."
+    mechanics:
+      - kind: display
+        text: "As a Main Action the creature may channel the weapon to attack, spending its own Combat Pool dice. It fades when its time runs out."

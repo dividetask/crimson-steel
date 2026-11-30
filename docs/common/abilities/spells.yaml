@@ -48,16 +48,535 @@ Heal:
   effect_hash:
     minor_damage: [2, 4, 8, 16, 32, 64]
     moderate_damage: [0, 2, 4, 8, 16, 32]
-    major_damage: [0, 0, 0, 1, 2, 4]
+    major_damage: [0, 0, 0, 0, 0, 1]
     minimum_saturation: "tier*2"
     saturation: "tier*5"
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - { range: Close, target: all }
+    - { range: Close, target: all }
   channel:
     mode: fire
     apply_on_cast: true
-    description: "Make a casting check; reduce the target's bleeding by tier*2 per success rolled."
+    description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
     effect_hash:
-      bleed_reduction: "tier*2*success"
-  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally."
+      bleed_reduction: "(tier+1)*success"
+  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
+
+Restoration:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: positive
+  range: Touch
+  target: "1"
+  skills: [healing, nature, perform_]
+  items: [potion, oil]
+  # Heal's formula applied to ability damage, at double Heal's magic toxicity.
+  effect_hash:
+    minor_ability_damage: [2, 4, 8, 16, 32, 64]
+    moderate_ability_damage: [0, 2, 4, 8, 16, 32]
+    minimum_saturation: "tier*4"
+    saturation: "tier*10"
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - range: Close
+      target: all
+      description: "Restores up to 32 minor and 16 moderate ability damage to every ally within range."
+    - range: Close
+      target: all
+      description: "Restores up to 64 minor and 32 moderate ability damage, and 1 major ability damage, to every ally within range."
+  description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior."
+
+Cleanse:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: positive
+  range: Touch
+  target: "1"
+  skills: [healing]
+  # Each Tier targets one affliction category (conditions_afflictions.yaml):
+  # sickness, poison, disease, curse. A success also cures one whole
+  # affliction a Tier lower; categories two or more Tiers lower are cured
+  # outright.
+  variant_overrides:
+    - duration: "rank turns"
+      channel:
+        mode: maintain
+        description: "While channeled, the target has +1 on saves against afflictions."
+      modifiers:
+        - { target: affliction_saves, type: Guidance, add: 1 }
+      description: "While channeled, the touched creature has a +1 bonus on saves against afflictions."
+    - description: "Make a casting check: each success reduces the potency of one sickness on the touched creature by 1."
+    - description: "Make a casting check: each success reduces the potency of one poison on the touched creature by 1, and cures one sickness."
+    - description: "Make a casting check: each success reduces the potency of one disease on the touched creature by 1, and cures one poison. All its sicknesses are cured."
+    - { range: Close, target: all, description: "Make a casting check for every ally within range: each success reduces the potency of one of its curses by 1, and cures one of its diseases. All their sicknesses and poisons are cured." }
+    - { range: Close, target: all, description: "Every ally within range is cured of all its afflictions. No roll is needed." }
+  description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
+
+Harm:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: forced
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [healing, nature, perform_]
+  save:
+    - attribute: con
+      fail: full
+      success: half
+  # Heal's ladder as damage. The magic toxicity lands on the target.
+  effect_hash:
+    minor_damage: [2, 4, 8, 16, 32, 64]
+    moderate_damage: [0, 2, 4, 8, 16, 32]
+    major_damage: [0, 0, 0, 0, 0, 1]
+    minimum_saturation: "tier*2"
+    saturation: "tier*5"
+  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. A creature too saturated with magic to be healed takes double damage. A Constitution save halves the damage."
+
+Bless:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  range: Close
+  target: "1"
+  duration: rank turns
+  description_end: "This is a Providence bonus."
+  variant_overrides:
+    - { description: "One ally within range may nudge one die by 1 on every roll it makes for rank turns." }
+    - { target: "3", description: "Up to 3 allies within range may each nudge one die by 1 on every roll they make for rank turns." }
+    - { target: all, description: "Every ally within range may nudge one die by 1 on every roll they make for rank turns." }
+    - { target: all, description: "Every ally within range may nudge two dice by 1 on every roll they make for rank turns." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Every ally within range may nudge two dice by 1 on every roll they make for rank minutes." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Every ally within range may nudge three dice by 1 on every roll they make for rank minutes." }
+  description: "Every ally within range may nudge one die by 1 on every roll they make for rank turns."
+
+Hex:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  # A curse affliction (conditions_afflictions.yaml category curse): short until Advanced.
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or is cursed for rank turns: a -1 Circumstance penalty on one kind of roll you choose (attacks, saves or skill checks)." }
+    - { description: "One creature within range makes a Wisdom save or is cursed for rank minutes: a -1 Circumstance penalty on one kind of roll you choose (attacks, saves or skill checks)." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: a -2 Circumstance penalty on one kind of roll you choose." }
+    - { target: "2", duration: "rank hours", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank hours: a -2 Circumstance penalty on one kind of roll you choose." }
+    - { target: "4", duration: "rank days", description: "Up to 4 creatures within range make a Wisdom save or are cursed for rank days: a -3 Circumstance penalty on one kind of roll you choose. Only Cleanse or similar magic ends it early." }
+    - { target: "4", duration: permanent, description: "Up to 4 creatures within range make a Wisdom save or are permanently cursed: a -3 Circumstance penalty on one kind of roll you choose. Only Cleanse or similar magic ends it." }
+  description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: a -2 Circumstance penalty on one kind of roll you choose."
+
+Frenzy:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Self
+  target: self
+  duration: rank turns
+  activation_time: bonus
+  description_end: "These are Morale bonuses and penalties."
+  variant_overrides:
+    - { description: "You become reckless: +1 damage, but -1 on your defense rolls." }
+    - { description: "You become reckless: +2 damage, but -1 on your defense rolls." }
+    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls." }
+    - { range: Close, target: rank, description: "Up to rank willing allies within range, you included, become reckless: +6 damage and +1 Main Action each turn, but -2 on defense rolls. The damage bonus rises by 1 for each quarter of its hit points a creature has lost." }
+    - { range: Close, target: all, description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls. The damage bonus rises by 1 for each quarter of its hit points a creature has lost." }
+    - { range: Close, target: all, duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls. The damage bonus rises by 2 for each quarter of its hit points a creature has lost." }
+  description: "You become reckless: more damage, worse defense."
+
+Battle Cry:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: all
+  duration: instant
+  activation_time: bonus
+  variant_overrides:
+    - { target: self, range: Self, activation_time: free, description: "As a free action, you regain 1 Combat Pool die." }
+    - { description: "Every ally within range regains 2 Combat Pool dice." }
+    - { description: "Every ally within range regains 3 Combat Pool dice." }
+    - { range: Medium, description: "Every ally within range regains 4 Combat Pool dice and is no longer shaken or frightened." }
+    - { range: Medium, description: "Every ally within range regains 6 Combat Pool dice and is no longer shaken, frightened or panicked." }
+    - { range: Long, description: "Every ally within range regains 8 Combat Pool dice, is freed of fear, and is immune to fear for rank turns." }
+  description: "Every ally within range regains 3 Combat Pool dice."
+
+Fear:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or is shaken (-1 Morale on all checks)." }
+    - { description: "One creature within range makes a Wisdom save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
+    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
+  description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken."
+
+Doom:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Medium
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { target: "1", description: "One creature within range is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every creature in a 30-foot radius within range is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns." }
+    - { area: { shape: circle, size: 8 }, description: "Every enemy in a 40-foot radius within range takes a -2 Morale penalty on all checks for rank minutes." }
+    - { range: Long, area: { shape: circle, size: 12 }, duration: "rank minutes", description: "Every enemy in a 60-foot radius within range takes a -3 Morale penalty on all checks for rank minutes." }
+    - { range: Long, target: all, duration: "rank hours", description: "Every enemy in sight takes a -4 Morale penalty on all checks for rank hours." }
+  description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns."
+
+Death Knell:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [restricted]
+  variant_overrides:
+    - { description: "Restricted necromancy. A touched dying creature makes a Charisma save or dies." }
+    - { description: "Restricted necromancy. A touched helpless creature makes a Charisma save or dies, taking major damage equal to twice its maximum hit points; the caster is restored to full health." }
+    - { description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below half its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Medium, description: "Restricted necromancy. A creature within range below half its hit points dies with no save; any other creature makes a Charisma save or dies. The caster is restored to full health." }
+  description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health."
+
+Covet:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: instant
+  variant_overrides:
+    - { description: "Pull an unattended object of up to 1 lb within range into your hand." }
+    - { description: "One creature within range makes a Strength save or drops a held item." }
+    - { description: "One creature within range makes a Strength save or a held item flies to your hand." }
+    - { range: Medium, description: "One creature within range makes a Strength save or a held or worn item of your choice flies to your hand." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Strength save or a held or worn item of your choice flies to your hand." }
+    - { range: Long, target: all, description: "Every enemy within range makes a Strength save or drops everything it holds; you take any one item into your hand." }
+  description: "One creature within range makes a Strength save or a held item flies to your hand."
+
+Golden Touch:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: transmutation
+  range: Touch
+  target: object
+  duration: rank hours
+  variant_overrides:
+    - { description: "A touched coin-sized piece of base metal becomes gold for rank hours." }
+    - { description: "A touched object of up to 1 lb becomes gold for rank hours." }
+    - { duration: permanent, description: "A touched object of up to rank lb becomes gold permanently." }
+    - { duration: permanent, description: "A touched object of up to rank*10 lb becomes gold permanently." }
+    - { target: "1", duration: "rank turns", description: "A touched creature makes a Constitution save or is partly gilded: it is slowed and takes a -2 penalty on Dexterity checks for rank turns." }
+    - { target: "1", duration: permanent, description: "A touched creature makes a Constitution save or turns to solid gold permanently; on a success it is slowed for rank turns." }
+  description: "A touched object of up to rank lb becomes gold permanently."
+
+Beguiling Gift:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: 1 turn
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { description: "Offer one creature an object. On a failed Wisdom save it is distracted by it until the end of its next turn." }
+    - { description: "Offer one creature an object. On a failed Wisdom save it is compelled to take the object and use it. Lasts 1 round." }
+    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round." }
+    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
+  description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
+
+Mockery:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Snide, Cutting, Scathing, Withering, Merciless, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  attack_roll: true
+  save:
+    - attribute: wis
+      fail: flustered
+      success: "0"
+  duration: rank turns
+  skills: [perform_sing, perform_comedy]
+  properties: [language_dependent]
+  # Emotional damage: every die of its attack is flavored.
+  damage_type: emotional
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Repeat the spell against the same target."
+  variant_overrides:
+    - attack_roll: null
+      channel: null
+      duration: "1 turn"
+      description: "Hurl a stinging insult at one foe within range: it makes a Wisdom save or is flustered (-1 on its next roll)."
+    - description: "Concentrate on mocking one foe within range: each turn an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered."
+    - channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
+      description: "Concentrate on mocking a foe within range: each turn an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered. You may change targets each turn."
+    - area: { shape: circle, size: 6, anchor: target }
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
+      description: "Concentrate on mocking every foe in a 30-foot radius within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered. You may move the area each turn."
+    - range: Medium
+      target: all
+      save: [{ attribute: wis, fail: flustered, fumble: stunned, success: "0" }]
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on mocking every foe within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered; a foe that fumbles is stunned for 1 round."
+    - range: Medium
+      target: all
+      properties: null
+      save: [{ attribute: wis, fail: stunned, fumble: stunned, success: "0" }]
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on mocking every foe within range, words or no words: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or loses its next turn; a foe that fumbles loses its next three turns. Not language dependent."
+  description: "Insults that wound: an attack roll deals emotional damage and the foe makes a Wisdom save or is flustered. Higher Tiers keep it up with concentration and reach more foes."
+
+Charm:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: charmed
+      success: "0"
+  duration: rank minutes
+  skills: [arcana, perform_string, perform_oratory]
+  properties: [language_dependent]
+  # Cast in combat or on a hostile creature, the casting check takes this.
+  hostile_penalty: { type: Circumstance, amount: -2 }
+  # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
+  variant_overrides:
+    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a Wisdom save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate) for rank minutes. When it ends, the creature realizes it was charmed." }
+    - { duration: "rank hours", description: "One creature within range makes a Wisdom save or is charmed for rank hours: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a Wisdom save or is charmed for rank hours, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. It makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. A Tier 3 or lower creature gets no daily save; any other makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Improved Charm instead. It never realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: permanent, properties: null, description: "One creature within range makes a Wisdom save or is dominated: it obeys your commands. On a Tier 4 or lower creature this is a permanent curse that only Cleanse or similar magic ends; any other is dominated for rank days with a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Advanced Charm instead. Not language dependent; it never realizes it was charmed." }
+  description: "Bend a creature to your will: from a nudge in your favor up to lasting domination. Cast in combat or on a hostile creature, the casting check takes a -2 Circumstance penalty."
+
+Jingle:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Steady, Grand, Dire, Legendary]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: jingled
+      success: "0"
+  duration: rank turns
+  skills: [perform_sing, perform_oratory]
+  variant_overrides:
+    - description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -1 Circumstance penalty to every reaction and Perception check."
+    - duration: rank minutes
+      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction and Perception check."
+    - duration: rank hours
+      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction, Perception check and Intelligence save."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 6, anchor: target }
+      duration: rank hours
+      description: "A tune sticks in the head of every foe in a 30-foot radius within range: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+    - range: Medium
+      target: all
+      duration: rank hours
+      description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -4 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+    - range: Medium
+      target: all
+      duration: rank days
+      description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -5 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check, and must succeed on a concentration check to cast any spell."
+
+Rending Chord:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Steady, Grand, Dire, Legendary]
+  school: resonance
+  range: Close
+  target: "1"
+  attack_roll: true
+  damage_type: slashing
+  skills: [perform_string, perform_dance]
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Repeat the spell against the same target."
+  variant_overrides:
+    - channel: null
+      description: "A struck chord sends cutting sound at one foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - description: "Concentrate on striking chords at one foe within range; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - range: Medium
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
+      description: "Concentrate on striking chords at a foe within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - range: Medium
+      target: "2"
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any two foes within range." }
+      description: "Concentrate on striking chords at two foes within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 6, anchor: target }
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
+      description: "Concentrate on striking chords at every foe in a 30-foot radius within range; you may move the area each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +8, and the target's armor takes half of the damage dealt as Durability Damage."
+    - range: Medium
+      target: all
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on striking chords at every foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +12, and the target's armor takes all of the damage dealt as Durability Damage."
+
+Dread Drums:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  activation_time: main
+  skills: [perform_percussion, perform_ventriloquism]
+  save:
+    - attribute: wis
+      fail: frightened
+      success: "0"
+  variant_overrides:
+    - { description: "A single ominous beat: one foe within range makes a Wisdom save or is shaken (-1 on all checks) for rank turns." }
+    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 combat die each turn, for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 combat die each turn for rank turns; on a success it is shaken for 1 turn." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank turns; on a fumble it is panicked instead; on a success it is shaken for 1 turn." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
+  description: "A percussion spell: drums that spread dread. Foes make a Wisdom save or are frightened and lose combat dice."
+
+Illusion:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: resonance
+  range: Close
+  duration: rank turns
+  skills: [arcana, perform_woodwind, perform_act]
+  # Illusions create real effects (light, sound, force, heat, cold); there is no
+  # disbelieving them. Force effects have a Strength score per Tier.
+  effect_hash:
+    force_strength: [0, 0, 12, 16, 24, 32]   # True: emotional attacks only
+  channel:
+    mode: fire
+    apply_on_cast: false
+    description: "Maintain the illusion or change what it presents."
+  variant_overrides:
+    - { range: Close, area: { shape: square, size: 1 }, description: "Create real sound in a 5-foot square within range: voices, music, footsteps or a roar loud enough to drown out speech." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Create real light in a 10-foot cube within range: still or moving images, darkness-piercing glow or a scene that hides what is behind it." }
+    - { range: Medium, area: { shape: square, size: 4 }, description: "Create real light and sound in a 20-foot cube within range: convincing scenes and figures that move and speak. Once per round a terrifying display can make one attack with 4 dice dealing 3 emotional damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 8 }, description: "Create light, sound and force in a 40-foot cube within range. Force effects have Strength 16: they can block a passage, push or lift with Strength 16, and one illusion makes one attack per round with 4 dice, dealing force or emotional damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 3 damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create light, sound, force, heat or cold in an 80-foot cube within range, lasting rank hours without concentration. Force effects have Strength 24; one illusion makes one attack per round with your maximum dice, dealing force, emotional, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 4 damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create light, sound, force, heat or cold in a 160-foot cube within range, lasting until dispelled. Force effects have Strength 32, and up to rank illusions each make one attack per round with your maximum dice, dealing force, emotional, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 5 damage plus net successes; foes defend normally. These illusions have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
+  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+
+Dimensional Space:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name:
+    - Faint Dimensional Painting
+    - Lesser Dimensional Painting
+    - Standard Dimensional Bag
+    - Greater Dimensional Pocket
+    - Dire Dimensional Tattoo
+    - Legendary Dimensional Tattoo
+  school: resonance
+  range: Touch
+  target: object
+  duration: rank hours
+  skills: [arcana, perform_string, perform_act]
+  # Storage at every Tier through a changing entrance: a painting, a carried
+  # painting, a bag, a pocket, a tattoo. Permanent from Standard, kept in
+  # check by the limit on spaces held.
+  effect_hash:
+    spaces_held: [1, 1, 1, 1, 2, 3]
+  variant_overrides:
+    - { duration: "rank hours", description: "Turn a painting or drawing you touch into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "As Faint, but the space is a 5-foot cube and the picture may be a pocket-sized painting you carry. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "A backpack-sized bag holds a 10-foot cube space. Unlike a painting it hides its contents: anyone searching it finds it empty unless they succeed on a Wisdom save, though a bag that weighs nothing while swallowing whole crates may make guards suspicious. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space, with up to two entrances at once. Attacks and scrying from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank days", description: "A tattoo on your skin opens onto a 40-foot cube space, furnished with food and water for rank people; you can also open an entrance from up to Medium range. You may make it permanent. You can hold two spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank days", description: "A tattoo on your skin opens onto an 80-foot cube space shaped as you like, and you can open its door anywhere on the same plane from wherever you are. You may make it permanent. You can hold three spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+  description: "Open a space outside the world for storing items, reached through a painting, bag, pocket or tattoo depending on the Tier."
+
+Phantasm:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: enchantment
+  range: Medium
+  target: "rank"
+  save:
+    - attribute: wis
+      fail: believes_illusion
+      success: "0"
+  duration: "rank turns"
+  skills: [arcana, perform_percussion, perform_ventriloquism]
+  # Lives only in the targets' minds, built from their own knowledge.
+  channel:
+    mode: fire
+    apply_on_cast: false
+    description: "Change the phantasm slightly."
+  variant_overrides:
+    - { target: "1", channel: null, description: "One creature within range makes a Wisdom save or hears a sound only it can hear, for rank turns. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { description: "Concentrate: up to rank creatures within range make a Wisdom save or hear the same imagined sound, such as their chieftain's voice; you may change it slightly each turn. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { description: "Concentrate: up to rank creatures within range make a Wisdom save or see and hear the same imagined scene; you may change it slightly each turn and make one target frightened. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { save: [{ attribute: wis, fail: believes_illusion, fumble: stunned, success: "0" }], description: "Concentrate: as True Phantasm, and it feels real: once per round it deals emotional damage to one target (a Constitution save halves it). A target that fumbles its Wisdom save is stunned for 1 round. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { save: [{ attribute: wis, fail: panicked, success: "0" }], description: "Concentrate: every target faces its worst fear. On a failed Wisdom save it is panicked and takes emotional damage each turn (a Constitution save halves it) until it succeeds on two Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { target: all, save: [{ attribute: wis, fail: unconscious, success: "0" }], description: "Concentrate: every enemy within range is trapped in nightmares. On a failed Wisdom save it falls unconscious and takes heavy emotional damage each turn (a Constitution save halves it) until it succeeds on four Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
+  description: "An illusion that exists only in the targets' minds, built from their own knowledge. A Wisdom save resists it."
 
 Fireball:
   type: spell
@@ -72,86 +591,6 @@ Fireball:
       success: "half"
   skills: [arcana]
   description: "A bead of fire bursts into a ball of flame..."
-
-Vicious Mockery:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  skills: [perform_]
-  properties: [language_dependent]
-  damage_type: emotional
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  description: "Hurl mocking words at a target, demoralizing them with stinging insults. The tier-1 successor is Biting Words."
-
-Biting Words:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  attack_roll: true
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  skills: [perform_]
-  properties: [language_dependent]
-  damage_type: emotional
-  prerequisite: Vicious Mockery
-  effects:
-    - "attribute/2 + 2 damage"
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  description: "An enhanced form of Vicious Mockery. Words bite deep — an attack roll lands the insult and deals damage in addition to applying the flustered effect on a failed Wisdom save."
-
-Create Illusion:
-  type: spell
-  tier: [0, 1, 2, 3]
-  name:
-    - Create Illusionary Sound
-    - Create Illusionary Image
-    - Create Minor Illusion
-    - Minor Figment
-  school: resonance
-  range: Close
-  target: rank
-  save:
-    - attribute: int
-      fail: believes_illusion
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  effect_hash:
-    senses:
-      - sound
-      - visual
-      - sound and visual
-      - sound, visual, and tactile
-  variant_overrides:
-    - null
-    - { range: Medium }
-    - { range: Medium }
-    - { range: Long }
-  channel:
-    mode: fire
-    apply_on_cast: false
-    description: "Maintain the illusion or alter what it presents."
-  description: "Create an illusion within range that engages {senses}. Creatures interacting with the illusion may make an Intelligence save to disbelieve it."
 
 Ward:
   type: spell
@@ -177,9 +616,13 @@ Ward:
     - { duration: "rank*10 turns" }
     - { duration: "rank*10 minutes" }
     - { duration: "rank hours" }
-    - { duration: "rank days" }
-    - { duration: permanent }
-  description: "Grants the target {temp_hp} temporary hit points for the duration."
+    - { duration: "rank days", range: Close, target: all }
+    - duration: permanent
+      range: Close
+      target: all
+      modifiers:
+        - { target: damage_reduction, type: Morale, add: 5 }
+  description: "Grants the target {temp_hp} temporary hit points for the duration. At Advanced and Superior it grants them to every ally within range; Superior also grants a +5 Morale bonus to damage reduction."
 
 Detect Magic:
   type: spell
@@ -211,104 +654,231 @@ Light:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [null, Bright, Greater, Brilliant, Radiant, Searing]
   school: resonance
-  range: Touch
+  range: Close
   target: "1"
   duration: rank hours
   skills: [arcana, perform_]
   effect_hash:
-    radius: [20, 30, 40, 50, 60, 80]
+    radius: [20, 30, 60, 60, 120, 240]
   variant_overrides:
-    - null
-    - null
-    - null
-    - null
-    - null
-    - range: Close
-      target: "1+rank"
-      save:
+    - range: Touch
+      duration: rank*10 minutes
+      description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
+    - description: "A point within range raises the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical darkness it touches."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius. It ends magical darkness of a lower Tier that it touches."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 4 radiant damage at the start of each of its turns; undead and demons take double."
+    - save:
         - attribute: wis
           fail: blind
-          success: dazzled
-      description: "The caster controls the light's direction and intensity, projecting a focused beam at one or more enemies. Targets caught in the beam must make a Wisdom save: failure leaves them blinded; success leaves them dazzled. The light still illuminates a {radius}-foot area around its anchor point."
-  description: "Causes a touched point to glow like a torch, casting bright light in a {radius}-foot radius."
+          success: "0"
+      description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
+  description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
 
-Disguise Self:
+Disguise:
   type: spell
-  tier: [0, 1, 2, 3]
-  name:
-    - Lesser Disguise Self
-    - Disguise Self
-    - Greater Disguise
-    - Mass Disguise
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Faint Disguise, Lesser Disguise, Disguise, Mass Disguise, True Disguise, Perfect Disguise]
   school: resonance
   range: Self
   target: self
   duration: rank hours
-  skills: [arcana, perform_]
+  skills: [arcana, perform_woodwind, perform_act]
   variant_overrides:
-    - null
-    - null
-    - { range: Touch, target: "1" }
+    - duration: rank*10 minutes
+      description: "Alter your face and hair. A creature that suspects the illusion sees through it with an Intelligence check."
+    - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion sees through it with an Intelligence check."
     - range: Touch
-      target: "1+rank/2"
-      description: "Alter the appearance of multiple targets — including their clothing, armor, weapons, and equipment — to look like different people of the same creature type. The caster may spend a main action on any subsequent turn to change any target's disguise."
-  description: "Alter your appearance — including clothing, armor, weapons, and equipment — to look like a different person of the same creature type. You can seem 1 foot shorter or taller, thinner or fatter, and you may add or obscure minor features."
+      target: "1"
+      description: "Alter the whole appearance of you or one touched creature, as Lesser Disguise, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
+    - range: Touch
+      target: "rank/2"
+      description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
+    - school: transmutation
+      duration: rank days
+      description: "Your body physically changes to a new appearance and voice, within one size category of your own."
+    - school: transmutation
+      range: Touch
+      target: "rank/2"
+      duration: permanent
+      description: "The bodies of up to rank/2 touched willing creatures physically change to new appearances and voices, within two size categories of their own, until you dismiss the spell."
+  description: "Alter your appearance with an illusion."
 
 Resistance:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix:
-    - Trivial
-    - Lesser
-    - Simple
-    - Improved
-    - Advanced
-    - Superior
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   range: Close
   target: "1"
   duration: 1 minute
-  skills: [perform_, arcana, healing, nature]
-  modifiers:
-    - target: save
-      type: Guidance
-      descriptors: [all]
-      add: 1
+  skills: [arcana, healing, nature, perform_brass, perform_comedy]
+  # Tier 0 aids saves; Tier 1+ reduces damage of chosen types.
   variant_overrides:
-    - null
-    - { duration: rank minutes }
-    - { duration: rank*10 minutes }
-    - { duration: rank hours }
-    - { duration: 1 day }
-    - { duration: rank days }
-  description: "Grants the target a +1 Guidance bonus to all saving throws for the duration."
+    - { duration: "1 minute", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws for 1 minute." }
+    - { duration: "rank minutes", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws and takes 2 less damage from one damage type you choose (such as fire, cold, emotional or radiant) for rank minutes." }
+    - { duration: "rank*10 minutes", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 2 }], description: "The target gains a +2 Guidance bonus to all saving throws and takes 4 less damage from one damage type you choose for rank*10 minutes." }
+    - { duration: "rank hours", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 3 }], description: "The target gains a +3 Guidance bonus to all saving throws and takes 8 less damage from each of two damage types you choose for rank hours." }
+    - { target: all, duration: "1 day", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 4 }], description: "Every ally within range gains a +4 Guidance bonus to all saving throws and takes 16 less damage from each of two damage types you choose for 1 day." }
+    - { target: all, duration: "rank days", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 5 }], description: "Every ally within range gains a +5 Guidance bonus to all saving throws and takes 32 less damage from each of three damage types you choose for rank days." }
+  description: "Wards the target against harm: a bonus on all saves, and from Lesser up reduced damage from chosen damage types."
 
 Magic Vestments:
   type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Fleeting, Temporary, null, Extended]
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Fleeting, Temporary, null, Extended, Enduring, Everlasting]
   school: resonance
-  activation_time: bonus
   range: Close
-  target: "1"
-  duration: 1 turn
+  target: "2"
+  duration: rank minutes
   items: [oil]
   modifiers:
     - target: damage_reduction
       type: Guidance
-      add: 3
+      add: 2
   variant_overrides:
-    - null
-    - { duration: rank turns }
-    - { duration: rank minutes }
-    - { duration: rank hours }
-  description: "Grants the target a +3 damage reduction for the duration."
+    - range: Self
+      target: self
+      duration: rank turns
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
+      description: "Your armor or clothing becomes +1 armor."
+    - range: Touch
+      target: "1"
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
+      description: "The armor or clothing of one touched creature becomes +1 armor."
+    - description: "The armor or clothing of up to 2 creatures within range becomes +2 armor."
+    - target: "4"
+      duration: 1 hour
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
+      description: "The armor or clothing of up to 4 willing creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - target: all
+      duration: 24 hours
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
+      description: "The armor or clothing of every willing ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - target: all
+      duration: 24 hours
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
+      description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+  description: "Armor or clothing becomes +X armor."
+
+Petition:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1d10 minutes
+  duration: instant
+  resolution: dm
+  skills: [nature, perform_]
+  variant_overrides:
+    - { activation_time: 1d100 minutes, description: "Put one course of action to an agent of a deity of your choosing: it answers whether the course is favorable or unfavorable. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put one course of action to an agent of a deity of your choosing: it answers whether the course is greatly favored, mildly favored, indifferent, mildly disfavored or greatly disfavored. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put up to three courses of action to an agent of a deity of your choosing: it ranks them by its deity's favor. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put up to three courses of action to an agent of a deity of your choosing: it ranks them by its deity's favor and adds one short warning or omen about the course you choose. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put up to three courses of action to an agent of a deity of your choosing: it ranks them by its deity's favor, adds one short warning or omen about the course you choose, and answers three questions, each in a short phrase. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "An agent of a deity of your choosing appears and talks with you for rank minutes about the courses before you. If your course pleases its deity, it may grant a boon, at the DM's discretion. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+  description: "Ask an agent of a deity whether a course of action is favorable. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger."
+
+Portent:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1 minute
+  range: Close
+  target: "1"
+  duration: 1 minute per success
+  resolution: dm
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { range: Close, target: "1", duration: 1 minute per success, description: "Read a sign, such as a bird's flight, a spill of salt or the set of a fire. One creature within range gains a banked fortune: once before the spell ends, one of its rolls gets +1 Advantage. Spending a use is a free action." }
+    - { range: Close, target: "rank", duration: 1 minute per success, description: "Read a sign. Up to rank creatures within range share one banked fortune: once before the spell ends, any of them may give one of its rolls Edge Advantage. Spending a use is a free action." }
+    - { range: Close, target: "rank", duration: 10 minutes per success, description: "Read a sign. Up to rank creatures within range share one use per success: each use gives one of their rolls Edge Advantage. Spending a use is a free action." }
+    - { range: Medium, target: "rank", duration: 10 minutes per success, description: "Read a sign. Up to rank creatures within range share one use per success: each use gives one of their rolls Edge Advantage, or two uses together give Full Advantage. Spending a use is a free action." }
+    - { range: Medium, target: all, duration: 1 hour per success, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Edge Advantage, two uses together give Full Advantage, or two uses together give a foe's roll Full Disadvantage. Spending a use is a free action." }
+    - { range: Medium, target: all, duration: 24 hours, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Full Advantage, or a foe's roll Full Disadvantage. Spending a use is a free action." }
+  description: "Read a sign and bank the fortune it shows for later rolls. Spending a use is a free action."
+
+Sending:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1 minute
+  duration: instant
+  resolution: dm
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { activation_time: 1 minute, description: "Ask a spirit already present to carry a message of a few words to a person or place within 1 mile that you can describe. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a passing spirit and ask it to carry a message of a few sentences to a person or place within 10 miles that you can describe. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a passing spirit and ask it to carry a message of a few sentences to a person or place within 100 miles that you can describe. Before it goes you sense its mood and intent, and you may end the spell. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a specific spirit you have met and ask it to carry a message of a few sentences to a person or place within 1,000 miles that you can describe, and to bring back a reply. Before it goes you sense its mood and intent, and you may end the spell. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a specific spirit you have met and ask it to carry a message of a few sentences to a person or place on the same plane that you can describe, and to bring back a reply. Before it goes you sense its mood and intent, and you may end the spell. You see and hear the delivery through the spirit. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+    - { activation_time: 1d10 minutes, description: "Call a specific spirit you have met and ask it to carry a message, and an object of up to 1 lb, to a person or place on any plane that you can describe. Before it goes you sense its mood and intent, and you may end the spell. On arrival you speak through the spirit, both ways, for rank minutes. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better." }
+  description: "Ask a spirit to carry a message. It travels at its own pace and relays the message as it chooses. Spirits that think well of you, for example through Errand, serve far better."
+
+Spirit Sight:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Standard, Greater, Dire, Legendary]
+  school: pneumancy
+  activation_time: main
+  range: Medium
+  target: self
+  duration: rank minutes
+  skills: [arcana, healing]
+  variant_overrides:
+    - { range: Close, duration: "rank minutes", description: "Sense whether spirits are within range and their direction, and learn whether a touched body still holds its soul." }
+    - { range: Medium, duration: "rank minutes", description: "See spirits and undead within range as clearly as the living, and learn whether each is bound, lingering or hungry." }
+    - { range: Medium, duration: "rank*10 minutes", description: "See spirits and undead within range as clearly as the living, and learn whether each is bound, lingering or hungry, its kind and its tier. You also see spirits bound into objects or possessing creatures." }
+    - { range: Long, duration: "rank hours", description: "As Standard Spirit Sight, and you may share the sight with up to rank allies you touch." }
+    - { range: Long, duration: "rank hours", description: "As Greater Spirit Sight, and you also see the souls of the living: soul damage, and any marks or bindings on them. By studying a creature's spirit for a minute you learn its true form, whatever shape it wears." }
+    - { range: Long, duration: "rank days", description: "As Dire Spirit Sight, and at a glance you learn a creature's true form and the forms it has recently worn. Nothing hides a spirit from you, and you can speak with any spirit you see, though it is not compelled to answer." }
+  description: "See spirits, and later souls and true forms."
+
+Errand:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1 minute
+  duration: instant
+  resolution: dm
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { activation_time: 1 minute, description: "Ask a spirit already present, drawn by another spell or seen with Spirit Sight, what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 1 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 2 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Once satisfied, it owes you one small favor: watch a door, carry word or guide you. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 3 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Once satisfied, it owes you one small favor, which may be a nudge on one of your rolls. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 4 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Once satisfied, it owes you one small favor, and word spreads: spirits of its kind nearby think better of you and now and then nudge your dice, at the DM's discretion. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Draw the attention of a Tier 5 spirit to you or a willing creature. Its bearer may swear allegiance to it, gaining some of its powers in return for whatever it demands. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+  description: "Ask a spirit what it wants, and win its favor by providing it. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over."
+
+Warded Walls:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Standard, Greater, Dire, Legendary]
+  school: resonance
+  activation_time: 1 hour
+  range: Touch
+  duration: permanent
+  resolution: dm
+  # Designed for NPC builders; player characters may learn it too.
+  skills: [craft_masonry, craft_carpentry, craft_glasswork]
+  variant_overrides:
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; an open one is a gap. Each square foot of warded surface uses 1 mana per day and stores up to 1 day of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 1 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; an open one is a gap. Each square foot of warded surface uses 1 mana per day and stores up to 1 week of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 2 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; an open one is a gap. Each square foot of warded surface uses 1 mana per day and stores up to 1 month of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 3 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 3 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Each 5 square feet of warded surface uses 1 mana per day and stores up to 1 season of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 4 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 4 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 4 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Each 10 square feet of warded surface uses 1 mana per day and stores up to 1 year of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 5 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 5 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 5 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Creatures you name may teleport or be summoned across it. It is permanent and never needs recharging."
+  description: "Ward a building's walls, floors, ceilings, doors and windows against free spirits."
 
 Recharge:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Faint, Minor, Basic, Moderate, Improved, Greater]
-  school: universal
+  school: pneumancy
   polarity: positive
   range: Touch
   target: "1"
@@ -344,7 +914,8 @@ Sacred Flame:
 
 Command:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
   range: Close
   target: "1"
@@ -353,104 +924,212 @@ Command:
       fail: compelled
       success: "0"
   duration: "1 turn"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_string, perform_oratory]
   properties: [language_dependent]
-  description: "Give the target one of the following commands: drop, approach, flee, or stay."
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
+    - { description: "One creature within range makes a Wisdom save or obeys one command on its next turn: drop, approach, flee or stay." }
+    - { target: "2", duration: "2 turns", description: "Up to 2 creatures within range make a Wisdom save or obey one command for 2 turns: drop, approach, flee, stay or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Every creature in a 30-foot radius within range makes a Wisdom save or obeys one command for 2 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
+  description: "Speak a one-word command that creatures must obey on a failed Wisdom save."
 
 Divine Favor:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   activation_time: bonus
-  range: Touch
+  range: Self
   target: object
-  duration: "1 turn"
-  description: "Adds the Radiant weapon enchantment to the touched weapon until the end of the turn. Radiant is an Equipment weapon enchantment analogous to Flaming; it adds radiant damage to attacks made with the weapon."
+  # The wielder's weapons become +N Radiant weapons, N = the spell's Tier or
+  # the weapon's own bonus, whichever is higher: Combat reads the wielder's
+  # `radiant_weapon` modifier at attack time (it supersedes the weapon's own
+  # enchantment).
+  duration: "rank turns"
+  modifiers:
+    - { target: radiant_weapon, type: Guidance, add: 0 }
+  variant_overrides:
+    - description: "The caster's own weapon becomes a +0 Radiant weapon, or a +X Radiant weapon where X is its existing bonus, for rank turns."
+    - duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 1 }
+      description: "The caster's own weapon becomes a +1 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 2 }
+      description: "The weapon of a willing creature within range becomes a +2 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "1 hour"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 3 }
+      description: "The weapon of a willing creature within range becomes a +3 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 1 hour."
+    - range: Close
+      duration: "24 hours"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 4 }
+      description: "The weapon of a willing creature within range becomes a +4 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 24 hours."
+    - range: Close
+      duration: permanent
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 5 }
+      description: "Either permanently imbue one weapon within range, or imbue every weapon within range for 24 hours. Each becomes a +5 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher."
+  description: "Blesses a weapon with radiant power, making it a Radiant weapon of the spell's Tier or of its own bonus, whichever is higher."
 
-Shield of Faith:
+Glory:
   type: spell
-  tier: 1
-  school: convergence
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
   activation_time: bonus
+  range: Self
+  target: object
+  # Divine Favor's Glory-domain counterpart: +N Glorious instead of Radiant.
+  duration: "rank turns"
+  modifiers:
+    - { target: glorious_weapon, type: Guidance, add: 0 }
+  variant_overrides:
+    - description: "The caster's own weapon becomes a +0 Glorious weapon, or a +X Glorious weapon where X is its existing bonus, for rank turns."
+    - duration: "rank minutes"
+      modifiers:
+        - { target: glorious_weapon, type: Guidance, add: 1 }
+      description: "The caster's own weapon becomes a +1 Glorious weapon, or a +X Glorious weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "rank minutes"
+      modifiers:
+        - { target: glorious_weapon, type: Guidance, add: 2 }
+      description: "The weapon of a willing creature within range becomes a +2 Glorious weapon, or a +X Glorious weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "1 hour"
+      modifiers:
+        - { target: glorious_weapon, type: Guidance, add: 3 }
+      description: "The weapon of a willing creature within range becomes a +3 Glorious weapon, or a +X Glorious weapon where X is its existing bonus if higher, for 1 hour."
+    - range: Close
+      duration: "24 hours"
+      modifiers:
+        - { target: glorious_weapon, type: Guidance, add: 4 }
+      description: "The weapon of a willing creature within range becomes a +4 Glorious weapon, or a +X Glorious weapon where X is its existing bonus if higher, for 24 hours."
+    - range: Close
+      duration: permanent
+      modifiers:
+        - { target: glorious_weapon, type: Guidance, add: 5 }
+      description: "Either permanently imbue one weapon within range, or imbue every weapon within range for 24 hours. Each becomes a +5 Glorious weapon, or a +X Glorious weapon where X is its existing bonus if higher."
+  description: "Blesses a weapon with glory, making it a Glorious weapon of the spell's Tier or of its own bonus, whichever is higher."
+
+Challenge:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
   range: Close
   target: "1"
-  duration: rank turns
-  channel:
-    mode: reservoir
-    retarget: true
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    discharge:
-      action: reaction
-      defends: target
-      amount: "2..dice_cap"
-      description: "When an attack is made against the target, spend {amount} Reservoir dice to fuel a block Roll against the attack."
-  description: "Conjures a floating magical shield next to the target. While channeled, the caster may discharge Reservoir dice as reactions to block attacks made against the target."
+  duration: "rank turns"
+  save:
+    - attribute: wis
+      fail: challenged
+      success: "0"
+  effect_hash:
+    damage_bonus: [0, 1, 2, 4, 8, 16]
+  variant_overrides:
+    - { description: "Challenge one enemy within range: on a failed Wisdom save it must attack only you. The spell ends if you are, or move, out of range of it." }
+    - { description: "Challenge one enemy within range: you deal +1 damage to it, and on a failed Wisdom save it must attack only you. The spell ends if you are, or move, out of range of it." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Challenge every enemy in a 10-foot square within range: you deal +2 damage to each, and on a failed Wisdom save each must attack only you. The spell ends for a target you are, or move, out of range of." }
+    - { range: Medium, target: "4", description: "Challenge up to 4 enemies within range: you deal +4 damage to each, and on a failed Wisdom save each must attack only you. The spell ends for a target you are, or move, out of range of." }
+    - { range: Long, save: [{ attribute: wis, fail: challenged, fumble: frenzied, success: "0" }], target: all, description: "Challenge every enemy within range: you deal +8 damage to each, and on a failed Wisdom save each must attack only you. One that critically fails the save is also frenzied: +4 damage and a -2 Competency penalty. The spell ends for a target you are, or move, out of range of." }
+    - { range: Long, save: [{ attribute: wis, fail: challenged, fumble: frenzied_superior, success: "0" }], target: all, description: "Challenge every enemy within range: you deal +16 damage to each, and on a failed Wisdom save each must attack only you. One that critically fails the save is also frenzied: +5 damage and a -3 Competency penalty. The spell ends for a target you are, or move, out of range of." }
+  description: "Challenge enemies within range: you deal bonus damage to them, and on a failed Wisdom save each must attack only you. The bonus doubles with each Tier, and higher Tiers challenge more enemies."
 
-Shield:
+Last Stand:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Lesser, Standard, Greater]
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  range: Close
+  target: all
+  duration: "rank turns"
+  effect_hash:
+    temp_hp_cap: [3, 6, 12, 24, 48, 96]
+  variant_overrides:
+    - { range: Self, target: self, description: "You gain 1 temporary hit point per hit point of damage taken, up to 3, for rank turns." }
+    - { description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 6, and while below half hit points a +1 Morale bonus on attacks and saves, for rank turns." }
+    - { description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 12, and while below half hit points a +2 Morale bonus on attacks, saves and damage reduction, for rank turns." }
+    - { range: Medium, duration: "rank minutes", description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 24, and while below half hit points a +3 Morale bonus on attacks, saves and damage reduction, for rank minutes." }
+    - { range: Medium, duration: "rank minutes", description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 48, and while below half hit points a +4 Morale bonus on attacks, saves and damage reduction, for rank minutes." }
+    - { range: Long, duration: "rank hours", description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 96, and while below half hit points a +5 Morale bonus on attacks, saves and damage reduction, for rank hours." }
+  description: "Allies within range gain 1 temporary hit point per hit point of damage they have taken, up to a cap set by the Tier, and while below half hit points a Morale bonus equal to the Tier on attacks and saves."
+
+Spiritual Shield:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: convergence
   activation_time: bonus
   range: Self
   target: "1"
   duration: rank minutes
-  # A caster-controlled block over the target. Unlike Shield of Faith there is
-  # NO Reservoir — nothing is charged at cast. While the shield lasts, the caster
-  # may spend Combat Pool dice as a reaction to interpose it and block an attack
-  # on the target as though it were made against the caster.
+  skills: [invocation]
+  # A caster-controlled block over the target: no Reservoir, nothing charged
+  # at cast. Free blocks (Tier 2+) are DM-adjudicated.
   defends:
     block_dice: combat_pool
-  # The shield's Guidance bonus to the block, scaling with Tier (Tier 0 grants
-  # no bonus, Tier 1 a +1 shield, Tier 2 a +2 shield). Range widens with Tier:
-  # Self (personal) at Tier 0, Close at Tier 1, Medium at Tier 2.
   shield_bonus: 0
   variant_overrides:
+    - description: "Conjure an incorporeal floating +0 shield beside yourself. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you."
+    - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you." }
+    - { range: Medium, shield_bonus: 2, description: "Conjure an incorporeal floating +2 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with 2 dice. You may add Combat Pool dice to a free block." }
+    - { range: Medium, shield_bonus: 3, description: "Conjure an incorporeal floating +3 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Medium, target: all, shield_bonus: 4, description: "Conjure an incorporeal floating +4 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them: spend Combat Pool dice as a reaction to interpose one and block an attack made against its ally as though it were made against you. Once per round each shield blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Long, target: all, shield_bonus: 5, description: "Conjure an incorporeal floating +5 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them. Every attack made against a shielded ally is blocked for free with your maximum dice, as though it were made against you. You may add Combat Pool dice to a free block." }
+  description: "Conjure an incorporeal floating shield that you control to block attacks against its bearer."
+
+Arcane Shield:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: resonance
+  activation_time: bonus
+  range: Self
+  target: self
+  duration: rank minutes
+  # The reduction rides as an `arcane_shield` modifier on the caster; the
+  # Arcane Shield Reaction reads it when an attack hits.
+  modifiers:
+    - { target: arcane_shield, type: Guidance, add: 2 }
+  variant_overrides:
     - null
-    - { range: Close,  shield_bonus: 1 }
-    - { range: Medium, shield_bonus: 2 }
-  description: "Conjures an incorporeal floating shield beside the target. The target gains the shield, but you control it — spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Tier 1 is a +1 shield, Tier 2 a +2 shield. Lasts rank minutes."
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 4 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 8 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 16 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 32 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 64 }] }
+  effect_hash:
+    reduction: [2, 4, 8, 16, 32, 64]
+  description: "Wraps the caster in a shield of arcane force. While it lasts, when an attack hits the caster they may spend 1 mana as a reaction to reduce the damage taken by {reduction}. No more than 1 mana may be spent per reaction. Lasts rank minutes."
 
 Spiritual Weapon:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: convergence
   range: Medium
   target: "1"
-  attack_roll: true
-  damage_type: force
   duration: "rank turns"
+  skills: [invocation]
   channel:
     mode: auto
-    description: "Each turn on the caster's turn, the weapon makes one attack against its current target using a number of dice equal to its Reservoir. The Reservoir is not consumed. The caster may spend a Main Action on a later turn to redirect the weapon to a new target."
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    reset: persistent
-  description: "Conjures a floating magical weapon that strikes the designated opponent. The weapon takes the form of the weapon you are holding or one favored by your deity. Each turn the weapon makes one attack against its target automatically, using the caster's spell check. If the weapon goes beyond the spell's range or out of the caster's sight, it returns to the caster and hovers."
-
-Spiritual Hammer:
-  type: spell
-  tier: 2
-  school: convergence
-  range: Medium
-  target: "1"
-  attack_roll: true
-  damage_type: force
-  duration: "rank turns"
-  channel:
-    mode: auto
-    description: "Each turn on the caster's turn, the hammer makes one attack against its current target using a number of dice equal to its Reservoir. The Reservoir is not consumed. The caster may spend a Main Action on a later turn to redirect the hammer to a new target."
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    reset: persistent
-  description: "War-domain variant of Spiritual Weapon. Conjures a floating warhammer of divine force that strikes the designated opponent. On a critical strike the target must make a Toughness save against the spell's TN or be staggered until the start of its next turn."
+    attack_roll: true
+    retarget: true
+    description: "As a Main Action, concentrate on the weapon to attack a target within range, spending 4 Combat Pool dice up to the casting skill's Dice Cap."
+  variant_overrides:
+    - { description: "Conjures a floating +0 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+    - { description: "Conjures a floating +1 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+    - { description: "Conjures a floating +2 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes one free attack with the minimum dice (4). It may change targets as a Move Action." }
+    - { description: "Conjures a floating +3 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the minimum dice (4). It may change targets as a Move Action." }
+    - { description: "Conjures a floating +4 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the caster's maximum dice. It may change targets as a Move Action." }
+    - { target: "rank", description: "Conjures a floating +5 one-handed weapon of force for each enemy within range, up to rank weapons. Casting it costs 4 dice. Each round every weapon makes two free attacks against its enemy with the caster's maximum dice; the caster may also spend a Main Action to concentrate, making a single attack roll of 4 dice up to the casting skill's Dice Cap that every weapon uses against its enemy. Weapons may change targets as a Move Action. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+  description: "Conjures a floating +N one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. The weapon takes the form of the weapon you are holding or one favored by your deity. If it goes beyond the spell's range or out of the caster's sight, it returns to the caster and hovers."
 
 Hold Person:
   type: spell
@@ -470,7 +1149,8 @@ Hold Person:
 
 Silence:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: resonance
   range: Medium
   target: "1"
@@ -479,20 +1159,46 @@ Silence:
     size: 4
     anchor: target
     on_enter:
-      - attribute: wis
+      - attribute: none
         fail: silenced
-        success: "0"
   save:
     - attribute: wis
       fail: silenced
       success: "0"
-  duration: "rank turns"
+  duration: "rank minutes"
   skills: [perform_]
-  description: "Complete silence prevails in a 20-foot radius sphere centered on the target. The area moves with the target. No sound issues from, enters, or passes through the area; verbal-component spells cannot be cast. An unwilling creature target attempts a Wisdom save to negate the spell. Items in a creature's possession or magic items that emit sound receive the benefit of the target's save."
+  variant_overrides:
+    - range: Close
+      area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      concentration: true
+      description: "Complete silence fills a 5-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You must concentrate to keep it."
+    - range: Close
+      area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      description: "Complete silence fills a 10-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 20-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Long
+      area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 30-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No spell can be cast inside it."
+    - range: Long
+      area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it."
+    - range: Long
+      area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it. You choose which creatures inside are affected."
+  description: "Complete silence fills an area centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
 
-Standard Surgery:
+Surgery:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   activation_time: "360 minutes"
   range: Touch
@@ -502,7 +1208,20 @@ Standard Surgery:
   effect_hash:
     saturation_per_major_cured: 10
     minimum_saturation_per_major_cured: 5
-  description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to double its major damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 1 point of major damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+  variant_overrides:
+    - activation_time: "1 minute"
+      range: Touch
+      area: { shape: square, size: 1 }
+      duration: "rank hours"
+      effect_hash: null
+      description: "Set up a surgeon's table in a 5-foot square. While it lasts, a creature in the square takes 1 less bleed damage and 1 less from each bleed potency increase. The healer may make a check on a creature in the square to reduce its bleed potency by 1 per success."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 4 moderate damage per point of major damage it has, and 4 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; a success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 2 moderate damage per point of major damage it has, and 2 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 1 moderate damage per point of major damage it has, and 1 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 2 points of major damage or major ability damage. A severed limb may be reattached. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - effect_hash: { saturation_per_major_cured: 5, minimum_saturation_per_major_cured: 5 }
+      description: "Target helpless or willing creature is cured of all major damage and major ability damage without injury, and lost limbs regrow. This spell causes 5 points of magic toxicity per major point cured."
+  description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
 
 Message:
   type: spell
@@ -562,24 +1281,6 @@ Speak with Plants:
   skills: [nature]
   description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
 
-Auditory Hallucination:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Medium
-  target: "rank"
-  save:
-    - attribute: wis
-      fail: believes_illusion
-      success: "0"
-  duration: "rank turns"
-  skills: [arcana, perform_]
-  channel:
-    mode: fire
-    apply_on_cast: false
-    description: "Adjust the sounds the targets hear."
-  description: "Targets will hear any sound you can imagine. The sounds the creature hears will be based upon their knowledge not yours such as the sound of their chieftain's voice. All targets hear the same hallucination."
-
 Entangle:
   type: spell
   tier: 1
@@ -628,25 +1329,6 @@ Summon Mount:
   duration: "rank hours"
   description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
 
-Friends:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: guidance_effect
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Maintain the Friends effect against the targeted creatures."
-  description: "Designated creatures must make a Wisdom save. Targets that fail suffer a penalty to their effective save against Charisma-based skill checks made by the caster and the caster's allies, for the duration. Identifying the spell automatically counts as making the save."
-
 Grasp:
   type: spell
   tier: 1
@@ -669,16 +1351,46 @@ Grasp:
       description: "When the target makes a climb check, discharge {amount} Reservoir dice to add the caster's successes to the target's check."
   description: "The caster becomes a supporting roll on the target's climb check, adding their successes to the target's check. The initial cast resolves as a reaction to a climb check and applies the boost immediately; subsequent channels fill the Reservoir for additional boosts."
 
-Ears of the City:
+Hearsay:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Modest, Full, Grand, Vast, Sovereign]
   school: augury
-  activation_time: full turn
-  range: Self
-  target: self
-  duration: "1 turn"
-  skills: [arcana, perform_]
-  description: "The caster sees and hears a stream of past scenes and pieces of conversations from lower-tier creatures within the building they occupy, maximum 100 feet. The caster gains the benefit of a 'gather information' check in a single turn rather than hours using the caster's spell check instead of persuasion."
+  activation_time: 3d10 minutes
+  duration: instant
+  skills: [perform_woodwind, perform_oratory]
+  variant_overrides:
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Windfall, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+    - duration: rank*10 minutes
+      description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 3 or lower per success is drawn to listen, and stays for the duration. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions, in words, about what it has seen. Once per day in the same settlement."
+    - duration: rank*10 minutes
+      description: "Play and speak aloud, then roll a spell check. One spirit of tier 4 or lower per success is drawn from anywhere in the settlement to listen, and stays for the duration. Name a person or a place: spirits that have seen it come first. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions, in words, about what it has seen. Once per day in the same settlement."
+    - duration: rank days
+      description: "Play and speak aloud, then roll a spell check. One spirit of tier 5 or lower per success is drawn from anywhere in the settlement to listen. Name a person or a place: spirits that have seen it come first. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions, in words, about what it has seen. For the duration, whenever you play, the spirits still listening tell you what they have seen since. Once per day in the same settlement."
+
+Sit With the Fire:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Humble, Common, Steady, Greater, Vast, Sovereign]
+  school: augury
+  activation_time: 3d10 minutes
+  duration: instant
+  skills: [nature]
+  variant_overrides:
+    - description: "Build a fire and keep a vigil beside it, then roll a spell check. One tier 0 spirit per success is enticed to talk with you. Each relates a recent story it found interesting, and answers questions only about that story. Once per month in the same ten-mile area."
+    - description: "Build a fire and keep a vigil beside it, then roll a spell check. One spirit of tier 1 or lower per success is enticed to talk with you. Each relates a recent story it found interesting, and answers questions only about that story. Once per week in the same ten-mile area."
+    - duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. One spirit of tier 2 or lower per success is enticed to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; the spirits talk among themselves, and you may ask any of them about another's story. Once per day in the same ten-mile area."
+    - duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. Name a person, a place or a thing: spirits that have a story about it come first. One spirit of tier 3 or lower per success is enticed to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; you may ask any of them about another's story. Once per day in the same ten-mile area."
+    - activation_time: 1d10 minutes
+      duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. Name a person, a place or a thing: spirits that have a story about it come first. One spirit of tier 4 or lower per success is enticed from up to ten miles away to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; you may ask any of them about another's story. Once per day in the same ten-mile area."
+    - activation_time: 1d10 minutes
+      duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. Name a person, a place or a thing: spirits that have a story about it come first. One spirit of tier 5 or lower per success is enticed from up to ten miles away to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; you may ask any of them about another's story. When the vigil ends, one spirit of your choice follows you for rank days: once a day it relates a new story, and it warns you of anything it sees as a danger. Once per day in the same ten-mile area."
 
 Timely Inspiration:
   type: spell
@@ -688,7 +1400,7 @@ Timely Inspiration:
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_]
+  skills: [perform_brass, perform_dance]
   description: "The caster becomes a supporting roll on the target's attack or skill check, adding their successes to the target's check."
 
 Web:
@@ -774,21 +1486,6 @@ Sift:
     description: "Continue sifting the area."
   description: "Instantly search a 10-foot cubic area."
 
-Vacuous Vessel:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Touch
-  target: object
-  save:
-    - attribute: wis
-      save_target: observers
-      fail: believes_illusion
-      success: "0"
-  duration: "rank turns"
-  skills: [arcana, perform_]
-  description: "This spell makes a single bag, chest, sack, or other container look and feel empty. It cannot be larger than 1 cubic foot per rank. Anyone examining it gets a Wisdom save to resist this enchantment."
-
 Grease:
   type: spell
   tier: 1
@@ -814,7 +1511,7 @@ Grease:
       fail: prone
       success: "0"
   duration: "rank turns"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_percussion, perform_comedy]
   items: [oil]
   description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a Dexterity save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a Dexterity save or fall prone."
 
@@ -851,57 +1548,30 @@ Repair:
   resolution: dm
   description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object."
 
-Charm Person:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: charmed
-      success: "0"
-  duration: rank*10 minutes
-  skills: [arcana, perform_]
-  modifiers:
-    - amount: -2
-      type: Circumstance
-      condition: "target lacks unaware condition"
-      description: "-2 unless the target has the Unaware condition."
-  description: "Influences the target's attitude toward the caster. On a failed save the target gains the charmed condition for the duration. The charmed condition is resolved entirely by the DM."
-
 Healing Word:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   polarity: positive
   activation_time: reaction
   range: Close
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_]
+  skills: [healing, nature, perform_brass, perform_dance]
   reaction_trigger: "ally about to take damage from a resolved attack"
-  description: "Spoken as a reaction when an ally is about to take damage. Reduces the damage dealt by 1 per success on the Heal check."
-
-Suggestion:
-  type: spell
-  tier: 2
-  school: enchantment
-  range: Medium
-  target: "1"
-  save:
-    - attribute: wis
-      fail: compelled
-      success: "0"
-  duration: rank*10 minutes
-  skills: [arcana, perform_]
-  properties: [language_dependent]
-  modifiers:
-    - amount: 2
-      type: Circumstance
-      condition: "request is reasonable (DM discretion)"
-      description: "+2 if the suggested course of action sounds reasonable."
-  description: "You influence the actions of the target creature by suggesting a course of activity (limited to a sentence or two). The suggestion must be worded in such a manner as to make the activity sound reasonable. Asking the creature to do some obviously harmful act automatically negates the effect of the spell. The suggested course of activity can continue for the entire duration. If the suggested activity can be completed in a shorter time, the spell ends when the subject finishes what it was asked to do. You can instead specify conditions that will trigger a special activity during the duration. If the condition is not met before the spell duration expires, the activity is not performed."
+  # Prevents damage, so it causes no magic toxicity.
+  effect_hash:
+    prevented_per_success: [1, 2, 3, 4, 5, 6]
+    prevention_cap: [4, 8, 16, 0, 0, 0]
+  variant_overrides:
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 1 damage to the ally, up to 4. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 2 damage to the ally, up to 8. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 3 damage to the ally, up to 16. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to the ally. Any prevention beyond the damage is lost." }
+    - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 5 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
+    - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 6 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
+  description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
 
 Blind:
   type: spell
@@ -991,15 +1661,30 @@ Blindspot:
 
 Darkness:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [null, Deep, Greater, Pitch, Dread, Utter]
   school: resonance
-  range: Medium
-  area:
-    shape: circle
-    size: 4
-  duration: "rank minutes"
+  range: Close
+  target: "1"
+  duration: rank hours
+  skills: [arcana, perform_]
   resolution: dm
-  description: "A 20-foot-radius area centered on a point within range is shrouded in magical gloom, lowering the light level there by two steps for the duration. The darkened area is placed on the map as an area shape."
+  effect_hash:
+    radius: [20, 30, 60, 60, 120, 240]
+  variant_overrides:
+    - range: Touch
+      duration: rank*10 minutes
+      description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
+    - description: "A point within range lowers the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical light it touches."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius. It ends magical light of a lower Tier that it touches."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 4 emotional damage at the start of each of its turns."
+    - save:
+        - attribute: wis
+          fail: blind
+          success: "0"
+      description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 emotional damage at the start of each of its turns. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
+  description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
 
 Magic Weapon:
   type: spell
@@ -1023,6 +1708,7 @@ Blur:
   type: spell
   tier: 2
   school: resonance
+  skills: [arcana, perform_sing, perform_dance]
   range: Touch
   target: "1"
   requires_willing: true
@@ -1033,52 +1719,19 @@ Blur:
 
 # --- Death domain ---
 
-Cause Fear:
+Murderous Command:
   type: spell
-  tier: 1
+  tier: 0
   school: enchantment
   range: Close
   target: "1"
   save:
     - attribute: wis
-      fail: frightened
-      fumble: panicked
-      success: shaken
-  duration: rank turns
-  description: "Strike a single target within range with supernatural dread. On a failed Wisdom save the target gains the frightened condition; on a fumbled save it is panicked instead; on a successful save it is merely shaken. The condition lasts 1 round per rank."
-
-Doom:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Medium
-  area:
-    shape: circle
-    size: 6
-  duration: rank turns
-  skills: [arcana, perform_]
-  effects:
-    - shaken
-  description: "A pall of doom settles over a 30-foot-radius circle within range. Every creature in the area is afflicted with the shaken effect — a -1 Morale penalty on all checks — for the duration (1 round per rank)."
-
-Murderous Command:
-  type: spell
-  inherits_from: Command
-  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally. Identical to Command in every other respect."
-
-Death Knell:
-  type: spell
-  tier: 1
-  school: pneumancy
-  range: Touch
-  target: "1"
-  skills: [restricted]
-  save:
-    - attribute: cha
-      fail: "max_hit_points*2 major damage"
+      fail: compelled
       success: "0"
-  duration: instant
-  description: "Restricted necromancy. Touch a helpless creature; it must make a Charisma save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage."
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally on its next turn. Its narrow purpose needs no shared language."
 
 Call of Kali Ma:
   type: spell
@@ -1102,20 +1755,6 @@ Call of Kali Ma:
 
 # --- Greed domain ---
 
-Beguiling Gift:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: compelled
-      success: "0"
-  duration: 1 turn
-  skills: [arcana, perform_]
-  description: "Offer the target an object. On a failed Wisdom save the target is compelled to take the offered object and use it. Lasts 1 round."
-
 Spark Shower:
   type: spell
   tier: [0, 1]
@@ -1138,10 +1777,10 @@ Spark Shower:
 
 Scry:
   type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Petty, Lesser, Basic, Improved]
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Basic, Improved, Advanced, Superior]
   school: augury
-  target: [self, self, "1", "1"]
+  target: [self, self, "1", "1", "1", "1"]
   duration: rank minutes
   resolution: dm
   area: { shape: circle, size: "rank", anchor: point }
@@ -1164,6 +1803,20 @@ Scry:
           fail: "0"
           success: "0"
       description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a Charisma save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+    - range: "5280*rank"
+      save:
+        - attribute: cha
+          save_target: target
+          fail: "0"
+          success: "0"
+      description: "As Improved Scry, within rank miles. A scry on a creature follows it as it moves, and you can speak through the scry."
+    - range: null
+      save:
+        - attribute: cha
+          save_target: target
+          fail: "0"
+          success: "0"
+      description: "As Advanced Scry, anywhere on the same plane, and you can cast spells through the scry as though you stood at the scried location."
 
 Detect Traps:
   type: spell

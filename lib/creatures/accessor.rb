@@ -10,6 +10,8 @@ module Creatures
   # Read-only accessor over a single Creature Record. Reads fresh
   # from the underlying record each call (no snapshotting).
   class Accessor
+    TIER_PREFIXES = %w[Trivial Lesser Standard Improved Advanced Superior].freeze
+
     SPELLCASTING_ABILITIES = %w[
       bardic_spellcasting arcane_spellcasting druidic_spellcasting
       domain
@@ -190,6 +192,13 @@ module Creatures
         end
 
         Array(cls['granted_spells']).each { |name| push.call(name, "class:#{key}") }
+
+        # A series the Class lets the Creature pick (cleric: Bless / Bane /
+        # Ward / Harm), granted at every Tier.
+        picked = entry[:choices]['spell_choice'].to_s
+        if Array(cls['spell_choice']).include?(picked)
+          TIER_PREFIXES.each { |pre| push.call("#{pre} #{picked}", "class:#{key}") }
+        end
 
         deity = entry[:choices]['deity']
         chosen_domains = Array(entry[:choices]['domains'])

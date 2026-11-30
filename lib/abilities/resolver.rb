@@ -70,6 +70,12 @@ module Abilities
         { kind: :turns, turns: m[1].to_i }
       elsif (m = at.match(/\A(\d+)\s+minutes?\z/))
         { kind: :real_time, minutes: m[1].to_i }
+      elsif (m = at.match(/\A(\d+)d(\d+)\s+(turns?|minutes?)\z/))
+        # Random casting time (spirits arrive on their own schedule): the DM
+        # rolls it; the maximum stands in wherever a fixed length is needed.
+        most = m[1].to_i * m[2].to_i
+        dice = "#{m[1]}d#{m[2]}"
+        m[3].start_with?('turn') ? { kind: :turns, turns: most, dice: dice } : { kind: :real_time, minutes: most, dice: dice }
       else
         raise ArgumentError, "unknown activation_time #{at.inspect}"
       end
@@ -241,6 +247,14 @@ module Abilities
         overrides[axis_index].each do |k, v|
           v.nil? ? a.delete(k) : a[k] = v
         end
+      end
+
+      # Text shared by every Tier is written once on the spell and wrapped
+      # around each Tier's own description.
+      start_text = a.delete('description_start')
+      end_text = a.delete('description_end')
+      if start_text || end_text
+        a['description'] = [start_text, a['description'], end_text].compact.map(&:to_s).reject(&:empty?).join(' ')
       end
 
       prefix = a.delete('prefix')

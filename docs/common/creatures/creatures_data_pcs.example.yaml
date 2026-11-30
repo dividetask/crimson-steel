@@ -61,18 +61,18 @@ characters:
           choices:
             spellcasting:
               - repair
-              - charm_person
-              - healing_word
-              - suggestion
+              - lesser_charm
+              - lesser_healing_word
+              - standard_charm
               - detect_magic
-              - friends
-              - create_illusionary_sound
+              - trivial_charm
+              - faint_illusion
               - sift
-              - vacuous_vessel
-              - vicious_mockery
-              - biting_words
-              - ears_of_the_city
-              - create_illusionary_image
+              - faint_dimensional_painting
+              - snide_mockery
+              - cutting_mockery
+              - modest_hearsay
+              - lesser_illusion
               - timely_inspiration
           skills:
             - perform_dance
@@ -105,15 +105,15 @@ characters:
               - hold_person
               - summon_mount
               - benign_transposition
-              - create_illusionary_image
-              - disguise_self
+              - lesser_illusion
+              - lesser_disguise
               - sift
               - message
               - silent_portal
               - mage_hand
               - hideous_laughter
               - illusion_of_calm
-              - auditory_hallucination
+              - lesser_phantasm
               - obscuring_mist
               - grease
               - expeditious_retreat
@@ -122,9 +122,9 @@ characters:
               - web
               - create_pit
               - blur
-              - lesser_shield
-              - standard_shield
-              - greater_shield
+              - trivial_arcane_shield
+              - lesser_arcane_shield
+              - standard_arcane_shield
           skills:
             - arcana
             - perception
@@ -155,20 +155,21 @@ characters:
           choices:
             deity: Karthak
             domains: [War, Strength, Fire]
+            spell_choice: Ward
             spellcasting:
               - heal_petty_wounds
               - sacred_flame
               - magic_vestments
               - heal_lesser_wounds
-              - healing_word
-              - command
+              - lesser_healing_word
+              - lesser_command
               - lesser_ward
-              - divine_favor
-              - shield_of_faith
+              - lesser_divine_favor
+              - lesser_spiritual_shield
               - magic_weapon
-              - spiritual_weapon
+              - lesser_spiritual_weapon
               - hold_person
-              - silence
+              - standard_silence
               - blind
               - heal_simple_wounds
               - standard_ward

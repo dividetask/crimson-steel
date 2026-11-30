@@ -100,7 +100,6 @@ Properties:
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
-  universal: "Available to every school."
   pneumancy: "Soul magic. Healing, necromancy, and spirit binding."
   resonance: "Creation magic. Illusions, warding, and evocation."
   enchantment: "Mind-affecting magic."
@@ -158,4 +157,7 @@ Bonus Types List:
   Inherent: "A creature's natural advantage from its own Tier."
   Ascendancy: "The amplified advantage or disadvantage from an Inherent imbalance on an opposed check — fighting above or below your own Tier."
   Racial: "A creature's racial advantages or disadvantages."
-  Luck: "A twist of fortune — good or bad luck."
+  # Luck and Providence never shift the Target Number: Luck allows or
+  # forces rerolls, Providence allows or forces nudges.
+  Luck: "A twist of fortune — good or bad luck. Allows or forces rerolls."
+  Providence: "Fate, foresight or spirits intervening. Allows or forces nudges."

@@ -72,7 +72,7 @@ RSpec.describe 'Encounter — Item cast contract' do
     expect(healed[:healed][:minor]).to eq(30) # the entered 30, not the spell's default 4
   end
 
-  it 'reduces the target bleeding by the resolved channel amount (spell_tier*2*successes)' do
+  it 'reduces the target bleeding by the resolved channel amount ((Tier + 1) x successes)' do
     inst = Conditions::Instance.new(
       state: Conditions::State.new(afflictions: { 'bleeding' => { potency: 5, inflicting_tier: 2 } })
     )

@@ -165,9 +165,16 @@ Classes:
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
     granted_spells:
-      - Heal
-      - Ward
-      - Standard Surgery
+      - Sacred Flame
+      - Trivial Spiritual Shield
+      - Lesser Spiritual Shield
+      - Standard Spiritual Shield
+      - Improved Spiritual Shield
+      - Advanced Spiritual Shield
+      - Superior Spiritual Shield
+    # The cleric picks one of these series (choices.spell_choice); every
+    # Tier of it is granted. Bless, Hex and Harm are drafts.
+    spell_choice: [Bless, Hex, Ward, Harm]
     spell_selection:
       mode: domain
     aligned_proficiencies:

@@ -26,6 +26,19 @@ module Proficiencies
     @config ||= YAML.safe_load_file(CONFIG_PATH) || {}
   end
 
+  # Display name for a skill key: a Set Skill instance (`perform_dance`) reads
+  # "Perform (Dance)", or its kind's `label` from skills.yaml when it has one
+  # ("Perform (Brass/Drone)"); a plain key Title-Cases.
+  def pretty_name(key)
+    k = key.to_s
+    family, *rest = k.split('_')
+    set = skills["#{family}_"] if family && rest.any?
+    return k.split('_').map(&:capitalize).join(' ') unless set
+    suffix = rest.join('_')
+    label = set.dig('kinds', suffix, 'label') || rest.map(&:capitalize).join(' ')
+    "#{family.capitalize} (#{label})"
+  end
+
   # Look up a Skill catalog entry by key. Applies Prefix Match: an
   # exact key wins, otherwise the longest Set Skill key (ending `_`)
   # that prefixes the queried key. Returns nil when nothing matches.
