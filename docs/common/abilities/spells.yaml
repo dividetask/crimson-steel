@@ -639,7 +639,7 @@ Detect Magic:
   range: Self
   target: self
   duration: rank minutes
-  skills: [perform_, arcana]
+  skills: [perform_, arcana, appraisal]
   variant_overrides:
     - { description: "Detects magical auras within range, but only after 1 minute of focused concentration on the area. Also reveals any Provenance Mark on an item the caster is holding." }
     - { description: "Reveals stationary magical auras instantly. Auras attached to moving creatures or objects remain hidden." }
@@ -1870,7 +1870,7 @@ Sunder Enchantment:
   range: Touch
   target: object
   duration: instant
-  description: "Unravels the enchantment of one magic item of this spell's Tier or lower that the caster has held for the whole casting. The item becomes mundane, and the freed magic condenses into Essence Shards of the item's Tier. Works on Oathbound and dormant items, but not on an item a living bearer is holding. A Semi-Sentient item that does not trust the caster resists: the spell fails and its Mana is spent."
+  description: "Unravels the enchantment of one magic item of this spell's Tier or lower that the caster has held for the whole casting. The item becomes mundane, and the freed magic condenses into Essence Shards of the item's Tier. Works on Oathbound and dormant items, and on the remnants of a magic item destroyed recently, while its essence still lingers — but not on an item a living bearer is holding. A Semi-Sentient item that does not trust the caster resists: the spell fails and its Mana is spent."
 
 Condense Essence:
   type: spell
@@ -1892,5 +1892,5 @@ Reap Essence:
   range: Touch
   target: "1"
   duration: instant
-  properties: [restricted]
-  description: "A forbidden rite. The caster binds a sentient creature of this spell's Tier or lower, which must stay restrained or helpless for the whole rite, then slays it. Its essence condenses into Essence Shards of its Tier. Cannot be cast in the middle of a fight. Shards made this way carry a reaped taint that Detect Magic Signatures or higher reveals."
+  skills: [restricted]
+  description: "A forbidden rite. The caster binds a sentient creature of this spell's Tier or lower, which must stay restrained or helpless for the whole rite, then slays it. Its essence condenses into Essence Shards of its Tier. At Tier 2 and higher the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. Cannot be cast in the middle of a fight. Casting it stains the caster's aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."

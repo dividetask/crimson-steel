@@ -112,6 +112,14 @@ Salvage Ratio: 0.1
 # Reap Essence works only on a Creature with at least this Intelligence.
 Reaping Minimum Intelligence: 6
 
+# Reap Essence of this Tier or higher also works on a recent corpse.
+Reaping Corpse Minimum Tier: 2
+
+# Minutes a dead Creature's or destroyed magic item's essence lingers:
+# how long Reap Essence (corpse) and Sunder Enchantment (remnant) stay
+# possible after the death or destruction.
+Lingering Essence Window: 60
+
 # Turns a Charge Tattoo's effect lasts once activated.
 Charge Tattoo Duration: 10
 

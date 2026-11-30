@@ -479,6 +479,20 @@ Unless stated otherwise: Max Secondary Properties 1, Death Shatter Range 30, Dea
 
 **Non-sentient victim is rejected.** Victim Intelligence 5 → the spell fails; no shards.
 
+Remnant and corpse tests use Reaping Corpse Minimum Tier 2 and Lingering Essence Window 60.
+
+**A destroyed magic item becomes a remnant.** A `+1 Flaming Long sword` destroyed at 14:00 stays in the Inventory with `remnant_at: 14:00`.
+
+**Remnant within the window sunders normally.** Sundering it at 14:45 yields 7 Tier 1 shards and removes the remnant.
+
+**Remnant past the window cannot be sundered.** At 15:01 the spell fails; the next *Cleanup* removes the remnant.
+
+**Death Shatter leaves no remnant.** A Vengeful item that shatters is removed outright.
+
+**Corpse reaping needs Tier 2.** Reap Essence Tier 1 on a corpse fails. Tier 2 on the corpse of a Tier 2, Intelligence 12 creature dead 30 minutes yields 6 Tier 2 shards.
+
+**Old corpse is rejected.** Tier 2 on a corpse dead 61 minutes fails.
+
 ### Generated Display Name
 
 **Mana-Bound comes first.** `{Long sword, tier: 1, properties: [Elemental(Fire)], mana_upkeep: true}` → `Mana-Bound +1 Flaming Long sword`.

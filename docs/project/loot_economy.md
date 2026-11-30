@@ -39,7 +39,7 @@ code. In order:
 
 1. **Equipment loader and Stack schema** — load `Secondary Properties`; add the
    new Stack fields (`sworn_to`, `oath_holder`, `mana_upkeep`,
-   `upkeep_paid_day`, `provenance`, `trusted_by`, `charges_used`) and the
+   `upkeep_paid_day`, `provenance`, `trusted_by`, `charges_used`, `remnant_at`) and the
    identity rules for `mana_upkeep` and `provenance`.
 2. **Property limit** — enforce one primary + Max Secondary Properties on
    *Add Item* and every Property edit.
@@ -58,7 +58,8 @@ code. In order:
 9. **Provenance** — the store refuses to buy marked items; DM control to set
    or clear `provenance`; show the mark to the DM and to Detect Magic.
 10. **Essence Shards** — Sunder Enchantment and Reap Essence yields;
-    `restricted` spell property in the Abilities loader.
+    remnants of destroyed magic items (Combat writes `remnant_at` when it
+    destroys one); corpse targets for Reap Essence Tier 2+.
 11. **Generate Magical Item** — `secondary_weighted` and `mana_upkeep_chance`.
 
 **After the code lands, update the equipment tables:**

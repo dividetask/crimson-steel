@@ -35,6 +35,7 @@ Sibling domains:
 | `provenance` | string or null | null | Free-text name of the rightful owner. Non-null means the item carries a Provenance Mark. Identity field. |
 | `trusted_by` | list of string | `[]` | Semi-Sentient only: Creature IDs the item trusts. Set by the DM. |
 | `charges_used` | integer | 0 | Charge Tattoos only: charges spent so far. |
+| `remnant_at` | timestamp or null | null | Set when a magic Weapon or Armor is destroyed: the Stack is a remnant. See *Essence Shards*. Identity field. |
 
 ### Item Type catalog entry
 
@@ -800,13 +801,17 @@ enchanting. Each has a Tier. You get them three ways:
 - **Sunder Enchantment** breaks a magic item down. The item becomes mundane, and
   you recover shards worth only a small share (*Salvage Ratio*) of its
   enchantment's value.
-  This works even on Oathbound and dormant gear.
+  This works even on Oathbound and dormant gear, and on the remnants of a magic
+  weapon or armor destroyed in the last {{Lingering Essence Window}} minutes —
+  so breaking an enemy's sword in the fight doesn't waste it.
 - **Condense Essence** draws them from the world, but only at a Place of Power
   during its Confluence, over hours of channeling, and it eats reagents worth
   more than the shards.
-- **Reap Essence** tears them out of a slain sentient creature. It is forbidden
-  magic: a crime everywhere, it stains the caster's aura, and its shards carry a
-  taint any good diviner can see.
+- **Reap Essence** tears them out of a slain sentient creature. From Tier
+  {{Reaping Corpse Minimum Tier}} it also works on the corpse of one that died in
+  the last {{Lingering Essence Window}} minutes. It is forbidden magic: a crime
+  everywhere, it stains the caster's aura, and its shards carry a taint any good
+  diviner can see.
 
 @implementation
 Item Type `Essence shard` (catalog `essence_shard: true`, `tier: [1..5]`).
@@ -818,9 +823,18 @@ added as `Essence shard` Tier `T`. The source Stack's Tier becomes 0 and its
 Properties, `mana_upkeep` and `sworn_to` are cleared. `provenance` stays — the
 steel is still stolen.
 
+**Remnants.** When a magic Weapon or Armor Stack is destroyed by anything other
+than Death Shatter or Sunder Enchantment, it is not deleted: it becomes a
+remnant (`remnant_at` set to the Timekeeping time of destruction). A remnant has
+no use and no price except as a *Sunder Enchantment* target, which yields as
+above while `now − remnant_at ≤ Lingering Essence Window` minutes. Sundering a
+remnant removes it. A remnant past the window is removed at the next *Cleanup*.
+
 *Reap Essence* yield: shards of the victim's Tier (minimum 1), quantity
 `floor(victim Intelligence / 2)`. The victim must have Intelligence ≥
-{{Reaping Minimum Intelligence}}. Reaped shards carry `provenance: "reaped"`,
+{{Reaping Minimum Intelligence}}. From spell Tier
+{{Reaping Corpse Minimum Tier}}, the target may instead be a corpse whose death was within Lingering
+Essence Window minutes; the yield is the same. Reaped shards carry `provenance: "reaped"`,
 which makes them Stack-distinct from clean shards and unsellable to honest
 Shops.
 

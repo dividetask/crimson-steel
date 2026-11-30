@@ -47068,5 +47068,623 @@
     "character_id": null,
     "last_seen": "2026-11-30T22:16:58+00:00",
     "user_agent": null
+  },
+  {
+    "device_id": "85441ea5-43bc-4e80-8471-e4fff2fafb9a",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "756a650e-ac2c-4f1e-9f33-59c2993be9a2",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "628780c5-cb8d-4fc9-90d6-998a2f7a363a",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "f14216ed-693f-47b5-b785-3ada580d979e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e5d809e5-571c-4a9f-96e3-38d192cd93f0",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "a90a578e-5133-4720-b04a-2c49ec89d641",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "4b1d4467-1741-4681-ae13-4351f0603684",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "bead1926-1b6c-459a-8f10-42ea4a5aa3cf",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "7195a3bd-2b41-4366-a21c-57c406027fcd",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "89c55889-ade4-4409-ac87-d430338899af",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:23+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "4ad53a46-0d4c-410a-b912-2673fbe9c689",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:24+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "33caa81c-0a9f-4db0-9a51-c626ad3fcaa5",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:24+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "db094fdb-896a-4c0f-86f5-2d87dee85622",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:24+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "7c8b02aa-9f9a-4009-80f0-817cd12e50b5",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "2db8f2a8-245a-46d7-a3f8-b4c15a859762",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "5afcaeb2-6617-4370-b3ea-28dfbe85918b",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "9a50eb1d-9dd9-47e1-bb8c-df46577e4b0c",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e4903528-239e-4d58-a10c-52762523ad9b",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "6c134938-cacf-4db9-8b20-5e6dbac8cb4a",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "331b01fb-7178-41a4-826d-ccc3830efb66",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "3ca80a7c-97ab-4897-80b7-196631a16838",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "5b0a726b-2d57-405e-8b47-c5fd7f728964",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "22a1d07b-1bdf-46bd-8215-44b809b5a381",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "dd27b711-3383-4c82-9630-2060b1c730a2",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:25+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "8da42d11-5e6d-4962-84bc-a3c7401eb27d",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "a2f116df-3246-474d-acf3-77c9c9d95ca9",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "2550fabd-96e4-4024-aa78-fef038417d0d",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "c4464bca-e2a0-417e-8647-4b60d2001220",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "c74ebd02-8208-48b3-9841-447fa08acdc3",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "51606880-15bb-4d36-a053-b216c55119e8",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "5805e0bb-4cbd-4566-a3ff-048565d818f0",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "a904d996-0cad-4efc-8ab6-cfea21edd87e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "56dce9a6-d200-45e1-a81a-43703dabe400",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "14507709-edbf-4625-9a75-4e7c80b8d294",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "5d69d503-e78e-48e6-a4e6-c84645278b1b",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "5d7cccdc-41f0-4ce3-840e-0522bb0c6854",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "bd75fb0f-9461-49c9-8565-9ea1021b89a2",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "fc2b18db-bb00-4af5-8d76-3bf4fda1156e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "676653c3-b8ef-41ba-8bbf-ba0ef255ec00",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "9fac3ad4-dc06-4a36-b110-f60d7ebb4a8e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:26+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "2e118acc-b6b3-443c-98f0-0f4379c082ad",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "dd62ea1c-b682-4529-ad3c-49644a9fdbc1",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "fbadc095-383c-473e-bb6a-94a0e8ff4a1d",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "34cbd40a-899a-466e-97b9-e23ca172ce67",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "83af4625-9c08-45ec-b760-8e36fc5249e5",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "b46b8fc5-71cb-42e1-bc27-82496533c6a3",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "39cf602d-365b-42b1-9952-9aba84ee76fa",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:27+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "2563bd7d-0d2a-47ac-b0e0-037c40beb849",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "11b933f4-d048-42d3-a13f-ac149dd1e0ac",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "9cdc9300-e674-4307-86ba-c48f811732f9",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "ca4ee1a6-9557-4fd9-9b3b-5bfa1e084cff",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e067cac0-fb0a-48b7-8f66-3ed63b1c490b",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "f755012e-b492-414a-871d-62179a6d272e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "895832a5-7e0e-4e4f-bbbf-8b7498f3b596",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "af4dbbe4-e3e6-4baa-84d1-40f9904b1317",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "66ff693e-5808-4a67-9a3d-b1cce4cb9a34",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e6cd15d3-da89-468c-aae8-4ce0261bd469",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "38ede232-ec25-4780-818e-0fea254f6437",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e59e5b83-10f2-40f7-ad18-f29919feb283",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "0d017add-f528-463e-9a94-849a9feae7ea",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "f8f6dee1-2453-4aab-8e6c-b534bd6318e6",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "d27d4aa0-df07-44a3-ac25-6d21a55e73b4",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "6254ec9d-b079-4de7-ad97-652b773a8395",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "408d4d8e-5584-4c31-abab-141cbe35daa8",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "4d86a13e-dee9-41ab-aac9-fdbc1d50c849",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:42+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "f856141a-c8fe-4a90-8ab6-6df19c4a29bd",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "207c240d-8453-465c-ba88-b816dd9ea681",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e3b33948-ee97-4ca3-b63c-76e25f88ebc9",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "29364d0f-f234-4634-a9a6-4d700fcc26a8",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e02a10f6-74e2-4705-8596-7f9d8ca4eafb",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "b1286a19-9e8f-4049-aa8f-79609be1bf0d",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "4efff69d-222b-48ad-8641-6c144f9c8986",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "70f22bb3-562e-42e1-bd59-48fb43aecc96",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "f551ee3b-825d-445b-bd81-ad60fb1c994e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "f6564d90-f4c0-463d-9a52-e78165488ca5",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "c1abe61c-2b88-4ccf-a260-b748fe9d4782",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "38176b80-00cf-41c5-b3f5-b6f7c5b75646",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "31ed350a-80e2-4f78-a040-2daf60b96512",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "dc528d0c-96fc-4a87-8b11-4b95c6e65781",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "b9980420-2671-4e73-b98c-5a57cc0c2b13",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "89ad7864-8d82-41d5-bcab-1281a866b388",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "8b2283b6-9982-4b11-b537-f0972518a95a",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "14bea8dc-4391-48d7-9c63-24faa6d4a3ee",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "ebb8f19a-3933-4a50-9cc0-d3c23ce2f5d1",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "4def4899-2c55-465d-8277-acc2f7660b90",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "ec99ae08-bb4e-44bf-ad2f-9f9dc76c2b7a",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "3467ccd1-fbc2-46bc-ac37-5f2c2215fc49",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "6d8b1083-4afc-4795-823d-84d7b15534ed",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "12c453bb-bd78-4d19-853b-369fd54c59b7",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:43+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "4069f41c-351e-42a7-a763-c2e3b4cd98c3",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "94ca16cb-3106-4e71-a638-cf6237ecdd26",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "9160e80d-6d8c-4f50-a41f-aa7dab5f158b",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "e4bd7729-9eaf-4d91-a35a-6f6dc794cdf9",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "09fb4364-07f6-49b7-a2f8-22f0ad5dc4e5",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "b2cd5f9b-7038-4296-9e4e-10aa03de1050",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "10a8b805-79d7-4bf6-9f51-54099b0f6bdc",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:44+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "6d0c127a-7b5c-4c7c-a6a5-6492dde18058",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "28eabf1e-5f67-42b2-af0b-95ab91820adf",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "22d72364-a883-4529-8e29-89096588672e",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "2222d014-1c6c-43f0-a7cc-0ca0a914fc79",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "eb079e96-8f5f-4bab-aff9-11476635e146",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "38d88fdb-cbd9-4709-9d5a-86cfc115d115",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
+  },
+  {
+    "device_id": "84c0294e-b19f-4b3a-9a11-0604dc24c2cc",
+    "character_id": null,
+    "last_seen": "2026-11-30T22:27:54+00:00",
+    "user_agent": null
   }
 ]

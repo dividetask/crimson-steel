@@ -209,6 +209,10 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 
 **Essence Shard**: A Tiered crafting component made of condensed magic. Made by Sunder Enchantment, Condense Essence, or the restricted Reap Essence.
 
+**Lingering Essence Window**: How long after a death or a magic item's destruction its essence can still be drawn out: Reap Essence on a corpse, Sunder Enchantment on a remnant. *(configurable)*
+
+**Remnant**: What is left of a destroyed magic Weapon or Armor. Useless except as a Sunder Enchantment target within the Lingering Essence Window.
+
 **Salvage Ratio**: The share of an enchantment's value recovered as Essence Shards when it is sundered. *(configurable)*
 
 **Restricted Spell**: A spell whose casting is a crime and stains the caster's aura.
