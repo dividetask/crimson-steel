@@ -87,6 +87,11 @@ module DataMigrations
     # its contents).
     '2026-11-30-vacuous-vessel-into-dimensional-space' => lambda do
       DataMigrations.rename_known_spells!({ 'vacuous_vessel' => 'faint_dimensional_painting' })
+    end,
+
+    # Auditory Hallucination became the Phantasm series.
+    '2026-11-30-phantasm-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'auditory_hallucination' => 'lesser_phantasm' })
     end
   }.freeze
 

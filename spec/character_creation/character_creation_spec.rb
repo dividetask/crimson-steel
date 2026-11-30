@@ -166,11 +166,11 @@ RSpec.describe CharacterCreation, type: :model do
         'name' => 'Lyric', 'race' => 'human', 'class' => 'bard',
         'attributes' => { 'str' => 8, 'dex' => 14, 'con' => 12, 'int' => 12, 'wis' => 10, 'cha' => 16 },
         'skills' => %w[persuasion deception],
-        'spells' => ['Create Illusion', 'Detect Magic', 'Disguise Self', 'Friends',
-                     'Auditory Hallucination', 'Beguiling Gift']
+        'spells' => ['Faint Illusion', 'Detect Magic', 'Disguise Self', 'Trivial Charm',
+                     'Lesser Phantasm', 'Lesser Charm']
       )
       names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Create Illusion', 'Friends', 'Auditory Hallucination', 'Beguiling Gift')
+      expect(names).to include('Faint Illusion', 'Trivial Charm', 'Lesser Phantasm', 'Lesser Charm')
     end
 
     it 'records a deity / domains for the Cleric domain flow' do
