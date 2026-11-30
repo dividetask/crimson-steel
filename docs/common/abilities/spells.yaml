@@ -728,7 +728,7 @@ Magic Vestments:
   prefix: [Fleeting, Temporary, null, Extended, Enduring, Everlasting]
   school: resonance
   range: Close
-  target: "1"
+  target: "2"
   duration: rank minutes
   items: [oil]
   modifiers:
@@ -742,19 +742,22 @@ Magic Vestments:
       modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
       description: "Your armor or clothing becomes +1 armor."
     - range: Touch
+      target: "1"
       modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
       description: "The armor or clothing of one touched creature becomes +1 armor."
-    - description: "The armor or clothing of one creature within range becomes +2 armor."
-    - duration: 1 hour
+    - description: "The armor or clothing of up to 2 creatures within range becomes +2 armor."
+    - target: "4"
+      duration: 1 hour
       modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
-      description: "The armor or clothing of one creature within range becomes +3 armor."
-    - duration: 24 hours
+      description: "The armor or clothing of up to 4 creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - target: "20"
+      duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
-      description: "The armor or clothing of one creature within range becomes +4 armor."
-    - duration: 24 hours
-      target: "20"
+      description: "The armor or clothing of every ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - target: "20"
+      duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
-      description: "Either one set of armor or clothing within range permanently becomes +5 armor, or the armor or clothing of every ally within range does for 24 hours."
+      description: "The armor or clothing of every ally within range becomes +5 armor for the duration, or one set of armor or clothing within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
 Recharge:
