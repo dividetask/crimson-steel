@@ -133,7 +133,14 @@ Domains:
   Hearth: {}
   Hope: {}
   Humility: {}
-  Knowledge: {}
+  Knowledge:
+    spells:
+      - Faint Dimensional Painting
+      - Lesser Dimensional Painting
+      - Standard Dimensional Bag
+      - Greater Dimensional Pocket
+      - Dire Dimensional Tattoo
+      - Legendary Dimensional Tattoo
   Life: {}
   Light: {}
   Madness: {}
@@ -143,7 +150,14 @@ Domains:
   Plague: {}
   Protection: {}
   Ruin: {}
-  Secrets: {}
+  Secrets:
+    spells:
+      - Faint Dimensional Painting
+      - Lesser Dimensional Painting
+      - Standard Dimensional Bag
+      - Greater Dimensional Pocket
+      - Dire Dimensional Tattoo
+      - Legendary Dimensional Tattoo
   Strength:
     channel_divinity: Strength Devotion
   Tempest: {}
