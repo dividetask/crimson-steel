@@ -724,24 +724,38 @@ Resistance:
 
 Magic Vestments:
   type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Fleeting, Temporary, null, Extended]
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Fleeting, Temporary, null, Extended, Enduring, Everlasting]
   school: resonance
-  activation_time: bonus
   range: Close
   target: "1"
-  duration: 1 turn
+  duration: rank minutes
   items: [oil]
   modifiers:
     - target: damage_reduction
       type: Guidance
-      add: 3
+      add: 2
   variant_overrides:
-    - null
-    - { duration: rank turns }
-    - { duration: rank minutes }
-    - { duration: rank hours }
-  description: "Grants the target a +3 damage reduction for the duration."
+    - range: Self
+      target: self
+      duration: rank turns
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
+      description: "Your armor or clothing becomes +1 armor."
+    - range: Touch
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
+      description: "The armor or clothing of one touched creature becomes +1 armor."
+    - description: "The armor or clothing of one creature within range becomes +2 armor."
+    - duration: 1 hour
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
+      description: "The armor or clothing of one creature within range becomes +3 armor."
+    - duration: 24 hours
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
+      description: "The armor or clothing of one creature within range becomes +4 armor."
+    - duration: 24 hours
+      target: "20"
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
+      description: "Either one set of armor or clothing within range permanently becomes +5 armor, or the armor or clothing of every ally within range does for 24 hours."
+  description: "Armor or clothing becomes +X armor."
 
 Recharge:
   type: spell
@@ -1080,11 +1094,11 @@ Silence:
     - range: Long
       area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank hours"
-      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No spell can be cast inside it, and no magic functions inside it."
+      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it."
     - range: Long
       area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank hours"
-      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No spell can be cast inside it, and no magic functions inside it. You choose which creatures inside are affected."
+      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it. You choose which creatures inside are affected."
   description: "Complete silence fills an area centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
 
 Surgery:
