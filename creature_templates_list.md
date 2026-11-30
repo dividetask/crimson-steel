@@ -4,20 +4,20 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 
 ## General Tier 0 (Red) (19)
 
-- Bandit [Tier 0]
+- Bandit [Tier 0] - **Equip:** `bandit_loadout`
 - Common Orc [Tier 0] - **Equip:** `common_orc_loadout`
-- Cult Fanatic [Tier 0]
-- Cultist [Tier 0]
+- Cult Fanatic [Tier 0] - **Equip:** `cultist_loadout`
+- Cultist [Tier 0] - **Equip:** `cultist_loadout`
 - Giant Rat [Tier 0]
 - Gnoll [Tier 0] - **Equip:** `gnoll_loadout`
 - Goblin [Tier 0] - **Equip:** `common_goblin_loadout`
-- Goblin Archer [Tier 0]
-- Goblin Shaman [Tier 0]
+- Goblin Archer [Tier 0] - **Equip:** `goblin_archer_loadout`
+- Goblin Shaman [Tier 0] - **Equip:** `goblin_shaman_loadout`
 - Hyena [Tier 0]
-- Kobold [Tier 0]
-- Kobold Slinger [Tier 0]
+- Kobold [Tier 0] - **Equip:** `kobold_loadout`
+- Kobold Slinger [Tier 0] - **Equip:** `kobold_slinger_loadout`
 - Medium Spider [Tier 0]
-- Pirate [Tier 0]
+- Pirate [Tier 0] - **Equip:** `pirate_loadout`
 - Skeleton [Tier 0]
 - Town Guard [Tier 0] - **Equip:** `town_guard_equipment`
 - Wild Boar [Tier 0]
@@ -26,7 +26,7 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 
 ## General Tier 1 (Orange) (19)
 
-- Bandit Captain [Tier 1]
+- Bandit Captain [Tier 1] - **Equip:** `bandit_captain_loadout`
 - Black Bear [Tier 1]
 - Carnivorous Ape [Tier 1]
 - Dire Wolf [Tier 1]
@@ -36,59 +36,58 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Gnoll Pack Lord [Tier 1] - **Equip:** `gnoll_pack_lord_loadout`
 - Hobgoblin Captain [Tier 1] - **Equip:** `soldier_loadout`
 - Hobgoblin Soldier [Tier 1] - **Equip:** `soldier_loadout`
-- Kobold Trapmaster [Tier 1]
+- Kobold Trapmaster [Tier 1] - **Equip:** `kobold_trapmaster_loadout`
 - Mountain Raider [Tier 1] - **Equip:** `mountain_raider_loadout`
-- Ogre [Tier 1]
-- Ogre Brute [Tier 1]
-- Orc Berserker [Tier 1]
+- Ogre [Tier 1] - **Equip:** `ogre_loadout`
+- Ogre Brute [Tier 1] - **Equip:** `ogre_loadout`
+- Orc Berserker [Tier 1] - **Equip:** `orc_berserker_loadout`
 - Raider Scout [Tier 1] - **Equip:** `raider_scout_loadout`
 - Raider Shaman [Tier 1] - **Equip:** `raider_shaman_loadout`
 - Raider Tracker [Tier 1] - **Equip:** `raider_tracker_loadout`
-- Swamp Druid [Tier 1]
+- Swamp Druid [Tier 1] - **Equip:** `druid_loadout`
 
-## General Tier 2 (Yellow) (15)
+## General Tier 2 (Yellow) (14)
 
 - Ankheg [Tier 2]
-- Doppelganger [Tier 2]
+- Doppelganger [Tier 2] - **Equip:** `doppelganger_loadout`
 - Gnoll Fang [Tier 2] - **Equip:** `gnoll_fang_loadout`
 - Hobgoblin Warlord [Tier 2] - **Equip:** `soldier_loadout`
 - Knight [Tier 2] - **Equip:** `soldier_loadout`
-- Medusa [Tier 2]
-- Ogre Chieftain [Tier 2]
-- Oni [Tier 2]
-- Orc War Chief [Tier 2]
-- Owlbear [Tier 2]
+- Medusa [Tier 2] - **Equip:** `medusa_loadout`
+- Ogre Chieftain [Tier 2] - **Equip:** `ogre_chieftain_loadout`
+- Oni [Tier 2] - **Equip:** `oni_loadout`
+- Orc War Chief [Tier 2] - **Equip:** `orc_war_chief_loadout`
 - Raider Chieftain [Tier 2] - **Equip:** `raider_chieftain_loadout`
-- Rock Troll [Tier 2]
-- Troll [Tier 2]
-- War Priest [Tier 2]
+- Rock Troll [Tier 2] - **Equip:** `troll_loadout`
+- Troll [Tier 2] - **Equip:** `troll_loadout`
+- War Priest [Tier 2] - **Equip:** `priest_loadout`
 - Wight [Tier 2]
 
 ## General Tier 3 (Green) (12)
 
-- Archdruid [Tier 3]
-- Assassin [Tier 3]
+- Archdruid [Tier 3] - **Equip:** `archdruid_loadout`
+- Assassin [Tier 3] - **Equip:** `assassin_loadout`
 - Cloaker [Tier 3]
-- Doppelganger Mastermind [Tier 3]
-- Dread Priest [Tier 3]
+- Doppelganger Mastermind [Tier 3] - **Equip:** `doppelganger_mastermind_loadout`
+- Dread Priest [Tier 3] - **Equip:** `dread_priest_loadout`
 - Grave Knight [Tier 3]
-- Hill Giant [Tier 3]
-- Medusa Matriarch [Tier 3]
-- Oni Warlord [Tier 3]
-- Sidhe Knight [Tier 3]
-- Troll Elder [Tier 3]
+- Hill Giant [Tier 3] - **Equip:** `hill_giant_loadout`
+- Medusa Matriarch [Tier 3] - **Equip:** `medusa_matriarch_loadout`
+- Oni Warlord [Tier 3] - **Equip:** `oni_warlord_loadout`
+- Sidhe Knight [Tier 3] - **Equip:** `sidhe_knight_loadout`
+- Troll Elder [Tier 3] - **Equip:** `troll_elder_loadout`
 - Vampire Spawn [Tier 3]
 
 ## Slave Lord General Mobs (13)
 
-- Half-Orc Soldier [Tier 0]
-- Orc Interpreter [Tier 0]
-- Orc Patrol [Tier 0]
-- Orc Patrol Captain [Tier 0]
-- Slave [Tier 0]
-- Slaver Merchant [Tier 0]
-- Stockade Guard [Tier 0]
-- Temple Acolyte [Tier 0]
+- Half-Orc Soldier [Tier 0] - **Equip:** `half_orc_soldier_loadout`
+- Orc Interpreter [Tier 0] - **Equip:** `orc_interpreter_loadout`
+- Orc Patrol [Tier 0] - **Equip:** `orc_patrol_loadout`
+- Orc Patrol Captain [Tier 0] - **Equip:** `orc_patrol_captain_loadout`
+- Slave [Tier 0] - **Equip:** `slave_loadout`
+- Slaver Merchant [Tier 0] - **Equip:** `slaver_merchant_loadout`
+- Stockade Guard [Tier 0] - **Equip:** `stockade_guard_loadout`
+- Temple Acolyte [Tier 0] - **Equip:** `temple_acolyte_loadout`
 - Orc Handler [Tier 1] - **Equip:** `slaver_loadout`
 - Slaver [Tier 1] - **Equip:** `slaver_loadout`
 - Wardog [Tier 1]
@@ -97,4 +96,4 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 
 ---
 
-78 templates, 20 with an equipment template.
+77 templates, 59 with an equipment template.

@@ -21,6 +21,7 @@ characters:
     advancement:
       classes:
         feral: 8
+    equipment_table: troll_loadout
 
   - id: 501
     name: Rock Troll
@@ -36,6 +37,7 @@ characters:
         warrior:
           level: 7
           skills: [athletics, intimidate, perception]
+    equipment_table: troll_loadout
 
   - id: 502
     name: Ankheg
@@ -66,6 +68,7 @@ characters:
         fighter:
           level: 6
           skills: [athletics, deception, intimidate, perception]
+    equipment_table: oni_loadout
 
   - id: 504
     name: Medusa
@@ -82,6 +85,7 @@ characters:
         rogue:
           level: 6
           skills: [acrobatics, deception, perception, stealth, sense_motive]
+    equipment_table: medusa_loadout
 
   - id: 505
     name: Doppelganger
@@ -98,6 +102,7 @@ characters:
         rogue:
           level: 5
           skills: [deception, disguise, perception, sense_motive, stealth]
+    equipment_table: doppelganger_loadout
 
   - id: 506
     name: Hobgoblin Warlord
@@ -131,6 +136,7 @@ characters:
         barbarian:
           level: 6
           skills: [athletics, intimidate, survival]
+    equipment_table: ogre_chieftain_loadout
 
   - id: 508
     name: Wight
@@ -148,20 +154,6 @@ characters:
           level: 6
           skills: [athletics, intimidate, perception, stealth]
 
-  - id: 509
-    name: Owlbear
-    metadata:
-      creature_token: "/images/icons/Collection/Beasts/Miscellaneous Beasts/owlbear.png"
-    group: enemy
-    tags: [enemy_template, category:general_tier_2_yellow]
-    race: large_beast
-    tier: 2
-    attributes: { str: 14, dex: 11, con: 14, int: 2, wis: 12, cha: 6 }
-    advancement:
-      tier_attribute_advancement: [str, con]
-      classes:
-        feral: 8
-
   - id: 510
     name: War Priest
     metadata:
@@ -177,6 +169,7 @@ characters:
         cleric:
           level: 6
           skills: [healing, invocation, religion, sense_motive]
+    equipment_table: priest_loadout
 
   - id: 511
     name: Knight
@@ -210,6 +203,7 @@ characters:
         fighter:
           level: 6
           skills: [athletics, intimidate, perception, survival]
+    equipment_table: orc_war_chief_loadout
 
   - id: 703
     name: Gnoll Fang

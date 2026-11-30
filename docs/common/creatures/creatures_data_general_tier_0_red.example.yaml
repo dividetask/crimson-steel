@@ -23,6 +23,7 @@ characters:
         rogue:
           level: 1
           skills: [acrobatics, athletics, deception, intimidate, perception, profession_sailor, sense_motive]
+    equipment_table: pirate_loadout
 
   - id: 300
     name: Medium Spider
@@ -76,6 +77,7 @@ characters:
     advancement:
       classes:
         rogue: 1
+    equipment_table: goblin_archer_loadout
 
   - id: 304
     name: Cultist
@@ -89,6 +91,7 @@ characters:
     advancement:
       classes:
         cleric: 1
+    equipment_table: cultist_loadout
 
   - id: 305
     name: Cult Fanatic
@@ -102,6 +105,7 @@ characters:
     advancement:
       classes:
         cleric: 2
+    equipment_table: cultist_loadout
 
   - id: 307
     name: Common Orc
@@ -131,6 +135,7 @@ characters:
         warrior:
           level: 1
           skills: [athletics, perception]
+    equipment_table: kobold_loadout
 
   - id: 311
     name: Kobold Slinger
@@ -146,6 +151,7 @@ characters:
         rogue:
           level: 1
           skills: [acrobatics, perception, stealth]
+    equipment_table: kobold_slinger_loadout
 
   - id: 312
     name: Bandit
@@ -161,6 +167,7 @@ characters:
         rogue:
           level: 1
           skills: [athletics, intimidate, perception, stealth]
+    equipment_table: bandit_loadout
 
   - id: 313
     name: Skeleton
@@ -229,6 +236,7 @@ characters:
     advancement:
       classes:
         cleric: 1
+    equipment_table: goblin_shaman_loadout
 
   - id: 318
     name: Wild Boar

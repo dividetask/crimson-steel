@@ -21,6 +21,7 @@ characters:
     advancement:
       classes:
         fighter: 1
+    equipment_table: orc_patrol_loadout
 
   - id: 102
     name: Orc Patrol Captain
@@ -34,6 +35,7 @@ characters:
     advancement:
       classes:
         fighter: 3
+    equipment_table: orc_patrol_captain_loadout
 
   - id: 104
     name: Slave
@@ -47,6 +49,7 @@ characters:
     advancement:
       classes:
         commoner: 1
+    equipment_table: slave_loadout
 
   - id: 105
     name: Wardog
@@ -73,6 +76,7 @@ characters:
     advancement:
       classes:
         fighter: 2
+    equipment_table: stockade_guard_loadout
 
   - id: 107
     name: Temple Acolyte
@@ -86,6 +90,7 @@ characters:
     advancement:
       classes:
         cleric: 1
+    equipment_table: temple_acolyte_loadout
 
   - id: 108
     name: Half-Orc Veteran
@@ -131,6 +136,7 @@ characters:
     advancement:
       classes:
         rogue: 2
+    equipment_table: slaver_merchant_loadout
 
   - id: 352
     name: Half-Orc Soldier
@@ -144,6 +150,7 @@ characters:
     advancement:
       classes:
         fighter: 1
+    equipment_table: half_orc_soldier_loadout
 
   - id: 353
     name: Orc Interpreter
@@ -157,6 +164,7 @@ characters:
     advancement:
       classes:
         rogue: 1
+    equipment_table: orc_interpreter_loadout
 
   - id: 355
     name: Slaver

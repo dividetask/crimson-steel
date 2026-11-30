@@ -36,6 +36,7 @@ characters:
         warrior:
           level: 2
           skills: [athletics, intimidate]
+    equipment_table: ogre_loadout
 
   - id: 402
     name: Ogre Brute
@@ -51,6 +52,7 @@ characters:
         barbarian:
           level: 3
           skills: [athletics, intimidate, survival]
+    equipment_table: ogre_loadout
 
   - id: 403
     name: Hobgoblin Soldier
@@ -98,6 +100,7 @@ characters:
         rogue:
           level: 4
           skills: [acrobatics, deception, intimidate, perception, stealth]
+    equipment_table: bandit_captain_loadout
 
   - id: 406
     name: Orc Berserker
@@ -113,6 +116,7 @@ characters:
         barbarian:
           level: 3
           skills: [athletics, intimidate, survival]
+    equipment_table: orc_berserker_loadout
 
   - id: 407
     name: Ghoul
@@ -180,6 +184,7 @@ characters:
         rogue:
           level: 4
           skills: [acrobatics, craft_traps, perception, sleight_of_hand, stealth]
+    equipment_table: kobold_trapmaster_loadout
 
   - id: 412
     name: Swamp Druid
@@ -195,6 +200,7 @@ characters:
         druid:
           level: 3
           skills: [animal_handling, healing, nature, perception, survival]
+    equipment_table: druid_loadout
 
   - id: 701
     name: Gnoll Hunter

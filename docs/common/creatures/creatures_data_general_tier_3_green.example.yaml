@@ -37,6 +37,7 @@ characters:
         barbarian:
           level: 10
           skills: [athletics, intimidate, perception, survival]
+    equipment_table: troll_elder_loadout
 
   - id: 602
     name: Oni Warlord
@@ -53,6 +54,7 @@ characters:
         fighter:
           level: 10
           skills: [athletics, deception, intimidate, perception, sense_motive]
+    equipment_table: oni_warlord_loadout
 
   - id: 603
     name: Medusa Matriarch
@@ -69,6 +71,7 @@ characters:
         rogue:
           level: 10
           skills: [acrobatics, deception, intimidate, perception, sense_motive, stealth]
+    equipment_table: medusa_matriarch_loadout
 
   - id: 604
     name: Hill Giant
@@ -85,6 +88,7 @@ characters:
         warrior:
           level: 10
           skills: [athletics, intimidate, perception]
+    equipment_table: hill_giant_loadout
 
   - id: 605
     name: Vampire Spawn
@@ -133,6 +137,7 @@ characters:
         druid:
           level: 10
           skills: [animal_handling, healing, nature, perception, religion, survival]
+    equipment_table: archdruid_loadout
 
   - id: 608
     name: Sidhe Knight
@@ -149,6 +154,7 @@ characters:
         fighter:
           level: 10
           skills: [acrobatics, athletics, nobility, perception, ride]
+    equipment_table: sidhe_knight_loadout
 
   - id: 609
     name: Doppelganger Mastermind
@@ -165,6 +171,7 @@ characters:
         rogue:
           level: 10
           skills: [deception, disguise, investigation, perception, sense_motive, stealth]
+    equipment_table: doppelganger_mastermind_loadout
 
   - id: 610
     name: Assassin
@@ -181,6 +188,7 @@ characters:
         rogue:
           level: 11
           skills: [acrobatics, deception, disguise, perception, sleight_of_hand, stealth]
+    equipment_table: assassin_loadout
 
   - id: 611
     name: Dread Priest
@@ -197,3 +205,4 @@ characters:
         cleric:
           level: 10
           skills: [healing, invocation, religion, restricted_magic, sense_motive]
+    equipment_table: dread_priest_loadout

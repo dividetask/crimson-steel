@@ -47,6 +47,48 @@ option_lists:
             Subdual: 1
             Radiant: 1
 
+  tier_two_magical_melee:
+    - chance: 0.6
+      item:
+        magical:
+          category: melee
+          tier: [2]
+          properties_weighted:
+            Elemental: 3
+            Vicious: 1
+            Radiant: 1
+            none: 2
+    - chance: 0.4
+      item:
+        magical:
+          category: all_body
+          tier: [2]
+          properties_weighted:
+            Fortification: 1
+            Elemental Resistance: 2
+            none: 1
+
+  tier_three_magical_melee:
+    - chance: 0.6
+      item:
+        magical:
+          category: melee
+          tier: [3]
+          properties_weighted:
+            Elemental: 3
+            Vicious: 1
+            Radiant: 1
+            none: 1
+    - chance: 0.4
+      item:
+        magical:
+          category: all_body
+          tier: [3]
+          properties_weighted:
+            Fortification: 1
+            Elemental Resistance: 2
+            none: 1
+
 loot_tables:
 
   goblin_pocket_change:
@@ -589,3 +631,450 @@ loot_tables:
         item: { item: Gold, quantity: "1d4" }
       - chance: 0.4
         item: { item: Rations, name: "Foraged herbs" }
+
+  # --- General Tier 0 (Red) ----------------------------------------------
+
+  bandit_loadout:
+    rolls:
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Leather armor } }
+          - { chance: 0.4, item: { item: Studded leather } }
+      - equipped: true
+        as: melee
+        options:
+          - { chance: 0.4, key: one_handed, item: { item: Short sword } }
+          - { chance: 0.3, key: one_handed, item: { item: Club } }
+          - { chance: 0.3, key: one_handed, item: { item: Hand axe } }
+      - item: { item: Dagger }
+      - as: ranged
+        chance: 0.5
+        options:
+          - { chance: 0.5, key: shortbow, item: { item: Shortbow } }
+          - { chance: 0.5, key: crossbow, item: { item: Crossbow } }
+      - when: { ranged: shortbow }
+        item: { item: Arrow, quantity: "4d4" }
+      - when: { ranged: crossbow }
+        item: { item: Bolt, quantity: "4d4" }
+      - item: { item: Copper, quantity: "3d10" }
+      - chance: 0.4
+        item: { item: Silver, quantity: "2d6" }
+
+  cultist_loadout:
+    rolls:
+      - { equipped: true, item: { item: Robes } }
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Dagger, name: "Ritual dagger" } }
+          - { chance: 0.4, item: { item: Mace } }
+      - item: { item: Trinket, name: "Cult symbol" }
+      - item: { item: Copper, quantity: "2d10" }
+      - chance: 0.2
+        item: { item: Scroll of Command }
+
+  goblin_archer_loadout:
+    rolls:
+      - { equipped: true, item: { item: Leather armor } }
+      - equipped: true
+        as: ranged
+        options:
+          - { chance: 0.6, key: shortbow, item: { item: Shortbow } }
+          - { chance: 0.4, key: hand_crossbow, item: { item: Hand crossbow } }
+      - when: { ranged: shortbow }
+        item: { item: Arrow, quantity: "5d4" }
+      - when: { ranged: hand_crossbow }
+        item: { item: Bolt, quantity: "5d4" }
+      - { equipped: true, item: { item: Dagger } }
+      - item: { item: Copper, quantity: "2d6" }
+
+  goblin_shaman_loadout:
+    rolls:
+      - { equipped: true, item: { item: Robes, name: "Hide-patched robes" } }
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Quarterstaff, name: "Bone-topped staff" } }
+          - { chance: 0.4, item: { item: Club } }
+      - item: { item: Trinket, name: "Rat-skull fetish" }
+      - chance: 0.3
+        item: { item: Potion of Heal, tier: 0 }
+      - item: { item: Copper, quantity: "2d8" }
+
+  kobold_loadout:
+    rolls:
+      - equipped: true
+        options:
+          - { chance: 0.5, item: { item: Spear } }
+          - { chance: 0.5, item: { item: Dagger } }
+      - chance: 0.4
+        equipped: true
+        item: { item: Leather armor }
+      - item: { item: Copper, quantity: "1d10" }
+      - chance: 0.2
+        item: { item: Trinket, name: "Shiny pebble" }
+
+  kobold_slinger_loadout:
+    rolls:
+      - { equipped: true, item: { item: Sling } }
+      - item: { item: Stone, quantity: "5d6" }
+      - { equipped: true, item: { item: Dagger } }
+      - chance: 0.4
+        equipped: true
+        item: { item: Leather armor }
+      - item: { item: Copper, quantity: "1d10" }
+
+  pirate_loadout:
+    rolls:
+      - equipped: true
+        options:
+          - { chance: 0.5, item: { item: Short sword, name: "Cutlass" } }
+          - { chance: 0.3, item: { item: Rapier } }
+          - { chance: 0.2, item: { item: Hand axe, name: "Boarding axe" } }
+      - { equipped: true, item: { item: Leather armor } }
+      - item: { item: Dagger }
+      - as: ranged
+        chance: 0.4
+        options:
+          - { chance: 1.0, key: hand_crossbow, item: { item: Hand crossbow } }
+      - when: { ranged: hand_crossbow }
+        item: { item: Bolt, quantity: "3d4" }
+      - item: { item: Silver, quantity: "2d6" }
+      - chance: 0.3
+        item: { item: Gold, quantity: "1d4" }
+
+  # --- General Tier 1 (Orange) -------------------------------------------
+
+  bandit_captain_loadout:
+    rolls:
+      - { equipped: true, item: { item: Studded leather } }
+      - { equipped: true, item: { item: Rapier } }
+      - { equipped: true, item: { item: Dagger } }
+      - item: { item: Hand crossbow }
+      - item: { item: Bolt, quantity: "4d4" }
+      - item: { item: Gold, quantity: "2d6" }
+      - chance: 0.4
+        item: { item: Potion of Heal, tier: 1 }
+      - chance: 0.15
+        options: tier_one_magical_melee
+
+  kobold_trapmaster_loadout:
+    rolls:
+      - { equipped: true, item: { item: Leather armor } }
+      - { equipped: true, item: { item: Short sword } }
+      - { equipped: true, item: { item: Hand crossbow } }
+      - item: { item: Bolt, quantity: "4d4" }
+      - item: { item: Net, quantity: "1d2" }
+      - item: { item: Alchemist's fire, quantity: "1d2" }
+      - chance: 0.5
+        item: { item: Vial of Common Venom }
+      - item: { item: Silver, quantity: "2d6" }
+
+  ogre_loadout:
+    rolls:
+      - { equipped: true, item: { item: Hide armor } }
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Club, name: "Greatclub" } }
+          - { chance: 0.4, item: { item: Great axe } }
+      - chance: 0.5
+        item: { item: Javelin, quantity: "1d3" }
+      - item: { item: Copper, quantity: "4d10" }
+      - chance: 0.3
+        item: { item: Rations, name: "Haunch of meat" }
+
+  orc_berserker_loadout:
+    rolls:
+      - { equipped: true, item: { item: Hide armor } }
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Great axe } }
+          - { chance: 0.4, item: { item: Battleaxe } }
+      - item: { item: Javelin, quantity: "1d3" }
+      - item: { item: Silver, quantity: "2d6" }
+      - chance: 0.2
+        options: tier_one_magical_melee
+
+  druid_loadout:
+    rolls:
+      - { equipped: true, item: { item: Hide armor } }
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Quarterstaff, name: "Gnarled staff" } }
+          - { chance: 0.4, item: { item: Spear } }
+      - item: { item: Sling }
+      - item: { item: Stone, quantity: "2d6" }
+      - item: { item: Trinket, name: "Pouch of dried herbs" }
+      - chance: 0.4
+        item: { item: Potion of Heal, tier: 1 }
+      - chance: 0.3
+        item: { item: Scroll of Entangle }
+      - item: { item: Silver, quantity: "2d6" }
+
+  # --- General Tier 2 (Yellow) -------------------------------------------
+
+  doppelganger_loadout:
+    rolls:
+      - { equipped: true, item: { item: Leather armor } }
+      - equipped: true
+        options:
+          - { chance: 0.5, item: { item: Short sword } }
+          - { chance: 0.5, item: { item: Rapier } }
+      - item: { item: Dagger, quantity: 2 }
+      - item: { item: Gold, quantity: "3d6" }
+      - chance: 0.4
+        item: { item: Trinket, name: "Stolen signet ring" }
+      - chance: 0.2
+        options: tier_two_magical_melee
+
+  medusa_loadout:
+    rolls:
+      - { equipped: true, item: { item: Studded leather } }
+      - { equipped: true, item: { item: Short sword } }
+      - { equipped: true, item: { item: Longbow } }
+      - item: { item: Arrow, quantity: "5d4" }
+      - chance: 0.5
+        item: { item: Vial of Common Venom, quantity: "1d2" }
+      - item: { item: Gold, quantity: "4d6" }
+      - chance: 0.4
+        item: { item: Gem, quantity: 1, value_in_gold: 50 }
+      - chance: 0.2
+        options: tier_two_magical_melee
+
+  ogre_chieftain_loadout:
+    rolls:
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Hide armor } }
+          - { chance: 0.4, item: { item: Chain shirt } }
+      - { equipped: true, item: { item: Great axe } }
+      - item: { item: Javelin, quantity: "1d4" }
+      - item: { item: Gold, quantity: "3d6" }
+      - chance: 0.3
+        item: { item: Trinket, name: "Crude iron crown" }
+      - chance: 0.2
+        options: tier_two_magical_melee
+
+  oni_loadout:
+    rolls:
+      - { equipped: true, item: { item: Chain mail } }
+      - { equipped: true, item: { item: Great sword } }
+      - item: { item: Longbow }
+      - item: { item: Arrow, quantity: "5d4" }
+      - item: { item: Gold, quantity: "4d6" }
+      - chance: 0.3
+        item: { item: Potion of Heal, tier: 2 }
+      - chance: 0.25
+        options: tier_two_magical_melee
+
+  orc_war_chief_loadout:
+    rolls:
+      - { equipped: true, item: { item: Breastplate } }
+      - equipped: true
+        as: melee
+        options:
+          - { chance: 0.5, key: two_handed, item: { item: Great axe } }
+          - { chance: 0.5, key: one_handed, item: { item: Falchion } }
+      - equipped: true
+        when: { melee: one_handed }
+        item: { item: Light metal shield }
+      - item: { item: Javelin, quantity: "1d3" }
+      - item: { item: Gold, quantity: "3d6" }
+      - chance: 0.25
+        options: tier_two_magical_melee
+
+  priest_loadout:
+    rolls:
+      - { equipped: true, item: { item: Chain mail } }
+      - { equipped: true, item: { item: Mace } }
+      - { equipped: true, item: { item: Light metal shield } }
+      - item: { item: Trinket, name: "Holy symbol" }
+      - item: { item: Potion of Heal, tier: 1, quantity: "1d2" }
+      - chance: 0.4
+        item: { item: Scroll of Shield of Faith }
+      - item: { item: Gold, quantity: "2d6" }
+      - chance: 0.2
+        options: tier_two_magical_melee
+
+  troll_loadout:
+    rolls:
+      - chance: 0.6
+        equipped: true
+        item: { item: Hide armor, name: "Crude hide wraps" }
+      - chance: 0.5
+        equipped: true
+        item: { item: Club, name: "Tree-trunk club" }
+      - item: { item: Copper, quantity: "4d10" }
+      - chance: 0.3
+        item: { item: Humanoid skull }
+
+  # --- General Tier 3 (Green) --------------------------------------------
+
+  archdruid_loadout:
+    rolls:
+      - { equipped: true, item: { item: Hide armor } }
+      - { equipped: true, item: { item: Quarterstaff, name: "Living-wood staff" } }
+      - item: { item: Potion of Heal, tier: 2, quantity: "1d2" }
+      - item: { item: Scroll of Entangle }
+      - item: { item: Gold, quantity: "4d6" }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  assassin_loadout:
+    rolls:
+      - { equipped: true, item: { item: Studded leather } }
+      - { equipped: true, item: { item: Short sword } }
+      - item: { item: Dagger, quantity: 2 }
+      - { equipped: true, item: { item: Hand crossbow } }
+      - item: { item: Bolt, quantity: "5d4" }
+      - item: { item: Vial of Sleep Venom }
+      - item: { item: Vial of Common Venom, quantity: "1d3" }
+      - item: { item: Gold, quantity: "5d6" }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  dread_priest_loadout:
+    rolls:
+      - { equipped: true, item: { item: Plate mail } }
+      - { equipped: true, item: { item: Warhammer } }
+      - { equipped: true, item: { item: Light metal shield } }
+      - item: { item: Trinket, name: "Black iron holy symbol" }
+      - item: { item: Potion of Heal, tier: 2, quantity: "1d2" }
+      - chance: 0.5
+        item: { item: Scroll of Hold Person }
+      - item: { item: Gold, quantity: "5d6" }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  doppelganger_mastermind_loadout:
+    rolls:
+      - { equipped: true, item: { item: Studded leather } }
+      - { equipped: true, item: { item: Rapier } }
+      - item: { item: Dagger, quantity: 2 }
+      - item: { item: Scroll of Disguise Self }
+      - item: { item: Gold, quantity: "6d6" }
+      - chance: 0.5
+        item: { item: Gem, quantity: 1, value_in_gold: 100 }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  hill_giant_loadout:
+    rolls:
+      - { equipped: true, item: { item: Hide armor } }
+      - { equipped: true, item: { item: Club, name: "Greatclub" } }
+      - item: { item: Stone, quantity: "1d4", name: "Boulder" }
+      - item: { item: Gold, quantity: "4d6" }
+      - chance: 0.3
+        item: { item: Rations, name: "Whole roast sheep" }
+      - chance: 0.25
+        options: tier_three_magical_melee
+
+  medusa_matriarch_loadout:
+    rolls:
+      - { equipped: true, item: { item: Studded leather } }
+      - { equipped: true, item: { item: Rapier } }
+      - { equipped: true, item: { item: Longbow } }
+      - item: { item: Arrow, quantity: "5d4" }
+      - item: { item: Vial of Common Venom, quantity: "1d3" }
+      - item: { item: Gold, quantity: "6d6" }
+      - item: { item: Gem, quantity: 1, value_in_gold: 100 }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  oni_warlord_loadout:
+    rolls:
+      - { equipped: true, item: { item: Plate mail } }
+      - { equipped: true, item: { item: Great sword } }
+      - item: { item: Longbow }
+      - item: { item: Arrow, quantity: "5d4" }
+      - item: { item: Potion of Heal, tier: 2 }
+      - item: { item: Gold, quantity: "6d6" }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  sidhe_knight_loadout:
+    rolls:
+      - { equipped: true, item: { item: Breastplate } }
+      - { equipped: true, item: { item: Long sword } }
+      - { equipped: true, item: { item: Light metal shield } }
+      - item: { item: Longbow }
+      - item: { item: Arrow, quantity: "5d4" }
+      - item: { item: Gold, quantity: "4d6" }
+      - chance: 0.5
+        options: tier_three_magical_melee
+
+  troll_elder_loadout:
+    rolls:
+      - { equipped: true, item: { item: Hide armor, name: "Crude hide wraps" } }
+      - { equipped: true, item: { item: Great axe, name: "Rusted cleaver" } }
+      - item: { item: Gold, quantity: "3d6" }
+      - item: { item: Humanoid skull, quantity: "1d3" }
+      - chance: 0.25
+        options: tier_three_magical_melee
+
+  # --- Slave Lord General Mobs -------------------------------------------
+
+  orc_patrol_loadout:
+    rolls:
+      - { equipped: true, item: { item: Great sword } }
+      - { equipped: true, item: { item: Hide armor } }
+      - item: { item: Javelin, quantity: "1d2" }
+      - item: { item: Copper, quantity: "3d6" }
+
+  orc_patrol_captain_loadout:
+    rolls:
+      - { equipped: true, item: { item: Long sword } }
+      - { equipped: true, item: { item: Chain shirt } }
+      - { equipped: true, item: { item: Hand crossbow } }
+      - item: { item: Bolt, quantity: 12 }
+      - item: { item: Silver, quantity: "2d6" }
+      - item: { item: Manacles }
+
+  half_orc_soldier_loadout:
+    rolls:
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Spear } }
+          - { chance: 0.4, item: { item: Falchion } }
+      - { equipped: true, item: { item: Hide armor } }
+      - item: { item: Copper, quantity: "2d10" }
+
+  orc_interpreter_loadout:
+    rolls:
+      - { equipped: true, item: { item: Short sword } }
+      - { equipped: true, item: { item: Leather armor } }
+      - item: { item: Silver, quantity: "1d6" }
+      - chance: 0.5
+        item: { item: Trinket, name: "Slaver's tally-cord" }
+
+  slave_loadout:
+    rolls:
+      - item: { item: Manacles }
+      - chance: 0.2
+        item: { item: Trinket, name: "Hidden keepsake" }
+
+  slaver_merchant_loadout:
+    rolls:
+      - { equipped: true, item: { item: Studded leather } }
+      - { equipped: true, item: { item: Dagger } }
+      - item: { item: Whip }
+      - item: { item: Manacles, quantity: "1d4" }
+      - item: { item: Gold, quantity: "2d6" }
+      - chance: 0.3
+        item: { item: Gem, quantity: 1, value_in_gold: 25 }
+
+  stockade_guard_loadout:
+    rolls:
+      - { equipped: true, item: { item: Mace } }
+      - { equipped: true, item: { item: Light wooden shield } }
+      - { equipped: true, item: { item: Chain shirt } }
+      - item: { item: Copper, quantity: "2d10" }
+      - chance: 0.3
+        item: { item: Trinket, name: "Stockade key" }
+
+  temple_acolyte_loadout:
+    rolls:
+      - { equipped: true, item: { item: Robes } }
+      - { equipped: true, item: { item: Mace } }
+      - item: { item: Trinket, name: "Holy symbol of Mortheth" }
+      - chance: 0.3
+        item: { item: Potion of Heal, tier: 0 }
+      - item: { item: Copper, quantity: "2d6" }
