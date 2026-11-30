@@ -181,6 +181,7 @@ characters:
     advancement:
       classes:
         warrior: 1
+    equipment_table: skeleton_loadout
 
   - id: 314
     name: Zombie

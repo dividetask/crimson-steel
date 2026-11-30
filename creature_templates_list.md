@@ -18,7 +18,7 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Kobold Slinger [Tier 0] - **Equip:** `kobold_slinger_loadout`
 - Medium Spider [Tier 0]
 - Pirate [Tier 0] - **Equip:** `pirate_loadout`
-- Skeleton [Tier 0]
+- Skeleton [Tier 0] - **Equip:** `skeleton_loadout`
 - Town Guard [Tier 0] - **Equip:** `town_guard_equipment`
 - Wild Boar [Tier 0]
 - Wolf [Tier 0]
@@ -61,7 +61,7 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Rock Troll [Tier 2] - **Equip:** `troll_loadout`
 - Troll [Tier 2] - **Equip:** `troll_loadout`
 - War Priest [Tier 2] - **Equip:** `priest_loadout`
-- Wight [Tier 2]
+- Wight [Tier 2] - **Equip:** `wight_loadout`
 
 ## General Tier 3 (Green) (12)
 
@@ -70,13 +70,13 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Cloaker [Tier 3]
 - Doppelganger Mastermind [Tier 3] - **Equip:** `doppelganger_mastermind_loadout`
 - Dread Priest [Tier 3] - **Equip:** `dread_priest_loadout`
-- Grave Knight [Tier 3]
+- Grave Knight [Tier 3] - **Equip:** `grave_knight_loadout`
 - Hill Giant [Tier 3] - **Equip:** `hill_giant_loadout`
 - Medusa Matriarch [Tier 3] - **Equip:** `medusa_matriarch_loadout`
 - Oni Warlord [Tier 3] - **Equip:** `oni_warlord_loadout`
 - Sidhe Knight [Tier 3] - **Equip:** `sidhe_knight_loadout`
 - Troll Elder [Tier 3] - **Equip:** `troll_elder_loadout`
-- Vampire Spawn [Tier 3]
+- Vampire Spawn [Tier 3] - **Equip:** `vampire_spawn_loadout`
 
 ## Slave Lord General Mobs (13)
 
@@ -96,4 +96,4 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 
 ---
 
-77 templates, 59 with an equipment template.
+77 templates, 63 with an equipment template.

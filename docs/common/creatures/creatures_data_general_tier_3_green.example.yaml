@@ -19,6 +19,7 @@ characters:
     tier: 3
     attributes: { str: 12, dex: 13, con: 12, int: 12, wis: 12, cha: 12 }
     advancement:
+      tier_attribute_advancement: [dex, str, dex, wis]
       classes:
         feral: 10
 
@@ -105,6 +106,7 @@ characters:
         rogue:
           level: 9
           skills: [acrobatics, athletics, deception, perception, stealth]
+    equipment_table: vampire_spawn_loadout
 
   - id: 606
     name: Grave Knight
@@ -121,6 +123,7 @@ characters:
         fighter:
           level: 11
           skills: [athletics, intimidate, perception, ride]
+    equipment_table: grave_knight_loadout
 
   - id: 607
     name: Archdruid

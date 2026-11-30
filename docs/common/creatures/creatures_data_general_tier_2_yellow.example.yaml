@@ -19,6 +19,7 @@ characters:
     tier: 2
     attributes: { str: 12, dex: 12, con: 14, int: 7, wis: 9, cha: 6 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         feral: 8
     equipment_table: troll_loadout
@@ -33,6 +34,7 @@ characters:
     tier: 2
     attributes: { str: 14, dex: 10, con: 16, int: 7, wis: 9, cha: 6 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         warrior:
           level: 7
@@ -153,6 +155,7 @@ characters:
         fighter:
           level: 6
           skills: [athletics, intimidate, perception, stealth]
+    equipment_table: wight_loadout
 
   - id: 510
     name: War Priest
@@ -215,6 +218,7 @@ characters:
     tier: 2
     attributes: { str: 16, dex: 13, con: 14, int: 9, wis: 11, cha: 11 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         barbarian:
           level: 5
@@ -231,6 +235,7 @@ characters:
     tier: 2
     attributes: { str: 17, dex: 12, con: 15, int: 10, wis: 11, cha: 12 }
     advancement:
+      tier_attribute_advancement: [str, cha]
       classes:
         barbarian:
           level: 5

@@ -102,6 +102,7 @@ characters:
     tier: 2
     attributes: { str: 19, dex: 11, con: 15, int: 8, wis: 8, cha: 6 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         fighter:
           level: 7

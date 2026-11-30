@@ -1078,3 +1078,53 @@ loot_tables:
       - chance: 0.3
         item: { item: Potion of Heal, tier: 0 }
       - item: { item: Copper, quantity: "2d6" }
+
+  # --- Undead ------------------------------------------------------------
+
+  skeleton_loadout:
+    rolls:
+      - equipped: true
+        as: melee
+        options:
+          - { chance: 0.4, key: one_handed, item: { item: Short sword, name: "Rusted short sword" } }
+          - { chance: 0.35, key: two_handed, item: { item: Spear, name: "Splintered spear" } }
+          - { chance: 0.25, key: one_handed, item: { item: Hand axe, name: "Pitted hand axe" } }
+      - equipped: true
+        when: { melee: one_handed }
+        chance: 0.5
+        item: { item: Light wooden shield, name: "Rotting shield" }
+      - equipped: true
+        chance: 0.3
+        item: { item: Leather armor, name: "Rotting leather" }
+
+  wight_loadout:
+    rolls:
+      - { equipped: true, item: { item: Chain mail, name: "Grave-tarnished mail" } }
+      - { equipped: true, item: { item: Long sword } }
+      - item: { item: Longbow }
+      - item: { item: Arrow, quantity: "4d4" }
+      - item: { item: Gold, quantity: "2d6" }
+      - chance: 0.3
+        item: { item: Trinket, name: "Burial ring" }
+      - chance: 0.2
+        options: tier_two_magical_melee
+
+  vampire_spawn_loadout:
+    rolls:
+      - { equipped: true, item: { item: Leather armor, name: "Fine leather coat" } }
+      - { equipped: true, item: { item: Rapier } }
+      - item: { item: Gold, quantity: "4d6" }
+      - chance: 0.5
+        item: { item: Gem, quantity: 1, value_in_gold: 50 }
+      - chance: 0.3
+        options: tier_three_magical_melee
+
+  grave_knight_loadout:
+    rolls:
+      - { equipped: true, item: { item: Plate mail, name: "Blackened plate" } }
+      - { equipped: true, item: { item: Great sword } }
+      - item: { item: Gold, quantity: "5d6" }
+      - chance: 0.3
+        item: { item: Trinket, name: "Faded order sigil" }
+      - chance: 0.4
+        options: tier_three_magical_melee
