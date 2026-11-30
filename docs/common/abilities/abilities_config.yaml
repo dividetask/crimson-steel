@@ -97,6 +97,7 @@ Save Outcome Keys:
 # Allowed `properties` keywords on Catalog Abilities.
 Properties:
   language_dependent: "The Ability relies on the target understanding the caster's words; targets that do not share a language with the caster are unaffected."
+  restricted: "Forbidden magic. Casting it is a crime in every civilized land, and it leaves a stain on the caster's aura that Detect Magic Signatures or higher reveals."
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
