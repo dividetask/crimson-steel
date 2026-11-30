@@ -1685,10 +1685,10 @@ Spark Shower:
 
 Scry:
   type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Petty, Lesser, Basic, Improved]
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Basic, Improved, Advanced, Superior]
   school: augury
-  target: [self, self, "1", "1"]
+  target: [self, self, "1", "1", "1", "1"]
   duration: rank minutes
   resolution: dm
   area: { shape: circle, size: "rank", anchor: point }
@@ -1711,6 +1711,20 @@ Scry:
           fail: "0"
           success: "0"
       description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a Charisma save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+    - range: "5280*rank"
+      save:
+        - attribute: cha
+          save_target: target
+          fail: "0"
+          success: "0"
+      description: "As Improved Scry, within rank miles. A scry on a creature follows it as it moves, and you can speak through the scry."
+    - range: null
+      save:
+        - attribute: cha
+          save_target: target
+          fail: "0"
+          success: "0"
+      description: "As Advanced Scry, anywhere on the same plane, and you can cast spells through the scry as though you stood at the scried location."
 
 Detect Traps:
   type: spell
