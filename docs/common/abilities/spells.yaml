@@ -760,6 +760,24 @@ Magic Vestments:
       description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
+Petition:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1d10 minutes
+  duration: instant
+  resolution: dm
+  skills: [nature, perform_]
+  variant_overrides:
+    - { activation_time: 1d100 minutes, description: "Put one course of action to an agent of a deity of your choosing: it answers whether the course is favorable or unfavorable. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put one course of action to an agent of a deity of your choosing: it answers whether the course is greatly favored, mildly favored, indifferent, mildly disfavored or greatly disfavored. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put up to three courses of action to an agent of a deity of your choosing: it ranks them by its deity's favor. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put up to three courses of action to an agent of a deity of your choosing: it ranks them by its deity's favor and adds one short warning or omen about the course you choose. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "Put up to three courses of action to an agent of a deity of your choosing: it ranks them by its deity's favor, adds one short warning or omen about the course you choose, and answers three questions, each in a short phrase. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+    - { activation_time: 1d10 minutes, description: "An agent of a deity of your choosing appears and talks with you for rank minutes about the courses before you. If your course pleases its deity, it may grant a boon, at the DM's discretion. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
+  description: "Ask an agent of a deity whether a course of action is favorable. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger."
+
 Sending:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
