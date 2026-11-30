@@ -1046,8 +1046,6 @@ Silence:
   school: resonance
   range: Medium
   target: "1"
-  # Tier 2+: a creature target saves; an area (or object) anchor silences
-  # everyone inside with no save.
   area:
     shape: circle
     size: 4
@@ -1063,31 +1061,31 @@ Silence:
   skills: [perform_]
   variant_overrides:
     - range: Close
-      area: null
+      area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank turns"
-      channel:
-        mode: fire
-        apply_on_cast: true
-        save:
-          - attribute: wis
-            fail: silenced
-            success: "0"
-        description: "Make a casting check against the target's Wisdom save. If you win, the target is silenced until your next turn; if you lose, the spell ends."
-      description: "Concentrate on one creature within range. Each turn make a casting check against its Wisdom save: if you win it is silenced until your next turn; if you lose the spell ends."
+      concentration: true
+      description: "Complete silence fills a 5-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You must concentrate to keep it."
     - range: Close
-      area: null
+      area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank turns"
-      description: "One creature within range makes a Wisdom save or is silenced for rank turns: it cannot speak or cast spells with verbal components."
-    - null
+      description: "Complete silence fills a 10-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 20-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
     - range: Long
-      description: "Complete silence fills a 20-foot radius sphere centered on a creature, object or point within range, for rank minutes. A targeted creature or object carries the area with it. A creature target makes a Wisdom save to negate the spell; creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area; verbal-component spells cannot be cast."
+      area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 30-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action."
     - range: Long
-      description: "As Improved Silence, and scrolls and wands cannot be used inside the area."
+      area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. Scrolls and wands cannot be used inside it."
     - range: Long
-      area: null
-      target: "20"
-      description: "Every enemy spellcaster in sight makes a Wisdom save or is silenced for rank minutes: it cannot speak or cast spells with verbal components."
-  description: "Complete silence fills a 20-foot radius sphere centered on a creature or point within range, for rank minutes. A targeted creature carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area; verbal-component spells cannot be cast."
+      area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. Scrolls and wands cannot be used inside it. You choose which creatures inside are silenced."
+  description: "Complete silence fills an area centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
 
 Surgery:
   type: spell
