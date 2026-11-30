@@ -453,27 +453,34 @@ Illusion:
     - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create light, sound, force, heat or cold in a 160-foot cube within range, lasting until dispelled. Force effects have Strength 32, and up to rank illusions each make one attack per round with your maximum dice, dealing force, emotional, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 5 damage plus net successes; foes defend normally. These illusions have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
   description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
 
-Pocket Space:
+Dimensional Space:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  name:
+    - Faint Dimensional Painting
+    - Lesser Dimensional Painting
+    - Standard Dimensional Bag
+    - Greater Dimensional Pocket
+    - Dire Dimensional Tattoo
+    - Legendary Dimensional Tattoo
   school: resonance
   range: Touch
   target: object
   duration: rank hours
   skills: [arcana, perform_]
-  # A storage space at every Tier; each Tier adds ways in. From True it may
-  # be made permanent, which the limit on spaces held keeps in check.
+  # Storage at every Tier through a changing entrance: a painting, a carried
+  # painting, a bag, a pocket, a tattoo. Permanent from Standard, kept in
+  # check by the limit on spaces held.
   effect_hash:
     spaces_held: [1, 1, 1, 1, 2, 3]
   variant_overrides:
-    - { duration: "rank hours", description: "Open a 1-foot cube space outside the world for storing items. Entry: a pouch or pocket you carry. You can hold one space at a time; creating one beyond the limit collapses your oldest, and its contents appear at its entrance." }
-    - { duration: "rank hours", description: "Open a 5-foot cube space outside the world for storing items. Entry: a pouch you carry or any container you touch. You can hold one space at a time; creating one beyond the limit collapses your oldest, and its contents appear at its entrance." }
-    - { duration: "rank hours", description: "Open a 10-foot cube space outside the world for storing items. Entry: as Lesser, or a wall, floor or door you touch. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time; creating one beyond the limit collapses your oldest, and its contents appear at its entrance." }
-    - { duration: "rank hours", description: "Open a 20-foot cube space outside the world for storing items. Entry: as True, and up to two entrances at once. Attacks and scrying from outside cannot reach in. You may make it permanent. You can hold one space at a time; creating one beyond the limit collapses your oldest, and its contents appear at its entrance." }
-    - { duration: "rank days", description: "Open a 40-foot cube space outside the world for storing items. Entry: as Greater, and you can open an entrance from up to Medium range. It is furnished, with food and water for rank people. You may make it permanent. You can hold two spaces at a time; creating one beyond the limit collapses your oldest, and its contents appear at its entrance." }
-    - { duration: "rank days", description: "Open an 80-foot cube space, shaped as you like, outside the world for storing items. Entry: a door anywhere on the same plane, opened from wherever you are. You may make it permanent. You can hold three spaces at a time; creating one beyond the limit collapses your oldest, and its contents appear at its entrance." }
-  description: "Open a space outside the world for storing items, reached through an entrance you place. Higher Tiers hold more, add ways in, and can be made permanent."
+    - { duration: "rank hours", description: "Turn a painting or drawing you touch into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "As Faint, but the space is a 5-foot cube and the picture may be a pocket-sized painting you carry. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "A backpack-sized bag holds a 10-foot cube space. Unlike a painting it does not show its contents, though a bag that weighs nothing while swallowing whole crates may make guards suspicious. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space, with up to two entrances at once. Attacks and scrying from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank days", description: "A tattoo on your skin opens onto a 40-foot cube space, furnished with food and water for rank people; you can also open an entrance from up to Medium range. You may make it permanent. You can hold two spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank days", description: "A tattoo on your skin opens onto an 80-foot cube space shaped as you like, and you can open its door anywhere on the same plane from wherever you are. You may make it permanent. You can hold three spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+  description: "Open a space outside the world for storing items, reached through a painting, bag, pocket or tattoo depending on the Tier."
 
 Fireball:
   type: spell
