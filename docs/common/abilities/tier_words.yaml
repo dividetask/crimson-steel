@@ -1,0 +1,12 @@
+# Tier words — adjectives a tiered spell may use as its per-Tier prefix (or
+# suffix) so not every series reads "Trivial / Lesser / Standard ...". Pick
+# one word per Tier for each series; the Tier comes from the list it is in.
+# Tier 0 is the weakest, Tier 5 the strongest (equivalent to D&D 7th-9th).
+
+Tier Words:
+  0: [Trivial, Petty, Faint, Minor, Simple, Small, Slight, Humble, Cantrip]
+  1: [Lesser, Weak, Modest, Light, Common, Basic, Lower, Novice]
+  2: [Standard, Moderate, "True", Full, Sound, Proper, Steady, Adept]
+  3: [Improved, Greater, Strong, Potent, Major, Heightened, Expert, Grand]
+  4: [Advanced, Mighty, Dire, Mass, Exalted, Masterful, Profound, Vast]
+  5: [Superior, Supreme, Legendary, Mythic, Ultimate, Perfect, Sovereign, Transcendent]

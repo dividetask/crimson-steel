@@ -404,6 +404,30 @@ Charm:
     - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: permanent, properties: null, description: "One creature within range makes a Wisdom save or is dominated: it obeys your commands. On a Tier 4 or lower creature this is a permanent curse that only Cleanse or similar magic ends; any other is dominated for rank days with a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Advanced Charm instead. Not language dependent; it never realizes it was charmed." }
   description: "Bend a creature to your will: from a nudge in your favor up to lasting domination. Cast in combat or on a hostile creature, the casting check takes a -2 Circumstance penalty."
 
+Dread Drums:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  activation_time: main
+  skills: [perform_percussion]
+  save:
+    - attribute: wis
+      fail: frightened
+      success: "0"
+  variant_overrides:
+    - { description: "A single ominous beat: one foe within range makes a Wisdom save or is shaken (-1 on all checks) for rank turns." }
+    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 Combat Pool die." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 Combat Pool die; on a success it is shaken." }
+    - { area: { shape: circle, size: 6 }, description: "As Standard, but a failed save also costs 2 Combat Pool dice, and a fumble leaves the foe panicked." }
+    - { target: "20", range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 Combat Pool dice each turn for rank minutes; a fumble leaves it panicked." }
+    - { target: "20", range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked and flees; on a success it is frightened. Each loses 2 Combat Pool dice each turn for rank minutes." }
+  description: "A percussion spell: drums that spread dread, frightening foes and sapping their Combat Pool."
+
 Fireball:
   type: spell
   tier: 3
@@ -560,31 +584,21 @@ Disguise Self:
 Resistance:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix:
-    - Trivial
-    - Lesser
-    - Simple
-    - Improved
-    - Advanced
-    - Superior
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   range: Close
   target: "1"
   duration: 1 minute
   skills: [perform_, arcana, healing, nature]
-  modifiers:
-    - target: save
-      type: Guidance
-      descriptors: [all]
-      add: 1
+  # Tier 0 aids saves; Tier 1+ reduces damage of chosen types.
   variant_overrides:
-    - null
-    - { duration: rank minutes }
-    - { duration: rank*10 minutes }
-    - { duration: rank hours }
-    - { duration: 1 day }
-    - { duration: rank days }
-  description: "Grants the target a +1 Guidance bonus to all saving throws for the duration."
+    - { duration: "1 minute", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws for 1 minute." }
+    - { duration: "rank minutes", description: "The target takes 2 less damage from one damage type you choose (such as fire, cold, emotional or radiant) for rank minutes." }
+    - { duration: "rank*10 minutes", description: "The target takes 4 less damage from one damage type you choose for rank*10 minutes." }
+    - { duration: "rank hours", description: "The target takes 8 less damage from each of two damage types you choose for rank hours." }
+    - { target: "20", duration: "1 day", description: "Every ally within range takes 16 less damage from each of two damage types you choose for 1 day." }
+    - { target: "20", duration: "rank days", description: "Every ally within range takes 32 less damage from each of three damage types you choose for rank days." }
+  description: "Wards the target against harm: a bonus on saves at first, then reduced damage from chosen damage types."
 
 Magic Vestments:
   type: spell
