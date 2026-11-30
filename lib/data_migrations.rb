@@ -81,6 +81,12 @@ module DataMigrations
                                             'create_illusionary_image' => 'lesser_illusion',
                                             'create_minor_illusion' => 'true_illusion',
                                             'minor_figment' => 'greater_illusion' })
+    end,
+
+    # Vacuous Vessel folded into Dimensional Space (its Standard bag hides
+    # its contents).
+    '2026-11-30-vacuous-vessel-into-dimensional-space' => lambda do
+      DataMigrations.rename_known_spells!({ 'vacuous_vessel' => 'faint_dimensional_painting' })
     end
   }.freeze
 

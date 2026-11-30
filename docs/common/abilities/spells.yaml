@@ -476,7 +476,7 @@ Dimensional Space:
   variant_overrides:
     - { duration: "rank hours", description: "Turn a painting or drawing you touch into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "As Faint, but the space is a 5-foot cube and the picture may be a pocket-sized painting you carry. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-    - { duration: "rank hours", description: "A backpack-sized bag holds a 10-foot cube space. Unlike a painting it does not show its contents, though a bag that weighs nothing while swallowing whole crates may make guards suspicious. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "A backpack-sized bag holds a 10-foot cube space. Unlike a painting it hides its contents: anyone searching it finds it empty unless they succeed on a Wisdom save, though a bag that weighs nothing while swallowing whole crates may make guards suspicious. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space, with up to two entrances at once. Attacks and scrying from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank days", description: "A tattoo on your skin opens onto a 40-foot cube space, furnished with food and water for rank people; you can also open an entrance from up to Medium range. You may make it permanent. You can hold two spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank days", description: "A tattoo on your skin opens onto an 80-foot cube space shaped as you like, and you can open its door anywhere on the same plane from wherever you are. You may make it permanent. You can hold three spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
@@ -1265,21 +1265,6 @@ Sift:
     apply_on_cast: true
     description: "Continue sifting the area."
   description: "Instantly search a 10-foot cubic area."
-
-Vacuous Vessel:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Touch
-  target: object
-  save:
-    - attribute: wis
-      save_target: observers
-      fail: believes_illusion
-      success: "0"
-  duration: "rank turns"
-  skills: [arcana, perform_]
-  description: "This spell makes a single bag, chest, sack, or other container look and feel empty. It cannot be larger than 1 cubic foot per rank. Anyone examining it gets a Wisdom save to resist this enchantment."
 
 Grease:
   type: spell
