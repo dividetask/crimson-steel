@@ -42,11 +42,27 @@ Domains:
   Cunning: {}
   Darkness: {}
   Death:
+    # Draft (not yet approved): Fear, Doom, Death Knell series.
     spells:
-      - Cause Fear
-      - Doom
+      - Trivial Fear
+      - Lesser Fear
+      - Standard Fear
+      - Improved Fear
+      - Advanced Fear
+      - Superior Fear
+      - Trivial Doom
+      - Lesser Doom
+      - Standard Doom
+      - Improved Doom
+      - Advanced Doom
+      - Superior Doom
+      - Trivial Death Knell
+      - Lesser Death Knell
+      - Standard Death Knell
+      - Improved Death Knell
+      - Advanced Death Knell
+      - Superior Death Knell
       - Murderous Command
-      - Death Knell
       - Call of Kali Ma
   Despair: {}
   Earth: {}
@@ -54,16 +70,46 @@ Domains:
     channel_divinity: Flame Devotion
   Glory:
     spells:
-      - Trivial Ward
-      - Lesser Ward
-      - Standard Ward
-      - Improved Ward
-      - Advanced Ward
-      - Superior Ward
+      - Trivial Glory
+      - Lesser Glory
+      - Standard Glory
+      - Improved Glory
+      - Advanced Glory
+      - Superior Glory
+      - Trivial Challenge
+      - Lesser Challenge
+      - Standard Challenge
+      - Improved Challenge
+      - Advanced Challenge
+      - Superior Challenge
+      - Trivial Last Stand
+      - Lesser Last Stand
+      - Standard Last Stand
+      - Improved Last Stand
+      - Advanced Last Stand
+      - Superior Last Stand
     channel_divinity: Glorious Charge
   Greed:
+    # Draft (not yet approved): Beguiling Gift, Covet, Golden Touch series.
     spells:
-      - Beguiling Gift
+      - Trivial Beguiling Gift
+      - Lesser Beguiling Gift
+      - Standard Beguiling Gift
+      - Improved Beguiling Gift
+      - Advanced Beguiling Gift
+      - Superior Beguiling Gift
+      - Trivial Covet
+      - Lesser Covet
+      - Standard Covet
+      - Improved Covet
+      - Advanced Covet
+      - Superior Covet
+      - Trivial Golden Touch
+      - Lesser Golden Touch
+      - Standard Golden Touch
+      - Improved Golden Touch
+      - Advanced Golden Touch
+      - Superior Golden Touch
   Healing:
     spells:
       - Heal Petty Wounds
@@ -72,10 +118,29 @@ Domains:
       - Heal Moderate Wounds
       - Heal Advanced Wounds
       - Heal Extreme Wounds
+      - Trivial Restoration
+      - Lesser Restoration
+      - Standard Restoration
+      - Improved Restoration
+      - Advanced Restoration
+      - Superior Restoration
+      - Trivial Cleanse
+      - Lesser Cleanse
+      - Standard Cleanse
+      - Improved Cleanse
+      - Advanced Cleanse
+      - Superior Cleanse
   Hearth: {}
   Hope: {}
   Humility: {}
-  Knowledge: {}
+  Knowledge:
+    spells:
+      - Detect Overt Magic
+      - Detect Stationary Magic
+      - Detect Magic Signatures
+      - See Magic
+      - Identify Magic
+      - Read Magic
   Life: {}
   Light: {}
   Madness: {}
@@ -85,7 +150,20 @@ Domains:
   Plague: {}
   Protection: {}
   Ruin: {}
-  Secrets: {}
+  Secrets:
+    spells:
+      - Faint Dimensional Painting
+      - Lesser Dimensional Painting
+      - Standard Dimensional Bag
+      - Greater Dimensional Pocket
+      - Dire Dimensional Tattoo
+      - Legendary Dimensional Tattoo
+      - Detect Overt Magic
+      - Detect Stationary Magic
+      - Detect Magic Signatures
+      - See Magic
+      - Identify Magic
+      - Read Magic
   Strength:
     channel_divinity: Strength Devotion
   Tempest: {}
@@ -95,13 +173,37 @@ Domains:
   Vengeance: {}
   War:
     spells:
-      - Divine Favor
-      - Shield of Faith
-      - Spiritual Hammer
-      - Silence
-      - Lesser Shield
-      - Standard Shield
-      - Greater Shield
+      - Trivial Spiritual Weapon
+      - Lesser Spiritual Weapon
+      - Standard Spiritual Weapon
+      - Improved Spiritual Weapon
+      - Advanced Spiritual Weapon
+      - Superior Spiritual Weapon
+      - Trivial Silence
+      - Lesser Silence
+      - Standard Silence
+      - Improved Silence
+      - Advanced Silence
+      - Superior Silence
+      - Trivial Divine Favor
+      - Lesser Divine Favor
+      - Standard Divine Favor
+      - Improved Divine Favor
+      - Advanced Divine Favor
+      - Superior Divine Favor
+      # Draft (not yet approved):
+      - Trivial Frenzy
+      - Lesser Frenzy
+      - Standard Frenzy
+      - Improved Frenzy
+      - Advanced Frenzy
+      - Superior Frenzy
+      - Trivial Battle Cry
+      - Lesser Battle Cry
+      - Standard Battle Cry
+      - Improved Battle Cry
+      - Advanced Battle Cry
+      - Superior Battle Cry
     channel_divinity: Martial Devotion
   Water: {}
   Wisdom: {}

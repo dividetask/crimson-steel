@@ -20,14 +20,22 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
   it 'cleric `granted_spells` appear in the list' do
     a = Creatures::Accessor.new(korth)
     names = a.granted_abilities.map { |g| g[:name] }
-    expect(names).to include('Heal', 'Ward', 'Standard Surgery')
+    expect(names).to include('Sacred Flame', 'Trivial Spiritual Shield')
+    expect(names).not_to include('Heal', 'Ward', 'Trivial Ward', 'Standard Surgery')
+  end
+
+  it "grants every Tier of the cleric's picked spell series" do
+    rec = korth.merge(classes: korth[:classes].transform_values { |e| e.merge(choices: e[:choices].merge('spell_choice' => 'Ward')) })
+    names = Creatures::Accessor.new(rec).granted_abilities.map { |g| g[:name] }
+    expect(names).to include('Trivial Ward', 'Superior Ward')
   end
 
   it 'cleric deity+domain resolves through deities.yaml' do
     a = Creatures::Accessor.new(korth)
     names = a.granted_abilities.map { |g| g[:name] }
-    # Karthak / War: Divine Favor, Shield of Faith, Spiritual Hammer, Silence
-    expect(names).to include('Divine Favor', 'Shield of Faith', 'Spiritual Hammer', 'Silence')
+    # Karthak / War: Spiritual Weapon and the Silence and Divine Favor series
+    expect(names).to include('Lesser Divine Favor', 'Lesser Spiritual Weapon', 'Standard Silence')
+    expect(names).not_to include('Shield of Faith')
   end
 
   it 'source filter narrows to race only' do

@@ -284,8 +284,8 @@ module Status
         ],
         spells: [
           { tier: 0, names: ['Repair'] },
-          { tier: 1, names: ['Charm Person', 'Healing Word'] },
-          { tier: 2, names: ['Suggestion'] }
+          { tier: 1, names: ['Lesser Charm', 'Lesser Healing Word'] },
+          { tier: 2, names: ['Standard Charm'] }
         ],
         rituals: [{ tier: 1, names: ['Comprehend Languages', 'Detect Magic'] }],
         item_spells: [],

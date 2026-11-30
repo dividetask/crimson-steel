@@ -1,6 +1,7 @@
 require 'set'
 require 'securerandom'
 require 'cgi'
+require_relative 'proficiencies'
 
 # An action in progress (docs/project/action_flow.md): an Attack, a Cast, an
 # Item, or a Special Ability, run in the DM's own Action Builder with every
@@ -552,6 +553,7 @@ class ActionFlow
     when 'attacker', 'caster', 'performance' then @actor_id
     when 'defender', 'target' then target_id
     when 'shield' then shield_caster([@choices['ally_defense'].to_s])
+    when 'enchant' then @actor_id # a weapon's +X extra dice, rolled with the attack
     when /\Arider-/ then @actor_id # a weapon's Damage Rider: the attacker's dice, once the hit lands
     when /\Asave-(\d+)\z/ then Regexp.last_match(1).to_i
     else r['owner_id']&.to_i
@@ -679,9 +681,7 @@ class ActionFlow
 
   def pretty_skill(key)
     return '' if key.empty?
-    family, *rest = key.split('_')
-    return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})" if %w[perform craft profession game].include?(family) && rest.any?
-    key.split('_').map(&:capitalize).join(' ')
+    Proficiencies.pretty_name(key)
   end
 
   # The Roll's own Competency bonus (before anything crosses from the other side).
