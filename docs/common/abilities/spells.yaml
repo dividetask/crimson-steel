@@ -421,12 +421,12 @@ Dread Drums:
       success: "0"
   variant_overrides:
     - { description: "A single ominous beat: one foe within range makes a Wisdom save or is shaken (-1 on all checks) for rank turns." }
-    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 Combat Pool die." }
-    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 Combat Pool die; on a success it is shaken." }
-    - { area: { shape: circle, size: 6 }, description: "As Standard, but a failed save also costs 2 Combat Pool dice, and a fumble leaves the foe panicked." }
-    - { target: "20", range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 Combat Pool dice each turn for rank minutes; a fumble leaves it panicked." }
-    - { target: "20", range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked and flees; on a success it is frightened. Each loses 2 Combat Pool dice each turn for rank minutes." }
-  description: "A percussion spell: drums that spread dread, frightening foes and sapping their Combat Pool."
+    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 combat die each turn, for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 combat die each turn for rank turns; on a success it is shaken for 1 turn." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank turns; on a fumble it is panicked instead; on a success it is shaken for 1 turn." }
+    - { target: "20", range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
+    - { target: "20", range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
+  description: "A percussion spell: drums that spread dread. Foes make a Wisdom save or are frightened and lose combat dice."
 
 Fireball:
   type: spell
@@ -593,12 +593,12 @@ Resistance:
   # Tier 0 aids saves; Tier 1+ reduces damage of chosen types.
   variant_overrides:
     - { duration: "1 minute", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws for 1 minute." }
-    - { duration: "rank minutes", description: "The target takes 2 less damage from one damage type you choose (such as fire, cold, emotional or radiant) for rank minutes." }
-    - { duration: "rank*10 minutes", description: "The target takes 4 less damage from one damage type you choose for rank*10 minutes." }
-    - { duration: "rank hours", description: "The target takes 8 less damage from each of two damage types you choose for rank hours." }
-    - { target: "20", duration: "1 day", description: "Every ally within range takes 16 less damage from each of two damage types you choose for 1 day." }
-    - { target: "20", duration: "rank days", description: "Every ally within range takes 32 less damage from each of three damage types you choose for rank days." }
-  description: "Wards the target against harm: a bonus on saves at first, then reduced damage from chosen damage types."
+    - { duration: "rank minutes", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws and takes 2 less damage from one damage type you choose (such as fire, cold, emotional or radiant) for rank minutes." }
+    - { duration: "rank*10 minutes", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 2 }], description: "The target gains a +2 Guidance bonus to all saving throws and takes 4 less damage from one damage type you choose for rank*10 minutes." }
+    - { duration: "rank hours", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 3 }], description: "The target gains a +3 Guidance bonus to all saving throws and takes 8 less damage from each of two damage types you choose for rank hours." }
+    - { target: "20", duration: "1 day", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 4 }], description: "Every ally within range gains a +4 Guidance bonus to all saving throws and takes 16 less damage from each of two damage types you choose for 1 day." }
+    - { target: "20", duration: "rank days", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 5 }], description: "Every ally within range gains a +5 Guidance bonus to all saving throws and takes 32 less damage from each of three damage types you choose for rank days." }
+  description: "Wards the target against harm: a bonus on all saves, and from Lesser up reduced damage from chosen damage types."
 
 Magic Vestments:
   type: spell
