@@ -889,7 +889,7 @@ loot_tables:
       - item: { item: Trinket, name: "Holy symbol" }
       - item: { item: Potion of Heal, tier: 1, quantity: "1d2" }
       - chance: 0.4
-        item: { item: Scroll of Shield of Faith }
+        item: { item: Scroll of Spiritual Shield }
       - item: { item: Gold, quantity: "2d6" }
       - chance: 0.2
         options: tier_two_magical_melee
@@ -949,7 +949,7 @@ loot_tables:
       - { equipped: true, item: { item: Studded leather } }
       - { equipped: true, item: { item: Rapier } }
       - item: { item: Dagger, quantity: 2 }
-      - item: { item: Scroll of Disguise Self }
+      - item: { item: Scroll of Disguise }
       - item: { item: Gold, quantity: "6d6" }
       - chance: 0.5
         item: { item: Gem, quantity: 1, value_in_gold: 100 }
