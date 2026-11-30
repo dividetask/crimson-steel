@@ -1170,16 +1170,46 @@ Grasp:
       description: "When the target makes a climb check, discharge {amount} Reservoir dice to add the caster's successes to the target's check."
   description: "The caster becomes a supporting roll on the target's climb check, adding their successes to the target's check. The initial cast resolves as a reaction to a climb check and applies the boost immediately; subsequent channels fill the Reservoir for additional boosts."
 
-Ears of the City:
+Hearsay:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Modest, Full, Grand, Vast, Sovereign]
   school: augury
-  activation_time: full turn
-  range: Self
-  target: self
-  duration: "1 turn"
-  skills: [arcana, perform_woodwind, perform_oratory]
-  description: "The caster sees and hears a stream of past scenes and pieces of conversations from lower-tier creatures within the building they occupy, maximum 100 feet. The caster gains the benefit of a 'gather information' check in a single turn rather than hours using the caster's spell check instead of persuasion."
+  activation_time: 3d10 minutes
+  duration: instant
+  skills: [perform_woodwind, perform_oratory]
+  variant_overrides:
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Windfall, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+    - duration: rank*10 minutes
+      description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 3 or lower per success is drawn to listen, and stays for the duration. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions, in words, about what it has seen. Once per day in the same settlement."
+    - duration: rank*10 minutes
+      description: "Play and speak aloud, then roll a spell check. One spirit of tier 4 or lower per success is drawn from anywhere in the settlement to listen, and stays for the duration. Name a person or a place: spirits that have seen it come first. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions, in words, about what it has seen. Once per day in the same settlement."
+    - duration: rank days
+      description: "Play and speak aloud, then roll a spell check. One spirit of tier 5 or lower per success is drawn from anywhere in the settlement to listen. Name a person or a place: spirits that have seen it come first. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions, in words, about what it has seen. For the duration, whenever you play, the spirits still listening tell you what they have seen since. Once per day in the same settlement."
+
+Sit With the Fire:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Humble, Common, Steady, Greater, Vast, Sovereign]
+  school: augury
+  activation_time: 3d10 minutes
+  duration: instant
+  skills: [nature]
+  variant_overrides:
+    - description: "Build a fire and keep a vigil beside it, then roll a spell check. One tier 0 spirit per success is enticed to talk with you. Each relates a recent story it found interesting, and answers questions only about that story. Once per month in the same ten-mile area."
+    - description: "Build a fire and keep a vigil beside it, then roll a spell check. One spirit of tier 1 or lower per success is enticed to talk with you. Each relates a recent story it found interesting, and answers questions only about that story. Once per week in the same ten-mile area."
+    - duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. One spirit of tier 2 or lower per success is enticed to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; the spirits talk among themselves, and you may ask any of them about another's story. Once per day in the same ten-mile area."
+    - duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. Name a person, a place or a thing: spirits that have a story about it come first. One spirit of tier 3 or lower per success is enticed to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; you may ask any of them about another's story. Once per day in the same ten-mile area."
+    - activation_time: 1d10 minutes
+      duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. Name a person, a place or a thing: spirits that have a story about it come first. One spirit of tier 4 or lower per success is enticed from up to ten miles away to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; you may ask any of them about another's story. Once per day in the same ten-mile area."
+    - activation_time: 1d10 minutes
+      duration: rank*10 minutes
+      description: "Build a fire and keep a vigil beside it, then roll a spell check. Name a person, a place or a thing: spirits that have a story about it come first. One spirit of tier 5 or lower per success is enticed from up to ten miles away to talk with you, and stays for the duration. Each relates a recent story it found interesting, and answers questions only about that story; you may ask any of them about another's story. When the vigil ends, one spirit of your choice follows you for rank days: once a day it relates a new story, and it warns you of anything it sees as a danger. Once per day in the same ten-mile area."
 
 Timely Inspiration:
   type: spell

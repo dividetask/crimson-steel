@@ -14,6 +14,11 @@ RSpec.describe 'CreatureSheet spell recognition' do
       expect(CreatureSheet.spell_info('Detect Magic Signatures')).to include(tier: 2, name: 'Detect Magic Signatures')
     end
 
+    it 'recognizes the spirit-calling series by their prefixed names' do
+      expect(CreatureSheet.spell_info('modest_hearsay')).to include(tier: 1, name: 'Modest Hearsay')
+      expect(CreatureSheet.spell_info('sovereign_sit_with_the_fire')).to include(tier: 5, name: 'Sovereign Sit With the Fire')
+    end
+
     it 'still resolves a spell by its primary catalog key' do
       expect(CreatureSheet.spell_info('Detect Magic')).to include(name: 'Detect Magic')
     end

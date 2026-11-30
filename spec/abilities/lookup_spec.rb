@@ -103,6 +103,10 @@ RSpec.describe 'Abilities.resolve_activation' do
     r = build_ability_resolver('T' => { 'type' => 'spell', 'activation_time' => '3 turns' })
     expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 3)
   end
+
+  it 'parses a random "<N>d<S> minutes" casting time, using its maximum' do
+    expect(Abilities.resolve_activation('Hearsay')).to eq(kind: :real_time, minutes: 30, dice: '3d10')
+  end
 end
 
 RSpec.describe 'Abilities.resolve_target' do

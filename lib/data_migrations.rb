@@ -92,6 +92,11 @@ module DataMigrations
     # Auditory Hallucination became the Phantasm series.
     '2026-11-30-phantasm-series' => lambda do
       DataMigrations.rename_known_spells!({ 'auditory_hallucination' => 'lesser_phantasm' })
+    end,
+
+    # Ears of the City became the Hearsay series.
+    '2026-11-30-hearsay-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'ears_of_the_city' => 'modest_hearsay' })
     end
   }.freeze
 

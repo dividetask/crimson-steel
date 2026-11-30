@@ -207,6 +207,7 @@ module Abilities
       return if @config.real_time_aliases.key?(at)
       return if at =~ /\A\d+\s+turns?\z/
       return if at =~ /\A\d+\s+minutes?\z/
+      return if at =~ /\A\d+d\d+\s+(turns?|minutes?)\z/
       err(name, "unknown activation_time #{at.inspect}")
     end
 

@@ -18,6 +18,8 @@ Defines the vocabulary used by `dice_resolution_design.md` and `dice_resolution_
 
 **Critical Count**: The number of dice in a Roll that came up as a Critical Success.
 
+**Windfall**: A Check with a Critical Count of 3 or more and a Degree of Success of 4 or more, so it can never also be a fumble.
+
 ## Resolution
 
 **Default Success Threshold**: Minimum value of DoIS required for a Roll to register as a Success outcome.
