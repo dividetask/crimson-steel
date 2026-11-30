@@ -222,19 +222,6 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect(target['header_options'] || []).to be_nil.or(be_empty)
   end
 
-  it 'retargets Shield of Faith: rebuilds the granted defend-action onto the new ally' do
-    Encounter.state.send(:begin_concentration, @caster[:id], spell_name: 'Shield of Faith',
-                         source: 'spell:Shield of Faith', spell_tier: 1, cast_skill: 'invocation',
-                         mode: 'reservoir', reservoir_reset: 'persistent', initial_reservoir: 6)
-    post '/encounter/retarget_active_spell',
-         { combatant_id: @caster[:id], spell_name: 'Shield of Faith', target_id: @target[:id] },
-         'REMOTE_ADDR' => '127.0.0.1'
-    expect(last_response.status).to be_between(200, 399)
-    guard = Encounter.state.granted_actions.find { |g| g[:spell_name] == 'Shield of Faith' && g[:combatant_id] == @caster[:id] }
-    expect(guard).not_to be_nil
-    expect(guard[:defends]).to eq(@target[:id])  # now guards the chosen ally
-  end
-
   it 'refills a Shield of Faith Reservoir — channels Combat Pool dice into it' do
     Encounter.state.send(:begin_concentration, @caster[:id], spell_name: 'Shield of Faith',
                          source: 'spell:Shield of Faith', spell_tier: 1, cast_skill: 'invocation',

@@ -249,6 +249,14 @@ module Abilities
         end
       end
 
+      # Text shared by every Tier is written once on the spell and wrapped
+      # around each Tier's own description.
+      start_text = a.delete('description_start')
+      end_text = a.delete('description_end')
+      if start_text || end_text
+        a['description'] = [start_text, a['description'], end_text].compact.map(&:to_s).reject(&:empty?).join(' ')
+      end
+
       prefix = a.delete('prefix')
       suffix = a.delete('suffix')
       name_part = a['name']

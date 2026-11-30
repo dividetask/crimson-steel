@@ -135,12 +135,6 @@ Domains:
   Humility: {}
   Knowledge:
     spells:
-      - Faint Dimensional Painting
-      - Lesser Dimensional Painting
-      - Standard Dimensional Bag
-      - Greater Dimensional Pocket
-      - Dire Dimensional Tattoo
-      - Legendary Dimensional Tattoo
       - Detect Overt Magic
       - Detect Stationary Magic
       - Detect Magic Signatures
@@ -164,6 +158,12 @@ Domains:
       - Greater Dimensional Pocket
       - Dire Dimensional Tattoo
       - Legendary Dimensional Tattoo
+      - Detect Overt Magic
+      - Detect Stationary Magic
+      - Detect Magic Signatures
+      - See Magic
+      - Identify Magic
+      - Read Magic
   Strength:
     channel_divinity: Strength Devotion
   Tempest: {}

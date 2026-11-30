@@ -104,6 +104,13 @@ RSpec.describe 'Abilities.resolve_activation' do
     expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 3)
   end
 
+  it 'wraps each Tier description in the spell-wide start and end text' do
+    r = build_ability_resolver('T' => { 'type' => 'spell', 'tier' => [0, 1], 'prefix' => %w[Petty Lesser],
+                                        'description_start' => 'Begin.', 'description_end' => 'End.',
+                                        'variant_overrides' => [{ 'description' => 'One.' }, { 'description' => 'Two.' }] })
+    expect(r.resolve('T', axis_index: 1)['description']).to eq('Begin. Two. End.')
+  end
+
   it 'parses a random "<N>d<S> minutes" casting time, using its maximum' do
     expect(Abilities.resolve_activation('Hearsay')).to eq(kind: :real_time, minutes: 30, dice: '3d10')
   end

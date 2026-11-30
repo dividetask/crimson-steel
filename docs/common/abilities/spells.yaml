@@ -56,14 +56,14 @@ Heal:
     - null
     - null
     - null
-    - { range: Close, target: "20" }
-    - { range: Close, target: "20" }
+    - { range: Close, target: all }
+    - { range: Close, target: all }
   channel:
     mode: fire
     apply_on_cast: true
-    description: "Make a casting check; reduce the target's bleeding by tier*2 per success rolled."
+    description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
     effect_hash:
-      bleed_reduction: "tier*2*success"
+      bleed_reduction: "(tier+1)*success"
   description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
 
 Restoration:
@@ -88,10 +88,10 @@ Restoration:
     - null
     - null
     - range: Close
-      target: "20"
+      target: all
       description: "Restores up to 32 minor and 16 moderate ability damage to every ally within range."
     - range: Close
-      target: "20"
+      target: all
       description: "Restores up to 64 minor and 32 moderate ability damage, and 1 major ability damage, to every ally within range."
   description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior."
 
@@ -119,8 +119,8 @@ Cleanse:
     - description: "Make a casting check: each success reduces the potency of one sickness on the touched creature by 1."
     - description: "Make a casting check: each success reduces the potency of one poison on the touched creature by 1, and cures one sickness."
     - description: "Make a casting check: each success reduces the potency of one disease on the touched creature by 1, and cures one poison. All its sicknesses are cured."
-    - { range: Close, target: "20", description: "Make a casting check for every ally within range: each success reduces the potency of one of its curses by 1, and cures one of its diseases. All their sicknesses and poisons are cured." }
-    - { range: Close, target: "20", description: "Every ally within range is cured of all its afflictions. No roll is needed." }
+    - { range: Close, target: all, description: "Make a casting check for every ally within range: each success reduces the potency of one of its curses by 1, and cures one of its diseases. All their sicknesses and poisons are cured." }
+    - { range: Close, target: all, description: "Every ally within range is cured of all its afflictions. No roll is needed." }
   description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
 
 Harm:
@@ -138,15 +138,14 @@ Harm:
     - attribute: con
       fail: full
       success: half
-  # Heal's ladder as damage. The magic toxicity lands on the target, and a
-  # target already carrying magic toxicity takes extra damage.
+  # Heal's ladder as damage. The magic toxicity lands on the target.
   effect_hash:
     minor_damage: [2, 4, 8, 16, 32, 64]
     moderate_damage: [0, 2, 4, 8, 16, 32]
     major_damage: [0, 0, 0, 0, 0, 1]
     minimum_saturation: "tier*2"
     saturation: "tier*5"
-  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. A creature already carrying magic toxicity takes 1 extra moderate damage per 10 points it carries. A Constitution save halves the damage."
+  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. A creature too saturated with magic to be healed takes double damage. A Constitution save halves the damage."
 
 Bless:
   type: spell
@@ -158,13 +157,13 @@ Bless:
   target: "1"
   duration: rank turns
   variant_overrides:
-    - { description: "One ally within range may nudge one die of its next roll by 1." }
-    - { target: "3", description: "Up to 3 allies within range may each nudge one die per roll by 1 for rank turns." }
-    - { target: "20", description: "Every ally within range may nudge one die per roll by 1 for rank turns." }
-    - { target: "20", description: "Every ally within range may nudge two dice per roll by 1 for rank turns." }
-    - { target: "20", range: Medium, duration: "rank minutes", description: "Every ally within range may nudge two dice per roll by 1 for rank minutes." }
-    - { target: "20", range: Long, duration: "rank minutes", description: "Every ally within range may nudge three dice per roll by 1 for rank minutes." }
-  description: "Every ally within range may nudge one die per roll by 1 for rank turns."
+    - { description: "One ally within range may nudge one die by 1 on every roll it makes for rank turns." }
+    - { target: "3", description: "Up to 3 allies within range may each nudge one die by 1 on every roll they make for rank turns." }
+    - { target: all, description: "Every ally within range may nudge one die by 1 on every roll they make for rank turns." }
+    - { target: all, description: "Every ally within range may nudge two dice by 1 on every roll they make for rank turns." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Every ally within range may nudge two dice by 1 on every roll they make for rank minutes." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Every ally within range may nudge three dice by 1 on every roll they make for rank minutes." }
+  description: "Every ally within range may nudge one die by 1 on every roll they make for rank turns."
 
 Hex:
   type: spell
@@ -200,8 +199,8 @@ Frenzy:
     - { description: "You become reckless: +2 damage, but -1 on your defense rolls, for rank turns." }
     - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls, for rank turns." }
     - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +6 damage and +1 Main Action each turn, but -2 on defense rolls, for rank turns." }
-    - { range: Close, target: "20", description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls, for rank turns." }
-    - { range: Close, target: "20", duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls, for rank minutes." }
+    - { range: Close, target: all, description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls, for rank turns." }
+    - { range: Close, target: all, duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls, for rank minutes." }
   description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls, for rank turns."
 
 Battle Cry:
@@ -211,11 +210,11 @@ Battle Cry:
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
   range: Close
-  target: "20"
+  target: all
   duration: instant
   activation_time: bonus
   variant_overrides:
-    - { target: self, range: Self, description: "You regain 1 Combat Pool die." }
+    - { target: self, range: Self, activation_time: free, description: "As a free action, you regain 1 Combat Pool die." }
     - { description: "Every ally within range regains 2 Combat Pool dice." }
     - { description: "Every ally within range regains 3 Combat Pool dice." }
     - { range: Medium, description: "Every ally within range regains 4 Combat Pool dice and is no longer shaken or frightened." }
@@ -237,8 +236,8 @@ Fear:
     - { description: "One creature within range makes a Wisdom save or is frightened; on a fumble it is panicked, on a success merely shaken." }
     - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
     - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: "20", duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
-    - { range: Long, target: "20", duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
+    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
+    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
   description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken."
 
 Doom:
@@ -256,7 +255,7 @@ Doom:
     - { area: { shape: circle, size: 6 }, description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns." }
     - { area: { shape: circle, size: 8 }, description: "Every enemy in a 40-foot radius within range takes a -2 Morale penalty on all checks for rank minutes." }
     - { range: Long, area: { shape: circle, size: 12 }, duration: "rank minutes", description: "Every enemy in a 60-foot radius within range takes a -3 Morale penalty on all checks for rank minutes." }
-    - { range: Long, target: "20", duration: "rank hours", description: "Every enemy in sight takes a -4 Morale penalty on all checks for rank hours." }
+    - { range: Long, target: all, duration: "rank hours", description: "Every enemy in sight takes a -4 Morale penalty on all checks for rank hours." }
   description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns."
 
 Death Knell:
@@ -293,7 +292,7 @@ Covet:
     - { description: "One creature within range makes a Strength save or a held item flies to your hand." }
     - { range: Medium, description: "One creature within range makes a Strength save or a held or worn item of your choice flies to your hand." }
     - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Strength save or a held or worn item of your choice flies to your hand." }
-    - { range: Long, target: "20", description: "Every enemy within range makes a Strength save or drops everything it holds; you take any one item into your hand." }
+    - { range: Long, target: all, description: "Every enemy within range makes a Strength save or drops everything it holds; you take any one item into your hand." }
   description: "One creature within range makes a Strength save or a held item flies to your hand."
 
 Golden Touch:
@@ -330,7 +329,7 @@ Beguiling Gift:
     - { target: "2", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round." }
     - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
     - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
-    - { range: Medium, target: "20", duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
+    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
   description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
 
 Mockery:
@@ -366,12 +365,12 @@ Mockery:
       channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
       description: "Concentrate on mocking every foe in a 30-foot radius within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered. You may move the area each turn."
     - range: Medium
-      target: "20"
+      target: all
       save: [{ attribute: wis, fail: flustered, fumble: stunned, success: "0" }]
       channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
       description: "Concentrate on mocking every foe within range: each turn an attack roll deals emotional damage to each and each makes a Wisdom save or is flustered; a foe that fumbles is stunned for 1 round."
     - range: Medium
-      target: "20"
+      target: all
       properties: null
       save: [{ attribute: wis, fail: stunned, fumble: stunned, success: "0" }]
       channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
@@ -429,11 +428,11 @@ Jingle:
       duration: rank hours
       description: "A tune sticks in the head of every foe in a 30-foot radius within range: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
     - range: Medium
-      target: "20"
+      target: all
       duration: rank hours
       description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -4 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
     - range: Medium
-      target: "20"
+      target: all
       duration: rank days
       description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -5 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check, and must succeed on a concentration check to cast any spell."
 
@@ -468,7 +467,7 @@ Rending Chord:
       channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
       description: "Concentrate on striking chords at every foe in a 30-foot radius within range; you may move the area each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +8, and the target's armor takes half of the damage dealt as Durability Damage."
     - range: Medium
-      target: "20"
+      target: all
       channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
       description: "Concentrate on striking chords at every foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +12, and the target's armor takes all of the damage dealt as Durability Damage."
 
@@ -492,8 +491,8 @@ Dread Drums:
     - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 combat die each turn, for rank turns." }
     - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 combat die each turn for rank turns; on a success it is shaken for 1 turn." }
     - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank turns; on a fumble it is panicked instead; on a success it is shaken for 1 turn." }
-    - { target: "20", range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
-    - { target: "20", range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
   description: "A percussion spell: drums that spread dread. Foes make a Wisdom save or are frightened and lose combat dice."
 
 Illusion:
@@ -574,7 +573,7 @@ Phantasm:
     - { description: "Concentrate: up to rank creatures within range make a Wisdom save or see and hear the same imagined scene; you may change it slightly each turn and make one target frightened. Everything it presents is drawn from the target's own knowledge, not yours." }
     - { save: [{ attribute: wis, fail: believes_illusion, fumble: stunned, success: "0" }], description: "Concentrate: as True Phantasm, and it feels real: once per round it deals emotional damage to one target (a Constitution save halves it). A target that fumbles its Wisdom save is stunned for 1 round. Everything it presents is drawn from the target's own knowledge, not yours." }
     - { save: [{ attribute: wis, fail: panicked, success: "0" }], description: "Concentrate: every target faces its worst fear. On a failed Wisdom save it is panicked and takes emotional damage each turn (a Constitution save halves it) until it succeeds on two Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
-    - { target: "20", save: [{ attribute: wis, fail: unconscious, success: "0" }], description: "Concentrate: every enemy within range is trapped in nightmares. On a failed Wisdom save it falls unconscious and takes heavy emotional damage each turn (a Constitution save halves it) until it succeeds on four Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { target: all, save: [{ attribute: wis, fail: unconscious, success: "0" }], description: "Concentrate: every enemy within range is trapped in nightmares. On a failed Wisdom save it falls unconscious and takes heavy emotional damage each turn (a Constitution save halves it) until it succeeds on four Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
   description: "An illusion that exists only in the targets' minds, built from their own knowledge. A Wisdom save resists it."
 
 Fireball:
@@ -615,10 +614,10 @@ Ward:
     - { duration: "rank*10 turns" }
     - { duration: "rank*10 minutes" }
     - { duration: "rank hours" }
-    - { duration: "rank days", range: Close, target: "20" }
+    - { duration: "rank days", range: Close, target: all }
     - duration: permanent
       range: Close
-      target: "20"
+      target: all
       modifiers:
         - { target: damage_reduction, type: Morale, add: 5 }
   description: "Grants the target {temp_hp} temporary hit points for the duration. At Advanced and Superior it grants them to every ally within range; Superior also grants a +5 Morale bonus to damage reduction."
@@ -718,8 +717,8 @@ Resistance:
     - { duration: "rank minutes", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws and takes 2 less damage from one damage type you choose (such as fire, cold, emotional or radiant) for rank minutes." }
     - { duration: "rank*10 minutes", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 2 }], description: "The target gains a +2 Guidance bonus to all saving throws and takes 4 less damage from one damage type you choose for rank*10 minutes." }
     - { duration: "rank hours", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 3 }], description: "The target gains a +3 Guidance bonus to all saving throws and takes 8 less damage from each of two damage types you choose for rank hours." }
-    - { target: "20", duration: "1 day", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 4 }], description: "Every ally within range gains a +4 Guidance bonus to all saving throws and takes 16 less damage from each of two damage types you choose for 1 day." }
-    - { target: "20", duration: "rank days", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 5 }], description: "Every ally within range gains a +5 Guidance bonus to all saving throws and takes 32 less damage from each of three damage types you choose for rank days." }
+    - { target: all, duration: "1 day", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 4 }], description: "Every ally within range gains a +4 Guidance bonus to all saving throws and takes 16 less damage from each of two damage types you choose for 1 day." }
+    - { target: all, duration: "rank days", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 5 }], description: "Every ally within range gains a +5 Guidance bonus to all saving throws and takes 32 less damage from each of three damage types you choose for rank days." }
   description: "Wards the target against harm: a bonus on all saves, and from Lesser up reduced damage from chosen damage types."
 
 Magic Vestments:
@@ -750,11 +749,11 @@ Magic Vestments:
       duration: 1 hour
       modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
       description: "The armor or clothing of up to 4 willing creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
-    - target: "20"
+    - target: all
       duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
       description: "The armor or clothing of every willing ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
-    - target: "20"
+    - target: all
       duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
       description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
@@ -794,8 +793,8 @@ Portent:
     - { range: Close, target: "rank", duration: 1 minute per success, description: "Read a sign. Up to rank creatures within range share one banked fortune: once before the spell ends, any of them may give one of its rolls Edge Advantage. Spending a use is a free action." }
     - { range: Close, target: "rank", duration: 10 minutes per success, description: "Read a sign. Up to rank creatures within range share one use per success: each use gives one of their rolls Edge Advantage. Spending a use is a free action." }
     - { range: Medium, target: "rank", duration: 10 minutes per success, description: "Read a sign. Up to rank creatures within range share one use per success: each use gives one of their rolls Edge Advantage, or two uses together give Full Advantage. Spending a use is a free action." }
-    - { range: Medium, target: "20", duration: 1 hour per success, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Edge Advantage, two uses together give Full Advantage, or two uses together give a foe's roll Full Disadvantage. Spending a use is a free action." }
-    - { range: Medium, target: "20", duration: 24 hours, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Full Advantage, or a foe's roll Full Disadvantage. Spending a use is a free action." }
+    - { range: Medium, target: all, duration: 1 hour per success, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Edge Advantage, two uses together give Full Advantage, or two uses together give a foe's roll Full Disadvantage. Spending a use is a free action." }
+    - { range: Medium, target: all, duration: 24 hours, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Full Advantage, or a foe's roll Full Disadvantage. Spending a use is a free action." }
   description: "Read a sign and bank the fortune it shows for later rolls. Spending a use is a free action."
 
 Sending:
@@ -930,8 +929,8 @@ Command:
     - { description: "One creature within range makes a Wisdom save or obeys one command on its next turn: drop, approach, flee or stay." }
     - { target: "2", duration: "2 turns", description: "Up to 2 creatures within range make a Wisdom save or obey one command for 2 turns: drop, approach, flee, stay or grovel (fall prone)." }
     - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Every creature in a 30-foot radius within range makes a Wisdom save or obeys one command for 2 turns: drop, approach, flee, stay or grovel." }
-    - { target: "20", duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
-    - { target: "20", duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
+    - { target: all, duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
   description: "Speak a one-word command that creatures must obey on a failed Wisdom save."
 
 Divine Favor:
@@ -1036,8 +1035,8 @@ Challenge:
     - { description: "Challenge one enemy within range: you deal +1 damage to it, and on a failed Wisdom save it must attack only you. The spell ends if you are, or move, out of range of it." }
     - { range: Medium, area: { shape: square, size: 2 }, description: "Challenge every enemy in a 10-foot square within range: you deal +2 damage to each, and on a failed Wisdom save each must attack only you. The spell ends for a target you are, or move, out of range of." }
     - { range: Medium, target: "4", description: "Challenge up to 4 enemies within range: you deal +4 damage to each, and on a failed Wisdom save each must attack only you. The spell ends for a target you are, or move, out of range of." }
-    - { range: Long, save: [{ attribute: wis, fail: challenged, fumble: frenzied, success: "0" }], target: "20", description: "Challenge every enemy within range: you deal +8 damage to each, and on a failed Wisdom save each must attack only you. One that critically fails the save is also frenzied: +4 damage and a -2 Competency penalty. The spell ends for a target you are, or move, out of range of." }
-    - { range: Long, save: [{ attribute: wis, fail: challenged, fumble: frenzied_superior, success: "0" }], target: "20", description: "Challenge every enemy within range: you deal +16 damage to each, and on a failed Wisdom save each must attack only you. One that critically fails the save is also frenzied: +5 damage and a -3 Competency penalty. The spell ends for a target you are, or move, out of range of." }
+    - { range: Long, save: [{ attribute: wis, fail: challenged, fumble: frenzied, success: "0" }], target: all, description: "Challenge every enemy within range: you deal +8 damage to each, and on a failed Wisdom save each must attack only you. One that critically fails the save is also frenzied: +4 damage and a -2 Competency penalty. The spell ends for a target you are, or move, out of range of." }
+    - { range: Long, save: [{ attribute: wis, fail: challenged, fumble: frenzied_superior, success: "0" }], target: all, description: "Challenge every enemy within range: you deal +16 damage to each, and on a failed Wisdom save each must attack only you. One that critically fails the save is also frenzied: +5 damage and a -3 Competency penalty. The spell ends for a target you are, or move, out of range of." }
   description: "Challenge enemies within range: you deal bonus damage to them, and on a failed Wisdom save each must attack only you. The bonus doubles with each Tier, and higher Tiers challenge more enemies."
 
 Last Stand:
@@ -1046,7 +1045,7 @@ Last Stand:
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   range: Close
-  target: "20"
+  target: all
   duration: "rank turns"
   effect_hash:
     temp_hp_cap: [3, 6, 12, 24, 48, 96]
@@ -1058,28 +1057,6 @@ Last Stand:
     - { range: Medium, duration: "rank minutes", description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 48, and while below half hit points a +4 Morale bonus on attacks, saves and damage reduction, for rank minutes." }
     - { range: Long, duration: "rank hours", description: "Each ally within range, you included, gains 1 temporary hit point per hit point of damage taken, up to 96, and while below half hit points a +5 Morale bonus on attacks, saves and damage reduction, for rank hours." }
   description: "Allies within range gain 1 temporary hit point per hit point of damage they have taken, up to a cap set by the Tier, and while below half hit points a Morale bonus equal to the Tier on attacks and saves."
-
-Shield of Faith:
-  type: spell
-  tier: 1
-  school: convergence
-  activation_time: bonus
-  range: Close
-  target: "1"
-  duration: rank turns
-  channel:
-    mode: reservoir
-    retarget: true
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    discharge:
-      action: reaction
-      defends: target
-      amount: "2..dice_cap"
-      description: "When an attack is made against the target, spend {amount} Reservoir dice to fuel a block Roll against the attack."
-  description: "Conjures a floating magical shield next to the target. While channeled, the caster may discharge Reservoir dice as reactions to block attacks made against the target."
 
 Spiritual Shield:
   type: spell
@@ -1101,8 +1078,8 @@ Spiritual Shield:
     - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you." }
     - { range: Medium, shield_bonus: 2, description: "Conjure an incorporeal floating +2 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with 2 dice. You may add Combat Pool dice to a free block." }
     - { range: Medium, shield_bonus: 3, description: "Conjure an incorporeal floating +3 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
-    - { range: Medium, target: "20", shield_bonus: 4, description: "Conjure an incorporeal floating +4 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them: spend Combat Pool dice as a reaction to interpose one and block an attack made against its ally as though it were made against you. Once per round each shield blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
-    - { range: Long, target: "20", shield_bonus: 5, description: "Conjure an incorporeal floating +5 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them. Every attack made against a shielded ally is blocked for free with your maximum dice, as though it were made against you. You may add Combat Pool dice to a free block." }
+    - { range: Medium, target: all, shield_bonus: 4, description: "Conjure an incorporeal floating +4 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them: spend Combat Pool dice as a reaction to interpose one and block an attack made against its ally as though it were made against you. Once per round each shield blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Long, target: all, shield_bonus: 5, description: "Conjure an incorporeal floating +5 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them. Every attack made against a shielded ally is blocked for free with your maximum dice, as though it were made against you. You may add Combat Pool dice to a free block." }
   description: "Conjure an incorporeal floating shield that you control to block attacks against its bearer."
 
 Arcane Shield:

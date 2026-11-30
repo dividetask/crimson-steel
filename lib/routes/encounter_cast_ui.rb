@@ -166,6 +166,7 @@ helpers do
     return nil if target.nil?
     s = target.to_s
     return nil if %w[self object 1].include?(s)
+    return 99 if s == 'all' # every creature in range
     n = (Abilities.resolver.resolve_target({ 'target' => target }, rank: rank) rescue nil)
     n = n.to_i if n.is_a?(Numeric)
     (n.is_a?(Integer) && n > 1) ? n : nil

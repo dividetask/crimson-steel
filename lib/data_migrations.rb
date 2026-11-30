@@ -110,6 +110,11 @@ module DataMigrations
       DataMigrations.rename_known_spells!({ 'lesser_disguise_self' => 'faint_disguise',
                                             'disguise_self' => 'lesser_disguise',
                                             'greater_disguise' => 'disguise' })
+    end,
+
+    # Shield of Faith was removed; Spiritual Shield replaces it.
+    '2026-11-30-shield-of-faith-removed' => lambda do
+      DataMigrations.rename_known_spells!({ 'shield_of_faith' => 'lesser_spiritual_shield' })
     end
   }.freeze
 
