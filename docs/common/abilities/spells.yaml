@@ -346,7 +346,7 @@ Mockery:
       fail: flustered
       success: "0"
   duration: rank turns
-  skills: [perform_]
+  skills: [perform_sing, perform_comedy]
   properties: [language_dependent]
   # Emotional damage: every die of its attack is flavored.
   damage_type: emotional
@@ -390,7 +390,7 @@ Charm:
       fail: charmed
       success: "0"
   duration: rank minutes
-  skills: [arcana, perform_]
+  skills: [arcana, perform_string, perform_oratory]
   properties: [language_dependent]
   # Cast in combat or on a hostile creature, the casting check takes this.
   hostile_penalty: { type: Circumstance, amount: -2 }
@@ -414,7 +414,7 @@ Dread Drums:
   target: "1"
   duration: rank turns
   activation_time: main
-  skills: [perform_percussion]
+  skills: [perform_percussion, perform_ventriloquism]
   save:
     - attribute: wis
       fail: frightened
@@ -435,7 +435,7 @@ Illusion:
   school: resonance
   range: Close
   duration: rank turns
-  skills: [arcana, perform_]
+  skills: [arcana, perform_woodwind, perform_act]
   # Illusions create real effects (light, sound, force, heat, cold); there is no
   # disbelieving them. Force effects have a Strength score per Tier.
   effect_hash:
@@ -467,7 +467,7 @@ Dimensional Space:
   range: Touch
   target: object
   duration: rank hours
-  skills: [arcana, perform_]
+  skills: [arcana, perform_string, perform_act]
   # Storage at every Tier through a changing entrance: a painting, a carried
   # painting, a bag, a pocket, a tattoo. Permanent from Standard, kept in
   # check by the limit on spaces held.
@@ -591,7 +591,7 @@ Disguise Self:
   range: Self
   target: self
   duration: rank hours
-  skills: [arcana, perform_]
+  skills: [arcana, perform_woodwind, perform_act]
   variant_overrides:
     - null
     - null
@@ -609,7 +609,7 @@ Resistance:
   range: Close
   target: "1"
   duration: 1 minute
-  skills: [perform_, arcana, healing, nature]
+  skills: [arcana, healing, nature, perform_brass, perform_comedy]
   # Tier 0 aids saves; Tier 1+ reduces damage of chosen types.
   variant_overrides:
     - { duration: "1 minute", modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "The target gains a +1 Guidance bonus to all saving throws for 1 minute." }
@@ -691,7 +691,7 @@ Command:
       fail: compelled
       success: "0"
   duration: "1 turn"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_string, perform_oratory]
   properties: [language_dependent]
   variant_overrides:
     - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
@@ -1084,7 +1084,7 @@ Auditory Hallucination:
       fail: believes_illusion
       success: "0"
   duration: "rank turns"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_percussion, perform_ventriloquism]
   channel:
     mode: fire
     apply_on_cast: false
@@ -1169,7 +1169,7 @@ Ears of the City:
   range: Self
   target: self
   duration: "1 turn"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_woodwind, perform_oratory]
   description: "The caster sees and hears a stream of past scenes and pieces of conversations from lower-tier creatures within the building they occupy, maximum 100 feet. The caster gains the benefit of a 'gather information' check in a single turn rather than hours using the caster's spell check instead of persuasion."
 
 Timely Inspiration:
@@ -1180,7 +1180,7 @@ Timely Inspiration:
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_]
+  skills: [perform_brass, perform_dance]
   description: "The caster becomes a supporting roll on the target's attack or skill check, adding their successes to the target's check."
 
 Web:
@@ -1291,7 +1291,7 @@ Grease:
       fail: prone
       success: "0"
   duration: "rank turns"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_percussion, perform_comedy]
   items: [oil]
   description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a Dexterity save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a Dexterity save or fall prone."
 
@@ -1338,7 +1338,7 @@ Healing Word:
   range: Close
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_]
+  skills: [healing, nature, perform_brass, perform_dance]
   reaction_trigger: "ally about to take damage from a resolved attack"
   # Prevents damage, so it causes no magic toxicity.
   effect_hash:
@@ -1473,6 +1473,7 @@ Blur:
   type: spell
   tier: 2
   school: resonance
+  skills: [arcana, perform_sing, perform_dance]
   range: Touch
   target: "1"
   requires_willing: true

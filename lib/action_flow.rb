@@ -1,6 +1,7 @@
 require 'set'
 require 'securerandom'
 require 'cgi'
+require_relative 'proficiencies'
 
 # An action in progress (docs/project/action_flow.md): an Attack, a Cast, an
 # Item, or a Special Ability, run in the DM's own Action Builder with every
@@ -680,9 +681,7 @@ class ActionFlow
 
   def pretty_skill(key)
     return '' if key.empty?
-    family, *rest = key.split('_')
-    return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})" if %w[perform craft profession game].include?(family) && rest.any?
-    key.split('_').map(&:capitalize).join(' ')
+    Proficiencies.pretty_name(key)
   end
 
   # The Roll's own Competency bonus (before anything crosses from the other side).
