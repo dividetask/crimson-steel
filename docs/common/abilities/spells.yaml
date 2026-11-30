@@ -760,6 +760,25 @@ Magic Vestments:
       description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
+Spirit Sight:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Standard, Greater, Dire, Legendary]
+  school: pneumancy
+  activation_time: main
+  range: Medium
+  target: self
+  duration: rank minutes
+  skills: [arcana, healing]
+  variant_overrides:
+    - { range: Close, duration: "rank minutes", description: "Sense whether spirits are within range and their direction, and learn whether a touched body still holds its soul." }
+    - { range: Medium, duration: "rank minutes", description: "See spirits and undead within range as clearly as the living, and learn whether each is bound, lingering or hungry." }
+    - { range: Medium, duration: "rank*10 minutes", description: "See spirits and undead within range as clearly as the living, and learn whether each is bound, lingering or hungry, its kind and its tier. You also see spirits bound into objects or possessing creatures." }
+    - { range: Long, duration: "rank hours", description: "As Standard Spirit Sight, and you may share the sight with up to rank allies you touch." }
+    - { range: Long, duration: "rank hours", description: "As Greater Spirit Sight, and you also see the souls of the living: soul damage, and any marks or bindings on them. By studying a creature's spirit for a minute you learn its true form, whatever shape it wears." }
+    - { range: Long, duration: "rank days", description: "As Dire Spirit Sight, and at a glance you learn a creature's true form and the forms it has recently worn. Nothing hides a spirit from you, and you can speak with any spirit you see, though it is not compelled to answer." }
+  description: "See spirits, and later souls and true forms."
+
 Warded Walls:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
