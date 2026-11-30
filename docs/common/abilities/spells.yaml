@@ -749,15 +749,15 @@ Magic Vestments:
     - target: "4"
       duration: 1 hour
       modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
-      description: "The armor or clothing of up to 4 creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+      description: "The armor or clothing of up to 4 willing creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
     - target: "20"
       duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
-      description: "The armor or clothing of every ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+      description: "The armor or clothing of every willing ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
     - target: "20"
       duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
-      description: "The armor or clothing of every ally within range becomes +5 armor for the duration, or one set of armor or clothing within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+      description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
 Recharge:
