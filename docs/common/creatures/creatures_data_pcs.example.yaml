@@ -106,7 +106,7 @@ characters:
               - summon_mount
               - benign_transposition
               - lesser_illusion
-              - disguise_self
+              - lesser_disguise
               - sift
               - message
               - silent_portal

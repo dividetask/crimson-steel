@@ -674,27 +674,34 @@ Light:
       description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
   description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
 
-Disguise Self:
+Disguise:
   type: spell
-  tier: [0, 1, 2, 3]
-  name:
-    - Lesser Disguise Self
-    - Disguise Self
-    - Greater Disguise
-    - Mass Disguise
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Faint Disguise, Lesser Disguise, Disguise, Mass Disguise, True Disguise, Perfect Disguise]
   school: resonance
   range: Self
   target: self
   duration: rank hours
   skills: [arcana, perform_woodwind, perform_act]
   variant_overrides:
-    - null
-    - null
-    - { range: Touch, target: "1" }
+    - duration: rank*10 minutes
+      description: "Alter your face and hair. A creature that suspects the illusion sees through it with an Intelligence check."
+    - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion sees through it with an Intelligence check."
     - range: Touch
-      target: "1+rank/2"
-      description: "Alter the appearance of multiple targets — including their clothing, armor, weapons, and equipment — to look like different people of the same creature type. The caster may spend a main action on any subsequent turn to change any target's disguise."
-  description: "Alter your appearance — including clothing, armor, weapons, and equipment — to look like a different person of the same creature type. You can seem 1 foot shorter or taller, thinner or fatter, and you may add or obscure minor features."
+      target: "1"
+      description: "Alter the whole appearance of you or one touched creature, as Lesser Disguise, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
+    - range: Touch
+      target: "rank/2"
+      description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
+    - school: transmutation
+      duration: rank days
+      description: "Your body physically changes to a new appearance and voice, within one size category of your own."
+    - school: transmutation
+      range: Touch
+      target: "rank/2"
+      duration: permanent
+      description: "The bodies of up to rank/2 touched willing creatures physically change to new appearances and voices, within two size categories of their own, until you dismiss the spell."
+  description: "Alter your appearance with an illusion."
 
 Resistance:
   type: spell

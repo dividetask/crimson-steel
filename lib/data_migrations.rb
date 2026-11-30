@@ -103,6 +103,13 @@ module DataMigrations
     # spell is now Greater Darkness.
     '2026-11-30-darkness-series' => lambda do
       DataMigrations.rename_known_spells!({ 'darkness' => 'greater_darkness' })
+    end,
+
+    # Disguise Self (Tiers 0-3) became the Disguise series (Tiers 0-5).
+    '2026-11-30-disguise-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'lesser_disguise_self' => 'faint_disguise',
+                                            'disguise_self' => 'lesser_disguise',
+                                            'greater_disguise' => 'disguise' })
     end
   }.freeze
 

@@ -166,7 +166,7 @@ RSpec.describe CharacterCreation, type: :model do
         'name' => 'Lyric', 'race' => 'human', 'class' => 'bard',
         'attributes' => { 'str' => 8, 'dex' => 14, 'con' => 12, 'int' => 12, 'wis' => 10, 'cha' => 16 },
         'skills' => %w[persuasion deception],
-        'spells' => ['Faint Illusion', 'Detect Magic', 'Disguise Self', 'Trivial Charm',
+        'spells' => ['Faint Illusion', 'Detect Magic', 'Lesser Disguise', 'Trivial Charm',
                      'Lesser Phantasm', 'Lesser Charm']
       )
       names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
