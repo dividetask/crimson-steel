@@ -395,6 +395,12 @@ Effect Names:
       - kind: display
         text: "Must attack only its challenger. Ends if the challenger is out of range."
 
+  jingled:
+    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to Intelligence saves and concentration checks."
+    mechanics:
+      - kind: display
+        text: "Penalty to reactions and Perception (and, by Tier, Intelligence saves and concentration)."
+
   spiritual_weapon:
     description: "A floating spiritual weapon hovers under the creature's control, ready to strike when the creature channels it."
     mechanics:
