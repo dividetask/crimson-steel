@@ -56,6 +56,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Area Anchor**: Where an Area is centered.
 
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Bright, Sunlight. A *step* is one place on that scale.
+
 ## Channeling
 
 (Channeled Ability and Channeling: see common glossary.)

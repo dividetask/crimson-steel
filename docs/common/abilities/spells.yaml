@@ -662,17 +662,17 @@ Light:
   variant_overrides:
     - range: Touch
       duration: rank*10 minutes
-      description: "A touched point glows like a torch, casting bright light in a {radius}-foot radius."
-    - description: "A point within range glows, casting bright light in a {radius}-foot radius. It ends Tier 0 magical darkness it touches."
-    - description: "A point within range blazes with sunlight in a {radius}-foot radius, harming creatures weak to sunlight. It ends magical darkness of a lower Tier that it touches."
-    - description: "A point within range blazes with sunlight in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. Every creature in the light but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
-    - description: "A point within range blazes with sunlight in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. Every creature in the light but you takes 4 radiant damage at the start of each of its turns; undead and demons take double."
+      description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
+    - description: "A point within range raises the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical darkness it touches."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius. It ends magical darkness of a lower Tier that it touches."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 4 radiant damage at the start of each of its turns; undead and demons take double."
     - save:
         - attribute: wis
           fail: blind
-          success: dazzled
-      description: "A point within range blazes with sunlight in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. Every creature in the light but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn you may also focus a beam on up to 1+rank creatures in the light: each makes a Wisdom save, blinded on a failure and dazzled on a success."
-  description: "A point within range glows, casting bright light in a {radius}-foot radius."
+          success: "0"
+      description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
+  description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
 
 Disguise Self:
   type: spell
@@ -1549,7 +1549,7 @@ Blindspot:
 Darkness:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Dimness, Gloom, Darkness, Deep Darkness, Shadowfall, Night]
+  prefix: [null, Deep, Greater, Pitch, Dread, Utter]
   school: resonance
   range: Close
   target: "1"
@@ -1563,19 +1563,15 @@ Darkness:
       duration: rank*10 minutes
       description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
     - description: "A point within range lowers the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical light it touches."
-    - description: "A point within range fills a {radius}-foot radius with magical darkness that darkvision cannot see through. It ends magical light of a lower Tier that it touches."
-    - description: "A point within range fills a {radius}-foot radius with magical darkness that darkvision cannot see through, ending magical light of a lower Tier that it touches. You can see through it. Its shadows deal 2 emotional damage to every creature inside but you at the start of each of its turns."
-    - save:
-        - attribute: str
-          fail: entangled
-          success: "0"
-      description: "A point within range fills a {radius}-foot radius with magical darkness that darkvision cannot see through, ending magical light of a lower Tier that it touches. You and allies you choose can see through it. Its shadows deal 4 emotional damage to every creature inside but you at the start of each of its turns, and grasp at them: each makes a Strength save or is entangled."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius. It ends magical light of a lower Tier that it touches."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 4 emotional damage at the start of each of its turns."
     - save:
         - attribute: wis
           fail: blind
           success: "0"
-      description: "A point within range fills a {radius}-foot radius with magical darkness that darkvision cannot see through, ending magical light of a lower Tier that it touches. You and allies you choose can see through it. Its shadows deal 8 emotional damage to every creature inside but you at the start of each of its turns, and each makes a Wisdom save or is blinded."
-  description: "A point within range lowers the light level in a {radius}-foot radius."
+      description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 emotional damage at the start of each of its turns. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
+  description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
 
 Magic Weapon:
   type: spell

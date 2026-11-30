@@ -97,6 +97,12 @@ module DataMigrations
     # Ears of the City became the Hearsay series.
     '2026-11-30-hearsay-series' => lambda do
       DataMigrations.rename_known_spells!({ 'ears_of_the_city' => 'modest_hearsay' })
+    end,
+
+    # Darkness (was Tier 2) became a Tier 0-5 series mirroring Light; the old
+    # spell is now Greater Darkness.
+    '2026-11-30-darkness-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'darkness' => 'greater_darkness' })
     end
   }.freeze
 
