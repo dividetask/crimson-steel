@@ -100,7 +100,6 @@ Properties:
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
-  universal: "Available to every school."
   pneumancy: "Soul magic. Healing, necromancy, and spirit binding."
   resonance: "Creation magic. Illusions, warding, and evocation."
   enchantment: "Mind-affecting magic."

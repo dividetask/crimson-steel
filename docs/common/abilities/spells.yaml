@@ -876,7 +876,7 @@ Recharge:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Faint, Minor, Basic, Moderate, Improved, Greater]
-  school: universal
+  school: pneumancy
   polarity: positive
   range: Touch
   target: "1"
