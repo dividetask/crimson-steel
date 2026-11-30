@@ -437,6 +437,41 @@ Jingle:
       duration: rank days
       description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -5 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check, and must succeed on a concentration check to cast any spell."
 
+Rending Chord:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Steady, Grand, Dire, Legendary]
+  school: resonance
+  range: Close
+  target: "1"
+  attack_roll: true
+  damage_type: slashing
+  skills: [perform_string, perform_dance]
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Repeat the spell against the same target."
+  variant_overrides:
+    - channel: null
+      description: "A struck chord sends cutting sound at one foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - description: "Concentrate on striking chords at one foe within range; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - range: Medium
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
+      description: "Concentrate on striking chords at a foe within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - range: Medium
+      target: "2"
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any two foes within range." }
+      description: "Concentrate on striking chords at two foes within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 6, anchor: target }
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
+      description: "Concentrate on striking chords at every foe in a 30-foot radius within range; you may move the area each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +8, and the target's armor takes half of the damage dealt as Durability Damage."
+    - range: Medium
+      target: "20"
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on striking chords at every foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +12, and the target's armor takes all of the damage dealt as Durability Damage."
+
 Dread Drums:
   type: spell
   status: draft   # not yet approved
