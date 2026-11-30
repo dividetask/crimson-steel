@@ -760,6 +760,26 @@ Magic Vestments:
       description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
+Warded Walls:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Standard, Greater, Dire, Legendary]
+  school: resonance
+  activation_time: 1 hour
+  range: Touch
+  duration: permanent
+  resolution: dm
+  # Designed for NPC builders; player characters may learn it too.
+  skills: [craft_masonry, craft_carpentry, craft_glasswork]
+  variant_overrides:
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; an open one is a gap. Each square foot of warded surface uses 1 mana per day and stores up to 1 day of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 1 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; an open one is a gap. Each square foot of warded surface uses 1 mana per day and stores up to 1 week of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 2 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; an open one is a gap. Each square foot of warded surface uses 1 mana per day and stores up to 1 month of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 3 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 3 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Each 5 square feet of warded surface uses 1 mana per day and stores up to 1 season of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 4 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 4 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 4 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Each 10 square feet of warded surface uses 1 mana per day and stores up to 1 year of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 5 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 5 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 5 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Creatures you name may teleport or be summoned across it. It is permanent and never needs recharging."
+  description: "Ward a building's walls, floors, ceilings, doors and windows against free spirits."
+
 Recharge:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
