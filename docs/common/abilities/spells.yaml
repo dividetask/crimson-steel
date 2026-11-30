@@ -428,6 +428,31 @@ Dread Drums:
     - { target: "20", range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
   description: "A percussion spell: drums that spread dread. Foes make a Wisdom save or are frightened and lose combat dice."
 
+Illusion:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: resonance
+  range: Close
+  duration: rank turns
+  skills: [arcana, perform_]
+  # Illusions create real effects (light, sound, force, heat, cold); there is no
+  # disbelieving them. Force effects have a Strength score per Tier.
+  effect_hash:
+    force_strength: [0, 0, 0, 16, 24, 32]
+  channel:
+    mode: fire
+    apply_on_cast: false
+    description: "Maintain the illusion or change what it presents."
+  variant_overrides:
+    - { range: Close, area: { shape: square, size: 1 }, description: "Create real sound in a 5-foot square within range: voices, music, footsteps or a roar loud enough to drown out speech." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Create real light in a 10-foot cube within range: still or moving images, darkness-piercing glow or a scene that hides what is behind it." }
+    - { range: Medium, area: { shape: square, size: 4 }, description: "Create real light and sound in a 20-foot cube within range: convincing scenes and figures that move and speak." }
+    - { range: Long, area: { shape: square, size: 8 }, description: "Create light, sound and force in a 40-foot cube within range. Force effects have Strength 16: they can block a passage, push or lift with Strength 16, and one illusion makes one attack per round with 4 dice. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 3 damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create light, sound, force, heat or cold in an 80-foot cube within range, lasting rank hours without concentration. Force effects have Strength 24; one illusion makes one attack per round with your maximum dice, dealing force, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 4 damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create light, sound, force, heat or cold in a 160-foot cube within range, lasting until dispelled. Force effects have Strength 32, and up to rank illusions each make one attack per round with your maximum dice, dealing force, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 5 damage plus net successes; foes defend normally. These illusions have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
+  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+
 Fireball:
   type: spell
   tier: 3
@@ -441,40 +466,6 @@ Fireball:
       success: "half"
   skills: [arcana]
   description: "A bead of fire bursts into a ball of flame..."
-
-Create Illusion:
-  type: spell
-  tier: [0, 1, 2, 3]
-  name:
-    - Create Illusionary Sound
-    - Create Illusionary Image
-    - Create Minor Illusion
-    - Minor Figment
-  school: resonance
-  range: Close
-  target: rank
-  save:
-    - attribute: int
-      fail: believes_illusion
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  effect_hash:
-    senses:
-      - sound
-      - visual
-      - sound and visual
-      - sound, visual, and tactile
-  variant_overrides:
-    - null
-    - { range: Medium }
-    - { range: Medium }
-    - { range: Long }
-  channel:
-    mode: fire
-    apply_on_cast: false
-    description: "Maintain the illusion or alter what it presents."
-  description: "Create an illusion within range that engages {senses}. Creatures interacting with the illusion may make an Intelligence save to disbelieve it."
 
 Ward:
   type: spell

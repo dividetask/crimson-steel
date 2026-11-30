@@ -66,13 +66,13 @@ characters:
               - standard_charm
               - detect_magic
               - trivial_charm
-              - create_illusionary_sound
+              - faint_illusion
               - sift
               - vacuous_vessel
               - trivial_mockery
               - lesser_mockery
               - ears_of_the_city
-              - create_illusionary_image
+              - lesser_illusion
               - timely_inspiration
           skills:
             - perform_dance
@@ -105,7 +105,7 @@ characters:
               - hold_person
               - summon_mount
               - benign_transposition
-              - create_illusionary_image
+              - lesser_illusion
               - disguise_self
               - sift
               - message

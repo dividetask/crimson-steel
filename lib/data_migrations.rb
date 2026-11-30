@@ -73,6 +73,14 @@ module DataMigrations
     # Command (was Tier 1) became a Tier 0-5 series.
     '2026-11-30-command-series' => lambda do
       DataMigrations.rename_known_spells!({ 'command' => 'lesser_command' })
+    end,
+
+    # Create Illusion became the Illusion series.
+    '2026-11-30-illusion-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'create_illusionary_sound' => 'faint_illusion',
+                                            'create_illusionary_image' => 'lesser_illusion',
+                                            'create_minor_illusion' => 'true_illusion',
+                                            'minor_figment' => 'greater_illusion' })
     end
   }.freeze
 
