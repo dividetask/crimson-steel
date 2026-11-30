@@ -778,6 +778,26 @@ Petition:
     - { activation_time: 1d10 minutes, description: "An agent of a deity of your choosing appears and talks with you for rank minutes about the courses before you. If your course pleases its deity, it may grant a boon, at the DM's discretion. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger." }
   description: "Ask an agent of a deity whether a course of action is favorable. It answers as its deity judges, not as you would and not as things will turn out. Repeated petitions may draw the deity's anger."
 
+Portent:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1 minute
+  range: Close
+  target: "1"
+  duration: 1 minute per success
+  resolution: dm
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { range: Close, target: "1", duration: 1 minute per success, description: "Read a sign, such as a bird's flight, a spill of salt or the set of a fire. One creature within range gains a banked fortune: once before the spell ends, one of its rolls gets +1 Advantage. Spending a use is a free action." }
+    - { range: Close, target: "rank", duration: 1 minute per success, description: "Read a sign. Up to rank creatures within range share one banked fortune: once before the spell ends, any of them may give one of its rolls Edge Advantage. Spending a use is a free action." }
+    - { range: Close, target: "rank", duration: 10 minutes per success, description: "Read a sign. Up to rank creatures within range share one use per success: each use gives one of their rolls Edge Advantage. Spending a use is a free action." }
+    - { range: Medium, target: "rank", duration: 10 minutes per success, description: "Read a sign. Up to rank creatures within range share one use per success: each use gives one of their rolls Edge Advantage, or two uses together give Full Advantage. Spending a use is a free action." }
+    - { range: Medium, target: "20", duration: 1 hour per success, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Edge Advantage, two uses together give Full Advantage, or two uses together give a foe's roll Full Disadvantage. Spending a use is a free action." }
+    - { range: Medium, target: "20", duration: 24 hours, description: "Read a sign. Every ally within range shares one use per success: each use gives one of their rolls Full Advantage, or a foe's roll Full Disadvantage. Spending a use is a free action." }
+  description: "Read a sign and bank the fortune it shows for later rolls. Spending a use is a free action."
+
 Sending:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
