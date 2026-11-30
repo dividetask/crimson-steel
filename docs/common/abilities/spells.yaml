@@ -779,6 +779,24 @@ Spirit Sight:
     - { range: Long, duration: "rank days", description: "As Dire Spirit Sight, and at a glance you learn a creature's true form and the forms it has recently worn. Nothing hides a spirit from you, and you can speak with any spirit you see, though it is not compelled to answer." }
   description: "See spirits, and later souls and true forms."
 
+Errand:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: augury
+  activation_time: 1 minute
+  duration: instant
+  resolution: dm
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { activation_time: 1 minute, description: "Ask a spirit already present, drawn by another spell or seen with Spirit Sight, what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 1 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 2 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Once satisfied, it owes you one small favor: watch a door, carry word or guide you. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 3 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Once satisfied, it owes you one small favor, which may be a nudge on one of your rolls. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Call a spirit of Tier 4 or lower and ask what it wants. It names one task, object or place it wants disturbed or left alone; doing it improves its attitude toward you, refusing worsens it. Once satisfied, it owes you one small favor, and word spreads: spirits of its kind nearby think better of you and now and then nudge your dice, at the DM's discretion. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+    - { activation_time: 1d10 minutes, description: "Draw the attention of a Tier 5 spirit to you or a willing creature. Its bearer may swear allegiance to it, gaining some of its powers in return for whatever it demands. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over." }
+  description: "Ask a spirit what it wants, and win its favor by providing it. Success is never guaranteed and may backfire: some spirits need several castings, services and convincing roleplay, and a spirit whose nature opposes yours, such as an evil spirit courted by an honest one, is almost never won over."
+
 Warded Walls:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
