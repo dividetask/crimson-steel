@@ -115,6 +115,13 @@ module DataMigrations
     # Shield of Faith was removed; Spiritual Shield replaces it.
     '2026-11-30-shield-of-faith-removed' => lambda do
       DataMigrations.rename_known_spells!({ 'shield_of_faith' => 'lesser_spiritual_shield' })
+    end,
+
+    # Mockery's Tier words became Snide / Cutting / Scathing / Withering / Merciless.
+    '2026-11-30-mockery-adjectives' => lambda do
+      DataMigrations.rename_known_spells!({ 'trivial_mockery' => 'snide_mockery', 'lesser_mockery' => 'cutting_mockery',
+                                            'standard_mockery' => 'scathing_mockery', 'improved_mockery' => 'withering_mockery',
+                                            'advanced_mockery' => 'merciless_mockery' })
     end
   }.freeze
 

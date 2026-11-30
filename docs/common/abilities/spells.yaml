@@ -156,6 +156,7 @@ Bless:
   range: Close
   target: "1"
   duration: rank turns
+  description_end: "This is a Providence bonus."
   variant_overrides:
     - { description: "One ally within range may nudge one die by 1 on every roll it makes for rank turns." }
     - { target: "3", description: "Up to 3 allies within range may each nudge one die by 1 on every roll they make for rank turns." }
@@ -176,13 +177,13 @@ Hex:
   duration: rank turns
   # A curse affliction (conditions_afflictions.yaml category curse): short until Advanced.
   variant_overrides:
-    - { description: "One creature within range makes a Wisdom save or is cursed for rank turns: -1 on one kind of roll you choose (attacks, saves or skill checks)." }
-    - { description: "One creature within range makes a Wisdom save or is cursed for rank minutes: -1 on one kind of roll you choose (attacks, saves or skill checks)." }
-    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: -2 on one kind of roll you choose." }
-    - { target: "2", duration: "rank hours", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank hours: -2 on one kind of roll you choose." }
-    - { target: "4", duration: "rank days", description: "Up to 4 creatures within range make a Wisdom save or are cursed for rank days: -3 on one kind of roll you choose. Only Cleanse or similar magic ends it early." }
-    - { target: "4", duration: permanent, description: "Up to 4 creatures within range make a Wisdom save or are permanently cursed: -3 on one kind of roll you choose. Only Cleanse or similar magic ends it." }
-  description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: -2 on one kind of roll you choose."
+    - { description: "One creature within range makes a Wisdom save or is cursed for rank turns: a -1 Circumstance penalty on one kind of roll you choose (attacks, saves or skill checks)." }
+    - { description: "One creature within range makes a Wisdom save or is cursed for rank minutes: a -1 Circumstance penalty on one kind of roll you choose (attacks, saves or skill checks)." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: a -2 Circumstance penalty on one kind of roll you choose." }
+    - { target: "2", duration: "rank hours", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank hours: a -2 Circumstance penalty on one kind of roll you choose." }
+    - { target: "4", duration: "rank days", description: "Up to 4 creatures within range make a Wisdom save or are cursed for rank days: a -3 Circumstance penalty on one kind of roll you choose. Only Cleanse or similar magic ends it early." }
+    - { target: "4", duration: permanent, description: "Up to 4 creatures within range make a Wisdom save or are permanently cursed: a -3 Circumstance penalty on one kind of roll you choose. Only Cleanse or similar magic ends it." }
+  description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: a -2 Circumstance penalty on one kind of roll you choose."
 
 Frenzy:
   type: spell
@@ -194,14 +195,15 @@ Frenzy:
   target: self
   duration: rank turns
   activation_time: bonus
+  description_end: "These are Morale bonuses and penalties."
   variant_overrides:
-    - { description: "You become reckless: +1 damage, but -1 on your defense rolls, for rank turns." }
-    - { description: "You become reckless: +2 damage, but -1 on your defense rolls, for rank turns." }
-    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls, for rank turns." }
-    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +6 damage and +1 Main Action each turn, but -2 on defense rolls, for rank turns." }
-    - { range: Close, target: all, description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls, for rank turns." }
-    - { range: Close, target: all, duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls, for rank minutes." }
-  description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls, for rank turns."
+    - { description: "You become reckless: +1 damage, but -1 on your defense rolls." }
+    - { description: "You become reckless: +2 damage, but -1 on your defense rolls." }
+    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls." }
+    - { range: Close, target: rank, description: "Up to rank willing allies within range, you included, become reckless: +6 damage and +1 Main Action each turn, but -2 on defense rolls. The damage bonus rises by 1 for each quarter of its hit points a creature has lost." }
+    - { range: Close, target: all, description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls. The damage bonus rises by 1 for each quarter of its hit points a creature has lost." }
+    - { range: Close, target: all, duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls. The damage bonus rises by 2 for each quarter of its hit points a creature has lost." }
+  description: "You become reckless: more damage, worse defense."
 
 Battle Cry:
   type: spell
@@ -335,7 +337,7 @@ Beguiling Gift:
 Mockery:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  prefix: [Snide, Cutting, Scathing, Withering, Merciless, Superior]
   school: enchantment
   range: Close
   target: "1"

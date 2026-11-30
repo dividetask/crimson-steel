@@ -576,7 +576,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'opens a spell or ability request in its own builder once approved' do
       start_combat_on_my_turn!
       target = api_get('/api/initiative')['targets'].find { |t| t['name'] == other_pc[:name] }
-      opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Trivial Mockery' && !o['disabled'] },
+      opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Snide Mockery' && !o['disabled'] },
                                  dice: nil, target_id: target['combatant_id'])
       expect(opt['target']).to eq('creature')
       approve_request!(flow)
