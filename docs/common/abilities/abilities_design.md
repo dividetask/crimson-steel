@@ -87,6 +87,11 @@ The Abilities module validates `type` against the `Bonus Types List` and returns
 | `save_target` | enum | Who rolls the save. Default `target` (the Ability's named target). Other values: `observers` (creatures who perceive the effect), `area_creatures` (every creature in the Ability's `area`), `caster` (the caster rolls). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
+**How saves resolve.** A save is one of two kinds:
+
+- **Opposed save** — rolled against the casting check: the save's successes are subtracted from the caster's successes against that creature. A spell never restates this.
+- **Ending save** — rolled to end an ongoing effect (breaking free of a hold, shaking a condition). The creature rolls alone, with a penalty from the caster's casting attribute; the caster does not roll again unless the spell says so.
+
 An Effect string is one of:
 
 - `"0"` — no effect on that outcome.

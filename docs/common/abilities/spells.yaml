@@ -38,7 +38,7 @@ Heal:
   target: "1"
   duration: rank turns
   skills: [healing, nature, perform_]
-  items: [potion, oil]
+  items: [potion, oil, orb]
   suffix:
     - Petty Wounds
     - Lesser Wounds
@@ -128,7 +128,6 @@ Cleanse:
 
 Harm:
   type: spell
-  status: draft   # not yet approved
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
@@ -138,7 +137,7 @@ Harm:
   duration: instant
   skills: [healing, nature, perform_]
   save:
-    - attribute: con
+    - attribute: cha
       fail: full
       success: half
   # Heal's ladder as damage. The magic toxicity lands on the target.
@@ -146,9 +145,8 @@ Harm:
     minor_damage: [2, 4, 8, 16, 32, 64]
     moderate_damage: [0, 2, 4, 8, 16, 32]
     major_damage: [0, 0, 0, 0, 0, 1]
-    minimum_saturation: "tier*2"
     saturation: "tier*5"
-  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. A creature too saturated with magic to be healed takes double damage. A Constitution save halves the damage."
+  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A Charisma save halves the damage."
 
 Bless:
   type: spell
@@ -159,15 +157,14 @@ Bless:
   range: Close
   target: "1"
   duration: rank turns
-  description_end: "This is a Providence bonus."
   variant_overrides:
-    - { description: "One ally within range may nudge one die by 1 on every roll it makes for rank turns." }
-    - { target: "3", description: "Up to 3 allies within range may each nudge one die by 1 on every roll they make for rank turns." }
-    - { target: all, description: "Every ally within range may nudge one die by 1 on every roll they make for rank turns." }
-    - { target: all, description: "Every ally within range may nudge two dice by 1 on every roll they make for rank turns." }
-    - { target: all, range: Medium, duration: "rank minutes", description: "Every ally within range may nudge two dice by 1 on every roll they make for rank minutes." }
-    - { target: all, range: Long, duration: "rank minutes", description: "Every ally within range may nudge three dice by 1 on every roll they make for rank minutes." }
-  description: "Every ally within range may nudge one die by 1 on every roll they make for rank turns."
+    - { description: "Target creature gains a +1 Providence bonus on all checks." }
+    - { target: "3", description: "Target creatures gain a +1 Providence bonus on all checks." }
+    - { target: all, description: "Allies gain a +2 Providence bonus on all checks." }
+    - { target: all, description: "Allies gain a +3 Providence bonus on all checks." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Allies gain a +1 Providence bonus on all dice rolled for every check." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Allies gain a +2 Providence bonus on all dice rolled for every check." }
+  description: "Allies gain a Providence bonus on their checks."
 
 Hex:
   type: spell
@@ -177,16 +174,17 @@ Hex:
   school: enchantment
   range: Close
   target: "1"
+  save: [{ attribute: wis, fail: cursed, success: "0" }]
   duration: rank turns
-  # A curse affliction (conditions_afflictions.yaml category curse): short until Advanced.
+  # A curse affliction (conditions_afflictions.yaml category curse).
   variant_overrides:
-    - { description: "One creature within range makes a Wisdom save or is cursed for rank turns: a -1 Circumstance penalty on one kind of roll you choose (attacks, saves or skill checks)." }
-    - { description: "One creature within range makes a Wisdom save or is cursed for rank minutes: a -1 Circumstance penalty on one kind of roll you choose (attacks, saves or skill checks)." }
-    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: a -2 Circumstance penalty on one kind of roll you choose." }
-    - { target: "2", duration: "rank hours", description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank hours: a -2 Circumstance penalty on one kind of roll you choose." }
-    - { target: "4", duration: "rank days", description: "Up to 4 creatures within range make a Wisdom save or are cursed for rank days: a -3 Circumstance penalty on one kind of roll you choose. Only Cleanse or similar magic ends it early." }
-    - { target: "4", duration: permanent, description: "Up to 4 creatures within range make a Wisdom save or are permanently cursed: a -3 Circumstance penalty on one kind of roll you choose. Only Cleanse or similar magic ends it." }
-  description: "Up to 2 creatures within range make a Wisdom save or are cursed for rank minutes: a -2 Circumstance penalty on one kind of roll you choose."
+    - { description: "Target creature is cursed with a -1 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank minutes, description: "Target creature is cursed with a -1 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank minutes, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank hours, range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every creature in a 20-foot radius within range is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank days, range: Medium, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius within range is cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: permanent, range: Long, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius within range is permanently cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+  description: "Curse creatures with a penalty to one kind of roll."
 
 Frenzy:
   type: spell
@@ -620,7 +618,7 @@ Ward:
   target: "1"
   duration: "rank turns"
   skills: [healing, nature]
-  items: [potion, oil]
+  items: [potion, oil, orb]
   effect_hash:
     temp_hp: [3, 5, 8, 12, 16, 20]
   variant_overrides:
@@ -667,6 +665,7 @@ Light:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [null, Bright, Greater, Brilliant, Radiant, Searing]
   school: resonance
+  items: [orb]
   range: Close
   target: "1"
   duration: rank hours
@@ -887,6 +886,44 @@ Warded Walls:
     - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 5 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 5 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 5 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Creatures you name may teleport or be summoned across it. It is permanent and never needs recharging."
   description: "Ward a building's walls, floors, ceilings, doors and windows against free spirits."
 
+Might:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: transmutation
+  domains: [Strength]
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Strength." }
+    - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Strength." }
+    - { range: Close, target: "2", modifiers: [{ target: str, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Strength, and deals damage as if one size larger." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: str, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Strength and deals damage as if two sizes larger. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Strength."
+
+Confusion:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Full, Strong, Mass, Supreme]
+  school: enchantment
+  items: [orb]
+  domains: [Chaos]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: confused, success: "0" }]
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, description: "One creature within range makes a save or is confused." }
+    - { description: "One creature within range makes a save or is confused." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or is confused." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Every creature in a 40-foot radius within range makes a save or is confused. When it attacks the nearest creature, it chooses one of its allies if one is as near." }
+    - { range: Long, target: all, description: "Every enemy within range makes a save or is confused, preferring its allies as Strong Confusion. It saves again at the end of each of its turns." }
+    - { range: Long, target: all, duration: rank minutes, description: "Every enemy within range makes a save or is confused, and does not roll: it always attacks the nearest creature, choosing one of its allies if one is as near." }
+  description: "Confuse creatures."
+
 Recharge:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -901,7 +938,7 @@ Recharge:
       success: "0"
   duration: instant
   skills: [arcana, perform_]
-  items: [potion]
+  items: [potion, orb]
   effect_hash:
     mana: [2, 4, 8, 16, 32, 64]
     minimum_saturation: tier*4
@@ -1170,6 +1207,7 @@ Silence:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: resonance
+  items: [orb]
   domains: [War]
   range: Medium
   target: "1"
@@ -1531,7 +1569,7 @@ Grease:
       success: "0"
   duration: "rank turns"
   skills: [arcana, perform_percussion, perform_comedy]
-  items: [oil]
+  items: [oil, orb]
   description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a Dexterity save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a Dexterity save or fall prone."
 
 Darkvision:
@@ -1624,6 +1662,7 @@ Obscuring Mist:
   type: spell
   tier: 1
   school: transmutation
+  items: [orb]
   range: Medium
   area:
     shape: circle
@@ -1683,6 +1722,7 @@ Darkness:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [null, Deep, Greater, Pitch, Dread, Utter]
   school: resonance
+  items: [orb]
   range: Close
   target: "1"
   duration: rank hours

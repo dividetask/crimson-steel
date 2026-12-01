@@ -214,6 +214,7 @@ module Equipment
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
+        forms["Orb of #{spell}"]    = consumable_form(spell, tier) if items.include?('orb')
       end
       forms
     end
