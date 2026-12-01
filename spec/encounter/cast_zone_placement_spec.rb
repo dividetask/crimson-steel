@@ -54,7 +54,7 @@ RSpec.describe 'POST /encounter/resolve_cast — area Spell Zone placement', typ
     header 'Host', 'localhost'
     post '/encounter/resolve_cast', JSON.generate(
       commit: true,
-      spell_name: 'Web', spell: { name: 'Web' },
+      spell_name: 'Great Web', spell: { name: 'Great Web' },
       caster: { id: @caster[:id], dice: 2, speed: 0, successes: 2 },
       placement: { x: 5, y: 6 },
       targets: []

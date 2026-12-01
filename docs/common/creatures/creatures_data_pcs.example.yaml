@@ -67,7 +67,7 @@ characters:
               - detect_magic
               - trivial_charm
               - faint_illusion
-              - sift
+              - hasty_search
               - faint_dimensional_painting
               - snide_mockery
               - cutting_mockery
@@ -107,7 +107,7 @@ characters:
               - benign_transposition
               - lesser_illusion
               - lesser_disguise
-              - sift
+              - hasty_search
               - message
               - silent_portal
               - mage_hand
@@ -119,8 +119,8 @@ characters:
               - expeditious_retreat
               - blindspot
               - darkness
-              - web
-              - create_pit
+              - great_web
+              - pit
               - blur
               - trivial_arcane_shield
               - lesser_arcane_shield

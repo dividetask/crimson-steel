@@ -129,6 +129,15 @@ module DataMigrations
     '2026-12-01-elemental-series' => lambda do
       DataMigrations.rename_known_spells!({ 'sacred_flame' => 'sacred_dart', 'cold_dart' => 'frost_dart',
                                             'electricity_dart' => 'shock_dart', 'elemental_dart' => 'fire_dart' })
+    end,
+
+    # Sift and Detect Traps became Search; Create Pit and Create Spiked Pit
+    # became Pit; Web (was Tier 2) is now Great Web.
+    '2026-12-01-search-pit-web' => lambda do
+      DataMigrations.rename_known_spells!({ 'sift' => 'hasty_search', 'detect_traps' => 'hasty_search',
+                                            'detect_hidden' => 'quick_search', 'pierce_the_veil' => 'careful_search',
+                                            'create_pit' => 'pit', 'create_spiked_pit' => 'spiked_pit',
+                                            'web' => 'great_web' })
     end
   }.freeze
 

@@ -65,6 +65,7 @@ Range Formulas:
 Casting Skills List:
   perform_: "Bardic performance-based casting."
   appraisal: "Appraising casting — reading the magic bound into objects."
+  perception: "Searching casting — sharpening what the caster notices."
   arcana: "Learned arcane casting."
   healing: "Restorative casting."
   nature: "Natural or primal casting."

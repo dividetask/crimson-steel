@@ -255,7 +255,7 @@ characters:
             # (Grease, Fire Dart).
             spellcasting:
               - Detect Magic
-              - Sift
+              - Hasty Search
               - Ears of the City
               - Message
               - Mage Hand

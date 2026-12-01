@@ -131,7 +131,8 @@ helpers do
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
-    raw_area  = raw_entry['area']
+    # The cast Tier's own area (variant_overrides) wins over the base entry's.
+    raw_area  = (variant && variant['area']) || raw_entry['area']
     area_hash = raw_area.is_a?(Array) ? raw_area.find { |x| x.is_a?(Hash) } : raw_area
     if area_hash.is_a?(Hash) && (oe = Array(area_hash['on_enter']).first)
       fx = oe['fail'].to_s
