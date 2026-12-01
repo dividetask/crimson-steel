@@ -158,7 +158,7 @@ characters:
             spell_choice: Ward
             spellcasting:
               - heal_petty_wounds
-              - sacred_flame
+              - sacred_dart
               - magic_vestments
               - heal_lesser_wounds
               - lesser_healing_word

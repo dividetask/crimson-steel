@@ -27,17 +27,16 @@ RSpec.describe SpellList do
     expect(find('Heal Lesser Wounds')[:tier]).to eq(1)
   end
 
-  it 'expands an aspect-axis Spell into one row per aspect (same Tier)' do
-    darts = names.grep(/Dart\z/).sort
-    expect(darts).to include('Acid Dart', 'Cold Dart', 'Electricity Dart', 'Fire Dart')
+  it 'lists each elemental series by its per-Tier names' do
+    expect(names).to include('Fire Dart', 'Fireball', 'Frost Dart', 'Shock Dart', 'Sacred Dart')
     expect(find('Fire Dart')[:tier]).to eq(0)
-    expect(find('Acid Dart')[:tier]).to eq(0)
-    expect(names).not_to include('Elemental Dart')  # the group name is not listed
+    expect(find('Fireball')[:tier]).to eq(3)
+    expect(names).not_to include('Fire')  # the group name is not listed
   end
 
   it 'lists a single-Variant Spell exactly once' do
-    expect(names.count('Sift')).to eq(1)
-    expect(find('Sift')[:tier]).to eq(0)
+    expect(names.count('Silent Portal')).to eq(1)
+    expect(find('Silent Portal')[:tier]).to eq(0)
   end
 
   it 'never lists Evocation among a Spell\'s Casting Skills' do

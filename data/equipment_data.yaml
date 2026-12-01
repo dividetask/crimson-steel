@@ -215,7 +215,7 @@ characters:
       - resistance
       - acid_dart
       - light
-      - electricity_dart
+      - shock_dart
       - repair
       - detect_magic
       - summon_mount

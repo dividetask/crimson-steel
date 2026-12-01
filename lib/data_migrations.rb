@@ -15,8 +15,8 @@ module DataMigrations
       next 'no Lira in this campaign; nothing to do' unless lira
       owner = "character:#{lira[:id]}"
       inv = Equipment.instance.get_inventory(owner)
-      next "#{lira[:name]} already has a Scroll of Fireball" if inv.any? { |s| s.item_type.to_s == 'Scroll of Fireball' }
-      Equipment.instance.add_item(owner, { 'item' => 'Scroll of Fireball', 'tier' => 3, 'quantity' => 1 })
+      next "#{lira[:name]} already has a Scroll of Fire" if inv.any? { |s| %w[Scroll\ of\ Fire Scroll\ of\ Fireball].include?(s.item_type.to_s) }
+      Equipment.instance.add_item(owner, { 'item' => 'Scroll of Fire', 'tier' => 3, 'quantity' => 1 })
       "gave #{lira[:name]} a Scroll of Fireball"
     end,
 
@@ -122,6 +122,13 @@ module DataMigrations
       DataMigrations.rename_known_spells!({ 'trivial_mockery' => 'snide_mockery', 'lesser_mockery' => 'cutting_mockery',
                                             'standard_mockery' => 'scathing_mockery', 'improved_mockery' => 'withering_mockery',
                                             'advanced_mockery' => 'merciless_mockery' })
+    end,
+
+    # Elemental Dart, Fireball and Sacred Flame became the elemental series
+    # (Sacred Flame, Fire, Frost, Acid, Lightning).
+    '2026-12-01-elemental-series' => lambda do
+      DataMigrations.rename_known_spells!({ 'sacred_flame' => 'sacred_dart', 'cold_dart' => 'frost_dart',
+                                            'electricity_dart' => 'shock_dart', 'elemental_dart' => 'fire_dart' })
     end
   }.freeze
 

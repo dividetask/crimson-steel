@@ -20,7 +20,7 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
   it 'cleric `granted_spells` appear in the list' do
     a = Creatures::Accessor.new(korth)
     names = a.granted_abilities.map { |g| g[:name] }
-    expect(names).to include('Sacred Flame', 'Trivial Spiritual Shield')
+    expect(names).to include('Sacred Dart', 'Judgment', 'Trivial Spiritual Shield')
     expect(names).not_to include('Heal', 'Ward', 'Trivial Ward', 'Standard Surgery')
   end
 

@@ -335,16 +335,16 @@ The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's
 
 ### Elemental Ladder
 
-Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. Damage is the casting attribute's mod (`damage_mod`) + Tier + Competency + net successes; area saves follow the general save rule.
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency ("damage bonus" below is Tier + Competency).
 
-| Tier | Shape | Range | `damage_mod` | Duration |
+| Tier | Shape | Range | `damage_mod` | After the cast |
 |---|---|---|---|---|
-| 0 | Ranged spell attack against one creature | Close | quarter | instant |
-| 1 | Ranged spell attack against one creature | Close | half | instant |
-| 2 | 5-foot radius: attack every creature in it | Medium | half | instant |
-| 3 | 20-foot radius: attack every creature in it; the element lingers there | Long | half | rank turns |
-| 4 | 40-foot radius; the attack repeats on the same area at the start of each of your turns, without concentration | Long | half | rank turns |
-| 5 | Each round, attack every enemy in range individually | Long | half | rank turns |
+| 0 | Ranged spell attack against one creature | Close | quarter | — |
+| 1 | Ranged spell attack against one creature | Close | half | — |
+| 2 | Burst on one creature and the squares around it | Medium | half | — |
+| 3 | 20-foot radius | Long | half | For rank turns, each creature that starts its turn in the area takes Quarter Mod + damage bonus, with no roll and no save |
+| 4 | 40-foot radius | Long | half | For rank turns, at the start of each of your turns roll again against every creature in the area (+ Half Mod + damage bonus); only the first roll allows a save |
+| 5 | Every enemy in range | Long | half | Attack each enemy in range again every round for rank turns |
 
 ## Operations
 

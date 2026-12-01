@@ -33,7 +33,7 @@ characters:
           - Healing
           - Glory
           spellcasting:
-          - sacred_flame
+          - sacred_dart
           - magic_vestments
           - healing_word
           - command

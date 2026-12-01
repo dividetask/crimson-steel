@@ -165,7 +165,12 @@ Classes:
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
     granted_spells:
-      - Sacred Flame
+      - Sacred Dart
+      - Sacred Bolt
+      - Sacred Burst
+      - Sacred Pyre
+      - Sacred Storm
+      - Judgment
       - Trivial Spiritual Shield
       - Lesser Spiritual Shield
       - Standard Spiritual Shield

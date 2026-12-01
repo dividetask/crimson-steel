@@ -188,6 +188,19 @@ Effect Names:
       - kind: flag
         flag: cannot_run
 
+  frozen:
+    description: "Encased in ice: cannot move or act except to break free with an Athletics check as a Main Action; breaking free leaves it hampered."
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: 4
+        applies_to: [melee_attacks_against, ranged_attacks_against]
+
   pinned:
     description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held."
     mechanics:
