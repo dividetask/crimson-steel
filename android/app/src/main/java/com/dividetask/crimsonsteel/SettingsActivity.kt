@@ -168,6 +168,10 @@ class SettingsActivity : Activity() {
             box.addView(Ui.text(this, "Connect to the server to check for updates.", 13f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(this, 4)))
             return
         }
+        U.installing()?.let { v ->
+            box.addView(Ui.text(this, U.installingText(v), 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(this, 2)))
+            return
+        }
         val serverLine = Ui.text(this, status ?: "Server: checking\u2026", 14f, Ui.TEXT_DIM)
         box.addView(serverLine, Ui.matchWidth(Ui.dp(this, 2)))
         if (status != null) return

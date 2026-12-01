@@ -196,6 +196,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             else -> "${acting.name}'s Turn"
         }
         head.addView(Ui.text(ctx, who, 16f, if (acting?.isYou == true) Ui.GOLD else Ui.TEXT, bold = true), Ui.weighted())
+        if (acting?.isYou == true) actionsLeft(d)?.let { (text, color) ->
+            head.addView(Ui.text(ctx, text, 14f, color, bold = true).apply { setPadding(0, 0, Ui.dp(ctx, 10), 0) })
+        }
         head.addView(Ui.text(ctx, if (orderOpen) "\u25b4" else "\u25be", 16f, Ui.TEXT_DIM))
         card.addView(head, Ui.matchWidth())
         // The acting Combatant's Combat Pool dice (the player's own are in Status).
@@ -205,6 +208,20 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         Ui.makeTappable(card, ctx) { orderOpen = !orderOpen; render() }
         col.addView(card, Ui.matchWidth())
         if (orderOpen) fullOrder(col, d)
+    }
+
+    /**
+     * What the player still has to act with, for the "Your Turn" line, and its
+     * colour. Counted like the action cards do ([mainLeft], [fullRound]), so
+     * the line and the cards agree. Null until the turn has begun.
+     */
+    private fun actionsLeft(d: Initiative): Pair<String, Int>? {
+        val left = mainLeft(d) ?: return null
+        return when {
+            left > 0 -> Pair("$left Main ${if (left == 1) "Action" else "Actions"} Remaining", Ui.TEXT)
+            fullRound(d) -> Pair("Full Round Attack", Ui.GOLD)
+            else -> Pair("No Actions Remaining", Ui.TEXT_DIM)
+        }
     }
 
     private fun fullOrder(col: LinearLayout, d: Initiative) {

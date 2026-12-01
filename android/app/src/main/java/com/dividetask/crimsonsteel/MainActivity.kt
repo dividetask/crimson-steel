@@ -247,11 +247,15 @@ class MainActivity : Activity() {
 
     /** The server's build is newer than this app: every tab waits until it is installed. */
     private fun showUpdateRequired(version: String) {
+        val updater = com.dividetask.crimsonsteel.net.AppUpdater
+        // No button while Android installs: a second install closes the app a second time.
+        updater.installing()?.let { v -> return showMessage("Update required", updater.installingText(v)) }
         showMessage("Update required",
             updateStatus ?: "The server has Crimson Steel $version. Install it to keep playing.",
             action = "Update to $version") {
-            com.dividetask.crimsonsteel.net.AppUpdater.start(this, version) { msg ->
-                updateStatus = msg
+            updater.start(this, version) { msg ->
+                // While it installs the screen says so by itself; only what went wrong is kept for later.
+                updateStatus = msg.takeIf { updater.installing() == null }
                 showUpdateRequired(version)
             }
         }

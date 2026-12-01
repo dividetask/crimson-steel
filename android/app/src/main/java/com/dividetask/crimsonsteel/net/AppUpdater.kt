@@ -23,6 +23,16 @@ object AppUpdater {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
+    /** Past this, an install that has not closed the app has gone wrong: Update is offered again. */
+    private const val INSTALL_WINDOW_MS = 3 * 60_000L
+    private val guard = InstallGuard(INSTALL_WINDOW_MS) { android.os.SystemClock.elapsedRealtime() }
+
+    /** The version Android is installing right now, or null. Kept here, not in an Activity: it outlives a rotation. */
+    fun installing(): String? = guard.current()
+
+    /** Shown while Android installs: the app closing is the update, not a crash. */
+    fun installingText(version: String) = "Android is installing $version. The app closes when it is done: open it again."
+
     fun parse(v: String?) = AppVersions.parse(v)
     fun compare(a: Pair<Int, Int>, b: Pair<Int, Int>) = AppVersions.compare(a, b)
     fun needsUpdate(server: com.dividetask.crimsonsteel.data.AppRelease?) = AppVersions.needsUpdate(server)
@@ -38,6 +48,10 @@ object AppUpdater {
 
     /** Update to [version]: asks Android to allow installs from this app first, if needed. */
     fun start(activity: Activity, version: String, progress: (String) -> Unit) {
+        guard.current()?.let {
+            DebugLog.i(TAG, "already installing $it: not starting another")
+            return progress(installingText(it))
+        }
         if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
             progress("Allow Crimson Steel to install apps, then tap Update again.")
             activity.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -52,6 +66,7 @@ object AppUpdater {
     fun install(activity: Activity, version: String, report: (String) -> Unit) {
         val progress: (String) -> Unit = { msg -> DebugLog.i(TAG, msg); report(msg) }
         val api = Session.api ?: return progress("Not connected to the server.")
+        guard.begin(version)
         progress("Downloading $version…")
         io.execute {
             val r = runCatching {
@@ -59,8 +74,11 @@ object AppUpdater {
                 api.download("/api/app/apk", file)
                 DebugLog.i(TAG, "downloaded $version (${file.length()} bytes)")
                 val pi = activity.packageManager.packageInstaller
+                // A session left waiting on the player would install the same build a second time.
+                pi.mySessions.forEach { old -> runCatching { pi.abandonSession(old.sessionId) } }
                 val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
                 val id = pi.createSession(params)
+                guard.carriedBy(id)
                 pi.openSession(id).use { session ->
                     file.inputStream().use { input ->
                         session.openWrite("crimson-steel.apk", 0, file.length()).use { out ->
@@ -76,8 +94,8 @@ object AppUpdater {
                 }
             }
             main.post {
-                r.onSuccess { progress("Waiting for Android to install $version…") }
-                 .onFailure { DebugLog.e(TAG, "update failed", it); progress("Could not update: ${it.message}") }
+                r.onSuccess { progress(installingText(version)) }
+                 .onFailure { guard.end(); DebugLog.e(TAG, "update failed", it); progress("Could not update: ${it.message}") }
             }
         }
     }
@@ -90,7 +108,8 @@ object AppUpdater {
     fun handleStatus(activity: Activity, intent: Intent): String? {
         if (intent.action != ACTION_STATUS) return null
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-        DebugLog.i(TAG, "installer answered in ${activity.javaClass.simpleName}: status $status " +
+        val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+        DebugLog.i(TAG, "installer answered in ${activity.javaClass.simpleName}: session $session status $status " +
             (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""))
         return when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
@@ -104,11 +123,13 @@ object AppUpdater {
                 }
                 null
             }
-            PackageInstaller.STATUS_SUCCESS -> "Updated."
+            PackageInstaller.STATUS_SUCCESS -> { guard.end(); "Updated." }
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status"
                 DebugLog.i(TAG, "install did not finish: $msg")
-                "Not installed: $msg"
+                // A session abandoned for the install now running answers too: that is not this install failing.
+                val stale = guard.current() != null && !guard.end(session)
+                if (stale) null else "Not installed: $msg"
             }
         }
     }
