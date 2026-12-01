@@ -19,3 +19,8 @@ Work that other threads own, or that a spell relies on before it is defined.
 
 - **Orb** item form (thrown, +1 physical damage on a hit, thrown-weapon rules): the catalog and generated items exist; the store does not sell Orbs yet and the attack flow does not throw them yet.
 - **Oil** takes 1 minute to apply: written into the item form; the engine does not enforce the time yet.
+
+## Creatures
+
+- **Large Recluse Spider** and the **Advanced** and **Dire** creature templates (Web: Spider Den, Regenerating Web, Cocoon) are not defined yet.
+- **Ghoul** and **Remnant** creatures (Harvest) are not defined yet.
