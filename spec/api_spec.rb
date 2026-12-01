@@ -176,7 +176,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       keys = j['options'].map { |o| o['key'] }
       expect(keys).to include('move', 'end_turn', 'attack:Unarmed')
       attack = j['options'].find { |o| o['key'] == 'attack:Unarmed' }
-      expect(attack['dice'].first['dice']).to eq(2)
+      expect(attack['dice'].first['dice']).to eq(Encounter::Config.main_action_minimum)
       # The skill it rolls, with its Dice Cap and bonus, for the dice picker.
       expect(attack['skill']).to include('name' => 'Martial')
       expect(attack['skill']['dice']).to eq(attack['dice'].last['dice'])

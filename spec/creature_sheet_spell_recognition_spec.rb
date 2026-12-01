@@ -19,10 +19,10 @@ RSpec.describe 'CreatureSheet spell recognition' do
     end
 
     it 'recognizes a snake_case spell name with small words (case-insensitive)' do
-      # "shield_of_faith" must match the catalog key "Shield of Faith" — naive
-      # Title-Casing would yield "Shield Of Faith" and miss it.
-      expect(CreatureSheet.spell_info('shield_of_faith')).to include(tier: 1, name: 'Shield of Faith')
-      expect(CreatureSheet.spell_info('Shield of Faith')).to include(tier: 1, name: 'Shield of Faith')
+      # "protection_from_poison" must match the catalog key "Protection from
+      # Poison" — naive Title-Casing would yield "Protection From Poison".
+      expect(CreatureSheet.spell_info('protection_from_poison')).to include(tier: 2, name: 'Protection from Poison')
+      expect(CreatureSheet.spell_info('Protection from Poison')).to include(tier: 2, name: 'Protection from Poison')
     end
 
     it 'recognizes per-Tier variant names built from prefix / suffix arrays' do
@@ -35,9 +35,9 @@ RSpec.describe 'CreatureSheet spell recognition' do
 
     it 'maps a constructed variant name back to its base catalog key + Tier axis' do
       # So the Abilities domain (which keys only by catalog name) can resolve it.
-      expect(CreatureSheet.spell_info('Standard Shield')).to include(base: 'Shield', axis: 1)
-      expect(CreatureSheet.spell_info('Lesser Shield')).to include(base: 'Shield', axis: 0)
-      expect(CreatureSheet.spell_info('Shield of Faith')).to include(base: 'Shield of Faith', axis: 0)
+      expect(CreatureSheet.spell_info('Lesser Spiritual Shield')).to include(base: 'Spiritual Shield', axis: 1)
+      expect(CreatureSheet.spell_info('Trivial Spiritual Shield')).to include(base: 'Spiritual Shield', axis: 0)
+      expect(CreatureSheet.spell_info('Hold Person')).to include(base: 'Hold Person', axis: 0)
     end
 
     it 'returns nil for non-spell Talents (they stay under Abilities)' do
