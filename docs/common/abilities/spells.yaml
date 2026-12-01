@@ -652,9 +652,9 @@ Detect Magic:
   range: Self
   target: self
   duration: rank minutes
-  skills: [perform_, arcana]
+  skills: [perform_, arcana, appraisal]
   variant_overrides:
-    - { description: "Detects magical auras within range, but only after 1 minute of focused concentration on the area." }
+    - { description: "Detects magical auras within range, but only after 1 minute of focused concentration on the area. Also reveals any Provenance Mark on an item the caster is holding." }
     - { description: "Reveals stationary magical auras instantly. Auras attached to moving creatures or objects remain hidden." }
     - { description: "Identifies the caster of a spell cast within the last day, and identifies the maker of a magic item." }
     - { description: "Reveals all magical auras within range including moving auras. Identifies magical signatures up to 1 week after the spell was cast or the item was made." }
@@ -1881,3 +1881,37 @@ Trailsense:
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
     - activation_time: "2 turns"
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
+
+Sunder Enchantment:
+  type: spell
+  tier: [1, 2, 3, 4, 5]
+  prefix: [Lesser, null, Greater, Major, Grand]
+  school: transmutation
+  activation_time: "10 minutes"
+  range: Touch
+  target: object
+  duration: instant
+  description: "Unravels the enchantment of one magic item of this spell's Tier or lower that the caster has held for the whole casting. The item becomes mundane, and the freed magic condenses into Essence Shards of the item's Tier. Works on Oathbound and dormant items, and on the remnants of a magic item destroyed recently, while its essence still lingers — but not on an item a living bearer is holding. A Semi-Sentient item that does not trust the caster resists: the spell fails and its Mana is spent."
+
+Condense Essence:
+  type: spell
+  tier: [1, 2, 3, 4, 5]
+  prefix: [Lesser, null, Greater, Major, Grand]
+  school: resonance
+  activation_time: "360 minutes"
+  range: Touch
+  target: object
+  duration: instant
+  description: "Draws ambient magic into Essence Shards of this spell's Tier. Works only at a Place of Power (a ley-line node, a consecrated site, an ancient battlefield) during that place's Confluence — a solstice, an eclipse, a full moon, or whatever the place answers to. The caster must channel for the full casting, and the spell consumes gems or precious reagents worth more than the shards it makes."
+
+Reap Essence:
+  type: spell
+  tier: [1, 2, 3, 4, 5]
+  prefix: [Lesser, null, Greater, Major, Grand]
+  school: pneumancy
+  activation_time: "10 minutes"
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [restricted]
+  description: "A forbidden rite. The caster binds a sentient creature of this spell's Tier or lower, which must stay restrained or helpless for the whole rite, then slays it. Its essence condenses into Essence Shards of its Tier. At Tier 2 and higher the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. Cannot be cast in the middle of a fight. Casting it stains the caster's aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."

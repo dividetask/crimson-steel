@@ -396,3 +396,103 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 **Runtime-created Owners go to the base file.** A Ground Pile created at runtime via *Collect Combat Loot* writes to `loot.yaml`.
 
 **Adding a Loot Table writes to the base.** *Add Loot Table* persists to `loot_tables.yaml`.
+
+---
+
+## Loot Economy
+
+Unless stated otherwise: Max Secondary Properties 1, Death Shatter Range 30, Death Shatter Dice `{1: 4, 2: 6, 3: 8, 4: 10, 5: 12}`, Mana Upkeep Price Fraction 0.125, Mana Upkeep Per Tier `{1: 3, 2: 6, 3: 12, 4: 18, 5: 24}`, Provenance Return Reward 0.1, Sentience Tier 3, Essence Shard Value `{1: 10, 2: 40, 3: 160, 4: 640, 5: 3200}`, Salvage Ratio 0.1, Reaping Minimum Intelligence 6. Long sword Base Price 35; Elemental cost 500; Vicious cost 2000; Oathbound cost 300; Death Shatter cost 750.
+
+### Property limit
+
+**A second primary Property is rejected.** *Add Item* of `{Long sword, tier: 1, properties: [Elemental(Fire), Glory]}` returns an error; the Inventory is unchanged.
+
+**One primary plus one Secondary is allowed.** `{Long sword, tier: 1, properties: [Elemental(Fire), Oathbound]}` is accepted.
+
+**Two Secondaries are rejected.** `{Long sword, tier: 1, properties: [Elemental(Fire), Oathbound, Death Shatter]}` returns an error.
+
+### Unit Price
+
+**Secondary Property cost is flat.** `+1 Flaming Oathbound Long sword` = `35 + 250 + 500 + 300 = 1085`.
+
+**Mana-Bound reduces only the Magic Portion.** `{Long sword, tier: 1, properties: [Elemental(Fire)], mana_upkeep: true}` = `35 + floor((250 + 500) × 0.125) = 35 + 93 = 128`.
+
+**Mana-Bound never reduces Secondary cost.** The same sword with Death Shatter added = `128 + 750 = 878`.
+
+**Essence Shard price is by Tier.** One Tier 3 `Essence shard` = 160.
+
+### Oathbound
+
+**Dormant for anyone but the sworn bearer.** A `+1 Flaming Oathbound Long sword` with `sworn_to: "17"` in the Inventory of `creature:42`: *Get Item Details* returns `dormant: true`, `dormant_reasons: [oathbound]`, and *Get Weapon Details* returns no `damage_riders`.
+
+**Works for the sworn bearer.** The same Stack in `creature:17`'s Inventory returns `dormant: false` and the Elemental Fire rider.
+
+### Death Shatter
+
+**Killer within range takes the damage.** Tier 2 Vengeful Long sword; the bearer dies; the killer is 10 ft away. 6 dice are rolled; 3 Successes → 3 Major force damage. The killer passes the Dexterity save → `floor(3 / 2) = 1`. The Stack is removed and is not in the Ground Pile after *Collect Combat Loot*.
+
+**Killer out of range is safe.** Same, killer 40 ft away: no dice rolled, no damage, the Stack is still removed.
+
+**Not carried, no shatter.** The sword lies in a Ground Pile when its former bearer dies: nothing happens.
+
+### Mana-Bound upkeep
+
+**Paid today, magical today.** Tier 2 Mana-Bound sword, `upkeep_paid_day: 5`, current Game Day 5 → `dormant: false`.
+
+**Unpaid, dormant.** Same Stack on Game Day 6 → `dormant: true`, `dormant_reasons: [upkeep_unpaid]`.
+
+**Paying spends Mana.** Paying on Game Day 6 spends 6 Mana and sets `upkeep_paid_day: 6`. Paying again on Game Day 6 is rejected.
+
+### Provenance Marks
+
+**Return reward.** A `+1 Flaming Oathbound Long sword` (Unit Price 1085) with `provenance: "House Varrow"` → reward `floor(1085 × 0.1) = 108`.
+
+**Provenance is an identity field.** Two otherwise identical Long swords, one with `provenance: "House Varrow"` and one with `null`, do not merge.
+
+### Semi-Sentient
+
+**Untrusted bearer gets penalties.** A Tier 3 weapon whose Property posts `+1 Guidance` to an attack key, carried by a bearer not in `trusted_by`: the effect is posted as `-1 Guidance`; its `damage_rider` is not returned.
+
+**Trusted bearer gets bonuses.** The same weapon with the bearer in `trusted_by` posts `+1 Guidance` and returns the rider.
+
+**Below Sentience Tier, trust is ignored.** A Tier 2 weapon with empty `trusted_by` works normally for anyone.
+
+### Charge Tattoos
+
+**Each activation spends a charge.** `Ironhide Glyph` (3 charges): activating posts `+1 Guidance` to `damage_resilience` for Charge Tattoo Duration turns and sets `charges_used: 1`.
+
+**Last charge fades the Tattoo.** Activating with `charges_used: 2` posts the effect, then removes the Tattoo Stack; the chest Tattoo Slot is free.
+
+### Essence Shards
+
+**Sunder yield, Tier 1.** `+1 Flaming Long sword` → `floor((250 + 500) × 0.1 / 10) = 7` Tier 1 shards. The sword becomes a Tier 0 Long sword with no Properties.
+
+**Sunder yield counts Secondary cost.** `+1 Flaming Oathbound Long sword` → `floor((250 + 500 + 300) × 0.1 / 10) = 10` Tier 1 shards; `sworn_to` is cleared.
+
+**Sunder yield, Tier 3.** `+3 Vicious Long sword` → `floor((4000 + 2000) × 0.1 / 160) = 3` Tier 3 shards.
+
+**Provenance survives sundering.** A sundered sword with `provenance: "House Varrow"` keeps it.
+
+**Reap yield.** Victim Tier 2, Intelligence 12 → 6 Tier 2 shards with `provenance: "reaped"`.
+
+**Tier 0 victim yields Tier 1 shards.** Victim Tier 0, Intelligence 10 → 5 Tier 1 shards.
+
+**Non-sentient victim is rejected.** Victim Intelligence 5 → the spell fails; no shards.
+
+Remnant and corpse tests use Reaping Corpse Minimum Tier 2 and Lingering Essence Window 60.
+
+**A destroyed magic item becomes a remnant.** A `+1 Flaming Long sword` destroyed at 14:00 stays in the Inventory with `remnant_at: 14:00`.
+
+**Remnant within the window sunders normally.** Sundering it at 14:45 yields 7 Tier 1 shards and removes the remnant.
+
+**Remnant past the window cannot be sundered.** At 15:01 the spell fails; the next *Cleanup* removes the remnant.
+
+**Death Shatter leaves no remnant.** A Vengeful item that shatters is removed outright.
+
+**Corpse reaping needs Tier 2.** Reap Essence Tier 1 on a corpse fails. Tier 2 on the corpse of a Tier 2, Intelligence 12 creature dead 30 minutes yields 6 Tier 2 shards.
+
+**Old corpse is rejected.** Tier 2 on a corpse dead 61 minutes fails.
+
+### Generated Display Name
+
+**Mana-Bound comes first.** `{Long sword, tier: 1, properties: [Elemental(Fire)], mana_upkeep: true}` → `Mana-Bound +1 Flaming Long sword`.

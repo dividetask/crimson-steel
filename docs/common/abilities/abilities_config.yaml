@@ -64,6 +64,7 @@ Range Formulas:
 # Casting Skills. Keys ending in `_` are skill families.
 Casting Skills List:
   perform_: "Bardic performance-based casting."
+  appraisal: "Appraising casting — reading the magic bound into objects."
   arcana: "Learned arcane casting."
   healing: "Restorative casting."
   nature: "Natural or primal casting."
