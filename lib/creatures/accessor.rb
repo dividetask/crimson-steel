@@ -196,7 +196,6 @@ module Creatures
         chosen_domains = [entry[:choices]['domain']].compact if chosen_domains.empty?
         god_domains = deity ? Creatures::Deities.deity_domains(deity) : []
         chosen_domains.each do |dom|
-          Creatures::Deities.domain_spells(dom).each { |name| push.call(name, "class:#{key}") }
           if god_domains.include?(dom)
             cd = Creatures::Deities.domain_channel_divinity(dom)
             push.call(cd, "class:#{key}") if cd
@@ -211,12 +210,26 @@ module Creatures
         next if casting_picks.empty?
         granted_so_far = progression.select { |lvl, _| Integer(lvl) <= entry[:level] }
                                    .values.flatten
-        if granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
-          casting_picks.each { |name| push.call(name, "class:#{key}") }
+        next unless granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
+        series_picks = (cls['spell_selection'] || {})['mode'] == 'domain'
+        casting_picks.each do |name|
+          if series_picks && Creatures::Deities.candidate_series?(name)
+            series_versions(name).each { |v| push.call(v, "class:#{key}") }
+          else
+            push.call(name, "class:#{key}")
+          end
         end
       end
 
       filter_by_source(list, source)
+    end
+
+    # A picked Cleric series is known at every Tier up to the Creature's.
+    def series_versions(series)
+      count = Abilities.catalog.ability(series)['tier'].size
+      Array.new(count) { |i| Abilities.lookup(series, axis_index: i) }
+           .select { |v| v && v['tier'].to_i <= tier }
+           .map { |v| v['name'] }
     end
 
     def filter_by_source(list, source)

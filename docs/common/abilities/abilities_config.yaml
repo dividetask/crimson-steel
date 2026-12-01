@@ -64,6 +64,8 @@ Range Formulas:
 # Casting Skills. Keys ending in `_` are skill families.
 Casting Skills List:
   perform_: "Bardic performance-based casting."
+  appraisal: "Appraising casting — reading the magic bound into objects."
+  perception: "Searching casting — sharpening what the caster notices."
   arcana: "Learned arcane casting."
   healing: "Restorative casting."
   nature: "Natural or primal casting."
@@ -111,7 +113,8 @@ Spell Schools:
 # Physical forms a Spell may be packaged into.
 Item Forms:
   potion: "Drinkable; consumed on use."
-  oil: "Applied to an object or surface; consumed on use."
+  oil: "Applied to an object or surface; takes 1 minute to apply; consumed on use."
+  orb: "Thrown at a creature or point as a thrown weapon; a hit deals +1 physical damage on top of the spell; consumed on use."
   scroll: "Read aloud; consumed on use."
   wand: "Reusable; channels the wielder's mana on each use rather than carrying its own charges."
 
@@ -158,4 +161,7 @@ Bonus Types List:
   Inherent: "A creature's natural advantage from its own Tier."
   Ascendancy: "The amplified advantage or disadvantage from an Inherent imbalance on an opposed check — fighting above or below your own Tier."
   Racial: "A creature's racial advantages or disadvantages."
-  Luck: "A twist of fortune — good or bad luck."
+  # Luck and Providence never shift the Target Number: Luck allows or
+  # forces rerolls, Providence allows or forces nudges.
+  Luck: "A twist of fortune — good or bad luck. Allows or forces rerolls."
+  Providence: "Fate, foresight or spirits intervening. Allows or forces nudges."

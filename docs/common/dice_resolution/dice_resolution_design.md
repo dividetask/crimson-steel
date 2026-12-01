@@ -49,10 +49,10 @@ The structure consumed by every public entry point. Constructed by the caller fr
 | `value_adjustment` | `(value, max)` pair or null | null | The Nudge modifier. `value` is signed; `max` is a boolean that switches between targeted and uniform modes. |
 | `positive_reroll` | `(count, max)` pair or null | null | Rerolls non-Successes from lowest first. `max = true` replaces `count` with Maximum Dice Count. |
 | `negative_reroll` | `(count, max)` pair or null | null | Rerolls Successes from highest first. `max = true` replaces `count` with Maximum Dice Count. |
-| `critical_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to Die Size (Critical Successes), lowest index first. Disadvantageous — strips Crits. `max = true` replaces `count` with Maximum Dice Count. |
+| `critical_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to Die Size (Aces), lowest index first. Disadvantageous — strips Crits. `max = true` replaces `count` with Maximum Dice Count. |
 | `floor_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to 1, lowest index first. Advantageous — strips natural 1s. `max = true` replaces `count` with Maximum Dice Count. |
 | `failure_modifier` | signed integer | -1 | Each Failure's contribution to DoIS. Set to 0 for Rolls that ignore Failures. |
-| `critical_modifier` | signed integer | 2 | Each Critical Success's contribution to DoIS. Replaces (does not stack with) the +1 a regular Success would contribute. |
+| `critical_modifier` | signed integer | 2 | Each Ace's contribution to DoIS. Replaces (does not stack with) the +1 a regular Success would contribute. |
 
 ### Per-die contribution to DoIS
 
@@ -81,7 +81,7 @@ Each d{{Die Size}} you throw lands in one of four states. The interface renders 
 - <span class="die fail">1</span> &nbsp;**Failure** — the die rolled a 1. Subtracts from your Degree of Individual Success.
 - <span class="die neutral">3</span> &nbsp;**Neutral Result** — between 2 and TN minus 1. Contributes nothing.
 - <span class="die success">7</span> &nbsp;**Success** — meets or exceeds the TN. Adds 1.
-- <span class="die crit">{{Die Size}}</span> &nbsp;**Critical Success** — the die rolled its highest face. Adds 2 (the configured Critical value) instead of the regular 1.
+- <span class="die crit">{{Die Size}}</span> &nbsp;**Ace** — the die rolled its highest face. Adds 2 (the configured Critical value) instead of the regular 1.
 
 Where Neutral ends and Success begins moves with the TN. At TN 6 a `5` is Neutral; at TN 5 the same die is a Success.
 
@@ -112,7 +112,7 @@ You now roll your dice against TN {{Minimum Target Number}} and start with +{{Mi
 Once your dice have landed and any after-the-roll modifiers have fired, you tally:
 
 - **+1** for each Success
-- **+2** for each Critical Success (replaces the +1; they don't stack)
+- **+2** for each Ace (replaces the +1; they don't stack)
 - **−1** for each Failure
 - **+ Starting Value** (positive or negative)
 
@@ -130,7 +130,7 @@ You roll six dice at TN 6 with no Starting Value and land:
 | 7 | Success | +1 |
 | 6 | Success | +1 |
 | 3 | Neutral | 0 |
-| 10 | Critical Success | +2 |
+| 10 | Ace | +2 |
 | 1 | Failure | −1 |
 | 1 | Failure | −1 |
 
@@ -324,7 +324,7 @@ A Roll has four slots: `positive_reroll`, `negative_reroll`, `critical_reroll`, 
 
 - Positive: rerolls non-Successes (`value < TN`), preferring lowest values first.
 - Negative: rerolls Successes (`value ≥ TN`), preferring highest values first.
-- Critical: rerolls dice equal to Die Size (Critical Successes), preferring lowest index first (all eligible dice share the same value).
+- Critical: rerolls dice equal to Die Size (Aces), preferring lowest index first (all eligible dice share the same value).
 - Floor: rerolls dice equal to 1, preferring lowest index first.
 - `max = true` on a slot replaces that slot's count with Maximum Dice Count.
 
@@ -342,7 +342,7 @@ The critical/floor slots are TN-independent — their eligibility (`value = Die 
 Two modes, selected by the `max` flag in `value_adjustment`.
 
 **Standard mode** (`max = false`). One die is shifted by `value`. Targeting:
-- With a TN: the die whose nudged DoIS contribution differs most from its current contribution. Largest positive delta for a positive nudge; largest negative delta for a negative nudge. Tied deltas → the die with the larger change in Critical Count wins: a positive nudge prefers the die that becomes a Critical Success (e.g. a Success → Critical over a Neutral → Success when both raise DoIS by 1), and a negative nudge prefers the die that stops being a Critical Success. Still tied → the die that started lowest (positive nudge) or highest (negative nudge) wins. Still tied → lowest index wins.
+- With a TN: the die whose nudged DoIS contribution differs most from its current contribution. Largest positive delta for a positive nudge; largest negative delta for a negative nudge. Tied deltas → the die with the larger change in Ace Count wins: a positive nudge prefers the die that becomes an Ace (e.g. a Success → Critical over a Neutral → Success when both raise DoIS by 1), and a negative nudge prefers the die that stops being an Ace. Still tied → the die that started lowest (positive nudge) or highest (negative nudge) wins. Still tied → lowest index wins.
 - Without a TN: the die whose post-shift value lands closest to Die Size (positive nudge) or closest to 1 (negative nudge). Tied closeness → the die that started furthest from that extreme wins. Still tied → lowest index wins.
 - Post-shift value is clamped to `[1, Die Size]`. The targeting always selects a die and records its post-shift value — even when clamping leaves the value unchanged (a `+1` on a die already at Die Size still records that die at Die Size). Non-targeted dice are null.
 

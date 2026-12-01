@@ -112,10 +112,12 @@ RSpec.describe CharacterCreation, type: :model do
     it 'has the Cleric pick a deity and domains (any but anathema)' do
       sel = by_key['cleric'][:spell_selection]
       expect(sel[:mode]).to eq('domain')
-      expect(sel[:max_domains]).to eq(3)
-      # The global domain catalog carries each domain's spells.
+      expect(sel[:max_domains]).to eq(2)
+      expect(sel[:series_picks]).to eq(8)
+      expect(sel[:class_candidates]).to include('Sacred Flame', 'Spiritual Shield')
+      # The global domain catalog carries each domain's candidate series.
       war = sel[:domains].find { |d| d[:name] == 'War' }
-      expect(war[:spells]).to include('Spiritual Hammer')
+      expect(war[:spells]).to include('Spiritual Weapon')
       # Deities carry favored (ability-granting) and anathema (forbidden) lists.
       karthak = sel[:deities].find { |d| d[:name] == 'Karthak' }
       expect(karthak[:favored]).to include('War')
@@ -177,11 +179,13 @@ RSpec.describe CharacterCreation, type: :model do
       id = CharacterCreation.create!(
         'name' => 'Brother Vael', 'race' => 'hill_dwarf', 'class' => 'cleric',
         'attributes' => { 'str' => 12, 'dex' => 10, 'con' => 14, 'int' => 10, 'wis' => 15, 'cha' => 13 },
-        'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Fire Glory]
+        'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Fire],
+        'spells' => ['Spiritual Weapon', 'Heal']
       )
       names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Heal')             # class-level granted spell
-      expect(names).to include('Spiritual Hammer') # War-domain spell
+      # A new PC is Tier 1: each picked series up to its Tier 1 version.
+      expect(names).to include('Trivial Spiritual Weapon', 'Lesser Spiritual Weapon', 'Heal Petty Wounds')
+      expect(names).not_to include('Standard Spiritual Weapon', 'Trivial Ward')
     end
 
     it 'rejects a character with no name' do

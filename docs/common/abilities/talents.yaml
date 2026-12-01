@@ -64,7 +64,7 @@ Improved Healing:
 
 Domain:
   type: talent
-  description: "You may choose 3 domains granted from your god. These domains cannot be anathema to your god. Each domain grants a number of spells known at each Tier. Choosing a domain in your deity's portfolio grants additional abilities. You may cast any Tier 0 or Tier 1 spells granted from your domain. At level 4 you may cast any Tier 2 spells granted by your domain. All spells gained through your domain must be cast using Invocation."
+  description: "Choose 2 domains from your god. These domains cannot be anathema to your god. Your class and each chosen domain offer a list of candidate spell series; pick 8 series from them. You know every Tier of each picked series up to your own Tier, (Tier + 1) x 8 spells. Choosing a domain in your deity's portfolio grants additional abilities. All your cleric spells must be cast using Invocation."
 
 Martial Devotion:
   type: talent

@@ -32,12 +32,13 @@ Heal:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   school: pneumancy
+  domains: [Healing]
   polarity: positive
   range: Touch
   target: "1"
   duration: rank turns
   skills: [healing, nature, perform_]
-  items: [potion, oil]
+  items: [potion, oil, orb]
   suffix:
     - Petty Wounds
     - Lesser Wounds
@@ -48,16 +49,23 @@ Heal:
   effect_hash:
     minor_damage: [2, 4, 8, 16, 32, 64]
     moderate_damage: [0, 2, 4, 8, 16, 32]
-    major_damage: [0, 0, 0, 1, 2, 4]
+    major_damage: [0, 0, 0, 0, 0, 1]
     minimum_saturation: "tier*2"
     saturation: "tier*5"
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - { range: Close, target: all }
+    - { range: Close, target: all }
   channel:
     mode: fire
     apply_on_cast: true
-    description: "Make a casting check; reduce the target's bleeding by tier*2 per success rolled."
+    description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
     effect_hash:
-      bleed_reduction: "tier*2*success"
-  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally."
+      bleed_reduction: "(tier+1)*success"
+  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
 
 Fireball:
   type: spell
@@ -169,7 +177,7 @@ Ward:
   target: "1"
   duration: "rank turns"
   skills: [healing, nature]
-  items: [potion, oil]
+  items: [potion, oil, orb]
   effect_hash:
     temp_hp: [3, 5, 8, 12, 16, 20]
   variant_overrides:
@@ -177,9 +185,13 @@ Ward:
     - { duration: "rank*10 turns" }
     - { duration: "rank*10 minutes" }
     - { duration: "rank hours" }
-    - { duration: "rank days" }
-    - { duration: permanent }
-  description: "Grants the target {temp_hp} temporary hit points for the duration."
+    - { duration: "rank days", range: Close, target: all }
+    - duration: permanent
+      range: Close
+      target: all
+      modifiers:
+        - { target: damage_reduction, type: Morale, add: 5 }
+  description: "Grants the target {temp_hp} temporary hit points for the duration. At Advanced and Superior it grants them to every ally within range; Superior also grants a +5 Morale bonus to damage reduction."
 
 Detect Magic:
   type: spell
@@ -285,24 +297,41 @@ Resistance:
 
 Magic Vestments:
   type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Fleeting, Temporary, null, Extended]
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Fleeting, Temporary, null, Extended, Enduring, Everlasting]
   school: resonance
-  activation_time: bonus
   range: Close
-  target: "1"
-  duration: 1 turn
+  target: "2"
+  duration: rank minutes
   items: [oil]
   modifiers:
     - target: damage_reduction
       type: Guidance
-      add: 3
+      add: 2
   variant_overrides:
-    - null
-    - { duration: rank turns }
-    - { duration: rank minutes }
-    - { duration: rank hours }
-  description: "Grants the target a +3 damage reduction for the duration."
+    - range: Self
+      target: self
+      duration: rank turns
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
+      description: "Your armor or clothing becomes +1 armor."
+    - range: Touch
+      target: "1"
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
+      description: "The armor or clothing of one touched creature becomes +1 armor."
+    - description: "The armor or clothing of up to 2 creatures within range becomes +2 armor."
+    - target: "4"
+      duration: 1 hour
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
+      description: "The armor or clothing of up to 4 willing creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - target: all
+      duration: 24 hours
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
+      description: "The armor or clothing of every willing ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - target: all
+      duration: 24 hours
+      modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
+      description: "The armor or clothing of every willing ally within range becomes +5 armor for the duration, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+  description: "Armor or clothing becomes +X armor."
 
 Recharge:
   type: spell
@@ -327,24 +356,25 @@ Recharge:
 
 Sacred Flame:
   type: spell
-  tier: 0
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Sacred Dart, Sacred Bolt, Sacred Burst, Sacred Pyre, Sacred Storm, Judgment]
   school: pneumancy
-  range: Close
-  target: "1"
-  attack_roll: true
   damage_type: radiant
-  duration: rank turns
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    attack_roll: true
-    description: "Make another ranged radiant attack against any valid target within range."
-  description: "Make a ranged attack that does radiant damage to the target."
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of radiant energy." }
+    - { range: Close, target: "1", attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy." }
+    - { range: Medium, target: "1", area: { shape: circle, size: 1, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature and the squares around it." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy. The area continues to burn for rank turns." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy, and burns hot for rank turns." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Radiant judgment falls on every enemy within range each round for rank turns. A creature vulnerable to radiant energy that is hit makes a save or is destroyed." }
 
 Command:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
   range: Close
   target: "1"
@@ -353,104 +383,84 @@ Command:
       fail: compelled
       success: "0"
   duration: "1 turn"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_string, perform_oratory]
   properties: [language_dependent]
-  description: "Give the target one of the following commands: drop, approach, flee, or stay."
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
+    - { description: "One creature within range makes a Wisdom save or obeys one command on its next turn: drop, approach, flee or stay." }
+    - { target: "2", duration: "2 turns", description: "Up to 2 creatures within range make a Wisdom save or obey one command for 2 turns: drop, approach, flee, stay or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Every creature in a 30-foot radius within range makes a Wisdom save or obeys one command for 2 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
+  description: "Speak a one-word command that creatures must obey on a failed Wisdom save."
 
 Divine Favor:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
-  activation_time: bonus
-  range: Touch
-  target: object
-  duration: "1 turn"
-  description: "Adds the Radiant weapon enchantment to the touched weapon until the end of the turn. Radiant is an Equipment weapon enchantment analogous to Flaming; it adds radiant damage to attacks made with the weapon."
-
-Shield of Faith:
-  type: spell
-  tier: 1
-  school: convergence
-  activation_time: bonus
-  range: Close
-  target: "1"
-  duration: rank turns
-  channel:
-    mode: reservoir
-    retarget: true
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    discharge:
-      action: reaction
-      defends: target
-      amount: "2..dice_cap"
-      description: "When an attack is made against the target, spend {amount} Reservoir dice to fuel a block Roll against the attack."
-  description: "Conjures a floating magical shield next to the target. While channeled, the caster may discharge Reservoir dice as reactions to block attacks made against the target."
-
-Shield:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Lesser, Standard, Greater]
-  school: convergence
+  domains: [War]
   activation_time: bonus
   range: Self
-  target: "1"
-  duration: rank minutes
-  # A caster-controlled block over the target. Unlike Shield of Faith there is
-  # NO Reservoir — nothing is charged at cast. While the shield lasts, the caster
-  # may spend Combat Pool dice as a reaction to interpose it and block an attack
-  # on the target as though it were made against the caster.
-  defends:
-    block_dice: combat_pool
-  # The shield's Guidance bonus to the block, scaling with Tier (Tier 0 grants
-  # no bonus, Tier 1 a +1 shield, Tier 2 a +2 shield). Range widens with Tier:
-  # Self (personal) at Tier 0, Close at Tier 1, Medium at Tier 2.
-  shield_bonus: 0
+  target: object
+  # The wielder's weapons become +N Radiant weapons, N = the spell's Tier or
+  # the weapon's own bonus, whichever is higher: Combat reads the wielder's
+  # `radiant_weapon` modifier at attack time (it supersedes the weapon's own
+  # enchantment).
+  duration: "rank turns"
+  modifiers:
+    - { target: radiant_weapon, type: Guidance, add: 0 }
   variant_overrides:
-    - null
-    - { range: Close,  shield_bonus: 1 }
-    - { range: Medium, shield_bonus: 2 }
-  description: "Conjures an incorporeal floating shield beside the target. The target gains the shield, but you control it — spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Tier 1 is a +1 shield, Tier 2 a +2 shield. Lasts rank minutes."
+    - description: "The caster's own weapon becomes a +0 Radiant weapon, or a +X Radiant weapon where X is its existing bonus, for rank turns."
+    - duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 1 }
+      description: "The caster's own weapon becomes a +1 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 2 }
+      description: "The weapon of a willing creature within range becomes a +2 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "1 hour"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 3 }
+      description: "The weapon of a willing creature within range becomes a +3 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 1 hour."
+    - range: Close
+      duration: "24 hours"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 4 }
+      description: "The weapon of a willing creature within range becomes a +4 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 24 hours."
+    - range: Close
+      duration: permanent
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 5 }
+      description: "Either permanently imbue one weapon within range, or imbue every weapon within range for 24 hours. Each becomes a +5 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher."
+  description: "Blesses a weapon with radiant power, making it a Radiant weapon of the spell's Tier or of its own bonus, whichever is higher."
 
 Spiritual Weapon:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: convergence
+  domains: [War]
   range: Medium
   target: "1"
-  attack_roll: true
-  damage_type: force
   duration: "rank turns"
+  skills: [invocation]
   channel:
     mode: auto
-    description: "Each turn on the caster's turn, the weapon makes one attack against its current target using a number of dice equal to its Reservoir. The Reservoir is not consumed. The caster may spend a Main Action on a later turn to redirect the weapon to a new target."
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    reset: persistent
-  description: "Conjures a floating magical weapon that strikes the designated opponent. The weapon takes the form of the weapon you are holding or one favored by your deity. Each turn the weapon makes one attack against its target automatically, using the caster's spell check. If the weapon goes beyond the spell's range or out of the caster's sight, it returns to the caster and hovers."
-
-Spiritual Hammer:
-  type: spell
-  tier: 2
-  school: convergence
-  range: Medium
-  target: "1"
-  attack_roll: true
-  damage_type: force
-  duration: "rank turns"
-  channel:
-    mode: auto
-    description: "Each turn on the caster's turn, the hammer makes one attack against its current target using a number of dice equal to its Reservoir. The Reservoir is not consumed. The caster may spend a Main Action on a later turn to redirect the hammer to a new target."
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    reset: persistent
-  description: "War-domain variant of Spiritual Weapon. Conjures a floating warhammer of divine force that strikes the designated opponent. On a critical strike the target must make a Toughness save against the spell's TN or be staggered until the start of its next turn."
+    attack_roll: true
+    retarget: true
+    description: "As a Main Action, concentrate on the weapon to attack a target within range, spending 4 Combat Pool dice up to the casting skill's Dice Cap."
+  variant_overrides:
+    - { description: "Conjures a floating +0 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+    - { description: "Conjures a floating +1 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+    - { description: "Conjures a floating +2 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes one free attack with the minimum dice (4). The caster may add Combat Pool dice to a free attack. It may change targets as a Move Action." }
+    - { description: "Conjures a floating +3 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the minimum dice (4). The caster may add Combat Pool dice to a free attack. It may change targets as a Move Action." }
+    - { description: "Conjures a floating +4 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the caster's maximum dice. The caster may add Combat Pool dice to a free attack. It may change targets as a Move Action." }
+    - { target: "rank", description: "Conjures a floating +5 one-handed weapon of force for each enemy within range, up to rank weapons. Casting it costs 4 dice. Each round every weapon makes two free attacks against its enemy with the caster's maximum dice, and the caster may add Combat Pool dice to a free attack; the caster may also spend a Main Action to concentrate, making a single attack roll of 4 dice up to the casting skill's Dice Cap that every weapon uses against its enemy. Weapons may change targets as a Move Action. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+  description: "Conjures a floating +N one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. The weapon takes the form of the weapon you are holding or one favored by your deity. If it goes beyond the spell's range or out of the caster's sight, it returns to the caster and hovers."
 
 Hold Person:
   type: spell
@@ -470,8 +480,11 @@ Hold Person:
 
 Silence:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: resonance
+  items: [orb]
+  domains: [War]
   range: Medium
   target: "1"
   area:
@@ -479,30 +492,41 @@ Silence:
     size: 4
     anchor: target
     on_enter:
-      - attribute: wis
+      - attribute: none
         fail: silenced
-        success: "0"
   save:
     - attribute: wis
       fail: silenced
       success: "0"
-  duration: "rank turns"
+  duration: "rank minutes"
   skills: [perform_]
-  description: "Complete silence prevails in a 20-foot radius sphere centered on the target. The area moves with the target. No sound issues from, enters, or passes through the area; verbal-component spells cannot be cast. An unwilling creature target attempts a Wisdom save to negate the spell. Items in a creature's possession or magic items that emit sound receive the benefit of the target's save."
-
-Standard Surgery:
-  type: spell
-  tier: 1
-  school: pneumancy
-  activation_time: "360 minutes"
-  range: Touch
-  target: "1"
-  duration: instant
-  skills: [healing]
-  effect_hash:
-    saturation_per_major_cured: 10
-    minimum_saturation_per_major_cured: 5
-  description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes an amount of moderate damage equal to double its major damage. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled and each success cures 1 point of major damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+  variant_overrides:
+    - range: Close
+      area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      concentration: true
+      description: "Complete silence fills a 5-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You must concentrate to keep it."
+    - range: Close
+      area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      description: "Complete silence fills a 10-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 20-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Long
+      area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 30-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No spell can be cast inside it."
+    - range: Long
+      area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it."
+    - range: Long
+      area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it. You choose which creatures inside are affected."
+  description: "Complete silence fills an area centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
 
 Message:
   type: spell
@@ -591,18 +615,18 @@ Entangle:
     texture: entangle.png
     on_enter:
       - attribute: str
-        fail: entangled
-        fumble: restrained
+        fail: hampered
+        fumble: held
         success: "0"
     on_end_of_turn:
       - attribute: str
-        fail: entangled
-        fumble: restrained
+        fail: hampered
+        fumble: held
         success: "0"
   save:
     - attribute: str
-      fail: entangled
-      fumble: restrained
+      fail: hampered
+      fumble: held
       success: "0"
   duration: "rank minutes"
   skills: [nature]
@@ -702,15 +726,15 @@ Web:
     texture: web.png
     on_enter:
       - attribute: dex
-        fail: restrained
+        fail: held
         success: "0"
     on_end_of_turn:
       - attribute: dex
-        fail: restrained
+        fail: held
         success: "0"
   save:
     - attribute: dex
-      fail: restrained
+      fail: held
       success: "0"
   duration: "rank minutes"
   description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled."
@@ -872,16 +896,28 @@ Charm Person:
 
 Healing Word:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
   polarity: positive
   activation_time: reaction
   range: Close
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_]
+  skills: [healing, nature, perform_brass, perform_dance]
   reaction_trigger: "ally about to take damage from a resolved attack"
-  description: "Spoken as a reaction when an ally is about to take damage. Reduces the damage dealt by 1 per success on the Heal check."
+  # Prevents damage, so it causes no magic toxicity.
+  effect_hash:
+    prevented_per_success: [1, 2, 3, 4, 5, 6]
+    prevention_cap: [4, 8, 16, 0, 0, 0]
+  variant_overrides:
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 1 damage to the ally, up to 4. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 2 damage to the ally, up to 8. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 3 damage to the ally, up to 16. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to the ally. Any prevention beyond the damage is lost." }
+    - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 5 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
+    - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 6 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
+  description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
 
 Suggestion:
   type: spell
@@ -1029,7 +1065,7 @@ Blur:
   duration: "rank minutes"
   effects:
     - "blurred"
-  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Critical Success rolled on an attack against it is rerolled, blunting decisive blows."
+  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
 
 # --- Death domain ---
 
@@ -1207,3 +1243,154 @@ Trailsense:
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
     - activation_time: "2 turns"
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
+Spiritual Shield:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: convergence
+  activation_time: bonus
+  range: Self
+  target: "1"
+  duration: rank minutes
+  skills: [invocation]
+  # A caster-controlled block over the target: no Reservoir, nothing charged
+  # at cast. Free blocks (Tier 2+) are DM-adjudicated.
+  defends:
+    block_dice: combat_pool
+  shield_bonus: 0
+  variant_overrides:
+    - description: "Conjure an incorporeal floating +0 shield beside yourself. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you."
+    - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you." }
+    - { range: Medium, shield_bonus: 2, description: "Conjure an incorporeal floating +2 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with 2 dice. You may add Combat Pool dice to a free block." }
+    - { range: Medium, shield_bonus: 3, description: "Conjure an incorporeal floating +3 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Medium, target: all, shield_bonus: 4, description: "Conjure an incorporeal floating +4 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them: spend Combat Pool dice as a reaction to interpose one and block an attack made against its ally as though it were made against you. Once per round each shield blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Long, target: all, shield_bonus: 5, description: "Conjure an incorporeal floating +5 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them. Every attack made against a shielded ally is blocked for free with your maximum dice, as though it were made against you. You may add Combat Pool dice to a free block." }
+  description: "Conjure an incorporeal floating shield that you control to block attacks against its bearer."
+
+Harm:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: forced
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [healing, nature, perform_]
+  save:
+    - attribute: cha
+      fail: full
+      success: half
+  # Heal's ladder as damage. The magic toxicity lands on the target.
+  effect_hash:
+    minor_damage: [2, 4, 8, 16, 32, 64]
+    moderate_damage: [0, 2, 4, 8, 16, 32]
+    major_damage: [0, 0, 0, 0, 0, 1]
+    saturation: "tier*5"
+  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A Charisma save halves the damage."
+
+Surgery:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  activation_time: "360 minutes"
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [healing]
+  effect_hash:
+    saturation_per_major_cured: 10
+    minimum_saturation_per_major_cured: 5
+  variant_overrides:
+    - activation_time: "1 minute"
+      range: Touch
+      area: { shape: square, size: 1 }
+      duration: "rank hours"
+      effect_hash: null
+      description: "Set up a surgeon's table in a 5-foot square. While it lasts, a creature in the square takes 1 less bleed damage and 1 less from each bleed potency increase. The healer may make a check on a creature in the square to reduce its bleed potency by 1 per success."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 4 moderate damage per point of major damage it has, and 4 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; a success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 2 moderate damage per point of major damage it has, and 2 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 1 moderate damage per point of major damage it has, and 1 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 2 points of major damage or major ability damage. A severed limb may be reattached. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+    - effect_hash: { saturation_per_major_cured: 5, minimum_saturation_per_major_cured: 5 }
+      description: "Target helpless or willing creature is cured of all major damage and major ability damage without injury, and lost limbs regrow. This spell causes 5 points of magic toxicity per major point cured."
+  description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+
+Restoration:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  domains: [Healing]
+  polarity: positive
+  range: Touch
+  target: "1"
+  skills: [healing, nature, perform_]
+  items: [potion, oil]
+  # Heal's formula applied to ability damage, at double Heal's magic toxicity.
+  effect_hash:
+    minor_ability_damage: [2, 4, 8, 16, 32, 64]
+    moderate_ability_damage: [0, 2, 4, 8, 16, 32]
+    minimum_saturation: "tier*4"
+    saturation: "tier*10"
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - range: Close
+      target: all
+      description: "Restores up to 32 minor and 16 moderate ability damage to every ally within range."
+    - range: Close
+      target: all
+      description: "Restores up to 64 minor and 32 moderate ability damage, and 1 major ability damage, to every ally within range."
+  description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior."
+
+Cleanse:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  domains: [Healing]
+  polarity: positive
+  range: Touch
+  target: "1"
+  skills: [healing]
+  # Each Tier targets one affliction category (conditions_afflictions.yaml):
+  # sickness, poison, disease, curse. A success also cures one whole
+  # affliction a Tier lower; categories two or more Tiers lower are cured
+  # outright.
+  variant_overrides:
+    - duration: "rank turns"
+      channel:
+        mode: maintain
+        description: "While channeled, the target has +1 on saves against afflictions."
+      modifiers:
+        - { target: affliction_saves, type: Guidance, add: 1 }
+      description: "While channeled, the touched creature has a +1 bonus on saves against afflictions."
+    - description: "Make a casting check: each success reduces the potency of one sickness on the touched creature by 1."
+    - description: "Make a casting check: each success reduces the potency of one poison on the touched creature by 1, and cures one sickness."
+    - description: "Make a casting check: each success reduces the potency of one disease on the touched creature by 1, and cures one poison. All its sicknesses are cured."
+    - { range: Close, target: all, description: "Make a casting check for every ally within range: each success reduces the potency of one of its curses by 1, and cures one of its diseases. All their sicknesses and poisons are cured." }
+    - { range: Close, target: all, description: "Every ally within range is cured of all its afflictions. No roll is needed." }
+  description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
+
+Might:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: transmutation
+  domains: [Strength]
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Strength." }
+    - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Strength." }
+    - { range: Close, target: "2", modifiers: [{ target: str, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Strength, and deals damage as if one size larger." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: str, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Strength and deals damage as if two sizes larger. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Strength."
+

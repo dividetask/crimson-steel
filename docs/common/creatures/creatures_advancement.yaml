@@ -53,9 +53,13 @@ Tier Breakpoints:
 #                       `by_level` gives the per-Tier counts at each class
 #                       level (positional with `tiers`); creation uses the
 #                       CREATION_LEVEL row as the per-Tier caps.
-#               domain  the Creature picks a deity + domain instead of
-#                       individual spells (Cleric); the domain's spell
-#                       list is granted via deities.yaml.
+#               domain  the Creature picks a deity, `domains` domains and
+#                       `series_picks` Spell series (Cleric). The series come
+#                       from the Class's `spell_candidates` and each chosen
+#                       domain's candidates (deities.yaml); each series is
+#                       known at every Tier up to the Creature's Tier, so
+#                       (Tier + 1) x series_picks spells. Nothing is granted
+#                       without being picked.
 #               auto    every spell matching `filter` is granted
 #                       automatically; the Creature picks nothing and the
 #                       Spell Selection step is skipped.
@@ -164,12 +168,22 @@ Classes:
       "1": [see_injury, improved_healing, domain]
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
-    granted_spells:
-      - Heal
+    # Candidates only, nothing granted: the Cleric picks `series_picks`
+    # series from these plus its domains' lists (deities.yaml).
+    spell_candidates:
+      - Sacred Flame
+      - Spiritual Shield
       - Ward
-      - Standard Surgery
+      - Harm
+      - Healing Word
+      - Command
+      - Magic Vestments
+      - Heal
+      - Surgery
     spell_selection:
       mode: domain
+      domains: 2
+      series_picks: 8
     aligned_proficiencies:
       - appraisal
       - arcana

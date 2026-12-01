@@ -150,7 +150,7 @@ helpers do
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
                detail: "Speed #{speed} + 1 per die",
-               dice: api_dice_choices(2..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
+               dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
     end
 
     move = Encounter::Config.move_cost

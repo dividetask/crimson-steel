@@ -2,14 +2,13 @@
 #
 # Two top-level catalogs:
 #
-#   Domains: domain name -> { spells: [list], channel_divinity: <name> }
+#   Domains: domain name -> { channel_divinity: <name> }
 #     The full set of domains a Cleric may draw from, independent of
-#     deity. `spells` are the domain's bonus spells (granted to any
-#     Cleric who picks the domain). `channel_divinity` names the
-#     domain's 1st-level Channel Divinity Talent (see talents.yaml);
-#     it is granted ONLY when the domain is one of the Cleric's own
-#     deity's `domains`. A domain with no `spells`/`channel_divinity`
-#     has not been mechanically defined yet.
+#     deity. `channel_divinity` names the domain's 1st-level Channel
+#     Divinity Talent (see talents.yaml); it is granted ONLY when the
+#     domain is one of the Cleric's own deity's `domains`. A domain's
+#     candidate spells are the Spell series whose `domains` list it
+#     (spells.yaml).
 #
 #   Deities: deity name -> { domains: [list], anathema: [list],
 #                            channel_divinity: <name> }
@@ -21,13 +20,17 @@
 #     pantheon; it carries no mechanics yet.
 #
 # Cleric domain rules:
-#   - A Cleric chooses three domains (`choices.domains: [a, b, c]`;
-#     the legacy single `choices.domain: a` is still accepted).
-#   - Every chosen domain grants its `spells`.
-#   - A chosen domain that is one of the deity's `domains` ALSO grants
+#   - A Cleric chooses two domains (`choices.domains: [a, b]`; the
+#     legacy single `choices.domain: a` is still accepted).
+#   - Domains grant no spells. Each chosen domain adds its candidate
+#     series to the Class's `spell_candidates` (creatures_advancement.yaml);
+#     the Cleric picks 8 series from that combined list
+#     (`choices.spellcasting`) and knows each at every Tier up to their
+#     own: (Tier + 1) x 8 spells.
+#   - Only Spell series with a Tier 0-5 ladder that are not drafts are
+#     candidates.
+#   - A chosen domain that is one of the deity's `domains` grants
 #     that domain's `channel_divinity` Talent.
-#   - A chosen domain that is NOT one of the deity's `domains` grants
-#     spells only (no Channel Divinity).
 #   - A Cleric may not choose a domain in the deity's `anathema`.
 #   - At Cleric level 4 the Cleric gains the deity's `channel_divinity`.
 #
@@ -41,37 +44,15 @@ Domains:
     channel_divinity: Touch of Chaos
   Cunning: {}
   Darkness: {}
-  Death:
-    spells:
-      - Cause Fear
-      - Doom
-      - Murderous Command
-      - Death Knell
-      - Call of Kali Ma
+  Death: {}
   Despair: {}
   Earth: {}
   Fire:
     channel_divinity: Flame Devotion
   Glory:
-    spells:
-      - Trivial Ward
-      - Lesser Ward
-      - Standard Ward
-      - Improved Ward
-      - Advanced Ward
-      - Superior Ward
     channel_divinity: Glorious Charge
-  Greed:
-    spells:
-      - Beguiling Gift
-  Healing:
-    spells:
-      - Heal Petty Wounds
-      - Heal Lesser Wounds
-      - Heal Simple Wounds
-      - Heal Moderate Wounds
-      - Heal Advanced Wounds
-      - Heal Extreme Wounds
+  Greed: {}
+  Healing: {}
   Hearth: {}
   Hope: {}
   Humility: {}
@@ -94,14 +75,6 @@ Domains:
   Truth: {}
   Vengeance: {}
   War:
-    spells:
-      - Divine Favor
-      - Shield of Faith
-      - Spiritual Hammer
-      - Silence
-      - Lesser Shield
-      - Standard Shield
-      - Greater Shield
     channel_divinity: Martial Devotion
   Water: {}
   Wisdom: {}

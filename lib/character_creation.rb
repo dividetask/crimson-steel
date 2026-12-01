@@ -28,9 +28,6 @@ module CharacterCreation
   CREATION_TIER  = 0
   # New PCs persist to the Player Character data file (data/ overlay).
   PC_SOURCE = 'creatures_data_pcs.yaml'.freeze
-  # A Cleric chooses this many of their deity's favored domains.
-  CLERIC_DOMAIN_PICKS = 3
-
   module_function
 
   def config
@@ -184,7 +181,9 @@ module CharacterCreation
 
     case sel['mode']
     when 'domain'
-      { mode: 'domain', max_domains: CLERIC_DOMAIN_PICKS,
+      { mode: 'domain', max_domains: Integer(sel['domains'] || 2),
+        series_picks: Integer(sel['series_picks'] || 8),
+        class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
@@ -263,13 +262,13 @@ module CharacterCreation
   end
 
   # The global Domain catalog: every domain a Cleric may pick (subject to
-  # the chosen deity's anathema), with its bonus spells and whether it
+  # the chosen deity's anathema), with its candidate Spell series and whether it
   # carries a Channel Divinity ability (granted only for favored domains).
   def domains_blob
     Creatures::Deities.domains.keys.map do |dom|
       {
         name:    dom,
-        spells:  Creatures::Deities.domain_spells(dom),
+        spells:  Creatures::Deities.domain_candidates(dom),
         channel: Creatures::Deities.domain_channel_divinity(dom)
       }
     end
@@ -369,6 +368,8 @@ module CharacterCreation
       domains = Array(params['domains']).map(&:to_s).reject(&:empty?)
       choices['deity']   = deity   unless deity.empty?
       choices['domains'] = domains unless domains.empty?
+      series = Array(params['spells']).map(&:to_s).reject(&:empty?)
+      choices['spellcasting'] = series unless series.empty?
       choices
     when 'count', 'points', 'tiered_count'
       spells = Array(params['spells']).map(&:to_s).reject(&:empty?)
