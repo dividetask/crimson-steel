@@ -132,7 +132,9 @@ class MainActivity : Activity() {
      */
     private fun checkPrompts() {
         Session.promptsAndNews { r ->
-            val (prompts, news) = r.getOrNull() ?: return@promptsAndNews
+            val now = r.getOrNull() ?: return@promptsAndNews
+            now.tableClears?.let { com.dividetask.crimsonsteel.ui.RollTable.sync(it) }
+            val (prompts, news) = now
             val waiting = prompts.filter { it.waiting }
             tabViews[Tab.INITIATIVE]?.let { tv ->
                 tv.text = if (waiting.isEmpty()) Tab.INITIATIVE.label else "${Tab.INITIATIVE.label} \u25CF${waiting.size}"

@@ -106,6 +106,42 @@ RSpec.describe ActionFlow do
     expect(f.choice_tasks).to be_empty
   end
 
+  # The builder sends its quick buttons first, without a group: "Standard
+  # Shield" (its highest count), then the pane's own options.
+  def shield_step
+    pane = [{ 'value' => 'shield:5|4', 'group' => 'shield', 'label' => 'Standard Shield (Bryn)', 'summary' => 'Standard Shield (Bryn) — 4 dice' }] +
+           (2..4).map { |n| { 'value' => "shield:5|#{n}", 'group' => 'shield', 'label' => n.to_s, 'summary' => "Standard Shield (Bryn) — #{n} dice" } }
+    { 'key' => 'ally_defense', 'options' => [
+      { 'value' => 'none', 'label' => 'No defense', 'summary' => 'No defense' },
+      { 'value' => 'shield:5|4', 'label' => 'Standard Shield', 'summary' => 'Standard Shield' },
+      { 'value' => 'none', 'group' => 'none', 'label' => 'No defense', 'summary' => 'No defense' }
+    ] + pane }
+  end
+
+  it "shows an ally's shield once: its quick button is one of its dice counts, not a group of its own" do
+    f = dm_flow
+    f.sync!({ 'choices' => { 'target' => '1' }, 'target_id' => 1, 'step' => shield_step }, claimed: claimed)
+    opts = f.options_for(f.choice_tasks.first)
+    expect(f.choice_tasks.first['owner_id']).to eq(5)
+    expect(opts.map { |o| o[:value] }).to eq(%w[none shield:5|2 shield:5|3 shield:5|4])
+    shield = opts.select { |o| o[:dice] }
+    expect(shield.map { |o| o[:group] }.uniq).to eq(['shield'])
+    expect(shield.map { |o| o[:group_label] }.uniq).to eq(['Standard Shield (Bryn)'])
+    expect(shield.last[:summary]).to eq('Standard Shield (Bryn) — 4 dice')
+  end
+
+  it "carries a parrying weapon's Speed to the phone" do
+    step = { 'key' => 'defense', 'options' => [
+      { 'value' => 'none', 'label' => 'No defense', 'summary' => 'No defense' },
+      { 'value' => 'dodge|2', 'group' => 'dodge', 'label' => '2', 'summary' => 'Dodge — 2 dice', 'speed' => 0 },
+      { 'value' => 'parry:Rapier|2', 'group' => 'parry:Rapier', 'label' => '2', 'summary' => 'Parry with Rapier — 2 dice', 'speed' => 2 }
+    ] }
+    f = dm_flow
+    f.sync!({ 'choices' => { 'target' => '1' }, 'target_id' => 1, 'step' => step }, claimed: claimed)
+    speed = f.options_for(f.choice_tasks.first).to_h { |o| [o[:value], o[:speed]] }
+    expect(speed).to eq('none' => 0, 'dodge|2' => 0, 'parry:Rapier|2' => 2)
+  end
+
   it 'asks nobody when the one deciding has no phone' do
     f = flow
     f.approve(f.tasks.first['id'])
@@ -198,6 +234,22 @@ RSpec.describe ActionFlow do
       expect(f.shared_version).to eq(1)
       expect(store.recent_shared).to eq([f])
       expect(f.public_roll_overview([5]).first).to include(dice: [1, 3, 7], rerolled: [6, nil, nil], final: [6, 3, 7])
+    end
+
+    it 'clears the table when a turn ends: the dice shared before it are gone, later ones are not' do
+      store = ActionFlows.new
+      before = store.add(dm_flow)
+      rolling(before)
+      before.share!('attacker' => { 'dice' => [1, 3, 7], 'final' => [1, 3, 7] })
+      expect(store.recent_shared).to eq([before])
+      expect(store.clears).to eq(0)
+      store.clear_table!
+      expect(store.clears).to eq(1)
+      expect(store.recent_shared).to be_empty
+      after = store.add(dm_flow)
+      rolling(after)
+      after.share!('attacker' => { 'dice' => [2, 2, 9], 'final' => [2, 2, 9] })
+      expect(store.recent_shared).to eq([after])
     end
 
     it 'shares every roll on Confirm, scoring the ones the builder rolled' do

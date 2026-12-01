@@ -310,7 +310,17 @@ data class PromptOption(
     val group: String, val groupLabel: String, val dice: Int?, val disabled: Boolean,
     /** Luck: "help" (a reroll for them) or "hinder" (against them); null otherwise. */
     val tone: String? = null,
+    /** Combat Pool dice spent on top of [dice]: a parrying weapon's Speed. */
+    val speed: Int = 0,
 )
+
+/** GET /api/prompts, asked from any tab: the steps waiting on this player and what the DM committed lately. */
+data class PromptsNews(val prompts: List<Prompt>, val news: List<NewsItem>, val tableClears: Int? = null) {
+    companion object {
+        fun from(j: JSONObject) = PromptsNews(Prompt.list(j.optJSONArray("prompts")), NewsItem.list(j.optJSONArray("news")),
+            j.optIntOrNull("table_clears"))
+    }
+}
 
 /** The dice a roll prompt asks for, already worked out by the server (TN after both sides' bonuses). */
 data class PromptRoll(
@@ -395,7 +405,7 @@ data class Prompt(
                 options = p.optJSONArray("options").mapObjects {
                     PromptOption(it.optString("value"), it.optString("label"), it.optString("summary"),
                         it.optString("group"), it.optString("group_label"), it.optIntOrNull("dice"), it.optBoolean("disabled"),
-                        it.optStringOrNull("tone"))
+                        it.optStringOrNull("tone"), it.optInt("speed"))
                 },
                 roll = p.optJSONObject("roll")?.let {
                     PromptRoll(it.optString("name"), it.optInt("dice_count"), it.optInt("tn"), it.optInt("starting_value"),
@@ -515,6 +525,8 @@ data class Initiative(
     val news: List<NewsItem> = emptyList(),
     /** How many creatures act before the player's next turn; null when the server cannot say. */
     val creaturesBefore: Int? = null,
+    /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
+    val tableClears: Int? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -571,6 +583,7 @@ data class Initiative(
                 prompts = Prompt.list(j.optJSONArray("prompts")),
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
+                tableClears = j.optIntOrNull("table_clears"),
                 news = NewsItem.list(j.optJSONArray("news")),
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),

@@ -280,6 +280,8 @@ helpers do
           mk = lambda do |dice, label, disabled|
             { value: "#{b[:key]}|#{dice}", group: b[:group], label: label,
               summary: "#{b[:name]} — #{dice} dice", disabled: disabled,
+              # A parrying weapon's Speed, spent on top of the dice: the phone shows it on its dice picker.
+              speed: dspd,
               patch: { set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_branch_bpl },
                                  { id: 'defender', bonus_penalty_list: dcmp }],
                        set_no_propagate: [{ id: 'defender', types: def_no_prop }],

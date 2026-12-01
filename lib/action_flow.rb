@@ -607,12 +607,17 @@ class ActionFlow
   def normalize_options(list)
     seen = {}
     groups = []
-    opts = Array(list).filter_map do |o|
-      o = o.transform_keys(&:to_s)
+    list = Array(list).map { |o| o.transform_keys(&:to_s) }
+    # The builder's quick buttons come first and carry no group. One that
+    # repeats a grouped option is that option — not a group of its own, which
+    # showed a shield twice (its quick button alone, then the other counts).
+    grouped = list.select { |o| o['group'] }.each_with_object({}) { |o, h| h[o['value'].to_s] ||= o }
+    opts = list.filter_map do |o|
       next if o['kind'] == 'info'
       v = o['value'].to_s
       next if v.empty? || seen[v]
       seen[v] = true
+      o = grouped[v] || o
       head, dice = v.split('|', 2)
       dice_n = dice.to_s.match?(/\A\d+\z/) ? dice.to_i : nil
       summary = clean(o['summary'] || o['label'])
@@ -620,7 +625,9 @@ class ActionFlow
       groups << group unless groups.include?(group)
       { value: v, label: clean(o['label']), summary: summary,
         group: group, group_label: summary.split(' — ').first.to_s,
-        dice: dice_n, disabled: !!o['disabled'] }
+        dice: dice_n, disabled: !!o['disabled'],
+        # Combat Pool spent on top of the dice (a parrying weapon's Speed).
+        speed: o['speed'].to_i }
     end
     opts.sort_by { |o| [groups.index(o[:group]), o[:dice] || 0] }
   end
@@ -729,6 +736,22 @@ class ActionFlows
   def initialize
     @flows = []
     @mutex = Mutex.new
+    @cleared_at = 0.0
+    @clears = 0
+  end
+
+  # How many times the table was cleared: a phone takes its own thrown dice
+  # off the screen when this moves on.
+  attr_reader :clears
+
+  # A turn ended: the dice shared so far leave every phone, so the next
+  # Combatant's screen shows whose turn it is (docs/project/action_flow.md →
+  # In play). An action still open in a builder stays.
+  def clear_table!
+    @mutex.synchronize do
+      @cleared_at = Time.now.to_f
+      @clears += 1
+    end
   end
 
   def add(flow) = @mutex.synchronize { @flows << flow; flow }
@@ -744,7 +767,11 @@ class ActionFlows
 
   def recent_shared(seconds = 120)
     now = Time.now.to_f
-    @mutex.synchronize { @flows.select { |f| f.status != 'cancelled' && f.shared_at && now - f.shared_at < seconds } }
+    @mutex.synchronize do
+      @flows.select do |f|
+        f.status != 'cancelled' && f.shared_at && now - f.shared_at < seconds && f.shared_at > @cleared_at
+      end
+    end
   end
   def synchronize(&block) = @mutex.synchronize(&block)
   def clear! = @mutex.synchronize { @flows.clear }

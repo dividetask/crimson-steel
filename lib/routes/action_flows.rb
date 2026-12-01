@@ -339,7 +339,8 @@ end
 get '/api/prompts' do
   acc = api_character!
   prompts = my_prompts(acc)
-  api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(acc))
+  api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(acc),
+           table_clears: action_flows.clears)
 end
 
 # Answer a prompt. Body: { "value": "<option value>" } for a choice, or
@@ -557,6 +558,7 @@ post '/encounter/player_requests/:id/apply' do
     PlayerRequests.instance.remove(params[:id])
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(new_id) if new_id
+    action_flows.clear_table!
     redirect(request.referer || '/encounter')
   end
   PlayerRequests.instance.remove(params[:id])

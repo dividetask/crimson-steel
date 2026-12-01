@@ -32,7 +32,7 @@ import kotlin.random.Random
  * pulled back if they wander, with no line drawn. Its label and result float
  * just above its dice. Another player's dice are thrown in when their result
  * arrives. Luck rerolls are thrown again after the first throw settles. The
- * dice stay on screen until the player taps.
+ * dice stay on screen until the player taps, or the turn ends ([sync]).
  */
 object RollTable {
 
@@ -68,6 +68,19 @@ object RollTable {
     }
 
     private var table: TableView? = null
+
+    /** The server's count of table clears this table was last in step with. */
+    private var clears: Int? = null
+
+    /**
+     * [serverClears] moves on when a turn ends: the dice thrown before it come
+     * off the screen without waiting for a tap, so the next player sees whose
+     * turn it is. Dice still in the air stop first — their result counts.
+     */
+    fun sync(serverClears: Int) {
+        if (clears != null && clears != serverClears) table?.closeWhenDone()
+        clears = serverClears
+    }
 
     /**
      * Throw dice for [key] onto the table for [flowId] (opening it, with one
@@ -337,6 +350,7 @@ object RollTable {
             }
             t.done = true
             t.onDone()
+            if (closing && throws.values.all { it.done }) close()
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -430,6 +444,13 @@ object RollTable {
         override fun onTouchEvent(event: MotionEvent): Boolean {
             if (event.action == MotionEvent.ACTION_UP && throws.values.all { it.done }) close()
             return true
+        }
+
+        /** Asked to close while dice were still in the air ([closeWhenDone]). */
+        private var closing = false
+
+        fun closeWhenDone() {
+            if (throws.values.all { it.done }) close() else closing = true
         }
 
         fun close() {

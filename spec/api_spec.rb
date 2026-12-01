@@ -542,6 +542,29 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(shared.first['rolls'].first).to include('final' => [3, 9], 'successes' => 1)
     end
 
+    it "takes the dice off every phone when the turn ends" do
+      mine = start_combat_on_my_turn!
+      enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      Encounter.state.set_acting_combatant(enemy[:id])
+      rolls = [{ id: 'attacker', side: 'supporting', creature_name: 'x', roll_name: 'Attack', dice_count: 2, tn: 7 }]
+      res = dm_sync(kind: 'attack', actor_id: enemy[:id], choices: { target: mine[:id].to_s, action: 'Claws|2' },
+                    target_id: mine[:id], rolls: rolls)
+      dm_json("/encounter/live/#{res['flow_id']}/share", rolls: { attacker: { dice: [3, 9], final: [3, 9] } })
+      ActionFlows.instance.find(res['flow_id']).done!('x hit you.')
+      before = api_get('/api/initiative')
+      expect(before['shared']).not_to be_empty
+      expect(before['actions']).not_to be_empty
+      expect(api_get('/api/prompts')['table_clears']).to eq(before['table_clears'])
+
+      dm_post('/encounter/advance_turn')
+      after = api_get('/api/initiative')
+      expect(after['shared']).to eq([])
+      expect(after['actions']).to eq([])
+      expect(after['table_clears']).to eq(before['table_clears'] + 1)
+      # What happened is still said, as before.
+      expect(after['news'].map { |n| n['text'] }).to include('x hit you.')
+    end
+
     it 'fudges a player’s roll on their phone only, set with the request or in the builder' do
       flow = attack_other_pc!
       header 'Host', 'localhost'

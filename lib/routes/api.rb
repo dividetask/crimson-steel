@@ -431,6 +431,8 @@ get '/api/initiative' do
     news: api_in_combat? ? news_view(acc) : [],
     # Every action with Rolls on the table, whether or not this player rolls in it.
     actions: api_in_combat? ? action_views(acc) : [],
+    # Moves on when a turn ends: the phone takes its thrown dice off the screen.
+    table_clears: action_flows.clears,
     requests: mine ? PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) } : []
   )
 end

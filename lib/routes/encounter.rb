@@ -735,6 +735,7 @@ end
 post '/encounter/end_combat' do
   require_dm!
   encounter_state.end_combat
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -893,6 +894,7 @@ end
 post '/encounter/set_acting' do
   require_dm!
   encounter_state.set_acting_combatant(params[:combatant_id].to_i)
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -908,6 +910,8 @@ post '/encounter/advance_turn' do
   # persists Conditions.
   new_id = encounter_state.advance_turn
   begin_turn_side_effects!(new_id) if new_id
+  # The turn is over: its dice leave every phone.
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -930,6 +934,7 @@ post '/encounter/end_turn' do
   Conditions.store.persist!
   new_id = encounter_state.combat_active? ? encounter_state.advance_turn : nil
   begin_turn_side_effects!(new_id) if new_id
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 

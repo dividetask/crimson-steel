@@ -112,6 +112,22 @@ class NetTest {
         assertEquals("Attack with Rapier", i.options[0].copy(name = "Rapier").actionText)
     }
 
+    @Test fun parsesAParrysSpeedAndTheTableClears() {
+        val j = JSONObject("""
+            {"ok":true,"table_clears":3,"news":[],"prompts":[{"flow_id":"f","task_id":"t","kind":"choice","step":"defense",
+              "title":"Choose your defense","body":"","status":"waiting",
+              "options":[{"value":"dodge|2","label":"2","summary":"Dodge — 2 dice","group":"dodge","group_label":"Dodge",
+                          "dice":2,"disabled":false,"speed":0},
+                         {"value":"parry:Rapier|2","label":"2","summary":"Parry with Rapier — 2 dice","group":"parry:Rapier",
+                          "group_label":"Parry with Rapier","dice":2,"disabled":false,"speed":2}]}]}
+        """.trimIndent())
+        val p = com.dividetask.crimsonsteel.data.PromptsNews.from(j)
+        assertEquals(3, p.tableClears)
+        assertEquals(listOf(0, 2), p.prompts[0].options.map { it.speed })
+        // An older server sends neither.
+        assertNull(com.dividetask.crimsonsteel.data.PromptsNews.from(JSONObject("""{"ok":true}""")).tableClears)
+    }
+
     @Test fun parsesCreaturesBeforeYou() {
         val waiting = Initiative.from(JSONObject(
             """{"ok":true,"combat_active":true,"my_turn":false,"me":{"combatant_id":4,"creatures_before":3}}"""))

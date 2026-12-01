@@ -51,6 +51,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     override fun fetch(done: (Result<Pair<Initiative, String>>) -> Unit) = Session.initiative { r ->
         r.onSuccess { (d, _) ->
+            // Before any new dice are thrown: a turn that ended takes the old ones off the screen.
+            d.tableClears?.let { RollTable.sync(it) }
             throwShared(d)
             // The DM finished this player's action: close what they had open.
             val mineDone = d.news.filter { it.yours && seenNews.add(it.flowId) }
@@ -698,11 +700,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         for ((_, opts) in groups) {
             val withDice = opts.filter { it.dice != null }
             if (withDice.isEmpty()) continue
-            card.addView(Ui.text(ctx, opts.first().groupLabel, 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
+            // A parrying weapon's Speed is spent on top of the dice: in the name, and as the amber S dice.
+            val speed = withDice.maxOf { it.speed }
+            card.addView(Ui.text(ctx, opts.first().groupLabel + if (speed > 0) " (Speed $speed)" else "", 15f, Ui.TEXT, bold = true),
+                Ui.matchWidth(Ui.dp(ctx, 12)))
             val chosen = withDice.find { it.value == picked }?.dice ?: 0
             card.addView(Ui.diceStrip(ctx, withDice.map { o ->
                 Triple(o.dice!!, !o.disabled) { promptPick[p.taskId] = o.value; render() }
-            }, chosen), Ui.matchWidth(Ui.dp(ctx, 4)))
+            }, chosen, speed = speed), Ui.matchWidth(Ui.dp(ctx, 4)))
+            if (speed > 0 && chosen > 0) {
+                card.addView(Ui.text(ctx, "$chosen dice + Speed $speed = ${chosen + speed} Combat Pool dice", 12f, Ui.TEXT_DIM),
+                    Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
             if (withDice.all { it.disabled }) {
                 card.addView(Ui.text(ctx, "Not enough Combat Pool.", 12f, Ui.DIE_FAIL), Ui.matchWidth(Ui.dp(ctx, 2)))
             }
