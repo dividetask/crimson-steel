@@ -28,6 +28,8 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `attack_roll` | bool | no | Default `false`. |
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
+| `damage_mod` | `quarter` / `half` | no | Which casting-attribute mod the Spell adds to its damage (Quarter Mod or Half Mod). Kept out of the description. |
+| `domains` | list of domain names | no | Cleric domains that grant every Tier of the Spell. The single source for domain spells. |
 | `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |

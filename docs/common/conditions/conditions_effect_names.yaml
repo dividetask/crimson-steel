@@ -162,19 +162,17 @@ Effect Names:
       - kind: flag
         flag: cannot_cast_verbal
 
-  entangled:
+  hampered:
+    description: "Half speed and cannot run."
     mechanics:
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: -2
-        applies_to: [str_checks, dex_checks]
       - kind: scale_value
         target: movement
         factor: 0.5
       - kind: flag
         flag: cannot_run
 
-  restrained:
+  held:
+    description: "Cannot move. An Athletics check as a Main Action breaks free."
     mechanics:
       - kind: set_value
         target: movement
@@ -189,6 +187,19 @@ Effect Names:
         applies_to: [melee_attacks_against, ranged_attacks_against]
       - kind: flag
         flag: cannot_run
+
+  pinned:
+    description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held."
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: 4
+        applies_to: [melee_attacks_against, ranged_attacks_against]
 
   believes_illusion:
     description: "The target perceives the illusion as real."

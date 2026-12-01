@@ -158,12 +158,12 @@ Bless:
   target: "1"
   duration: rank turns
   variant_overrides:
-    - { description: "Target creature gains a +1 Providence bonus on all checks." }
-    - { target: "3", description: "Target creatures gain a +1 Providence bonus on all checks." }
-    - { target: all, description: "Allies gain a +2 Providence bonus on all checks." }
-    - { target: all, description: "Allies gain a +3 Providence bonus on all checks." }
-    - { target: all, range: Medium, duration: "rank minutes", description: "Allies gain a +1 Providence bonus on all dice rolled for every check." }
-    - { target: all, range: Long, duration: "rank minutes", description: "Allies gain a +2 Providence bonus on all dice rolled for every check." }
+    - { description: "Target creature gains a +1 minor Providence bonus on all checks." }
+    - { target: "3", description: "Target creatures gain a +1 minor Providence bonus on all checks." }
+    - { target: all, description: "Allies gain a +2 minor Providence bonus on all checks." }
+    - { target: all, description: "Allies gain a +3 minor Providence bonus on all checks." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Allies gain a +1 major Providence bonus on all checks." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Allies gain a +2 major Providence bonus on all checks." }
   description: "Allies gain a Providence bonus on their checks."
 
 Hex:
@@ -907,7 +907,7 @@ Might:
 Confusion:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Minor, Lesser, Full, Strong, Mass, Supreme]
+  prefix: [Fleeting, Lingering, null, Deep, Mass, Utter]
   school: enchantment
   items: [orb]
   domains: [Chaos]
@@ -920,7 +920,7 @@ Confusion:
     - { description: "One creature within range makes a save or is confused." }
     - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or is confused." }
     - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Every creature in a 40-foot radius within range makes a save or is confused. When it attacks the nearest creature, it chooses one of its allies if one is as near." }
-    - { range: Long, target: all, description: "Every enemy within range makes a save or is confused, preferring its allies as Strong Confusion. It saves again at the end of each of its turns." }
+    - { range: Long, target: all, description: "Every enemy within range makes a save or is confused, preferring its allies as Deep Confusion. It saves again at the end of each of its turns." }
     - { range: Long, target: all, duration: rank minutes, description: "Every enemy within range makes a save or is confused, and does not roll: it always attacks the nearest creature, choosing one of its allies if one is as near." }
   description: "Confuse creatures."
 
@@ -1349,18 +1349,18 @@ Entangle:
     texture: entangle.png
     on_enter:
       - attribute: str
-        fail: entangled
-        fumble: restrained
+        fail: hampered
+        fumble: held
         success: "0"
     on_end_of_turn:
       - attribute: str
-        fail: entangled
-        fumble: restrained
+        fail: hampered
+        fumble: held
         success: "0"
   save:
     - attribute: str
-      fail: entangled
-      fumble: restrained
+      fail: hampered
+      fumble: held
       success: "0"
   duration: "rank minutes"
   skills: [nature]
@@ -1471,15 +1471,15 @@ Web:
     texture: web.png
     on_enter:
       - attribute: dex
-        fail: restrained
+        fail: held
         success: "0"
     on_end_of_turn:
       - attribute: dex
-        fail: restrained
+        fail: held
         success: "0"
   save:
     - attribute: dex
-      fail: restrained
+      fail: held
       success: "0"
   duration: "rank minutes"
   description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled."
@@ -1954,4 +1954,4 @@ Reap Essence:
   target: "1"
   duration: instant
   skills: [restricted]
-  description: "A forbidden rite. The caster binds a sentient creature of this spell's Tier or lower, which must stay restrained or helpless for the whole rite, then slays it. Its essence condenses into Essence Shards of its Tier. At Tier 2 and higher the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. Cannot be cast in the middle of a fight. Casting it stains the caster's aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."
+  description: "A forbidden rite. The caster binds a sentient creature of this spell's Tier or lower, which must stay held or helpless for the whole rite, then slays it. Its essence condenses into Essence Shards of its Tier. At Tier 2 and higher the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. Cannot be cast in the middle of a fight. Casting it stains the caster's aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."
