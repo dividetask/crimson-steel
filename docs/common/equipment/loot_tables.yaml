@@ -1128,3 +1128,98 @@ loot_tables:
         item: { item: Trinket, name: "Faded order sigil" }
       - chance: 0.4
         options: tier_three_magical_melee
+
+  # --- Spellcasters ------------------------------------------------------
+  # `when: { spell: X }` reads the spells the spawn rolled from its
+  # spell_loadout (a series name matches any of its Tiers). A Spellbook
+  # lists those spells.
+
+  wizard_loadout:
+    rolls:
+      - { equipped: true, item: { item: Robes } }
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Quarterstaff } }
+          - { chance: 0.4, item: { item: Dagger } }
+      - item: { item: Spellbook }
+      - when: { spell: Fireball }
+        item: { item: Scroll of Fireball, tier: 3 }
+      - when: { spell: Web }
+        chance: 0.5
+        item: { item: Scroll of Web, tier: 2 }
+      - when: { spell: Hold Person }
+        chance: 0.5
+        item: { item: Scroll of Hold Person, tier: 2 }
+      - when: { spell: Arcane Shield }
+        chance: 0.3
+        item: { item: Scroll of Arcane Shield }
+      - chance: 0.3
+        item: { item: Potion of Heal, tier: 0 }
+      - item: { item: Silver, quantity: "3d6" }
+      - chance: 0.3
+        item: { item: Gold, quantity: "1d6" }
+
+  sorcerer_loadout:
+    rolls:
+      - equipped: true
+        options:
+          - { chance: 0.6, item: { item: Robes } }
+          - { chance: 0.4, item: { item: Leather armor } }
+      - { equipped: true, item: { item: Dagger } }
+      - when: { spell: Fireball }
+        chance: 0.3
+        item: { item: Scroll of Fireball, tier: 3 }
+      - when: { spell: Hold Person }
+        chance: 0.3
+        item: { item: Scroll of Hold Person, tier: 2 }
+      - chance: 0.3
+        item: { item: Potion of Heal, tier: 0 }
+      - item: { item: Silver, quantity: "2d6" }
+      - chance: 0.3
+        item: { item: Gem, quantity: 1, value_in_gold: 25 }
+
+  bard_loadout:
+    rolls:
+      - { equipped: true, item: { item: Leather armor } }
+      - { equipped: true, item: { item: Rapier } }
+      - item: { item: Dagger }
+      - item: { item: Trinket, name: "Well-worn lute" }
+      - when: { spell: Healing Word }
+        chance: 0.5
+        item: { item: Scroll of Healing Word }
+      - when: { spell: Charm }
+        chance: 0.3
+        item: { item: Scroll of Charm }
+      - item: { item: Silver, quantity: "3d6" }
+      - chance: 0.3
+        item: { item: Gold, quantity: "1d6" }
+
+  archmage_loadout:
+    rolls:
+      - { equipped: true, item: { item: Robes } }
+      - { equipped: true, item: { item: Quarterstaff, name: "Staff of office" } }
+      - item: { item: Spellbook }
+      - when: { spell: Fireball }
+        item: { item: Scroll of Fireball, tier: 3, quantity: "1d2" }
+      - when: { spell: Hold Person }
+        item: { item: Scroll of Hold Person, tier: 2 }
+      - when: { spell: Scry }
+        chance: 0.5
+        item: { item: Scroll of Scry, tier: 2 }
+      - item: { item: Potion of Heal, tier: 2 }
+      - item: { item: Gold, quantity: "6d6" }
+      - item: { item: Gem, quantity: 1, value_in_gold: 100 }
+      - chance: 0.4
+        options: tier_three_magical_melee
+
+  pyromancer_loadout:
+    rolls:
+      - { equipped: true, item: { item: Robes, name: "Scorched robes" } }
+      - { equipped: true, item: { item: Dagger } }
+      - when: { spell: Fireball }
+        item: { item: Scroll of Fireball, tier: 3 }
+      - item: { item: Alchemist's fire, quantity: "1d3" }
+      - item: { item: Potion of Heal, tier: 2 }
+      - item: { item: Gold, quantity: "5d6" }
+      - chance: 0.4
+        options: tier_three_magical_melee

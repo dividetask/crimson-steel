@@ -642,7 +642,8 @@ Currency:
 # =====================================================================
 # Consumable Items decrement Quantity by one when *Consume Item* is
 # called against them. `inscribable: true` marks an Item Type as a
-# Ritual book — its Stacks carry an Inscribed Spells list.
+# Ritual book — its Stacks carry an Inscribed Spells list. `spellbook:
+# true` marks a Spellbook, whose Inscribed Spells list is reference only.
 #
 # Potions, oils, and scrolls are not enumerated here — the catalog
 # is open and consuming projects add Potion / Oil / Scroll variants
@@ -665,6 +666,13 @@ Books:
     slot: bag
     base_price: 15
     inscribable: true
+  # A caster's book of known spells (its Inscribed Spells list). Reference
+  # only: it does not grant or cast the spells, and is not a Ritual book.
+  Spellbook:
+    category: Item
+    slot: bag
+    base_price: 15
+    spellbook: true
 
 # =====================================================================
 # GENERIC GEAR

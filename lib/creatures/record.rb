@@ -48,6 +48,9 @@ module Creatures
       # ammunition, pocket change. Distinct from `loot_table`, which
       # Collect Combat Loot rolls as extra drops on death.
       out[:equipment_table] = r['equipment_table']
+      # Named Spell Loadout (spell_loadouts.yaml) rolled into the caster
+      # Class's choices.spellcasting at spawn.
+      out[:spell_loadout] = r['spell_loadout']
       # Optional weighted race list rolled once at spawn time to pick the
       # spawn's `race` (e.g. a Slaver that is 50% orc, else human/elf/dwarf).
       # The template's own `race` is the default shown before a spawn.
@@ -115,6 +118,7 @@ module Creatures
       out['hide_tier']    = true                               if rec[:hide_tier]
       out['loot_table']   = rec[:loot_table]                   unless rec[:loot_table].nil?
       out['equipment_table'] = rec[:equipment_table]           unless rec[:equipment_table].nil?
+      out['spell_loadout']   = rec[:spell_loadout]             unless rec[:spell_loadout].nil?
       unless Array(rec[:race_table]).empty?
         out['race_table'] = rec[:race_table].map { |e| { 'race' => e[:race], 'chance' => e[:chance] } }
       end

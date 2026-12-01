@@ -169,11 +169,30 @@ helpers do
 
     # Seed the roll with the spawn's resolved race so race-aware loadouts
     # (e.g. the Slaver) can branch on `when: { race: orc }`.
-    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: { 'race' => accessor.race })
+    known = known_spells(accessor)
+    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: { 'race' => accessor.race, 'spell' => known[:with_series] })
     return if rolled.equal?(Equipment::ERROR)
+
+    # A Spellbook holds the spells the spawn knows.
+    Array(rolled).each { |st| st.inscribed_spells = known[:names] if spellbook_item?(st.item_type) }
 
     owner = "creature:#{creature_id}"
     Array(rolled).each { |stack| Equipment.instance.add_item(owner, stack) }
     Equipment.instance.reconcile_loadout(owner)
+  end
+
+  # Spells a Creature picked for its Classes (choices.spellcasting): the
+  # names, plus each name's series, so a loot row can gate on
+  # `when: { spell: Ward }` as well as `when: { spell: Lesser Ward }`.
+  def known_spells(accessor)
+    names = accessor.record[:classes].values.flat_map { |e| Array((e[:choices] || {})['spellcasting']) }.map(&:to_s).uniq
+    series = names.filter_map { |n| (CreatureSheet.spell_info(n) || {})[:base] }
+    { names: names, with_series: (names + series).uniq }
+  rescue StandardError
+    { names: [], with_series: [] }
+  end
+
+  def spellbook_item?(item_type)
+    !!(Equipment.catalog.definition_of(item_type) || {})['spellbook']
   end
 end

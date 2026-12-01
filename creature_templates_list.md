@@ -1,9 +1,10 @@
 # Crimson Steel - Creature Templates
 
-Tier in brackets. **Equip:** marks a creature with an equipment template attached.
+Tier in brackets. **Equip:** equipment template attached. **Spells:** spell loadout attached.
 
-## General Tier 0 (Red) (19)
+## General Tier 0 (Red) (22)
 
+- Apprentice Wizard [Tier 0] - **Equip:** `wizard_loadout` - **Spells:** `apprentice_wizard_spell_loadout`
 - Bandit [Tier 0] - **Equip:** `bandit_loadout`
 - Common Orc [Tier 0] - **Equip:** `common_orc_loadout`
 - Cult Fanatic [Tier 0] - **Equip:** `cultist_loadout`
@@ -20,15 +21,19 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Pirate [Tier 0] - **Equip:** `pirate_loadout`
 - Skeleton [Tier 0] - **Equip:** `skeleton_loadout`
 - Town Guard [Tier 0] - **Equip:** `town_guard_equipment`
+- Wandering Minstrel [Tier 0] - **Equip:** `bard_loadout` - **Spells:** `minstrel_bard_spell_loadout`
 - Wild Boar [Tier 0]
+- Wild Sorcerer [Tier 0] - **Equip:** `sorcerer_loadout` - **Spells:** `wild_sorcerer_spell_loadout`
 - Wolf [Tier 0]
 - Zombie [Tier 0]
 
-## General Tier 1 (Orange) (19)
+## General Tier 1 (Orange) (23)
 
 - Bandit Captain [Tier 1] - **Equip:** `bandit_captain_loadout`
 - Black Bear [Tier 1]
 - Carnivorous Ape [Tier 1]
+- Court Bard [Tier 1] - **Equip:** `bard_loadout` - **Spells:** `court_bard_spell_loadout`
+- Court Mage [Tier 1] - **Equip:** `wizard_loadout` - **Spells:** `utility_wizard_spell_loadout`
 - Dire Wolf [Tier 1]
 - Ghoul [Tier 1]
 - Giant Spider [Tier 1]
@@ -36,6 +41,7 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Gnoll Pack Lord [Tier 1] - **Equip:** `gnoll_pack_lord_loadout`
 - Hobgoblin Captain [Tier 1] - **Equip:** `soldier_loadout`
 - Hobgoblin Soldier [Tier 1] - **Equip:** `soldier_loadout`
+- Illusionist [Tier 1] - **Equip:** `wizard_loadout` - **Spells:** `illusionist_wizard_spell_loadout`
 - Kobold Trapmaster [Tier 1] - **Equip:** `kobold_trapmaster_loadout`
 - Mountain Raider [Tier 1] - **Equip:** `mountain_raider_loadout`
 - Ogre [Tier 1] - **Equip:** `ogre_loadout`
@@ -44,12 +50,15 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Raider Scout [Tier 1] - **Equip:** `raider_scout_loadout`
 - Raider Shaman [Tier 1] - **Equip:** `raider_shaman_loadout`
 - Raider Tracker [Tier 1] - **Equip:** `raider_tracker_loadout`
+- Storm Sorcerer [Tier 1] - **Equip:** `sorcerer_loadout` - **Spells:** `storm_sorcerer_spell_loadout`
 - Swamp Druid [Tier 1] - **Equip:** `druid_loadout`
 
-## General Tier 2 (Yellow) (14)
+## General Tier 2 (Yellow) (16)
 
 - Ankheg [Tier 2]
+- Battle Mage [Tier 2] - **Equip:** `wizard_loadout` - **Spells:** `battle_wizard_spell_loadout`
 - Doppelganger [Tier 2] - **Equip:** `doppelganger_loadout`
+- Enchanter [Tier 2] - **Equip:** `sorcerer_loadout` - **Spells:** `enchanter_sorcerer_spell_loadout`
 - Gnoll Fang [Tier 2] - **Equip:** `gnoll_fang_loadout`
 - Hobgoblin Warlord [Tier 2] - **Equip:** `soldier_loadout`
 - Knight [Tier 2] - **Equip:** `soldier_loadout`
@@ -63,9 +72,10 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - War Priest [Tier 2] - **Equip:** `priest_loadout`
 - Wight [Tier 2] - **Equip:** `wight_loadout`
 
-## General Tier 3 (Green) (12)
+## General Tier 3 (Green) (14)
 
 - Archdruid [Tier 3] - **Equip:** `archdruid_loadout`
+- Archmage [Tier 3] - **Equip:** `archmage_loadout` - **Spells:** `archmage_spell_loadout`
 - Assassin [Tier 3] - **Equip:** `assassin_loadout`
 - Cloaker [Tier 3]
 - Doppelganger Mastermind [Tier 3] - **Equip:** `doppelganger_mastermind_loadout`
@@ -74,6 +84,7 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 - Hill Giant [Tier 3] - **Equip:** `hill_giant_loadout`
 - Medusa Matriarch [Tier 3] - **Equip:** `medusa_matriarch_loadout`
 - Oni Warlord [Tier 3] - **Equip:** `oni_warlord_loadout`
+- Pyromancer [Tier 3] - **Equip:** `pyromancer_loadout` - **Spells:** `pyromancer_sorcerer_spell_loadout`
 - Sidhe Knight [Tier 3] - **Equip:** `sidhe_knight_loadout`
 - Troll Elder [Tier 3] - **Equip:** `troll_elder_loadout`
 - Vampire Spawn [Tier 3] - **Equip:** `vampire_spawn_loadout`
@@ -96,4 +107,4 @@ Tier in brackets. **Equip:** marks a creature with an equipment template attache
 
 ---
 
-77 templates, 63 with an equipment template.
+88 templates, 74 with an equipment template, 11 with a spell loadout.

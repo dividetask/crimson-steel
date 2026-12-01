@@ -89,7 +89,12 @@ module Equipment
 
     def when_satisfied?(when_map, vars)
       return true unless when_map
-      when_map.all? { |var, expected| vars[var.to_s] == expected }
+      # A list-valued variable (e.g. `spell`, the spells a spawn knows)
+      # matches when it contains the expected value.
+      when_map.all? do |var, expected|
+        v = vars[var.to_s]
+        v.is_a?(Array) ? v.include?(expected) : v == expected
+      end
     end
   end
 end

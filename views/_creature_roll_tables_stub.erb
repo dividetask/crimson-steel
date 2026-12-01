@@ -60,6 +60,14 @@
     </div>
   <% end %>
 
+  <% if (sp = roll_tables[:spells]) %>
+    <div class="cs-roll-table">
+      <h3>Spell Loadout <code class="cs-roll-table-id"><%= sp[:id] %></code></h3>
+      <% unless sp[:always].empty? %><p><strong>Always:</strong> <%= sp[:always].join(', ') %></p><% end %>
+      <% unless sp[:pool].empty? %><p><strong>Drawn from:</strong> <%= sp[:pool].join(', ') %></p><% end %>
+    </div>
+  <% end %>
+
   <% if (ta = roll_tables[:tier_advancement]) %>
     <div class="cs-roll-table">
       <h3>Tier Advancement</h3>

@@ -69,3 +69,5 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 **Spawned Creature**: A Creature record created by Spawn Creature From Template or Roll Random Encounter. Persistent — round-tripped by Save Creatures — but typically deleted after combat resolves, via Equipment's post-combat loot stub.
 
 **Enemy Template**: A long-lived Creature record tagged `enemy_template`, kept as a source-of-truth for cloning. Templates are never themselves added to a Combat; Spawned Creatures (instances cloned from a template) are.
+
+**Spell Loadout**: A named, weighted spell pool (`spell_loadouts.yaml`) that an Enemy Template references. Rolled once at spawn into the caster Class's spell picks, within that Class's spell budget.

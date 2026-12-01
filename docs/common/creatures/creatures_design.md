@@ -34,6 +34,7 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 | `class_table` | list of `{class, chance, level?, skills?, choices?, domain_picks?}` | `[]` | Optional weighted class list rolled **once at spawn time** to choose the spawn's class (e.g. a Slaver that is 50% warrior, else fighter/cleric/rogue). The chosen entry **replaces** `advancement.classes` with a single Class Entry (`level` defaults to 1; `skills`/`choices` optional). `chance` semantics match `race_table`. Every `class` must resolve in `creatures_advancement.yaml`. The template's own `advancement.classes` is the default shown before any spawn. An optional `domain_picks` (list of `{count, from}`) rolls that many **distinct** Cleric domains from each pool (never repeating across draws) and writes them to the spawn's `choices.domains` — used to give a cleric spawn a randomized domain spread. |
 | `skill_table` | list of skill keys | `[]` | Optional candidate skill list. At spawn the list is shuffled and the first **N** are assigned to the spawn's (single) class, where N is the Skill Pick Budget — `Skill Pick Formula` (`floor(int/4) + bonus_skills`) evaluated against the spawn's resolved Effective Intelligence and the rolled class's `bonus_skills`. The count does **not** scale with Class Level (higher level advances the chosen skills, it does not grant more of them). Entries may be Set Instances (`perform_percussion`) but not bare Set Skill keys. |
 | `tier_advancement_table` | `{count, from}` or null | null | Optional spec rolled **once at spawn time** to fill Tier Attribute Advancement: `count` picks, each chosen uniformly (repeats allowed) from the `from` attribute list, appended to `tier_attribute_advancement`. Used to randomize a tiered creature's chosen attribute bonuses (e.g. a Tier-2 Lieutenant's two picks across Str/Con/Cha/Dex). |
+| `spell_loadout` | string or null | null | Optional Spell Loadout ID (`spell_loadouts.yaml`) rolled **once at spawn time** into the caster Class's `choices.spellcasting`. See *Spell Loadout* below. The template's own `choices.spellcasting` (normally empty) is what shows before any spawn. |
 | `metadata` | dict | `{}` | Caller-supplied free-form data. Creatures does not interpret. Used by consuming projects for portrait paths, custom flags, etc. |
 
 `mana_spent`, `hp_damage`, equipped items, active Conditions, and similar runtime state are **not** stored on the Creature record — they live in Conditions, Equipment, and elsewhere, keyed by Creature ID.
@@ -143,6 +144,25 @@ The output of *Get Effective Attributes*. A map from attribute key to integer. A
 | `source` | string | The Ability name the entry came from. |
 
 The output of *Get Aggregated Modifiers* is a list of these entries. Per-Bonus-Type stacking is the consumer's responsibility — Creatures does not collapse entries.
+
+### Spell Loadout
+
+A named entry in `spell_loadouts.yaml`, referenced by a template's `spell_loadout`. It gives the spell pool; the caster Class gives the budget.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `always` | list of Loadout Spell | `[]` | Learned first, in order, while the budget allows. |
+| `from` | list of Loadout Spell | `[]` | Weighted pool. Draws repeat, without picking a spell twice, until no remaining spell fits the budget. |
+
+A **Loadout Spell** is a spell name (`Fireball`, `Lesser Charm`), `{spell, weight?}`, or `{series, weight?}`. A `series` stands for every Tier of that spell up to the Creature's Tier, each a separate pick. `weight` defaults to 1. A spell above the Creature's Tier is never picked.
+
+Rolling (inside *Spawn Creature From Template*, after `class_table` resolves):
+
+1. The caster Class is the spawn's first Class Entry whose `spell_selection.mode` is `points`, `count` or `tiered_count`. With none, the loadout is ignored.
+2. The budget is that Class's `spell_selection` at the Class Entry's level: `points` — `budget` points, each spell costing `cost` at its Tier (Tier 0 as 0.5, floored); `count` — `budget` spells; `tiered_count` — the `by_level` row for the highest listed level not above the Class Level, a cap per Tier.
+3. The picks replace the Class Entry's `choices.spellcasting`; the spawn's `spell_loadout` is cleared.
+
+The consuming project seeds the spawn's known spells as the Roll Variable `spell` when it rolls the `equipment_table` — the picked names plus each one's series name — so a loadout row can gate on `when: { spell: Fireball }` or `when: { spell: Ward }`. An item whose catalog entry is `spellbook: true` gets the picked names as its `inscribed_spells`.
 
 ### Random Encounter Table Entry
 

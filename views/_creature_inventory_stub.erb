@@ -41,11 +41,12 @@
     rituals = row[:rituals]
     if rituals
       n = rituals.size
-      label = "#{n} #{n == 1 ? 'ritual' : 'rituals'}"
-      items = rituals.empty? ? %(<li class="inv-ritual-empty">No rituals inscribed.</li>)
+      noun = row[:book_noun] || 'ritual'
+      label = "#{n} #{n == 1 ? noun : "#{noun}s"}"
+      items = rituals.empty? ? %(<li class="inv-ritual-empty">No #{noun}s inscribed.</li>)
                              : rituals.map { |r| "<li>#{esc.call(r)}</li>" }.join
       html += %(<button type="button" class="inv-ritual-open" data-ritual-modal="1") +
-              %( aria-label="Open ritual list">(#{label})</button>)
+              %( aria-label="Open #{noun} list">(#{label})</button>)
       html += %(<div class="inv-ritual-source" hidden>) +
               %(<div class="inv-ritual-modal-title">#{esc.call(row[:name])} — #{label}</div>) +
               %(<ul class="inv-ritual-list">#{items}</ul>) +

@@ -297,3 +297,71 @@ characters:
           level: 3
           skills: [healing, nature, perception, survival]
     equipment_table: raider_shaman_loadout
+
+  - id: 413
+    name: Court Mage
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/mage with tome.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_1_orange]
+    race: human
+    tier: 1
+    attributes: { str: 9, dex: 12, con: 12, int: 16, wis: 13, cha: 11 }
+    advancement:
+      classes:
+        wizard:
+          level: 4
+          skills: [arcana, history, investigation, nobility]
+    equipment_table: wizard_loadout
+    spell_loadout: utility_wizard_spell_loadout
+
+  - id: 414
+    name: Illusionist
+    metadata:
+      creature_token: "/images/icons/Collection/Gnomes/gnome wizard.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_1_orange]
+    race: forest_gnome
+    tier: 1
+    attributes: { str: 8, dex: 14, con: 12, int: 16, wis: 12, cha: 12 }
+    advancement:
+      classes:
+        wizard:
+          level: 4
+          skills: [arcana, history, investigation]
+    equipment_table: wizard_loadout
+    spell_loadout: illusionist_wizard_spell_loadout
+
+  - id: 415
+    name: Storm Sorcerer
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/Artificers, Electromancers, scientific casters/electromancer 1.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_1_orange]
+    race: human
+    tier: 1
+    attributes: { str: 9, dex: 13, con: 13, int: 10, wis: 11, cha: 16 }
+    advancement:
+      classes:
+        sorcerer:
+          level: 4
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: sorcerer_loadout
+    spell_loadout: storm_sorcerer_spell_loadout
+
+  - id: 416
+    name: Court Bard
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/elvish bard.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_1_orange]
+    race: high_elf
+    tier: 1
+    attributes: { str: 9, dex: 14, con: 11, int: 12, wis: 11, cha: 16 }
+    advancement:
+      classes:
+        bard:
+          level: 5
+          skills: [deception, perception, persuasion, perform_sing, perform_string]
+    equipment_table: bard_loadout
+    spell_loadout: court_bard_spell_loadout

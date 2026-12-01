@@ -26,7 +26,9 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Stored Spell**: The single spell currently held in a item.
 
-**Inscribed Spells**: The ordered list of spell names written into a Ritual book.
+**Inscribed Spells**: The ordered list of spell names written into a Ritual book or a Spellbook.
+
+**Spellbook**: A book listing the spells its owner knows. Reference only — it grants and casts nothing.
 
 **Restock Target**: The Quantity of a specific item that a Creature wants to restock whenever an opportunity to do so presents itself.
 

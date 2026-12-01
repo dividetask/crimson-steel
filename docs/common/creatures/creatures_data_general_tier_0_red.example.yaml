@@ -280,3 +280,54 @@ characters:
     advancement:
       classes:
         feral: 2
+
+  - id: 319
+    name: Apprentice Wizard
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/young mage apprentice.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_0_red]
+    race: human
+    tier: 0
+    attributes: { str: 9, dex: 12, con: 11, int: 15, wis: 12, cha: 10 }
+    advancement:
+      classes:
+        wizard:
+          level: 2
+          skills: [arcana, history, investigation]
+    equipment_table: wizard_loadout
+    spell_loadout: apprentice_wizard_spell_loadout
+
+  - id: 320
+    name: Wild Sorcerer
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/sorcerer in whirlwind.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_0_red]
+    race: human
+    tier: 0
+    attributes: { str: 9, dex: 12, con: 12, int: 10, wis: 10, cha: 15 }
+    advancement:
+      classes:
+        sorcerer:
+          level: 2
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: sorcerer_loadout
+    spell_loadout: wild_sorcerer_spell_loadout
+
+  - id: 321
+    name: Wandering Minstrel
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/half-elf bard.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_0_red]
+    race: half_elf
+    tier: 0
+    attributes: { str: 10, dex: 13, con: 11, int: 11, wis: 10, cha: 15 }
+    advancement:
+      classes:
+        bard:
+          level: 2
+          skills: [deception, perception, persuasion, perform_sing, perform_string]
+    equipment_table: bard_loadout
+    spell_loadout: minstrel_bard_spell_loadout

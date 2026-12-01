@@ -1,0 +1,176 @@
+# Spell Loadouts — Catalog
+#
+# Named spell pools an enemy template references with `spell_loadout:`.
+# Rolled once at spawn into the caster Class's `choices.spellcasting`,
+# within that Class's `spell_selection` budget at its Class Level
+# (creatures_advancement.yaml). Schema in creatures_design.md → Spell
+# Loadout.
+#
+#   always: [entry, ...]   learned first, while the budget allows
+#   from:   [entry, ...]   weighted draws, without repeats, until nothing
+#                          left in the pool fits the budget
+#
+# An entry is a spell name (`Fireball`, `Lesser Charm`), `{ spell:, weight: }`,
+# or `{ series:, weight: }` — every Tier of the series up to the Creature's
+# Tier. Spells above the Creature's Tier are never picked. `weight`
+# defaults to 1.
+
+# --- Wizards -----------------------------------------------------------
+
+apprentice_wizard_spell_loadout:
+  always: [Elemental Dart]
+  from:
+    - { series: Light }
+    - { series: Arcane Shield, weight: 2 }
+    - { spell: Mage Hand }
+    - { spell: Message }
+    - { spell: Silent Portal }
+    - { series: Detect Magic }
+    - { spell: Sift }
+
+utility_wizard_spell_loadout:
+  always: [Elemental Dart, { series: Arcane Shield }]
+  from:
+    - { series: Detect Magic, weight: 2 }
+    - { series: Light }
+    - { series: Dimensional Space }
+    - { series: Sending }
+    - { series: Scry }
+    - { series: Magic Vestments }
+    - { series: Detect Traps }
+    - { spell: Mage Hand }
+    - { spell: Message }
+    - { spell: Benign Transposition }
+    - { spell: Expeditious Retreat }
+    - { spell: Grease }
+    - { spell: Summon Mount }
+
+illusionist_wizard_spell_loadout:
+  always: [{ series: Illusion }]
+  from:
+    - { series: Disguise, weight: 2 }
+    - { series: Phantasm, weight: 2 }
+    - { series: Darkness }
+    - { series: Arcane Shield }
+    - { spell: Blur, weight: 2 }
+    - { spell: Blindspot }
+    - { spell: Blind }
+    - { spell: Obscuring Mist }
+    - { spell: Hideous Laughter }
+    - { spell: Illusion of Calm }
+    - { spell: Silent Portal }
+
+battle_wizard_spell_loadout:
+  always: [Elemental Dart, { series: Arcane Shield }]
+  from:
+    - { spell: Fireball, weight: 3 }
+    - { series: Magic Vestments, weight: 2 }
+    - { spell: Magic Weapon, weight: 2 }
+    - { spell: Web, weight: 2 }
+    - { spell: Hold Person, weight: 2 }
+    - { spell: Create Spiked Pit }
+    - { spell: Create Pit }
+    - { spell: Grease }
+    - { spell: Blur }
+    - { spell: Expeditious Retreat }
+    - { series: Spark Shower }
+    - { series: Darkness }
+
+archmage_spell_loadout:
+  always: [Fireball, { series: Arcane Shield }]
+  from:
+    - { series: Magic Vestments, weight: 2 }
+    - { series: Dimensional Space, weight: 2 }
+    - { series: Scry, weight: 2 }
+    - { series: Command }
+    - { series: Charm }
+    - { series: Illusion }
+    - { series: Sending }
+    - { series: Detect Magic }
+    - { spell: Hold Person, weight: 2 }
+    - { spell: Web }
+    - { spell: Magic Weapon }
+    - { spell: Blur }
+    - { spell: Darkvision }
+    - { spell: Benign Transposition }
+    - { spell: Create Spiked Pit }
+
+# --- Sorcerers ---------------------------------------------------------
+
+wild_sorcerer_spell_loadout:
+  always: [Elemental Dart]
+  from:
+    - { series: Spark Shower, weight: 2 }
+    - { series: Light }
+    - { series: Darkness }
+    - { series: Arcane Shield }
+    - { series: Charm }
+    - { spell: Murderous Command }
+    - { spell: Mage Hand }
+
+storm_sorcerer_spell_loadout:
+  always: [Elemental Dart, { series: Spark Shower }]
+  from:
+    - { series: Arcane Shield, weight: 2 }
+    - { series: Light }
+    - { spell: Expeditious Retreat, weight: 2 }
+    - { spell: Obscuring Mist, weight: 2 }
+    - { spell: Benign Transposition }
+    - { spell: Grease }
+    - { spell: Hideous Laughter }
+    - { series: Command }
+
+enchanter_sorcerer_spell_loadout:
+  always: [{ series: Charm }, { series: Command }]
+  from:
+    - { spell: Hold Person, weight: 3 }
+    - { spell: Hideous Laughter, weight: 2 }
+    - { spell: Illusion of Calm, weight: 2 }
+    - { series: Phantasm }
+    - { series: Disguise }
+    - { series: Arcane Shield }
+    - { spell: Murderous Command }
+    - { spell: Blind }
+    - { spell: Elemental Dart }
+
+pyromancer_sorcerer_spell_loadout:
+  always: [Fireball, Elemental Dart]
+  from:
+    - { series: Spark Shower, weight: 2 }
+    - { series: Arcane Shield, weight: 2 }
+    - { series: Light }
+    - { series: Darkness }
+    - { series: Magic Vestments }
+    - { spell: Magic Weapon }
+    - { spell: Blur }
+    - { spell: Obscuring Mist }
+    - { spell: Expeditious Retreat }
+    - { spell: Benign Transposition }
+
+# --- Bards -------------------------------------------------------------
+
+minstrel_bard_spell_loadout:
+  always: [{ series: Mockery }]
+  from:
+    - { series: Charm, weight: 2 }
+    - { series: Jingle }
+    - { series: Light }
+    - { series: Illusion }
+    - { series: Healing Word }
+    - { series: Hearsay }
+    - { spell: Sift }
+
+court_bard_spell_loadout:
+  always: [{ series: Mockery }, { series: Charm }]
+  from:
+    - { series: Command, weight: 2 }
+    - { series: Phantasm }
+    - { series: Disguise }
+    - { series: Silence }
+    - { series: Healing Word, weight: 2 }
+    - { series: Rending Chord }
+    - { series: Hearsay }
+    - { spell: Timely Inspiration, weight: 2 }
+    - { spell: Grasp }
+    - { spell: Grease }
+    - { spell: Blur }

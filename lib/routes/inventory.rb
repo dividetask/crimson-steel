@@ -52,7 +52,17 @@ helpers do
     data[:skills]           = Array(rec[:skill_table])
     data.delete(:skills) if data[:skills].empty?
     data[:tier_advancement] = rec[:tier_advancement_table] if rec[:tier_advancement_table]
+    data[:spells]           = spell_loadout_summary(rec) if rec[:spell_loadout]
     data.empty? ? nil : data
+  end
+
+  # A template's Spell Loadout at its own Tier: the spells always learned
+  # and the weighted pool the rest are drawn from.
+  def spell_loadout_summary(rec)
+    spec = Creatures::SpellLoadouts.all[rec[:spell_loadout].to_s] or return { id: rec[:spell_loadout], always: [], pool: [] }
+    tier = rec[:tier] || (Creatures.lookup(rec[:id]).tier rescue 0)
+    names = ->(list) { Array(list).flat_map { |e| Creatures::SpellLoadouts.expand(e, tier).map { |x| x[:name] } }.uniq }
+    { id: rec[:spell_loadout], always: names.call(spec['always']), pool: names.call(spec['from']) }
   end
 
   # Flatten an Equipment Loot Table into displayable rows: each row lists
@@ -90,7 +100,7 @@ helpers do
     when 'Weapon', 'Armor' then true
     # Ritual books and other inscribable books are carried for their
     # inscribed Ritual list, not worn — never equippable.
-    when 'Item'            then !defn['inscribable'] && !defn['slot'].to_s.empty?
+    when 'Item'            then !defn['inscribable'] && !defn['spellbook'] && !defn['slot'].to_s.empty?
     else false
     end
   end
@@ -101,7 +111,7 @@ helpers do
   # list in the inventory stub.
   def inscribed_ritual_names(stack, catalog = Equipment.catalog)
     defn = catalog.definition_of(stack.item_type) || {}
-    return nil unless defn['inscribable']
+    return nil unless defn['inscribable'] || defn['spellbook']
     Array(stack.inscribed_spells).map { |key| ritual_display_name(key) }
   end
 
@@ -152,7 +162,8 @@ helpers do
       quantity:   stack.quantity,
       equipped:   stack.equipped,
       equippable: item_equippable?(stack.item_type, catalog),
-      rituals:    inscribed_ritual_names(stack, catalog)
+      rituals:    inscribed_ritual_names(stack, catalog),
+      book_noun:  (catalog.definition_of(stack.item_type) || {})['spellbook'] ? 'spell' : 'ritual'
     }
   end
 

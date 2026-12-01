@@ -241,3 +241,39 @@ characters:
           level: 5
           skills: [athletics, intimidate, perception, survival]
     equipment_table: raider_chieftain_loadout
+
+  - id: 513
+    name: Battle Mage
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/determined mage.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_2_yellow]
+    race: human
+    tier: 2
+    attributes: { str: 10, dex: 13, con: 14, int: 17, wis: 12, cha: 11 }
+    advancement:
+      tier_attribute_advancement: [int, con]
+      classes:
+        wizard:
+          level: 7
+          skills: [arcana, history, investigation]
+    equipment_table: wizard_loadout
+    spell_loadout: battle_wizard_spell_loadout
+
+  - id: 514
+    name: Enchanter
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/elf sorcerer.png"
+    group: enemy
+    tags: [enemy_template, category:general_tier_2_yellow]
+    race: high_elf
+    tier: 2
+    attributes: { str: 9, dex: 13, con: 12, int: 12, wis: 12, cha: 17 }
+    advancement:
+      tier_attribute_advancement: [cha, dex]
+      classes:
+        sorcerer:
+          level: 6
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: sorcerer_loadout
+    spell_loadout: enchanter_sorcerer_spell_loadout

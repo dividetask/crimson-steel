@@ -19,7 +19,7 @@ Sibling domains:
 | `quantity` | number | 1 | Per the *Quantity* glossary entry. May be fractional only for Currency Item Types. Non-negative. |
 | `tier` | integer | 0 | Magical infusion level. |
 | `properties` | list of Property Application | `[]` | Ordered. Each entry is `{name: string, subtype: string or null, cost: number or null}` — `cost` mirrors the catalog cost at attach time so a later catalog edit does not retroactively reprice stored Stacks. |
-| `inscribed_spells` | list of string | `[]` | Spell names written into the item. Empty for items without `inscribable: true`. |
+| `inscribed_spells` | list of string | `[]` | Spell names written into the item. Empty for items without `inscribable: true` or `spellbook: true`. A Spellbook's list is reference only: it grants and casts nothing. |
 | `stored_spell` | string or null | null | Single-slot spell storage. |
 | `durability_damage` | integer | 0 | Stored only. |
 | `name_override` | string or null | null | Replaces the Generated Display Name when set. |
@@ -608,6 +608,7 @@ Roll Variables flow:
 
 - A Row with `as: var_name` publishes its outcome's `key:`. Weighted Choice rows publish the winning option's `key`; other shapes publish the Row's own `key`. A Row that produces no Stack publishes `null`.
 - A Row with `when: {var_name: expected_value}` is evaluated *before* its own roll. If any pair mismatches (including comparing an unset variable against a non-null expected value), the Row is skipped without rolling. A skipped Row does not publish.
+- A Roll Variable seeded by the caller may hold a list (e.g. `spell`, the spells a spawn knows). A `when` pair against a list matches when the list contains the expected value.
 
 ### Magical Item generation filter
 

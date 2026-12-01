@@ -1,6 +1,7 @@
 require 'yaml'
 require_relative 'dataset'
 require_relative 'dice_expression'
+require_relative 'spell_loadouts'
 
 module Creatures
   # Spawn Creature From Template + Delete Creature + Random
@@ -65,6 +66,18 @@ module Creatures
           chosen[:class] => { level: chosen[:level], skills: chosen[:skills], choices: choices }
         }
         copy[:class_table] = []
+      end
+      # Roll the Spell Loadout (if any) into the caster Class's spellcasting
+      # picks, within that Class's spell_selection budget.
+      if copy[:spell_loadout]
+        key, entry, sel = SpellLoadouts.caster_class(copy[:classes])
+        if key
+          tier = copy[:tier] || Accessor.new(copy).tier
+          entry[:choices] = deep_dup(entry[:choices] || {})
+          entry[:choices]['spellcasting'] =
+            SpellLoadouts.roll(copy[:spell_loadout], sel: sel, level: entry[:level], tier: tier, rng: rng)
+        end
+        copy[:spell_loadout] = nil
       end
       # Roll Tier Attribute Advancement picks (if specified) into the spawn.
       unless copy[:tier_advancement_table].nil?
