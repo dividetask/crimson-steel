@@ -52,6 +52,10 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Main Action**: An Action with a minimum dice cost. A Combatant gets two Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
 
+**Light Attack**: An attack (weapon or spell) rolled with the minimum dice its skill allows, never fewer than the Main Action Minimum. *(configurable: Main Action Minimum)*
+
+**Heavy Attack**: An attack (weapon or spell) rolled with the maximum dice its skill allows (its Dice Cap).
+
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 
 **Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*

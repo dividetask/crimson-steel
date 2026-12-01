@@ -177,7 +177,7 @@ phantasms:
   description: "The creature weaves illusory duplicates of itself (the cloaker's shadow shift). Attacks against it may strike a phantasm instead, obscuring which shape is real."
 
 engulf:
-  description: "The creature can wrap itself around a Medium or smaller target it hits, enveloping and grappling it. An engulfed victim is blinded, restrained, and unable to breathe until it escapes with a Strength save."
+  description: "The creature can wrap itself around a Medium or smaller target it hits, enveloping and grappling it. An engulfed victim is blinded, held, and unable to breathe until it escapes with a Strength save."
 
 damage_transfer:
   description: "While it has a victim engulfed, the creature transfers half of any damage it takes to that victim instead of suffering it itself."

@@ -28,6 +28,8 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `attack_roll` | bool | no | Default `false`. |
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
+| `damage_mod` | `quarter` / `half` | no | Which casting-attribute mod the Spell adds to its damage (Quarter Mod or Half Mod). Kept out of the description. |
+| `domains` | list of domain names | no | Cleric domains that grant every Tier of the Spell. The single source for domain spells. |
 | `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
@@ -86,6 +88,11 @@ The Abilities module validates `type` against the `Bonus Types List` and returns
 | `condition` | enum or absent | `on_fail` or `on_fumble`. Absent means unconditional. |
 | `save_target` | enum | Who rolls the save. Default `target` (the Ability's named target). Other values: `observers` (creatures who perceive the effect), `area_creatures` (every creature in the Ability's `area`), `caster` (the caster rolls). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
+
+**How saves resolve.** A save is one of two kinds:
+
+- **Opposed save** — rolled against the casting check: the save's successes are subtracted from the caster's successes against that creature. A spell never restates this.
+- **Ending save** — rolled to end an ongoing effect (breaking free of a hold, shaking a condition). The creature rolls alone, with a penalty from the caster's casting attribute; the caster does not roll again unless the spell says so.
 
 An Effect string is one of:
 
@@ -325,6 +332,19 @@ The Channel Block has its **own Effect Hash, namespaced separately** from the to
 The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's `attack_roll` and `save` (in reservoir mode) are **independent** of the Ability's top-level versions.
 
 **Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
+
+### Elemental Ladder
+
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. Damage is the casting attribute's mod (`damage_mod`) + Tier + Competency + net successes; area saves follow the general save rule.
+
+| Tier | Shape | Range | `damage_mod` | Duration |
+|---|---|---|---|---|
+| 0 | Ranged spell attack against one creature | Close | quarter | instant |
+| 1 | Ranged spell attack against one creature | Close | half | instant |
+| 2 | 5-foot radius: attack every creature in it | Medium | half | instant |
+| 3 | 20-foot radius: attack every creature in it; the element lingers there | Long | half | rank turns |
+| 4 | 40-foot radius; the attack repeats on the same area at the start of each of your turns, without concentration | Long | half | rank turns |
+| 5 | Each round, attack every enemy in range individually | Long | half | rank turns |
 
 ## Operations
 

@@ -115,6 +115,7 @@ module Equipment
       name = item_type.downcase
       return :potion if name.include?('potion')
       return :oil    if name.include?('oil')
+      return :orb    if name.include?('orb')
       return :scroll if name.include?('scroll')
       return :wand   if name.include?('wand')
       nil

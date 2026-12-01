@@ -133,10 +133,22 @@ Effect Names:
         applies_to: [attack_checks, ability_checks, spell_checks]
 
   confused:
-    description: "The target acts unpredictably for the duration."
+    description: "The target acts unpredictably and cannot take reactions. At the start of its turn it rolls a d10: 1-3 it attacks the nearest creature, 4-5 it attacks itself, 6-7 it moves in a random direction, 8 it does nothing, 9-10 it acts normally."
     mechanics:
       - kind: display
-        text: "All attacks and abilities the confused creature uses are made against a random eligible target."
+        text: "No reactions. d10 each turn: 1-3 attack nearest, 4-5 attack self, 6-7 move randomly, 8 nothing, 9-10 act normally."
+
+  cursed:
+    description: "The target carries a curse (an affliction of the curse category) whose effect the spell that laid it describes."
+    mechanics:
+      - kind: display
+        text: "Cursed; see the spell for its penalty."
+
+  burning:
+    description: "The target is on fire: at the start of its turn it takes 3 fire damage, reduced by a Dexterity save."
+    mechanics:
+      - kind: display
+        text: "3 fire damage at the start of its turn; a Dexterity save reduces it."
 
   charmed:
     description: "The target treats the caster as a trusted ally."
@@ -150,19 +162,17 @@ Effect Names:
       - kind: flag
         flag: cannot_cast_verbal
 
-  entangled:
+  hampered:
+    description: "Half speed and cannot run."
     mechanics:
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: -2
-        applies_to: [str_checks, dex_checks]
       - kind: scale_value
         target: movement
         factor: 0.5
       - kind: flag
         flag: cannot_run
 
-  restrained:
+  held:
+    description: "Cannot move. An Athletics check as a Main Action breaks free."
     mechanics:
       - kind: set_value
         target: movement
@@ -177,6 +187,19 @@ Effect Names:
         applies_to: [melee_attacks_against, ranged_attacks_against]
       - kind: flag
         flag: cannot_run
+
+  pinned:
+    description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held."
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: 4
+        applies_to: [melee_attacks_against, ranged_attacks_against]
 
   believes_illusion:
     description: "The target perceives the illusion as real."
@@ -345,7 +368,7 @@ Effect Names:
         text: "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
 
   blurred:
-    description: "The creature's form is blurred; Critical Successes rolled on attacks against it are rerolled, blunting decisive blows."
+    description: "The creature's form is blurred; Aces rolled on attacks against it are rerolled, blunting decisive blows."
     mechanics:
       - kind: reroll
         scope: criticals

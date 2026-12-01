@@ -109,7 +109,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 ## Magical Item Generation
 
-**Magical Item Constraint**: The configuration handed to the magical-item generator — an Item Category restriction, an allowed Tier list with optional weights, a weighted Property pool, and an optional weighted Item Type pool. At most one Property is applied to a generated Item. A reserved name in the Property pool produces a tiered but propertyless result.
+**Magical Item Constraint**: The configuration handed to the magical-item generator — an Item Category restriction, an allowed Tier list with optional weights, a weighted Property pool, and an optional weighted Item Type pool. At most one Property is applied to a generated Item, plus an optional Secondary Property and an optional chance of being Mana-Bound. A reserved name in the Property pool produces a tiered but propertyless result.
 
 **Inline Magical Row**: A Roll Row whose payload is a Magical Item Constraint rather than a literal Item Type, resolved at roll time.
 
@@ -186,6 +186,38 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 **Innately Usable**: An Item Type classification marking the Item as usable without magical knowledge. Multiplies Unit Price by the Innately Usable Price Multiplier.
 
 **Item-Only Spell**: A spell that can be invoked only through Item Consumption — never as a standalone Ability.
+
+## Loot Economy
+
+**Dormant**: An item whose magic does not work for its current bearer. It works as a mundane item of its type.
+
+**Secondary Property**: A Property that may sit alongside a Weapon's or Armor's one primary Property. A Stack carries at most Max Secondary Properties of them. *(configurable)*
+
+**Oathbound**: A Secondary Property. The item is sworn to one bearer and is Dormant for anyone else. Only its Oath Holder can swear it to someone new.
+
+**Oath Holder**: The lord, company, or other authority that commissioned an Oathbound item and may re-swear it.
+
+**Death Shatter**: A Secondary Property. When the bearer dies carrying the item, it is destroyed and deals force damage to the killer if within Death Shatter Range. *(configurable)*
+
+**Mana-Bound**: An item sold at a fraction of the normal magical price that is magical only on Game Days its bearer pays the Mana Upkeep. *(configurable)*
+
+**Mana Upkeep**: The Mana a Mana-Bound item's bearer spends each Game Day to keep it magical, set by the item's Tier. *(configurable)*
+
+**Provenance Mark**: A sigil in an item's aura naming its rightful owner. Merchants always see it and refuse to buy the item. Returning it earns the Provenance Return Reward. *(configurable)*
+
+**Semi-Sentient**: A weapon of Sentience Tier or higher. For a bearer it does not trust, its bonuses become penalties of the same size. *(configurable)*
+
+**Charge Tattoo**: A Tattoo whose magic has a limited number of charges, each used as a Free action. It fades when the last charge is spent.
+
+**Essence Shard**: A Tiered crafting component made of condensed magic. Made by Sunder Enchantment, Condense Essence, or the restricted Reap Essence.
+
+**Lingering Essence Window**: How long after a death or a magic item's destruction its essence can still be drawn out: Reap Essence on a corpse, Sunder Enchantment on a remnant. *(configurable)*
+
+**Remnant**: What is left of a destroyed magic Weapon or Armor. Useless except as a Sunder Enchantment target within the Lingering Essence Window.
+
+**Salvage Ratio**: The share of an enchantment's value recovered as Essence Shards when it is sundered. *(configurable)*
+
+**Restricted Spell**: A spell whose casting is a crime and stains the caster's aura.
 
 ## Equip-Time Wiring
 
