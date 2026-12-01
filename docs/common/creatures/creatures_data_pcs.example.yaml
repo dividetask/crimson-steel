@@ -34,9 +34,10 @@
 #                                 spells the player picked for the class's
 #                                 Spellcasting-type ability — Bardic
 #                                 Spellcasting, Arcane Spellcasting, etc.),
-#                                 `deity` + `domains: [a, b, c]` (Cleric —
-#                                 up to three; legacy single `domain` still
-#                                 accepted), Bard's Versatile Performance
+#                                 `deity` + `domains: [a, b]` (Cleric — up to
+#                                 two; legacy single `domain` still accepted;
+#                                 a Cleric's `spellcasting` lists whole spell
+#                                 series), Bard's Versatile Performance
 #                                 subject. Free-form — the granting Class
 #                                 interprets each key.
 
@@ -154,27 +155,16 @@ characters:
           level: 4
           choices:
             deity: Karthak
-            domains: [War, Strength, Fire]
-            spell_choice: Ward
+            domains: [War, Strength]
             spellcasting:
-              - heal_petty_wounds
-              - sacred_flame
-              - magic_vestments
-              - heal_lesser_wounds
-              - lesser_healing_word
-              - lesser_command
-              - lesser_ward
-              - lesser_divine_favor
-              - lesser_spiritual_shield
-              - magic_weapon
-              - lesser_spiritual_weapon
-              - hold_person
-              - standard_silence
-              - blind
-              - heal_simple_wounds
-              - standard_ward
-              - protection_from_poison
-              - standard_surgery
+              - Sacred Flame
+              - Spiritual Shield
+              - Ward
+              - Bless
+              - Divine Favor
+              - Spiritual Weapon
+              - Silence
+              - Might
           skills:
             - healing
             - sense_motive

@@ -17,25 +17,28 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
     expect(names).not_to include('combat_healing', 'destroy_undead')
   end
 
-  it 'cleric `granted_spells` appear in the list' do
-    a = Creatures::Accessor.new(korth)
-    names = a.granted_abilities.map { |g| g[:name] }
-    expect(names).to include('Sacred Flame', 'Trivial Spiritual Shield')
-    expect(names).not_to include('Heal', 'Ward', 'Trivial Ward', 'Standard Surgery')
+  it 'a cleric gets no spells it did not pick (domains grant none)' do
+    names = Creatures::Accessor.new(korth).granted_abilities.map { |g| g[:name] }
+    expect(names).not_to include('Sacred Flame', 'Trivial Spiritual Shield', 'Lesser Spiritual Weapon',
+                                 'Lesser Divine Favor', 'Trivial Ward')
   end
 
-  it "grants every Tier of the cleric's picked spell series" do
-    rec = korth.merge(classes: korth[:classes].transform_values { |e| e.merge(choices: e[:choices].merge('spell_choice' => 'Ward')) })
-    names = Creatures::Accessor.new(rec).granted_abilities.map { |g| g[:name] }
-    expect(names).to include('Trivial Ward', 'Superior Ward')
+  def korth_picking(*picks)
+    korth.merge(classes: korth[:classes].transform_values { |e| e.merge(choices: e[:choices].merge('spellcasting' => picks)) })
   end
 
-  it 'cleric deity+domain resolves through deities.yaml' do
-    a = Creatures::Accessor.new(korth)
-    names = a.granted_abilities.map { |g| g[:name] }
-    # Karthak / War: Spiritual Weapon and the Silence and Divine Favor series
-    expect(names).to include('Lesser Divine Favor', 'Lesser Spiritual Weapon', 'Standard Silence')
-    expect(names).not_to include('Shield of Faith')
+  it "grants every Tier of a cleric's picked series up to its Tier, and none above" do
+    names = Creatures::Accessor.new(korth_picking('Ward', 'lesser_spiritual_weapon', 'Sacred Flame'))
+                               .granted_abilities.map { |g| g[:name] }
+    # Korth is Tier 2: Trivial, Lesser and Standard.
+    expect(names).to include('Trivial Ward', 'Lesser Ward', 'Standard Ward', 'Sacred Flame',
+                             'Lesser Spiritual Weapon', 'Standard Spiritual Weapon')
+    expect(names).not_to include('Improved Ward', 'Superior Ward')
+  end
+
+  it "keeps the deity's favored-domain Channel Divinity" do
+    names = Creatures::Accessor.new(korth).granted_abilities.map { |g| g[:name] }
+    expect(names).to include('Martial Devotion')
   end
 
   it 'source filter narrows to race only' do

@@ -74,8 +74,12 @@ module Creatures
         if key
           tier = copy[:tier] || Accessor.new(copy).tier
           entry[:choices] = deep_dup(entry[:choices] || {})
-          entry[:choices]['spellcasting'] =
-            SpellLoadouts.roll(copy[:spell_loadout], sel: sel, level: entry[:level], tier: tier, rng: rng)
+          if sel['mode'] == 'domain'
+            entry[:choices] = SpellLoadouts.roll_cleric(copy[:spell_loadout], choices: entry[:choices], sel: sel, rng: rng)
+          else
+            entry[:choices]['spellcasting'] =
+              SpellLoadouts.roll(copy[:spell_loadout], sel: sel, level: entry[:level], tier: tier, rng: rng)
+          end
         end
         copy[:spell_loadout] = nil
       end

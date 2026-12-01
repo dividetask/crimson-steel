@@ -53,9 +53,11 @@ Tier Breakpoints:
 #                       `by_level` gives the per-Tier counts at each class
 #                       level (positional with `tiers`); creation uses the
 #                       CREATION_LEVEL row as the per-Tier caps.
-#               domain  the Creature picks a deity + domain instead of
-#                       individual spells (Cleric); the domain's spell
-#                       list is granted via deities.yaml.
+#               domain  the Creature picks a deity, `domains` domains (none
+#                       anathema to the deity) and `series` spell series
+#                       from `common` plus the series its chosen domains
+#                       list (Cleric). A picked series is known at every
+#                       Tier up to the Creature's Tier.
 #               auto    every spell matching `filter` is granted
 #                       automatically; the Creature picks nothing and the
 #                       Spell Selection step is skipped.
@@ -164,19 +166,16 @@ Classes:
       "1": [see_injury, improved_healing, domain]
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
-    granted_spells:
-      - Sacred Flame
-      - Trivial Spiritual Shield
-      - Lesser Spiritual Shield
-      - Standard Spiritual Shield
-      - Improved Spiritual Shield
-      - Advanced Spiritual Shield
-      - Superior Spiritual Shield
-    # The cleric picks one of these series (choices.spell_choice); every
-    # Tier of it is granted. Bless, Hex and Harm are drafts.
-    spell_choice: [Bless, Hex, Ward, Harm]
+    # A Cleric picks a deity, `domains` domains (none anathema to the
+    # deity) and `series` spell series from `common` plus every series a
+    # chosen domain lists (spells.yaml `domains`). Each picked series is
+    # known at every Tier up to the Cleric's Tier. Nothing is granted
+    # automatically.
     spell_selection:
       mode: domain
+      domains: 2
+      series: 8
+      common: [Sacred Flame, Spiritual Shield, Bless, Hex, Ward, Harm]
     aligned_proficiencies:
       - appraisal
       - arcana

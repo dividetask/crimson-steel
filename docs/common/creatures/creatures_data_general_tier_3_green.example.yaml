@@ -209,6 +209,7 @@ characters:
           level: 10
           skills: [healing, invocation, religion, restricted_magic, sense_motive]
     equipment_table: dread_priest_loadout
+    spell_loadout: dread_priest_spell_loadout
 
   - id: 612
     name: Archmage

@@ -173,6 +173,7 @@ characters:
           level: 6
           skills: [healing, invocation, religion, sense_motive]
     equipment_table: priest_loadout
+    spell_loadout: war_priest_spell_loadout
 
   - id: 511
     name: Knight

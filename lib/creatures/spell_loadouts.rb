@@ -1,6 +1,8 @@
 require 'yaml'
 require_relative 'formula'
 require_relative 'advancement'
+require_relative 'deities'
+require_relative 'spell_series'
 
 module Creatures
   # Spell Loadouts (spell_loadouts.yaml): named, weighted spell pools a
@@ -9,7 +11,7 @@ module Creatures
   # budget (see creatures_design.md → Spell Loadout).
   module SpellLoadouts
     PATH = File.expand_path('../../docs/common/creatures/spell_loadouts.yaml', __dir__)
-    PICK_MODES = %w[points count tiered_count].freeze
+    PICK_MODES = %w[points count tiered_count domain].freeze
 
     module_function
 
@@ -73,6 +75,44 @@ module Creatures
         take.call(weighted(open, rng))
       end
       picked
+    end
+
+    # Cleric (spell_selection mode `domain`): keep any deity / domains the
+    # spawn already has (e.g. from class_table), else roll them — the
+    # loadout's `deity` list, then its `domains` (none anathema), filled
+    # with random legal domains up to the Class's `domains`. Then pick
+    # `series` spell series from common + chosen-domain series: `always`,
+    # weighted `from`, then any other allowed series. Returns the new choices.
+    def roll_cleric(loadout_id, choices:, sel:, rng: Random.new)
+      spec = all[loadout_id.to_s] or raise ArgumentError, "unknown spell_loadout #{loadout_id.inspect}"
+      out = (choices || {}).dup
+      deities = Array(spec['deity']).then { |l| l.empty? ? Deities.deities.keys : l }
+      out['deity'] ||= deities[rng.rand(deities.size)]
+      anathema = Array((Deities.deities[out['deity']] || {})['anathema'])
+      want = (sel['domains'] || 2).to_i
+      doms = Array(out['domains']).reject { |d| anathema.include?(d) }.first(want)
+      pick_from = lambda do |pool|
+        pool = (pool - doms - anathema)
+        doms << pool.delete_at(rng.rand(pool.size)) while doms.size < want && !pool.empty?
+      end
+      pick_from.call(Array(spec['domains']))
+      pick_from.call(Deities.domains.keys.select { |d| !SpellSeries.domain_series(d).empty? })
+      out['domains'] = doms
+
+      allowed = (Array(sel['common']) + doms.flat_map { |d| SpellSeries.domain_series(d) }).uniq
+      series_of = ->(e) { e = e['series'] || e['spell'] if e.is_a?(Hash); SpellSeries.series_of(e) || e.to_s }
+      budget = sel['series'].to_i
+      picked = []
+      Array(spec['always']).map(&series_of).each { |sr| picked << sr if allowed.include?(sr) && !picked.include?(sr) && picked.size < budget }
+      pool = Array(spec['from']).map { |e| { name: series_of.call(e), weight: ((e.is_a?(Hash) && e['weight']) || 1).to_f } }
+      pool += allowed.map { |sr| { name: sr, weight: 0.001 } }
+      while picked.size < budget
+        open = pool.select { |x| allowed.include?(x[:name]) && !picked.include?(x[:name]) }
+        break if open.empty?
+        picked << weighted(open, rng)[:name]
+      end
+      out['spellcasting'] = picked
+      out
     end
 
     def weighted(list, rng)

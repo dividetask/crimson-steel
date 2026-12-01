@@ -29,7 +29,7 @@ module CharacterCreation
   # New PCs persist to the Player Character data file (data/ overlay).
   PC_SOURCE = 'creatures_data_pcs.yaml'.freeze
   # A Cleric chooses this many of their deity's favored domains.
-  CLERIC_DOMAIN_PICKS = 3
+  CLERIC_DOMAIN_PICKS = 2
 
   module_function
 
@@ -184,7 +184,8 @@ module CharacterCreation
 
     case sel['mode']
     when 'domain'
-      { mode: 'domain', max_domains: CLERIC_DOMAIN_PICKS,
+      { mode: 'domain', max_domains: (sel['domains'] || CLERIC_DOMAIN_PICKS).to_i,
+        series_count: sel['series'].to_i, common: Array(sel['common']),
         domains: domains_blob, deities: deities_blob }
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
@@ -269,7 +270,7 @@ module CharacterCreation
     Creatures::Deities.domains.keys.map do |dom|
       {
         name:    dom,
-        spells:  Creatures::Deities.domain_spells(dom),
+        spells:  Creatures::SpellSeries.domain_series(dom),
         channel: Creatures::Deities.domain_channel_divinity(dom)
       }
     end
@@ -367,8 +368,11 @@ module CharacterCreation
       choices = {}
       deity = params['deity'].to_s
       domains = Array(params['domains']).map(&:to_s).reject(&:empty?)
-      choices['deity']   = deity   unless deity.empty?
-      choices['domains'] = domains unless domains.empty?
+      spells  = Array(params['spells']).map(&:to_s).reject(&:empty?)
+      validate_cleric_picks!(sel, deity, domains, spells)
+      choices['deity']        = deity   unless deity.empty?
+      choices['domains']      = domains unless domains.empty?
+      choices['spellcasting'] = spells  unless spells.empty?
       choices
     when 'count', 'points', 'tiered_count'
       spells = Array(params['spells']).map(&:to_s).reject(&:empty?)
@@ -379,6 +383,22 @@ module CharacterCreation
   end
 
   # ---- helpers --------------------------------------------------------
+
+  # The Cleric rule (creatures_advancement.yaml → cleric spell_selection):
+  # at most `domains` domains, none anathema to the deity, and at most
+  # `series` spell series, each common or listed by a chosen domain.
+  def validate_cleric_picks!(sel, deity, domains, spells)
+    max_dom = (sel['domains'] || CLERIC_DOMAIN_PICKS).to_i
+    raise ArgumentError, "a Cleric picks at most #{max_dom} domains" if domains.size > max_dom
+    anathema = Array((Creatures::Deities.deities[deity] || {})['anathema'])
+    bad = domains & anathema
+    raise ArgumentError, "#{bad.join(', ')} is anathema to #{deity}" unless bad.empty?
+    max_sp = sel['series'].to_i
+    raise ArgumentError, "a Cleric picks at most #{max_sp} spells" if max_sp.positive? && spells.size > max_sp
+    allowed = Array(sel['common']) + domains.flat_map { |d| Creatures::SpellSeries.domain_series(d) }
+    off = spells.reject { |sp| allowed.include?(Creatures::SpellSeries.series_of(sp) || sp) }
+    raise ArgumentError, "not a common or chosen-domain spell: #{off.join(', ')}" unless off.empty?
+  end
 
   def humanize(key)
     key.to_s.split(/[_\s]+/).reject(&:empty?).map { |w| w[0].upcase + w[1..].to_s }.join(' ')

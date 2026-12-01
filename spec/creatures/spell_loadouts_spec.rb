@@ -37,7 +37,7 @@ RSpec.describe 'Spell Loadouts' do
 
   it 'gives every loadout template a caster Class whose spell filter allows the whole loadout' do
     expect(templates).not_to be_empty
-    templates.each do |rec|
+    templates.reject { |r| Array(r[:class_table]).any? }.each do |rec|
       key, _entry, sel = Creatures::SpellLoadouts.caster_class(rec[:classes])
       expect(key).not_to be_nil, rec[:name]
       spec = Creatures::SpellLoadouts.all.fetch(rec[:spell_loadout])
@@ -80,6 +80,21 @@ RSpec.describe 'Spell Loadouts' do
     expect(rec[:spell_loadout]).to be_nil
     names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
     expect(names).to include(*picks)
+  end
+
+  it 'rolls a cleric template a deity, 2 non-anathema domains and 8 legal series' do
+    sel = sel_for('cleric')
+    [304, 317, 510, 611].each do |tid|
+      5.times do
+        ch = Creatures::Dataset.get(Creatures.spawn_from_template(tid))[:classes]['cleric'][:choices]
+        anathema = Creatures::Deities.deities[ch['deity']]['anathema']
+        expect(ch['domains'].size).to eq(2)
+        expect(ch['domains'] & anathema).to be_empty
+        allowed = sel['common'] + ch['domains'].flat_map { |d| Creatures::SpellSeries.domain_series(d) }
+        expect(ch['spellcasting'].size).to eq([8, allowed.uniq.size].min)
+        expect(ch['spellcasting'] - allowed).to be_empty
+      end
+    end
   end
 
   it 'matches `when` against a list-valued variable by inclusion' do

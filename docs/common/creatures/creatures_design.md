@@ -58,7 +58,7 @@ The value under a key in `advancement.classes`.
 |---|---|---|---|
 | `level` | integer | required | Class Level (≥ 0). |
 | `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. |
-| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — up to three domains; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
+| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — up to two domains; the legacy single `domain: <name>` is still accepted; a Cleric's `spellcasting` names whole spell series), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
 
 A bare integer in place of a Class Entry is shorthand: `fighter: 1` is equivalent to `fighter: { level: 1 }`.
 
@@ -109,7 +109,7 @@ The schema for entries in `creatures_advancement.yaml`'s `Classes:` map. Looked 
 | `unaligned_proficiencies` | list of string | none | Inverse form. Skills that advance at the `unaligned` rate; every Skill *not* listed advances at the `aligned` rate. Use when most Skills are aligned (e.g. Bard). Mutually exclusive with `aligned_proficiencies` at the top level of a non-Archetype Class. |
 | `opposed_proficiencies` | list of string | `[]` | Skills that advance at the `opposed` rate. Combines with either `aligned_proficiencies` or `unaligned_proficiencies`; takes precedence over the default for the Skills listed here. |
 | `ability_progression` | map of integer (Class Level) → list of string | `{}` | Class Ability Progression. |
-| `granted_spells` | list of Catalog Ability name | `[]` | Spells every Creature of this Class learns regardless of their `choices`. Domain-specific or otherwise choice-dependent spells live elsewhere (e.g. the Cleric Class resolves additional spells from `deities.yaml` via the Creature's `choices.deity` and `choices.domain`). |
+| `granted_spells` | list of Catalog Ability name | `[]` | Spells every Creature of this Class learns regardless of their `choices`. Choice-dependent spells live in `choices.spellcasting` (the Cleric grants none: every Cleric spell is a pick). |
 
 A non-Archetype Class that declares neither `aligned_proficiencies` nor `unaligned_proficiencies` has no inclusion / exclusion declaration: every trained Skill advances at the `Default Skill Rate` (`unaligned`) unless it appears in `opposed_proficiencies`. Declaring both `aligned_proficiencies` and `unaligned_proficiencies` on a non-Archetype Class is a configuration error.
 
@@ -161,6 +161,8 @@ Rolling (inside *Spawn Creature From Template*, after `class_table` resolves):
 1. The caster Class is the spawn's first Class Entry whose `spell_selection.mode` is `points`, `count` or `tiered_count`. With none, the loadout is ignored.
 2. The budget is that Class's `spell_selection` at the Class Entry's level: `points` — `budget` points, each spell costing `cost` at its Tier (Tier 0 as 0.5, floored); `count` — `budget` spells; `tiered_count` — the `by_level` row for the highest listed level not above the Class Level, a cap per Tier.
 3. The picks replace the Class Entry's `choices.spellcasting`; the spawn's `spell_loadout` is cleared.
+
+A Cleric (`mode: domain`) rolls differently. The loadout may add `deity` (a list; one is picked at random, any deity when absent) and `domains` (preferred domains). A deity or domains the spawn already has (from `class_table` `choices` / `domain_picks`) are kept; missing domains come from the loadout's list, then from any domain that lists a spell, never one anathema to the deity, up to the Class's `domains`. Picks are series: `always`, then weighted `from`, then any other allowed series, until the Class's `series` count is reached or nothing allowed is left. Allowed series are the Class's `common` list plus every series a chosen domain lists.
 
 The consuming project seeds the spawn's known spells as the Roll Variable `spell` when it rolls the `equipment_table` — the picked names plus each one's series name — so a loadout row can gate on `when: { spell: Fireball }` or `when: { spell: Ward }`. An item whose catalog entry is `spellbook: true` gets the picked names as its `inscribed_spells`.
 
@@ -264,12 +266,12 @@ Behavior: Concatenate:
 - Race chain Abilities whose `min_level` is ≤ the Creature's current Tier. Chain order is root → leaf; child entries override ancestors on name (see *Race Chain Walk*).
 - For each Class Entry the Creature holds: when the Class is an Archetype, the merged `ability_progression` is the parent's progression with the Archetype's appended at each Class Level. For non-Archetype Classes, the Class's own progression. Take entries whose Class Level ≤ the Creature's Class Level in that entry.
 - For each Class Entry, the resolved Class's `granted_spells` (the parent's, when the Class is an Archetype that does not override; the Archetype's, when it declares its own).
-- For each Class Entry, every entry in `choices.spellcasting` (the spells the player picked for the Class's Spellcasting-type ability). Only counted when the Class's progression actually granted a Spellcasting-type ability at or before the Creature's Class Level.
-- For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: each chosen domain's bonus spells; the Channel Divinity Talent of each chosen domain that is one of the deity's own domains; and, at Cleric Level ≥ 4, the deity's own Channel Divinity Talent. (The legacy single `choices.domain` is treated as a one-element domain list.)
+- For each Class Entry, every entry in `choices.spellcasting` (the spells the player picked for the Class's Spellcasting-type ability). Only counted when the Class's progression actually granted a Spellcasting-type ability at or before the Creature's Class Level. For a Class whose `spell_selection.mode` is `domain` (Cleric), each entry names a series (a Tier name such as `lesser_ward` stands for its series) and grants every Tier of it up to the Creature's Tier.
+- For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: the Channel Divinity Talent of each chosen domain that is one of the deity's own domains, and, at Cleric Level ≥ 4, the deity's own Channel Divinity Talent. Domains grant no spells; they widen the Cleric's picks. (The legacy single `choices.domain` is treated as a one-element domain list.)
 
 Deduplicate while preserving first-encounter order. Filter by `source` when supplied.
 
-Returns: a list of `{ name, source }` records. `source` is one of `race` or `class:<class_key>`. The Class source carries the Class key so consumers (e.g. Floor Ability's `level_for_ability`) can recover the granting Class. Spells contributed via `choices.spellcasting` (and via deity/domain) report the granting Class as their source.
+Returns: a list of `{ name, source }` records. `source` is one of `race` or `class:<class_key>`. The Class source carries the Class key so consumers (e.g. Floor Ability's `level_for_ability`) can recover the granting Class. Spells contributed via `choices.spellcasting` report the granting Class as their source.
 
 #### Kesser — Reversal Table (d10)
 

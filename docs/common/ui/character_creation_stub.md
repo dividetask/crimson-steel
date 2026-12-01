@@ -54,10 +54,11 @@ is disabled until the current step is valid.
    - **points** — spend a `budget` point pool; each spell costs `cost`
      (a formula in `tier`, floored — a Tier 0 spell costs 1).
      Unaffordable spells disable.
-   - **domain** (Cleric) — pick a deity, then choose `CLERIC_DOMAIN_PICKS`
-     (3) domains instead of individual spells. Any domain may be chosen
-     except the deity's anathema; every chosen domain grants its spells,
-     and a favored domain additionally grants its Channel Divinity ability.
+   - **domain** (Cleric) — pick a deity, then the block's `domains` (2)
+     domains, none in the deity's anathema, then `series` (8) spells from
+     the block's `common` list plus every spell a chosen domain lists. Each
+     pick is a whole series, known at every Tier up to the character's.
+     A favored domain additionally grants its Channel Divinity ability.
    Classes with `mode: auto` (Druid) or no block (non-casters) skip this
    step entirely.
 6. **Confirmation.** A character-name field (required) and an optional

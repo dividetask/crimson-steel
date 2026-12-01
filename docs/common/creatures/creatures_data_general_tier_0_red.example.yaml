@@ -92,6 +92,7 @@ characters:
       classes:
         cleric: 1
     equipment_table: cultist_loadout
+    spell_loadout: cultist_cleric_spell_loadout
 
   - id: 305
     name: Cult Fanatic
@@ -106,6 +107,7 @@ characters:
       classes:
         cleric: 2
     equipment_table: cultist_loadout
+    spell_loadout: cultist_cleric_spell_loadout
 
   - id: 307
     name: Common Orc
@@ -238,6 +240,7 @@ characters:
       classes:
         cleric: 1
     equipment_table: goblin_shaman_loadout
+    spell_loadout: shaman_cleric_spell_loadout
 
   - id: 318
     name: Wild Boar

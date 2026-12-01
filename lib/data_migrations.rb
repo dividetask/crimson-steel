@@ -117,6 +117,36 @@ module DataMigrations
       DataMigrations.rename_known_spells!({ 'shield_of_faith' => 'lesser_spiritual_shield' })
     end,
 
+    # Clerics now pick 8 spell series (common or from their 2 domains) and get
+    # nothing automatically. Existing clerics keep everything they had, as
+    # series picks: their picked spells, Sacred Flame, Spiritual Shield, their
+    # Bless / Hex / Ward / Harm choice and their domains' spells. The report
+    # names any left over the 8-series or 2-domain limits for the DM to trim.
+    '2026-12-01-clerics-pick-series' => lambda do
+      ds = Creatures::Dataset
+      notes = []
+      sources = []
+      ds.ids_in_load_order.each do |id|
+        rec = ds.get(id) or next
+        next unless File.exist?(ds.data_path_for(rec[:source].to_s))
+        entry = rec[:classes]['cleric'] or next
+        ch = entry[:choices]
+        doms = Array(ch['domains']).then { |d| d.empty? ? [ch['domain']].compact : d }
+        had = Array(ch['spellcasting']) + ['Sacred Flame', 'Spiritual Shield'] +
+              [ch['spell_choice']].compact.reject { |x| x.to_s.empty? } +
+              doms.flat_map { |d| Creatures::SpellSeries.domain_series(d) }
+        ch['spellcasting'] = had.map { |n| Creatures::SpellSeries.series_of(n) || n.to_s }.uniq
+        ch.delete('spell_choice')
+        sources << rec[:source]
+        over = []
+        over << "#{ch['spellcasting'].size} spells" if ch['spellcasting'].size > 8
+        over << "#{doms.size} domains" if doms.size > 2
+        notes << (over.empty? ? rec[:name] : "#{rec[:name]} (#{over.join(', ')} — trim to 8 and 2)")
+      end
+      sources.uniq.each { |src| ds.persist_source!(src) }
+      notes.empty? ? 'no clerics to update' : "kept every cleric spell as a series pick: #{notes.join('; ')}"
+    end,
+
     # Mockery's Tier words became Snide / Cutting / Scathing / Withering / Merciless.
     '2026-11-30-mockery-adjectives' => lambda do
       DataMigrations.rename_known_spells!({ 'trivial_mockery' => 'snide_mockery', 'lesser_mockery' => 'cutting_mockery',

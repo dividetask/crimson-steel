@@ -7,13 +7,13 @@ Tier in brackets. **Equip:** equipment template attached. **Spells:** spell load
 - Apprentice Wizard [Tier 0] - **Equip:** `wizard_loadout` - **Spells:** `apprentice_wizard_spell_loadout`
 - Bandit [Tier 0] - **Equip:** `bandit_loadout`
 - Common Orc [Tier 0] - **Equip:** `common_orc_loadout`
-- Cult Fanatic [Tier 0] - **Equip:** `cultist_loadout`
-- Cultist [Tier 0] - **Equip:** `cultist_loadout`
+- Cult Fanatic [Tier 0] - **Equip:** `cultist_loadout` - **Spells:** `cultist_cleric_spell_loadout`
+- Cultist [Tier 0] - **Equip:** `cultist_loadout` - **Spells:** `cultist_cleric_spell_loadout`
 - Giant Rat [Tier 0]
 - Gnoll [Tier 0] - **Equip:** `gnoll_loadout`
 - Goblin [Tier 0] - **Equip:** `common_goblin_loadout`
 - Goblin Archer [Tier 0] - **Equip:** `goblin_archer_loadout`
-- Goblin Shaman [Tier 0] - **Equip:** `goblin_shaman_loadout`
+- Goblin Shaman [Tier 0] - **Equip:** `goblin_shaman_loadout` - **Spells:** `shaman_cleric_spell_loadout`
 - Hyena [Tier 0]
 - Kobold [Tier 0] - **Equip:** `kobold_loadout`
 - Kobold Slinger [Tier 0] - **Equip:** `kobold_slinger_loadout`
@@ -48,7 +48,7 @@ Tier in brackets. **Equip:** equipment template attached. **Spells:** spell load
 - Ogre Brute [Tier 1] - **Equip:** `ogre_loadout`
 - Orc Berserker [Tier 1] - **Equip:** `orc_berserker_loadout`
 - Raider Scout [Tier 1] - **Equip:** `raider_scout_loadout`
-- Raider Shaman [Tier 1] - **Equip:** `raider_shaman_loadout`
+- Raider Shaman [Tier 1] - **Equip:** `raider_shaman_loadout` - **Spells:** `shaman_cleric_spell_loadout`
 - Raider Tracker [Tier 1] - **Equip:** `raider_tracker_loadout`
 - Storm Sorcerer [Tier 1] - **Equip:** `sorcerer_loadout` - **Spells:** `storm_sorcerer_spell_loadout`
 - Swamp Druid [Tier 1] - **Equip:** `druid_loadout`
@@ -69,7 +69,7 @@ Tier in brackets. **Equip:** equipment template attached. **Spells:** spell load
 - Raider Chieftain [Tier 2] - **Equip:** `raider_chieftain_loadout`
 - Rock Troll [Tier 2] - **Equip:** `troll_loadout`
 - Troll [Tier 2] - **Equip:** `troll_loadout`
-- War Priest [Tier 2] - **Equip:** `priest_loadout`
+- War Priest [Tier 2] - **Equip:** `priest_loadout` - **Spells:** `war_priest_spell_loadout`
 - Wight [Tier 2] - **Equip:** `wight_loadout`
 
 ## General Tier 3 (Green) (14)
@@ -79,7 +79,7 @@ Tier in brackets. **Equip:** equipment template attached. **Spells:** spell load
 - Assassin [Tier 3] - **Equip:** `assassin_loadout`
 - Cloaker [Tier 3]
 - Doppelganger Mastermind [Tier 3] - **Equip:** `doppelganger_mastermind_loadout`
-- Dread Priest [Tier 3] - **Equip:** `dread_priest_loadout`
+- Dread Priest [Tier 3] - **Equip:** `dread_priest_loadout` - **Spells:** `dread_priest_spell_loadout`
 - Grave Knight [Tier 3] - **Equip:** `grave_knight_loadout`
 - Hill Giant [Tier 3] - **Equip:** `hill_giant_loadout`
 - Medusa Matriarch [Tier 3] - **Equip:** `medusa_matriarch_loadout`
@@ -98,13 +98,13 @@ Tier in brackets. **Equip:** equipment template attached. **Spells:** spell load
 - Slave [Tier 0] - **Equip:** `slave_loadout`
 - Slaver Merchant [Tier 0] - **Equip:** `slaver_merchant_loadout`
 - Stockade Guard [Tier 0] - **Equip:** `stockade_guard_loadout`
-- Temple Acolyte [Tier 0] - **Equip:** `temple_acolyte_loadout`
+- Temple Acolyte [Tier 0] - **Equip:** `temple_acolyte_loadout` - **Spells:** `cultist_cleric_spell_loadout`
 - Orc Handler [Tier 1] - **Equip:** `slaver_loadout`
-- Slaver [Tier 1] - **Equip:** `slaver_loadout`
+- Slaver [Tier 1] - **Equip:** `slaver_loadout` - **Spells:** `slaver_cleric_spell_loadout`
 - Wardog [Tier 1]
 - Half-Orc Veteran [Tier 2] - **Equip:** `soldier_loadout`
-- Slaver Lieutenant [Tier 2] - **Equip:** `slaver_loadout`
+- Slaver Lieutenant [Tier 2] - **Equip:** `slaver_loadout` - **Spells:** `slaver_cleric_spell_loadout`
 
 ---
 
-88 templates, 74 with an equipment template, 11 with a spell loadout.
+88 templates, 74 with an equipment template, 20 with a spell loadout.

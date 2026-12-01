@@ -109,13 +109,15 @@ RSpec.describe CharacterCreation, type: :model do
       expect(by_key).to include('barbarian', 'rogue', 'wizard', 'cleric')
     end
 
-    it 'has the Cleric pick a deity and domains (any but anathema)' do
+    it 'has the Cleric pick a deity, 2 domains (any but anathema) and 8 spell series' do
       sel = by_key['cleric'][:spell_selection]
       expect(sel[:mode]).to eq('domain')
-      expect(sel[:max_domains]).to eq(3)
+      expect(sel[:max_domains]).to eq(2)
+      expect(sel[:series_count]).to eq(8)
+      expect(sel[:common]).to include('Sacred Flame', 'Spiritual Shield', 'Ward')
       # The global domain catalog carries each domain's spells.
       war = sel[:domains].find { |d| d[:name] == 'War' }
-      expect(war[:spells]).to include('Lesser Spiritual Weapon')
+      expect(war[:spells]).to include('Spiritual Weapon')
       # Deities carry favored (ability-granting) and anathema (forbidden) lists.
       karthak = sel[:deities].find { |d| d[:name] == 'Karthak' }
       expect(karthak[:favored]).to include('War')
@@ -173,15 +175,26 @@ RSpec.describe CharacterCreation, type: :model do
       expect(names).to include('Faint Illusion', 'Trivial Charm', 'Lesser Phantasm', 'Lesser Charm')
     end
 
-    it 'records a deity / domains for the Cleric domain flow' do
+    it 'records a deity, domains and spell series for the Cleric domain flow' do
       id = CharacterCreation.create!(
         'name' => 'Brother Vael', 'race' => 'hill_dwarf', 'class' => 'cleric',
         'attributes' => { 'str' => 12, 'dex' => 10, 'con' => 14, 'int' => 10, 'wis' => 15, 'cha' => 13 },
-        'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Fire Glory]
+        'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Glory],
+        'spells' => ['Sacred Flame', 'Ward', 'Spiritual Weapon']
       )
       names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Sacred Flame')     # class-level granted spell
-      expect(names).to include('Lesser Spiritual Weapon') # War-domain spell
+      expect(names).to include('Sacred Flame', 'Trivial Ward', 'Trivial Spiritual Weapon')
+      expect(names).not_to include('Trivial Glory') # domain spells are picks, not grants
+    end
+
+    it 'rejects Cleric picks outside the rule' do
+      base = { 'name' => 'X', 'race' => 'human', 'class' => 'cleric', 'attributes' => {}, 'deity' => 'Karthak' }
+      expect { CharacterCreation.create!(base.merge('domains' => %w[War Glory Fire])) }
+        .to raise_error(ArgumentError, /at most 2 domains/)
+      expect { CharacterCreation.create!(base.merge('domains' => %w[Knowledge])) }
+        .to raise_error(ArgumentError, /anathema/)
+      expect { CharacterCreation.create!(base.merge('domains' => %w[War], 'spells' => ['Heal'])) }
+        .to raise_error(ArgumentError, /not a common or chosen-domain spell/)
     end
 
     it 'rejects a character with no name' do

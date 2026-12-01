@@ -241,17 +241,19 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
       end
     end
 
-    it 'cleric Slaver rolls 3 distinct domains (2 from Mortheth, 1 from the wider pool)' do
+    it 'cleric Slaver rolls 2 distinct Mortheth domains and up to 8 legal spell series' do
       pool_a = %w[Artifice Death Earth Greed Ruin]
-      pool_b = %w[Plague Travel Vengeance Secrets Tempest Cunning Despair Knowledge]
+      sel = Creatures::Advancement.look_up_class('cleric')['spell_selection']
       checked = 0
       (0..200).each do |s|
         a = Creatures.lookup(Creatures.spawn_from_template(355, rng: Random.new(s)))
         next unless a.class_summary.first.first == 'cleric'
-        domains = a.record[:classes]['cleric'][:choices]['domains']
-        expect(domains.uniq.size).to eq(3)
-        expect((domains & pool_a).size).to eq(2)
-        expect((domains & pool_b).size).to eq(1)
+        ch = a.record[:classes]['cleric'][:choices]
+        expect(ch['domains'].uniq.size).to eq(2)
+        expect(ch['domains'] - pool_a).to be_empty
+        allowed = sel['common'] + ch['domains'].flat_map { |d| Creatures::SpellSeries.domain_series(d) }
+        expect(ch['spellcasting'].size).to eq([8, allowed.uniq.size].min)
+        expect(ch['spellcasting'] - allowed).to be_empty
         checked += 1
         break if checked >= 5
       end

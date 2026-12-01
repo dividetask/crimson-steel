@@ -21,14 +21,15 @@
 #     pantheon; it carries no mechanics yet.
 #
 # Cleric domain rules:
-#   - A Cleric chooses three domains (`choices.domains: [a, b, c]`;
-#     the legacy single `choices.domain: a` is still accepted).
-#   - Every chosen domain grants every Tier of each Spell whose `domains`
-#     lists it (spells.yaml).
-#   - A chosen domain that is one of the deity's `domains` ALSO grants
-#     that domain's `channel_divinity` Talent.
-#   - A chosen domain that is NOT one of the deity's `domains` grants
-#     spells only (no Channel Divinity).
+#   - A Cleric chooses two domains (`choices.domains: [a, b]`; the
+#     legacy single `choices.domain: a` is still accepted). The count
+#     and the spell picks are set by the cleric's `spell_selection` in
+#     creatures_advancement.yaml.
+#   - A chosen domain grants no spells by itself: every Spell whose
+#     `domains` lists it (spells.yaml) joins the common cleric spells as
+#     a series the Cleric may pick.
+#   - A chosen domain that is one of the deity's `domains` grants that
+#     domain's `channel_divinity` Talent; any other grants nothing.
 #   - A Cleric may not choose a domain in the deity's `anathema`.
 #   - At Cleric level 4 the Cleric gains the deity's `channel_divinity`.
 #

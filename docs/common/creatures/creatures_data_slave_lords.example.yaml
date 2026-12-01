@@ -91,6 +91,7 @@ characters:
       classes:
         cleric: 1
     equipment_table: temple_acolyte_loadout
+    spell_loadout: cultist_cleric_spell_loadout
 
   - id: 108
     name: Half-Orc Veteran
@@ -194,9 +195,9 @@ characters:
         choices: { deity: Mortheth }
         domain_picks:
           - { count: 2, from: [Artifice, Death, Earth, Greed, Ruin] }
-          - { count: 1, from: [Plague, Travel, Vengeance, Secrets, Tempest, Cunning, Despair, Knowledge] }
       - { class: rogue,   chance: 0.1666 }
     skill_table: [athletics, perception, religion, restricted_magic, sense_motive, healing]
+    spell_loadout: slaver_cleric_spell_loadout
 
   - id: 356
     name: Slaver Lieutenant
@@ -226,7 +227,7 @@ characters:
         choices: { deity: Mortheth }
         domain_picks:
           - { count: 2, from: [Artifice, Death, Earth, Greed, Ruin] }
-          - { count: 1, from: [Plague, Travel, Vengeance, Secrets, Tempest, Cunning, Despair, Knowledge] }
       - { class: rogue,     chance: 0.25, level: 4 }
     tier_advancement_table: { count: 2, from: [str, con, cha, dex] }
     skill_table: [athletics, perception, religion, restricted_magic, sense_motive, healing]
+    spell_loadout: slaver_cleric_spell_loadout

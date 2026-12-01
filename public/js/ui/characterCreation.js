@@ -212,7 +212,8 @@ class CharacterCreator {
   spellsValid() {
     const sel = this.currentClass().spell_selection;
     if (sel.mode === 'domain') {
-      return !!this.state.deity && this.state.domains.length === this.requiredDomainCount(sel);
+      return !!this.state.deity && this.state.domains.length === this.requiredDomainCount(sel) &&
+        this.checkedSpells().length === this.requiredClericSpellCount(sel);
     }
     if (sel.mode === 'points') return this.spellSpent() <= sel.budget;
     if (sel.mode === 'tiered_count') {
@@ -235,6 +236,19 @@ class CharacterCreator {
   requiredDomainCount(sel) {
     if (!this.state.deity) return 0;
     return Math.min(sel.max_domains, this.availableDomains(sel).length);
+  }
+
+  // Spells a Cleric may pick: the common cleric spells plus every spell the
+  // chosen domains list.
+  clericSpellPool(sel) {
+    const chosen = this.availableDomains(sel).filter((x) => this.state.domains.includes(x.name));
+    const pool = (sel.common || []).slice();
+    chosen.forEach((x) => x.spells.forEach((sp) => { if (!pool.includes(sp)) pool.push(sp); }));
+    return pool;
+  }
+
+  requiredClericSpellCount(sel) {
+    return Math.min(sel.series_count || 0, this.clericSpellPool(sel).length);
   }
 
   goBack() {
@@ -585,8 +599,9 @@ class CharacterCreator {
   buildDomain(sel) {
     const wrap = el('div', { class: 'cc-section cc-domain' });
     wrap.appendChild(el('p', { class: 'cc-lead' },
-      'Choose a deity, then pick any domains except the deity’s anathema. ' +
-      'Every chosen domain grants its spells; a favored domain also grants its ability.'));
+      'Choose a deity and ' + sel.max_domains + ' domains (not the deity’s anathema), then ' +
+      sel.series_count + ' spells from the common cleric spells and your domains’ spells. ' +
+      'Each spell is known at every Tier up to yours; a favored domain also grants its ability.'));
 
     const deity = () => sel.deities.find((d) => d.name === this.state.deity);
     const deitySel = el('select', { class: 'cc-select' },
@@ -630,18 +645,32 @@ class CharacterCreator {
       });
 
       spellList.innerHTML = '';
-      const chosen = this.availableDomains(sel).filter((x) => this.state.domains.includes(x.name));
-      const spells = chosen.reduce((acc, x) => acc.concat(x.spells), []);
-      if (spells.length) {
-        spellList.appendChild(el('div', { class: 'cc-domain-spells-title', text: 'Granted domain spells' }));
-        spells.forEach((s) => spellList.appendChild(el('span', { class: 'cc-chip', text: s })));
-      }
+      const pool = this.clericSpellPool(sel);
+      Object.keys(this.state.spells).forEach((k) => { if (!pool.includes(k)) delete this.state.spells[k]; });
+      const needSp = this.requiredClericSpellCount(sel);
+      const picked = this.checkedSpells().length;
+      spellList.appendChild(el('div', { class: 'cc-counter' },
+        el('span', { class: 'cc-counter-label', text: 'Spells' }),
+        el('span', { class: 'cc-counter-value' + (picked > needSp ? ' cc-over' : ''), text: picked + ' / ' + needSp })));
+      const list = el('div', { class: 'cc-skill-list' });
+      pool.forEach((sp) => {
+        const on = !!this.state.spells[sp];
+        const box = el('input', { type: 'checkbox', class: 'cc-skill-box', checked: on });
+        box.disabled = picked >= needSp && !on;
+        box.addEventListener('change', () => { this.state.spells[sp] = box.checked; refresh(); });
+        const common = (sel.common || []).includes(sp);
+        list.appendChild(el('label', { class: 'cc-skill-row' }, box,
+          el('span', { class: 'cc-skill-name', text: sp }),
+          el('span', { class: 'cc-skill-attr', text: common ? 'common' : 'domain' })));
+      });
+      spellList.appendChild(list);
       this.refreshNav();
     };
 
     deitySel.addEventListener('change', () => {
       this.state.deity = deitySel.value || null;
       this.state.domains = [];
+      this.state.spells = {};
       refresh();
     });
 
@@ -756,6 +785,7 @@ class CharacterCreator {
     if (sel && sel.mode === 'domain') {
       addRow('Deity', this.state.deity || '—');
       addRow('Domains', this.state.domains.join(', ') || '—');
+      addRow('Spells', this.checkedSpells().join(', ') || 'none');
     } else if (sel) {
       addRow('Spells', this.checkedSpells().join(', ') || 'none');
     }

@@ -10,8 +10,6 @@ module Creatures
   # Read-only accessor over a single Creature Record. Reads fresh
   # from the underlying record each call (no snapshotting).
   class Accessor
-    TIER_PREFIXES = %w[Trivial Lesser Standard Improved Advanced Superior].freeze
-
     SPELLCASTING_ABILITIES = %w[
       bardic_spellcasting arcane_spellcasting druidic_spellcasting
       domain
@@ -193,19 +191,13 @@ module Creatures
 
         Array(cls['granted_spells']).each { |name| push.call(name, "class:#{key}") }
 
-        # A series the Class lets the Creature pick (cleric: Bless / Bane /
-        # Ward / Harm), granted at every Tier.
-        picked = entry[:choices]['spell_choice'].to_s
-        if Array(cls['spell_choice']).include?(picked)
-          TIER_PREFIXES.each { |pre| push.call("#{pre} #{picked}", "class:#{key}") }
-        end
-
         deity = entry[:choices]['deity']
         chosen_domains = Array(entry[:choices]['domains'])
         chosen_domains = [entry[:choices]['domain']].compact if chosen_domains.empty?
         god_domains = deity ? Creatures::Deities.deity_domains(deity) : []
+        # Domains grant no spells by themselves; they widen the Cleric's
+        # spell picks (spell_selection mode `domain`).
         chosen_domains.each do |dom|
-          Creatures::Deities.domain_spells(dom).each { |name| push.call(name, "class:#{key}") }
           if god_domains.include?(dom)
             cd = Creatures::Deities.domain_channel_divinity(dom)
             push.call(cd, "class:#{key}") if cd
@@ -220,7 +212,15 @@ module Creatures
         next if casting_picks.empty?
         granted_so_far = progression.select { |lvl, _| Integer(lvl) <= entry[:level] }
                                    .values.flatten
-        if granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
+        next unless granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
+        if (cls['spell_selection'] || {})['mode'] == 'domain'
+          # A Cleric picks whole series: every Tier up to its own is known.
+          casting_picks.map { |n| Creatures::SpellSeries.series_of(n) || n }.uniq.each do |series|
+            names = Creatures::SpellSeries.names_up_to(series, tier)
+            (names.empty? && !Creatures::SpellSeries.series_of(series) ? [series] : names)
+              .each { |name| push.call(name, "class:#{key}") }
+          end
+        else
           casting_picks.each { |name| push.call(name, "class:#{key}") }
         end
       end

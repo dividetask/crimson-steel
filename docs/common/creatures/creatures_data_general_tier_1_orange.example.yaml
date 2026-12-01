@@ -297,6 +297,7 @@ characters:
           level: 3
           skills: [healing, nature, perception, survival]
     equipment_table: raider_shaman_loadout
+    spell_loadout: shaman_cleric_spell_loadout
 
   - id: 413
     name: Court Mage

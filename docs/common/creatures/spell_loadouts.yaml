@@ -174,3 +174,68 @@ court_bard_spell_loadout:
     - { spell: Grasp }
     - { spell: Grease }
     - { spell: Blur }
+
+# --- Clerics -----------------------------------------------------------
+# A Cleric loadout also names the `deity` (one is picked at random from
+# the list; any deity when absent) and the `domains` it prefers. Domains
+# a spawn already has (class_table `domain_picks`) are kept. Picks are
+# whole series, limited to the common cleric spells and the chosen
+# domains' spells; the Class's `series` count is always filled.
+
+cultist_cleric_spell_loadout:
+  deity: [Mortheth]
+  domains: [Death, Greed]
+  always: [Harm]
+  from:
+    - { series: Hex, weight: 2 }
+    - { series: Fear, weight: 2 }
+    - { series: Doom }
+    - { spell: Murderous Command }
+    - { spell: Sacred Flame }
+
+shaman_cleric_spell_loadout:
+  domains: [Healing, War]
+  always: [Heal]
+  from:
+    - { series: Bless, weight: 2 }
+    - { series: Spiritual Shield, weight: 2 }
+    - { spell: Sacred Flame }
+    - { series: Restoration }
+    - { series: Ward }
+
+war_priest_spell_loadout:
+  deity: [Karthak]
+  domains: [War, Glory]
+  always: [Divine Favor, Spiritual Weapon]
+  from:
+    - { series: Spiritual Shield, weight: 2 }
+    - { series: Bless, weight: 2 }
+    - { series: Glory }
+    - { series: Challenge }
+    - { series: Last Stand }
+    - { spell: Sacred Flame }
+
+dread_priest_spell_loadout:
+  deity: [Mortheth]
+  domains: [Death, Greed]
+  always: [Harm, Death Knell]
+  from:
+    - { series: Fear, weight: 2 }
+    - { series: Doom, weight: 2 }
+    - { series: Hex }
+    - { series: Spiritual Shield }
+    - { spell: Call of Kali Ma }
+    - { spell: Murderous Command }
+    - { series: Covet }
+
+slaver_cleric_spell_loadout:
+  deity: [Mortheth]
+  domains: [Death, Greed]
+  always: [Hex]
+  from:
+    - { series: Harm, weight: 2 }
+    - { series: Spiritual Shield, weight: 2 }
+    - { series: Fear }
+    - { series: Covet }
+    - { series: Beguiling Gift }
+    - { spell: Sacred Flame }
