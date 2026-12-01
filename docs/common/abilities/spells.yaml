@@ -32,6 +32,7 @@ Heal:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   school: pneumancy
+  domains: [Healing]
   polarity: positive
   range: Touch
   target: "1"
@@ -71,6 +72,7 @@ Restoration:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
+  domains: [Healing]
   polarity: positive
   range: Touch
   target: "1"
@@ -100,6 +102,7 @@ Cleanse:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
+  domains: [Healing]
   polarity: positive
   range: Touch
   target: "1"
@@ -191,6 +194,7 @@ Frenzy:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [War]
   range: Self
   target: self
   duration: rank turns
@@ -211,6 +215,7 @@ Battle Cry:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [War]
   range: Close
   target: all
   duration: instant
@@ -230,6 +235,7 @@ Fear:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [Death]
   range: Close
   target: "1"
   duration: rank turns
@@ -248,6 +254,7 @@ Doom:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [Death]
   range: Medium
   duration: rank turns
   skills: [arcana, perform_]
@@ -266,6 +273,7 @@ Death Knell:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
+  domains: [Death]
   range: Touch
   target: "1"
   duration: instant
@@ -285,6 +293,7 @@ Covet:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [Greed]
   range: Close
   target: "1"
   duration: instant
@@ -303,6 +312,7 @@ Golden Touch:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: transmutation
+  domains: [Greed]
   range: Touch
   target: object
   duration: rank hours
@@ -321,6 +331,7 @@ Beguiling Gift:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [Greed]
   range: Close
   target: "1"
   duration: 1 turn
@@ -533,6 +544,7 @@ Dimensional Space:
     - Dire Dimensional Tattoo
     - Legendary Dimensional Tattoo
   school: resonance
+  domains: [Secrets]
   range: Touch
   target: object
   duration: rank hours
@@ -635,6 +647,7 @@ Detect Magic:
     - Identify Magic
     - Read Magic
   school: augury
+  domains: [Knowledge, Secrets]
   activation_time: 2 turns
   range: Self
   target: self
@@ -940,6 +953,7 @@ Divine Favor:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
+  domains: [War]
   activation_time: bonus
   range: Self
   target: object
@@ -983,6 +997,7 @@ Glory:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
+  domains: [Glory]
   activation_time: bonus
   range: Self
   target: object
@@ -1023,6 +1038,7 @@ Challenge:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [Glory]
   range: Close
   target: "1"
   duration: "rank turns"
@@ -1046,6 +1062,7 @@ Last Stand:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
+  domains: [Glory]
   range: Close
   target: all
   duration: "rank turns"
@@ -1113,6 +1130,7 @@ Spiritual Weapon:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: convergence
+  domains: [War]
   range: Medium
   target: "1"
   duration: "rank turns"
@@ -1152,6 +1170,7 @@ Silence:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: resonance
+  domains: [War]
   range: Medium
   target: "1"
   area:
@@ -1360,7 +1379,7 @@ Hearsay:
   duration: instant
   skills: [perform_woodwind, perform_oratory]
   variant_overrides:
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Windfall, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
     - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
     - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
     - duration: rank*10 minutes
@@ -1715,7 +1734,7 @@ Blur:
   duration: "rank minutes"
   effects:
     - "blurred"
-  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Critical Success rolled on an attack against it is rerolled, blunting decisive blows."
+  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
 
 # --- Death domain ---
 
@@ -1723,6 +1742,7 @@ Murderous Command:
   type: spell
   tier: 0
   school: enchantment
+  domains: [Death]
   range: Close
   target: "1"
   save:
@@ -1737,6 +1757,7 @@ Call of Kali Ma:
   type: spell
   tier: 2
   school: pneumancy
+  domains: [Death]
   range: Medium
   target: "1"
   save:

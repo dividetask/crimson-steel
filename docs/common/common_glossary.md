@@ -40,7 +40,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Neutral Result**: A die result between Failure and the Target Number. They do not contribute to the DoIS.
 
-**Critical Success**: A die that rolled the highest result. Typically counts as two successes rather then one.
+**Ace**: A die that rolled the highest result. Typically counts as two successes rather then one.
 
 ## Checks
 

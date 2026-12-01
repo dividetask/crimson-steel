@@ -2,14 +2,14 @@
 #
 # Two top-level catalogs:
 #
-#   Domains: domain name -> { spells: [list], channel_divinity: <name> }
+#   Domains: domain name -> { channel_divinity: <name> }
+#   (Each Spell lists its own domains in spells.yaml.)
 #     The full set of domains a Cleric may draw from, independent of
-#     deity. `spells` are the domain's bonus spells (granted to any
-#     Cleric who picks the domain). `channel_divinity` names the
+#     deity. `channel_divinity` names the
 #     domain's 1st-level Channel Divinity Talent (see talents.yaml);
 #     it is granted ONLY when the domain is one of the Cleric's own
-#     deity's `domains`. A domain with no `spells`/`channel_divinity`
-#     has not been mechanically defined yet.
+#     deity's `domains`. A domain no Spell lists and with no
+#     `channel_divinity` has not been mechanically defined yet.
 #
 #   Deities: deity name -> { domains: [list], anathema: [list],
 #                            channel_divinity: <name> }
@@ -23,7 +23,8 @@
 # Cleric domain rules:
 #   - A Cleric chooses three domains (`choices.domains: [a, b, c]`;
 #     the legacy single `choices.domain: a` is still accepted).
-#   - Every chosen domain grants its `spells`.
+#   - Every chosen domain grants every Tier of each Spell whose `domains`
+#     lists it (spells.yaml).
 #   - A chosen domain that is one of the deity's `domains` ALSO grants
 #     that domain's `channel_divinity` Talent.
 #   - A chosen domain that is NOT one of the deity's `domains` grants
@@ -41,106 +42,19 @@ Domains:
     channel_divinity: Touch of Chaos
   Cunning: {}
   Darkness: {}
-  Death:
-    # Draft (not yet approved): Fear, Doom, Death Knell series.
-    spells:
-      - Trivial Fear
-      - Lesser Fear
-      - Standard Fear
-      - Improved Fear
-      - Advanced Fear
-      - Superior Fear
-      - Trivial Doom
-      - Lesser Doom
-      - Standard Doom
-      - Improved Doom
-      - Advanced Doom
-      - Superior Doom
-      - Trivial Death Knell
-      - Lesser Death Knell
-      - Standard Death Knell
-      - Improved Death Knell
-      - Advanced Death Knell
-      - Superior Death Knell
-      - Murderous Command
-      - Call of Kali Ma
+  Death: {}
   Despair: {}
   Earth: {}
   Fire:
     channel_divinity: Flame Devotion
   Glory:
-    spells:
-      - Trivial Glory
-      - Lesser Glory
-      - Standard Glory
-      - Improved Glory
-      - Advanced Glory
-      - Superior Glory
-      - Trivial Challenge
-      - Lesser Challenge
-      - Standard Challenge
-      - Improved Challenge
-      - Advanced Challenge
-      - Superior Challenge
-      - Trivial Last Stand
-      - Lesser Last Stand
-      - Standard Last Stand
-      - Improved Last Stand
-      - Advanced Last Stand
-      - Superior Last Stand
     channel_divinity: Glorious Charge
-  Greed:
-    # Draft (not yet approved): Beguiling Gift, Covet, Golden Touch series.
-    spells:
-      - Trivial Beguiling Gift
-      - Lesser Beguiling Gift
-      - Standard Beguiling Gift
-      - Improved Beguiling Gift
-      - Advanced Beguiling Gift
-      - Superior Beguiling Gift
-      - Trivial Covet
-      - Lesser Covet
-      - Standard Covet
-      - Improved Covet
-      - Advanced Covet
-      - Superior Covet
-      - Trivial Golden Touch
-      - Lesser Golden Touch
-      - Standard Golden Touch
-      - Improved Golden Touch
-      - Advanced Golden Touch
-      - Superior Golden Touch
-  Healing:
-    spells:
-      - Heal Petty Wounds
-      - Heal Lesser Wounds
-      - Heal Simple Wounds
-      - Heal Moderate Wounds
-      - Heal Advanced Wounds
-      - Heal Extreme Wounds
-      - Trivial Restoration
-      - Lesser Restoration
-      - Standard Restoration
-      - Improved Restoration
-      - Advanced Restoration
-      - Superior Restoration
-      - Trivial Cleanse
-      - Lesser Cleanse
-      - Standard Cleanse
-      - Improved Cleanse
-      - Advanced Cleanse
-      - Superior Cleanse
+  Greed: {}
+  Healing: {}
   Hearth: {}
   Hope: {}
   Humility: {}
-  Knowledge:
-    spells:
-      - Detect Overt Magic
-      - Detect Stationary Magic
-      - Detect Magic Signatures
-      - See Magic
-      - Identify Magic
-      - Read Magic
+  Knowledge: {}
   Life: {}
   Light: {}
   Madness: {}
@@ -150,20 +64,7 @@ Domains:
   Plague: {}
   Protection: {}
   Ruin: {}
-  Secrets:
-    spells:
-      - Faint Dimensional Painting
-      - Lesser Dimensional Painting
-      - Standard Dimensional Bag
-      - Greater Dimensional Pocket
-      - Dire Dimensional Tattoo
-      - Legendary Dimensional Tattoo
-      - Detect Overt Magic
-      - Detect Stationary Magic
-      - Detect Magic Signatures
-      - See Magic
-      - Identify Magic
-      - Read Magic
+  Secrets: {}
   Strength:
     channel_divinity: Strength Devotion
   Tempest: {}
@@ -172,38 +73,6 @@ Domains:
   Truth: {}
   Vengeance: {}
   War:
-    spells:
-      - Trivial Spiritual Weapon
-      - Lesser Spiritual Weapon
-      - Standard Spiritual Weapon
-      - Improved Spiritual Weapon
-      - Advanced Spiritual Weapon
-      - Superior Spiritual Weapon
-      - Trivial Silence
-      - Lesser Silence
-      - Standard Silence
-      - Improved Silence
-      - Advanced Silence
-      - Superior Silence
-      - Trivial Divine Favor
-      - Lesser Divine Favor
-      - Standard Divine Favor
-      - Improved Divine Favor
-      - Advanced Divine Favor
-      - Superior Divine Favor
-      # Draft (not yet approved):
-      - Trivial Frenzy
-      - Lesser Frenzy
-      - Standard Frenzy
-      - Improved Frenzy
-      - Advanced Frenzy
-      - Superior Frenzy
-      - Trivial Battle Cry
-      - Lesser Battle Cry
-      - Standard Battle Cry
-      - Improved Battle Cry
-      - Advanced Battle Cry
-      - Superior Battle Cry
     channel_divinity: Martial Devotion
   Water: {}
   Wisdom: {}

@@ -84,8 +84,8 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 ## Rolling
 
 1. Tapping a rollable entry asks whether this is a **Public roll** or a **Test roll**.
-2. The roll dialog shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Critical Success blue, Neutral plain — the web sheet's colors).
-3. The result line shows the Degree of Individual Success, the Roll Outcome, and the Critical Count.
+2. The roll dialog shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
+3. The result line shows the Degree of Individual Success, the Roll Outcome, and the Ace Count.
 
 | | Public roll | Test roll |
 |---|---|---|
