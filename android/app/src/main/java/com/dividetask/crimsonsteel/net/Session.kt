@@ -206,6 +206,10 @@ object Session {
     fun promptsAndNews(done: (Result<com.dividetask.crimsonsteel.data.PromptsNews>) -> Unit) =
         withApi({ com.dividetask.crimsonsteel.data.PromptsNews.from(it.get("/api/prompts")) }, done)
 
+    /** What has happened so far: the committed actions, newest first. */
+    fun history(done: (Result<List<com.dividetask.crimsonsteel.data.HistoryEntry>>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.HistoryEntry.list(it.get("/api/history").optJSONArray("actions")) }, done)
+
     /** Answer a choice prompt (defense, ally shield, Luck) with one of its option values. */
     fun answerPrompt(flowId: String, taskId: String, value: String, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/prompts/$flowId/$taskId", JSONObject().put("value", value)); Unit

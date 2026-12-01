@@ -128,6 +128,25 @@ class NetTest {
         assertNull(com.dividetask.crimsonsteel.data.PromptsNews.from(JSONObject("""{"ok":true}""")).tableClears)
     }
 
+    @Test fun parsesTheHistory() {
+        val j = JSONObject("""
+            {"ok":true,"actions":[
+              {"flow_id":"b2","text":"Orc hit Garroth Vask with Greataxe for 9 slashing damage.","action_line":"Orc Attacks Garroth Vask with Greataxe",
+               "round":"Round 2","yours":false,
+               "rolls":[{"task_id":"t1","owner":"Orc","name":"Attack","what":"Martial","bonus":1,"dice_count":3,"tn":7,"starting_value":0,
+                         "positive_reroll":0,"negative_reroll":0,"status":"approved","summary":"2 successes",
+                         "dice":[9,8,2],"rerolled":null,"final":[9,8,2],"successes":2,"color":"#D4D4D8"}]},
+              {"flow_id":"a1","text":"Garroth Vask used Rage.","action_line":"You Use Rage","round":null,"yours":true,"rolls":[]}]}
+        """.trimIndent())
+        val past = com.dividetask.crimsonsteel.data.HistoryEntry.list(j.optJSONArray("actions"))
+        assertEquals(listOf("b2", "a1"), past.map { it.flowId })
+        assertEquals("Round 2", past[0].round)
+        assertEquals(listOf(9, 8, 2), past[0].rolls[0].final)
+        assertEquals(2, past[0].rolls[0].successes)
+        assertNull(past[1].round)
+        assertTrue(past[1].yours && past[1].rolls.isEmpty())
+    }
+
     @Test fun parsesCreaturesBeforeYou() {
         val waiting = Initiative.from(JSONObject(
             """{"ok":true,"combat_active":true,"my_turn":false,"me":{"combatant_id":4,"creatures_before":3}}"""))

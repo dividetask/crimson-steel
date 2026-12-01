@@ -1190,7 +1190,7 @@ post '/encounter/resolve_attack' do
     # A player-driven attack (lib/action_flow.rb) finished in the pre-filled
     # builder: it is done, so it leaves the Player actions panel and the phones.
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id']))
-      f.done!(attack_outcome(f, result))
+      f.done!(attack_outcome(f, result), round: encounter_state.round_label)
     end
     # An Active Spells strike remembers the target it just struck, so a weapon
     # that had no target set (a fresh / seeded one) stops re-asking on later
@@ -1300,7 +1300,7 @@ post '/encounter/resolve_cast' do
       encounter_state.end_weapon_attacks_only(payload.dig('caster', 'id').to_i)
     end
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # a cast / item in a flow
-      f.done!(cast_outcome(f, result))
+      f.done!(cast_outcome(f, result), round: encounter_state.round_label)
     end
   end
   encounter_response(result)
@@ -1330,7 +1330,7 @@ post '/encounter/use_special' do
   result = encounter_state.use_special_payload(payload)
   Conditions.store.persist! if result[:ok]
   if result[:ok] && payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # an Ability in a flow
-    f.done!("#{f.actor_name} used #{payload['ability'] || f.ability}.")
+    f.done!("#{f.actor_name} used #{payload['ability'] || f.ability}.", round: encounter_state.round_label)
   end
   encounter_response(result)
 end

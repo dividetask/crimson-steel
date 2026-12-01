@@ -442,12 +442,14 @@ class ActionFlow
 
   # The DM committed it. +outcome+: what happened, in a line for every phone
   # ("Garroth Vask hit Wolf with Great Sword for 7 slashing damage").
-  def done!(outcome = nil)
+  # +round+: the Round it happened in ("Round 2"), for the History.
+  def done!(outcome = nil, round: nil)
     @status = 'done'
     @outcome = outcome.to_s.empty? ? "#{@actor_name}: #{summary}" : outcome.to_s
     @finished_at = Time.now.to_f
+    @round = round
   end
-  attr_reader :outcome, :finished_at
+  attr_reader :outcome, :finished_at, :round
 
   # For opening the builder: every choice the builder had made, in the order
   # it made them (it reports them as it goes), so coming back to the
@@ -763,6 +765,12 @@ class ActionFlows
   def recent_done(seconds = 120)
     now = Time.now.to_f
     @mutex.synchronize { @flows.select { |f| f.status == 'done' && f.finished_at && now - f.finished_at < seconds } }
+  end
+
+  # The committed actions, newest first, for the phones' History. Kept as
+  # long as the server runs, like every action here.
+  def history(limit = 50)
+    @mutex.synchronize { @flows.select { |f| f.status == 'done' && f.finished_at }.sort_by { |f| -f.finished_at }.first(limit) }
   end
 
   def recent_shared(seconds = 120)

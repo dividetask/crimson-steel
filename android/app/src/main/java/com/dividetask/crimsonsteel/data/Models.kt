@@ -370,6 +370,20 @@ data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
 }
 
 /**
+ * A committed action in the History (GET /api/history): what it did, and its
+ * Rolls as this player was shown them. [round]: "Round 2", or null outside combat.
+ */
+data class HistoryEntry(val flowId: String, val text: String, val actionLine: String, val round: String?,
+                        val yours: Boolean, val rolls: List<RollLine>) {
+    companion object {
+        fun list(a: JSONArray?) = a.mapObjects {
+            HistoryEntry(it.optString("flow_id"), it.optString("text"), it.optString("action_line"), it.optStringOrNull("round"),
+                it.optBoolean("yours"), it.optJSONArray("rolls").mapObjects { r -> rollLine(r) })
+        }
+    }
+}
+
+/**
  * An action whose Rolls the DM just shared (Confirm): every phone in combat
  * throws them once. [version] goes up each time the DM shares again.
  */

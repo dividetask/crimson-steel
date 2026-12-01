@@ -462,6 +462,10 @@ RSpec.describe 'Android app JSON API', type: :request do
       news = as_other_phone { other_get('/api/prompts')['news'] }
       expect(news.map { |n| n['text'] }.first).to match(/\A#{Regexp.escape(flow.actor_name)} (hit|missed) /)
       expect(api_get('/api/initiative')['news'].first['yours']).to be true
+      # And it is in the History, under its Round, with the attacker's shared dice.
+      past = api_get('/api/history')['actions'].first
+      expect(past).to include('flow_id' => flow.id, 'text' => news.first['text'], 'round' => Encounter.state.round_label, 'yours' => true)
+      expect(past['rolls'].map { |r| r['final'] }).to all(be_an(Array))
     end
 
     it "asks a player on their phone during an attack the DM started, until the DM chooses for them" do
@@ -563,6 +567,31 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(after['table_clears']).to eq(before['table_clears'] + 1)
       # What happened is still said, as before.
       expect(after['news'].map { |n| n['text'] }).to include('x hit you.')
+    end
+
+    it 'keeps what happened for the History: the outcome, the Round, and the Rolls that were shared' do
+      expect(api_get('/api/history')['actions']).to eq([])
+      mine = start_combat_on_my_turn!
+      enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      rolls = [{ id: 'attacker', side: 'supporting', creature_name: 'x', roll_name: 'Attack', dice_count: 2, tn: 7 },
+               { id: 'defender', side: 'opposing', creature_name: 'y', roll_name: 'Dodge', dice_count: 2, tn: 7 }]
+      res = dm_sync(kind: 'attack', actor_id: enemy[:id], choices: { target: mine[:id].to_s, action: 'Claws|2' },
+                    target_id: mine[:id], rolls: rolls)
+      # Only the attack roll is shared; the Dodge was never rolled.
+      dm_json("/encounter/live/#{res['flow_id']}/share", rolls: { attacker: { dice: [3, 9], final: [3, 9] } })
+      flow = ActionFlows.instance.find(res['flow_id'])
+      expect(api_get('/api/history')['actions']).to eq([]) # not committed yet
+      flow.done!('x hit you.', round: Encounter.state.round_label)
+
+      # Still there once the turn has ended and the dice have left the screen.
+      dm_post('/encounter/advance_turn')
+      expect(api_get('/api/initiative')['actions']).to eq([])
+      past = api_get('/api/history')['actions']
+      expect(past.length).to eq(1)
+      expect(past.first).to include('flow_id' => flow.id, 'text' => 'x hit you.', 'round' => 'Round 1', 'yours' => false)
+      expect(past.first['action_line']).to end_with('Attacks You with Claws')
+      expect(past.first['rolls'].map { |r| r['final'] }).to eq([[3, 9]])
+      expect(past.first['rolls'].first).to include('successes' => 1, 'tn' => 7)
     end
 
     it 'fudges a player’s roll on their phone only, set with the request or in the builder' do

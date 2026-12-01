@@ -49,8 +49,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private var wasMyTurn = false
     private var busy = false
 
+    /** History is on screen in place of the live view; [history] is null while it loads. */
+    private var historyOpen = false
+    private var history: List<com.dividetask.crimsonsteel.data.HistoryEntry>? = null
+    private var historyFailed = false
+    /** The view just changed (History opened or closed): start it from the top. */
+    private var toTop = false
+
     override fun fetch(done: (Result<Pair<Initiative, String>>) -> Unit) = Session.initiative { r ->
         r.onSuccess { (d, _) ->
+            // A step waiting on the player comes before looking back.
+            if (historyOpen && d.prompts.any { it.waiting }) { historyOpen = false; toTop = true }
+            if (historyOpen) loadHistory()
             // Before any new dice are thrown: a turn that ended takes the old ones off the screen.
             d.tableClears?.let { RollTable.sync(it) }
             throwShared(d)
@@ -80,7 +90,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun manaLeft(d: Initiative): Int? = d.mana?.let { m -> m.current - d.requests.sumOf { it.manaCost } }
 
     override fun build(d: Initiative): View {
+        if (historyOpen) return historyView()
         val col = Ui.vertical(ctx, 12)
+        if (toTop) { toTop = false; scrollToTop(col) }
         // What the DM just committed, for everyone.
         if (d.news.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Just happened"))
@@ -102,6 +114,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             col.addView(Ui.text(ctx, "No combat right now.", 18f, Ui.TEXT, bold = true))
             col.addView(Ui.text(ctx, "This screen fills in when the DM starts combat.", 14f, Ui.TEXT_DIM),
                 Ui.matchWidth(Ui.dp(ctx, 6)))
+            col.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(ctx, 14) })
             return col
         }
         initiativeSection(col, d)
@@ -121,6 +135,77 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
     }
+
+    // --- History ------------------------------------------------------------------
+
+    /** A small text button ("History", "Back"). */
+    private fun pill(label: String, onTap: () -> Unit): View =
+        Ui.text(ctx, label, 13f, Ui.GOLD, bold = true).apply {
+            background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 16f), Ui.GOLD, Ui.dp(ctx, 1))
+            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 8), Ui.dp(ctx, 14), Ui.dp(ctx, 8))
+            Ui.makeTappable(this, ctx, onTap)
+        }
+
+    private fun openHistory() {
+        historyOpen = true
+        history = null
+        historyFailed = false
+        toTop = true
+        render()
+        loadHistory()
+    }
+
+    /** Fetch the History; the screen is rebuilt only when it changed. */
+    private fun loadHistory() {
+        Session.history { r ->
+            r.onSuccess {
+                historyFailed = false
+                if (it != history) { history = it; if (historyOpen) render() }
+            }.onFailure {
+                if (history == null && !historyFailed) { historyFailed = true; if (historyOpen) render() }
+            }
+        }
+    }
+
+    /**
+     * What has happened so far, newest first, under each Round: one card per
+     * committed action — what it did, then its Rolls with their dice.
+     */
+    private fun historyView(): View {
+        val col = Ui.vertical(ctx, 12)
+        if (toTop) { toTop = false; scrollToTop(col) }
+        val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
+        top.addView(Ui.sectionHeader(ctx, "History"), Ui.weighted())
+        top.addView(pill("Back") { historyOpen = false; toTop = true; render() }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 4) })
+        col.addView(top, Ui.matchWidth())
+        val past = history
+        if (past == null || past.isEmpty()) {
+            val note = when {
+                past != null -> "Nothing has happened yet."
+                historyFailed -> "Could not load the history."
+                else -> "Loading\u2026"
+            }
+            col.addView(Ui.text(ctx, note, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8)))
+            return col
+        }
+        var round: String? = null
+        past.forEachIndexed { i, h ->
+            if (h.round != null && (i == 0 || h.round != round)) {
+                col.addView(Ui.text(ctx, h.round, 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, if (i == 0) 4 else 14)))
+            }
+            round = h.round
+            col.addView(rollCard(pastView(h), past = true), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        return col
+    }
+
+    /** A committed action as a read-only roll card headed by what it did. */
+    private fun pastView(h: com.dividetask.crimsonsteel.data.HistoryEntry) = com.dividetask.crimsonsteel.data.Prompt(
+        flowId = h.flowId, taskId = "", kind = "view", step = "", title = h.text, body = "", status = "approved",
+        summary = null, options = emptyList(), roll = null, allRolls = h.rolls, headline = h.text,
+        actionLine = h.actionLine,
+    )
 
     // --- Status -------------------------------------------------------------------
 
@@ -186,7 +271,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     // --- Initiative order ---------------------------------------------------------
 
     private fun initiativeSection(col: LinearLayout, d: Initiative) {
-        col.addView(Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"))
+        val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
+        top.addView(Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
+        top.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 4) })
+        col.addView(top, Ui.matchWidth())
         val acting = d.order.find { it.acting }
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), if (orderOpen) Ui.GOLD else null, Ui.dp(ctx, 1))
@@ -812,7 +901,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     )
 
     private fun rollCard(p: com.dividetask.crimsonsteel.data.Prompt,
-                         own: List<com.dividetask.crimsonsteel.data.Prompt> = listOf(p)): View {
+                         own: List<com.dividetask.crimsonsteel.data.Prompt> = listOf(p),
+                         /** From the History: its dice are only drawn, never thrown again. */
+                         past: Boolean = false): View {
         val ownById = own.associateBy { it.taskId }
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.CRIMSON_DARK, Ui.dpf(ctx, 10f), if (p.waiting) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 2))
@@ -843,7 +934,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 dice.showHistory(line.dice ?: final, line.rerolled, final, line.tn)
                 result.text = resultText(line, final)
                 // Someone else's dice just arrived: throw them on the dice table in their colour.
-                if (line.taskId !in shownRolling) {
+                if (!past && line.taskId !in shownRolling) {
                     shownRolling += line.taskId
                     (ctx as? android.app.Activity)?.let { act ->
                         RollTable.throwDice(act, p.flowId, zonesFor(p), line.taskId, line.dice ?: final, line.rerolled,
@@ -871,7 +962,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             card.addView(Ui.text(ctx, "Sent \u2014 waiting for the DM to approve.", 12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
         // Watch the dice again: the same results, a fresh throw.
-        if (lines.any { it.final != null }) {
+        if (!past && lines.any { it.final != null }) {
             card.addView(Button(ctx).apply {
                 text = "Repeat"
                 setOnClickListener { repeatThrow(p, lines) }

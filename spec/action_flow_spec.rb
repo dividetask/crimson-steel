@@ -252,6 +252,18 @@ RSpec.describe ActionFlow do
       expect(store.recent_shared).to eq([after])
     end
 
+    it 'keeps the committed actions for the History, newest first' do
+      store = ActionFlows.new
+      first, second, open, dropped = Array.new(4) { store.add(dm_flow) }
+      first.done!('Goblin missed Ash with Claws.', round: 'Round 1')
+      second.done!('Goblin hit Ash with Claws for 3 damage.', round: 'Round 2')
+      dropped.cancel!
+      expect(open).to be_active
+      expect(store.history).to eq([second, first])
+      expect(store.history.map(&:round)).to eq(['Round 2', 'Round 1'])
+      expect(store.history(1)).to eq([second])
+    end
+
     it 'shares every roll on Confirm, scoring the ones the builder rolled' do
       f = dm_flow
       rolling(f)

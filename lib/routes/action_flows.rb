@@ -145,6 +145,19 @@ helpers do
     end
   end
 
+  # Every committed action, newest first, for the phone's History: what it
+  # did, and its Rolls as this player was shown them. A Roll that was never
+  # shared stays out — the commit does not reveal it.
+  def history_view(acc)
+    mine = my_combatant_ids(acc)
+    action_flows.history.map do |f|
+      rolls = f.public_roll_overview(mine).select { |r| r[:final] }
+               .map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
+      { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
+        yours: mine.include?(f.actor_id), rolls: rolls }
+    end
+  end
+
   # What a committed action did, in a line for every phone.
   def attack_outcome(flow, result)
     target = flow.target_id ? flow.name_of(flow.target_id) : 'the target'
@@ -343,6 +356,12 @@ get '/api/prompts' do
            table_clears: action_flows.clears)
 end
 
+# What has happened so far (the app's History button).
+get '/api/history' do
+  acc = api_character!
+  api_json(ok: true, actions: history_view(acc))
+end
+
 # Answer a prompt. Body: { "value": "<option value>" } for a choice, or
 # { "roll": { "dice": [...], "rerolled": [... or null], "final": [...] } }.
 post '/api/prompts/:flow_id/:task_id' do
@@ -389,7 +408,7 @@ post '/encounter/flows/:id/tasks/:task_id/approve' do
                end
       if result[:ok]
         Conditions.store.persist!
-        f.done!("#{f.actor_name} used #{f.ability}.")
+        f.done!("#{f.actor_name} used #{f.ability}.", round: encounter_state.round_label)
       else
         session[:flow_error] = "#{f.ability}: #{result[:error]}"
       end

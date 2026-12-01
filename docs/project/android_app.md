@@ -98,7 +98,7 @@ The public roll's badge reads *sent to DM* once the server confirms it, or *NOT 
 
 This is the player's half of the web app's Turn Action Stub ([turn_action_stub.md](../common/ui/turn_action_stub.md)): the player picks an action and how many dice to commit. Targets, defenses, rolling and applying the result stay with the DM.
 
-Initiative is the first tab and the one the app opens on. Top to bottom:
+Initiative is the first tab and the one the app opens on. A **History** button beside the *Initiative* heading shows what has happened so far, Rolls included ([action_flow.md](action_flow.md) → History). Top to bottom:
 
 Anything waiting on the player (a defense, Luck, a roll — [action_flow.md](action_flow.md)) comes first, on anyone's turn. Then:
 
@@ -203,6 +203,7 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 | `GET /api/initiative` | Combat state, turn order (no vitals), the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
 | `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n> }`. Records a request for the DM. |
 | `POST /api/turn/requests/:id/delete` | Withdraws one of this turn's requests. |
+| `GET /api/history` | What has happened: the committed actions with their outcome and shared Rolls ([action_flow.md](action_flow.md) → History). |
 | `GET /api/prompts`, `POST /api/prompts/:flow_id/:task_id` | Attack steps waiting on this player, and answering one ([action_flow.md](action_flow.md)). |
 | `GET /api/notes` | Chronicle entries visible to the Character (public text only), with chapter names. |
 | `GET /api/scene` | Current chapter, in-game time, and the active Chronicle entries visible to the Character. |
