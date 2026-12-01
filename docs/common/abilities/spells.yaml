@@ -615,18 +615,18 @@ Entangle:
     texture: entangle.png
     on_enter:
       - attribute: str
-        fail: entangled
-        fumble: restrained
+        fail: hampered
+        fumble: held
         success: "0"
     on_end_of_turn:
       - attribute: str
-        fail: entangled
-        fumble: restrained
+        fail: hampered
+        fumble: held
         success: "0"
   save:
     - attribute: str
-      fail: entangled
-      fumble: restrained
+      fail: hampered
+      fumble: held
       success: "0"
   duration: "rank minutes"
   skills: [nature]
@@ -726,15 +726,15 @@ Web:
     texture: web.png
     on_enter:
       - attribute: dex
-        fail: restrained
+        fail: held
         success: "0"
     on_end_of_turn:
       - attribute: dex
-        fail: restrained
+        fail: held
         success: "0"
   save:
     - attribute: dex
-      fail: restrained
+      fail: held
       success: "0"
   duration: "rank minutes"
   description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled."
@@ -1065,7 +1065,7 @@ Blur:
   duration: "rank minutes"
   effects:
     - "blurred"
-  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Critical Success rolled on an attack against it is rerolled, blunting decisive blows."
+  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
 
 # --- Death domain ---
 

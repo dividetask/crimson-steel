@@ -9,7 +9,7 @@ Dice are light, soft colours; none of them is red or green. The **number** on a 
 | Die | Number |
 |---|---|
 | Success (TN or higher) | dark green |
-| Critical Success (a 10) | deep blue |
+| Ace (a 10) | deep blue |
 | Critical Failure (a 1) | dark red |
 | No effect (below TN) | dark grey |
 
