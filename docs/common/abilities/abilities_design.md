@@ -333,6 +333,19 @@ The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's
 
 **Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
 
+### Elemental Ladder
+
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. Damage is the casting attribute's mod (`damage_mod`) + Tier + Competency + net successes; area saves follow the general save rule.
+
+| Tier | Shape | Range | `damage_mod` | Duration |
+|---|---|---|---|---|
+| 0 | Ranged spell attack against one creature | Close | quarter | instant |
+| 1 | Ranged spell attack against one creature | Close | half | instant |
+| 2 | 5-foot radius: attack every creature in it | Medium | half | instant |
+| 3 | 20-foot radius: attack every creature in it; the element lingers there | Long | half | rank turns |
+| 4 | 40-foot radius; the attack repeats on the same area at the start of each of your turns, without concentration | Long | half | rank turns |
+| 5 | Each round, attack every enemy in range individually | Long | half | rank turns |
+
 ## Operations
 
 ### Variant resolution
