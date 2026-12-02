@@ -1,5 +1,5 @@
 <%# The DM's hotspot switch (docs/project/hotspot.md). locals: hotspot = Hotspot#status %>
-<% wait = ->(label) { %(onsubmit="var b = this.querySelector('button'); b.disabled = true; b.textContent = '#{label}';") } %>
+<% busy = "var f = this.closest('form'); f.classList.add('hotspot-busy'); f.querySelector('.hotspot-wait').hidden = false;" %>
 <div class="hotspot">
   <% case hotspot[:state]
      when :unsupported %>
@@ -7,30 +7,37 @@
   <% when :needs_setup %>
     <p><%= hotspot[:outdated] ? "The hotspot's setup has changed. Run it again" : 'Run this once' %> in a terminal, in the server's folder, then reload this page:</p>
     <pre class="hotspot-command">sudo bin/hotspot-setup</pre>
-  <% when :on %>
-    <table class="hotspot-details">
-      <tr><th>Network</th><td><%= h hotspot[:ssid] %></td></tr>
-      <tr><th>Password</th><td><%= h hotspot[:password] %></td></tr>
-      <% if hotspot[:address] %><tr><th>Server</th><td>http://<%= h hotspot[:address] %>:<%= request.port %></td></tr><% end %>
-      <tr><th>Phones on it</th><td><%= hotspot[:phones] %></td></tr>
-    </table>
-    <form method="post" action="/hotspot/stop" class="af-inline" <%= wait.call('Stopping…') %>>
-      <button type="submit" class="af-btn">Stop hotspot</button>
-    </form>
   <% else %>
-    <% if hotspot[:error] %><p class="af-error"><%= h hotspot[:error] %></p><% end %>
-    <form method="post" action="/hotspot/start" class="af-inline" <%= wait.call('Starting…') %>>
-      <button type="submit" class="af-btn <%= 'af-primary' unless hotspot[:movable] %>">Start hotspot</button>
+    <%# Unchecked, the hidden field is what is sent; checked, the box after it wins. %>
+    <form method="post" action="/hotspot/enabled" class="hotspot-switch">
+      <input type="hidden" name="enabled" value="0">
+      <label><input type="checkbox" name="enabled" value="1" <%= 'checked' if hotspot[:enabled] %> onchange="<%= busy %> f.submit();"> Hotspot enabled</label>
+      <span class="af-note hotspot-wait" hidden>Working, this takes a few seconds…</span>
     </form>
-    <% if hotspot[:movable] %>
-      <form method="post" action="/hotspot/start" class="af-inline" <%= wait.call('Moving…') %>>
-        <input type="hidden" name="move" value="1">
-        <button type="submit" class="af-btn af-primary">Move this computer's Wi-Fi to a channel it can host on, then start</button>
-      </form>
-      <p class="af-note">Moving reconnects this computer's Wi-Fi, which takes a few seconds.</p>
-    <% end %>
-    <% if hotspot[:nearby].to_a.any? %>
-      <p class="af-note">In range on channels this card can host on: <%= h hotspot[:nearby].join(', ') %>. With this computer on one of them, the hotspot can start.</p>
+    <% if hotspot[:state] == :on %>
+      <table class="hotspot-details">
+        <tr><th>Network</th><td><%= h hotspot[:ssid] %></td></tr>
+        <tr><th>Password</th><td><%= h hotspot[:password] %></td></tr>
+        <% if hotspot[:address] %><tr><th>Server</th><td>http://<%= h hotspot[:address] %>:<%= request.port %></td></tr><% end %>
+        <tr><th>Phones on it</th><td><%= hotspot[:phones] %></td></tr>
+        <% heard = hotspot[:heard] || {} %>
+        <tr><th>Heard from them</th><td><%= heard[:searches].to_i %> searches, <%= heard[:requests].to_i %> requests<%= " (last #{heard[:last].strftime('%H:%M:%S')})" if heard[:last] %></td></tr>
+      </table>
+    <% else %>
+      <% if hotspot[:error] %><p class="af-error"><%= h hotspot[:error] %></p><% end %>
+      <% if hotspot[:enabled] %><p class="af-note"><%= hotspot[:error] ? 'The server tries again every minute.' : 'The server is starting it.' %></p><% end %>
+      <% if hotspot[:movable] %>
+        <form method="post" action="/hotspot/enabled" class="af-inline" onsubmit="<%= busy %>">
+          <input type="hidden" name="enabled" value="1">
+          <input type="hidden" name="move" value="1">
+          <button type="submit" class="af-btn af-primary">Move this computer's Wi-Fi to a channel it can host on, then start</button>
+          <span class="af-note hotspot-wait" hidden>Working, this takes a few seconds…</span>
+        </form>
+        <p class="af-note">Moving reconnects this computer's Wi-Fi, which takes a few seconds.</p>
+      <% end %>
+      <% if hotspot[:nearby].to_a.any? %>
+        <p class="af-note">In range on channels this card can host on: <%= h hotspot[:nearby].join(', ') %>. With this computer on one of them, the hotspot can start.</p>
+      <% end %>
     <% end %>
   <% end %>
 </div>

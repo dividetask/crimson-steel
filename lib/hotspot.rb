@@ -10,6 +10,9 @@ require 'fileutils'
 # bin/hotspot-setup installs once) and runs a NetworkManager hotspot on it;
 # stopping removes both. The computer's own connection is left alone, except
 # by the explicit "move" start, which reconnects it on another channel.
+#
+# The DM's choice is remembered: while the hotspot is enabled the keeper
+# starts it when the server starts, and starts it again when it has stopped.
 class Hotspot
   INTERFACE  = 'crimson0'.freeze
   CONNECTION = 'Crimson Steel hotspot'.freeze
@@ -23,9 +26,19 @@ class Hotspot
   # The two files as the DM knows them, for messages.
   DEFAULTS_FILE = 'docs/project/hotspot.example.json'.freeze
   OWN_FILE      = 'data/hotspot.json'.freeze
-  # The record of each start and stop is off unless the server is started with
-  # CRIMSON_STEEL_HOTSPOT_LOG=1 (docs/project/hotspot.md, When it does not start).
-  LOG_PATH   = ENV['CRIMSON_STEEL_HOTSPOT_LOG'] == '1' ? File.expand_path('../device-logs/hotspot.log', __dir__).freeze : nil
+  # Whether the DM has the hotspot enabled. Its own file: the server never
+  # writes data/hotspot.json.
+  STATE_PATH = File.expand_path('../data/hotspot_state.json', __dir__).freeze
+  LOG_PATH   = File.expand_path('../device-logs/hotspot.log', __dir__).freeze
+  # Past this many bytes the record is cut back to its newer half.
+  LOG_LIMIT  = 400_000
+  # Seconds between the keeper's looks, and its wait after a start that failed.
+  KEEP_EVERY  = 15
+  RETRY_AFTER = 60
+  # Lines of the system log worth keeping when the hotspot fails or stops: its
+  # interface, region changes, and the computer's own Wi-Fi coming and going.
+  WATCHED = Regexp.union(/crimson0|Crimson Steel hotspot|nl80211|dnsmasq|regdom|regulatory|cfg80211|ath9k|ath:|deauth|disassoc/i,
+                         /CTRL-EVENT-(?:CONNECTED|DISCONNECTED|REGDOM|CHANNEL|BEACON)|AP-(?:ENABLED|DISABLED|STA)/).freeze
   # Where to host when the card is on no network: the 2.4 GHz channels that do not overlap.
   FREE_CHANNELS = [2437, 2412, 2462].freeze
   SETUP = 'The one-time setup is missing or out of date: run `sudo bin/hotspot-setup` in a terminal.'.freeze
@@ -148,50 +161,84 @@ class Hotspot
   class << self
     def instance = (@instance ||= new)
     def reset! = (@instance = nil)
+
+    # Looks after the hotspot for as long as the server runs (app.rb, config.ru).
+    def keeper!(every: KEEP_EVERY, logger: $stderr)
+      @keeper ||= Thread.new do
+        loop do
+          begin
+            did = instance.keep
+            logger&.puts("[hotspot] #{did}") if did
+          rescue StandardError => e
+            logger&.puts("[hotspot] keeper: #{e.class}: #{e.message}")
+          end
+          sleep every
+        end
+      end
+    end
   end
 
-  def initialize(shell: Shell.new, data_path: DATA_PATH, example_path: EXAMPLE_PATH, log_path: LOG_PATH)
+  def initialize(shell: Shell.new, data_path: DATA_PATH, example_path: EXAMPLE_PATH, log_path: LOG_PATH,
+                 state_path: STATE_PATH, clock: -> { Time.now })
     @shell = shell
     @data_path = data_path
     @example_path = example_path
     @log_path = log_path
+    @state_path = state_path
+    @clock = clock
     @lock = Mutex.new
     @journal = []
     @error = nil
     @movable = false
+    @heard = Hash.new(0)
+    @heard_lock = Mutex.new
   end
 
   # What the Status page shows. state is one of:
   #   :unsupported  no NetworkManager on this computer
   #   :needs_setup  bin/hotspot-setup has not been run (outdated: it has, before the helper changed)
-  #   :off          ready (error: why the last start failed; movable: the "move" start may work;
+  #   :off          not hosting (enabled: the DM wants it on, so the keeper is trying;
+  #                 error: why the last start failed; movable: the "move" start may work;
   #                 nearby: networks this computer could join to get past a blocked channel)
-  #   :on           hosting (ssid, password, address, phones)
+  #   :on           hosting (enabled, ssid, password, address, phones on it, and
+  #                 heard: the searches and requests that reached the server over it)
   def status
     return { state: :unsupported } unless @shell.tool?('nmcli')
     return { state: :needs_setup, outdated: @shell.exist?(HELPER) } unless set_up?
-    return { state: :off, error: @error, movable: @movable, nearby: nearby } unless running?
+    return { state: :off, enabled: enabled?, error: @error, movable: @movable, nearby: nearby } unless running?
 
     ssid, password = settings
-    { state: :on, ssid: ssid, password: password, address: address, phones: phones }
+    mark_up
+    { state: :on, enabled: enabled?, ssid: ssid, password: password, address: address, phones: phones,
+      heard: @heard_lock.synchronize { { searches: @heard[:searches], requests: @heard[:requests], last: @heard_at } } }
   rescue Failure => e
-    { state: :off, error: e.message, movable: false, nearby: [] }
+    { state: :off, enabled: enabled?, error: e.message, movable: false, nearby: [] }
+  end
+
+  # Whether the DM has the hotspot enabled: remembered across restarts, so the
+  # keeper starts it again by itself whenever the server starts.
+  def enabled?
+    File.exist?(@state_path) && JSON.parse(File.read(@state_path))['enabled'] == true
+  rescue JSON::ParserError, SystemCallError
+    false
+  end
+
+  # +move+: see #start.
+  def enable(move: false)
+    remember(true)
+    @lock.synchronize { running? && !move ? status : start_locked(move, 'start') }
+  end
+
+  def disable
+    remember(false)
+    stop
   end
 
   # +move+: when the computer's Wi-Fi is on a channel the card may not host
   # on, reconnect it through an access point of the same network that is on
   # one it may. Only ever on the DM's explicit request.
   def start(move: false)
-    @lock.synchronize do
-      attempt('start') do
-        bring_up(move)
-      rescue Failure => e
-        @movable = e.kind == :channel
-        teardown
-        raise
-      end
-      status
-    end
+    @lock.synchronize { start_locked(move, 'start') }
   end
 
   def stop
@@ -200,7 +247,47 @@ class Hotspot
         teardown
         raise Failure, "The hotspot's interface could not be removed." if @shell.exist?(sys(INTERFACE))
       end
+      @was_up = false
+      @subnet = nil
       status
+    end
+  end
+
+  # One look by the keeper: start the hotspot the DM has enabled when it is
+  # not up, and hold the region while it is. Says what it did, in a few
+  # words, or nil when there was nothing to do.
+  def keep
+    return unless set_up? && @lock.try_lock
+
+    begin
+      # A hotspot started before there was a checkbox counts as enabled.
+      remember(true) if !File.exist?(@state_path) && running?
+      return unless enabled?
+
+      if running?
+        mark_up
+        hold_region
+      elsif @retry_at.nil? || @clock.call >= @retry_at
+        stopped = @was_up
+        @was_up = false
+        @subnet = nil
+        start_locked(false, stopped ? 'start again: it had stopped by itself' : 'start: it is enabled', record_stop: stopped)
+        @error ? "did not start: #{@error}" : "on#{' again' if stopped}: #{settings.first}"
+      end
+    ensure
+      @lock.unlock
+    end
+  end
+
+  # A search or a request reached the server from +ip+. Counted when it came
+  # over the hotspot, so the card shows whether the phones on it get through.
+  def heard(kind, ip)
+    prefix = @subnet
+    return unless prefix && ip.to_s.start_with?(prefix)
+
+    @heard_lock.synchronize do
+      @heard[kind] += 1
+      @heard_at = @clock.call
     end
   end
 
@@ -222,6 +309,33 @@ class Hotspot
   end
 
   private
+
+  def remember(enabled)
+    FileUtils.mkdir_p(File.dirname(@state_path))
+    File.write("#{@state_path}.tmp", JSON.pretty_generate('enabled' => enabled) + "\n")
+    File.rename("#{@state_path}.tmp", @state_path)
+    @retry_at = nil
+  end
+
+  def start_locked(move, action, record_stop: false)
+    attempt(action) do
+      note_stop if record_stop
+      bring_up(move)
+    rescue Failure => e
+      @movable = e.kind == :channel
+      teardown
+      raise
+    end
+    @retry_at = @error ? @clock.call + RETRY_AFTER : nil
+    @heard_lock.synchronize { @heard.clear; @heard_at = nil } unless @error
+    status
+  end
+
+  # Seen up: remember it, and which addresses are the hotspot's phones.
+  def mark_up
+    @was_up = true
+    @subnet ||= address.to_s[/\A\d+\.\d+\.\d+\./]
+  end
 
   def read_settings(path, name)
     return {} unless File.exist?(path)
@@ -432,9 +546,43 @@ class Hotspot
     run('nmcli', '-g', field, 'device', 'show', INTERFACE, quiet: true).out.strip
   end
 
+  # NetworkManager can go on showing the hotspot as connected after the kernel
+  # has stopped it, so the card itself is asked whether it is still hosting.
   def running?
     @shell.exist?(sys(INTERFACE)) && device_field('GENERAL.STATE').start_with?('100') &&
-      device_field('GENERAL.CONNECTION') == CONNECTION
+      device_field('GENERAL.CONNECTION') == CONNECTION && hosting?
+  end
+
+  def hosting?
+    info = run('iw', 'dev', INTERFACE, 'info', quiet: true).out
+    info.match?(/^\s*type AP\b/) && !Wifi.link(info).nil?
+  end
+
+  # The kernel takes the hotspot down about a minute after its channel turns
+  # listen-only again, which happens when the computer's own Wi-Fi reconnects
+  # and the access point's country takes over. Seen in time, setting the
+  # region to "world" again keeps the hotspot up.
+  def hold_region
+    link = Wifi.link(run('iw', 'dev', INTERFACE, 'info', quiet: true).out) or return
+    phy = @shell.read(sys(INTERFACE, 'phy80211', 'name')) or return
+    flags = Wifi.frequencies(run('iw', 'phy', phy, 'info', quiet: true).out)[link[:mhz]]
+    return unless flags && listen_only?(flags)
+
+    held = false
+    attempt('hold the region') do
+      note("channel #{link[:channel]} is listen-only again (#{flags}): the region changed back")
+      note_system_log
+      held = lift_listen_only({ phy: phy }, link[:mhz])
+    end
+    held ? 'the region had changed back; set to "world" again' : 'the region changed back and could not be set again'
+  end
+
+  # What the system shows when the hotspot is found stopped.
+  def note_stop
+    note("NetworkManager has #{INTERFACE} as \"#{device_field('GENERAL.STATE')}\"")
+    run('iw', 'dev')
+    run('iw', 'reg', 'get')
+    note_system_log
   end
 
   def address = device_field('IP4.ADDRESS')[/\d+\.\d+\.\d+\.\d+/]
@@ -463,20 +611,31 @@ class Hotspot
     line.empty? ? '' : ": #{line[0, 200]}"
   end
 
-  # What NetworkManager and the Wi-Fi supplicant logged about the hotspot's interface.
-  def note_system_log
-    log = @shell.run('journalctl', '-u', 'NetworkManager', '-u', 'wpa_supplicant', '--since', '-90s', '--no-pager', '-o', 'short', timeout: 10)
-    lines = log.out.lines.grep(/#{INTERFACE}|#{CONNECTION}|nl80211|dnsmasq/i).last(60)
-    note("system log (lines about the hotspot):\n#{lines.join.rstrip}")
+  # What the system logged lately about the Wi-Fi (WATCHED), oldest first.
+  # Names in quotes are other networks' and other people's, so they go.
+  def note_system_log(since = '-4min')
+    logs = [%w[-u NetworkManager -u wpa_supplicant], %w[-k]].map do |which|
+      @shell.run('journalctl', *which, '--since', since, '--no-pager', '-o', 'short', timeout: 10).out.lines
+    end
+    lines = logs.flatten.grep(WATCHED).sort.last(150).map do |line|
+      line.gsub(/'[^']*'|"[^"]*"/) { |quoted| quoted[1..-2] == CONNECTION ? quoted : "#{quoted[0]}(hidden)#{quoted[0]}" }
+          .sub(/(DHCP[A-Z]+\(\w+\) \S+ \S+) \S+$/, '\1')
+    end
+    note("system log, lines about the Wi-Fi:\n#{lines.join.rstrip}")
   end
 
+  # Each attempt is added to the end of the record.
   def write_log(action)
     return unless @log_path
 
-    text = ["Crimson Steel hotspot: #{action} at #{Time.now.strftime('%Y-%m-%d %H:%M:%S %z')}",
-            "Result: #{@error || 'ok'}", '', *@journal.flat_map { |entry| [entry, ''] }].join("\n")
+    entry = ["=== #{@clock.call.strftime('%Y-%m-%d %H:%M:%S %z')} #{action}: #{@error || 'ok'}", '',
+             *@journal.flat_map { |e| [e, ''] }, ''].join("\n")
     FileUtils.mkdir_p(File.dirname(@log_path))
-    File.write(@log_path, redact(text))
+    File.open(@log_path, 'a') { |f| f.write(redact(entry)) }
+    return unless File.size(@log_path) > LOG_LIMIT
+
+    newer = File.read(@log_path)[-(LOG_LIMIT / 2)..]
+    File.write(@log_path, newer[(newer.index("\n=== ") || -1) + 1..])
   rescue SystemCallError
     nil
   end

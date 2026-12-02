@@ -5243,6 +5243,10 @@ button.spell-school-badge { font-family: inherit; }
 /* The DM's hotspot switch (views/_hotspot.erb). */
 .hotspot { margin-bottom: 18px; }
 .hotspot p { margin: 6px 0; font-size: 13px; }
+.hotspot-switch { margin: 6px 0 10px; font-size: 15px; }
+.hotspot-switch input[type="checkbox"] { width: 16px; height: 16px; vertical-align: middle; margin-right: 6px; }
+/* While the switch is being acted on, a second click would be a second request. */
+.hotspot-busy { pointer-events: none; opacity: 0.6; }
 .hotspot-details { margin-bottom: 8px; font-size: 16px; }
 .hotspot-details th { text-align: left; font-weight: normal; color: #666; padding: 3px 16px 3px 0; }
 .hotspot-details td { font-weight: bold; padding: 3px 0; }

@@ -85,8 +85,15 @@ RSpec.describe Hotspot do
   let(:dir) { Dir.mktmpdir }
   let(:default_password) { JSON.parse(File.read(Hotspot::EXAMPLE_PATH)).fetch('password') }
   let(:system) { FakeSystem.new }
-  let(:hotspot) { described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: File.join(dir, 'hotspot.log')) }
+  let(:hotspot) { build }
   let(:log) { File.read(File.join(dir, 'hotspot.log')) }
+
+  # A Hotspot on the temp folder. @now is its clock, for the specs to move.
+  def build(**options)
+    @now ||= Time.new(2026, 12, 2, 12, 0, 0)
+    described_class.new(**{ shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: File.join(dir, 'hotspot.log'),
+                            state_path: File.join(dir, 'hotspot_state.json'), clock: -> { @now } }.merge(options))
+  end
 
   # A set-up computer with one card, wlp1s0, on a network at +mhz+ (nil: on none).
   def computer(mhz: 2437, info: iw_info)
@@ -110,8 +117,15 @@ RSpec.describe Hotspot do
     system.on('nmcli -t -f DEVICE,STATE device status', "wlp1s0:connected\ncrimson0:disconnected\n")
     system.on(/\Anmcli connection add /) { system.files['profile'] = ''; ['Connection added', true] }
     system.on(/\Anmcli connection delete /) { system.files.delete('profile'); @up = false; ['', true] }
-    system.on(/\Anmcli -w 30 connection up id /) { @up = true; ['Connection successfully activated', true] }
+    system.on(/\Anmcli -w 30 connection up id /) { @up = true; @silent = false; ['Connection successfully activated', true] }
     system.on('nmcli -g GENERAL.STATE device show crimson0') { [@up ? '100 (connected)' : '30 (disconnected)', true] }
+    # @silent: NetworkManager still shows it connected, but the card has stopped hosting.
+    system.on('iw dev crimson0 info') do
+      hosting = @up && !@silent
+      mhz = @card_mhz || 2437
+      ["Interface crimson0\n\taddr #{CARD_MAC}\n#{"\tssid Crimson Steel\n" if hosting}\ttype AP\n" \
+       "#{"\tchannel #{Hotspot::Wifi.channel(mhz)} (#{mhz} MHz), width: 20 MHz, center1: #{mhz} MHz\n" if hosting}", true]
+    end
     system.on('nmcli -g GENERAL.CONNECTION device show crimson0') { [@up ? Hotspot::CONNECTION : '', true] }
     system.on('nmcli -g IP4.ADDRESS device show crimson0', "10.42.0.1/24\n")
     system.on('iw dev crimson0 station dump', "Station 11:22:33:44:55:66 (on crimson0)\n\tsignal: -40\nStation 11:22:33:44:55:77 (on crimson0)\n")
@@ -140,7 +154,7 @@ RSpec.describe Hotspot do
 
     it 'is off on a set-up computer, having run nothing that changes it' do
       computer
-      expect(hotspot.status).to eq(state: :off, error: nil, movable: false, nearby: [])
+      expect(hotspot.status).to eq(state: :off, enabled: false, error: nil, movable: false, nearby: [])
       expect(system.commands).to be_empty
     end
   end
@@ -174,7 +188,7 @@ RSpec.describe Hotspot do
     it 'keeps the password out of the record, and MAC addresses and network names too' do
       computer
       password = hotspot.start[:password]
-      expect(log).to include('Result: ok', '$ sudo -n', '802-11-wireless-security.psk (hidden)')
+      expect(log).to include('=== 2026-12-02 12:00:00', ' start: ok', '$ sudo -n', '802-11-wireless-security.psk (hidden)')
       expect(log).not_to include(password)
       expect(log).not_to match(/Venue|a4:b1|#{CARD_MAC}/)
     end
@@ -191,7 +205,7 @@ RSpec.describe Hotspot do
       computer
       expect(hotspot.start.values_at(:ssid, :password)).to eq(['Crimson Steel', default_password])
       hotspot.stop
-      again = described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: File.join(dir, 'hotspot.log'))
+      again = build
       expect(again.start.values_at(:ssid, :password)).to eq(['Crimson Steel', default_password])
       expect(File.exist?(File.join(dir, 'hotspot.json'))).to be(false)
     end
@@ -223,7 +237,7 @@ RSpec.describe Hotspot do
     it 'names the defaults file when the mistake is there' do
       bad = File.join(dir, 'example.json')
       File.write(bad, JSON.generate(ssid: 'Crimson Steel', password: 'short'))
-      own = described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), example_path: bad, log_path: File.join(dir, 'hotspot.log'))
+      own = build(example_path: bad)
       expect { own.settings }.to raise_error(Hotspot::Failure, 'docs/project/hotspot.example.json: the password must be 8 to 63 plain characters.')
     end
 
@@ -301,14 +315,13 @@ RSpec.describe Hotspot do
       expect(log).not_to include('other news')
     end
 
-    it 'keeps no record unless the server was asked to' do
-      expect(Hotspot::LOG_PATH).to be_nil
+    it 'can be run without a record' do
       computer
-      quiet = described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: nil)
+      quiet = build(log_path: nil)
       system.on(/\Anmcli -w 30 connection up id /, "Error: Connection activation failed: no luck.\n", false)
       expect(quiet.start[:error]).to eq('The hotspot did not start: Connection activation failed: no luck.')
       expect(system.ran?(/journalctl/)).to be(false)
-      expect(Dir.children(dir)).to be_empty
+      expect(File.exist?(File.join(dir, 'hotspot.log'))).to be(false)
     end
 
     it 'gives up when NetworkManager never takes up the interface' do
@@ -411,12 +424,169 @@ RSpec.describe Hotspot do
     end
   end
 
+  describe 'the checkbox' do
+    it 'remembers the choice and starts the hotspot at once' do
+      computer
+      expect(hotspot.enabled?).to be(false)
+      expect(hotspot.enable).to include(state: :on, enabled: true)
+      expect(build.enabled?).to be(true)
+      expect(JSON.parse(File.read(File.join(dir, 'hotspot_state.json')))).to eq('enabled' => true)
+    end
+
+    it 'does not start a hotspot that is already up a second time' do
+      computer
+      hotspot.enable
+      system.commands.clear
+      expect(hotspot.enable).to include(state: :on, enabled: true)
+      expect(system.ran?(/connection add|sudo/)).to be(false)
+    end
+
+    it 'forgets the choice and stops the hotspot when unchecked' do
+      computer
+      hotspot.enable
+      expect(hotspot.disable).to eq(state: :off, enabled: false, error: nil, movable: false, nearby: [])
+      expect(build.enabled?).to be(false)
+      expect(system.exist?('/sys/class/net/crimson0')).to be(false)
+    end
+
+    it 'never touches the name-and-password file' do
+      computer
+      File.write(File.join(dir, 'hotspot.json'), '{"password": "ale and dice"}')
+      hotspot.enable
+      hotspot.disable
+      expect(File.read(File.join(dir, 'hotspot.json'))).to eq('{"password": "ale and dice"}')
+    end
+  end
+
+  describe 'the keeper' do
+    it 'starts an enabled hotspot when the server starts' do
+      computer
+      build.enable
+      build.stop
+      fresh = build
+      expect(fresh.keep).to eq('on: Crimson Steel')
+      expect(fresh.status).to include(state: :on, enabled: true)
+      expect(fresh.keep).to be_nil
+    end
+
+    it 'leaves a hotspot the DM has switched off alone' do
+      computer
+      hotspot.enable
+      hotspot.disable
+      system.commands.clear
+      expect(hotspot.keep).to be_nil
+      expect(system.ran?(/sudo|connection add/)).to be(false)
+    end
+
+    it 'takes a hotspot started before there was a checkbox as enabled' do
+      computer
+      expect(hotspot.keep).to be_nil
+      hotspot.start
+      expect(hotspot.enabled?).to be(false)
+      expect(hotspot.keep).to be_nil
+      expect(hotspot.enabled?).to be(true)
+    end
+
+    it 'does not take a hotspot for running because NetworkManager still shows it' do
+      computer
+      hotspot.enable
+      @silent = true
+      expect(hotspot.status).to include(state: :off, enabled: true)
+    end
+
+    it 'starts it again when it has stopped by itself, and records what the system showed' do
+      computer
+      system.on(/\Ajournalctl -u /, "Dec 02 12:03:10 pc wpa_supplicant[9]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=COUNTRY_IE type=COUNTRY alpha2=US\n" \
+                                    "Dec 02 12:03:09 pc NetworkManager[8]: <info> device (wlp1s0): Activation: starting connection 'Venue Guest'\n" \
+                                    "Dec 02 12:03:09 pc NetworkManager[8]: <warn> regulatory: connection 'Venue Guest' asks for country US\n" \
+                                    "Dec 02 12:03:11 pc NetworkManager[8]: <info> dhcp4 (wlp1s0): option domain_name => 'venue.example'\n" \
+                                    "Dec 02 12:03:12 pc dnsmasq-dhcp[7]: DHCPACK(crimson0) 10.42.0.57 11:22:33:44:55:66 Bretts-Pixel\n")
+      system.on(/\Ajournalctl -k /, "Dec 02 12:03:08 pc kernel: wlp1s0: deauthenticating from aa:aa:aa:aa:aa:01 by local choice\n")
+      hotspot.enable
+      expect(hotspot.keep).to be_nil
+      @silent = true
+      @now += 15
+      expect(hotspot.keep).to eq('on again: Crimson Steel')
+      expect(hotspot.status).to include(state: :on)
+      expect(log).to include('start again: it had stopped by itself: ok', 'NetworkManager has crimson0 as "100 (connected)"', '$ iw reg get',
+                             'CTRL-EVENT-REGDOM-CHANGE init=COUNTRY_IE', 'deauthenticating from xx:xx:xx:xx:xx:xx',
+                             "regulatory: connection '(hidden)' asks", 'DHCPACK(crimson0) 10.42.0.57 xx:xx:xx:xx:xx:xx')
+      expect(log).not_to include('Activation: starting connection')
+      expect(log).not_to match(/Venue|venue\.example|Bretts-Pixel/)
+      expect(log.index('deauthenticating')).to be < log.index('REGDOM-CHANGE')
+    end
+
+    it 'waits a minute after a start that failed before trying again' do
+      computer
+      system.on(/\Anmcli -w 30 connection up id /, "Error: Connection activation failed: no luck.\n", false)
+      expect(hotspot.enable).to include(state: :off, enabled: true)
+      system.commands.clear
+      @now += 30
+      expect(hotspot.keep).to be_nil
+      expect(system.ran?(/connection add/)).to be(false)
+      @now += 31
+      expect(hotspot.keep).to eq('did not start: The hotspot did not start: Connection activation failed: no luck. ' \
+                                 'The steps are in device-logs/hotspot.log.')
+    end
+
+    it 'sets the region to "world" again when the channel turns listen-only under a running hotspot' do
+      computer(mhz: 5240)
+      system.on('iw phy phy0 info') { [iw_info(ch48: @world ? '' : ' (no IR)'), true] }
+      system.on("sudo -n #{HELPER} world") { @world = true; ['', true] }
+      hotspot.enable
+      expect(hotspot.keep).to be_nil
+      @world = false
+      expect(hotspot.keep).to eq('the region had changed back; set to "world" again')
+      expect(@world).to be(true)
+      expect(hotspot.status).to include(state: :on)
+      expect(log).to include('hold the region: ok', 'channel 48 is listen-only again (no IR)')
+    end
+  end
+
+  describe 'what it hears from the phones on it' do
+    it 'counts searches and requests that came over the hotspot, and only those' do
+      computer
+      hotspot.start
+      hotspot.heard(:searches, '10.42.0.57')
+      hotspot.heard(:requests, '10.42.0.57')
+      hotspot.heard(:requests, '10.42.0.88')
+      hotspot.heard(:requests, '192.168.1.50')
+      hotspot.heard(:requests, '127.0.0.1')
+      expect(hotspot.status[:heard]).to eq(searches: 1, requests: 2, last: @now)
+    end
+
+    it 'starts counting afresh with each start, and counts nothing while it is off' do
+      computer
+      hotspot.heard(:requests, '10.42.0.57')
+      hotspot.start
+      hotspot.heard(:requests, '10.42.0.57')
+      hotspot.start
+      expect(hotspot.status[:heard]).to eq(searches: 0, requests: 0, last: nil)
+    end
+  end
+
+  describe 'the record' do
+    it 'adds each attempt to the end, and drops the oldest when it grows too long' do
+      computer
+      stub_const('Hotspot::LOG_LIMIT', 6_000)
+      record = -> { File.read(File.join(dir, 'hotspot.log')) }
+      hotspot.start
+      first = record.call.length
+      hotspot.stop
+      expect(record.call.length).to be > first
+      expect(record.call.scan(/^=== /).length).to eq(2)
+      8.times { hotspot.start }
+      expect(record.call.length).to be <= 6_000
+      expect(record.call).to start_with('=== ')
+    end
+  end
+
   describe 'stopping' do
     it 'removes the hotspot and its interface, and only those' do
       computer
       hotspot.start
       system.commands.clear
-      expect(hotspot.stop).to eq(state: :off, error: nil, movable: false, nearby: [])
+      expect(hotspot.stop).to eq(state: :off, enabled: false, error: nil, movable: false, nearby: [])
       expect(system.commands).to include("nmcli connection down id #{Hotspot::CONNECTION}", "nmcli connection delete id #{Hotspot::CONNECTION}", "sudo -n #{HELPER} del")
       expect(system.commands.grep(/wlp1s0/)).to be_empty
       expect(system.exist?('/sys/class/net/crimson0')).to be(false)
@@ -424,7 +594,7 @@ RSpec.describe Hotspot do
 
     it 'is harmless when nothing is running' do
       computer
-      expect(hotspot.stop).to eq(state: :off, error: nil, movable: false, nearby: [])
+      expect(hotspot.stop).to eq(state: :off, enabled: false, error: nil, movable: false, nearby: [])
       expect(system.ran?(/sudo|connection d/)).to be(false)
     end
 

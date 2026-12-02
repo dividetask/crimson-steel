@@ -10,7 +10,7 @@ RSpec.describe 'Hotspot switch', type: :request do
 
   PLAYER_PHONE = { 'REMOTE_ADDR' => '192.168.1.50' }.freeze
 
-  let(:hotspot) { instance_double(Hotspot, status: { state: :off, error: nil, movable: false }, start: nil, stop: nil) }
+  let(:hotspot) { instance_double(Hotspot, status: { state: :off, enabled: false, error: nil, movable: false }, enable: nil, disable: nil, heard: nil) }
   before do
     header 'Host', 'localhost'
     allow(Hotspot).to receive(:instance).and_return(hotspot)
@@ -23,22 +23,30 @@ RSpec.describe 'Hotspot switch', type: :request do
     last_response.body
   end
 
-  it 'offers Start when the hotspot is off' do
-    body = status_page(state: :off, error: nil, movable: false)
-    expect(body).to include('<h2 id="hotspot">Hotspot</h2>', 'action="/hotspot/start"', 'Start hotspot')
-    expect(body).not_to include('name="move"', 'Stop hotspot')
+  it 'offers the checkbox, unchecked, when the hotspot is off' do
+    body = status_page(state: :off, enabled: false, error: nil, movable: false)
+    expect(body).to include('<h2 id="hotspot">Hotspot</h2>', 'action="/hotspot/enabled"', 'Hotspot enabled')
+    expect(body).to match(/<input type="checkbox" name="enabled" value="1"\s+onchange/)
+    expect(body).not_to include('name="move"', 'The server is starting it')
+  end
+
+  it 'says the server is on it when the hotspot is enabled but not up yet' do
+    body = status_page(state: :off, enabled: true, error: nil, movable: false)
+    expect(body).to match(/name="enabled" value="1" checked/)
+    expect(body).to include('The server is starting it.')
   end
 
   it 'shows why the last start failed, and the move when that can get around it' do
-    body = status_page(state: :off, error: 'Channel 52 is <not> allowed.', movable: true)
-    expect(body).to include('Channel 52 is &lt;not&gt; allowed.', 'name="move" value="1"', 'then start')
+    body = status_page(state: :off, enabled: true, error: 'Channel 52 is <not> allowed.', movable: true)
+    expect(body).to include('Channel 52 is &lt;not&gt; allowed.', 'The server tries again every minute.', 'name="move" value="1"', 'then start')
   end
 
-  it 'shows the network, its password and who is on it while it runs' do
-    body = status_page(state: :on, ssid: 'Crimson Steel', password: 'abcde-fghjk', address: '10.42.0.1', phones: 3)
-    expect(body).to include('Crimson Steel', 'abcde-fghjk', 'http://10.42.0.1:', 'action="/hotspot/stop"')
+  it 'shows the network, its password and what it hears from the phones while it runs' do
+    body = status_page(state: :on, enabled: true, ssid: 'Crimson Steel', password: 'abcde-fghjk', address: '10.42.0.1', phones: 3,
+                       heard: { searches: 4, requests: 120, last: Time.new(2026, 12, 2, 12, 41, 9) })
+    expect(body).to include('Crimson Steel', 'abcde-fghjk', 'http://10.42.0.1:', '4 searches, 120 requests (last 12:41:09)')
     expect(body).to match(%r{Phones on it</th><td>3</td>})
-    expect(body).not_to include('Start hotspot')
+    expect(body).to match(/name="enabled" value="1" checked/)
   end
 
   it 'tells the DM to run the setup once' do
@@ -62,26 +70,31 @@ RSpec.describe 'Hotspot switch', type: :request do
     expect(body).not_to include('action="/hotspot/start"')
   end
 
-  it 'starts and stops for the DM only' do
-    post '/hotspot/start'
-    expect(hotspot).to have_received(:start).with(move: false)
+  it 'enables and disables for the DM' do
+    post '/hotspot/enabled', enabled: '1'
+    expect(hotspot).to have_received(:enable).with(move: false)
     expect(last_response).to be_redirect
     expect(last_response.location).to end_with('/status#hotspot')
 
-    post '/hotspot/start', move: '1'
-    expect(hotspot).to have_received(:start).with(move: true)
+    post '/hotspot/enabled', enabled: '1', move: '1'
+    expect(hotspot).to have_received(:enable).with(move: true)
 
-    post '/hotspot/stop'
-    expect(hotspot).to have_received(:stop)
+    post '/hotspot/enabled', enabled: '0'
+    expect(hotspot).to have_received(:disable)
+  end
+
+  it 'counts every request for the card' do
+    get '/status', {}, PLAYER_PHONE
+    expect(hotspot).to have_received(:heard).with(:requests, '192.168.1.50')
   end
 
   it 'refuses a player, and shows a player no switch' do
-    post '/hotspot/start', {}, PLAYER_PHONE
+    post '/hotspot/enabled', { enabled: '1' }, PLAYER_PHONE
     expect(last_response.status).to eq(403)
-    post '/hotspot/stop', {}, PLAYER_PHONE
+    post '/hotspot/enabled', { enabled: '0' }, PLAYER_PHONE
     expect(last_response.status).to eq(403)
-    expect(hotspot).not_to have_received(:start)
-    expect(hotspot).not_to have_received(:stop)
+    expect(hotspot).not_to have_received(:enable)
+    expect(hotspot).not_to have_received(:disable)
 
     get '/status', {}, PLAYER_PHONE
     expect(last_response.body).not_to include('hotspot')

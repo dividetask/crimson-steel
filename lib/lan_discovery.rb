@@ -28,9 +28,9 @@ module LanDiscovery
   end
 
   # Start answering probes on UDP PORT. +name+ may be a Proc so the reply
-  # carries the current campaign name. Returns the Thread (nil if the port
-  # could not be bound).
-  def start(http_port:, name: nil, port: PORT, logger: $stderr)
+  # carries the current campaign name. +on_probe+ is told the address of each
+  # phone answered. Returns the Thread (nil if the port could not be bound).
+  def start(http_port:, name: nil, port: PORT, logger: $stderr, on_probe: nil)
     socket = UDPSocket.new
     socket.setsockopt(Socket::SOL_SOCKET, Socket::SO_REUSEADDR, true)
     socket.bind('0.0.0.0', port)
@@ -45,6 +45,7 @@ module LanDiscovery
           socket.send(reply, 0, from[3], from[1])
           # One line per probe, so the DM can see whether a phone's search arrives.
           logger&.puts("[discovery] probe from #{from[3]} — told it to use port #{http_port}")
+          (on_probe.call(from[3]) rescue nil) if on_probe
         end
       rescue IOError, SystemCallError => e
         logger&.puts("[discovery] stopped: #{e.message}")

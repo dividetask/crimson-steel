@@ -91,5 +91,8 @@ if Sinatra::Application.run?
   DataMigrations.run!
   # Still waiting for the build automation's APK? Say so in the console.
   (w = AppRelease.pending_warning) && warn("\n#{w}\n\n")
-  LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name })
+  LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name },
+                     on_probe: ->(ip) { Hotspot.instance.heard(:searches, ip) })
+  # Starts the hotspot when the DM has it enabled, and keeps it up (lib/hotspot.rb).
+  Hotspot.keeper!
 end

@@ -25,22 +25,35 @@ The helper carries a version number. When the server needs a newer helper than t
 
 ## The switch
 
-On the DM's **Status** page ([menu_layout.md](menu_layout.md)), under **Hotspot**. Players never see it, and the routes behind it (`POST /hotspot/start`, `POST /hotspot/stop`) answer the DM only.
+On the DM's **Status** page ([menu_layout.md](menu_layout.md)), under **Hotspot**: a checkbox, **Hotspot enabled**. Players never see it, and the route behind it (`POST /hotspot/enabled`) answers the DM only.
+
+Checking it starts the hotspot; unchecking it stops it. The choice is remembered in `data/hotspot_state.json`, so while the box is checked the server starts the hotspot by itself every time it starts, and starts it again if it stops (see *The keeper*).
 
 | The card shows | When |
 |---|---|
 | *Not available on this computer* | There is no NetworkManager. |
 | The setup command | The setup has not been run, or the helper it installed is older than the server needs. |
-| **Start hotspot** | Ready. Above it, why the last start failed, if it did. |
-| The network name, its password, the server's address on it, how many phones are on it, and **Stop hotspot** | Hosting. |
+| The checkbox alone | Not enabled. |
+| The checkbox, checked, with the network name, its password, the server's address on it, how many phones are on it, and what the server has heard from them | Hosting. |
+| The checkbox, checked, with why the last start failed and *The server tries again every minute* | Enabled, but not hosting. |
 
 Starting takes a few seconds; the page waits for it.
+
+**Heard from them** counts the app searches and the requests that reached the server over the hotspot since it started, with the time of the last one. Phones on the hotspot whose app still cannot find the server show up here as phones with no searches or no requests.
 
 The network's name and password are defaults, kept in [hotspot.example.json](hotspot.example.json): `Crimson Steel` and `roll-for-initiative`. That file is tracked, so every branch and every copy of the server uses the same ones, and a phone that joined once rejoins by itself wherever the hotspot is started.
 
 To use others, the DM creates `data/hotspot.json` with an `ssid` (1 to 32 characters), a `password` (8 to 63), or both; what it leaves out stays at the default. The server never writes either file, so the password changes only when the DM changes it. A value that cannot be used is refused with a message, not replaced.
 
-The hotspot stays up when the server restarts. It ends when the DM stops it, or when the computer restarts.
+## The keeper
+
+While the server runs it looks at the hotspot every 15 seconds:
+
+- **Enabled but not hosting:** it starts the hotspot. This is how the hotspot comes up when the server starts. After a start that failed it waits a minute before the next try.
+- **Hosting:** it checks the channel. NetworkManager can go on showing the hotspot as connected after the kernel has stopped it, so the card itself is asked (`iw`) whether it is still hosting; the Status page uses the same check.
+- **The region changed back:** when the computer's own Wi-Fi reconnects, its access point's country takes over again and the hotspot's channel turns listen-only; the kernel then stops the hotspot about a minute later. Seen in time, the keeper sets the region to "world" again and the hotspot stays up (see *When the channel is not allowed*).
+
+The hotspot is not tied to the server process: it stays up while the server restarts. It ends when the DM unchecks the box, or when the computer restarts (and then comes back with the server, if still enabled).
 
 ## How it works
 
@@ -52,6 +65,8 @@ Starting, in `lib/hotspot.rb`:
 4. Has NetworkManager run a WPA2 hotspot on `crimson0` with a shared connection (the profile `Crimson Steel hotspot`): NetworkManager hands out addresses and passes the phones' traffic on to the computer's own connection.
 
 Stopping takes down and deletes that profile and removes `crimson0`. The computer's own Wi-Fi connection is not touched by either.
+
+The hotspot counts as running only when NetworkManager shows the profile connected **and** the card reports the interface as hosting on a channel.
 
 Requests from the hotspot's phones come from its own address range, so they are players like any other device ([device_assignment.md](device_assignment.md)).
 
@@ -70,7 +85,7 @@ Under the buttons the card names the other networks in range that are on channel
 
 The card says why in one sentence.
 
-For more, the server can keep a record: started with `CRIMSON_STEEL_HOTSPOT_LOG=1 ruby app.rb`, it writes what each start and stop ran, and what each command answered, to `device-logs/hotspot.log`. The password, MAC addresses and other networks' names are left out of it. The record is off otherwise.
+Every start, stop and rescue by the keeper is also added to the end of `device-logs/hotspot.log`: what it ran and what each command answered. When the hotspot is found stopped, or fails to start, the entry includes what the system logged about the Wi-Fi in the minutes before (region changes, the computer's own connection coming and going, the hotspot's interface). The password, MAC addresses, other networks' names and phones' names are left out. The file is cut back to its newer half when it grows past 400 KB.
 
 | The card says | Meaning |
 |---|---|
@@ -79,4 +94,4 @@ For more, the server can keep a record: started with `CRIMSON_STEEL_HOTSPOT_LOG=
 | …can host a hotspot only instead of its Wi-Fi connection | The card cannot do both at once. A second Wi-Fi adapter that is on no network would be used instead. |
 | This computer's Wi-Fi is on channel … where its card may not host | See above. |
 | No access point of this network is on a channel the card may host on | The move found the network only on channels the card may not host on; it names them. |
-| The hotspot did not start: … | NetworkManager's own reason; the record, when it is on, has the steps. |
+| The hotspot did not start: … | NetworkManager's own reason; the record has the steps. |
