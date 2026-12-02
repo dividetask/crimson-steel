@@ -1,53 +1,50 @@
-# Spells Review — Notes and Reference (v7)
+# Spells Review — Notes and Reference (v8)
 
-Branch `claude/wizardly-ride-tbxz4c` (crimson-steel), catalog as of **v0.120 b**.
-Files: `spells_approved.yaml` (56) · `spells_not_approved.yaml` (Mage Hand first, then 10 more drafts, Detect Magic, and 30 catalog spells).
+Branches `claude/wizardly-ride-tbxz4c` (catalog v0.123) and `claude/wizardly-allen-y2tj56`.
+Files: `spells_approved.yaml` (56) · `spells_not_approved.yaml` (68 entries: Part A duplicate drafts side by side, Part B alternate wording of approved spells side by side, Part C allen-only trickster drafts, Part D ride drafts and unapproved catalog spells).
 
 ---
 
-## 1. Decisions needed
+## 1. Questions
 
-1. **Saves against area spells** (proposal):
-   - **Dart and Bolt** (single target): an opposed save. Its successes are subtracted from yours.
-   - **Burst:** the creature you target makes an opposed save, but takes at least half damage, as though it had saved against the area. Creatures in the surrounding squares save to halve the damage.
-   - **Tiers 3–5:** every creature saves to halve the damage and avoid the spell's conditions.
+### A. Two versions of the same spell (Part A of the not-approved file)
 
-   Approve? I'd write it into the Elemental Ladder.
-2. **Sacred Flame tier 1** (Sacred Bolt) needs its own effect. Options:
-   - **A.** A target hit is outlined in light, so it can't hide or be invisible until its next turn.
-   - **B.** A target hit is dazzled until the end of its next turn.
-   - **C.** One ally next to the target heals minor damage equal to your net successes.
-   - **D.** An undead or demon hit can't take reactions until its next turn.
-3. **Visibility ladder** (needed by Blizzard). Pathfinder uses concealment (Obscuring Mist: 20% miss within 5 feet, total concealment beyond) and Fog Cloud. A proposal:
-   - **Lightly Obscured:** a −2 Circumstance penalty to sight-based Perception, and to attacks against creatures inside.
-   - **Heavily Obscured:** creatures more than 5 feet away can't be seen (as Darkness for sight); attacks against them take a −4 Circumstance penalty.
-   - **Opaque:** nothing can be seen through it at all, even adjacent.
+1. **Mage Hand.** Version A (ride): Mage Hand with Strength 2/6/10/16/24/32, growing range, free control from tier 2. Version B (allen): Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis. Which one? Also: no Strength value exists in any branch or in `crimson-steel-rules`; confirm the A values if A wins. For the Arcane Trickster, should Mage Hand Legerdemain grant Sleight of Hand and thieves' tools at range plus extra Strength, instead of just an invisible hand?
+2. **Hideous Laughter.** A (ride, from your tier notes): Giggle, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter, Mad Laughter. B (allen): Giggles, Hideous Laughter, Uncontrollable Laughter, Hysterical Laughter, Mass Hysteria, Endless Laughter. Which? Allen's Tier 0 is a prerequisite for Hideous Laughter under Arcane Study.
+3. **Silent Portal.** A (ride): Tier 0 only, waiting for ideas. B (allen): a full series (Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Silent Company, Soundless Hall). Take B, or keep A and use the ideas in decision 7?
 
-   Names and numbers?
-4. **Frozen ladder:** I used **Hampered** for "partly iced" and added **Frozen**: encased, can't move or act except to break free with Athletics as a Main Action, which leaves it Hampered. Deep Freeze: fail = Hampered, fumble = Frozen. Approve, or do you want a separate word for the partly iced step?
-5. **Riders for the attribute spells** (to match Might's "hit as one or two sizes larger"):
-   - **Grace (Dexterity):** +10 / +20 feet of speed and ignore difficult terrain; or move through enemies' spaces.
-   - **Vigor (Constitution):** temporary hit points equal to the bonus; or bleeding doesn't worsen.
-   - **Wit (Intelligence):** recall any one fact a scholar of your Tier would know; or +1 die on Knowledge checks.
-   - **Insight (Wisdom):** you can't be surprised, and you sense lies (a Sense Motive check with no action).
-   - **Presence (Charisma):** allies within Close range gain a +1 / +2 Morale bonus to saves against fear and charm.
-6. **Silent Portal** ideas for tiers 1–5:
-   - silence a whole building's doors;
-   - doors and windows lock as well as close silently;
-   - the portal shows the door as a wall to those you choose;
-   - one-way passage;
-   - a portal only you can open, permanent at tier 5.
+### B. Two wordings of the same approved spell (Part B)
 
-   Keep tier 0 only for now as you said; pick any to develop?
-7. **Mage Hand:**
-   - **No strength value was found on any branch**, nor in `crimson-steel-rules`; every copy has the same "propel the object 15 feet" text.
-   - **The draft proposes** Strength 2 / 6 / 10 / 16 / 24 / 32, and range Close, Medium, Medium, Long, Long, Long.
-   - **Free control from tier 2:** you move it without an action.
-   - **Arcane trickster:** the rules repo's talent "Mage Hand Legermain" reads: *"When you cast Mage Hand the hand can be invisible. Use it to stow or retrieve an item from a container worn or carried by another creature, or to use thieves' tools to pick locks and disarm traps at range."* The draft hand is invisible by default. Should the trickster instead get Sleight of Hand and thieves' tools at range, plus a higher Strength?
-8. **Casting-skill limit:** should the Casting Skills list go, so any skill can cast a spell? I added **perception** (for Search) beside **appraisal**; more single-spell skills will follow.
-9. **Search tier 3:** I read "a room up to 80 square feet" as **80 feet square** (an 80 ft × 80 ft room), since 80 square feet would be smaller than tier 2's 10-foot cube. Correct?
-10. **Lightning** departs from the ladder at tiers 3–4: the storm cloud rolls each turn, with a save to halve and avoid deafened. Keep it?
-11. **Harvest** uses concentration from tier 1 (it repeats each turn). OK?
+4. For **Spiritual Shield, Spiritual Weapon, Silence, Divine Favor, Healing Word, Ward, Heal, Command, Sacred Flame, Fire**: allen rewrote the text after your notes in that thread (free light/heavy blocks, Combat Save, shorter descriptions). Approve the allen wording, keep the ride wording, or mix? Allen's tree predates some ride changes (Providence, Quarter/Half Mod, Hampered/Held), so any allen text taken needs those applied.
+5. **Light Block / Heavy Block.** You wrote "weak block" for the minimum-dice block. Allen used Light Block and Heavy Block to match Light Attack and Heavy Attack. Confirm?
+
+### C. Rules awaiting your answer
+
+6. **Sacred Bolt (Sacred Flame tier 1)** needs an effect of its own: A) outlined in light, can't hide or be invisible until its next turn; B) dazzled until the end of its next turn; C) an adjacent ally heals minor damage equal to your net successes; D) an undead or demon hit can't take reactions until its next turn.
+7. **Silent Portal ideas** (if not taking allen's series): silence a whole building's doors; doors and windows lock as well as close silently; the portal shows the door as a wall to those you choose; one-way passage; a portal only you can open, permanent at tier 5.
+8. **Visibility ladder** (Blizzard): Lightly Obscured (−2 Circumstance to sight-based Perception and attacks against creatures inside), Heavily Obscured (nothing seen beyond 5 feet; −4 on attacks), Opaque (nothing seen at all). Names and numbers?
+9. **Frozen ladder:** Hampered = partly iced; Frozen = encased, escape with Athletics as a Main Action → Hampered; Deep Freeze: fail = Hampered, fumble = Frozen. Keep, or another word for the partly iced step?
+10. **Attribute-spell riders** (to match Might): Grace (+10/+20 ft speed and ignore difficult terrain, or move through enemy spaces), Vigor (temporary hit points, or bleeding doesn't worsen), Wit (recall a fact a scholar of the Tier would know, or +1 die on Knowledge), Insight (can't be surprised; sense lies), Presence (allies in Close range gain +1/+2 Morale to saves vs fear and charm). Which?
+11. **Casting-skill limit:** drop the Casting Skills list so any skill can cast a spell? (`appraisal` and `perception` already added.)
+12. **Search tier 3:** an 80 ft × 80 ft room (assumed) or 80 square feet?
+13. **Lightning** departs from the ladder at tiers 3–4 (storm cloud rolls each turn; save to halve and avoid deafened). Keep?
+14. **Harvest** uses concentration from tier 1. OK?
+15. **Tier 0 and nudges.** Your old notes say no Tier 0 spell grants a nudge; the draft Bless gives +1 minor Providence at tier 0. Is the old rule still in force?
+
+### D. Rules from the other thread that need your confirmation
+
+16. **Arcane Study costs.** You wrote "Tier 0 = 1 AP, Tier 1 = 2, Tier 3 = 4". The other thread read it as 1, 2, 4, 8, 16, 32 by tier (so Tier 2 = 4, Tier 3 = 8). Right?
+17. **Lysander's AP:** Intelligence ÷ 4 uses *effective* Intelligence (13 AP, keeps all spells) or *base* Intelligence (12 AP, drops one Tier 0 spell)?
+18. **Illusion subschool name.** You said glamour (a false appearance on the viewer's mind) sounds like Enchantment. The other thread kept `resonance (illusion)`. Keep it, or rename?
+19. **Grease and Obscuring Mist** exist only at Tier 1, so Arcane Study's "learn lower versions first" can't apply. Draft Tier 0 versions? (Hold Person, Blur and Blindspot have the same gap below Tier 2.)
+20. **Heal lists the Healing domain**, so a Cleric without it can't pick it under the new rule. Drop the domain from Heal, or leave Heal domain-only?
+21. **Naming rule** (`spells_conventions.md`): allow named tiers and the `tier_words.yaml` list, in place of only tier adjectives? (Allen's proposal.)
+22. **Trickster pool suggestions** in Part C (Latchwork, Distract, Dazzle, Clatter): bring any of them? Also from ride: the Charm, Disguise and Confusion series fit the trickster. And the old one-Tier spells in the pool (Friends, Charm Person, Suggestion, Cause Fear, Doom, Beguiling Gift, Hold Person): keep until they become series, or remove?
+23. **Old principles** (from your earlier project; none are in `docs/common/` yet) — which still hold? Do not worldbuild; every spell is unique and solves a problem; rank never scales a cost; no Tier 0 Bonus Action; a Tier 0 spell that turns spent dice into another roll's dice does it 1 in 3; a damage rider lasts 1 round, a condition-only spell lasts rank turns; invocation and evocation are never listed on a spell.
+
+### Settled
+
+- **Saves against the Elemental Ladder** (now in `abilities_design.md`): Combat Save for tiers 0–1 and the Burst's target (at least half damage); Dexterity saves for half for everyone within 5 feet and for tiers 3–5.
 
 ## 2. Answers
 
@@ -74,11 +71,11 @@ Files: `spells_approved.yaml` (56) · `spells_not_approved.yaml` (Mage Hand firs
 - **Bug fixed:** casting a spell now uses its tier's own area when placing a zone on the map. Before, it only read the base entry's area.
 - **Logged in `open_items.md`:** Large Recluse Spider, the Advanced and Dire templates, Ghoul and Remnant.
 
-## 4. Drafts (top of `spells_not_approved.yaml`)
+## 4. Drafts in `spells_not_approved.yaml` Part D (Mage Hand and Hideous Laughter now sit in Part A)
 
 | Draft | Notes |
 |---|---|
-| Mage Hand | Strength 2–32 and growing range; free control from tier 2 (decision 7). |
+| Mage Hand | Strength 2–32 and growing range; free control from tier 2 (question 1). |
 | Grease | Circumstance penalties; −2 to combat checks in or coated by grease; a coated item is easier to disarm or steal and needs a Dexterity check each round to keep hold of. Tiers: Petty, Grease, Slick, Greater, Spreading, Burning. |
 | Blindspot | Faint (invisible while still) up to Legendary (every ally, rank hours, hidden from lower-tier detection). |
 | Spark Shower | Spark Shower, Shooting Stars, Starburst, Falling Stars, Starfall, Meteor Swarm: dazzled, then blinded. |

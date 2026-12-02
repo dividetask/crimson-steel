@@ -1,22 +1,15 @@
-# Crimson Steel — NOT YET APPROVED spells (branch claude/wizardly-ride-tbxz4c, v0.120 b).
-# Part 1: proposed series (drafts, not in the catalog), Mage Hand first.
-# Part 2: Detect Magic as changed by claude/gallant-heisenberg-w7id8c.
-# Part 3: catalog spells not yet approved.
-# Catalog spells replaced by a draft in part 1 (left out of part 3):
-#   Mage Hand -> Mage Hand (draft)
-#   Grease -> Grease (draft)
-#   Blindspot -> Blindspot (draft)
-#   Spark Shower -> Spark Shower (draft)
-#   Hideous Laughter -> Hideous Laughter (draft)
-#   Sunder Enchantment -> Unravel (draft)
-#   Condense Essence -> Distill (draft)
-#   Reap Essence -> Reap (draft)
+# Crimson Steel — NOT YET APPROVED spells. Generated 2026-12-02 from claude/wizardly-ride-tbxz4c (v0.123) and claude/wizardly-allen-y2tj56.
+# Part A: the same spell drafted on both branches — Version A (wizardly-ride) beside Version B (wizardly-allen). Pick one per spell.
+# Part B: allen's wording of spells that wizardly-ride already approved, beside the approved wording. Approve one wording per spell.
+# Part C: trickster pool drafts that exist only on allen.
+# Part D: drafts and unapproved catalog spells from wizardly-ride.
 
-# ---------------------------------------------------------------------------
-# PROPOSED SERIES (drafts, not in the catalog yet)
-# ---------------------------------------------------------------------------
+# ======================================================================
+# PART A — DUPLICATE DRAFTS (A = wizardly-ride, B = wizardly-allen)
+# ======================================================================
 
-Mage Hand:
+# --- Mage Hand: VERSION A (wizardly-ride) ---
+Mage Hand (A, ride):
   type: spell
   status: draft # strength values proposed; see notes (no strength value found on any branch)
   tier: [0, 1, 2, 3, 4, 5]
@@ -33,6 +26,813 @@ Mage Hand:
     - { range: Long, description: "An invisible hand with Strength 24 lifts and moves one object or creature within range up to 30 feet each turn, without an action; a creature resists with a grapple check." }
     - { range: Long, description: "An invisible hand with Strength 32 lifts and moves one object or creature within range up to 60 feet each turn, without an action; a creature resists with a grapple check." }
   description: "Move an object from a distance with an unseen hand."
+
+# --- Mage Hand: VERSION B (wizardly-allen) ---
+Mage Hand (B, allen):
+  # Drafted for review (Arcane Trickster Arcane Study). Mage Hand Legerdemain
+  # (talents.yaml) improves every Tier.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
+  school: transmutation
+  range: Close
+  target: object
+  duration: rank turns
+  channel:
+    mode: maintain
+  variant_overrides:
+    - { description: "You point your finger at an object of up to 10 lb and can lift it and move it at will from a distance. As a move action, you can propel the object as far as 15 feet in any direction, though the spell ends if the distance between you and the object ever exceeds the spell's range." }
+    - { range: Medium, description: "As Mage Hand, for an object of up to 25 lb, and the hand can do fine work: open an unlocked container, pour a vial, turn a key." }
+    - { range: Medium, description: "As Deft Hand, for an object of up to 100 lb. As a Main Action the hand can shove a creature 5 feet or knock an item from its grip; the creature makes a Strength save to resist." }
+    - { range: Long, target: "1", save: [{ attribute: str, fail: "0", success: "0" }], description: "Move an object of up to 500 lb, or a creature that fails a Strength save, up to 30 feet as a move action." }
+    - { range: Long, target: rank, save: [{ attribute: str, fail: "0", success: "0" }], description: "Move up to rank objects or creatures (2,000 lb in total) up to 30 feet as a move action. A creature makes a Strength save to resist." }
+    - { range: Long, target: rank, save: [{ attribute: str, fail: "0", success: "0" }], description: "Move up to rank objects or creatures (8,000 lb in total) up to 60 feet as a move action, and hold a creature that fails a Strength save in place." }
+  description: "An invisible force that lifts and moves things at a distance."
+
+# --- Hideous Laughter: VERSION A (wizardly-ride) ---
+Hideous Laughter (A, ride):
+  type: spell
+  status: draft # tiers 0-5 from your spec
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Giggle, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter, Mad Laughter]
+  school: enchantment
+  range: Medium
+  target: "1"
+  properties: [language_dependent]
+  save: [{ attribute: wis, fail: laughing_fit, success: "0" }]
+  duration: rank turns
+  description_end: "A laughing creature cannot act or take reactions; at the start of each of its turns it may spend a Full Turn to save again and end it."
+  variant_overrides:
+    - { duration: 1 turn, description_end: null, description: "One creature within range makes a save or laughs through its next turn: it loses that turn, but does not fall prone and keeps its reactions." }
+    - { description: "One creature within range makes a save or falls into a laughing fit." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or falls into a laughing fit." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "As Uproar, and each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
+    - { target: all, damage_type: emotional, damage_mod: half, description: "As Cruel Laughter, against every enemy within range, and a creature must succeed on two saves in a row to end its laughing fit." }
+
+# --- Hideous Laughter: VERSION B (wizardly-allen) ---
+Hideous Laughter (B, allen):
+  # Drafted for review (Arcane Trickster Arcane Study); Tier 1 is the original spell.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Giggles, Hideous Laughter, Uncontrollable Laughter, Hysterical Laughter, Mass Hysteria, Endless Laughter]
+  school: enchantment
+  range: Medium
+  target: "1"
+  save:
+    - attribute: wis
+      fail: laughing_fit
+      success: "0"
+  target_escape_save:
+    action: full turn
+    attribute: wis
+  duration: "rank turns"
+  variant_overrides:
+    - { range: Close, save: [{ attribute: wis, fail: "0", success: "0" }], target_escape_save: null, duration: "1 turn", description: "Target creature makes a Wisdom save or is overcome by giggles: it cannot take reactions until the start of its next turn." }
+    - { description: "Target creature falls prone in gales of laughter on a failed Wisdom save and is unable to act on their next turn." }
+    - { target: rank, description: "Up to rank creatures within range each make a Wisdom save or fall prone in gales of laughter, unable to act on their next turn." }
+    - { target: rank, description: "Up to rank creatures within range each make a Wisdom save or fall prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn, ending the effect on a success." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every enemy in a 20-foot radius makes a Wisdom save or falls prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn, ending the effect on a success." }
+    - { range: Long, target: all, description: "Every enemy within range makes a Wisdom save or falls prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn; a fumbled save leaves it laughing until the spell is dispelled." }
+  description: "Laughter that leaves its targets helpless."
+
+# --- Silent Portal: VERSION A (wizardly-ride) ---
+Silent Portal (A, ride):
+  type: spell
+  tier: 0
+  school: resonance
+  range: Close
+  target: object
+  duration: "rank turns"
+  description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame."
+
+# --- Silent Portal: VERSION B (wizardly-allen) ---
+Silent Portal (B, allen):
+  # Drafted for review (Arcane Trickster Arcane Study).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Silent Company, Soundless Hall]
+  school: resonance
+  range: Close
+  duration: "rank turns"
+  variant_overrides:
+    - { target: object, description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame." }
+    - { target: "1", duration: "rank minutes", description: "The touched creature's movement makes no sound, and it gains a +1 Circumstance bonus to Stealth checks to move quietly." }
+    - { target: null, area: { shape: square, size: 4 }, duration: "rank minutes", description: "Doors, windows, locks and the floor in a 20-foot square make no sound when opened, picked or walked on. Creatures inside gain a +2 Circumstance bonus to Stealth checks to move quietly." }
+    - { range: Medium, target: null, area: { shape: square, size: 8 }, duration: "rank minutes", description: "No sound made inside a 40-foot cube can be heard outside it. Sound from outside is heard normally." }
+    - { range: Medium, target: rank, duration: "rank minutes", description: "Up to rank creatures make no sound moving, and their gear makes none either. Each gains a +4 Circumstance bonus to Stealth checks to move quietly." }
+    - { range: Long, target: null, area: { shape: square, size: 16 }, duration: "rank hours", description: "Inside an 80-foot cube, sound is heard only by the creatures you choose. Nothing inside can be heard from outside." }
+  description: "Keep a break-in quiet: silent doors, then silent steps, rooms and companies."
+
+# ======================================================================
+# PART B — ALTERNATE WORDING OF APPROVED SPELLS (ride = approved here, allen = proposed)
+# ======================================================================
+
+# --- Spiritual Shield: approved wording (wizardly-ride) ---
+Spiritual Shield (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: convergence
+  activation_time: bonus
+  range: Self
+  target: "1"
+  duration: rank minutes
+  skills: [invocation]
+  # A caster-controlled block over the target: no Reservoir, nothing charged
+  # at cast. Free blocks (Tier 2+) are DM-adjudicated.
+  defends:
+    block_dice: combat_pool
+  shield_bonus: 0
+  variant_overrides:
+    - description: "Conjure an incorporeal floating +0 shield beside yourself. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you."
+    - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you." }
+    - { range: Medium, shield_bonus: 2, description: "Conjure an incorporeal floating +2 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with 2 dice. You may add Combat Pool dice to a free block." }
+    - { range: Medium, shield_bonus: 3, description: "Conjure an incorporeal floating +3 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Medium, target: all, shield_bonus: 4, description: "Conjure an incorporeal floating +4 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them: spend Combat Pool dice as a reaction to interpose one and block an attack made against its ally as though it were made against you. Once per round each shield blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
+    - { range: Long, target: all, shield_bonus: 5, description: "Conjure an incorporeal floating +5 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them. Every attack made against a shielded ally is blocked for free with your maximum dice, as though it were made against you. You may add Combat Pool dice to a free block." }
+  description: "Conjure an incorporeal floating shield that you control to block attacks against its bearer."
+
+# --- Spiritual Shield: proposed wording (wizardly-allen) ---
+Spiritual Shield (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: convergence
+  range: Self
+  target: "1"
+  duration: rank minutes
+  skills: [invocation]
+  # A caster-controlled block over the target: no Reservoir, nothing charged
+  # at cast. "Direct control" means blocking spends the caster's dice.
+  defends:
+    block_dice: combat_pool
+  shield_bonus: 0
+  variant_overrides:
+    - { description: "Conjure an incorporeal floating +0 shield beside yourself under your direct control." }
+    - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside an ally under your direct control." }
+    - { range: Medium, shield_bonus: 2, free_blocks: { per_round: 1, kind: light }, description: "Conjure an incorporeal floating +2 shield beside an ally under your direct control. Once per round it can make a light block that you can supplement." }
+    - { range: Medium, shield_bonus: 3, free_blocks: { per_round: 1, kind: heavy }, description: "Conjure an incorporeal floating +3 shield beside an ally under your direct control. Once per round it can make a heavy block that you can supplement." }
+    - { range: Medium, target: rank, shield_bonus: 4, free_blocks: { per_round: 1, kind: heavy }, description: "Conjure an incorporeal floating +4 shield beside each of up to rank allies under your direct control. Once per round each can make a heavy block that you can supplement." }
+    - { range: Long, target: rank, shield_bonus: 5, free_blocks: { per_round: all, kind: heavy }, description: "Conjure an incorporeal floating +5 shield beside each of up to rank allies under your direct control. Each makes a heavy block against every attack on its ally, which you can supplement." }
+  description: "Conjure an incorporeal floating shield under your direct control that blocks attacks against its bearer."
+
+# --- Spiritual Weapon: approved wording (wizardly-ride) ---
+Spiritual Weapon (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: convergence
+  domains: [War]
+  range: Medium
+  target: "1"
+  duration: "rank turns"
+  skills: [invocation]
+  channel:
+    mode: auto
+    attack_roll: true
+    retarget: true
+    description: "As a Main Action, concentrate on the weapon to attack a target within range, spending 4 Combat Pool dice up to the casting skill's Dice Cap."
+  variant_overrides:
+    - { description: "Conjures a floating +0 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+    - { description: "Conjures a floating +1 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+    - { description: "Conjures a floating +2 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes one free attack with the minimum dice (4). It may change targets as a Move Action." }
+    - { description: "Conjures a floating +3 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the minimum dice (4). It may change targets as a Move Action." }
+    - { description: "Conjures a floating +4 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the caster's maximum dice. It may change targets as a Move Action." }
+    - { target: "rank", description: "Conjures a floating +5 one-handed weapon of force for each enemy within range, up to rank weapons. Casting it costs 4 dice. Each round every weapon makes two free attacks against its enemy with the caster's maximum dice; the caster may also spend a Main Action to concentrate, making a single attack roll of 4 dice up to the casting skill's Dice Cap that every weapon uses against its enemy. Weapons may change targets as a Move Action. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
+  description: "Conjures a floating +N one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. The weapon takes the form of the weapon you are holding or one favored by your deity. If it goes beyond the spell's range or out of the caster's sight, it returns to the caster and hovers."
+
+# --- Spiritual Weapon: proposed wording (wizardly-allen) ---
+Spiritual Weapon (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: convergence
+  domains: [War]
+  range: Medium
+  target: "1"
+  duration: "rank turns"
+  skills: [invocation]
+  channel:
+    mode: auto
+    attack_roll: true
+    retarget: true
+    description: "As a Main Action, concentrate on the weapon to attack a target within range, spending 4 Combat Pool dice up to the casting skill's Dice Cap."
+  variant_overrides:
+    - { description: "Conjure a floating +0 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength." }
+    - { description: "Conjure a floating +1 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength." }
+    - { free_attacks: { per_round: 1, kind: light }, description: "Conjure a floating +2 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength. Once per round it can make a light attack that you can supplement, and it changes targets as a Move Action." }
+    - { free_attacks: { per_round: 2, kind: light }, description: "Conjure a floating +3 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength. Twice per round it can make a light attack that you can supplement, and it changes targets as a Move Action." }
+    - { free_attacks: { per_round: 2, kind: heavy }, description: "Conjure a floating +4 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength. Twice per round it can make a heavy attack that you can supplement, and it changes targets as a Move Action." }
+    - { target: "rank", free_attacks: { per_round: 2, kind: heavy }, description: "Conjure a floating +5 one-handed weapon of force under your direct control for each of up to rank enemies. Twice per round each can make a heavy attack on its enemy that you can supplement; an attack you channel is made by every weapon. Weapons change targets as a Move Action." }
+  description: "Conjure a floating weapon of force under your direct control."
+
+# --- Silence: approved wording (wizardly-ride) ---
+Silence (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: resonance
+  items: [orb]
+  domains: [War]
+  range: Medium
+  target: "1"
+  area:
+    shape: circle
+    size: 4
+    anchor: target
+    on_enter:
+      - attribute: none
+        fail: silenced
+  save:
+    - attribute: wis
+      fail: silenced
+      success: "0"
+  duration: "rank minutes"
+  skills: [perform_]
+  variant_overrides:
+    - range: Close
+      area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      concentration: true
+      description: "Complete silence fills a 5-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You must concentrate to keep it."
+    - range: Close
+      area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      description: "Complete silence fills a 10-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 20-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+    - range: Long
+      area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "Complete silence fills a 30-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No spell can be cast inside it."
+    - range: Long
+      area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it."
+    - range: Long
+      area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it. You choose which creatures inside are affected."
+  description: "Complete silence fills an area centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+
+# --- Silence: proposed wording (wizardly-allen) ---
+Silence (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: resonance
+  items: [orb]
+  domains: [War]
+  range: Medium
+  target: "1"
+  area:
+    shape: circle
+    size: 4
+    anchor: target
+    on_enter:
+      - attribute: none
+        fail: silenced
+  save:
+    - attribute: wis
+      fail: silenced
+      success: "0"
+  duration: "rank minutes"
+  skills: [perform_]
+  variant_overrides:
+    - range: Close
+      area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      concentration: true
+      description: "No sound is made in or passes through a 5-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
+    - range: Close
+      area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank turns"
+      description: "No sound is made in or passes through a 10-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "No sound is made in or passes through a 20-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
+    - range: Long
+      area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank minutes"
+      description: "No sound is made in or passes through a 30-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, and no spell can be cast inside."
+    - range: Long
+      area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "No sound is made in or passes through a 40-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, and no magic works inside."
+    - range: Long
+      area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      duration: "rank hours"
+      description: "No sound is made in or passes through a 60-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, no magic works inside, and you choose who inside is affected."
+  description: "Silence an area around a creature or point; spells requiring verbal components cannot be cast inside."
+
+# --- Divine Favor: approved wording (wizardly-ride) ---
+Divine Favor (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  domains: [War]
+  activation_time: bonus
+  range: Self
+  target: object
+  # The wielder's weapons become +N Radiant weapons, N = the spell's Tier or
+  # the weapon's own bonus, whichever is higher: Combat reads the wielder's
+  # `radiant_weapon` modifier at attack time (it supersedes the weapon's own
+  # enchantment).
+  duration: "rank turns"
+  modifiers:
+    - { target: radiant_weapon, type: Guidance, add: 0 }
+  variant_overrides:
+    - description: "The caster's own weapon becomes a +0 Radiant weapon, or a +X Radiant weapon where X is its existing bonus, for rank turns."
+    - duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 1 }
+      description: "The caster's own weapon becomes a +1 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 2 }
+      description: "The weapon of a willing creature within range becomes a +2 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
+    - range: Close
+      duration: "1 hour"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 3 }
+      description: "The weapon of a willing creature within range becomes a +3 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 1 hour."
+    - range: Close
+      duration: "24 hours"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 4 }
+      description: "The weapon of a willing creature within range becomes a +4 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 24 hours."
+    - range: Close
+      duration: permanent
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 5 }
+      description: "Either permanently imbue one weapon within range, or imbue every weapon within range for 24 hours. Each becomes a +5 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher."
+  description: "Blesses a weapon with radiant power, making it a Radiant weapon of the spell's Tier or of its own bonus, whichever is higher."
+
+# --- Divine Favor: proposed wording (wizardly-allen) ---
+Divine Favor (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  domains: [War]
+  activation_time: bonus
+  range: Self
+  target: object
+  # The wielder's weapons become +N Radiant weapons, N = the spell's Tier or
+  # the weapon's own bonus, whichever is higher: Combat reads the wielder's
+  # `radiant_weapon` modifier at attack time (it supersedes the weapon's own
+  # enchantment).
+  duration: "rank turns"
+  modifiers:
+    - { target: radiant_weapon, type: Guidance, add: 0 }
+  variant_overrides:
+    - description: "Your weapon becomes a +0 Radiant weapon, or +X where X is its own bonus. The spell ends if anyone else holds it."
+    - duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 1 }
+      description: "Your weapon becomes a +1 Radiant weapon, or +X where X is its own bonus if higher."
+    - target: null
+      area: { shape: circle, size: 2, anchor: caster }
+      duration: "rank minutes"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 2 }
+      description: "The weapons of you and every ally within 10 feet become +2 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+    - target: null
+      area: { shape: circle, size: 2, anchor: caster }
+      duration: "1 hour"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 3 }
+      description: "The weapons of you and every ally within 10 feet become +3 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+    - target: null
+      area: { shape: circle, size: 4, anchor: caster }
+      duration: "24 hours"
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 4 }
+      description: "The weapons of you and every ally within 20 feet become +4 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+    - range: Close
+      duration: permanent
+      modifiers:
+        - { target: radiant_weapon, type: Guidance, add: 5 }
+      description: "Permanently make one weapon within range a +5 Radiant weapon, or every weapon within range for 24 hours; +X where X is a weapon's own bonus if higher."
+  description: "Make weapons Radiant weapons of the spell's Tier, or of their own bonus if higher."
+
+# --- Healing Word: approved wording (wizardly-ride) ---
+Healing Word (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: positive
+  activation_time: reaction
+  range: Close
+  target: "1"
+  duration: instant
+  skills: [healing, nature, perform_brass, perform_dance]
+  reaction_trigger: "ally about to take damage from a resolved attack"
+  # Prevents damage, so it causes no magic toxicity.
+  effect_hash:
+    prevented_per_success: [1, 2, 3, 4, 5, 6]
+    prevention_cap: [4, 8, 16, 0, 0, 0]
+  variant_overrides:
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 1 damage to the ally, up to 4. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 2 damage to the ally, up to 8. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 3 damage to the ally, up to 16. Any prevention beyond the damage is lost." }
+    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to the ally. Any prevention beyond the damage is lost." }
+    - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 5 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
+    - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 6 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
+  description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
+
+# --- Healing Word: proposed wording (wizardly-allen) ---
+Healing Word (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  polarity: positive
+  activation_time: reaction
+  range: Close
+  target: "1"
+  duration: instant
+  skills: [healing, nature, perform_brass, perform_dance, invocation]
+  reaction_trigger: "ally about to take damage from a resolved attack"
+  # Prevents damage, so it causes no magic toxicity.
+  effect_hash:
+    prevented_per_success: [1, 2, 3, 4, 5, 6]
+    prevention_cap: [4, 8, 16, 0, 0, 0]
+  variant_overrides:
+    - { description: "Prevent 1 damage per success after damage is rolled, up to 4." }
+    - { description: "Prevent 2 damage per success after damage is rolled, up to 8." }
+    - { description: "Prevent 3 damage per success after damage is rolled, up to 16." }
+    - { description: "Prevent 4 damage per success after damage is rolled." }
+    - { range: Medium, description: "Grant the ally 5 temporary hit points per success before the damage is done." }
+    - { range: Long, description: "Grant every ally hit by the same attack or area 6 temporary hit points per success before the damage is done." }
+  description: "A reaction after damage is rolled: prevent damage to an ally."
+
+# --- Ward: approved wording (wizardly-ride) ---
+Ward (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix:
+    - Trivial
+    - Lesser
+    - Standard
+    - Improved
+    - Advanced
+    - Superior
+  school: resonance
+  polarity: positive
+  range: Touch
+  target: "1"
+  duration: "rank turns"
+  skills: [healing, nature]
+  items: [potion, oil, orb]
+  effect_hash:
+    temp_hp: [3, 5, 8, 12, 16, 20]
+  variant_overrides:
+    - null
+    - { duration: "rank*10 turns" }
+    - { duration: "rank*10 minutes" }
+    - { duration: "rank hours" }
+    - { duration: "rank days", range: Close, target: all }
+    - duration: permanent
+      range: Close
+      target: all
+      modifiers:
+        - { target: damage_reduction, type: Morale, add: 5 }
+  description: "Grants the target {temp_hp} temporary hit points for the duration. At Advanced and Superior it grants them to every ally within range; Superior also grants a +5 Morale bonus to damage reduction."
+
+# --- Ward: proposed wording (wizardly-allen) ---
+Ward (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix:
+    - Trivial
+    - Lesser
+    - Standard
+    - Improved
+    - Advanced
+    - Superior
+  school: resonance
+  polarity: positive
+  range: Touch
+  target: "1"
+  duration: "rank turns"
+  skills: [healing, nature, invocation]
+  items: [potion, oil, orb]
+  effect_hash:
+    temp_hp: [3, 5, 8, 12, 16, 20]
+  variant_overrides:
+    - { description: "Grants the target 3 temporary hit points." }
+    - { duration: "rank*10 turns", description: "Grants the target 5 temporary hit points." }
+    - { duration: "rank*10 minutes", description: "Grants the target 8 temporary hit points." }
+    - { duration: "rank hours", description: "Grants the target 12 temporary hit points." }
+    - { duration: "rank days", range: Close, target: all, description: "Grants every ally within range 16 temporary hit points." }
+    - duration: permanent
+      range: Close
+      target: all
+      modifiers:
+        - { target: damage_reduction, type: Morale, add: 5 }
+      description: "Grants every ally within range 20 temporary hit points and a +5 Morale bonus to damage reduction."
+  description: "Grants temporary hit points."
+
+# --- Heal: approved wording (wizardly-ride) ---
+Heal (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  school: pneumancy
+  domains: [Healing]
+  polarity: positive
+  range: Touch
+  target: "1"
+  duration: rank turns
+  skills: [healing, nature, perform_]
+  items: [potion, oil, orb]
+  suffix:
+    - Petty Wounds
+    - Lesser Wounds
+    - Simple Wounds
+    - Moderate Wounds
+    - Advanced Wounds
+    - Extreme Wounds
+  effect_hash:
+    minor_damage: [2, 4, 8, 16, 32, 64]
+    moderate_damage: [0, 2, 4, 8, 16, 32]
+    major_damage: [0, 0, 0, 0, 0, 1]
+    minimum_saturation: "tier*2"
+    saturation: "tier*5"
+  variant_overrides:
+    - null
+    - null
+    - null
+    - null
+    - { range: Close, target: all }
+    - { range: Close, target: all }
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
+    effect_hash:
+      bleed_reduction: "(tier+1)*success"
+  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
+
+# --- Heal: proposed wording (wizardly-allen) ---
+Heal (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  school: pneumancy
+  domains: [Healing]
+  polarity: positive
+  range: Touch
+  target: "1"
+  duration: rank turns
+  skills: [healing, nature, perform_]
+  items: [potion, oil, orb]
+  suffix:
+    - Petty Wounds
+    - Lesser Wounds
+    - Simple Wounds
+    - Moderate Wounds
+    - Advanced Wounds
+    - Extreme Wounds
+  effect_hash:
+    minor_damage: [2, 4, 8, 16, 32, 64]
+    moderate_damage: [0, 2, 4, 8, 16, 32]
+    major_damage: [0, 0, 0, 0, 0, 1]
+    minimum_saturation: "tier*2"
+    saturation: "tier*5"
+  variant_overrides:
+    - { description: "Heals up to 2 minor damage." }
+    - { description: "Heals up to 4 minor and 2 moderate damage." }
+    - { description: "Heals up to 8 minor and 4 moderate damage." }
+    - { description: "Heals up to 16 minor and 8 moderate damage." }
+    - { range: Close, target: all, description: "Heals every ally within range up to 32 minor and 16 moderate damage." }
+    - { range: Close, target: all, description: "Heals every ally within range up to 64 minor, 32 moderate and 1 major damage." }
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
+    effect_hash:
+      bleed_reduction: "(tier+1)*success"
+  description: "Heals damage."
+
+# --- Command: approved wording (wizardly-ride) ---
+Command (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: compelled
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_string, perform_oratory]
+  properties: [language_dependent]
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
+    - { description: "One creature within range makes a Wisdom save or obeys one command on its next turn: drop, approach, flee or stay." }
+    - { target: "2", duration: "2 turns", description: "Up to 2 creatures within range make a Wisdom save or obey one command for 2 turns: drop, approach, flee, stay or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Every creature in a 30-foot radius within range makes a Wisdom save or obeys one command for 2 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
+    - { target: all, duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
+  description: "Speak a one-word command that creatures must obey on a failed Wisdom save."
+
+# --- Command: proposed wording (wizardly-allen) ---
+Command (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: compelled
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_string, perform_oratory, invocation]
+  properties: [language_dependent]
+  variant_overrides:
+    - { description: "Creatures failing their save are unable to move on their next turn." }
+    - { description: "Creatures failing their save must obey one command on their next turn: drop, approach, flee, or stay." }
+    - { target: "2", duration: "2 turns", description: "Creatures failing their save must obey one command for 2 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures failing their save must obey one command for 2 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { target: all, duration: "3 turns", description: "Creatures failing their save must obey one command for 3 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { target: all, duration: "rank turns", properties: null, description: "Creatures failing their save must obey any one-word command for rank turns." }
+  description: "Speak a one-word command that creatures failing their save must obey."
+
+# --- Sacred Flame: approved wording (wizardly-ride) ---
+Sacred Flame (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Sacred Dart, Sacred Bolt, Sacred Burst, Sacred Pyre, Sacred Storm, Judgment]
+  school: pneumancy
+  damage_type: radiant
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of radiant energy." }
+    - { range: Close, target: "1", attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy." }
+    - { range: Medium, target: "1", area: { shape: circle, size: 1, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature and the squares around it." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy. The area continues to burn for rank turns." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy, and burns hot for rank turns." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Radiant judgment falls on every enemy within range each round for rank turns. A creature vulnerable to radiant energy that is hit makes a save or is destroyed." }
+
+# --- Sacred Flame: proposed wording (wizardly-allen) ---
+Sacred Flame (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Sacred Dart, Sacred Bolt, Sacred Burst, Sacred Pyre, Sacred Storm, Judgment]
+  school: pneumancy
+  skills: [invocation]
+  damage_type: radiant
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of radiant energy. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy. The target makes a combat save." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a Dexterity save for half." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy. The area continues to burn for rank turns." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy, and burns hot for rank turns." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Radiant judgment falls on every enemy within range each round for rank turns. A creature vulnerable to radiant energy that is hit makes a save or is destroyed." }
+
+# --- Fire: approved wording (wizardly-ride) ---
+Fire (ride):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Fire Dart, Fire Bolt, Fire Burst, Fireball, Firestorm, Inferno]
+  school: resonance
+  damage_type: fire
+  skills: [arcana, nature]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of flame." }
+    - { range: Close, target: "1", attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame; a hit sets the target burning." }
+    - { range: Medium, target: "1", area: { shape: circle, size: 1, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature and the squares around it, setting each creature hit burning." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "A bead of flame detonates, engulfing the area in fire. The area continues to burn for rank turns." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Fire detonates, engulfing the area, and burns hot for rank turns. Anything flammable in it catches fire." }
+    - { range: Long, target: null, area: { shape: circle, size: 16, anchor: target }, damage_mod: half, duration: rank turns, description: "An inferno engulfs the area for rank turns. A creature that starts its turn in it takes the heat: Quarter Mod + damage bonus as fire damage, with no save. At the start of each of your turns, roll fire damage against every creature in it, adding Half Mod + damage bonus, with no save." }
+
+# --- Fire: proposed wording (wizardly-allen) ---
+Fire (allen):
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Fire Dart, Fire Bolt, Fire Burst, Fireball, Firestorm, Inferno]
+  school: resonance
+  damage_type: fire
+  skills: [arcana, nature]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of flame. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame. The target makes a combat save; a hit sets it burning." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a Dexterity save for half. Each creature hit is set burning." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "A bead of flame detonates, engulfing the area in fire. The area continues to burn for rank turns." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Fire detonates, engulfing the area, and burns hot for rank turns. Anything flammable in it catches fire." }
+    - { range: Long, target: null, area: { shape: circle, size: 16, anchor: target }, damage_mod: half, duration: rank turns, description: "An inferno engulfs the area for rank turns. A creature that starts its turn in it takes the heat: Quarter Mod + damage bonus as fire damage, with no save. At the start of each of your turns, roll fire damage against every creature in it, adding Half Mod + damage bonus, with no save." }
+
+# ======================================================================
+# PART C — ALLEN-ONLY TRICKSTER DRAFTS
+# ======================================================================
+
+Latchwork:
+  # Drafted for review (Arcane Trickster extra spell).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Latchwork, Latch, Picklock, Lockwork, Open House, Master Key]
+  school: transmutation
+  range: Close
+  target: object
+  duration: instant
+  variant_overrides:
+    - { description: "Open or close one unlocked door, window, lid, drawer or curtain you can see. It cannot work a lock or lift a bar." }
+    - { range: Medium, description: "As Latchwork, and you may also work a latch, bolt or bar that has no keyhole." }
+    - { range: Medium, description: "Unlock or lock one mechanical lock you can see. A complex lock needs a casting check against its difficulty." }
+    - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers you can see." }
+    - { range: Long, target: null, area: { shape: square, size: 8 }, description: "Every door, lock and container in a 40-foot cube opens or closes, locks or unlocks, as you choose." }
+    - { range: Long, description: "Any lock you can see opens, including a magical lock of Tier 4 or lower." }
+  description: "Open and close things you can see; at higher Tiers, locks."
+
+Distract:
+  # Drafted for review (Arcane Trickster).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Distract, Misdirect, Blindside, Lose Track, Mass Misdirection, Forgotten]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "rank turns"
+  variant_overrides:
+    - { description: "One creature makes a Wisdom save or looks away: a -1 Circumstance penalty to its Perception checks." }
+    - { duration: "1 turn", description: "One creature makes a Wisdom save or is flatfooted against the next attack made against it before its next turn." }
+    - { range: Medium, target: rank, duration: "1 turn", description: "Up to rank creatures each make a Wisdom save or take a -2 Circumstance penalty to Perception and are flatfooted against your next attack." }
+    - { range: Medium, duration: "rank minutes", description: "One creature makes a Wisdom save or loses track of you: it stops searching for or pursuing you until it next sees you." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, duration: "rank minutes", description: "Every creature in a 20-foot radius makes a Wisdom save or takes a -4 Circumstance penalty to Perception checks." }
+    - { range: Long, target: all, duration: instant, description: "Every enemy within range makes a Wisdom save or forgets the last minute." }
+  description: "Draw a creature's attention away from what matters."
+
+Dazzle:
+  # Drafted for review (Arcane Trickster); real light, so resonance (illusion).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Dazzle, Flash, Blinding Flash, Starburst, Glare, Sunburst]
+  school: resonance
+  subschool: illusion
+  range: Close
+  target: "1"
+  save:
+    - attribute: dex
+      fail: dazzled
+      success: "0"
+  duration: "rank turns"
+  variant_overrides:
+    - { description: "A spark of light before one creature's eyes: it makes a Dexterity save or is dazzled." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square makes a Dexterity save or is dazzled." }
+    - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "One creature makes a Dexterity save or is blinded until the end of its next turn; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in a 20-foot radius makes a Dexterity save or is blinded until the end of its next turn; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Every creature in a 40-foot radius makes a Dexterity save or is blinded; on a success it is dazzled." }
+    - { range: Long, target: all, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "rank minutes", description: "Every enemy within range makes a Dexterity save or is blinded; on a success it is dazzled." }
+  description: "A flash of light that spoils a creature's sight."
+
+Clatter:
+  # Drafted for review (Arcane Trickster). Unlike Illusion, it lures attention.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Clatter, Diversion, Ruckus, False Alarm, Commotion, Pandemonium]
+  school: resonance
+  subschool: illusion
+  range: Medium
+  target: null
+  duration: "1 turn"
+  variant_overrides:
+    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +1 Circumstance bonus to Stealth checks against creatures that heard it." }
+    - { description: "As Clatter, with a +2 Circumstance bonus, and creatures within 30 feet of the noise may go to investigate it." }
+    - { duration: "rank turns", description: "Noises move along a path you choose within range. Creatures that hear them make a Wisdom save or follow them; you gain a +2 Circumstance bonus to Stealth checks against any that do." }
+    - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at a point within range. Every creature that hears it makes a Wisdom save or goes to it." }
+    - { range: Long, duration: "rank minutes", description: "As False Alarm, at up to rank points within range, and you choose which creatures hear each." }
+    - { range: Long, duration: "rank hours", description: "As Commotion, and the noises follow you as you choose. Creatures that go to them take a -4 Circumstance penalty to Perception checks to notice you." }
+  description: "A noise that pulls attention where you want it."
+
+# ======================================================================
+# PART D — wizardly-ride drafts and catalog spells not yet approved
+# ======================================================================
 
 Grease:
   type: spell
@@ -94,28 +894,6 @@ Spark Shower:
     - { range: Long, duration: rank turns, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Stars fall over a 40-foot radius at the start of each of your turns for rank turns: radiant damage to every creature in it, and each makes a save or is blinded; on a success it is dazzled." }
     - { range: Long, duration: rank turns, target: all, damage_mod: half, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Each round for rank turns, a meteor strikes every enemy within range: radiant damage, and each makes a save or is blinded; on a success it is dazzled." }
 
-Hideous Laughter:
-  type: spell
-  status: draft # tiers 0-5 from your spec
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Giggle, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter, Mad Laughter]
-  school: enchantment
-  range: Medium
-  target: "1"
-  properties: [language_dependent]
-  save: [{ attribute: wis, fail: laughing_fit, success: "0" }]
-  duration: rank turns
-  description_end: "A laughing creature cannot act or take reactions; at the start of each of its turns it may spend a Full Turn to save again and end it."
-  variant_overrides:
-    - { duration: 1 turn, description_end: null, description: "One creature within range makes a save or laughs through its next turn: it loses that turn, but does not fall prone and keeps its reactions." }
-    - { description: "One creature within range makes a save or falls into a laughing fit." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or falls into a laughing fit." }
-    - { target: null, area: { shape: square, size: 6, anchor: target }, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it." }
-    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "As Uproar, and each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
-    - { target: all, damage_type: emotional, damage_mod: half, description: "As Cruel Laughter, against every enemy within range, and a creature must succeed on two saves in a row to end its laughing fit." }
-
-# From claude/gallant-heisenberg-w7id8c, with Tier 0 added and renamed
-
 Unravel:
   type: spell
   status: draft # was Sunder Enchantment (Tiers 1-5)
@@ -154,8 +932,6 @@ Reap:
   duration: instant
   skills: [restricted]
   description: "A forbidden rite. Bind a sentient creature of this spell's Tier or lower, which must stay held or helpless for the whole rite, then slay it; its essence condenses into Essence Shards of its Tier. From Standard, the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. It cannot be cast in the middle of a fight. Casting it stains your aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."
-
-# Earlier drafts still pending
 
 Pyre:
   type: spell
@@ -196,10 +972,6 @@ Coalesce:
     - { activation_time: 1 turn, duration: 10 minutes per success, description: "Condense a creature of Tier 4 or lower, of any form you choose, or one tier 1 creature per success. You may call a specific spirit you have met. You command the body fully." }
     - { activation_time: 1 turn, duration: 1 hour per success, description: "Condense a creature of Tier 5 or lower, of any form you choose, or one tier 2 creature per success, and call a specific spirit you have met. You command the body fully. If you condense only one creature and its spirit agrees, the summoning is permanent." }
 
-# ---------------------------------------------------------------------------
-# DETECT MAGIC (changed by claude/gallant-heisenberg-w7id8c)
-# ---------------------------------------------------------------------------
-
 Detect Magic:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -225,10 +997,6 @@ Detect Magic:
     - { description: "Identifies magic items, spell effects active on creatures, and the nature of any magical phenomenon within range." }
     - { description: "Sees all magic at once and undetectably; reveals magical traps, illusions, and hidden enchantments without alerting their owners." }
   description: "Detects magical auras. The information revealed grows with the spell's tier."
-
-# ---------------------------------------------------------------------------
-# CATALOG SPELLS NOT YET APPROVED
-# ---------------------------------------------------------------------------
 
 Bless:
   type: spell
@@ -486,15 +1254,6 @@ Hold Person:
   duration: "rank turns"
   description: "Paralyzes a single creature on a failed Wisdom save."
 
-Silent Portal:
-  type: spell
-  tier: 0
-  school: resonance
-  range: Close
-  target: object
-  duration: "rank turns"
-  description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame."
-
 Speak with Plants:
   type: spell
   tier: 1
@@ -682,8 +1441,6 @@ Blur:
     - "blurred"
   description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
 
-# --- Death domain ---
-
 Murderous Command:
   type: spell
   tier: 0
@@ -698,8 +1455,6 @@ Murderous Command:
   duration: "1 turn"
   skills: [arcana, perform_]
   description: "Give the target a single overriding command, which it carries out by attacking its nearest ally on its next turn. Its narrow purpose needs no shared language."
-
-# --- Greed domain ---
 
 Trailsense:
   type: spell
@@ -720,3 +1475,4 @@ Trailsense:
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
     - activation_time: "2 turns"
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
+
