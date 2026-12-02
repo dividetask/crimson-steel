@@ -67,11 +67,14 @@ install_helper() {
 #!/bin/sh
 # Installed by Crimson Steel's bin/hotspot-setup (docs/project/hotspot.md).
 # The game server runs this as root, without a password, to add or remove the
-# one Wi-Fi interface its hotspot uses. It does nothing else, and it trusts
-# nothing it is given.
+# one Wi-Fi interface its hotspot uses, and to set the Wi-Fi region to
+# "world". It does nothing else, and it trusts nothing it is given.
 set -eu
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 IFACE=crimson0
+# Read by the server (lib/hotspot.rb, HELPER_VERSION): raise both together.
+# shellcheck disable=SC2034
+VERSION=2
 
 case "${1:-}" in
   check)
@@ -94,8 +97,13 @@ case "${1:-}" in
   del)
     [ ! -e "/sys/class/net/$IFACE/phy80211" ] || iw dev "$IFACE" del
     ;;
+  world)
+    # Linux's most cautious Wi-Fi region. It lasts until the computer's Wi-Fi
+    # next connects, when the access point's own country takes over again.
+    iw reg set 00
+    ;;
   *)
-    echo "usage: $0 check | add <wifi interface> | del" >&2
+    echo "usage: $0 check | add <wifi interface> | del | world" >&2
     exit 2
     ;;
 esac
@@ -147,7 +155,7 @@ else
   say "  - install the 'iw' Wi-Fi tool (apt-get install iw)"
 fi
 say "  - install $HELPER, a small program that can only"
-say "    add or remove the Wi-Fi interface \"$IFACE\""
+say "    add or remove the Wi-Fi interface \"$IFACE\" and set the Wi-Fi region to \"world\""
 say "  - let \"$user\" run that one program as root without a password"
 say "    ($SUDOERS)"
 if have ufw; then

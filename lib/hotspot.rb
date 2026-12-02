@@ -15,6 +15,8 @@ class Hotspot
   INTERFACE  = 'crimson0'.freeze
   CONNECTION = 'Crimson Steel hotspot'.freeze
   HELPER     = '/usr/local/sbin/crimson-steel-hotspot-if'.freeze
+  # What this code needs of the helper; bin/hotspot-setup writes its VERSION.
+  HELPER_VERSION = 2
   DATA_PATH  = File.expand_path('../data/hotspot.json', __dir__).freeze
   LOG_PATH   = File.expand_path('../device-logs/hotspot.log', __dir__).freeze
   DEFAULT_SSID = 'Crimson Steel'.freeze
@@ -156,18 +158,19 @@ class Hotspot
 
   # What the Status page shows. state is one of:
   #   :unsupported  no NetworkManager on this computer
-  #   :needs_setup  bin/hotspot-setup has not been run
-  #   :off          ready (error: why the last start failed; movable: the "move" start may work)
+  #   :needs_setup  bin/hotspot-setup has not been run (outdated: it has, before the helper changed)
+  #   :off          ready (error: why the last start failed; movable: the "move" start may work;
+  #                 nearby: networks this computer could join to get past a blocked channel)
   #   :on           hosting (ssid, password, address, phones)
   def status
     return { state: :unsupported } unless @shell.tool?('nmcli')
-    return { state: :needs_setup } unless set_up?
-    return { state: :off, error: @error, movable: @movable } unless running?
+    return { state: :needs_setup, outdated: @shell.exist?(HELPER) } unless set_up?
+    return { state: :off, error: @error, movable: @movable, nearby: nearby } unless running?
 
     ssid, password = settings
     { state: :on, ssid: ssid, password: password, address: address, phones: phones }
   rescue Failure => e
-    { state: :off, error: e.message, movable: false }
+    { state: :off, error: e.message, movable: false, nearby: [] }
   end
 
   # +move+: when the computer's Wi-Fi is on a channel the card may not host
@@ -218,7 +221,9 @@ class Hotspot
 
   private
 
-  def set_up? = @shell.exist?(HELPER) && @shell.tool?('iw')
+  def set_up?
+    @shell.tool?('iw') && @shell.read(HELPER).to_s[/^VERSION=(\d+)/, 1].to_i >= HELPER_VERSION
+  end
 
   def sys(name, *rest) = File.join('/sys/class/net', name, *rest)
 
@@ -226,6 +231,7 @@ class Hotspot
     @journal = []
     @error = nil
     @movable = false
+    @blocked = nil
     yield
   rescue Failure => e
     @error = e.message
@@ -238,7 +244,9 @@ class Hotspot
 
     ssid, password = settings
     card = pick_card or raise Failure, 'This computer has no Wi-Fi card that can host a hotspot.'
+    run('iw', 'dev', card[:name], 'link') if card[:link]
     mhz = host_frequency(card, move)
+    @blocked = nil
     teardown
     mac = create_interface(card[:name])
     wait_for_network_manager
@@ -259,7 +267,7 @@ class Hotspot
       modes = Wifi.modes(info)
       next unless modes.empty? || modes.include?('AP')
 
-      { name: name, info: info, driver: @shell.link(sys(name, 'device', 'driver')) || 'unknown driver',
+      { name: name, phy: phy, info: info, driver: @shell.link(sys(name, 'device', 'driver')) || 'unknown driver',
         link: Wifi.link(run('iw', 'dev', name, 'info').out) }
     end
   end
@@ -281,12 +289,54 @@ class Hotspot
     end
     return link[:mhz] if allowed.include?(link[:mhz]) || !known.key?(link[:mhz])
 
+    why = known[link[:mhz]]
+    @blocked = { card: card[:name], allowed: allowed }
+    tried = listen_only?(why)
+    return link[:mhz] if tried && lift_listen_only(card, link[:mhz])
+
     unless move
-      why = known[link[:mhz]]
       raise Failure.new("This computer's Wi-Fi is on channel #{link[:channel]} (#{Wifi.band_name(link[:mhz])}), where its card " \
-                        "may not host#{" (#{why})" unless why.empty?}, and the hotspot has to share that channel.", :channel)
+                        "may not host#{" (#{why})" unless why.empty?}, and the hotspot has to share that channel." \
+                        "#{' Setting the Wi-Fi region to "world" did not lift that.' if tried}", :channel)
     end
     move_connection(card, allowed)
+  end
+
+  # A channel the card may only listen on, not one that is off or kept for radar.
+  def listen_only?(flags) = flags.match?(/no ir|passive/i) && !flags.match?(/radar|disabled/i)
+
+  # A card sold for any country may only listen on 5 GHz, except on a channel
+  # where it has heard an access point. Linux drops that exception while it
+  # follows the country an access point announces; with the region set to
+  # "world", its most cautious, the exception is back (docs/project/hotspot.md).
+  # True when the card may now host on +mhz+.
+  def lift_listen_only(card, mhz)
+    run('iw', 'reg', 'get')
+    world = run('sudo', '-n', HELPER, 'world')
+    raise Failure, SETUP if !world.ok && world.out =~ /password|sudoers|not allowed|usage:/i
+
+    lifted = false
+    if world.ok
+      10.times do
+        @shell.pause(0.3)
+        flags = Wifi.frequencies(run('iw', 'phy', card[:phy], 'info', quiet: true).out)[mhz]
+        break lifted = true if flags && Wifi.hostable?(flags)
+      end
+      run('iw', 'reg', 'get')
+    end
+    note("after the region change, channel #{Wifi.channel(mhz)} #{lifted ? 'may be hosted on' : 'still may not be hosted on'}")
+    lifted
+  end
+
+  # Other networks in range on channels the card may host on: with the
+  # computer on one of them, the hotspot could start. For the DM's screen
+  # only, so it is read outside the record.
+  def nearby
+    return [] unless @blocked
+
+    list = @shell.run('nmcli', '-t', '-f', 'SSID,FREQ,SIGNAL', 'device', 'wifi', 'list', 'ifname', @blocked[:card], '--rescan', 'no')
+    Wifi.terse(list.out).select { |r| r.length == 3 && !r[0].empty? && @blocked[:allowed].include?(r[1].to_i) }
+        .sort_by { |r| -r[2].to_i }.map(&:first).uniq.first(6)
   end
 
   # Reconnect the computer's own Wi-Fi through an access point of the same
@@ -299,8 +349,13 @@ class Hotspot
     rows = Wifi.terse(scan.out).select { |r| r.length == 5 }.map { |r| { now: r[0] == '*', bssid: r[1], ssid: r[2], mhz: r[3].to_i, signal: r[4].to_i } }
     here = rows.find { |r| r[:now] } or raise Failure, 'Could not see which network this computer is on.'
     target = rows.select { |r| r[:ssid] == here[:ssid] && allowed.include?(r[:mhz]) }.max_by { |r| r[:signal] }
-    note("same network seen on: #{rows.select { |r| r[:ssid] == here[:ssid] }.map { |r| "#{r[:mhz]} MHz (signal #{r[:signal]})" }.join(', ')}")
-    raise Failure, 'No access point of this network is on a channel the card may host on.' unless target
+    same = rows.select { |r| r[:ssid] == here[:ssid] }
+    note("same network seen on: #{same.map { |r| "#{r[:mhz]} MHz (signal #{r[:signal]})" }.join(', ')}")
+    unless target
+      on = same.map { |r| Wifi.channel(r[:mhz]) }.uniq.sort
+      raise Failure, 'No access point of this network is on a channel the card may host on: here it is on ' \
+                     "#{on.length > 1 ? "channels #{on[0..-2].join(', ')} and #{on.last}" : "channel #{on.first}"} only."
+    end
 
     uuid = run('nmcli', '-g', 'GENERAL.CON-UUID', 'device', 'show', name).out.strip
     raise Failure, 'Could not see which connection this computer is using.' if uuid.empty?
@@ -416,7 +471,7 @@ class Hotspot
   # MAC addresses and other networks' names stay out of the log.
   def redact(text)
     text.gsub(/\b(?:\h{2}:){5}\h{2}\b/, 'xx:xx:xx:xx:xx:xx')
-        .gsub(/^(\s*ssid[ \t]+)\S.*$/i, '\1(hidden)')
+        .gsub(/^(\s*ssid:?[ \t]+)\S.*$/i, '\1(hidden)')
         .gsub(/(ssid[=:]\s*)(?:'[^']*'|"[^"]*")/i, '\1(hidden)')
   end
 end

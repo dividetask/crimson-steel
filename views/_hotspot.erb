@@ -5,7 +5,7 @@
      when :unsupported %>
     <p>Not available on this computer: it needs Linux with NetworkManager.</p>
   <% when :needs_setup %>
-    <p>Run this once in a terminal, in the server's folder, then reload this page:</p>
+    <p><%= hotspot[:outdated] ? "The hotspot's setup has changed. Run it again" : 'Run this once' %> in a terminal, in the server's folder, then reload this page:</p>
     <pre class="hotspot-command">sudo bin/hotspot-setup</pre>
   <% when :on %>
     <table class="hotspot-details">
@@ -28,6 +28,9 @@
         <button type="submit" class="af-btn af-primary">Move this computer's Wi-Fi to a channel it can host on, then start</button>
       </form>
       <p class="af-note">Moving reconnects this computer's Wi-Fi, which takes a few seconds.</p>
+    <% end %>
+    <% if hotspot[:nearby].to_a.any? %>
+      <p class="af-note">In range on channels this card can host on: <%= h hotspot[:nearby].join(', ') %>. With this computer on one of them, the hotspot can start.</p>
     <% end %>
   <% end %>
 </div>

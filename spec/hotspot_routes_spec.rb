@@ -47,6 +47,15 @@ RSpec.describe 'Hotspot switch', type: :request do
     expect(body).not_to include('action="/hotspot/start"')
   end
 
+  it 'asks for the setup again when it has changed' do
+    expect(status_page(state: :needs_setup, outdated: true)).to include("The hotspot's setup has changed. Run it again", 'sudo bin/hotspot-setup')
+  end
+
+  it 'names the networks in range that the computer could join instead' do
+    body = status_page(state: :off, error: 'Channel 48 is not allowed.', movable: true, nearby: ['Library', 'Cafe <Legacy>'])
+    expect(body).to include('In range on channels this card can host on: Library, Cafe &lt;Legacy&gt;.')
+  end
+
   it 'says when the computer cannot do it' do
     body = status_page(state: :unsupported)
     expect(body).to include('needs Linux with NetworkManager')

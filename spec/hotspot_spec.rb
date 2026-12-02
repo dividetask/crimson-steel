@@ -45,7 +45,7 @@ RSpec.describe Hotspot do
     def ran?(matcher) = @commands.any? { |c| matcher === c }
   end
 
-  def iw_info(combinations: one_channel, modes: %w[managed AP])
+  def iw_info(combinations: one_channel, modes: %w[managed AP], ch48: ' (no IR)')
     <<~IW
       Wiphy phy0
       \tSupported interface modes:
@@ -60,6 +60,7 @@ RSpec.describe Hotspot do
       \tBand 2:
       \t\tFrequencies:
       \t\t\t* 5180 MHz [36] (17.0 dBm)
+      \t\t\t* 5240.0 MHz [48] (23.0 dBm)#{ch48}
       \t\t\t* 5260 MHz [52] (17.0 dBm) (no IR, radar detection)
       #{combinations}
       \tHT Capability overrides:
@@ -88,7 +89,7 @@ RSpec.describe Hotspot do
 
   # A set-up computer with one card, wlp1s0, on a network at +mhz+ (nil: on none).
   def computer(mhz: 2437, info: iw_info)
-    system.files[HELPER] = ''
+    system.files[HELPER] = "#!/bin/sh\nVERSION=#{Hotspot::HELPER_VERSION}\n"
     system.files['/sys/class/net/wlp1s0/phy80211/name'] = 'phy0'
     system.driver('wlp1s0', 'ath9k')
     @card_mhz = mhz
@@ -122,15 +123,23 @@ RSpec.describe Hotspot do
     end
 
     it 'needs the setup until the helper and iw are there' do
-      expect(hotspot.status).to eq(state: :needs_setup)
-      system.files[HELPER] = ''
+      expect(hotspot.status).to eq(state: :needs_setup, outdated: false)
+      computer
       system.tools = %w[nmcli sudo]
-      expect(hotspot.status).to eq(state: :needs_setup)
+      expect(hotspot.status).to eq(state: :needs_setup, outdated: true)
+    end
+
+    it 'needs the setup again when the helper is older than this code' do
+      computer
+      system.files[HELPER] = "#!/bin/sh\nVERSION=#{Hotspot::HELPER_VERSION - 1}\n"
+      expect(hotspot.status).to eq(state: :needs_setup, outdated: true)
+      expect(hotspot.start).to eq(state: :needs_setup, outdated: true)
+      expect(system.ran?(/sudo|connection add/)).to be(false)
     end
 
     it 'is off on a set-up computer, having run nothing that changes it' do
       computer
-      expect(hotspot.status).to eq(state: :off, error: nil, movable: false)
+      expect(hotspot.status).to eq(state: :off, error: nil, movable: false, nearby: [])
       expect(system.commands).to be_empty
     end
   end
@@ -170,6 +179,14 @@ RSpec.describe Hotspot do
       expect(log).not_to match(/Venue|a4:b1|#{CARD_MAC}/)
     end
 
+    it 'keeps the name of the network this computer is on out of the record' do
+      computer
+      system.on('iw dev wlp1s0 link', "Connected to aa:aa:aa:aa:aa:01 (on wlp1s0)\n\tSSID: Venue Guest\n\tfreq: 2437\n\tbeacon int: 100\n")
+      hotspot.start
+      expect(log).to include("\tbeacon int: 100", 'Connected to xx:xx:xx:xx:xx:xx')
+      expect(log).not_to include('Venue Guest')
+    end
+
     it 'keeps the same name and password from one start to the next' do
       computer
       first = hotspot.start.values_at(:ssid, :password)
@@ -204,7 +221,7 @@ RSpec.describe Hotspot do
     it 'says the setup is missing, and changes nothing' do
       computer
       system.files.delete(HELPER)
-      expect(hotspot.start).to eq(state: :needs_setup)
+      expect(hotspot.start).to eq(state: :needs_setup, outdated: false)
       expect(system.ran?(/sudo|connection add/)).to be(false)
     end
 
@@ -236,6 +253,15 @@ RSpec.describe Hotspot do
       expect(system.ran?(/sudo|connection up|connection add/)).to be(false)
     end
 
+    it 'lists the networks in range that this computer could join instead, on the DM\'s screen only' do
+      computer(mhz: 5260)
+      system.on(/\Anmcli -t -f SSID,FREQ,SIGNAL device wifi list ifname wlp1s0 --rescan no/,
+                "Venue Guest:5260 MHz:80\nCafe Legacy:2437 MHz:40\nLibrary:2412 MHz:75\nLibrary:2462 MHz:60\n:2437 MHz:90\nFar Away:5180 MHz:30\n")
+      status = hotspot.start
+      expect(status[:nearby]).to eq(['Library', 'Cafe Legacy', 'Far Away'])
+      expect(log).not_to match(/Library|Cafe Legacy|Far Away/)
+    end
+
     it 'takes down what it put up when NetworkManager cannot start it, and says why' do
       computer
       system.on(/\Anmcli -w 30 connection up id /, "Error: Connection activation failed: 802.1X supplicant took too long to authenticate.\n", false)
@@ -263,6 +289,47 @@ RSpec.describe Hotspot do
     end
   end
 
+  describe 'a channel the card may only listen on' do
+    # The card's answer changes once the region is "world".
+    def card_on_channel_48(lifts:)
+      computer(mhz: 5240)
+      system.on('iw phy phy0 info') { [iw_info(ch48: @world && lifts ? '' : ' (no IR)'), true] }
+      system.on("sudo -n #{HELPER} world") { @world = true; ['', true] }
+      system.on('iw reg get') { [@world ? "global\ncountry 98: DFS-UNSET\n" : "global\ncountry US: DFS-FCC\n", true] }
+    end
+
+    it 'sets the region to "world" and hosts there once the card allows it' do
+      card_on_channel_48(lifts: true)
+      expect(hotspot.start).to include(state: :on)
+      expect(system.commands.find { |c| c.start_with?('nmcli connection add ') }).to include('802-11-wireless.band a 802-11-wireless.channel 48')
+      expect(system.commands.index("sudo -n #{HELPER} world")).to be < system.commands.index("sudo -n #{HELPER} add wlp1s0")
+      expect(system.ran?(/connection up uuid/)).to be(false)
+      expect(log).to include('country US: DFS-FCC', 'country 98: DFS-UNSET', 'after the region change, channel 48 may be hosted on')
+    end
+
+    it 'says so when that does not lift it, and still offers the move' do
+      card_on_channel_48(lifts: false)
+      status = hotspot.start
+      expect(status).to include(state: :off, movable: true)
+      expect(status[:error]).to eq("This computer's Wi-Fi is on channel 48 (5 GHz), where its card may not host (no IR), " \
+                                   'and the hotspot has to share that channel. Setting the Wi-Fi region to "world" did not lift that.')
+      expect(system.ran?(/ add wlp1s0|connection add/)).to be(false)
+      expect(log).to include('after the region change, channel 48 still may not be hosted on')
+    end
+
+    it 'leaves the region alone on a channel kept for radar' do
+      computer(mhz: 5260)
+      hotspot.start
+      expect(system.ran?(/ world\z/)).to be(false)
+    end
+
+    it 'asks for the setup when the helper will not do it' do
+      card_on_channel_48(lifts: true)
+      system.on("sudo -n #{HELPER} world", "usage: #{HELPER} check | add <wifi interface> | del", false)
+      expect(hotspot.start).to include(state: :off, error: Hotspot::SETUP)
+    end
+  end
+
   describe 'the move start' do
     def networks(*rows) = system.on(/\Anmcli -t -f IN-USE,BSSID,SSID,FREQ,SIGNAL device wifi list ifname wlp1s0/, rows.join("\n") + "\n")
 
@@ -285,7 +352,8 @@ RSpec.describe Hotspot do
     it 'does not touch the connection when no such access point is in reach' do
       networks('*:AA\:AA\:AA\:AA\:AA\:01:Venue Guest:5260 MHz:70', ' :BB\:BB\:BB\:BB\:BB\:01:Someone Else:2437 MHz:90')
       expect(hotspot.start(move: true)).to include(state: :off, movable: false,
-                                                   error: 'No access point of this network is on a channel the card may host on.')
+                                                   error: 'No access point of this network is on a channel the card may host on: ' \
+                                                          'here it is on channel 52 only.')
       expect(system.ran?(/connection up/)).to be(false)
     end
 
@@ -312,7 +380,7 @@ RSpec.describe Hotspot do
       computer
       hotspot.start
       system.commands.clear
-      expect(hotspot.stop).to eq(state: :off, error: nil, movable: false)
+      expect(hotspot.stop).to eq(state: :off, error: nil, movable: false, nearby: [])
       expect(system.commands).to include("nmcli connection down id #{Hotspot::CONNECTION}", "nmcli connection delete id #{Hotspot::CONNECTION}", "sudo -n #{HELPER} del")
       expect(system.commands.grep(/wlp1s0/)).to be_empty
       expect(system.exist?('/sys/class/net/crimson0')).to be(false)
@@ -320,7 +388,7 @@ RSpec.describe Hotspot do
 
     it 'is harmless when nothing is running' do
       computer
-      expect(hotspot.stop).to eq(state: :off, error: nil, movable: false)
+      expect(hotspot.stop).to eq(state: :off, error: nil, movable: false, nearby: [])
       expect(system.ran?(/sudo|connection d/)).to be(false)
     end
 
@@ -347,7 +415,7 @@ RSpec.describe Hotspot do
 
     it 'reads each frequency with its restrictions, in either of iw\'s spellings' do
       expect(described_class.frequencies(iw_info)).to eq(
-        2412 => '', 2437 => '', 2462 => '', 2467 => 'no IR', 2484 => 'disabled', 5180 => '', 5260 => 'no IR, radar detection'
+        2412 => '', 2437 => '', 2462 => '', 2467 => 'no IR', 2484 => 'disabled', 5180 => '', 5240 => 'no IR', 5260 => 'no IR, radar detection'
       )
       expect([''].map { |f| described_class.hostable?(f) }).to eq([true])
       expect(['no IR', 'disabled', 'radar detection', 'passive scanning'].map { |f| described_class.hostable?(f) }).to eq([false] * 4)
