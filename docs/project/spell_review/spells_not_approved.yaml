@@ -1,0 +1,722 @@
+# Crimson Steel — NOT YET APPROVED spells (branch claude/wizardly-ride-tbxz4c, v0.120 b).
+# Part 1: proposed series (drafts, not in the catalog), Mage Hand first.
+# Part 2: Detect Magic as changed by claude/gallant-heisenberg-w7id8c.
+# Part 3: catalog spells not yet approved.
+# Catalog spells replaced by a draft in part 1 (left out of part 3):
+#   Mage Hand -> Mage Hand (draft)
+#   Grease -> Grease (draft)
+#   Blindspot -> Blindspot (draft)
+#   Spark Shower -> Spark Shower (draft)
+#   Hideous Laughter -> Hideous Laughter (draft)
+#   Sunder Enchantment -> Unravel (draft)
+#   Condense Essence -> Distill (draft)
+#   Reap Essence -> Reap (draft)
+
+# ---------------------------------------------------------------------------
+# PROPOSED SERIES (drafts, not in the catalog yet)
+# ---------------------------------------------------------------------------
+
+Mage Hand:
+  type: spell
+  status: draft # strength values proposed; see notes (no strength value found on any branch)
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [null, Lesser, Steady, Greater, Mighty, Grand]
+  school: transmutation
+  target: object
+  duration: rank turns
+  description_end: "The spell ends if the object goes beyond range."
+  variant_overrides:
+    - { range: Close, description: "An invisible hand with Strength 2 lifts and moves one unattended object within range; moving it up to 15 feet takes a Move Action." }
+    - { range: Medium, description: "An invisible hand with Strength 6 lifts and moves one unattended object within range; moving it up to 15 feet takes a Move Action." }
+    - { range: Medium, description: "An invisible hand with Strength 10 lifts and moves one unattended object within range up to 15 feet each turn, without an action." }
+    - { range: Long, description: "An invisible hand with Strength 16 lifts and moves one unattended object within range up to 30 feet each turn, without an action." }
+    - { range: Long, description: "An invisible hand with Strength 24 lifts and moves one object or creature within range up to 30 feet each turn, without an action; a creature resists with a grapple check." }
+    - { range: Long, description: "An invisible hand with Strength 32 lifts and moves one object or creature within range up to 60 feet each turn, without an action; a creature resists with a grapple check." }
+  description: "Move an object from a distance with an unseen hand."
+
+Grease:
+  type: spell
+  status: draft # tiers 0-5 proposed; Tier 1 is the current spell, reworded
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, null, Slick, Greater, Spreading, Burning]
+  aspects: [object, area]
+  school: transmutation
+  range: Close
+  duration: rank turns
+  skills: [arcana, perform_percussion, perform_comedy]
+  items: [oil, orb]
+  save: [{ attribute: dex, fail: prone, success: "0" }]
+  description_end: "A creature standing in the grease or coated in it takes a -2 Circumstance penalty to combat checks. A coated item takes a -2 Circumstance penalty against attempts to disarm or steal it, and its holder makes a Dexterity check each round to keep hold of it."
+  variant_overrides:
+    - { target: "1", description: "Coat one held item or a 5-foot square within range with grease; a creature in the square makes a save or falls prone." }
+    - { description: "Coat one creature, one held item, or a 10-foot square within range with grease. A creature entering the area or ending its turn there makes a save or falls prone." }
+    - { range: Medium, description: "Coat a 20-foot square within range with grease. A creature entering the area or ending its turn there makes a save or falls prone, and is hampered while in it." }
+    - { range: Medium, duration: rank minutes, description: "Coat up to rank creatures or items, or a 30-foot radius, within range with grease, with the effects of Slick Grease." }
+    - { range: Long, duration: rank minutes, description: "As Greater Grease, and the grease spreads 10 feet in every direction at the start of each of your turns, up to a 60-foot radius." }
+    - { range: Long, duration: rank minutes, damage_type: fire, description: "As Spreading Grease, and you may ignite it with a Move Action: the grease burns for rank turns, setting every creature in it or coated by it burning." }
+
+Blindspot:
+  type: spell
+  status: draft # tiers 0-5 proposed; Tier 2 is the current spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, null, Greater, Dire, Legendary]
+  school: resonance
+  range: Touch
+  target: "1"
+  requires_willing: true
+  items: [potion]
+  save: [{ attribute: wis, save_target: observers, fail: blindspot, success: "0" }]
+  description_end: "A creature trying to perceive an invisible target makes a save; on a failure it does not see the target."
+  variant_overrides:
+    - { duration: rank turns, description: "The touched creature is invisible while it does not move." }
+    - { duration: rank turns, description: "The touched creature is invisible until it attacks or casts a spell." }
+    - { duration: rank minutes, description: "The touched creature is invisible until it attacks or casts a spell." }
+    - { duration: rank minutes, target: "rank/2", description: "Up to rank/2 touched creatures are invisible until each attacks or casts a spell." }
+    - { duration: rank minutes, target: "rank/2", description: "Up to rank/2 touched creatures are invisible; attacking or casting does not end it." }
+    - { range: Close, duration: rank hours, target: all, description: "Every ally within range is invisible; attacking or casting does not end it, and detection magic of a lower Tier does not reveal them." }
+
+Spark Shower:
+  type: spell
+  status: draft # tiers 0-5 proposed; Tiers 0-1 are the current spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Spark Shower, Shooting Stars, Starburst, Falling Stars, Starfall, Meteor Swarm]
+  school: resonance
+  damage_type: radiant
+  damage_mod: quarter
+  skills: [nature, arcana]
+  save: [{ attribute: dex, fail: dazzled, fumble: blind, success: "0" }]
+  duration: instant
+  variant_overrides:
+    - { range: Close, target: "1", description: "Searing motes burst over one creature: radiant damage, and it makes a save or is dazzled; on a fumble it is blinded." }
+    - { range: Medium, target: rank, description: "Motes streak down on up to rank creatures: radiant damage to each, and each makes a save or is dazzled; on a fumble it is blinded." }
+    - { range: Medium, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, description: "Stars burst over a 10-foot radius: radiant damage to every creature in it, and each makes a save or is dazzled; on a fumble it is blinded." }
+    - { range: Long, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Stars fall over a 20-foot radius: radiant damage to every creature in it, and each makes a save or is blinded; on a success it is dazzled." }
+    - { range: Long, duration: rank turns, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Stars fall over a 40-foot radius at the start of each of your turns for rank turns: radiant damage to every creature in it, and each makes a save or is blinded; on a success it is dazzled." }
+    - { range: Long, duration: rank turns, target: all, damage_mod: half, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Each round for rank turns, a meteor strikes every enemy within range: radiant damage, and each makes a save or is blinded; on a success it is dazzled." }
+
+Hideous Laughter:
+  type: spell
+  status: draft # tiers 0-5 from your spec
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Giggle, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter, Mad Laughter]
+  school: enchantment
+  range: Medium
+  target: "1"
+  properties: [language_dependent]
+  save: [{ attribute: wis, fail: laughing_fit, success: "0" }]
+  duration: rank turns
+  description_end: "A laughing creature cannot act or take reactions; at the start of each of its turns it may spend a Full Turn to save again and end it."
+  variant_overrides:
+    - { duration: 1 turn, description_end: null, description: "One creature within range makes a save or laughs through its next turn: it loses that turn, but does not fall prone and keeps its reactions." }
+    - { description: "One creature within range makes a save or falls into a laughing fit." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or falls into a laughing fit." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "As Uproar, and each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
+    - { target: all, damage_type: emotional, damage_mod: half, description: "As Cruel Laughter, against every enemy within range, and a creature must succeed on two saves in a row to end its laughing fit." }
+
+# From claude/gallant-heisenberg-w7id8c, with Tier 0 added and renamed
+
+Unravel:
+  type: spell
+  status: draft # was Sunder Enchantment (Tiers 1-5)
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Standard, Greater, Dire, Legendary]
+  school: transmutation
+  activation_time: "10 minutes"
+  range: Touch
+  target: object
+  duration: instant
+  skills: [arcana, appraisal]
+  description: "Unravel the enchantment of one magic item of this spell's Tier or lower that you have held for the whole casting. The item becomes mundane, and the freed magic condenses into Essence Shards of the item's Tier. Works on Oathbound and dormant items, and on the remnants of a magic item destroyed recently while its essence still lingers, but not on an item a living bearer is holding. A Semi-Sentient item that does not trust you resists: the spell fails and its Mana is spent."
+
+Distill:
+  type: spell
+  status: draft # was Condense Essence (Tiers 1-5)
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Standard, Greater, Dire, Legendary]
+  school: resonance
+  activation_time: "360 minutes"
+  range: Touch
+  target: object
+  duration: instant
+  skills: [arcana, appraisal]
+  description: "Draw ambient magic into Essence Shards of this spell's Tier. Works only at a Place of Power (a ley-line node, a consecrated site, an ancient battlefield) during that place's Confluence: a solstice, an eclipse, a full moon, or whatever the place answers to. You must channel for the full casting, and the spell consumes gems or precious reagents worth more than the shards it makes."
+
+Reap:
+  type: spell
+  status: draft # was Reap Essence (Tiers 1-5)
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: pneumancy
+  activation_time: "10 minutes"
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [restricted]
+  description: "A forbidden rite. Bind a sentient creature of this spell's Tier or lower, which must stay held or helpless for the whole rite, then slay it; its essence condenses into Essence Shards of its Tier. From Standard, the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. It cannot be cast in the middle of a fight. Casting it stains your aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."
+
+# Earlier drafts still pending
+
+Pyre:
+  type: spell
+  status: draft # Fire domain
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Small, Common, Proper, Grand, Vast, Legendary]
+  school: resonance
+  domains: [Fire]
+  damage_type: fire
+  damage_mod: half
+  range: Close
+  duration: instant
+  save: [{ attribute: dex, fail: full, success: halved }]
+  variant_overrides:
+    - { target: "1", damage_mod: quarter, description: "Flame rises under one creature within range." }
+    - { range: Medium, area: { shape: circle, size: 1, anchor: target }, description: "A 5-foot-radius pillar of flame rises within range." }
+    - { range: Medium, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame rises within range, setting each creature hit burning." }
+    - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame within range burns for rank turns, striking again at the start of each of your turns. You may move it 30 feet with a Move Action." }
+    - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "Up to 3 pillars of flame, each a 10-foot radius within range, burn for rank turns, striking again at the start of each of your turns. You may move each 30 feet with a Move Action." }
+    - { range: Long, duration: rank turns, area: { shape: circle, size: 6, anchor: target }, description: "A 30-foot-radius column of flame within range burns for rank turns, striking again at the start of each of your turns, and the ground there burns until the spell ends." }
+
+Coalesce:
+  type: spell
+  status: draft # renamed from Coalesce Beast
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: convergence
+  activation_time: 1d10 turns
+  range: Close
+  duration: 1 turn per success
+  skills: [arcana, nature]
+  description_end: "You command the body, never the spirit: how it acts depends on that spirit and how it regards you (see Errand), and orders it dislikes may sour its attitude."
+  variant_overrides:
+    - { description: "Condense ambient magic into a tier 0 beast for a passing spirit to animate. You have no control over the body." }
+    - { duration: 1 minute per success, description: "Condense a beast of Tier 1 or lower. You choose its kind; you have no control over the body." }
+    - { duration: 1 minute per success, description: "Condense a beast of Tier 2 or lower, shaped as you like. You can give the body simple commands: attack, guard or follow." }
+    - { duration: 10 minutes per success, description: "Condense a beast of Tier 3 or lower, or one tier 0 beast per success. You may call a specific spirit you have met to animate it. Simple commands." }
+    - { activation_time: 1 turn, duration: 10 minutes per success, description: "Condense a creature of Tier 4 or lower, of any form you choose, or one tier 1 creature per success. You may call a specific spirit you have met. You command the body fully." }
+    - { activation_time: 1 turn, duration: 1 hour per success, description: "Condense a creature of Tier 5 or lower, of any form you choose, or one tier 2 creature per success, and call a specific spirit you have met. You command the body fully. If you condense only one creature and its spirit agrees, the summoning is permanent." }
+
+# ---------------------------------------------------------------------------
+# DETECT MAGIC (changed by claude/gallant-heisenberg-w7id8c)
+# ---------------------------------------------------------------------------
+
+Detect Magic:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name:
+    - Detect Overt Magic
+    - Detect Stationary Magic
+    - Detect Magic Signatures
+    - See Magic
+    - Identify Magic
+    - Read Magic
+  school: augury
+  domains: [Knowledge, Secrets]
+  activation_time: 2 turns
+  range: Self
+  target: self
+  duration: rank minutes
+  skills: [perform_, arcana, appraisal]
+  variant_overrides:
+    - { description: "Detects magical auras within range, but only after 1 minute of focused concentration on the area. Also reveals any Provenance Mark on an item the caster is holding." }
+    - { description: "Reveals stationary magical auras instantly. Auras attached to moving creatures or objects remain hidden." }
+    - { description: "Identifies the caster of a spell cast within the last day, and identifies the maker of a magic item." }
+    - { description: "Reveals all magical auras within range including moving auras. Identifies magical signatures up to 1 week after the spell was cast or the item was made." }
+    - { description: "Identifies magic items, spell effects active on creatures, and the nature of any magical phenomenon within range." }
+    - { description: "Sees all magic at once and undetectably; reveals magical traps, illusions, and hidden enchantments without alerting their owners." }
+  description: "Detects magical auras. The information revealed grows with the spell's tier."
+
+# ---------------------------------------------------------------------------
+# CATALOG SPELLS NOT YET APPROVED
+# ---------------------------------------------------------------------------
+
+Bless:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "Target creature gains a +1 minor Providence bonus on all checks." }
+    - { target: "3", description: "Target creatures gain a +1 minor Providence bonus on all checks." }
+    - { target: all, description: "Allies gain a +2 minor Providence bonus on all checks." }
+    - { target: all, description: "Allies gain a +3 minor Providence bonus on all checks." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Allies gain a +1 major Providence bonus on all checks." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Allies gain a +2 major Providence bonus on all checks." }
+  description: "Allies gain a Providence bonus on their checks."
+
+Hex:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: cursed, success: "0" }]
+  duration: rank turns
+  # A curse affliction (conditions_afflictions.yaml category curse).
+  variant_overrides:
+    - { description: "Target creature is cursed with a -1 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank minutes, description: "Target creature is cursed with a -1 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank minutes, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank hours, range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every creature in a 20-foot radius within range is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank days, range: Medium, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius within range is cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: permanent, range: Long, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius within range is permanently cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+  description: "Curse creatures with a penalty to one kind of roll."
+
+Frenzy:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [War]
+  range: Self
+  target: self
+  duration: rank turns
+  activation_time: bonus
+  description_end: "These are Morale bonuses and penalties."
+  variant_overrides:
+    - { description: "You become reckless: +1 damage, but -1 on your defense rolls." }
+    - { description: "You become reckless: +2 damage, but -1 on your defense rolls." }
+    - { range: Close, target: "1", description: "You or a willing ally within range becomes reckless: +4 damage, but -2 on defense rolls." }
+    - { range: Close, target: rank, description: "Up to rank willing allies within range, you included, become reckless: +6 damage and +1 Main Action each turn, but -2 on defense rolls. The damage bonus rises by 1 for each quarter of its hit points a creature has lost." }
+    - { range: Close, target: all, description: "Willing allies within range become reckless: +8 damage and +1 Main Action each turn, but -3 on defense rolls. The damage bonus rises by 1 for each quarter of its hit points a creature has lost." }
+    - { range: Close, target: all, duration: "rank minutes", description: "Willing allies within range become reckless: +12 damage and +1 Main Action each turn, immune to fear, but -3 on defense rolls. The damage bonus rises by 2 for each quarter of its hit points a creature has lost." }
+  description: "You become reckless: more damage, worse defense."
+
+Battle Cry:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [War]
+  range: Close
+  target: all
+  duration: instant
+  activation_time: bonus
+  variant_overrides:
+    - { target: self, range: Self, activation_time: free, description: "As a free action, you regain 1 Combat Pool die." }
+    - { description: "Every ally within range regains 2 Combat Pool dice." }
+    - { description: "Every ally within range regains 3 Combat Pool dice." }
+    - { range: Medium, description: "Every ally within range regains 4 Combat Pool dice and is no longer shaken or frightened." }
+    - { range: Medium, description: "Every ally within range regains 6 Combat Pool dice and is no longer shaken, frightened or panicked." }
+    - { range: Long, description: "Every ally within range regains 8 Combat Pool dice, is freed of fear, and is immune to fear for rank turns." }
+  description: "Every ally within range regains 3 Combat Pool dice."
+
+Fear:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [Death]
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or is shaken (-1 Morale on all checks)." }
+    - { description: "One creature within range makes a Wisdom save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
+    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
+  description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken."
+
+Doom:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [Death]
+  range: Medium
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { target: "1", description: "One creature within range is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every creature in a 30-foot radius within range is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns." }
+    - { area: { shape: circle, size: 8 }, description: "Every enemy in a 40-foot radius within range takes a -2 Morale penalty on all checks for rank minutes." }
+    - { range: Long, area: { shape: circle, size: 12 }, duration: "rank minutes", description: "Every enemy in a 60-foot radius within range takes a -3 Morale penalty on all checks for rank minutes." }
+    - { range: Long, target: all, duration: "rank hours", description: "Every enemy in sight takes a -4 Morale penalty on all checks for rank hours." }
+  description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns."
+
+Death Knell:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  domains: [Death]
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [restricted]
+  variant_overrides:
+    - { description: "Restricted necromancy. A touched dying creature makes a Charisma save or dies." }
+    - { description: "Restricted necromancy. A touched helpless creature makes a Charisma save or dies, taking major damage equal to twice its maximum hit points; the caster is restored to full health." }
+    - { description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below half its hit points makes a Charisma save or dies; the caster is restored to full health." }
+    - { range: Medium, description: "Restricted necromancy. A creature within range below half its hit points dies with no save; any other creature makes a Charisma save or dies. The caster is restored to full health." }
+  description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health."
+
+Covet:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [Greed]
+  range: Close
+  target: "1"
+  duration: instant
+  variant_overrides:
+    - { description: "Pull an unattended object of up to 1 lb within range into your hand." }
+    - { description: "One creature within range makes a Strength save or drops a held item." }
+    - { description: "One creature within range makes a Strength save or a held item flies to your hand." }
+    - { range: Medium, description: "One creature within range makes a Strength save or a held or worn item of your choice flies to your hand." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Strength save or a held or worn item of your choice flies to your hand." }
+    - { range: Long, target: all, description: "Every enemy within range makes a Strength save or drops everything it holds; you take any one item into your hand." }
+  description: "One creature within range makes a Strength save or a held item flies to your hand."
+
+Golden Touch:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: transmutation
+  domains: [Greed]
+  range: Touch
+  target: object
+  duration: rank hours
+  variant_overrides:
+    - { description: "A touched coin-sized piece of base metal becomes gold for rank hours." }
+    - { description: "A touched object of up to 1 lb becomes gold for rank hours." }
+    - { duration: permanent, description: "A touched object of up to rank lb becomes gold permanently." }
+    - { duration: permanent, description: "A touched object of up to rank*10 lb becomes gold permanently." }
+    - { target: "1", duration: "rank turns", description: "A touched creature makes a Constitution save or is partly gilded: it is slowed and takes a -2 penalty on Dexterity checks for rank turns." }
+    - { target: "1", duration: permanent, description: "A touched creature makes a Constitution save or turns to solid gold permanently; on a success it is slowed for rank turns." }
+  description: "A touched object of up to rank lb becomes gold permanently."
+
+Beguiling Gift:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [Greed]
+  range: Close
+  target: "1"
+  duration: 1 turn
+  skills: [arcana, perform_]
+  variant_overrides:
+    - { description: "Offer one creature an object. On a failed Wisdom save it is distracted by it until the end of its next turn." }
+    - { description: "Offer one creature an object. On a failed Wisdom save it is compelled to take the object and use it. Lasts 1 round." }
+    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round." }
+    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
+  description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
+
+Dread Drums:
+  type: spell
+  status: draft   # not yet approved
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: enchantment
+  range: Close
+  target: "1"
+  duration: rank turns
+  activation_time: main
+  skills: [perform_percussion, perform_ventriloquism]
+  save:
+    - attribute: wis
+      fail: frightened
+      success: "0"
+  variant_overrides:
+    - { description: "A single ominous beat: one foe within range makes a Wisdom save or is shaken (-1 on all checks) for rank turns." }
+    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 combat die each turn, for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 combat die each turn for rank turns; on a success it is shaken for 1 turn." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank turns; on a fumble it is panicked instead; on a success it is shaken for 1 turn." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
+  description: "A percussion spell: drums that spread dread. Foes make a Wisdom save or are frightened and lose combat dice."
+
+Recharge:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Minor, Basic, Moderate, Improved, Greater]
+  school: pneumancy
+  polarity: positive
+  range: Touch
+  target: "1"
+  save:
+    - attribute: cha
+      fail: "0"
+      success: "0"
+  duration: instant
+  skills: [arcana, perform_]
+  items: [potion, orb]
+  effect_hash:
+    mana: [2, 4, 8, 16, 32, 64]
+    minimum_saturation: tier*4
+    saturation: tier*10
+  description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a Charisma save."
+
+Hold Person:
+  type: spell
+  tier: 2
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: paralyzed
+      success: "0"
+  target_escape_save:
+    action: full turn
+    attribute: wis
+  duration: "rank turns"
+  description: "Paralyzes a single creature on a failed Wisdom save."
+
+Silent Portal:
+  type: spell
+  tier: 0
+  school: resonance
+  range: Close
+  target: object
+  duration: "rank turns"
+  description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame."
+
+Speak with Plants:
+  type: spell
+  tier: 1
+  school: augury
+  range: Close
+  target: self
+  duration: "rank minutes"
+  skills: [nature]
+  description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
+
+Summon Mount:
+  type: spell
+  tier: 1
+  school: convergence
+  activation_time: full turn
+  range: Close
+  duration: "rank hours"
+  description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
+
+Grasp:
+  type: spell
+  tier: 1
+  school: transmutation
+  activation_time: reaction
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_]
+  channel:
+    mode: reservoir
+    apply_on_cast: true
+  reservoir:
+    fill:
+      source: channel_dice
+      ratio: 1
+    discharge:
+      action: reaction
+      amount: "2..dice_cap"
+      description: "When the target makes a climb check, discharge {amount} Reservoir dice to add the caster's successes to the target's check."
+  description: "The caster becomes a supporting roll on the target's climb check, adding their successes to the target's check. The initial cast resolves as a reaction to a climb check and applies the boost immediately; subsequent channels fill the Reservoir for additional boosts."
+
+Timely Inspiration:
+  type: spell
+  tier: 1
+  school: enchantment
+  activation_time: reaction
+  range: Close
+  target: "1"
+  duration: instant
+  skills: [perform_brass, perform_dance]
+  description: "The caster becomes a supporting roll on the target's attack or skill check, adding their successes to the target's check."
+
+Darkvision:
+  type: spell
+  tier: 2
+  school: transmutation
+  range: Touch
+  target: "1"
+  requires_willing: true
+  duration: "rank*10 minutes"
+  items: [potion]
+  description: "Target creature can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell."
+
+Benign Transposition:
+  type: spell
+  tier: 1
+  school: convergence
+  range: Medium
+  target: "2"
+  requires_willing: true
+  duration: instant
+  description: "Two target creatures, of which you can be one, instantly swap positions. Both subjects must be within range. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement is instantaneous and does not provoke attacks of opportunity."
+
+Repair:
+  type: spell
+  tier: 0
+  school: transmutation
+  activation_time: 5 minutes
+  range: Touch
+  target: "object up to rank*1 lb"
+  duration: 1 hour
+  skills: [craft_]
+  resolution: dm
+  description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object."
+
+Blind:
+  type: spell
+  tier: 2
+  school: resonance
+  range: Medium
+  target: "1"
+  save:
+    - attribute: wis
+      fail: blind
+      success: "0"
+  duration: permanent
+  description: "A single target within range must make a Wisdom save or gain the blinded condition. The effect is permanent until removed by other means."
+
+Protection from Poison:
+  type: spell
+  tier: 2
+  school: pneumancy
+  range: Touch
+  target: "1"
+  duration: "rank*10 minutes"
+  skills: [healing, nature]
+  modifiers:
+    - target: save
+      type: Guidance
+      descriptors: [poison]
+      add: 1
+  description: "Grants the touched creature a +1 Guidance bonus on all Constitution saves against poison for the duration."
+
+Obscuring Mist:
+  type: spell
+  tier: 1
+  school: transmutation
+  items: [orb]
+  range: Medium
+  area:
+    shape: circle
+    size: 2
+    texture: obscuringmist.png
+  duration: "rank minutes"
+  resolution: dm
+  description: "A 10-foot-radius cloud of mist billows out from a point within range. Sight is obscured for anyone trying to see into, out of, or through the mist. The resulting concealment applies to attacks and Perception checks. The mist's area is placed on the map as an area shape."
+
+Expeditious Retreat:
+  type: spell
+  tier: 1
+  school: transmutation
+  range: Self
+  target: self
+  duration: "rank minutes"
+  items: [potion]
+  modifiers:
+    - target: speed
+      type: Guidance
+      add: 30
+  description: "Your speed increases by 30 feet (a +30 Guidance bonus to speed) for the duration."
+
+Expeditious Excavation:
+  type: spell
+  tier: 1
+  school: transmutation
+  range: Close
+  target: "1"
+  area: { shape: square, size: 1 }
+  save:
+    - attribute: dex
+      fail: prone
+      success: "0"
+  duration: permanent
+  skills: [nature, arcana]
+  description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a Dexterity save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square."
+
+Magic Weapon:
+  type: spell
+  tier: 2
+  school: transmutation
+  range: Touch
+  target: object
+  duration: "rank minutes"
+  modifiers:
+    - target: attack
+      type: Guidance
+      add: caster_tier
+    - target: damage
+      type: Guidance
+      add: caster_tier
+  effect_hash:
+    caster_tier: caster_tier    # the casting Creature's Tier; plumbed into the Active Effect metadata so the modifiers resolve against the caster, not the wielder
+  description: "Imbues the touched weapon with a Guidance enhancement bonus equal to the caster's Tier. Like an enhanced weapon, the bonus applies to both attack rolls and damage rolls made with the weapon. Lasts 1 minute per rank."
+
+Blur:
+  type: spell
+  tier: 2
+  school: resonance
+  skills: [arcana, perform_sing, perform_dance]
+  range: Touch
+  target: "1"
+  requires_willing: true
+  duration: "rank minutes"
+  effects:
+    - "blurred"
+  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
+
+# --- Death domain ---
+
+Murderous Command:
+  type: spell
+  tier: 0
+  school: enchantment
+  domains: [Death]
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: compelled
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally on its next turn. Its narrow purpose needs no shared language."
+
+# --- Greed domain ---
+
+Trailsense:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Keen, Greater]
+  school: augury
+  range: Self
+  target: self
+  duration: rank minutes
+  area:
+    - { shape: circle, size: "rank", anchor: caster }
+    - { shape: circle, size: "2*rank", anchor: caster }
+    - { shape: circle, size: "8*rank", anchor: caster }
+  variant_overrides:
+    - activation_time: "10 minutes"
+      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
+    - activation_time: "5 minutes"
+      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
+    - activation_time: "2 turns"
+      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
