@@ -22,7 +22,7 @@ If both fail the app shows *No server found* with **Search again** (and, when th
 
 The server starts the UDP responder when run with `ruby app.rb`, and from `config.ru` when started with rackup or puma (set `CRIMSON_STEEL_HTTP_PORT` if you pass rackup a different `-p`). It uses Ruby's standard library only, and prints one line per probe it answers — `[discovery] probe from <phone address> — told it to use port 4567` — so the DM can see whether a phone's search arrives.
 
-The server and the phone must be on the same network. Guest networks with "client isolation" block discovery. A firewall on the server must allow UDP 47567 (discovery) and TCP 4567 (the web server).
+The server and the phone must be on the same network. Guest networks with "client isolation" block discovery, and everything else between the phone and the server; there the server can host its own network instead ([hotspot.md](hotspot.md)). A firewall on the server must allow UDP 47567 (discovery) and TCP 4567 (the web server).
 
 ## Which Character the app shows
 

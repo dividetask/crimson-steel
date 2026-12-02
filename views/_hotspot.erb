@@ -1,0 +1,33 @@
+<%# The DM's hotspot switch (docs/project/hotspot.md). locals: hotspot = Hotspot#status %>
+<% wait = ->(label) { %(onsubmit="var b = this.querySelector('button'); b.disabled = true; b.textContent = '#{label}';") } %>
+<div class="hotspot">
+  <% case hotspot[:state]
+     when :unsupported %>
+    <p>Not available on this computer: it needs Linux with NetworkManager.</p>
+  <% when :needs_setup %>
+    <p>Run this once in a terminal, in the server's folder, then reload this page:</p>
+    <pre class="hotspot-command">sudo bin/hotspot-setup</pre>
+  <% when :on %>
+    <table class="hotspot-details">
+      <tr><th>Network</th><td><%= h hotspot[:ssid] %></td></tr>
+      <tr><th>Password</th><td><%= h hotspot[:password] %></td></tr>
+      <% if hotspot[:address] %><tr><th>Server</th><td>http://<%= h hotspot[:address] %>:<%= request.port %></td></tr><% end %>
+      <tr><th>Phones on it</th><td><%= hotspot[:phones] %></td></tr>
+    </table>
+    <form method="post" action="/hotspot/stop" class="af-inline" <%= wait.call('Stopping…') %>>
+      <button type="submit" class="af-btn">Stop hotspot</button>
+    </form>
+  <% else %>
+    <% if hotspot[:error] %><p class="af-error"><%= h hotspot[:error] %></p><% end %>
+    <form method="post" action="/hotspot/start" class="af-inline" <%= wait.call('Starting…') %>>
+      <button type="submit" class="af-btn <%= 'af-primary' unless hotspot[:movable] %>">Start hotspot</button>
+    </form>
+    <% if hotspot[:movable] %>
+      <form method="post" action="/hotspot/start" class="af-inline" <%= wait.call('Moving…') %>>
+        <input type="hidden" name="move" value="1">
+        <button type="submit" class="af-btn af-primary">Move this computer's Wi-Fi to a channel it can host on, then start</button>
+      </form>
+      <p class="af-note">Moving reconnects this computer's Wi-Fi, which takes a few seconds.</p>
+    <% end %>
+  <% end %>
+</div>

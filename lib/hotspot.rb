@@ -1,0 +1,422 @@
+require 'open3'
+require 'json'
+require 'fileutils'
+require 'securerandom'
+
+# The server's own Wi-Fi hotspot (docs/project/hotspot.md): a network hosted
+# by this computer's Wi-Fi card beside the Wi-Fi it is already on, for places
+# whose Wi-Fi keeps devices apart. The DM switches it on the Status page.
+#
+# Starting it gives the Wi-Fi card a second interface (through the root helper
+# bin/hotspot-setup installs once) and runs a NetworkManager hotspot on it;
+# stopping removes both. The computer's own connection is left alone, except
+# by the explicit "move" start, which reconnects it on another channel.
+class Hotspot
+  INTERFACE  = 'crimson0'.freeze
+  CONNECTION = 'Crimson Steel hotspot'.freeze
+  HELPER     = '/usr/local/sbin/crimson-steel-hotspot-if'.freeze
+  DATA_PATH  = File.expand_path('../data/hotspot.json', __dir__).freeze
+  LOG_PATH   = File.expand_path('../device-logs/hotspot.log', __dir__).freeze
+  DEFAULT_SSID = 'Crimson Steel'.freeze
+  # No look-alikes (0/o, 1/l/i): the password is typed in from the DM's screen.
+  PASSWORD_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'.chars.freeze
+  # Where to host when the card is on no network: the 2.4 GHz channels that do not overlap.
+  FREE_CHANNELS = [2437, 2412, 2462].freeze
+  SETUP = 'The one-time setup is missing or out of date: run `sudo bin/hotspot-setup` in a terminal.'.freeze
+
+  # Why the hotspot cannot start, worded for the DM. +kind+ :channel means
+  # the "move" start may get around it.
+  class Failure < StandardError
+    attr_reader :kind
+
+    def initialize(message, kind = nil)
+      super(message)
+      @kind = kind
+    end
+  end
+
+  # Reads what `iw` says about a Wi-Fi card.
+  module Wifi
+    module_function
+
+    # The lines indented under a heading of iw's output.
+    def block(info, title)
+      lines = info.to_s.lines
+      at = lines.index { |l| l.strip == title } or return ''
+      indent = lines[at][/\A\s*/].length
+      lines[(at + 1)..].take_while { |l| l.strip.empty? || l[/\A\s*/].length > indent }.join
+    end
+
+    def modes(info)
+      block(info, 'Supported interface modes:').scan(/^\s*\*\s*(\S.*?)\s*$/).flatten
+    end
+
+    # Each "valid interface combination": the interface types that may exist
+    # together ([types, how many] per group), how many in total, on how many channels.
+    def combinations(info)
+      block(info, 'valid interface combinations:').split(/^\s*\*/).map { |c| c.gsub(/\s+/, ' ').strip }.reject(&:empty?).map do |c|
+        { groups: c.scan(/#\{\s*([^}]*?)\s*\}\s*<=\s*(\d+)/).map { |types, max| [types.split(/\s*,\s*/), max.to_i] },
+          total: c[/total <= (\d+)/, 1].to_i,
+          channels: c[/#channels <= (\d+)/, 1].to_i }
+      end
+    end
+
+    # How many channels the card can use while it is both on a network
+    # ("managed") and hosting one ("AP"): 1 means the hotspot must share the
+    # network's channel. nil when it cannot be both.
+    def both_at_once(combos)
+      combos.filter_map do |c|
+        clients = c[:groups].select { |types, max| types.include?('managed') && max >= 1 }
+        hosts   = c[:groups].select { |types, max| types.include?('AP') && max >= 1 }
+        next unless c[:total] >= 2 && clients.product(hosts).any? { |a, b| !a.equal?(b) || a[1] >= 2 }
+
+        [c[:channels], 1].max
+      end.max
+    end
+
+    # { 2412 => '', 5260 => 'no IR, radar detection', … }: each frequency's restrictions.
+    def frequencies(info)
+      info.to_s.scan(/^\s*\*\s*(\d+)(?:\.\d+)?\s*MHz\s*\[\d+\]\s*(.*)$/).to_h do |mhz, rest|
+        [mhz.to_i, rest.scan(/\(([^)]*)\)/).flatten.reject { |f| f.include?('dBm') }.join(', ')]
+      end
+    end
+
+    # May the card start a network on a frequency with these restrictions?
+    def hostable?(flags) = flags !~ /disabled|no ir|radar|passive/i
+
+    # The channel an interface is on, from `iw dev <if> info`; nil when on none.
+    def link(info)
+      m = info.to_s.match(/^\s*channel (\d+) \((\d+)(?:\.\d+)? MHz\)/) or return nil
+      { channel: m[1].to_i, mhz: m[2].to_i }
+    end
+
+    def channel(mhz)
+      return 14 if mhz == 2484
+
+      mhz < 3000 ? (mhz - 2407) / 5 : (mhz - 5000) / 5
+    end
+
+    # NetworkManager's name for the band.
+    def band(mhz) = mhz < 3000 ? 'bg' : 'a'
+
+    def band_name(mhz) = mhz < 3000 ? '2.4 GHz' : '5 GHz'
+
+    # nmcli's terse rows: fields split on ":", a ":" inside a value written "\:".
+    def terse(text)
+      text.to_s.lines.map { |l| l.chomp.split(/(?<!\\):/, -1).map { |f| f.gsub(/\\(.)/, '\1') } }
+    end
+  end
+
+  # Runs the system's commands and reads its files; scripted in the specs.
+  class Shell
+    # iw lives in sbin, which is not on every user's PATH.
+    PATH = (%w[/usr/local/sbin /usr/sbin /sbin] + ENV.fetch('PATH', '').split(':')).uniq.freeze
+    ENVIRONMENT = { 'LC_ALL' => 'C', 'PATH' => PATH.join(':') }.freeze
+    Result = Struct.new(:out, :ok)
+
+    def find(name) = PATH.map { |d| File.join(d, name) }.find { |f| File.file?(f) && File.executable?(f) }
+    def tool?(name) = !find(name).nil?
+    def exist?(path) = File.exist?(path)
+    def glob(pattern) = Dir.glob(pattern)
+    def read(path) = (File.read(path).strip rescue nil)
+    def link(path) = (File.basename(File.readlink(path)) rescue nil)
+    def pause(seconds) = sleep(seconds)
+
+    # Never raises; a command that hangs is killed.
+    def run(*cmd, timeout: 10)
+      exe = find(cmd.first) or return Result.new("(#{cmd.first} is not installed)", false)
+      Open3.popen2e(ENVIRONMENT, exe, *cmd.drop(1)) do |stdin, out, wait|
+        stdin.close
+        reader = Thread.new { out.read }
+        reader.report_on_exception = false
+        finished = wait.join(timeout)
+        (Process.kill('KILL', wait.pid) rescue nil) unless finished
+        text = reader.join(2) ? (reader.value rescue '').to_s : (reader.kill && '')
+        finished ? Result.new(text, wait.value.success?) : Result.new("(no answer within #{timeout}s)", false)
+      end
+    rescue StandardError => e
+      Result.new("(failed: #{e.message})", false)
+    end
+  end
+
+  class << self
+    def instance = (@instance ||= new)
+    def reset! = (@instance = nil)
+  end
+
+  def initialize(shell: Shell.new, data_path: DATA_PATH, log_path: LOG_PATH)
+    @shell = shell
+    @data_path = data_path
+    @log_path = log_path
+    @lock = Mutex.new
+    @journal = []
+    @error = nil
+    @movable = false
+  end
+
+  # What the Status page shows. state is one of:
+  #   :unsupported  no NetworkManager on this computer
+  #   :needs_setup  bin/hotspot-setup has not been run
+  #   :off          ready (error: why the last start failed; movable: the "move" start may work)
+  #   :on           hosting (ssid, password, address, phones)
+  def status
+    return { state: :unsupported } unless @shell.tool?('nmcli')
+    return { state: :needs_setup } unless set_up?
+    return { state: :off, error: @error, movable: @movable } unless running?
+
+    ssid, password = settings
+    { state: :on, ssid: ssid, password: password, address: address, phones: phones }
+  rescue Failure => e
+    { state: :off, error: e.message, movable: false }
+  end
+
+  # +move+: when the computer's Wi-Fi is on a channel the card may not host
+  # on, reconnect it through an access point of the same network that is on
+  # one it may. Only ever on the DM's explicit request.
+  def start(move: false)
+    @lock.synchronize do
+      attempt('start') do
+        bring_up(move)
+      rescue Failure => e
+        @movable = e.kind == :channel
+        teardown
+        raise
+      end
+      status
+    end
+  end
+
+  def stop
+    @lock.synchronize do
+      attempt('stop') do
+        teardown
+        raise Failure, "The hotspot's interface could not be removed." if @shell.exist?(sys(INTERFACE))
+      end
+      status
+    end
+  end
+
+  # The network's name and password, from data/hotspot.json; made on first use
+  # and then kept, so phones that joined once rejoin by themselves.
+  def settings
+    saved = File.exist?(@data_path) ? JSON.parse(File.read(@data_path)) : {}
+    ssid = saved['ssid'].to_s.strip
+    ssid = DEFAULT_SSID if ssid.empty?
+    password = saved['password'].to_s
+    if password.empty?
+      password = [5, 5].map { |n| Array.new(n) { PASSWORD_ALPHABET.sample(random: SecureRandom) }.join }.join('-')
+      FileUtils.mkdir_p(File.dirname(@data_path))
+      File.write(@data_path, JSON.pretty_generate('ssid' => ssid, 'password' => password) + "\n")
+    end
+    raise Failure, 'data/hotspot.json: the network name must be 1 to 32 characters.' if ssid.bytesize > 32
+    raise Failure, 'data/hotspot.json: the password must be 8 to 63 plain characters.' unless password.match?(/\A[\x20-\x7e]{8,63}\z/)
+
+    [ssid, password]
+  rescue JSON::ParserError
+    raise Failure, 'data/hotspot.json is not valid JSON.'
+  end
+
+  private
+
+  def set_up? = @shell.exist?(HELPER) && @shell.tool?('iw')
+
+  def sys(name, *rest) = File.join('/sys/class/net', name, *rest)
+
+  def attempt(action)
+    @journal = []
+    @error = nil
+    @movable = false
+    yield
+  rescue Failure => e
+    @error = e.message
+  ensure
+    write_log(action)
+  end
+
+  def bring_up(move)
+    raise Failure, SETUP unless set_up?
+
+    ssid, password = settings
+    card = pick_card or raise Failure, 'This computer has no Wi-Fi card that can host a hotspot.'
+    mhz = host_frequency(card, move)
+    teardown
+    mac = create_interface(card[:name])
+    wait_for_network_manager
+    run('nmcli', 'device', 'set', INTERFACE, 'autoconnect', 'no')
+    add_profile(ssid, password, mhz, mac)
+    up = run('nmcli', '-w', '30', 'connection', 'up', 'id', CONNECTION, 'ifname', INTERFACE, timeout: 45)
+    return if up.ok && running?
+
+    note_system_log
+    raise Failure, "The hotspot did not start#{detail(up)}. The steps are in device-logs/hotspot.log."
+  end
+
+  # Wi-Fi cards that can host, each with what iw says about it and the channel it is on.
+  def cards
+    @shell.glob(sys('*', 'phy80211')).map { |p| File.basename(File.dirname(p)) }.reject { |n| n == INTERFACE }.sort.filter_map do |name|
+      phy = @shell.read(sys(name, 'phy80211', 'name')) or next
+      info = run('iw', 'phy', phy, 'info').out
+      modes = Wifi.modes(info)
+      next unless modes.empty? || modes.include?('AP')
+
+      { name: name, info: info, driver: @shell.link(sys(name, 'device', 'driver')) || 'unknown driver',
+        link: Wifi.link(run('iw', 'dev', name, 'info').out) }
+    end
+  end
+
+  # A card that is on no network first: it can host on any channel.
+  def pick_card = cards.min_by { |c| c[:link] ? 1 : 0 }
+
+  # The frequency to host on. A card that is on a network must share its
+  # channel. What iw does not say is tried anyway: the kernel has the last word.
+  def host_frequency(card, move)
+    known = Wifi.frequencies(card[:info])
+    allowed = known.select { |_, flags| Wifi.hostable?(flags) }.keys
+    link = card[:link]
+    return FREE_CHANNELS.find { |f| allowed.include?(f) } || allowed.min || FREE_CHANNELS.first unless link
+
+    combos = Wifi.combinations(card[:info])
+    if Wifi.both_at_once(combos).nil? && (combos.any? || card[:info].include?('interface combinations are not supported'))
+      raise Failure, "This Wi-Fi card (#{card[:driver]}) can host a hotspot only instead of its Wi-Fi connection, not beside it."
+    end
+    return link[:mhz] if allowed.include?(link[:mhz]) || !known.key?(link[:mhz])
+
+    unless move
+      why = known[link[:mhz]]
+      raise Failure.new("This computer's Wi-Fi is on channel #{link[:channel]} (#{Wifi.band_name(link[:mhz])}), where its card " \
+                        "may not host#{" (#{why})" unless why.empty?}, and the hotspot has to share that channel.", :channel)
+    end
+    move_connection(card, allowed)
+  end
+
+  # Reconnect the computer's own Wi-Fi through an access point of the same
+  # network on a frequency the card may host on. Nothing saved is changed: the
+  # choice of access point lasts for this connection only.
+  def move_connection(card, allowed)
+    name = card[:name]
+    scan = run('nmcli', '-t', '-f', 'IN-USE,BSSID,SSID,FREQ,SIGNAL', 'device', 'wifi', 'list', 'ifname', name, '--rescan', 'yes',
+               timeout: 30, private: true)
+    rows = Wifi.terse(scan.out).select { |r| r.length == 5 }.map { |r| { now: r[0] == '*', bssid: r[1], ssid: r[2], mhz: r[3].to_i, signal: r[4].to_i } }
+    here = rows.find { |r| r[:now] } or raise Failure, 'Could not see which network this computer is on.'
+    target = rows.select { |r| r[:ssid] == here[:ssid] && allowed.include?(r[:mhz]) }.max_by { |r| r[:signal] }
+    note("same network seen on: #{rows.select { |r| r[:ssid] == here[:ssid] }.map { |r| "#{r[:mhz]} MHz (signal #{r[:signal]})" }.join(', ')}")
+    raise Failure, 'No access point of this network is on a channel the card may host on.' unless target
+
+    uuid = run('nmcli', '-g', 'GENERAL.CON-UUID', 'device', 'show', name).out.strip
+    raise Failure, 'Could not see which connection this computer is using.' if uuid.empty?
+
+    moved = run('nmcli', '-w', '40', 'connection', 'up', 'uuid', uuid, 'ifname', name, 'ap', target[:bssid], timeout: 55)
+    link = Wifi.link(run('iw', 'dev', name, 'info').out)
+    return link[:mhz] if moved.ok && link && allowed.include?(link[:mhz])
+
+    # Back to wherever NetworkManager would put it by itself.
+    back = run('nmcli', '-w', '40', 'connection', 'up', 'uuid', uuid, 'ifname', name, timeout: 55)
+    raise Failure, "This computer could not reconnect on a channel it may host on#{detail(moved)}. " \
+                   "#{back.ok ? 'It is back on its Wi-Fi.' : 'It may need reconnecting to its Wi-Fi.'}"
+  end
+
+  def create_interface(parent)
+    added = run('sudo', '-n', HELPER, 'add', parent)
+    raise Failure, SETUP if !added.ok && added.out =~ /password|sudoers|not allowed/i
+    raise Failure, "The Wi-Fi card refused a second interface#{detail(added)}." unless added.ok
+
+    added.out[/\b(?:\h{2}:){5}\h{2}\b/] or raise Failure, SETUP
+  end
+
+  # NetworkManager needs a moment to adopt a new interface.
+  def wait_for_network_manager
+    state = ''
+    24.times do |try|
+      state = Wifi.terse(run('nmcli', '-t', '-f', 'DEVICE,STATE', 'device', 'status', quiet: true).out).find { |r| r[0] == INTERFACE }&.at(1).to_s
+      return note("NetworkManager has #{INTERFACE} as \"#{state}\" after #{try * 0.5}s") if state.start_with?('disconnected', 'connecting', 'connected')
+
+      run('nmcli', 'device', 'set', INTERFACE, 'managed', 'yes') if state == 'unmanaged'
+      @shell.pause(0.5)
+    end
+    note("NetworkManager still has #{INTERFACE} as \"#{state}\" after 12s")
+    raise Failure, 'NetworkManager did not take up the new interface.'
+  end
+
+  def add_profile(ssid, password, mhz, mac)
+    added = run('nmcli', 'connection', 'add', 'type', 'wifi', 'ifname', INTERFACE, 'con-name', CONNECTION,
+                'autoconnect', 'no', 'ssid', ssid,
+                '802-11-wireless.mode', 'ap',
+                '802-11-wireless.band', Wifi.band(mhz), '802-11-wireless.channel', Wifi.channel(mhz).to_s,
+                '802-11-wireless.cloned-mac-address', mac,
+                '802-11-wireless-security.key-mgmt', 'wpa-psk',
+                '802-11-wireless-security.proto', 'rsn',
+                '802-11-wireless-security.pairwise', 'ccmp', '802-11-wireless-security.group', 'ccmp',
+                '802-11-wireless-security.psk', password,
+                'ipv4.method', 'shared', 'ipv6.method', 'disabled')
+    raise Failure, "NetworkManager refused the hotspot's settings#{detail(added)}." unless added.ok
+  end
+
+  def teardown
+    3.times do
+      # The list names every network this computer has saved.
+      break unless run('nmcli', '-t', '-f', 'NAME', 'connection', 'show', private: true).out.lines.map(&:chomp).include?(CONNECTION)
+
+      run('nmcli', 'connection', 'down', 'id', CONNECTION)
+      run('nmcli', 'connection', 'delete', 'id', CONNECTION)
+    end
+    run('sudo', '-n', HELPER, 'del') if @shell.exist?(sys(INTERFACE))
+  end
+
+  def device_field(field)
+    run('nmcli', '-g', field, 'device', 'show', INTERFACE, quiet: true).out.strip
+  end
+
+  def running?
+    @shell.exist?(sys(INTERFACE)) && device_field('GENERAL.STATE').start_with?('100') &&
+      device_field('GENERAL.CONNECTION') == CONNECTION
+  end
+
+  def address = device_field('IP4.ADDRESS')[/\d+\.\d+\.\d+\.\d+/]
+
+  def phones = run('iw', 'dev', INTERFACE, 'station', 'dump', quiet: true).out.scan(/^Station /).length
+
+  # --- The record of an attempt (device-logs/hotspot.log) --------------------
+
+  # +private+: the output names other people's networks, so it is not kept.
+  # +quiet+: a status read, not part of an attempt.
+  def run(*cmd, timeout: 10, private: false, quiet: false)
+    started = Time.now
+    result = @shell.run(*cmd, timeout: timeout)
+    unless quiet
+      shown = cmd.each_cons(2).map { |before, arg| before.end_with?('.psk') ? '(hidden)' : arg }.unshift(cmd.first).join(' ')
+      @journal << "$ #{shown}\n[#{result.ok ? 'ok' : 'FAILED'}, #{(Time.now - started).round(1)}s]\n#{private ? '(not kept)' : result.out.rstrip}"
+    end
+    result
+  end
+
+  def note(text) = @journal << "# #{text}"
+
+  # The last line a failed command said, as ": …" for the end of a sentence.
+  def detail(result)
+    line = result.out.to_s.lines.map(&:strip).reject(&:empty?).last.to_s.sub(/\AError: /, '').sub(/\.\z/, '')
+    line.empty? ? '' : ": #{line[0, 200]}"
+  end
+
+  # What NetworkManager and the Wi-Fi supplicant logged about the hotspot's interface.
+  def note_system_log
+    log = @shell.run('journalctl', '-u', 'NetworkManager', '-u', 'wpa_supplicant', '--since', '-90s', '--no-pager', '-o', 'short', timeout: 10)
+    lines = log.out.lines.grep(/#{INTERFACE}|#{CONNECTION}|nl80211|dnsmasq/i).last(60)
+    note("system log (lines about the hotspot):\n#{lines.join.rstrip}")
+  end
+
+  def write_log(action)
+    text = ["Crimson Steel hotspot: #{action} at #{Time.now.strftime('%Y-%m-%d %H:%M:%S %z')}",
+            "Result: #{@error || 'ok'}", '', *@journal.flat_map { |entry| [entry, ''] }].join("\n")
+    FileUtils.mkdir_p(File.dirname(@log_path))
+    File.write(@log_path, redact(text))
+  rescue SystemCallError
+    nil
+  end
+
+  # MAC addresses and other networks' names stay out of the log.
+  def redact(text)
+    text.gsub(/\b(?:\h{2}:){5}\h{2}\b/, 'xx:xx:xx:xx:xx:xx')
+        .gsub(/^(\s*ssid[ \t]+)\S.*$/i, '\1(hidden)')
+        .gsub(/(ssid[=:]\s*)(?:'[^']*'|"[^"]*")/i, '\1(hidden)')
+  end
+end
