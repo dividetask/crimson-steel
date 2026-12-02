@@ -103,35 +103,56 @@ object Session {
         background({ work(a) }, done)
     }
 
+    /** True from a search that found the server until the next search starts (a failed request starts one). */
+    @Volatile private var connected = false
+    @Volatile private var searching = false
+    @Volatile private var lastSearch: SearchReport? = null
+
+    /** Called on the main thread when a search starts or ends, so Settings shows it as it happens. */
+    var onConnectionChanged: (() -> Unit)? = null
+
     /**
      * Find the server: try the one used last time, then broadcast on the
      * Wi-Fi network. Succeeds
      * with the server's /api/hello answer. Each step goes to the debug log.
      */
-    fun connect(done: (Result<Hello>) -> Unit) = background({
-        DebugLog.i(TAG, "searching for the server")
-        val remembered = prefs.getString(KEY_HOST, null)?.let { ServerInfo(it, prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT), "") }
-        val fromMemory = remembered?.let { s ->
-            DebugLog.i(TAG, "trying last server ${s.baseUrl}")
-            runCatching { adopt(newApi(s)) }
-                .onFailure { DebugLog.i(TAG, "last server not reachable: ${DebugLog.describe(it)}") }
-                .getOrNull()
-        }
-        fromMemory ?: run {
-            DebugLog.i(TAG, "broadcasting a discovery probe on UDP ${ServerLocator.PORT}")
-            val found = ServerLocator.discover()
-            if (found != null) {
-                DebugLog.i(TAG, "found ${found.name.ifBlank { "server" }} at ${found.baseUrl} by broadcast")
-                adopt(newApi(found))
-            } else {
-                throw java.io.IOException("No reply to the discovery broadcast")
+    fun connect(done: (Result<Hello>) -> Unit) {
+        connected = false
+        searching = true
+        onConnectionChanged?.invoke()
+        background({
+            DebugLog.i(TAG, "searching for the server")
+            var report = SearchReport()
+            try {
+                val remembered = prefs.getString(KEY_HOST, null)?.let { ServerInfo(it, prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT), "") }
+                val fromMemory = remembered?.let { s ->
+                    DebugLog.i(TAG, "trying last server ${s.baseUrl}")
+                    runCatching { adopt(newApi(s)) }
+                        .onFailure {
+                            report = report.copy(rememberedFailed = s.baseUrl)
+                            DebugLog.i(TAG, "last server not reachable: ${DebugLog.describe(it)}")
+                        }
+                        .getOrNull()
+                }
+                fromMemory ?: run {
+                    DebugLog.i(TAG, "broadcasting a discovery probe on UDP ${ServerLocator.PORT}")
+                    val d = ServerLocator.discover()
+                    report = report.copy(probed = d.probed, probeError = d.error, found = d.server?.baseUrl)
+                    val found = d.server ?: throw java.io.IOException("No reply to the discovery broadcast")
+                    DebugLog.i(TAG, "found ${found.name.ifBlank { "server" }} at ${found.baseUrl} by broadcast")
+                    adopt(newApi(found))
+                }
+            } finally {
+                lastSearch = report
             }
-        }
-    }, { r ->
-        r.onSuccess { DebugLog.i(TAG, "connected to ${api?.server?.baseUrl}; campaign \"${it.campaign}\", device ${it.device}, character ${it.character?.name ?: "(not assigned)"}") }
-         .onFailure { DebugLog.e(TAG, "search failed", it) }
-        done(r)
-    })
+        }, { r ->
+            searching = false
+            r.onSuccess { DebugLog.i(TAG, "connected to ${api?.server?.baseUrl}; campaign \"${it.campaign}\", device ${it.device}, character ${it.character?.name ?: "(not assigned)"}") }
+             .onFailure { DebugLog.e(TAG, "search failed", it) }
+            onConnectionChanged?.invoke()
+            done(r)
+        })
+    }
 
     /** Confirm [a] answers /api/hello, then make it the current server and remember it. */
     private fun adopt(a: Api): Hello {
@@ -143,18 +164,28 @@ object Session {
             prefs.edit().remove(KEY_COOKIE).apply()
         }
         api = a
+        connected = true
         prefs.edit().putString(KEY_HOST, a.server.host).putInt(KEY_PORT, a.server.port).apply()
         return h
     }
 
-    /** Server details for the Settings screen. */
-    val serverAddress: String? get() = api?.server?.baseUrl ?: prefs.getString(KEY_HOST, null)?.let { "http://$it:${prefs.getInt(KEY_PORT, 4567)}" }
+    /** The server the app is talking to; null when it is not connected, whatever it remembers. */
+    val server: String? get() = api?.takeIf { connected }?.server?.baseUrl
+
+    /** The server used last time, which every search tries first. */
+    val lastServer: String?
+        get() = if (::prefs.isInitialized) prefs.getString(KEY_HOST, null)?.let { "http://$it:${prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT)}" } else null
+
+    /** The connection rows of Settings, also written at the top of a shared log. */
+    fun connectionRows(): List<Pair<String, String>> = ConnectionText.rows(server, lastServer, searching, lastSearch)
     val deviceId: String? get() = if (::prefs.isInitialized) cookieStore.deviceCookie?.take(8) else null
 
     /** Drop the remembered server so the next search starts from discovery. Keeps the device id. */
     fun forgetServer() {
-        DebugLog.i(TAG, "forgetting server ${serverAddress ?: "(none)"}")
+        DebugLog.i(TAG, "forgetting server ${lastServer ?: "(none)"}")
         api = null
+        connected = false
+        lastSearch = null
         sheet = null
         prefs.edit().remove(KEY_HOST).remove(KEY_PORT).apply()
     }

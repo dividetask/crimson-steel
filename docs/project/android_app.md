@@ -174,7 +174,7 @@ Reached from the gear at the top of every screen. **Done** (or back) returns to 
 | Section | Contents |
 |---|---|
 | App | The version (`BuildConfig.VERSION_NAME`, e.g. `v0.006 a (1a2b)`). |
-| Connection | The server address, the device id (the first 8 characters, as in the DM's device table), the assigned Character, whether a VPN is on, and this phone's network addresses. **Search for the server again** forgets the remembered server and searches from scratch. |
+| Connection | **Server** — the address of the server the app is talking to, or *Not connected*; never a remembered address. While not connected, two more rows: **Last server** — the address remembered from the last connection, marked *did not answer* once a search has tried it — and **Search** — what the last search did: *No reply to the broadcast on \<addresses\>*, *\<server\> answered the broadcast, but the connection failed*, *Could not send the broadcast*, or *Searching…* while one runs. Then the device id (the first 8 characters, as in the DM's device table), the assigned Character, whether a VPN is on, and **This phone**: one line per IPv4 address, each named for what it is (*Wi-Fi*, *Mobile data*, *VPN*, *Ethernet*; otherwise the interface name), Wi-Fi first — a phone usually has several at once. The rows are redrawn when a search starts or ends. **Search for the server again** forgets the remembered server and searches from scratch. |
 | Debug log | **Save debug log** saves a copy as `crimson-steel-debug-<date>-<time>.log` in the phone's **Downloads** folder (Android 10+: straight into Downloads, no permission; Android 5.1–9: the system "save as" picker). There is no share sheet. **View log** shows the newest 300 lines on screen. **Clear log** empties it, after a confirmation. |
 
 ## Debug log
@@ -189,7 +189,7 @@ What is logged:
 - `main` — which screen is showing (searching, no server, waiting, playing), losing the server, being unassigned.
 - `crash` — any uncaught exception, with its stack trace, before the app closes.
 
-The saved file starts with a header: the version, Android release and phone model, the server, device id and Character, whether a VPN is on, the phone's network addresses, and the time it was saved. Nothing secret is logged; the device cookie only ever appears as its first 8 characters.
+The saved file starts with a header: the version, Android release and phone model, the same Server / Last server / Search rows as Settings, the device id and Character, whether a VPN is on, the phone's network addresses (interface name, what it is, address, broadcast address), and the time it was saved. Nothing secret is logged; the device cookie only ever appears as its first 8 characters.
 
 ## API
 

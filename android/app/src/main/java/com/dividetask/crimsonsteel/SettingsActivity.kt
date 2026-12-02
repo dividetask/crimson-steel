@@ -11,6 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.dividetask.crimsonsteel.debug.DebugLog
 import com.dividetask.crimsonsteel.debug.LogSaver
+import com.dividetask.crimsonsteel.net.LocalNetwork
 import com.dividetask.crimsonsteel.net.ServerLocator
 import com.dividetask.crimsonsteel.net.Session
 import com.dividetask.crimsonsteel.ui.Ui
@@ -29,9 +30,13 @@ class SettingsActivity : Activity() {
     override fun onStart() {
         super.onStart()
         screenshots.start()
+        // A search can still be running, or finish, while this screen is open.
+        Session.onConnectionChanged = { if (!isFinishing) showConnection() }
+        showConnection()
     }
 
     override fun onStop() {
+        Session.onConnectionChanged = null
         screenshots.stop()
         super.onStop()
     }
@@ -74,13 +79,8 @@ class SettingsActivity : Activity() {
 
         // --- Connection ----------------------------------------------------------
         col.addView(Ui.sectionHeader(this, "Connection"))
-        col.addView(infoCard(listOf(
-            "Server" to (Session.serverAddress ?: "not connected"),
-            "Device id" to (Session.deviceId ?: "not issued yet"),
-            "Character" to (Session.sheet?.name ?: "—"),
-            "VPN" to (if (Session.vpnActive) "ON (e.g. a firewall app) \u2014 it must allow Crimson Steel" else "off"),
-            "This phone" to (ServerLocator.localNetworks().joinToString { "${it.address.hostAddress}/${it.prefix}" }.ifBlank { "no network" }),
-        )), Ui.matchWidth())
+        connectionBox = Ui.vertical(this, 0)
+        col.addView(connectionBox, Ui.matchWidth())
         col.addView(button("Search for the server again") {
             Session.forgetServer()
             finish()
@@ -145,6 +145,20 @@ class SettingsActivity : Activity() {
             repeat(4 - rowOpts.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginEnd = Ui.dp(this@SettingsActivity, 4) }) }
             box.addView(row, Ui.matchWidth())
         }
+    }
+
+    private var connectionBox: LinearLayout? = null
+
+    private fun showConnection() {
+        val box = connectionBox ?: return
+        box.removeAllViews()
+        val phone = ServerLocator.describe(ServerLocator.localNetworks(), LocalNetwork.interfaceKinds(this))
+        box.addView(infoCard(Session.connectionRows() + listOf(
+            "Device id" to (Session.deviceId ?: "not issued yet"),
+            "Character" to (Session.sheet?.name ?: "—"),
+            "VPN" to (if (Session.vpnActive) "ON (e.g. a firewall app) \u2014 it must allow Crimson Steel" else "off"),
+            "This phone" to phone.joinToString("\n").ifBlank { "no network" },
+        )), Ui.matchWidth())
     }
 
     private var updateBox: LinearLayout? = null
@@ -229,12 +243,14 @@ class SettingsActivity : Activity() {
     private fun logHeader(): String = buildString {
         appendLine("Crimson Steel debug log")
         appendLine(Session.appInfo(this@SettingsActivity))
-        appendLine("Server: ${Session.serverAddress ?: "not connected"}")
+        Session.connectionRows().forEach { (label, value) -> appendLine("$label: $value") }
         appendLine("Device id: ${Session.deviceId ?: "not issued"}")
         appendLine("Character: ${Session.sheet?.name ?: "-"}")
         appendLine("VPN: ${if (Session.vpnActive) "on" else "off"}")
+        val kinds = LocalNetwork.interfaceKinds(this@SettingsActivity)
         ServerLocator.localNetworks().forEach {
-            appendLine("Network ${it.nic}: ${it.address.hostAddress}/${it.prefix} broadcast ${it.broadcast?.hostAddress}")
+            val kind = ServerLocator.kind(it.nic, kinds)?.let { k -> " ($k)" } ?: ""
+            appendLine("Network ${it.nic}$kind: ${it.address.hostAddress}/${it.prefix} broadcast ${it.broadcast?.hostAddress}")
         }
         append("Saved: ${java.util.Date()}")
     }

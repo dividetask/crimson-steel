@@ -211,4 +211,45 @@ class NetTest {
         assertTrue(i.options[2].needsTarget)
         assertTrue(i.targets.last().self)
     }
+
+    // A phone on a new Wi-Fi, still remembering the server from the last one.
+    @Test fun aRememberedServerIsNeverShownAsTheServer() {
+        val rows = ConnectionText.rows(
+            server = null, remembered = "http://192.168.1.163:4567", searching = false,
+            last = SearchReport(rememberedFailed = "http://192.168.1.163:4567", probed = listOf("10.0.41.255", "255.255.255.255")))
+        assertEquals(listOf(
+            "Server" to "Not connected",
+            "Last server" to "http://192.168.1.163:4567 \u2014 did not answer",
+            "Search" to "No reply to the broadcast on 10.0.41.255, 255.255.255.255"), rows)
+    }
+
+    @Test fun aConnectionShowsOnlyItsServer() {
+        assertEquals(listOf("Server" to "http://10.0.41.20:4567"),
+            ConnectionText.rows("http://10.0.41.20:4567", "http://10.0.41.20:4567", false, SearchReport(found = "http://10.0.41.20:4567")))
+    }
+
+    @Test fun theSearchRowSaysWhatTheSearchDid() {
+        fun rows(searching: Boolean, last: SearchReport?) =
+            ConnectionText.rows(null, "http://192.168.1.163:4567", searching, last).toMap()
+        // The last search's result is not shown as this one's.
+        val running = rows(true, SearchReport(rememberedFailed = "http://192.168.1.163:4567", probed = listOf("10.0.41.255")))
+        assertEquals("Searching\u2026", running["Search"])
+        assertEquals("http://192.168.1.163:4567", running["Last server"])
+        assertNull(rows(false, null)["Search"])
+        assertEquals("http://192.168.1.163:4567 answered the broadcast, but the connection failed",
+            rows(false, SearchReport(probed = listOf("192.168.1.255"), found = "http://192.168.1.163:4567"))["Search"])
+        assertEquals("Could not send the broadcast: SocketException: sendto failed: EPERM (Operation not permitted)",
+            rows(false, SearchReport(probeError = "SocketException: sendto failed: EPERM (Operation not permitted)"))["Search"])
+    }
+
+    @Test fun labelsEachOfThePhonesAddresses() {
+        fun net(nic: String, address: String, prefix: Int) =
+            ServerLocator.LocalNet(nic, java.net.InetAddress.getByName(address) as java.net.Inet4Address, prefix, null)
+        val nets = listOf(net("v4-rmnet2", "192.0.0.4", 32), net("tun0", "10.1.10.1", 32), net("wlan0", "10.0.41.126", 23))
+        assertEquals(listOf("Wi-Fi 10.0.41.126/23", "Mobile data 192.0.0.4/32", "VPN 10.1.10.1/32"), ServerLocator.describe(nets))
+        // Android's own answer wins over the name; an interface neither knows keeps its name.
+        assertEquals("VPN", ServerLocator.kind("wlan0", mapOf("wlan0" to "VPN")))
+        assertEquals("Mobile data", ServerLocator.kind("v4-rmnet2", mapOf("rmnet2" to "Mobile data")))
+        assertEquals(listOf("p2p0 192.168.49.1/24"), ServerLocator.describe(listOf(net("p2p0", "192.168.49.1", 24))))
+    }
 }

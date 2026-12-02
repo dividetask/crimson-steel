@@ -14,6 +14,9 @@ data class ServerInfo(val host: String, val port: Int, val name: String) {
     val baseUrl: String get() = "http://$host:$port"
 }
 
+/** What one [ServerLocator.discover] run did: the server that answered (if any) and where its probe went. */
+data class Discovery(val server: ServerInfo?, val probed: List<String>, val error: String? = null)
+
 /**
  * Finds the Crimson Steel server on the same Wi-Fi network without asking for
  * an IP address.
@@ -54,13 +57,43 @@ object ServerLocator {
             }
     }.onFailure { DebugLog.e(TAG, "listing network interfaces failed", it) }.getOrDefault(emptyList())
 
+    /**
+     * What a network interface is, for people: Android's own answer ([known],
+     * LocalNetwork.interfaceKinds) or, failing that, its name. Null when
+     * neither says. A mobile network's IPv4 side is a second interface named
+     * after the first (v4-rmnet2 for rmnet2).
+     */
+    fun kind(nic: String, known: Map<String, String> = emptyMap()): String? =
+        known[nic] ?: known[nic.removePrefix("v4-")] ?: when {
+            nic.startsWith("wlan") -> WIFI
+            nic.startsWith("eth") -> "Ethernet"
+            nic.startsWith("rmnet") || nic.startsWith("v4-") || nic.startsWith("ccmni") -> "Mobile data"
+            nic.startsWith("tun") || nic.startsWith("ppp") -> "VPN"
+            else -> null
+        }
+
+    private const val WIFI = "Wi-Fi"
+    private val KIND_ORDER = listOf(WIFI, "Ethernet", "Mobile data", "VPN")
+
+    /**
+     * One line per address for Settings, e.g. "Wi-Fi 10.0.41.126/23". A phone
+     * has several at once (Wi-Fi, mobile data, a VPN's tunnel), so each says
+     * which it is; the local network — where the server is found — comes first.
+     */
+    fun describe(nets: List<LocalNet>, known: Map<String, String> = emptyMap()): List<String> =
+        nets.map { (kind(it.nic, known) ?: it.nic) to "${it.address.hostAddress}/${it.prefix}" }
+            .sortedBy { (k, _) -> KIND_ORDER.indexOf(k).let { i -> if (i < 0) KIND_ORDER.size else i } }
+            .map { (k, address) -> "$k $address" }
+
     /** Blocking. Call from a background thread. */
-    fun discover(attempts: Int = 3, listenMs: Long = 1200): ServerInfo? {
+    fun discover(attempts: Int = 3, listenMs: Long = 1200): Discovery {
         val probe = PROBE.toByteArray()
         val nets = localNetworks()
         if (nets.isEmpty()) DebugLog.i(TAG, "no active IPv4 network interface (is Wi-Fi on?)")
         nets.forEach { DebugLog.i(TAG, "interface ${it.nic}: ${it.address.hostAddress}/${it.prefix} broadcast ${it.broadcast?.hostAddress}") }
         val targets = (nets.mapNotNull { it.broadcast } + InetAddress.getByName("255.255.255.255")).distinct()
+        val probed = LinkedHashSet<String>()
+        var error: String? = null
         try {
             DatagramSocket().use { socket ->
                 socket.broadcast = true
@@ -69,8 +102,14 @@ object ServerLocator {
                 for (attempt in 1..attempts) {
                     for (t in targets) {
                         runCatching { socket.send(DatagramPacket(probe, probe.size, t, PORT)) }
-                            .onSuccess { DebugLog.i(TAG, "attempt $attempt: probe sent to ${t.hostAddress}:$PORT") }
-                            .onFailure { DebugLog.e(TAG, "attempt $attempt: probe to ${t.hostAddress}:$PORT failed", it) }
+                            .onSuccess {
+                                t.hostAddress?.let { a -> probed += a }
+                                DebugLog.i(TAG, "attempt $attempt: probe sent to ${t.hostAddress}:$PORT")
+                            }
+                            .onFailure {
+                                error = DebugLog.describe(it)
+                                DebugLog.e(TAG, "attempt $attempt: probe to ${t.hostAddress}:$PORT failed", it)
+                            }
                     }
                     val deadline = System.currentTimeMillis() + listenMs
                     while (System.currentTimeMillis() < deadline) {
@@ -84,14 +123,15 @@ object ServerLocator {
                         val host = packet.address?.hostAddress ?: continue
                         val found = parseReply(body, host)
                         DebugLog.i(TAG, "reply from $host: ${body.take(200)}${if (found == null) " (ignored)" else ""}")
-                        if (found != null) return found
+                        if (found != null) return Discovery(found, probed.toList())
                     }
                     DebugLog.i(TAG, "attempt $attempt: no reply within ${listenMs}ms")
                 }
             }
         } catch (e: Exception) {
             DebugLog.e(TAG, "UDP discovery failed", e)
+            error = DebugLog.describe(e)
         }
-        return null
+        return Discovery(null, probed.toList(), error)
     }
 }
