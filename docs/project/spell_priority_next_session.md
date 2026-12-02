@@ -8,7 +8,9 @@ Contents: 1 Decided so far · 2 Applied to the catalog this round · 3 Repo chec
 
 ## 1. Decided so far
 
-- **Rituals:** a caster can cast any spell in their spell book as a ritual if its Tier is no higher than theirs. Class-learned spells are cheaper, faster, easier to cast covertly, and save gold.
+- **Rituals:** everyone can cast spells from a ritual book; a spell's Tier may not exceed the caster's. Class-learned spells are cheaper, faster, easier to cast covertly, and save gold. Ability text does not mention rituals.
+- **Bonus guidelines (§4):** tentatively accepted; testing happens elsewhere.
+- **Sorcerer and Bard points** use no attribute: Sorcerer level² + 5, Bard level² ÷ 2 + 4 (§6), tentatively accepted.
 - **Carry capacity:** each point of Strength is 10 lb of maximum carry. (Not defined anywhere else in the repo; no encumbrance steps exist.)
 - **Mage Hand:** approved. Directing the hand is a Main Action; a free action from Tier 3; multiple hands at Tier 4 (advanced) and Tier 5 (advanced). Strength is 1 / 3 / 10 / 20 / 30 / 40, Dexterity 1 / 3 / 6 / 10 / 15 / 20.
 - **Mage Hand Legerdemain:** the rogue manipulates objects with their own skill ranks and Dexterity at a −1 Circumstance penalty instead of the hand's Dexterity, and may make the hand invisible.
@@ -49,7 +51,7 @@ Nothing else is loaded; the drafts stay in `spell_review/spells_proposed_next_se
 
 ---
 
-## 4. Bonus guidelines (proposed; needs testing)
+## 4. Bonus guidelines (tentatively accepted; testing is done elsewhere)
 
 | Bonus to | Rule | Tier 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|---|
@@ -68,15 +70,23 @@ Other save-bonus spells to check against this rule: Cleanse Tier 0 (+1 to saves 
 
 Today: **Arcane Spellcasting** "Cast arcane spells." · **Combat Trickery** "Your Arcane Study also covers roguish spells outside enchantment and illusion: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space and Grace." · Arcane Study and the pool have no ability text (glossary and class data only).
 
-Proposed merged ability (replaces Arcane Spellcasting, Arcane Study, the pool and Combat Trickery for the Arcane Trickster):
+Proposed merged ability (the author's wording; replaces Arcane Spellcasting, Arcane Study, the pool and Combat Trickery for the Arcane Trickster):
 
 ```yaml
 Arcane Study:
   type: talent
-  description: "You learn arcane spells by studying them. You have Arcane Study points equal to your Intelligence / 4 + 2 x your level + 2. Studying a version of a spell costs 1, 2, 4, 8, 16 or 32 points at Tier 0 to 5, and you must already know every lower version of that spell. You may study enchantment spells and illusion spells that use Arcana, and also these spells: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork. You cannot study Advanced spells. You can also cast any spell in your spell book as a ritual if its Tier is no higher than yours."
+  description: "You can cast a limited number of memorized spells without needing a ritual circle. You gain a number of Arcane Study Points equal to your Intelligence / 4 + 2 x your level + 2. You can use these points to learn any arcana spells from the enchantment school or illusion subschool or spells from this list: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork. You cannot learn Advanced spells."
 ```
 
-Wizard version: the same without the Arcana exception list and without the Advanced restriction; the budget is Intelligence / 2 + level squared + 5. Mage Hand Legerdemain is in Appendix A.
+Everyone can cast spells from a ritual book, so the text does not mention rituals. This wording no longer states the point costs (1 / 2 / 4 / 8 / 16 / 32 per Tier) or that lower versions must be learned first; those stay in the glossary and class data. Wizard version in the same style:
+
+```yaml
+Arcane Study:
+  type: talent
+  description: "You can cast a limited number of memorized spells without needing a ritual circle. You gain a number of Arcane Study Points equal to your Intelligence / 2 + your level squared + 5. You can use these points to learn any arcana spells, including Advanced spells."
+```
+
+Sorcerer and Bard spells are bought with points as in §6. Mage Hand Legerdemain is in Appendix A.
 
 ---
 
@@ -84,26 +94,28 @@ Wizard version: the same without the Arcana exception list and without the Advan
 
 **Why the Bard had more spells than the Sorcerer:** the two were never tied together. The Sorcerer's "4 × level" and the Bard's per-Tier table (4/2, 5/3, 6/4, 6/5) were written separately, so at levels 1 and 2 the Bard's table (6 and 8 spells) equalled or beat the Sorcerer's (4 and 8). The point system below replaces both counts.
 
-**Proposed system (test values).** All three classes spend points on spell versions. A version costs 1 / 2 / 4 / 8 / 16 / 32 points at Tier 0 to 5.
+**Proposed system (tentative).** All three classes spend points on spell versions. A version costs 1 / 2 / 4 / 8 / 16 / 32 points at Tier 0 to 5.
 
 | Class | Points | Lower versions needed? |
 |---|---|---|
 | Wizard | Intelligence ÷ 2 + level² + 5 | Yes, every lower version is bought |
-| Sorcerer | Charisma ÷ 4 + level² + 1 | No |
-| Bard | Charisma ÷ 4 + level² ÷ 2 (rounded down) | No; only spells that use a Perform skill |
+| Sorcerer | level² + 5 | No |
+| Bard | level² ÷ 2 (rounded down) + 4 | No; only spells that use a Perform skill |
 
-All divisions round down. **Upgrading:** at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced. Spell Tier limit: a Wizard or Sorcerer can learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2); a Bard stays at Tier 1 until level 5 or 6. These limits are my assumption.
+The Sorcerer and Bard formulas use no attribute. They reproduce the earlier Charisma-based values for Charisma 16–19 exactly. **Upgrading:** at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced. Spell Tier limit (my assumption): a Wizard or Sorcerer can learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2); a Bard stays at Tier 1 until level 5 or 6.
 
 **Points by level**
 
-| Level | Wizard, Intelligence 16 | Wizard, Intelligence 20 | Sorcerer, Charisma 16 | Sorcerer, Charisma 20 | Bard, Charisma 16 | Bard, Charisma 20 |
-|---|---|---|---|---|---|---|
-| 1 | 14 | 16 | 6 | 7 | 4 | 5 |
-| 2 | 17 | 19 | 9 | 10 | 6 | 7 |
-| 3 | 22 | 24 | 14 | 15 | 8 | 9 |
-| 4 | 29 | 31 | 21 | 22 | 12 | 13 |
+| Level | Wizard, Intelligence 16 | Wizard, Intelligence 20 | Sorcerer | Bard | Bard ÷ Sorcerer |
+|---|---|---|---|---|---|
+| 1 | 14 | 16 | 6 | 4 | 67% |
+| 2 | 17 | 19 | 9 | 6 | 67% |
+| 3 | 22 | 24 | 14 | 8 | 57% |
+| 4 | 29 | 31 | 21 | 12 | 57% |
+| 5 | 38 | 40 | 30 | 16 | 53% |
+| 6 | 49 | 51 | 41 | 22 | 54% |
 
-Bard points are 57–67% of the Sorcerer's with the same Charisma. A Sorcerer who bought every lower version would hold 6–22 points of series against the Wizard's 14–31, so fewer spells than a Wizard, as required.
+A Sorcerer who bought every lower version would hold fewer spells than a Wizard of the same level, as required.
 
 ### Example progressions
 
@@ -118,7 +130,7 @@ Counts are spell versions known at each Tier (Tier 0 / Tier 1 / Tier 2). A name 
 | 3 | 24 | 10 / 7 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Deft Hand+, Lesser Disguise+, Light, Giggles, Sift | Deft Hand (2), Faint Disguise (1), Lesser Disguise (2) |
 | 4 | 31 | 11 / 8 / 1 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Standard Charm++, Bright Light+, Deft Hand+, Lesser Disguise+, Giggles, Darkness, Sift | Standard Charm (4), Bright Light (2), Darkness (1) |
 
-**Vessa Thornbridge, Sorcerer** (Charisma 18; points 6 / 9 / 14 / 21; no lower versions needed)
+**Vessa Thornbridge, Sorcerer** (points 6 / 9 / 14 / 21; no lower versions needed)
 
 | Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
 |---|---|---|---|---|
@@ -127,7 +139,7 @@ Counts are spell versions known at each Tier (Tier 0 / Tier 1 / Tier 2). A name 
 | 3 | 14 | 4 / 5 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Lesser Disguise (2), Detect Stationary Magic (2), Sift (1) |
 | 4 | 21 | 5 / 4 / 2 | Fire Burst, Standard Charm, Hideous Laughter+, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Upgrade Fire Bolt to Fire Burst (+2), Lesser Charm to Standard Charm (+2); add Hideous Laughter (2) and Giggles (1) |
 
-**Ash Windmere, Bard** (Charisma 18; points 4 / 6 / 8 / 12; Perform-skill spells only)
+**Ash Windmere, Bard** (points 4 / 6 / 8 / 12; Perform-skill spells only)
 
 | Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
 |---|---|---|---|---|
@@ -142,7 +154,7 @@ Counts are spell versions known at each Tier (Tier 0 / Tier 1 / Tier 2). A name 
 
 ## 7. Cottonballs (Bard 4; production list, mapped to the catalog)
 
-Bard points at level 4: Charisma ÷ 4 + 8 (12 for Charisma 16–19). No Tier 2. Fixed by you: Vicious Mockery (1), Biting Words (2), Lesser Illusion, the Illusionary Image (2), Lesser Dimensional Painting standing in for Vacuous Vessel (2), Ears of the City (2) = 9 points. Three points remain; proposed: Detect Overt Magic (1), Sift (1), Trivial Charm (1). Timely Inspiration (2) does not fit unless something else goes. The new bard rules may change this.
+Bard points at level 4: 12. No Tier 2. Fixed by you: Vicious Mockery (1), Biting Words (2), Lesser Illusion, the Illusionary Image (2), Lesser Dimensional Painting standing in for Vacuous Vessel (2), Ears of the City (2) = 9 points. Three points remain; proposed: Detect Overt Magic (1), Sift (1), Trivial Charm (1). Timely Inspiration (2) does not fit unless something else goes. The new bard rules may change this.
 
 ---
 
@@ -188,8 +200,8 @@ Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 ho
 2. **`distracted`:** add to `conditions_effect_names.yaml` and the glossary (YAML at the end of Appendix A).
 3. **`advanced: true`:** on a version; classes other than Wizard and Sorcerer cannot learn it. Mage Hand Tiers 4–5 and Hold Person carry it. The Arcane Trickster pool excludes it.
 4. **Mage Hand:** the hand has its own Strength, Dexterity and move speed; directing is a Main Action (free from Tier 3); with Mage Hand Legerdemain the rogue's own skill ranks and Dexterity apply at −1 Circumstance, and the hand may be invisible.
-5. **Arcane Study ability:** replace `arcane_spellcasting` and `combat_trickery` in the Arcane Trickster progression; update `creatures_tests.md` (lines listing them) and the archetype resolution spec.
-6. **Sorcerer and Bard points:** change both classes' `spell_selection` from counts to a point pool (the existing `points` mode, cost doubling by Tier, no prerequisite, upgrade by paying the difference). Vessa's example picks (16 versions) and Ash's (14) predate this and should be replaced by §6's lists. Check that nothing counts the example PCs.
+5. **Arcane Study ability** (author's wording in §5): replace `arcane_spellcasting` and `combat_trickery` in the Arcane Trickster progression; update `creatures_tests.md` (lines listing them) and the archetype resolution spec.
+6. **Sorcerer and Bard points:** change both classes' `spell_selection` from counts to a point pool (the existing `points` mode, cost doubling by Tier, no prerequisite, upgrade by paying the difference): Sorcerer `level * level + 5`, Bard `level * level / 2 + 4` (floor). Vessa's example picks (16 versions) and Ash's (14) predate this and should be replaced by §6's lists. Check that nothing counts the example PCs.
 7. **Resistance:** modifier uses `tier * 2`; check the Modifier Entry formula `add` supports it, and review Cleanse, Divine Favor and Ward against §4.
 8. **Spell descriptions:** say "save", never the save type.
 
@@ -197,10 +209,10 @@ Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 ho
 
 ## 11. Questions
 
-1. **Formulas (§6):** are Intelligence ÷ 2 + level² + 5 (Wizard), Charisma ÷ 4 + level² + 1 (Sorcerer) and Charisma ÷ 4 + level² ÷ 2 (Bard) acceptable test values?
-2. **Upgrade:** does an upgraded spell replace the old version (as drafted), or may the caster keep casting the lower one?
-3. **Spell Tier by level:** I assumed Wizard and Sorcerer learn up to their creature Tier (Tier 1 at levels 1–3, Tier 2 at level 4) and a Bard stays at Tier 1 until level 5 or 6. Correct?
-4. **Cottonballs:** is the point split in §7 (three left for Detect Overt Magic, Sift, Trivial Charm) acceptable?
+1. Does an upgraded spell replace the old version (as drafted), or may the caster still cast the lower one?
+2. **Spell Tier by level:** I assumed Wizard and Sorcerer learn up to their creature Tier (Tier 1 at levels 1–3, Tier 2 at level 4) and a Bard stays at Tier 1 until level 5 or 6. Correct?
+3. **Cottonballs:** is the point split in §7 acceptable?
+4. **Arcane Study text:** it no longer states the costs or the lower-version rule. Is that intended (they live in the glossary and class data)?
 5. **Diagnose** is only a starting point: what should it cover?
 
 ---
