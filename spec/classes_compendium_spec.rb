@@ -100,12 +100,11 @@ RSpec.describe 'Compendium Classes', type: :request do
       expect(ClassList.detail('rogue')[:archetypes].map { |a| a[:key] }).to contain_exactly('arcane_trickster', 'poisoner')
     end
 
-    it 'shows the Arcane Trickster per-Tier spells from level 3' do
-      by_level = ClassList.detail('arcane_trickster')[:progression].to_h { |r| [r[:level], r[:spells_by_tier]] }
-      expect(by_level[2]).to eq([0, 0])
-      expect(by_level[3]).to eq([3, 3])
-      expect(by_level[4]).to eq([4, 3])
-      expect(by_level[5]).to eq([4, 4])
+    it 'describes Arcane Trickster Arcane Study instead of per-Tier spell counts' do
+      detail = ClassList.detail('arcane_trickster')
+      expect(detail[:progression].map { |r| r[:spells_by_tier] }.compact).to be_empty
+      expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('arcane_trickster')))
+        .to include('Arcane Study points from level 3', 'enchantment and illusion', 'Mage Hand')
     end
 
     it 'gives the Poisoner its two level-3 features' do

@@ -75,6 +75,8 @@ characters:
   metadata:
     creature_token: /images/characters/Lysander.png
   race: high_elf
+  race_choices:
+    elven_study: Fire Dart
   attributes:
     str: 7
     dex: 13
@@ -100,14 +102,16 @@ characters:
         - game_chess
         choices:
           spellcasting:
-          - fire_dart
-          - message
-          - silent_portal
-          - create_illusionary_sound
-          - mage_hand
-          - hideous_laughter
-          - illusion_of_calm
-          - auditory_hallucination
+          - Message
+          - Silent Portal
+          - Faint Illusion
+          - Mage Hand
+          - Giggles
+          - Hideous Laughter
+          - Calm Draw
+          - Illusion of Calm
+          - Faint Phantasm
+          - Lesser Phantasm
   player: Zack
   tags:
   - player_character
@@ -144,13 +148,13 @@ characters:
           spellcasting:
           - detect_magic
           - friends
-          - create_illusionary_sound
+          - faint_illusion
           - sift
-          - vacuous_vessel
+          - faint_dimensional_painting
           - vicious_mockery
           - biting_words
           - ears_of_the_city
-          - create_illusionary_image
+          - lesser_illusion
           - timely_inspiration
   player: Dave
   tags:

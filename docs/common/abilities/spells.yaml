@@ -12,9 +12,10 @@
 Elemental Dart:
   type: spell
   tier: 0
-  aspects: [fire, acid, electricity, cold]
-  name: [Fire Dart, Acid Dart, Electricity Dart, Cold Dart]
-  damage_type: [fire, acid, electricity, cold]
+  # Fire is its own series (Fire Dart up to Inferno).
+  aspects: [acid, electricity, cold]
+  name: [Acid Dart, Electricity Dart, Cold Dart]
+  damage_type: [acid, electricity, cold]
   school: resonance
   range: Close
   target: "1"
@@ -67,20 +68,6 @@ Heal:
       bleed_reduction: "(tier+1)*success"
   description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
 
-Fireball:
-  type: spell
-  tier: 3
-  school: resonance
-  damage_type: fire
-  range: Long
-  area: { shape: circle, size: 4 }
-  save:
-    - attribute: dex
-      fail: "full"
-      success: "half"
-  skills: [arcana]
-  description: "A bead of fire bursts into a ball of flame..."
-
 Vicious Mockery:
   type: spell
   tier: 0
@@ -126,40 +113,6 @@ Biting Words:
     retarget: true
     description: "Repeat the spell's effects against any valid target within range."
   description: "An enhanced form of Vicious Mockery. Words bite deep — an attack roll lands the insult and deals damage in addition to applying the flustered effect on a failed Wisdom save."
-
-Create Illusion:
-  type: spell
-  tier: [0, 1, 2, 3]
-  name:
-    - Create Illusionary Sound
-    - Create Illusionary Image
-    - Create Minor Illusion
-    - Minor Figment
-  school: resonance
-  range: Close
-  target: rank
-  save:
-    - attribute: int
-      fail: believes_illusion
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  effect_hash:
-    senses:
-      - sound
-      - visual
-      - sound and visual
-      - sound, visual, and tactile
-  variant_overrides:
-    - null
-    - { range: Medium }
-    - { range: Medium }
-    - { range: Long }
-  channel:
-    mode: fire
-    apply_on_cast: false
-    description: "Maintain the illusion or alter what it presents."
-  description: "Create an illusion within range that engages {senses}. Creatures interacting with the illusion may make an Intelligence save to disbelieve it."
 
 Ward:
   type: spell
@@ -223,26 +176,27 @@ Light:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [null, Bright, Greater, Brilliant, Radiant, Searing]
   school: resonance
-  range: Touch
+  items: [orb]
+  range: Close
   target: "1"
   duration: rank hours
   skills: [arcana, perform_]
   effect_hash:
-    radius: [20, 30, 40, 50, 60, 80]
+    radius: [20, 30, 60, 60, 120, 240]
   variant_overrides:
-    - null
-    - null
-    - null
-    - null
-    - null
-    - range: Close
-      target: "1+rank"
-      save:
+    - range: Touch
+      duration: rank*10 minutes
+      description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
+    - description: "A point within range raises the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical darkness it touches."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius. It ends magical darkness of a lower Tier that it touches."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
+    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 4 radiant damage at the start of each of its turns; undead and demons take double."
+    - save:
         - attribute: wis
           fail: blind
-          success: dazzled
-      description: "The caster controls the light's direction and intensity, projecting a focused beam at one or more enemies. Targets caught in the beam must make a Wisdom save: failure leaves them blinded; success leaves them dazzled. The light still illuminates a {radius}-foot area around its anchor point."
-  description: "Causes a touched point to glow like a torch, casting bright light in a {radius}-foot radius."
+          success: "0"
+      description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
+  description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
 
 Disguise Self:
   type: spell
@@ -253,6 +207,7 @@ Disguise Self:
     - Greater Disguise
     - Mass Disguise
   school: resonance
+  subschool: illusion
   range: Self
   target: self
   duration: rank hours
@@ -530,25 +485,43 @@ Silence:
 
 Message:
   type: spell
-  tier: 0
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Message, Telepathy, Linked Minds, Shared Mind, Battle Mind, Hive Mind]
   school: resonance
   range: Medium
-  target: "rank"
+  target: rank
   duration: "rank*10 minutes"
-  description: "You can whisper messages and hear whispered replies while targets are within range."
+  variant_overrides:
+    - { description: "You can whisper messages and hear whispered replies while targets are within range." }
+    - { range: Long, description: "You and every target can speak mind to mind while within range." }
+    - { range: Long, description: "You and every target can speak mind to mind while within range, and each knows which conditions, if any, affect the others." }
+    - { range: Long, save: [{ attribute: wis, fail: "0", success: "0" }], description: "As Linked Minds, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion; a creature makes a Wisdom save to hide specific knowledge relevant to the conversation." }
+    - { range: Long, effect_range: 1 mile, description: "As Shared Mind within 1 mile, and no save is needed to withhold knowledge. While three or more of you are in combat with the same foes, each gains a +3 Circumstance bonus to combat checks." }
+    - { range: Long, effect_range: 1 mile, description: "As Battle Mind, but the bonus is +5 and each also gains a +1 minor Luck bonus to combat checks. You automatically succeed on saves against spells your allies cast." }
+  description: "Link the minds of your allies."
 
 Silent Portal:
+  # Drafted for review (Arcane Trickster Arcane Study).
   type: spell
-  tier: 0
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Silent Company, Soundless Hall]
   school: resonance
   range: Close
-  target: object
   duration: "rank turns"
-  description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame."
+  variant_overrides:
+    - { target: object, description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame." }
+    - { target: "1", duration: "rank minutes", description: "The touched creature's movement makes no sound, and it gains a +1 Circumstance bonus to Stealth checks to move quietly." }
+    - { target: null, area: { shape: square, size: 4 }, duration: "rank minutes", description: "Doors, windows, locks and the floor in a 20-foot square make no sound when opened, picked or walked on. Creatures inside gain a +2 Circumstance bonus to Stealth checks to move quietly." }
+    - { range: Medium, target: null, area: { shape: square, size: 8 }, duration: "rank minutes", description: "No sound made inside a 40-foot cube can be heard outside it. Sound from outside is heard normally." }
+    - { range: Medium, target: rank, duration: "rank minutes", description: "Up to rank creatures make no sound moving, and their gear makes none either. Each gains a +4 Circumstance bonus to Stealth checks to move quietly." }
+    - { range: Long, target: null, area: { shape: square, size: 16 }, duration: "rank hours", description: "Inside an 80-foot cube, sound is heard only by the creatures you choose. Nothing inside can be heard from outside." }
+  description: "Keep a break-in quiet: silent doors, then silent steps, rooms and companies."
 
 Hideous Laughter:
+  # Drafted for review (Arcane Trickster Arcane Study); Tier 1 is the original spell.
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Giggles, Hideous Laughter, Uncontrollable Laughter, Hysterical Laughter, Mass Hysteria, Endless Laughter]
   school: enchantment
   range: Medium
   target: "1"
@@ -560,21 +533,27 @@ Hideous Laughter:
     action: full turn
     attribute: wis
   duration: "rank turns"
-  description: "Target creature falls prone in gales of laughter on a failed Wisdom save and is unable to act on their next turn."
+  variant_overrides:
+    - { range: Close, save: [{ attribute: wis, fail: "0", success: "0" }], target_escape_save: null, duration: "1 turn", description: "Target creature makes a Wisdom save or is overcome by giggles: it cannot take reactions until the start of its next turn." }
+    - { description: "Target creature falls prone in gales of laughter on a failed Wisdom save and is unable to act on their next turn." }
+    - { target: rank, description: "Up to rank creatures within range each make a Wisdom save or fall prone in gales of laughter, unable to act on their next turn." }
+    - { target: rank, description: "Up to rank creatures within range each make a Wisdom save or fall prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn, ending the effect on a success." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every enemy in a 20-foot radius makes a Wisdom save or falls prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn, ending the effect on a success." }
+    - { range: Long, target: all, description: "Every enemy within range makes a Wisdom save or falls prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn; a fumbled save leaves it laughing until the spell is dispelled." }
+  description: "Laughter that leaves its targets helpless."
 
 Illusion of Calm:
   type: spell
-  tier: 1
+  tier: [0, 1]
+  name: [Calm Draw, Illusion of Calm]
   school: resonance
+  subschool: illusion
   range: Self
   target: self
-  save:
-    - attribute: int
-      save_target: observers
-      fail: believes_illusion
-      success: "0"
-  duration: "rank minutes"
-  description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. Can be used as a reaction in combat to evade attacks."
+  variant_overrides:
+    - { duration: rank turns, description: "Draw a single item while making it appear you did not. Using it in any way takes Sleight of Hand checks, with a +1 Circumstance bonus to checks involving the item. When the spell ends, anyone watching sees you holding it, if you still are." }
+    - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. Can be used as a reaction in combat to evade attacks." }
+  description: "Hide what you are really doing."
 
 Speak with Plants:
   type: spell
@@ -585,24 +564,6 @@ Speak with Plants:
   duration: "rank minutes"
   skills: [nature]
   description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
-
-Auditory Hallucination:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Medium
-  target: "rank"
-  save:
-    - attribute: wis
-      fail: believes_illusion
-      success: "0"
-  duration: "rank turns"
-  skills: [arcana, perform_]
-  channel:
-    mode: fire
-    apply_on_cast: false
-    description: "Adjust the sounds the targets hear."
-  description: "Targets will hear any sound you can imagine. The sounds the creature hears will be based upon their knowledge not yours such as the sound of their chieftain's voice. All targets hear the same hallucination."
 
 Entangle:
   type: spell
@@ -633,15 +594,25 @@ Entangle:
   description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect."
 
 Mage Hand:
+  # Drafted for review (Arcane Trickster Arcane Study). Mage Hand Legerdemain
+  # (talents.yaml) improves every Tier.
   type: spell
-  tier: 0
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
   school: transmutation
   range: Close
   target: object
   duration: rank turns
   channel:
     mode: maintain
-  description: "You point your finger at an object and can lift it and move it at will from a distance. As a move action, you can propel the object as far as 15 feet in any direction, though the spell ends if the distance between you and the object ever exceeds the spell's range."
+  variant_overrides:
+    - { description: "You point your finger at an object of up to 10 lb and can lift it and move it at will from a distance. As a move action, you can propel the object as far as 15 feet in any direction, though the spell ends if the distance between you and the object ever exceeds the spell's range." }
+    - { range: Medium, description: "As Mage Hand, for an object of up to 25 lb, and the hand can do fine work: open an unlocked container, pour a vial, turn a key." }
+    - { range: Medium, description: "As Deft Hand, for an object of up to 100 lb. As a Main Action the hand can shove a creature 5 feet or knock an item from its grip; the creature makes a Strength save to resist." }
+    - { range: Long, target: "1", save: [{ attribute: str, fail: "0", success: "0" }], description: "Move an object of up to 500 lb, or a creature that fails a Strength save, up to 30 feet as a move action." }
+    - { range: Long, target: rank, save: [{ attribute: str, fail: "0", success: "0" }], description: "Move up to rank objects or creatures (2,000 lb in total) up to 30 feet as a move action. A creature makes a Strength save to resist." }
+    - { range: Long, target: rank, save: [{ attribute: str, fail: "0", success: "0" }], description: "Move up to rank objects or creatures (8,000 lb in total) up to 60 feet as a move action, and hold a creature that fails a Strength save in place." }
+  description: "An invisible force that lifts and moves things at a distance."
 
 Summon Mount:
   type: spell
@@ -797,21 +768,6 @@ Sift:
     apply_on_cast: true
     description: "Continue sifting the area."
   description: "Instantly search a 10-foot cubic area."
-
-Vacuous Vessel:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Touch
-  target: object
-  save:
-    - attribute: wis
-      save_target: observers
-      fail: believes_illusion
-      success: "0"
-  duration: "rank turns"
-  skills: [arcana, perform_]
-  description: "This spell makes a single bag, chest, sack, or other container look and feel empty. It cannot be larger than 1 cubic foot per rank. Anyone examining it gets a Wisdom save to resist this enchantment."
 
 Grease:
   type: spell
@@ -1013,6 +969,7 @@ Blindspot:
   type: spell
   tier: 2
   school: resonance
+  subschool: illusion
   range: Touch
   target: "1"
   requires_willing: true
@@ -1027,15 +984,31 @@ Blindspot:
 
 Darkness:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [null, Deep, Greater, Pitch, Dread, Utter]
   school: resonance
-  range: Medium
-  area:
-    shape: circle
-    size: 4
-  duration: "rank minutes"
+  items: [orb]
+  range: Close
+  target: "1"
+  duration: rank hours
+  skills: [arcana, perform_]
   resolution: dm
-  description: "A 20-foot-radius area centered on a point within range is shrouded in magical gloom, lowering the light level there by two steps for the duration. The darkened area is placed on the map as an area shape."
+  effect_hash:
+    radius: [20, 30, 60, 60, 120, 240]
+  variant_overrides:
+    - range: Touch
+      duration: rank*10 minutes
+      description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
+    - description: "A point within range lowers the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical light it touches."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius. It ends magical light of a lower Tier that it touches."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
+    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 4 emotional damage at the start of each of its turns."
+    - save:
+        - attribute: wis
+          fail: blind
+          success: "0"
+      description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 emotional damage at the start of each of its turns. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
+  description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
 
 Magic Weapon:
   type: spell
@@ -1059,6 +1032,7 @@ Blur:
   type: spell
   tier: 2
   school: resonance
+  subschool: illusion
   range: Touch
   target: "1"
   requires_willing: true
@@ -1393,4 +1367,122 @@ Might:
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Strength, and deals damage as if one size larger." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: str, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Strength and deals damage as if two sizes larger. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Strength."
+
+Fire:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Fire Dart, Fire Bolt, Fire Burst, Fireball, Firestorm, Inferno]
+  school: resonance
+  damage_type: fire
+  skills: [arcana, nature]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of flame." }
+    - { range: Close, target: "1", attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame; a hit sets the target burning." }
+    - { range: Medium, target: "1", area: { shape: circle, size: 1, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature and the squares around it, setting each creature hit burning." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "A bead of flame detonates, engulfing the area in fire. The area continues to burn for rank turns." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Fire detonates, engulfing the area, and burns hot for rank turns. Anything flammable in it catches fire." }
+    - { range: Long, target: null, area: { shape: circle, size: 16, anchor: target }, damage_mod: half, duration: rank turns, description: "An inferno engulfs the area for rank turns. A creature that starts its turn in it takes the heat: Quarter Mod + damage bonus as fire damage, with no save. At the start of each of your turns, roll fire damage against every creature in it, adding Half Mod + damage bonus, with no save." }
+
+Illusion:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: resonance
+  subschool: illusion
+  range: Close
+  duration: rank turns
+  skills: [arcana, perform_woodwind, perform_act]
+  # Illusions create real effects (light, sound, force, heat, cold); there is no
+  # disbelieving them. Force effects have a Strength score per Tier.
+  effect_hash:
+    force_strength: [0, 0, 12, 16, 24, 32]   # True: emotional attacks only
+  channel:
+    mode: fire
+    apply_on_cast: false
+    description: "Maintain the illusion or change what it presents."
+  variant_overrides:
+    - { range: Close, area: { shape: square, size: 1 }, description: "Create real sound in a 5-foot square within range: voices, music, footsteps or a roar loud enough to drown out speech." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Create real light in a 10-foot cube within range: still or moving images, darkness-piercing glow or a scene that hides what is behind it." }
+    - { range: Medium, area: { shape: square, size: 4 }, description: "Create real light and sound in a 20-foot cube within range: convincing scenes and figures that move and speak. Once per round a terrifying display can make one attack with 4 dice dealing 3 emotional damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 8 }, description: "Create light, sound and force in a 40-foot cube within range. Force effects have Strength 16: they can block a passage, push or lift with Strength 16, and one illusion makes one attack per round with 4 dice, dealing force or emotional damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 3 damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create light, sound, force, heat or cold in an 80-foot cube within range, lasting rank hours without concentration. Force effects have Strength 24; one illusion makes one attack per round with your maximum dice, dealing force, emotional, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 4 damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create light, sound, force, heat or cold in a 160-foot cube within range, lasting until dispelled. Force effects have Strength 32, and up to rank illusions each make one attack per round with your maximum dice, dealing force, emotional, fire or cold damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 5 damage plus net successes; foes defend normally. These illusions have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
+  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+
+Phantasm:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  school: enchantment
+  range: Medium
+  target: "rank"
+  save:
+    - attribute: wis
+      fail: believes_illusion
+      success: "0"
+  duration: "rank turns"
+  skills: [arcana, perform_percussion, perform_ventriloquism]
+  # Lives only in the targets' minds, built from their own knowledge.
+  channel:
+    mode: fire
+    apply_on_cast: false
+    description: "Change the phantasm slightly."
+  variant_overrides:
+    - { target: "1", channel: null, description: "One creature within range makes a Wisdom save or hears a sound only it can hear, for rank turns. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { description: "Concentrate: up to rank creatures within range make a Wisdom save or hear the same imagined sound, such as their chieftain's voice; you may change it slightly each turn. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { description: "Concentrate: up to rank creatures within range make a Wisdom save or see and hear the same imagined scene; you may change it slightly each turn and make one target frightened. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { save: [{ attribute: wis, fail: believes_illusion, fumble: stunned, success: "0" }], description: "Concentrate: as True Phantasm, and it feels real: once per round it deals emotional damage to one target (a Constitution save halves it). A target that fumbles its Wisdom save is stunned for 1 round. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { save: [{ attribute: wis, fail: panicked, success: "0" }], description: "Concentrate: every target faces its worst fear. On a failed Wisdom save it is panicked and takes emotional damage each turn (a Constitution save halves it) until it succeeds on two Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { target: all, save: [{ attribute: wis, fail: unconscious, success: "0" }], description: "Concentrate: every enemy within range is trapped in nightmares. On a failed Wisdom save it falls unconscious and takes heavy emotional damage each turn (a Constitution save halves it) until it succeeds on four Wisdom saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
+  description: "An illusion that exists only in the targets' minds, built from their own knowledge. A Wisdom save resists it."
+
+Dimensional Space:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name:
+    - Faint Dimensional Painting
+    - Lesser Dimensional Painting
+    - Standard Dimensional Bag
+    - Greater Dimensional Pocket
+    - Dire Dimensional Tattoo
+    - Legendary Dimensional Tattoo
+  school: resonance
+  domains: [Secrets]
+  range: Touch
+  target: object
+  duration: rank hours
+  skills: [arcana, perform_string, perform_act]
+  # Storage at every Tier through a changing entrance: a painting, a carried
+  # painting, a bag, a pocket, a tattoo. Permanent from Standard, kept in
+  # check by the limit on spaces held.
+  effect_hash:
+    spaces_held: [1, 1, 1, 1, 2, 3]
+  variant_overrides:
+    - { duration: "rank hours", description: "Turn a painting or drawing you touch into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "As Faint, but the space is a 5-foot cube and the picture may be a pocket-sized painting you carry. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "A backpack-sized bag holds a 10-foot cube space. Unlike a painting it hides its contents: anyone searching it finds it empty unless they succeed on a Wisdom save, though a bag that weighs nothing while swallowing whole crates may make guards suspicious. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space, with up to two entrances at once. Attacks and scrying from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank days", description: "A tattoo on your skin opens onto a 40-foot cube space, furnished with food and water for rank people; you can also open an entrance from up to Medium range. You may make it permanent. You can hold two spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank days", description: "A tattoo on your skin opens onto an 80-foot cube space shaped as you like, and you can open its door anywhere on the same plane from wherever you are. You may make it permanent. You can hold three spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+  description: "Open a space outside the world for storing items, reached through a painting, bag, pocket or tattoo depending on the Tier."
+
+Grace:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: transmutation
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { description: "One touched creature gains a +1 Guidance bonus to Dexterity." }
+    - { description: "One touched creature gains a +2 Guidance bonus to Dexterity." }
+    - { range: Close, target: "2", description: "Up to 2 creatures within range gain a +4 Guidance bonus to Dexterity." }
+    - { range: Close, target: "4", duration: rank hours, description: "Up to 4 creatures within range gain a +6 Guidance bonus to Dexterity." }
+    - { range: Close, target: all, duration: rank hours, description: "Every ally within range gains a +8 Guidance bonus to Dexterity." }
+    - { range: Close, target: all, duration: 24 hours, description: "Every ally within range gains a +10 Guidance bonus to Dexterity. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Dexterity."
 

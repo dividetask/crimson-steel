@@ -2841,6 +2841,7 @@ body {
 .cs-card .cs-tier-label {
   margin-right: 4px;
 }
+.cs-card .cs-arcane-study.cs-over { color: #c0392b; }
 
 /* Items lines (minimal + full share). */
 .cs-card .cs-item-line {

@@ -223,7 +223,7 @@ characters:
       - disguise_self
       - obscuring_mist
       - minor_recharge
-      - create_illusionary_image
+      - lesser_illusion
       - greater_disguise
       - blindspot
       - basic_recharge

@@ -294,6 +294,16 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Clearing the override restores computed Tier.** *Set Tier Override* on Brenna to `null`: *Get Tier* returns 2 again.
 
+### Arcane Study
+
+**AP cost doubles by Tier and needs every lower version.** An Arcane Trickster 4 with Effective Intelligence 9 has `9 / 4 + 2 × 4 + 2 = 12` AP. Picks `[Message, Hideous Laughter, Lesser Phantasm]` spend `1 + 2 + 2 = 5` AP and report `Giggles` and `Faint Phantasm` as missing lower versions.
+
+**Only allowed spells count.** Arcana spells of the enchantment school or the illusion subschool, plus the Class's `extra_spells`, may be studied. `Fire Dart` (resonance, not illusion) is reported as not allowed.
+
+**No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
+
+**Elven Study grants one listed spell.** A high elf with `race_choices: {elven_study: Fire Dart}` has `Fire Dart` among its race Granted Abilities; a pick outside the ability's `spell_choice` list grants nothing.
+
 ### Set Class Choices
 
 **Setting `choices.spellcasting` adds the listed spells to Granted Abilities.** *Set Class Choices* on Vex: `(class="arcane_trickster", {spellcasting: ["elemental_dart"]})`. *Get Granted Abilities* now includes `elemental_dart` with `source = "class:arcane_trickster"`.

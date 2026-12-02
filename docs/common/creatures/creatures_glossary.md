@@ -60,6 +60,10 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Skill Pick Budget**: The number of Skill choices a Creature is *expected* to have, computed from `Skill Pick Formula` (`floor(int/4) + bonus_skills`) against the Creature's Effective Intelligence and the chosen Class's `bonus_skills` field. The count is fixed for the Class — it does *not* scale with Class Level (a higher-level Creature advances the same Skills further rather than training more of them). Advisory — Creatures does not enforce the count.
 
+**Arcane Study**: How an Arcane Trickster learns spells: by spending Arcane Study points on individual spell versions. A version can be learned only once every lower version of its series is learned.
+
+**Arcane Study Points (AP)**: The budget for Arcane Study, set per Class from Effective Intelligence and Class Level. A version costs 1 AP at Tier 0, doubling each Tier (2, 4, 8, 16, 32). *(configurable)*
+
 ## Random Encounter Tables and Spawns
 
 **Random Encounter Table**: A named table the DM rolls to populate an upcoming Combat. Reuses Equipment's Loot Roll Row shape — Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice rows with `when` and `as` semantics — but resolves each row to Spawn Refs rather than Item Stacks.

@@ -63,7 +63,11 @@ high_elf:
   attribute_adjustments:
     dex: 2
     int: 2
-  abilities: []
+  abilities:
+    # The Creature's `race_choices.elven_study` names one of these spells.
+    - name: elven_study
+      min_level: 0
+      spell_choice: [Fire Dart, Light, Message, Mage Hand, Detect Magic]
 
 wood_elf:
   parent: elf

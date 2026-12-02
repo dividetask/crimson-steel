@@ -185,6 +185,10 @@ module CharacterCreation
         series_picks: Integer(sel['series_picks'] || 8),
         class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
+    when 'arcane_study'
+      # Arcane Tricksters start studying at level 3, after creation; the
+      # Wizard's creation picker arrives when Wizards move to Arcane Study.
+      nil
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
         spells: spell_pool(sel['filter']) }

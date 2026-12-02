@@ -30,7 +30,7 @@ RSpec.describe 'Abilities.lookup' do
   end
 
   it 'uses the per-Variant name list and substitutes {aspect} on an Aspect-axis Spell' do
-    dart = Abilities.lookup('Elemental Dart', axis_index: 1)
+    dart = Abilities.lookup('Elemental Dart', axis_index: 0)
     expect(dart['name']).to eq('Acid Dart')
     expect(dart['damage_type']).to eq('acid')
     expect(dart['description']).to start_with('A ranged dart of acid.')

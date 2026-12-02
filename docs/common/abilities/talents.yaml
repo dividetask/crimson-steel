@@ -289,13 +289,17 @@ Unsettling Words:
   inherits_from: Bardic Inspiration
   description: "Use your magical performance to distract your enemies. You may use luck points gained from Bardic Inspiration to force enemies to reroll dice. You must decide how much luck you will spend on a check before the dice are rolled, and each point of luck will allow you to force a creature to reroll a single die of your choice. Dice can never be rerolled more then once."
 
+Elven Study:
+  type: talent
+  description: "High elves learn one Tier 0 spell of their choice: Fire Dart, Light, Message, Mage Hand or Detect Magic. It is known without spending Arcane Study points."
+
 Combat Trickery:
   type: talent
-  description: "Gain a number of arcane spells from the Trickery list as innate spells."
+  description: "Your Arcane Study also covers roguish spells outside enchantment and illusion: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space and Grace."
 
-Mage Hand Legermain:
+Mage Hand Legerdemain:
   type: talent
-  description: "When you cast Mage Hand the hand can be invisible. Use it to stow or retrieve an item from a container worn or carried by another creature, or to use thieves' tools to pick locks and disarm traps at range."
+  description: "When you cast any Mage Hand spell the hand can be invisible. Use it to stow or retrieve an item from a container worn or carried by another creature (Sleight of Hand against the creature's Perception), or to use thieves' tools to pick locks and disarm traps at range."
 
 Thieves Cant:
   type: talent

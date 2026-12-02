@@ -60,6 +60,14 @@ Tier Breakpoints:
 #                       known at every Tier up to the Creature's Tier, so
 #                       (Tier + 1) x series_picks spells. Nothing is granted
 #                       without being picked.
+#               arcane_study  the Creature spends Arcane Study points
+#                       (AP) on individual spell versions (Arcane Trickster).
+#                       `budget` is a formula in `int` (Effective
+#                       Intelligence) and `level`, 0 before `starts_at_level`.
+#                       A version costs `costs[tier]` AP and needs every
+#                       lower version of its series learned too. Spells cast
+#                       with `skill` in `schools` or `subschools` qualify,
+#                       plus `extra_spells`; drafts do not.
 #               auto    every spell matching `filter` is granted
 #                       automatically; the Creature picks nothing and the
 #                       Spell Selection step is skipped.
@@ -299,15 +307,15 @@ Classes:
     aligned_proficiencies:
       - arcana
     spell_selection:
-      mode: tiered_count
-      filter: any
-      tiers: [0, 1]
-      by_level:
-        "1": [0, 0]
-        "2": [0, 0]
-        "3": [3, 3]
-        "4": [4, 3]
-        "5": [4, 4]
+      mode: arcane_study
+      starts_at_level: 3
+      budget: "int / 4 + 2 * level + 2"
+      costs: [1, 2, 4, 8, 16, 32]
+      skill: arcana
+      schools: [enchantment]
+      subschools: [illusion]
+      # Roguish spells outside those schools.
+      extra_spells: [Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace]
 
   poisoner:
     parent_class: rogue

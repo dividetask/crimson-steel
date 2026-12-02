@@ -35,6 +35,8 @@ module Creatures
                              "#{source ? " (in #{source})" : ''}"
       end
 
+      # Picks a racial ability offers (high elf Elven Study: one spell).
+      out[:race_choices] = stringify_keys(r['race_choices'] || {})
       out[:attributes]  = normalize_attributes(r['attributes'], out[:id], source)
       out[:tier]        = normalize_tier(r['tier'], out[:id], source)
       # Display flag: when true the Creature's Tier is withheld from the
@@ -108,6 +110,7 @@ module Creatures
         'attributes' => rec[:attributes].transform_keys(&:to_s),
         'advancement' => adv
       }
+      out['race_choices'] = rec[:race_choices]                 unless (rec[:race_choices] || {}).empty?
       out['player']       = rec[:player]                       unless rec[:player].nil?
       out['group']        = rec[:group]                        unless rec[:group].to_s.empty?
       out['tags']         = rec[:tags]                         unless Array(rec[:tags]).empty?
