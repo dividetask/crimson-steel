@@ -105,34 +105,36 @@ All divisions round down. **Upgrading:** at level up a Sorcerer or Bard may swap
 
 Bard points are 57–67% of the Sorcerer's with the same Charisma. A Sorcerer who bought every lower version would hold 6–22 points of series against the Wizard's 14–31, so fewer spells than a Wizard, as required.
 
-### Example progressions (the example characters' attributes: Lira Intelligence 20, Vessa and Ash Charisma 18)
+### Example progressions
 
-**Lira Duskmoor, Wizard** (points 16 / 19 / 24 / 31; every lower version bought)
+Counts are spell versions known at each Tier (Tier 0 / Tier 1 / Tier 2). A name followed by `+` means the character also knows the lower version (one `+` per lower version).
 
-| Level | Points | New this level | Spells known after the level |
-|---|---|---|---|
-| 1 | 16 (spent 16) | Fire Dart, Fire Bolt; Message, Telepathy; Faint Illusion, Lesser Illusion; Detect Overt Magic, Detect Stationary Magic; Light; Mage Hand; Trivial Charm; Sift | those 12 |
-| 2 | +3 = 19 | Lesser Charm (2), Giggles (1) | 14 |
-| 3 | +5 = 24 | Deft Hand (2), Faint Disguise (1), Lesser Disguise (2) | 17 |
-| 4 | +7 = 31 | Standard Charm (4), Bright Light (2), Darkness (1) | 20 |
+**Lira Duskmoor, Wizard** (Intelligence 20; points 16 / 19 / 24 / 31; every lower version bought)
 
-**Vessa Thornbridge, Sorcerer** (points 6 / 9 / 14 / 21; no lower versions needed)
+| Level | Points | Tier 0 / 1 / 2 | Spells known | Bought this level |
+|---|---|---|---|---|
+| 1 | 16 | 8 / 4 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Light, Mage Hand, Trivial Charm, Sift | all of these (16) |
+| 2 | 19 | 9 / 5 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Light, Mage Hand, Giggles, Sift | Lesser Charm (2), Giggles (1) |
+| 3 | 24 | 10 / 7 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Deft Hand+, Lesser Disguise+, Light, Giggles, Sift | Deft Hand (2), Faint Disguise (1), Lesser Disguise (2) |
+| 4 | 31 | 11 / 8 / 1 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Standard Charm++, Bright Light+, Deft Hand+, Lesser Disguise+, Giggles, Darkness, Sift | Standard Charm (4), Bright Light (2), Darkness (1) |
 
-| Level | Points | Change this level | Spells known after the level |
-|---|---|---|---|
-| 1 | 6 (spent 6) | Fire Bolt (2), Lesser Charm (2), Message (1), Light (1) | Fire Bolt, Lesser Charm, Message, Light (4) |
-| 2 | +3 = 9 | Lesser Illusion (2), Mage Hand (1) | the 4 above + Lesser Illusion, Mage Hand (6) |
-| 3 | +5 = 14 | Lesser Disguise (2), Detect Stationary Magic (2), Sift (1) | 9 spells |
-| 4 | +7 = 21 | Upgrade Fire Bolt to Fire Burst (+2), upgrade Lesser Charm to Standard Charm (+2), add Hideous Laughter (2) and Giggles (1) | Fire Burst, Standard Charm, Message, Light, Lesser Illusion, Mage Hand, Lesser Disguise, Detect Stationary Magic, Sift, Hideous Laughter, Giggles (11) |
+**Vessa Thornbridge, Sorcerer** (Charisma 18; points 6 / 9 / 14 / 21; no lower versions needed)
 
-**Ash Windmere, Bard** (points 4 / 6 / 8 / 12; only Perform-skill spells)
+| Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
+|---|---|---|---|---|
+| 1 | 6 | 2 / 2 / 0 | Fire Bolt, Lesser Charm, Message, Light | all of these (6) |
+| 2 | 9 | 3 / 3 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Message, Light, Mage Hand | Lesser Illusion (2), Mage Hand (1) |
+| 3 | 14 | 4 / 5 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Lesser Disguise (2), Detect Stationary Magic (2), Sift (1) |
+| 4 | 21 | 5 / 4 / 2 | Fire Burst, Standard Charm, Hideous Laughter+, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Upgrade Fire Bolt to Fire Burst (+2), Lesser Charm to Standard Charm (+2); add Hideous Laughter (2) and Giggles (1) |
 
-| Level | Points | Change this level | Spells known after the level |
-|---|---|---|---|
-| 1 | 4 (spent 4) | Vicious Mockery, Trivial Charm, Light, Detect Overt Magic | those 4 |
-| 2 | +2 = 6 | Upgrade Trivial Charm to Lesser Charm (+1), add Sift (1) | Vicious Mockery, Lesser Charm, Light, Detect Overt Magic, Sift (5) |
-| 3 | +2 = 8 | Upgrade Vicious Mockery to Biting Words (+1), add Faint Illusion (1) | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion (6) |
-| 4 | +4 = 12 | Ears of the City (2), Timely Inspiration (2) | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion, Ears of the City, Timely Inspiration (8) |
+**Ash Windmere, Bard** (Charisma 18; points 4 / 6 / 8 / 12; Perform-skill spells only)
+
+| Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
+|---|---|---|---|---|
+| 1 | 4 | 4 / 0 / 0 | Vicious Mockery, Trivial Charm, Light, Detect Overt Magic | all of these (4) |
+| 2 | 6 | 4 / 1 / 0 | Vicious Mockery, Lesser Charm, Light, Detect Overt Magic, Sift | Trivial Charm to Lesser Charm (+1), Sift (1) |
+| 3 | 8 | 4 / 2 / 0 | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion | Vicious Mockery to Biting Words (+1), Faint Illusion (1) |
+| 4 | 12 | 4 / 4 / 0 | Biting Words, Lesser Charm, Ears of the City, Timely Inspiration, Light, Detect Overt Magic, Sift, Faint Illusion | Ears of the City (2), Timely Inspiration (2) |
 
 **Comparison at level 4:** Bard 8 spells (12 points), Sorcerer 11 spells (21 points), Wizard 20 versions (31 points). Bard ÷ Sorcerer is 73% by spells and 57% by points. At levels 1–2 the Bard has as many spells as the Sorcerer because Tier 0 spells cost only 1 point, so spell count is a poorer yardstick than points. Cottonballs keeps both Vicious Mockery and Biting Words by paying for both (1 + 2) instead of upgrading.
 
