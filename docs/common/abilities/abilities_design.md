@@ -346,6 +346,14 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 | 4 | 40-foot radius | Long | half | For rank turns, at the start of each of your turns roll again against every creature in the area (+ Half Mod + damage bonus); only the first roll allows a save |
 | 5 | Every enemy in range | Long | half | Attack each enemy in range again every round for rank turns |
 
+**Saves against the ladder.**
+
+- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — a **Combat Save** (its Dodge, or a Block with a shield). Its successes are subtracted from the caster's. This is the *save to reduce*.
+- **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within 5 feet of the target, diagonals included, makes a Dexterity save for half.
+- **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
+
+*Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02. "At least half damage" is not enforced by the engine yet (the DM applies it).*
+
 ## Operations
 
 ### Variant resolution

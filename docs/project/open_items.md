@@ -2,7 +2,7 @@
 
 Work that other threads own, or that a spell relies on before it is defined.
 
-The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the 11 open decisions).
+The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
 
 ## Rules to define elsewhere
 
@@ -16,7 +16,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 
 - **`damage_mod`** (`quarter` / `half`) on spells and the Quarter/Half Mod weapon damage are documented but not read by the engine yet; default spell damage still uses attribute ÷ 4.
 - **Providence** bonuses, **Light Attack / Heavy Attack**, and the conditions hampered, held, frozen, pinned and burning have no engine behavior yet.
-- **Saves against area spells** — rule awaiting the author's approval (handoff decision 1).
+- **"At least half damage"** for a Burst's targeted creature (Combat Save rule, Elemental Ladder) is not enforced; the DM applies it.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Spiritual Shield free blocks, Spiritual Weapon free attacks, Portent uses, Bless nudges, and similar banked or triggered effects.
