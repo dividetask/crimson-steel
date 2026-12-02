@@ -65,8 +65,11 @@ helpers do
   # returns nil — dropping the base Spell's casting Skills (nature / arcana) and
   # leaving only the default `evocation` for a granted Item like the Ring of
   # Shooting Stars.
-  def spell_variant_definition(name)
-    v = (Abilities.lookup(name) rescue nil)
+  # With `tier`, a Tier-axis Spell resolves to that Tier's version (a Potion of
+  # Blindspot is Tier 2, not the series' Tier 0).
+  def spell_variant_definition(name, tier = nil)
+    axis = tier.nil? ? nil : Array((Abilities.catalog.ability(name) rescue nil)&.dig('tier')).index(tier.to_i)
+    v = axis ? (Abilities.lookup(name, axis_index: axis) rescue nil) : (Abilities.lookup(name) rescue nil)
     return v if v && !v.empty?
     base, = spell_base_axis(name)
     (base && (Abilities.lookup(base) rescue nil)) || {}
@@ -78,7 +81,7 @@ helpers do
 
   def consumable_castables(actor, acc, pool)
     consumable_spell_items(actor[:creature_id]).map do |it|
-      v = spell_variant_definition(it[:spell])
+      v = spell_variant_definition(it[:spell], it[:tier])
       castable_descriptor(acc, it[:spell], it[:tier], pool, nil,
                           mana_cost: 0, key: "item:#{it[:ref]}", display: it[:display],
                           item: it, self_only: it[:form] == 'potion',

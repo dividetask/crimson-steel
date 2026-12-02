@@ -200,7 +200,7 @@ characters:
               - heal_petty_wounds
               - detect_overt_magic
               - faint_illusion
-              - friends
+              - trivial_charm
               - sift
               - faint_dimensional_painting
               - vicious_mockery

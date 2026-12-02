@@ -219,12 +219,12 @@ characters:
       - repair
       - detect_magic
       - summon_mount
-      - charm_person
-      - disguise_self
+      - lesser_charm
+      - lesser_disguise
       - obscuring_mist
       - minor_recharge
       - lesser_illusion
-      - greater_disguise
+      - disguise
       - blindspot
       - basic_recharge
     - item: Scroll of Blindspot

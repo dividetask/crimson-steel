@@ -77,11 +77,11 @@ characters:
           - resistance
           - message
           - mage_hand
-          - disguise_self
+          - lesser_disguise
           - silence
-          - charm_person
+          - lesser_charm
           - command
-          - friends
+          - trivial_charm
       - item: Rations
         quantity: 5
       - item: Bedroll

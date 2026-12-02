@@ -198,29 +198,6 @@ Light:
       description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a Wisdom save or are blinded."
   description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
 
-Disguise Self:
-  type: spell
-  tier: [0, 1, 2, 3]
-  name:
-    - Lesser Disguise Self
-    - Disguise Self
-    - Greater Disguise
-    - Mass Disguise
-  school: resonance
-  subschool: illusion
-  range: Self
-  target: self
-  duration: rank hours
-  skills: [arcana, perform_]
-  variant_overrides:
-    - null
-    - null
-    - { range: Touch, target: "1" }
-    - range: Touch
-      target: "1+rank/2"
-      description: "Alter the appearance of multiple targets — including their clothing, armor, weapons, and equipment — to look like different people of the same creature type. The caster may spend a main action on any subsequent turn to change any target's disguise."
-  description: "Alter your appearance — including clothing, armor, weapons, and equipment — to look like a different person of the same creature type. You can seem 1 foot shorter or taller, thinner or fatter, and you may add or obscure minor features."
-
 Resistance:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -625,25 +602,6 @@ Summon Mount:
   duration: "rank hours"
   description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
 
-Friends:
-  type: spell
-  tier: 0
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: guidance_effect
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Maintain the Friends effect against the targeted creatures."
-  description: "Designated creatures must make a Wisdom save. Targets that fail suffer a penalty to their effective save against Charisma-based skill checks made by the caster and the caster's allies, for the duration. Identifying the spell automatically counts as making the save."
-
 Grasp:
   type: spell
   tier: 1
@@ -833,25 +791,6 @@ Repair:
   resolution: dm
   description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object."
 
-Charm Person:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: charmed
-      success: "0"
-  duration: rank*10 minutes
-  skills: [arcana, perform_]
-  modifiers:
-    - amount: -2
-      type: Circumstance
-      condition: "target lacks unaware condition"
-      description: "-2 unless the target has the Unaware condition."
-  description: "Influences the target's attitude toward the caster. On a failed save the target gains the charmed condition for the duration. The charmed condition is resolved entirely by the DM."
-
 Healing Word:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -876,26 +815,6 @@ Healing Word:
     - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 5 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
     - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 6 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
   description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
-
-Suggestion:
-  type: spell
-  tier: 2
-  school: enchantment
-  range: Medium
-  target: "1"
-  save:
-    - attribute: wis
-      fail: compelled
-      success: "0"
-  duration: rank*10 minutes
-  skills: [arcana, perform_]
-  properties: [language_dependent]
-  modifiers:
-    - amount: 2
-      type: Circumstance
-      condition: "request is reasonable (DM discretion)"
-      description: "+2 if the suggested course of action sounds reasonable."
-  description: "You influence the actions of the target creature by suggesting a course of activity (limited to a sentence or two). The suggestion must be worded in such a manner as to make the activity sound reasonable. Asking the creature to do some obviously harmful act automatically negates the effect of the spell. The suggested course of activity can continue for the entire duration. If the suggested activity can be completed in a shorter time, the spell ends when the subject finishes what it was asked to do. You can instead specify conditions that will trigger a special activity during the duration. If the condition is not met before the spell duration expires, the activity is not performed."
 
 Blind:
   type: spell
@@ -968,8 +887,10 @@ Expeditious Excavation:
   description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a Dexterity save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square."
 
 Blindspot:
+  # Drafted for review (Arcane Trickster); Tier 2 is the original spell.
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Fade, Unnoticed, Blindspot, Shared Blindspot, Unseen Company, Perfect Blindspot]
   school: resonance
   subschool: illusion
   range: Touch
@@ -982,7 +903,14 @@ Blindspot:
       fail: blindspot
       success: "0"
   duration: "rank minutes"
-  description: "The touched creature becomes invisible, gaining the blindspot effect. Any creature attempting to perceive the target makes a Wisdom save; on a failure the target remains unseen by that observer, on a success that observer sees through the invisibility."
+  variant_overrides:
+    - { range: Self, target: self, save: null, duration: "rank turns", description: "You blend into shadow and clutter: a +1 Circumstance bonus to Stealth checks to hide." }
+    - { range: Self, target: self, duration: "rank turns", description: "While you move no faster than half speed and act against no one, each creature that tries to notice you makes a Wisdom save; on a failure it overlooks you. Attacking or casting a spell at a creature ends the spell." }
+    - { description: "The touched creature becomes invisible, gaining the blindspot effect. Any creature attempting to perceive the target makes a Wisdom save; on a failure the target remains unseen by that observer, on a success that observer sees through the invisibility." }
+    - { target: "rank/2", description: "Up to rank/2 touched willing creatures become invisible, as Blindspot." }
+    - { target: rank, duration: "rank*10 minutes", description: "Up to rank touched willing creatures become invisible, as Blindspot. An observer that sees through it must save again each round it loses sight of them." }
+    - { target: rank, duration: "rank hours", description: "Up to rank touched willing creatures become invisible, as Blindspot. Attacking does not end it, and an observer that saw through it must save again each round." }
+  description: "Go unseen: from blending into shadow up to invisibility for a whole company."
 
 Darkness:
   type: spell
@@ -1045,20 +973,6 @@ Blur:
 
 # --- Death domain ---
 
-Cause Fear:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: frightened
-      fumble: panicked
-      success: shaken
-  duration: rank turns
-  description: "Strike a single target within range with supernatural dread. On a failed Wisdom save the target gains the frightened condition; on a fumbled save it is panicked instead; on a successful save it is merely shaken. The condition lasts 1 round per rank."
-
 Doom:
   type: spell
   tier: 1
@@ -1115,18 +1029,24 @@ Call of Kali Ma:
 # --- Greed domain ---
 
 Beguiling Gift:
+  # Draft from wizardly-ride, for review.
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  domains: [Greed]
   range: Close
   target: "1"
-  save:
-    - attribute: wis
-      fail: compelled
-      success: "0"
   duration: 1 turn
   skills: [arcana, perform_]
-  description: "Offer the target an object. On a failed Wisdom save the target is compelled to take the offered object and use it. Lasts 1 round."
+  variant_overrides:
+    - { description: "Offer one creature an object. On a failed Wisdom save it is distracted by it until the end of its next turn." }
+    - { description: "Offer one creature an object. On a failed Wisdom save it is compelled to take the object and use it. Lasts 1 round." }
+    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round." }
+    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
+    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
+  description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
 
 Spark Shower:
   type: spell
@@ -1487,4 +1407,184 @@ Grace:
     - { range: Close, target: all, duration: rank hours, description: "Every ally within range gains a +8 Guidance bonus to Dexterity." }
     - { range: Close, target: all, duration: 24 hours, description: "Every ally within range gains a +10 Guidance bonus to Dexterity. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Dexterity."
+
+Charm:
+  # From wizardly-ride; added to the Arcane Trickster pool for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: charmed
+      success: "0"
+  duration: rank minutes
+  skills: [arcana, perform_string, perform_oratory]
+  properties: [language_dependent]
+  # Cast in combat or on a hostile creature, the casting check takes this.
+  hostile_penalty: { type: Circumstance, amount: -2 }
+  # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
+  variant_overrides:
+    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a Wisdom save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate) for rank minutes. When it ends, the creature realizes it was charmed." }
+    - { duration: "rank hours", description: "One creature within range makes a Wisdom save or is charmed for rank hours: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a Wisdom save or is charmed for rank hours, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. It makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a Wisdom save or is dominated for rank days: it obeys your commands. A Tier 3 or lower creature gets no daily save; any other makes a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Improved Charm instead. It never realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: permanent, properties: null, description: "One creature within range makes a Wisdom save or is dominated: it obeys your commands. On a Tier 4 or lower creature this is a permanent curse that only Cleanse or similar magic ends; any other is dominated for rank days with a new Wisdom save each day. Alternatively, every creature in a 30-foot radius within range suffers Advanced Charm instead. Not language dependent; it never realizes it was charmed." }
+  description: "Bend a creature to your will: from a nudge in your favor up to lasting domination. Cast in combat or on a hostile creature, the casting check takes a -2 Circumstance penalty."
+
+Disguise:
+  # From wizardly-ride; added to the Arcane Trickster pool for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Faint Disguise, Lesser Disguise, Disguise, Mass Disguise, True Disguise, Perfect Disguise]
+  school: resonance
+  subschool: illusion
+  range: Self
+  target: self
+  duration: rank hours
+  skills: [arcana, perform_woodwind, perform_act]
+  variant_overrides:
+    - duration: rank*10 minutes
+      description: "Alter your face and hair. A creature that suspects the illusion sees through it with an Intelligence check."
+    - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion sees through it with an Intelligence check."
+    - range: Touch
+      target: "1"
+      description: "Alter the whole appearance of you or one touched creature, as Lesser Disguise, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
+    - range: Touch
+      target: "rank/2"
+      description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
+    - school: transmutation
+      duration: rank days
+      description: "Your body physically changes to a new appearance and voice, within one size category of your own."
+    - school: transmutation
+      range: Touch
+      target: "rank/2"
+      duration: permanent
+      description: "The bodies of up to rank/2 touched willing creatures physically change to new appearances and voices, within two size categories of their own, until you dismiss the spell."
+  description: "Alter your appearance with an illusion."
+
+Confusion:
+  # From wizardly-ride; added to the Arcane Trickster pool for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Fleeting, Lingering, null, Deep, Mass, Utter]
+  school: enchantment
+  items: [orb]
+  domains: [Chaos]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: confused, success: "0" }]
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, description: "One creature within range makes a save or is confused." }
+    - { description: "One creature within range makes a save or is confused." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or is confused." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Every creature in a 40-foot radius within range makes a save or is confused. When it attacks the nearest creature, it chooses one of its allies if one is as near." }
+    - { range: Long, target: all, description: "Every enemy within range makes a save or is confused, preferring its allies as Deep Confusion. It saves again at the end of each of its turns." }
+    - { range: Long, target: all, duration: rank minutes, description: "Every enemy within range makes a save or is confused, and does not roll: it always attacks the nearest creature, choosing one of its allies if one is as near." }
+  description: "Confuse creatures."
+
+Fear:
+  # Draft from wizardly-ride, for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  domains: [Death]
+  range: Close
+  target: "1"
+  duration: rank turns
+  variant_overrides:
+    - { description: "One creature within range makes a Wisdom save or is shaken (-1 Morale on all checks)." }
+    - { description: "One creature within range makes a Wisdom save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
+    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
+  description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken."
+
+Latchwork:
+  # Drafted for review (Arcane Trickster extra spell).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Latchwork, Latch, Picklock, Lockwork, Open House, Master Key]
+  school: transmutation
+  range: Close
+  target: object
+  duration: instant
+  variant_overrides:
+    - { description: "Open or close one unlocked door, window, lid, drawer or curtain you can see. It cannot work a lock or lift a bar." }
+    - { range: Medium, description: "As Latchwork, and you may also work a latch, bolt or bar that has no keyhole." }
+    - { range: Medium, description: "Unlock or lock one mechanical lock you can see. A complex lock needs a casting check against its difficulty." }
+    - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers you can see." }
+    - { range: Long, target: null, area: { shape: square, size: 8 }, description: "Every door, lock and container in a 40-foot cube opens or closes, locks or unlocks, as you choose." }
+    - { range: Long, description: "Any lock you can see opens, including a magical lock of Tier 4 or lower." }
+  description: "Open and close things you can see; at higher Tiers, locks."
+
+Distract:
+  # Drafted for review (Arcane Trickster).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Distract, Misdirect, Blindside, Lose Track, Mass Misdirection, Forgotten]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "rank turns"
+  variant_overrides:
+    - { description: "One creature makes a Wisdom save or looks away: a -1 Circumstance penalty to its Perception checks." }
+    - { duration: "1 turn", description: "One creature makes a Wisdom save or is flatfooted against the next attack made against it before its next turn." }
+    - { range: Medium, target: rank, duration: "1 turn", description: "Up to rank creatures each make a Wisdom save or take a -2 Circumstance penalty to Perception and are flatfooted against your next attack." }
+    - { range: Medium, duration: "rank minutes", description: "One creature makes a Wisdom save or loses track of you: it stops searching for or pursuing you until it next sees you." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, duration: "rank minutes", description: "Every creature in a 20-foot radius makes a Wisdom save or takes a -4 Circumstance penalty to Perception checks." }
+    - { range: Long, target: all, duration: instant, description: "Every enemy within range makes a Wisdom save or forgets the last minute." }
+  description: "Draw a creature's attention away from what matters."
+
+Dazzle:
+  # Drafted for review (Arcane Trickster); real light, so resonance (illusion).
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Dazzle, Flash, Blinding Flash, Starburst, Glare, Sunburst]
+  school: resonance
+  subschool: illusion
+  range: Close
+  target: "1"
+  save:
+    - attribute: dex
+      fail: dazzled
+      success: "0"
+  duration: "rank turns"
+  variant_overrides:
+    - { description: "A spark of light before one creature's eyes: it makes a Dexterity save or is dazzled." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square makes a Dexterity save or is dazzled." }
+    - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "One creature makes a Dexterity save or is blinded until the end of its next turn; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in a 20-foot radius makes a Dexterity save or is blinded until the end of its next turn; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Every creature in a 40-foot radius makes a Dexterity save or is blinded; on a success it is dazzled." }
+    - { range: Long, target: all, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "rank minutes", description: "Every enemy within range makes a Dexterity save or is blinded; on a success it is dazzled." }
+  description: "A flash of light that spoils a creature's sight."
+
+Clatter:
+  # Drafted for review (Arcane Trickster). Unlike Illusion, it lures attention.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Clatter, Diversion, Ruckus, False Alarm, Commotion, Pandemonium]
+  school: resonance
+  subschool: illusion
+  range: Medium
+  target: null
+  duration: "1 turn"
+  variant_overrides:
+    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +1 Circumstance bonus to Stealth checks against creatures that heard it." }
+    - { description: "As Clatter, with a +2 Circumstance bonus, and creatures within 30 feet of the noise may go to investigate it." }
+    - { duration: "rank turns", description: "Noises move along a path you choose within range. Creatures that hear them make a Wisdom save or follow them; you gain a +2 Circumstance bonus to Stealth checks against any that do." }
+    - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at a point within range. Every creature that hears it makes a Wisdom save or goes to it." }
+    - { range: Long, duration: "rank minutes", description: "As False Alarm, at up to rank points within range, and you choose which creatures hear each." }
+    - { range: Long, duration: "rank hours", description: "As Commotion, and the noises follow you as you choose. Creatures that go to them take a -4 Circumstance penalty to Perception checks to notice you." }
+  description: "A noise that pulls attention where you want it."
 

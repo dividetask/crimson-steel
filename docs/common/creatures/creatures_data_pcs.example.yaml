@@ -61,11 +61,11 @@ characters:
           choices:
             spellcasting:
               - repair
-              - charm_person
+              - lesser_charm
               - healing_word
-              - suggestion
+              - standard_charm
               - detect_magic
-              - friends
+              - trivial_charm
               - faint_illusion
               - sift
               - faint_dimensional_painting
@@ -106,7 +106,7 @@ characters:
               - summon_mount
               - benign_transposition
               - lesser_illusion
-              - disguise_self
+              - lesser_disguise
               - sift
               - message
               - silent_portal
@@ -154,7 +154,7 @@ characters:
           level: 4
           choices:
             deity: Karthak
-            domains: [War, Strength]
+            domains: [War, Healing]
             spellcasting:
               - Command
               - Spiritual Shield
@@ -163,7 +163,7 @@ characters:
               - Heal
               - Healing Word
               - Ward
-              - Might
+              - Restoration
           skills:
             - healing
             - sense_motive

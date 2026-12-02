@@ -35,7 +35,8 @@ module Creatures
         next unless schools.include?('any') || schools.include?(sp['school'].to_s) || subs.include?(sp['subschool'].to_s)
         sp['name']
       end
-      (by_rule + Array(sel['extra_spells']).map(&:to_s)).uniq.select { |n| Abilities.catalog.ability?(n) }
+      (by_rule + Array(sel['extra_spells']).map(&:to_s) - Array(sel['excluded_spells']).map(&:to_s))
+        .uniq.select { |n| Abilities.catalog.ability?(n) }
     end
 
     # Every version of a series in Tier order: [{ name:, tier:, axis: }].

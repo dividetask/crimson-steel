@@ -197,7 +197,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
     it 'offers no-roll self-buffs but never a healing / combat item' do
       # Pure classification of the eligibility gate the routes share.
       expect(helper.send(:group_item_eligible?, 'Blur')).to be true       # active-effect buff
-      expect(helper.send(:group_item_eligible?, 'Blindspot')).to be true  # invisibility (observer save)
+      expect(helper.send(:group_item_eligible?, 'Blindspot', 2)).to be true # invisibility (observer save)
       expect(helper.send(:group_item_eligible?, 'Darkvision')).to be true # utility, no effect hash
       expect(helper.send(:group_item_eligible?, 'Heal')).to be false      # healing (channel check)
       expect(helper.send(:group_item_eligible?, 'Ward')).to be false      # temp HP (healing-adjacent)
@@ -206,7 +206,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
     it 'derives the named self-buff Effect a buff Item confers on the drinker' do
       expect(helper.send(:self_buff_effects, 'Blur')).to eq([{ 'kind' => 'effect', 'name' => 'blurred' }])
       # Invisibility's Save is rolled by observers, so its fail Effect lands on self.
-      expect(helper.send(:self_buff_effects, 'Blindspot')).to eq([{ 'kind' => 'effect', 'name' => 'blindspot' }])
+      expect(helper.send(:self_buff_effects, 'Blindspot', 2)).to eq([{ 'kind' => 'effect', 'name' => 'blindspot' }])
       expect(helper.send(:self_buff_effects, 'Heal')).to eq([]) # nothing self-applied
     end
 

@@ -67,7 +67,7 @@ Tier Breakpoints:
 #                       A version costs `costs[tier]` AP and needs every
 #                       lower version of its series learned too. Spells cast
 #                       with `skill` in `schools` (`any` for every school) or
-#                       `subschools` qualify,
+#                       `subschools` qualify, less `excluded_spells`,
 #                       plus `extra_spells`; drafts do not.
 #               auto    every spell matching `filter` is granted
 #                       automatically; the Creature picks nothing and the
@@ -304,7 +304,9 @@ Classes:
       schools: [enchantment]
       subschools: [illusion]
       # Roguish spells outside those schools.
-      extra_spells: [Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace]
+      extra_spells: [Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
+      # Off-theme spells the school rule would otherwise allow.
+      excluded_spells: [Doom, Hold Person]
 
   poisoner:
     parent_class: rogue

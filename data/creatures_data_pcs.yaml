@@ -147,7 +147,7 @@ characters:
           - sing
           spellcasting:
           - detect_magic
-          - friends
+          - trivial_charm
           - faint_illusion
           - sift
           - faint_dimensional_painting
