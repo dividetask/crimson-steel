@@ -249,8 +249,8 @@ characters:
           level: 4
           borrowed: true
           choices:
-            # Borrowed Talent persona. Wizard point budget at level 4 is
-            # 5 + level^2 = 21 points (each spell costs 1 + tier):
+            # Borrowed Talent persona. Wizard Arcane Study at level 4 with
+            # Int 20 is 20 / 2 + 4 * 4 + 5 = 31 AP:
             # divination / information core plus a couple of combat picks
             # (Grease, Fire Dart).
             spellcasting:

@@ -230,7 +230,7 @@ module Creatures
     # AP budget and spend for each Class learning spells by Arcane Study:
     # [{ class_key:, budget:, spent:, missing:, not_allowed: }].
     def arcane_study
-      leveling_classes.filter_map do |key, entry|
+      @record[:classes].filter_map do |key, entry|
         sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
         next unless Creatures::ArcaneStudy.mode?(sel)
         chk = Creatures::ArcaneStudy.check(sel, entry[:choices]['spellcasting'])

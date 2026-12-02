@@ -243,10 +243,12 @@ module ClassList
     when 'points' then "Spends a per-level point pool on #{scope}."
     when 'domain' then 'Picks spell series from its class and domain candidates.'
     when 'arcane_study'
-      kinds = (Array(sel['schools']) + Array(sel['subschools'])).join(' and ')
+      skill  = sel['skill'] || 'arcana'
+      kinds  = (Array(sel['schools']) + Array(sel['subschools'])).join(' and ')
+      pool   = Array(sel['schools']).include?('any') ? "any #{skill} spell" : "#{skill} #{kinds} spells"
       extras = Array(sel['extra_spells'])
       "Spends Arcane Study points from level #{sel['starts_at_level'] || 1} on " \
-        "#{sel['skill'] || 'arcana'} #{kinds} spells#{extras.empty? ? '' : ", plus #{extras.join(', ')}"}."
+        "#{pool}#{extras.empty? ? '' : ", plus #{extras.join(', ')}"}."
     when 'auto'   then "Automatically knows every #{scope}."
     else ''
     end

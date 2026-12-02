@@ -42,12 +42,14 @@ module Creatures
       !!entry && entry['type'] == 'spell' && entry['tier'].is_a?(Array) && entry['status'].to_s != 'draft'
     end
 
-    # Every series a Cleric with these domains may pick: the Class's own
-    # `spell_candidates`, then each domain's.
-    def candidate_series(class_def, domain_names)
-      list = Array((class_def || {})['spell_candidates']) +
-             Array(domain_names).flat_map { |d| domain_candidates(d) }
-      list.uniq.select { |n| candidate_series?(n) }
+    # Every series a Cleric with these domains may pick: series cast with
+    # Invocation that need no domain, then each chosen domain's.
+    def candidate_series(_class_def, domain_names)
+      any_cleric = Abilities.list(type: 'spell').filter_map do |sp|
+        sp['name'] if Array(sp['skills']).include?('invocation') && Array(sp['domains']).empty? &&
+                      candidate_series?(sp['name'])
+      end
+      (any_cleric + Array(domain_names).flat_map { |d| domain_candidates(d) }).uniq
     end
 
     # The domain's 1st-level Channel Divinity Talent name, or nil.

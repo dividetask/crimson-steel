@@ -22,9 +22,9 @@
 # Cleric domain rules:
 #   - A Cleric chooses two domains (`choices.domains: [a, b]`; the
 #     legacy single `choices.domain: a` is still accepted).
-#   - Domains grant no spells. Each chosen domain adds its candidate
-#     series to the Class's `spell_candidates` (creatures_advancement.yaml);
-#     the Cleric picks 8 series from that combined list
+#   - Domains grant no spells. Any Cleric may pick a series cast with
+#     Invocation that lists no domain; each chosen domain adds the series
+#     whose `domains` list it. The Cleric picks 8 series from that list
 #     (`choices.spellcasting`) and knows each at every Tier up to their
 #     own: (Tier + 1) x 8 spells.
 #   - Only Spell series with a Tier 0-5 ladder that are not drafts are

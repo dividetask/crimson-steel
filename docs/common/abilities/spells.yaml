@@ -129,7 +129,7 @@ Ward:
   range: Touch
   target: "1"
   duration: "rank turns"
-  skills: [healing, nature]
+  skills: [healing, nature, invocation]
   items: [potion, oil, orb]
   effect_hash:
     temp_hp: [3, 5, 8, 12, 16, 20]
@@ -255,6 +255,7 @@ Magic Vestments:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Fleeting, Temporary, null, Extended, Enduring, Everlasting]
   school: resonance
+  skills: [arcana, invocation]
   range: Close
   target: "2"
   duration: rank minutes
@@ -314,6 +315,7 @@ Sacred Flame:
   tier: [0, 1, 2, 3, 4, 5]
   name: [Sacred Dart, Sacred Bolt, Sacred Burst, Sacred Pyre, Sacred Storm, Judgment]
   school: pneumancy
+  skills: [invocation]
   damage_type: radiant
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -338,7 +340,7 @@ Command:
       fail: compelled
       success: "0"
   duration: "1 turn"
-  skills: [arcana, perform_string, perform_oratory]
+  skills: [arcana, perform_string, perform_oratory, invocation]
   properties: [language_dependent]
   variant_overrides:
     - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
@@ -860,7 +862,7 @@ Healing Word:
   range: Close
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_brass, perform_dance]
+  skills: [healing, nature, perform_brass, perform_dance, invocation]
   reaction_trigger: "ally about to take damage from a resolved attack"
   # Prevents damage, so it causes no magic toxicity.
   effect_hash:
@@ -1250,7 +1252,7 @@ Harm:
   range: Touch
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_]
+  skills: [healing, nature, perform_, invocation]
   save:
     - attribute: cha
       fail: full
@@ -1272,7 +1274,7 @@ Surgery:
   range: Touch
   target: "1"
   duration: instant
-  skills: [healing]
+  skills: [healing, invocation]
   effect_hash:
     saturation_per_major_cured: 10
     minimum_saturation_per_major_cured: 5

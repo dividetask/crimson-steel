@@ -54,19 +54,20 @@ Tier Breakpoints:
 #                       level (positional with `tiers`); creation uses the
 #                       CREATION_LEVEL row as the per-Tier caps.
 #               domain  the Creature picks a deity, `domains` domains and
-#                       `series_picks` Spell series (Cleric). The series come
-#                       from the Class's `spell_candidates` and each chosen
-#                       domain's candidates (deities.yaml); each series is
+#                       `series_picks` Spell series (Cleric). Candidates are
+#                       series cast with Invocation that list no domain, plus
+#                       series whose `domains` include a chosen domain; each is
 #                       known at every Tier up to the Creature's Tier, so
 #                       (Tier + 1) x series_picks spells. Nothing is granted
 #                       without being picked.
 #               arcane_study  the Creature spends Arcane Study points
-#                       (AP) on individual spell versions (Arcane Trickster).
+#                       (AP) on individual spell versions (Arcane Trickster, Wizard).
 #                       `budget` is a formula in `int` (Effective
 #                       Intelligence) and `level`, 0 before `starts_at_level`.
 #                       A version costs `costs[tier]` AP and needs every
 #                       lower version of its series learned too. Spells cast
-#                       with `skill` in `schools` or `subschools` qualify,
+#                       with `skill` in `schools` (`any` for every school) or
+#                       `subschools` qualify,
 #                       plus `extra_spells`; drafts do not.
 #               auto    every spell matching `filter` is granted
 #                       automatically; the Creature picks nothing and the
@@ -176,18 +177,6 @@ Classes:
       "1": [see_injury, improved_healing, domain]
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
-    # Candidates only, nothing granted: the Cleric picks `series_picks`
-    # series from these plus its domains' lists (deities.yaml).
-    spell_candidates:
-      - Sacred Flame
-      - Spiritual Shield
-      - Ward
-      - Harm
-      - Healing Word
-      - Command
-      - Magic Vestments
-      - Heal
-      - Surgery
     spell_selection:
       mode: domain
       domains: 2
@@ -352,10 +341,12 @@ Classes:
     ability_progression:
       "1": [arcane_spellcasting]
     spell_selection:
-      mode: points
-      budget: "5 + level * level"
-      cost: "1 + tier"
-      filter: any
+      mode: arcane_study
+      starts_at_level: 1
+      budget: "int / 2 + level * level + 5"
+      costs: [1, 2, 4, 8, 16, 32]
+      skill: arcana
+      schools: [any]
     aligned_proficiencies:
       - arcana
       - history

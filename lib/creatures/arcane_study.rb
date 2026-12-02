@@ -32,7 +32,7 @@ module Creatures
       by_rule = Abilities.list(type: 'spell').filter_map do |sp|
         next if sp['status'].to_s == 'draft'
         next unless Array(sp['skills'] || ['arcana']).map(&:to_s).include?(skill)
-        next unless schools.include?(sp['school'].to_s) || subs.include?(sp['subschool'].to_s)
+        next unless schools.include?('any') || schools.include?(sp['school'].to_s) || subs.include?(sp['subschool'].to_s)
         sp['name']
       end
       (by_rule + Array(sel['extra_spells']).map(&:to_s)).uniq.select { |n| Abilities.catalog.ability?(n) }
@@ -57,7 +57,9 @@ module Creatures
           return v.merge(series: series) if norm(v[:name]) == key
         end
       end
-      nil
+      # A bare series key (detect_magic) means its lowest version.
+      series = allowed.find { |s| norm(s) == key }
+      series && versions(series).first&.merge(series: series)
     end
 
     # Spent AP and rule breaks for a list of picks:
