@@ -69,6 +69,7 @@ require_relative 'lib/design_docs'
 require_relative 'lib/device_registry'
 require_relative 'lib/helpers'
 require_relative 'lib/lan_discovery'
+require_relative 'lib/hotspot_probe'
 require_relative 'lib/player_requests'
 require_relative 'lib/action_flow'
 require_relative 'lib/dice_colors'
@@ -91,4 +92,6 @@ if Sinatra::Application.run?
   # Still waiting for the build automation's APK? Say so in the console.
   (w = AppRelease.pending_warning) && warn("\n#{w}\n\n")
   LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name })
+  # TEMPORARY: a read-only report on what this machine's Wi-Fi can do (lib/hotspot_probe.rb).
+  HotspotProbe.start(dir: DeviceLogs::DIR)
 end
