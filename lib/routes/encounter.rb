@@ -72,8 +72,10 @@ get '/encounter' do
   @acting_saves = acting_combatant ? start_of_turn_saves(acting_combatant) : []
   @acting_main_actions = @acting_row ? @encounter_state.main_actions_remaining(@acting_row[:combatant_id]) : nil
 
+  # The DM sees the Acting Combatant's sheet whoever it is; players only a
+  # Player Character's (enemy and NPC stats are never shown to them).
   @acting_sheet = nil
-  if @combat_active && @acting_row && creature_is_pc?(@acting_row[:creature_id])
+  if @combat_active && @acting_row && (@viewer == :dm || creature_is_pc?(@acting_row[:creature_id]))
     sheet_accessor = Creatures.lookup(@acting_row[:creature_id]) rescue nil
     @acting_sheet = sheet_accessor ? CreatureSheet.build(sheet_accessor) : nil
   end

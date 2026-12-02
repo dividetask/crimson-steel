@@ -156,9 +156,10 @@
 <% end %>
 
 <%# Acting Combatant's Character Sheet (creatures_minimal_stub.md): sits
-    under the Map during active Combat, but only when the Acting Combatant is
-    a Player Character. An NPC / monster turn shows no sheet — enemy stats are
-    never exposed here. Shown to the DM and players alike. %>
+    under the Map, above the notes, during active Combat. The DM sees it for
+    whoever is acting. Players see it only when the Acting Combatant is a
+    Player Character: enemy and NPC stats are never shown to them (the route
+    leaves @acting_sheet empty). %>
 <% if phase == :combat && @combat_active && @acting_sheet %>
   <section class="encounter-acting-sheet">
     <%= erb :_creature_minimal, locals: { demo: @acting_sheet } %>
