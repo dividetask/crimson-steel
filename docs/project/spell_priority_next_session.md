@@ -18,7 +18,7 @@ Contents: 1 Decided so far · 2 Applied to the catalog this round · 3 Repo chec
 - **Silent Portal:** Tier 0–3 only for now (Silent Entry targets self, 10 feet).
 - **Descriptions** never name the save type; they say "save". The save field names it.
 - **No spell is excluded individually.** The Arcane Trickster pool is: enchantment and illusion spells that use Arcana, plus a listed set of exceptions; advanced spells cannot be learned. Doom no longer uses Arcana; Hold Person is advanced.
-- **Spontaneous casters** (Sorcerer, Bard) need no lower versions. Taking all the lower versions, a Sorcerer must end with far fewer spells than a Wizard of their level; a Bard has one half to three quarters of a Sorcerer's.
+- **Spontaneous casters** (Sorcerer, Bard) buy spells with points like the Wizard but need no lower versions, and may upgrade a version at level up by paying the difference. A Sorcerer who bought all lower versions would hold far fewer spells than a Wizard; a Bard has one half to three quarters of a Sorcerer's points (§6).
 - **Cottonballs:** Mockery Tier 0 and 1, Illusionary Image, Vacuous Vessel (Tier 1 stand-in), Ears of the City Tier 1. A level 4 Bard has no Tier 2.
 - **Stumpy's spell book:** "Apprentice Guide to Healing" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
 - **Mockery and Ears of the City:** trimmed to Tier 0–2 for now.
@@ -80,33 +80,67 @@ Wizard version: the same without the Arcana exception list and without the Advan
 
 ---
 
-## 6. Bard, Wizard and Sorcerer by level (levels 1–4)
+## 6. Points for Wizard, Sorcerer and Bard, with example progressions
 
-Wizard: Intelligence 16, so points = 8 + level² + 5. Series = a Tier 0 and Tier 1 version, 3 points (1 + 2). Sorcerer: 4 × level versions, no prerequisite. Bard: the existing table.
+**Why the Bard had more spells than the Sorcerer:** the two were never tied together. The Sorcerer's "4 × level" and the Bard's per-Tier table (4/2, 5/3, 6/4, 6/5) were written separately, so at levels 1 and 2 the Bard's table (6 and 8 spells) equalled or beat the Sorcerer's (4 and 8). The point system below replaces both counts.
 
-| Level | Bard (T0 / T1 / T2) | Bard total | Sorcerer versions | Bard ÷ Sorcerer | Sorcerer if it needs lower versions (Tier 0–1 series) | Wizard points | Wizard Tier 0–1 series |
-|---|---|---|---|---|---|---|---|
-| 1 | 4 / 2 / 0 | 6 | 4 | 150% | 2 | 14 | 4 |
-| 2 | 5 / 3 / 0 | 8 | 8 | 100% | 4 | 17 | 5 |
-| 3 | 6 / 4 / 0 | 10 | 12 | 83% | 6 | 22 | 7 |
-| 4 | 6 / 5 / 0 | 11 | 16 | 69% | 8 | 29 | 9 |
+**Proposed system (test values).** All three classes spend points on spell versions. A version costs 1 / 2 / 4 / 8 / 16 / 32 points at Tier 0 to 5.
 
-- With lower versions the Sorcerer has fewer series than the Wizard at every level, as required.
-- Bard is inside one half to three quarters of the Sorcerer only at level 4 (levels 5 and 6 are 60% and 58%). Target counts for 50–75%: level 1 about 2–3, level 2 about 4–6, level 3 about 6–9, level 4 about 8–12.
-- Unknown: which Tier each class may cast at each level. A level 4 Bard has no Tier 2.
+| Class | Points | Lower versions needed? |
+|---|---|---|
+| Wizard | Intelligence ÷ 2 + level² + 5 | Yes, every lower version is bought |
+| Sorcerer | Charisma ÷ 4 + level² + 1 | No |
+| Bard | Charisma ÷ 4 + level² ÷ 2 (rounded down) | No; only spells that use a Perform skill |
 
-**Example characters (docs):** Ash Windmere (bard 3) lists 14 spells where the table allows 10. Lira Duskmoor (wizard 3, Intelligence 20) has 24 points and lists 26 versions. Vessa Thornbridge (sorcerer 4) has 16 versions, including Tier 2 without lower versions. Ash and Lira predate these rules and exceed them.
+All divisions round down. **Upgrading:** at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced. Spell Tier limit: a Wizard or Sorcerer can learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2); a Bard stays at Tier 1 until level 5 or 6. These limits are my assumption.
+
+**Points by level**
+
+| Level | Wizard, Intelligence 16 | Wizard, Intelligence 20 | Sorcerer, Charisma 16 | Sorcerer, Charisma 20 | Bard, Charisma 16 | Bard, Charisma 20 |
+|---|---|---|---|---|---|---|
+| 1 | 14 | 16 | 6 | 7 | 4 | 5 |
+| 2 | 17 | 19 | 9 | 10 | 6 | 7 |
+| 3 | 22 | 24 | 14 | 15 | 8 | 9 |
+| 4 | 29 | 31 | 21 | 22 | 12 | 13 |
+
+Bard points are 57–67% of the Sorcerer's with the same Charisma. A Sorcerer who bought every lower version would hold 6–22 points of series against the Wizard's 14–31, so fewer spells than a Wizard, as required.
+
+### Example progressions (the example characters' attributes: Lira Intelligence 20, Vessa and Ash Charisma 18)
+
+**Lira Duskmoor, Wizard** (points 16 / 19 / 24 / 31; every lower version bought)
+
+| Level | Points | New this level | Spells known after the level |
+|---|---|---|---|
+| 1 | 16 (spent 16) | Fire Dart, Fire Bolt; Message, Telepathy; Faint Illusion, Lesser Illusion; Detect Overt Magic, Detect Stationary Magic; Light; Mage Hand; Trivial Charm; Sift | those 12 |
+| 2 | +3 = 19 | Lesser Charm (2), Giggles (1) | 14 |
+| 3 | +5 = 24 | Deft Hand (2), Faint Disguise (1), Lesser Disguise (2) | 17 |
+| 4 | +7 = 31 | Standard Charm (4), Bright Light (2), Darkness (1) | 20 |
+
+**Vessa Thornbridge, Sorcerer** (points 6 / 9 / 14 / 21; no lower versions needed)
+
+| Level | Points | Change this level | Spells known after the level |
+|---|---|---|---|
+| 1 | 6 (spent 6) | Fire Bolt (2), Lesser Charm (2), Message (1), Light (1) | Fire Bolt, Lesser Charm, Message, Light (4) |
+| 2 | +3 = 9 | Lesser Illusion (2), Mage Hand (1) | the 4 above + Lesser Illusion, Mage Hand (6) |
+| 3 | +5 = 14 | Lesser Disguise (2), Detect Stationary Magic (2), Sift (1) | 9 spells |
+| 4 | +7 = 21 | Upgrade Fire Bolt to Fire Burst (+2), upgrade Lesser Charm to Standard Charm (+2), add Hideous Laughter (2) and Giggles (1) | Fire Burst, Standard Charm, Message, Light, Lesser Illusion, Mage Hand, Lesser Disguise, Detect Stationary Magic, Sift, Hideous Laughter, Giggles (11) |
+
+**Ash Windmere, Bard** (points 4 / 6 / 8 / 12; only Perform-skill spells)
+
+| Level | Points | Change this level | Spells known after the level |
+|---|---|---|---|
+| 1 | 4 (spent 4) | Vicious Mockery, Trivial Charm, Light, Detect Overt Magic | those 4 |
+| 2 | +2 = 6 | Upgrade Trivial Charm to Lesser Charm (+1), add Sift (1) | Vicious Mockery, Lesser Charm, Light, Detect Overt Magic, Sift (5) |
+| 3 | +2 = 8 | Upgrade Vicious Mockery to Biting Words (+1), add Faint Illusion (1) | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion (6) |
+| 4 | +4 = 12 | Ears of the City (2), Timely Inspiration (2) | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion, Ears of the City, Timely Inspiration (8) |
+
+**Comparison at level 4:** Bard 8 spells (12 points), Sorcerer 11 spells (21 points), Wizard 20 versions (31 points). Bard ÷ Sorcerer is 73% by spells and 57% by points. At levels 1–2 the Bard has as many spells as the Sorcerer because Tier 0 spells cost only 1 point, so spell count is a poorer yardstick than points. Cottonballs keeps both Vicious Mockery and Biting Words by paying for both (1 + 2) instead of upgrading.
 
 ---
 
 ## 7. Cottonballs (Bard 4; production list, mapped to the catalog)
 
-No Tier 2 at level 4. Spontaneous; no lower versions needed. Fixed by you: Vicious Mockery (Tier 0), Biting Words (Tier 1), Illusionary Image (Lesser Illusion), Vacuous Vessel (Lesser Dimensional Painting at Tier 1), Ears of the City (Tier 1). The rest is open; proposed:
-
-- **Tier 0 (6):** Vicious Mockery, Detect Magic, Search (Sift), Faint Illusion (sound), Charm (Friends), Faint Dimensional Painting.
-- **Tier 1 (5):** Biting Words, Lesser Illusion (image), Ears of the City, Timely Inspiration, Lesser Dimensional Painting.
-
-The new bard rules will probably change the counts.
+Bard points at level 4: Charisma ÷ 4 + 8 (12 for Charisma 16–19). No Tier 2. Fixed by you: Vicious Mockery (1), Biting Words (2), Lesser Illusion, the Illusionary Image (2), Lesser Dimensional Painting standing in for Vacuous Vessel (2), Ears of the City (2) = 9 points. Three points remain; proposed: Detect Overt Magic (1), Sift (1), Trivial Charm (1). Timely Inspiration (2) does not fit unless something else goes. The new bard rules may change this.
 
 ---
 
@@ -153,7 +187,7 @@ Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 ho
 3. **`advanced: true`:** on a version; classes other than Wizard and Sorcerer cannot learn it. Mage Hand Tiers 4–5 and Hold Person carry it. The Arcane Trickster pool excludes it.
 4. **Mage Hand:** the hand has its own Strength, Dexterity and move speed; directing is a Main Action (free from Tier 3); with Mage Hand Legerdemain the rogue's own skill ranks and Dexterity apply at −1 Circumstance, and the hand may be invisible.
 5. **Arcane Study ability:** replace `arcane_spellcasting` and `combat_trickery` in the Arcane Trickster progression; update `creatures_tests.md` (lines listing them) and the archetype resolution spec.
-6. **Sorcerer test character:** Vessa Thornbridge (id 11) is new; check that nothing counts the example PCs.
+6. **Sorcerer and Bard points:** change both classes' `spell_selection` from counts to a point pool (the existing `points` mode, cost doubling by Tier, no prerequisite, upgrade by paying the difference). Vessa's example picks (16 versions) and Ash's (14) predate this and should be replaced by §6's lists. Check that nothing counts the example PCs.
 7. **Resistance:** modifier uses `tier * 2`; check the Modifier Entry formula `add` supports it, and review Cleanse, Divine Favor and Ward against §4.
 8. **Spell descriptions:** say "save", never the save type.
 
@@ -161,9 +195,11 @@ Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 ho
 
 ## 11. Questions
 
-1. **Bard, Wizard, Sorcerer by level (§6):** does the table answer what you wanted to compare? Which Tier may each class cast at each level 1–4?
-2. **Diagnose** is only a starting point: what should it cover?
-3. **Cottonballs:** do you want the proposed Tier 0 and Tier 1 list in §7?
+1. **Formulas (§6):** are Intelligence ÷ 2 + level² + 5 (Wizard), Charisma ÷ 4 + level² + 1 (Sorcerer) and Charisma ÷ 4 + level² ÷ 2 (Bard) acceptable test values?
+2. **Upgrade:** does an upgraded spell replace the old version (as drafted), or may the caster keep casting the lower one?
+3. **Spell Tier by level:** I assumed Wizard and Sorcerer learn up to their creature Tier (Tier 1 at levels 1–3, Tier 2 at level 4) and a Bard stays at Tier 1 until level 5 or 6. Correct?
+4. **Cottonballs:** is the point split in §7 (three left for Detect Overt Magic, Sift, Trivial Charm) acceptable?
+5. **Diagnose** is only a starting point: what should it cover?
 
 ---
 
