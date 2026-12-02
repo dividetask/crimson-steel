@@ -305,8 +305,8 @@ Classes:
       subschools: [illusion]
       # Roguish spells outside those schools.
       extra_spells: [Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
-      # Off-theme spells the school rule would otherwise allow.
-      excluded_spells: [Doom, Hold Person]
+      # No spell is excluded individually. Spells marked `advanced: true`
+      # cannot be studied (only Wizards and Sorcerers learn them).
 
   poisoner:
     parent_class: rogue

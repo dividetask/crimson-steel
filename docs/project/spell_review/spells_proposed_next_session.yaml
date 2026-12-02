@@ -1,70 +1,16 @@
 # Spells proposed for the next session (docs only; NOT loaded by the server).
 # Branch claude/wizardly-allen-y2tj56. Every entry is a draft until the author
-# approves it. New schema items marked NEW:
-#   advanced: true   (NEW, variant field) only classes that focus on magic
-#                    (Wizard, Sorcerer) may learn this version.
-#   distracted       (NEW condition) one Main Action per turn instead of two;
-#                    no reactions. Definition at the end of this file.
-# Durations follow the bonus guideline ladder: Tier 0 short (turns), Tier 1
-# minutes, Tier 2 tens of minutes, Tier 3 hours, Tier 4-5 a day or more.
-
-Mage Hand:
-  type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
-  school: transmutation
-  range: Close
-  target: object
-  duration: rank turns
-  skills: [arcana]
-  channel:
-    mode: maintain
-  # Strength is the weight limit: 10 lb per point. Dexterity stays well under
-  # a rogue's of the same Tier so Mage Hand Legerdemain remains potent.
-  effect_hash:
-    hands: [1, 1, 1, 1, rank, rank]
-    hand_strength: [1, 3, 10, 20, 30, 40]
-    hand_dexterity: [1, 3, 6, 10, 15, 20]
-    hand_speed: [5, 10, 15, 20, 30, 40]
-  variant_overrides:
-    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range. It can be directed with a Move action."
-    - range: Medium
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work: open an unlocked container, pour a vial, turn a key. It can be directed with a Move action."
-    - range: Medium
-      save:
-        - attribute: str
-          fail: "0"
-          success: "0"
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work. It can be directed with a Move action. As a Main Action it shoves a creature 5 feet or knocks an item from its grip; the creature makes a Strength save to resist."
-    - range: Long
-      target: "1"
-      save:
-        - attribute: str
-          fail: "0"
-          success: "0"
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or a creature that fails a Strength save, within range. It does fine work and shoves as Telekinetic Hand. You direct it as a free action."
-    - range: Long
-      target: rank
-      advanced: true
-      save:
-        - attribute: str
-          fail: "0"
-          success: "0"
-      description: "Up to rank glowing incorporeal hands, each with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed}, lift and move objects or creatures within range; a creature makes a Strength save to resist. You direct each hand as a free action."
-    - range: Long
-      target: rank
-      advanced: true
-      save:
-        - attribute: str
-          fail: "0"
-          success: "0"
-      description: "As Greater Telekinesis, with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} for each hand. A creature that fails its Strength save is held in place."
-  description: "A glowing incorporeal hand that lifts and moves things at a distance."
+# approves it. Mage Hand (approved), Resistance, Doom, Hold Person and the
+# Mage Hand Legerdemain talent were applied to the catalog directly; they are
+# repeated in the review file, not here.
+#   advanced: true   a version only classes that focus on magic (Wizard,
+#                    Sorcerer) may learn. Approved name.
+#   distracted       NEW condition, approved name; definition at the end.
 
 Hideous Laughter:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Giggles, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter, Mad Laughter]
+  tier: [0, 1, 2, 3, 4]
+  name: [Giggles, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter]
   school: enchantment
   range: Medium
   target: "1"
@@ -118,21 +64,12 @@ Hideous Laughter:
       damage_type: emotional
       damage_mod: quarter
       description: "As Uproar, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
-    # Tier 5: placeholder from the ride branch; not reviewed this round.
-    - target: all
-      save:
-        - attribute: wis
-          fail: laughing_fit
-          success: distracted
-      damage_type: emotional
-      damage_mod: half
-      description: "As Cruel Laughter against every enemy within range, and a creature must succeed on two saves in a row to end its laughing fit."
   description: "Laughter that leaves its targets helpless."
 
 Silent Portal:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Silent Company, Soundless Hall]
+  tier: [0, 1, 2, 3]
+  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room]
   school: resonance
   range: Close
   target: object
@@ -161,68 +98,28 @@ Silent Portal:
         anchor: point
       duration: rank hours
       description: "No sound made inside a 40-foot cube can be heard outside it. Conversation inside is heard normally and spells can still be cast inside."
-    - range: Self
-      target: rank
-      area:
-        shape: circle
-        size: 4
-        anchor: caster
-      duration: rank hours
-      modifiers:
-        - { target: stealth, type: Guidance, descriptors: [moving_quietly], add: 8 }
-      description: "Up to rank creatures inside a 20-foot radius around you make no sound moving, and their gear makes none either; each gains a +8 Guidance bonus to Stealth checks to move quietly. Conversation inside is heard normally, spells can still be cast inside, and nothing is heard outside. The area moves with you."
-    - range: Long
-      target: null
-      area:
-        shape: square
-        size: 16
-        anchor: point
-      duration: 1 day
-      description: "As Muffled Room in an 80-foot cube, and only creatures you choose hear anything from outside. Sound-based detection and scrying cannot hear inside, and a ritual cast inside is not heard."
-  description: "Keep a break-in quiet: silent doors, then silent steps, and covert talk and casting."
+  description: "Keep a break-in quiet: silent doors, steps and entries, then covert talk and casting."
 
 Diagnose:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
   school: augury
   range: Touch
   target: "1"
   duration: instant
+  # Needs much more work (author): this is only a starting point. No domain.
   skills: [healing]
   variant_overrides:
     - description: "Learn whether the touched creature is wounded, sick, poisoned or cursed."
     - description: "Learn which of its wounds are minor, moderate or major, and which afflictions (sickness, poison, disease or curse) it carries."
     - description: "Learn the potency and source of each affliction, any ability damage it has, and whether its wounds would kill it untreated."
-    - { range: Close, target: rank, description: "As Standard Diagnose, on up to rank creatures within range, and learn the cheapest Tier of spell that would cure each affliction." }
-    - { range: Medium, target: all, description: "As Improved Diagnose on every creature within range, and learn the Tier and nature of any magical affliction's caster." }
-    - { range: Long, target: all, description: "As Advanced Diagnose, and learn the exact cause of every affliction and whether any cure exists." }
   description: "Read what ails a creature."
-
-Purify:
-  type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
-  school: pneumancy
-  domains: [Healing]
-  polarity: positive
-  range: Touch
-  target: object
-  duration: instant
-  skills: [healing, nature]
-  variant_overrides:
-    - description: "Remove sickness and poison from one meal or a gallon of water you touch."
-    - description: "Remove sickness and poison from a day's food and water for rank people."
-    - { range: Close, area: { shape: square, size: 2, anchor: point }, description: "Remove sickness, poison and disease from all food, drink and bandages in a 10-foot square, or from a cask or small pool." }
-    - { range: Close, area: { shape: square, size: 4, anchor: point }, description: "As Standard Purify in a 20-foot square, and from stores of grain or a well." }
-    - { range: Medium, area: { shape: square, size: 8, anchor: point }, duration: "rank days", description: "As Improved Purify in a 40-foot square, and the water or food stays pure for the duration." }
-    - { range: Long, area: { shape: square, size: 16, anchor: point }, duration: "rank days", description: "As Advanced Purify in an 80-foot square, and curses on consumables in the area are lifted." }
-  description: "Cleanse food, drink and dressings of sickness and poison."
 
 Mockery:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Vicious Mockery, Biting Words, Cutting Words, Scathing Tirade, Crushing Insult, Ruinous Mockery]
+  tier: [0, 1, 2]
+  name: [Vicious Mockery, Biting Words, Cutting Words]
   school: enchantment
   range: Close
   target: "1"
@@ -250,38 +147,12 @@ Mockery:
       area: { shape: square, size: 2, anchor: point }
       damage_mod: half
       description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
-    - range: Medium
-      target: null
-      area: { shape: square, size: 4, anchor: point }
-      damage_mod: half
-      save:
-        - attribute: wis
-          fail: flustered
-          success: "halved"
-      description: "Every creature in a 20-foot square within range takes emotional damage, halved on a successful save, and is flustered on a failed one."
-    - range: Long
-      target: null
-      area: { shape: square, size: 6, anchor: point }
-      damage_mod: half
-      save:
-        - attribute: wis
-          fail: shaken
-          success: "halved"
-      description: "Every enemy in a 30-foot square within range takes emotional damage, halved on a successful save, and is shaken on a failed one."
-    - range: Long
-      target: all
-      damage_mod: half
-      save:
-        - attribute: wis
-          fail: frightened
-          success: "halved"
-      description: "Every enemy within range takes emotional damage, halved on a successful save, and is frightened on a failed one."
   description: "Words that wound."
 
 Ears of the City:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Open Ear, Ears of the City, Eyes of the Street, Whispering Quarter, Heard by All, The City Speaks]
+  tier: [0, 1, 2]
+  name: [Open Ear, Ears of the City, Eyes of the Street]
   school: augury
   activation_time: full turn
   range: Self
@@ -292,9 +163,6 @@ Ears of the City:
     - description: "The caster hears a stream of rumors and pieces of conversations from lower-tier creatures within the room they occupy, maximum 30 feet."
     - description: "The caster sees and hears a stream of past scenes and pieces of conversations from lower-tier creatures within the building they occupy, maximum 100 feet. The caster gains the benefit of a 'gather information' check in a single turn rather than hours using the caster's spell check instead of persuasion."
     - description: "As Ears of the City across a street or city block, maximum 300 feet."
-    - description: "As Ears of the City across a quarter or district of a town, maximum a quarter mile."
-    - description: "As Ears of the City across a whole town, and learn names and secrets spoken in the last day."
-    - description: "As Ears of the City across a city; ask one question and the city's gossip answers it."
   description: "Listen to what a place is saying."
 
 # Proposed addition to docs/common/conditions/conditions_effect_names.yaml

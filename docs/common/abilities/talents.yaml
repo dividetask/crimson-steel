@@ -299,7 +299,7 @@ Combat Trickery:
 
 Mage Hand Legerdemain:
   type: talent
-  description: "When you cast any Mage Hand spell the hand can be invisible. Use it to stow or retrieve an item from a container worn or carried by another creature (Sleight of Hand against the creature's Perception), or to use thieves' tools to pick locks and disarm traps at range."
+  description: "When you cast any Mage Hand spell the hand can be invisible. You can manipulate objects with the hand using your own skill ranks and Dexterity instead of the spell's Dexterity, with a -1 Circumstance penalty. Use it to stow or retrieve an item from a container worn or carried by another creature (Sleight of Hand against the creature's Perception), or to use thieves' tools to pick locks and disarm traps at range."
 
 Thieves Cant:
   type: talent

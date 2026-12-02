@@ -198,3 +198,50 @@ characters:
             - survival
             - sense_motive
             - stealth
+
+  - id: 11
+    name: Vessa Thornbridge
+    metadata:
+      creature_token: "/images/icons/human token.png"
+    player: Riley
+    race: human
+    tier: 2
+    attributes:
+      str: 8
+      dex: 12
+      con: 13
+      int: 11
+      wis: 10
+      cha: 18
+    advancement:
+      tier_attribute_advancement:
+        - cha
+        - con
+      classes:
+        sorcerer:
+          level: 4
+          choices:
+            # Spontaneous caster: any version may be picked without its lower
+            # versions. 4 x level = 16 versions.
+            spellcasting:
+              - fire_dart
+              - light
+              - message
+              - mage_hand
+              - detect_magic
+              - trivial_charm
+              - faint_illusion
+              - sift
+              - lesser_illusion
+              - lesser_charm
+              - lesser_disguise
+              - hideous_laughter
+              - obscuring_mist
+              - standard_charm
+              - web
+              - hold_person
+          skills:
+            - arcana
+            - deception
+            - persuasion
+            - intimidate

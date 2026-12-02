@@ -213,11 +213,14 @@ Resistance:
   target: "1"
   duration: 1 minute
   skills: [perform_, arcana, healing, nature]
+  # Save bonuses follow the attribute guideline: Tier * 2, Tier 0 counting as 0.5.
+  effect_hash:
+    bonus: "tier * 2"
   modifiers:
     - target: save
       type: Guidance
       descriptors: [all]
-      add: 1
+      add: "tier * 2"
   variant_overrides:
     - null
     - { duration: rank minutes }
@@ -225,7 +228,7 @@ Resistance:
     - { duration: rank hours }
     - { duration: 1 day }
     - { duration: rank days }
-  description: "Grants the target a +1 Guidance bonus to all saving throws for the duration."
+  description: "Grants the target a +{bonus} Guidance bonus to all saving throws for the duration."
 
 Magic Vestments:
   type: spell
@@ -400,6 +403,7 @@ Spiritual Weapon:
 Hold Person:
   type: spell
   tier: 2
+  advanced: true
   school: enchantment
   range: Close
   target: "1"
@@ -574,8 +578,9 @@ Entangle:
   description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect."
 
 Mage Hand:
-  # Drafted for review (Arcane Trickster Arcane Study). Mage Hand Legerdemain
-  # (talents.yaml) improves every Tier.
+  # Approved. Strength is the weight limit: 10 lb per point. Dexterity stays
+  # below a rogue's of the same Tier so Mage Hand Legerdemain (talents.yaml)
+  # remains potent.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
@@ -583,16 +588,48 @@ Mage Hand:
   range: Close
   target: object
   duration: rank turns
+  skills: [arcana]
   channel:
     mode: maintain
+  effect_hash:
+    hands: [1, 1, 1, 1, rank, rank]
+    hand_strength: [1, 3, 10, 20, 30, 40]
+    hand_dexterity: [1, 3, 6, 10, 15, 20]
+    hand_speed: [5, 10, 15, 20, 30, 40]
   variant_overrides:
-    - { description: "You point your finger at an object of up to 10 lb and can lift it and move it at will from a distance. As a move action, you can propel the object as far as 15 feet in any direction, though the spell ends if the distance between you and the object ever exceeds the spell's range." }
-    - { range: Medium, description: "As Mage Hand, for an object of up to 25 lb, and the hand can do fine work: open an unlocked container, pour a vial, turn a key." }
-    - { range: Medium, description: "As Deft Hand, for an object of up to 100 lb. As a Main Action the hand can shove a creature 5 feet or knock an item from its grip; the creature makes a Strength save to resist." }
-    - { range: Long, target: "1", save: [{ attribute: str, fail: "0", success: "0" }], description: "Move an object of up to 500 lb, or a creature that fails a Strength save, up to 30 feet as a move action." }
-    - { range: Long, target: rank, save: [{ attribute: str, fail: "0", success: "0" }], description: "Move up to rank objects or creatures (2,000 lb in total) up to 30 feet as a move action. A creature makes a Strength save to resist." }
-    - { range: Long, target: rank, save: [{ attribute: str, fail: "0", success: "0" }], description: "Move up to rank objects or creatures (8,000 lb in total) up to 60 feet as a move action, and hold a creature that fails a Strength save in place." }
-  description: "An invisible force that lifts and moves things at a distance."
+    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range. It can be directed with a Main Action."
+    - range: Medium
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work: open an unlocked container, pour a vial, turn a key. It can be directed with a Main Action."
+    - range: Medium
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work. It can be directed with a Main Action, which can also shove a creature 5 feet or knock an item from its grip; the creature makes a save to resist."
+    - range: Long
+      target: "1"
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or a creature that fails a save, within range. It does fine work and shoves as Telekinetic Hand. You direct it as a free action."
+    - range: Long
+      target: rank
+      advanced: true
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "Up to rank glowing incorporeal hands, each with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed}, lift and move objects or creatures within range; a creature makes a save to resist. You direct each hand as a free action."
+    - range: Long
+      target: rank
+      advanced: true
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "As Greater Telekinesis, with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} for each hand. A creature that fails its save is held in place."
+  description: "A glowing incorporeal hand that lifts and moves things at a distance."
 
 Summon Mount:
   type: spell
@@ -982,7 +1019,7 @@ Doom:
     shape: circle
     size: 6
   duration: rank turns
-  skills: [arcana, perform_]
+  skills: [perform_]
   effects:
     - shaken
   description: "A pall of doom settles over a 30-foot-radius circle within range. Every creature in the area is afflicted with the shaken effect — a -1 Morale penalty on all checks — for the duration (1 round per rank)."
