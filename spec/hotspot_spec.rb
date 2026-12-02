@@ -83,6 +83,7 @@ RSpec.describe Hotspot do
   end
 
   let(:dir) { Dir.mktmpdir }
+  let(:default_password) { JSON.parse(File.read(Hotspot::EXAMPLE_PATH)).fetch('password') }
   let(:system) { FakeSystem.new }
   let(:hotspot) { described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: File.join(dir, 'hotspot.log')) }
   let(:log) { File.read(File.join(dir, 'hotspot.log')) }
@@ -148,8 +149,7 @@ RSpec.describe Hotspot do
     it 'hosts beside the Wi-Fi connection, on its channel, and leaves that connection alone' do
       computer(mhz: 2437)
       status = hotspot.start
-      expect(status).to include(state: :on, ssid: 'Crimson Steel', address: '10.42.0.1', phones: 2)
-      expect(status[:password]).to match(/\A[a-z2-9]{5}-[a-z2-9]{5}\z/)
+      expect(status).to include(state: :on, ssid: 'Crimson Steel', password: default_password, address: '10.42.0.1', phones: 2)
 
       add = system.commands.find { |c| c.start_with?('nmcli connection add ') }
       expect(add).to include('ifname crimson0', 'ssid Crimson Steel', '802-11-wireless.mode ap',
@@ -187,18 +187,44 @@ RSpec.describe Hotspot do
       expect(log).not_to include('Venue Guest')
     end
 
-    it 'keeps the same name and password from one start to the next' do
+    it 'uses the defaults every checkout shares, and writes no file of its own' do
       computer
-      first = hotspot.start.values_at(:ssid, :password)
+      expect(hotspot.start.values_at(:ssid, :password)).to eq(['Crimson Steel', default_password])
       hotspot.stop
       again = described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: File.join(dir, 'hotspot.log'))
-      expect(again.start.values_at(:ssid, :password)).to eq(first)
+      expect(again.start.values_at(:ssid, :password)).to eq(['Crimson Steel', default_password])
+      expect(File.exist?(File.join(dir, 'hotspot.json'))).to be(false)
+    end
+
+    it 'ships defaults Wi-Fi accepts' do
+      expect(default_password).to match(/\A[\x20-\x7e]{8,63}\z/)
+      expect(hotspot.settings).to eq(['Crimson Steel', default_password])
     end
 
     it 'uses the name and password the DM wrote in data/hotspot.json' do
       computer
       File.write(File.join(dir, 'hotspot.json'), JSON.generate(ssid: 'Tavern', password: 'ale and dice'))
       expect(hotspot.start).to include(ssid: 'Tavern', password: 'ale and dice')
+    end
+
+    it 'takes from data/hotspot.json only what it gives' do
+      File.write(File.join(dir, 'hotspot.json'), JSON.generate(password: 'ale and dice'))
+      expect(hotspot.settings).to eq(['Crimson Steel', 'ale and dice'])
+      File.write(File.join(dir, 'hotspot.json'), JSON.generate(ssid: 'Tavern', password: ''))
+      expect(hotspot.settings).to eq(['Tavern', default_password])
+    end
+
+    it 'never replaces what the DM wrote, even when it cannot be used' do
+      File.write(File.join(dir, 'hotspot.json'), '{"ssid": "Tavern", "passw')
+      expect { hotspot.settings }.to raise_error(Hotspot::Failure, 'data/hotspot.json is not valid JSON.')
+      expect(File.read(File.join(dir, 'hotspot.json'))).to eq('{"ssid": "Tavern", "passw')
+    end
+
+    it 'names the defaults file when the mistake is there' do
+      bad = File.join(dir, 'example.json')
+      File.write(bad, JSON.generate(ssid: 'Crimson Steel', password: 'short'))
+      own = described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), example_path: bad, log_path: File.join(dir, 'hotspot.log'))
+      expect { own.settings }.to raise_error(Hotspot::Failure, 'docs/project/hotspot.example.json: the password must be 8 to 63 plain characters.')
     end
 
     it 'refuses a password Wi-Fi would not accept' do

@@ -36,7 +36,9 @@ On the DM's **Status** page ([menu_layout.md](menu_layout.md)), under **Hotspot*
 
 Starting takes a few seconds; the page waits for it.
 
-The name is `Crimson Steel` and the password is made up the first time, then kept in `data/hotspot.json`, so a phone that joined once rejoins by itself at the next session. The DM may edit that file (`ssid`: 1 to 32 characters; `password`: 8 to 63).
+The network's name and password are defaults, kept in [hotspot.example.json](hotspot.example.json): `Crimson Steel` and `roll-for-initiative`. That file is tracked, so every branch and every copy of the server uses the same ones, and a phone that joined once rejoins by itself wherever the hotspot is started.
+
+To use others, the DM creates `data/hotspot.json` with an `ssid` (1 to 32 characters), a `password` (8 to 63), or both; what it leaves out stays at the default. The server never writes either file, so the password changes only when the DM changes it. A value that cannot be used is refused with a message, not replaced.
 
 The hotspot stays up when the server restarts. It ends when the DM stops it, or when the computer restarts.
 

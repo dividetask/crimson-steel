@@ -1,7 +1,6 @@
 require 'open3'
 require 'json'
 require 'fileutils'
-require 'securerandom'
 
 # The server's own Wi-Fi hotspot (docs/project/hotspot.md): a network hosted
 # by this computer's Wi-Fi card beside the Wi-Fi it is already on, for places
@@ -18,10 +17,13 @@ class Hotspot
   # What this code needs of the helper; bin/hotspot-setup writes its VERSION.
   HELPER_VERSION = 2
   DATA_PATH  = File.expand_path('../data/hotspot.json', __dir__).freeze
+  # The default name and password. Tracked, so every branch and checkout has
+  # the same ones; data/hotspot.json, when there is one, takes their place.
+  EXAMPLE_PATH = File.expand_path('../docs/project/hotspot.example.json', __dir__).freeze
+  # The two files as the DM knows them, for messages.
+  DEFAULTS_FILE = 'docs/project/hotspot.example.json'.freeze
+  OWN_FILE      = 'data/hotspot.json'.freeze
   LOG_PATH   = File.expand_path('../device-logs/hotspot.log', __dir__).freeze
-  DEFAULT_SSID = 'Crimson Steel'.freeze
-  # No look-alikes (0/o, 1/l/i): the password is typed in from the DM's screen.
-  PASSWORD_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'.chars.freeze
   # Where to host when the card is on no network: the 2.4 GHz channels that do not overlap.
   FREE_CHANNELS = [2437, 2412, 2462].freeze
   SETUP = 'The one-time setup is missing or out of date: run `sudo bin/hotspot-setup` in a terminal.'.freeze
@@ -146,9 +148,10 @@ class Hotspot
     def reset! = (@instance = nil)
   end
 
-  def initialize(shell: Shell.new, data_path: DATA_PATH, log_path: LOG_PATH)
+  def initialize(shell: Shell.new, data_path: DATA_PATH, example_path: EXAMPLE_PATH, log_path: LOG_PATH)
     @shell = shell
     @data_path = data_path
+    @example_path = example_path
     @log_path = log_path
     @lock = Mutex.new
     @journal = []
@@ -199,27 +202,33 @@ class Hotspot
     end
   end
 
-  # The network's name and password, from data/hotspot.json; made on first use
-  # and then kept, so phones that joined once rejoin by themselves.
+  # The network's name and password: the defaults every checkout shares, or
+  # what data/hotspot.json gives in their place (either one, or both). Nothing
+  # writes these files, so the password changes only when the DM changes it,
+  # and a phone that joined once rejoins by itself.
   def settings
-    saved = File.exist?(@data_path) ? JSON.parse(File.read(@data_path)) : {}
-    ssid = saved['ssid'].to_s.strip
-    ssid = DEFAULT_SSID if ssid.empty?
-    password = saved['password'].to_s
-    if password.empty?
-      password = [5, 5].map { |n| Array.new(n) { PASSWORD_ALPHABET.sample(random: SecureRandom) }.join }.join('-')
-      FileUtils.mkdir_p(File.dirname(@data_path))
-      File.write(@data_path, JSON.pretty_generate('ssid' => ssid, 'password' => password) + "\n")
-    end
-    raise Failure, 'data/hotspot.json: the network name must be 1 to 32 characters.' if ssid.bytesize > 32
-    raise Failure, 'data/hotspot.json: the password must be 8 to 63 plain characters.' unless password.match?(/\A[\x20-\x7e]{8,63}\z/)
+    defaults = read_settings(@example_path, DEFAULTS_FILE)
+    own = read_settings(@data_path, OWN_FILE)
+    pick = ->(key) { own[key].to_s.strip.empty? ? [defaults[key].to_s, DEFAULTS_FILE] : [own[key].to_s, OWN_FILE] }
+    ssid, ssid_from = pick.call('ssid')
+    password, password_from = pick.call('password')
+    ssid = ssid.strip
+    raise Failure, "#{ssid_from}: the network name must be 1 to 32 characters." unless (1..32).cover?(ssid.bytesize)
+    raise Failure, "#{password_from}: the password must be 8 to 63 plain characters." unless password.match?(/\A[\x20-\x7e]{8,63}\z/)
 
     [ssid, password]
-  rescue JSON::ParserError
-    raise Failure, 'data/hotspot.json is not valid JSON.'
   end
 
   private
+
+  def read_settings(path, name)
+    return {} unless File.exist?(path)
+
+    saved = JSON.parse(File.read(path))
+    saved.is_a?(Hash) ? saved : raise(Failure, "#{name} must hold a name and a password.")
+  rescue JSON::ParserError
+    raise Failure, "#{name} is not valid JSON."
+  end
 
   def set_up?
     @shell.tool?('iw') && @shell.read(HELPER).to_s[/^VERSION=(\d+)/, 1].to_i >= HELPER_VERSION
