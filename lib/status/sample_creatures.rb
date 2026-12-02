@@ -253,12 +253,12 @@ module Status
         # illustrative conditional resistance on Constitution (renders the
         # "*+1") so the demo shows the +2+1*+1 form.
         attributes_table: [
-          { attr: 'Strength',     score: 14, half: 7,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Dexterity',    score: 18, half: 9,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, attr_bonus: 2, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Constitution', score: 16, half: 8,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }, { amount: 1, conditional: true }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Intelligence', score: 17, half: 8,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Wisdom',       score: 20, half: 10, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Charisma',     score: 22, half: 11, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } }
+          { attr: 'Strength',     score: 14, contribution: 2,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Dexterity',    score: 18, contribution: 4,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, attr_bonus: 2, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Constitution', score: 16, contribution: 3,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }, { amount: 1, conditional: true }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Intelligence', score: 17, contribution: 3,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Wisdom',       score: 20, contribution: 5, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Charisma',     score: 22, contribution: 6, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } }
         ],
         items: {
           equipped: [{ name: 'Rapier' }, { name: 'Hand Crossbow' }, { name: 'Studded Leather' }, { name: 'Belt of Dexterity +2' }, { name: 'Cloak of Resistance +1' }],
@@ -323,12 +323,12 @@ module Status
           { name: 'Dodge',     speed: 0, roll: '3d', attack_bonus: 0, dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
         ],
         attributes_table: [
-          { attr: 'Strength',     score: 19, half: 9,  check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
-          { attr: 'Dexterity',    score: 11, half: 5,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Constitution', score: 20, half: 10, check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
-          { attr: 'Intelligence', score: 10, half: 5,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Wisdom',       score: 13, half: 6,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Charisma',     score: 7,  half: 3,  check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } }
+          { attr: 'Strength',     score: 19, contribution: 4,  check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
+          { attr: 'Dexterity',    score: 11, contribution: 0,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Constitution', score: 20, contribution: 5, check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
+          { attr: 'Intelligence', score: 10, contribution: 0,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Wisdom',       score: 13, contribution: 1,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Charisma',     score: 7,  contribution: -2,  check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } }
         ],
         items: {
           equipped: [{ name: 'Warhammer' }, { name: 'Tower shield' }, { name: 'Chain mail' }],
@@ -379,12 +379,12 @@ module Status
           { name: 'Dodge',    speed: 0, roll: '3d', attack_bonus: 1, dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
         ],
         attributes_table: [
-          { attr: 'Strength',     score: 7,  half: 3, check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Dexterity',    score: 17, half: 8, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
-          { attr: 'Constitution', score: 11, half: 5, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Intelligence', score: 17, half: 8, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
-          { attr: 'Wisdom',       score: 11, half: 5, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Charisma',     score: 13, half: 6, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } }
+          { attr: 'Strength',     score: 7,  contribution: -2, check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Dexterity',    score: 17, contribution: 3, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
+          { attr: 'Constitution', score: 11, contribution: 0, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Intelligence', score: 17, contribution: 3, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
+          { attr: 'Wisdom',       score: 11, contribution: 0, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Charisma',     score: 13, contribution: 1, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } }
         ],
         items: {
           equipped: [{ name: 'Shortbow' }, { name: 'Dagger' }, { name: 'Studded Leather' }],

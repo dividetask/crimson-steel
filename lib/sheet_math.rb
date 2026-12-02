@@ -136,11 +136,11 @@ module SheetMath
     end
   end
 
-  # An Attribute Check: half the Attribute is its Prowess (CreatureSheet), no ranks.
+  # An Attribute Check: the Attribute's contribution is its Prowess (CreatureSheet), no ranks.
   def check(row)
     guard do
-      lines = ["Prowess: #{row[:score]} #{row[:key].to_s.upcase} ÷ 2 = #{row[:half]}"]
-      lines.concat(translation_lines(row[:half]))
+      lines = ["Prowess: #{contribution_text(row[:score], row[:key])} = #{number(row[:contribution])}"]
+      lines.concat(translation_lines(row[:contribution]))
       lines.concat(target_number_lines(competency(row.dig(:check, :bonus))))
       explanation("#{row[:attr]} check", lines)
     end
@@ -188,11 +188,11 @@ module SheetMath
     if b[:floor_ranks] > b[:base_ranks]
       lines << "#{CreatureSheet.titleize_ability(Proficiencies::Config.floor_ability)}: at least #{ranks(b[:floor_ranks])}"
     end
-    half = "#{b[:attribute_value]} #{b[:attribute].to_s.upcase} ÷ #{Proficiencies::Config.attribute_contribution_divisor}"
+    share = contribution_text(b[:attribute_value], b[:attribute])
     lines << if b[:ranks].zero?
-               "Prowess: #{half} = #{b[:prowess]}"
+               "Prowess: #{share} = #{number(b[:prowess])}"
              else
-               "Prowess: #{ranks(b[:ranks])} + #{b[:attribute_contribution]} (#{half}) = #{b[:prowess]}"
+               "Prowess: #{ranks(b[:ranks])} #{signed_term(b[:attribute_contribution])} (#{share}) = #{number(b[:prowess])}"
              end
     lines.concat(translation_lines(b[:prowess]))
     lines << "Untrained: #{signed(b[:penalty])}, so #{signed(b[:bonus] + b[:penalty])}" unless b[:penalty].zero?
@@ -227,6 +227,12 @@ module SheetMath
 
   # Prowess into a bonus and dice (dice_resolution_design.md → Translate Skill
   # Prowess into Roll inputs).
+  # How an attribute's share of Prowess is worked out: "(15 INT − 10) ÷ 2".
+  def contribution_text(value, attribute)
+    cfg = Proficiencies::Config
+    "(#{value} #{attribute.to_s.upcase} #{MINUS} #{cfg.attribute_baseline}) ÷ #{cfg.attribute_contribution_divisor}"
+  end
+
   def translation_lines(prowess)
     cfg = DiceResolution.config
     dice, bonus = DiceResolution.translate_prowess(prowess)

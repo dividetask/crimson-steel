@@ -1,7 +1,11 @@
 # Proficiencies Configuration
 
-# Divisor applied to attribute values before they fold into Prowess.
-# Same divisor for every Skill.
+# The attribute value that adds nothing to Prowess. An attribute's
+# contribution is counted from here: above it adds, below it takes away.
+Attribute Baseline: 10
+
+# Divisor applied to an attribute's distance from the Attribute Baseline
+# before it folds into Prowess. Same divisor for every Skill.
 Attribute Contribution Divisor: 2
 
 # Penalty applied to Prowess when Effective Ranks is zero.

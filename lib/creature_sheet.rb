@@ -628,9 +628,11 @@ module CreatureSheet
     %i[Strength Dexterity Constitution Intelligence Wisdom Charisma]
       .zip(%i[str dex con int wis cha]).map do |label, k|
       save = (Proficiencies::Compute.roll_inputs(key: "#{k}_save", creature: accessor, attribute_override: k) rescue nil)
-      # Attribute Check Prowess is floor(Effective Attribute / 2),
-      # translated through Dice Resolution into a Dice Cap + bonus.
-      check_dice, check_bonus = DiceResolution.translate_prowess(attrs[k] / 2)
+      # An Attribute Check's Prowess is the Effective Attribute's contribution
+      # alone (Proficiencies: counted from the Attribute Baseline), translated
+      # through Dice Resolution into a Dice Cap + bonus.
+      contribution = Proficiencies::Compute.attribute_contribution(attrs[k])
+      check_dice, check_bonus = DiceResolution.translate_prowess(contribution)
       # Save bonus tokens (Cloak of Resistance, racial resistances, ...)
       # broken out as signed amounts; conditional ones are flagged so the
       # sheet can mark them with a `*`.
@@ -639,7 +641,7 @@ module CreatureSheet
       # folded into `score`; carried so the sheet can show the intrinsic
       # value plus a green "+X".
       attr_bonus = (CreatureModifiers.attribute_bonus(accessor, k) rescue 0)
-      { attr: label.to_s, key: k, score: attrs[k], half: attrs[k] / 2,
+      { attr: label.to_s, key: k, score: attrs[k], contribution: contribution,
         attr_bonus: attr_bonus,
         # Ordered components that sum to the Effective Attribute (base,
         # racial, inherent, then per-Bonus-Type Modifiers) — the popup's

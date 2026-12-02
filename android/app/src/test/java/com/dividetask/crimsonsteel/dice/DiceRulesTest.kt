@@ -18,10 +18,20 @@ class DiceRulesTest {
     }
 
     @Test fun untrainedSkillTakesPenaltyButSaveDoesNot() {
-        // attribute 14 -> contribution 7 -> 8 dice, +1
-        assertEquals(RollInputs(8, -1), DiceRules.skill(0, 14))
-        assertEquals(RollInputs(8, 1), DiceRules.save(0, 14))
-        assertEquals(RollInputs(9, 1), DiceRules.skill(1, 14))
+        // attribute 14 is 4 over the Attribute Baseline -> contribution 2 -> 8 dice, +0
+        assertEquals(RollInputs(8, -2), DiceRules.skill(0, 14))
+        assertEquals(RollInputs(8, 0), DiceRules.save(0, 14))
+        assertEquals(RollInputs(9, 0), DiceRules.skill(1, 14))
+    }
+
+    @Test fun attributeIsCountedFromTheBaseline() {
+        // 10 is the minimum dice with no bonus; below it the bonus is one lower.
+        assertEquals(RollInputs(6, 0), DiceRules.attributeCheck(10))
+        assertEquals(RollInputs(10, -1), DiceRules.attributeCheck(9))
+        assertEquals(RollInputs(9, -1), DiceRules.attributeCheck(6))
+        assertEquals(RollInputs(6, -1), DiceRules.attributeCheck(0))
+        assertEquals(RollInputs(10, 0), DiceRules.attributeCheck(18))
+        assertEquals(RollInputs(6, 1), DiceRules.attributeCheck(20))
     }
 
     @Test fun bonusOverflowBecomesStartingSuccesses() {
