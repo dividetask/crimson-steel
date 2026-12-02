@@ -8,7 +8,7 @@ RSpec.describe 'Abilities.lookup' do
     expect(heal['name']).to eq('Heal Simple Wounds')
     expect(heal['tier']).to eq(2)
     expect(heal['effect_hash']['minor_damage']).to eq(8)
-    expect(heal['description']).to include('8 minor damage', '4 moderate damage')
+    expect(heal['description']).to eq('Heals up to 8 minor and 4 moderate damage.')
   end
 
   it 'applies a prefix on a Tier-axis Variant' do

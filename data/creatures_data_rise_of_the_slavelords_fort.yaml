@@ -185,8 +185,16 @@ characters:
           deity: Mortheth
           domains:
           - Death
-          - Greed
           - Healing
+          spellcasting:
+          - Fear
+          - Heal
+          - Restoration
+          - Harm
+          - Command
+          - Healing Word
+          - Ward
+          - Sacred Flame
       wizard:
         level: 4
         skills:
@@ -223,8 +231,16 @@ characters:
           deity: Mortheth
           domains:
           - Death
-          - Knowledge
           - Healing
+          spellcasting:
+          - Fear
+          - Heal
+          - Cleanse
+          - Harm
+          - Command
+          - Spiritual Shield
+          - Ward
+          - Healing Word
   group: npc
   tags:
   - fort_leader
@@ -473,7 +489,15 @@ characters:
           domains:
           - Nature
           - Healing
-          - Trickery
+          spellcasting:
+          - Heal
+          - Restoration
+          - Cleanse
+          - Harm
+          - Ward
+          - Healing Word
+          - Command
+          - Sacred Flame
       wizard:
         level: 4
         skills:
@@ -508,6 +532,19 @@ characters:
         - nature
         - religion
         - sense_motive
+        choices:
+          domains:
+          - Nature
+          - Healing
+          spellcasting:
+          - Heal
+          - Restoration
+          - Cleanse
+          - Harm
+          - Ward
+          - Healing Word
+          - Command
+          - Sacred Flame
   group: enemy
   tags:
   - enemy_template

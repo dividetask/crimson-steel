@@ -757,7 +757,12 @@ module Encounter
       over = p[:override] || {}
 
       pool_spends = []
-      pool_spends << { id: attacker[:id], amount: pool_cost(attacker) } if attacker[:id] && !p[:free_attacker_pool]
+      # A spell's free attack (Spiritual Weapon) covers its dice; only the
+      # dice the caster adds on top come from the Combat Pool.
+      free_atk = (p[:free_attack] || {})[:dice].to_i
+      if attacker[:id] && !p[:free_attacker_pool]
+        pool_spends << { id: attacker[:id], amount: [pool_cost(attacker) - free_atk, 0].max }
+      end
       allies.each { |a| pool_spends << { id: a[:id], amount: pool_cost(a) } if a[:id] }
       opposing = 0
       if declared
@@ -774,7 +779,11 @@ module Encounter
       shield = p[:shield] || {}
       opposing += shield[:successes].to_i if shield[:id]
       shield_pool = shield[:id] && shield[:dice_source].to_s == 'combat_pool' && shield[:dice].to_i.positive?
-      pool_spends << { id: shield[:id], amount: shield[:dice].to_i } if shield_pool
+      pool_spends << { id: shield[:id], amount: [shield[:dice].to_i - shield[:free_dice].to_i, 0].max } if shield_pool
+      if commit
+        record_free_use!(attacker[:id], p[:active_spell_name], :attack) if free_atk.positive?
+        record_free_use!(shield[:id], shield[:spell_name], :block) if shield[:id] && shield[:free_dice].to_i.positive?
+      end
       pool_spends = apply_pool_override(pool_spends, over[:pool_spends])
       pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) } if commit
       if commit && shield[:id] && shield[:dice].to_i.positive? && shield[:dice_source].to_s != 'combat_pool'
@@ -856,6 +865,8 @@ module Encounter
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
         computed = [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max
         damage = over.key?(:damage) ? over[:damage].to_i : computed
+        # Healing Word: an ally's reaction after the damage is rolled.
+        damage, hw_out = apply_healing_word(p[:healing_word], p[:target_id], damage, commit)
         bleed  = over.key?(:bleed)  ? over[:bleed].to_i  : weapon[:bleed].to_i + damage
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
@@ -881,7 +892,7 @@ module Encounter
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
           poison: poison, poison_name: poison_label,
-          enchantment: ench_out,
+          enchantment: ench_out, healing_word: hw_out,
           pool_spends: pool_spends, committed: commit }
       else
         { ok: true, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
@@ -1264,6 +1275,55 @@ module Encounter
     # Combat Pool a Roll spends: the action's flat Speed cost plus one per
     # die rolled (Speed + dice). Speed is a flat surcharge, not a per-die
     # multiplier.
+    # Free attacks / blocks a spell has used this round (spells.yaml
+    # free_attacks / free_blocks): counted on the Spiritual Weapon's
+    # concentration entry or the Spiritual Shield's defend-action, and reset
+    # when the round changes.
+    def free_used(combatant_id, spell_name, kind)
+      e = free_use_holder(combatant_id, spell_name, kind)
+      e && e[:free_round] == current_abs_round ? e[:free_used].to_i : 0
+    end
+
+    def record_free_use!(combatant_id, spell_name, kind)
+      e = free_use_holder(combatant_id, spell_name, kind) or return
+      round = current_abs_round
+      e[:free_used] = (e[:free_round] == round ? e[:free_used].to_i : 0) + 1
+      e[:free_round] = round
+    end
+
+    def free_use_holder(combatant_id, spell_name, kind)
+      if kind == :block
+        @granted_actions.find { |g| g[:combatant_id] == combatant_id && g[:defends] && g[:spell_name].to_s == spell_name.to_s }
+      else
+        c = @combatants.find { |x| x[:id] == combatant_id } or return nil
+        Array(c[:concentration]).find { |e| e[:mode].to_s == 'auto' && e[:spell_name].to_s == spell_name.to_s }
+      end
+    end
+
+    # Healing Word cast as a reaction to a hit (payload `healing_word`:
+    # { caster_id, spell_name, dice, successes, per_success, cap, temp_hp,
+    # mana_cost }). Each success prevents `per_success` damage, up to `cap`
+    # (0 = none); a temp-HP version turns what the hit did not use into
+    # temporary hit points. Returns [damage left, outcome or nil]. On commit the
+    # caster pays the dice and Mana.
+    def apply_healing_word(hw, target_id, damage, commit)
+      return [damage, nil] unless hw.is_a?(Hash) && hw[:caster_id] && hw[:successes].to_i.positive?
+      raw = hw[:per_success].to_i * hw[:successes].to_i
+      raw = [raw, hw[:cap].to_i].min if hw[:cap].to_i.positive?
+      prevented = [raw, damage].min
+      temp = hw[:temp_hp] ? raw - prevented : 0
+      if commit
+        caster = hw[:caster_id].to_i
+        spend_combat_pool(caster, hw[:dice].to_i) if hw[:dice].to_i.positive?
+        spend_reaction_mana(caster, hw[:mana_cost].to_i)
+        if temp.positive? && (t = combatant_for(target_id))
+          conditions_for(t[:creature_id]).apply_temporary_hit_points(amount: temp, source_id: "healing_word:#{caster}")
+        end
+      end
+      [damage - prevented, { caster_id: hw[:caster_id].to_i, spell_name: hw[:spell_name].to_s,
+                             prevented: prevented, temp_hp: temp }]
+    end
+
     def pool_cost(part)
       part[:speed].to_i + part[:dice].to_i
     end

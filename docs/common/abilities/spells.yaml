@@ -54,19 +54,19 @@ Heal:
     minimum_saturation: "tier*2"
     saturation: "tier*5"
   variant_overrides:
-    - null
-    - null
-    - null
-    - null
-    - { range: Close, target: all }
-    - { range: Close, target: all }
+    - { description: "Heals up to 2 minor damage." }
+    - { description: "Heals up to 4 minor and 2 moderate damage." }
+    - { description: "Heals up to 8 minor and 4 moderate damage." }
+    - { description: "Heals up to 16 minor and 8 moderate damage." }
+    - { range: Close, target: all, description: "Heals every ally within range up to 32 minor and 16 moderate damage." }
+    - { range: Close, target: all, description: "Heals every ally within range up to 64 minor, 32 moderate and 1 major damage." }
   channel:
     mode: fire
     apply_on_cast: true
     description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
     effect_hash:
       bleed_reduction: "(tier+1)*success"
-  description: "Restores up to {minor_damage} minor damage, {moderate_damage} moderate damage, and {major_damage} major damage to the touched ally (at Advanced and Superior, to every ally within range)."
+  description: "Heals damage."
 
 Vicious Mockery:
   type: spell
@@ -134,18 +134,18 @@ Ward:
   effect_hash:
     temp_hp: [3, 5, 8, 12, 16, 20]
   variant_overrides:
-    - null
-    - { duration: "rank*10 turns" }
-    - { duration: "rank*10 minutes" }
-    - { duration: "rank hours" }
-    - { duration: "rank days", range: Close, target: all }
+    - { description: "Grants the target 3 temporary hit points." }
+    - { duration: "rank*10 turns", description: "Grants the target 5 temporary hit points." }
+    - { duration: "rank*10 minutes", description: "Grants the target 8 temporary hit points." }
+    - { duration: "rank hours", description: "Grants the target 12 temporary hit points." }
+    - { duration: "rank days", range: Close, target: all, description: "Grants every ally within range 16 temporary hit points." }
     - duration: permanent
       range: Close
       target: all
       modifiers:
         - { target: damage_reduction, type: Morale, add: 5 }
-  description: "Grants the target {temp_hp} temporary hit points for the duration. At Advanced and Superior it grants them to every ally within range; Superior also grants a +5 Morale bonus to damage reduction."
-
+      description: "Grants every ally within range 20 temporary hit points and a +5 Morale bonus to damage reduction."
+  description: "Grants temporary hit points."
 Detect Magic:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -298,9 +298,9 @@ Sacred Flame:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage.
   variant_overrides:
-    - { range: Close, target: "1", attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of radiant energy." }
-    - { range: Close, target: "1", attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy." }
-    - { range: Medium, target: "1", area: { shape: circle, size: 1, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature and the squares around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of radiant energy. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy. The target makes a combat save." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a Dexterity save for half." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy. The area continues to burn for rank turns." }
     - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy, and burns hot for rank turns." }
     - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Radiant judgment falls on every enemy within range each round for rank turns. A creature vulnerable to radiant energy that is hit makes a save or is destroyed." }
@@ -320,14 +320,13 @@ Command:
   skills: [arcana, perform_string, perform_oratory, invocation]
   properties: [language_dependent]
   variant_overrides:
-    - { description: "One creature within range makes a Wisdom save or stays where it is on its next turn." }
-    - { description: "One creature within range makes a Wisdom save or obeys one command on its next turn: drop, approach, flee or stay." }
-    - { target: "2", duration: "2 turns", description: "Up to 2 creatures within range make a Wisdom save or obey one command for 2 turns: drop, approach, flee, stay or grovel (fall prone)." }
-    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Every creature in a 30-foot radius within range makes a Wisdom save or obeys one command for 2 turns: drop, approach, flee, stay or grovel." }
-    - { target: all, duration: "3 turns", description: "Every enemy within range makes a Wisdom save or obeys one command for 3 turns: drop, approach, flee, stay or grovel." }
-    - { target: all, duration: "rank turns", properties: null, description: "Every enemy within range makes a Wisdom save or obeys any one-word command for rank turns. Not language dependent." }
-  description: "Speak a one-word command that creatures must obey on a failed Wisdom save."
-
+    - { description: "Creatures failing their save are unable to move on their next turn." }
+    - { description: "Creatures failing their save must obey one command on their next turn: drop, approach, flee, or stay." }
+    - { target: "2", duration: "2 turns", description: "Creatures failing their save must obey one command for 2 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures failing their save must obey one command for 2 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { target: all, duration: "3 turns", description: "Creatures failing their save must obey one command for 3 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { target: all, duration: "rank turns", properties: null, description: "Creatures failing their save must obey any one-word command for rank turns." }
+  description: "Speak a one-word command that creatures failing their save must obey."
 Divine Favor:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -345,32 +344,35 @@ Divine Favor:
   modifiers:
     - { target: radiant_weapon, type: Guidance, add: 0 }
   variant_overrides:
-    - description: "The caster's own weapon becomes a +0 Radiant weapon, or a +X Radiant weapon where X is its existing bonus, for rank turns."
+    - description: "Your weapon becomes a +0 Radiant weapon, or +X where X is its own bonus. The spell ends if anyone else holds it."
     - duration: "rank minutes"
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 1 }
-      description: "The caster's own weapon becomes a +1 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
-    - range: Close
+      description: "Your weapon becomes a +1 Radiant weapon, or +X where X is its own bonus if higher."
+    - target: null
+      area: { shape: circle, size: 2, anchor: caster }
       duration: "rank minutes"
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 2 }
-      description: "The weapon of a willing creature within range becomes a +2 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for rank minutes."
-    - range: Close
+      description: "The weapons of you and every ally within 10 feet become +2 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+    - target: null
+      area: { shape: circle, size: 2, anchor: caster }
       duration: "1 hour"
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 3 }
-      description: "The weapon of a willing creature within range becomes a +3 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 1 hour."
-    - range: Close
+      description: "The weapons of you and every ally within 10 feet become +3 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+    - target: null
+      area: { shape: circle, size: 4, anchor: caster }
       duration: "24 hours"
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 4 }
-      description: "The weapon of a willing creature within range becomes a +4 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher, for 24 hours."
+      description: "The weapons of you and every ally within 20 feet become +4 Radiant weapons, or +X where X is a weapon's own bonus if higher."
     - range: Close
       duration: permanent
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 5 }
-      description: "Either permanently imbue one weapon within range, or imbue every weapon within range for 24 hours. Each becomes a +5 Radiant weapon, or a +X Radiant weapon where X is its existing bonus if higher."
-  description: "Blesses a weapon with radiant power, making it a Radiant weapon of the spell's Tier or of its own bonus, whichever is higher."
+      description: "Permanently make one weapon within range a +5 Radiant weapon, or every weapon within range for 24 hours; +X where X is a weapon's own bonus if higher."
+  description: "Make weapons Radiant weapons of the spell's Tier, or of their own bonus if higher."
 
 Spiritual Weapon:
   type: spell
@@ -388,14 +390,13 @@ Spiritual Weapon:
     retarget: true
     description: "As a Main Action, concentrate on the weapon to attack a target within range, spending 4 Combat Pool dice up to the casting skill's Dice Cap."
   variant_overrides:
-    - { description: "Conjures a floating +0 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
-    - { description: "Conjures a floating +1 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
-    - { description: "Conjures a floating +2 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes one free attack with the minimum dice (4). The caster may add Combat Pool dice to a free attack. It may change targets as a Move Action." }
-    - { description: "Conjures a floating +3 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the minimum dice (4). The caster may add Combat Pool dice to a free attack. It may change targets as a Move Action." }
-    - { description: "Conjures a floating +4 one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. Each round it also makes two free attacks with the caster's maximum dice. The caster may add Combat Pool dice to a free attack. It may change targets as a Move Action." }
-    - { target: "rank", description: "Conjures a floating +5 one-handed weapon of force for each enemy within range, up to rank weapons. Casting it costs 4 dice. Each round every weapon makes two free attacks against its enemy with the caster's maximum dice, and the caster may add Combat Pool dice to a free attack; the caster may also spend a Main Action to concentrate, making a single attack roll of 4 dice up to the casting skill's Dice Cap that every weapon uses against its enemy. Weapons may change targets as a Move Action. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage." }
-  description: "Conjures a floating +N one-handed weapon of force. Casting it costs 4 dice and does nothing on its own; while it lasts the caster may spend a Main Action to channel it, attacking with 4 dice up to the casting skill's Dice Cap. Its attacks roll the casting skill instead of Martial and add the casting stat instead of Strength to damage. The weapon takes the form of the weapon you are holding or one favored by your deity. If it goes beyond the spell's range or out of the caster's sight, it returns to the caster and hovers."
-
+    - { description: "Conjure a floating +0 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength." }
+    - { description: "Conjure a floating +1 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength." }
+    - { free_attacks: { per_round: 1, kind: light }, description: "Conjure a floating +2 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength. Once per round it can make a light attack that you can supplement, and it changes targets as a Move Action." }
+    - { free_attacks: { per_round: 2, kind: light }, description: "Conjure a floating +3 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength. Twice per round it can make a light attack that you can supplement, and it changes targets as a Move Action." }
+    - { free_attacks: { per_round: 2, kind: heavy }, description: "Conjure a floating +4 one-handed weapon of force under your direct control. It attacks with your casting skill and adds your casting stat to damage in place of Martial and Strength. Twice per round it can make a heavy attack that you can supplement, and it changes targets as a Move Action." }
+    - { target: "rank", free_attacks: { per_round: 2, kind: heavy }, description: "Conjure a floating +5 one-handed weapon of force under your direct control for each of up to rank enemies. Twice per round each can make a heavy attack on its enemy that you can supplement; an attack you channel is made by every weapon. Weapons change targets as a Move Action." }
+  description: "Conjure a floating weapon of force under your direct control."
 Hold Person:
   type: spell
   tier: 2
@@ -439,28 +440,28 @@ Silence:
       area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank turns"
       concentration: true
-      description: "Complete silence fills a 5-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You must concentrate to keep it."
+      description: "No sound is made in or passes through a 5-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
     - range: Close
       area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank turns"
-      description: "Complete silence fills a 10-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+      description: "No sound is made in or passes through a 10-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
     - range: Medium
       area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank minutes"
-      description: "Complete silence fills a 20-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+      description: "No sound is made in or passes through a 20-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
     - range: Long
       area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank minutes"
-      description: "Complete silence fills a 30-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No spell can be cast inside it."
+      description: "No sound is made in or passes through a 30-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, and no spell can be cast inside."
     - range: Long
       area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank hours"
-      description: "Complete silence fills a 40-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it."
+      description: "No sound is made in or passes through a 40-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, and no magic works inside."
     - range: Long
       area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank hours"
-      description: "Complete silence fills a 60-foot radius centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save. You may move the area up to 30 feet with a Move Action. No magic works inside it. You choose which creatures inside are affected."
-  description: "Complete silence fills an area centered on a creature or point within range. No sound is made, enters or passes through the area, so no one inside can speak or cast spells that need a voice. Centered on a creature, the area moves with it, and the creature makes a Wisdom save to negate the spell; creatures inside an area centered on a point get no save."
+      description: "No sound is made in or passes through a 60-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, no magic works inside, and you choose who inside is affected."
+  description: "Silence an area around a creature or point; spells requiring verbal components cannot be cast inside."
 
 Message:
   type: spell
@@ -808,14 +809,13 @@ Healing Word:
     prevented_per_success: [1, 2, 3, 4, 5, 6]
     prevention_cap: [4, 8, 16, 0, 0, 0]
   variant_overrides:
-    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 1 damage to the ally, up to 4. Any prevention beyond the damage is lost." }
-    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 2 damage to the ally, up to 8. Any prevention beyond the damage is lost." }
-    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 3 damage to the ally, up to 16. Any prevention beyond the damage is lost." }
-    - { description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 4 damage to the ally. Any prevention beyond the damage is lost." }
-    - { range: Medium, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 5 damage to the ally. Any prevention beyond the damage becomes temporary hit points." }
-    - { range: Long, description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents 6 damage to every ally hit by the same attack or area. Any prevention beyond the damage becomes temporary hit points." }
-  description: "Spoken as a reaction when an ally within range is about to take damage. Make a casting check: each success prevents damage, up to a cap at lower Tiers."
-
+    - { description: "Prevent 1 damage per success after damage is rolled, up to 4." }
+    - { description: "Prevent 2 damage per success after damage is rolled, up to 8." }
+    - { description: "Prevent 3 damage per success after damage is rolled, up to 16." }
+    - { description: "Prevent 4 damage per success after damage is rolled." }
+    - { range: Medium, description: "Grant the ally 5 temporary hit points per success before the damage is done." }
+    - { range: Long, description: "Grant every ally hit by the same attack or area 6 temporary hit points per success before the damage is done." }
+  description: "A reaction after damage is rolled: prevent damage to an ally."
 Blind:
   type: spell
   tier: 2
@@ -1144,25 +1144,23 @@ Spiritual Shield:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: convergence
-  activation_time: bonus
   range: Self
   target: "1"
   duration: rank minutes
   skills: [invocation]
   # A caster-controlled block over the target: no Reservoir, nothing charged
-  # at cast. Free blocks (Tier 2+) are DM-adjudicated.
+  # at cast. "Direct control" means blocking spends the caster's dice.
   defends:
     block_dice: combat_pool
   shield_bonus: 0
   variant_overrides:
-    - description: "Conjure an incorporeal floating +0 shield beside yourself. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you."
-    - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you." }
-    - { range: Medium, shield_bonus: 2, description: "Conjure an incorporeal floating +2 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with 2 dice. You may add Combat Pool dice to a free block." }
-    - { range: Medium, shield_bonus: 3, description: "Conjure an incorporeal floating +3 shield beside a creature within range. The target gains the shield, but you control it: spend Combat Pool dice as a reaction to interpose it and block an attack made against the target as though it were made against you. Once per round it blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
-    - { range: Medium, target: all, shield_bonus: 4, description: "Conjure an incorporeal floating +4 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them: spend Combat Pool dice as a reaction to interpose one and block an attack made against its ally as though it were made against you. Once per round each shield blocks for free with your maximum dice. You may add Combat Pool dice to a free block." }
-    - { range: Long, target: all, shield_bonus: 5, description: "Conjure an incorporeal floating +5 shield beside each ally within range, up to rank shields. Each ally gains its shield, but you control them. Every attack made against a shielded ally is blocked for free with your maximum dice, as though it were made against you. You may add Combat Pool dice to a free block." }
-  description: "Conjure an incorporeal floating shield that you control to block attacks against its bearer."
-
+    - { description: "Conjure an incorporeal floating +0 shield beside yourself under your direct control." }
+    - { range: Close, shield_bonus: 1, description: "Conjure an incorporeal floating +1 shield beside an ally under your direct control." }
+    - { range: Medium, shield_bonus: 2, free_blocks: { per_round: 1, kind: light }, description: "Conjure an incorporeal floating +2 shield beside an ally under your direct control. Once per round it can make a light block that you can supplement." }
+    - { range: Medium, shield_bonus: 3, free_blocks: { per_round: 1, kind: heavy }, description: "Conjure an incorporeal floating +3 shield beside an ally under your direct control. Once per round it can make a heavy block that you can supplement." }
+    - { range: Medium, target: rank, shield_bonus: 4, free_blocks: { per_round: 1, kind: heavy }, description: "Conjure an incorporeal floating +4 shield beside each of up to rank allies under your direct control. Once per round each can make a heavy block that you can supplement." }
+    - { range: Long, target: rank, shield_bonus: 5, free_blocks: { per_round: all, kind: heavy }, description: "Conjure an incorporeal floating +5 shield beside each of up to rank allies under your direct control. Each makes a heavy block against every attack on its ally, which you can supplement." }
+  description: "Conjure an incorporeal floating shield under your direct control that blocks attacks against its bearer."
 Harm:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
@@ -1301,9 +1299,9 @@ Fire:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage.
   variant_overrides:
-    - { range: Close, target: "1", attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of flame." }
-    - { range: Close, target: "1", attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame; a hit sets the target burning." }
-    - { range: Medium, target: "1", area: { shape: circle, size: 1, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature and the squares around it, setting each creature hit burning." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of flame. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame. The target makes a combat save; a hit sets it burning." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a Dexterity save for half. Each creature hit is set burning." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, damage_mod: half, duration: rank turns, description: "A bead of flame detonates, engulfing the area in fire. The area continues to burn for rank turns." }
     - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Fire detonates, engulfing the area, and burns hot for rank turns. Anything flammable in it catches fire." }
     - { range: Long, target: null, area: { shape: circle, size: 16, anchor: target }, damage_mod: half, duration: rank turns, description: "An inferno engulfs the area for rank turns. A creature that starts its turn in it takes the heat: Quarter Mod + damage bonus as fire damage, with no save. At the start of each of your turns, roll fire damage against every creature in it, adding Half Mod + damage bonus, with no save." }

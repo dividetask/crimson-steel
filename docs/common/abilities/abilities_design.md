@@ -21,6 +21,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `aspects` | list of string | no | An Aspect-axis Variant. Mutually exclusive with a list `tier`. |
 | `school` | string | spell only | Key into `Spell Schools`. Rejected on Talents. |
 | `subschool` | string | — | Key into `Spell Subschools`; must belong to `school`. Written "resonance (illusion)". |
+| `free_attacks` / `free_blocks` | `{ per_round:, kind: }` | — | Free attacks (a conjured weapon) or blocks (a conjured shield) per round. `per_round` is a count or `all`; `kind` is `light` (Main Action Minimum dice) or `heavy` (the Dice Cap). The caster may supplement one with Combat Pool dice. |
 | `activation_time` | string | no | Action Alias, Real-Time Alias, `"<N> turns"`, or `"<N> minutes"`. **Default `main`** when omitted on a Spell or Talent without a `trigger`. |
 | `range` | string or int | no* | A named Range (e.g. `Close`), a bare integer in feet, or an inline per-rank Formula declared on the Spell (e.g. `"50*rank"`). *Optional when `trigger` is present.* |
 | `target` | string | no | `"self"`, `"object"`, an integer string, or a Formula. **Optional.** A Spell with an `area` and no `target` affects every creature in the area. A Spell with both `target` and `area` uses the named target as the area's anchor (when the Area's `anchor` is `target`). A Spell with `target` only and no `area` directly names creatures or an object. |

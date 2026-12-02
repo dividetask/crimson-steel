@@ -155,7 +155,8 @@ characters:
           skills: [healing, intimidate, perception, religion, sense_motive]
           choices:
             deity: Mortheth
-            domains: [Death, Greed, Ruin]
+            domains: [Death, Greed]
+            spellcasting: [Fear, Beguiling Gift, Command, Harm, Sacred Flame, Spiritual Shield, Ward, Healing Word]
     equipment_table: slaver_loadout
 
   - id: 108

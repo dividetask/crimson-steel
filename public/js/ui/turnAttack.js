@@ -157,6 +157,8 @@ export class TurnAttack {
     const payload = TurnAttack._payload(container, container._lastDetail, true);
     payload.override = TurnAttack._gatherOverride(container);
     payload.defender_reactions = TurnAttack._reactionsChosen(container);
+    const hw = TurnAttack._healingWordChosen(container);
+    if (hw) payload.healing_word = hw;
     TurnAttack._post(container, payload, (res) => TurnAttack._renderResult(container, res, true));
   }
 
@@ -340,6 +342,7 @@ export class TurnAttack {
     // may use against this hit — offered only when it declared no defense.
     const reactions = (container._lastRes && container._lastRes.defender_reactions_available) || [];
     ActionResult.render(screen, { fields, reactions, commitLabel: 'Commit attack' });
+    TurnAttack._renderHealingWord(screen, (container._lastRes && container._lastRes.healing_word_available) || []);
     // Surface a Commit button at the top of the Turn Action stub (the action
     // menu's confirm slot) so the DM commits without reaching down to the result.
     placeCommitProxy(container, 'Commit attack');
@@ -522,6 +525,30 @@ export class TurnAttack {
   }
 
   // The keys of the checked post-roll Reactions, for the commit payload.
+  // Healing Word: an ally's reaction once the damage is shown. The DM picks
+  // the caster and enters the dice they spend and the Successes rolled; the
+  // commit applies the prevention.
+  static _renderHealingWord(screen, casters) {
+    if (!screen || !casters.length) return;
+    const opts = ['<option value="">None</option>']
+      .concat(casters.map((c) => `<option value="${c.caster_id}">${esc(c.label)}</option>`)).join('');
+    const html = '<div class="ar-reactions ta-healing-word"><div class="ar-reactions-head">Healing Word</div>' +
+      `<label>Caster <select class="ta-hw-caster">${opts}</select></label> ` +
+      '<label>Dice <input class="ta-hw-dice" type="number" min="0" value="0"></label> ' +
+      '<label>Successes <input class="ta-hw-successes" type="number" min="0" value="0"></label></div>';
+    const actions = screen.querySelector('.ar-actions');
+    if (actions) actions.insertAdjacentHTML('beforebegin', html);
+    else screen.insertAdjacentHTML('beforeend', html);
+  }
+
+  static _healingWordChosen(container) {
+    const box = TurnAttack._screen(container);
+    const sel = box && box.querySelector('.ta-hw-caster');
+    if (!sel || !sel.value) return null;
+    const val = (cls) => parseInt((box.querySelector(cls) || {}).value, 10) || 0;
+    return { caster_id: parseInt(sel.value, 10), dice: val('.ta-hw-dice'), successes: val('.ta-hw-successes') };
+  }
+
   static _reactionsChosen(container) {
     return ActionResult.reactionsChosen(TurnAttack._screen(container));
   }

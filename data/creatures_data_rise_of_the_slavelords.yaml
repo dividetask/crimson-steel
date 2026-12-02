@@ -123,11 +123,10 @@ characters:
       - { class: fighter, chance: 0.1667 }
       - class: cleric
         chance: 0.1667
-        choices: { deity: Mortheth }
-        # Two domains from Mortheth's own set, plus one from a wider pool.
+        choices: { deity: Mortheth, spellcasting: [Ward, Magic Vestments, Sacred Flame, Command, Healing Word, Spiritual Shield, Harm, Surgery] }
+        # Two domains from Mortheth's own set; the eight any-Cleric series.
         domain_picks:
           - { count: 2, from: [Artifice, Death, Earth, Greed, Ruin] }
-          - { count: 1, from: [Plague, Travel, Vengeance, Secrets, Tempest, Cunning, Despair, Knowledge] }
       - { class: rogue,   chance: 0.1666 }
     # Candidate skills, shuffled at spawn; the spawn keeps the first N it can
     # train (Skill Pick Budget from its rolled class + Effective Intelligence).
@@ -162,10 +161,9 @@ characters:
       - class: cleric
         chance: 0.25
         level: 4
-        choices: { deity: Mortheth }
+        choices: { deity: Mortheth, spellcasting: [Ward, Magic Vestments, Sacred Flame, Command, Healing Word, Spiritual Shield, Harm, Surgery] }
         domain_picks:
           - { count: 2, from: [Artifice, Death, Earth, Greed, Ruin] }
-          - { count: 1, from: [Plague, Travel, Vengeance, Secrets, Tempest, Cunning, Despair, Knowledge] }
       - { class: rogue,     chance: 0.25, level: 4 }
     # Tier 2 grants two chosen attribute bonuses; roll each onto one of these.
     tier_advancement_table: { count: 2, from: [str, con, cha, dex] }

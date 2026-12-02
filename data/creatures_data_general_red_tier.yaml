@@ -104,6 +104,10 @@ characters:
             - religion
             - deception
             - sense_motive
+          choices:
+            deity: Mortheth
+            domains: [Death, Greed]
+            spellcasting: [Fear, Beguiling Gift, Command, Harm, Sacred Flame, Spiritual Shield, Ward, Healing Word]
 
   - id: 305
     name: Cult Fanatic
@@ -123,6 +127,10 @@ characters:
             - intimidate
             - deception
             - sense_motive
+          choices:
+            deity: Mortheth
+            domains: [Death, Greed]
+            spellcasting: [Fear, Beguiling Gift, Command, Harm, Sacred Flame, Spiritual Shield, Ward, Healing Word]
 
   # Tier-0 rank-and-file goblin. Level 1 warrior; base 10s before the
   # goblin racial modifiers (-4 Str/Con/Int/Cha, -2 Wis, +4 Dex). Gear is

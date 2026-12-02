@@ -163,7 +163,7 @@ characters:
               - Heal
               - Healing Word
               - Ward
-              - Restoration
+              - Sacred Flame
           skills:
             - healing
             - sense_motive

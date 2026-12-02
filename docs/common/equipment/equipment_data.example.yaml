@@ -202,6 +202,12 @@ characters:
         quantity: 5
       - item: Gold
         quantity: 22
+      - item: Ritual book
+        name: Book of Surgery
+        inscribed_spells:
+          - trivial_surgery
+          - lesser_surgery
+          - standard_surgery
 
   8:
     inventory:

@@ -82,6 +82,12 @@ characters:
       tier: 2
     - item: Potion of Ablative Barrier
       tier: 2
+    - item: Ritual book
+      name: Book of Surgery
+      inscribed_spells:
+      - trivial_surgery
+      - lesser_surgery
+      - standard_surgery
   2:
     inventory:
     - item: Leather armor

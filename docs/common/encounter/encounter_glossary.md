@@ -56,6 +56,12 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Heavy Attack**: An attack (weapon or spell) rolled with the maximum dice its skill allows (its Dice Cap).
 
+**Light Block** / **Heavy Block**: A block rolled with the minimum dice (the Main Action Minimum) / the maximum dice (the Dice Cap), like a Light / Heavy Attack. A spell's free block is one of these; its caster may supplement it with Combat Pool dice. *(configurable: Main Action Minimum)*
+
+**Direct Control**: A conjured shield or weapon under its caster's direct control blocks or attacks only when the caster spends their own Combat Pool dice, apart from any free blocks or attacks the spell grants.
+
+**Combat Save**: The defense a creature makes against a spell that strikes like a weapon attack (Sacred Dart, Fire Bolt): it defends as against any ranged attack, and its Successes reduce the damage. Contrast a Dexterity save for half, which can only halve it.
+
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 
 **Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*
