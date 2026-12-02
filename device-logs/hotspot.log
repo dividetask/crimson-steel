@@ -1,5 +1,5 @@
-Crimson Steel hotspot: start at 2026-12-02 12:07:56 -0800
-Result: No access point of this network is on a channel the card may host on.
+Crimson Steel hotspot: start at 2026-12-02 12:39:31 -0800
+Result: ok
 
 $ iw phy phy0 info
 [ok, 0.0s]
@@ -246,12 +246,93 @@ Interface wlp1s0
 		qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
 		0	0	0	0	0	0	0	0		0
 
-$ nmcli -t -f IN-USE,BSSID,SSID,FREQ,SIGNAL device wifi list ifname wlp1s0 --rescan yes
-[ok, 10.9s]
-(not kept)
+$ iw dev wlp1s0 link
+[ok, 0.0s]
+Connected to xx:xx:xx:xx:xx:xx (on wlp1s0)
+	SSID: (hidden)
+	freq: 5240.0
+	RX: 53488882 bytes (108572 packets)
+	TX: 13626222 bytes (35523 packets)
+	signal: -52 dBm
+	rx bitrate: 162.0 MBit/s MCS 12 40MHz
+	tx bitrate: 81.0 MBit/s MCS 10 40MHz
+	bss flags: short-slot-time
+	dtim period: 3
+	beacon int: 100
 
-# same network seen on: 5240 MHz (signal 85), 5240 MHz (signal 45), 5220 MHz (signal 24)
+$ iw reg get
+[ok, 0.0s]
+global
+country US: DFS-FCC
+	(902 - 904 @ 2), (N/A, 30), (N/A)
+	(904 - 920 @ 16), (N/A, 30), (N/A)
+	(920 - 928 @ 8), (N/A, 30), (N/A)
+	(2400 - 2472 @ 40), (N/A, 30), (N/A)
+	(5150 - 5250 @ 80), (N/A, 23), (N/A), AUTO-BW
+	(5250 - 5350 @ 80), (N/A, 24), (0 ms), DFS, AUTO-BW
+	(5470 - 5730 @ 160), (N/A, 24), (0 ms), DFS
+	(5730 - 5850 @ 80), (N/A, 30), (N/A), AUTO-BW
+	(5850 - 5895 @ 40), (N/A, 27), (N/A), NO-OUTDOOR, AUTO-BW, PASSIVE-SCAN
+	(5925 - 7125 @ 320), (N/A, 12), (N/A), NO-OUTDOOR, PASSIVE-SCAN
+	(57240 - 71000 @ 2160), (N/A, 40), (N/A)
+
+phy#0
+country 99: DFS-UNSET
+	(2402 - 2472 @ 40), (N/A, 20), (N/A)
+	(2457 - 2482 @ 40), (N/A, 20), (N/A), PASSIVE-SCAN
+	(5140 - 5360 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+	(5460 - 5860 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+
+$ sudo -n /usr/local/sbin/crimson-steel-hotspot-if world
+[ok, 0.0s]
+
+
+$ iw reg get
+[ok, 0.0s]
+global
+country 98: DFS-UNSET
+	(902 - 904 @ 2), (N/A, 20), (N/A), PASSIVE-SCAN
+	(904 - 920 @ 2), (N/A, 20), (N/A), PASSIVE-SCAN
+	(920 - 928 @ 2), (N/A, 20), (N/A), PASSIVE-SCAN
+	(2402 - 2472 @ 40), (N/A, 20), (N/A)
+	(2457 - 2472 @ 15), (N/A, 20), (N/A), PASSIVE-SCAN
+	(5170 - 5250 @ 80), (N/A, 20), (N/A), AUTO-BW, PASSIVE-SCAN
+	(5250 - 5330 @ 80), (N/A, 20), (0 ms), DFS, AUTO-BW, PASSIVE-SCAN
+	(5490 - 5730 @ 160), (N/A, 20), (0 ms), DFS, PASSIVE-SCAN
+	(5735 - 5835 @ 80), (N/A, 20), (N/A), PASSIVE-SCAN
+	(57240 - 63720 @ 2160), (N/A, 0), (N/A)
+
+phy#0
+country 99: DFS-UNSET
+	(2402 - 2472 @ 40), (N/A, 20), (N/A)
+	(2457 - 2482 @ 40), (N/A, 20), (N/A), PASSIVE-SCAN
+	(5140 - 5360 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+	(5460 - 5860 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+
+# after the region change, channel 48 may be hosted on
 
 $ nmcli -t -f NAME connection show
 [ok, 0.1s]
 (not kept)
+
+$ sudo -n /usr/local/sbin/crimson-steel-hotspot-if add wlp1s0
+[ok, 0.0s]
+xx:xx:xx:xx:xx:xx
+
+$ nmcli device set crimson0 managed yes
+[ok, 0.1s]
+
+
+# NetworkManager has crimson0 as "disconnected" after 0.5s
+
+$ nmcli device set crimson0 autoconnect no
+[ok, 0.1s]
+
+
+$ nmcli connection add type wifi ifname crimson0 con-name Crimson Steel hotspot autoconnect no ssid Crimson Steel 802-11-wireless.mode ap 802-11-wireless.band a 802-11-wireless.channel 48 802-11-wireless.cloned-mac-address xx:xx:xx:xx:xx:xx 802-11-wireless-security.key-mgmt wpa-psk 802-11-wireless-security.proto rsn 802-11-wireless-security.pairwise ccmp 802-11-wireless-security.group ccmp 802-11-wireless-security.psk (hidden) ipv4.method shared ipv6.method disabled
+[ok, 1.3s]
+Connection 'Crimson Steel hotspot' (457b1b6d-7dae-4d74-ae51-fffcf9a47ec2) successfully added.
+
+$ nmcli -w 30 connection up id Crimson Steel hotspot ifname crimson0
+[ok, 0.6s]
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/3)
