@@ -23,7 +23,9 @@ class Hotspot
   # The two files as the DM knows them, for messages.
   DEFAULTS_FILE = 'docs/project/hotspot.example.json'.freeze
   OWN_FILE      = 'data/hotspot.json'.freeze
-  LOG_PATH   = File.expand_path('../device-logs/hotspot.log', __dir__).freeze
+  # The record of each start and stop is off unless the server is started with
+  # CRIMSON_STEEL_HOTSPOT_LOG=1 (docs/project/hotspot.md, When it does not start).
+  LOG_PATH   = ENV['CRIMSON_STEEL_HOTSPOT_LOG'] == '1' ? File.expand_path('../device-logs/hotspot.log', __dir__).freeze : nil
   # Where to host when the card is on no network: the 2.4 GHz channels that do not overlap.
   FREE_CHANNELS = [2437, 2412, 2462].freeze
   SETUP = 'The one-time setup is missing or out of date: run `sudo bin/hotspot-setup` in a terminal.'.freeze
@@ -264,8 +266,8 @@ class Hotspot
     up = run('nmcli', '-w', '30', 'connection', 'up', 'id', CONNECTION, 'ifname', INTERFACE, timeout: 45)
     return if up.ok && running?
 
-    note_system_log
-    raise Failure, "The hotspot did not start#{detail(up)}. The steps are in device-logs/hotspot.log."
+    note_system_log if @log_path
+    raise Failure, "The hotspot did not start#{detail(up)}.#{' The steps are in device-logs/hotspot.log.' if @log_path}"
   end
 
   # Wi-Fi cards that can host, each with what iw says about it and the channel it is on.
@@ -469,6 +471,8 @@ class Hotspot
   end
 
   def write_log(action)
+    return unless @log_path
+
     text = ["Crimson Steel hotspot: #{action} at #{Time.now.strftime('%Y-%m-%d %H:%M:%S %z')}",
             "Result: #{@error || 'ok'}", '', *@journal.flat_map { |entry| [entry, ''] }].join("\n")
     FileUtils.mkdir_p(File.dirname(@log_path))

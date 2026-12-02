@@ -301,6 +301,16 @@ RSpec.describe Hotspot do
       expect(log).not_to include('other news')
     end
 
+    it 'keeps no record unless the server was asked to' do
+      expect(Hotspot::LOG_PATH).to be_nil
+      computer
+      quiet = described_class.new(shell: system, data_path: File.join(dir, 'hotspot.json'), log_path: nil)
+      system.on(/\Anmcli -w 30 connection up id /, "Error: Connection activation failed: no luck.\n", false)
+      expect(quiet.start[:error]).to eq('The hotspot did not start: Connection activation failed: no luck.')
+      expect(system.ran?(/journalctl/)).to be(false)
+      expect(Dir.children(dir)).to be_empty
+    end
+
     it 'gives up when NetworkManager never takes up the interface' do
       computer
       system.on('nmcli -t -f DEVICE,STATE device status', "wlp1s0:connected\ncrimson0:unavailable\n")

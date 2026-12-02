@@ -285,7 +285,8 @@ helpers do
       can_act:      true,
       hp:           nil, mana: nil, toxicity: nil,
       badges:       [],
-      is_pc:        false
+      is_pc:        false,
+      tier:         nil
     }
     return row unless creature
 
@@ -320,6 +321,7 @@ helpers do
 
     cha = (creature.attribute_value(:cha) rescue nil)
     tier = (creature.tier rescue nil)
+    row[:tier] = tier
     if cha && tier
       row[:toxicity] = { value: state.magic_toxicity, threshold: inst.toxicity_threshold(cha, tier) }
     end

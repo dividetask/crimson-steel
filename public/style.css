@@ -2154,6 +2154,12 @@ body {
 
 .initiative-dash { color: #94a3b8; }
 
+/* DM only: a Combatant's name in its Tier Color. Bold, and with a darker gold
+   for Tier 2 than the shared one, which is too faint on the highlighted rows. */
+.initiative-table { --tier-2: #a16207; }
+.initiative-name[class*="tier-"] { font-weight: bold; }
+.initiative-row-skipped .initiative-name[class*="tier-"] { opacity: 0.55; }
+
 /* HP bar */
 .hp-bar {
   display: flex;

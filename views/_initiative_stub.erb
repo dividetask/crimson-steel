@@ -95,7 +95,9 @@
             <% editable = viewer == :dm && !static %>
             <td class="initiative-col-init<%= ' initiative-init-editable' if editable %>"
                 <%= "data-combatant-id=\"#{row[:combatant_id]}\" data-init=\"#{row[:initiative]}\" title=\"Double-click to set initiative\"" if editable %>><%= row[:initiative] || dash %></td>
-            <td class="initiative-col-name"><%= row[:name] %><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %></td>
+            <%# The DM reads a Combatant's Tier from the colour of its name (Tier Colors, ui_conventions.md). %>
+            <% tier = row[:tier] if viewer == :dm && (0..5).cover?(row[:tier]) %>
+            <td class="initiative-col-name"><span class="initiative-name<%= " tier-#{tier}" if tier %>"<%= %( title="Tier #{tier}") if tier %>><%= row[:name] %></span><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %></td>
 
             <td class="initiative-col-hp">
               <% if row[:hp] %>

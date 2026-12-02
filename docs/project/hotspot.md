@@ -68,7 +68,9 @@ Under the buttons the card names the other networks in range that are on channel
 
 ## When it does not start
 
-The card says why in one sentence. Every start and stop also writes what it ran, and what each command answered, to `device-logs/hotspot.log`. The password, MAC addresses and other networks' names are left out of it.
+The card says why in one sentence.
+
+For more, the server can keep a record: started with `CRIMSON_STEEL_HOTSPOT_LOG=1 ruby app.rb`, it writes what each start and stop ran, and what each command answered, to `device-logs/hotspot.log`. The password, MAC addresses and other networks' names are left out of it. The record is off otherwise.
 
 | The card says | Meaning |
 |---|---|
@@ -77,4 +79,4 @@ The card says why in one sentence. Every start and stop also writes what it ran,
 | …can host a hotspot only instead of its Wi-Fi connection | The card cannot do both at once. A second Wi-Fi adapter that is on no network would be used instead. |
 | This computer's Wi-Fi is on channel … where its card may not host | See above. |
 | No access point of this network is on a channel the card may host on | The move found the network only on channels the card may not host on; it names them. |
-| The hotspot did not start: … | NetworkManager's own reason; the log has the steps. |
+| The hotspot did not start: … | NetworkManager's own reason; the record, when it is on, has the steps. |
