@@ -2,7 +2,7 @@
 
 Branch `claude/wizardly-allen-y2tj56`. Ride's trackers are copied beside this file: [spell_rework_context.md](spell_rework_context.md), [spell_rework_handoff.md](spell_rework_handoff.md), [spell_rework_other_threads.md](spell_rework_other_threads.md), [spell_review/](spell_review/). Nothing here is approved until the author says so.
 
-Contents: 1 Rulings recorded this round · 2 Rules checked in the repo · 3 Mage Hand · 4 Hideous Laughter · 5 Silent Portal · 6 Bonus guidelines · 7 Arcane Trickster ability text (as players see it) · 8 Spontaneous and prepared casters · 9 Cottonballs · 10 Caelian · 11 Other proposals · 12 Notes for the implementing branches · 13 Questions · 14 Stumpy's spell book
+Contents: A YAML definitions (end of file) · 1 Rulings recorded this round · 2 Rules checked in the repo · 3 Mage Hand · 4 Hideous Laughter · 5 Silent Portal · 6 Bonus guidelines · 7 Arcane Trickster ability text (as players see it) · 8 Spontaneous and prepared casters · 9 Cottonballs · 10 Caelian · 11 Other proposals · 12 Notes for the implementing branches · 13 Questions · 14 Stumpy's spell book
 
 ---
 
@@ -15,9 +15,10 @@ Contents: 1 Rulings recorded this round · 2 Rules checked in the repo · 3 Mage
 - **Hideous Laughter:** Tier 0 gives the new `distracted` condition (one Main Action per turn instead of two; no reactions). Tier 1 lasts rank turns with a new save each turn if the creature spends a full round action. Tier 2 targets a 10-foot square. Tier 3 is a 30-foot save and gives `distracted` on a successful save. Tier 4 deals emotional damage at Quarter Mod each turn spent laughing.
 - **Bonus guidelines** (see §6): weapons and armor, attributes, skills.
 - **Silent Entry:** targets self; doors, windows, locks and floors within 10 feet of the target make no sound. Higher versions need a reason to exist (§5).
-- **Arcane Spellcasting, Arcane Study and the spell pool merge** into one ability (§7).
+- **Arcane Spellcasting, Arcane Study and the spell pool merge** into one ability (§7). No spell is excluded individually.
 - **Spontaneous casters** (Sorcerer, Bard) need no lower versions to take a higher one. A Sorcerer who took the lower versions of all their spells must end up with far fewer spells than a Wizard of their level. A Bard has about one half to three quarters of a Sorcerer's spells (§8).
-- **Stumpy's spell book** becomes a healer's guide for non-combatants: Surgery, Cleanse, Restoration and Heal up to Tier 2, plus suggestions (§14).
+- **Stumpy's spell book** becomes the "Apprentice Guide to Healing" for non-combatants: Surgery, Cleanse, Restoration and Heal up to Tier 2 (§14). Diagnose and Purify join it if approved. Stabilize is obsolete (merged into Heal); Soothe is dropped.
+- **Round 3 answers:** Mage Hand Dexterity may rise to 20 at Tier 5, and Tier 5 is advanced. Giggles lasts 1 turn; Hideous Laughter Tier 1 lasts rank turns. Tier 5 spells are out of scope this session. Weapon bonus at Tier 1 is +1 (the Tiers differ by duration). Spells are never excluded individually: list the exceptions to the enchantment and illusion rule and say advanced spells cannot be learned. Lesser Dimensional Painting stands in for Vacuous Vessel.
 - **Cottonballs:** both Tier 0 and Tier 1 Mockery, Illusionary Image, Vacuous Vessel, Tier 1 Ears of the City. A level 4 Bard has no Tier 2 magic; level 5 or 6 does (§9).
 
 ---
@@ -54,18 +55,18 @@ Strength 2 / 6 / 10 / 16 / 24 / 32, ranges Close, Medium, Medium, Long, Long, Lo
 
 ### 3.3 Proposed revision (author's rulings applied; numbers are test values)
 
-Strength is now the weight limit (10 lb per point). Dexterity stays at 10 or below at every Tier (a Tier 5 rogue's Dexterity is far higher, so Mage Hand Legerdemain keeps its edge).
+Strength is the weight limit (10 lb per point). Dexterity rises to 20 at Tier 5, which a rogue of that Tier should exceed with items, so Mage Hand Legerdemain keeps its edge. Approved by the author: this ladder, and Tier 5 is advanced.
 
 | Tier | Name | Range | Hands | Strength | Dexterity | Move speed | Control | Effect |
 |---|---|---|---|---|---|---|---|---|
 | 0 | Mage Hand | Close | 1 | 1 (10 lb) | 1 | 5 | Move action | A glowing incorporeal hand with Strength 1, Dexterity 1 and a move speed of 5 lifts and moves one unattended object within range. It can be directed with a Move action. |
-| 1 | Deft Hand | Medium | 1 | 3 (30 lb) | 2 | 10 | Move action | As Mage Hand, and the hand does fine work: open an unlocked container, pour a vial, turn a key. |
-| 2 | Telekinetic Hand | Medium | 1 | 10 (100 lb) | 4 | 15 | Move action | As Deft Hand. As a Main Action the hand shoves a creature 5 feet or knocks an item from its grip; the creature makes a Strength save to resist. |
-| 3 | Telekinesis | Long | 1 | 20 (200 lb) | 6 | 20 | Free action | As Telekinetic Hand; the hand can also move a creature that fails a Strength save. You direct it as a free action. |
-| 4 (advanced) | Greater Telekinesis | Long | up to rank | 30 each (300 lb) | 8 | 30 | Free action | Up to rank hands, each directed as a free action. |
-| 5 (advanced) | Supreme Telekinesis | Long | up to rank | 40 each (400 lb) | 10 | 40 | Free action | As Greater Telekinesis; a creature failing its save is held in place. |
+| 1 | Deft Hand | Medium | 1 | 3 (30 lb) | 3 | 10 | Move action | As Mage Hand, and the hand does fine work: open an unlocked container, pour a vial, turn a key. |
+| 2 | Telekinetic Hand | Medium | 1 | 10 (100 lb) | 6 | 15 | Move action | As Deft Hand. As a Main Action the hand shoves a creature 5 feet or knocks an item from its grip; the creature makes a Strength save to resist. |
+| 3 | Telekinesis | Long | 1 | 20 (200 lb) | 10 | 20 | Free action | As Telekinetic Hand; the hand can also move a creature that fails a Strength save. You direct it as a free action. |
+| 4 (advanced) | Greater Telekinesis | Long | up to rank | 30 each (300 lb) | 15 | 30 | Free action | Up to rank hands, each directed as a free action. |
+| 5 (advanced) | Supreme Telekinesis | Long | up to rank | 40 each (400 lb) | 20 | 40 | Free action | As Greater Telekinesis; a creature failing its save is held in place. |
 
-Notes: weights are lower than allen's old 500 / 2,000 / 8,000 lb because 10 lb per Strength point would need Strength 50 to 800; confirm the ladder. Tier 5 is advanced too (implied by "Tier 4 and above"); confirm.
+Weights are lower than allen's old 500 / 2,000 / 8,000 lb because 10 lb per Strength point would need Strength 50 to 800. Full YAML in Appendix A.
 
 ---
 
@@ -92,12 +93,12 @@ New condition **distracted**: the creature may take only one Main Action per tur
 
 | Tier | Name | Area / target | Effect |
 |---|---|---|---|
-| 0 | Giggles | Close, 1 creature | Wisdom save or distracted. Duration open (§13). |
+| 0 | Giggles | Close, 1 creature | Wisdom save or distracted for 1 turn. |
 | 1 | Hideous Laughter | Medium, 1 creature | Wisdom save or laughing fit (prone, cannot act) for rank turns. A creature may spend a full round action to save again and end it. |
 | 2 | Contagious Laughter | 10-foot square | Every creature in the square, as Tier 1. |
 | 3 | Uproar | 30-foot square | Every creature in the square makes the save; one that succeeds is distracted. |
 | 4 | Cruel Laughter | 30-foot square | As Uproar, and each creature in a laughing fit takes emotional damage (Quarter Mod) at the start of each turn it spends laughing. |
-| 5 | Mad Laughter | not yet ruled | Keep ride's: every enemy within range; two saves in a row to end. Author to confirm. |
+| 5 | Mad Laughter | placeholder | Ride's text kept as a placeholder; the author will not review Tier 5 this session. |
 
 ---
 
@@ -132,7 +133,7 @@ Open: numbers and whether Tier 1 should also use the bonus guideline's +2 Guidan
 | Attribute | Guidance bonus of Tier × 2, with Tier 0 counting as 0.5 | +1 | +2 | +4 | +6 | +8 | +10 |
 | Skill | Same as attribute | +1 | +2 | +4 | +6 | +8 | +10 |
 
-The attribute row reproduces the existing Grace series (+1, +2, +4, +6, +8, +10), which is a useful check. The weapon/armor row at Tier 1 comes out +1 (same as Tier 0): confirm whether Tier 0 should be +1 and Tier 1 +1, or Tier 1 +2.
+The attribute row reproduces the existing Grace series (+1, +2, +4, +6, +8, +10). The weapon and armor bonus is +1 at both Tier 0 and Tier 1 (author-confirmed), so the Tiers must differ a lot in duration. Proposed duration ladder (as Resistance already uses): Tier 0 for 1 minute, Tier 1 rank minutes, Tier 2 rank × 10 minutes, Tier 3 rank hours, Tier 4 1 day, Tier 5 rank days. For Tier 0 and Tier 1 weapon spells the gap is therefore rank minutes against 1 minute.
 
 ---
 
@@ -152,9 +153,9 @@ Each ability appears by name with this description on the character sheet (from 
 
 **Arcane Trickster — "Arcane Study"** (level 3):
 
-> You learn arcane spells by studying them. You have Arcane Study points equal to your Intelligence ÷ 4 + 2 × your level + 2. Studying a version of a spell costs 1, 2, 4, 8, 16 or 32 points at Tier 0 to 5, and you must already know every lower version of that spell. You may study enchantment spells, illusion spells, and these roguish spells: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork. You cannot study spells marked Advanced. You can also cast any spell in your spell book as a ritual if its Tier is no higher than yours.
+> You learn arcane spells by studying them. You have Arcane Study points equal to your Intelligence ÷ 4 + 2 × your level + 2. Studying a version of a spell costs 1, 2, 4, 8, 16 or 32 points at Tier 0 to 5, and you must already know every lower version of that spell. You may study enchantment spells and illusion spells, and also these spells: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork. You cannot study Advanced spells. You can also cast any spell in your spell book as a ritual if its Tier is no higher than yours.
 
-(Combat Trickery is folded in, since its list is the pool. Mage Hand Legerdemain stays separate. Doom and Hold Person are no longer excluded by a hidden rule; they are simply not in the pool, unless "enchantment spells" would include them. That needs a decision: list exclusions in the text, or name only the allowed spells.)
+(Combat Trickery is folded in. Rule recorded: no spell is ever excluded individually; the text names only the exceptions added to the enchantment and illusion spells. **Consequence:** Doom and Hold Person are enchantment spells, so an Arcane Trickster could now study them. The author did not want them for the trickster before. Remove the exclusion from the class data, or accept them.)
 
 **Wizard — "Arcane Study"** (level 1):
 
@@ -180,7 +181,9 @@ Current numbers in the data: Sorcerer picks `4 × level` spells (no Tier limit l
 | 5 | 20 | 6 / 6 / 0 = 12 | 60% |
 | 6 | 24 | 6 / 6 / 2 = 14 | 58% |
 
-Bard fits the one-half to three-quarters target only at levels 4–6; at levels 1–3 it exceeds a Sorcerer. Also, the Sorcerer's 4 × level is probably too generous: at level 4 it is 16 versions, while a level 4 Wizard with Intelligence 16 has 29 points (about two full Tier 0–3 series). If the Sorcerer takes lower versions it would have four series. The Sorcerer's count needs lowering, and the Bard follows from it. Number needed from the author (§13).
+Bard fits the one-half to three-quarters target only at levels 4–6; at levels 1–3 it exceeds a Sorcerer.
+
+**Recommendation (the author is unsure of the number):** keep the Sorcerer at 4 × level for now, provided the Sorcerer is limited to the same Tier access as the Wizard. At level 4 a Wizard with Intelligence 16 has 29 points; Tier 0–1 of one series costs 3, so about 9 series. A Sorcerer with 16 versions who also took every lower version would have 8 series (Tier 0–1), slightly fewer than the Wizard, as required. The Bard then sits at 69% at level 4, inside the target. Levels 1–3 of the Bard table are too generous and should drop toward 50–75% of 4 × level (about 2–3 spells at level 1, 4–6 at level 2, 6–9 at level 3). Needs tier-access-by-level numbers.
 
 ---
 
@@ -193,7 +196,7 @@ Production list, mapped to the current catalog, with the rulings:
 | Vicious Mockery | 0 | Mockery series | ruled: keep; series to write |
 | Biting Words | 1 | Mockery series | ruled: keep; series to write |
 | Illusionary Image (Lesser Illusion) | 1 | Illusion series | ruled: keep |
-| Vacuous Vessel | **2** in the catalog (Standard Dimensional Bag) | Dimensional Space series | **Conflict:** level 4 bards have no Tier 2. See §13. |
+| Vacuous Vessel | **2** in the catalog (Standard Dimensional Bag) | Dimensional Space series | Tier 2 is too high for a level 4 bard; Lesser Dimensional Painting (Tier 1) stands in (author-confirmed). |
 | Ears of the City | 1 | Ears of the City series | ruled: keep; series to write |
 | Others (Detect Magic, Friends, Illusionary Sound, Sift, Timely Inspiration) | 0–1 | various | "not certain"; proposal below |
 
@@ -202,7 +205,7 @@ Proposed list within today's limit (6 Tier 0, 5 Tier 1; no Tier 2; spontaneous, 
 - **Tier 0 (6):** Vicious Mockery, Detect Magic, Search (Sift), Faint Illusion (sound), Charm Tier 0 (Friends), Faint Dimensional Painting.
 - **Tier 1 (5):** Biting Words, Lesser Illusion (image), Ears of the City, Timely Inspiration, Lesser Dimensional Painting (stand-in for Vacuous Vessel until Tier 2).
 
-The new bard rules will probably change the counts. Bards reach Tier 2 at level 5 or 6.
+The author confirmed the stand-in. The new bard rules will probably change the counts. Bards reach Tier 2 at level 5 or 6.
 
 ---
 
@@ -259,24 +262,21 @@ Caelian's actual data uses old names (Hasty Search, Visual Illusion, Trivial/Les
 
 ## 13. Questions
 
-1. **Mage Hand ladder (§3.3):** are the Strength values 1 / 3 / 10 / 20 / 30 / 40 and Dexterity 1 / 2 / 4 / 6 / 8 / 10 acceptable as test values? Is Tier 5 also advanced?
-2. **Giggles duration:** one turn, or rank turns? (Older rule: Tier 0 durations are rank rounds.)
-3. **Hideous Laughter Tier 5:** keep ride's Mad Laughter?
-4. **Weapon and armor bonus:** Tier 0 +1 and Tier 1 +1, or Tier 1 +2?
-5. **Arcane Study text:** fold Combat Trickery into it (as proposed), and list the excluded spells (Doom, Hold Person) by name or name only the allowed ones?
-6. **Rituals:** does the spell-book ritual rule apply to every class with a spell book (Wizard, Arcane Trickster) or only to Caelian-style casters?
-7. **Sorcerer count:** what number of spells should a level 4 Sorcerer have, so a Bard comes to one half to three quarters of it? (Today 16 against Bard 11.)
-8. **Vacuous Vessel:** Tier 2 in the catalog, but a level 4 Bard has no Tier 2. Should Cottonballs take Lesser Dimensional Painting (Tier 1) for now, or does Vacuous Vessel get a Tier 1 version?
-9. **Silent Portal Tiers 3–5 (§5.2):** does "covert talking and covert casting" make them worth learning, or do you want something else?
-10. **Mage Hand Legerdemain:** which roll does the hand use, and can an invisible hand carry only what its Strength allows?
+1. **Doom and Hold Person:** with no individual exclusions they become studyable by an Arcane Trickster. Accept, or reclassify them?
+2. **Sorcerer and Bard counts:** do you want the recommendation in §8 (keep Sorcerer at 4 × level, trim Bard levels 1–3)? It needs the Tier each level may cast.
+3. **Mage Hand Legerdemain:** which roll does the invisible hand use, and is it limited by the hand's Strength?
+4. **Silent Portal Tiers 3–5:** do "covert talking and casting" justify them, as drafted?
+5. **Diagnose and Purify (Appendix A):** approve, edit, or reject? Does Purify belong to the Healing domain?
+6. **Mockery and Ears of the City (Appendix A):** Tiers 2–5 are my guesses beyond your Tier 0–1 rulings. Approve, or trim to Tier 0–2 for now?
+7. **`advanced` and `distracted`:** are the schema names acceptable (`advanced: true` on a version; condition `distracted`)?
 
 ---
 
 ## 14. Stumpy's spell book: "Apprentice Guide to Healing"
 
-Replaces the "Book of Surgery" ritual book (today: Trivial, Lesser and Standard Surgery) that Stumpy and Thora carry in `data/equipment_data.yaml` and `equipment_data.example.yaml`. It is a ritual book (`item: Ritual book`, `inscribed_spells`), so each spell is cast as a ritual: gold per cast 25 / 50 / 200 and 1 / 10 / 60 minutes at Tier 0 / 1 / 2. It is built for a non-combatant: everything is out-of-combat care.
+Replaces the "Book of Surgery" ritual book (today: Trivial, Lesser and Standard Surgery) that Stumpy and Thora carry in `data/equipment_data.yaml` and `equipment_data.example.yaml`. It is a ritual book (`item: Ritual book`, `inscribed_spells`): each spell is cast once as a ritual, gold per cast 25 / 50 / 200 and 1 / 10 / 60 minutes at Tier 0 / 1 / 2. It is for a non-combatant. Having a domain grants no spells, so Stumpy never had Surgery, Cleanse or Restoration through his class; the book is his only access to them. Heal is a class pick of his; the book's copy is the ritual form.
 
-**Requested (Tier 0–2 of each, 12 versions):**
+**Contents (Tier 0–2 of each, 12 versions):**
 
 | Series | Tier 0 | Tier 1 | Tier 2 |
 |---|---|---|---|
@@ -285,32 +285,326 @@ Replaces the "Book of Surgery" ritual book (today: Trivial, Lesser and Standard 
 | Restoration | Trivial Restoration | Lesser Restoration | Standard Restoration |
 | Heal | Trivial Heal | Lesser Heal | Standard Heal |
 
-(Tier names shown are the words used today; each series has its own names in `spells.yaml`.) What each does at these Tiers: Surgery sets up a surgeon's table that eases bleeding, then helpless or willing patients lose temporary hit points and take moderate damage in exchange for major damage healed; Cleanse reduces sickness and poison potency per success; Restoration restores minor and moderate ability damage (not major below Superior); Heal restores hit points.
+**Added when approved:** Diagnose and Purify, Tier 0–2 (Appendix A).
 
-**Suggested additions for a novice healer (existing in the catalog):**
+**Considered and left out:** Stabilize (obsolete, merged into Heal), Soothe (not approved), and every combat spell. Other catalog spells that suit a novice healer but are not in the book unless you say so: Resistance (0–2), Protection from Poison (2), Light (0–2), Detect Magic (0–1).
 
-| Spell | Tiers | Why |
-|---|---|---|
-| Resistance | 0–2 | A bonus to saves against afflictions before treating a plague or poison; avoids needing the patient to roll badly first. |
-| Protection from Poison | 2 | Only one Tier exists; protects a patient or the healer while treating poisoned creatures. |
-| Light | 0–2 | Light for night surgery and for treating wounds in a dark camp. |
-| Detect Magic | 0–1 | Tell a curse or magical affliction from an ordinary sickness before choosing a cure. |
+**Cost note:** casting the whole set once at Tier 2 costs 4 × 200 = 800 gold and 4 hours of rituals, so the book is slow and expensive beside spells learned through a class.
 
-**Suggested new spells (proposals, not drafted):**
+**For implementing branches:** rename the book item in `data/equipment_data.yaml` and the example file; the book's `inscribed_spells` stay the lowercase ids already used (e.g. `trivial_cleanse`); Diagnose and Purify are added only after approval.
 
-| Spell | Tiers | Idea |
-|---|---|---|
-| Diagnose (augury) | 0–2 | Learn a touched creature's wounds, afflictions, poisons and ability damage by Tier (T0: whether it is hurt or sick; T1: which afflictions; T2: potency and cause). |
-| Purify (pneumancy) | 0–2 | Cleanse food, water or a wound dressing of sickness and poison (T0: a meal; T1: a day's water for the party; T2: a barrel). |
-| Stabilize (pneumancy) | 0–2 | A dying or bleeding creature stops getting worse; the out-of-combat counterpart to Healing Word, which is a combat reaction and stays out. |
-| Soothe (enchantment) | 0–2 | Calms a frightened, shaken or panicked patient so it can be treated; a healer's version of Rally. |
+---
 
-Left out on purpose: Healing Word (combat reaction), Harm, Ward, Divine Favor, Spiritual Weapon and Shield, Sacred Flame (all combat).
+## Appendix A. Full YAML definitions of every spell under review
 
-Cost note: casting the full requested set once at Tier 2 costs 4 × 200 = 800 gold and 4 hours of rituals; the book makes healing slow and expensive compared with learning the spells through the class, which is Stumpy's real healing path.
+Also in [spell_review/spells_proposed_next_session.yaml](spell_review/spells_proposed_next_session.yaml). Format is the one used in `docs/common/abilities/spells.yaml`. `{hand_strength}`-style tokens are Effect Hash substitutions. New schema items: `advanced: true` and the `distracted` condition at the end.
 
-**Notes for implementing branches:** rename the book item in `data/equipment_data.yaml` and the example file; inscribe the requested spells in the spell's lowercase ids (`trivial_cleanse`, etc., as the data names them); the suggested additions wait for approval and, for the new ones, drafts.
+```yaml
+# Spells proposed for the next session (docs only; NOT loaded by the server).
+# Branch claude/wizardly-allen-y2tj56. Every entry is a draft until the author
+# approves it. New schema items marked NEW:
+#   advanced: true   (NEW, variant field) only classes that focus on magic
+#                    (Wizard, Sorcerer) may learn this version.
+#   distracted       (NEW condition) one Main Action per turn instead of two;
+#                    no reactions. Definition at the end of this file.
+# Durations follow the bonus guideline ladder: Tier 0 short (turns), Tier 1
+# minutes, Tier 2 tens of minutes, Tier 3 hours, Tier 4-5 a day or more.
 
-**Questions:**
-11. Should Stumpy's own Cleric picks keep any of Surgery, Cleanse, Restoration and Heal at class level, or is the book now his only access to Surgery, Cleanse and Restoration?
-12. Which suggested additions do you want in the book, and should I draft Diagnose, Purify, Stabilize and Soothe as full Tier 0–5 series?
+Mage Hand:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
+  school: transmutation
+  range: Close
+  target: object
+  duration: rank turns
+  skills: [arcana]
+  channel:
+    mode: maintain
+  # Strength is the weight limit: 10 lb per point. Dexterity stays well under
+  # a rogue's of the same Tier so Mage Hand Legerdemain remains potent.
+  effect_hash:
+    hands: [1, 1, 1, 1, rank, rank]
+    hand_strength: [1, 3, 10, 20, 30, 40]
+    hand_dexterity: [1, 3, 6, 10, 15, 20]
+    hand_speed: [5, 10, 15, 20, 30, 40]
+  variant_overrides:
+    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range. It can be directed with a Move action."
+    - range: Medium
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work: open an unlocked container, pour a vial, turn a key. It can be directed with a Move action."
+    - range: Medium
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work. It can be directed with a Move action. As a Main Action it shoves a creature 5 feet or knocks an item from its grip; the creature makes a Strength save to resist."
+    - range: Long
+      target: "1"
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or a creature that fails a Strength save, within range. It does fine work and shoves as Telekinetic Hand. You direct it as a free action."
+    - range: Long
+      target: rank
+      advanced: true
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "Up to rank glowing incorporeal hands, each with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed}, lift and move objects or creatures within range; a creature makes a Strength save to resist. You direct each hand as a free action."
+    - range: Long
+      target: rank
+      advanced: true
+      save:
+        - attribute: str
+          fail: "0"
+          success: "0"
+      description: "As Greater Telekinesis, with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} for each hand. A creature that fails its Strength save is held in place."
+  description: "A glowing incorporeal hand that lifts and moves things at a distance."
+
+Hideous Laughter:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Giggles, Hideous Laughter, Contagious Laughter, Uproar, Cruel Laughter, Mad Laughter]
+  school: enchantment
+  range: Medium
+  target: "1"
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: laughing_fit
+      success: "0"
+  target_escape_save:
+    action: full turn
+    attribute: wis
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    # Tier 0: distracted for 1 turn.
+    - range: Close
+      duration: "1 turn"
+      save:
+        - attribute: wis
+          fail: distracted
+          success: "0"
+      target_escape_save: null
+      description: "One creature within range makes a save or is distracted."
+    # Tier 1: rank turns; a new save each turn for a full round action.
+    - description: "One creature within range makes a save or falls prone in a laughing fit and cannot act. At the start of each of its turns it may spend a full round action to save again and end it."
+    - target: null
+      area:
+        shape: square
+        size: 2
+        anchor: point
+      description: "Every creature in a 10-foot square within range makes a save or falls into a laughing fit."
+    - target: null
+      area:
+        shape: square
+        size: 6
+        anchor: point
+      save:
+        - attribute: wis
+          fail: laughing_fit
+          success: distracted
+      description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds is distracted."
+    - target: null
+      area:
+        shape: square
+        size: 6
+        anchor: point
+      save:
+        - attribute: wis
+          fail: laughing_fit
+          success: distracted
+      damage_type: emotional
+      damage_mod: quarter
+      description: "As Uproar, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
+    # Tier 5: placeholder from the ride branch; not reviewed this round.
+    - target: all
+      save:
+        - attribute: wis
+          fail: laughing_fit
+          success: distracted
+      damage_type: emotional
+      damage_mod: half
+      description: "As Cruel Laughter against every enemy within range, and a creature must succeed on two saves in a row to end its laughing fit."
+  description: "Laughter that leaves its targets helpless."
+
+Silent Portal:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Silent Company, Soundless Hall]
+  school: resonance
+  range: Close
+  target: object
+  duration: rank turns
+  skills: [arcana]
+  variant_overrides:
+    - description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame."
+    - target: "1"
+      duration: rank minutes
+      modifiers:
+        - { target: stealth, type: Guidance, descriptors: [moving_quietly], add: 2 }
+      description: "The touched creature's movement makes no sound, and it gains a +2 Guidance bonus to Stealth checks to move quietly."
+    - range: Self
+      target: self
+      area:
+        shape: circle
+        size: 2
+        anchor: caster
+      duration: "rank*10 minutes"
+      description: "Doors, windows, locks and floors within 10 feet of you make no sound when opened, picked or walked on. The area moves with you."
+    - range: Medium
+      target: null
+      area:
+        shape: square
+        size: 8
+        anchor: point
+      duration: rank hours
+      description: "No sound made inside a 40-foot cube can be heard outside it. Conversation inside is heard normally and spells can still be cast inside."
+    - range: Self
+      target: rank
+      area:
+        shape: circle
+        size: 4
+        anchor: caster
+      duration: rank hours
+      modifiers:
+        - { target: stealth, type: Guidance, descriptors: [moving_quietly], add: 8 }
+      description: "Up to rank creatures inside a 20-foot radius around you make no sound moving, and their gear makes none either; each gains a +8 Guidance bonus to Stealth checks to move quietly. Conversation inside is heard normally, spells can still be cast inside, and nothing is heard outside. The area moves with you."
+    - range: Long
+      target: null
+      area:
+        shape: square
+        size: 16
+        anchor: point
+      duration: 1 day
+      description: "As Muffled Room in an 80-foot cube, and only creatures you choose hear anything from outside. Sound-based detection and scrying cannot hear inside, and a ritual cast inside is not heard."
+  description: "Keep a break-in quiet: silent doors, then silent steps, and covert talk and casting."
+
+Diagnose:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: augury
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [healing]
+  variant_overrides:
+    - description: "Learn whether the touched creature is wounded, sick, poisoned or cursed."
+    - description: "Learn which of its wounds are minor, moderate or major, and which afflictions (sickness, poison, disease or curse) it carries."
+    - description: "Learn the potency and source of each affliction, any ability damage it has, and whether its wounds would kill it untreated."
+    - { range: Close, target: rank, description: "As Standard Diagnose, on up to rank creatures within range, and learn the cheapest Tier of spell that would cure each affliction." }
+    - { range: Medium, target: all, description: "As Improved Diagnose on every creature within range, and learn the Tier and nature of any magical affliction's caster." }
+    - { range: Long, target: all, description: "As Advanced Diagnose, and learn the exact cause of every affliction and whether any cure exists." }
+  description: "Read what ails a creature."
+
+Purify:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: pneumancy
+  domains: [Healing]
+  polarity: positive
+  range: Touch
+  target: object
+  duration: instant
+  skills: [healing, nature]
+  variant_overrides:
+    - description: "Remove sickness and poison from one meal or a gallon of water you touch."
+    - description: "Remove sickness and poison from a day's food and water for rank people."
+    - { range: Close, area: { shape: square, size: 2, anchor: point }, description: "Remove sickness, poison and disease from all food, drink and bandages in a 10-foot square, or from a cask or small pool." }
+    - { range: Close, area: { shape: square, size: 4, anchor: point }, description: "As Standard Purify in a 20-foot square, and from stores of grain or a well." }
+    - { range: Medium, area: { shape: square, size: 8, anchor: point }, duration: "rank days", description: "As Improved Purify in a 40-foot square, and the water or food stays pure for the duration." }
+    - { range: Long, area: { shape: square, size: 16, anchor: point }, duration: "rank days", description: "As Advanced Purify in an 80-foot square, and curses on consumables in the area are lifted." }
+  description: "Cleanse food, drink and dressings of sickness and poison."
+
+Mockery:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Vicious Mockery, Biting Words, Cutting Words, Scathing Tirade, Crushing Insult, Ruinous Mockery]
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  damage_type: emotional
+  skills: [perform_]
+  save:
+    - attribute: wis
+      fail: flustered
+      success: "0"
+  duration: rank turns
+  channel:
+    mode: fire
+    apply_on_cast: true
+    retarget: true
+    description: "Repeat the spell's effects against any valid target within range."
+  variant_overrides:
+    - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
+    - attack_roll: true
+      damage_mod: half
+      prerequisite: Vicious Mockery
+      description: "An attack roll lands the insult and deals emotional damage, and a target failing its save is flustered."
+    - range: Medium
+      target: null
+      area: { shape: square, size: 2, anchor: point }
+      damage_mod: half
+      description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
+    - range: Medium
+      target: null
+      area: { shape: square, size: 4, anchor: point }
+      damage_mod: half
+      save:
+        - attribute: wis
+          fail: flustered
+          success: "halved"
+      description: "Every creature in a 20-foot square within range takes emotional damage, halved on a successful save, and is flustered on a failed one."
+    - range: Long
+      target: null
+      area: { shape: square, size: 6, anchor: point }
+      damage_mod: half
+      save:
+        - attribute: wis
+          fail: shaken
+          success: "halved"
+      description: "Every enemy in a 30-foot square within range takes emotional damage, halved on a successful save, and is shaken on a failed one."
+    - range: Long
+      target: all
+      damage_mod: half
+      save:
+        - attribute: wis
+          fail: frightened
+          success: "halved"
+      description: "Every enemy within range takes emotional damage, halved on a successful save, and is frightened on a failed one."
+  description: "Words that wound."
+
+Ears of the City:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Open Ear, Ears of the City, Eyes of the Street, Whispering Quarter, Heard by All, The City Speaks]
+  school: augury
+  activation_time: full turn
+  range: Self
+  target: self
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "The caster hears a stream of rumors and pieces of conversations from lower-tier creatures within the room they occupy, maximum 30 feet."
+    - description: "The caster sees and hears a stream of past scenes and pieces of conversations from lower-tier creatures within the building they occupy, maximum 100 feet. The caster gains the benefit of a 'gather information' check in a single turn rather than hours using the caster's spell check instead of persuasion."
+    - description: "As Ears of the City across a street or city block, maximum 300 feet."
+    - description: "As Ears of the City across a quarter or district of a town, maximum a quarter mile."
+    - description: "As Ears of the City across a whole town, and learn names and secrets spoken in the last day."
+    - description: "As Ears of the City across a city; ask one question and the city's gossip answers it."
+  description: "Listen to what a place is saying."
+
+# Proposed addition to docs/common/conditions/conditions_effect_names.yaml
+distracted:
+  description: "The target is distracted: it may take only one Main Action on its turn instead of two, and cannot take reactions."
+  mechanics:
+    - kind: flag
+      name: single_main_action
+    - kind: flag
+      name: cannot_react
+```
