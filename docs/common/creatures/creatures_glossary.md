@@ -66,6 +66,12 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Arcane Study Points (AP)**: The budget for Arcane Study, set per Class from Effective Intelligence and Class Level. A version costs 1 AP at Tier 0, doubling each Tier (2, 4, 8, 16, 32). *(configurable)*
 
+**Spontaneous Caster**: A caster who buys spell versions with Spell Points and casts them without preparing (Sorcerer, Bard). A version needs no lower version of its spell. Advanced spells cannot be learned unless the Class says so.
+
+**Spell Points**: The budget a Spontaneous Caster spends on spell versions, set per Class from Class Level. A version costs the same as it does in Arcane Study Points. Points spent always equal the cost of the versions held, so swapping a version for a higher version of the same spell costs the difference; a caster who wants both pays for both. *(configurable)*
+
+**Spell Tier Limit**: The highest Tier of spell version a Class learns: the Creature's Tier, or lower for a Class that declares a limit until a set Class Level (Bard, Arcane Trickster). *(configurable)*
+
 ## Random Encounter Tables and Spawns
 
 **Random Encounter Table**: A named table the DM rolls to populate an upcoming Combat. Reuses Equipment's Loot Roll Row shape — Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice rows with `when` and `as` semantics — but resolves each row to Spawn Refs rather than Item Stacks.

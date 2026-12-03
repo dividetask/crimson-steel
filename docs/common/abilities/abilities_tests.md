@@ -26,6 +26,8 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **Declaring both `tier` (as a list) and `aspects` is a validation error.** The two axes are mutually exclusive.
 
+**An inheriting Ability keeps its own name.** `Unsettling Words` (`inherits_from: Bardic Inspiration`, no `name`) resolves with the name `Unsettling Words` and its parent's `activation_time`.
+
 **Looking up a name that doesn't exist returns null.**
 
 ---

@@ -641,7 +641,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'opens a spell or ability request in its own builder once approved' do
       start_combat_on_my_turn!
       target = api_get('/api/initiative')['targets'].find { |t| t['name'] == other_pc[:name] }
-      opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Vicious Mockery' && !o['disabled'] },
+      opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Biting Words' && !o['disabled'] },
                                  dice: nil, target_id: target['combatant_id'])
       expect(opt['target']).to eq('creature')
       approve_request!(flow)
@@ -703,8 +703,8 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'does not hold up actions for a spell that rolls nothing' do
       start_combat_on_my_turn!
       me_id = api_get('/api/initiative')['me']['combatant_id']
-      _, heal = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Healing Word' && !o['disabled'] }, target_id: me_id)
-      expect(heal.blocking?).to be false
+      _, light = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Light' && !o['disabled'] }, target_id: me_id)
+      expect(light.blocking?).to be false
       expect(api_get('/api/initiative')['busy']).to be false
     end
 

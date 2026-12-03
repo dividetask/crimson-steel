@@ -227,16 +227,18 @@ module Creatures
       filter_by_source(list, source)
     end
 
-    # AP budget and spend for each Class learning spells by Arcane Study:
-    # [{ class_key:, budget:, spent:, missing:, not_allowed: }].
-    def arcane_study
+    # Budget and spend for each Class buying spell versions with points
+    # (Arcane Study, or the Sorcerer's and Bard's Spell Points):
+    # [{ class_key:, mode:, budget:, spent:, missing:, not_allowed:, over_tier:, max_tier: }].
+    def spell_points
       @record[:classes].filter_map do |key, entry|
         sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
-        next unless Creatures::ArcaneStudy.mode?(sel)
-        chk = Creatures::ArcaneStudy.check(sel, entry[:choices]['spellcasting'])
-        { class_key: key.to_s,
-          budget: Creatures::ArcaneStudy.budget(sel, level: entry[:level], int: attribute_value(:int)),
-          spent: chk[:spent], missing: chk[:missing], not_allowed: chk[:not_allowed] }
+        next unless Creatures::SpellPoints.mode?(sel)
+        chk = Creatures::SpellPoints.check(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: tier)
+        { class_key: key.to_s, mode: sel['mode'].to_s,
+          budget: Creatures::SpellPoints.budget(sel, level: entry[:level], int: attribute_value(:int)),
+          spent: chk[:spent], missing: chk[:missing], not_allowed: chk[:not_allowed], over_tier: chk[:over_tier],
+          max_tier: Creatures::SpellPoints.max_tier(sel, level: entry[:level], tier: tier) }
       end
     end
 

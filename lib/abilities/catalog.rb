@@ -74,6 +74,13 @@ module Abilities
       @catalog.key?(name.to_s)
     end
 
+    # Variants on an Ability's axis (its Tier list, else its aspects, else 1);
+    # 0 for an unknown Ability.
+    def variant_count(name)
+      a = ability(name)
+      a ? axis_length(a) : 0
+    end
+
     def stateful_ability(name)
       @stateful[name.to_s]
     end

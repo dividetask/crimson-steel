@@ -46,7 +46,7 @@ module CreatureSheet
       item_descriptions: item_descriptions(accessor),
       abilities:    abilities(accessor),
       spells:       spells(accessor), rituals: rituals(accessor), item_spells: item_spells(accessor),
-      arcane_study: (accessor.arcane_study rescue []),
+      spell_points: (accessor.spell_points rescue []),
       active_effects: active_effects(accessor), usable_spells: [], notes: []
     }
   end

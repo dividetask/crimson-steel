@@ -231,6 +231,8 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 
 ## 10. Notes for implementing branches (no code written; this branch is documentation only)
 
+**Status on `claude/nice-tesla-ln9n7a`:** done — 1 (the catalog loads and resolves a random time; the DM's roll is not built), 3, 7 (Classes declare `advanced: true`), 9 (Tier limit set to level 6 until the author picks 5 or 6).
+
 1. **Random casting times:** Hearsay uses `activation_time: 3d10 minutes`. Port from ride: the validator regex `/\A\d+d\d+\s+(turns?|minutes?)\z/` in `lib/abilities/catalog.rb` (line ~210) and the resolver that rolls the dice and uses the maximum as the length. Without it the catalog fails to load on this branch.
 2. **Spell rename:** `ears_of_the_city` becomes `modest_hearsay` (ride's `lib/data_migrations.rb` line ~99: `rename_known_spells!`). Data here already uses the new id.
 3. **Arcane Study and Combat Trickery:** `arcane_study` is a new talent id in the Wizard progression; `arcane_spellcasting` leaves the Arcane Trickster progression. Update `spec/creatures/archetype_resolution_spec.rb:30` and `spec/creatures/granted_abilities_spec.rb:59-60,112` (they expect `arcane_spellcasting` for the Arcane Trickster). The AT pool is still driven by `extra_spells`; the text now also says "simple" spells, i.e. no `advanced: true`.

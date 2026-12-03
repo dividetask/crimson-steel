@@ -51,6 +51,12 @@ RSpec.describe 'Abilities.lookup' do
     expect(Abilities.lookup('No Such Ability')).to be_nil
   end
 
+  it 'names an inheriting Ability by its own key, not its parent\'s' do
+    words = Abilities.lookup('Unsettling Words')
+    expect(words['name']).to eq('Unsettling Words')
+    expect(words['activation_time']).to eq(Abilities.lookup('Bardic Inspiration')['activation_time'])
+  end
+
   describe 'Variant Overrides' do
     let(:resolver) do
       build_ability_resolver('Base' => {

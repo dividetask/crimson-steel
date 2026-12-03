@@ -45,12 +45,18 @@ Tier Breakpoints:
 # Spellcasting Classes additionally declare a `spell_selection` block
 # that drives the Character Creation Spell Selection step. Fields:
 #   mode    — one of:
-#               points  the Creature spends a point pool on spells; each
-#                       spell costs `cost` points (a formula in `tier`).
+#               points  the Creature spends Spell Points on individual spell
+#                       versions (Sorcerer, Bard). `budget` is a formula in
+#                       `level`. A version costs `costs[tier]` points and
+#                       needs no lower version, so swapping a version for a
+#                       higher one of the same series costs the difference.
+#                       Spells with a casting skill matching `filter`
+#                       qualify, less `excluded_spells`, plus `extra_spells`;
+#                       drafts do not.
 #               count   the Creature picks a fixed NUMBER of spells.
 #               tiered_count  the Creature picks a number of spells of EACH
-#                       Spell Tier (Bard). `tiers` lists the Tiers tracked and
-#                       `by_level` gives the per-Tier counts at each class
+#                       Spell Tier (Bloodrager). `tiers` lists the Tiers tracked
+#                       and `by_level` gives the per-Tier counts at each class
 #                       level (positional with `tiers`); creation uses the
 #                       CREATION_LEVEL row as the per-Tier caps.
 #               domain  the Creature picks a deity, `domains` domains and
@@ -72,13 +78,16 @@ Tier Breakpoints:
 #               auto    every spell matching `filter` is granted
 #                       automatically; the Creature picks nothing and the
 #                       Spell Selection step is skipped.
-#   budget  — formula in `level` giving the point pool (points) or the
+#   budget  — formula giving the point pool (points, arcane_study) or the
 #             number of spells (count). Evaluated at the Creature's level.
-#   cost    — points mode only: formula in `tier` for one spell's cost.
-#             The result is floored to an integer, so a Tier 0 spell
-#             costs 1 (not 1.5).
+#   costs   — points and arcane_study: the cost of one version, by its Tier.
+#   advanced — points and arcane_study: `true` when the Class learns spell
+#             versions marked `advanced: true`. Absent means it cannot.
+#   tier_limit — points and arcane_study: `{ max_tier, below_level }`. The
+#             Class learns versions up to the Creature's Tier, and no higher
+#             than `max_tier` while its class level is below `below_level`.
 #   tiers / by_level — tiered_count mode only: the Spell Tiers tracked and the
-#             number of each known per class level (see the Bard).
+#             number of each known per class level (see the Bloodrager).
 #   filter  — which Catalog spells are selectable. `any` allows every
 #             spell; otherwise the value is a casting-skill key and a
 #             spell qualifies when one of its `skills` starts with it
@@ -155,16 +164,11 @@ Classes:
       - restricted_magic
       - survival
     spell_selection:
-      mode: tiered_count
+      mode: points
+      budget: "level * level / 2 + 4"
+      costs: [1, 2, 4, 8, 16, 32]
       filter: perform
-      tiers: [0, 1, 2]
-      by_level:
-        "1": [4, 2, 0]
-        "2": [5, 3, 0]
-        "3": [6, 4, 0]
-        "4": [6, 5, 0]
-        "5": [6, 6, 0]
-        "6": [6, 6, 2]
+      tier_limit: { max_tier: 1, below_level: 6 }
 
   cleric:
     martial_advancement: unaligned
@@ -307,6 +311,7 @@ Classes:
       extra_spells: [Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
       # No spell is excluded individually. Spells marked `advanced: true`
       # cannot be studied (only Wizards and Sorcerers learn them).
+      tier_limit: { max_tier: 1, below_level: 6 }
 
   poisoner:
     parent_class: rogue
@@ -349,6 +354,7 @@ Classes:
       costs: [1, 2, 4, 8, 16, 32]
       skill: arcana
       schools: [any]
+      advanced: true
     aligned_proficiencies:
       - arcana
       - history
@@ -367,9 +373,11 @@ Classes:
     ability_progression:
       "1": [arcane_spellcasting]
     spell_selection:
-      mode: count
-      budget: "4 * level"
+      mode: points
+      budget: "level * level + 5"
+      costs: [1, 2, 4, 8, 16, 32]
       filter: any
+      advanced: true
     aligned_proficiencies:
       - arcana
       - deception

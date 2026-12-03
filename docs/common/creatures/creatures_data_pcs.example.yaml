@@ -59,21 +59,15 @@ characters:
         bard:
           level: 3
           choices:
+            # Spontaneous caster: 3 * 3 / 2 + 4 = 8 Spell Points, on spells
+            # that use a Perform skill. Tier 0 costs 1, Tier 1 costs 2.
             spellcasting:
-              - repair
-              - lesser_charm
-              - healing_word
-              - standard_charm
-              - detect_magic
-              - trivial_charm
-              - faint_illusion
-              - sift
-              - faint_dimensional_painting
-              - vicious_mockery
               - biting_words
-              - modest_hearsay
-              - lesser_illusion
-              - timely_inspiration
+              - lesser_charm
+              - light
+              - detect_overt_magic
+              - sift
+              - faint_illusion
           skills:
             - perform_dance
             - persuasion
@@ -222,24 +216,20 @@ characters:
           level: 4
           choices:
             # Spontaneous caster: any version may be picked without its lower
-            # versions. 4 x level = 16 versions.
+            # versions. 4 * 4 + 5 = 21 Spell Points; Tier 0 costs 1, Tier 1
+            # costs 2, Tier 2 costs 4.
             spellcasting:
-              - fire_dart
-              - light
-              - message
-              - mage_hand
-              - detect_magic
-              - trivial_charm
-              - faint_illusion
-              - sift
-              - lesser_illusion
-              - lesser_charm
-              - lesser_disguise
-              - hideous_laughter
-              - obscuring_mist
+              - fire_burst
               - standard_charm
-              - web
-              - hold_person
+              - hideous_laughter
+              - giggles
+              - lesser_illusion
+              - lesser_disguise
+              - detect_stationary_magic
+              - message
+              - light
+              - mage_hand
+              - sift
           skills:
             - arcana
             - deception

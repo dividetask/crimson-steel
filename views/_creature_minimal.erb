@@ -321,11 +321,13 @@
         <% if combined_spells.any? %>
           <section class="cs-section cs-spells-min">
             <h3 class="cs-section-h">Spells</h3>
-            <% Array(demo[:arcane_study]).each do |as| %>
-              <div class="cs-spell-line cs-arcane-study<%= ' cs-over' if as[:spent] > as[:budget] %>">
-                <em>Arcane Study</em> <%= as[:spent] %> / <%= as[:budget] %> AP
-                <% unless as[:missing].empty? %> · needs <%= h(as[:missing].join(', ')) %><% end %>
-                <% unless as[:not_allowed].empty? %> · not allowed: <%= h(as[:not_allowed].join(', ')) %><% end %>
+            <% Array(demo[:spell_points]).each do |sp| %>
+              <div class="cs-spell-line cs-arcane-study<%= ' cs-over' if sp[:spent] > sp[:budget] %>">
+                <em><%= sp[:mode] == 'arcane_study' ? 'Arcane Study' : 'Spell Points' %></em>
+                <%= sp[:spent] %> / <%= sp[:budget] %><%= ' AP' if sp[:mode] == 'arcane_study' %>
+                <% unless sp[:missing].empty? %> · needs <%= h(sp[:missing].join(', ')) %><% end %>
+                <% unless sp[:over_tier].empty? %> · above Tier <%= sp[:max_tier] %>: <%= h(sp[:over_tier].join(', ')) %><% end %>
+                <% unless sp[:not_allowed].empty? %> · not allowed: <%= h(sp[:not_allowed].join(', ')) %><% end %>
               </div>
             <% end %>
             <% combined_spells.each do |grp| %>

@@ -185,8 +185,8 @@ module CharacterCreation
         series_picks: Integer(sel['series_picks'] || 8),
         class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
-    when 'arcane_study'
-      arcane_study_blob(sel)
+    when 'arcane_study', 'points'
+      spell_points_blob(sel)
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
         spells: spell_pool(sel['filter']) }
@@ -202,18 +202,14 @@ module CharacterCreation
       else
         { mode: 'tiered_count', tier_caps: caps, spells: spell_pool(sel['filter']) }
       end
-    when 'points'
-      { mode: 'points', budget: eval_budget(sel['budget']),
-        spells: spell_pool(sel['filter'], cost_expr: sel['cost']) }
     else
       # `auto` (and any unknown mode): nothing to pick.
       nil
     end
   end
 
-  # Catalog spells matching `filter`, sorted by Tier then name. When a
-  # `cost_expr` is given (points mode) each entry carries its cost.
-  def spell_pool(filter, cost_expr: nil)
+  # Catalog spells matching `filter`, sorted by Tier then name.
+  def spell_pool(filter)
     pool = []
     Abilities.catalog.catalog.each do |name, entry|
       next unless entry['type'] == 'spell'
@@ -221,11 +217,7 @@ module CharacterCreation
       skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
       next unless spell_matches?(skills, filter)
 
-      tier = base_tier(entry['tier'])
-      item = { key: name, label: name, tier: tier }
-      # Cost is floored to an integer: a Tier 0 spell costs 1, not 1.5.
-      item[:cost] = Creatures::Formula.eval(cost_expr, tier: formula_tier(tier)).floor if cost_expr
-      pool << item
+      pool << { key: name, label: name, tier: base_tier(entry['tier']) }
     end
     pool.sort_by { |s| [s[:tier], s[:label]] }
   end
@@ -240,11 +232,6 @@ module CharacterCreation
   def base_tier(tier)
     return 0 if tier.nil?
     tier.is_a?(Array) ? tier.map(&:to_i).min : tier.to_i
-  end
-
-  # Tier 0 is treated as 0.5 in all formulas (project convention).
-  def formula_tier(tier)
-    tier.zero? ? 0.5 : tier
   end
 
   def eval_budget(expr)
@@ -302,7 +289,7 @@ module CharacterCreation
   #   'class'      — class key.
   #   'attributes' — { attr_key => integer } base scores.
   #   'skills'     — [concrete skill key, …] trained Skills.
-  #   'spells'     — [catalog spell name, …] for count/points casters.
+  #   'spells'     — [spell or spell version name, …] for casters who pick.
   #   'deity' / 'domain' — for the Cleric's domain mode.
   def create!(params)
     name = params['name'].to_s.strip
@@ -381,18 +368,20 @@ module CharacterCreation
     end
   end
 
-  # The Arcane Study picker: AP by Effective Intelligence (the client knows
-  # the Intelligence), and every studyable version up to the creation Tier.
-  # nil when the Class has no AP at creation (Arcane Tricksters start at 3).
-  def arcane_study_blob(sel)
-    by_int = (0..40).to_h { |i| [i, Creatures::ArcaneStudy.budget(sel, level: CREATION_LEVEL, int: i)] }
+  # The picker for a Class that buys spell versions with points: every
+  # version it can buy at creation, with its cost. Arcane Study budgets come
+  # by Effective Intelligence (the client knows the Intelligence). nil when
+  # the Class has no points at creation (Arcane Tricksters start at 3).
+  def spell_points_blob(sel)
+    points = Creatures::SpellPoints
+    by_int = (0..40).to_h { |i| [i, points.budget(sel, level: CREATION_LEVEL, int: i)] }
     return nil if by_int.values.all?(&:zero?)
-    series = Creatures::ArcaneStudy.allowed_series(sel).sort.filter_map do |name|
-      vs = Creatures::ArcaneStudy.versions(name).select { |v| v[:tier] <= creation_tier }
+    series = points.allowed_series(sel).sort.filter_map do |name|
+      vs = points.buyable_versions(sel, name, level: CREATION_LEVEL, tier: creation_tier)
       next if vs.empty?
-      { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: Creatures::ArcaneStudy.cost(sel, v[:tier]) } } }
+      { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]) } } }
     end
-    { mode: 'arcane_study', budget_by_int: by_int, series: series }
+    { mode: sel['mode'], budget_by_int: by_int, series: series }
   end
 
   # ---- helpers --------------------------------------------------------

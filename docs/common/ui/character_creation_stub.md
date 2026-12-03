@@ -51,13 +51,17 @@ is disabled until the current step is valid.
    (see *Spell Selection* in `creatures_advancement.yaml`):
    - **count** — pick up to `budget` spells from the (skill-filtered)
      catalog, grouped by Tier.
-   - **points** — spend a `budget` point pool; each spell costs `cost`
-     (a formula in `tier`, floored — a Tier 0 spell costs 1).
-     Unaffordable spells disable.
-   - **domain** (Cleric) — pick a deity, then choose `CLERIC_DOMAIN_PICKS`
-     (3) domains instead of individual spells. Any domain may be chosen
-     except the deity's anathema; every chosen domain grants its spells,
-     and a favored domain additionally grants its Channel Divinity ability.
+   - **tiered_count** — pick up to the creation-level number of spells
+     of each Tier.
+   - **points** (Sorcerer, Bard) — spend Spell Points on individual spell
+     versions, one row per spell series with a box per version the Class
+     can buy at creation. Each version is bought on its own.
+   - **arcane_study** (Wizard) — the same rows, spending Arcane Study
+     points; ticking a version ticks every lower version of its series,
+     and unticking it unticks every higher one.
+   - **domain** (Cleric) — pick a deity, the Class's number of domains
+     (any but the deity's anathema), then its number of spell series from
+     the candidates. A favored domain also grants its ability.
    Classes with `mode: auto` (Druid) or no block (non-casters) skip this
    step entirely.
 6. **Confirmation.** A character-name field (required) and an optional

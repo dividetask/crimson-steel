@@ -302,7 +302,27 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 
+**Each named aspect of a spell is its own version.** `Elemental Dart` offers `Acid Dart`, `Electricity Dart` and `Cold Dart`, each Tier 0 and none needing another: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
+
+**Advanced spells need a Class that learns them.** `Hold Person` is advanced: an Arcane Trickster's pick of it is reported as not allowed, and a Wizard may study it.
+
+**The Spell Tier Limit holds an Arcane Trickster to Tier 1 before level 6.** An Arcane Trickster 5 (Tier 2) holding `Standard Charm` has it reported as above Tier 1; at level 6 it is not.
+
 **Elven Study grants one listed spell.** A high elf with `race_choices: {elven_study: Fire Dart}` has `Fire Dart` among its race Granted Abilities; a pick outside the ability's `spell_choice` list grants nothing.
+
+### Spell Points
+
+**A Sorcerer has `level² + 5` Spell Points, a Bard `floor(level² / 2) + 4`.** Levels 1 to 6 give a Sorcerer 6, 9, 14, 21, 30, 41 and a Bard 4, 6, 8, 12, 16, 22.
+
+**A version costs the same as in Arcane Study and needs no lower version.** A Sorcerer 4 holding `[Fire Burst, Standard Charm, Hideous Laughter, Giggles, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift]` has spent `4 + 4 + 2 + 1 + 2 + 2 + 2 + 1 + 1 + 1 + 1 = 21` of 21 points with nothing missing.
+
+**Swapping a version for a higher one costs the difference.** A Bard holding `[Vicious Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Vicious Mockery` and `Biting Words` costs `1 + 2 = 3`.
+
+**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Nature only) is reported as not allowed for a Bard.
+
+**The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Cutting Words` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
+
+**A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Hold Person` has spent 4 points with nothing reported.
 
 ### Set Class Choices
 

@@ -8,7 +8,8 @@
 //
 // Steps: Attributes → Race → Class → Skills → [Spells] → Confirm.
 // The Spells step is present only when the chosen Class declares a
-// spell-selection rule (count / points / domain).
+// spell-selection rule the player picks under (see spell_selection in
+// creatures_advancement.yaml).
 
 const STEP_LABELS = {
   attributes: 'Attributes',
@@ -48,8 +49,9 @@ function slug(text) {
     .replace(/^_+|_+$/g, '');
 }
 
-function fmtNum(n) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+// Modes that buy individual spell versions from a point pool.
+function isPointMode(sel) {
+  return sel.mode === 'points' || sel.mode === 'arcane_study';
 }
 
 class CharacterCreator {
@@ -170,25 +172,17 @@ class CharacterCreator {
     return Object.keys(this.state.spells).filter((k) => this.state.spells[k]);
   }
 
-  spellSpent() {
-    const cls = this.currentClass();
-    const pool = cls.spell_selection.spells || [];
-    return this.checkedSpells().reduce((sum, key) => {
-      const sp = pool.find((p) => p.key === key);
-      return sum + (sp ? sp.cost : 0);
-    }, 0);
-  }
-
   effectiveInt() {
     return this.state.attrs.int + this.raceAdj('int') + (this.blob.inherent_bonus || 0);
   }
 
-  // Arcane Study: AP for the current Intelligence, and AP spent on picks.
-  studyBudget(sel) {
+  // Point modes (points, arcane_study): the pool for the current
+  // Intelligence (only Arcane Study reads it), and the points spent on picks.
+  pointsBudget(sel) {
     return sel.budget_by_int[Math.max(0, Math.min(40, this.effectiveInt()))] || 0;
   }
 
-  studySpent(sel) {
+  pointsSpent(sel) {
     const picked = this.checkedSpells();
     return sel.series.reduce((sum, s) => sum + s.versions.filter((v) => picked.includes(v.name))
       .reduce((a, v) => a + v.cost, 0), 0);
@@ -230,8 +224,7 @@ class CharacterCreator {
       return !!this.state.deity && this.state.domains.length === this.requiredDomainCount(sel) &&
         this.checkedSpells().length === this.requiredSeriesCount(sel);
     }
-    if (sel.mode === 'points') return this.spellSpent() <= sel.budget;
-    if (sel.mode === 'arcane_study') return this.studySpent(sel) <= this.studyBudget(sel);
+    if (isPointMode(sel)) return this.pointsSpent(sel) <= this.pointsBudget(sel);
     if (sel.mode === 'tiered_count') {
       const counts = this.countByTier();
       return Object.keys(sel.tier_caps).every((t) => (counts[t] || 0) <= sel.tier_caps[t]);
@@ -509,7 +502,7 @@ class CharacterCreator {
       if (sel) {
         let label;
         if (sel.mode === 'domain') label = 'Spells: deity & domains';
-        else if (sel.mode === 'points') label = 'Spells: ' + sel.budget + ' points';
+        else if (sel.mode === 'points') label = 'Spells: ' + this.pointsBudget(sel) + ' Spell Points';
         else if (sel.mode === 'arcane_study') label = 'Spells: Arcane Study points';
         else if (sel.mode === 'tiered_count') label = 'Spells: ' + this.tierCapList(sel).join(' / ') + ' by tier';
         else label = 'Spells: ' + sel.budget + ' known';
@@ -608,13 +601,15 @@ class CharacterCreator {
   buildSpells() {
     const sel = this.currentClass().spell_selection;
     if (sel.mode === 'domain') return this.buildDomain(sel);
-    if (sel.mode === 'arcane_study') return this.buildArcaneStudy(sel);
+    if (isPointMode(sel)) return this.buildPointPicker(sel);
     return this.buildSpellPicker(sel);
   }
 
-  // One row per series; ticking a version ticks every lower one, unticking
-  // it unticks every higher one (a version needs all lower versions).
-  buildArcaneStudy(sel) {
+  // One row per series. Arcane Study needs all lower versions: ticking a
+  // version ticks every lower-Tier one, unticking it unticks every
+  // higher-Tier one. Spell Points buy each version on its own.
+  buildPointPicker(sel) {
+    const study = sel.mode === 'arcane_study';
     const wrap = el('div', { class: 'cc-section cc-spells' });
     const counter = el('div', { class: 'cc-counter' });
     const list = el('div', { class: 'cc-spell-list' });
@@ -622,25 +617,29 @@ class CharacterCreator {
     wrap.appendChild(list);
 
     const refresh = () => {
-      const spent = this.studySpent(sel);
-      const budget = this.studyBudget(sel);
+      const spent = this.pointsSpent(sel);
+      const budget = this.pointsBudget(sel);
+      const unit = study ? ' AP' : '';
       counter.innerHTML = '';
-      counter.appendChild(el('span', { class: 'cc-counter-label', text: 'Arcane Study' }));
-      counter.appendChild(el('span', { class: 'cc-counter-value' + (spent > budget ? ' cc-over' : ''), text: spent + ' / ' + budget + ' AP' }));
+      counter.appendChild(el('span', { class: 'cc-counter-label', text: study ? 'Arcane Study' : 'Spell Points' }));
+      counter.appendChild(el('span', { class: 'cc-counter-value' + (spent > budget ? ' cc-over' : ''), text: spent + ' / ' + budget + unit }));
       list.innerHTML = '';
       sel.series.forEach((s) => {
         const row = el('div', { class: 'cc-spell-row' });
-        s.versions.forEach((v, i) => {
+        s.versions.forEach((v) => {
           const box = el('input', { type: 'checkbox', class: 'cc-spell-box', checked: !!this.state.spells[v.name] });
           box.addEventListener('change', () => {
-            s.versions.forEach((w, j) => {
-              if (box.checked && j <= i) this.state.spells[w.name] = true;
-              if (!box.checked && j >= i) this.state.spells[w.name] = false;
-            });
+            this.state.spells[v.name] = box.checked;
+            if (study) {
+              s.versions.forEach((w) => {
+                if (box.checked && w.tier < v.tier) this.state.spells[w.name] = true;
+                if (!box.checked && w.tier > v.tier) this.state.spells[w.name] = false;
+              });
+            }
             refresh();
           });
           row.appendChild(el('label', { class: 'cc-spell-name' }, box,
-            document.createTextNode(' ' + v.name + ' (T' + v.tier + ', ' + v.cost + ' AP)')));
+            document.createTextNode(' ' + v.name + ' (T' + v.tier + ', ' + v.cost + (study ? ' AP)' : ')'))));
         });
         list.appendChild(row);
       });
@@ -756,8 +755,7 @@ class CharacterCreator {
         });
         const row = el('label', { class: 'cc-spell-row' },
           box,
-          el('span', { class: 'cc-spell-name', text: sp.label }),
-          sel.mode === 'points' ? el('span', { class: 'cc-spell-cost', text: fmtNum(sp.cost) + ' pt' }) : null);
+          el('span', { class: 'cc-spell-name', text: sp.label }));
         boxes.push(box);
         grid.appendChild(row);
       });
@@ -790,18 +788,11 @@ class CharacterCreator {
       this.refreshNav();
       return;
     }
-    counter.appendChild(el('span', { class: 'cc-counter-label', text: sel.mode === 'points' ? 'Points spent' : 'Spells known' }));
-    if (sel.mode === 'points') {
-      const spent = this.spellSpent();
-      const remaining = sel.budget - spent;
-      counter.appendChild(el('span', { class: 'cc-counter-value' + (spent > sel.budget ? ' cc-over' : ''), text: fmtNum(spent) + ' / ' + sel.budget }));
-      boxes.forEach((b) => { b.disabled = !b.checked && b._spell.cost > remaining; });
-    } else {
-      const picked = this.checkedSpells().length;
-      counter.appendChild(el('span', { class: 'cc-counter-value' + (picked > sel.budget ? ' cc-over' : ''), text: picked + ' / ' + sel.budget }));
-      const full = picked >= sel.budget;
-      boxes.forEach((b) => { b.disabled = full && !b.checked; });
-    }
+    counter.appendChild(el('span', { class: 'cc-counter-label', text: 'Spells known' }));
+    const picked = this.checkedSpells().length;
+    counter.appendChild(el('span', { class: 'cc-counter-value' + (picked > sel.budget ? ' cc-over' : ''), text: picked + ' / ' + sel.budget }));
+    const full = picked >= sel.budget;
+    boxes.forEach((b) => { b.disabled = full && !b.checked; });
     this.refreshNav();
   }
 

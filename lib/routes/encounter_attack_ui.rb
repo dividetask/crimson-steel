@@ -654,7 +654,7 @@ helpers do
     acc = Creatures.lookup(combatant[:creature_id]) rescue nil
     return nil unless acc
     known = (acc.granted_abilities rescue []).map { |g| g[:name].to_s }
-    best = Creatures::ArcaneStudy.versions('Healing Word').select { |v| known.include?(v[:name]) }.last or return nil
+    best = Creatures::SpellPoints.versions('Healing Word').select { |v| known.include?(v[:name]) }.last or return nil
     l = Abilities.lookup('Healing Word', axis_index: best[:axis]) || {}
     eh = l['effect_hash'] || {}
     { spell_name: best[:name], tier: best[:tier], per_success: eh['prevented_per_success'].to_i,

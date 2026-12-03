@@ -36,7 +36,9 @@ module Abilities
           parent = resolve(raw['inherits_from'], axis_index: 0, bindings: bindings, _stack: _stack + [key])
           child = deep_dup(raw)
           child.delete('inherits_from')
-          parent.merge(child)
+          # The parent's resolved name is its own: a child that declares none
+          # is named by its key.
+          parent.merge(child).tap { |merged| merged.delete('name') unless child.key?('name') }
         else
           deep_dup(raw)
         end

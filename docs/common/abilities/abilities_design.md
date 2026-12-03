@@ -36,6 +36,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
 | `reservoir` | Reservoir Block | no | Presence gives the Ability a Reservoir. Required when `channel.mode` is `reservoir`. |
 | `prerequisite` | string | no | Catalog Ability name of a lower-tier this spell is based upon. This prerequisite spell will sometimes be required to learn before this one can be learned. |
+| `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. |
 | `inherits_from` | string | no | Catalog Ability name of a parent Ability whose fields seed this entry's defaults. The Abilities module resolves a child by starting with the parent's resolved Ability, then shallow-overriding with the child's declared fields. Used for talent families. |
 | `mana_cost` | integer | `0` | Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
 | `required_condition` | string | no | Names a Condition the user must currently hold for this Ability to be available. Combat surfaces the Ability only when the Creature has the named Condition active. Example: `rage` for talents that only function while raging. |
@@ -222,7 +223,7 @@ One of:
 Input: ability name (display string), optional `axis_index` (default 0).
 
 Returns the resolved Variant at `axis_index`:
-- Inheritance resolved (if the Ability declares `inherits_from`, the parent's resolved Ability is the base and the child's declared fields shallow-override it). The parent itself is resolved first, recursively. Circular inheritance is a configuration error.
+- Inheritance resolved (if the Ability declares `inherits_from`, the parent's resolved Ability is the base and the child's declared fields shallow-override it). The parent itself is resolved first, recursively. The parent's name is not inherited: a child that declares no `name` is named by its own key. Circular inheritance is a configuration error.
 - Variant Overrides applied.
 - Effect Hash resolved against the merged Ability.
 - Variant name constructed.
