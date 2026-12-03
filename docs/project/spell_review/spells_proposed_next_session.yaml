@@ -224,26 +224,6 @@ Sigil:
   skills: [arcana]
   description: "Place a harmless mark on a surface you touch, visible only to you and creatures you choose."
 
-Slick:
-  type: spell
-  tier: 0
-  school: transmutation
-  range: Close
-  area: { shape: square, size: 1, anchor: point }
-  duration: rank turns
-  skills: [arcana, perform_]
-  description: "A 5-foot square within range becomes slippery. Creatures in it take a -2 Circumstance penalty to combat checks."
-
-Wisp:
-  type: spell
-  tier: 0
-  school: transmutation
-  range: Close
-  area: { shape: square, size: 1, anchor: point }
-  duration: rank turns
-  skills: [arcana]
-  description: "A 5-foot puff of mist within range lightly obscures the square."
-
 Surface Thoughts:
   type: spell
   tier: [0, 1, 2, 3]

@@ -27,6 +27,7 @@ Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arc
 - **Rules are explained once:** a term and its rules are defined in one place; ability and spell text does not repeat them.
 - **Cottonballs:** final list in §7.
 - **Stumpy's spell book:** "Adept Healing Manual" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
+- **Slick and Wisp:** approved and in the catalog. Slick is Grease at Tier 0 lasting 1 turn. Wisp gives line of sight into or through its square minor concealment (reroll criticals); major concealment rerolls every success.
 - **Mockery:** approved, Tier 0–2 (Vicious Mockery, Biting Words, Cutting Words). Not a concentration spell: it attacks once per cast. **Hearsay replaces Ears of the City** and is in the catalog.
 - **This round:** no unnecessary comments in YAML. Mage Hand fine work uses half your ranks in the skill; its combat maneuvers (bull rush, steal) use your casting skill check. Resisting a shove is an Athletics check. Resistance targets and durations follow Grace, Tier 5 permanent for one creature. Doom (ride's Tier 0–5 Morale series, the opposite of Bless) moves to the not-approved file. Hideous Laughter Tier 0–2 approved, Tier 2 renamed Uproar. Silent Portal series renamed **Muffle** and approved at Tier 0–4. **Diagnose** approved at Tier 0–2. `distracted` approved.
 
@@ -78,6 +79,45 @@ Other save-bonus spells to check against this rule: Cleanse Tier 0 (+1 to saves 
 ## 5. Arcane Study and Combat Trickery (approved)
 
 ```yaml
+Slick:
+  type: spell
+  tier: 0
+  aspects: [object, area]
+  school: transmutation
+  range: Close
+  target: ["1", null]
+  area:
+    - null
+    - shape: square
+      size: 2
+      texture: grease.png
+      on_enter:
+        - attribute: dex
+          fail: prone
+          success: "0"
+      on_end_of_turn:
+        - attribute: dex
+          fail: prone
+          success: "0"
+  save:
+    - attribute: dex
+      fail: prone
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  items: [oil]
+  description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
+
+Wisp:
+  type: spell
+  tier: 0
+  school: transmutation
+  range: Close
+  area: { shape: square, size: 1, anchor: point }
+  duration: rank turns
+  skills: [arcana]
+  description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers minor concealment."
+
 Combat Trickery:
   type: talent
   description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
@@ -213,10 +253,9 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 | # | Item | Who |
 |---|---|---|
 | 1 | Approve Search (§13), then add it and give Caelian's spell book Search 2–3 and his class list Search 0–1 | You |
-| 2 | Review Grease and Obscuring Mist Tier 0 (Slick and Wisp, Appendix C) | You |
-| 3 | Review the extra bard spells and Tier 0 spells (Appendix C) | You |
-| 4 | Approve the Bull Rush and Steal text (§13) | You |
-| 5 | Merge this branch | You |
+| 2 | Review the extra bard spells and Tier 0 spells (Appendix C) | You |
+| 3 | Approve the Bull Rush and Steal text (§13) | You |
+| 4 | Merge this branch | You |
 
 ---
 
@@ -886,6 +925,22 @@ Effect Names:
       - kind: display
         text: "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
 
+  minor_concealment:
+    description: "Sight to the target is partly blocked: critical successes on attacks and sight-based checks against it, or made through it, are rerolled."
+    ladder: { more_severe: major_concealment }
+    mechanics:
+      - kind: reroll
+        scope: criticals
+        applies_to: [attacks_against, sight_checks_against]
+
+  major_concealment:
+    description: "Sight to the target is mostly blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
+    ladder: { less_severe: minor_concealment }
+    mechanics:
+      - kind: reroll
+        scope: successes_and_criticals
+        applies_to: [attacks_against, sight_checks_against]
+
   blurred:
     description: "The creature's form is blurred; Aces rolled on attacks against it are rerolled, blunting decisive blows."
     mechanics:
@@ -1211,26 +1266,6 @@ Sigil:
   duration: rank hours
   skills: [arcana]
   description: "Place a harmless mark on a surface you touch, visible only to you and creatures you choose."
-
-Slick:
-  type: spell
-  tier: 0
-  school: transmutation
-  range: Close
-  area: { shape: square, size: 1, anchor: point }
-  duration: rank turns
-  skills: [arcana, perform_]
-  description: "A 5-foot square within range becomes slippery. Creatures in it take a -2 Circumstance penalty to combat checks."
-
-Wisp:
-  type: spell
-  tier: 0
-  school: transmutation
-  range: Close
-  area: { shape: square, size: 1, anchor: point }
-  duration: rank turns
-  skills: [arcana]
-  description: "A 5-foot puff of mist within range lightly obscures the square."
 
 Surface Thoughts:
   type: spell

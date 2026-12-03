@@ -770,6 +770,45 @@ Sift:
     description: "Continue sifting the area."
   description: "Instantly search a 10-foot cubic area."
 
+Slick:
+  type: spell
+  tier: 0
+  aspects: [object, area]
+  school: transmutation
+  range: Close
+  target: ["1", null]
+  area:
+    - null
+    - shape: square
+      size: 2
+      texture: grease.png
+      on_enter:
+        - attribute: dex
+          fail: prone
+          success: "0"
+      on_end_of_turn:
+        - attribute: dex
+          fail: prone
+          success: "0"
+  save:
+    - attribute: dex
+      fail: prone
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  items: [oil]
+  description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
+
+Wisp:
+  type: spell
+  tier: 0
+  school: transmutation
+  range: Close
+  area: { shape: square, size: 1, anchor: point }
+  duration: rank turns
+  skills: [arcana]
+  description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers minor concealment."
+
 Grease:
   type: spell
   tier: 1
