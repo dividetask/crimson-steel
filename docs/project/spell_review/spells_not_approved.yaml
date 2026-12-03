@@ -232,7 +232,7 @@ Detect Magic:
 
 Bless:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
@@ -250,7 +250,7 @@ Bless:
 
 Hex:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -270,7 +270,7 @@ Hex:
 
 Frenzy:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -291,7 +291,7 @@ Frenzy:
 
 Battle Cry:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -311,7 +311,7 @@ Battle Cry:
 
 Fear:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -330,7 +330,7 @@ Fear:
 
 Doom:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -349,7 +349,7 @@ Doom:
 
 Death Knell:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
@@ -369,7 +369,7 @@ Death Knell:
 
 Covet:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -388,7 +388,7 @@ Covet:
 
 Golden Touch:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: transmutation
@@ -407,7 +407,7 @@ Golden Touch:
 
 Beguiling Gift:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
@@ -427,7 +427,7 @@ Beguiling Gift:
 
 Dread Drums:
   type: spell
-  status: draft   # not yet approved
+  status: draft
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
   school: enchantment

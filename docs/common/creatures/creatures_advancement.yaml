@@ -304,7 +304,7 @@ Classes:
       schools: [enchantment]
       subschools: [illusion]
       # Roguish spells outside those schools.
-      extra_spells: [Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
+      extra_spells: [Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
       # No spell is excluded individually. Spells marked `advanced: true`
       # cannot be studied (only Wizards and Sorcerers learn them).
 

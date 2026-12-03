@@ -295,11 +295,11 @@ Elven Study:
 
 Combat Trickery:
   type: talent
-  description: "Your Arcane Study also covers roguish spells outside enchantment and illusion: Message, Silent Portal, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space and Grace."
+  description: "Your Arcane Study also covers roguish spells outside enchantment and illusion: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space and Grace."
 
 Mage Hand Legerdemain:
   type: talent
-  description: "When you cast any Mage Hand spell the hand can be invisible. You can manipulate objects with the hand using your own skill ranks and Dexterity instead of the spell's Dexterity, with a -1 Circumstance penalty. Use it to stow or retrieve an item from a container worn or carried by another creature (Sleight of Hand against the creature's Perception), or to use thieves' tools to pick locks and disarm traps at range."
+  description: "When you cast any Mage Hand spell the hand can be invisible and your hand can enter unwilling creature's square regardless of spell tier. The hand can use your Dexterity score and your skill ranks instead of the spell's but with a -1 Circumstance penalty."
 
 Thieves Cant:
   type: talent

@@ -201,34 +201,24 @@ Light:
 Resistance:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix:
-    - Trivial
-    - Lesser
-    - Simple
-    - Improved
-    - Advanced
-    - Superior
+  prefix: [Trivial, Lesser, Simple, Improved, Advanced, Superior]
   school: pneumancy
-  range: Close
+  range: Touch
   target: "1"
-  duration: 1 minute
+  duration: rank minutes
   skills: [perform_, arcana, healing, nature]
-  # Save bonuses follow the attribute guideline: Tier * 2, Tier 0 counting as 0.5.
   effect_hash:
     bonus: "tier * 2"
   modifiers:
-    - target: save
-      type: Guidance
-      descriptors: [all]
-      add: "tier * 2"
+    - { target: save, type: Guidance, descriptors: [all], add: "tier * 2" }
   variant_overrides:
-    - null
-    - { duration: rank minutes }
-    - { duration: rank*10 minutes }
-    - { duration: rank hours }
-    - { duration: 1 day }
-    - { duration: rank days }
-  description: "Grants the target a +{bonus} Guidance bonus to all saving throws for the duration."
+    - { description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
+    - { description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Close, target: "2", description: "Up to 2 creatures within range gain a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Close, target: "4", duration: rank hours, description: "Up to 4 creatures within range gain a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Close, target: all, duration: rank hours, description: "Every ally within range gains a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Close, target: all, duration: 24 hours, description: "Every ally within range gains a +{bonus} Guidance bonus to all saving throws. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to all saving throws."
 
 Magic Vestments:
   type: spell
@@ -484,31 +474,56 @@ Message:
     - { range: Long, effect_range: 1 mile, description: "As Battle Mind, but the bonus is +5 and each also gains a +1 minor Luck bonus to combat checks. You automatically succeed on saves against spells your allies cast." }
   description: "Link the minds of your allies."
 
-Silent Portal:
-  # Drafted for review (Arcane Trickster Arcane Study).
+Muffle:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Silent Company, Soundless Hall]
+  tier: [0, 1, 2, 3, 4]
+  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Stifling Silence]
   school: resonance
   range: Close
-  duration: "rank turns"
+  target: object
+  duration: rank turns
+  skills: [arcana]
   variant_overrides:
-    - { target: object, description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame." }
-    - { target: "1", duration: "rank minutes", description: "The touched creature's movement makes no sound, and it gains a +1 Circumstance bonus to Stealth checks to move quietly." }
-    - { target: null, area: { shape: square, size: 4 }, duration: "rank minutes", description: "Doors, windows, locks and the floor in a 20-foot square make no sound when opened, picked or walked on. Creatures inside gain a +2 Circumstance bonus to Stealth checks to move quietly." }
-    - { range: Medium, target: null, area: { shape: square, size: 8 }, duration: "rank minutes", description: "No sound made inside a 40-foot cube can be heard outside it. Sound from outside is heard normally." }
-    - { range: Medium, target: rank, duration: "rank minutes", description: "Up to rank creatures make no sound moving, and their gear makes none either. Each gains a +4 Circumstance bonus to Stealth checks to move quietly." }
-    - { range: Long, target: null, area: { shape: square, size: 16 }, duration: "rank hours", description: "Inside an 80-foot cube, sound is heard only by the creatures you choose. Nothing inside can be heard from outside." }
-  description: "Keep a break-in quiet: silent doors, then silent steps, rooms and companies."
+    - description: "Target door or window makes no sound when opened or closed. This does not prevent other sounds such as objects falling from the door frame."
+    - target: "1"
+      duration: rank minutes
+      modifiers:
+        - { target: stealth, type: Guidance, descriptors: [moving_quietly], add: 2 }
+      description: "The touched creature's movement makes no sound, and it gains a +2 Guidance bonus to Stealth checks to move quietly."
+    - range: Self
+      target: self
+      area:
+        shape: circle
+        size: 2
+        anchor: caster
+      duration: "rank*10 minutes"
+      description: "Creates a 10-foot-radius bubble around you, moving with you, in which sound cannot escape but can still be heard inside. You can talk and cast spells inside without alerting creatures outside, and doors, locks and floors inside make no sound outside."
+    - range: Medium
+      target: null
+      area:
+        shape: square
+        size: 8
+        anchor: point
+      duration: rank hours
+      description: "Creates a stationary 40-foot cube bubble within range in which sound cannot escape but can still be heard inside. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
+    - range: Medium
+      target: null
+      area:
+        shape: square
+        size: 12
+        anchor: point
+      duration: rank hours
+      description: "As Muffled Room in a 60-foot cube, and enemies inside the bubble cannot speak or cast spells with verbal components."
+  description: "Keep a break-in quiet: silent doors and steps, then bubbles of silence."
 
 Hideous Laughter:
-  # Drafted for review (Arcane Trickster Arcane Study); Tier 1 is the original spell.
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Giggles, Hideous Laughter, Uncontrollable Laughter, Hysterical Laughter, Mass Hysteria, Endless Laughter]
+  tier: [0, 1, 2]
+  name: [Giggles, Hideous Laughter, Uproar]
   school: enchantment
   range: Medium
   target: "1"
+  properties: [language_dependent]
   save:
     - attribute: wis
       fail: laughing_fit
@@ -516,14 +531,24 @@ Hideous Laughter:
   target_escape_save:
     action: full turn
     attribute: wis
-  duration: "rank turns"
+  duration: rank turns
+  skills: [arcana, perform_]
   variant_overrides:
-    - { range: Close, save: [{ attribute: wis, fail: "0", success: "0" }], target_escape_save: null, duration: "1 turn", description: "Target creature makes a Wisdom save or is overcome by giggles: it cannot take reactions until the start of its next turn." }
-    - { description: "Target creature falls prone in gales of laughter on a failed Wisdom save and is unable to act on their next turn." }
-    - { target: rank, description: "Up to rank creatures within range each make a Wisdom save or fall prone in gales of laughter, unable to act on their next turn." }
-    - { target: rank, description: "Up to rank creatures within range each make a Wisdom save or fall prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn, ending the effect on a success." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every enemy in a 20-foot radius makes a Wisdom save or falls prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn, ending the effect on a success." }
-    - { range: Long, target: all, description: "Every enemy within range makes a Wisdom save or falls prone laughing, unable to act, for the duration. Each repeats the save at the end of its turn; a fumbled save leaves it laughing until the spell is dispelled." }
+    - range: Close
+      duration: "1 turn"
+      save:
+        - attribute: wis
+          fail: distracted
+          success: "0"
+      target_escape_save: null
+      description: "One creature within range makes a save or is distracted."
+    - description: "One creature within range makes a save or falls prone in a laughing fit and cannot act. At the start of each of its turns it may spend a full round action to save again and end it."
+    - target: null
+      area:
+        shape: square
+        size: 2
+        anchor: point
+      description: "Every creature in a 10-foot square within range makes a save or falls prone in a laughing fit."
   description: "Laughter that leaves its targets helpless."
 
 Illusion of Calm:
@@ -578,9 +603,6 @@ Entangle:
   description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect."
 
 Mage Hand:
-  # Approved. Strength is the weight limit: 10 lb per point. Dexterity stays
-  # below a rogue's of the same Tier so Mage Hand Legerdemain (talents.yaml)
-  # remains potent.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
@@ -597,22 +619,18 @@ Mage Hand:
     hand_dexterity: [1, 3, 6, 10, 15, 20]
     hand_speed: [5, 10, 15, 20, 30, 40]
   variant_overrides:
-    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range. It can be directed with a Main Action."
+    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range. It cannot enter another creature's square. It can be directed with a Main Action."
     - range: Medium
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work: open an unlocked container, pour a vial, turn a key. It can be directed with a Main Action."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and can do fine work: open an unlocked container and attempt skill checks using half your ranks in that skill. It cannot enter another creature's square. It can be directed with a Main Action."
     - range: Medium
-      save:
-        - attribute: str
-          fail: "0"
-          success: "0"
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and does fine work. It can be directed with a Main Action, which can also shove a creature 5 feet or knock an item from its grip; the creature makes a save to resist."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and can do fine work. It cannot enter another creature's square. It can be directed with a Main Action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
     - range: Long
       target: "1"
       save:
         - attribute: str
           fail: "0"
           success: "0"
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or a creature that fails a save, within range. It does fine work and shoves as Telekinetic Hand. You direct it as a free action."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or one creature that fails a save, within range, and can do fine work. You direct it as a free action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
     - range: Long
       target: rank
       advanced: true
@@ -1009,20 +1027,6 @@ Blur:
   description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
 
 # --- Death domain ---
-
-Doom:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Medium
-  area:
-    shape: circle
-    size: 6
-  duration: rank turns
-  skills: [perform_]
-  effects:
-    - shaken
-  description: "A pall of doom settles over a 30-foot-radius circle within range. Every creature in the area is afflicted with the shaken effect — a -1 Morale penalty on all checks — for the duration (1 round per rank)."
 
 Murderous Command:
   type: spell
@@ -1623,3 +1627,19 @@ Clatter:
     - { range: Long, duration: "rank hours", description: "As Commotion, and the noises follow you as you choose. Creatures that go to them take a -4 Circumstance penalty to Perception checks to notice you." }
   description: "A noise that pulls attention where you want it."
 
+Diagnose:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: augury
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  skills: [healing]
+  effect_hash:
+    bonus: "tier * 2"
+  variant_overrides:
+    - description: "Identify any non-magical conditions affecting the touched creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus."
+    - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
+    - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a knowledge check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
+  description: "Read the conditions affecting a creature."
