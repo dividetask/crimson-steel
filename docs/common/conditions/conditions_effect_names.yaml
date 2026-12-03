@@ -392,17 +392,17 @@ Effect Names:
       - kind: display
         text: "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
 
-  minor_concealment:
+  partial_concealment:
     description: "Sight to the target is partly blocked: critical successes on attacks and sight-based checks against it, or made through it, are rerolled."
-    ladder: { more_severe: major_concealment }
+    ladder: { more_severe: full_concealment }
     mechanics:
       - kind: reroll
         scope: criticals
         applies_to: [attacks_against, sight_checks_against]
 
-  major_concealment:
+  full_concealment:
     description: "Sight to the target is mostly blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
-    ladder: { less_severe: minor_concealment }
+    ladder: { less_severe: partial_concealment }
     mechanics:
       - kind: reroll
         scope: successes_and_criticals

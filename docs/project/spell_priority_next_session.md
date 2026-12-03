@@ -27,7 +27,7 @@ Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arc
 - **Rules are explained once:** a term and its rules are defined in one place; ability and spell text does not repeat them.
 - **Cottonballs:** final list in §7.
 - **Stumpy's spell book:** "Adept Healing Manual" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
-- **Slick and Wisp:** approved and in the catalog. Slick is Grease at Tier 0 lasting 1 turn. Wisp gives line of sight into or through its square minor concealment (reroll criticals); major concealment rerolls every success.
+- **Slick and Wisp:** approved and in the catalog. Slick is Grease at Tier 0 lasting 1 turn. Wisp gives line of sight into or through its square partial concealment (reroll criticals); full concealment rerolls every success.
 - **Mockery:** approved, Tier 0–2 (Vicious Mockery, Biting Words, Cutting Words). Not a concentration spell: it attacks once per cast. **Hearsay replaces Ears of the City** and is in the catalog.
 - **This round:** no unnecessary comments in YAML. Mage Hand fine work uses half your ranks in the skill; its combat maneuvers (bull rush, steal) use your casting skill check. Resisting a shove is an Athletics check. Resistance targets and durations follow Grace, Tier 5 permanent for one creature. Doom (ride's Tier 0–5 Morale series, the opposite of Bless) moves to the not-approved file. Hideous Laughter Tier 0–2 approved, Tier 2 renamed Uproar. Silent Portal series renamed **Muffle** and approved at Tier 0–4. **Diagnose** approved at Tier 0–2. `distracted` approved.
 
@@ -116,7 +116,7 @@ Wisp:
   area: { shape: square, size: 1, anchor: point }
   duration: rank turns
   skills: [arcana]
-  description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers minor concealment."
+  description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers partial concealment."
 
 Combat Trickery:
   type: talent
@@ -925,17 +925,17 @@ Effect Names:
       - kind: display
         text: "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
 
-  minor_concealment:
+  partial_concealment:
     description: "Sight to the target is partly blocked: critical successes on attacks and sight-based checks against it, or made through it, are rerolled."
-    ladder: { more_severe: major_concealment }
+    ladder: { more_severe: full_concealment }
     mechanics:
       - kind: reroll
         scope: criticals
         applies_to: [attacks_against, sight_checks_against]
 
-  major_concealment:
+  full_concealment:
     description: "Sight to the target is mostly blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
-    ladder: { less_severe: minor_concealment }
+    ladder: { less_severe: partial_concealment }
     mechanics:
       - kind: reroll
         scope: successes_and_criticals
