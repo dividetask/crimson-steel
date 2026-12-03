@@ -1,0 +1,828 @@
+============================================================
+Kind                   : log
+Received               : 2026-12-03 13:49:17 -0800
+Character              : Ash Windmere
+Device id              : 28b44b97aa59f026
+IP                     : 10.42.0.210
+User agent             : Dalvik/2.1.0 (Linux; U; Android 15; TB305FU Build/AP3A.240905.015.A2)
+App version            : v0.074 a (d9c1)
+Server commit          : d7097cb (claude/nice-tesla-ln9n7a, with local changes)
+Device manufacturer    : LENOVO
+Device model           : TB305FU
+Device android         : 15 (API 35)
+Device screen          : 800x1340 @ 180dpi
+Device server          : http://10.42.0.1:4567
+Device cookie id       : 28b44b97
+Device character (app) : Ash Windmere
+Device vpn             : off
+============================================================
+2026-11-19 13:31:03.813 [session] app started: Crimson Steel v0.020 a (b132); Android 14 (API 34); LENOVO TB305FU
+2026-11-19 13:31:03.859 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 13:31:03.880 [session] searching for the server
+2026-11-19 13:31:03.883 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 13:31:03.894 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 13:31:03.901 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 13:31:03.905 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 13:31:03.979 [discovery] reply from 192.168.4.105: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-19 13:31:03.984 [session] found The Shattered Beacon at http://192.168.4.105:4567 by broadcast
+2026-11-19 13:31:04.024 [http] server issued device id 9720be07
+2026-11-19 13:31:04.030 [http] GET /api/hello -> 200 in 43ms
+2026-11-19 13:31:04.047 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 9720be07, character (not assigned)
+2026-11-19 13:31:04.049 [main] screen: Connected to The Shattered Beacon
+2026-11-19 13:31:40.407 [main] screen: playing as Lira Duskmoor
+2026-11-19 13:31:40.538 [http] GET /api/sheet -> 200 in 95ms
+2026-11-19 13:31:45.626 [http] GET /api/prompts -> 200 in 25ms
+2026-11-19 13:35:56.928 [http] GET /api/initiative -> 200 in 241ms
+2026-11-19 13:36:20.225 [main] device moved to Ash Windmere (#1)
+2026-11-19 13:36:20.281 [main] screen: playing as Ash Windmere
+2026-11-19 13:36:20.299 [main] prompt: Use your luck?
+2026-11-19 13:37:16.538 [http] ERROR GET /api/initiative to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:37:16.541 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:37:16.543 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 13:37:16.552 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:37:16.555 [session] searching for the server
+2026-11-19 13:37:16.556 [session] trying last server http://192.168.4.105:4567
+2026-11-19 13:37:16.563 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:37:16.564 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:37:16.565 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 13:37:16.568 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 13:37:16.570 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 13:37:16.571 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 13:37:16.574 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:37:17.831 [discovery] attempt 1: no reply within 1200ms
+2026-11-19 13:37:17.833 [discovery] attempt 2: probe sent to 192.168.4.255:47567
+2026-11-19 13:37:17.835 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-11-19 13:37:19.089 [discovery] attempt 2: no reply within 1200ms
+2026-11-19 13:37:19.091 [discovery] attempt 3: probe sent to 192.168.4.255:47567
+2026-11-19 13:37:19.092 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-11-19 13:37:20.347 [discovery] attempt 3: no reply within 1200ms
+2026-11-19 13:37:20.349 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-19 13:37:20.355 [main] screen: No server found
+2026-11-19 13:45:08.419 [session] app started: Crimson Steel v0.021 b (0f68); Android 14 (API 34); LENOVO TB305FU
+2026-11-19 13:45:08.472 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 13:45:08.493 [session] searching for the server
+2026-11-19 13:45:08.496 [session] trying last server http://192.168.4.105:4567
+2026-11-19 13:45:08.543 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:45:08.548 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 13:45:08.550 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 13:45:08.558 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 13:45:08.565 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 13:45:08.567 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 13:45:09.822 [discovery] attempt 1: no reply within 1200ms
+2026-11-19 13:45:09.824 [discovery] attempt 2: probe sent to 192.168.4.255:47567
+2026-11-19 13:45:09.825 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-11-19 13:45:11.079 [discovery] attempt 2: no reply within 1200ms
+2026-11-19 13:45:11.081 [discovery] attempt 3: probe sent to 192.168.4.255:47567
+2026-11-19 13:45:11.082 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-11-19 13:45:12.337 [discovery] attempt 3: no reply within 1200ms
+2026-11-19 13:45:12.339 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-19 13:45:12.352 [main] screen: No server found
+2026-11-19 13:46:05.014 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 13:46:05.021 [session] searching for the server
+2026-11-19 13:46:05.024 [session] trying last server http://192.168.4.105:4567
+2026-11-19 13:46:05.063 [http] GET /api/hello -> 200 in 36ms
+2026-11-19 13:46:05.076 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 9720be07, character Ash Windmere
+2026-11-19 13:46:05.077 [main] screen: playing as Ash Windmere
+2026-11-19 13:46:05.325 [http] GET /api/sheet -> 200 in 234ms
+2026-11-19 13:46:06.732 [live] live updates connected
+2026-11-19 13:46:06.968 [http] GET /api/prompts -> 200 in 11ms
+2026-11-19 13:46:07.451 [http] GET /api/initiative -> 200 in 308ms
+2026-11-19 13:56:07.928 [live] live updates connected
+2026-11-19 14:01:10.347 [http] ERROR GET /api/initiative to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.350 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.353 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:01:10.364 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.370 [session] searching for the server
+2026-11-19 14:01:10.372 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:01:10.378 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.383 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.385 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.387 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 14:01:10.393 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 14:01:10.398 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 14:01:10.400 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 14:01:10.409 [discovery] reply from 192.168.4.105: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-19 14:01:10.411 [session] found The Shattered Beacon at http://192.168.4.105:4567 by broadcast
+2026-11-19 14:01:10.419 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.424 [session] ERROR search failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:01:10.429 [main] screen: No server found
+2026-11-19 14:05:43.523 [live] live updates dropped (EOFException: null); retrying
+2026-11-19 14:05:44.546 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:05:46.570 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:05:50.892 [live] live updates connected
+2026-11-19 14:05:51.028 [main] screen: playing as Ash Windmere
+2026-11-19 14:08:38.489 [session] app started: Crimson Steel v0.022 a (7640); Android 14 (API 34); LENOVO TB305FU
+2026-11-19 14:08:38.531 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:08:38.550 [session] searching for the server
+2026-11-19 14:08:38.556 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:08:38.615 [http] GET /api/hello -> 200 in 54ms
+2026-11-19 14:08:38.700 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 9720be07, character Ash Windmere
+2026-11-19 14:08:38.703 [main] screen: playing as Ash Windmere
+2026-11-19 14:08:38.945 [http] GET /api/sheet -> 200 in 216ms
+2026-11-19 14:08:40.433 [http] GET /api/initiative -> 200 in 150ms
+2026-11-19 14:08:40.776 [live] live updates connected
+2026-11-19 14:09:49.594 [http] POST /api/prompts/baeffcbd04/9c7cb155 -> 200 in 47ms
+2026-11-19 14:18:41.971 [live] live updates connected
+2026-11-19 14:20:43.528 [http] ERROR GET /api/initiative to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.533 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.536 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:20:43.543 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.549 [session] searching for the server
+2026-11-19 14:20:43.550 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.552 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:20:43.563 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.565 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.567 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 14:20:43.578 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 14:20:43.580 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 14:20:43.581 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 14:20:43.710 [discovery] reply from 192.168.4.105: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-19 14:20:43.712 [session] found The Shattered Beacon at http://192.168.4.105:4567 by broadcast
+2026-11-19 14:20:43.720 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.722 [session] ERROR search failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:20:43.736 [main] screen: No server found
+2026-11-19 14:23:12.514 [live] live updates dropped (EOFException: null); retrying
+2026-11-19 14:23:13.535 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:23:15.556 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:23:19.857 [live] live updates connected
+2026-11-19 14:23:19.960 [main] screen: playing as Ash Windmere
+2026-11-19 14:23:52.737 [http] POST /api/prompts/f3825a8ae7/23924959 -> 200 in 37ms
+2026-11-19 14:24:29.720 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:24:31.741 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:24:35.761 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:24:38.289 [http] ERROR GET /api/initiative to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:24:38.293 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:24:38.296 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:24:38.306 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:24:38.309 [session] searching for the server
+2026-11-19 14:24:38.312 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:24:38.323 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:24:38.324 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:24:38.326 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 14:24:38.329 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:24:38.330 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 14:24:38.332 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 14:24:38.334 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 14:24:39.592 [discovery] attempt 1: no reply within 1200ms
+2026-11-19 14:24:39.595 [discovery] attempt 2: probe sent to 192.168.4.255:47567
+2026-11-19 14:24:39.597 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-11-19 14:24:40.859 [discovery] attempt 2: no reply within 1200ms
+2026-11-19 14:24:40.862 [discovery] attempt 3: probe sent to 192.168.4.255:47567
+2026-11-19 14:24:40.866 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-11-19 14:24:42.127 [discovery] attempt 3: no reply within 1200ms
+2026-11-19 14:24:42.131 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-19 14:24:42.136 [main] screen: No server found
+2026-11-19 14:24:43.785 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:26:28.001 [session] app started: Crimson Steel v0.025 a (c524); Android 14 (API 34); LENOVO TB305FU
+2026-11-19 14:26:28.040 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:26:28.061 [session] searching for the server
+2026-11-19 14:26:28.066 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:26:28.140 [http] GET /api/hello -> 200 in 70ms
+2026-11-19 14:26:28.215 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 9720be07, character Ash Windmere
+2026-11-19 14:26:28.218 [main] screen: playing as Ash Windmere
+2026-11-19 14:26:28.443 [http] GET /api/sheet -> 200 in 201ms
+2026-11-19 14:26:30.351 [live] live updates connected
+2026-11-19 14:26:30.601 [http] GET /api/prompts -> 200 in 8ms
+2026-11-19 14:26:40.594 [http] GET /api/initiative -> 200 in 341ms
+2026-11-19 14:28:09.371 [http] POST /api/prompts/142c5dd496/09252b7a -> 200 in 40ms
+2026-11-19 14:31:30.487 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:31:32.507 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:44:09.772 [session] app started: Crimson Steel v0.028 a (8bd03); Android 14 (API 34); LENOVO TB305FU
+2026-11-19 14:44:09.810 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:44:09.829 [session] searching for the server
+2026-11-19 14:44:09.832 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:44:09.878 [http] GET /api/hello -> 200 in 42ms
+2026-11-19 14:44:09.980 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 9720be07, character Ash Windmere
+2026-11-19 14:44:09.982 [main] screen: playing as Ash Windmere
+2026-11-19 14:44:10.258 [http] GET /api/sheet -> 200 in 252ms
+2026-11-19 14:44:11.532 [http] GET /api/initiative -> 200 in 326ms
+2026-11-19 14:44:12.143 [live] live updates connected
+2026-11-19 14:45:02.576 [http] POST /api/prompts/6619950d69/edcc997d -> 200 in 17ms
+2026-11-19 14:54:13.236 [live] live updates connected
+2026-11-19 14:54:58.703 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:55:00.724 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:55:04.745 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:55:12.765 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:55:13.930 [http] ERROR GET /api/initiative to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:55:13.934 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:55:13.937 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 14:55:13.945 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:55:13.952 [session] searching for the server
+2026-11-19 14:55:13.954 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:55:13.956 [session] trying last server http://192.168.4.105:4567
+2026-11-19 14:55:13.966 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:55:13.968 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 14:55:13.969 [session] broadcasting a discovery probe on UDP 47567
+2026-11-19 14:55:13.979 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-19 14:55:13.982 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-19 14:55:13.984 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-19 14:55:15.243 [discovery] attempt 1: no reply within 1200ms
+2026-11-19 14:55:15.245 [discovery] attempt 2: probe sent to 192.168.4.255:47567
+2026-11-19 14:55:15.247 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-11-19 14:55:16.507 [discovery] attempt 2: no reply within 1200ms
+2026-11-19 14:55:16.510 [discovery] attempt 3: probe sent to 192.168.4.255:47567
+2026-11-19 14:55:16.513 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-11-19 14:55:17.773 [discovery] attempt 3: no reply within 1200ms
+2026-11-19 14:55:17.776 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-19 14:55:17.786 [main] screen: No server found
+2026-11-19 14:55:27.788 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:55:42.809 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:55:57.833 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:56:12.857 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:56:27.879 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:56:42.903 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:56:57.925 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:57:12.946 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:57:27.969 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:57:43.002 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:57:58.027 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:58:13.049 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:58:28.082 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:58:43.101 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:58:58.123 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:59:13.151 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:59:28.174 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:59:43.199 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 14:59:58.222 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:00:13.247 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:00:28.286 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:00:43.317 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:00:58.339 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:01:13.361 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:01:28.382 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:01:43.405 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:01:58.429 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:02:13.453 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:02:28.477 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:02:43.499 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:02:58.522 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:03:13.546 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:03:28.570 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:03:43.594 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:03:58.614 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:04:13.637 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:04:28.661 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:04:43.687 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:04:58.708 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:05:13.730 [live] live updates dropped (ConnectException: Failed to connect to /192.168.4.105:4567); retrying
+2026-11-19 15:05:25.645 [settings] opened
+2026-11-19 15:05:25.681 [http] ERROR GET /api/dice_colors to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-19 15:05:29.428 [settings] saving debug log
+2026-11-19 15:05:29.539 [settings] saved Downloads/crimson-steel-debug-20261119-150529.log
+2026-11-19 15:41:51.898 [session] app started: Crimson Steel v0.033 a (a8e9); Android 14 (API 34); LENOVO TB305FU
+2026-11-19 15:41:51.958 [main] screen: Looking for the Crimson Steel server…
+2026-11-19 15:41:52.014 [session] searching for the server
+2026-11-19 15:41:52.016 [session] trying last server http://192.168.4.105:4567
+2026-11-19 15:41:52.084 [http] server issued device id b3685722
+2026-11-19 15:41:52.099 [http] GET /api/hello -> 200 in 80ms
+2026-11-19 15:41:52.213 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device b3685722, character (not assigned)
+2026-11-19 15:41:52.215 [main] screen: Connected to The Shattered Beacon
+2026-11-19 15:41:54.207 [live] live updates connected
+2026-11-19 15:42:14.316 [main] screen: playing as Ash Windmere
+2026-11-19 15:42:14.431 [http] GET /api/sheet -> 200 in 98ms
+2026-11-19 15:42:22.695 [http] GET /api/prompts -> 200 in 11ms
+2026-11-19 15:44:24.552 [main] news: Garroth Vask used Rage.
+2026-11-19 15:44:33.304 [main] prompt: Use your luck?
+2026-11-19 15:44:37.849 [http] GET /api/initiative -> 200 in 446ms
+2026-11-19 15:44:45.099 [http] POST /api/prompts/1c87b25ae1/a9d1e707 -> 200 in 40ms
+2026-11-21 12:15:33.142 [session] app started: Crimson Steel v0.036 a (cb86); Android 15 (API 35); LENOVO TB305FU
+2026-11-21 12:15:33.202 [main] screen: Looking for the Crimson Steel server…
+2026-11-21 12:15:33.269 [session] searching for the server
+2026-11-21 12:15:33.274 [session] trying last server http://192.168.4.105:4567
+2026-11-21 12:15:37.321 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: SocketTimeoutException: failed to connect to /192.168.4.105 (port 4567) from /192.168.12.101 (port 45036) after 4000ms
+2026-11-21 12:15:37.323 [session] last server not reachable: SocketTimeoutException: failed to connect to /192.168.4.105 (port 4567) from /192.168.12.101 (port 45036) after 4000ms
+2026-11-21 12:15:37.324 [session] broadcasting a discovery probe on UDP 47567
+2026-11-21 12:15:37.329 [discovery] interface wlan0: 192.168.12.101/24 broadcast 192.168.12.255
+2026-11-21 12:15:37.334 [discovery] attempt 1: probe sent to 192.168.12.255:47567
+2026-11-21 12:15:37.335 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-21 12:15:37.755 [discovery] reply from 192.168.12.205: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-21 12:15:37.757 [session] found The Shattered Beacon at http://192.168.12.205:4567 by broadcast
+2026-11-21 12:15:37.804 [http] server issued device id 2a03a306
+2026-11-21 12:15:37.808 [http] GET /api/hello -> 200 in 50ms
+2026-11-21 12:15:37.810 [session] device id is now this phone's own (28b44b97)
+2026-11-21 12:15:37.819 [session] connected to http://192.168.12.205:4567; campaign "The Shattered Beacon", device 2a03a306, character (not assigned)
+2026-11-21 12:15:37.820 [main] screen: Connected to The Shattered Beacon
+2026-11-21 12:15:39.514 [live] live updates connected
+2026-11-21 12:15:39.546 [http] server issued device id a6831ad9
+2026-11-21 12:16:09.610 [http] server issued device id 4cd6f260
+2026-11-21 12:16:39.687 [http] server issued device id ca9abf6e
+2026-11-21 12:17:09.766 [http] server issued device id 34c830eb
+2026-11-21 12:17:39.840 [http] server issued device id d30a49dd
+2026-11-21 12:18:09.917 [http] server issued device id 10131b0c
+2026-11-21 12:18:39.992 [http] server issued device id 15ac0358
+2026-11-21 12:19:10.070 [http] server issued device id af29eed7
+2026-11-21 12:19:40.149 [http] server issued device id 2c94f3c4
+2026-11-21 12:20:10.219 [http] server issued device id 6365b7fc
+2026-11-21 12:20:40.316 [http] server issued device id 601115d3
+2026-11-21 12:21:10.390 [http] server issued device id 1fc76a60
+2026-11-21 12:21:40.464 [http] server issued device id e2b7455c
+2026-11-21 12:22:10.554 [http] server issued device id 07fd27a9
+2026-11-21 12:22:13.377 [http] server issued device id b68ed0f8
+2026-11-21 12:22:43.456 [http] server issued device id 9148baa6
+2026-11-21 12:23:11.942 [http] server issued device id 617199c0
+2026-11-21 12:23:42.007 [http] server issued device id 73647686
+2026-11-21 12:24:12.081 [http] server issued device id aac41696
+2026-11-21 12:24:42.160 [http] server issued device id a4b6561e
+2026-11-21 12:25:12.252 [http] server issued device id 64acf53a
+2026-11-21 12:25:40.611 [live] live updates connected
+2026-11-21 12:25:40.633 [http] server issued device id d9c3d83c
+2026-11-21 12:26:10.700 [http] server issued device id a8168985
+2026-11-21 12:26:40.777 [http] server issued device id 808b3fe7
+2026-11-21 12:27:10.850 [http] server issued device id 13e84b0e
+2026-11-21 12:27:40.934 [http] server issued device id e039a858
+2026-11-21 12:28:11.003 [http] server issued device id 6371ce4a
+2026-11-21 12:28:41.047 [http] server issued device id 0837c8a1
+2026-11-21 12:29:11.121 [http] server issued device id 7c3331cb
+2026-11-21 12:29:41.197 [http] server issued device id b3677601
+2026-11-21 12:30:11.273 [http] server issued device id 38d4d784
+2026-11-21 12:30:41.353 [http] server issued device id 543c5a81
+2026-11-21 12:31:11.439 [http] server issued device id 483cc59b
+2026-11-21 12:31:41.508 [http] server issued device id 1ef9c282
+2026-11-21 12:32:11.581 [http] server issued device id 74f47baf
+2026-11-21 12:32:41.657 [http] server issued device id e986008b
+2026-11-21 12:33:11.743 [http] server issued device id 7fcd35ee
+2026-11-21 12:33:41.828 [http] server issued device id 6f2adc51
+2026-11-21 12:34:11.903 [http] server issued device id 02a73039
+2026-11-21 12:34:41.991 [http] server issued device id e72aa45f
+2026-11-21 12:35:12.066 [http] server issued device id 84d880d5
+2026-11-21 12:35:39.212 [live] live updates connected
+2026-11-21 12:35:39.254 [http] server issued device id 3c09711c
+2026-11-21 12:36:09.328 [http] server issued device id 3ff5ea5d
+2026-11-21 12:36:39.403 [http] server issued device id 97a9184b
+2026-11-21 12:37:09.488 [http] server issued device id b62e9ba1
+2026-11-21 12:37:39.562 [http] server issued device id 21203b69
+2026-11-21 12:38:09.637 [http] server issued device id e5af82f0
+2026-11-21 12:38:39.719 [http] server issued device id f8edcbdc
+2026-11-21 12:39:09.805 [http] server issued device id 27bc2a18
+2026-11-21 12:39:39.944 [http] server issued device id a408ae18
+2026-11-21 12:40:10.050 [http] server issued device id 7001b767
+2026-11-21 12:40:40.137 [http] server issued device id 7a717295
+2026-11-21 12:41:10.214 [http] server issued device id 2aa46e92
+2026-11-21 12:41:40.288 [http] server issued device id 47e80407
+2026-11-21 12:42:10.359 [http] server issued device id 4a19bf3c
+2026-11-21 12:42:40.439 [http] server issued device id 1e768b0f
+2026-11-21 12:43:10.535 [http] server issued device id 744a24e1
+2026-11-21 12:43:40.607 [http] server issued device id 9e56b1b1
+2026-11-21 12:44:10.686 [http] server issued device id a298fa5e
+2026-11-21 12:44:40.785 [http] server issued device id 9dec6ef5
+2026-11-21 12:45:10.862 [http] server issued device id 4752ef04
+2026-11-21 12:45:40.313 [live] live updates connected
+2026-11-21 12:45:40.354 [http] server issued device id 68833408
+2026-11-21 12:46:10.440 [http] server issued device id 3c2d376b
+2026-11-21 12:46:40.514 [http] server issued device id 215c39e0
+2026-11-21 12:47:10.588 [http] server issued device id d1d6dbc9
+2026-11-21 12:47:40.666 [http] server issued device id 7398d89b
+2026-11-21 12:48:10.753 [http] server issued device id 0b0bd9b9
+2026-11-21 12:48:40.830 [http] server issued device id ffd7cfd4
+2026-11-21 12:49:10.910 [http] server issued device id 18b3aa93
+2026-11-21 12:49:40.994 [http] server issued device id 641d6c30
+2026-11-21 12:50:11.089 [http] server issued device id f400243e
+2026-11-21 12:50:41.181 [http] server issued device id a099745c
+2026-11-21 12:51:11.270 [http] server issued device id f090accc
+2026-11-21 12:51:41.354 [http] server issued device id b1f2f24d
+2026-11-21 12:52:11.439 [http] server issued device id 8108c141
+2026-11-21 12:52:41.522 [http] server issued device id 9c77a8ec
+2026-11-21 12:53:11.630 [http] server issued device id fd65fc85
+2026-11-21 12:53:41.727 [http] server issued device id 9208d9fa
+2026-11-21 12:54:11.797 [http] server issued device id 55f8f7d9
+2026-11-21 12:54:41.879 [http] server issued device id 63293649
+2026-11-21 12:55:11.970 [http] server issued device id 83ef454d
+2026-11-21 12:55:41.414 [live] live updates connected
+2026-11-21 12:55:41.440 [http] server issued device id a5eb2fc2
+2026-11-21 12:56:11.554 [http] server issued device id 436c3a3e
+2026-11-21 12:56:32.638 [live] live updates dropped (ConnectException: Failed to connect to /192.168.12.205:4567); retrying
+2026-11-21 12:56:38.653 [live] live updates dropped (SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.12.101 (port 44520) after 4000ms); retrying
+2026-11-21 12:56:45.617 [http] ERROR GET /api/hello to http://192.168.12.205:4567 failed: SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.12.101 (port 56720) after 4000ms
+2026-11-21 12:56:45.622 [main] ERROR lost the server; searching again: SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.12.101 (port 56720) after 4000ms
+2026-11-21 12:56:45.625 [main] screen: Looking for the Crimson Steel server…
+2026-11-21 12:56:46.670 [live] live updates dropped (SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.12.101 (port 56726) after 4000ms); retrying
+2026-11-21 12:56:49.630 [http] ERROR GET /api/hello to http://192.168.12.205:4567 failed: SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.12.101 (port 56742) after 4000ms
+2026-11-21 12:56:49.633 [session] searching for the server
+2026-11-21 12:56:49.635 [main] ERROR lost the server; searching again: SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.12.101 (port 56742) after 4000ms
+2026-11-21 12:56:49.637 [session] trying last server http://192.168.12.205:4567
+2026-11-21 12:56:52.963 [http] ERROR GET /api/hello to http://192.168.12.205:4567 failed: ConnectException: Failed to connect to /192.168.12.205:4567
+2026-11-21 12:56:52.965 [session] last server not reachable: ConnectException: Failed to connect to /192.168.12.205:4567
+2026-11-21 12:56:52.968 [session] broadcasting a discovery probe on UDP 47567
+2026-11-21 12:56:52.976 [discovery] interface wlan0: 192.168.12.101/24 broadcast 192.168.12.255
+2026-11-21 12:56:52.980 [discovery] attempt 1: probe sent to 192.168.12.255:47567
+2026-11-21 12:56:52.982 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-21 12:56:54.244 [discovery] attempt 1: no reply within 1200ms
+2026-11-21 12:56:54.248 [discovery] attempt 2: probe sent to 192.168.12.255:47567
+2026-11-21 12:56:54.251 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-11-21 12:56:55.512 [discovery] attempt 2: no reply within 1200ms
+2026-11-21 12:56:55.516 [discovery] attempt 3: probe sent to 192.168.12.255:47567
+2026-11-21 12:56:55.519 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-11-21 12:56:56.782 [discovery] attempt 3: no reply within 1200ms
+2026-11-21 12:56:56.786 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-21 12:56:56.802 [main] screen: No server found
+2026-11-21 12:56:57.000 [live] live updates dropped (ConnectException: Failed to connect to /192.168.12.205:4567); retrying
+2026-11-21 12:57:14.307 [live] live updates dropped (ConnectException: Failed to connect to /192.168.12.205:4567); retrying
+2026-11-21 12:57:31.621 [live] live updates dropped (ConnectException: Failed to connect to /192.168.12.205:4567); retrying
+2026-11-21 15:04:06.553 [session] app started: Crimson Steel v0.037 b (3471); Android 15 (API 35); LENOVO TB305FU
+2026-11-21 15:04:06.621 [main] screen: Looking for the Crimson Steel server…
+2026-11-21 15:04:06.686 [session] searching for the server
+2026-11-21 15:04:06.688 [session] trying last server http://192.168.12.205:4567
+2026-11-21 15:04:10.727 [http] ERROR GET /api/hello to http://192.168.12.205:4567 failed: SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.0.169 (port 43414) after 4000ms
+2026-11-21 15:04:10.728 [session] last server not reachable: SocketTimeoutException: failed to connect to /192.168.12.205 (port 4567) from /192.168.0.169 (port 43414) after 4000ms
+2026-11-21 15:04:10.729 [session] broadcasting a discovery probe on UDP 47567
+2026-11-21 15:04:10.734 [discovery] interface wlan0: 192.168.0.169/24 broadcast 192.168.0.255
+2026-11-21 15:04:10.739 [discovery] attempt 1: probe sent to 192.168.0.255:47567
+2026-11-21 15:04:10.740 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-21 15:04:10.826 [discovery] reply from 192.168.0.162: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-21 15:04:10.827 [session] found The Shattered Beacon at http://192.168.0.162:4567 by broadcast
+2026-11-21 15:04:10.855 [http] GET /api/hello -> 200 in 27ms
+2026-11-21 15:04:10.858 [session] connected to http://192.168.0.162:4567; campaign "The Shattered Beacon", device 28b44b97, character (not assigned)
+2026-11-21 15:04:10.859 [main] screen: Connected to The Shattered Beacon
+2026-11-21 15:04:12.968 [live] live updates connected
+2026-11-21 15:04:28.731 [live] live updates dropped (ConnectException: Failed to connect to /192.168.0.162:4567); retrying
+2026-11-21 15:04:30.755 [live] live updates dropped (ConnectException: Failed to connect to /192.168.0.162:4567); retrying
+2026-11-21 15:04:35.028 [live] live updates connected
+2026-11-21 15:05:12.890 [live] live updates dropped (ConnectException: Failed to connect to /192.168.0.162:4567); retrying
+2026-11-21 15:05:14.914 [live] live updates dropped (ConnectException: Failed to connect to /192.168.0.162:4567); retrying
+2026-11-21 15:05:18.939 [live] live updates dropped (ConnectException: Failed to connect to /192.168.0.162:4567); retrying
+2026-11-21 15:05:27.212 [live] live updates connected
+2026-11-21 15:05:47.510 [main] screen: playing as Lira Duskmoor
+2026-11-21 15:05:47.835 [http] GET /api/sheet -> 200 in 284ms
+2026-11-21 15:06:00.265 [http] GET /api/prompts -> 200 in 10ms
+2026-11-21 15:06:00.371 [main] device moved to Ash Windmere (#1)
+2026-11-21 15:06:00.394 [main] screen: playing as Ash Windmere
+2026-11-21 15:06:32.364 [main] prompt: Use your luck?
+2026-11-21 15:06:36.070 [http] GET /api/initiative -> 200 in 189ms
+2026-11-21 15:06:40.418 [http] POST /api/prompts/e5ac0b81d0/d7e735fd -> 200 in 27ms
+2026-11-24 16:02:21.845 [session] app started: Crimson Steel v0.037 b (3471); Android 15 (API 35); LENOVO TB305FU
+2026-11-24 16:02:21.927 [main] screen: Looking for the Crimson Steel server…
+2026-11-24 16:02:21.994 [session] searching for the server
+2026-11-24 16:02:21.998 [session] trying last server http://192.168.0.162:4567
+2026-11-24 16:02:26.029 [http] ERROR GET /api/hello to http://192.168.0.162:4567 failed: SocketTimeoutException: failed to connect to /192.168.0.162 (port 4567) from /192.168.4.112 (port 40278) after 4000ms
+2026-11-24 16:02:26.030 [session] last server not reachable: SocketTimeoutException: failed to connect to /192.168.0.162 (port 4567) from /192.168.4.112 (port 40278) after 4000ms
+2026-11-24 16:02:26.031 [session] broadcasting a discovery probe on UDP 47567
+2026-11-24 16:02:26.037 [discovery] interface wlan0: 192.168.4.112/24 broadcast 192.168.4.255
+2026-11-24 16:02:26.041 [discovery] attempt 1: probe sent to 192.168.4.255:47567
+2026-11-24 16:02:26.043 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-24 16:02:26.129 [discovery] reply from 192.168.4.105: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-24 16:02:26.131 [session] found The Shattered Beacon at http://192.168.4.105:4567 by broadcast
+2026-11-24 16:02:26.147 [http] GET /api/hello -> 200 in 15ms
+2026-11-24 16:02:26.150 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 28b44b97, character (not assigned)
+2026-11-24 16:02:26.152 [main] screen: Connected to The Shattered Beacon
+2026-11-24 16:02:28.157 [live] live updates connected
+2026-11-24 16:02:31.617 [settings] opened
+2026-11-24 16:02:31.651 [http] GET /api/app/latest -> 200 in 18ms
+2026-11-24 16:02:31.665 [http] GET /api/dice_colors -> 409 (unassigned) in 12ms
+2026-11-24 16:02:42.418 [update] updating to v0.044
+2026-11-24 16:02:42.815 [http] GET /api/app/apk -> 200 (1418606 bytes)
+2026-11-24 16:02:42.818 [update] downloaded v0.044 (1418606 bytes)
+2026-11-24 16:02:52.387 [session] app started: Crimson Steel v0.042 b (0161); Android 15 (API 35); LENOVO TB305FU
+2026-11-24 16:02:52.436 [main] screen: Looking for the Crimson Steel server…
+2026-11-24 16:02:52.489 [session] searching for the server
+2026-11-24 16:02:52.492 [session] trying last server http://192.168.4.105:4567
+2026-11-24 16:02:52.540 [http] GET /api/hello -> 200 in 42ms
+2026-11-24 16:02:52.633 [session] connected to http://192.168.4.105:4567; campaign "The Shattered Beacon", device 28b44b97, character (not assigned)
+2026-11-24 16:02:52.638 [main] screen: Connected to The Shattered Beacon
+2026-11-24 16:02:54.693 [live] live updates connected
+2026-11-24 16:03:51.049 [main] screen: playing as Ash Windmere
+2026-11-24 16:03:51.352 [http] GET /api/sheet -> 200 in 270ms
+2026-11-24 16:04:21.303 [http] GET /api/prompts -> 200 in 11ms
+2026-11-24 16:12:55.856 [live] live updates connected
+2026-11-24 16:22:56.980 [live] live updates connected
+2026-11-24 16:32:58.072 [live] live updates connected
+2026-11-24 16:37:12.857 [main] news: Thora Stoneveil cast Standard Shield on Garroth Vask.
+2026-11-24 16:43:10.838 [live] live updates connected
+2026-11-25 10:00:32.446 [session] app started: Crimson Steel v0.042 b (0161); Android 15 (API 35); LENOVO TB305FU
+2026-11-25 10:00:32.502 [main] screen: Looking for the Crimson Steel server…
+2026-11-25 10:00:32.566 [session] searching for the server
+2026-11-25 10:00:32.570 [session] trying last server http://192.168.4.105:4567
+2026-11-25 10:00:32.601 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-25 10:00:32.604 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-25 10:00:32.607 [session] broadcasting a discovery probe on UDP 47567
+2026-11-25 10:00:32.614 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-11-25 10:00:32.621 [discovery] ERROR attempt 1: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-11-25 10:00:33.876 [discovery] attempt 1: no reply within 1200ms
+2026-11-25 10:00:33.878 [discovery] ERROR attempt 2: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-11-25 10:00:35.136 [discovery] attempt 2: no reply within 1200ms
+2026-11-25 10:00:35.138 [discovery] ERROR attempt 3: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-11-25 10:00:36.395 [discovery] attempt 3: no reply within 1200ms
+2026-11-25 10:00:36.397 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-25 10:00:36.400 [main] screen: No server found
+2026-11-25 10:00:38.949 [main] screen: Looking for the Crimson Steel server…
+2026-11-25 10:00:38.953 [session] searching for the server
+2026-11-25 10:00:38.955 [session] trying last server http://192.168.4.105:4567
+2026-11-25 10:00:38.959 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-25 10:00:38.960 [session] last server not reachable: ConnectException: Failed to connect to /192.168.4.105:4567
+2026-11-25 10:00:38.961 [session] broadcasting a discovery probe on UDP 47567
+2026-11-25 10:00:38.964 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-11-25 10:00:38.965 [discovery] ERROR attempt 1: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-11-25 10:00:40.223 [discovery] attempt 1: no reply within 1200ms
+2026-11-25 10:00:40.224 [discovery] ERROR attempt 2: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-11-25 10:00:41.483 [discovery] attempt 2: no reply within 1200ms
+2026-11-25 10:00:41.484 [discovery] ERROR attempt 3: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-11-25 10:00:42.743 [discovery] attempt 3: no reply within 1200ms
+2026-11-25 10:00:42.745 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-11-25 10:00:42.747 [main] screen: No server found
+2026-11-25 10:03:48.500 [main] screen: Looking for the Crimson Steel server…
+2026-11-25 10:03:48.507 [session] searching for the server
+2026-11-25 10:03:48.507 [session] trying last server http://192.168.4.105:4567
+2026-11-25 10:03:52.515 [http] ERROR GET /api/hello to http://192.168.4.105:4567 failed: SocketTimeoutException: failed to connect to /192.168.4.105 (port 4567) from /192.168.1.37 (port 57860) after 4000ms
+2026-11-25 10:03:52.516 [session] last server not reachable: SocketTimeoutException: failed to connect to /192.168.4.105 (port 4567) from /192.168.1.37 (port 57860) after 4000ms
+2026-11-25 10:03:52.516 [session] broadcasting a discovery probe on UDP 47567
+2026-11-25 10:03:52.518 [discovery] interface wlan0: 192.168.1.37/24 broadcast 192.168.1.255
+2026-11-25 10:03:52.520 [discovery] attempt 1: probe sent to 192.168.1.255:47567
+2026-11-25 10:03:52.521 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-11-25 10:03:53.776 [discovery] attempt 1: no reply within 1200ms
+2026-11-25 10:03:53.777 [discovery] attempt 2: probe sent to 192.168.1.255:47567
+2026-11-25 10:03:53.779 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-11-25 10:03:54.147 [discovery] reply from 192.168.1.33: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-11-25 10:03:54.151 [session] found The Shattered Beacon at http://192.168.1.33:4567 by broadcast
+2026-11-25 10:03:54.285 [http] GET /api/hello -> 200 in 131ms
+2026-11-25 10:03:54.290 [session] connected to http://192.168.1.33:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-11-25 10:03:54.299 [main] screen: Update required
+2026-11-25 10:03:57.210 [live] live updates connected
+2026-11-25 10:03:58.639 [update] updating to v0.049
+2026-11-25 10:03:58.934 [http] GET /api/app/apk -> 200 (1423848 bytes)
+2026-11-25 10:03:58.937 [update] downloaded v0.049 (1423848 bytes)
+2026-11-25 10:04:00.982 [live] live updates connected
+2026-11-25 10:08:39.841 [session] app started: Crimson Steel v0.049 a (7c9c); Android 15 (API 35); LENOVO TB305FU
+2026-11-25 10:08:39.900 [main] screen: Looking for the Crimson Steel server…
+2026-11-25 10:08:39.970 [session] searching for the server
+2026-11-25 10:08:39.972 [session] trying last server http://192.168.1.33:4567
+2026-11-25 10:08:40.021 [http] GET /api/hello -> 200 in 45ms
+2026-11-25 10:08:40.135 [session] connected to http://192.168.1.33:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-11-25 10:08:40.140 [main] screen: playing as Ash Windmere
+2026-11-25 10:08:40.272 [http] GET /api/sheet -> 200 in 103ms
+2026-11-25 10:08:42.228 [live] live updates connected
+2026-11-25 10:08:42.314 [http] GET /api/prompts -> 200 in 6ms
+2026-11-25 10:13:58.621 [http] GET /api/initiative -> 200 in 88ms
+2026-11-25 10:18:43.320 [live] live updates connected
+2026-11-25 10:20:25.548 [crash] Uncaught exception on main: NullPointerException: null
+java.lang.NullPointerException
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen.rollCard(InitiativeScreen.kt:731)
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen.rollCard$default(InitiativeScreen.kt:723)
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen.build(InitiativeScreen.kt:91)
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen.build(InitiativeScreen.kt:31)
+	at com.dividetask.crimsonsteel.ui.LiveScreen.render(LiveScreen.kt:64)
+	at com.dividetask.crimsonsteel.ui.LiveScreen.refresh$lambda$3(LiveScreen.kt:53)
+	at com.dividetask.crimsonsteel.ui.LiveScreen.$r8$lambda$z3FdfuIS5l-IRem_29buCtpKYGg(LiveScreen.kt:0)
+	at com.dividetask.crimsonsteel.ui.LiveScreen$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen.fetch$lambda$3(InitiativeScreen.kt:62)
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen.$r8$lambda$aTfUWWFnpZZXWtKScOdZ0n5VvEM(InitiativeScreen.kt:0)
+	at com.dividetask.crimsonsteel.ui.InitiativeScreen$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at com.dividetask.crimsonsteel.net.Session.background$lambda$5$lambda$4(Session.kt:94)
+	at com.dividetask.crimsonsteel.net.Session.$r8$lambda$VGEZ7Uki2PrNsqcEZLKxsZnLOzI(Session.kt:0)
+	at com.dividetask.crimsonsteel.net.Session$$ExternalSyntheticLambda15.run(D8$$SyntheticClass:0)
+	at android.os.Handler.handleCallback(Handler.java:976)
+	at android.os.Handler.dispatchMessage(Handler.java:110)
+	at android.os.Looper.loopOnce(Looper.java:233)
+	at android.os.Looper.loop(Looper.java:318)
+	at android.app.ActivityThread.main(ActivityThread.java:9343)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:605)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:962)
+
+2026-11-25 10:20:31.119 [live] live updates dropped (SocketException: Software caused connection abort); retrying
+2026-11-25 10:26:40.355 [session] app started: Crimson Steel v0.049 a (7c9c); Android 15 (API 35); LENOVO TB305FU
+2026-11-25 10:26:40.406 [main] screen: Looking for the Crimson Steel server…
+2026-11-25 10:26:40.466 [session] searching for the server
+2026-11-25 10:26:40.468 [session] trying last server http://192.168.1.33:4567
+2026-11-25 10:26:40.520 [http] GET /api/hello -> 200 in 48ms
+2026-11-25 10:26:40.620 [session] connected to http://192.168.1.33:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-11-25 10:26:40.626 [main] screen: Update required
+2026-11-25 10:26:42.634 [live] live updates connected
+2026-11-25 10:26:50.646 [update] updating to v0.053
+2026-11-25 10:26:50.906 [http] GET /api/app/apk -> 200 (1712715 bytes)
+2026-11-25 10:26:50.907 [update] downloaded v0.053 (1712715 bytes)
+2026-11-25 10:26:52.504 [live] live updates connected
+2026-11-25 10:27:08.334 [session] app started: Crimson Steel v0.053 b (8193); Android 15 (API 35); LENOVO TB305FU
+2026-11-25 10:27:08.385 [main] screen: Looking for the Crimson Steel server…
+2026-11-25 10:27:08.440 [session] searching for the server
+2026-11-25 10:27:08.446 [session] trying last server http://192.168.1.33:4567
+2026-11-25 10:27:08.503 [http] GET /api/hello -> 200 in 52ms
+2026-11-25 10:27:08.592 [session] connected to http://192.168.1.33:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-11-25 10:27:08.596 [main] screen: playing as Ash Windmere
+2026-11-25 10:27:08.726 [http] GET /api/initiative -> 200 in 86ms
+2026-11-25 10:27:08.827 [http] GET /api/sheet -> 200 in 80ms
+2026-11-25 10:27:10.609 [live] live updates connected
+2026-11-25 10:27:10.710 [http] GET /api/prompts -> 200 in 7ms
+2026-11-25 10:29:23.939 [live] live updates dropped (ConnectException: Failed to connect to /192.168.1.33:4567); retrying
+2026-11-25 10:29:26.293 [live] live updates connected
+2026-11-25 10:39:27.484 [live] live updates connected
+2026-11-25 10:49:28.573 [live] live updates connected
+2026-12-01 13:25:42.279 [session] app started: Crimson Steel v0.053 b (8193); Android 15 (API 35); LENOVO TB305FU
+2026-12-01 13:25:42.539 [main] screen: Looking for the Crimson Steel server…
+2026-12-01 13:25:42.713 [session] searching for the server
+2026-12-01 13:25:42.720 [session] trying last server http://192.168.1.33:4567
+2026-12-01 13:25:45.142 [http] ERROR GET /api/hello to http://192.168.1.33:4567 failed: ConnectException: Failed to connect to /192.168.1.33:4567
+2026-12-01 13:25:45.147 [session] last server not reachable: ConnectException: Failed to connect to /192.168.1.33:4567
+2026-12-01 13:25:45.150 [session] broadcasting a discovery probe on UDP 47567
+2026-12-01 13:25:45.167 [discovery] interface wlan0: 192.168.1.18/24 broadcast 192.168.1.255
+2026-12-01 13:25:45.184 [discovery] attempt 1: probe sent to 192.168.1.255:47567
+2026-12-01 13:25:45.187 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-01 13:25:45.497 [discovery] reply from 192.168.1.163: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-12-01 13:25:45.500 [session] found The Shattered Beacon at http://192.168.1.163:4567 by broadcast
+2026-12-01 13:25:45.525 [http] GET /api/hello -> 200 in 24ms
+2026-12-01 13:25:45.533 [session] connected to http://192.168.1.163:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-12-01 13:25:45.536 [main] screen: Update required
+2026-12-01 13:25:46.657 [update] updating to v0.059
+2026-12-01 13:25:46.660 [update] Downloading v0.059…
+2026-12-01 13:25:46.822 [live] live updates connected
+2026-12-01 13:25:49.143 [http] GET /api/app/apk -> 200 (1723281 bytes)
+2026-12-01 13:25:49.146 [update] downloaded v0.059 (1723281 bytes)
+2026-12-01 13:25:49.338 [update] install session 1994342193 committed; answer goes to MainActivity
+2026-12-01 13:25:49.345 [update] Waiting for Android to install v0.059…
+2026-12-01 13:25:49.459 [update] installer answered in MainActivity: status -1 
+2026-12-01 13:25:49.552 [update] showing Android's install confirmation
+2026-12-01 13:26:11.365 [live] live updates connected
+2026-12-01 13:26:23.664 [session] app started: Crimson Steel v0.059 a (27aa2); Android 15 (API 35); LENOVO TB305FU
+2026-12-01 13:26:23.759 [main] screen: Looking for the Crimson Steel server…
+2026-12-01 13:26:23.858 [session] searching for the server
+2026-12-01 13:26:23.866 [session] trying last server http://192.168.1.163:4567
+2026-12-01 13:26:23.968 [http] GET /api/hello -> 200 in 94ms
+2026-12-01 13:26:24.067 [session] connected to http://192.168.1.163:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-12-01 13:26:24.071 [main] screen: playing as Ash Windmere
+2026-12-01 13:26:24.360 [http] GET /api/initiative -> 200 in 222ms
+2026-12-01 13:26:24.617 [http] GET /api/sheet -> 200 in 228ms
+2026-12-01 13:26:26.004 [live] live updates connected
+2026-12-01 13:26:26.323 [http] GET /api/prompts -> 200 in 5ms
+2026-12-01 13:36:27.484 [live] live updates connected
+2026-12-01 13:37:01.769 [main] news: Common Orc missed Garroth Vask with Falchion.
+2026-12-01 13:46:28.571 [live] live updates connected
+2026-12-01 13:56:29.657 [live] live updates connected
+2026-12-01 13:59:08.071 [live] live updates dropped (ConnectException: Failed to connect to /192.168.1.163:4567); retrying
+2026-12-01 13:59:10.096 [live] live updates dropped (ConnectException: Failed to connect to /192.168.1.163:4567); retrying
+2026-12-01 13:59:14.118 [live] live updates dropped (ConnectException: Failed to connect to /192.168.1.163:4567); retrying
+2026-12-01 13:59:22.145 [live] live updates dropped (ConnectException: Failed to connect to /192.168.1.163:4567); retrying
+2026-12-01 13:59:31.812 [http] ERROR GET /api/initiative to http://192.168.1.163:4567 failed: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.816 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.819 [main] screen: Looking for the Crimson Steel server…
+2026-12-01 13:59:31.835 [http] ERROR GET /api/hello to http://192.168.1.163:4567 failed: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.848 [http] ERROR GET /api/prompts to http://192.168.1.163:4567 failed: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.850 [session] searching for the server
+2026-12-01 13:59:31.851 [session] trying last server http://192.168.1.163:4567
+2026-12-01 13:59:31.860 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.864 [http] ERROR GET /api/hello to http://192.168.1.163:4567 failed: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.866 [session] last server not reachable: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-01 13:59:31.869 [session] broadcasting a discovery probe on UDP 47567
+2026-12-01 13:59:31.878 [discovery] interface wlan0: 192.168.1.18/24 broadcast 192.168.1.255
+2026-12-01 13:59:31.880 [discovery] attempt 1: probe sent to 192.168.1.255:47567
+2026-12-01 13:59:31.881 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-01 13:59:33.141 [discovery] attempt 1: no reply within 1200ms
+2026-12-01 13:59:33.143 [discovery] attempt 2: probe sent to 192.168.1.255:47567
+2026-12-01 13:59:33.145 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-01 13:59:34.401 [discovery] attempt 2: no reply within 1200ms
+2026-12-01 13:59:34.404 [discovery] attempt 3: probe sent to 192.168.1.255:47567
+2026-12-01 13:59:34.407 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-01 13:59:35.665 [discovery] attempt 3: no reply within 1200ms
+2026-12-01 13:59:35.667 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-01 13:59:35.675 [main] screen: No server found
+2026-12-02 02:02:51.089 [http] ERROR GET /api/hello to http://192.168.1.163:4567 failed: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-02 13:53:28.278 [session] app started: Crimson Steel v0.059 a (27aa2); Android 15 (API 35); LENOVO TB305FU
+2026-12-02 13:53:28.359 [main] screen: Looking for the Crimson Steel server…
+2026-12-02 13:53:28.448 [session] searching for the server
+2026-12-02 13:53:28.450 [session] trying last server http://192.168.1.163:4567
+2026-12-02 13:53:28.494 [http] ERROR GET /api/hello to http://192.168.1.163:4567 failed: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-02 13:53:28.504 [session] last server not reachable: ConnectException: Failed to connect to /192.168.1.163:4567
+2026-12-02 13:53:28.509 [session] broadcasting a discovery probe on UDP 47567
+2026-12-02 13:53:28.523 [discovery] interface wlan0: 10.42.0.210/24 broadcast 10.42.0.255
+2026-12-02 13:53:28.527 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:28.530 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:28.712 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":"The Shattered Beacon"}
+2026-12-02 13:53:28.717 [session] found The Shattered Beacon at http://10.42.0.1:4567 by broadcast
+2026-12-02 13:53:28.965 [http] GET /api/hello -> 200 in 245ms
+2026-12-02 13:53:28.969 [session] connected to http://10.42.0.1:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-12-02 13:53:28.974 [main] screen: Update required
+2026-12-02 13:53:30.070 [update] updating to v0.071
+2026-12-02 13:53:30.072 [update] Downloading v0.071…
+2026-12-02 13:53:30.627 [live] live updates connected
+2026-12-02 13:53:31.368 [http] GET /api/app/apk -> 200 (1739259 bytes)
+2026-12-02 13:53:31.370 [update] downloaded v0.071 (1739259 bytes)
+2026-12-02 13:53:31.482 [update] install session 992861645 committed; answer goes to MainActivity
+2026-12-02 13:53:31.485 [update] Waiting for Android to install v0.071…
+2026-12-02 13:53:31.557 [update] installer answered in MainActivity: status -1 
+2026-12-02 13:53:31.608 [update] showing Android's install confirmation
+2026-12-02 13:53:37.392 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 35716) after 4000ms
+2026-12-02 13:53:37.393 [main] ERROR lost the server; searching again: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 35716) after 4000ms
+2026-12-02 13:53:37.394 [main] screen: Looking for the Crimson Steel server…
+2026-12-02 13:53:41.399 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 35994) after 4000ms
+2026-12-02 13:53:41.400 [session] searching for the server
+2026-12-02 13:53:41.400 [main] ERROR lost the server; searching again: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 35994) after 4000ms
+2026-12-02 13:53:41.400 [session] trying last server http://10.42.0.1:4567
+2026-12-02 13:53:45.406 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 35998) after 4000ms
+2026-12-02 13:53:45.407 [session] last server not reachable: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 35998) after 4000ms
+2026-12-02 13:53:45.408 [session] broadcasting a discovery probe on UDP 47567
+2026-12-02 13:53:45.409 [discovery] interface wlan0: 10.42.0.210/24 broadcast 10.42.0.255
+2026-12-02 13:53:45.410 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:45.411 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:46.668 [discovery] attempt 1: no reply within 1200ms
+2026-12-02 13:53:46.669 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:46.671 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:47.926 [discovery] attempt 2: no reply within 1200ms
+2026-12-02 13:53:47.927 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:47.927 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:49.176 [settings] opened
+2026-12-02 13:53:49.182 [discovery] attempt 3: no reply within 1200ms
+2026-12-02 13:53:50.965 [session] app started: Crimson Steel v0.071 a (1bbe); Android 15 (API 35); LENOVO TB305FU
+2026-12-02 13:53:51.011 [main] screen: Looking for the Crimson Steel server…
+2026-12-02 13:53:51.072 [session] searching for the server
+2026-12-02 13:53:51.076 [session] trying last server http://10.42.0.1:4567
+2026-12-02 13:53:55.101 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 46070) after 4000ms
+2026-12-02 13:53:55.102 [session] last server not reachable: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 46070) after 4000ms
+2026-12-02 13:53:55.103 [session] broadcasting a discovery probe on UDP 47567
+2026-12-02 13:53:55.111 [discovery] interface wlan0: 10.42.0.210/24 broadcast 10.42.0.255
+2026-12-02 13:53:55.116 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:55.118 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:56.372 [discovery] attempt 1: no reply within 1200ms
+2026-12-02 13:53:56.374 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:56.375 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:57.633 [discovery] attempt 2: no reply within 1200ms
+2026-12-02 13:53:57.635 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-02 13:53:57.636 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-02 13:53:58.826 [settings] opened
+2026-12-02 13:53:58.893 [discovery] attempt 3: no reply within 1200ms
+2026-12-02 13:53:59.053 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-02 13:53:59.075 [main] screen: No server found
+2026-12-02 13:54:02.367 [main] screen: Looking for the Crimson Steel server…
+2026-12-02 13:54:02.372 [session] searching for the server
+2026-12-02 13:54:02.373 [session] trying last server http://10.42.0.1:4567
+2026-12-02 13:54:06.380 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 46716) after 4000ms
+2026-12-02 13:54:06.381 [session] last server not reachable: SocketTimeoutException: failed to connect to /10.42.0.1 (port 4567) from /10.42.0.210 (port 46716) after 4000ms
+2026-12-02 13:54:06.381 [session] broadcasting a discovery probe on UDP 47567
+2026-12-02 13:54:06.384 [discovery] interface wlan0: 10.42.0.210/24 broadcast 10.42.0.255
+2026-12-02 13:54:06.385 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-02 13:54:06.386 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-02 13:54:07.644 [discovery] attempt 1: no reply within 1200ms
+2026-12-02 13:54:07.648 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-02 13:54:07.650 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-02 13:54:08.909 [discovery] attempt 2: no reply within 1200ms
+2026-12-02 13:54:08.912 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-02 13:54:08.915 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-02 13:54:10.172 [discovery] attempt 3: no reply within 1200ms
+2026-12-02 13:54:10.176 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-02 13:54:10.181 [main] screen: No server found
+2026-12-02 13:54:33.655 [main] screen: Looking for the Crimson Steel server…
+2026-12-02 13:54:33.661 [session] searching for the server
+2026-12-02 13:54:33.661 [session] trying last server http://10.42.0.1:4567
+2026-12-02 13:54:33.670 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-02 13:54:33.671 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-02 13:54:33.672 [session] broadcasting a discovery probe on UDP 47567
+2026-12-02 13:54:33.673 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-12-02 13:54:33.674 [discovery] ERROR attempt 1: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-12-02 13:54:34.935 [discovery] attempt 1: no reply within 1200ms
+2026-12-02 13:54:34.938 [discovery] ERROR attempt 2: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-12-02 13:54:36.197 [discovery] attempt 2: no reply within 1200ms
+2026-12-02 13:54:36.199 [discovery] ERROR attempt 3: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-12-02 13:54:37.457 [discovery] attempt 3: no reply within 1200ms
+2026-12-02 13:54:37.461 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-02 13:54:37.465 [main] not on Wi-Fi
+2026-12-02 13:54:37.467 [main] screen: Not on Wi-Fi
+2026-12-03 12:36:03.772 [session] app started: Crimson Steel v0.071 a (1bbe); Android 15 (API 35); LENOVO TB305FU
+2026-12-03 12:36:03.932 [main] screen: Looking for the Crimson Steel server…
+2026-12-03 12:36:04.081 [session] searching for the server
+2026-12-03 12:36:04.103 [session] trying last server http://10.42.0.1:4567
+2026-12-03 12:36:04.275 [http] GET /api/hello -> 200 in 164ms
+2026-12-03 12:36:04.348 [session] connected to http://10.42.0.1:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-12-03 12:36:04.353 [main] screen: Update required
+2026-12-03 12:36:06.160 [live] live updates connected
+2026-12-03 12:36:11.186 [update] updating to v0.074
+2026-12-03 12:36:11.188 [update] Downloading v0.074…
+2026-12-03 12:36:11.697 [http] GET /api/app/apk -> 200 (1739243 bytes)
+2026-12-03 12:36:11.699 [update] downloaded v0.074 (1739243 bytes)
+2026-12-03 12:36:11.807 [update] install session 1138378185 committed; answer goes to MainActivity
+2026-12-03 12:36:11.809 [update] Android is installing v0.074. The app closes when it is done: open it again.
+2026-12-03 12:36:11.947 [update] installer answered in MainActivity: session 1138378185 status -1 
+2026-12-03 12:36:11.989 [update] showing Android's install confirmation
+2026-12-03 12:36:14.532 [live] live updates connected
+2026-12-03 12:36:34.291 [session] app started: Crimson Steel v0.074 a (d9c1); Android 15 (API 35); LENOVO TB305FU
+2026-12-03 12:36:34.345 [main] screen: Looking for the Crimson Steel server…
+2026-12-03 12:36:34.429 [session] searching for the server
+2026-12-03 12:36:34.432 [session] trying last server http://10.42.0.1:4567
+2026-12-03 12:36:34.502 [http] GET /api/hello -> 200 in 66ms
+2026-12-03 12:36:34.574 [session] connected to http://10.42.0.1:4567; campaign "The Shattered Beacon", device 28b44b97, character Ash Windmere
+2026-12-03 12:36:34.578 [main] screen: playing as Ash Windmere
+2026-12-03 12:36:35.101 [http] GET /api/initiative -> 200 in 488ms
+2026-12-03 12:36:35.331 [http] GET /api/sheet -> 200 in 195ms
+2026-12-03 12:36:36.566 [live] live updates connected
+2026-12-03 12:36:37.056 [http] GET /api/prompts -> 200 in 11ms
+2026-12-03 12:39:52.566 [http] POST /api/turn/requests -> 200 in 170ms
+2026-12-03 12:40:21.781 [http] POST /api/prompts/2c412b854c/404e6fd1 -> 200 in 25ms
+2026-12-03 12:43:45.157 [main] news: Ash Windmere used Bardic Inspiration.
+2026-12-03 12:44:20.402 [http] GET /api/history -> 200 in 9ms
+2026-12-03 12:44:30.825 [http] GET /images/icons/Collection/Goblins-%20Goblinoids/goblin%202.png -> 200 (113437 bytes)
+2026-12-03 12:44:30.838 [http] GET /images/icons/Collection/Goblins-%20Goblinoids/goblin%201.png -> 200 (118628 bytes)
+2026-12-03 12:44:30.933 [http] GET /images/icons/Collection/Elves%20and%20Half-Elves/elf%20archer.png -> 200 (102569 bytes)
+2026-12-03 12:44:31.020 [http] GET /images/icons/Collection/Dwarves/dwarf%201.png -> 200 (96346 bytes)
+2026-12-03 12:44:31.033 [http] GET /images/icons/human%20token.png -> 200 (814263 bytes)
+2026-12-03 12:44:31.066 [http] GET /images/icons/Collection/Werewolves%2C%20Wolves/armored%20wolf%20companion.png -> 200 (104833 bytes)
+2026-12-03 12:46:37.701 [live] live updates connected
+2026-12-03 12:47:07.604 [http] POST /api/turn/requests -> 200 in 746ms
+2026-12-03 12:47:47.236 [http] POST /api/prompts/692c5c5fd2/526647d1 -> 200 in 25ms
+2026-12-03 12:49:03.570 [main] news: Ash Windmere hit Wolf with Hand Crossbow for 4 Piercing damage.
+2026-12-03 12:50:05.699 [http] POST /api/turn/requests -> 200 in 179ms
+2026-12-03 12:52:01.978 [main] news: Garroth Vask used Rage.
+2026-12-03 12:56:38.793 [live] live updates connected
+2026-12-03 12:57:43.104 [main] news: Garroth Vask hit Goblin A with Great Sword for 25 Slashing damage.
+2026-12-03 13:06:39.886 [live] live updates connected
+2026-12-03 13:16:40.979 [live] live updates connected
+2026-12-03 13:26:42.072 [live] live updates connected
+2026-12-03 13:36:43.166 [live] live updates connected
+2026-12-03 13:46:44.259 [live] live updates connected
+2026-12-03 13:49:15.950 [settings] opened
+2026-12-03 13:49:15.983 [http] GET /api/app/latest -> 200 in 14ms
+2026-12-03 13:49:15.994 [http] GET /api/dice_colors -> 200 in 10ms
