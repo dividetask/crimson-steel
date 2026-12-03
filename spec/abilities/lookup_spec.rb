@@ -8,7 +8,7 @@ RSpec.describe 'Abilities.lookup' do
     expect(heal['name']).to eq('Heal Simple Wounds')
     expect(heal['tier']).to eq(2)
     expect(heal['effect_hash']['minor_damage']).to eq(8)
-    expect(heal['description']).to include('8 minor damage', '4 moderate damage')
+    expect(heal['description']).to eq('Heals up to 8 minor and 4 moderate damage.')
   end
 
   it 'applies a prefix on a Tier-axis Variant' do
@@ -30,7 +30,7 @@ RSpec.describe 'Abilities.lookup' do
   end
 
   it 'uses the per-Variant name list and substitutes {aspect} on an Aspect-axis Spell' do
-    dart = Abilities.lookup('Elemental Dart', axis_index: 1)
+    dart = Abilities.lookup('Elemental Dart', axis_index: 0)
     expect(dart['name']).to eq('Acid Dart')
     expect(dart['damage_type']).to eq('acid')
     expect(dart['description']).to start_with('A ranged dart of acid.')
@@ -102,6 +102,17 @@ RSpec.describe 'Abilities.resolve_activation' do
   it 'parses an explicit "<N> turns" string' do
     r = build_ability_resolver('T' => { 'type' => 'spell', 'activation_time' => '3 turns' })
     expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 3)
+  end
+
+  it 'gives a random time its dice, and the most it can be as its length' do
+    r = build_ability_resolver('M' => { 'type' => 'spell', 'activation_time' => '3d10 minutes' },
+                               'T' => { 'type' => 'spell', 'activation_time' => '1d10 turns' })
+    expect(r.resolve_activation(r.resolve('M'))).to eq(kind: :real_time, minutes: 30, dice: '3d10')
+    expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 10, dice: '1d10')
+  end
+
+  it 'loads a shipped Spell with a random time (Hearsay)' do
+    expect(Abilities.resolve_activation('Hearsay')).to include(kind: :real_time, minutes: 30, dice: '3d10')
   end
 end
 

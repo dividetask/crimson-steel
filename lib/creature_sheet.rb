@@ -46,6 +46,7 @@ module CreatureSheet
       item_descriptions: item_descriptions(accessor),
       abilities:    abilities(accessor),
       spells:       spells(accessor), rituals: rituals(accessor), item_spells: item_spells(accessor),
+      arcane_study: (accessor.arcane_study rescue []),
       active_effects: active_effects(accessor), usable_spells: [], notes: []
     }
   end
@@ -540,11 +541,11 @@ module CreatureSheet
     end
   end
 
-  # [ [tier, display_name, base_key, axis_index], … ] for a spell: the catalog
-  # key (axis 0), plus every per-Tier variant from its `name` array or
-  # constructed from `prefix`/`suffix` (mirroring Abilities' name construction:
-  # `[prefix, key, suffix]`). `base`/`axis` let a constructed name be resolved
-  # back to its catalog entry + Tier-axis index for Abilities.lookup.
+  # [ [tier, display_name, base_key, axis_index], … ] for a spell: every
+  # per-Tier variant from its `name` array or constructed from `prefix` /
+  # `suffix` (mirroring Abilities' name construction: `[prefix, key, suffix]`),
+  # then the catalog key (axis 0). `base`/`axis` let a constructed name be
+  # resolved back to its catalog entry + Tier-axis index for Abilities.lookup.
   def spell_variants(key, entry)
     tiers   = Array(entry['tier'])
     aspects = entry['aspects']
@@ -561,7 +562,7 @@ module CreatureSheet
       elsif aspects.is_a?(Array) && !aspects.empty?  then aspects.length
       else 1
       end
-    out = [[base_tier, key.to_s, key.to_s, 0]]
+    out = []
     (0...axis_len).each do |i|
       t = entry['tier'].is_a?(Array) ? tiers[i].to_i : base_tier
       vname =
@@ -573,7 +574,9 @@ module CreatureSheet
         end
       out << [t.to_i, vname.to_s, key.to_s, i] if vname && !vname.to_s.strip.empty?
     end
-    out
+    # The bare catalog key goes last so a Tier variant of the same name
+    # (Hideous Laughter is its series' Tier 1) keeps its own Tier.
+    out << [base_tier, key.to_s, key.to_s, 0]
   end
 
   # The Tier-resolved name of a Spell-form Item's spell — "Heal" at Tier 0 is

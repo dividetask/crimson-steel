@@ -72,6 +72,10 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 **Explicit `"<N> minutes"` is parsed directly.**
 - `"5 minutes"` → `{ kind: 'real_time', minutes: 5 }`.
 
+**A random time carries its dice and uses the most it can be as its length.**
+- `"3d10 minutes"` → `{ kind: 'real_time', minutes: 30, dice: '3d10' }`.
+- `"1d10 turns"` → `{ kind: 'turns', turns: 10, dice: '1d10' }`.
+
 **Unknown aliases are a validation error at load time.**
 
 **A Catalog Ability with a `trigger` field and no `activation_time` resolves to `{ kind: 'action', alias: 'Free Action', value: 0 }`** (the Ability fires during another action's pipeline, not on its own).

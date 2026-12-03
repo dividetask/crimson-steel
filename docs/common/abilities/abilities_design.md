@@ -20,7 +20,9 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `tier` | int or list of int | conditional | Required for Spells (the Spell's intrinsic magical density). Optional for Talents — when omitted, the using Creature's Tier supplies the value at evaluation time. A list indicates a Tier-axis Variant. Tier 0 → 0.5 in formulas. |
 | `aspects` | list of string | no | An Aspect-axis Variant. Mutually exclusive with a list `tier`. |
 | `school` | string | spell only | Key into `Spell Schools`. Rejected on Talents. |
-| `activation_time` | string | no | Action Alias, Real-Time Alias, `"<N> turns"`, or `"<N> minutes"`. **Default `main`** when omitted on a Spell or Talent without a `trigger`. |
+| `subschool` | string | — | Key into `Spell Subschools`; must belong to `school`. Written "resonance (illusion)". |
+| `free_attacks` / `free_blocks` | `{ per_round:, kind: }` | — | Free attacks (a conjured weapon) or blocks (a conjured shield) per round. `per_round` is a count or `all`; `kind` is `light` (Main Action Minimum dice) or `heavy` (the Dice Cap). The caster may supplement one with Combat Pool dice. |
+| `activation_time` | string | no | Action Alias, Real-Time Alias, `"<N> turns"`, `"<N> minutes"`, or a random time such as `"3d10 minutes"`. **Default `main`** when omitted on a Spell or Talent without a `trigger`. |
 | `range` | string or int | no* | A named Range (e.g. `Close`), a bare integer in feet, or an inline per-rank Formula declared on the Spell (e.g. `"50*rank"`). *Optional when `trigger` is present.* |
 | `target` | string | no | `"self"`, `"object"`, an integer string, or a Formula. **Optional.** A Spell with an `area` and no `target` affects every creature in the area. A Spell with both `target` and `area` uses the named target as the area's anchor (when the Area's `anchor` is `target`). A Spell with `target` only and no `area` directly names creatures or an object. |
 | `requires_willing` | bool | no | Default `false`. When `true`, the Ability only affects willing targets; unwilling targets are unaffected even if no save is offered. Implicit `true` for `target: self`. |
@@ -39,6 +41,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `required_condition` | string | no | Names a Condition the user must currently hold for this Ability to be available. Combat surfaces the Ability only when the Creature has the named Condition active. Example: `rage` for talents that only function while raging. |
 | `duration` | string | no | Free-form. |
 | `description` | string | no | Free-form; `{name}` and `{aspect}` substitution. |
+| `description_prefix` | string | no | Text shared by every Variant, written once. The resolved description of a Variant is `description_prefix`, a space, then the Variant's `description`. |
 | `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[arcana]`** when omitted. |
 | `items` | list of string | spell only | Keys into `Item Forms`. **Default `[]`** when omitted. Rejected on Talents. Universal forms appended at lookup unless `item_only`. |
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |
@@ -255,9 +258,11 @@ Returns a structured activation result rather than a single number, since Action
 { kind: 'real_time', alias: <name>, minutes: <number> } # Real-Time Alias
 { kind: 'turns', turns: <number> }                      # "<N> turns"
 { kind: 'real_time', minutes: <number> }                # "<N> minutes"
+{ kind: 'turns', turns: <most>, dice: '<N>d<M>' }       # "<N>d<M> turns"
+{ kind: 'real_time', minutes: <most>, dice: '<N>d<M>' } # "<N>d<M> minutes"
 ```
 
-Aliases are looked up in `Action Aliases` and `Real-Time Aliases`. `"<N> turns"` and `"<N> minutes"` strings are parsed directly. Conversion between turns and wall-clock minutes is owned by Combat / Timekeeping — the Abilities module never converts; callers who need both ask Combat for turn duration when they want one in terms of the other.
+Aliases are looked up in `Action Aliases` and `Real-Time Aliases`. `"<N> turns"` and `"<N> minutes"` strings are parsed directly. A random time (`"3d10 minutes"`, for Spells whose spirits arrive on their own schedule) is rolled by the DM; the result carries the dice and uses the maximum as its length. Conversion between turns and wall-clock minutes is owned by Combat / Timekeeping — the Abilities module never converts; callers who need both ask Combat for turn duration when they want one in terms of the other.
 
 The `value` field on an Action result is a categorical label, not a duration. Combat maps it to an action category.
 
@@ -376,6 +381,14 @@ Every Effect string falls into exactly one of three kinds, by string shape:
 ### Universal forms and skills
 
 `Universal Spell Casting Skills` and `Universal Item Forms` are appended **implicitly** at lookup time, not stored on the Ability. Data files must not list a universal entry in `skills` or `items` (validator rejects). Spells get universal skills/forms appended; Talents do not. Item-Only Spells do **not** receive universal Item Forms — only the explicit list applies, since the universal forms (scroll, wand) wouldn't make sense for them.
+
+### Spell components
+
+Unless the entry says otherwise, every Spell has verbal and somatic components: a creature that cannot speak cannot cast it (see `silenced`), and one that cannot move its hands and arms freely cannot either.
+
+### Flavored conditions
+
+A Save outcome may be a list of Effect Names, and a Spell's description may dress them in flavor. A flavored condition is the named conditions with different narration and no other rules: a laughing fit is `stunned` and `prone`.
 
 ### Conditional saves
 

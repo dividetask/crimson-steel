@@ -110,6 +110,11 @@ Spell Schools:
   convergence: "Dimensional pulling — summoning and translocation, temporary by nature."
   transmutation: "Physical transformation magic."
 
+# Spell Subschools: a narrower discipline inside a School, written
+# "resonance (illusion)". Each names the School it belongs to.
+Spell Subschools:
+  illusion: { school: resonance, description: "Light, sound and false appearances." }
+
 # Physical forms a Spell may be packaged into.
 Item Forms:
   potion: "Drinkable; consumed on use."

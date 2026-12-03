@@ -57,7 +57,7 @@
                    (out_of_combat ? [] : [{ key: 'attack', label: 'Attack' },
                                           { key: 'move',   label: 'Move' }]) +
                      (has_spells ? [{ key: 'cast', label: 'Cast' }] : []) +
-                     active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: "#{sw[:spell_name]} (conc)" } } +
+                     active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: "#{sw[:spell_name]} (conc#{sw[:free_note]})" } } +
                      (has_items ? [{ key: 'item', label: 'Item' }] : []) +
                      (out_of_combat ? [{ key: 'skill', label: 'Skill' }] : [])
                  end

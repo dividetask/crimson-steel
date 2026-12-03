@@ -139,9 +139,9 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Martial Devotion`, `Karthak's Resolve`, `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
 
-**Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant, arcane_spellcasting]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
+**Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
 
-`low_light_vision`, `keen_senses`, `elven_magic`, `trapfinding`, `sneak_attack`, `thieves_cant`, `arcane_spellcasting`, `danger_sense`, `combat_trickery`, `mage_hand_legerdemain`, `elemental_dart`.
+`low_light_vision`, `keen_senses`, `elven_magic`, `trapfinding`, `sneak_attack`, `thieves_cant`, `danger_sense`, `combat_trickery`, `mage_hand_legerdemain`, `elemental_dart`.
 
 (If a Creature's `choices.spellcasting` duplicates a Race-granted name, the duplicate is dropped, preserving first encounter from Race.)
 
@@ -184,7 +184,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 - `saves.aligned` = `[dex, int]` (inherited from rogue).
 - `mana_per_level` = `2` (arcane_trickster overrides rogue's `1`).
 - Effective Aligned-rate Skills = rogue's `aligned_proficiencies` list with `arcana` *added* (the Archetype's `aligned_proficiencies` entry is an additive adjustment, not a replacement).
-- `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant, arcane_spellcasting]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
+- `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
 
 **Archetype `unaligned_proficiencies` adjusts categorization toward Unaligned.** A hypothetical Archetype of Bard that declares `unaligned_proficiencies: [perception]`: the merged effective categorization is Bard's (`unaligned_proficiencies = [restricted_magic, survival]` + Archetype's `[perception]`). A Creature in that Archetype who trains `perception` advances at the `unaligned` rate, not `aligned`.
 
@@ -293,6 +293,16 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 **Override applies immediately.** *Set Tier Override* on Brenna (computed Tier 2) to `4`: *Get Tier* returns 4. *Get Effective Attributes* now uses the Tier-4 Per-Tier Inherent Bonus.
 
 **Clearing the override restores computed Tier.** *Set Tier Override* on Brenna to `null`: *Get Tier* returns 2 again.
+
+### Arcane Study
+
+**AP cost doubles by Tier and needs every lower version.** An Arcane Trickster 4 with Effective Intelligence 9 has `9 / 4 + 2 × 4 + 2 = 12` AP. Picks `[Message, Hideous Laughter, Lesser Phantasm]` spend `1 + 2 + 2 = 5` AP and report `Giggles` and `Faint Phantasm` as missing lower versions.
+
+**Only allowed spells count.** Arcana spells of the enchantment school or the illusion subschool, plus the Class's `extra_spells`, may be studied. `Fire Dart` (resonance, not illusion) is reported as not allowed.
+
+**No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
+
+**Elven Study grants one listed spell.** A high elf with `race_choices: {elven_study: Fire Dart}` has `Fire Dart` among its race Granted Abilities; a pick outside the ability's `spell_choice` list grants nothing.
 
 ### Set Class Choices
 

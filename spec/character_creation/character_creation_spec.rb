@@ -68,14 +68,13 @@ RSpec.describe CharacterCreation, type: :model do
   describe '.blob spell_selection' do
     let(:by_key) { CharacterCreation.classes.each_with_object({}) { |c, h| h[c[:key]] = c } }
 
-    it 'gives Wizards a 5 + level^2 point pool with 1 + tier costs' do
+    it 'gives Wizards Arcane Study: half Intelligence + level^2 + 5 AP, any arcana spell' do
       sel = by_key['wizard'][:spell_selection]
-      expect(sel[:mode]).to eq('points')
-      expect(sel[:budget]).to eq(6) # 5 + 1*1 at level 1
-      tier0 = sel[:spells].find { |s| s[:tier].zero? }
-      expect(tier0[:cost]).to eq(1) # 1 + tier, floored: a Tier 0 spell costs 1
-      tier1 = sel[:spells].find { |s| s[:tier] == 1 }
-      expect(tier1[:cost]).to eq(2) if tier1
+      expect(sel[:mode]).to eq('arcane_study')
+      expect(sel[:budget_by_int][20]).to eq(16) # 20 / 2 + 1 * 1 + 5 at level 1
+      fire = sel[:series].find { |s| s[:series] == 'Fire' }
+      expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      expect(sel[:series].map { |s| s[:series] }).not_to include('Sacred Flame')
     end
 
     it 'gives Sorcerers 4 * level spells of any kind' do
@@ -149,7 +148,7 @@ RSpec.describe CharacterCreation, type: :model do
       id = CharacterCreation.create!(
         'name' => 'Mira', 'player' => 'Sam', 'race' => 'human', 'class' => 'wizard',
         'attributes' => { 'str' => 8, 'dex' => 14, 'con' => 12, 'int' => 16, 'wis' => 10, 'cha' => 10 },
-        'skills' => %w[arcana history], 'spells' => ['Mage Hand', 'Charm Person']
+        'skills' => %w[arcana history], 'spells' => ['Mage Hand', 'Trivial Charm']
       )
       a = Creatures.lookup(id)
       expect(a.name).to eq('Mira')
@@ -160,7 +159,7 @@ RSpec.describe CharacterCreation, type: :model do
       # Effective Int = base 16 + Human all:+1 racial + Tier-1 inherent +1.
       expect(a.attribute_value(:int)).to eq(18)
       names = a.granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Mage Hand', 'Charm Person')
+      expect(names).to include('arcane_study', 'Mage Hand', 'Trivial Charm')
     end
 
     it 'persists a Bard’s per-Tier Performance spell picks (tiered_count)' do

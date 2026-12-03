@@ -3,19 +3,19 @@ require 'creature_sheet'
 require 'abilities'
 
 # A Creature can know a Tier-axis spell by one of its per-Tier variant names
-# (e.g. "Create Illusionary Sound" is the Tier-0 name of the "Create Illusion"
+# (e.g. "Detect Overt Magic" is the Tier-0 name of the "Detect Magic"
 # spell). Such names must be recognized as spells so they list under Spells —
 # and NOT under Abilities.
 RSpec.describe 'CreatureSheet spell recognition' do
   describe '.spell_info' do
     it 'recognizes a Tier-axis spell by its per-Tier variant name' do
-      expect(CreatureSheet.spell_info('Create Illusionary Sound')).to include(tier: 0, name: 'Create Illusionary Sound')
-      expect(CreatureSheet.spell_info('create_illusionary_sound')).to include(tier: 0, name: 'Create Illusionary Sound')
-      expect(CreatureSheet.spell_info('Create Minor Illusion')).to include(tier: 2, name: 'Create Minor Illusion')
+      expect(CreatureSheet.spell_info('Detect Overt Magic')).to include(tier: 0, name: 'Detect Overt Magic')
+      expect(CreatureSheet.spell_info('detect_overt_magic')).to include(tier: 0, name: 'Detect Overt Magic')
+      expect(CreatureSheet.spell_info('Detect Magic Signatures')).to include(tier: 2, name: 'Detect Magic Signatures')
     end
 
     it 'still resolves a spell by its primary catalog key' do
-      expect(CreatureSheet.spell_info('Create Illusion')).to include(name: 'Create Illusion')
+      expect(CreatureSheet.spell_info('Detect Magic')).to include(name: 'Detect Magic')
     end
 
     it 'recognizes a snake_case spell name with small words (case-insensitive)' do
@@ -50,12 +50,12 @@ RSpec.describe 'CreatureSheet spell recognition' do
     it 'excludes a known spell variant (it belongs under Spells, not Abilities)' do
       acc = Object.new
       acc.define_singleton_method(:granted_abilities) do |source: nil|
-        [{ name: 'Create Illusionary Sound', source: 'class:bard' },
+        [{ name: 'Detect Overt Magic', source: 'class:bard' },
          { name: 'Rage', source: 'class:bard' }]
       end
       names = CreatureSheet.abilities(acc).map { |a| a[:name] }
       expect(names).to include('Rage')
-      expect(names).not_to include('Create Illusionary Sound')
+      expect(names).not_to include('Detect Overt Magic')
     end
   end
 end

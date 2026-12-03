@@ -77,11 +77,11 @@ characters:
           - resistance
           - message
           - mage_hand
-          - disguise_self
+          - lesser_disguise
           - silence
-          - charm_person
+          - lesser_charm
           - command
-          - friends
+          - trivial_charm
       - item: Rations
         quantity: 5
       - item: Bedroll
@@ -126,7 +126,7 @@ characters:
           - entangle
       - item: Potion of Heal
         tier: 0
-      - item: Scroll of Fireball
+      - item: Scroll of Fire
         tier: 3
       - item: Gold
         quantity: 52
@@ -202,6 +202,24 @@ characters:
         quantity: 5
       - item: Gold
         quantity: 22
+      - item: Ritual book
+        name: Adept Healing Manual
+        inscribed_spells:
+          - trivial_surgery
+          - lesser_surgery
+          - standard_surgery
+          - trivial_cleanse
+          - lesser_cleanse
+          - standard_cleanse
+          - trivial_restoration
+          - lesser_restoration
+          - standard_restoration
+          - trivial_heal
+          - lesser_heal
+          - standard_heal
+          - trivial_diagnose
+          - lesser_diagnose
+          - standard_diagnose
 
   8:
     inventory:

@@ -130,9 +130,9 @@ RSpec.describe 'Abilities#resolve_spell' do
       expect(Abilities.resolve_spell('Recharge', tier: 3)[:effects]).to eq([{ 'mana' => 16 }])
     end
 
-    it 'resolves Biting Words to explicit emotional damage, polarity forced' do
-      result = Abilities.resolve_spell('Biting Words', tier: 1)
-      expect(result).to eq(effects: [{ 'damage' => { 'amount' => 2, 'type' => 'emotional' } }],
+    it 'resolves Harm to damage at the selected tier, polarity forced' do
+      result = Abilities.resolve_spell('Harm', tier: 1)
+      expect(result).to eq(effects: [{ 'minor_damage' => 4, 'moderate_damage' => 2 }],
                            polarity: :forced)
     end
 

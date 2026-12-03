@@ -12,7 +12,7 @@ module Creatures
   class Accessor
     SPELLCASTING_ABILITIES = %w[
       bardic_spellcasting arcane_spellcasting druidic_spellcasting
-      domain
+      arcane_study combat_trickery domain
     ].freeze
 
     def initialize(record)
@@ -175,7 +175,10 @@ module Creatures
       # Race chain abilities filtered by min_level <= Tier.
       race = Creatures::Races.look_up(@record[:race])
       (race && race[:abilities] || []).each do |ab|
-        push.call(ab[:name], 'race') if ab[:min_level] <= tier
+        next unless ab[:min_level] <= tier
+        push.call(ab[:name], 'race')
+        pick = (@record[:race_choices] || {})[ab[:name].to_s]
+        push.call(pick, 'race') if pick && Array(ab[:spell_choice]).include?(pick)
       end
 
       # Class progression + granted_spells + choices (deity/domain + spellcasting).
@@ -222,6 +225,19 @@ module Creatures
       end
 
       filter_by_source(list, source)
+    end
+
+    # AP budget and spend for each Class learning spells by Arcane Study:
+    # [{ class_key:, budget:, spent:, missing:, not_allowed: }].
+    def arcane_study
+      @record[:classes].filter_map do |key, entry|
+        sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
+        next unless Creatures::ArcaneStudy.mode?(sel)
+        chk = Creatures::ArcaneStudy.check(sel, entry[:choices]['spellcasting'])
+        { class_key: key.to_s,
+          budget: Creatures::ArcaneStudy.budget(sel, level: entry[:level], int: attribute_value(:int)),
+          spent: chk[:spent], missing: chk[:missing], not_allowed: chk[:not_allowed] }
+      end
     end
 
     # A picked Cleric series is known at every Tier up to the Creature's.

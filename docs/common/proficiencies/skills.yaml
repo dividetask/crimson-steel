@@ -7,7 +7,7 @@ Skills:
   # Strength
   athletics:
     attribute: str
-    description: Climbing, jumping, swimming, and other feats of raw physical exertion.
+    description: Climbing, jumping, swimming, and other feats of raw physical exertion. Each check to climb moves you a quarter of your speed.
 
   # Dexterity
   acrobatics:

@@ -195,8 +195,8 @@ helpers do
   # self-buff. An *observer* Save (invisibility's Blindspot — onlookers roll a
   # Wisdom save later to see through it) is not a roll the drinker makes, so it
   # does not count. Mirrors the single-character Item action's own roll gate.
-  def item_cast_requires_roll?(spell)
-    v   = spell_variant_definition(spell)
+  def item_cast_requires_roll?(spell, tier = nil)
+    v   = spell_variant_definition(spell, tier)
     bname = (spell_base_axis(spell).first rescue nil)
     raw = (Abilities.catalog.ability(spell) rescue nil) ||
           (bname && (Abilities.catalog.ability(bname) rescue nil)) || {}
@@ -218,7 +218,7 @@ helpers do
   # (Heal, Ward) and combat items are excluded, matching the DM's request that
   # this is only for utility buffs, not healing or combat.
   def group_item_eligible?(spell, tier = nil)
-    return false if item_cast_requires_roll?(spell)
+    return false if item_cast_requires_roll?(spell, tier)
     resolved = (Abilities.resolve_spell(spell, tier: tier) rescue nil)
     return true unless resolved
     return false if resolved[:polarity] == :forced
@@ -282,7 +282,7 @@ helpers do
     # self-buff Spell's named Active Effect (Blur's `blurred`, an invisibility
     # Potion's `blindspot`) is not built. Inject those onto the (self) target so
     # resolve routes them through apply_named_effect like any other Effect.
-    buff = self_buff_effects(it[:spell])
+    buff = self_buff_effects(it[:spell], it[:tier])
     Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + buff } unless buff.empty?
     result = encounter_state.resolve_cast_payload(payload)
     consume_cast_item!(payload) if result[:committed]
@@ -297,8 +297,8 @@ helpers do
   # Save its *observers* roll (an invisibility Potion → `blindspot`). A Save the
   # drinker rolls is already excluded by group_item_eligible?, so only these
   # self-applied buffs remain. Returned as resolve-ready Effect Hashes.
-  def self_buff_effects(spell)
-    v = spell_variant_definition(spell)
+  def self_buff_effects(spell, tier = nil)
+    v = spell_variant_definition(spell, tier)
     names = Array(v['effects']).map(&:to_s)
     Array(v['save']).each do |s|
       next unless s.is_a?(Hash)

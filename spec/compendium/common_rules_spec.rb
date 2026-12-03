@@ -41,7 +41,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     it 'orders the player manual by @chapter and reports duplicates' do
       expect(CommonDocs.chapters.map { |c| [c.chapter, c.chapter_title] })
         .to eq([[1, 'Magical Tier'], [2, 'Dice Resolution'],
-                [3, 'Check Resolution'], [4, 'Conditions']])
+                [3, 'Check Resolution'], [4, 'Conditions'], [5, 'Combat Maneuvers']])
       expect(CommonDocs.duplicate_chapters).to be_empty
     end
 
@@ -209,7 +209,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
 
     it 'orders the Common Rules group by chapter, then the unnumbered concepts' do
-      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq([1, 2, 3, 4] + [nil] * 8)
+      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq([1, 2, 3, 4, 5] + [nil] * 8)
       body = visit('/compendium').body
       # equipment carries no chapter, so it sorts below every chapter concept.
       expect(body.index('?view=common:equipment'))

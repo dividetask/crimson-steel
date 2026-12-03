@@ -236,7 +236,7 @@ helpers do
     end
 
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
-      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc)", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
+      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note]})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
                detail: 'Attack, retarget, refill or end this Spell — the DM picks the details.',
                dice: [], pool_cost: 0, mana_cost: 0 }
     end

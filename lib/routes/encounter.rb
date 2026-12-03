@@ -119,7 +119,7 @@ get '/encounter' do
           can_strike: (e[:mode].to_s == 'auto' && e[:reservoir].to_i.positive?),
           can_refill: (e[:mode].to_s == 'reservoir'),
           can_retarget: !!(variant && (variant.dig('channel', 'retarget') || spell_defends_spec(variant))),
-          current_target: aim && tracker_name(aim) }
+          current_target: aim && tracker_name(aim), free_note: e[:free_note].to_s }
       end
     else
       []
@@ -358,6 +358,7 @@ helpers do
       # Reservoir Spells show their remaining dice; an auto strike / a Reservoir-
       # less shield just show the Spell (their block dice come from elsewhere).
       label += ": #{e[:reservoir]}" if e[:mode] == 'reservoir'
+      label += e[:free_note].to_s
       badges << { kind: 'conc', label: label }
     end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
@@ -1212,13 +1213,15 @@ post '/encounter/resolve_attack' do
   # Primal Tenacity) the target may use — but only when it declared no defense
   # and the hit actually landed.
   result = attach_defender_reactions(result, payload) unless result[:committed]
+  result = attach_healing_word(result, payload) unless result[:committed]
   # A committed attack mutated the target's Conditions (HP damage, bleed) —
   # persist the Conditions store so the damage survives a restart. A preview
   # (commit:false) mutates nothing, so there's nothing to write. A commit also
   # spends one of the attacker's Main Actions (Attack is a Main Action).
   if result[:committed]
     Conditions.store.persist!
-    encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i)
+    # A spell's free attack (Spiritual Weapon) takes no Main Action.
+    encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
     # A spell's strike (Spiritual Weapon) is not a weapon attack: it ends a full round attack.
     encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i) unless payload['active_spell_name'].to_s.empty?
     # A player-driven attack (lib/action_flow.rb) finished in the pre-filled

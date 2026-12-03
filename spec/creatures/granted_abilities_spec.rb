@@ -56,8 +56,8 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
 
   it 'archetype emits source = class:<archetype_key>' do
     a = Creatures::Accessor.new(vex)
-    arcane_spellcasting = a.granted_abilities.find { |g| g[:name] == 'arcane_spellcasting' }
-    expect(arcane_spellcasting[:source]).to eq('class:arcane_trickster')
+    combat_trickery = a.granted_abilities.find { |g| g[:name] == 'combat_trickery' }
+    expect(combat_trickery[:source]).to eq('class:arcane_trickster')
   end
 
   it 'level_for_ability returns Class Level for class-sourced abilities' do
@@ -102,14 +102,14 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
         classes: {
           paragon: { level: 8, skills: %w[arcana perception] },
           wizard:  { level: 4, borrowed: true,
-                     choices: { 'spellcasting' => ['Charm Person'] } }
+                     choices: { 'spellcasting' => ['Trivial Charm'] } }
         }
       )
     end
 
     it 'grants the borrowed class abilities and spells' do
       names = Creatures::Accessor.new(borrower).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('arcane_spellcasting', 'Charm Person')
+      expect(names).to include('arcane_study', 'Trivial Charm')
     end
 
     it 'contributes no Character Levels (excluded from total_level)' do

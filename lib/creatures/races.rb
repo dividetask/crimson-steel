@@ -134,7 +134,9 @@ module Creatures
           name = entry.is_a?(Hash) ? entry['name'] : entry
           min_level = entry.is_a?(Hash) && entry.key?('min_level') \
                       ? Integer(entry['min_level']) : rolling
-          out << { name: name, min_level: min_level }
+          ab = { name: name, min_level: min_level }
+          ab[:spell_choice] = Array(entry['spell_choice']).map(&:to_s) if entry.is_a?(Hash) && entry['spell_choice']
+          out << ab
         end
       end
       out

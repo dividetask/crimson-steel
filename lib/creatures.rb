@@ -7,6 +7,7 @@ require_relative 'creatures/deities'
 require_relative 'creatures/formula'
 require_relative 'creatures/record'
 require_relative 'creatures/dataset'
+require_relative 'creatures/arcane_study'
 require_relative 'creatures/accessor'
 require_relative 'creatures/random_encounter'
 

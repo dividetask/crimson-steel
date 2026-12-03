@@ -154,6 +154,11 @@ module Abilities
       end
       return unless school
       err(name, "unknown school #{school.inspect}") unless @config.spell_schools.key?(school)
+      sub = a['subschool']
+      return unless sub
+      defn = @config.spell_subschools[sub]
+      err(name, "unknown subschool #{sub.inspect}") unless defn
+      err(name, "subschool #{sub} belongs to #{defn['school']}, not #{school}") unless defn['school'] == school
     end
 
     def validate_polarity!(name, a, talent)
@@ -207,6 +212,7 @@ module Abilities
       return if @config.real_time_aliases.key?(at)
       return if at =~ /\A\d+\s+turns?\z/
       return if at =~ /\A\d+\s+minutes?\z/
+      return if at =~ /\A\d+d\d+\s+(turns?|minutes?)\z/
       err(name, "unknown activation_time #{at.inspect}")
     end
 

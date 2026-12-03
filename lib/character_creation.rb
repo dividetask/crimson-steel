@@ -185,6 +185,8 @@ module CharacterCreation
         series_picks: Integer(sel['series_picks'] || 8),
         class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
+    when 'arcane_study'
+      arcane_study_blob(sel)
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
         spells: spell_pool(sel['filter']) }
@@ -371,12 +373,26 @@ module CharacterCreation
       series = Array(params['spells']).map(&:to_s).reject(&:empty?)
       choices['spellcasting'] = series unless series.empty?
       choices
-    when 'count', 'points', 'tiered_count'
+    when 'count', 'points', 'tiered_count', 'arcane_study'
       spells = Array(params['spells']).map(&:to_s).reject(&:empty?)
       spells.empty? ? {} : { 'spellcasting' => spells }
     else
       {}
     end
+  end
+
+  # The Arcane Study picker: AP by Effective Intelligence (the client knows
+  # the Intelligence), and every studyable version up to the creation Tier.
+  # nil when the Class has no AP at creation (Arcane Tricksters start at 3).
+  def arcane_study_blob(sel)
+    by_int = (0..40).to_h { |i| [i, Creatures::ArcaneStudy.budget(sel, level: CREATION_LEVEL, int: i)] }
+    return nil if by_int.values.all?(&:zero?)
+    series = Creatures::ArcaneStudy.allowed_series(sel).sort.filter_map do |name|
+      vs = Creatures::ArcaneStudy.versions(name).select { |v| v[:tier] <= creation_tier }
+      next if vs.empty?
+      { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: Creatures::ArcaneStudy.cost(sel, v[:tier]) } } }
+    end
+    { mode: 'arcane_study', budget_by_int: by_int, series: series }
   end
 
   # ---- helpers --------------------------------------------------------

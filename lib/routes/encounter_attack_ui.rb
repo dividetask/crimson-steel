@@ -33,16 +33,52 @@ helpers do
       name = e[:spell_name].to_s
       guard = grants.find { |g| g[:spell_name].to_s == name }
       out << { spell_name: name, reservoir: e[:reservoir], mode: e[:mode].to_s,
-               target_id: e[:target_id], defends: guard && guard[:defends] }
+               target_id: e[:target_id], defends: guard && guard[:defends],
+               free_note: free_uses_note(combatant[:id], name, guard ? :block : :attack) }
       seen[name] = true
     end
     grants.each do |g|
       name = g[:spell_name].to_s
       next if seen[name]
       seen[name] = true
-      out << { spell_name: name, reservoir: nil, mode: 'defend', target_id: nil, defends: g[:defends] }
+      out << { spell_name: name, reservoir: nil, mode: 'defend', target_id: nil, defends: g[:defends],
+               free_note: free_uses_note(combatant[:id], name, :block) }
     end
     out
+  end
+
+  FREE_USE_KEYS = { attack: 'free_attacks', block: 'free_blocks' }.freeze
+
+  # A spell version's free attacks or blocks per round (spells.yaml
+  # free_attacks / free_blocks: { per_round:, kind: light|heavy }), or nil.
+  def spell_free_spec(spell_name, kind)
+    info = CreatureSheet.spell_info(spell_name.to_s) or return nil
+    v = Abilities.lookup(info[:base] || info[:name], axis_index: info[:axis].to_i) or return nil
+    v[FREE_USE_KEYS[kind]]
+  rescue StandardError
+    nil
+  end
+
+  # Free attacks / blocks still available this round (Float::INFINITY for
+  # "every attack"), 0 when the spell grants none.
+  def free_uses_left(combatant_id, spell_name, kind)
+    spec = spell_free_spec(spell_name, kind) or return 0
+    return Float::INFINITY if spec['per_round'].to_s == 'all'
+    [spec['per_round'].to_i - encounter_state.free_used(combatant_id, spell_name, kind), 0].max
+  end
+
+  # The dice a free attack or block rolls at no cost: a light one the Main
+  # Action Minimum, a heavy one the caster's Dice Cap.
+  def free_use_dice(spell_name, kind, dice_cap)
+    spec = spell_free_spec(spell_name, kind) or return 0
+    spec['kind'].to_s == 'heavy' ? dice_cap.to_i : Encounter::Config.main_action_minimum
+  end
+
+  # " · 1 free" (or " · free" when unlimited) for a label, or "".
+  def free_uses_note(combatant_id, spell_name, kind)
+    left = free_uses_left(combatant_id, spell_name, kind)
+    return '' unless left.positive?
+    left.infinite? ? ' · free' : " · #{left} free"
   end
 
   # The attacker's equipped weapons (plus natural attacks and Unarmed), each
@@ -180,10 +216,12 @@ helpers do
         # casting Skill's Dice Cap.
         strike_skill = sw[:cast_skill].to_s
         strike_in    = strike_skill.empty? ? {} : roll_inputs_for(acc, strike_skill)
+        free = free_uses_left(attacker[:id], sw[:spell_name], :attack).positive? ?
+                 free_use_dice(sw[:spell_name], :attack, strike_in[:dice_cap]) : 0
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
                      speed: 0, damage_types: ['force'], threshold: 0, bleed: 0, base_damage: 0,
                      dice_cap: strike_in[:dice_cap].to_i, competency: strike_in[:competency_modifier],
-                     guidance: sw[:spell_tier].to_i }
+                     guidance: sw[:spell_tier].to_i, free_dice: free }
       end
     end
 
@@ -239,14 +277,16 @@ helpers do
           res = Array(cc[:concentration]).find { |e| e[:mode] == 'reservoir' && e[:spell_name].to_s == g[:spell_name].to_s }
           res ? res[:reservoir].to_i : 0
         end
-      next unless available >= 2
+      free_left = free_uses_left(g[:combatant_id], g[:spell_name], :block)
+      next unless available >= 2 || free_left.positive?
       cacc = Creatures.lookup(cc[:creature_id]) rescue nil
       shield_skill = cacc ? (cast_skill_for(cacc, nil, g[:spell_name]) rescue nil) : nil
       shield_comp  = shield_skill ? roll_inputs_for(cacc, shield_skill)[:competency_modifier] : nil
       shields[g[:defends]] = { caster_id: g[:combatant_id], caster_name: tracker_name(cc),
                                available: available, dice_source: source, dice_cap: g[:dice_cap].to_i,
                                tier: (cacc&.tier rescue nil), spell_name: g[:spell_name].to_s,
-                               bonus: g[:shield_bonus].to_i, competency: shield_comp }
+                               bonus: g[:shield_bonus].to_i, competency: shield_comp,
+                               free_dice: free_left.positive? ? free_use_dice(g[:spell_name], :block, g[:dice_cap]) : 0 }
     end
 
     attacker_pc   = creature_is_pc?(attacker[:creature_id])
@@ -286,11 +326,17 @@ helpers do
       end
       # Every attack is a Main Action: never fewer than Main Action Minimum dice.
       min_dice = Encounter::Config.main_action_minimum
+      # A free attack (Spiritual Weapon) is used first: its dice cost nothing.
+      free = w[:free_dice].to_i
+      paid = ->(n) { [n - free, 0].max }
+      free_note = free.positive? ? " (#{free} free)" : ''
       g = dice_count_group(prefix: w[:item_type], key: w[:item_type], group: grp, min: min_dice, max: cap,
-                           aff: ->(n) { speed + n <= atk_pool }, patch: set_atk,
-                           summary: ->(n) { "#{disp} — #{n} dice" },
-                           lead_label: "#{disp} (speed #{base}#{" + #{draw} to draw" if draw.positive?})",
-                           header_label: disp, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)))
+                           aff: ->(n) { speed + paid.call(n) <= atk_pool }, patch: set_atk,
+                           summary: ->(n) { "#{disp} — #{n} dice#{free_note}" },
+                           lead_label: if free.positive? then "#{disp} — free attack"
+                                       else "#{disp} (speed #{base}#{" + #{draw} to draw" if draw.positive?})"
+                                       end,
+                           header_label: disp + free_note, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)))
       action_opts.concat(g[:body])
       action_quick << g[:header]
     end
@@ -408,8 +454,10 @@ helpers do
     ally_defense_map = {}
     ally_defense_header_map = {}
     shields.each do |target_id, sh|
-      dcap = sh[:dice_cap].to_i.positive? ? sh[:dice_cap].to_i : sh[:available]
-      cap  = [sh[:available], dcap].min
+      free = sh[:free_dice].to_i
+      dcap = sh[:dice_cap].to_i.positive? ? sh[:dice_cap].to_i : sh[:available] + free
+      # A free block's dice cost nothing; the caster may add pool dice to it.
+      cap  = [sh[:available] + free, dcap].min
       dice_word = sh[:dice_source] == 'combat_pool' ? 'Combat Pool' : 'Reservoir'
       sh_bpl = []
       sh_bpl << sh[:competency] if sh[:competency]
@@ -422,10 +470,11 @@ helpers do
           set_excluded: [{ id: 'shield', excluded: false }] }
       end
       bonus_note = sh[:bonus].to_i.positive? ? " (+#{sh[:bonus].to_i})" : ''
-      g = dice_count_group(prefix: "shield:#{sh[:caster_id]}", group: 'shield', min: 2, max: cap,
-                           aff: ->(_n) { true }, patch: shield_patch, header_label: sh[:spell_name],
-                           summary: ->(n) { "#{sh[:spell_name]} (#{sh[:caster_name]}) — #{n} dice" },
-                           lead_label: "#{sh[:spell_name]} (#{sh[:caster_name]})",
+      free_note = free.positive? ? " (#{free} free)" : ''
+      g = dice_count_group(prefix: "shield:#{sh[:caster_id]}", group: 'shield', min: [2, free].max, max: cap,
+                           aff: ->(_n) { true }, patch: shield_patch, header_label: sh[:spell_name] + free_note,
+                           summary: ->(n) { "#{sh[:spell_name]} (#{sh[:caster_name]}) — #{n} dice#{free_note}" },
+                           lead_label: "#{sh[:spell_name]} (#{sh[:caster_name]})#{free.positive? ? ' — free block' : ''}",
                            info: "#{sh[:spell_name]}#{bonus_note} by #{sh[:caster_name]} — up to #{cap} #{dice_word} dice")
       ally_defense_map["#{target_id}"] =
         [{ value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
@@ -502,6 +551,8 @@ helpers do
       if g
         sh['spell_name']  = g[:spell_name].to_s
         sh['dice_source'] = (g[:dice_source] || 'reservoir').to_s
+        sh['free_dice']   = free_uses_left(sh['id'], g[:spell_name], :block).positive? ?
+                            [free_use_dice(g[:spell_name], :block, g[:dice_cap]), sh['dice'].to_i].min : 0
       end
     end
 
@@ -511,6 +562,14 @@ helpers do
     if wt == 'spiritual_weapon'
       payload['attack_kind'] ||= 'ranged'
       atk['speed'] = 0
+      spell = payload['active_spell_name'].to_s
+      if free_uses_left(atk['id'].to_i, spell, :attack).positive?
+        c = encounter_state.combatant(atk['id'].to_i)
+        e = c && Array(c[:concentration]).find { |x| x[:spell_name].to_s == spell }
+        acc = c && (Creatures.lookup(c[:creature_id]) rescue nil)
+        cap = (acc && e && !e[:cast_skill].to_s.empty?) ? roll_inputs_for(acc, e[:cast_skill].to_s)[:dice_cap].to_i : 0
+        payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
+      end
       payload['attacker'] = atk
       payload['weapon'] = { 'damage_types' => ['force'], 'threshold' => 0, 'bleed' => 0,
                             'base_damage' => spiritual_weapon_base_damage(combatant_id: atk['id'].to_i,
@@ -589,7 +648,58 @@ helpers do
     result.merge(defender_reactions_available: avail)
   end
 
+  # The highest Healing Word version a Combatant knows, with what it does:
+  # { spell_name:, tier:, per_success:, cap:, temp_hp:, mana_cost: }, or nil.
+  def healing_word_version(combatant)
+    acc = Creatures.lookup(combatant[:creature_id]) rescue nil
+    return nil unless acc
+    known = (acc.granted_abilities rescue []).map { |g| g[:name].to_s }
+    best = Creatures::ArcaneStudy.versions('Healing Word').select { |v| known.include?(v[:name]) }.last or return nil
+    l = Abilities.lookup('Healing Word', axis_index: best[:axis]) || {}
+    eh = l['effect_hash'] || {}
+    { spell_name: best[:name], tier: best[:tier], per_success: eh['prevented_per_success'].to_i,
+      cap: eh['prevention_cap'].to_i, temp_hp: best[:tier] >= 4, mana_cost: mana_cost_for_tier(best[:tier]) }
+  rescue StandardError
+    nil
+  end
+
+  # Allies of a hit target (its own side, the target included) who can answer
+  # with Healing Word and can pay its Mana.
+  def healing_word_casters(target_id)
+    t = encounter_state.combatant(target_id.to_i) or return []
+    side = creature_is_pc?(t[:creature_id])
+    encounter_state.combatants.filter_map do |c|
+      next unless creature_is_pc?(c[:creature_id]) == side
+      hw = healing_word_version(c) or next
+      acc = Creatures.lookup(c[:creature_id]) rescue nil
+      left = combatant_mana_left(c[:creature_id], acc)
+      next if left && left < hw[:mana_cost]
+      cap = hw[:cap].positive? ? ", up to #{hw[:cap]}" : ''
+      what = hw[:temp_hp] ? "#{hw[:per_success]} temporary HP" : "prevents #{hw[:per_success]}"
+      hw.merge(caster_id: c[:id], caster_name: tracker_name(c),
+               label: "#{tracker_name(c)} — #{hw[:spell_name]} (#{what} per success#{cap}; #{hw[:mana_cost]} mana)")
+    end
+  end
+
+  # On a preview whose hit lands, offer the Healing Word step.
+  def attach_healing_word(result, payload)
+    return result if result[:ok] == false || result[:damage].to_i <= 0
+    casters = healing_word_casters(payload['target_id'])
+    casters.empty? ? result : result.merge(healing_word_available: casters)
+  end
+
+  # Fill a chosen Healing Word reaction from the caster's highest version.
+  def enrich_healing_word!(payload)
+    hw = payload['healing_word']
+    return payload.delete('healing_word') unless hw.is_a?(Hash) && hw['caster_id'].to_i.positive?
+    c = encounter_state.combatant(hw['caster_id'].to_i)
+    v = c && healing_word_version(c)
+    return payload.delete('healing_word') unless v
+    payload['healing_word'] = hw.merge(v.transform_keys(&:to_s))
+  end
+
   def enrich_attack_reactions!(payload)
+    enrich_healing_word!(payload)
     dfn = payload['defense']
     if dfn.is_a?(Hash) && dfn['choice'].to_s == 'better_lucky'
       cost = reaction_mana_cost('Better Lucky Than Good')
