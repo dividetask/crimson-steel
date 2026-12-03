@@ -73,7 +73,7 @@ Effect Names:
         applies_to: [verbal_spell_checks]
 
   stunned:
-    description: "The target loses its next turn."
+    description: "The target loses its turn."
     mechanics:
       - kind: set_value
         target: combat_dice

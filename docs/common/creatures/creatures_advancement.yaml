@@ -292,7 +292,7 @@ Classes:
     bonus_skills: 4
     mana_per_level: 2
     ability_progression:
-      "3": [arcane_spellcasting, combat_trickery, mage_hand_legerdemain]
+      "3": [combat_trickery, mage_hand_legerdemain]
     aligned_proficiencies:
       - arcana
     spell_selection:
@@ -341,7 +341,7 @@ Classes:
       aligned: []
       opposed: [str, dex, con, cha]
     ability_progression:
-      "1": [arcane_spellcasting]
+      "1": [arcane_study]
     spell_selection:
       mode: arcane_study
       starts_at_level: 1

@@ -320,13 +320,13 @@ Fear:
   target: "1"
   duration: rank turns
   variant_overrides:
-    - { description: "One creature within range makes a Wisdom save or is shaken (-1 Morale on all checks)." }
-    - { description: "One creature within range makes a Wisdom save or is frightened; on a fumble it is panicked, on a success merely shaken." }
-    - { target: "2", description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a Wisdom save or is panicked; on a success it is frightened." }
-    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a Wisdom save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
-  description: "Up to 2 creatures within range make a Wisdom save or are frightened; on a fumble panicked, on a success shaken."
+    - { description: "One creature within range makes a save or is shaken (-1 Morale on all checks)." }
+    - { description: "One creature within range makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a save or is panicked; on a success it is frightened." }
+    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
+  description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken."
 
 Doom:
   type: spell
@@ -359,13 +359,13 @@ Death Knell:
   duration: instant
   skills: [restricted]
   variant_overrides:
-    - { description: "Restricted necromancy. A touched dying creature makes a Charisma save or dies." }
-    - { description: "Restricted necromancy. A touched helpless creature makes a Charisma save or dies, taking major damage equal to twice its maximum hit points; the caster is restored to full health." }
-    - { description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
-    - { range: Close, description: "Restricted necromancy. A creature within range below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health." }
-    - { range: Close, description: "Restricted necromancy. A creature within range below half its hit points makes a Charisma save or dies; the caster is restored to full health." }
-    - { range: Medium, description: "Restricted necromancy. A creature within range below half its hit points dies with no save; any other creature makes a Charisma save or dies. The caster is restored to full health." }
-  description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a Charisma save or dies; the caster is restored to full health."
+    - { description: "Restricted necromancy. A touched dying creature makes a save or dies." }
+    - { description: "Restricted necromancy. A touched helpless creature makes a save or dies, taking major damage equal to twice its maximum hit points; the caster is restored to full health." }
+    - { description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below a quarter of its hit points makes a save or dies; the caster is restored to full health." }
+    - { range: Close, description: "Restricted necromancy. A creature within range below half its hit points makes a save or dies; the caster is restored to full health." }
+    - { range: Medium, description: "Restricted necromancy. A creature within range below half its hit points dies with no save; any other creature makes a save or dies. The caster is restored to full health." }
+  description: "Restricted necromancy. A touched creature that is helpless or below a quarter of its hit points makes a save or dies; the caster is restored to full health."
 
 Covet:
   type: spell
@@ -379,12 +379,12 @@ Covet:
   duration: instant
   variant_overrides:
     - { description: "Pull an unattended object of up to 1 lb within range into your hand." }
-    - { description: "One creature within range makes a Strength save or drops a held item." }
-    - { description: "One creature within range makes a Strength save or a held item flies to your hand." }
-    - { range: Medium, description: "One creature within range makes a Strength save or a held or worn item of your choice flies to your hand." }
-    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a Strength save or a held or worn item of your choice flies to your hand." }
-    - { range: Long, target: all, description: "Every enemy within range makes a Strength save or drops everything it holds; you take any one item into your hand." }
-  description: "One creature within range makes a Strength save or a held item flies to your hand."
+    - { description: "One creature within range makes a save or drops a held item." }
+    - { description: "One creature within range makes a save or a held item flies to your hand." }
+    - { range: Medium, description: "One creature within range makes a save or a held or worn item of your choice flies to your hand." }
+    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a save or a held or worn item of your choice flies to your hand." }
+    - { range: Long, target: all, description: "Every enemy within range makes a save or drops everything it holds; you take any one item into your hand." }
+  description: "One creature within range makes a save or a held item flies to your hand."
 
 Golden Touch:
   type: spell
@@ -401,8 +401,8 @@ Golden Touch:
     - { description: "A touched object of up to 1 lb becomes gold for rank hours." }
     - { duration: permanent, description: "A touched object of up to rank lb becomes gold permanently." }
     - { duration: permanent, description: "A touched object of up to rank*10 lb becomes gold permanently." }
-    - { target: "1", duration: "rank turns", description: "A touched creature makes a Constitution save or is partly gilded: it is slowed and takes a -2 penalty on Dexterity checks for rank turns." }
-    - { target: "1", duration: permanent, description: "A touched creature makes a Constitution save or turns to solid gold permanently; on a success it is slowed for rank turns." }
+    - { target: "1", duration: "rank turns", description: "A touched creature makes a save or is partly gilded: it is slowed and takes a -2 penalty on Dexterity checks for rank turns." }
+    - { target: "1", duration: permanent, description: "A touched creature makes a save or turns to solid gold permanently; on a success it is slowed for rank turns." }
   description: "A touched object of up to rank lb becomes gold permanently."
 
 Beguiling Gift:
@@ -417,13 +417,13 @@ Beguiling Gift:
   duration: 1 turn
   skills: [arcana, perform_]
   variant_overrides:
-    - { description: "Offer one creature an object. On a failed Wisdom save it is distracted by it until the end of its next turn." }
-    - { description: "Offer one creature an object. On a failed Wisdom save it is compelled to take the object and use it. Lasts 1 round." }
-    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round." }
-    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
-    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed Wisdom save each is compelled to take it and use it for rank minutes." }
-    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed Wisdom save each is compelled to take it and use it for rank hours." }
-  description: "Offer up to 2 creatures an object each. On a failed Wisdom save each is compelled to take it and use it. Lasts 1 round."
+    - { description: "Offer one creature an object. On a failed save it is distracted by it until the end of its next turn." }
+    - { description: "Offer one creature an object. On a failed save it is compelled to take the object and use it. Lasts 1 round." }
+    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round." }
+    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
+    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
+    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed save each is compelled to take it and use it for rank hours." }
+  description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round."
 
 Dread Drums:
   type: spell
@@ -441,13 +441,13 @@ Dread Drums:
       fail: frightened
       success: "0"
   variant_overrides:
-    - { description: "A single ominous beat: one foe within range makes a Wisdom save or is shaken (-1 on all checks) for rank turns." }
-    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a Wisdom save or is shaken and loses 1 combat die each turn, for rank turns." }
-    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 1 combat die each turn for rank turns; on a success it is shaken for 1 turn." }
-    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank turns; on a fumble it is panicked instead; on a success it is shaken for 1 turn." }
-    - { target: all, range: Medium, duration: "rank minutes", description: "Every foe within range makes a Wisdom save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
-    - { target: all, range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a Wisdom save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
-  description: "A percussion spell: drums that spread dread. Foes make a Wisdom save or are frightened and lose combat dice."
+    - { description: "A single ominous beat: one foe within range makes a save or is shaken (-1 on all checks) for rank turns." }
+    - { area: { shape: cone, size: 3 }, description: "Drums roll out in a 15-foot cone: each foe in it makes a save or is shaken and loses 1 combat die each turn, for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a save or is frightened and loses 1 combat die each turn for rank turns; on a success it is shaken for 1 turn." }
+    - { area: { shape: circle, size: 6 }, description: "A pounding rhythm fills a 30-foot radius within range: each foe in it makes a save or is frightened and loses 2 combat dice each turn for rank turns; on a fumble it is panicked instead; on a success it is shaken for 1 turn." }
+    - { target: all, range: Medium, duration: "rank minutes", description: "Every foe within range makes a save or is frightened and loses 2 combat dice each turn for rank minutes; on a fumble it is panicked instead; on a success it is shaken for rank turns." }
+    - { target: all, range: Long, duration: "rank minutes", description: "Every foe that can hear the drums makes a save or is panicked, flees and loses 2 combat dice each turn for rank minutes; on a success it is frightened and loses 1 combat die each turn for rank turns." }
+  description: "A percussion spell: drums that spread dread. Foes make a save or are frightened and lose combat dice."
 
 Recharge:
   type: spell
@@ -468,7 +468,7 @@ Recharge:
     mana: [2, 4, 8, 16, 32, 64]
     minimum_saturation: tier*4
     saturation: tier*10
-  description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a Charisma save."
+  description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save."
 
 Hold Person:
   type: spell
@@ -484,7 +484,7 @@ Hold Person:
     action: full turn
     attribute: wis
   duration: "rank turns"
-  description: "Paralyzes a single creature on a failed Wisdom save."
+  description: "Paralyzes a single creature on a failed save."
 
 Silent Portal:
   type: spell
@@ -591,7 +591,7 @@ Blind:
       fail: blind
       success: "0"
   duration: permanent
-  description: "A single target within range must make a Wisdom save or gain the blinded condition. The effect is permanent until removed by other means."
+  description: "A single target within range must make a save or gain the blinded condition. The effect is permanent until removed by other means."
 
 Protection from Poison:
   type: spell
@@ -606,7 +606,7 @@ Protection from Poison:
       type: Guidance
       descriptors: [poison]
       add: 1
-  description: "Grants the touched creature a +1 Guidance bonus on all Constitution saves against poison for the duration."
+  description: "Grants the touched creature a +1 Guidance bonus on all saves against poison for the duration."
 
 Obscuring Mist:
   type: spell
@@ -649,7 +649,7 @@ Expeditious Excavation:
       success: "0"
   duration: permanent
   skills: [nature, arcana]
-  description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a Dexterity save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square."
+  description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square."
 
 Magic Weapon:
   type: spell

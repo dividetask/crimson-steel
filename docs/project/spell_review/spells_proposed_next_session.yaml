@@ -55,19 +55,6 @@ Mockery:
       description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
   description: "Words that wound."
 
-Hearsay:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Modest, Full]
-  school: augury
-  activation_time: 3d10 minutes
-  duration: instant
-  skills: [perform_woodwind, perform_oratory]
-  variant_overrides:
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
-
 Lull:
   type: spell
   tier: [0, 1, 2]

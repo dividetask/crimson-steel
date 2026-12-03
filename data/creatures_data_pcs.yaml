@@ -146,15 +146,12 @@ characters:
           versatile_performance:
           - sing
           spellcasting:
-          - detect_magic
-          - trivial_charm
-          - faint_illusion
-          - sift
-          - faint_dimensional_painting
           - vicious_mockery
           - biting_words
-          - ears_of_the_city
           - lesser_illusion
+          - lesser_dimensional_painting
+          - modest_hearsay
+          - detect_magic
           - timely_inspiration
   player: Dave
   tags:

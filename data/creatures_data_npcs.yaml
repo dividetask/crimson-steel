@@ -249,24 +249,25 @@ characters:
           level: 4
           borrowed: true
           choices:
-            # Borrowed Talent persona. Wizard Arcane Study at level 4 with
-            # Int 20 is 20 / 2 + 4 * 4 + 5 = 31 AP:
-            # divination / information core plus a couple of combat picks
-            # (Grease, Fire Dart).
+            # Borrowed Wizard persona, Arcane Study at level 4 with Int 20:
+            # 31 AP, 29 spent. Everything else is in his spellbook.
             spellcasting:
-              - Detect Magic
-              - Hasty Search
-              - Ears of the City
-              - Message
-              - Mage Hand
-              - Light
-              - Lesser Disguise
-              - Lesser Charm
-              - Hideous Laughter
-              - Visual Illusion
+              - Detect Overt Magic
+              - Detect Stationary Magic
+              - Detect Magic Signatures
               - Trivial Charm
+              - Lesser Charm
               - Standard Charm
-              - Grease
+              - Sift
+              - Message
+              - Telepathy
+              - Faint Hearsay
+              - Modest Hearsay
+              - Faint Disguise
+              - Lesser Disguise
+              - Faint Phantasm
+              - Lesser Phantasm
+              - Giggles
               - Fire Dart
 
   - id: 2026

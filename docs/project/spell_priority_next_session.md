@@ -2,7 +2,7 @@
 
 Branch `claude/wizardly-allen-y2tj56`. Ride's trackers are copied beside this file ([spell_rework_context.md](spell_rework_context.md), [spell_rework_handoff.md](spell_rework_handoff.md), [spell_rework_other_threads.md](spell_rework_other_threads.md), [spell_review/](spell_review/)). Every spell is shown exactly as it appears in the YAML, in Appendix A.
 
-Contents: 1 Decided so far · 2 Applied to the catalog this round · 3 Repo checks · 4 Bonus guidelines · 5 Arcane Trickster abilities · 6 Bard, Wizard and Sorcerer by level · 7 Cottonballs · 8 Caelian · 9 Stumpy's book · 10 Notes for implementing branches · 11 Questions · Appendix A YAML
+Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arcane Study and Combat Trickery · 6 Points by level · 7 Cottonballs · 8 Caelian · 9 Stumpy's book · 10 Notes for implementing branches · 11 What else needs to be done · 12 Condition ladder · Appendix A YAML
 
 ---
 
@@ -17,15 +17,17 @@ Contents: 1 Decided so far · 2 Applied to the catalog this round · 3 Repo chec
 - **`advanced: true`:** only classes that focus on magic (Wizard, Sorcerer) learn it. Mage Hand Tiers 4–5 and Hold Person are advanced.
 - **`distracted`:** one Main Action per turn instead of two, no reactions.
 - **Hideous Laughter:** Giggles gives `distracted` for 1 turn; Tier 1 lasts rank turns with a new save each turn for a full round action; Tier 2 is a 10-foot square; Tier 3 a 30-foot square, `distracted` on a successful save; Tier 4 deals emotional damage at Quarter Mod each turn spent laughing. Tier 5 is out of scope this session.
-- **Silent Portal:** Tier 0–3 only for now (Silent Entry targets self, 10 feet).
+- **Muffle:** Tier 0–4. Tier 4 is renamed **Assassin's Hush** (silences a 60-foot cube so an assassin can kill without alerting the building).
 - **Descriptions** never name the save type; they say "save". The save field names it.
 - **No spell is excluded individually.** The Arcane Trickster pool is: enchantment and illusion spells that use Arcana, plus a listed set of exceptions; advanced spells cannot be learned. Doom no longer uses Arcana; Hold Person is advanced.
 - **Spontaneous casters** (Sorcerer, Bard) buy spells with points like the Wizard but need no lower versions, and may upgrade a version at level up by paying the difference. A Sorcerer who bought all lower versions would hold far fewer spells than a Wizard; a Bard has one half to three quarters of a Sorcerer's points (§6).
 - **Upgrading** replaces the old version and pays the difference, for Sorcerers and Bards. **Full casters** (Wizard, Sorcerer, Druid, Cleric) learn up to their Tier; Bards and Arcane Tricksters stay at Tier 1 until level 5 or 6.
+- **Prepared Caster** is defined in the glossary; **Arcane Study** (Wizard) and **Combat Trickery** (Arcane Trickster) are the approved ability texts (§5). Approved for you to merge.
+- **Conditions last several turns**, so Stunned reads "loses its turn". The ladder is distracted, stunned, paralyzed (§12).
 - **Rules are explained once:** a term and its rules are defined in one place; ability and spell text does not repeat them.
-- **Cottonballs:** Mockery Tier 0 and 1, Illusionary Image, Vacuous Vessel (Tier 1 stand-in), Ears of the City Tier 1. A level 4 Bard has no Tier 2.
-- **Stumpy's spell book:** "Apprentice Guide to Healing" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
-- **Mockery:** trimmed to Tier 0–2 for now. **Ears of the City is replaced by Hearsay** (the spirit spell from the ride branch, v0.096; Cottonballs' Ears of the City becomes Modest Hearsay).
+- **Cottonballs:** final list in §7.
+- **Stumpy's spell book:** "Adept Healing Manual" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
+- **Mockery:** trimmed to Tier 0–2 for now. **Hearsay replaces Ears of the City** and is in the catalog; random casting times come with it (§10).
 - **This round:** no unnecessary comments in YAML. Mage Hand fine work uses half your ranks in the skill; its combat maneuvers (bull rush, steal) use your casting skill check. Resisting a shove is an Athletics check. Resistance targets and durations follow Grace, Tier 5 permanent for one creature. Doom (ride's Tier 0–5 Morale series, the opposite of Bless) moves to the not-approved file. Hideous Laughter Tier 0–2 approved, Tier 2 renamed Uproar. Silent Portal series renamed **Muffle** and approved at Tier 0–4. **Diagnose** approved at Tier 0–2. `distracted` approved.
 
 ---
@@ -34,13 +36,14 @@ Contents: 1 Decided so far · 2 Applied to the catalog this round · 3 Repo chec
 
 | File | Change |
 |---|---|
-| `spells.yaml` | **Mage Hand** cleaned (comments removed; can do fine work and attempt skill checks with half your ranks; bull rush or steal combat maneuver using your casting skill check; Tier 0–2 cannot enter a creature's square). **Resistance** targets and durations follow Grace. **Hideous Laughter** Tier 0–2 only (Giggles, Hideous Laughter, Uproar). **Muffle** (was Silent Portal) Tier 0–4. **Diagnose** Tier 0–2. **Doom** removed. |
-| `talents.yaml` | **Mage Hand Legerdemain** reworded. **Combat Trickery** lists Muffle. |
-| `creatures_advancement.yaml` | Arcane Trickster extra spells list Muffle. |
-| `conditions_effect_names.yaml` | **distracted** added. |
-| `spell_review/spells_not_approved.yaml` | Doom stays here (ride's draft); inline "not yet approved" comments removed. |
-
-Not applied: **Hearsay**. It uses a random casting time (`3d10 minutes`) that the catalog loader on this branch does not accept (only ride has that support). Hearsay is in Appendix C until that support is brought over; the old Ears of the City entry stays in `spells.yaml` until then. Spell descriptions elsewhere (Charm and others) still name the save type; say if you want a sweep.
+| `spells.yaml` | **Muffle** Tier 4 renamed Assassin's Hush. **Ears of the City** removed; **Hearsay** (Tier 0–2, `activation_time: 3d10 minutes`) added. Every description says "save" and never the save type. |
+| `talents.yaml` | **Combat Trickery** (Arcane Trickster) and new **Arcane Study** (Wizard) carry the approved text. |
+| `creatures_advancement.yaml` | Arcane Trickster loses `arcane_spellcasting`; Wizard gets `arcane_study` instead of `arcane_spellcasting`. Budgets were already right. |
+| `creatures_glossary.md` | **Prepared Caster** added; Arcane Study trimmed. |
+| `conditions_effect_names.yaml` | **stunned**: "The target loses its turn." |
+| `abilities_design.md` | Random casting times (`"3d10 minutes"`) documented, copied from ride. |
+| Data | Cottonballs (§7), Caelian (§8), Stumpy and Thora's book **Adept Healing Manual** (§9). |
+| `spell_review/*.yaml` | Same save sweep. Hearsay moved from the drafts into the catalog. |
 
 ---
 
@@ -70,188 +73,104 @@ Other save-bonus spells to check against this rule: Cleanse Tier 0 (+1 to saves 
 
 ---
 
-## 5. Arcane Trickster abilities (as players see them)
-
-Today: **Arcane Spellcasting** "Cast arcane spells." · **Combat Trickery** "Your Arcane Study also covers roguish spells outside enchantment and illusion: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space and Grace." · Arcane Study and the pool have no ability text (glossary and class data only).
-
-Proposed merged ability (the author's wording; replaces Arcane Spellcasting, Arcane Study, the pool and Combat Trickery for the Arcane Trickster):
+## 5. Arcane Study and Combat Trickery (approved)
 
 ```yaml
+Combat Trickery:
+  type: talent
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
+
 Arcane Study:
   type: talent
-  description: "You can cast a limited number of memorized spells without needing a ritual circle. You gain a number of Arcane Study Points equal to your Intelligence / 4 + 2 x your level + 2. You can use these points to learn any arcana spells from the enchantment school or illusion subschool or spells from this list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork. You cannot learn Advanced spells."
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Half Intelligence plus 5 Arcane Study Points and gain an additional Arcane Study Points equal to your class level squared. You can learn any arcane spell including advanced spells."
 ```
 
-Everyone can cast spells from a ritual book, so the text does not mention rituals. This wording no longer states the point costs (1 / 2 / 4 / 8 / 16 / 32 per Tier) or that lower versions must be learned first; those stay in the glossary and class data. Wizard version in the same style:
+The Arcane Trickster no longer has Arcane Spellcasting; Combat Trickery replaces it. Sorcerers keep Arcane Spellcasting. The glossary defines **Prepared Caster**, the lower-version rule, the ban on advanced spells and the one-day (8 hour) study swap.
 
-```yaml
-Arcane Study:
-  type: talent
-  description: "You can cast a limited number of memorized spells without needing a ritual circle. You gain a number of Arcane Study Points equal to your Intelligence / 2 + your level squared + 5. You can use these points to learn any arcana spells, including Advanced spells."
-```
-
-Sorcerer and Bard spells are bought with points as in §6. Mage Hand Legerdemain is in Appendix A.
+**Check:** Combat Trickery says "Quarter Intelligence plus 4, and 2 more each level". The class budget `int / 4 + 2 * level + 2` equals that (level 3 gives the first 4 + 2 × 1... i.e. +2 per level after the first).
 
 ---
 
-## 6. Points for Wizard, Sorcerer and Bard, with example progressions
+## 7. Cottonballs (Bard 4)
 
-**Why the Bard had more spells than the Sorcerer:** the two were never tied together. The Sorcerer's "4 × level" and the Bard's per-Tier table (4/2, 5/3, 6/4, 6/5) were written separately, so at levels 1 and 2 the Bard's table (6 and 8 spells) equalled or beat the Sorcerer's (4 and 8). The point system below replaces both counts.
-
-**Proposed system (tentative).** All three classes spend points on spell versions. A version costs 1 / 2 / 4 / 8 / 16 / 32 points at Tier 0 to 5.
-
-| Class | Points | Lower versions needed? |
-|---|---|---|
-| Wizard | Intelligence ÷ 2 + level² + 5 | Yes, every lower version is bought |
-| Sorcerer | level² + 5 | No |
-| Bard | level² ÷ 2 (rounded down) + 4 | No; only spells that use a Perform skill |
-
-The Sorcerer and Bard formulas use no attribute. They reproduce the earlier Charisma-based values for Charisma 16–19 exactly. **Upgrading** (author-confirmed, Bards too): at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced, so a character's points spent always equal the cost of the versions they hold. **Spell Tier limit:** full casters (Wizard, Sorcerer, Druid, Cleric) learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2). Bards and Arcane Tricksters stay at Tier 1 until level 5 or 6 (undecided which). I read the author's "start at tier till 5 or 6" this way; correct me if it means something else.
-
-**Points by level**
-
-| Level | Wizard, Intelligence 16 | Wizard, Intelligence 20 | Sorcerer | Bard | Bard ÷ Sorcerer |
-|---|---|---|---|---|---|
-| 1 | 14 | 16 | 6 | 4 | 67% |
-| 2 | 17 | 19 | 9 | 6 | 67% |
-| 3 | 22 | 24 | 14 | 8 | 57% |
-| 4 | 29 | 31 | 21 | 12 | 57% |
-| 5 | 38 | 40 | 30 | 16 | 53% |
-| 6 | 49 | 51 | 41 | 22 | 54% |
-
-A Sorcerer who bought every lower version would hold fewer spells than a Wizard of the same level, as required.
-
-### Example progressions
-
-Counts are spell versions known at each Tier (Tier 0 / Tier 1 / Tier 2). A name followed by `+` means the character also knows the lower version (one `+` per lower version).
-
-**Lira Duskmoor, Wizard** (Intelligence 20; points 16 / 19 / 24 / 31; every lower version bought)
-
-| Level | Points | Tier 0 / 1 / 2 | Spells known | Bought this level |
-|---|---|---|---|---|
-| 1 | 16 | 8 / 4 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Light, Mage Hand, Trivial Charm, Sift | all of these (16) |
-| 2 | 19 | 9 / 5 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Light, Mage Hand, Giggles, Sift | Lesser Charm (2), Giggles (1) |
-| 3 | 24 | 10 / 7 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Deft Hand+, Lesser Disguise+, Light, Giggles, Sift | Deft Hand (2), Faint Disguise (1), Lesser Disguise (2) |
-| 4 | 31 | 11 / 8 / 1 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Standard Charm++, Bright Light+, Deft Hand+, Lesser Disguise+, Giggles, Darkness, Sift | Standard Charm (4), Bright Light (2), Darkness (1) |
-
-**Vessa Thornbridge, Sorcerer** (points 6 / 9 / 14 / 21; no lower versions needed)
-
-| Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
-|---|---|---|---|---|
-| 1 | 6 | 2 / 2 / 0 | Fire Bolt, Lesser Charm, Message, Light | all of these (6) |
-| 2 | 9 | 3 / 3 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Message, Light, Mage Hand | Lesser Illusion (2), Mage Hand (1) |
-| 3 | 14 | 4 / 5 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Lesser Disguise (2), Detect Stationary Magic (2), Sift (1) |
-| 4 | 21 | 5 / 4 / 2 | Fire Burst, Standard Charm, Hideous Laughter+, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Upgrade Fire Bolt to Fire Burst (+2), Lesser Charm to Standard Charm (+2); add Hideous Laughter (2) and Giggles (1) |
-
-**Ash Windmere, Bard** (points 4 / 6 / 8 / 12; Perform-skill spells only)
-
-| Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
-|---|---|---|---|---|
-| 1 | 4 | 4 / 0 / 0 | Vicious Mockery, Trivial Charm, Light, Detect Overt Magic | all of these (4) |
-| 2 | 6 | 4 / 1 / 0 | Vicious Mockery, Lesser Charm, Light, Detect Overt Magic, Sift | Trivial Charm to Lesser Charm (+1), Sift (1) |
-| 3 | 8 | 4 / 2 / 0 | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion | Vicious Mockery to Biting Words (+1), Faint Illusion (1) |
-| 4 | 12 | 4 / 4 / 0 | Biting Words, Lesser Charm, Modest Hearsay, Timely Inspiration, Light, Detect Overt Magic, Sift, Faint Illusion | Modest Hearsay (2), Timely Inspiration (2) |
-
-**Comparison at level 4:** Bard 8 spells (12 points), Sorcerer 11 spells (21 points), Wizard 20 versions (31 points). Bard ÷ Sorcerer is 73% by spells and 57% by points. At levels 1–2 the Bard has as many spells as the Sorcerer because Tier 0 spells cost only 1 point, so spell count is a poorer yardstick than points. Cottonballs keeps both Vicious Mockery and Biting Words by paying for both (1 + 2) instead of upgrading.
-
----
-
-## 7. Cottonballs (Bard 4; production list, mapped to the catalog)
-
-Bard points at level 4: 12. No Tier 2. Fixed by you: Vicious Mockery (1), Biting Words (2), Lesser Illusion, the Illusionary Image (2), Lesser Dimensional Painting standing in for Vacuous Vessel (2), Hearsay (Modest Hearsay, 2) = 9 points. Three points remain; proposed: Detect Overt Magic (1), Sift (1), Trivial Charm (1). Timely Inspiration (2) does not fit unless something else goes. The new bard rules may change this.
+12 points: Vicious Mockery (1), Biting Words (2), Lesser Illusion, the Illusionary Image (2), Lesser Dimensional Painting standing in for Vacuous Vessel (2), Modest Hearsay (2), Detect Overt Magic (1), Timely Inspiration (2). Applied to `data/creatures_data_pcs.yaml`; no Tier 2 at level 4.
 
 ---
 
 ## 8. Caelian di Soliastres (NPC doppelganger, Tier 3, borrowed Wizard 4, 31 points)
 
-Any spell in his spell book of Tier 3 or lower can be cast as a ritual (gold 25 / 50 / 200 / 800; 1 / 10 / 60 / 360 minutes). Class-learned spells (31 points) are for speed and covert casting:
+Applied to `data/creatures_data_npcs.yaml`; the spell book is in `data/equipment_data.yaml` (id 2025, ritual book, `inscribed_spells`).
 
 | Series | Tiers | Points |
 |---|---|---|
-| Detect Magic | 0–2 | 7 |
+| Detect Magic (Detect Overt Magic, Stationary Magic, Magic Signatures) | 0–2 | 7 |
 | Charm | 0–2 | 7 |
-| Search (Sift) | 0–1 | 3 |
+| Sift | 0 | 1 |
 | Message | 0–1 | 3 |
 | Hearsay | 0–1 | 3 |
 | Disguise | 0–1 | 3 |
 | Phantasm | 0–1 | 3 |
-| Hideous Laughter (Giggles) | 0 | 1 |
-| Fire | 0 | 1 |
+| Giggles | 0 | 1 |
+| Fire Dart | 0 | 1 |
 
-Spell book (ritual-only): divination first (Scry 0–3, Detect Magic 3, Search 2–3, Hearsay 0–2, Diagnose 0–2), a good dose of enchantment (Charm 3, Command, Confusion, Fear, Distract, Beguiling Gift, Hideous Laughter 1–3, Phantasm 2–3), illusion and utility (Disguise 2–3, Illusion 0–3, Dimensional Space 0–3, Darkness, Light, Silent Portal 0–3, Mage Hand 0–3), and a few offensive spells (Fire 1–3, Dazzle 1–2). Not yet drafted: Surface Thoughts, Locate, Lore, Omen.
+**29 of 31 points.** Your list said "Search (Sift) 0–1" but Sift has only Tier 0 on this branch (Search with more Tiers exists on ride), so 2 points are unspent. Suggest Light and Mage Hand at Tier 0.
 
----
-
-## 9. Stumpy's spell book: "Apprentice Guide to Healing"
-
-Replaces the "Book of Surgery" ritual book carried by Stumpy and Thora (`data/equipment_data.yaml`, `equipment_data.example.yaml`). A ritual book (`item: Ritual book`, `inscribed_spells`) for a non-combatant. A domain grants no spells, so Stumpy never had Surgery, Cleanse or Restoration through his class; the book is his only access to them. Heal is also a class pick of his.
-
-| Series | Tier 0 | Tier 1 | Tier 2 |
-|---|---|---|---|
-| Surgery | Trivial Surgery | Lesser Surgery | Standard Surgery |
-| Cleanse | Trivial Cleanse | Lesser Cleanse | Standard Cleanse |
-| Restoration | Trivial Restoration | Lesser Restoration | Standard Restoration |
-| Heal | Trivial Heal | Lesser Heal | Standard Heal |
-| Diagnose (draft, no domain) | Trivial Diagnose | Lesser Diagnose | Standard Diagnose |
-
-Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 hours. Diagnose is added only once approved; the author wants it fleshed out and more powerful (revised draft in Appendix A.2).
+Spell book (ritual only, Tier 3 or lower): Scry 0–3, See Magic, Hearsay 0–2, Diagnose 0–2, Charm 3, Command 0–3, Confusion 0–3, Fear 0–3, Distract 0–3, Beguiling Gift 0–3, Hideous Laughter and Uproar, Phantasm 2–3, Disguise 2–3, Illusion 0–3, Dimensional Space 0–3, Darkness 0–3, Light 0–3, Muffle 0–3, Mage Hand 0–3, Fire 1–3, Dazzle 1–2. Search 2–3 is missing until Search comes over from ride; Surface Thoughts, Locate, Lore and Omen are not approved.
 
 ---
 
-## 10. Notes for implementing branches (no code written)
+## 9. Stumpy's spell book: "Adept Healing Manual"
 
-1. **Carry capacity:** maximum carry = 10 lb × Strength. No encumbrance rules yet.
-2. **`distracted`:** add to `conditions_effect_names.yaml` and the glossary (YAML at the end of Appendix A).
-3. **`advanced: true`:** on a version; classes other than Wizard and Sorcerer cannot learn it. Mage Hand Tiers 4–5 and Hold Person carry it. The Arcane Trickster pool excludes it.
-4. **Mage Hand:** the hand has its own Strength, Dexterity and move speed; directing is a Main Action (free from Tier 3); with Mage Hand Legerdemain the rogue's own skill ranks and Dexterity apply at −1 Circumstance, and the hand may be invisible.
-5. **Arcane Study ability** (author's wording in §5): replace `arcane_spellcasting` and `combat_trickery` in the Arcane Trickster progression; update `creatures_tests.md` (lines listing them) and the archetype resolution spec.
-6. **Sorcerer and Bard points:** change both classes' `spell_selection` from counts to a point pool (the existing `points` mode, cost doubling by Tier, no prerequisite, upgrade by paying the difference): Sorcerer `level * level + 5`, Bard `level * level / 2 + 4` (floor). Vessa's example picks (16 versions) and Ash's (14) predate this and should be replaced by §6's lists. Check that nothing counts the example PCs.
-7. **Resistance:** modifier uses `tier * 2`; check the Modifier Entry formula `add` supports it, and review Cleanse, Divine Favor and Ward against §4.
-8. **Spell descriptions:** say "save", never the save type.
+Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_data.yaml`) and Thora (`equipment_data.example.yaml`). It holds Surgery, Cleanse, Restoration, Heal and Diagnose at Tier 0–2 (15 versions, ids like `lesser_cleanse`).
 
 ---
 
+## 10. Notes for implementing branches (no code written; this branch is documentation only)
+
+1. **Random casting times:** Hearsay uses `activation_time: 3d10 minutes`. Port from ride: the validator regex `/\A\d+d\d+\s+(turns?|minutes?)\z/` in `lib/abilities/catalog.rb` (line ~210) and the resolver that rolls the dice and uses the maximum as the length. Without it the catalog fails to load on this branch.
+2. **Spell rename:** `ears_of_the_city` becomes `modest_hearsay` (ride's `lib/data_migrations.rb` line ~99: `rename_known_spells!`). Data here already uses the new id.
+3. **Arcane Study and Combat Trickery:** `arcane_study` is a new talent id in the Wizard progression; `arcane_spellcasting` leaves the Arcane Trickster progression. Update `spec/creatures/archetype_resolution_spec.rb:30` and `spec/creatures/granted_abilities_spec.rb:59-60,112` (they expect `arcane_spellcasting` for the Arcane Trickster). The AT pool is still driven by `extra_spells`; the text now also says "simple" spells, i.e. no `advanced: true`.
+4. **Prepared Caster:** one day (8 hours) of study to forget one spell and/or learn one; learning needs all lower versions; the spell cannot be forgotten while another depends on it. Character sheets need a way to do this swap.
+5. **Carry capacity:** maximum carry = 10 lb × Strength. No encumbrance rules yet.
+6. **`distracted`:** in `conditions_effect_names.yaml`; add to the glossary. **Stunned** now means "loses its turn".
+7. **`advanced: true`:** on a version; only Wizard and Sorcerer learn it. Mage Hand Tiers 4–5 and Hold Person carry it.
+8. **Mage Hand:** the hand has its own Strength, Dexterity and speed; directing is a Main Action (free from Tier 3). **Combat maneuvers** (Bull Rush, Steal) are not defined yet; the hand uses your casting skill check. Steal can take an object or knock it away (easier).
+9. **Sorcerer and Bard points:** change both classes' `spell_selection` to a point pool (`points` mode, cost doubling by Tier, no prerequisite, upgrading replaces the old version and pays the difference): Sorcerer `level * level + 5`, Bard `floor(level * level / 2) + 4`. Replace Vessa's and Ash's example lists with §6's.
+10. **Resistance:** modifier uses `tier * 2`; check the Modifier Entry `add` supports it.
+11. **Spell descriptions:** say "save", never the save type (swept in this branch).
+12. **Specs were not run** on this branch (rspec unavailable here).
+
 ---
 
-## 11. Open items for the next few sessions
+## 11. What else needs to be done
 
-Deferred: Tier 5 and higher, and anything not needed in the next few sessions.
-
-| # | Item | State |
+| # | Item | Who |
 |---|---|---|
-| 1 | Cottonballs' final list (§7) | Author reviewing |
-| 2 | Approve Mockery (0–2) | Draft in Appendix C |
-| 3 | Bring random casting times to this branch so Hearsay loads | Needs the ride engine change |
-| 4 | Caelian's class list and spell book (§8) | Divination drafts in Appendix C |
-| 5 | Arcane Trickster pool Tier 0–3; Grease and Obscuring Mist have no Tier 0 | Slick and Wisp proposed |
-| 6 | Extra bard spells | Drafts in Appendix C |
-| 7 | Distracted ladder | Suggestions in §12 |
-| 8 | Bard and Arcane Trickster Tier 2 at level 5 or 6 | Undecided |
+| 1 | Approve Mockery (Tier 0–2) | You |
+| 2 | Choose Caelian's last 2 points (Light, Mage Hand?) | You |
+| 3 | Search 2–3 for Caelian's book: bring Search over from ride | You decide |
+| 4 | Define Bull Rush and Steal maneuvers (Mage Hand uses them) | You, then coding thread |
+| 5 | Bard and Arcane Trickster Tier 2 at level 5 or 6 | You decide |
+| 6 | Grease and Obscuring Mist have no Tier 0 (Arcane Trickster pool); Slick and Wisp proposed in Appendix C | You approve |
+| 7 | Extra bard spells and Tier 0 spells in Appendix C | You review |
+| 8 | Port random casting times, Hearsay rename, new abilities, point pools (§10) | Coding thread |
+| 9 | Merge this branch; Arcane Study and Prepared Caster are approved | You (never `main` from me) |
+
+Deferred: Tier 5 and higher, Diagnose beyond Tier 2.
 
 ---
 
-## 12. Distracted ladder (suggestions)
+## 12. Condition ladder (approved)
 
-`distracted` (approved): one Main Action per turn instead of two, no reactions. Two ways to build the ladder above it:
-
-**Option A, action economy (recommended).**
+distracted, stunned, paralyzed.
 
 | Rung | Condition | Effect |
 |---|---|---|
 | 1 | distracted | One Main Action per turn; no reactions. |
-| 2 | dazed (new) | One Main Action per turn, no Bonus Action, no reactions, and speed halved. |
-| 3 | stunned (existing) | Loses its next turn. |
-| 4 | paralyzed (existing) | Cannot act. |
+| 2 | stunned | The target loses its turn. |
+| 3 | paralyzed | Cannot act. |
 
-**Option B, the head track from the earlier drafts (Rattled, Reeling, Senseless).**
-
-| Rung | Condition | Effect |
-|---|---|---|
-| 1 | distracted | One Main Action per turn; no reactions. |
-| 2 | reeling (new) | As distracted, plus a −2 Circumstance penalty to all checks. |
-| 3 | senseless (new) | As stunned: loses its next turn. |
-
-`flustered` (a −2 Circumstance penalty to rolls) stays a separate penalty condition in both options. Which do you want?
+`flustered` (a −2 Circumstance penalty to rolls) stays a separate penalty condition.
 
 ---
 
@@ -365,7 +284,7 @@ Hideous Laughter:
 Muffle:
   type: spell
   tier: [0, 1, 2, 3, 4]
-  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Stifling Silence]
+  name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Assassin's Hush]
   school: resonance
   range: Close
   target: object
@@ -420,6 +339,27 @@ Diagnose:
     - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
     - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a knowledge check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
   description: "Read the conditions affecting a creature."
+
+Hearsay:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Modest, Full]
+  school: augury
+  activation_time: 3d10 minutes
+  duration: instant
+  skills: [perform_woodwind, perform_oratory]
+  variant_overrides:
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
+    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+
+Combat Trickery:
+  type: talent
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
+
+Arcane Study:
+  type: talent
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Half Intelligence plus 5 Arcane Study Points and gain an additional Arcane Study Points equal to your class level squared. You can learn any arcane spell including advanced spells."
 
 Mage Hand Legerdemain:
   type: talent
@@ -476,7 +416,7 @@ Effect Names:
         applies_to: [verbal_spell_checks]
 
   stunned:
-    description: "The target loses its next turn."
+    description: "The target loses its turn."
     mechanics:
       - kind: set_value
         target: combat_dice
@@ -556,7 +496,7 @@ Effect Names:
         text: "Cursed; see the spell for its penalty."
 
   burning:
-    description: "The target is on fire: at the start of its turn it takes 3 fire damage, reduced by a Dexterity save."
+    description: "The target is on fire: at the start of its turn it takes 3 fire damage, reduced by a save."
     mechanics:
       - kind: display
         text: "3 fire damage at the start of its turn; a Dexterity save reduces it."
@@ -843,7 +783,7 @@ Effect Names:
         text: "Must attack only its challenger. Ends if the challenger is out of range."
 
   jingled:
-    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to Intelligence saves and concentration checks."
+    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to saves and concentration checks."
     mechanics:
       - kind: display
         text: "Penalty to reactions and Perception (and, by Tier, Intelligence saves and concentration)."
@@ -859,7 +799,7 @@ Effect Names:
 
 ## Appendix C. Drafts for review: extra bard spells, Tier 0 spells, divination spells
 
-Not loaded by the server. `Hearsay` is the approved ride text, held back until random casting times load. `Hideous Laughter Higher Tiers` is the deferred Tier 3–4. The old Muffle proposals (quiet one creature's footfalls) are superseded by the Muffle series. Scry is the current catalog entry, shown first.
+Not loaded by the server. `Hideous Laughter Higher Tiers` is the deferred Tier 3–4. The old Muffle proposals (quiet one creature's footfalls) are superseded by the Muffle series. Scry is the current catalog entry, shown first.
 
 ```yaml
 Scry:
@@ -882,14 +822,14 @@ Scry:
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a Charisma save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
+      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
     - range: "1000*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a Charisma save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
 
 Hideous Laughter Higher Tiers:
   type: spell
@@ -947,19 +887,6 @@ Mockery:
       damage_mod: half
       description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
   description: "Words that wound."
-
-Hearsay:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Modest, Full]
-  school: augury
-  activation_time: 3d10 minutes
-  duration: instant
-  skills: [perform_woodwind, perform_oratory]
-  variant_overrides:
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
 
 Lull:
   type: spell

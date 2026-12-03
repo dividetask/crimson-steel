@@ -255,6 +255,10 @@ Bardic Spellcasting:
   type: talent
   description: "Learn a number of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. See the table for the number of spells known."
 
+Arcane Study:
+  type: talent
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Half Intelligence plus 5 Arcane Study Points and gain an additional Arcane Study Points equal to your class level squared. You can learn any arcane spell including advanced spells."
+
 Arcane Spellcasting:
   type: talent
   description: "Cast arcane spells."
@@ -295,7 +299,7 @@ Elven Study:
 
 Combat Trickery:
   type: talent
-  description: "Your Arcane Study also covers roguish spells outside enchantment and illusion: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space and Grace."
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
 
 Mage Hand Legerdemain:
   type: talent

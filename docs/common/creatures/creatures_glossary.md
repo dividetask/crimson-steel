@@ -60,7 +60,9 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Skill Pick Budget**: The number of Skill choices a Creature is *expected* to have, computed from `Skill Pick Formula` (`floor(int/4) + bonus_skills`) against the Creature's Effective Intelligence and the chosen Class's `bonus_skills` field. The count is fixed for the Class — it does *not* scale with Class Level (a higher-level Creature advances the same Skills further rather than training more of them). Advisory — Creatures does not enforce the count.
 
-**Arcane Study**: How an Arcane Trickster or Wizard learns spells: by spending Arcane Study points on individual spell versions. A version can be learned only once every lower version of its series is learned.
+**Prepared Caster**: A caster who memorizes spells from a fixed budget instead of choosing freely each cast. To learn a spell version, the caster must first know every lower version of that spell. Advanced spells cannot be learned unless the ability says so. One day of study (8 hours) lets the caster forget one spell and/or learn one new spell, provided the memorized spells stay within the budget and no remaining spell depends on the forgotten one.
+
+**Arcane Study**: The way Wizards and Arcane Tricksters prepare spells: by spending Arcane Study points on individual spell versions, as a Prepared Caster.
 
 **Arcane Study Points (AP)**: The budget for Arcane Study, set per Class from Effective Intelligence and Class Level. A version costs 1 AP at Tier 0, doubling each Tier (2, 4, 8, 16, 32). *(configurable)*
 
