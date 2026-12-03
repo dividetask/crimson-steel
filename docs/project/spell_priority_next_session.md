@@ -21,6 +21,8 @@ Contents: 1 Decided so far · 2 Applied to the catalog this round · 3 Repo chec
 - **Descriptions** never name the save type; they say "save". The save field names it.
 - **No spell is excluded individually.** The Arcane Trickster pool is: enchantment and illusion spells that use Arcana, plus a listed set of exceptions; advanced spells cannot be learned. Doom no longer uses Arcana; Hold Person is advanced.
 - **Spontaneous casters** (Sorcerer, Bard) buy spells with points like the Wizard but need no lower versions, and may upgrade a version at level up by paying the difference. A Sorcerer who bought all lower versions would hold far fewer spells than a Wizard; a Bard has one half to three quarters of a Sorcerer's points (§6).
+- **Upgrading** replaces the old version and pays the difference, for Sorcerers and Bards. **Full casters** (Wizard, Sorcerer, Druid, Cleric) learn up to their Tier; Bards and Arcane Tricksters stay at Tier 1 until level 5 or 6.
+- **Rules are explained once:** a term and its rules are defined in one place; ability and spell text does not repeat them.
 - **Cottonballs:** Mockery Tier 0 and 1, Illusionary Image, Vacuous Vessel (Tier 1 stand-in), Ears of the City Tier 1. A level 4 Bard has no Tier 2.
 - **Stumpy's spell book:** "Apprentice Guide to Healing" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
 - **Mockery and Ears of the City:** trimmed to Tier 0–2 for now.
@@ -102,7 +104,7 @@ Sorcerer and Bard spells are bought with points as in §6. Mage Hand Legerdemain
 | Sorcerer | level² + 5 | No |
 | Bard | level² ÷ 2 (rounded down) + 4 | No; only spells that use a Perform skill |
 
-The Sorcerer and Bard formulas use no attribute. They reproduce the earlier Charisma-based values for Charisma 16–19 exactly. **Upgrading:** at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced. Spell Tier limit (my assumption): a Wizard or Sorcerer can learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2); a Bard stays at Tier 1 until level 5 or 6.
+The Sorcerer and Bard formulas use no attribute. They reproduce the earlier Charisma-based values for Charisma 16–19 exactly. **Upgrading** (author-confirmed, Bards too): at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced, so a character's points spent always equal the cost of the versions they hold. **Spell Tier limit:** full casters (Wizard, Sorcerer, Druid, Cleric) learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2). Bards and Arcane Tricksters stay at Tier 1 until level 5 or 6 (undecided which). I read the author's "start at tier till 5 or 6" this way; correct me if it means something else.
 
 **Points by level**
 
@@ -190,7 +192,7 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy and Thora (`data/eq
 | Heal | Trivial Heal | Lesser Heal | Standard Heal |
 | Diagnose (draft, no domain) | Trivial Diagnose | Lesser Diagnose | Standard Diagnose |
 
-Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 hours. Diagnose is added only once approved; the author says it needs much more work.
+Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 hours. Diagnose is added only once approved; the author wants it fleshed out and more powerful (revised draft in Appendix A.2).
 
 ---
 
@@ -209,11 +211,10 @@ Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 ho
 
 ## 11. Questions
 
-1. Does an upgraded spell replace the old version (as drafted), or may the caster still cast the lower one?
-2. **Spell Tier by level:** I assumed Wizard and Sorcerer learn up to their creature Tier (Tier 1 at levels 1–3, Tier 2 at level 4) and a Bard stays at Tier 1 until level 5 or 6. Correct?
-3. **Cottonballs:** is the point split in §7 acceptable?
-4. **Arcane Study text:** it no longer states the costs or the lower-version rule. Is that intended (they live in the glossary and class data)?
-5. **Diagnose** is only a starting point: what should it cover?
+1. Do Bards and Arcane Tricksters stay at Tier 1 until level 5 or until level 6?
+2. Did I read "start at tier till 5 or 6" correctly (Tier 1 cap until that level)?
+3. **Cottonballs:** you are looking again; the proposed split is in §7.
+4. **Diagnose** (Appendix A.2) now reads damage, conditions, ability damage and afflictions, with a Tier 2 area-of-targets monitor. Is it powerful enough, or what else should it check?
 
 ---
 
@@ -457,13 +458,18 @@ Diagnose:
   range: Touch
   target: "1"
   duration: instant
-  # Needs much more work (author): this is only a starting point. No domain.
   skills: [healing]
+  # Draft; the author wants it fleshed out and more powerful. No domain.
   variant_overrides:
-    - description: "Learn whether the touched creature is wounded, sick, poisoned or cursed."
-    - description: "Learn which of its wounds are minor, moderate or major, and which afflictions (sickness, poison, disease or curse) it carries."
-    - description: "Learn the potency and source of each affliction, any ability damage it has, and whether its wounds would kill it untreated."
-  description: "Read what ails a creature."
+    - description: "Learn how much minor, moderate and major damage the touched creature has, and the name of every condition affecting it."
+    - range: Close
+      duration: rank turns
+      description: "Learn the damage and conditions of one creature within range, as Trivial Diagnose, and also its ability damage and each affliction's category and potency. For the duration you know the moment any of them changes."
+    - range: Medium
+      target: rank
+      duration: "rank*10 minutes"
+      description: "Learn the damage, conditions, ability damage and afflictions of up to rank creatures within range, plus each affliction's source Tier, whether any damage is permanent, and the cheapest spell that would cure each. For the duration you know the moment any of it changes."
+  description: "Read the damage and conditions of a creature."
 
 Mockery:
   type: spell

@@ -108,13 +108,18 @@ Diagnose:
   range: Touch
   target: "1"
   duration: instant
-  # Needs much more work (author): this is only a starting point. No domain.
   skills: [healing]
+  # Draft; the author wants it fleshed out and more powerful. No domain.
   variant_overrides:
-    - description: "Learn whether the touched creature is wounded, sick, poisoned or cursed."
-    - description: "Learn which of its wounds are minor, moderate or major, and which afflictions (sickness, poison, disease or curse) it carries."
-    - description: "Learn the potency and source of each affliction, any ability damage it has, and whether its wounds would kill it untreated."
-  description: "Read what ails a creature."
+    - description: "Learn how much minor, moderate and major damage the touched creature has, and the name of every condition affecting it."
+    - range: Close
+      duration: rank turns
+      description: "Learn the damage and conditions of one creature within range, as Trivial Diagnose, and also its ability damage and each affliction's category and potency. For the duration you know the moment any of them changes."
+    - range: Medium
+      target: rank
+      duration: "rank*10 minutes"
+      description: "Learn the damage, conditions, ability damage and afflictions of up to rank creatures within range, plus each affliction's source Tier, whether any damage is permanent, and the cheapest spell that would cure each. For the duration you know the moment any of it changes."
+  description: "Read the damage and conditions of a creature."
 
 Mockery:
   type: spell
