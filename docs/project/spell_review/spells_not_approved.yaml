@@ -103,7 +103,7 @@ Hideous Laughter:
   range: Medium
   target: "1"
   properties: [language_dependent]
-  save: [{ attribute: wis, fail: laughing_fit, success: "0" }]
+  save: [{ attribute: wis, fail: [stunned, prone], success: "0" }]
   duration: rank turns
   description_end: "A laughing creature cannot act or take reactions; at the start of each of its turns it may spend a Full Turn to save again and end it."
   variant_overrides:

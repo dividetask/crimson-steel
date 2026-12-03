@@ -526,7 +526,7 @@ Hideous Laughter:
   properties: [language_dependent]
   save:
     - attribute: wis
-      fail: laughing_fit
+      fail: [stunned, prone]
       success: "0"
   target_escape_save:
     action: full turn
@@ -542,13 +542,13 @@ Hideous Laughter:
           success: "0"
       target_escape_save: null
       description: "One creature within range makes a save or is distracted."
-    - description: "One creature within range makes a save or falls prone in a laughing fit and cannot act. At the start of each of its turns it may spend a full round action to save again and end it."
+    - description: "One creature within range makes a save or is stunned and prone in a laughing fit. At the start of each of its turns it may spend a full round action to save again and end it."
     - target: null
       area:
         shape: square
         size: 2
         anchor: point
-      description: "Every creature in a 10-foot square within range makes a save or falls prone in a laughing fit."
+      description: "Every creature in a 10-foot square within range makes a save or is stunned and prone in a laughing fit."
   description: "Laughter that leaves its targets helpless."
 
 Illusion of Calm:

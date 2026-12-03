@@ -160,17 +160,11 @@ Deferred: Tier 5 and higher, Diagnose beyond Tier 2.
 
 ---
 
-## 12. Condition ladder (approved)
+## 12. Condition ladders
 
-distracted, stunned, paralyzed.
+Each condition may carry `ladder: { less_severe, more_severe }` (the fields exist in Appendix B). Ladders: shaken, frightened, panicked · distracted, stunned, paralyzed · charmed, compelled, dominated · winded, tired, exhausted · dazzled, blind. `flustered` stays a separate penalty condition.
 
-| Rung | Condition | Effect |
-|---|---|---|
-| 1 | distracted | One Main Action per turn; no reactions. |
-| 2 | stunned | The target loses its turn. |
-| 3 | paralyzed | Cannot act. |
-
-`flustered` (a −2 Circumstance penalty to rolls) stays a separate penalty condition.
+**Changed this round:** Regeneration (tier + 1 minor per turn, 1 moderate every 5 turns, 1 major per hour). Dazzled affects only attack rolls (including spell attack rolls) and Wisdom-based skill checks. Burning is now "Burning N" (N typically a quarter of the damage that set it alight; ends on a Dexterity save as a Main Action or submerging in water). Laughing fit is gone: spells now give `[stunned, prone]` and describe it as a laughing fit (a flavored condition, `abilities_design.md`). Every spell has verbal and somatic components unless stated. Each Athletics check to climb, pit included, moves a quarter of your speed.
 
 ---
 
@@ -256,7 +250,7 @@ Hideous Laughter:
   properties: [language_dependent]
   save:
     - attribute: wis
-      fail: laughing_fit
+      fail: [stunned, prone]
       success: "0"
   target_escape_save:
     action: full turn
@@ -272,13 +266,13 @@ Hideous Laughter:
           success: "0"
       target_escape_save: null
       description: "One creature within range makes a save or is distracted."
-    - description: "One creature within range makes a save or falls prone in a laughing fit and cannot act. At the start of each of its turns it may spend a full round action to save again and end it."
+    - description: "One creature within range makes a save or is stunned and prone in a laughing fit. At the start of each of its turns it may spend a full round action to save again and end it."
     - target: null
       area:
         shape: square
         size: 2
         anchor: point
-      description: "Every creature in a 10-foot square within range makes a save or falls prone in a laughing fit."
+      description: "Every creature in a 10-foot square within range makes a save or is stunned and prone in a laughing fit."
   description: "Laughter that leaves its targets helpless."
 
 Muffle:
@@ -377,32 +371,33 @@ Mage Hand Legerdemain:
 
 ---
 
-## Appendix B. Every condition (Effect Name) and its exact text
-
-From `docs/common/conditions/conditions_effect_names.yaml`, which is identical on this branch and on ride. `distracted` is the newest entry. Afflictions (sickness, poison, disease, curse) live in `conditions_afflictions.yaml` and are not repeated here.
+## Appendix B. Every condition (Effect Name), exactly as in the YAML
 
 ```yaml
 Effect Names:
 
   regenerating:
-    description: "Each turn the creature mends minor damage equal to its tier plus 1 moderate, and 1 major each hour. Suppressed while it carries unhealed acid or fire damage (which still heals normally)."
+    description: "Each turn the creature mends minor damage equal to its tier plus 1, 1 moderate every 5 turns, and 1 major every hour. Suppressed while it carries unhealed acid or fire damage (which still heals normally)."
     mechanics:
       - kind: display
-        text: "Regeneration: tier minor + 1 moderate per turn, 1 major/hour; stops while unhealed acid or fire damage remains."
+        text: "Regeneration: tier + 1 minor per turn, 1 moderate every 5 turns, 1 major every hour; stops while unhealed acid or fire damage remains."
 
   blind:
     description: "The target cannot see; all sight-based perception fails."
+    ladder: { less_severe: dazzled }
     mechanics:
       - kind: reroll
         scope: successes_and_criticals
 
   dazzled:
-    description: "The target suffers a minor penalty to sight-based checks."
+    description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."
+    ladder: { more_severe: blind }
     mechanics:
       - kind: modifier
         modifier_type: Circumstance
         amount: -1
-        applies_to: [dex_checks, wis_checks, casting_checks]
+        applies_to: [attack_checks, wis_skill_checks]
+        notes: "Attack checks include attack rolls made with spells."
 
   deafened:
     mechanics:
@@ -417,12 +412,14 @@ Effect Names:
 
   stunned:
     description: "The target loses its turn."
+    ladder: { less_severe: distracted, more_severe: paralyzed }
     mechanics:
       - kind: set_value
         target: combat_dice
         value: 0
 
   paralyzed:
+    ladder: { less_severe: stunned }
     mechanics:
       - kind: flag
         flag: cannot_act
@@ -445,6 +442,7 @@ Effect Names:
   # Fear ladder: (-1) shaken, (-2, must flee) frightened, (-3, must flee, drop held items) panicked
   shaken:
     description: "The target is shaken, suffering a -1 Morale penalty on all checks."
+    ladder: { more_severe: frightened }
     mechanics:
       - kind: modifier
         modifier_type: Morale
@@ -453,6 +451,7 @@ Effect Names:
 
   frightened:
     description: "The target is frightened, suffering a -2 Morale penalty on all checks and must flee from the source of the effect."
+    ladder: { less_severe: shaken, more_severe: panicked }
     mechanics:
       - kind: modifier
         modifier_type: Morale
@@ -461,6 +460,7 @@ Effect Names:
 
   panicked:
     description: "The target is panicked, suffering a -3 Morale penalty on all checks, must flee from the source of the effect, and must drop anything held in its hands."
+    ladder: { less_severe: frightened }
     mechanics:
       - kind: modifier
         modifier_type: Morale
@@ -477,6 +477,7 @@ Effect Names:
 
   distracted:
     description: "The target is distracted: it may take only one Main Action on its turn instead of two, and cannot take reactions."
+    ladder: { more_severe: stunned }
     mechanics:
       - kind: flag
         flag: single_main_action
@@ -496,13 +497,15 @@ Effect Names:
         text: "Cursed; see the spell for its penalty."
 
   burning:
-    description: "The target is on fire: at the start of its turn it takes 3 fire damage, reduced by a save."
+    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N (Burning 3 deals 3). N is typically one quarter of the damage taken from the effect that set it alight. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
+    metadata: { burning: "N, required: the damage per turn" }
     mechanics:
       - kind: display
-        text: "3 fire damage at the start of its turn; a Dexterity save reduces it."
+        text: "Burning N: N fire damage at the start of each turn. Ends on a Dexterity save (Main Action) or submersion in water."
 
   charmed:
     description: "The target treats the caster as a trusted ally."
+    ladder: { more_severe: compelled }
     mechanics:
       - kind: display
 
@@ -572,34 +575,20 @@ Effect Names:
 
   dominated:
     description: "Dominated by a caster's Charm: it obeys the caster's commands."
+    ladder: { less_severe: compelled }
     mechanics:
       - kind: display
         text: "Obeys its dominator. Resolved by the DM."
 
   compelled:
+    ladder: { less_severe: charmed, more_severe: dominated }
     mechanics:
       - kind: display
-
-  laughing_fit:
-    description: "The target convulses with helpless laughter — prone and unable to act on their next turn."
-    mechanics:
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: -2
-        applies_to: [ranged_attacks_against]
-        notes: "Does not apply when the attacker has higher ground than the prone target."
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: 2
-        applies_to: [melee_attacks_against]
-      - kind: set_value
-        target: combat_dice
-        value: 0
 
   in_pit:
     mechanics:
       - kind: display
-        text: "Escape: Main Action Athletics check. Each Success moves the target one 5-foot square up the pit wall. Each Fumble drops the target to the bottom and triggers Combat's *Apply Falling Damage* against the pit's `depth × 5` feet, using the metadata's `falling_modifier`. The check carries a Guidance Penalty (the metadata's `penalty`, typically the spell's tier). On entry, the target also takes falling damage for the full depth. Metadata: `depth` (in 5-foot squares), `penalty` (Athletics Guidance Penalty), `falling_modifier` (per-10-feet damage adjustment — 0 for a normal pit, 1 for spiked, etc.)."
+        text: "Escape: Main Action Athletics check to climb. Each check moves the target a quarter of its speed up the pit wall. Each Fumble drops the target to the bottom and triggers Combat's *Apply Falling Damage* against the pit's `depth × 5` feet, using the metadata's `falling_modifier`. The check carries a Guidance Penalty (the metadata's `penalty`, typically the spell's tier). On entry, the target also takes falling damage for the full depth. Metadata: `depth` (in 5-foot squares), `penalty` (Athletics Guidance Penalty), `falling_modifier` (per-10-feet damage adjustment — 0 for a normal pit, 1 for spiked, etc.)."
 
   trapfinding:
     mechanics:
@@ -625,6 +614,7 @@ Effect Names:
   # stage's duration comes from the Effect that grants it.
   winded:
     description: "Fatigue track stage 1 of 3: Strength, Combat Pool and speed reduced by 25%. Gaining fatigue again moves to tired."
+    ladder: { more_severe: tired }
     mechanics:
       - kind: scale_value
         target: str
@@ -640,6 +630,7 @@ Effect Names:
 
   tired:
     description: "Fatigue track stage 2 of 3: Strength, Combat Pool and speed reduced by 50%. Gaining fatigue again moves to exhausted."
+    ladder: { less_severe: winded, more_severe: exhausted }
     mechanics:
       - kind: scale_value
         target: str
@@ -655,6 +646,7 @@ Effect Names:
 
   exhausted:
     description: "Fatigue track stage 3 of 3: Strength, Combat Pool and speed reduced by 75%. Gaining fatigue again moves to unconscious."
+    ladder: { less_severe: tired }
     mechanics:
       - kind: scale_value
         target: str
@@ -783,7 +775,7 @@ Effect Names:
         text: "Must attack only its challenger. Ends if the challenger is out of range."
 
   jingled:
-    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to saves and concentration checks."
+    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to Intelligence saves and concentration checks."
     mechanics:
       - kind: display
         text: "Penalty to reactions and Perception (and, by Tier, Intelligence saves and concentration)."
@@ -840,7 +832,7 @@ Hideous Laughter Higher Tiers:
   properties: [language_dependent]
   save:
     - attribute: wis
-      fail: laughing_fit
+      fail: [stunned, prone]
       success: distracted
   duration: rank turns
   skills: [arcana, perform_]

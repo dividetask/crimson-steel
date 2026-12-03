@@ -379,6 +379,14 @@ Every Effect string falls into exactly one of three kinds, by string shape:
 
 `Universal Spell Casting Skills` and `Universal Item Forms` are appended **implicitly** at lookup time, not stored on the Ability. Data files must not list a universal entry in `skills` or `items` (validator rejects). Spells get universal skills/forms appended; Talents do not. Item-Only Spells do **not** receive universal Item Forms — only the explicit list applies, since the universal forms (scroll, wand) wouldn't make sense for them.
 
+### Spell components
+
+Unless the entry says otherwise, every Spell has verbal and somatic components: a creature that cannot speak cannot cast it (see `silenced`), and one that cannot move its hands and arms freely cannot either.
+
+### Flavored conditions
+
+A Save outcome may be a list of Effect Names, and a Spell's description may dress them in flavor. A flavored condition is the named conditions with different narration and no other rules: a laughing fit is `stunned` and `prone`.
+
 ### Conditional saves
 
 A Save Spec may carry a `condition` field (`on_fail` or `on_fumble`) that gates whether the save is offered. The Abilities module reports conditional saves verbatim; **dispatch is the caller's job** — the Abilities module never inspects prior save results.

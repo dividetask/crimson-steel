@@ -7,14 +7,14 @@ Hideous Laughter Higher Tiers:
   properties: [language_dependent]
   save:
     - attribute: wis
-      fail: laughing_fit
+      fail: [stunned, prone]
       success: distracted
   duration: rank turns
   skills: [arcana, perform_]
   variant_overrides:
     - target: null
       area: { shape: square, size: 6, anchor: point }
-      description: "Every creature in a 30-foot square within range makes a save or falls prone in a laughing fit; one that succeeds is distracted."
+      description: "Every creature in a 30-foot square within range makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
     - target: null
       area: { shape: square, size: 6, anchor: point }
       damage_type: emotional
