@@ -209,12 +209,18 @@ Ritual cost to cast the whole set once at Tier 2: 5 × 200 = 1,000 gold and 5 ho
 
 ---
 
-## 11. Questions
+## 11. Open items for the next few sessions
 
-1. Do Bards and Arcane Tricksters stay at Tier 1 until level 5 or until level 6?
-2. Did I read "start at tier till 5 or 6" correctly (Tier 1 cap until that level)?
-3. **Cottonballs:** you are looking again; the proposed split is in §7.
-4. **Diagnose** (Appendix A.2) now reads damage, conditions, ability damage and afflictions, with a Tier 2 area-of-targets monitor. Is it powerful enough, or what else should it check?
+Scope rule: only what the next few sessions need. **Deferred:** Tier 5 and higher (every Tier 5 version stays a placeholder), and Diagnose (stays a draft; Stumpy's book gets it only once approved).
+
+| # | Item | State |
+|---|---|---|
+| 1 | Cottonballs' final spell list (§7) | Author is reviewing |
+| 2 | Approve drafts: Hideous Laughter (Tier 0–4), Silent Portal (Tier 0–3), Mockery (Tier 0–2), Ears of the City (Tier 0–2) | Waiting for approval; Lysander and Cottonballs use them |
+| 3 | Caelian's spell book and class list (§8) | Divination series (Scry 0–3, Surface Thoughts, Locate, Lore, Omen) not drafted |
+| 4 | Arcane Trickster pool: Tier 0–3 of every pool series | Grease and Obscuring Mist have no Tier 0; Tier 0 options (Daze, Lull, Jeer, Hurl, Script, Sigil, Slick, Wisp, Muffle) unapproved |
+| 5 | Additional bard spells (§5 earlier list) | Proposed, not chosen |
+| 6 | Bard and Arcane Trickster reach Tier 2 at level 5 or 6 | Undecided; matters only after level 4 |
 
 ---
 
