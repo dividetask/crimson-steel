@@ -301,6 +301,13 @@ class DiceView(context: Context) : View(context) {
             canvas.restore()
             return
         }
+        // Stopped: a border in the colour of what it counts for.
+        (if (settled) Ui.resultBorder(value, tn) else null)?.let {
+            val (c, w) = outlinePaint.color to outlinePaint.strokeWidth
+            outlinePaint.color = it; outlinePaint.strokeWidth = r * 0.17f
+            canvas.drawPath(outline, outlinePaint)
+            outlinePaint.color = c; outlinePaint.strokeWidth = w
+        }
         numberPaint.color = if (settled) Ui.numberColor(value, tn) else Ui.NUM_NEUTRAL
         val label = if (value == DiceConfig.DIE_SIZE) "10" else value.toString()
         val textY = r * 0.05f - (numberPaint.descent() + numberPaint.ascent()) / 2f

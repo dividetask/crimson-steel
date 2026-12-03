@@ -424,7 +424,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       api_post("/api/prompts/#{flow.id}/#{roll['task_id']}", roll: { dice: [10] * n, final: [10] * n })
       expect(last_response.status).to eq(200)
 
-      # Not shared with the target until the DM approves it.
+      # Not shared with the target until the DM confirms (there is no approving one Roll).
       seen = lambda do
         as_other_phone do
           other_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == roll['task_id'] }
@@ -434,8 +434,6 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, target_id: target_id,
                      choices: { target: target_id.to_s, defense: 'dodge|2' }, rolls: builder_rolls(n))['rolls']['attacker'])
         .to include('by' => 'player', 'final' => [10] * n)
-      dm_json("/encounter/live/#{flow.id}/rolls/#{roll['task_id']}/approve")
-      expect(seen.call['final']).to eq([10] * n)
 
       # The DM rolls the target's dice: only the DM sees them; Confirm shares them.
       dfn = flow.roll_tasks.find { |x| x['roll']['roll_id'] == 'defender' }
@@ -450,6 +448,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       dm_json("/encounter/live/#{flow.id}/share", rolls: {})
       mine_view = api_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == dfn['id'] }
       expect(mine_view['final']).not_to be_nil
+      expect(seen.call['final']).to eq([10] * n) # Confirm shared the player's own roll too
 
       # A committed attack carrying the flow id closes it.
       payload = { target_id: target_id, weapon_type: flow.prefill[:choices][1][1].split('|').first, commit: true,
@@ -654,16 +653,36 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.body).to include('Open in Cast builder')
     end
 
-    it 'applies an approved Move and End Turn' do
+    it 'applies an approved Move; End Turn happens at once, with no approval' do
       mine = start_combat_on_my_turn!
       pool = Encounter.state.combat_pool_remaining(mine[:id])
       id = api_post('/api/turn/requests', key: 'move')['requests'].last['id']
       dm_post("/encounter/player_requests/#{id}/apply")
       expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool - Encounter::Config.move_cost)
       expect(api_get('/api/initiative')['requests']).to eq([])
-      id = api_post('/api/turn/requests', key: 'end_turn')['requests'].last['id']
-      dm_post("/encounter/player_requests/#{id}/apply")
+      header 'Host', 'localhost'
+      get '/encounter/live/turn', {}, dm_env
+      before = JSON.parse(last_response.body)['turn']
+      expect(before).not_to be_nil
+      header 'Host', '192.168.1.10:4567'
+      expect(api_post('/api/turn/requests', key: 'end_turn')).to include('ok' => true, 'ended' => true)
       expect(Encounter.state.acting_combatant_id).not_to eq(mine[:id])
+      # The DM's page hears of it: the turn it shows is no longer the one in play.
+      header 'Host', 'localhost'
+      get '/encounter/live/turn', {}, dm_env
+      expect(JSON.parse(last_response.body)['turn']).not_to eq(before)
+      header 'Host', '192.168.1.10:4567'
+      # No longer theirs to end.
+      api_post('/api/turn/requests', key: 'end_turn')
+      expect(last_response.status).to eq(409)
+    end
+
+    it 'does not end the turn while one of the player’s own actions is under way' do
+      flow = attack_other_pc!
+      api_post('/api/turn/requests', key: 'end_turn')
+      expect(last_response.status).to eq(409)
+      expect(JSON.parse(last_response.body)['error']).to include('still in progress')
+      expect(Encounter.state.acting_combatant_id).to eq(flow.actor_id)
     end
 
     it 'holds up new requests only while a die roll waits on the player' do

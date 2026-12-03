@@ -85,7 +85,6 @@ class ActionFlow
     @last_sync   = nil
     @live_label  = nil
     @live_target = nil
-    @reaction_used = Set.new
     if dm_started
       @declare = []
       @stage = 'builder'
@@ -209,9 +208,22 @@ class ActionFlow
   # { value, label, summary, group, group_label, dice, disabled }.
   def options_for(t) = Array(t['options'])
 
+  # The Roll thrown together with another: a weapon's +X extra dice go with
+  # the attack (one Roll button for both).
+  COMPANION = { 'enchant' => 'attacker' }.freeze
+
+  # The Rolls in the order the phones list them: a companion right under its Roll.
+  def listed_roll_tasks
+    all = roll_tasks
+    mains, companions = all.partition { |t| !COMPANION.key?(t['roll']['roll_id']) }
+    mains.flat_map do |t|
+      [t] + companions.select { |c| COMPANION[c['roll']['roll_id']] == t['roll']['roll_id'] }
+    end.then { |listed| listed + (all - listed) }
+  end
+
   # Every Roll of the action as the DM's builder has it.
   def roll_overview
-    roll_tasks.map do |t|
+    listed_roll_tasks.map do |t|
       r = t['roll']
       v = t['value'] || {}
       { task_id: t['id'], owner: t['owner_name'], owner_id: t['owner_id'], name: r['name'],
@@ -219,6 +231,7 @@ class ActionFlow
         starting_value: r['starting_value'], positive_reroll: r['positive_reroll'], negative_reroll: r['negative_reroll'],
         failure_modifier: r.fetch('failure_modifier', -1),
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
+        extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
         status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'],
         dice: v['dice'], rerolled: v['rerolled'], final: v['final'], successes: v['successes'] }
     end
@@ -232,7 +245,7 @@ class ActionFlow
   end
 
   def public_roll_overview(viewer_ids = [])
-    roll_tasks.zip(roll_overview).map do |t, r|
+    listed_roll_tasks.zip(roll_overview).map do |t, r|
       next r if visible_to?(t, viewer_ids)
       r.merge(status: 'waiting', summary: nil, by: nil, dice: nil, rerolled: nil, final: nil, successes: nil)
     end
@@ -256,12 +269,6 @@ class ActionFlow
     @live_target = s['target_id'] if s.key?('target_id')
     @live_label = s['action_label'].to_s unless s['action_label'].to_s.empty?
     @ability ||= @live_label if @kind == 'special' # a DM-started Ability: which one, for resuming
-    # A Luck answer uses that player's reaction for this action.
-    choice_tasks.each do |t|
-      next unless t['step'].start_with?('luck:') && t['owner_id']
-      v = @choices[t['step']] || t['value']
-      @reaction_used << t['owner_id'] if v && !v.to_s.end_with?('|none')
-    end
     # Reactions (Kesser's Gambit) are not builder steps: they stay.
     keep = @tasks.select { |t| t['kind'] == 'declare' || reaction_task?(t) }
     unless s['idle']
@@ -273,8 +280,9 @@ class ActionFlow
           t = choice_tasks.find { |x| x['step'] == key && x['owner_id'] == owner } ||
               new_task('builder', key, owner, 'kind' => 'choice')
           t['options'] = step['luck'] ? luck_options(step['luck']) : normalize_options(step['options'])
-          if step['luck'] && @reaction_used.include?(owner)
-            t['options'] = t['options'].map { |o| o[:group] == 'none' ? o : o.merge(disabled: true) }
+          if step['luck'] && (gambit = gambit_taken(owner))
+            why = "Your reaction on this action went to #{gambit}."
+            t['options'] = t['options'].map { |o| o[:group] == 'none' ? o : o.merge(disabled: true, disabled_reason: why) }
           end
           t['luck_amount'] = step.dig('luck', 'source', 'amount')&.to_i
           keep << t
@@ -303,7 +311,7 @@ class ActionFlow
       rolls: roll_tasks.to_h do |t|
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],
-                                 fudge: t['fudge'] || 'none',
+                                 fudge: t['fudge'] || 'none', with: COMPANION[t['roll']['roll_id']],
                                  status: t['status'], by: t['by'], dice: v['dice'], rerolled: v['rerolled'],
                                  final: v['final'], successes: v['successes'], crits: v['crits'] }]
       end }
@@ -334,8 +342,24 @@ class ActionFlow
   # --- Reactions (Kesser's Gambit) ---------------------------------------------------
 
   # Each Combatant has one reaction per action by another creature; Luck on
-  # this action uses it too.
-  def reaction_used?(cid) = @reaction_used.include?(cid)
+  # this action uses it too. Both are read from where the action stands now:
+  # a Luck pick the builder took back (an earlier step was changed) frees the
+  # reaction again.
+  def reaction_used?(cid) = !gambit_taken(cid).nil? || luck_spent?(cid)
+
+  # The Roll Table reaction +cid+ took on this action (its Ability's name), or nil.
+  def gambit_taken(cid)
+    t = @tasks.find { |x| x['step'] == "reaction:#{cid}" && x['value'].to_s.start_with?('gambit|') }
+    t && t.dig('reaction', 'ability').to_s
+  end
+
+  # +cid+ spent Luck on this action: picked in the builder, or answered on
+  # their phone and not yet picked up by it.
+  def luck_spent?(cid)
+    key = "luck:#{cid}"
+    picks = [@choices[key]] + choice_tasks.select { |t| t['step'] == key }.map { |t| t['value'] }
+    picks.compact.any? { |v| !v.to_s.end_with?('|none') }
+  end
   def reaction_offered?(cid) = @tasks.any? { |t| t['step'] == "reaction:#{cid}" }
   def reaction_task?(t) = t['step'].start_with?('reaction:', 'roll:gambit-')
 
@@ -428,14 +452,21 @@ class ActionFlow
   end
 
   # DM rolls a Roll on the owner's behalf (server-side dice), for the DM's
-  # eyes only until approved. May be repeated as often as the DM likes.
+  # eyes only until Confirm shares it. May be repeated as often as the DM
+  # likes. The Rolls thrown with it (a weapon's extra dice) are rolled too.
   def roll_for(task_id, rng: Random.new)
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'not a roll' unless t['kind'] == 'roll'
-    r = t['roll']
-    initial = Array.new(r['dice_count']) { rng.rand(1..die_size) }
-    final, rerolled = ActionFlow.apply_rerolls(initial, r['tn'], r['positive_reroll'].to_i, r['negative_reroll'].to_i, rng)
-    submit(task_id, { 'dice' => initial, 'rerolled' => rerolled, 'final' => final }, by: 'dm')
+    with = roll_tasks.select do |c|
+      COMPANION[c['roll']['roll_id']] == t['roll']['roll_id'] && c['owner_id'] == t['owner_id'] && c['status'] != 'approved'
+    end
+    ([t] + with).each do |x|
+      r = x['roll']
+      initial = Array.new(r['dice_count']) { rng.rand(1..die_size) }
+      final, rerolled = ActionFlow.apply_rerolls(initial, r['tn'], r['positive_reroll'].to_i, r['negative_reroll'].to_i, rng)
+      submit(x['id'], { 'dice' => initial, 'rerolled' => rerolled, 'final' => final }, by: 'dm')
+    end
+    t
   end
 
   def cancel! = @status = 'cancelled'
@@ -516,7 +547,6 @@ class ActionFlow
     t.merge!('value' => value.to_s, 'summary' => opt[:summary], 'status' => 'approved', 'by' => 'player')
     return t if value == 'none'
     cid = t['owner_id']
-    @reaction_used << cid
     spec = t.dig('reaction', 'roll').merge('roll_id' => "gambit-#{cid}", 'dice_count' => value.split('|').last.to_i)
     new_task('builder', "roll:gambit-#{cid}", cid, 'kind' => 'roll', 'roll' => spec, 'claimed' => true)
     t

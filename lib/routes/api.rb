@@ -477,6 +477,17 @@ post '/api/turn/requests' do
     api_error(422, err) if err
     api_json(ok: true, flow: flow_status_view(flow))
   end
+  # End Turn is the player's own call: it happens at once, with no DM approval
+  # (docs/project/action_flow.md). An action of theirs still under way comes first.
+  if opt[:kind] == 'end_turn'
+    if (open = action_flows.active.find { |f| f.actor_id == mine[:id] })
+      api_error(409, "your action is still in progress (#{open.summary}): the DM finishes or cancels it first")
+    end
+    new_id = es.advance_turn
+    begin_turn_side_effects!(new_id) if new_id
+    action_flows.clear_table!
+    api_json(ok: true, ended: true, requests: [])
+  end
   dice = nil
   cost = opt[:pool_cost].to_i
   unless opt[:dice].empty?

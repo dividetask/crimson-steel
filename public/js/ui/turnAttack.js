@@ -4,6 +4,7 @@ import { RollController } from './rollController.js';
 import { RollsWrapper } from './rollsWrapper.js';
 import { placeCommitProxy, mountActionRow } from './turnCommit.js';
 import { TurnRollTable } from './turnRollTable.js';
+import { loadFragment, loadFailed } from './builderLoad.js';
 
 // The chosen action's display name, stashed on the turn panel when the menu
 // button was clicked (app.js selectTurnAction), for the in-builder Action row.
@@ -27,13 +28,15 @@ function actionLabel(container) {
 //       damage), locks.
 export class TurnAttack {
   static ensureLoaded(container) {
-    if (!container || container.dataset.taLoaded) return;
+    if (!container) return;
+    // Set up already: only a load that failed is fetched again (builderLoad.js).
+    if (container.dataset.taLoaded) { if (container._loadFailed) TurnAttack._load(container); return; }
     container.dataset.taLoaded = '1';
-    const attackerId = container.getAttribute('data-attacker-id');
-    container._attackerId = attackerId;
+    container._attackerId = container.getAttribute('data-attacker-id');
 
     container.addEventListener('action:confirmed', (e) => TurnAttack._preview(container, e.detail));
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-retry')) { TurnAttack._load(container); return; }
       if (e.target.closest && e.target.closest('.ar-commit')) { e.preventDefault(); TurnAttack._commit(container); }
       // The rider phase's Roll / Confirm live in the builder's top Rolls
       // header (the same controls slot the attack roll used) with their own
@@ -64,6 +67,10 @@ export class TurnAttack {
       if (e.target.closest && e.target.closest('.ar-reaction-toggle')) TurnAttack._onReactionToggle(container, e.target);
     });
 
+    TurnAttack._load(container);
+  }
+
+  static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading attack…</p><div class="ta-result" hidden></div>';
     // The Active Spells pane reuses this host but loads a different builder (its
     // weapon list is the conjured Spell strikes); resolution is identical, so it
@@ -71,23 +78,21 @@ export class TurnAttack {
     const builderUrl = container.getAttribute('data-builder-url') || '/encounter/attack_builder';
     // Active Spells panes name the specific channelled strike to build (by
     // Spell name); the plain Attack pane has none.
-    const params = new URLSearchParams({ attacker_id: attackerId });
+    const params = new URLSearchParams({ attacker_id: container._attackerId });
     const strikeSpell = container.getAttribute('data-strike-spell');
     if (strikeSpell != null && strikeSpell !== '') params.set('strike_spell', strikeSpell);
-    fetch(builderUrl + '?' + params.toString(), { headers: { Accept: 'text/html' } })
-      .then((r) => r.text())
+    loadFragment(container, builderUrl + '?' + params.toString())
       .then((html) => {
         container.innerHTML = html + '<div class="ta-result" hidden></div>';
         const builder = container.querySelector('.action-builder');
-        if (builder) {
-          ActionBuilder.ensureLoaded(builder);
-          mountActionRow(builder, actionLabel(container));
-          // A Roll Table Reaction (Kesser's Gambit) a bystander may answer this
-          // attack with rides alongside the builder in the same fragment.
-          TurnRollTable.mount(container);
-        } else container.innerHTML = '<p class="ta-warn">Could not load the attack.</p>';
+        if (!builder) throw new Error('no attack came back');
+        ActionBuilder.ensureLoaded(builder);
+        mountActionRow(builder, actionLabel(container));
+        // A Roll Table Reaction (Kesser's Gambit) a bystander may answer this
+        // attack with rides alongside the builder in the same fragment.
+        TurnRollTable.mount(container);
       })
-      .catch(() => { container.innerHTML = '<p class="ta-warn">Could not load the attack.</p>'; });
+      .catch((err) => loadFailed(container, container, 'the attack', err));
   }
 
   // Translate the builder's confirmed choices into a resolve payload.
@@ -322,7 +327,9 @@ export class TurnAttack {
         fields.push({ key: 'enchant_damage', label: `${ench.label} damage`, value: ench.damage,
                       editable: true, suffix: ench.damage_type || '' });
       }
-      if (ench.self_damage) {
+      // Only a weapon that hurts its wielder (Vicious) sends this, and only an
+      // attack that rolled a 1 has any: no empty box on every other hit.
+      if (ench.self_damage && num(ench.self_damage.amount) > 0) {
         fields.push({ key: 'self_damage', label: 'Self damage (wielder)', value: ench.self_damage.amount,
                       editable: true, suffix: ench.self_damage.severity });
       }

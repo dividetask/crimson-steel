@@ -161,6 +161,8 @@
         <span class="stub-line creature-name<%= ' has-tn-tip' if tn_breakdown %>"<%= tn_breakdown ? %( tabindex="0" data-tn-tip="#{tn_breakdown}") : '' %>><%= roll[:creature_name] %><% if tn_breakdown %><span class="tn-tip"><%= tn_breakdown %></span><% end %></span>
         <span class="stub-line params"><%= roll[:dice_count] %> dice @ TN <%= roll[:tn] %><%= starting_text %></span>
         <span class="stub-line roll-name"><em>(<%= roll[:roll_name] %>)</em></span>
+        <%# This Roll alone, as often as the DM likes. A player's own Roll has its button in the phone line under it (liveSync.js). %>
+        <button type="button" class="roll-one-btn">Roll</button>
       </td>
       <td class="mod-cell"></td>
       <td class="mod-cell"></td>

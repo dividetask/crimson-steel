@@ -33,6 +33,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private var selectedKey: String? = null
     private var selectedDice: Int? = null
     private var selectedTarget: Int? = null
+    /** The target map is shown; tapping a target on it hides it (the Show map button brings it back). */
+    private var mapOpen = true
     /** The option picked on each choice prompt, until it is sent (task id -> value). */
     private val promptPick = mutableMapOf<String, String>()
     /** The Status row opened (combatant id), the whole initiative order shown, the action group opened. */
@@ -93,22 +95,28 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (historyOpen) return historyView()
         val col = Ui.vertical(ctx, 12)
         if (toTop) { toTop = false; scrollToTop(col) }
-        // What the DM just committed, for everyone.
-        if (d.news.isNotEmpty()) {
+        // What the DM just committed, for everyone — until the player closes it (or a couple of minutes pass).
+        val news = d.news.filter { it.flowId !in closedNews }
+        if (news.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Just happened"))
             val card = Ui.card(ctx)
-            for (n in d.news.reversed()) card.addView(Ui.text(ctx, n.text, 15f, if (n.yours) Ui.GOLD else Ui.TEXT, bold = n.yours),
+            val lines = Ui.vertical(ctx)
+            for (n in news.reversed()) lines.addView(Ui.text(ctx, n.text, 15f, if (n.yours) Ui.GOLD else Ui.TEXT, bold = n.yours),
                 Ui.matchWidth(Ui.dp(ctx, 3)))
+            card.addView(withClose(lines) { closedNews += news.map { it.flowId }; render() })
             col.addView(card, Ui.matchWidth())
         }
         // Steps of an action waiting on this player — on anyone's turn.
         if (d.prompts.isNotEmpty()) promptsSection(col, d)
         // Every other action with dice on the table: everyone sees it, rolling or not.
         val asked = d.prompts.map { it.flowId }.toSet()
-        val watching = d.actions.filter { it.flowId !in asked && it.rolls.isNotEmpty() }
+        val watching = d.actions.filter { it.flowId !in asked && it.rolls.isNotEmpty() && it.flowId !in closedActions }
         if (watching.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "In play"))
-            for (a in watching) col.addView(rollCard(viewOf(a)), Ui.matchWidth(Ui.dp(ctx, 6)))
+            // A finished action (the DM committed it) may be closed; one still under way stays.
+            for (a in watching) col.addView(
+                rollCard(viewOf(a), onClose = if (a.done) ({ closedActions += a.flowId; render() }) else null),
+                Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         if (!d.combatActive) {
             col.addView(Ui.text(ctx, "No combat right now.", 18f, Ui.TEXT, bold = true))
@@ -134,6 +142,27 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // Everything on the player's turn; on anyone else's, their Free actions (Rage…).
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
+    }
+
+    /** [content] with a close button to its right: a finished card the player may put away. */
+    private fun withClose(content: View, onClose: () -> Unit): View = Ui.horizontal(ctx).apply {
+        gravity = Gravity.TOP
+        addView(content, Ui.weighted())
+        addView(Ui.text(ctx, "\u2715", 18f, Ui.TEXT_DIM, bold = true).apply {
+            contentDescription = "Close"
+            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 10))
+            Ui.makeTappable(this, ctx, onClose)
+        })
+    }
+
+    private companion object {
+        // Kept for as long as the app runs, so a closed card stays closed when the tab is left and reopened.
+        /** "Just happened" lines the player closed (flow ids). */
+        val closedNews = mutableSetOf<String>()
+        /** Finished "In play" cards the player closed (flow ids). */
+        val closedActions = mutableSetOf<String>()
+        /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
+        const val EXTRA_MARK = "\u2726"
     }
 
     // --- History ------------------------------------------------------------------
@@ -614,7 +643,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (opt.isEndTurn) {
             AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("End your turn?")
-                .setPositiveButton("Ask") { _, _ -> send() }
+                .setPositiveButton("End turn") { _, _ -> send() }
                 .setNegativeButton("Cancel", null)
                 .show()
         } else {
@@ -634,6 +663,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         selectedKey = null
         selectedDice = null
         selectedTarget = null
+        mapOpen = true
     }
 
     // --- Attacks: target, prompts, status -------------------------------------------
@@ -654,11 +684,15 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val mapped = all.filter { it.combatantId in onMap }
         if (map != null && mapped.isNotEmpty()) {
             val picked = all.find { it.combatantId == selectedTarget }
-            card.addView(Ui.text(ctx, "Target: " + (picked?.name ?: "tap one on the map"), 13f, Ui.TEXT, bold = true),
-                Ui.matchWidth(Ui.dp(ctx, 10)))
-            card.addView(MapTargetView(ctx, map, mapped.associate { it.combatantId to it.enemy }, selectedTarget) { id ->
-                selectedTarget = id; render()
+            card.addView(Ui.text(ctx, "Target: " + (picked?.name ?: if (mapOpen) "tap one on the map" else "choose one"),
+                13f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
+            // Tapping a target on the map puts the map away, so the rest of the action is in view.
+            if (mapOpen) card.addView(MapTargetView(ctx, map, mapped.associate { it.combatantId to it.enemy }, selectedTarget) { id ->
+                selectedTarget = id; mapOpen = false; render()
             }, Ui.matchWidth(Ui.dp(ctx, 6)))
+            card.addView(pill(if (mapOpen) "Hide map" else "Show map") { mapOpen = !mapOpen; render() },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = Ui.dp(ctx, 8) })
         } else {
             card.addView(Ui.text(ctx, "Target", 13f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
         }
@@ -801,8 +835,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 card.addView(Ui.text(ctx, "$chosen dice + Speed $speed = ${chosen + speed} Combat Pool dice", 12f, Ui.TEXT_DIM),
                     Ui.matchWidth(Ui.dp(ctx, 4)))
             }
+            // The server's own reason when it gives one (Luck never costs Combat Pool).
             if (withDice.all { it.disabled }) {
-                card.addView(Ui.text(ctx, "Not enough Combat Pool.", 12f, Ui.DIE_FAIL), Ui.matchWidth(Ui.dp(ctx, 2)))
+                val why = withDice.firstNotNullOfOrNull { it.reason } ?: "Not enough Combat Pool."
+                card.addView(Ui.text(ctx, why, 12f, Ui.DIE_FAIL), Ui.matchWidth(Ui.dp(ctx, 2)))
             }
         }
         for ((_, opts) in groups) {
@@ -844,7 +880,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val fresh = a.rolls.filter { r -> r.final != null && "${r.taskId}:${r.final}" !in thrownShared && r.taskId !in shownRolling }
             if (fresh.isEmpty()) continue
             val zones = a.rolls.mapIndexed { i, r ->
-                RollTable.Zone(r.taskId, zoneLabel(r), r.color ?: RollTable.colorFor(i))
+                RollTable.Zone(r.taskId, zoneLabel(r), r.color ?: RollTable.colorFor(i), r.extra)
             }
             for (r in fresh) {
                 thrownShared += "${r.taskId}:${r.final}"
@@ -865,22 +901,28 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /** Rolls whose dice have already been shown rolling (task ids). */
     private val shownRolling = mutableSetOf<String>()
+    /** The player's own Rolls thrown here whose dice the server has not sent back yet (task ids). */
+    private val inFlightRolls = mutableSetOf<String>()
     /** The dice table's parts of the screen for an action: one per Roll, the player's own first. */
     private fun zonesFor(p: com.dividetask.crimsonsteel.data.Prompt): List<RollTable.Zone> {
         val mine = p.allRolls.filter { it.taskId in myRollTasks || it.taskId == p.taskId }
         val others = p.allRolls.filter { it !in mine }
         return (mine + others).mapIndexed { i, r ->
-            RollTable.Zone(r.taskId, zoneLabel(r), diceColorOf(p, r, i))
+            RollTable.Zone(r.taskId, zoneLabel(r), diceColorOf(p, r, i), r.extra)
         }
     }
 
     /**
      * A Roll's label on the dice table: the character's name and the Roll's
      * TN — "Wolf (TN 9)" — or, for a Damage Rider, its kind — "Garroth Vask
-     * (Vicious Damage)".
+     * (Vicious Damage)" — or, for a weapon's extra dice, their name —
+     * "Garroth Vask (✦ Flaming dice)".
      */
-    private fun zoneLabel(r: com.dividetask.crimsonsteel.data.RollLine): String =
-        if (r.rider) "${r.owner} (${r.what.ifBlank { r.name }} Damage)" else "${r.owner} (TN ${r.tn})"
+    private fun zoneLabel(r: com.dividetask.crimsonsteel.data.RollLine): String = when {
+        r.rider -> "${r.owner} (${r.what.ifBlank { r.name }} Damage)"
+        r.extra -> "${r.owner} ($EXTRA_MARK ${r.what.ifBlank { r.name }})"
+        else -> "${r.owner} (TN ${r.tn})"
+    }
 
     /** Each roller's own dice colour, as the server sends it (the same on every phone). */
     private fun diceColorOf(p: com.dividetask.crimsonsteel.data.Prompt, r: com.dividetask.crimsonsteel.data.RollLine, i: Int): Int =
@@ -903,21 +945,29 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun rollCard(p: com.dividetask.crimsonsteel.data.Prompt,
                          own: List<com.dividetask.crimsonsteel.data.Prompt> = listOf(p),
                          /** From the History: its dice are only drawn, never thrown again. */
-                         past: Boolean = false): View {
+                         past: Boolean = false,
+                         /** A finished action: a close button beside its header. */
+                         onClose: (() -> Unit)? = null): View {
         val ownById = own.associateBy { it.taskId }
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.CRIMSON_DARK, Ui.dpf(ctx, 10f), if (p.waiting) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 2))
         }
-        card.addView(Ui.text(ctx, p.headline ?: p.title, 19f, Ui.GOLD, bold = true))
+        val head = Ui.text(ctx, p.headline ?: p.title, 19f, Ui.GOLD, bold = true)
+        card.addView(if (onClose != null) withClose(head, onClose) else head)
         val lines = p.allRolls.ifEmpty {
             val r = p.roll ?: return card // an action with no dice
             listOf(com.dividetask.crimsonsteel.data.RollLine(p.taskId, "", r.name, r.diceCount, r.tn, r.startingValue,
                 r.positiveReroll, r.negativeReroll, p.status, p.summary, what = r.name))
         }
+        // The player's own Rolls still to throw: one Roll button throws them
+        // all — an attack and its weapon's extra dice go together.
+        val toRoll = mutableListOf<() -> Unit>()
+        var rollAt = -1
         for (line in lines) {
             val mineP = ownById[line.taskId]
             val mine = mineP != null
-            val label = (if (mine) "" else "${line.owner} ") + listOf(line.what.ifBlank { line.name }, Ui.signed(line.bonus)).joinToString(" ")
+            val label = (if (mine) "" else "${line.owner} ") + (if (line.extra) "$EXTRA_MARK " else "") +
+                listOf(line.what.ifBlank { line.name }, Ui.signed(line.bonus)).joinToString(" ")
             card.addView(Ui.text(ctx, label, 16f, if (mine) Ui.TEXT else Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
             card.addView(Ui.text(ctx, RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue) +
                 luckText(line.positiveReroll, line.negativeReroll), 12f, Ui.TEXT_FAINT))
@@ -930,9 +980,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
             val final = line.final
             if (final != null) {
+                inFlightRolls -= line.taskId
                 // One row of final dice; small dice in the corners show the first throw / pre-nudge values.
                 dice.showHistory(line.dice ?: final, line.rerolled, final, line.tn)
                 result.text = resultText(line, final)
+                rerollLine(line)?.let { card.addView(Ui.text(ctx, it, 12f, Ui.TEXT_FAINT), Ui.matchWidth()) }
                 // Someone else's dice just arrived: throw them on the dice table in their colour.
                 if (!past && line.taskId !in shownRolling) {
                     shownRolling += line.taskId
@@ -943,23 +995,28 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 }
             } else {
                 dice.showBlank(line.diceCount)
-                val inFlight = mine && line.taskId in shownRolling
+                val inFlight = mine && line.taskId in inFlightRolls
+                // The dice this phone showed are gone again: the DM rolled over them
+                // (hidden until Confirm). The next dice to arrive are thrown as new.
+                if (mine && !inFlight) shownRolling -= line.taskId
                 result.text = when {
                     inFlight -> "Rolling\u2026"
                     mine -> ""
                     else -> "waiting to roll"
                 }
                 if (mineP != null && mineP.waiting && !inFlight) {
-                    card.addView(Button(ctx).apply {
-                        text = "Roll"
-                        isEnabled = !busy
-                        setOnClickListener { isEnabled = false; rollMine(mineP, line, dice, result) }
-                    }, Ui.matchWidth(Ui.dp(ctx, 6)))
+                    toRoll += { rollMine(mineP, line, dice, result) }
+                    rollAt = card.childCount
                 }
             }
         }
-        if (p.status == "submitted") {
-            card.addView(Ui.text(ctx, "Sent \u2014 waiting for the DM to approve.", 12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 8)))
+        if (toRoll.isNotEmpty()) {
+            // Under the last of the player's dice it throws.
+            card.addView(Button(ctx).apply {
+                text = "Roll"
+                isEnabled = !busy
+                setOnClickListener { isEnabled = false; toRoll.forEach { it() } }
+            }, rollAt, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         // Watch the dice again: the same results, a fresh throw.
         if (!past && lines.any { it.final != null }) {
@@ -969,6 +1026,23 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }, Ui.matchWidth(Ui.dp(ctx, 10)))
         }
         return card
+    }
+
+    /**
+     * What a Roll's Luck rerolls did, under its dice: "Luck rerolled 2 dice"
+     * (the small dice in the corners show which, and from what) — or that none
+     * were, and why. Null for a Roll with no Luck on it.
+     */
+    private fun rerollLine(line: com.dividetask.crimsonsteel.data.RollLine): String? {
+        if (line.positiveReroll <= 0 && line.negativeReroll <= 0) return null
+        val n = line.rerolled.orEmpty().count { it != null }
+        if (n > 0) return "Luck rerolled $n ${if (n == 1) "die" else "dice"}"
+        val why = when {
+            line.negativeReroll <= 0 -> " (none below the TN)"
+            line.positiveReroll <= 0 -> " (no Successes)"
+            else -> ""
+        }
+        return "Luck: no dice rerolled$why"
     }
 
     /** Throw every Roll of the action that has its dice again, on a fresh dice table. */
@@ -1005,6 +1079,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val (final, rerolled) = com.dividetask.crimsonsteel.dice.DiceRules.applyRerolls(
             initial, line.tn, line.positiveReroll, line.negativeReroll, die)
         shownRolling += line.taskId
+        inFlightRolls += line.taskId
         result.text = "Rolling\u2026"
         val act = ctx as? android.app.Activity ?: return
         RollTable.throwDice(act, p.flowId, zonesFor(p), line.taskId, initial, rerolled, final, line.tn, line.startingValue,
@@ -1012,7 +1087,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             view.showHistory(initial, rerolled, final, line.tn)
             result.text = resultText(line, final) + " \u2014 sending to the DM\u2026"
             Session.submitRoll(p.flowId, p.taskId, initial, rerolled, final) { r ->
-                if (r.isFailure) shownRolling -= line.taskId // not sent: let them try again
+                if (r.isFailure) { shownRolling -= line.taskId; inFlightRolls -= line.taskId } // not sent: let them try again
                 afterChange(r)
             }
         }

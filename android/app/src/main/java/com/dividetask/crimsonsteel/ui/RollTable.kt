@@ -36,8 +36,12 @@ import kotlin.random.Random
  */
 object RollTable {
 
-    /** One band of the table: a Roll of the action. */
-    data class Zone(val key: String, val label: String, val color: Int)
+    /**
+     * One band of the table: a Roll of the action. [extra]: a weapon's extra
+     * dice ("Flaming dice"), thrown with the attack — each carries a ✦ so they
+     * are told apart from the attack's own dice of the same colour.
+     */
+    data class Zone(val key: String, val label: String, val color: Int, val extra: Boolean = false)
 
     /**
      * Fallback dice colours, only used when the server sent none: each roller
@@ -358,8 +362,9 @@ object RollTable {
             // No backdrop and no bands: just the dice, over whatever is on screen.
             val rad = dieRadius()
             for ((key, t) in throws) {
-                val color = zones.find { it.key == key }?.color ?: COLORS[0]
-                for (d in t.dice) drawDie(canvas, d, rad, color, t.tn, t.done || !d.moving)
+                val zone = zones.find { it.key == key }
+                val color = zone?.color ?: COLORS[0]
+                for (d in t.dice) drawDie(canvas, d, rad, color, t.tn, t.done || !d.moving, zone?.extra == true)
             }
             // Each Roll's label — the character's name and the TN (a Damage
             // Rider: its kind) — fixed at the top left of its strip.
@@ -381,7 +386,7 @@ object RollTable {
             }
         }
 
-        private fun drawDie(canvas: Canvas, d: Die, r: Float, color: Int, tn: Int, still: Boolean) {
+        private fun drawDie(canvas: Canvas, d: Die, r: Float, color: Int, tn: Int, still: Boolean, extra: Boolean) {
             fill.color = 0x66000000
             canvas.drawOval(d.x - r * 0.85f, d.y + r * 0.7f, d.x + r * 0.85f, d.y + r * 1.05f, fill)
             canvas.save()
@@ -397,6 +402,11 @@ object RollTable {
             canvas.drawPath(face, stroke)
             stroke.color = 0x88000000.toInt(); stroke.strokeWidth = r * 0.06f
             canvas.drawPath(outline, stroke)
+            // Stopped: a border in the colour of what it counts for.
+            (if (still) Ui.resultBorder(d.face, tn) else null)?.let {
+                stroke.color = it; stroke.strokeWidth = r * 0.17f
+                canvas.drawPath(outline, stroke)
+            }
             text.textSize = r * 0.72f
             // A stopped die's number shows what it counts for (Success green,
             // Critical deep blue, a 1 red, no effect grey); dark grey while rolling.
@@ -412,10 +422,12 @@ object RollTable {
             d.pending?.let { badge(canvas, it, d.x, d.y + r * 1.3f, r * 0.34f) }
             // …and once changed, a small gold badge at its bottom right.
             d.mark?.let { badge(canvas, it, d.x + r * 0.8f, d.y + r * 0.8f, r * 0.34f) }
+            // A weapon's extra die: a spark at its bottom left.
+            if (extra) badge(canvas, '\u2726', d.x - r * 0.8f, d.y + r * 0.8f, r * 0.34f, 0xFFFFFFFF.toInt())
         }
 
-        private fun badge(canvas: Canvas, m: Char, bx: Float, by: Float, br: Float) {
-            fill.color = Ui.GOLD
+        private fun badge(canvas: Canvas, m: Char, bx: Float, by: Float, br: Float, color: Int = Ui.GOLD) {
+            fill.color = color
             canvas.drawCircle(bx, by, br, fill)
             stroke.color = 0xCC000000.toInt(); stroke.strokeWidth = br * 0.15f
             canvas.drawCircle(bx, by, br, stroke)

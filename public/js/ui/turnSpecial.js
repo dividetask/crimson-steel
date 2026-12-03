@@ -1,6 +1,7 @@
 import { ActionBuilder } from './actionBuilder.js';
 import { ActionResult } from './actionResult.js';
 import { mountActionRow, actionRowHtml } from './turnCommit.js';
+import { loadFragment, loadFailed } from './builderLoad.js';
 
 // Turn Action panel — Special (turn_action_stub.md → Special).
 //
@@ -21,6 +22,10 @@ export class TurnSpecial {
     container._combatantId = container.getAttribute('data-combatant-id');
 
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-retry')) {
+        TurnSpecial._mountBuilder(container, container.querySelector('.ta-special-result'));
+        return;
+      }
       const opt = e.target.closest && e.target.closest('.ta-special-opt');
       if (opt) { e.preventDefault(); TurnSpecial._pick(container, opt); return; }
       const use = e.target.closest && e.target.closest('.ar-commit');
@@ -73,23 +78,19 @@ export class TurnSpecial {
   static _mountBuilder(container, slot) {
     slot.hidden = false;
     slot.innerHTML = '<p class="ta-special-loading">Loading performance…</p>';
-    fetch('/encounter/special_builder?combatant_id=' + encodeURIComponent(container._combatantId) +
-          '&ability=' + encodeURIComponent(container._ability), { headers: { Accept: 'text/html' } })
-      .then((r) => r.text())
+    loadFragment(container, '/encounter/special_builder?combatant_id=' + encodeURIComponent(container._combatantId) +
+                 '&ability=' + encodeURIComponent(container._ability))
       .then((html) => {
         slot.innerHTML = html + '<div class="ta-special-commit" hidden></div>';
         const builder = slot.querySelector('.action-builder');
-        if (builder) {
-          let blob; try { blob = JSON.parse(builder.dataset.builder); } catch (e) { blob = {}; }
-          container._ratio = blob.reservoir_ratio || 1;
-          ActionBuilder.ensureLoaded(builder);
-          const panel = container.closest && container.closest('.turn-action');
-          mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Special');
-        } else {
-          slot.innerHTML = '<p class="ta-warn">Could not load the performance.</p>';
-        }
+        if (!builder) throw new Error('no builder came back');
+        let blob; try { blob = JSON.parse(builder.dataset.builder); } catch (e) { blob = {}; }
+        container._ratio = blob.reservoir_ratio || 1;
+        ActionBuilder.ensureLoaded(builder);
+        const panel = container.closest && container.closest('.turn-action');
+        mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Special');
       })
-      .catch(() => { slot.innerHTML = '<p class="ta-warn">Could not load the performance.</p>'; });
+      .catch((err) => loadFailed(container, slot, 'the performance', err));
   }
 
   static _use(container, extra) {

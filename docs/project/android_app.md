@@ -143,9 +143,13 @@ target also has a name button under the map. A target whose token is not on
 the Active Map (never placed, hidden, or under fog) can only be picked by its
 button. Tokens are not placed automatically: the DM places them.
 
+Tapping a target on the map **puts the map away**, so the rest of the action
+(the dice, the button) is in view. A **Show map** / **Hide map** button sits
+above the target buttons; the map comes back for the next action.
+
 ### Requests
 
-**Attacks, Spells, Items and Abilities** are different: they run step by step — the target chooses a defense (or rolls a save) on their own phone, allies and Luck holders are asked, everyone rolls on their phone, and the DM approves each step and finishes it in the pre-filled builder. See [action_flow.md](action_flow.md). **Move** and **End Turn** are plain requests that the DM's **Approve** applies; anything else below is a plain request the DM resolves by hand.
+**Attacks, Spells, Items and Abilities** are different: they run step by step — the target chooses a defense (or rolls a save) on their own phone, allies and Luck holders are asked, everyone rolls on their phone, and the DM approves each step and finishes it in the pre-filled builder. See [action_flow.md](action_flow.md). **Move** is a plain request that the DM's **Approve** applies; anything else below is a plain request the DM resolves by hand.
 
 Tapping an option opens it: a dice-count picker (counts the pool can't afford are disabled), then **Request**. A request **spends nothing**. It is sent to the server (`POST /api/turn/requests`), listed under *Requested this turn* with an **Undo last** button, and shown to the DM in a **Player requests** box at the top of the turn panel on the web Encounter page. The DM resolves it with the normal Attack / Move / Cast / Item / Special flow, which does the spending, or presses **Dismiss**.
 
@@ -153,7 +157,7 @@ Requests belong to the turn they were made in. Once the turn moves on they disap
 
 The server rejects a request when it isn't the player's turn, the option is unknown or unaffordable, or the dice count isn't one of the choices. The app additionally greys out options that this turn's pending requests have already used up: Combat Pool, Mana, and the two Main Actions.
 
-**End Turn** asks for confirmation and sends an *End Turn* request; the DM advances the turn.
+**End Turn** asks *End your turn?* (**End turn** / **Cancel**) and ends the turn at once: no request, no DM approval ([action_flow.md](action_flow.md) → End Turn needs no approval).
 
 ## Inventory screen
 

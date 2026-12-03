@@ -42,12 +42,14 @@ function openApproved() {
   });
 }
 
-function waitFor(fn, timeoutMs = 10000) {
+// +failed+: stop waiting as soon as it says so (a pane whose load failed).
+function waitFor(fn, timeoutMs = 15000, failed = null) {
   return new Promise((resolve, reject) => {
     const started = Date.now();
     const tick = () => {
       const v = fn();
       if (v) return resolve(v);
+      if (failed && failed()) return reject(new Error('failed'));
       if (Date.now() - started > timeoutMs) return reject(new Error('timed out'));
       setTimeout(tick, 100);
     };
@@ -101,13 +103,22 @@ async function openBuilder(flowId, quiet) {
     btn.click();
   }
 
+  const ready = () => {
+    const b = container.querySelector('.action-builder');
+    return b && b._cb && b._cb.steps && b._cb.steps.length ? b : null;
+  };
+  // builderLoad.js marks a pane whose load failed and gives it a Try again button.
+  const failed = () => !!container._loadFailed;
   let root;
-  try {
-    root = await waitFor(() => {
-      const b = container.querySelector('.action-builder');
-      return b && b._cb && b._cb.steps && b._cb.steps.length ? b : null;
-    });
-  } catch (e) { if (!quiet) alert('The builder did not load.'); return false; }
+  try { root = await waitFor(ready, 15000, failed); } catch (e) {
+    // Once more by itself: a failed load is fetched again, a slow one gets more time.
+    const retry = container.querySelector('.ta-retry');
+    if (retry) retry.click();
+    try { root = await waitFor(ready, 15000, failed); } catch (e2) {
+      if (!quiet) alert('The builder did not load. Press “Try again” where the action is shown; nothing was lost.');
+      return false;
+    }
+  }
   container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   // Replay the choices in builder order. Each press activates the next step,

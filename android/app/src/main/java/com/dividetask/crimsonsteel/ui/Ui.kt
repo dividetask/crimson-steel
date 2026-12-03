@@ -58,6 +58,17 @@ object Ui {
         com.dividetask.crimsonsteel.dice.DieState.NEUTRAL -> NUM_NEUTRAL
     }
 
+    /**
+     * A stopped die's border, so what it counts for reads at a glance: a
+     * Success green, a Critical blue, a 1 red. A die with no effect has none.
+     */
+    fun resultBorder(value: Int, tn: Int): Int? = when (com.dividetask.crimsonsteel.dice.DiceRules.dieState(value, tn)) {
+        com.dividetask.crimsonsteel.dice.DieState.CRITICAL -> 0xFF2563EB.toInt()
+        com.dividetask.crimsonsteel.dice.DieState.FAILURE -> 0xFFDC2626.toInt()
+        com.dividetask.crimsonsteel.dice.DieState.SUCCESS -> 0xFF16A34A.toInt()
+        com.dividetask.crimsonsteel.dice.DieState.NEUTRAL -> null
+    }
+
     /** "#RRGGBB" from the server, or null. */
     fun parseHex(s: String?): Int? =
         if (s == null || !Regex("#[0-9a-fA-F]{6}").matches(s)) null else (0xFF000000 or s.substring(1).toLong(16)).toInt()

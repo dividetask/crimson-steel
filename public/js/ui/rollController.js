@@ -54,7 +54,9 @@ export class RollController {
       const changes = Reroll.applyWithTn(current, rerollSlots, tn, rng, config, skip);
       RollController._markRerolled(skip, changes);
       current = merge(current, changes);
-      RollController._render(group, '.row-reroll', DiceRenderer.renderDice(changes, tn, dieSize, startingValue, 'spacer'));
+      // Which dice were rerolled (struck out above, new values below) — or that none were.
+      RollController._render(group, '.row-reroll', DiceRenderer.renderRerolls(changes, tn, dieSize, startingValue,
+        DiceRenderer.rerollWhy(rerollSlots.positiveReroll, rerollSlots.negativeReroll)));
       // For the players' phones (liveSync.js): which dice Luck rerolled, to what.
       group.dataset.rolledRerolled = JSON.stringify(changes.map((c) => (c == null ? null : c)));
     }
@@ -64,7 +66,12 @@ export class RollController {
       const changes = Reroll.applyWithTn(current, slots, tn, rng, config, skip);
       RollController._markRerolled(skip, changes);
       current = merge(current, changes);
-      RollController._render(group, '.row-mass-reroll', DiceRenderer.renderDice(changes, tn, dieSize, startingValue, 'spacer'));
+      RollController._render(group, '.row-mass-reroll', DiceRenderer.renderRerolls(changes, tn, dieSize, startingValue,
+        DiceRenderer.rerollWhy(slots.positiveReroll, slots.negativeReroll)));
+    }
+    if (skip.size) {
+      const replaced = initial.map((_, i) => (skip.has(i) ? true : null));
+      RollController._render(group, '.row-initial', DiceRenderer.renderDice(initial, tn, dieSize, startingValue, 'shown', replaced));
     }
 
     if (cfg.nudge) {
@@ -98,6 +105,8 @@ export class RollController {
       inputs[0].dispatchEvent(new Event('change', { bubbles: true }));
     }
     if (inputs[1]) inputs[1].value = criticalCount;
+    const one = group.querySelector('.roll-one-btn');
+    if (one) one.textContent = 'Roll again';
   }
 
   static _render(group, rowSelector, html) {

@@ -131,6 +131,8 @@
     the Android app, waiting on the DM's approval. DM-only. %>
 <% if @viewer == :dm %>
   <%= erb :_action_flows, locals: { flows: ActionFlows.instance.active, acting_id: @encounter_state.acting_combatant_id } %>
+  <%# The turn this page was drawn for: liveSync.js loads the page again when a player ends theirs from the phone. %>
+  <div id="encounter-turn" data-turn="<%= h encounter_turn_stamp[:turn] %>" hidden></div>
   <script type="module" src="/js/ui/flowsPanel.js"></script>
   <script type="module" src="/js/ui/liveSync.js"></script>
 <% end %>

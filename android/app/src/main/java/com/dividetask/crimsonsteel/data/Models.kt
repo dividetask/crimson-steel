@@ -312,6 +312,8 @@ data class PromptOption(
     val tone: String? = null,
     /** Combat Pool dice spent on top of [dice]: a parrying weapon's Speed. */
     val speed: Int = 0,
+    /** Why it cannot be picked, when the server says ("Your reaction on this action went to …"). */
+    val reason: String? = null,
 )
 
 /** GET /api/prompts, asked from any tab: the steps waiting on this player and what the DM committed lately. */
@@ -344,6 +346,8 @@ data class RollLine(
     val failureModifier: Int = -1,
     /** A weapon's Damage Rider (e.g. Vicious), rolled after the attack lands. */
     val rider: Boolean = false,
+    /** A weapon's extra dice ("Flaming dice", "+1 dice"): thrown with the attack, by the same Roll button. */
+    val extra: Boolean = false,
 ) {
     val rolled: Boolean get() = final != null
 }
@@ -360,7 +364,7 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     final = it.optJSONArray("final").ints(), successes = it.optIntOrNull("successes"),
     color = com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")),
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
-    rider = it.optBoolean("rider"))
+    rider = it.optBoolean("rider"), extra = it.optBoolean("extra"))
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
@@ -388,12 +392,14 @@ data class HistoryEntry(val flowId: String, val text: String, val actionLine: St
  * throws them once. [version] goes up each time the DM shares again.
  */
 data class SharedAction(val flowId: String, val version: Int, val actionLine: String, val rolls: List<RollLine>,
-                        val headline: String? = null)
+                        val headline: String? = null,
+                        /** The DM committed it: nothing more will happen in it (its card may be closed). */
+                        val done: Boolean = false)
 
 /**
  * A step of an attack waiting on this player (docs/project/action_flow.md):
  * choose a defense, shield an ally, use Luck, or roll. [status] is "waiting"
- * (answer it) or "submitted" (sent; waiting for the DM to approve).
+ * (answer it) or "submitted" (sent; the DM's Confirm shares it).
  */
 data class Prompt(
     val flowId: String, val taskId: String, val kind: String, val step: String,
@@ -419,7 +425,7 @@ data class Prompt(
                 options = p.optJSONArray("options").mapObjects {
                     PromptOption(it.optString("value"), it.optString("label"), it.optString("summary"),
                         it.optString("group"), it.optString("group_label"), it.optIntOrNull("dice"), it.optBoolean("disabled"),
-                        it.optStringOrNull("tone"), it.optInt("speed"))
+                        it.optStringOrNull("tone"), it.optInt("speed"), it.optStringOrNull("disabled_reason"))
                 },
                 roll = p.optJSONObject("roll")?.let {
                     PromptRoll(it.optString("name"), it.optInt("dice_count"), it.optInt("tn"), it.optInt("starting_value"),
@@ -601,7 +607,7 @@ data class Initiative(
                 news = NewsItem.list(j.optJSONArray("news")),
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),
-                        a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"))
+                        a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"), a.optBoolean("done"))
                 },
                 shared = j.optJSONArray("shared").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), a.optInt("version"), a.optString("action_line"),

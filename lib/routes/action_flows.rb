@@ -195,7 +195,8 @@ helpers do
     flows.uniq(&:id).filter_map do |f|
       rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       next if rolls.empty?
-      { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls }
+      # done: committed — nothing more happens in it, so the phone lets its card be closed.
+      { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls, done: f.status == 'done' }
     end
   end
 
@@ -426,6 +427,14 @@ end
 # --- The DM's builder (public/js/ui/liveSync.js) ----------------------------------------
 
 helpers do
+  # The turn a page shows: it changes whenever the Acting Combatant or the Round does.
+  def encounter_turn_stamp
+    es = encounter_state
+    acting = es.combat_active? ? es.acting_combatant_id : nil
+    c = acting && es.combatant(acting)
+    { turn: [acting, es.round_label, es.time_tick].join('|'), acting_name: c ? tracker_name(c) : nil }
+  end
+
   def live_json!
     halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
     content_type :json
@@ -486,6 +495,14 @@ get '/encounter/live/open' do
   JSON.generate(ok: true, flows: open.map { |f| { flow_id: f.id, kind: f.kind, actor_id: f.actor_id } })
 end
 
+# Whose turn it is, for the DM's Encounter page to notice a turn it did not
+# end itself (a player ended theirs from the phone; public/js/ui/liveSync.js).
+get '/encounter/live/turn' do
+  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+  content_type :json
+  JSON.generate(ok: true, **encounter_turn_stamp)
+end
+
 # Where an open builder's action stands (a phone's answer, every Roll), fetched
 # when the page hears that something changed. Counts as the builder being open.
 get '/encounter/live/:id' do
@@ -496,7 +513,7 @@ get '/encounter/live/:id' do
   JSON.generate(ok: true, **f.builder_view)
 end
 
-# DM rolls a player's Roll for them (only the DM sees it until approved).
+# DM rolls a player's Roll for them, as often as they like (only the DM sees it until Confirm shares it).
 post '/encounter/live/:id/rolls/:task_id/roll' do
   live_json!
   f = live_flow!(params[:id])
@@ -514,18 +531,6 @@ post '/encounter/live/:id/rolls/:task_id/fudge' do
   f = live_flow!(params[:id])
   begin
     action_flows.synchronize { f.set_fudge(params[:task_id], s['fudge']) }
-  rescue ArgumentError => e
-    halt 422, JSON.generate(ok: false, error: e.message)
-  end
-  JSON.generate(ok: true, **f.builder_view)
-end
-
-# DM approves a Roll: now every phone sees it.
-post '/encounter/live/:id/rolls/:task_id/approve' do
-  live_json!
-  f = live_flow!(params[:id])
-  begin
-    action_flows.synchronize { f.approve(params[:task_id]) }
   rescue ArgumentError => e
     halt 422, JSON.generate(ok: false, error: e.message)
   end
@@ -561,24 +566,17 @@ get '/encounter/flows_panel' do
 end
 
 # The DM approves a plain player request and applies it: a Move spends its
-# Combat Pool cost; End Turn advances the turn. (Other plain requests are
-# resolved by hand and dismissed.) DM only.
+# Combat Pool cost. (Other plain requests are resolved by hand and dismissed;
+# End Turn is never a request — it happens at once, lib/routes/api.rb.) DM only.
 post '/encounter/player_requests/:id/apply' do
   halt 403 unless dm_view?
   acting = encounter_state.acting_combatant_id
   key = PlayerRequests.turn_key(encounter_state, acting)
   req = PlayerRequests.instance.for_turn(acting, key).find { |r| r['id'] == params[:id] }
   halt 404 unless req
-  case req['key']
-  when 'move'
+  if req['key'] == 'move'
     result = encounter_state.apply_move(acting)
     session[:flow_error] = result[:error] if result.is_a?(Hash) && result[:error]
-  when 'end_turn'
-    PlayerRequests.instance.remove(params[:id])
-    new_id = encounter_state.advance_turn
-    begin_turn_side_effects!(new_id) if new_id
-    action_flows.clear_table!
-    redirect(request.referer || '/encounter')
   end
   PlayerRequests.instance.remove(params[:id])
   redirect(request.referer || '/encounter')

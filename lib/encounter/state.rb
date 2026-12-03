@@ -1523,8 +1523,12 @@ module Encounter
       return { ok: false, error: 'not enough Mana' } if mana_cost.positive? && mana_rem && mana_rem < mana_cost
 
       spend_combat_pool(combatant_id, pool_cost)
-      # A Main-action Special ends a full round attack; Bonus / Free / Reaction ones do not.
-      end_weapon_attacks_only(combatant_id) unless activation && %w[bonus free reaction].include?(activation[:alias].to_s)
+      # A Main-action Special (Bardic Inspiration) spends a Main Action and ends
+      # a full round attack; Bonus / Free / Reaction ones do neither.
+      unless activation && %w[bonus free reaction].include?(activation[:alias].to_s)
+        spend_main_action(combatant_id)
+        end_weapon_attacks_only(combatant_id)
+      end
       if mana_cost.positive? && creature.respond_to?(:max_mana) && creature.max_mana
         inst.apply_mana_cost(amount: mana_cost, mana_max: creature.max_mana)
       end

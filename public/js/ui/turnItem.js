@@ -2,6 +2,7 @@ import { ActionBuilder } from './actionBuilder.js';
 import { ActionResult } from './actionResult.js';
 import { placeCommitProxy, mountActionRow } from './turnCommit.js';
 import { TurnCast } from './turnCast.js';
+import { loadFragment, loadFailed } from './builderLoad.js';
 
 // Turn Action panel — Item (turn_action_stub.md → Item).
 //
@@ -17,22 +18,28 @@ import { TurnCast } from './turnCast.js';
 // decrements the Consumable on commit. Confirm is two-stage exactly as Cast.
 export class TurnItem {
   static ensureLoaded(container) {
-    if (!container || container.dataset.tiLoaded) return;
+    if (!container) return;
+    // Set up already: only a load that failed is fetched again (builderLoad.js).
+    if (container.dataset.tiLoaded) { if (container._loadFailed) TurnItem._load(container); return; }
     container.dataset.tiLoaded = '1';
     container._casterId = parseInt(container.getAttribute('data-actor-id'), 10);
     container._items = {};
 
     container.addEventListener('action:confirmed', (e) => TurnItem._preview(container, e.detail));
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-retry')) { TurnItem._load(container); return; }
       if (e.target.closest && e.target.closest('.ar-commit')) { e.preventDefault(); TurnItem._commit(container); }
     });
     // An area Item (a Scroll of an area spell) places its footprint on the map
     // exactly like casting it — the caught creatures become the Save Opposers.
     document.addEventListener('cast:area-placed', (e) => TurnItem._areaPlaced(container, e.detail || {}));
 
+    TurnItem._load(container);
+  }
+
+  static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading items…</p>';
-    fetch('/encounter/item_builder?actor_id=' + encodeURIComponent(container._casterId), { headers: { Accept: 'text/html' } })
-      .then((r) => r.text())
+    loadFragment(container, '/encounter/item_builder?actor_id=' + encodeURIComponent(container._casterId))
       .then((html) => {
         container.innerHTML = html + '<div class="ta-result ti-result tc-result" hidden></div>';
         const builder = container.querySelector('.action-builder');
@@ -46,7 +53,7 @@ export class TurnItem {
           mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Item');
         } else { container.innerHTML = '<p class="ta-warn">This Combatant carries no usable items.</p>'; }
       })
-      .catch(() => { container.innerHTML = '<p class="ta-warn">Could not load the items.</p>'; });
+      .catch((err) => loadFailed(container, container, 'the items', err));
   }
 
   // The Consumable behind the chosen "spell" option (the option value is its

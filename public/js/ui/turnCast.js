@@ -1,6 +1,7 @@
 import { ActionBuilder } from './actionBuilder.js';
 import { ActionResult } from './actionResult.js';
 import { placeCommitProxy, mountActionRow } from './turnCommit.js';
+import { loadFragment, loadFailed } from './builderLoad.js';
 
 // Turn Action panel — Cast (turn_action_stub.md → Cast).
 //
@@ -15,12 +16,15 @@ import { placeCommitProxy, mountActionRow } from './turnCommit.js';
 //       Magic Toxicity, Effects, sustain), then reloads.
 export class TurnCast {
   static ensureLoaded(container) {
-    if (!container || container.dataset.tcLoaded) return;
+    if (!container) return;
+    // Set up already: only a load that failed is fetched again (builderLoad.js).
+    if (container.dataset.tcLoaded) { if (container._loadFailed) TurnCast._load(container); return; }
     container.dataset.tcLoaded = '1';
     container._casterId = parseInt(container.getAttribute('data-caster-id'), 10);
 
     container.addEventListener('action:confirmed', (e) => TurnCast._preview(container, e.detail));
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-retry')) { TurnCast._load(container); return; }
       if (e.target.closest && e.target.closest('.ar-commit')) { e.preventDefault(); TurnCast._commit(container); }
     });
     // Capture an area placement (re-placement re-fires via the Target step's
@@ -28,9 +32,12 @@ export class TurnCast {
     document.addEventListener('cast:area-placed', (e) => TurnCast._areaPlaced(container, e.detail || {}));
     document.addEventListener('cast:targets-selected', (e) => TurnCast._targetsSelected(container, e.detail || {}));
 
+    TurnCast._load(container);
+  }
+
+  static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading spells…</p>';
-    fetch('/encounter/cast_builder?caster_id=' + encodeURIComponent(container._casterId), { headers: { Accept: 'text/html' } })
-      .then((r) => r.text())
+    loadFragment(container, '/encounter/cast_builder?caster_id=' + encodeURIComponent(container._casterId))
       .then((html) => {
         container.innerHTML = html + '<div class="ta-result tc-result" hidden></div>';
         const builder = container.querySelector('.action-builder');
@@ -41,7 +48,7 @@ export class TurnCast {
           mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Cast');
         } else { container.innerHTML = '<p class="ta-warn">This Combatant knows no castable spells.</p>'; }
       })
-      .catch(() => { container.innerHTML = '<p class="ta-warn">Could not load the cast.</p>'; });
+      .catch((err) => loadFailed(container, container, 'the cast', err));
   }
 
   // Record an area placement: stash it for the payload and hand it to the

@@ -817,6 +817,9 @@ body {
 .die.success  { background: #22c55e; color: #fff; }
 .die.neutral  { background: transparent; color: #111; }
 .die.empty    { background: transparent; color: transparent; min-width: 20px; }
+/* A die a reroll replaced: its new value sits under it in the reroll row. */
+.die.die-replaced { opacity: 0.5; text-decoration: line-through; outline: 1px dashed #555; }
+.dice-note { color: #6b7280; font-style: italic; font-size: 0.85em; }
 
 /* Starting Successes / Failures: rendered as small filled squares
    without a value before the rolled dice on the initial row. Green
@@ -873,6 +876,23 @@ body {
   filter: none;
   opacity: 1;
 }
+
+/* One Roll alone, in its own cell. A player's Roll has its button in the
+   phone line under it instead (liveSync.js sets data-lr-status). */
+.roll-one-btn {
+  display: block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  font-size: 11px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+.roll-one-btn:hover { background: #e8e8e8; }
+tbody.roll-group:has(.lock-btn.locked) .roll-one-btn { opacity: 0.4; cursor: not-allowed; } /* a locked Roll is kept */
+tbody.roll-group[data-lr-status] .roll-one-btn,
+tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* extra dice roll with the attack */
 
 /* === Conditions PC card === */
 
@@ -5287,6 +5307,11 @@ button.spell-school-badge { font-family: inherit; }
 @keyframes lr-flash { 0%, 100% { background: transparent; } 30% { background: #fecaca; } }
 tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .lr-wait-note { color: #b91c1c; font-weight: bold; margin: 6px 0; }
+/* A player ended their turn while the DM was typing: offered, not forced. */
+.lr-turn-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: 10px 16px; background: #1e3a8a; color: #fff; text-align: center;
+}
 
 /* Kesser's Gambit from a phone, in the DM's builder (liveSync.js). */
 .lr-reactions { margin-top: 10px; }

@@ -216,6 +216,22 @@ RSpec.describe ActionFlow do
       expect { f.submit(t['id'], { 'dice' => [1, 1] }) }.to raise_error(ArgumentError, /finished/)
     end
 
+    it 'throws a weapon’s extra dice with the attack: listed under it, and rolled by the same button' do
+      f = described_class.new(kind: 'attack', actor_id: 1, actor_name: 'Ash', turn_key: 't', blob: nil, dm_started: true,
+                              names: { 1 => 'Ash', 9 => 'Goblin' })
+      extra = roll('enchant', n: 2).merge('side' => 'supporting', 'roll_name' => 'Flaming dice')
+      f.sync!({ 'choices' => { 'target' => '9' }, 'rolls' => [roll('attacker'), roll('defender', n: 2), extra] }, claimed: claimed)
+      listed = f.public_roll_overview([1])
+      expect(listed.map { |r| [r[:what], r[:extra]] }).to eq([['Martial', false], ['Flaming dice', true], ['Dodging', false]])
+      atk = f.roll_tasks.find { |t| t['roll']['roll_id'] == 'attacker' }
+      f.roll_for(atk['id'], rng: Random.new(1))
+      rolls = f.builder_view[:rolls]
+      expect(rolls['attacker']).to include(status: 'submitted', by: 'dm', with: nil)
+      expect(rolls['enchant']).to include(status: 'submitted', by: 'dm', with: 'attacker')
+      expect(rolls['enchant'][:final].size).to eq(2)
+      expect(rolls['defender']).to include(status: 'waiting')
+    end
+
     it 'rolls again when the dice or TN change under a roll' do
       f = dm_flow
       rolling(f)
@@ -344,7 +360,22 @@ RSpec.describe ActionFlow do
       g.submit(offer['id'], 'gambit|2')
       g.sync!({ 'choices' => { 'target' => '9' }, 'step' => luck }, claimed: claimed)
       t = g.choice_tasks.find { |x| x['step'] == 'luck:7' }
-      expect(g.options_for(t).reject { |o| o[:group] == 'none' }.map { |o| o[:disabled] }.uniq).to eq([true])
+      greyed = g.options_for(t).reject { |o| o[:group] == 'none' }
+      expect(greyed.map { |o| o[:disabled] }.uniq).to eq([true])
+      expect(greyed.map { |o| o[:disabled_reason] }.uniq).to eq(["Your reaction on this action went to Kesser's Gambit."])
+    end
+
+    it 'gives the reaction back when the builder takes the Luck pick back' do
+      f = flow
+      f.sync!({ 'choices' => { 'target' => '9' }, 'step' => luck }, claimed: claimed)
+      f.submit(f.choice_tasks.first['id'], '7|pos|1|attacker')
+      f.sync!({ 'choices' => { 'target' => '9', 'luck:7' => '7|pos|1|attacker' } }, claimed: claimed)
+      # The DM changes the target: every later step is asked again, Luck included.
+      f.sync!({ 'choices' => { 'target' => '8' }, 'step' => luck }, claimed: claimed)
+      expect(f.reaction_used?(7)).to be(false)
+      t = f.choice_tasks.find { |x| x['step'] == 'luck:7' }
+      expect(t['status']).to eq('waiting')
+      expect(f.options_for(t).map { |o| o[:disabled] }.uniq).to eq([false])
     end
   end
 end

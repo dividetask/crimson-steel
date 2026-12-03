@@ -67,6 +67,20 @@ document.addEventListener('click', function (e) {
     return;
   }
 
+  const rollOne = e.target.closest('.roll-one-btn');
+  if (rollOne) {
+    const group = rollOne.closest('tbody.roll-group');
+    // A locked Roll is kept, as Roll All keeps it.
+    const locked = (g) => !!g.querySelector('.lock-btn.locked');
+    if (group && !locked(group)) {
+      RollController.rollGroup(group);
+      // A weapon's extra dice are thrown with the attack: one button for both.
+      const extra = group.dataset.rollId === 'attacker' && group.parentNode.querySelector('tbody.roll-group[data-roll-id="enchant"]');
+      if (extra && !extra.hidden && !extra.classList.contains('roll-group-excluded') && !locked(extra)) RollController.rollGroup(extra);
+    }
+    return;
+  }
+
   if (e.target.closest('.btn-confirm-all')) {
     const save = e.target.closest('.save-resolution');
     if (save) RollsWrapper.confirmAllInSave(save);

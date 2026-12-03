@@ -167,6 +167,18 @@ RSpec.describe 'Encounter::State special actions' do
       expect(entry[:reservoir]).to eq(3)
     end
 
+    it 'spends a Main Action for a Main-action Ability (Bardic Inspiration), not for a Free one (Rage)' do
+      s = state(creature(bard_abilities), build_instance)
+      c = s.add_combatant('1')
+      before = s.main_actions_remaining(c[:id])
+      expect(Abilities.resolve_activation(Abilities.catalog.ability('Bardic Inspiration'))[:alias]).to eq('main')
+      s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3)
+      expect(s.main_actions_remaining(c[:id])).to eq(before - 1)
+      expect(Abilities.resolve_activation(Abilities.catalog.ability('Rage'))[:alias]).to eq('free')
+      s.use_special_payload(combatant_id: c[:id], ability: 'Rage')
+      expect(s.main_actions_remaining(c[:id])).to eq(before - 1)
+    end
+
     it 'grants the inverse of negative Successes to the DM instead of draining the Reservoir' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
