@@ -143,14 +143,32 @@ helpers do
                  detail: 'Finish your turn.', dice: [], pool_cost: 0, mana_cost: 0, disabled: false }
     return [end_turn] unless can_act && acc
 
-    attack_weapons(combatant, acc).each do |w|
-      speed = [w[:speed].to_i, 0].max
+    weapons = attack_weapons(combatant, acc)
+    weapons.each do |w|
+      # Ammunition (or a thrown weapon) not in hand is drawn with the attack:
+      # the Draw Cost on top of the Speed (encounter_design.md → Draw).
+      draw  = es.draw_cost_for(combatant[:id], w[:draw])
+      base  = [w[:speed].to_i, 0].max
+      speed = base + draw
       cap   = w[:dice_cap].to_i
+      held  = w[:draw] && draw.zero? ? " \u2014 #{w[:draw][:thrown] ? 'in hand' : "#{w[:draw][:label]} ready"}" : ''
       out << { key: "attack:#{w[:item_type]}", label: "Attack: #{w[:display_name]}", name: w[:display_name].to_s,
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
-               detail: "Speed #{speed} + 1 per die",
+               detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
+    end
+
+    # Draw in advance: a Free Action on the player's own turn, one option per
+    # piece that is not in hand. Only one is held ready.
+    draw_cost = Encounter::Config.draw_cost
+    ready_now = ready_draw_label(combatant)
+    weapons.filter_map { |w| w[:draw] }.uniq { |d| d[:key] }.each do |d|
+      next if es.drawn?(combatant[:id], d)
+      out << { key: "draw:#{d[:key]}", label: "Draw #{d[:label]}", name: "Draw #{d[:label]}", kind: 'draw', category: 'free',
+               tier: nil, ranged: true,
+               detail: "Stays ready until you use it.#{" Puts the #{ready_now} away." if ready_now}",
+               dice: [], pool_cost: draw_cost, mana_cost: 0 }
     end
 
     move = Encounter::Config.move_cost
@@ -347,6 +365,7 @@ get '/api/hello' do
            device: assignment_short_id(current_device_id),
            character: info ? { id: cid, name: info[:name] } : nil,
            dice_color: info ? DiceColors.instance.hex_for(cid) : nil,
+           hotspot: Hotspot.instance.name_for(request.ip),
            app: api_app_release)
 end
 
@@ -487,6 +506,14 @@ post '/api/turn/requests' do
     begin_turn_side_effects!(new_id) if new_id
     action_flows.clear_table!
     api_json(ok: true, ended: true, requests: [])
+  end
+  # Drawing is the player's own Free Action: it happens at once, with no DM
+  # approval (encounter_design.md → Draw).
+  if opt[:kind] == 'draw'
+    piece = draw_pieces(mine).find { |d| "draw:#{d[:key]}" == opt[:key] }
+    out = es.draw(mine[:id], piece)
+    api_error(422, out[:error]) unless out[:ok]
+    api_json(ok: true, drawn: piece[:label], pool_remaining: out[:pool_remaining])
   end
   dice = nil
   cost = opt[:pool_cost].to_i

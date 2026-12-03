@@ -272,7 +272,11 @@ helpers do
     action_quick = []
     weapons.each do |w|
       cap   = w[:dice_cap]
-      speed = [w[:speed].to_i, 0].max
+      # A weapon whose ammunition (or itself, thrown) is not in hand draws it
+      # as part of the attack: the Draw Cost on top of its Speed.
+      draw  = encounter_state.draw_cost_for(attacker[:id], w[:draw])
+      base  = [w[:speed].to_i, 0].max
+      speed = base + draw
       disp  = w[:display_name]
       grp   = w[:item_type]
       bpl   = weapon_bpl.call(w)
@@ -284,7 +288,8 @@ helpers do
       min_dice = Encounter::Config.main_action_minimum
       g = dice_count_group(prefix: w[:item_type], key: w[:item_type], group: grp, min: min_dice, max: cap,
                            aff: ->(n) { speed + n <= atk_pool }, patch: set_atk,
-                           summary: ->(n) { "#{disp} — #{n} dice" }, lead_label: "#{disp} (speed #{speed})",
+                           summary: ->(n) { "#{disp} — #{n} dice" },
+                           lead_label: "#{disp} (speed #{base}#{" + #{draw} to draw" if draw.positive?})",
                            header_label: disp, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)))
       action_opts.concat(g[:body])
       action_quick << g[:header]
@@ -518,7 +523,9 @@ helpers do
     w = bless_weapon(w, favor) if favor && !w[:natural]
     acc = Creatures.lookup(combatant[:creature_id]) rescue nil
     payload['attack_kind'] ||= w[:ranged] ? 'ranged' : 'melee'
-    atk['speed'] = w[:speed]
+    atk['speed'] = w[:speed].to_i + encounter_state.draw_cost_for(combatant[:id], w[:draw])
+    # The commit uses the piece up (Encounter::State#use_draw).
+    w[:draw] ? atk['draw'] = w[:draw].transform_keys(&:to_s) : atk.delete('draw')
     payload['attacker'] = atk
     # The skill bonus — the martial Competency Modifier plus the weapon's +X —
     # applies to both the attack Roll and the damage. It is kept apart from

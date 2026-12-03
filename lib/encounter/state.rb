@@ -247,6 +247,9 @@ module Encounter
         # Combatant refills at the start of their turn (Start of Turn).
         # Storing spent = full pool size makes derived remaining 0.
         c[:combat_pool_spent]   = combat_pool_size_for(c)
+        # Nothing is held ready and every thrown weapon is back in hand.
+        c[:ready_draw]          = nil
+        c[:thrown]              = []
       end
       recompute_schedules!
       persist!
@@ -325,6 +328,58 @@ module Encounter
       spend_main_action(combatant_id) # Move is a Main Action
       end_weapon_attacks_only(combatant_id)
       { ok: true, pool_spent: cost, pool_remaining: remaining }
+    end
+
+    # ---------- Draw (encounter_design.md → Draw) ----------
+    #
+    # `piece` is what the weapon draws (Encounter::Draw.piece), nil for a
+    # weapon that draws nothing.
+
+    # An attack with this weapon needs nothing drawn first: its piece is held
+    # ready, or it is a thrown weapon still in the hand it began the Combat in.
+    def drawn?(combatant_id, piece)
+      return true unless piece
+      c = combatant_for(combatant_id) or return true
+      key = piece[:key].to_s
+      c[:ready_draw] == key || (!!piece[:thrown] && !Array(c[:thrown]).include?(key))
+    end
+
+    # Combat Pool dice the draw adds to an attack's Speed.
+    def draw_cost_for(combatant_id, piece)
+      drawn?(combatant_id, piece) ? 0 : Config.draw_cost
+    end
+
+    # The key of the piece a Combatant holds ready, or nil.
+    def ready_draw(combatant_id)
+      c = combatant_for(combatant_id) or return nil
+      c[:ready_draw]
+    end
+
+    # Draw in advance, a Free Action: spend the Draw Cost and hold the piece
+    # ready until it is used. Only one piece is held, so it replaces any other.
+    def draw(combatant_id, piece)
+      c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
+      return { ok: false, error: 'nothing to draw' } unless piece
+      return { ok: false, error: "#{piece[:label]} is already in hand" } if drawn?(combatant_id, piece)
+      remaining = spend_combat_pool(combatant_id, Config.draw_cost)
+      return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
+      c[:ready_draw] = piece[:key].to_s
+      persist!
+      { ok: true, pool_spent: Config.draw_cost, pool_remaining: remaining }
+    end
+
+    # An attack was made with this weapon. The piece it used is gone: the one
+    # held ready, or one drawn for the attack, which put any other piece away.
+    # A thrown weapon thrown from the hand it began in leaves what is held
+    # ready alone. Either way a thrown weapon is no longer in hand.
+    def use_draw(combatant_id, piece)
+      return unless piece
+      c = combatant_for(combatant_id) or return
+      key = piece[:key].to_s
+      from_hand = !!piece[:thrown] && !Array(c[:thrown]).include?(key)
+      c[:ready_draw] = nil if c[:ready_draw] == key || !from_hand
+      c[:thrown] = Array(c[:thrown]) | [key] if piece[:thrown]
+      persist!
     end
 
     # Debit a Combatant's per-turn Luck Points (clamped at zero). One Luck is
@@ -777,6 +832,7 @@ module Encounter
       pool_spends << { id: shield[:id], amount: shield[:dice].to_i } if shield_pool
       pool_spends = apply_pool_override(pool_spends, over[:pool_spends])
       pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) } if commit
+      use_draw(attacker[:id], attacker[:draw]) if commit && attacker[:id]
       if commit && shield[:id] && shield[:dice].to_i.positive? && shield[:dice_source].to_s != 'combat_pool'
         discharge_reservoir(shield[:id], (shield[:spell_name] || 'Shield of Faith').to_s, shield[:dice].to_i)
       end
@@ -2219,7 +2275,7 @@ module Encounter
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', combat_pool_spent: 0, time_tick_schedule: [],
         luck_points: 0, concentration: [], casting: [], main_actions_remaining: -1,
-        weapon_attacks_only: false }
+        weapon_attacks_only: false, ready_draw: nil, thrown: [] }
     end
 
     def recompute_schedules!
@@ -2583,7 +2639,10 @@ module Encounter
         # Main Actions left this turn. -1 = the Combatant has not begun a turn
         # yet (pre-combat / not their turn); a turn-start sets it to 2.
         main_actions_remaining: Integer(c['main_actions_remaining'] || -1),
-        weapon_attacks_only: c['weapon_attacks_only'] == true
+        weapon_attacks_only: c['weapon_attacks_only'] == true,
+        # Draw: the piece held ready, and the thrown weapons out of hand.
+        ready_draw:          (c['ready_draw'].to_s.empty? ? nil : c['ready_draw'].to_s),
+        thrown:              Array(c['thrown']).map(&:to_s)
       }
     end
 
@@ -2595,7 +2654,8 @@ module Encounter
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },
         'main_actions_remaining' => c[:main_actions_remaining],
-        'weapon_attacks_only' => !!c[:weapon_attacks_only]
+        'weapon_attacks_only' => !!c[:weapon_attacks_only],
+        'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown])
       }
     end
 

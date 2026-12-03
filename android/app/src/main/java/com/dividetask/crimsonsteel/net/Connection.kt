@@ -37,4 +37,42 @@ object ConnectionText {
         if (search != null) rows += "Search" to search
         return rows
     }
+
+    /**
+     * The phone has moved to another network than the server it last reached:
+     * title and text for the search-failed screen. Null when [lastHost] is on
+     * one of the phone's Wi-Fi (or wired) networks, or nothing tells.
+     *
+     * [hotspot]: the server's own hotspot, when that is how the phone last
+     * reached it. A phone can leave it by itself for another saved network
+     * (docs/project/hotspot.md → When a phone drops off it).
+     */
+    fun otherNetwork(lastHost: String, hotspot: String?, nets: List<ServerLocator.LocalNet>,
+                     kinds: Map<String, String> = emptyMap()): Pair<String, String>? {
+        val server = ipv4(lastHost) ?: return null
+        val local = nets.filter { ServerLocator.kind(it.nic, kinds) in LOCAL_KINDS }
+        if (local.isEmpty()) return null
+        val inside = local.any { n ->
+            val own = ipv4(n.address.hostAddress ?: "") ?: return@any false
+            val mask = if (n.prefix <= 0) 0 else -1 shl (32 - n.prefix.coerceAtMost(32))
+            (own and mask) == (server and mask)
+        }
+        if (inside) return null
+        val here = local.joinToString(", ") { it.address.hostAddress ?: "" }
+        return if (hotspot != null) {
+            "Not on the hotspot" to "This phone last reached the server over the hotspot \"$hotspot\" and is now on " +
+                "another Wi-Fi network ($here). Join \"$hotspot\" again: the app reconnects by itself."
+        } else {
+            "On a different Wi-Fi network" to "The server was last at $lastHost, which is not on this phone's Wi-Fi " +
+                "network ($here). Join the Wi-Fi network the DM's computer is on: the app reconnects by itself."
+        }
+    }
+
+    private val LOCAL_KINDS = setOf("Wi-Fi", "Ethernet")
+
+    private fun ipv4(text: String): Int? {
+        val parts = text.split('.')
+        if (parts.size != 4) return null
+        return parts.fold(0) { acc, p -> (acc shl 8) or (p.toIntOrNull()?.takeIf { it in 0..255 } ?: return null) }
+    }
 }

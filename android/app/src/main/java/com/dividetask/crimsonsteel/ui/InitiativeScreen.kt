@@ -375,6 +375,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun groupOf(o: TurnOption): String = when (o.kind) {
         "attack" -> if (o.ranged) "Ranged" else "Melee"
+        "draw" -> "Ranged"
         "cast" -> "Spell"
         "item" -> "Item"
         "move" -> "Move"
@@ -633,7 +634,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 busy = false
                 if (r.isSuccess) {
                     clearSelection()
-                    openGroup = null; openTier = null
+                    // A draw leaves its group open: the attack it readies is listed there.
+                    if (opt.kind != "draw") { openGroup = null; openTier = null }
                     // Taken: its sound (if any) is offered in the audio bar at the bottom.
                     opt.sound?.let { SoundPlayer.offer(opt.name, it) }
                 }

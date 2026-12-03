@@ -249,6 +249,7 @@ class Hotspot
       end
       @was_up = false
       @subnet = nil
+      @devices = nil
       status
     end
   end
@@ -266,11 +267,12 @@ class Hotspot
 
       if running?
         mark_up
-        hold_region
+        hold_region || note_devices
       elsif @retry_at.nil? || @clock.call >= @retry_at
         stopped = @was_up
         @was_up = false
         @subnet = nil
+        @devices = nil
         start_locked(false, stopped ? 'start again: it had stopped by itself' : 'start: it is enabled', record_stop: stopped)
         @error ? "did not start: #{@error}" : "on#{' again' if stopped}: #{settings.first}"
       end
@@ -289,6 +291,15 @@ class Hotspot
       @heard[kind] += 1
       @heard_at = @clock.call
     end
+  end
+
+  # The hotspot's name when +ip+ reached the server over it, else nil. The app
+  # remembers it, to say which network to rejoin when the phone has left it.
+  def name_for(ip)
+    prefix = @subnet
+    prefix && ip.to_s.start_with?(prefix) ? settings.first : nil
+  rescue Failure
+    nil
   end
 
   # The network's name and password: the defaults every checkout shares, or
@@ -575,6 +586,23 @@ class Hotspot
       held = lift_listen_only({ phy: phy }, link[:mhz])
     end
     held ? 'the region had changed back; set to "world" again' : 'the region changed back and could not be set again'
+  end
+
+  # A device joining or leaving goes into the record with what the system
+  # logged at that moment: only that tells whether the access point dropped
+  # the device or the device left by itself.
+  def note_devices
+    now = phones
+    was = @devices
+    @devices = now
+    return if was.nil? || was == now
+
+    change = "devices on the hotspot: #{was} to #{now}"
+    attempt(change) do
+      run('iw', 'dev', INTERFACE, 'station', 'dump')
+      note_system_log('-1min')
+    end
+    change
   end
 
   # What the system shows when the hotspot is found stopped.

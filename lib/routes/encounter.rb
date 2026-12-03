@@ -361,6 +361,8 @@ helpers do
       badges << { kind: 'conc', label: label }
     end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
+    # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
+    (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }
     badges << { kind: 'major', label: "Major: #{state.hp_damage[:major]}" } if (state.hp_damage[:major] || 0).positive?
     row[:badges] = badges
 
@@ -578,7 +580,23 @@ helpers do
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
       affliction_potency: wd[:affliction_potency],
-      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment] }
+      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment],
+      draw: Encounter::Draw.piece(ranged: ranged, natural: natural, tags: wd[:tags], ammo_type: wd[:ammo_type],
+                                  item_type: item_type, display_name: wd[:display_name]) }
+  end
+
+  # What each of a Combatant's weapons draws, once per piece (two bows share
+  # their Arrows), with whether it still has to be drawn.
+  def draw_pieces(combatant)
+    equipped_weapons(combatant[:creature_id]).filter_map { |w| w[:draw] }.uniq { |d| d[:key] }
+      .map { |d| d.merge(drawn: encounter_state.drawn?(combatant[:id], d)) }
+  end
+
+  # "Arrow" for the piece a Combatant holds ready, or nil.
+  def ready_draw_label(combatant)
+    key = encounter_state.ready_draw(combatant[:id]) or return nil
+    held = equipped_weapons(combatant[:creature_id]).filter_map { |w| w[:draw] }.find { |d| d[:key] == key }
+    held ? held[:label] : Encounter::Draw.label_of(key)
   end
 
   def equipped_melee_weapons(creature_id)
@@ -956,6 +974,18 @@ post '/encounter/move' do
   else
     redirect back || '/encounter'
   end
+end
+
+# Draw (encounter_design.md → Draw): the acting Combatant draws ammunition, or
+# a thrown weapon, ahead of the attack — a Free Action on its own turn.
+post '/encounter/draw' do
+  require_dm!
+  combatant = encounter_state.combatant(params[:combatant_id].to_i)
+  if combatant && combatant[:id] == encounter_state.acting_combatant_id
+    piece = draw_pieces(combatant).find { |d| d[:key] == params[:piece].to_s }
+    encounter_state.draw(combatant[:id], piece) if piece
+  end
+  redirect back || '/encounter'
 end
 
 # Resolve one Affliction Save (the Conditions Save Resolution Stub's

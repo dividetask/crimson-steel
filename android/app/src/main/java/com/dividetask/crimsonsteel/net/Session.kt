@@ -24,6 +24,7 @@ object Session {
     private const val KEY_COOKIE = "device_cookie"
     private const val KEY_HOST = "last_host"
     private const val KEY_PORT = "last_port"
+    private const val KEY_HOTSPOT = "last_hotspot"
     private const val TAG = "session"
 
     private lateinit var prefs: SharedPreferences
@@ -165,7 +166,8 @@ object Session {
         }
         api = a
         connected = true
-        prefs.edit().putString(KEY_HOST, a.server.host).putInt(KEY_PORT, a.server.port).apply()
+        prefs.edit().putString(KEY_HOST, a.server.host).putInt(KEY_PORT, a.server.port)
+            .apply { if (h.hotspot != null) putString(KEY_HOTSPOT, h.hotspot) else remove(KEY_HOTSPOT) }.apply()
         return h
     }
 
@@ -175,6 +177,17 @@ object Session {
     /** The server used last time, which every search tries first. */
     val lastServer: String?
         get() = if (::prefs.isInitialized) prefs.getString(KEY_HOST, null)?.let { "http://$it:${prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT)}" } else null
+
+    /**
+     * Title and text for the search-failed screen when the phone is on another
+     * network than the server it last reached; null when that is not the case.
+     */
+    fun otherNetwork(kinds: Map<String, String>): Pair<String, String>? {
+        if (!::prefs.isInitialized) return null
+        val tried = lastSearch?.rememberedFailed ?: return null
+        val host = prefs.getString(KEY_HOST, null)?.takeIf { tried == lastServer } ?: return null
+        return ConnectionText.otherNetwork(host, prefs.getString(KEY_HOTSPOT, null), ServerLocator.localNetworks(), kinds)
+    }
 
     /** The connection rows of Settings, also written at the top of a shared log. */
     fun connectionRows(): List<Pair<String, String>> = ConnectionText.rows(server, lastServer, searching, lastSearch)
@@ -187,7 +200,7 @@ object Session {
         connected = false
         lastSearch = null
         sheet = null
-        prefs.edit().remove(KEY_HOST).remove(KEY_PORT).apply()
+        prefs.edit().remove(KEY_HOST).remove(KEY_PORT).remove(KEY_HOTSPOT).apply()
     }
 
     fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c } } }, done)

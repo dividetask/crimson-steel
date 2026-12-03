@@ -62,6 +62,11 @@
                      (out_of_combat ? [{ key: 'skill', label: 'Skill' }] : [])
                  end
   free_generic = out_of_combat ? [] : [{ key: 'end_turn', label: 'End Turn' }]
+  # Draw (encounter_design.md → Draw): one button per piece not in hand.
+  draw_cost = Encounter::Config.draw_cost
+  draw_from = (out_of_combat || incapacitated) ? nil : encounter_state.combatant(acting[:combatant_id])
+  draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
+  ready = draw_from && ready_draw_label(draw_from)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
@@ -141,12 +146,20 @@
         menu) and the confirm slot the Commit proxy lands in — so it reads in
         the same pattern as Target / Weapon / Defense. %>
     <% categories.each do |cat, heading, generics, specials_in_cat| %>
-      <% next if generics.empty? && specials_in_cat.empty? %>
+      <% next if generics.empty? && specials_in_cat.empty? && !(cat == 'free' && draws.any?) %>
       <div class="ta-cat-group">
         <div class="cb-tier-head ta-action-cat"><%= heading %></div>
         <div class="cb-line">
           <% generics.each do |a| %>
             <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"><%= a[:label] %></button>
+          <% end %>
+          <% (cat == 'free' ? draws : []).each do |d| %>
+            <form method="post" action="/encounter/draw" class="ta-draw-form">
+              <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+              <input type="hidden" name="piece" value="<%= Rack::Utils.escape_html(d[:key]) %>">
+              <button type="submit" class="cr-mod-btn cb-opt"<%= ' disabled' if !pool || pool[:remaining] < draw_cost %>
+                      title="Held ready until it is used; only one is held."<% if ready %> data-confirm="Draw <%= Rack::Utils.escape_html(d[:label]) %> and put the <%= Rack::Utils.escape_html(ready) %> away?"<% end %>>Draw <%= Rack::Utils.escape_html(d[:label]) %> (<%= draw_cost %> <%= draw_cost == 1 ? 'die' : 'dice' %>)</button>
+            </form>
           <% end %>
           <% specials_in_cat.each do |opt| %>
             <button type="button" class="cr-mod-btn cb-opt ta-special-opt"

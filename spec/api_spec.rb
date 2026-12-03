@@ -716,6 +716,106 @@ RSpec.describe 'Android app JSON API', type: :request do
     end
   end
 
+  # encounter_design.md → Draw. The first example Character carries a Hand crossbow.
+  describe 'drawing ammunition' do
+    let(:dm_env) { { 'REMOTE_ADDR' => '127.0.0.1' } }
+    let(:cost)   { Encounter::Config.draw_cost }
+    let(:bolt) do
+      Encounter::Draw.piece(ranged: true, natural: false, tags: ['light'], ammo_type: 'Bolt',
+                            item_type: 'Hand crossbow', display_name: 'Hand crossbow')
+    end
+
+    before { assign_device! }
+
+    def crossbow = api_get('/api/initiative')['options'].find { |o| o['key'] == 'attack:Hand crossbow' }
+    def draw_option = api_get('/api/initiative')['options'].find { |o| o['kind'] == 'draw' }
+
+    def as_dm
+      header 'Host', 'localhost'
+      yield
+    ensure
+      header 'Host', '192.168.1.10:4567'
+    end
+
+    it 'adds the Draw Cost to the Speed of a ranged attack and offers Draw as a Free action' do
+      start_combat_on_my_turn!
+      atk = crossbow
+      base = atk['speed'] - cost
+      expect(atk['detail']).to eq("Speed #{base} + #{cost} to draw + 1 per die")
+      expect(atk['dice'].first['pool_cost']).to eq(atk['dice'].first['dice'] + base + cost)
+      expect(draw_option).to include('key' => 'draw:ammo:Bolt', 'name' => 'Draw Bolt', 'category' => 'free',
+                                     'pool_cost' => cost, 'dice' => [])
+      melee = api_get('/api/initiative')['options'].find { |o| o['key'] == 'attack:Unarmed' }
+      expect(melee['detail']).not_to include('draw')
+    end
+
+    it 'draws at once on the player’s own turn: the attack then costs its Speed alone' do
+      mine = start_combat_on_my_turn!
+      pool = Encounter.state.combat_pool_remaining(mine[:id])
+      with_draw = crossbow['speed']
+      j = api_post('/api/turn/requests', key: 'draw:ammo:Bolt')
+      expect(last_response.status).to eq(200), j.inspect
+      expect(j).to include('ok' => true, 'drawn' => 'Bolt')
+      expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool - cost)
+      ini = api_get('/api/initiative')
+      expect(ini['requests']).to eq([]) # nothing waits on the DM
+      expect(draw_option).to be_nil
+      expect(crossbow['speed']).to eq(with_draw - cost)
+      expect(crossbow['detail']).to end_with('Bolt ready')
+      me = ini['order'].find { |r| r['is_you'] }
+      expect(me['conditions']).to include('Bolt ready')
+    end
+
+    it 'is refused off the player’s turn' do
+      mine = start_combat_on_my_turn!
+      other = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      Encounter.state.set_acting_combatant(other[:id])
+      expect(api_get('/api/initiative')['options'].map { |o| o['kind'] }).not_to include('draw')
+      api_post('/api/turn/requests', key: 'draw:ammo:Bolt')
+      expect(last_response.status).to eq(409)
+      expect(Encounter.state.ready_draw(mine[:id])).to be_nil
+    end
+
+    it 'lets the DM draw for the acting Combatant from the turn menu, and only for it' do
+      mine = start_combat_on_my_turn!
+      as_dm { get '/encounter', {}, dm_env }
+      expect(last_response.body).to include('action="/encounter/draw"').and include('Draw Bolt')
+      post '/encounter/draw', { combatant_id: mine[:id], piece: 'ammo:Bolt' }, player_env
+      expect(Encounter.state.ready_draw(mine[:id])).to be_nil # a player is not the DM
+      other = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      as_dm { post '/encounter/draw', { combatant_id: other[:id], piece: 'ammo:Bolt' }, dm_env }
+      expect(Encounter.state.ready_draw(other[:id])).to be_nil
+      as_dm { post '/encounter/draw', { combatant_id: mine[:id], piece: 'ammo:Bolt' }, dm_env }
+      expect(Encounter.state.ready_draw(mine[:id])).to eq('ammo:Bolt')
+      as_dm { get '/encounter', {}, dm_env }
+      expect(last_response.body).to include('Bolt ready')
+      expect(last_response.body).not_to include('action="/encounter/draw"')
+    end
+
+    it 'spends the draw with the attack, and uses up a piece held ready' do
+      mine = start_combat_on_my_turn!
+      es = Encounter.state
+      target = es.combatants.find { |c| c[:id] != mine[:id] }
+      base = crossbow['speed'] - cost
+      payload = lambda do |commit|
+        JSON.generate(target_id: target[:id], weapon_type: 'Hand crossbow', commit: commit, luck: [],
+                      defense: { choice: 'none' }, attacker: { id: mine[:id], dice: 4, speed: 0, successes: 0 })
+      end
+      resolve = lambda do |commit|
+        as_dm { post '/encounter/resolve_attack', payload.call(commit), dm_env.merge('CONTENT_TYPE' => 'application/json') }
+        expect(last_response.status).to eq(200), last_response.body[0, 300]
+        JSON.parse(last_response.body)['pool_spends'].find { |sp| sp['id'] == mine[:id] }['amount']
+      end
+      expect(resolve.call(false)).to eq(base + cost + 4)
+      es.draw(mine[:id], bolt)
+      expect(resolve.call(false)).to eq(base + 4)
+      expect(es.ready_draw(mine[:id])).to eq('ammo:Bolt') # a preview uses nothing
+      expect(resolve.call(true)).to eq(base + 4)
+      expect(es.ready_draw(mine[:id])).to be_nil
+      expect(resolve.call(false)).to eq(base + cost + 4)
+    end
+  end
+
   describe 'dice colours' do
     before { assign_device! }
 

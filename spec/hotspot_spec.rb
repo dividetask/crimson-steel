@@ -543,6 +543,30 @@ RSpec.describe Hotspot do
     end
   end
 
+  describe 'devices joining and leaving' do
+    it 'records a change in how many are on it, with what the system logged, and nothing while it holds' do
+      computer
+      system.on(/\Ajournalctl /, "Dec 03 13:09:51 host wpa_supplicant[812]: crimson0: AP-STA-DISCONNECTED 11:22:33:44:55:77\n")
+      hotspot.enable
+      expect(hotspot.keep).to be_nil # the first look only counts
+      expect(hotspot.keep).to be_nil
+      system.on('iw dev crimson0 station dump', "Station 11:22:33:44:55:66 (on crimson0)\n\tsignal: -40\n")
+      expect(hotspot.keep).to eq('devices on the hotspot: 2 to 1')
+      expect(log).to include('devices on the hotspot: 2 to 1: ok', 'AP-STA-DISCONNECTED')
+      expect(log).not_to include('11:22:33:44:55:77')
+      expect(hotspot.keep).to be_nil
+    end
+
+    it 'tells the app the name of the hotspot it came in over' do
+      computer
+      hotspot.start
+      expect(hotspot.name_for('10.42.0.57')).to eq(hotspot.status[:ssid])
+      expect(hotspot.name_for('192.168.1.50')).to be_nil
+      hotspot.stop
+      expect(hotspot.name_for('10.42.0.57')).to be_nil
+    end
+  end
+
   describe 'what it hears from the phones on it' do
     it 'counts searches and requests that came over the hotspot, and only those' do
       computer

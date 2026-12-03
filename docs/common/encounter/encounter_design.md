@@ -23,6 +23,8 @@ Sibling domains:
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins; decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration). The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins; set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
+| `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
+| `thrown` | list of string | The thrown weapons that have left the Combatant's hand in this Combat (*Draw*). Emptied at *Start Combat*. |
 | `luck_points` | integer | Per-Combatant Luck Points. Cleared at the start of this Combatant's turn. |
 | `concentration` | list of Concentration Entry | Channeled spells the Combatant is currently holding. |
 | `casting` | list of Casting Entry | Long Casts the Combatant is currently performing. |
@@ -230,6 +232,24 @@ Input: Combat ID.
 
 Behavior: Set the Combatant's `combat_pool_spent` to 0 — refilling the pool. Invoked automatically when a Combatant's turn begins (*Begin Turn*); also exposed for explicit calls. Implementations that need to report the resulting "remaining" value compute it as *Get Combat Pool*.
 
+### Draw
+
+A ranged weapon attacks with something in hand: its **ammunition** (an arrow, a bolt, a sling stone) or, for a thrown weapon, the weapon itself. Taking it in hand is a Draw and costs the `Draw Cost` ({{Draw Cost}}) in Combat Pool dice.
+
+- **Which weapons draw.** Every weapon of the Ranged Category. One with the `thrown` Tag draws itself; any other draws its ammunition (its `ammo_type`), and weapons that take the same ammunition share it — an arrow drawn suits either bow. Melee weapons (one with the `thrown` Tag included) and natural weapons draw nothing.
+- **With the attack.** An attack with a weapon whose piece is not in hand draws it as part of the attack: the Draw Cost is added to the weapon's Speed, so the attack costs `Speed + Draw Cost + dice`.
+- **In advance.** Draw is also a Free Action, on the Combatant's own turn only, at the same Draw Cost. The piece is then **held ready** and stays so across turns until an attack uses it. Only one piece is held ready: drawing another puts the first away.
+- **A thrown weapon begins in hand.** From *Start Combat* until it is first thrown it needs no Draw. After that each throw needs one.
+- **An attack uses the piece.** A committed attack with a weapon that draws leaves nothing held ready — the piece held ready was used, or the one drawn for the attack replaced it. The one exception is a thrown weapon thrown from the hand it began in: nothing was drawn, so a piece held ready stays.
+
+Combat does not count ammunition or thrown weapons; the GM tracks what is left.
+
+Inputs: Combat ID, the piece to draw.
+
+Behavior: refuses a piece that is already in hand, and a Combatant whose Combat Pool cannot pay the Draw Cost; neither spends anything. Otherwise spends the Draw Cost and records the piece as the one held ready (`ready_draw`).
+
+Returns: the dice spent and the Combat Pool remaining, or an error.
+
 ### Apply Damage
 
 Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket).
@@ -381,6 +401,8 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 **A Roll Table Reaction answers an attack from the table.** A Reaction Ability that fires on a provided table (talents.yaml `roll_table:`, e.g. Kesser's Gambit → the Kesser Reversal Table) is offered, during an attack, to a Combatant **other than the attacker** — in the same place as the Standard Shield's ally block. The channeler spends Combat Pool dice (rolled for **Channel Successes** in its Evocation or Invocation skill — Kesser's Ring channels with Evocation, a Cleric's Channel Divinity with Invocation) plus the Ability's Mana; a die is rolled on the table (`Encounter::State#use_roll_table_payload`) and the matched entry reported for the DM. Combat does **not** apply the entry — the DM adjudicates it. See `../ui/encounter_roll_table_stub.md`.
 
 **Spiritual Weapon strikes with the caster's own dice.** An `auto`-channel Spell (Spiritual Weapon) costs 4 dice to cast (a Main Action) and does nothing on its own. While it lasts, the caster may spend a Main Action to strike: the attack builder offers a virtual **+N one-handed force weapon** (N = the Spell's Tier) whose dice run from 4 (Main Action Minimum) up to the **casting skill's Dice Cap**, paid from the caster's Combat Pool like any attack. The strike rolls the casting skill (never Martial) with its Competency and a Guidance Bonus of N; its base damage is the One Handed weapon formula on the **casting stat** instead of Strength, + N, + the casting-skill Competency. Standard and higher add free attacks each round (spells.yaml). It is a timed channel that also needs **Concentration**: a failed damage-break Save ends it, as does its `duration` running out.
+
+**A ranged weapon draws before it attacks.** `enrich_attack_payload!` adds the Draw Cost to the attacker's Speed when the weapon's piece is not in hand, and the commit uses the piece up (`Encounter::State#use_draw`). See *Draw*.
 
 **A weapon's +X and enchantment ride the attack.** The Attack builder adds an `enchant` Roll beside the attacker's: the weapon's X extra dice (plain, or flavored for an enchanted weapon) at the attacker's TN — its Bonus Types never cross to the defender and it never takes the Starting Value. Its Successes add to the attack's. On a hit `resolve_attack_payload` splits the damage: physical = base + the non-flavored net Successes (+ the bonus damage for an untyped weapon); the enchantment's typed damage (converted bonus + flavored dice, from the rolled faces) lands as its own Severity Calculation via `apply_enchantment_damage`, with Merciful's Shock and Vicious's wielder damage. The DM may edit each in the result screen (`override.enchant_damage` / `shock` / `self_damage`). See `equipment/equipment_design.md` → *Enhancement and Enchantment*.
 

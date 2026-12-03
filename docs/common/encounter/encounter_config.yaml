@@ -22,6 +22,11 @@ Reaction Action Minimum: 2
 Bonus Action Minimum: 2
 Main Action Minimum: 4
 
+# Combat Pool dice to draw a ranged weapon's ammunition, or a thrown weapon
+# that is not in hand. Added to the weapon's Speed when drawn as part of the
+# attack.
+Draw Cost: 1
+
 Flatfooted Bonus:
   type: Circumstance
   amount: 1

@@ -252,4 +252,32 @@ class NetTest {
         assertEquals("Mobile data", ServerLocator.kind("v4-rmnet2", mapOf("rmnet2" to "Mobile data")))
         assertEquals(listOf("p2p0 192.168.49.1/24"), ServerLocator.describe(listOf(net("p2p0", "192.168.49.1", 24))))
     }
+
+    // The phone left the DM's hotspot for the venue's Wi-Fi (device-logs, 2026-12-03).
+    @Test fun saysWhenThePhoneIsOnAnotherNetworkThanTheServer() {
+        fun net(nic: String, address: String, prefix: Int) =
+            ServerLocator.LocalNet(nic, java.net.InetAddress.getByName(address) as java.net.Inet4Address, prefix, null)
+        val venue = listOf(net("tun0", "10.1.10.1", 32), net("wlan0", "10.30.34.219", 16))
+        val (title, text) = ConnectionText.otherNetwork("10.42.0.1", "Crimson Steel", venue)!!
+        assertEquals("Not on the hotspot", title)
+        assertEquals("This phone last reached the server over the hotspot \"Crimson Steel\" and is now on another " +
+            "Wi-Fi network (10.30.34.219). Join \"Crimson Steel\" again: the app reconnects by itself.", text)
+        val plain = ConnectionText.otherNetwork("192.168.1.163", null, venue)!!
+        assertEquals("On a different Wi-Fi network", plain.first)
+        assertTrue(plain.second.startsWith("The server was last at 192.168.1.163, which is not on this phone's Wi-Fi network (10.30.34.219)."))
+    }
+
+    @Test fun saysNothingOfAnotherNetworkWhenTheServerIsOnThisOne() {
+        fun net(nic: String, address: String, prefix: Int) =
+            ServerLocator.LocalNet(nic, java.net.InetAddress.getByName(address) as java.net.Inet4Address, prefix, null)
+        // Same network: the server is just not answering.
+        assertNull(ConnectionText.otherNetwork("10.42.0.1", "Crimson Steel", listOf(net("wlan0", "10.42.0.191", 24))))
+        assertNull(ConnectionText.otherNetwork("10.30.200.7", null, listOf(net("wlan0", "10.30.34.219", 16))))
+        // Only a VPN's tunnel or mobile data: that is the "Not on Wi-Fi" screen's to say.
+        assertNull(ConnectionText.otherNetwork("10.42.0.1", null, listOf(net("tun0", "10.1.10.1", 32), net("v4-rmnet2", "192.0.0.4", 32))))
+        // Android's own answer for an interface wins over its name.
+        assertNull(ConnectionText.otherNetwork("10.42.0.1", null, listOf(net("wlan0", "10.30.34.219", 16)), mapOf("wlan0" to "VPN")))
+        // A server remembered by name tells nothing.
+        assertNull(ConnectionText.otherNetwork("dm-laptop.local", null, listOf(net("wlan0", "10.30.34.219", 16))))
+    }
 }

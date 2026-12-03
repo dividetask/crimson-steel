@@ -2,7 +2,7 @@
 
 How an action — an **Attack**, a **Spell**, an **Item** (Potion / Scroll) or a **Special Ability** — runs between the DM's web controls and the players' phones ([android_app.md](android_app.md)). The DM's own Action Builder is the one set of controls ([turn_action_stub.md](../common/ui/turn_action_stub.md) → Attack, Cast, Item, Special); every player with a part in the action answers on their phone, and their answers show up in the builder.
 
-**Move** stays a plain request: the DM's **Approve** applies it (it spends its Combat Pool cost). **End Turn** is the player's own call: it happens at once, with no approval (below). An active Spell's request (`<Spell> (conc)`) is resolved by the DM by hand.
+**Move** stays a plain request: the DM's **Approve** applies it (it spends its Combat Pool cost). **End Turn** and **Draw** are the player's own call: each happens at once, with no approval (below). An active Spell's request (`<Spell> (conc)`) is resolved by the DM by hand.
 
 ## Two ways in
 
@@ -35,9 +35,10 @@ Either way, everything below happens in the builder.
 - **A weapon's +X extra dice** (the `enchant` Roll, e.g. Flaming dice) are the attacker's dice too and are thrown **with the attack**: one **Roll** button throws both, in the builder and on the phone. They stay a Roll of their own, listed right under the attack and marked **✦**.
 - **Nothing is spent until the DM commits** from the usual damage screen. The commit closes the action, and **every phone says what happened** (*Garroth Vask hit Wolf with Great Sword for 7 slashing damage (Vicious 3).*), once, from any tab; the Initiative screen lists it under *Just happened* for a couple of minutes. The player who took the action has their action menu closed.
 - **What a player may ask for.** Every player may send requests at any time, limited by two things:
-  - **Whose turn it is.** On their own turn, anything. On anyone else's turn, only **Free actions** (e.g. Rage) — never End Turn. Reactions are not requested: they are offered as prompts, in response to someone else's action.
+  - **Whose turn it is.** On their own turn, anything. On anyone else's turn, only **Free actions** (e.g. Rage) — never End Turn or a Draw. Reactions are not requested: they are offered as prompts, in response to someone else's action.
   - **A die roll waiting on them.** While one of their Rolls is waiting to be rolled (or the DM rolled it and has not confirmed — they may still roll over it), their actions are hidden on the phone and the server refuses new requests, until it is rolled.
 - **End Turn needs no approval.** The phone asks *End your turn?* (**End turn** / **Cancel**) and the turn moves on at once, exactly as the DM's own End Turn. It is refused while an action of that player's is still under way (asked for, or open in a builder): the DM finishes or cancels it first. The DM's Encounter page follows by itself — it loads again for the new turn; while the DM is typing somewhere outside a builder, a bar (*The turn moved on to \<name\>* — **Show it**) offers it instead.
+- **Draw needs no approval.** Drawing ammunition, or a thrown weapon, in advance ([encounter_design.md](../common/encounter/encounter_design.md) → Draw) spends its Combat Pool cost at once, on the player's own turn only. Left undrawn, the attack draws it: the cost shows as part of the weapon's Speed.
 - **An Ability with no builder** (Rage…) is used as soon as the DM approves it — on anyone's turn, from any page.
 - **The DM on another page.** Requests wait, and every DM page shows them in the top bar (*Player actions* with a count, kept live): **Approve** (an Ability with no builder is used at once; anything else takes the DM to the Encounter page with its builder open) or **Cancel**; a Move can be approved there too. An action already running in a builder carries on: its phone prompts stay up and players can answer and roll. The notice lists it as *in progress*, and when the DM comes back to the Encounter page its builder reopens where it was — every step chosen, the phones' answers and dice kept (the DM's own Roll All dice are rolled again).
 - **There is no time limit.**

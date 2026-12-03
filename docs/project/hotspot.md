@@ -53,6 +53,8 @@ While the server runs it looks at the hotspot every 15 seconds:
 - **Hosting:** it checks the channel. NetworkManager can go on showing the hotspot as connected after the kernel has stopped it, so the card itself is asked (`iw`) whether it is still hosting; the Status page uses the same check.
 - **The region changed back:** when the computer's own Wi-Fi reconnects, its access point's country takes over again and the hotspot's channel turns listen-only; the kernel then stops the hotspot about a minute later. Seen in time, the keeper sets the region to "world" again and the hotspot stays up (see *When the channel is not allowed*).
 
+- **A device joined or left:** when the number of devices on the hotspot changes, the keeper adds an entry to the record (`devices on the hotspot: 4 to 3`) with the card's list of the devices still on it and what the system logged about the Wi-Fi in the last minute. The server's terminal shows the same line.
+
 The hotspot is not tied to the server process: it stays up while the server restarts. It ends when the DM unchecks the box, or when the computer restarts (and then comes back with the server, if still enabled).
 
 ## How it works
@@ -80,6 +82,14 @@ A card may not host on every channel. `iw` marks a channel it may only listen on
 The card then offers a second button: **Move this computer's Wi-Fi to a channel it can host on, then start**. It reconnects the computer's own Wi-Fi through the strongest access point of the same network that is on an allowed channel, which takes a few seconds, and then starts the hotspot there. Nothing saved is changed: the choice of access point lasts for that connection only. If the move does not work, the computer is put back on its Wi-Fi as before.
 
 Under the buttons the card names the other networks in range that are on channels the card can host on: with the computer on one of them, the hotspot can start. Network names do not say which band they are on, so this is how the DM finds out. The list is for the DM's screen only and is not written to the log.
+
+## When a phone drops off it
+
+A phone that has another Wi-Fi network in range saved may move to that one by itself, in the middle of play: Android joins whichever saved network it rates best. The hotspot is still up and the other devices stay on it; only that phone is gone. Seen on 2026-12-03: one phone's address changed from the hotspot's range (`10.42.0.x`) to the venue's while the app was in use; the logs do not say why Android moved it.
+
+- **On the phone:** Wi-Fi settings → the other network → turn off **Auto-connect** (or forget it) while playing over the hotspot.
+- **The app says so** ([android_app.md](android_app.md) → Connecting): *Not on the hotspot*, naming the hotspot to rejoin, with a **Wi-Fi settings** button; it reconnects by itself once the phone is back on it. For this, `/api/hello` carries `hotspot` — the hotspot's name — when the request came in over the hotspot, and the app remembers it with the server's address.
+- **The record says which side ended it:** the keeper's *a device joined or left* entry has the system's own lines from that minute, where the access point dropping a device and a device leaving read differently.
 
 ## When it does not start
 

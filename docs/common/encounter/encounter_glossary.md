@@ -64,6 +64,10 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Move**: A Main Action where a Combatant moves to another square.
 
+**Draw**: Taking a ranged weapon's ammunition, or a thrown weapon, in hand. Done as part of the attack, where its cost is added to the weapon's Speed, or in advance as a Free Action on the Combatant's own turn. *(configurable: Draw Cost)*
+
+**Held Ready**: Ammunition, or a thrown weapon, drawn in advance and not yet used. It stays ready across turns; a Combatant holds only one piece ready.
+
 **Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not take a Move Action.
 
 **Granted Action**: An Action made available to a Combatant by another domain (Spells, Abilities, Equipment), to be presented as part of that Combatant's action options.

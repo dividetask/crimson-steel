@@ -317,12 +317,15 @@ helpers do
     end
   end
 
+  # Free actions that are still the player's own turn only.
+  OWN_TURN_FREE = %w[end_turn draw].freeze
+
   # What a player may ask for right now: everything on their own turn; on
-  # anyone else's, only Free actions (Rage…) — never End Turn.
+  # anyone else's, only Free actions (Rage…) — never End Turn or a Draw.
   def api_available_options(mine, my_turn)
     return [] unless mine && api_in_combat?
     opts = api_turn_options(mine)
-    my_turn ? opts : opts.select { |o| o[:category] == 'free' && o[:kind] != 'end_turn' }
+    my_turn ? opts : opts.select { |o| o[:category] == 'free' && !OWN_TURN_FREE.include?(o[:kind]) }
   end
 
   # How each kind reads in a sentence ("Ash casts at you: …").

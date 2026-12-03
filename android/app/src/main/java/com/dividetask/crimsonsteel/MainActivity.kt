@@ -196,6 +196,7 @@ class MainActivity : Activity() {
         resumed = false
         live.stop()   // the connection is held only while the app is on screen
         handler.removeCallbacks(poll)
+        handler.removeCallbacks(networkWatch)
     }
 
     override fun onDestroy() {
@@ -215,6 +216,8 @@ class MainActivity : Activity() {
         searching = true
         playing = false
         handler.removeCallbacks(poll)
+        handler.removeCallbacks(networkWatch)
+        failedOn = null
         showMessage("Looking for the Crimson Steel server…",
             "Searching this Wi-Fi network. Make sure the DM's server is running and this phone is on the same Wi-Fi.")
         Session.connect { r ->
@@ -223,9 +226,19 @@ class MainActivity : Activity() {
              .onFailure {
                  if (!com.dividetask.crimsonsteel.net.LocalNetwork.onLocalNetwork(this)) {
                      DebugLog.i(TAG, "not on Wi-Fi")
+                     watchNetwork()
                      showMessage("Not on Wi-Fi",
-                         "This device isn't connected to Wi-Fi. Connect it to the same Wi-Fi network as the DM's computer, then try again.",
-                         action = "Search again") { search() }
+                         "This device isn't connected to Wi-Fi. Connect it to the same Wi-Fi network as the DM's computer: " +
+                             "the app reconnects by itself.",
+                         action = "Wi-Fi settings", second = "Search again" to { search() }) { openWifiSettings() }
+                     return@onFailure
+                 }
+                 watchNetwork()
+                 // The phone has left the network the server is on (Android moves
+                 // between saved networks by itself): say which to rejoin.
+                 Session.otherNetwork(com.dividetask.crimsonsteel.net.LocalNetwork.interfaceKinds(this))?.let { (title, text) ->
+                     DebugLog.i(TAG, "on another network than the last server")
+                     showMessage(title, text, action = "Wi-Fi settings", second = "Search again" to { search() }) { openWifiSettings() }
                      return@onFailure
                  }
                  val vpnHint = if (Session.vpnActive) {
@@ -238,6 +251,45 @@ class MainActivity : Activity() {
                      action = "Search again") { search() }
              }
         }
+    }
+
+    /** The phone's addresses when the last search failed. */
+    private var failedOn: List<String>? = null
+
+    private fun addresses() = com.dividetask.crimsonsteel.net.ServerLocator.localNetworks()
+        .map { "${it.nic} ${it.address.hostAddress}" }.sorted()
+
+    /**
+     * After a failed search: search again by itself once the phone's network
+     * changes (it joined another Wi-Fi), so getting back on the server's
+     * network is all it takes.
+     */
+    private val networkWatch = object : Runnable {
+        override fun run() {
+            val was = failedOn ?: return
+            if (!resumed || searching || playing) return
+            val now = addresses()
+            if (now == was) {
+                handler.postDelayed(this, NETWORK_WATCH_MS)
+            } else {
+                DebugLog.i(TAG, "the phone's network changed ($was -> $now): searching again")
+                search()
+            }
+        }
+    }
+
+    private fun watchNetwork() {
+        failedOn = addresses()
+        handler.removeCallbacks(networkWatch)
+        handler.postDelayed(networkWatch, NETWORK_WATCH_MS)
+    }
+
+    /** Android's Wi-Fi list: over the app where it has a panel for it (Android 10+), else its settings page. */
+    private fun openWifiSettings() {
+        val panel = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+            runCatching { startActivity(android.content.Intent(android.provider.Settings.Panel.ACTION_WIFI)) }.isSuccess
+        if (!panel) runCatching { startActivity(android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)) }
+            .onFailure { DebugLog.e(TAG, "could not open Wi-Fi settings", it) }
     }
 
     private fun checkAssignment() {
@@ -317,7 +369,7 @@ class MainActivity : Activity() {
 
     /** [big]: shown large under the body (the device id the DM assigns by). */
     private fun showMessage(title: String, body: String, action: String? = null, big: String? = null,
-                            onAction: (() -> Unit)? = null) {
+                            second: Pair<String, () -> Unit>? = null, onAction: (() -> Unit)? = null) {
         playing = false
         screen = null
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
@@ -344,7 +396,14 @@ class MainActivity : Activity() {
                     topMargin = Ui.dp(this@MainActivity, 20)
                 })
         }
-        if (action == "Search again") {
+        if (second != null) {
+            col.addView(Button(this).apply { text = second.first; setOnClickListener { second.second() } },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    topMargin = Ui.dp(this@MainActivity, 8)
+                })
+        }
+        if (action == "Search again" || second?.first == "Search again") {
             col.addView(Ui.text(this, "Settings (\u2699\uFE0E) \u2192 Save debug log saves what the app tried to Downloads.", 12f, Ui.TEXT_FAINT).apply {
                 gravity = Gravity.CENTER
             }, Ui.matchWidth(Ui.dp(this, 16)))
@@ -426,6 +485,7 @@ class MainActivity : Activity() {
         const val ASSIGNMENT_CHECK_MS = 4000L
         /** With live updates on: refresh by itself this rarely, just in case. */
         const val FALLBACK_MS = 30_000L
+        const val NETWORK_WATCH_MS = 3000L
         const val TAG = "main"
     }
 }

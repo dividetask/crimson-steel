@@ -10,6 +10,7 @@ Tests use the defaults from `encounter_config.yaml` unless noted:
 - Combat Pool Attribute = `wis`, Combat Pool Step = 4. Budget = `floor(((martial_ranks * 2) + wis) / Turns Per Round[tier])`.
 - Turns Per Round = `[1, 1, 1, 2, 4, 8]`.
 - Free Action Cost = 0, Bonus Action Minimum = 2, Main Action Minimum = 4.
+- Draw Cost = 1.
 - Flatfooted Bonus = `{Circumstance, +1}`, Unaware Bonus = `{Circumstance, +2}`.
 - Set Value Spend Ratio = 1. (Set Value is read from Dice Resolution's Die Size at use time; tests assume Die Size = 10 per the dice_resolution test config.)
 
@@ -195,6 +196,32 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 **Start of Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): the *Start of Turn* action sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
 
 **Apply Per-Turn Cleanup leaves combat_pool_spent untouched.** Outgoing Combatant had `combat_pool_spent` = 5. After cleanup, `combat_pool_spent` is still 5 — the pool is not refilled at end of turn; it refills at the start of the Combatant's next turn.
+
+## Draw
+
+**A ranged attack draws its ammunition.** A Combatant with a Longbow (Speed 2) and nothing held ready attacks with 4 dice: the attack spends 2 + 1 + 4 = 7 Combat Pool dice.
+
+**A piece held ready costs the attack nothing.** The same Combatant first takes *Draw* for an Arrow: 1 die is spent and `ready_draw` holds the Arrow. The 4-dice attack then spends 2 + 4 = 6, and `ready_draw` is empty afterwards. A second attack spends 7 again.
+
+**Held ready across turns.** An Arrow drawn on one turn is still held ready after *Advance Turn* and the Combatant's next *Begin Turn*.
+
+**One piece at a time.** With an Arrow held ready, *Draw* for a Bolt holds the Bolt ready; a Longbow attack draws again.
+
+**Ammunition is shared.** A Combatant with a Longbow and a Short bow holds an Arrow ready: either bow's next attack uses it.
+
+**A thrown weapon begins in hand.** After *Start Combat* a Javelin's first throw adds no Draw Cost; the second adds 1 unless a Javelin was drawn in advance.
+
+**Throwing from the hand leaves a held piece.** With an Arrow held ready, a first Javelin throw leaves the Arrow held ready. A Bolt drawn with a Hand crossbow attack does not: nothing is held ready afterwards.
+
+**Draw refuses what is in hand.** *Draw* for a piece already held ready, or for a Javelin not yet thrown, returns an error and spends nothing.
+
+**Draw refuses to overdraft.** A Combatant with no Combat Pool left cannot Draw; `ready_draw` is unchanged.
+
+**A preview uses nothing.** Resolving an attack without committing it leaves `ready_draw` as it was.
+
+**Melee and natural weapons draw nothing.** A Hand axe (One Handed, `thrown` Tag) and a Bite add no Draw Cost.
+
+**Start Combat resets.** After *Start Combat* nothing is held ready and every thrown weapon is in hand.
 
 ## Apply Damage / Severity Calculation
 
