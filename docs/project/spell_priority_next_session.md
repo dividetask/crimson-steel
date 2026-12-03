@@ -27,7 +27,7 @@ Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arc
 - **Rules are explained once:** a term and its rules are defined in one place; ability and spell text does not repeat them.
 - **Cottonballs:** final list in §7.
 - **Stumpy's spell book:** "Adept Healing Manual" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
-- **Mockery:** trimmed to Tier 0–2 for now. **Hearsay replaces Ears of the City** and is in the catalog; random casting times come with it (§10).
+- **Mockery:** approved, Tier 0–2 (Vicious Mockery, Biting Words, Cutting Words). Not a concentration spell: it attacks once per cast. **Hearsay replaces Ears of the City** and is in the catalog.
 - **This round:** no unnecessary comments in YAML. Mage Hand fine work uses half your ranks in the skill; its combat maneuvers (bull rush, steal) use your casting skill check. Resisting a shove is an Athletics check. Resistance targets and durations follow Grace, Tier 5 permanent for one creature. Doom (ride's Tier 0–5 Morale series, the opposite of Bless) moves to the not-approved file. Hideous Laughter Tier 0–2 approved, Tier 2 renamed Uproar. Silent Portal series renamed **Muffle** and approved at Tier 0–4. **Diagnose** approved at Tier 0–2. `distracted` approved.
 
 ---
@@ -42,6 +42,8 @@ Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arc
 | `creatures_glossary.md` | **Prepared Caster** added; Arcane Study trimmed. |
 | `conditions_effect_names.yaml` | **stunned**: "The target loses its turn." |
 | `abilities_design.md` | Random casting times (`"3d10 minutes"`) documented, copied from ride. |
+| `spells.yaml` (this round) | **Mockery** is one series, no channel. **Hearsay** writes its shared opening once in `description_prefix`. |
+| `combat_maneuvers/` (new) | Bull Rush and Steal (§13). |
 | Data | Cottonballs (§7), Caelian (§8), Stumpy and Thora's book **Adept Healing Manual** (§9). |
 | `spell_review/*.yaml` | Same save sweep. Hearsay moved from the drafts into the catalog. |
 
@@ -91,6 +93,68 @@ The Arcane Trickster no longer has Arcane Spellcasting; Combat Trickery replaces
 
 ---
 
+## 6. Points for Wizard, Sorcerer and Bard, with example progressions
+
+**Why the Bard had more spells than the Sorcerer:** the two were never tied together. The Sorcerer's "4 × level" and the Bard's per-Tier table (4/2, 5/3, 6/4, 6/5) were written separately, so at levels 1 and 2 the Bard's table (6 and 8 spells) equalled or beat the Sorcerer's (4 and 8). The point system below replaces both counts.
+
+**Proposed system (tentative).** All three classes spend points on spell versions. A version costs 1 / 2 / 4 / 8 / 16 / 32 points at Tier 0 to 5.
+
+| Class | Points | Lower versions needed? |
+|---|---|---|
+| Wizard | Intelligence ÷ 2 + level² + 5 | Yes, every lower version is bought |
+| Sorcerer | level² + 5 | No |
+| Bard | level² ÷ 2 (rounded down) + 4 | No; only spells that use a Perform skill |
+
+The Sorcerer and Bard formulas use no attribute. They reproduce the earlier Charisma-based values for Charisma 16–19 exactly. **Upgrading** (author-confirmed, Bards too): at level up a Sorcerer or Bard may swap a version they know for a higher version of the same spell by paying the difference in cost (Tier 0 to 1 costs 1, 1 to 2 costs 2, 2 to 3 costs 4). The old version is replaced, so a character's points spent always equal the cost of the versions they hold. **Spell Tier limit:** full casters (Wizard, Sorcerer, Druid, Cleric) learn versions up to their Tier (levels 1–3 Tier 1, level 4 Tier 2). Bards and Arcane Tricksters stay at Tier 1 until level 5 or 6 (undecided which). I read the author's "start at tier till 5 or 6" this way; correct me if it means something else.
+
+**Points by level**
+
+| Level | Wizard, Intelligence 16 | Wizard, Intelligence 20 | Sorcerer | Bard | Bard ÷ Sorcerer |
+|---|---|---|---|---|---|
+| 1 | 14 | 16 | 6 | 4 | 67% |
+| 2 | 17 | 19 | 9 | 6 | 67% |
+| 3 | 22 | 24 | 14 | 8 | 57% |
+| 4 | 29 | 31 | 21 | 12 | 57% |
+| 5 | 38 | 40 | 30 | 16 | 53% |
+| 6 | 49 | 51 | 41 | 22 | 54% |
+
+A Sorcerer who bought every lower version would hold fewer spells than a Wizard of the same level, as required.
+
+### Example progressions
+
+Counts are spell versions known at each Tier (Tier 0 / Tier 1 / Tier 2). A name followed by `+` means the character also knows the lower version (one `+` per lower version).
+
+**Lira Duskmoor, Wizard** (Intelligence 20; points 16 / 19 / 24 / 31; every lower version bought)
+
+| Level | Points | Tier 0 / 1 / 2 | Spells known | Bought this level |
+|---|---|---|---|---|
+| 1 | 16 | 8 / 4 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Light, Mage Hand, Trivial Charm, Sift | all of these (16) |
+| 2 | 19 | 9 / 5 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Light, Mage Hand, Giggles, Sift | Lesser Charm (2), Giggles (1) |
+| 3 | 24 | 10 / 7 / 0 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Lesser Charm+, Deft Hand+, Lesser Disguise+, Light, Giggles, Sift | Deft Hand (2), Faint Disguise (1), Lesser Disguise (2) |
+| 4 | 31 | 11 / 8 / 1 | Fire Bolt+, Telepathy+, Lesser Illusion+, Detect Stationary Magic+, Standard Charm++, Bright Light+, Deft Hand+, Lesser Disguise+, Giggles, Darkness, Sift | Standard Charm (4), Bright Light (2), Darkness (1) |
+
+**Vessa Thornbridge, Sorcerer** (points 6 / 9 / 14 / 21; no lower versions needed)
+
+| Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
+|---|---|---|---|---|
+| 1 | 6 | 2 / 2 / 0 | Fire Bolt, Lesser Charm, Message, Light | all of these (6) |
+| 2 | 9 | 3 / 3 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Message, Light, Mage Hand | Lesser Illusion (2), Mage Hand (1) |
+| 3 | 14 | 4 / 5 / 0 | Fire Bolt, Lesser Charm, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Lesser Disguise (2), Detect Stationary Magic (2), Sift (1) |
+| 4 | 21 | 5 / 4 / 2 | Fire Burst, Standard Charm, Hideous Laughter+, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift | Upgrade Fire Bolt to Fire Burst (+2), Lesser Charm to Standard Charm (+2); add Hideous Laughter (2) and Giggles (1) |
+
+**Ash Windmere, Bard** (points 4 / 6 / 8 / 12; Perform-skill spells only)
+
+| Level | Points | Tier 0 / 1 / 2 | Spells known | Change this level |
+|---|---|---|---|---|
+| 1 | 4 | 4 / 0 / 0 | Vicious Mockery, Trivial Charm, Light, Detect Overt Magic | all of these (4) |
+| 2 | 6 | 4 / 1 / 0 | Vicious Mockery, Lesser Charm, Light, Detect Overt Magic, Sift | Trivial Charm to Lesser Charm (+1), Sift (1) |
+| 3 | 8 | 4 / 2 / 0 | Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion | Vicious Mockery to Biting Words (+1), Faint Illusion (1) |
+| 4 | 12 | 4 / 4 / 0 | Biting Words, Lesser Charm, Modest Hearsay, Timely Inspiration, Light, Detect Overt Magic, Sift, Faint Illusion | Modest Hearsay (2), Timely Inspiration (2) |
+
+**Comparison at level 4:** Bard 8 spells (12 points), Sorcerer 11 spells (21 points), Wizard 20 versions (31 points). Bard ÷ Sorcerer is 73% by spells and 57% by points. At levels 1–2 the Bard has as many spells as the Sorcerer because Tier 0 spells cost only 1 point, so spell count is a poorer yardstick than points. Cottonballs keeps both Vicious Mockery and Biting Words by paying for both (1 + 2) instead of upgrading.
+
+---
+
 ## 7. Cottonballs (Bard 4)
 
 12 points: Vicious Mockery (1), Biting Words (2), Lesser Illusion, the Illusionary Image (2), Lesser Dimensional Painting standing in for Vacuous Vessel (2), Modest Hearsay (2), Detect Overt Magic (1), Timely Inspiration (2). Applied to `data/creatures_data_pcs.yaml`; no Tier 2 at level 4.
@@ -113,7 +177,7 @@ Applied to `data/creatures_data_npcs.yaml`; the spell book is in `data/equipment
 | Giggles | 0 | 1 |
 | Fire Dart | 0 | 1 |
 
-**29 of 31 points.** Your list said "Search (Sift) 0–1" but Sift has only Tier 0 on this branch (Search with more Tiers exists on ride), so 2 points are unspent. Suggest Light and Mage Hand at Tier 0.
+**31 of 31 points** with Light and Mage Hand at Tier 0. Your list said "Search (Sift) 0–1"; Sift has only Tier 0 here, so Caelian has Sift 0 until you approve Search (§13).
 
 Spell book (ritual only, Tier 3 or lower): Scry 0–3, See Magic, Hearsay 0–2, Diagnose 0–2, Charm 3, Command 0–3, Confusion 0–3, Fear 0–3, Distract 0–3, Beguiling Gift 0–3, Hideous Laughter and Uproar, Phantasm 2–3, Disguise 2–3, Illusion 0–3, Dimensional Space 0–3, Darkness 0–3, Light 0–3, Muffle 0–3, Mage Hand 0–3, Fire 1–3, Dazzle 1–2. Search 2–3 is missing until Search comes over from ride; Surface Thoughts, Locate, Lore and Omen are not approved.
 
@@ -138,25 +202,21 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 9. **Sorcerer and Bard points:** change both classes' `spell_selection` to a point pool (`points` mode, cost doubling by Tier, no prerequisite, upgrading replaces the old version and pays the difference): Sorcerer `level * level + 5`, Bard `floor(level * level / 2) + 4`. Replace Vessa's and Ash's example lists with §6's.
 10. **Resistance:** modifier uses `tier * 2`; check the Modifier Entry `add` supports it.
 11. **Spell descriptions:** say "save", never the save type (swept in this branch).
-12. **Specs were not run** on this branch (rspec unavailable here).
+12. **`description_prefix`** (new Catalog Ability field, documented in `abilities_design.md`): Hearsay uses it. Mockery is a single series with no channel; `vicious_mockery` and `biting_words` ids are unchanged.
+13. **Combat Maneuvers** are a new concept folder; Mage Hand's maneuvers use the spell check.
+14. **Specs were not run** on this branch (rspec unavailable here).
 
 ---
 
-## 11. What else needs to be done
+## 11. What else needs to be done on this thread
 
 | # | Item | Who |
 |---|---|---|
-| 1 | Approve Mockery (Tier 0–2) | You |
-| 2 | Choose Caelian's last 2 points (Light, Mage Hand?) | You |
-| 3 | Search 2–3 for Caelian's book: bring Search over from ride | You decide |
-| 4 | Define Bull Rush and Steal maneuvers (Mage Hand uses them) | You, then coding thread |
-| 5 | Bard and Arcane Trickster Tier 2 at level 5 or 6 | You decide |
-| 6 | Grease and Obscuring Mist have no Tier 0 (Arcane Trickster pool); Slick and Wisp proposed in Appendix C | You approve |
-| 7 | Extra bard spells and Tier 0 spells in Appendix C | You review |
-| 8 | Port random casting times, Hearsay rename, new abilities, point pools (§10) | Coding thread |
-| 9 | Merge this branch; Arcane Study and Prepared Caster are approved | You (never `main` from me) |
-
-Deferred: Tier 5 and higher, Diagnose beyond Tier 2.
+| 1 | Approve Search (§13), then add it and give Caelian's spell book Search 2–3 and his class list Search 0–1 | You |
+| 2 | Review Grease and Obscuring Mist Tier 0 (Slick and Wisp, Appendix C) | You |
+| 3 | Review the extra bard spells and Tier 0 spells (Appendix C) | You |
+| 4 | Approve the Bull Rush and Steal text (§13) | You |
+| 5 | Merge this branch | You |
 
 ---
 
@@ -165,6 +225,80 @@ Deferred: Tier 5 and higher, Diagnose beyond Tier 2.
 Each condition may carry `ladder: { less_severe, more_severe }` (the fields exist in Appendix B). Ladders: shaken, frightened, panicked · distracted, stunned, paralyzed · charmed, compelled, dominated · winded, tired, exhausted · dazzled, blind. `flustered` stays a separate penalty condition.
 
 **Changed this round:** Regeneration (tier + 1 minor per turn, 1 moderate every 5 turns, 1 major per hour). Dazzled affects only attack rolls (including spell attack rolls) and Wisdom-based skill checks. Burning is now "Burning N" (N typically a quarter of the damage that set it alight; ends on a Dexterity save as a Main Action or submerging in water). Laughing fit is gone: spells now give `[stunned, prone]` and describe it as a laughing fit (a flavored condition, `abilities_design.md`). Every spell has verbal and somatic components unless stated. Each Athletics check to climb, pit included, moves a quarter of your speed.
+
+---
+
+## 13. Search and Combat Maneuvers
+
+**Search** (from the ride branch, not in the catalog here). Sift stays as the Tier 0 spell on this branch, so Search's Tier 0 (Hasty Search) would overlap it. Exactly as on ride:
+
+```yaml
+Search:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Hasty, Quick, Careful, Thorough, Exhaustive, Flawless]
+  school: augury
+  activation_time: bonus
+  range: Close
+  duration: instant
+  skills: [perception]
+  variant_overrides:
+    - { area: { shape: square, size: 2 }, description: "Search a 10-foot cube within range." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Search a 10-foot cube within range; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
+    - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search a 10-foot cube within range with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search." }
+    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], description: "Search one room within range, up to 80 feet square, with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there, and gain the benefits of Detect Overt Magic." }
+    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 4 }], description: "Search one room within range, or a place you are scrying, with a +4 Guidance bonus, seeing through up to 10 feet of material and darkness of any kind. You skim any writing there and gain the benefits of Detect Magic Signatures. You may set off any trap you find from where you stand, and move unattended items you find into your pockets, bags or dimensional spaces." }
+    - { activation_time: 10 minutes, range: Long, modifiers: [{ target: perception, type: Guidance, add: 5 }], description: "Search a whole building within range with a +5 Guidance bonus, seeing through any material and darkness of any kind. You skim any writing there and gain the benefits of See Magic. You may set off any trap you find, and move unattended items you find into your pockets, bags or dimensional spaces, even without line of sight, unless the building is warded." }
+  description: "Search an area quickly, with your own Perception."
+```
+
+**Combat Maneuvers** (new folder `docs/common/combat_maneuvers/`; design, config, glossary and tests files):
+
+```yaml
+# Combat Maneuvers Configuration
+
+# Maximum distance, in feet, between you and a target for a Maneuver.
+# Adjacent means within this distance.
+Maneuver Reach: 5
+
+# Feet a Bull Rush moves the target on a success, and again for each Critical rolled.
+Bull Rush Push Distance: 5
+
+# Bull Rush: you gain a Circumstance bonus of Bull Rush Charge Bonus for every
+# Bull Rush Charge Distance feet you move in a straight line towards the target
+# immediately before the check.
+Bull Rush Charge Distance: 10
+Bull Rush Charge Bonus: 1
+
+# Steal: Circumstance bonus when you knock the item away instead of taking it.
+Steal Knock Bonus: 2
+```
+
+### What a Maneuver is
+
+@player
+A Combat Maneuver is an Athletics check. You must be adjacent to the target (within {{Maneuver Reach}} feet), and the target resists with an Athletics check.
+
+@implementation
+Resolve a Maneuver as an opposed check: the attacker's Athletics check against the target's Athletics check. The attacker succeeds when its result beats the target's. Adjacency is checked before the roll; if it fails, the Maneuver cannot be attempted. Circumstance bonuses from a Maneuver's own rules stack with other Circumstance bonuses under the usual per-Type stacking rule.
+
+A Spell that performs a Maneuver (Mage Hand) makes the check with the caster's spell check instead of Athletics, and the adjacency is measured from the spell's effect (the hand), not the caster.
+
+### Bull Rush
+
+@player
+**Bull Rush.** On a success you move the target {{Bull Rush Push Distance}} feet, plus {{Bull Rush Push Distance}} more feet for every Critical you rolled. You gain a +{{Bull Rush Charge Bonus}} Circumstance bonus to the check for every {{Bull Rush Charge Distance}} feet you moved in a straight line towards the target just before making it.
+
+@implementation
+Distance moved by the target = `Bull Rush Push Distance × (1 + criticals)` on a success; zero on a failure. The target moves directly away from the attacker. Charge bonus = `floor(feet moved in a straight line towards the target / Bull Rush Charge Distance) × Bull Rush Charge Bonus`. The line must be straight and end adjacent to the target.
+
+### Steal
+
+@player
+**Steal.** On a success you either put an item the target holds into your own hand, or knock it out of the target's hand. Knocking the item away is easier: you gain a +{{Steal Knock Bonus}} Circumstance bonus to the check.
+
+@implementation
+The attacker declares "take" or "knock" before rolling. Knock adds the Steal Knock Bonus to the attacker's check; on a success the item falls to the target's square. Take places the item in the attacker's free hand, and fails if the attacker has none free. The item must be held, not worn or fastened.
 
 ---
 
@@ -342,10 +476,39 @@ Hearsay:
   activation_time: 3d10 minutes
   duration: instant
   skills: [perform_woodwind, perform_oratory]
+  description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
   variant_overrides:
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+    - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
+    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
+    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+
+Mockery:
+  type: spell
+  tier: [0, 1, 2]
+  name: [Vicious Mockery, Biting Words, Cutting Words]
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  damage_type: emotional
+  skills: [perform_]
+  save:
+    - attribute: wis
+      fail: flustered
+      success: "0"
+  duration: rank turns
+  variant_overrides:
+    - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
+    - attack_roll: true
+      damage_mod: half
+      prerequisite: Vicious Mockery
+      description: "One attack per cast: an attack roll lands the insult and deals emotional damage, and a target failing its save is flustered."
+    - range: Medium
+      target: null
+      area: { shape: square, size: 2, anchor: point }
+      damage_mod: half
+      description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
+  description: "Words that wound."
 
 Combat Trickery:
   type: talent
@@ -846,39 +1009,6 @@ Hideous Laughter Higher Tiers:
       damage_mod: quarter
       description: "As Hysterical Laughter, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
   description: "Laughter that leaves its targets helpless."
-
-Mockery:
-  type: spell
-  tier: [0, 1, 2]
-  name: [Vicious Mockery, Biting Words, Cutting Words]
-  school: enchantment
-  range: Close
-  target: "1"
-  properties: [language_dependent]
-  damage_type: emotional
-  skills: [perform_]
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  variant_overrides:
-    - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
-    - attack_roll: true
-      damage_mod: half
-      prerequisite: Vicious Mockery
-      description: "An attack roll lands the insult and deals emotional damage, and a target failing its save is flustered."
-    - range: Medium
-      target: null
-      area: { shape: square, size: 2, anchor: point }
-      damage_mod: half
-      description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
-  description: "Words that wound."
 
 Lull:
   type: spell

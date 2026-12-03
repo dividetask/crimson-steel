@@ -68,51 +68,33 @@ Heal:
       bleed_reduction: "(tier+1)*success"
   description: "Heals damage."
 
-Vicious Mockery:
+Mockery:
   type: spell
-  tier: 0
+  tier: [0, 1, 2]
+  name: [Vicious Mockery, Biting Words, Cutting Words]
   school: enchantment
   range: Close
   target: "1"
+  properties: [language_dependent]
+  damage_type: emotional
+  skills: [perform_]
   save:
     - attribute: wis
       fail: flustered
       success: "0"
   duration: rank turns
-  skills: [perform_]
-  properties: [language_dependent]
-  damage_type: emotional
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  description: "Hurl mocking words at a target, demoralizing them with stinging insults. The tier-1 successor is Biting Words."
-
-Biting Words:
-  type: spell
-  tier: 1
-  school: enchantment
-  range: Close
-  target: "1"
-  attack_roll: true
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  skills: [perform_]
-  properties: [language_dependent]
-  damage_type: emotional
-  prerequisite: Vicious Mockery
-  effects:
-    - "attribute/2 + 2 damage"
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  description: "An enhanced form of Vicious Mockery. Words bite deep — an attack roll lands the insult and deals damage in addition to applying the flustered effect on a failed save."
+  variant_overrides:
+    - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
+    - attack_roll: true
+      damage_mod: half
+      prerequisite: Vicious Mockery
+      description: "One attack per cast: an attack roll lands the insult and deals emotional damage, and a target failing its save is flustered."
+    - range: Medium
+      target: null
+      area: { shape: square, size: 2, anchor: point }
+      damage_mod: half
+      description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
+  description: "Words that wound."
 
 Ward:
   type: spell
@@ -688,10 +670,11 @@ Hearsay:
   activation_time: 3d10 minutes
   duration: instant
   skills: [perform_woodwind, perform_oratory]
+  description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
   variant_overrides:
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
-    - description: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check. One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+    - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
+    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
+    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
 
 Timely Inspiration:
   type: spell

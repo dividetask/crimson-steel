@@ -1,0 +1,17 @@
+# Combat Maneuvers Configuration
+
+# Maximum distance, in feet, between you and a target for a Maneuver.
+# Adjacent means within this distance.
+Maneuver Reach: 5
+
+# Feet a Bull Rush moves the target on a success, and again for each Critical rolled.
+Bull Rush Push Distance: 5
+
+# Bull Rush: you gain a Circumstance bonus of Bull Rush Charge Bonus for every
+# Bull Rush Charge Distance feet you move in a straight line towards the target
+# immediately before the check.
+Bull Rush Charge Distance: 10
+Bull Rush Charge Bonus: 1
+
+# Steal: Circumstance bonus when you knock the item away instead of taking it.
+Steal Knock Bonus: 2

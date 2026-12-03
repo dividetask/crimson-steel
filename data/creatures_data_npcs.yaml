@@ -250,7 +250,7 @@ characters:
           borrowed: true
           choices:
             # Borrowed Wizard persona, Arcane Study at level 4 with Int 20:
-            # 31 AP, 29 spent. Everything else is in his spellbook.
+            # 31 AP, 31 spent. Everything else is in his spellbook.
             spellcasting:
               - Detect Overt Magic
               - Detect Stationary Magic
@@ -269,6 +269,8 @@ characters:
               - Lesser Phantasm
               - Giggles
               - Fire Dart
+              - Light
+              - Mage Hand
 
   - id: 2026
     name: Theron Ashfeld

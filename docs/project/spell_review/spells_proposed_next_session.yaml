@@ -22,39 +22,6 @@ Hideous Laughter Higher Tiers:
       description: "As Hysterical Laughter, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
   description: "Laughter that leaves its targets helpless."
 
-Mockery:
-  type: spell
-  tier: [0, 1, 2]
-  name: [Vicious Mockery, Biting Words, Cutting Words]
-  school: enchantment
-  range: Close
-  target: "1"
-  properties: [language_dependent]
-  damage_type: emotional
-  skills: [perform_]
-  save:
-    - attribute: wis
-      fail: flustered
-      success: "0"
-  duration: rank turns
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    description: "Repeat the spell's effects against any valid target within range."
-  variant_overrides:
-    - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
-    - attack_roll: true
-      damage_mod: half
-      prerequisite: Vicious Mockery
-      description: "An attack roll lands the insult and deals emotional damage, and a target failing its save is flustered."
-    - range: Medium
-      target: null
-      area: { shape: square, size: 2, anchor: point }
-      damage_mod: half
-      description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
-  description: "Words that wound."
-
 Lull:
   type: spell
   tier: [0, 1, 2]
