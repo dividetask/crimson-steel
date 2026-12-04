@@ -1335,17 +1335,19 @@ get '/encounter/cast_area_rolls' do
   # bare `Abilities.lookup` only knows base catalog keys, so a variant name
   # (e.g. "Create Illusionary Sound") would miss the `save` and leave every
   # caught creature at zero Save dice.
-  v    = resolve_named_spell(params[:spell].to_s)
+  tier = params[:tier].to_s.strip
+  v    = spell_variant_definition(params[:spell].to_s, (tier.empty? ? nil : tier.to_i))
   base, = spell_base_axis(params[:spell].to_s)
-  raw  = (Abilities.catalog.ability(base) rescue nil) || {}
-  ra   = raw['area']
-  area = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
+  area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
   save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
   attr = save && save['attribute'].to_s
   die     = DiceResolution.config.die_size
   base_tn = DiceResolution.config.base_target_number
   inh_table = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
-  rolls = Array(params[:affected]).filter_map do |cid|
+  # A burst names the creature it is aimed at (`around`): the Opposers are the
+  # other creatures within 5 feet of it on the Map.
+  affected = params[:around] ? combatants_within_five_feet(params[:around].to_i) : Array(params[:affected])
+  rolls = affected.filter_map do |cid|
     c   = encounter_state.combatant(cid.to_i) or next
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}

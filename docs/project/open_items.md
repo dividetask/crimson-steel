@@ -18,9 +18,14 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 
 ## Engine
 
-- **`damage_mod`** (`quarter` / `half`) on spells and the Quarter/Half Mod weapon damage are documented but not read by the engine yet; default spell damage still uses attribute ÷ 4.
-- **Providence** bonuses, **Light Attack / Heavy Attack**, and the conditions hampered, held, frozen, pinned and burning have no engine behavior yet.
-- **"At least half damage"** for a Burst's targeted creature (Combat Save rule, Elemental Ladder) is not enforced; the DM applies it.
+- **Quarter/Half Mod weapon damage** is in the docs' wording only: `equipment_config.yaml` still stores `str / 4`, `str / 2`. (`damage_mod` on spells is read.)
+- **Providence** bonuses have no engine behavior yet.
+- **Hampered, held, frozen, pinned**: their movement limits, action locks and break-free actions are not built. The DM lays and lifts them by hand ([encounter_design.md](../common/encounter/encounter_design.md) → *Conditions on a turn*).
+- **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
+- **Elemental Ladder, after the cast**: the Tier 3 lingering damage, the Tier 4 re-roll and the Tier 5 re-attack are applied by the DM. The cast itself is resolved, bursts included.
+- **A burst with no map**: the creatures within 5 feet are read from the Tokens; without a Token on the aimed-at creature nobody else is caught, and the DM cannot add them by hand.
+- **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
+- **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Spiritual Shield free blocks, Spiritual Weapon free attacks, Portent uses, Bless nudges, and similar banked or triggered effects.

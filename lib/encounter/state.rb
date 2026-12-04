@@ -1065,8 +1065,19 @@ module Encounter
       # Resolve every target before mutating anything. An attack-roll Spell nets
       # the casting check against the target's Defensive Action (Block / Dodge,
       # per Encounter::Attack); every other Spell nets against the target's Save.
+      # A burst does both: the creature it is aimed at defends and takes at
+      # least half damage; each other creature it catches (a target that
+      # carries a `save`) rolls that Save for half.
+      burst = attack_roll && spell[:burst] ? true : false
       resolved = targets.map do |t|
-        attack_roll ? cast_attack_target(t, spell, caster, casting_stat) : cast_save_target(t, caster)
+        if burst && t[:save]
+          cast_save_target(t.merge(effects: cast_attack_effects(t, spell, caster[:successes], casting_stat)), caster)
+        elsif attack_roll
+          hit = cast_attack_target(t, spell, caster, casting_stat)
+          burst ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
+        else
+          cast_save_target(t, caster)
+        end
       end
 
       # Damage reduction before the Severity split, subtracted from each
@@ -2141,17 +2152,43 @@ module Encounter
                  defender_pool: defender_pool, net_dos: net }
       end
 
+      { id: t[:id], outcome: 'hit', effects: cast_attack_effects(t, spell, net, casting_stat),
+        defender_pool: defender_pool, net_dos: net }
+    end
+
+    # What an attack-roll Spell does to a target with that many Successes
+    # behind it: its own damage Effects when it states them, else the default
+    # Spell damage, ahead of its other Effects.
+    def cast_attack_effects(t, spell, successes, casting_stat)
       base_effects = Array(t[:effects])
-      effects = if base_effects.any? { |e| e[:kind].to_s == 'damage' }
-                  base_effects
-                else
-                  dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: net,
-                                                  competency: spell[:cast_competency].to_i,
-                                                  damage_mod: spell[:damage_mod])
-                  [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
-                     threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
-                end
-      { id: t[:id], outcome: 'hit', effects: effects, defender_pool: defender_pool, net_dos: net }
+      return base_effects if base_effects.any? { |e| e[:kind].to_s == 'damage' }
+      dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: successes,
+                                      competency: spell[:cast_competency].to_i,
+                                      damage_mod: spell[:damage_mod])
+      [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
+         threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
+    end
+
+    # The creature a burst is aimed at takes at least half damage whatever its
+    # Combat Save rolls (abilities_design.md → Elemental Ladder): half of what
+    # the Spell deals undefended. A defense that stops the attack outright
+    # leaves that half and nothing else the Spell does on a hit.
+    def at_least_half_damage(result, t, spell, caster, casting_stat)
+      floors = cast_attack_effects(t, spell, caster[:successes].to_i, casting_stat)
+               .select { |e| e[:kind].to_s == 'damage' }.map { |e| Cast.halve_effect(e) }
+      case result[:outcome]
+      when 'hit'
+        left = floors.dup
+        effects = result[:effects].map do |e|
+          next e unless e[:kind].to_s == 'damage' && (floor = left.shift)
+          e.merge(amount: [e[:amount].to_i, floor[:amount].to_i].max)
+        end
+        result.merge(effects: effects)
+      when 'defended', 'missed'
+        result.merge(outcome: 'half_damage', effects: floors)
+      else
+        result
+      end
     end
 
     # Apply one target's resolved Effects, routing each to its owning domain.

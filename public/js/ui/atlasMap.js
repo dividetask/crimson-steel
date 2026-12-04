@@ -77,6 +77,8 @@ class AtlasCanvas {
     // The cast panel arms spell-area placement; we drop a local preview and
     // report the caught creatures back (nothing is persisted until commit).
     document.addEventListener('cast:arm-area', (e) => this.armArea(e.detail || {}));
+    // A cast that lets go of its targets takes its footprint off the Map.
+    document.addEventListener('cast:targets-cleared', () => this.clearArea());
     // A viewport resize changes the cover fit — re-clamp zoom and pan so the
     // Map keeps filling the viewport with no off-Map space showing.
     window.addEventListener('resize', () => {
@@ -1069,6 +1071,14 @@ class AtlasCanvas {
     this.tool = 'select';
     this.viewport.classList.add('atlas-placing');
     this.showPlaceHint('Click the map to place the spell effect — Esc to cancel');
+  }
+
+  clearArea() {
+    this.placingArea = null;
+    this._placedArea = null;
+    if (this._areaPreview) { this._areaPreview.remove(); this._areaPreview = null; }
+    this.viewport.classList.remove('atlas-placing');
+    this.hidePlaceHint();
   }
 
   placeArea(e) {

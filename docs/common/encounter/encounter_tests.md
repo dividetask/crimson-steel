@@ -179,6 +179,54 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 **Tier 0 contributes nothing.** Tier-0 attacker vs Tier-0 defender yields `[]` from both `attacker_tier_bonuses` and `defender_tier_bonuses` (the Inherent Bonus at Tier 0 is 0).
 
+## Resolve Cast payload
+
+`resolve_cast_payload` consumes what the Cast and Item panes send to `/encounter/resolve_cast` (`../ui/turn_action_stub.md` → *Cast*).
+
+### A cast uses its own Tier's Variant
+
+A Tier 5 caster knows Fire Dart, Fireball, Judgment, Grease, Silent Entry and Fear.
+
+**The builder aims each Spell by its own Variant.** Fire Dart (Tier 0) offers the other Combatants as targets and, for each, `No defense` and `Dodge`. Fireball (Tier 3) offers only *Place on the map*, with a circle of 4 squares whose creatures roll a Save. Judgment (Tier 5, `target: all`) lets any number of creatures be picked, each rolling a Dexterity save. Fear at Tier 0 is aimed at one creature. Grease, whose two aspects share its name, is still placed on the map. Silent Entry, whose Area is anchored on its caster, is cast on the caster without asking.
+
+**The Saves an Area rolls are its own Tier's.** The rolls for the creatures Fireball catches are Dexterity saves — also when the Spell is named by its series and Tier (`Fire`, Tier 3), as an Item names it.
+
+**Resolution uses the same Variant.** Fireball, casting attribute 18, 3 Successes, no Competency: a creature that fails its Save takes `9 + 3 + 3 = 15`; one that saves takes `floor(15 / 2) = 7`. Neither has a defense to subtract. Committed with a placement at (10, 10), it leaves a circle of 4 squares on the Map at that point.
+
+### A burst
+
+Fire Burst (Tier 2, `damage_mod: half`), casting attribute 10, no Competency: undefended it deals `5 + 2 + Successes`.
+
+| Caster's Successes | The creature it is aimed at | Outcome | Damage |
+|---|---|---|---|
+| 4 | does not defend | `hit` | 11 |
+| 4 | Dodges with 1 Success | `hit` | 10 |
+| 4 | Dodges with 6 Successes | `half_damage` | `floor(11 / 2) = 5` |
+| 12 | Dodges with 11 Successes | `hit` | 9 — the net 1 gives 8; half of the undefended 19 is 9 |
+| 0 | does not defend | `half_damage` | `floor(7 / 2) = 3` |
+
+**The others save for half.** With 4 Successes, a creature beside the target that rolls 1 Success on its Dexterity save takes 11 (`failed_save`); one that rolls 4 takes 5 (`saved_halved`).
+
+**Only the Combat Save costs Combat Pool.** The aimed-at creature Dodging with 3 dice spends 3; a creature rolling the Save spends nothing.
+
+**An attack-roll Spell that is no burst is unchanged.** The same cast without `burst`, Dodged with 6 Successes, is `defended` and applies nothing.
+
+**Who is caught.** Tokens: the Ogre at (5, 5), the Goblin at (6, 5), the Wolf at (4, 4), the Archer at (7, 5), the caster at (12, 12). A burst aimed at the Ogre catches the Goblin and the Wolf (on its diagonal) and nobody else. With the Goblin Dead it catches the Wolf alone. With the Ogre's Token off the Map it catches nobody.
+
+**One cast resolves both.** Casting attribute 18, 3 Successes (14 undefended): the Ogre Dodging with 5 Successes takes 7 (`half_damage`), the Goblin failing its Save takes 14, the Wolf saving takes 7. Committed, the burst leaves no Zone on the Map.
+
+## Light and Heavy
+
+The names the builders give a dice choice (`encounter_design.md` → *Light and Heavy*). Every Skill's Dice Cap is 7.
+
+**A weapon's dice** read `Light 4`, `5`, `6`, `Heavy 7`.
+
+**An attack-roll Spell's dice** (Fire Bolt) are named the same way; a Spell that makes no attack roll (Giggles) shows plain counts.
+
+**A Block's dice** read `2`, `3`, `Light 4`, `5`, `6`, `Heavy 7`, against a weapon and against an attack-roll Spell alike. A Dodge shows plain counts.
+
+**No names without a choice.** A dice choice from 4 to 4 names nothing; one from 2 to 6 names 4 `Light` and 6 `Heavy`.
+
 ## Get / Spend / Reset Combat Pool
 
 **Get Combat Pool runs the buy formula.** Combatant has Tier 0, `martial_proficiency_ranks = 4`, attribute = 12. Budget = `floor((4 + floor(12/2)) / 1) = 10`. The tiered Buy cost function (per *Combat Pool computation*: `Step·T(T-1)/2 + R·T` with `T = floor(P/Step)`, `R = P mod Step`) gives `cost(11) = 4·1 + 3·2 = 10 ≤ 10 < cost(12) = 4·3 = 12`. So P = 11 is the largest fit. Result: 11.

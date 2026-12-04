@@ -8,13 +8,13 @@ For threads that implement what the spell rework changed in the docs and catalog
 
 | Field / term | Meaning | Status |
 |---|---|---|
-| `damage_mod: quarter \| half` on a spell | Adds Quarter Mod (attr ÷ 4) or Half Mod (attr ÷ 2) of the casting attribute to rolled damage. Absent = Quarter Mod. | Not read by the engine; `Encounter::Cast.default_spell_damage` still hardcodes ÷ 4. |
-| Elemental Ladder (`abilities_design.md`) | Tiers 0–5 fix shape, range, `damage_mod` and what happens after the cast (tier 3 lingers with no roll; tier 4 re-rolls each turn, save only on the first; tier 5 re-attacks every enemy each round). | Catalog has it; the cast flow needs the after-cast behavior. |
+| `damage_mod: quarter \| half` on a spell | Adds Quarter Mod (attr ÷ 4) or Half Mod (attr ÷ 2) of the casting attribute to rolled damage. Absent = Quarter Mod. | Done: `Encounter::Cast.default_spell_damage` reads it. |
+| Elemental Ladder (`abilities_design.md`) | Tiers 0–5 fix shape, range, `damage_mod` and what happens after the cast (tier 3 lingers with no roll; tier 4 re-rolls each turn, save only on the first; tier 5 re-attacks every enemy each round). | The cast is resolved by its own Tier (shape, save, burst). The after-cast behavior is still the DM's. |
 | Weapon damage in Quarter/Half Mod | Weapons are described as Quarter Mod / Half Mod ± flat; `equipment_config.yaml` still stores `str / 4`, `str / 2`. | Docs only. |
 | **Providence** bonus type | Minor nudges one die; major nudges every die. Used by Bless, Hex options and others. | Not read by the engine. |
-| **Light Attack / Heavy Attack** | Dice count at the skill's minimum (never below 4) / maximum. | Glossary only. |
+| **Light Attack / Heavy Attack** | Dice count at the skill's minimum (never below 4) / maximum. | Named on the web builders' dice (attacks, attack-roll spells, blocks); not on the phone. |
 | **Ace / Critical** | Rename done in docs and `public/js`; `Critical` = 3+ Aces and DoS 4+. | Check any remaining "Windfall" or "Critical Success" in code and specs. |
-| Conditions **hampered, held, frozen, pinned, burning** | Defined in `conditions_effect_names.yaml`. Held and Pinned are escaped with an Athletics check as a Main Action; breaking free from Pinned leaves Held, from Frozen leaves Hampered. | Mechanics (movement, action lock, break-free action) not implemented. |
+| Conditions **hampered, held, frozen, pinned, burning** | Defined in `conditions_effect_names.yaml`. Held and Pinned are escaped with an Athletics check as a Main Action; breaking free from Pinned leaves Held, from Frozen leaves Hampered. | Burning deals its damage each turn. Movement, action lock and the break-free actions are not implemented. |
 | `domains:` on each spell | Domain spell lists moved out of `deities.yaml`; code reads them from `spells.yaml`. | Done. |
 | Random casting times (`3d10 minutes`, `1d10 turns`) | DM rolls; the engine treats the maximum as the length when it needs a fixed one. | Engine support unverified; no DM roll UI found. |
 | Casting skills `appraisal`, `perception` | Added to `abilities_config.yaml`. | Done in config; sheet and UI need to list them. |
@@ -26,11 +26,11 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 
 ## 3. Engine and UI work not yet done
 
-1. **Save resolution for area spells** — blocked on open decision 1 below.
-2. **Read `damage_mod`** in default spell damage; keep the Tier 0 = 0.5 rule.
+1. **Save resolution for area spells** — done (decision 1 below; `encounter_design.md` → *A burst*, *A cast uses its own Tier's Variant*).
+2. **Read `damage_mod`** in default spell damage; keep the Tier 0 = 0.5 rule. — done.
 3. **After-cast behavior** for the Elemental Ladder (linger, re-roll without concentration, re-attack every enemy).
-4. **Providence** nudges and **Light/Heavy Attack** in the roll builder.
-5. **Condition mechanics** for hampered, held, frozen, pinned, burning (and the break-free actions).
+4. **Providence** nudges in the roll builder. (**Light/Heavy** are named on the dice — done.)
+5. **Condition mechanics** for hampered, held, frozen, pinned (and the break-free actions). Burning, distracted and stunned are done (`encounter_design.md` → *Conditions on a turn*).
 6. **Player-applied free actions** — Spiritual Shield free blocks, Spiritual Weapon free attacks, Portent uses, Bless nudges, Grace-type banked effects ([open_items.md](open_items.md)).
 7. **Random casting time** — DM roll UI.
 8. **Spell damage to armor** — spells damage armor for a quarter or half of the damage dealt (never reduce armor's damage reduction).

@@ -195,9 +195,9 @@ helpers do
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
               # What the player must point it at: a creature (target picker),
               # themselves, an object, or an area the DM places on the map.
-              target: (if sp[:area] then 'area'
+              target: (if sp[:self_only] then 'self'
+                       elsif sp[:area] && !sp[:burst] then 'area'
                        elsif sp[:object_target] then 'object'
-                       elsif sp[:self_only] then 'self'
                        else 'creature'
                        end) }
       # Magic toxicity it adds to the user: a potion (or oil) item.

@@ -40,6 +40,8 @@ RSpec.describe 'Conditions in the Attack and Cast builders', type: :request do
   before do
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
     allow(Creatures).to receive(:lookup) { |cid| creature(cid) }
+    # Whatever inventories are stored: everyone here carries a shield.
+    allow_any_instance_of(Sinatra::Application).to receive(:equipped_shield?).and_return(true)
     allow_any_instance_of(Sinatra::Application).to receive(:equipped_weapons)
       .and_return([{ item_type: 'slam', display_name: 'Slam', ranged: false, speed: 0,
                      damage_types: ['bludgeoning'], threshold: 0, bleed: 0, base_damage: 2 }])

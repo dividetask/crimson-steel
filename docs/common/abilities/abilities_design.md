@@ -351,7 +351,9 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 - **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within 5 feet of the target, diagonals included, makes a Dexterity save for half.
 - **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
 
-*Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`. The engine reads `damage_mod`; "at least half damage" and the after-cast rows are applied by the DM.*
+**In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*); the *After the cast* column is applied by the DM.
+
+*Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`.*
 
 ## Operations
 
@@ -367,6 +369,8 @@ Resolving a Variant at `axis_index` follows a fixed order:
 4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description` (and Activation `description` in reservoir mode), and any future display-string field.
 
 Variant Overrides may not change `tier`, `aspects`, `prefix`, `suffix`, `name`, or `variant_overrides` itself — those are structural or have their own parallel-list mechanisms.
+
+**A cast is its own Variant.** Whoever acts on a cast — asking for its targets, rolling its Save, placing its Area, routing its Effects — resolves the Variant of the Tier the Spell is cast at, never the first Variant of its series: Fireball is placed as its own radius against a Dexterity save, where Fire Dart is aimed at one creature that defends. A Variant's own name (Fireball) and a series key with a Tier (`Fire` at Tier 3, as an Item carries it) name the same Variant. Aspects that share one name (Grease: on an object, or as an area) cannot be told apart by name; such a cast keeps the Area that any of its aspects declares.
 
 ### Effect Hash resolution
 

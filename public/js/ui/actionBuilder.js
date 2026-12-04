@@ -278,15 +278,20 @@ export class ActionBuilder {
     // A Spell option carries whether casting it rolls a check. A no-roll Spell
     // (a buff, or a reservoir-channel like Shield of Faith) skips the Luck steps
     // — its dice are charged/poured, not rolled.
-    if (opt.cast) cb.noRoll = !opt.cast.roll;
+    if (opt.cast) { cb.noRoll = !opt.cast.roll; cb.burst = !!opt.cast.burst; }
     // The resolved Spell name behind the chosen option (equals the value for a
     // known Spell; the underlying Spell for an Item whose option is keyed by the
     // Stack). Used by the area-placement Save fetch so it resolves the Spell.
-    if (opt.spell_name != null) cb.spellName = opt.spell_name;
+    if (opt.spell_name != null) { cb.spellName = opt.spell_name; cb.spellTier = opt.spell_tier; }
     // An area Spell's "Place on the map" option arms the Atlas; the actual
     // footprint (and the creatures it catches) come back via cast:area-placed.
     if (opt.place) {
       document.dispatchEvent(new CustomEvent('cast:arm-area', { detail: opt.place }));
+    }
+    // A burst is aimed at one creature and catches the ones around it: the
+    // host fetches their Save Rolls (burstTargeted).
+    if (key === 'target' && cb.burst) {
+      root.dispatchEvent(new CustomEvent('cast:burst-target', { bubbles: true, detail: { target: opt.value } }));
     }
     ActionBuilder._setState(root, key, 'complete');
     // A row appears only for a choice the DM actively made and that the step
@@ -409,6 +414,14 @@ export class ActionBuilder {
       ActionBuilder._setState(root, sk, 'pending');
       if (i > ti && !cb.steps[i].options) { const b = ActionBuilder._body(root, sk); if (b) b.innerHTML = ''; }
     }
+    // Re-opening the Target (or a step before it) of a cast lets go of the
+    // creatures an area, a burst or a multi-target selection had caught, and
+    // of the footprint waiting on the map.
+    const targetAt = ActionBuilder._index(root, 'target');
+    if (targetAt >= ti && ActionBuilder._index(root, 'spell') >= 0) {
+      if (cb.spread) { cb.spread = false; ActionBuilder._dropSaveRolls(root); }
+      root.dispatchEvent(new CustomEvent('cast:targets-cleared', { bubbles: true }));
+    }
     ActionBuilder._recomputeLuck(root);
     ActionBuilder._setState(root, '__dice', 'pending');
     const results = root.querySelector('.rolls-results'); if (results) results.hidden = true;
@@ -467,22 +480,57 @@ export class ActionBuilder {
     const params = new URLSearchParams();
     params.set('caster_id', casterId);
     params.set('spell', cb.spellName || (cb.choices.spell ? cb.choices.spell.value : ''));
+    if (cb.spellTier != null) params.set('tier', cb.spellTier);
     hits.forEach((h) => params.append('affected[]', h.combatant_id));
     fetch('/encounter/cast_area_rolls?' + params.toString(), { headers: { Accept: 'text/html' } })
       .then((r) => r.text())
       .then((html) => {
         const table = root.querySelector('.roll-table');
         if (!table) return;
-        // Drop the placeholder Target Roll and any prior Save Rolls, then add
-        // the fresh per-creature Save Rolls.
-        table.querySelectorAll('tbody.roll-group').forEach((g) => {
-          const id = g.dataset.rollId || '';
-          if (id === 'target' || id.indexOf('save-') === 0) g.remove();
-        });
+        // Set the placeholder Target Roll aside and drop any prior Save
+        // Rolls, then add the fresh per-creature Save Rolls.
+        ActionBuilder._setExcluded(root, 'target', true);
+        ActionBuilder._dropSaveRolls(root);
         table.insertAdjacentHTML('beforeend', html);
         ActionBuilder._previewTns(root);
       })
       .catch(() => {});
+  }
+
+  // A burst's target was picked: the creatures within 5 feet of it on the map
+  // each get a Save Roll beside the target's own defense — a Spread Check, as
+  // every one of them nets against the cast by itself.
+  static burstTargeted(root, casterId, targetId) {
+    const cb = root._cb;
+    if (!cb) return;
+    cb.spread = true;
+    const params = new URLSearchParams();
+    params.set('caster_id', casterId);
+    params.set('spell', cb.spellName || (cb.choices.spell ? cb.choices.spell.value : ''));
+    if (cb.spellTier != null) params.set('tier', cb.spellTier);
+    params.set('around', targetId);
+    fetch('/encounter/cast_area_rolls?' + params.toString(), { headers: { Accept: 'text/html' } })
+      .then((r) => r.text())
+      .then((html) => {
+        const table = root.querySelector('.roll-table');
+        // The target changed while this was on its way.
+        if (!table || !cb.choices.target || String(cb.choices.target.value) !== String(targetId)) return;
+        ActionBuilder._dropSaveRolls(root);
+        table.insertAdjacentHTML('beforeend', html);
+        const names = Array.from(table.querySelectorAll('tbody.roll-group'))
+          .filter((g) => (g.dataset.rollId || '').indexOf('save-') === 0)
+          .map((g) => { const n = g.querySelector('.creature-name'); return n ? nameOnly(n) : ''; })
+          .filter(Boolean);
+        if (names.length) ActionBuilder._setSummaryText(root, 'target', stripTags(cb.choices.target.label) + ' — also ' + names.join(', '));
+        ActionBuilder._previewTns(root);
+      })
+      .catch(() => {});
+  }
+
+  static _dropSaveRolls(root) {
+    root.querySelectorAll('.roll-table tbody.roll-group').forEach((g) => {
+      if ((g.dataset.rollId || '').indexOf('save-') === 0) g.remove();
+    });
   }
 
   static _setSummaryText(root, key, text) {
@@ -662,10 +710,11 @@ export class ActionBuilder {
       supporting: rolls.filter((r) => r.side !== 'opposing').map((r) => r.successes),
       opposing: rolls.filter((r) => r.side === 'opposing').map((r) => r.successes),
     });
-    // A no-roll action (a buff / reservoir pour) rolls nothing, so there is no
-    // Net Degree of Success to report — leave the line empty rather than "0".
+    // A no-roll action (a buff / reservoir pour) rolls nothing, and a Spread
+    // Check nets against each creature by itself: neither has one Net Degree
+    // of Success to report — leave the line empty.
     const netEl = root.querySelector('.cb-net');
-    if (netEl) netEl.textContent = cb.noRoll ? '' : ('Net Degree of Success ' + net + '.');
+    if (netEl) netEl.textContent = (cb.noRoll || cb.spread) ? '' : ('Net Degree of Success ' + net + '.');
     // `auto`: the builder surfaced the result itself (a no-roll action reaching
     // the end) vs the DM clicking the title "Confirm" — the host uses it to
     // tell a details preview apart from the commit.

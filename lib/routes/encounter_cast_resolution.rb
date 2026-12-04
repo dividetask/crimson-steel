@@ -15,8 +15,21 @@ helpers do
     {}
   end
 
+  # encounter_glossary.md → Light / Heavy Attack and Block: the names of a dice
+  # choice's two ends — the fewest dice it may roll, never fewer than the Main
+  # Action Minimum, and its Dice Cap. { count => name }; none when they meet.
+  def light_heavy_names(min, cap)
+    light = [min.to_i, Encounter::Config.main_action_minimum].max
+    cap.to_i > light ? { light => 'Light', cap.to_i => 'Heavy' } : {}
+  end
+
+  # "Light 4" / "Heavy 7" for a named dice count, else the bare count.
+  def dice_count_label(count, names)
+    names && names[count] ? "#{names[count]} #{count}" : count.to_s
+  end
+
   def dice_count_group(prefix:, group:, min:, max:, aff:, patch:, summary:,
-                       header_label:, info: nil, key: nil, lead_label: nil, header_min: false)
+                       header_label:, info: nil, key: nil, lead_label: nil, header_min: false, names: nil)
     aff_max = (min..max).select { |n| aff.call(n) }.max
     opt = lambda do |dice, label, disabled|
       o = { value: "#{prefix}|#{dice}", group: group, label: label,
@@ -26,7 +39,7 @@ helpers do
     end
     body = []
     body << opt.call(aff_max || max, lead_label, aff_max.nil?) if lead_label
-    (min..max).each { |n| body << opt.call(n, n.to_s, !aff.call(n)) }
+    (min..max).each { |n| body << opt.call(n, dice_count_label(n, names), !aff.call(n)) }
     # Optional trailing note (e.g. an Attack's weapon bonuses). Omitted when empty.
     body << { kind: 'info', group: group, value: "#{group}|info", label: info } if info && !info.to_s.empty?
     hdice = header_min ? min : (aff_max || max)
@@ -115,7 +128,8 @@ helpers do
     spell = (payload['spell'] ||= {})
     spell['polarity'] = r['polarity'] unless r['polarity'].nil?
 
-    variant = resolve_named_spell(spell['name'])
+    # The cast Tier's own Variant (an Item names the series and carries the Tier).
+    variant = spell_variant_definition(spell['name'], spell['tier'])
     spell['cast_skill'] ||= (Array(variant && variant['skills']).first || Encounter::Cast::DEFAULT_CAST_SKILL)
 
     effects = cast_effects_from_consumption(r['effects'])
@@ -131,8 +145,7 @@ helpers do
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
-    raw_area  = raw_entry['area']
-    area_hash = raw_area.is_a?(Array) ? raw_area.find { |x| x.is_a?(Hash) } : raw_area
+    area_hash = cast_area_of(variant, raw_entry)
     if area_hash.is_a?(Hash) && (oe = Array(area_hash['on_enter']).first)
       effects += condition_effects(oe['fail'], nil)
     end
@@ -149,6 +162,9 @@ helpers do
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
+      # abilities_design.md → Elemental Ladder: an attack roll with an Area
+      # around its target is a burst.
+      spell['burst'] = true if area_hash.is_a?(Hash) && area_hash['anchor'].to_s == 'target'
       spell['damage_type'] ||= Array(variant['damage_type']).compact.first
       spell['casting_attribute'] ||= (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s
     elsif variant && !reservoir_channel && Array(variant['damage_type']).compact.any? && effects.none? { |e| e['kind'] == 'damage' }
@@ -182,10 +198,45 @@ helpers do
     end
   end
 
+  # The Area a cast uses: the cast Tier's own (a Variant Override). A Spell
+  # whose aspects share one name (Slick: on an object, or as an area) is cast
+  # under that name, so its area form is the one placed on the Map.
+  def cast_area_of(variant, raw_entry)
+    raw    = raw_entry || {}
+    ra     = raw['area']
+    listed = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
+    return listed if variant.nil? || variant.empty?
+    variant['area'] || (raw['aspects'] ? listed : nil)
+  end
+
+  # The other living Combatants within 5 feet of this one on the active Map:
+  # the squares around its own, diagonals included (abilities_design.md →
+  # Elemental Ladder, burst). None when it has no Token there.
+  def combatants_within_five_feet(combatant_id)
+    target = encounter_state.combatant(combatant_id) or return []
+    map_id = Atlas.state.active_map_id or return []
+    tokens = Atlas.state.list_tokens(map_id: map_id)
+    mine   = tokens.find { |t| t[:creature_id].to_s == target[:creature_id].to_s } or return []
+    # Squares between two spans; none when they touch or overlap.
+    gap  = ->(a, asz, b, bsz) { [b - (a + asz), a - (b + bsz)].max }
+    near = tokens.select do |t|
+      t[:id] != mine[:id] &&
+        gap.call(mine[:x], mine[:size], t[:x], t[:size]) <= 0 &&
+        gap.call(mine[:y], mine[:size], t[:y], t[:size]) <= 0
+    end
+    ids = near.map { |t| t[:creature_id].to_s }
+    encounter_state.combatants
+                   .select { |c| c[:id] != target[:id] && ids.include?(c[:creature_id].to_s) }
+                   .reject { |c| encounter_state.creature_dead?(c[:id]) }
+                   .map { |c| c[:id] }
+  end
+
   def place_spell_area_zone!(payload)
     spell = payload['spell'] || {}
     area  = spell['area']
     return nil unless area.is_a?(Hash)
+    # An instant Spell (a burst) is over when it resolves: nothing stays on the Map.
+    return nil if spell['duration'].to_s.strip == 'instant'
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}

@@ -340,7 +340,8 @@ helpers do
                            lead_label: if free.positive? then "#{disp} — free attack"
                                        else "#{disp} (speed #{base}#{" + #{draw} to draw" if draw.positive?})"
                                        end,
-                           header_label: disp + free_note, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)))
+                           header_label: disp + free_note, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)),
+                           names: light_heavy_names(min_dice, cap))
       action_opts.concat(g[:body])
       action_quick << g[:header]
     end
@@ -429,7 +430,8 @@ helpers do
           name_label = "#{b[:name]} (speed #{dspd})"
           aff_max = (2..cap).select { |n| dspd + n <= t[:pool] }.max
           opts << mk.call(aff_max || cap, name_label, aff_max.nil?)
-          (2..cap).each { |n| opts << mk.call(n, n.to_s, dspd + n > t[:pool]) }
+          names = b[:key] == 'block' ? light_heavy_names(2, cap) : nil
+          (2..cap).each { |n| opts << mk.call(n, dice_count_label(n, names), dspd + n > t[:pool]) }
           hmin = Encounter::Config.reaction_action_minimum
           headers << { value: "#{b[:key]}|#{hmin}", label: b[:name],
                        disabled: (hmin > cap || dspd + hmin > t[:pool]) }
@@ -481,7 +483,8 @@ helpers do
                            aff: ->(_n) { true }, patch: shield_patch, header_label: sh[:spell_name] + free_note,
                            summary: ->(n) { "#{sh[:spell_name]} (#{sh[:caster_name]}) — #{n} dice#{free_note}" },
                            lead_label: "#{sh[:spell_name]} (#{sh[:caster_name]})#{free.positive? ? ' — free block' : ''}",
-                           info: "#{sh[:spell_name]}#{bonus_note} by #{sh[:caster_name]} — up to #{cap} #{dice_word} dice")
+                           info: "#{sh[:spell_name]}#{bonus_note} by #{sh[:caster_name]} — up to #{cap} #{dice_word} dice",
+                           names: light_heavy_names(2, dcap))
       ally_defense_map["#{target_id}"] =
         [{ value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
            patch: { set_excluded: [{ id: 'shield', excluded: true }] } }] + g[:body]

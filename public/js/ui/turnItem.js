@@ -33,6 +33,7 @@ export class TurnItem {
     // An area Item (a Scroll of an area spell) places its footprint on the map
     // exactly like casting it — the caught creatures become the Save Opposers.
     document.addEventListener('cast:area-placed', (e) => TurnItem._areaPlaced(container, e.detail || {}));
+    TurnCast.bindBurst(container);
 
     TurnItem._load(container);
   }
@@ -88,48 +89,19 @@ export class TurnItem {
     const skill = String(choices.dice || '').split('|')[1] || null;
     const caster = rolls.find((r) => r.id === 'caster') || {};
 
-    // Area Item: the placed footprint determines the affected creatures (the
-    // Spread Opposers). Each caught creature's Save nets against the cast
-    // independently; send the placement point + each creature's Save successes.
-    if (container._placement) {
-      const p = container._placement;
-      const targets = rolls
-        .filter((r) => String(r.id).indexOf('save-') === 0)
-        .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes } }));
-      return {
-        commit: commit,
-        spell_name: spellName,
-        spell: { name: spellName, tier: item ? item.tier : null, cast_skill: skill },
-        item: TurnItem._itemRef(item),
-        luck: ActionBuilder.luckSpends(choices),
-        caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes },
-        placement: { x: p.x, y: p.y },
-        targets: targets
-      };
-    }
-
-    const tgtRoll = rolls.find((r) => r.id === 'target');
-    const defType = String(choices.defense == null ? '' : choices.defense).split('|')[0];
-
-    const target = { id: choices.target };
-    if (defType.indexOf('save') === 0) {
-      target.save = { successes: tgtRoll ? tgtRoll.successes : 0 };
-    } else if (defType === 'dodge' || defType === 'block') {
-      target.defense = { choice: defType, successes: tgtRoll ? tgtRoll.successes : 0,
-                         dice: tgtRoll ? tgtRoll.dice_count : 0, speed: tgtRoll ? (tgtRoll.speed || 0) : 0 };
-    } else if (defType === 'none') {
-      target.defense = { choice: 'none' };
-    }
-
-    return {
+    const out = {
       commit: commit,
       spell_name: spellName,
       spell: { name: spellName, tier: item ? item.tier : null, cast_skill: skill },
       item: TurnItem._itemRef(item),
       luck: ActionBuilder.luckSpends(choices),
       caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes },
-      targets: choices.target != null ? [target] : []
+      // An area Item's caught creatures, a single target, or a burst's target
+      // and the creatures around it — as for a cast.
+      targets: TurnCast.targetsFor(container, choices, rolls)
     };
+    if (container._placement) out.placement = { x: container._placement.x, y: container._placement.y };
+    return out;
   }
 
   static _preview(container, detail) {

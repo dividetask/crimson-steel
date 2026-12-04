@@ -36,7 +36,7 @@ helpers do
     (CreatureSheet.spells(acc) rescue []).flat_map do |g|
       cost = mana_cost_for_tier(g[:tier])
       Array(g[:names]).map do |name|
-        v     = (Abilities.lookup(name) rescue nil) || {}
+        v     = spell_variant_definition(name, g[:tier])
         skill = cast_skill_for(acc, v, name)
         castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost)
       end
@@ -66,13 +66,16 @@ helpers do
   # leaving only the default `evocation` for a granted Item like the Ring of
   # Shooting Stars.
   # With `tier`, a Tier-axis Spell resolves to that Tier's version (a Potion of
-  # Blindspot is Tier 2, not the series' Tier 0).
+  # Blindspot is Tier 2, not the series' Tier 0). A Variant's own name
+  # (Fireball) carries its place on the axis: it resolves to that Variant, not
+  # the series' first (abilities_design.md → Variant resolution).
   def spell_variant_definition(name, tier = nil)
-    axis = tier.nil? ? nil : Array((Abilities.catalog.ability(name) rescue nil)&.dig('tier')).index(tier.to_i)
-    v = axis ? (Abilities.lookup(name, axis_index: axis) rescue nil) : (Abilities.lookup(name) rescue nil)
-    return v if v && !v.empty?
-    base, = spell_base_axis(name)
-    (base && (Abilities.lookup(base) rescue nil)) || {}
+    unless tier.nil?
+      axis = Array((Abilities.catalog.ability(name) rescue nil)&.dig('tier')).index(tier.to_i)
+      v = axis && (Abilities.lookup(name, axis_index: axis) rescue nil)
+      return v if v && !v.empty?
+    end
+    resolve_named_spell(name)
   end
 
   def item_display_with_variant(stack, cat, _spell, _tier)
@@ -105,12 +108,12 @@ helpers do
   def castable_descriptor(acc, name, tier, pool, mana_left, skill: nil, mana_cost:,
                           key: nil, display: nil, item: nil, self_only: false,
                           skill_options: nil, quantity: nil)
-    v   = (Abilities.lookup(name) rescue nil) || {}
+    # The cast Tier's own Variant: its target, Save, attack roll and Area are
+    # the ones the builder asks about (Fireball is not Fire Dart).
+    v   = spell_variant_definition(name, tier)
     bname = (spell_base_axis(name).first rescue nil) if name
-    v = ((Abilities.lookup(bname) rescue nil) || {}) if v.empty? && bname
     raw  = (Abilities.catalog.ability(name) rescue nil) || (bname && Abilities.catalog.ability(bname) rescue nil) || {}
-    ra   = raw['area']
-    area = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
+    area = cast_area_of(v, raw)
     act  = (Abilities.resolve_activation(v) rescue nil)
     channel_mode = v.dig('channel', 'mode').to_s
     fills_reservoir = %w[reservoir auto].include?(channel_mode) &&
@@ -146,29 +149,39 @@ helpers do
     multi_max   = if Array(v['save']).first || v['attack_roll']
                     multi_target_max(v['target'], target_rank)
                   end
+    area = nil unless area.is_a?(Hash)
+    anchor = area && area['anchor'].to_s
     { name: name, key: (key || name), display: (display || name),
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
       attack_roll: (fills_reservoir ? false : !!v['attack_roll']), save: (fills_reservoir ? nil : Array(v['save']).first),
-      area: (area.is_a?(Hash) ? area : nil),
+      area: area,
+      # A burst (abilities_design.md → Elemental Ladder): an attack roll at one
+      # creature that also catches the creatures around it.
+      burst: !fills_reservoir && !!v['attack_roll'] && anchor == 'target',
       multi_max: multi_max,
       requires_roll: requires_roll,
       reservoir: fills_reservoir,
       action_min: action_min,
       long_cast: !!(act && act[:kind].to_s == 'real_time' && act[:minutes].to_i >= 1),
       affordable: mana_left.nil? || mana_cost <= mana_left,
-      item: item, self_only: self_only || v['target'].to_s == 'self',
+      # An Area anchored on its caster is cast on the caster: its Zone follows them.
+      item: item, self_only: self_only || v['target'].to_s == 'self' || anchor == 'caster',
       # An object-targeted Spell (Silent Portal targets a door/window, not a
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
       object_target: v['target'].to_s == 'object', quantity: quantity }
   end
 
+  # `target: all` — every creature in range: the DM toggles the ones that are.
+  MULTI_TARGET_ALL = 99
+
   def multi_target_max(target, rank)
     return nil if target.nil?
     s = target.to_s
     return nil if %w[self object 1].include?(s)
+    return MULTI_TARGET_ALL if s == 'all'
     n = (Abilities.resolver.resolve_target({ 'target' => target }, rank: rank) rescue nil)
     n = n.to_i if n.is_a?(Numeric)
     (n.is_a?(Integer) && n > 1) ? n : nil
@@ -333,8 +346,8 @@ helpers do
         spell_opts << { value: sp[:key], key: sp[:key], group: grp,
                         label: button, summary: sp[:display],
                         disabled: !sp[:affordable],
-                        spell_name: sp[:name],
-                        cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir] },
+                        spell_name: sp[:name], spell_tier: sp[:tier],
+                        cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
                         patch: patch }
       end
     end
@@ -383,7 +396,8 @@ helpers do
                                aff: ->(n) { n <= pool }, patch: set,
                                summary: ->(n) { "#{so[:label]} — #{n} dice" },
                                lead_label: skill_lead_label.call(so),
-                               header_label: skill_lead_label.call(so))
+                               header_label: skill_lead_label.call(so),
+                               names: (sp[:attack_roll] ? light_heavy_names(min, cap) : nil))
           body.concat(g[:body])
           # Only the primary (highest-prowess) skill goes on the top bar.
           header << g[:header] if idx.zero?
@@ -408,7 +422,9 @@ helpers do
     target_map = {}
     spells.each do |sp|
       target_map[sp[:key]] =
-        if sp[:area]
+        if sp[:self_only]
+          self_target_opts
+        elsif sp[:area] && !sp[:burst]
           [{ value: 'place', key: 'place', group: 'place', label: 'Place on the map',
              summary: 'Place the spell effect on the Atlas',
              place: { shape: sp[:area]['shape'], size: sp[:area]['size'], save: !!sp[:save] } }]
@@ -418,8 +434,6 @@ helpers do
           [{ value: 'object', key: 'object', group: 'object', label: 'Object',
              summary: 'Object', auto: true,
              patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
-        elsif sp[:self_only]
-          self_target_opts
         else
           combatant_target_opts
         end
@@ -462,7 +476,7 @@ helpers do
         defense_map["#{t[:id]}|#{sp[:key]}"] = opts
       end
     end
-    spells.select { |sp| sp[:area] }.each do |sp|
+    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] }.each do |sp|
       defense_map["place|#{sp[:key]}"] = [
         { value: 'area', key: 'area', group: 'area', label: 'Resolve in the area',
           summary: 'Apply to the creatures in the footprint',
@@ -509,7 +523,8 @@ helpers do
     out = []
     aff_max = (2..cap).select { |n| speed + n <= pool }.max
     out << mk.call(aff_max || cap, "#{name} (speed #{speed})", aff_max.nil?)
-    (2..cap).each { |n| out << mk.call(n, n.to_s, speed + n > pool) }
+    names = key == 'block' ? light_heavy_names(2, cap) : nil
+    (2..cap).each { |n| out << mk.call(n, dice_count_label(n, names), speed + n > pool) }
     out << { kind: 'info', group: key, value: "#{key}|info",
              label: (dcmp.empty? ? 'no bonuses' : dcmp.map { |type, amt| "#{amt >= 0 ? '+' : ''}#{amt} #{type}" }.join(' ')) }
     out

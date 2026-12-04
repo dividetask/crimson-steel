@@ -287,6 +287,8 @@ A Spread Check **prepares exactly like any other** (the standard bidirectional c
 - **Preparation is bidirectional**, so the caster and every Opposer exchange bonuses: the caster's casting bonuses (Competency, the caster's own Tier Inherent, the Spell's Tier as a Guidance Bonus, …) invert onto **each** caught creature's Save, and every Opposer's bonuses invert back onto the caster. TN computation then derives each Roll's Ascendancy from its Inherent imbalance: every caught creature measures against the caster's Inherent, while the caster — having received every Opposer's Inherent — measures against the strongest creature it caught (per-Type stacking counts only the deepest crossed Penalty).
 - **Resolution is per-Opposer.** The Supporting side resolves once into a single Supporting DoIS total; each Opposing Roll then resolves and nets independently: `degree_of_success_i = Σ Supporting DoIS − Opposer_i DoIS`, classified into its own Outcome. There is **no single Check-level Degree of Success** — the result is one Outcome per caught creature.
 
+A burst (`../encounter/encounter_design.md` → *A burst*) is a Spread Check as well: the Defensive Action of the creature it is aimed at and the Saves of the creatures around it are its Opposers, each netting against the cast by itself.
+
 A non-spread Check uses the same preparation but the pooled aggregation `Σ Supporting − Σ Opposing`.
 
 ### Check Outcome classification
