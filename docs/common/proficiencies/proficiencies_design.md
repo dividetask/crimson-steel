@@ -70,7 +70,7 @@ Returns:
 |---|---|---|
 | `key` | string | The queried key. |
 | `source_key` | string | The key whose Prowess won: `key` itself for Direct Prowess, the Substitution Map source for Substituted Prowess. |
-| `attribute`, `attribute_value`, `attribute_contribution` | attribute key, integer, integer | The winning source's driving attribute, its value, and `floor(value / Attribute Contribution Divisor)`. |
+| `attribute`, `attribute_value`, `attribute_contribution` | attribute key, integer, integer | The winning source's driving attribute, its value, and its Attribute Contribution: `floor((value − Attribute Baseline) / Attribute Contribution Divisor)`. |
 | `base_ranks`, `floor_ranks`, `ranks` | integer | The source's ranks from the Creature accessor, the Floor Ability lift (zero when it does not apply), and the effective ranks — the higher of the two. |
 | `prowess` | integer | `ranks + attribute_contribution`. |
 | `trained` | boolean | `ranks > 0`. |
@@ -113,7 +113,7 @@ Reads the queried key, the resolved catalog entry, the queried key's driving att
   - The resolved catalog entry is not null (the call did not use `attribute_override` against an unknown key).
   - The resolved entry's key does not appear in `Restricted Skills`.
 - `effective_ranks = max(base_ranks, floor_ranks)`.
-- `Direct Prowess = effective_ranks + floor(creature.attribute_value(driving_attribute) / Attribute Contribution Divisor)`. The Non-Proficiency Penalty is **not** part of Prowess — it is a Target-Number penalty applied after translation (pipeline step 7). The Skill is **trained** when `effective_ranks > 0`; that flag (not the penalty) flows out so the caller can decide the penalty.
+- `Direct Prowess = effective_ranks + Attribute Contribution`, where `Attribute Contribution = floor((creature.attribute_value(driving_attribute) − Attribute Baseline) / Attribute Contribution Divisor)`, floored toward negative infinity. An attribute at the Attribute Baseline adds nothing; one above it adds; one below it takes away, so Prowess may be negative (dice resolution's translator wraps a negative Prowess into a Penalty). The same contribution is the whole Prowess of a pure Attribute Check, which has no ranks. The Non-Proficiency Penalty is **not** part of Prowess — it is a Target-Number penalty applied after translation (pipeline step 7). The Skill is **trained** when `effective_ranks > 0`; that flag (not the penalty) flows out so the caller can decide the penalty.
 
 The Floor Ability never changes the driving attribute. It is purely a ranks lift on the queried key; the higher of (actual ranks, floor ranks) is used.
 
@@ -127,7 +127,7 @@ Reads the queried key, the Substitution Map, the Creature accessor, and the cata
 - Otherwise, for each source key in the map whose target list contains the queried key:
   - `source_ranks = creature.ranks_for(source_key)`.
   - `source_attribute = the catalog attribute of source_key`. Source keys must resolve to a catalog entry (exact match or via Prefix Match for Set Instances). A source key with no catalog match is a configuration error.
-  - `source_prowess = source_ranks + floor(creature.attribute_value(source_attribute) / Attribute Contribution Divisor)`. As with Direct Prowess, no penalty is folded in; the source is **trained** when `source_ranks > 0`.
+  - `source_prowess = source_ranks + floor((creature.attribute_value(source_attribute) − Attribute Baseline) / Attribute Contribution Divisor)`. As with Direct Prowess, no penalty is folded in; the source is **trained** when `source_ranks > 0`.
 - `Substituted Prowess = max(source_prowess across all matching sources)`, carrying the winning source's trained flag.
 
 The Floor Ability never lifts a source's ranks. The substitution operates on the source key's actual stored ranks and its catalog attribute.

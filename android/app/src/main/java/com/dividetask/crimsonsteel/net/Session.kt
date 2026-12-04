@@ -24,6 +24,9 @@ object Session {
     private const val KEY_COOKIE = "device_cookie"
     private const val KEY_HOST = "last_host"
     private const val KEY_PORT = "last_port"
+    private const val KEY_HOTSPOT = "last_hotspot"
+    private const val KEY_HOTSPOT_PASSWORD = "last_hotspot_password"
+    private const val KEY_HOTSPOT_BSSID = "last_hotspot_bssid"
     private const val TAG = "session"
 
     private lateinit var prefs: SharedPreferences
@@ -66,7 +69,11 @@ object Session {
 
     private lateinit var appCtx: Context
 
-    /** An API client for [s]. Connections take the phone's normal route, so a VPN or firewall app (e.g. NetGuard) applies. */
+    /**
+     * An API client for [s]. Connections take the phone's normal route, so a VPN
+     * or firewall app (e.g. NetGuard) applies, except while the phone is held on
+     * the server's hotspot ([HotspotHold]).
+     */
     private fun newApi(s: ServerInfo) = Api(s, cookieStore)
 
     /** True when the phone has a VPN running — often a firewall app such as NetGuard, which may be blocking this app. */
@@ -103,35 +110,56 @@ object Session {
         background({ work(a) }, done)
     }
 
+    /** True from a search that found the server until the next search starts (a failed request starts one). */
+    @Volatile private var connected = false
+    @Volatile private var searching = false
+    @Volatile private var lastSearch: SearchReport? = null
+
+    /** Called on the main thread when a search starts or ends, so Settings shows it as it happens. */
+    var onConnectionChanged: (() -> Unit)? = null
+
     /**
      * Find the server: try the one used last time, then broadcast on the
      * Wi-Fi network. Succeeds
      * with the server's /api/hello answer. Each step goes to the debug log.
      */
-    fun connect(done: (Result<Hello>) -> Unit) = background({
-        DebugLog.i(TAG, "searching for the server")
-        val remembered = prefs.getString(KEY_HOST, null)?.let { ServerInfo(it, prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT), "") }
-        val fromMemory = remembered?.let { s ->
-            DebugLog.i(TAG, "trying last server ${s.baseUrl}")
-            runCatching { adopt(newApi(s)) }
-                .onFailure { DebugLog.i(TAG, "last server not reachable: ${DebugLog.describe(it)}") }
-                .getOrNull()
-        }
-        fromMemory ?: run {
-            DebugLog.i(TAG, "broadcasting a discovery probe on UDP ${ServerLocator.PORT}")
-            val found = ServerLocator.discover()
-            if (found != null) {
-                DebugLog.i(TAG, "found ${found.name.ifBlank { "server" }} at ${found.baseUrl} by broadcast")
-                adopt(newApi(found))
-            } else {
-                throw java.io.IOException("No reply to the discovery broadcast")
+    fun connect(done: (Result<Hello>) -> Unit) {
+        connected = false
+        searching = true
+        onConnectionChanged?.invoke()
+        background({
+            DebugLog.i(TAG, "searching for the server")
+            var report = SearchReport()
+            try {
+                val remembered = prefs.getString(KEY_HOST, null)?.let { ServerInfo(it, prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT), "") }
+                val fromMemory = remembered?.let { s ->
+                    DebugLog.i(TAG, "trying last server ${s.baseUrl}")
+                    runCatching { adopt(newApi(s)) }
+                        .onFailure {
+                            report = report.copy(rememberedFailed = s.baseUrl)
+                            DebugLog.i(TAG, "last server not reachable: ${DebugLog.describe(it)}")
+                        }
+                        .getOrNull()
+                }
+                fromMemory ?: run {
+                    DebugLog.i(TAG, "broadcasting a discovery probe on UDP ${ServerLocator.PORT}")
+                    val d = ServerLocator.discover()
+                    report = report.copy(probed = d.probed, probeError = d.error, found = d.server?.baseUrl)
+                    val found = d.server ?: throw java.io.IOException("No reply to the discovery broadcast")
+                    DebugLog.i(TAG, "found ${found.name.ifBlank { "server" }} at ${found.baseUrl} by broadcast")
+                    adopt(newApi(found))
+                }
+            } finally {
+                lastSearch = report
             }
-        }
-    }, { r ->
-        r.onSuccess { DebugLog.i(TAG, "connected to ${api?.server?.baseUrl}; campaign \"${it.campaign}\", device ${it.device}, character ${it.character?.name ?: "(not assigned)"}") }
-         .onFailure { DebugLog.e(TAG, "search failed", it) }
-        done(r)
-    })
+        }, { r ->
+            searching = false
+            r.onSuccess { DebugLog.i(TAG, "connected to ${api?.server?.baseUrl}; campaign \"${it.campaign}\", device ${it.device}, character ${it.character?.name ?: "(not assigned)"}") }
+             .onFailure { DebugLog.e(TAG, "search failed", it) }
+            onConnectionChanged?.invoke()
+            done(r)
+        })
+    }
 
     /** Confirm [a] answers /api/hello, then make it the current server and remember it. */
     private fun adopt(a: Api): Hello {
@@ -143,21 +171,67 @@ object Session {
             prefs.edit().remove(KEY_COOKIE).apply()
         }
         api = a
-        prefs.edit().putString(KEY_HOST, a.server.host).putInt(KEY_PORT, a.server.port).apply()
+        connected = true
+        prefs.edit().putString(KEY_HOST, a.server.host).putInt(KEY_PORT, a.server.port)
+            .put(KEY_HOTSPOT, h.hotspot)
+            .put(KEY_HOTSPOT_PASSWORD, h.hotspotPassword.takeIf { h.hotspot != null })
+            .put(KEY_HOTSPOT_BSSID, h.hotspotBssid.takeIf { h.hotspot != null })
+            .apply()
         return h
     }
 
-    /** Server details for the Settings screen. */
-    val serverAddress: String? get() = api?.server?.baseUrl ?: prefs.getString(KEY_HOST, null)?.let { "http://$it:${prefs.getInt(KEY_PORT, 4567)}" }
+    /** The server the app is talking to; null when it is not connected, whatever it remembers. */
+    val server: String? get() = api?.takeIf { connected }?.server?.baseUrl
+
+    /** The server used last time, which every search tries first. */
+    val lastServer: String?
+        get() = if (::prefs.isInitialized) prefs.getString(KEY_HOST, null)?.let { "http://$it:${prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT)}" } else null
+
+    /**
+     * Title and text for the search-failed screen when the phone is on another
+     * network than the server it last reached; null when that is not the case.
+     */
+    fun otherNetwork(kinds: Map<String, String>): Pair<String, String>? {
+        if (!::prefs.isInitialized) return null
+        val tried = lastSearch?.rememberedFailed ?: return null
+        val host = prefs.getString(KEY_HOST, null)?.takeIf { tried == lastServer } ?: return null
+        return ConnectionText.otherNetwork(host, prefs.getString(KEY_HOTSPOT, null), ServerLocator.localNetworks(), kinds)
+    }
+
+    /**
+     * The hotspot to have Android rejoin: the one this phone last reached the
+     * server over, when that server did not answer the last search and the
+     * phone is no longer on its network. Null on Android before 10.
+     */
+    fun hotspotToJoin(kinds: Map<String, String>): HotspotJoin? {
+        if (!::prefs.isInitialized || !HotspotHold.supported || HotspotHold.held != null) return null
+        val tried = lastSearch?.rememberedFailed ?: return null
+        val host = prefs.getString(KEY_HOST, null)?.takeIf { tried == lastServer } ?: return null
+        val ssid = prefs.getString(KEY_HOTSPOT, null) ?: return null
+        val password = prefs.getString(KEY_HOTSPOT_PASSWORD, null) ?: return null
+        if (ConnectionText.onServersNetwork(host, ServerLocator.localNetworks(), kinds)) return null
+        return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
+    }
+
+    /** The connection rows of Settings, also written at the top of a shared log. */
+    fun connectionRows(): List<Pair<String, String>> =
+        ConnectionText.rows(server, lastServer, searching, lastSearch) +
+            listOfNotNull(HotspotHold.held?.let { "Hotspot" to "\"$it\", held by the app until it closes" })
     val deviceId: String? get() = if (::prefs.isInitialized) cookieStore.deviceCookie?.take(8) else null
 
     /** Drop the remembered server so the next search starts from discovery. Keeps the device id. */
     fun forgetServer() {
-        DebugLog.i(TAG, "forgetting server ${serverAddress ?: "(none)"}")
+        DebugLog.i(TAG, "forgetting server ${lastServer ?: "(none)"}")
         api = null
+        connected = false
+        lastSearch = null
         sheet = null
-        prefs.edit().remove(KEY_HOST).remove(KEY_PORT).apply()
+        HotspotHold.release(appCtx)
+        prefs.edit().remove(KEY_HOST).remove(KEY_PORT).remove(KEY_HOTSPOT).remove(KEY_HOTSPOT_PASSWORD).remove(KEY_HOTSPOT_BSSID).apply()
     }
+
+    private fun SharedPreferences.Editor.put(key: String, value: String?): SharedPreferences.Editor =
+        if (value != null) putString(key, value) else remove(key)
 
     fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c } } }, done)
 
@@ -203,12 +277,12 @@ object Session {
         withApi({ com.dividetask.crimsonsteel.data.Prompt.list(it.get("/api/prompts").optJSONArray("prompts")) }, done)
 
     /** Steps waiting on this player, and what the DM committed lately. */
-    fun promptsAndNews(done: (Result<Pair<List<com.dividetask.crimsonsteel.data.Prompt>, List<com.dividetask.crimsonsteel.data.NewsItem>>>) -> Unit) =
-        withApi({
-            val j = it.get("/api/prompts")
-            Pair(com.dividetask.crimsonsteel.data.Prompt.list(j.optJSONArray("prompts")),
-                com.dividetask.crimsonsteel.data.NewsItem.list(j.optJSONArray("news")))
-        }, done)
+    fun promptsAndNews(done: (Result<com.dividetask.crimsonsteel.data.PromptsNews>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.PromptsNews.from(it.get("/api/prompts")) }, done)
+
+    /** What has happened so far: the committed actions, newest first. */
+    fun history(done: (Result<List<com.dividetask.crimsonsteel.data.HistoryEntry>>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.HistoryEntry.list(it.get("/api/history").optJSONArray("actions")) }, done)
 
     /** Answer a choice prompt (defense, ally shield, Luck) with one of its option values. */
     fun answerPrompt(flowId: String, taskId: String, value: String, done: (Result<Unit>) -> Unit) = withApi({

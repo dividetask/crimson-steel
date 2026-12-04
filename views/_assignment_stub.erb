@@ -5,15 +5,17 @@
 
   Locals:
     devices    — array of DeviceRegistry records
-                 ({ 'device_id', 'character_id', 'last_seen' })
+                 ({ 'device_id', 'character_id', 'last_seen', 'dm' })
     characters — assignable player Characters ([{ id:, name: }])
     current_id — the viewing device's id (badged as "this device")
+    host       — the viewer is the server's own machine: only there is a
+                 device made a DM device, changed or removed once it is one
 %>
 <div class="assignment-stub">
   <h2 class="assignment-heading">Devices</h2>
-  <% if devices.any? { |d| d['character_id'].nil? && d['device_id'] != current_id } %>
+  <% if devices.any? { |d| d['character_id'].nil? && d['dm'] != true && d['device_id'] != current_id } %>
     <form method="post" action="/devices/remove_unassigned" class="assignment-cleanup"
-          onsubmit="return confirm('Remove every device with no Character (except this one)? A device that connects again simply appears again.');">
+          onsubmit="return confirm('Remove every device with no Character (except this one<%= ' and DM devices' if devices.any? { |d| d['dm'] == true } %>)? A device that connects again simply appears again.');">
       <button type="submit">Remove unassigned devices</button>
     </form>
   <% end %>
@@ -36,6 +38,9 @@
              assigned_id = d['character_id']
              assigned    = characters.find { |c| c[:id] == assigned_id }
              is_current  = current_id && device_id == current_id
+             is_dm       = d['dm'] == true
+             # The app has no DM screens; the server's own machine is the DM already.
+             dm_choice   = host && !device_id.to_s.match?(DeviceRegistry::APP_ID) && !is_current
         %>
           <tr class="<%= 'assignment-self' if is_current %>">
             <td class="assignment-id" title="<%= h device_id %>">
@@ -45,17 +50,21 @@
             <td class="assignment-ua"><code><%= h assignment_user_agent(d['user_agent']) %></code></td>
             <td class="assignment-seen"><%= assignment_format_seen(d['last_seen']) %></td>
             <td class="assignment-assigned">
-              <% if assigned %>
+              <% if is_dm %>
+                <strong>DM</strong>
+              <% elsif assigned %>
                 <%= h assigned[:name] %>
               <% else %>
                 <em>unassigned</em>
               <% end %>
             </td>
             <td class="assignment-change">
+              <% if host || !is_dm %>
               <form method="post" action="/devices/assign" class="assignment-form">
                 <input type="hidden" name="device_id" value="<%= h device_id %>">
                 <select name="character_id">
                   <option value="">(unassign)</option>
+                  <% if dm_choice %><option value="dm"<%= ' selected' if is_dm %>>DM</option><% end %>
                   <% characters.each do |c| %>
                     <option value="<%= c[:id] %>" <%= 'selected' if assigned_id == c[:id] %>>
                       <%= h c[:name] %>
@@ -70,6 +79,7 @@
                   <input type="hidden" name="device_id" value="<%= h device_id %>">
                   <button type="submit">Remove</button>
                 </form>
+              <% end %>
               <% end %>
             </td>
           </tr>

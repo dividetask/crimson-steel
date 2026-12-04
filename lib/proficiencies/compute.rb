@@ -46,11 +46,16 @@ module Proficiencies
       []
     end
 
+    # What an attribute adds to Prowess. It is counted from the Attribute
+    # Baseline, so an attribute at the Baseline adds nothing and a lower one
+    # takes away: with the defaults, 10 gives 0, 15 gives +2 and 6 gives -2.
+    def attribute_contribution(value)
+      ((value - Config.attribute_baseline).to_f / Config.attribute_contribution_divisor).floor
+    end
+
     def untrained_roll_inputs(attribute:, creature:)
       effective_ranks = floor_ability_ranks(creature)
-      attr_contrib = (creature.attribute_value(attribute).to_f /
-                      Config.attribute_contribution_divisor).floor
-      prowess = effective_ranks + attr_contrib
+      prowess = effective_ranks + attribute_contribution(creature.attribute_value(attribute))
 
       dice_cap, bonus_penalty = DiceResolution.translate_prowess(prowess)
       bonus_penalty += Config.non_proficiency_penalty if effective_ranks.zero?
@@ -68,7 +73,7 @@ module Proficiencies
     # One Prowess source: its ranks plus the attribute's contribution.
     def prowess_parts(source_key, attr, creature, ranks:, base_ranks:, floor_ranks:)
       value   = creature.attribute_value(attr)
-      contrib = (value.to_f / Config.attribute_contribution_divisor).floor
+      contrib = attribute_contribution(value)
       { source_key: source_key, attribute: attr, attribute_value: value, attribute_contribution: contrib,
         base_ranks: base_ranks, floor_ranks: floor_ranks, ranks: ranks,
         prowess: ranks + contrib, trained: ranks.positive? }

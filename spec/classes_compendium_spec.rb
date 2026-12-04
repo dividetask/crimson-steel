@@ -78,7 +78,7 @@ RSpec.describe 'Compendium Classes', type: :request do
       expect(berserker[:archetypes]).to be_empty
     end
 
-    it 'wires the Bloodrager spells like the Bard (per-Tier, from level 3)' do
+    it 'wires the Bloodrager spells per Tier, from level 3' do
       prog = ClassList.detail('bloodrager')[:progression]
       by_level = prog.map { |r| [r[:level], r[:spells_by_tier]] }.to_h
       expect(by_level[1]).to eq([0, 0])   # no spellcasting before level 3
@@ -100,12 +100,11 @@ RSpec.describe 'Compendium Classes', type: :request do
       expect(ClassList.detail('rogue')[:archetypes].map { |a| a[:key] }).to contain_exactly('arcane_trickster', 'poisoner')
     end
 
-    it 'shows the Arcane Trickster per-Tier spells from level 3' do
-      by_level = ClassList.detail('arcane_trickster')[:progression].to_h { |r| [r[:level], r[:spells_by_tier]] }
-      expect(by_level[2]).to eq([0, 0])
-      expect(by_level[3]).to eq([3, 3])
-      expect(by_level[4]).to eq([4, 3])
-      expect(by_level[5]).to eq([4, 4])
+    it 'describes Arcane Trickster Arcane Study instead of per-Tier spell counts' do
+      detail = ClassList.detail('arcane_trickster')
+      expect(detail[:progression].map { |r| r[:spells_by_tier] }.compact).to be_empty
+      expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('arcane_trickster')))
+        .to include('Arcane Study points from level 3', 'enchantment and illusion', 'Mage Hand')
     end
 
     it 'gives the Poisoner its two level-3 features' do
@@ -187,12 +186,21 @@ RSpec.describe 'Compendium Classes', type: :request do
       expect(prog.map { |r| r[:mana] }).to eq([1, 2, 3, 4, 5])        # level * mana_per_level
     end
 
-    it 'shows the bard spells-known-per-Tier progression (levels 1-6)' do
+    it 'shows the Bard and Sorcerer Spell Points per level instead of spell counts' do
       bard = ClassList.detail('bard')
-      expect(bard[:spell_tiers]).to eq([0, 1, 2])
-      expect(bard[:progression].map { |r| r[:level] }).to eq([1, 2, 3, 4, 5, 6])
-      by_level = bard[:progression].map { |r| r[:spells_by_tier] }
-      expect(by_level).to eq([[4, 2, 0], [5, 3, 0], [6, 4, 0], [6, 5, 0], [6, 6, 0], [6, 6, 2]])
+      expect(bard[:spell_tiers]).to be_nil
+      expect(bard[:spell_points]).to be(true)
+      # The table runs to 6, the level a Bard's Tier 1 limit lifts.
+      expect(bard[:progression].map { |r| [r[:level], r[:spell_points]] })
+        .to eq([[1, 4], [2, 6], [3, 8], [4, 12], [5, 16], [6, 22]])
+      expect(bard[:spellcasting]).to include('Perform spells', 'No spell above Tier 1 before level 6')
+
+      sorcerer = ClassList.detail('sorcerer')
+      expect(sorcerer[:progression].map { |r| r[:spell_points] }).to eq([6, 9, 14, 21, 30])
+      expect(sorcerer[:spellcasting]).to include('Arcana spells, advanced ones included', '1 / 2 / 4 / 8 / 16 / 32')
+
+      # Arcane Study pools depend on Intelligence, so the table shows none.
+      expect(ClassList.detail('wizard')[:spell_points]).to be(false)
     end
 
     it 'invents no per-Tier spell counts for classes without authored progression' do

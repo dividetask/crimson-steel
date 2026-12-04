@@ -52,6 +52,16 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Main Action**: An Action with a minimum dice cost. A Combatant gets two Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
 
+**Light Attack**: An attack (weapon or spell) rolled with the minimum dice its skill allows, never fewer than the Main Action Minimum. *(configurable: Main Action Minimum)*
+
+**Heavy Attack**: An attack (weapon or spell) rolled with the maximum dice its skill allows (its Dice Cap).
+
+**Light Block** / **Heavy Block**: A block rolled with the minimum dice (the Main Action Minimum) / the maximum dice (the Dice Cap), like a Light / Heavy Attack. A spell's free block is one of these; its caster may supplement it with Combat Pool dice. *(configurable: Main Action Minimum)*
+
+**Direct Control**: A conjured shield or weapon under its caster's direct control blocks or attacks only when the caster spends their own Combat Pool dice, apart from any free blocks or attacks the spell grants.
+
+**Combat Save**: The defense a creature makes against a spell that strikes like a weapon attack (Sacred Dart, Fire Bolt): it defends as against any ranged attack, and its Successes reduce the damage. Contrast a Dexterity save for half, which can only halve it.
+
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 
 **Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*
@@ -59,6 +69,10 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 **Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action.
 
 **Move**: A Main Action where a Combatant moves to another square.
+
+**Draw**: Taking a ranged weapon's ammunition, or a thrown weapon, in hand. Done as part of the attack, where its cost is added to the weapon's Speed, or in advance as a Free Action on the Combatant's own turn. *(configurable: Draw Cost)*
+
+**Held Ready**: Ammunition, or a thrown weapon, drawn in advance and not yet used. It stays ready across turns; a Combatant holds only one piece ready.
 
 **Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not take a Move Action.
 

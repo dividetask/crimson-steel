@@ -28,9 +28,6 @@ module CharacterCreation
   CREATION_TIER  = 0
   # New PCs persist to the Player Character data file (data/ overlay).
   PC_SOURCE = 'creatures_data_pcs.yaml'.freeze
-  # A Cleric chooses this many of their deity's favored domains.
-  CLERIC_DOMAIN_PICKS = 3
-
   module_function
 
   def config
@@ -184,8 +181,12 @@ module CharacterCreation
 
     case sel['mode']
     when 'domain'
-      { mode: 'domain', max_domains: CLERIC_DOMAIN_PICKS,
+      { mode: 'domain', max_domains: Integer(sel['domains'] || 2),
+        series_picks: Integer(sel['series_picks'] || 8),
+        class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
+    when 'arcane_study', 'points'
+      spell_points_blob(sel)
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
         spells: spell_pool(sel['filter']) }
@@ -201,18 +202,14 @@ module CharacterCreation
       else
         { mode: 'tiered_count', tier_caps: caps, spells: spell_pool(sel['filter']) }
       end
-    when 'points'
-      { mode: 'points', budget: eval_budget(sel['budget']),
-        spells: spell_pool(sel['filter'], cost_expr: sel['cost']) }
     else
       # `auto` (and any unknown mode): nothing to pick.
       nil
     end
   end
 
-  # Catalog spells matching `filter`, sorted by Tier then name. When a
-  # `cost_expr` is given (points mode) each entry carries its cost.
-  def spell_pool(filter, cost_expr: nil)
+  # Catalog spells matching `filter`, sorted by Tier then name.
+  def spell_pool(filter)
     pool = []
     Abilities.catalog.catalog.each do |name, entry|
       next unless entry['type'] == 'spell'
@@ -220,18 +217,15 @@ module CharacterCreation
       skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
       next unless spell_matches?(skills, filter)
 
-      tier = base_tier(entry['tier'])
-      item = { key: name, label: name, tier: tier }
-      # Cost is floored to an integer: a Tier 0 spell costs 1, not 1.5.
-      item[:cost] = Creatures::Formula.eval(cost_expr, tier: formula_tier(tier)).floor if cost_expr
-      pool << item
+      pool << { key: name, label: name, tier: base_tier(entry['tier']) }
     end
     pool.sort_by { |s| [s[:tier], s[:label]] }
   end
 
   def spell_matches?(skills, filter)
-    return true if filter.nil? || filter.to_s == 'any'
-    skills.any? { |s| s.to_s.start_with?(filter.to_s) }
+    filters = Array(filter).map(&:to_s)
+    return true if filters.empty? || filters.include?('any')
+    skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
   end
 
   # Lowest Tier a spell can be learned at (scalar tier, or the minimum of
@@ -239,11 +233,6 @@ module CharacterCreation
   def base_tier(tier)
     return 0 if tier.nil?
     tier.is_a?(Array) ? tier.map(&:to_i).min : tier.to_i
-  end
-
-  # Tier 0 is treated as 0.5 in all formulas (project convention).
-  def formula_tier(tier)
-    tier.zero? ? 0.5 : tier
   end
 
   def eval_budget(expr)
@@ -263,13 +252,13 @@ module CharacterCreation
   end
 
   # The global Domain catalog: every domain a Cleric may pick (subject to
-  # the chosen deity's anathema), with its bonus spells and whether it
+  # the chosen deity's anathema), with its candidate Spell series and whether it
   # carries a Channel Divinity ability (granted only for favored domains).
   def domains_blob
     Creatures::Deities.domains.keys.map do |dom|
       {
         name:    dom,
-        spells:  Creatures::Deities.domain_spells(dom),
+        spells:  Creatures::Deities.domain_candidates(dom),
         channel: Creatures::Deities.domain_channel_divinity(dom)
       }
     end
@@ -301,7 +290,7 @@ module CharacterCreation
   #   'class'      — class key.
   #   'attributes' — { attr_key => integer } base scores.
   #   'skills'     — [concrete skill key, …] trained Skills.
-  #   'spells'     — [catalog spell name, …] for count/points casters.
+  #   'spells'     — [spell or spell version name, …] for casters who pick.
   #   'deity' / 'domain' — for the Cleric's domain mode.
   def create!(params)
     name = params['name'].to_s.strip
@@ -369,13 +358,31 @@ module CharacterCreation
       domains = Array(params['domains']).map(&:to_s).reject(&:empty?)
       choices['deity']   = deity   unless deity.empty?
       choices['domains'] = domains unless domains.empty?
+      series = Array(params['spells']).map(&:to_s).reject(&:empty?)
+      choices['spellcasting'] = series unless series.empty?
       choices
-    when 'count', 'points', 'tiered_count'
+    when 'count', 'points', 'tiered_count', 'arcane_study'
       spells = Array(params['spells']).map(&:to_s).reject(&:empty?)
       spells.empty? ? {} : { 'spellcasting' => spells }
     else
       {}
     end
+  end
+
+  # The picker for a Class that buys spell versions with points: every
+  # version it can buy at creation, with its cost. Arcane Study budgets come
+  # by Effective Intelligence (the client knows the Intelligence). nil when
+  # the Class has no points at creation (Arcane Tricksters start at 3).
+  def spell_points_blob(sel)
+    points = Creatures::SpellPoints
+    by_int = (0..40).to_h { |i| [i, points.budget(sel, level: CREATION_LEVEL, int: i)] }
+    return nil if by_int.values.all?(&:zero?)
+    series = points.allowed_series(sel).sort.filter_map do |name|
+      vs = points.buyable_versions(sel, name, level: CREATION_LEVEL, tier: creation_tier)
+      next if vs.empty?
+      { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]) } } }
+    end
+    { mode: sel['mode'], budget_by_int: by_int, series: series }
   end
 
   # ---- helpers --------------------------------------------------------

@@ -72,8 +72,10 @@ get '/encounter' do
   @acting_saves = acting_combatant ? start_of_turn_saves(acting_combatant) : []
   @acting_main_actions = @acting_row ? @encounter_state.main_actions_remaining(@acting_row[:combatant_id]) : nil
 
+  # The DM sees the Acting Combatant's sheet whoever it is; players only a
+  # Player Character's (enemy and NPC stats are never shown to them).
   @acting_sheet = nil
-  if @combat_active && @acting_row && creature_is_pc?(@acting_row[:creature_id])
+  if @combat_active && @acting_row && (@viewer == :dm || creature_is_pc?(@acting_row[:creature_id]))
     sheet_accessor = Creatures.lookup(@acting_row[:creature_id]) rescue nil
     @acting_sheet = sheet_accessor ? CreatureSheet.build(sheet_accessor) : nil
   end
@@ -113,11 +115,11 @@ get '/encounter' do
           mode: e[:mode].to_s,
           # Auto strike (Spiritual Weapon) → Attack; reservoir channel (Shield of
           # Faith) → Refill; a Spell that retargets (channel.retarget) or defends
-          # a target (Shield of Faith / Standard Shield) → Retarget.
+          # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
           can_strike: (e[:mode].to_s == 'auto' && e[:reservoir].to_i.positive?),
           can_refill: (e[:mode].to_s == 'reservoir'),
           can_retarget: !!(variant && (variant.dig('channel', 'retarget') || spell_defends_spec(variant))),
-          current_target: aim && tracker_name(aim) }
+          current_target: aim && tracker_name(aim), free_note: e[:free_note].to_s }
       end
     else
       []
@@ -179,7 +181,7 @@ end
 
 helpers do
   # Whether casting +name+ takes a Main Action (not Bonus / Free / Reaction).
-  # A per-Tier name ("Standard Shield") falls back to its base Spell.
+  # A per-Tier name ("Standard Spiritual Shield") falls back to its base Spell.
   def main_action_spell?(name)
     return true if name.to_s.empty?
     act = (Abilities.resolve_activation(name) rescue nil)
@@ -199,21 +201,48 @@ helpers do
     parts.empty? ? '' : " (#{parts.join(', ')})"
   end
 
-  def target_options(combatants, roll_id:, self_id: nil)
+  # +attack+: `{ roll_ids:, creature_id: }` when picking the target of an attack
+  # roll — each option then sets those Rolls' reroll from Conditions.
+  def target_options(combatants, roll_id:, self_id: nil, attack: nil)
     descs = combatants.map do |c|
       tacc = Creatures.lookup(c[:creature_id]) rescue nil
       base = tracker_name(c)
       self_tag = (c[:id] == self_id) ? ' (self)' : ''
       { id: c[:id],
+        creature_id: c[:creature_id],
         name: base + self_tag,
         display_name: base + target_status_suffix(c[:id], c[:creature_id]) + self_tag,
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
         dying: (encounter_state.creature_dying?(c[:id]) rescue false) }
     end
     order_targets_by_category(descs).map do |t|
-      { value: t[:id], key: t[:id], label: t[:display_name], dying: t[:dying], group: t[:category],
-        patch: { set_name: [{ id: roll_id, creature_name: t[:name] }] } }
+      patch = { set_name: [{ id: roll_id, creature_name: t[:name] }] }
+      if attack
+        patch[:set_condition_reroll] =
+          attack[:roll_ids].map { |rid| condition_reroll_patch(rid, attack[:creature_id], t[:creature_id]) }
+      end
+      { value: t[:id], key: t[:id], label: t[:display_name], dying: t[:dying], group: t[:category], patch: patch }
     end
+  end
+
+  # The reroll Conditions lay on an attack roll (encounter_design.md → Rerolls
+  # from Conditions): the attacker's own (blind) and its target's
+  # (concealment, blurred). Every Success outranks every Ace.
+  # → { scope: 'successes' | 'criticals', label: } or nil.
+  def attack_condition_reroll(attacker_creature_id, target_creature_id = nil)
+    found = (Conditions.store.instance_for(attacker_creature_id).rerolls('attack_checks') rescue [])
+    if target_creature_id
+      found += (Conditions.store.instance_for(target_creature_id).rerolls('attacks_against') rescue [])
+    end
+    return nil if found.empty?
+    scope = found.any? { |r| r[:scope] == 'successes' } ? 'successes' : 'criticals'
+    { scope: scope,
+      label: found.select { |r| r[:scope] == scope }.map { |r| condition_label(r[:name]) }.uniq.join(', ') }
+  end
+
+  def condition_reroll_patch(roll_id, attacker_creature_id, target_creature_id = nil)
+    rr = attack_condition_reroll(attacker_creature_id, target_creature_id)
+    rr ? rr.merge(id: roll_id) : { id: roll_id, clear: true }
   end
 
   def order_targets_by_category(targets)
@@ -285,7 +314,8 @@ helpers do
       can_act:      true,
       hp:           nil, mana: nil, toxicity: nil,
       badges:       [],
-      is_pc:        false
+      is_pc:        false,
+      tier:         nil
     }
     return row unless creature
 
@@ -320,15 +350,20 @@ helpers do
 
     cha = (creature.attribute_value(:cha) rescue nil)
     tier = (creature.tier rescue nil)
+    row[:tier] = tier
     if cha && tier
       row[:toxicity] = { value: state.magic_toxicity, threshold: inst.toxicity_threshold(cha, tier) }
     end
 
     badges = []
-    badges << { kind: 'shock', label: "#{state.shock} Shock" } if state.shock.positive?
-    badges << { kind: 'pain',  label: "#{state.acid_counter} Pain" } if state.acid_counter.positive?
+    # `clear` is what the DM's × sends to *Clear Counter*.
+    badges << { kind: 'shock', label: "#{state.shock} Shock", clear: { kind: 'shock' } } if state.shock.positive?
+    if state.acid_counter.positive?
+      badges << { kind: 'pain', label: "#{state.acid_counter} Pain", clear: { kind: 'pain' } }
+    end
     inst.affliction_badges.each do |a|
-      badges << { kind: a[:category], label: "#{a[:name].to_s.capitalize}: #{a[:potency]}" }
+      badges << { kind: a[:category], label: "#{a[:name].to_s.capitalize}: #{a[:potency]}",
+                  clear: { kind: 'affliction', name: a[:name].to_s } }
     end
     # Active concentration Spells (Shield of Faith's Reservoir, an auto-channel
     # Spiritual Weapon, …) belong in the Conditions column. A Spell that also
@@ -338,9 +373,9 @@ helpers do
     conc_entries = active_persistent_spells(combatant)
     norm = ->(s) { s.to_s.downcase.gsub(/[^a-z0-9]+/, '') }
     conc_keys = conc_entries.map { |e| norm.call(e[:spell_name]) }
-    inst.active_effect_names.each do |name|
-      next if conc_keys.include?(norm.call(name))
-      badges << { kind: 'effect', label: name.to_s.split(/[_\s]+/).map(&:capitalize).join(' ') }
+    inst.active_conditions.each do |cond|
+      next if conc_keys.include?(norm.call(cond[:name]))
+      badges << condition_badge(cond)
     end
     conc_entries.each do |e|
       label = e[:spell_name].to_s
@@ -354,10 +389,19 @@ helpers do
       # Reservoir Spells show their remaining dice; an auto strike / a Reservoir-
       # less shield just show the Spell (their block dice come from elsewhere).
       label += ": #{e[:reservoir]}" if e[:mode] == 'reservoir'
+      label += e[:free_note].to_s
       badges << { kind: 'conc', label: label }
     end
+    # A Long Cast in progress; its × stops it (encounter_design.md → While casting).
+    encounter_state.casting(combatant[:id]).each do |e|
+      badges << { kind: 'conc', label: "Casting #{e[:spell_name]}", clear: { kind: 'casting', name: e[:spell_name].to_s } }
+    end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
-    badges << { kind: 'major', label: "Major: #{state.hp_damage[:major]}" } if (state.hp_damage[:major] || 0).positive?
+    # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
+    (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }
+    if (state.hp_damage[:major] || 0).positive?
+      badges << { kind: 'major', label: "Major: #{state.hp_damage[:major]}", clear: { kind: 'major' } }
+    end
     row[:badges] = badges
 
     if max_hp
@@ -377,6 +421,53 @@ helpers do
                        !Array(combatant[:time_tick_schedule]).include?(tick))
 
     row
+  end
+
+  # The Athletics check of a Break Free: the Skill at its Dice Cap, with the
+  # Creature's own Condition Modifiers on that check (held's penalty to
+  # Strength checks among them).
+  def break_free_roll(combatant)
+    acc  = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
+    roll = CreatureSheet.skill_roll(acc, 'athletics') or return nil
+    attr = Proficiencies.attribute_for('athletics').to_s
+    mods = %W[ability_checks #{attr}_checks #{attr}_skill_checks].flat_map do |key|
+      CreatureModifiers.check_modifiers(acc, key)
+    end
+    bpl = roll[:bonus_penalty_list] + mods
+    tn  = DiceResolution.compute_target_number(bpl)
+    roll.merge(id: "break-free-#{combatant[:id]}", side: 'supporting', bonus_penalty_list: bpl,
+               tn: tn[:tn], starting_value: tn[:starting_value])
+  end
+
+  # Conditions the engine lays itself each turn from the Creature's own
+  # Abilities: the DM neither adds nor removes them by hand.
+  def engine_stamped_condition?(name)
+    %w[regenerating].include?(name.to_s)
+  end
+
+  def condition_label(name)
+    name.to_s.split(/[_\s]+/).map(&:capitalize).join(' ')
+  end
+
+  # A Condition's tracker badge: its name, Burning's N, and the turns left
+  # when it is timed in turns. `condition` is what the DM's × removes.
+  def condition_badge(cond)
+    label = condition_label(cond[:name])
+    label += " #{cond[:burning]}" if cond[:burning].to_i.positive?
+    turns = cond[:turns_left]
+    label += " (#{turns} #{turns == 1 ? 'turn' : 'turns'})" if turns
+    badge = { kind: 'effect', label: label }
+    badge[:condition] = cond[:name] unless engine_stamped_condition?(cond[:name])
+    badge
+  end
+
+  # The Conditions the DM can lay from the Combat Tracker: [name, label].
+  def condition_options
+    Conditions.store.catalog.effect_names.keys
+              .reject { |n| engine_stamped_condition?(n) }
+              .sort.map { |n| [n, condition_label(n)] }
+  rescue StandardError
+    []
   end
 
   def creature_attribute_scores(creature)
@@ -573,8 +664,24 @@ helpers do
     { item_type: item_type, display_name: wd[:display_name], ranged: ranged, natural: natural,
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
-      affliction_potency: wd[:affliction_potency], damage_riders: wd[:damage_riders],
-      tier_advantage: wd[:tier_advantage] }
+      affliction_potency: wd[:affliction_potency],
+      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment],
+      draw: Encounter::Draw.piece(ranged: ranged, natural: natural, tags: wd[:tags], ammo_type: wd[:ammo_type],
+                                  item_type: item_type, display_name: wd[:display_name]) }
+  end
+
+  # What each of a Combatant's weapons draws, once per piece (two bows share
+  # their Arrows), with whether it still has to be drawn.
+  def draw_pieces(combatant)
+    equipped_weapons(combatant[:creature_id]).filter_map { |w| w[:draw] }.uniq { |d| d[:key] }
+      .map { |d| d.merge(drawn: encounter_state.drawn?(combatant[:id], d)) }
+  end
+
+  # "Arrow" for the piece a Combatant holds ready, or nil.
+  def ready_draw_label(combatant)
+    key = encounter_state.ready_draw(combatant[:id]) or return nil
+    held = equipped_weapons(combatant[:creature_id]).filter_map { |w| w[:draw] }.find { |d| d[:key] == key }
+    held ? held[:label] : Encounter::Draw.label_of(key)
   end
 
   def equipped_melee_weapons(creature_id)
@@ -735,6 +842,7 @@ end
 post '/encounter/end_combat' do
   require_dm!
   encounter_state.end_combat
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -893,6 +1001,7 @@ end
 post '/encounter/set_acting' do
   require_dm!
   encounter_state.set_acting_combatant(params[:combatant_id].to_i)
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -908,6 +1017,8 @@ post '/encounter/advance_turn' do
   # persists Conditions.
   new_id = encounter_state.advance_turn
   begin_turn_side_effects!(new_id) if new_id
+  # The turn is over: its dice leave every phone.
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -930,6 +1041,7 @@ post '/encounter/end_turn' do
   Conditions.store.persist!
   new_id = encounter_state.combat_active? ? encounter_state.advance_turn : nil
   begin_turn_side_effects!(new_id) if new_id
+  action_flows.clear_table!
   redirect back || '/encounter'
 end
 
@@ -947,6 +1059,64 @@ post '/encounter/move' do
   else
     redirect back || '/encounter'
   end
+end
+
+# Break Free (encounter_design.md → Break Free): the Athletics check, as a
+# Check Resolution Stub for the turn panel.
+get '/encounter/break_free_check' do
+  require_dm!
+  combatant = encounter_state.combatant(params[:combatant_id].to_i)
+  roll = combatant && encounter_state.break_free_condition(combatant[:id]) && break_free_roll(combatant)
+  halt 404 unless roll
+  erb :_check_stub, layout: false, locals: { check: { supporting: [roll], opposing: [] } }
+end
+
+# The check's Successes, from the turn panel: a Main Action either way.
+post '/encounter/break_free' do
+  require_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  result = encounter_state.break_free(body['combatant_id'].to_i, successes: body['successes'].to_i)
+  Conditions.store.persist!
+  encounter_response(result)
+end
+
+# Draw (encounter_design.md → Draw): the acting Combatant draws ammunition, or
+# a thrown weapon, ahead of the attack — a Free Action on its own turn.
+post '/encounter/draw' do
+  require_dm!
+  combatant = encounter_state.combatant(params[:combatant_id].to_i)
+  if combatant && combatant[:id] == encounter_state.acting_combatant_id
+    piece = draw_pieces(combatant).find { |d| d[:key] == params[:piece].to_s }
+    encounter_state.draw(combatant[:id], piece) if piece
+  end
+  redirect back || '/encounter'
+end
+
+# The DM lays a Condition on a Combatant, or takes one off, from the Combat
+# Tracker (encounter_initiative_stub.md → Conditions).
+post '/encounter/conditions/add' do
+  require_dm!
+  turns = params[:turns].to_s.strip
+  encounter_state.add_condition(
+    params[:combatant_id].to_i, params[:name].to_s,
+    turns: (turns.empty? ? nil : [turns.to_i, 1].max),
+    amount: [params[:amount].to_i, 1].max
+  )
+  Conditions.store.persist!
+  redirect back || '/encounter'
+end
+
+# The × on a tracker badge: a Condition by name, or — with `kind` — a counter.
+post '/encounter/conditions/remove' do
+  require_dm!
+  cid = params[:combatant_id].to_i
+  if params[:kind].to_s.empty?
+    encounter_state.remove_condition(cid, params[:name].to_s)
+  else
+    encounter_state.clear_counter(cid, params[:kind], name: params[:name])
+  end
+  Conditions.store.persist!
+  redirect back || '/encounter'
 end
 
 # Resolve one Affliction Save (the Conditions Save Resolution Stub's
@@ -1064,7 +1234,7 @@ get '/encounter/attack_builder' do
   return encounter_error(404, 'unknown attacker') unless attacker
   builder_html = erb :_action_builder, layout: false, locals: { builder: attack_builder_blob(attacker) }
   # A Roll Table Reaction (Kesser's Gambit) a bystander may answer this attack
-  # with rides alongside the builder, in the same place as the Standard Shield's
+  # with rides alongside the builder, in the same place as the Standard Spiritual Shield's
   # ally block. Rendered only when an eligible channeler exists.
   channelers = roll_table_reaction_channelers(attacker[:id])
   return builder_html if channelers.empty?
@@ -1173,19 +1343,25 @@ post '/encounter/resolve_attack' do
   # Primal Tenacity) the target may use — but only when it declared no defense
   # and the hit actually landed.
   result = attach_defender_reactions(result, payload) unless result[:committed]
+  result = attach_healing_word(result, payload) unless result[:committed]
   # A committed attack mutated the target's Conditions (HP damage, bleed) —
   # persist the Conditions store so the damage survives a restart. A preview
   # (commit:false) mutates nothing, so there's nothing to write. A commit also
   # spends one of the attacker's Main Actions (Attack is a Main Action).
   if result[:committed]
     Conditions.store.persist!
-    encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i)
-    # A spell's strike (Spiritual Weapon) is not a weapon attack: it ends a full round attack.
-    encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i) unless payload['active_spell_name'].to_s.empty?
+    # A spell's free attack (Spiritual Weapon) takes no Main Action.
+    encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
+    # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a
+    # Main Action it ends a full round attack. Its free attack is a Free
+    # action, which leaves it (encounter_design.md → weapon_attacks_only).
+    unless payload['active_spell_name'].to_s.empty? || payload['free_attack']
+      encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i)
+    end
     # A player-driven attack (lib/action_flow.rb) finished in the pre-filled
     # builder: it is done, so it leaves the Player actions panel and the phones.
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id']))
-      f.done!(attack_outcome(f, result))
+      f.done!(attack_outcome(f, result), round: encounter_state.round_label)
     end
     # An Active Spells strike remembers the target it just struck, so a weapon
     # that had no target set (a fresh / seeded one) stops re-asking on later
@@ -1241,17 +1417,20 @@ get '/encounter/cast_area_rolls' do
   # bare `Abilities.lookup` only knows base catalog keys, so a variant name
   # (e.g. "Create Illusionary Sound") would miss the `save` and leave every
   # caught creature at zero Save dice.
-  v    = resolve_named_spell(params[:spell].to_s)
+  tier = params[:tier].to_s.strip
+  v    = spell_variant_definition(params[:spell].to_s, (tier.empty? ? nil : tier.to_i))
   base, = spell_base_axis(params[:spell].to_s)
-  raw  = (Abilities.catalog.ability(base) rescue nil) || {}
-  ra   = raw['area']
-  area = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
+  area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
   save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
   attr = save && save['attribute'].to_s
   die     = DiceResolution.config.die_size
   base_tn = DiceResolution.config.base_target_number
   inh_table = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
-  rolls = Array(params[:affected]).filter_map do |cid|
+  # A burst names the creature it is aimed at (`around`): the Opposers are the
+  # other creatures within 5 feet of it on the Map — or, when it has no Token
+  # there, the ones the Game Master named (`near`).
+  affected = params[:around] ? burst_neighbours(params[:around].to_i, params[:near]) : Array(params[:affected])
+  rolls = affected.filter_map do |cid|
     c   = encounter_state.combatant(cid.to_i) or next
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}
@@ -1295,7 +1474,7 @@ post '/encounter/resolve_cast' do
       encounter_state.end_weapon_attacks_only(payload.dig('caster', 'id').to_i)
     end
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # a cast / item in a flow
-      f.done!(cast_outcome(f, result))
+      f.done!(cast_outcome(f, result), round: encounter_state.round_label)
     end
   end
   encounter_response(result)
@@ -1325,7 +1504,7 @@ post '/encounter/use_special' do
   result = encounter_state.use_special_payload(payload)
   Conditions.store.persist! if result[:ok]
   if result[:ok] && payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # an Ability in a flow
-    f.done!("#{f.actor_name} used #{payload['ability'] || f.ability}.")
+    f.done!("#{f.actor_name} used #{payload['ability'] || f.ability}.", round: encounter_state.round_label)
   end
   encounter_response(result)
 end

@@ -30,8 +30,8 @@ RSpec.describe 'GET /spell-detail — Casting Skills', type: :request do
 
   it 'still shows the Spell\'s real Casting Skills' do
     get "/spell-detail?name=#{Rack::Utils.escape('Fire Dart')}"
-    # Fire Dart's data skills are [arcana]; only Evocation (universal) is dropped.
-    expect(casting_skills_line(last_response.body)).to eq('Arcana')
+    # Fire Dart's data skills are [arcana, nature]; Evocation (universal) is dropped.
+    expect(casting_skills_line(last_response.body)).to eq('Arcana, Nature')
 
     get "/spell-detail?name=#{Rack::Utils.escape('Heal Petty Wounds')}"
     line = casting_skills_line(last_response.body)

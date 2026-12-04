@@ -2,7 +2,9 @@
 #
 # Each entry is an Affliction Rule. Fields:
 #   category:        free-form string. Conventional values:
-#                    "poison", "disease", "curse", "bleed", "other".
+#                    "sickness", "poison", "disease", "curse",
+#                    "bleed", "other". Cleanse targets sickness, poison,
+#                    disease and curse, one per Tier (spells.yaml).
 #                    Default "other".
 #   save:            attribute key (str/dex/con/int/wis/cha). The
 #                    save Roll uses this attribute. Default "con".

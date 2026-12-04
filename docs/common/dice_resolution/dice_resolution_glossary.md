@@ -16,7 +16,9 @@ Defines the vocabulary used by `dice_resolution_design.md` and `dice_resolution_
 
 **Dice Count Range**: The span between Minimum Dice Count and Maximum Dice Count, used to derive the Maximum.
 
-**Critical Count**: The number of dice in a Roll that came up as a Critical Success.
+**Ace Count**: The number of dice in a Roll that came up as an Ace.
+
+**Critical**: A Check with an Ace Count of 3 or more and a Degree of Success of 4 or more, so it can never also be a fumble.
 
 ## Resolution
 
@@ -33,6 +35,10 @@ Defines the vocabulary used by `dice_resolution_design.md` and `dice_resolution_
 **Reroll Operation**: A pair of slots — positive and negative — that re-roll subsets of dice. The positive slot rerolls non-Successes from the lowest first; the negative slot rerolls Successes from the highest first. A maximum-mode flag on either slot expands the slot's count to Maximum Dice Count.
 
 **Value Adjustment** (also called **Nudge**): An adjustment that shifts one or more dice values. In standard mode it targets one die; in maximum mode it shifts every die. Adjusted values are clamped to the legal die range.
+
+**Minor Providence**: A *+X minor Providence bonus* nudges one die by X (a penalty nudges it down). Providence is the bonus type for every nudge.
+
+**Major Providence**: A *+X major Providence bonus* nudges every die of the roll by X. A huge effect, granted sparingly.
 
 **Ascendancy**: The Tier-mismatch amplification derived during TN computation from a Roll's Inherent imbalance — `floor(2 × gap)` between its strongest Inherent Bonus and strongest Inherent Penalty, a Bonus when the former leads and a Penalty when the latter does. Gated on a present Inherent Penalty (value ≤ 0, a 0 counts); a zero side reads as 0.5 (Tier 0). See `dice_resolution_design.md` → *Ascendancy*.
 

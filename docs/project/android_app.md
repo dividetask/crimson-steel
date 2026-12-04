@@ -18,17 +18,23 @@ The app never asks for an IP address, and never probes other devices on the netw
 
 If both fail the app shows *No server found* with **Search again** (and, when the phone has a VPN on, a note that the VPN may be in the way). If the connection drops later, it searches again by itself.
 
-**VPNs and firewall apps.** The app always uses the phone's normal network route and never routes around a VPN. Firewall apps such as NetGuard work as a VPN: Android sends every app's traffic into their tunnel (`tun0`), and they drop what the player has blocked. If Crimson Steel is blocked there, broadcast discovery may still get a reply — Android sends local broadcasts (`255.255.255.255`) straight out on Wi-Fi, outside the tunnel — but the web connection that follows is blocked, and the app shows *No server found* with a note that a VPN or firewall app is on. The player allows Crimson Steel in the firewall app. Settings shows whether a VPN is on (`LocalNetwork`, `ACCESS_NETWORK_STATE` permission).
+**On another network.** A phone moves between its saved Wi-Fi networks by itself, so it can leave the server's network in the middle of play. When the last server did not answer and its address is outside the phone's own Wi-Fi network, the screen says that instead: *Not on the hotspot* — naming the DM's hotspot ([hotspot.md](hotspot.md)), when that is how the phone last reached the server — or *On a different Wi-Fi network*, with the phone's address. It has two buttons: **Wi-Fi settings** (Android's Wi-Fi list, shown over the app from Android 10) and **Search again**. *Not on Wi-Fi* has the same two. The app changes the phone's Wi-Fi in one case only, the next paragraph's.
+
+**Back onto the hotspot.** When the phone has left the DM's hotspot, the app asks Android to join it again and holds the phone on it ([hotspot.md](hotspot.md) → The hold; Android 10 and up, `CHANGE_NETWORK_STATE` permission). The screen is *Joining the hotspot…* with **Cancel**, for up to 45 seconds. If Android does not join it, the screens above come back with the reason and a third button, **Join "\<name\>"**, first.
+
+**Searching again by itself.** While any of these screens is up, the app looks at the phone's own addresses every 3 seconds and searches again as soon as they change — the phone joined another network — so getting back on the server's Wi-Fi is all it takes. Nothing is sent while they stay the same.
+
+**VPNs and firewall apps.** The app uses the phone's normal network route, through a VPN, except while it holds the phone on the DM's hotspot: then its connections go straight over the hotspot (the DM's decision, 2026-12-03). Firewall apps such as NetGuard work as a VPN: Android sends every app's traffic into their tunnel (`tun0`), and they drop what the player has blocked. If Crimson Steel is blocked there, broadcast discovery may still get a reply — Android sends local broadcasts (`255.255.255.255`) straight out on Wi-Fi, outside the tunnel — but the web connection that follows is blocked, and the app shows *No server found* with a note that a VPN or firewall app is on. The player allows Crimson Steel in the firewall app. Settings shows whether a VPN is on (`LocalNetwork`, `ACCESS_NETWORK_STATE` permission).
 
 The server starts the UDP responder when run with `ruby app.rb`, and from `config.ru` when started with rackup or puma (set `CRIMSON_STEEL_HTTP_PORT` if you pass rackup a different `-p`). It uses Ruby's standard library only, and prints one line per probe it answers — `[discovery] probe from <phone address> — told it to use port 4567` — so the DM can see whether a phone's search arrives.
 
-The server and the phone must be on the same network. Guest networks with "client isolation" block discovery. A firewall on the server must allow UDP 47567 (discovery) and TCP 4567 (the web server).
+The server and the phone must be on the same network. Guest networks with "client isolation" block discovery, and everything else between the phone and the server; there the server can host its own network instead ([hotspot.md](hotspot.md)). A firewall on the server must allow UDP 47567 (discovery) and TCP 4567 (the web server).
 
 ## Which Character the app shows
 
 The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
-A request from the app is never the DM: it does not come from the server host's loopback address.
+A request from the app is never the DM: it does not come from the server host's loopback address, and the app's id cannot be made a DM device ([device_assignment.md](device_assignment.md)).
 
 ## Layout
 
@@ -84,8 +90,8 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 ## Rolling
 
 1. Tapping a rollable entry asks whether this is a **Public roll** or a **Test roll**.
-2. The roll dialog shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Critical Success blue, Neutral plain — the web sheet's colors).
-3. The result line shows the Degree of Individual Success, the Roll Outcome, and the Critical Count.
+2. The roll dialog shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
+3. The result line shows the Degree of Individual Success, the Roll Outcome, and the Ace Count.
 
 | | Public roll | Test roll |
 |---|---|---|
@@ -98,14 +104,14 @@ The public roll's badge reads *sent to DM* once the server confirms it, or *NOT 
 
 This is the player's half of the web app's Turn Action Stub ([turn_action_stub.md](../common/ui/turn_action_stub.md)): the player picks an action and how many dice to commit. Targets, defenses, rolling and applying the result stay with the DM.
 
-Initiative is the first tab and the one the app opens on. Top to bottom:
+Initiative is the first tab and the one the app opens on. A **History** button beside the *Initiative* heading shows what has happened so far, Rolls included ([action_flow.md](action_flow.md) → History). Top to bottom:
 
 Anything waiting on the player (a defense, Luck, a roll — [action_flow.md](action_flow.md)) comes first, on anyone's turn. Then:
 
 1. **Status** (pinned at the bottom of the screen, always in view however far the screen is scrolled) — the player's own row: the name in its Tier colour, the Combat Pool as a row of small d10s, and **Acted** (their turn is over this Round) or **Waiting**. Tapping it opens HP, Mana, Combat Pool, Conditions and Main Actions left; tapping it again closes it. The player's own pool and Mana subtract this turn's pending requests. In the dice row, remaining dice are filled and spent dice are hollow; the fill colour shows how much is left (more than half green, a quarter to a half amber, under a quarter red), and while choosing how many dice an action uses, that many dice turn yellow, counted from the first (leftmost) die.
-2. **Initiative** — one row, *\<name\>'s Turn* (*Your Turn* on the player's own), with that Combatant's Combat Pool dice under it (on the player's own turn the dice are in Status). Tapping it shows the whole order (each with Turn / Acted / Waiting) — no HP or other vitals; tapping again closes it. On anyone else's turn a large line under it says how many creatures act before the player's next turn — *3 creatures before you* — so there is no mistaking whose turn it is. It counts the acting creature and everyone after it up to the player — each once, however many turns it has — and leaves out any that cannot act (`Encounter::State#turns_before`). With nobody acting yet it reads *Waiting for the DM.*
+2. **Initiative** — one row, *\<name\>'s Turn* (*Your Turn* on the player's own), with that Combatant's Combat Pool dice under it (on the player's own turn the dice are in Status). On the player's own turn the row also says what is left to act with: *2 Main Actions Remaining*; *Full Round Attack* when none are left but the full round attack still holds (weapon attacks can go on); otherwise *No Actions Remaining*. It counts this turn's requests and actions in progress, as the action cards do. Tapping it shows the whole order (each with Turn / Acted / Waiting) — no HP or other vitals; tapping again closes it. On anyone else's turn a large line under it says how many creatures act before the player's next turn — *3 creatures before you* — so there is no mistaking whose turn it is. It counts the acting creature and everyone after it up to the player — each once, however many turns it has — and leaves out any that cannot act (`Encounter::State#turns_before`). With nobody acting yet it reads *Waiting for the DM.*
    **How many dice?** — the dice picker under a chosen action: one plain die for each die below the action's minimum (always included), then one numbered die per count. A weapon's **Speed** adds one amber die marked **S** on the far left per point of Speed; they light up with the count, so 5 dice at Speed 1 lights 6 dice while the count still reads 5. Tapping a die that cannot be picked — a Speed die, one below the minimum, or a count the player cannot afford — flashes it red and does nothing else (the action stays open).
-3. **Actions** — picking an action (or opening a group) scrolls it to the top of the screen. On the player's turn, everything below; on anyone else's turn, **Free actions** only (e.g. Rage), and nothing while a die roll waits on the player ([action_flow.md](action_flow.md)). — **Melee**, **Ranged**, **Spell**, **Item**, **Move**, **Special** and **End Turn**; a group with nothing in it is not shown. Tapping a group opens its options (one option opens straight onto it); tapping again closes it. Melee and Ranged split the weapon attacks by whether the weapon is ranged; Special holds the Abilities and active Spells.
+3. **Actions** — picking an action (or opening a group) scrolls it to the top of the screen. On the player's turn, everything below; on anyone else's turn, **Free actions** only (e.g. Rage), and nothing while a die roll waits on the player ([action_flow.md](action_flow.md)). — **Melee**, **Ranged**, **Spell**, **Item**, **Move**, **Special** and **End Turn**; a group with nothing in it is not shown. Tapping a group opens its options (one option opens straight onto it); tapping again closes it. Melee and Ranged split the weapon attacks by whether the weapon is ranged; Melee also holds a conjured weapon's strike (*Attack: Standard Spiritual Weapon*); Ranged also holds **Draw**; Special holds the Abilities and active Spells.
 
 "The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so.
 
@@ -113,15 +119,19 @@ The options come from the same server code that builds the DM's turn menu (`api_
 
 | Option | Action type | Dice | Combat Pool cost | Mana |
 |---|---|---|---|---|
-| Attack: `<weapon>` (one per equipped weapon, natural attack, and Unarmed) | Main | 2 up to the weapon's Martial Dice Cap | weapon Speed + dice | — |
-| Move | Main | — | Move Cost (4) | — |
+| Attack: `<weapon>` (one per equipped weapon, natural attack, and Unarmed) | Main | 4 (Main Action Minimum) up to the weapon's Martial Dice Cap | weapon Speed + dice, + the Draw Cost for a ranged weapon whose ammunition is not in hand | — |
+| Break Free (`<Condition>`): held, frozen or pinned. Listed first; under frozen or pinned every other option but End Turn is closed (*pinned: break free first*, or *frozen: …*). Shown in the **Special** group | Main | — (the DM rolls the Athletics check) | — | — |
+| Move (closed, *you cannot move*, while held, frozen or pinned) | Main | — | Move Cost (4) | — |
+| Draw `<piece>` (one per piece of ammunition or thrown weapon not in hand) | Free, own turn only | — | Draw Cost (1) | — |
 | Cast: `<spell>` (known spells and spells from an equipped Wand or Ring) | the spell's activation | rolled spells: Action Minimum (Main 4 / Bonus 2) up to the casting skill's Dice Cap | dice (no-roll spells: the Action Minimum) | Mana Cost Per Tier |
 | Use: `<potion or scroll>` | the spell's activation | as Cast | as Cast | — |
 | `<Ability>` with a free / bonus / main activation (e.g. Rage, Bardic Inspiration) | its activation | channeled Abilities: the Action Minimum up to the pool | Action Minimum (Free 0, Bonus 2, Main 4) | the Ability's `mana_cost` |
-| `<Spell> (conc)` for each active persistent Spell | Main | — | — | — |
+| Attack: `<Spell>` (one per active Spell that strikes, e.g. a Spiritual Weapon) | Free while the Spell has a free attack left this round, otherwise Main; own turn only | 4 (Main Action Minimum) up to the casting skill's Dice Cap | dice, less the free attack's dice | — |
+| `<Spell> (conc)` for each active persistent Spell (retarget, refill or end it) | Main | — | — | — |
+| Stop casting: `<Spell>` (one per Long Cast the Character is in the middle of; own turn only) | Free | — | — | — |
 | End Turn | Free | — | — | — |
 
-Spells that take a minute or longer to cast are not offered, as on the web.
+A spell whose casting time is longer than the turn is a Long Cast ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*). Its card says so — *takes 3d10 minutes: no actions or reactions while casting* — and the casting time is rolled when the DM commits the cast. While the Character is casting, every option but **Stop casting** and End Turn is closed (*casting Faint Hearsay*), and no Reaction is offered to them. **Stop casting** shows how the time came out (*Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 10:17*) and stops the cast at once: it needs no approval, and gives no Mana back. A Potion or Scroll of a spell that takes a minute or longer is not offered, as on the web; one of a spell counted in turns is used in the time its Item takes.
 
 ### Spells
 
@@ -143,9 +153,13 @@ target also has a name button under the map. A target whose token is not on
 the Active Map (never placed, hidden, or under fog) can only be picked by its
 button. Tokens are not placed automatically: the DM places them.
 
+Tapping a target on the map **puts the map away**, so the rest of the action
+(the dice, the button) is in view. A **Show map** / **Hide map** button sits
+above the target buttons; the map comes back for the next action.
+
 ### Requests
 
-**Attacks, Spells, Items and Abilities** are different: they run step by step — the target chooses a defense (or rolls a save) on their own phone, allies and Luck holders are asked, everyone rolls on their phone, and the DM approves each step and finishes it in the pre-filled builder. See [action_flow.md](action_flow.md). **Move** and **End Turn** are plain requests that the DM's **Approve** applies; anything else below is a plain request the DM resolves by hand.
+**Attacks, Spells, Items and Abilities** are different: they run step by step — the target chooses a defense (or rolls a save) on their own phone, allies and Luck holders are asked, everyone rolls on their phone, and the DM approves each step and finishes it in the pre-filled builder. See [action_flow.md](action_flow.md). **Move** is a plain request that the DM's **Approve** applies; anything else below is a plain request the DM resolves by hand.
 
 Tapping an option opens it: a dice-count picker (counts the pool can't afford are disabled), then **Request**. A request **spends nothing**. It is sent to the server (`POST /api/turn/requests`), listed under *Requested this turn* with an **Undo last** button, and shown to the DM in a **Player requests** box at the top of the turn panel on the web Encounter page. The DM resolves it with the normal Attack / Move / Cast / Item / Special flow, which does the spending, or presses **Dismiss**.
 
@@ -153,7 +167,9 @@ Requests belong to the turn they were made in. Once the turn moves on they disap
 
 The server rejects a request when it isn't the player's turn, the option is unknown or unaffordable, or the dice count isn't one of the choices. The app additionally greys out options that this turn's pending requests have already used up: Combat Pool, Mana, and the two Main Actions.
 
-**End Turn** asks for confirmation and sends an *End Turn* request; the DM advances the turn.
+**End Turn** asks *End your turn?* (**End turn** / **Cancel**) and ends the turn at once: no request, no DM approval ([action_flow.md](action_flow.md) → End Turn needs no approval).
+
+**Draw** spends its die at once, with no request either. Until then the weapon's card reads *Speed 2 + 1 to draw + 1 per die* and its dice picker shows the draw as one more **S** die; once drawn it reads *Speed 2 + 1 per die — Arrow ready*, the Draw option is gone, and Status lists *Arrow ready* under Conditions. The Ranged group stays open after a Draw.
 
 ## Inventory screen
 
@@ -174,7 +190,7 @@ Reached from the gear at the top of every screen. **Done** (or back) returns to 
 | Section | Contents |
 |---|---|
 | App | The version (`BuildConfig.VERSION_NAME`, e.g. `v0.006 a (1a2b)`). |
-| Connection | The server address, the device id (the first 8 characters, as in the DM's device table), the assigned Character, whether a VPN is on, and this phone's network addresses. **Search for the server again** forgets the remembered server and searches from scratch. |
+| Connection | **Server** — the address of the server the app is talking to, or *Not connected*; never a remembered address. While not connected, two more rows: **Last server** — the address remembered from the last connection, marked *did not answer* once a search has tried it — and **Search** — what the last search did: *No reply to the broadcast on \<addresses\>*, *\<server\> answered the broadcast, but the connection failed*, *Could not send the broadcast*, or *Searching…* while one runs. Then the device id (the first 8 characters, as in the DM's device table), the assigned Character, whether a VPN is on, and **This phone**: one line per IPv4 address, each named for what it is (*Wi-Fi*, *Mobile data*, *VPN*, *Ethernet*; otherwise the interface name), Wi-Fi first — a phone usually has several at once. The rows are redrawn when a search starts or ends. **Search for the server again** forgets the remembered server and searches from scratch. |
 | Debug log | **Save debug log** saves a copy as `crimson-steel-debug-<date>-<time>.log` in the phone's **Downloads** folder (Android 10+: straight into Downloads, no permission; Android 5.1–9: the system "save as" picker). There is no share sheet. **View log** shows the newest 300 lines on screen. **Clear log** empties it, after a confirmation. |
 
 ## Debug log
@@ -189,7 +205,7 @@ What is logged:
 - `main` — which screen is showing (searching, no server, waiting, playing), losing the server, being unassigned.
 - `crash` — any uncaught exception, with its stack trace, before the app closes.
 
-The saved file starts with a header: the version, Android release and phone model, the server, device id and Character, whether a VPN is on, the phone's network addresses, and the time it was saved. Nothing secret is logged; the device cookie only ever appears as its first 8 characters.
+The saved file starts with a header: the version, Android release and phone model, the same Server / Last server / Search rows as Settings, the device id and Character, whether a VPN is on, the phone's network addresses (interface name, what it is, address, broadcast address), and the time it was saved. Nothing secret is logged; the device cookie only ever appears as its first 8 characters.
 
 ## API
 
@@ -197,12 +213,13 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 
 | Endpoint | Returns / does |
 |---|---|
-| `GET /api/hello` | Server identity, campaign name, the device's short id, and the assigned Character (or `null`). |
+| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`. |
 | `GET /api/sheet` | The character sheet with server-computed Rolls, and the math behind each number (`math`, `check_math`, `save_math`). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
 | `GET /api/initiative` | Combat state, turn order (no vitals), the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
 | `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n> }`. Records a request for the DM. |
 | `POST /api/turn/requests/:id/delete` | Withdraws one of this turn's requests. |
+| `GET /api/history` | What has happened: the committed actions with their outcome and shared Rolls ([action_flow.md](action_flow.md) → History). |
 | `GET /api/prompts`, `POST /api/prompts/:flow_id/:task_id` | Attack steps waiting on this player, and answering one ([action_flow.md](action_flow.md)). |
 | `GET /api/notes` | Chronicle entries visible to the Character (public text only), with chapter names. |
 | `GET /api/scene` | Current chapter, in-game time, and the active Chronicle entries visible to the Character. |

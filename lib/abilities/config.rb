@@ -35,6 +35,7 @@ module Abilities
     def save_outcome_keys;      @data['Save Outcome Keys'] || [];         end
     def properties;             @data['Properties'] || {};                end
     def spell_schools;          @data['Spell Schools'] || {};             end
+    def spell_subschools;       @data['Spell Subschools'] || {};          end
     def item_forms;             @data['Item Forms'] || {};                end
     def universal_item_forms;   @data['Universal Item Forms'] || [];      end
     def area_shapes;            @data['Area Shapes'] || {};               end

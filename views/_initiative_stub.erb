@@ -14,10 +14,13 @@
                     stub is an inert demo (Status page): its controls
                     render disabled and never POST to the live Encounter,
                     and Initiative cells are not editable.
+    condition_options — optional list of [name, label]: the Conditions the
+                    DM can lay on a Combatant. Empty: no add control.
 %>
 <%
   dash = '—'
   static = defined?(static) ? static : false
+  condition_options = defined?(condition_options) ? Array(condition_options) : []
   pct = ->(part, whole) { whole.to_i > 0 ? [[100.0 * part / whole, 0].max, 100].min.round(2) : 0 }
 %>
 
@@ -95,7 +98,9 @@
             <% editable = viewer == :dm && !static %>
             <td class="initiative-col-init<%= ' initiative-init-editable' if editable %>"
                 <%= "data-combatant-id=\"#{row[:combatant_id]}\" data-init=\"#{row[:initiative]}\" title=\"Double-click to set initiative\"" if editable %>><%= row[:initiative] || dash %></td>
-            <td class="initiative-col-name"><%= row[:name] %><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %></td>
+            <%# The DM reads a Combatant's Tier from the colour of its name (Tier Colors, ui_conventions.md). %>
+            <% tier = row[:tier] if viewer == :dm && (0..5).cover?(row[:tier]) %>
+            <td class="initiative-col-name"><span class="initiative-name<%= " tier-#{tier}" if tier %>"<%= %( title="Tier #{tier}") if tier %>><%= row[:name] %></span><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %></td>
 
             <td class="initiative-col-hp">
               <% if row[:hp] %>
@@ -135,10 +140,24 @@
             </td>
 
             <td class="initiative-col-cond">
-              <% if row[:badges].any? %>
-                <% row[:badges].each do |b| %>
-                  <span class="cond-badge cond-<%= b[:kind] %>"><%= b[:label] %></span>
-                <% end %>
+              <% row[:badges].each do |b| %>
+                <span class="cond-badge cond-<%= b[:kind] %>"><%= b[:label] %><% if editable && (b[:condition] || b[:clear]) %><form method="post" action="/encounter/conditions/remove" class="cond-x-form"><input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>"><input type="hidden" name="name" value="<%= h(b[:condition] || b.dig(:clear, :name)) %>"><% if b[:clear] %><input type="hidden" name="kind" value="<%= h(b[:clear][:kind]) %>"><% end %><button type="submit" class="cond-x" title="Remove" aria-label="Remove <%= h(b[:label]) %>">×</button></form><% end %></span>
+              <% end %>
+              <% if editable && condition_options.any? %>
+                <details class="cond-add">
+                  <summary title="Add a condition" aria-label="Add a condition">+</summary>
+                  <form method="post" action="/encounter/conditions/add" class="cond-add-form">
+                    <input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>">
+                    <select name="name" aria-label="Condition">
+                      <% condition_options.each do |name, label| %>
+                        <option value="<%= h(name) %>"><%= h(label) %></option>
+                      <% end %>
+                    </select>
+                    <input type="number" name="amount" class="cond-add-n" min="1" value="1" title="Burning: fire damage each turn" aria-label="Burning: fire damage each turn">
+                    <input type="number" name="turns" class="cond-add-turns" min="1" placeholder="turns" title="Its own turns it lasts. Blank: until removed" aria-label="Turns it lasts">
+                    <button type="submit" class="ce-btn ce-btn-tight">Add</button>
+                  </form>
+                </details>
               <% end %>
             </td>
           </tr>

@@ -9,12 +9,34 @@ helpers do
     mana_spent = (Conditions.store.instance_for(caster[:creature_id]).state.mana_spent rescue 0)
     mana_left  = mana_max ? [mana_max - mana_spent, 0].max : nil
 
-    spells = (known_spell_castables(acc, pool, mana_left) +
-              granted_item_castables(caster, acc, pool, mana_left))
-             .reject { |sp| sp[:long_cast] }
+    # Long Casts are listed with the rest (encounter_design.md → Long Cast).
+    spells = known_spell_castables(acc, pool, mana_left) +
+             granted_item_castables(caster, acc, pool, mana_left)
 
     build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool,
                     title: "#{tracker_name(caster)} casts", stub_id: "cast-#{caster[:id]}")
+  end
+
+  # The Long Casts a Combatant is in the middle of, worded for the panels
+  # (encounter_design.md → While casting):
+  #   "Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
+  #   "Casting Detect Magic: turn 1 of 2"
+  def casting_lines(combatant_id)
+    encounter_state.casting(combatant_id).map do |e|
+      time = e[:time]
+      detail =
+        if e[:ends_on_round]
+          rod = e[:ends_on_round] % Timekeeping.rounds_per_day
+          [time && Encounter::Cast.casting_time_text(time), "until #{Timekeeping.time_of_day(rod)[0, 5]}"].compact.join(', ')
+        elsif time
+          turn   = [time[:amount].to_i - e[:left].to_i + 1, 1].max
+          rolled = time[:rolled] ? " (#{time[:dice]}: #{Array(time[:rolled]).join(' + ')})" : ''
+          "turn #{turn} of #{time[:amount].to_i}#{rolled}"
+        else
+          "#{e[:left]} #{e[:left] == 1 ? 'turn' : 'turns'} left"
+        end
+      { spell: e[:spell_name].to_s, text: "Casting #{e[:spell_name]}: #{detail}" }
+    end
   end
 
   def item_builder_blob(actor)
@@ -36,7 +58,7 @@ helpers do
     (CreatureSheet.spells(acc) rescue []).flat_map do |g|
       cost = mana_cost_for_tier(g[:tier])
       Array(g[:names]).map do |name|
-        v     = (Abilities.lookup(name) rescue nil) || {}
+        v     = spell_variant_definition(name, g[:tier])
         skill = cast_skill_for(acc, v, name)
         castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost)
       end
@@ -65,11 +87,17 @@ helpers do
   # returns nil — dropping the base Spell's casting Skills (nature / arcana) and
   # leaving only the default `evocation` for a granted Item like the Ring of
   # Shooting Stars.
-  def spell_variant_definition(name)
-    v = (Abilities.lookup(name) rescue nil)
-    return v if v && !v.empty?
-    base, = spell_base_axis(name)
-    (base && (Abilities.lookup(base) rescue nil)) || {}
+  # With `tier`, a Tier-axis Spell resolves to that Tier's version (a Potion of
+  # Blindspot is Tier 2, not the series' Tier 0). A Variant's own name
+  # (Fireball) carries its place on the axis: it resolves to that Variant, not
+  # the series' first (abilities_design.md → Variant resolution).
+  def spell_variant_definition(name, tier = nil)
+    unless tier.nil?
+      axis = Array((Abilities.catalog.ability(name) rescue nil)&.dig('tier')).index(tier.to_i)
+      v = axis && (Abilities.lookup(name, axis_index: axis) rescue nil)
+      return v if v && !v.empty?
+    end
+    resolve_named_spell(name)
   end
 
   def item_display_with_variant(stack, cat, _spell, _tier)
@@ -78,7 +106,7 @@ helpers do
 
   def consumable_castables(actor, acc, pool)
     consumable_spell_items(actor[:creature_id]).map do |it|
-      v = spell_variant_definition(it[:spell])
+      v = spell_variant_definition(it[:spell], it[:tier])
       castable_descriptor(acc, it[:spell], it[:tier], pool, nil,
                           mana_cost: 0, key: "item:#{it[:ref]}", display: it[:display],
                           item: it, self_only: it[:form] == 'potion',
@@ -102,12 +130,12 @@ helpers do
   def castable_descriptor(acc, name, tier, pool, mana_left, skill: nil, mana_cost:,
                           key: nil, display: nil, item: nil, self_only: false,
                           skill_options: nil, quantity: nil)
-    v   = (Abilities.lookup(name) rescue nil) || {}
+    # The cast Tier's own Variant: its target, Save, attack roll and Area are
+    # the ones the builder asks about (Fireball is not Fire Dart).
+    v   = spell_variant_definition(name, tier)
     bname = (spell_base_axis(name).first rescue nil) if name
-    v = ((Abilities.lookup(bname) rescue nil) || {}) if v.empty? && bname
     raw  = (Abilities.catalog.ability(name) rescue nil) || (bname && Abilities.catalog.ability(bname) rescue nil) || {}
-    ra   = raw['area']
-    area = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
+    area = cast_area_of(v, raw)
     act  = (Abilities.resolve_activation(v) rescue nil)
     channel_mode = v.dig('channel', 'mode').to_s
     fills_reservoir = %w[reservoir auto].include?(channel_mode) &&
@@ -143,29 +171,43 @@ helpers do
     multi_max   = if Array(v['save']).first || v['attack_roll']
                     multi_target_max(v['target'], target_rank)
                   end
+    area = nil unless area.is_a?(Hash)
+    anchor = area && area['anchor'].to_s
+    # A Potion or a Scroll is used in the time its Item takes.
+    long_time = item ? nil : Encounter::Cast.long_cast_time(act)
     { name: name, key: (key || name), display: (display || name),
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
       attack_roll: (fills_reservoir ? false : !!v['attack_roll']), save: (fills_reservoir ? nil : Array(v['save']).first),
-      area: (area.is_a?(Hash) ? area : nil),
+      area: area,
+      # A burst (abilities_design.md → Elemental Ladder): an attack roll at one
+      # creature that also catches the creatures around it.
+      burst: !fills_reservoir && !!v['attack_roll'] && anchor == 'target',
       multi_max: multi_max,
       requires_roll: requires_roll,
       reservoir: fills_reservoir,
       action_min: action_min,
       long_cast: !!(act && act[:kind].to_s == 'real_time' && act[:minutes].to_i >= 1),
+      # A casting time longer than the turn, as the Spell states it ("3d10 minutes").
+      cast_time: long_time && Encounter::Cast.casting_time_label(long_time),
       affordable: mana_left.nil? || mana_cost <= mana_left,
-      item: item, self_only: self_only || v['target'].to_s == 'self',
+      # An Area anchored on its caster is cast on the caster: its Zone follows them.
+      item: item, self_only: self_only || v['target'].to_s == 'self' || anchor == 'caster',
       # An object-targeted Spell (Silent Portal targets a door/window, not a
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
       object_target: v['target'].to_s == 'object', quantity: quantity }
   end
 
+  # `target: all` — every creature in range: the DM toggles the ones that are.
+  MULTI_TARGET_ALL = 99
+
   def multi_target_max(target, rank)
     return nil if target.nil?
     s = target.to_s
     return nil if %w[self object 1].include?(s)
+    return MULTI_TARGET_ALL if s == 'all'
     n = (Abilities.resolver.resolve_target({ 'target' => target }, rank: rank) rescue nil)
     n = n.to_i if n.is_a?(Numeric)
     (n.is_a?(Integer) && n > 1) ? n : nil
@@ -285,6 +327,8 @@ helpers do
         dodge:   roll_inputs_for(tacc, 'dex_save', attribute_override: :dex),
         martial: roll_inputs_for(tacc, 'martial',  attribute_override: :str),
         has_shield: equipped_shield?(c[:creature_id]),
+        # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
+        no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
     end
 
@@ -301,6 +345,12 @@ helpers do
 
     inh_table  = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
     caster_inh = Encounter::Attack.inherent_amount(inh_table, ((acc&.tier rescue nil) || 0))
+    # What the caster's Conditions do to a casting check (`spell_checks`: the
+    # fear ladder, flustered) and, for a Spell that rolls an attack, to an
+    # attack (`attack_checks`: dazzled).
+    spell_mods  = acc ? (CreatureModifiers.check_modifiers(acc, 'spell_checks') rescue []) : []
+    attack_mods = acc ? (CreatureModifiers.check_modifiers(acc, 'attack_checks') rescue []) : []
+    cond_mods   = ->(sp) { CreatureModifiers.stack_pairs(spell_mods + (sp[:attack_roll] ? attack_mods : [])) }
     spell_opts = []
     spells.group_by { |sp| sp[:tier].to_i }.sort_by { |tier, _| tier }.each_with_index do |(tier, group_spells), gi|
       hdr = "tier-#{tier}-h"
@@ -315,14 +365,16 @@ helpers do
           bpl << sp[:competency] if sp[:competency]
           bpl << ['Inherent', caster_inh]
           bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
+          bpl.concat(cond_mods.call(sp))
           patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
+        button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
         spell_opts << { value: sp[:key], key: sp[:key], group: grp,
                         label: button, summary: sp[:display],
                         disabled: !sp[:affordable],
-                        spell_name: sp[:name],
-                        cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir] },
+                        spell_name: sp[:name], spell_tier: sp[:tier],
+                        cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
                         patch: patch }
       end
     end
@@ -350,11 +402,16 @@ helpers do
         min = sp[:action_min].to_i
         set = lambda do |n|
           patch = { set_dice: [{ id: 'caster', count: n }] }
+          # Blind rerolls the caster's own attack roll; a Spell with no attack
+          # roll sheds a reroll an earlier pick left.
+          patch[:set_condition_reroll] =
+            [sp[:attack_roll] ? condition_reroll_patch('caster', caster[:creature_id]) : { id: 'caster', clear: true }]
           if has_skill_step
             bpl = []
             bpl << so[:competency] if so[:competency]
             bpl << ['Inherent', caster_inh]
             bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
+            bpl.concat(cond_mods.call(sp))
             patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
           end
           patch
@@ -370,7 +427,8 @@ helpers do
                                aff: ->(n) { n <= pool }, patch: set,
                                summary: ->(n) { "#{so[:label]} — #{n} dice" },
                                lead_label: skill_lead_label.call(so),
-                               header_label: skill_lead_label.call(so))
+                               header_label: skill_lead_label.call(so),
+                               names: (sp[:attack_roll] ? light_heavy_names(min, cap) : nil))
           body.concat(g[:body])
           # Only the primary (highest-prowess) skill goes on the top bar.
           header << g[:header] if idx.zero?
@@ -390,12 +448,17 @@ helpers do
                   header_options_by: %w[spell], header_options_map: header_map, no_summary: true }
 
     combatant_target_opts = target_options(encounter_state.combatants, roll_id: 'target', self_id: caster[:id])
+    # A Spell that rolls an attack at one target: its concealment or blur rerolls the cast.
+    attack_target_opts = target_options(encounter_state.combatants, roll_id: 'target', self_id: caster[:id],
+                                        attack: { roll_ids: %w[caster], creature_id: caster[:creature_id] })
     self_combatant   = encounter_state.combatant(caster[:id])
     self_target_opts = self_combatant ? target_options([self_combatant], roll_id: 'target', self_id: caster[:id]).map { |o| o.merge(auto: true) } : []
     target_map = {}
     spells.each do |sp|
       target_map[sp[:key]] =
-        if sp[:area]
+        if sp[:self_only]
+          self_target_opts
+        elsif sp[:area] && !sp[:burst]
           [{ value: 'place', key: 'place', group: 'place', label: 'Place on the map',
              summary: 'Place the spell effect on the Atlas',
              place: { shape: sp[:area]['shape'], size: sp[:area]['size'], save: !!sp[:save] } }]
@@ -405,8 +468,8 @@ helpers do
           [{ value: 'object', key: 'object', group: 'object', label: 'Object',
              summary: 'Object', auto: true,
              patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
-        elsif sp[:self_only]
-          self_target_opts
+        elsif sp[:attack_roll] && sp[:multi_max].to_i <= 1
+          attack_target_opts
         else
           combatant_target_opts
         end
@@ -414,6 +477,21 @@ helpers do
     multi_map = spells.each_with_object({}) { |sp, h| h[sp[:key]] = sp[:multi_max] if sp[:multi_max] }
     target_step = { key: 'target', label: 'Target', options_by: %w[spell], options_map: target_map,
                     multi_by: %w[spell], multi_map: multi_map }
+
+    # A burst aimed at a creature with no Token on the Map: the Game Master
+    # picks the creatures within 5 feet of it (encounter_design.md → A burst).
+    near_map = {}
+    bursts = spells.select { |sp| sp[:burst] }
+    unless bursts.empty?
+      encounter_state.combatants.reject { |c| combatant_on_map?(c[:id]) }.each do |t|
+        others = encounter_state.combatants.reject { |c| c[:id] == t[:id] || (encounter_state.creature_dead?(c[:id]) rescue false) }
+        opts   = target_options(others, roll_id: 'target', self_id: caster[:id]).map { |o| o.except(:patch) }
+        bursts.each { |sp| near_map["#{sp[:key]}|#{t[:id]}"] = opts } unless opts.empty?
+      end
+    end
+    near_step = unless near_map.empty?
+                  { key: 'near', label: 'Within 5 feet', options_by: %w[spell target], options_map: near_map, pick_many: true }
+                end
 
     defense_map = {}
     targets.each do |t|
@@ -424,16 +502,20 @@ helpers do
         caster_bpl << sp[:competency] if sp[:competency]
         caster_bpl << ['Inherent', caster_inh]
         caster_bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
+        caster_bpl.concat(cond_mods.call(sp))
         if sp[:attack_roll]
           # No defense: the target does not roll, so nothing propagates
           none_bpl = caster_bpl + def_inh.map { |type, amt| [type, -amt] }
-          opts << { value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
+          opts << { value: 'none', group: 'none', summary: 'No defense',
+                    label: (t[:no_reactions] ? 'No defense (no reactions)' : 'No defense'),
                     patch: { set_bpl: [{ id: 'caster', bonus_penalty_list: none_bpl }],
                              set_excluded: [{ id: 'target', excluded: true }] } }
-          opts.concat(cast_defense_branch('dodge', 'Dodge', t[:dodge], speed: 0, save: false, pool: t[:pool],
-                                          extra_bpl: def_inh, caster_bpl: caster_bpl))
-          opts.concat(cast_defense_branch('block', 'Block', t[:martial], speed: 0, save: false, pool: t[:pool],
-                                          extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
+          unless t[:no_reactions]
+            opts.concat(cast_defense_branch('dodge', 'Dodge', t[:dodge], speed: 0, save: false, pool: t[:pool],
+                                            extra_bpl: def_inh, caster_bpl: caster_bpl))
+            opts.concat(cast_defense_branch('block', 'Block', t[:martial], speed: 0, save: false, pool: t[:pool],
+                                            extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
+          end
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil
@@ -445,7 +527,7 @@ helpers do
         defense_map["#{t[:id]}|#{sp[:key]}"] = opts
       end
     end
-    spells.select { |sp| sp[:area] }.each do |sp|
+    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] }.each do |sp|
       defense_map["place|#{sp[:key]}"] = [
         { value: 'area', key: 'area', group: 'area', label: 'Resolve in the area',
           summary: 'Apply to the creatures in the footprint',
@@ -454,7 +536,7 @@ helpers do
     end
     defense_step = { key: 'defense', label: 'Target&rsquo;s defense', options_by: %w[target spell], options_map: defense_map }
 
-    steps = [spell_step, dice_step, target_step, defense_step].compact
+    steps = [spell_step, dice_step, target_step, near_step, defense_step].compact
     steps.concat(luck_steps(actor_id: caster[:id],
                             targets: [{ roll_id: 'caster', label: tracker_name(caster) },
                                       { roll_id: 'target', label: 'Defender' }]))
@@ -492,7 +574,8 @@ helpers do
     out = []
     aff_max = (2..cap).select { |n| speed + n <= pool }.max
     out << mk.call(aff_max || cap, "#{name} (speed #{speed})", aff_max.nil?)
-    (2..cap).each { |n| out << mk.call(n, n.to_s, speed + n > pool) }
+    names = key == 'block' ? light_heavy_names(2, cap) : nil
+    (2..cap).each { |n| out << mk.call(n, dice_count_label(n, names), speed + n > pool) }
     out << { kind: 'info', group: key, value: "#{key}|info",
              label: (dcmp.empty? ? 'no bonuses' : dcmp.map { |type, amt| "#{amt >= 0 ? '+' : ''}#{amt} #{type}" }.join(' ')) }
     out

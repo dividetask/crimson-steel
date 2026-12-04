@@ -18,9 +18,10 @@ When a rule in `docs/project/` conflicts with a rule in `docs/common/`, the `doc
 The website identifies viewers by where their HTTP request originates:
 
 - A request whose remote address is the same machine as the server (loopback addresses such as `127.0.0.1` and `::1`) is treated as the **DM**.
+- A request from a device the DM has made a **DM device** on the Status page is treated as the **DM** too (see `docs/project/device_assignment.md`). Only the server's own machine makes a device a DM device or takes that away, and the hotspot switch stays on the server's own machine.
 - Every other request — anyone connecting from another device on the LAN — is treated as a **player**.
 
-There is no login, password, or account selection. Identity is purely based on whether the request comes from the server host. The DM may temporarily view the site as a player would (see `docs/project/menu_layout.md`); that toggle is a UI convenience and does not change the underlying identification rule.
+There is no login, password, or account selection. Identity is based on whether the request comes from the server host, or from a DM device (recognized by its device cookie). The DM may temporarily view the site as a player would (see `docs/project/menu_layout.md`); that toggle is a UI convenience and does not change the underlying identification rule.
 
 ## Critical Rules
 

@@ -39,7 +39,8 @@ helpers do
              # "Garroth Vask Attacks Wolf with Great Sword" — the prompt's heading.
              action_line: flow.title_line(viewer_ids), luck_remaining: t['luck_amount'] }
     if t['kind'] == 'roll'
-      view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll', 'failure_modifier')
+      view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll',
+                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       view[:result] = t['value'] if t['value'] && visible
@@ -145,6 +146,19 @@ helpers do
     end
   end
 
+  # Every committed action, newest first, for the phone's History: what it
+  # did, and its Rolls as this player was shown them. A Roll that was never
+  # shared stays out — the commit does not reveal it.
+  def history_view(acc)
+    mine = my_combatant_ids(acc)
+    action_flows.history.map do |f|
+      rolls = f.public_roll_overview(mine).select { |r| r[:final] }
+               .map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
+      { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
+        yours: mine.include?(f.actor_id), rolls: rolls }
+    end
+  end
+
   # What a committed action did, in a line for every phone.
   def attack_outcome(flow, result)
     target = flow.target_id ? flow.name_of(flow.target_id) : 'the target'
@@ -168,7 +182,10 @@ helpers do
   def cast_outcome(flow, result)
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
-    "#{flow.actor_name} #{verb} #{result[:spell] || flow.action_name}#{target}."
+    # A Long Cast's casting time, as it was rolled.
+    time = result.dig(:sustain, :time)
+    long = time ? " Casting time: #{Encounter::Cast.casting_time_text(time)}." : ''
+    "#{flow.actor_name} #{verb} #{result[:spell] || flow.action_name}#{target}.#{long}"
   end
 
   # Every action with Rolls on the table, for every phone in combat — the
@@ -178,11 +195,12 @@ helpers do
   def action_views(acc)
     mine = my_combatant_ids(acc)
     flows = action_flows.active.select { |f| f.stage == 'builder' && f.roll_tasks.any? } + action_flows.recent_shared
-    # An action with no dice (a no-roll Cast such as Standard Shield) is left out.
+    # An action with no dice (a no-roll Cast such as Standard Spiritual Shield) is left out.
     flows.uniq(&:id).filter_map do |f|
       rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       next if rolls.empty?
-      { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls }
+      # done: committed — nothing more happens in it, so the phone lets its card be closed.
+      { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls, done: f.status == 'done' }
     end
   end
 
@@ -303,12 +321,16 @@ helpers do
     end
   end
 
+  # Free actions that are still the player's own turn only.
+  OWN_TURN_FREE = %w[end_turn draw attack stop_cast].freeze
+
   # What a player may ask for right now: everything on their own turn; on
-  # anyone else's, only Free actions (Rage…) — never End Turn.
+  # anyone else's, only Free actions (Rage…) — never End Turn, a Draw or a
+  # conjured weapon's free attack.
   def api_available_options(mine, my_turn)
     return [] unless mine && api_in_combat?
     opts = api_turn_options(mine)
-    my_turn ? opts : opts.select { |o| o[:category] == 'free' && o[:kind] != 'end_turn' }
+    my_turn ? opts : opts.select { |o| o[:category] == 'free' && !OWN_TURN_FREE.include?(o[:kind]) }
   end
 
   # How each kind reads in a sentence ("Ash casts at you: …").
@@ -317,19 +339,27 @@ helpers do
   end
 
   # Create an attack flow from a player's request. Returns [flow, error].
-  def start_attack_flow(combatant, weapon_type, dice, target_id)
-    blob = attack_builder_blob(combatant)
+  # +strike+: the phone's option for an active Spell's attack (Spiritual
+  # Weapon), which runs in that Spell's own builder; nil for a weapon.
+  def start_attack_flow(combatant, weapon_type, dice, target_id, strike: nil)
+    blob = strike ? attack_builder_blob(combatant, active_spells: true, strike_spell: strike[:name]) : attack_builder_blob(combatant)
     action_value = "#{weapon_type}|#{dice.to_i}"
     action = Array(blob[:steps].find { |s| s[:key] == 'action' }&.dig(:options))
              .find { |o| o[:value].to_s == action_value && !o[:auto] }
     return [nil, 'choose a weapon and dice count'] unless action
     return [nil, 'not enough Combat Pool'] if action[:disabled]
     targets = Array(blob[:steps].find { |s| s[:key] == 'target' }&.dig(:options))
-    return [nil, 'choose a target'] unless targets.any? { |o| o[:value].to_s == target_id.to_s }
+    unless targets.any? { |o| o[:value].to_s == target_id.to_s }
+      # A conjured weapon already aimed at someone strikes only that target.
+      aimed = strike && targets.length == 1 && targets.first[:auto] && targets.first[:label]
+      return [nil, aimed ? "#{strike[:name]} is aimed at #{aimed}: the DM retargets it" : 'choose a target']
+    end
 
     flow = ActionFlow.new(attacker_id: combatant[:id], attacker_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
-                          target_id: target_id.to_i, action_value: action_value, names: flow_names)
+                          target_id: target_id.to_i, action_value: action_value, names: flow_names,
+                          strike_spell: strike && strike[:name], category: strike && strike[:category],
+                          pool_cost: strike && strike[:dice].find { |d| d[:dice] == dice.to_i }&.dig(:pool_cost))
     [action_flows.add(flow), nil]
   end
 end
@@ -339,7 +369,14 @@ end
 get '/api/prompts' do
   acc = api_character!
   prompts = my_prompts(acc)
-  api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(acc))
+  api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(acc),
+           table_clears: action_flows.clears)
+end
+
+# What has happened so far (the app's History button).
+get '/api/history' do
+  acc = api_character!
+  api_json(ok: true, actions: history_view(acc))
 end
 
 # Answer a prompt. Body: { "value": "<option value>" } for a choice, or
@@ -388,7 +425,7 @@ post '/encounter/flows/:id/tasks/:task_id/approve' do
                end
       if result[:ok]
         Conditions.store.persist!
-        f.done!("#{f.actor_name} used #{f.ability}.")
+        f.done!("#{f.actor_name} used #{f.ability}.", round: encounter_state.round_label)
       else
         session[:flow_error] = "#{f.ability}: #{result[:error]}"
       end
@@ -406,6 +443,14 @@ end
 # --- The DM's builder (public/js/ui/liveSync.js) ----------------------------------------
 
 helpers do
+  # The turn a page shows: it changes whenever the Acting Combatant or the Round does.
+  def encounter_turn_stamp
+    es = encounter_state
+    acting = es.combat_active? ? es.acting_combatant_id : nil
+    c = acting && es.combatant(acting)
+    { turn: [acting, es.round_label, es.time_tick].join('|'), acting_name: c ? tracker_name(c) : nil }
+  end
+
   def live_json!
     halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
     content_type :json
@@ -466,6 +511,14 @@ get '/encounter/live/open' do
   JSON.generate(ok: true, flows: open.map { |f| { flow_id: f.id, kind: f.kind, actor_id: f.actor_id } })
 end
 
+# Whose turn it is, for the DM's Encounter page to notice a turn it did not
+# end itself (a player ended theirs from the phone; public/js/ui/liveSync.js).
+get '/encounter/live/turn' do
+  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+  content_type :json
+  JSON.generate(ok: true, **encounter_turn_stamp)
+end
+
 # Where an open builder's action stands (a phone's answer, every Roll), fetched
 # when the page hears that something changed. Counts as the builder being open.
 get '/encounter/live/:id' do
@@ -476,7 +529,7 @@ get '/encounter/live/:id' do
   JSON.generate(ok: true, **f.builder_view)
 end
 
-# DM rolls a player's Roll for them (only the DM sees it until approved).
+# DM rolls a player's Roll for them, as often as they like (only the DM sees it until Confirm shares it).
 post '/encounter/live/:id/rolls/:task_id/roll' do
   live_json!
   f = live_flow!(params[:id])
@@ -494,18 +547,6 @@ post '/encounter/live/:id/rolls/:task_id/fudge' do
   f = live_flow!(params[:id])
   begin
     action_flows.synchronize { f.set_fudge(params[:task_id], s['fudge']) }
-  rescue ArgumentError => e
-    halt 422, JSON.generate(ok: false, error: e.message)
-  end
-  JSON.generate(ok: true, **f.builder_view)
-end
-
-# DM approves a Roll: now every phone sees it.
-post '/encounter/live/:id/rolls/:task_id/approve' do
-  live_json!
-  f = live_flow!(params[:id])
-  begin
-    action_flows.synchronize { f.approve(params[:task_id]) }
   rescue ArgumentError => e
     halt 422, JSON.generate(ok: false, error: e.message)
   end
@@ -541,24 +582,21 @@ get '/encounter/flows_panel' do
 end
 
 # The DM approves a plain player request and applies it: a Move spends its
-# Combat Pool cost; End Turn advances the turn. (Other plain requests are
-# resolved by hand and dismissed.) DM only.
+# Combat Pool cost, a Break Free opens its roll. (Other plain requests are
+# resolved by hand and dismissed;
+# End Turn is never a request — it happens at once, lib/routes/api.rb.) DM only.
 post '/encounter/player_requests/:id/apply' do
   halt 403 unless dm_view?
   acting = encounter_state.acting_combatant_id
   key = PlayerRequests.turn_key(encounter_state, acting)
   req = PlayerRequests.instance.for_turn(acting, key).find { |r| r['id'] == params[:id] }
   halt 404 unless req
-  case req['key']
-  when 'move'
+  if req['key'] == 'move'
     result = encounter_state.apply_move(acting)
     session[:flow_error] = result[:error] if result.is_a?(Hash) && result[:error]
-  when 'end_turn'
-    PlayerRequests.instance.remove(params[:id])
-    new_id = encounter_state.advance_turn
-    begin_turn_side_effects!(new_id) if new_id
-    redirect(request.referer || '/encounter')
   end
   PlayerRequests.instance.remove(params[:id])
+  # Break Free is rolled in its pane on the turn panel, which the page opens.
+  redirect '/encounter#break-free' if req['key'] == 'break_free'
   redirect(request.referer || '/encounter')
 end

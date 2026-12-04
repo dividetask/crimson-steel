@@ -1,0 +1,40 @@
+require 'spec_helper'
+require 'rack/test'
+require_relative '../app'
+
+# abilities_spell_detail_stub.md → Header and Stats table: what the popup
+# shows that no description states.
+RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  before { header 'Host', 'localhost' }
+
+  def detail(name)
+    get "/spell-detail?name=#{Rack::Utils.escape(name)}"
+    expect(last_response.status).to eq(200)
+    last_response.body
+  end
+
+  it 'writes a subschool after its school' do
+    expect(detail('Faint Illusion')).to include('Resonance (illusion)')
+    expect(detail('Fire Dart')).to include('>Resonance<')
+  end
+
+  it 'marks an advanced spell or version' do
+    expect(detail('Hold Person')).to include('>Advanced<')
+    expect(detail('Greater Telekinesis')).to include('>Advanced<')
+    expect(detail('Mage Hand')).not_to include('>Advanced<')
+  end
+
+  it 'names the mod a default-damage spell adds' do
+    expect(detail('Fire Dart')).to include('Successes + Quarter Mod + Tier + Competency')
+    expect(detail('Fire Bolt')).to include('Successes + Half Mod + Tier + Competency')
+    expect(detail('Acid Dart')).to include('Successes + Quarter Mod + Tier + Competency')
+    expect(detail('Light')).not_to include('<th>Damage</th>')
+  end
+
+  it 'leads Hearsay with its shared text' do
+    expect(detail('Modest Hearsay')).to include('Only works in a town or larger settlement.')
+  end
+end

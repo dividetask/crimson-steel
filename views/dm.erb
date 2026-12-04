@@ -91,6 +91,15 @@
       <%# Multiple: a group action across several characters (skill or item). %>
       <button type="button" class="ce-btn dm-multiple-btn">Multiple</button>
     </div>
+    <% Array(@dm_casting).each do |cl| %>
+      <form method="post" action="/encounter/conditions/remove" class="ta-casting">
+        <input type="hidden" name="combatant_id" value="<%= cl[:combatant_id] %>">
+        <input type="hidden" name="kind" value="casting">
+        <input type="hidden" name="name" value="<%= h(cl[:spell]) %>">
+        <span><strong><%= h(cl[:name]) %></strong> <%= h(cl[:text]) %></span>
+        <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
+      </form>
+    <% end %>
     <div id="dm-actor-panel" class="dm-actor-panel"></div>
   </section>
 

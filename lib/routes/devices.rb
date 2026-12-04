@@ -3,22 +3,35 @@
 # Every (non-static) request runs through the before filter so any
 # device that connects is recorded in the DeviceRegistry the first time
 # it is seen and has its last_seen stamped on return. Identity is purely
-# the per-device cookie; DM-vs-player is still derived from the request
-# origin (see lib/helpers.rb).
+# the per-device cookie; the DM is the server's own machine or a device
+# marked as a DM device here (see lib/helpers.rb).
 before do
   current_device
 end
 
+helpers do
+  # Only the server's own machine makes a device a DM device, or changes or
+  # removes one: a DM device cannot hand the role on, or take it away.
+  def require_host_for_dm_device!(device_id)
+    halt 403 if DeviceRegistry.instance.dm?(device_id) && !dm_host?
+  end
+end
+
 # DM assigns (or clears) the player Character a device defaults to on
-# the Character Sheets page. Gated on the real DM host so a player
-# device cannot reassign itself or anyone else.
+# the Character Sheets page, or makes it a DM device (`character_id=dm`).
 post '/devices/assign' do
-  halt 403 unless dm_host?
+  halt 403 unless dm?
   device_id = params[:device_id].to_s.strip
   halt 400 if device_id.empty?
+  require_host_for_dm_device!(device_id)
 
   character_id = params[:character_id].to_s.strip
-  if character_id.empty?
+  if character_id == 'dm'
+    halt 403 unless dm_host?
+    # The Android app has no DM screens.
+    halt 400 if device_id.match?(DeviceRegistry::APP_ID)
+    DeviceRegistry.instance.assign_dm(device_id)
+  elsif character_id.empty?
     DeviceRegistry.instance.unassign_character(device_id)
   else
     DeviceRegistry.instance.assign_character(device_id, character_id.to_i)
@@ -31,7 +44,7 @@ end
 # Character's (e.g. for a player without the app). A colour someone else
 # already has is refused (docs/project/dice_colors.md).
 post '/dice_colors' do
-  halt 403 unless dm_host?
+  halt 403 unless dm?
   begin
     DiceColors.instance.set(params[:who].to_s, params[:color].to_s)
   rescue ArgumentError => e
@@ -43,14 +56,15 @@ end
 # DM forgets a device (Status page → Remove). A device that connects again
 # simply appears again.
 post '/devices/remove' do
-  halt 403 unless dm_host?
+  halt 403 unless dm?
+  require_host_for_dm_device!(params[:device_id].to_s)
   DeviceRegistry.instance.remove(params[:device_id].to_s)
   redirect(request.referer || '/status')
 end
 
-# DM forgets every device with no Character (not the DM's own).
+# DM forgets every device with no Character (not the DM's own, nor a DM device).
 post '/devices/remove_unassigned' do
-  halt 403 unless dm_host?
+  halt 403 unless dm?
   DeviceRegistry.instance.remove_unassigned(keep: current_device_id)
   redirect(request.referer || '/status')
 end

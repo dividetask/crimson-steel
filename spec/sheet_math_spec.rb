@@ -93,10 +93,19 @@ RSpec.describe SheetMath do
       expect(math[:lines].last).to eq('Conditions make it 5')
     end
 
-    it 'takes a Check from half the Attribute' do
+    it 'takes a Check from the Attribute, counted from the Attribute Baseline' do
       lines = described_class.check(row)[:lines]
-      expect(lines.first).to eq("Prowess: #{row[:score]} CON ÷ 2 = #{row[:half]}")
+      expect(row[:contribution]).to eq((row[:score] - 10) / 2)
+      expect(lines.first).to eq("Prowess: (#{row[:score]} CON − 10) ÷ 2 = #{row[:contribution]}")
       expect(lines.grep(/\ADice: /).first).to end_with("= #{row[:check][:dice]}")
+    end
+
+    it 'shows an Attribute under the Baseline taking away: 6 is nine dice at one less' do
+      low = { attr: 'Constitution', key: :con, score: 6, contribution: Proficiencies::Compute.attribute_contribution(6),
+              check: { dice: 9, bonus: -1 } }
+      expect(described_class.check(low)[:lines]).to eq(
+        ['Prowess: (6 CON − 10) ÷ 2 = −2', 'Bonus: −2 ÷ 5 = −1, 3 left over', 'Dice: 6 + 3 = 9', 'TN: 8 + 1 = 9']
+      )
     end
 
     it "takes a Save from each Class's rate for it" do
@@ -111,7 +120,8 @@ RSpec.describe SheetMath do
       lines = described_class.skill(accessor, 'invocation')[:lines]
       expect(lines.first).to eq('Cleric 4 · Aligned: floor(5 × level ÷ 3) = 6 ranks')
       wis = accessor.attribute_value(:wis)
-      expect(lines[1]).to eq("Prowess: 6 ranks + #{wis / 2} (#{wis} WIS ÷ 2) = #{6 + (wis / 2)}")
+      share = (wis - 10) / 2
+      expect(lines[1]).to eq("Prowess: 6 ranks + #{share} ((#{wis} WIS − 10) ÷ 2) = #{6 + share}")
     end
 
     it 'says what an untrained Skill would advance at, and its penalty' do

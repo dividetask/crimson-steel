@@ -131,17 +131,17 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 ## Get Granted Abilities
 
-**Race and Class Granted Abilities accumulate up to current Tier / Class Level.** Korth (Tier 2, Cleric 4, race `hill_dwarf`, `choices: {deity: Karthak, domain: War, spellcasting: [magic_vestments]}`):
+**Race and Class Granted Abilities accumulate up to current Tier / Class Level.** Korth (Tier 2, Cleric 4, race `hill_dwarf`, `choices: {deity: Karthak, domain: War, spellcasting: [Magic Vestments]}`):
 - From the Race chain `humanoid → dwarf → hill_dwarf`: `dwarf`'s `darkvision`, `dwarven_resilience` (each with `min_level: 0`) and `hill_dwarf`'s `healing_attunement` (`min_level: 1`, qualifies because Tier 2 ≥ 1).
-- From `cleric` Class at level 4: level-1 `see_injury`, `improved_healing`, `combat_healing`, `domain`; level-2 `channel_divinity`, `turn_undead`, `casting_feat`. Class-level `granted_spells`: `Heal`, `Ward`, `Standard Surgery`.
-- From `choices.spellcasting` under cleric: `magic_vestments`.
-- From `choices.deity` + `choices.domain(s)` via `deities.yaml` (Karthak / War): the War domain spells `Divine Favor`, `Shield of Faith`, `Spiritual Hammer`, `Silence`; the War domain Channel Divinity `Martial Devotion` (War is one of Karthak's domains); and Karthak's deity Channel Divinity `Karthak's Resolve` (granted at Cleric Level ≥ 4).
+- From `cleric` Class at level 4: level-1 `see_injury`, `improved_healing`, `combat_healing`, `domain`; level-2 `channel_divinity`, `turn_undead`, `casting_feat`. A Cleric is granted no spells it did not pick.
+- From `choices.spellcasting` under cleric: the picked `Magic Vestments` series at every Tier up to Korth's Tier 2 — `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
+- From `choices.deity` + `choices.domain(s)` via `deities.yaml` (Karthak / War): no spells (War's series are only candidates); the War domain Channel Divinity `Martial Devotion` (War is one of Karthak's domains); and Karthak's deity Channel Divinity `Karthak's Resolve` (granted at Cleric Level ≥ 4).
 
-Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Heal`, `Ward`, `Standard Surgery`, `Divine Favor`, `Shield of Faith`, `Spiritual Hammer`, `Silence`, `Martial Devotion`, `Karthak's Resolve`, `magic_vestments`.
+Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Martial Devotion`, `Karthak's Resolve`, `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
 
-**Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant, arcane_spellcasting]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
+**Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
 
-`low_light_vision`, `keen_senses`, `elven_magic`, `trapfinding`, `sneak_attack`, `thieves_cant`, `arcane_spellcasting`, `danger_sense`, `combat_trickery`, `mage_hand_legerdemain`, `elemental_dart`.
+`low_light_vision`, `keen_senses`, `elven_magic`, `trapfinding`, `sneak_attack`, `thieves_cant`, `danger_sense`, `combat_trickery`, `mage_hand_legerdemain`, `elemental_dart`.
 
 (If a Creature's `choices.spellcasting` duplicates a Race-granted name, the duplicate is dropped, preserving first encounter from Race.)
 
@@ -150,8 +150,8 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 **`level_for_ability` reports the granting source's level.** For Korth:
 - `level_for_ability("see_injury") = 4` — the Cleric Class's level.
 - `level_for_ability("darkvision") = 2` — the Creature's Tier (Race source).
-- `level_for_ability("magic_vestments") = 4` — the Cleric Class's level (the spell was contributed via `choices.spellcasting` under the cleric Class Entry).
-- `level_for_ability("Spiritual Hammer") = 4` — the Cleric Class's level (the spell was contributed via `choices.deity` + `choices.domain` resolution against `deities.yaml`).
+- `level_for_ability("Temporary Magic Vestments") = 4` — the Cleric Class's level (the spell was contributed via `choices.spellcasting` under the cleric Class Entry).
+- `level_for_ability("Martial Devotion") = 4` — the Cleric Class's level (contributed via `choices.deity` + `choices.domain` resolution against `deities.yaml`).
 - `level_for_ability("nonexistent") = 0`.
 
 **Class source attribution names the Archetype key.** `granted_abilities()` on Vex reports `source = "class:arcane_trickster"` for both rogue-side and arcane_trickster-side entries — the Class Entry's key is what surfaces, not the Archetype's parent.
@@ -184,7 +184,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 - `saves.aligned` = `[dex, int]` (inherited from rogue).
 - `mana_per_level` = `2` (arcane_trickster overrides rogue's `1`).
 - Effective Aligned-rate Skills = rogue's `aligned_proficiencies` list with `arcana` *added* (the Archetype's `aligned_proficiencies` entry is an additive adjustment, not a replacement).
-- `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant, arcane_spellcasting]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
+- `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
 
 **Archetype `unaligned_proficiencies` adjusts categorization toward Unaligned.** A hypothetical Archetype of Bard that declares `unaligned_proficiencies: [perception]`: the merged effective categorization is Bard's (`unaligned_proficiencies = [restricted_magic, survival]` + Archetype's `[perception]`). A Creature in that Archetype who trains `perception` advances at the `unaligned` rate, not `aligned`.
 
@@ -293,6 +293,64 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 **Override applies immediately.** *Set Tier Override* on Brenna (computed Tier 2) to `4`: *Get Tier* returns 4. *Get Effective Attributes* now uses the Tier-4 Per-Tier Inherent Bonus.
 
 **Clearing the override restores computed Tier.** *Set Tier Override* on Brenna to `null`: *Get Tier* returns 2 again.
+
+### Arcane Study
+
+**AP cost doubles by Tier and needs every lower version.** An Arcane Trickster 4 with Effective Intelligence 9 has `9 / 4 + 2 × 4 + 2 = 12` AP. Picks `[Message, Hideous Laughter, Lesser Phantasm]` spend `1 + 2 + 2 = 5` AP and report `Giggles` and `Faint Phantasm` as missing lower versions.
+
+**Only allowed spells count.** Arcana spells of the enchantment school or the illusion subschool, plus the Class's `extra_spells`, may be studied. `Fire Dart` (resonance, not illusion) is reported as not allowed.
+
+**No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
+
+**Each named aspect of a spell is its own version.** `Elemental Dart` offers `Acid Dart`, `Electricity Dart` and `Cold Dart`, each Tier 0 and none needing another: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
+
+**Advanced spells need a Class that learns them.** `Hold Person` is advanced: an Arcane Trickster's pick of it is reported as not allowed, and a Wizard may study it.
+
+**The Spell Tier Limit holds an Arcane Trickster to Tier 1 before level 6.** An Arcane Trickster 5 (Tier 2) holding `Standard Charm` has it reported as above Tier 1; at level 6 it is not.
+
+**Elven Study grants one listed spell.** A high elf with `race_choices: {elven_study: Fire Dart}` has `Fire Dart` among its race Granted Abilities; a pick outside the ability's `spell_choice` list grants nothing.
+
+### Spell Points
+
+**A Sorcerer has `level² + 5` Spell Points, a Bard `floor(level² / 2) + 4`.** Levels 1 to 6 give a Sorcerer 6, 9, 14, 21, 30, 41 and a Bard 4, 6, 8, 12, 16, 22.
+
+**A version costs the same as in Arcane Study and needs no lower version.** A Sorcerer 4 holding `[Fire Burst, Standard Charm, Hideous Laughter, Giggles, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift]` has spent `4 + 4 + 2 + 1 + 2 + 2 + 2 + 1 + 1 + 1 + 1 = 21` of 21 points with nothing missing.
+
+**Swapping a version for a higher one costs the difference.** A Bard holding `[Vicious Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Vicious Mockery` and `Biting Words` costs `1 + 2 = 3`.
+
+**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Nature only) is reported as not allowed for a Bard.
+
+**A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Nature) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
+
+**`filter` takes one casting skill or a list.** A `points` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
+
+**The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Cutting Words` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
+
+**A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Hold Person` has spent 4 points with nothing reported.
+
+### Study Spells
+
+**A Prepared Caster learns a version only over its lower versions.** A Wizard 3 (Tier 1) holding `[Fire Dart]` learns `Fire Bolt`. Holding nothing, it is refused: `Fire Bolt needs Fire Dart.`
+
+**A version another one needs cannot be forgotten.** Holding `[Fire Dart, Fire Bolt]`, forgetting `Fire Dart` is refused: `Fire Dart cannot be forgotten: Fire Bolt needs it.`
+
+**One day forgets one version and learns one.** Holding `[Fire Dart, Fire Bolt, Light]`, forgetting `Fire Bolt` and learning `Bright Light` leaves `[Fire Dart, Light, Bright Light]`. From `[Fire Dart]`, forgetting `Fire Dart` and learning `Fire Bolt` is refused: the forgotten version does not count as held.
+
+**The forgotten version's points count.** A Wizard 3 with Effective Intelligence 0 has `0 / 2 + 3² + 5 = 14` AP. Holding `[Fire Dart, Fire Bolt, Giggles, Hideous Laughter, Light, Bright Light, Trivial Charm, Lesser Charm, Message]` (13 AP), learning `Telepathy` (2 AP) is refused: `Telepathy costs 1 more than there is left.` With `Bright Light` forgotten the same day it is learned.
+
+**Nothing is learned above the Spell Tier Limit.** A Wizard 3 (Tier 1) holding `[Fire Dart, Fire Bolt]` cannot learn `Fire Burst` (Tier 2). A Bard 5 cannot learn `Cutting Words` (Tier 2); a Bard 6 can.
+
+**A Spontaneous Caster swaps a version at the difference.** A Bard 2 (6 Spell Points) holds `[Vicious Mockery, Trivial Charm, Light, Detect Overt Magic]` (4 points). Learning `Lesser Charm` in place of `Trivial Charm` leaves `[Vicious Mockery, Light, Detect Overt Magic, Lesser Charm]`, 5 points spent. Learning `Biting Words` outright instead keeps `Vicious Mockery` too: 6 points spent.
+
+**A Spontaneous Caster forgets nothing, and replaces only a lower version of the same spell.** For that Bard, forgetting `Light` is refused, and so is `Lesser Charm` in place of `Light`. A Wizard cannot replace: it forgets.
+
+**A Spontaneous Caster needs no lower version.** A Sorcerer 4 holding nothing learns `Fire Burst`.
+
+**Study options list what would be accepted.** The Wizard 3 holding `[Fire Dart, Fire Bolt, Light]` may forget `Light` (1 AP) or `Fire Bolt` (2 AP), not `Fire Dart`. Holding `[Fire Dart, Light]`, it may learn `Fire Bolt`, `Bright Light` and `Giggles`, not `Hideous Laughter` (needs `Giggles`) or `Fire Burst` (above Tier 1). The Bard 2 above (2 points left) is offered `Lesser Charm` twice: outright for 2, and in place of `Trivial Charm` for 1. With every point spent it is offered nothing.
+
+**Unaffordable versions are left out of the options.** A Wizard 3 with Effective Intelligence 0 and all 14 AP spent, able to forget a Tier 1 version, is offered versions costing 1 or 2 AP and none costing more.
+
+**An applied change is saved; a refused one changes nothing.** *Study Spells* on the example Wizard (`forget: Fire Bolt, learn: Hideous Laughter`) rewrites `choices.spellcasting`, keeps the Class Entry's other choices, and writes the Creature's data file, so a reload still shows it. Forgetting `Fire Dart` instead returns the reason and writes nothing.
 
 ### Set Class Choices
 

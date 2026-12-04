@@ -10,7 +10,7 @@ require_relative '../../app'
 #
 # Regression: the endpoint resolved the Spell with a bare `Abilities.lookup`,
 # which only knows base catalog keys. A cast launched under a Variant name
-# (e.g. "Create Illusionary Sound", a Variant of "Create Illusion") resolved to
+# (e.g. "Lesser Charm", a Variant of "Charm") resolved to
 # nil, dropped the `save`, and seeded every caught creature at zero Save dice —
 # so everyone but the caster showed "0 dice to roll for their save".
 RSpec.describe 'GET /encounter/cast_area_rolls — spread Save Rolls', type: :request do
@@ -43,17 +43,17 @@ RSpec.describe 'GET /encounter/cast_area_rolls — spread Save Rolls', type: :re
     row && row[/(\d+) dice @ TN/, 1]&.to_i
   end
 
-  it 'seeds each caught creature at its real Intelligence Save Dice Cap for a Variant-named Spell' do
+  it 'seeds each caught creature at its real Wisdom Save Dice Cap for a Variant-named Spell' do
     header 'Host', 'localhost'
-    get '/encounter/cast_area_rolls', { caster_id: @caster[:id], spell: 'Create Illusionary Sound',
+    get '/encounter/cast_area_rolls', { caster_id: @caster[:id], spell: 'Lesser Phantasm',
                                         'affected' => [@olga[:id].to_s, @orc[:id].to_s] },
         'REMOTE_ADDR' => '127.0.0.1'
 
     expect(last_response.status).to eq(200)
     body = last_response.body
-    # Both caught creatures roll an Intelligence save at a non-zero Dice Cap —
+    # Both caught creatures roll a Wisdom save at a non-zero Dice Cap —
     # the heart of the bug was these coming back as zero.
-    expect(body).to include('Intelligence save')
+    expect(body).to include('Wisdom save')
     expect(save_dice_for(body, @olga[:id])).to be > 0
     expect(save_dice_for(body, @orc[:id])).to be > 0
   end

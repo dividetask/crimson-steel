@@ -1,0 +1,58 @@
+# Open Items
+
+Work that other threads own, or that a spell relies on before it is defined.
+
+The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
+
+## Data
+
+- **Migrate `PRODUCTION`'s campaign data** for the spell rework when these rules are pushed there: [production_data_todo.md](production_data_todo.md) lists every change. Not done; no `data/` directory has been changed.
+
+## Rules to define elsewhere
+
+- **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
+- **Spirit Agenda tables** — Human, Wild and Druid Agenda tables are empty, and the spirit tables are not yet in this repo. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
+- **Mirrored** armor property — not yet defined.
+- **`casting_feat`** — referenced by the Cleric class, not defined.
+- **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
+
+## Engine
+
+- **Only spells up to Tier 3 are coded** (author, 2026-12-04). Tier 4 and 5 versions load and can be cast, but what is special about them is the DM's: the Elemental Ladder's Tier 4 re-roll each turn and Tier 5 re-attack every round, and Inferno's reach (below).
+- **Combat Maneuvers** (Bull Rush, Steal — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are not built; not yet (author, 2026-12-04).
+- **Spell fields left to the DM**, for now (author, 2026-12-04): `effect_range`, `hostile_penalty`, `reaction_trigger`, `resolution: dm`, `prerequisite`, `target_escape_save`. The engine reads none of them; the DM applies them from the spell's text.
+- **Quarter/Half Mod weapon damage** is in the docs' wording only: `equipment_config.yaml` still stores `str / 4`, `str / 2`. (`damage_mod` on spells is read.)
+- **Providence** bonuses have no engine behavior yet.
+- **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
+- **Break Free on the phone** is a request: the DM rolls the Athletics check. The player does not roll it on the phone.
+- **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
+- **Rerolls from Conditions** (concealment, blurred, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
+- **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.
+- **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
+- **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
+- **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
+- **Level-up.** The app has none: a Class level changes in the Creature's data file. A Sorcerer or Bard buys spell versions only when it levels up, so until a level-up exists their picks change in the data file too (*Study Spells* already does the purchase and the swap).
+- **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
+
+- **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is still the DM's.
+- **Long casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*): a casting time longer than the turn is rolled as the cast is committed, and the caster takes no actions and no Reactions until it is over. Still the DM's:
+  - The spell's check, costs and effects come at the **start** of the cast, not when the time is up.
+  - Damage does not interrupt a cast, or Concentration, by itself: nothing rolls the Concentration Damage Save yet. The DM stops the cast.
+  - Out of Combat the clock is the DM's to advance; a cast does not move it. A cast counted in turns (`2 turns`) holds nobody out of Combat.
+  - A Potion or Scroll of a spell that takes a minute or longer is not offered.
+  - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
+
+## Items
+
+- **Orb** item form (thrown, +1 physical damage on a hit, thrown-weapon rules): the catalog and generated items exist; the store does not sell Orbs yet and the attack flow does not throw them yet.
+- **Oil** takes 1 minute to apply: written into the item form; the engine does not enforce the time yet.
+
+## Spells awaiting the author
+
+- **Mage Hand** needs strength values and the arcane trickster interaction; **Silent Portal** (Tier 0 only) and **Illusion of Calm** (tiers 0–1) need expanding; drafts are in [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml).
+- Spells still to convert to Tier 0–5 are listed in [spell_rework_context.md](spell_rework_context.md).
+
+## Creatures
+
+- **Large Recluse Spider** and the **Advanced** and **Dire** creature templates (Web: Spider Den, Regenerating Web, Cocoon) are not defined yet.
+- **Ghoul** and **Remnant** creatures (Harvest) are not defined yet.

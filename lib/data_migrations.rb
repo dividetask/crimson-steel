@@ -16,8 +16,8 @@ module DataMigrations
       next 'no Lira in this campaign; nothing to do' unless lira
       owner = "character:#{lira[:id]}"
       inv = Equipment.instance.get_inventory(owner)
-      next "#{lira[:name]} already has a Scroll of Fireball" if inv.any? { |s| s.item_type.to_s == 'Scroll of Fireball' }
-      Equipment.instance.add_item(owner, { 'item' => 'Scroll of Fireball', 'tier' => 3, 'quantity' => 1 })
+      next "#{lira[:name]} already has a Scroll of Fire" if inv.any? { |s| ['Scroll of Fire', 'Scroll of Fireball'].include?(s.item_type.to_s) }
+      Equipment.instance.add_item(owner, { 'item' => 'Scroll of Fire', 'tier' => 3, 'quantity' => 1 })
       "gave #{lira[:name]} a Scroll of Fireball"
     end
   }.freeze

@@ -31,4 +31,43 @@ class AppVersionsTest {
         assertFalse(AppVersions.needsUpdate(AppRelease("v0.039", null), "v0.039 a (e040)"))
         assertFalse(AppVersions.needsUpdate(null, "v0.039 a (e040)"))
     }
+
+    // An install started twice installs the same build twice, and closes the app twice.
+
+    @Test fun onlyOneInstallAtATime() {
+        var now = 0L
+        val guard = InstallGuard(180_000) { now }
+        assertEquals(null, guard.current())
+        guard.begin("v0.060")
+        now = 60_000
+        assertEquals("v0.060", guard.current())
+    }
+
+    @Test fun anInstallThatNeverFinishesIsOfferedAgain() {
+        var now = 0L
+        val guard = InstallGuard(180_000) { now }
+        guard.begin("v0.060")
+        now = 180_000
+        assertEquals(null, guard.current())
+    }
+
+    @Test fun aFailedOrCancelledInstallIsOfferedAgain() {
+        val guard = InstallGuard(180_000) { 0L }
+        guard.begin("v0.060")
+        guard.carriedBy(7)
+        assertTrue(guard.end(7))
+        assertEquals(null, guard.current())
+        guard.begin("v0.060")
+        assertTrue(guard.end())   // the download failed: no session yet
+        assertEquals(null, guard.current())
+    }
+
+    @Test fun anOlderSessionsAnswerDoesNotEndTheInstall() {
+        val guard = InstallGuard(180_000) { 0L }
+        guard.begin("v0.060")
+        assertFalse(guard.end(3))   // the old session answers before the new one exists
+        guard.carriedBy(7)
+        assertFalse(guard.end(3))
+        assertEquals("v0.060", guard.current())
+    }
 }

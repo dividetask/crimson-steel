@@ -59,21 +59,15 @@ characters:
         bard:
           level: 3
           choices:
+            # Spontaneous caster: 3 * 3 / 2 + 4 = 8 Spell Points, on spells
+            # that use a Perform skill. Tier 0 costs 1, Tier 1 costs 2.
             spellcasting:
-              - repair
-              - charm_person
-              - healing_word
-              - suggestion
-              - detect_magic
-              - friends
-              - create_illusionary_sound
-              - sift
-              - vacuous_vessel
-              - vicious_mockery
               - biting_words
-              - ears_of_the_city
-              - create_illusionary_image
-              - timely_inspiration
+              - lesser_charm
+              - light
+              - detect_overt_magic
+              - sift
+              - faint_illusion
           skills:
             - perform_dance
             - persuasion
@@ -100,31 +94,22 @@ characters:
           choices:
             spellcasting:
               - fire_dart
-              - light
-              - detect_magic
-              - hold_person
-              - summon_mount
-              - benign_transposition
-              - create_illusionary_image
-              - disguise_self
-              - sift
+              - fire_bolt
               - message
-              - silent_portal
+              - telepathy
+              - faint_illusion
+              - lesser_illusion
+              - detect_overt_magic
+              - detect_stationary_magic
+              - trivial_charm
+              - lesser_charm
               - mage_hand
-              - hideous_laughter
-              - illusion_of_calm
-              - auditory_hallucination
-              - obscuring_mist
-              - grease
-              - expeditious_retreat
-              - blindspot
-              - darkness
-              - web
-              - create_pit
-              - blur
-              - lesser_shield
-              - standard_shield
-              - greater_shield
+              - deft_hand
+              - faint_disguise
+              - lesser_disguise
+              - light
+              - giggles
+              - sift
           skills:
             - arcana
             - perception
@@ -154,26 +139,16 @@ characters:
           level: 4
           choices:
             deity: Karthak
-            domains: [War, Strength, Fire]
+            domains: [War, Healing]
             spellcasting:
-              - heal_petty_wounds
-              - sacred_flame
-              - magic_vestments
-              - heal_lesser_wounds
-              - healing_word
-              - command
-              - lesser_ward
-              - divine_favor
-              - shield_of_faith
-              - magic_weapon
-              - spiritual_weapon
-              - hold_person
-              - silence
-              - blind
-              - heal_simple_wounds
-              - standard_ward
-              - protection_from_poison
-              - standard_surgery
+              - Command
+              - Spiritual Shield
+              - Spiritual Weapon
+              - Divine Favor
+              - Heal
+              - Healing Word
+              - Ward
+              - Sacred Flame
           skills:
             - healing
             - sense_motive
@@ -208,3 +183,46 @@ characters:
             - survival
             - sense_motive
             - stealth
+
+  - id: 11
+    name: Vessa Thornbridge
+    metadata:
+      creature_token: "/images/icons/human token.png"
+    player: Riley
+    race: human
+    tier: 2
+    attributes:
+      str: 8
+      dex: 12
+      con: 13
+      int: 11
+      wis: 10
+      cha: 18
+    advancement:
+      tier_attribute_advancement:
+        - cha
+        - con
+      classes:
+        sorcerer:
+          level: 4
+          choices:
+            # Spontaneous caster: any version may be picked without its lower
+            # versions. 4 * 4 + 5 = 21 Spell Points; Tier 0 costs 1, Tier 1
+            # costs 2, Tier 2 costs 4.
+            spellcasting:
+              - fire_burst
+              - standard_charm
+              - hideous_laughter
+              - giggles
+              - lesser_illusion
+              - lesser_disguise
+              - detect_stationary_magic
+              - message
+              - light
+              - mage_hand
+              - sift
+          skills:
+            - arcana
+            - deception
+            - persuasion
+            - intimidate

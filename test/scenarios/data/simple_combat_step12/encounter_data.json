@@ -114,7 +114,9 @@
     }
   ],
   "next_combatant_id": 9,
-  "excluded_pcs": [],
+  "excluded_pcs": [
+    "11"
+  ],
   "time_ticks_per_round": 1,
   "time_tick": 1,
   "combat_anchor": {

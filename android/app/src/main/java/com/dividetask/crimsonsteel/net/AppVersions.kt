@@ -31,3 +31,35 @@ object AppVersions {
         return compare(theirs, own) > 0
     }
 }
+
+/**
+ * One install at a time. Android installs in the background and closes the
+ * app when it is done, so an install started twice installs the same build
+ * twice and closes the app twice. An install not finished within [windowMs]
+ * is taken to have gone wrong, and Update is offered again.
+ */
+class InstallGuard(private val windowMs: Long, private val now: () -> Long) {
+    private var version: String? = null
+    private var session: Int? = null
+    private var since = 0L
+
+    @Synchronized fun begin(v: String) { version = v; session = null; since = now() }
+
+    /** The installer session carrying the install, once it exists. */
+    @Synchronized fun carriedBy(id: Int) { session = id }
+
+    /**
+     * The install is over without installing. With [id], only if that session
+     * carries it: the answer of an older session, abandoned for this one,
+     * changes nothing. Returns whether the install was ended.
+     */
+    @Synchronized fun end(id: Int? = null): Boolean {
+        if (id != null && id != session) return false
+        version = null
+        session = null
+        return true
+    }
+
+    /** The version being installed, or null. */
+    @Synchronized fun current(): String? = version?.takeIf { now() - since < windowMs }
+}

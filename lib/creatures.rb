@@ -8,6 +8,7 @@ require_relative 'creatures/deities'
 require_relative 'creatures/formula'
 require_relative 'creatures/record'
 require_relative 'creatures/dataset'
+require_relative 'creatures/spell_points'
 require_relative 'creatures/accessor'
 require_relative 'creatures/random_encounter'
 
@@ -113,6 +114,25 @@ module Creatures
     raise ArgumentError, "Creature does not have class #{key.inspect}" unless rec[:classes].key?(key)
     raise ArgumentError, '`choices` must be a Hash' unless choices.is_a?(Hash)
     rec[:classes][key][:choices] = choices.transform_keys(&:to_s)
+    nil
+  end
+
+  # One change to a Class Entry's spell picks (creatures_design.md → Study
+  # Spells): a Prepared Caster forgets and/or learns one version, a
+  # Spontaneous Caster buys one, outright or in place of a lower version.
+  # Returns nil once applied and persisted, or the reason it was refused.
+  def study_spells(id, class_key, forget: nil, learn: nil, replace: nil)
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    key = class_key.to_s
+    entry = rec[:classes][key] or raise ArgumentError, "Creature does not have class #{key.inspect}"
+    sel = (Advancement.look_up_class(key) || {})['spell_selection']
+    raise ArgumentError, "class #{key.inspect} buys no spell versions" unless SpellPoints.mode?(sel)
+    a = Accessor.new(rec)
+    picks, reason = SpellPoints.study(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: a.tier,
+                                      int: a.attribute_value(:int), forget: forget, learn: learn, replace: replace)
+    return reason if reason
+    entry[:choices] = entry[:choices].merge('spellcasting' => picks)
+    Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
   end
 

@@ -34,7 +34,8 @@ List). The page mirrors the design document's per-Class layout:
   (`unaligned_proficiencies`) trains every Skill fast except those it names.
 - **All Skills** — the full Skill catalog (collapsed by default).
 - **Level progression table** (levels 1–5, or deeper when a Class has
-  authored Spell data past it — the Bard runs to 6), all columns derived live:
+  authored Spell data past it — the Bloodrager's per-Tier table and the
+  Bard's Spell Tier Limit both run to 6), all columns derived live:
   - **Mana** — `level × mana_per_level`.
   - **Aligned** / **Unaligned** / **Opposed** — the ranks a Skill (or the
     bonus a Saving Throw) gains per level at each of the three Proficiency
@@ -42,10 +43,13 @@ List). The page mirrors the design document's per-Class layout:
     2·level/3 respectively.
   - **Spells Known** (only for a `tiered_count` Class — its
     `spell_selection` in creatures_advancement.yaml carries the per-Tier
-    progression, e.g. the Bard) — one column per tracked Spell Tier, giving
-    the number of spells of that Tier known at each level. This is the same
-    data character creation uses for the Bard's per-Tier spell picks. No
-    counts are invented for other casters; they carry only a one-line
+    progression, e.g. the Bloodrager) — one column per tracked Spell Tier,
+    giving the number of spells of that Tier known at each level. This is
+    the same data character creation uses for the per-Tier spell picks.
+  - **Spell Points** (only for a `points` Class — Sorcerer, Bard) — the
+    pool at each level, from the Class's `budget` formula. Arcane Study
+    pools also depend on Intelligence, so those Classes get no column.
+    No counts are invented for other casters; they carry only a one-line
     spellcasting note under the table.
   - **Special** — the Abilities gained that level (`ability_progression`).
 - **Class Features** — the `ability_progression`, grouped by the level each

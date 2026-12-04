@@ -55,7 +55,7 @@ class ActionFlow
   attr_reader :id, :kind, :actor_id, :actor_name, :turn_key, :blob, :choices, :tasks, :rolls, :created_at, :ability,
               :last_sync
   attr_accessor :stage, :status, :needs_open
-  attr_reader :category
+  attr_reader :category, :strike_spell
 
   # +kind+: attack / cast / item / special. +blob+: the builder blob (symbol
   # keys) of a player's request, or nil. +declare+: the player's choices as
@@ -63,8 +63,12 @@ class ActionFlow
   # display name. +dm_started+: created by the DM's builder (no request).
   def initialize(turn_key:, blob:, kind: 'attack', actor_id: nil, actor_name: nil, declare: nil, summary: nil,
                  pool_cost: nil, ability: nil, names: {}, dm_started: false,
-                 attacker_id: nil, attacker_name: nil, target_id: nil, action_value: nil, category: nil)
+                 attacker_id: nil, attacker_name: nil, target_id: nil, action_value: nil, category: nil,
+                 strike_spell: nil)
     raise ArgumentError, "unknown kind #{kind}" unless KINDS.include?(kind.to_s)
+    # An attack made by an active Spell (Spiritual Weapon): its builder is that
+    # Spell's own, on the Active Spells pane.
+    @strike_spell = strike_spell.to_s.empty? ? nil : strike_spell.to_s
     # The action's time (main / bonus / free / minute): which ones count as Main Actions.
     @category = (category || (kind.to_s == 'attack' ? 'main' : nil))&.to_s
     @id          = SecureRandom.hex(5)
@@ -86,7 +90,6 @@ class ActionFlow
     @last_sync   = nil
     @live_label  = nil
     @live_target = nil
-    @reaction_used = Set.new
     if dm_started
       @declare = []
       @stage = 'builder'
@@ -210,16 +213,31 @@ class ActionFlow
   # { value, label, summary, group, group_label, dice, disabled }.
   def options_for(t) = Array(t['options'])
 
+  # The Roll thrown together with another: a weapon's +X extra dice go with
+  # the attack (one Roll button for both).
+  COMPANION = { 'enchant' => 'attacker' }.freeze
+
+  # The Rolls in the order the phones list them: a companion right under its Roll.
+  def listed_roll_tasks
+    all = roll_tasks
+    mains, companions = all.partition { |t| !COMPANION.key?(t['roll']['roll_id']) }
+    mains.flat_map do |t|
+      [t] + companions.select { |c| COMPANION[c['roll']['roll_id']] == t['roll']['roll_id'] }
+    end.then { |listed| listed + (all - listed) }
+  end
+
   # Every Roll of the action as the DM's builder has it.
   def roll_overview
-    roll_tasks.map do |t|
+    listed_roll_tasks.map do |t|
       r = t['roll']
       v = t['value'] || {}
       { task_id: t['id'], owner: t['owner_name'], owner_id: t['owner_id'], name: r['name'],
         what: r['what'], bonus: r['bonus'].to_i, dice_count: r['dice_count'], tn: r['tn'],
         starting_value: r['starting_value'], positive_reroll: r['positive_reroll'], negative_reroll: r['negative_reroll'],
+        condition_reroll: r['condition_reroll'], condition_reroll_label: r['condition_reroll_label'],
         failure_modifier: r.fetch('failure_modifier', -1),
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
+        extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
         status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'],
         dice: v['dice'], rerolled: v['rerolled'], final: v['final'], successes: v['successes'] }
     end
@@ -233,7 +251,7 @@ class ActionFlow
   end
 
   def public_roll_overview(viewer_ids = [])
-    roll_tasks.zip(roll_overview).map do |t, r|
+    listed_roll_tasks.zip(roll_overview).map do |t, r|
       next r if visible_to?(t, viewer_ids)
       r.merge(status: 'waiting', summary: nil, by: nil, dice: nil, rerolled: nil, final: nil, successes: nil)
     end
@@ -256,13 +274,8 @@ class ActionFlow
     @choices = (s['choices'] || {}).to_h { |k, v| [k.to_s, v.to_s] }
     @live_target = s['target_id'] if s.key?('target_id')
     @live_label = s['action_label'].to_s unless s['action_label'].to_s.empty?
+    @strike_spell = s['strike_spell'].to_s unless s['strike_spell'].to_s.empty?
     @ability ||= @live_label if @kind == 'special' # a DM-started Ability: which one, for resuming
-    # A Luck answer uses that player's reaction for this action.
-    choice_tasks.each do |t|
-      next unless t['step'].start_with?('luck:') && t['owner_id']
-      v = @choices[t['step']] || t['value']
-      @reaction_used << t['owner_id'] if v && !v.to_s.end_with?('|none')
-    end
     # Reactions (Kesser's Gambit) are not builder steps: they stay.
     keep = @tasks.select { |t| t['kind'] == 'declare' || reaction_task?(t) }
     unless s['idle']
@@ -274,8 +287,9 @@ class ActionFlow
           t = choice_tasks.find { |x| x['step'] == key && x['owner_id'] == owner } ||
               new_task('builder', key, owner, 'kind' => 'choice')
           t['options'] = step['luck'] ? luck_options(step['luck']) : normalize_options(step['options'])
-          if step['luck'] && @reaction_used.include?(owner)
-            t['options'] = t['options'].map { |o| o[:group] == 'none' ? o : o.merge(disabled: true) }
+          if step['luck'] && (gambit = gambit_taken(owner))
+            why = "Your reaction on this action went to #{gambit}."
+            t['options'] = t['options'].map { |o| o[:group] == 'none' ? o : o.merge(disabled: true, disabled_reason: why) }
           end
           t['luck_amount'] = step.dig('luck', 'source', 'amount')&.to_i
           keep << t
@@ -304,7 +318,7 @@ class ActionFlow
       rolls: roll_tasks.to_h do |t|
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],
-                                 fudge: t['fudge'] || 'none',
+                                 fudge: t['fudge'] || 'none', with: COMPANION[t['roll']['roll_id']],
                                  status: t['status'], by: t['by'], dice: v['dice'], rerolled: v['rerolled'],
                                  final: v['final'], successes: v['successes'], crits: v['crits'] }]
       end }
@@ -335,8 +349,24 @@ class ActionFlow
   # --- Reactions (Kesser's Gambit) ---------------------------------------------------
 
   # Each Combatant has one reaction per action by another creature; Luck on
-  # this action uses it too.
-  def reaction_used?(cid) = @reaction_used.include?(cid)
+  # this action uses it too. Both are read from where the action stands now:
+  # a Luck pick the builder took back (an earlier step was changed) frees the
+  # reaction again.
+  def reaction_used?(cid) = !gambit_taken(cid).nil? || luck_spent?(cid)
+
+  # The Roll Table reaction +cid+ took on this action (its Ability's name), or nil.
+  def gambit_taken(cid)
+    t = @tasks.find { |x| x['step'] == "reaction:#{cid}" && x['value'].to_s.start_with?('gambit|') }
+    t && t.dig('reaction', 'ability').to_s
+  end
+
+  # +cid+ spent Luck on this action: picked in the builder, or answered on
+  # their phone and not yet picked up by it.
+  def luck_spent?(cid)
+    key = "luck:#{cid}"
+    picks = [@choices[key]] + choice_tasks.select { |t| t['step'] == key }.map { |t| t['value'] }
+    picks.compact.any? { |v| !v.to_s.end_with?('|none') }
+  end
   def reaction_offered?(cid) = @tasks.any? { |t| t['step'] == "reaction:#{cid}" }
   def reaction_task?(t) = t['step'].start_with?('reaction:', 'roll:gambit-')
 
@@ -370,12 +400,12 @@ class ActionFlow
   # A player answers their own task. A choice waits for the builder to pick
   # it; a roll waits for the DM's approval (and replaces a DM roll not yet
   # approved).
-  def submit(task_id, value, by: 'player')
+  def submit(task_id, value, by: 'player', rng: TestDice.rng('roll submit'))
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'that step is finished' if t['status'] == 'approved' || t['stage'] != @stage
     return answer_reaction(t, value) if t['step'].start_with?('reaction:')
     if t['kind'] == 'roll'
-      t['value'] = score_roll(t, value)
+      t['value'] = score_roll(t, value, rng)
       t['summary'] = roll_summary(t['value'])
     else
       opt = options_for(t).find { |o| o[:value].to_s == value.to_s }
@@ -429,26 +459,36 @@ class ActionFlow
   end
 
   # DM rolls a Roll on the owner's behalf (server-side dice), for the DM's
-  # eyes only until approved. May be repeated as often as the DM likes.
+  # eyes only until Confirm shares it. May be repeated as often as the DM
+  # likes. The Rolls thrown with it (a weapon's extra dice) are rolled too.
   def roll_for(task_id, rng: TestDice.rng('action roll'))
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'not a roll' unless t['kind'] == 'roll'
-    r = t['roll']
-    initial = Array.new(r['dice_count']) { rng.rand(1..die_size) }
-    final, rerolled = ActionFlow.apply_rerolls(initial, r['tn'], r['positive_reroll'].to_i, r['negative_reroll'].to_i, rng)
-    submit(task_id, { 'dice' => initial, 'rerolled' => rerolled, 'final' => final }, by: 'dm')
+    with = roll_tasks.select do |c|
+      COMPANION[c['roll']['roll_id']] == t['roll']['roll_id'] && c['owner_id'] == t['owner_id'] && c['status'] != 'approved'
+    end
+    ([t] + with).each do |x|
+      r = x['roll']
+      initial = Array.new(r['dice_count']) { rng.rand(1..die_size) }
+      final, rerolled = ActionFlow.apply_rerolls(initial, r['tn'], r['positive_reroll'].to_i, r['negative_reroll'].to_i, rng,
+                                                 condition: r['condition_reroll'])
+      submit(x['id'], { 'dice' => initial, 'rerolled' => rerolled, 'final' => final }, by: 'dm')
+    end
+    t
   end
 
   def cancel! = @status = 'cancelled'
 
   # The DM committed it. +outcome+: what happened, in a line for every phone
   # ("Garroth Vask hit Wolf with Great Sword for 7 slashing damage").
-  def done!(outcome = nil)
+  # +round+: the Round it happened in ("Round 2"), for the History.
+  def done!(outcome = nil, round: nil)
     @status = 'done'
     @outcome = outcome.to_s.empty? ? "#{@actor_name}: #{summary}" : outcome.to_s
     @finished_at = Time.now.to_f
+    @round = round
   end
-  attr_reader :outcome, :finished_at
+  attr_reader :outcome, :finished_at, :round
 
   # For opening the builder: every choice the builder had made, in the order
   # it made them (it reports them as it goes), so coming back to the
@@ -465,7 +505,7 @@ class ActionFlow
       end
     {
       flow_id: @id, kind: @kind, ability: @ability, attacker_id: @actor_id, actor_id: @actor_id,
-      resumed: !@last_sync.nil?, choices: choices, rolls: {}
+      strike_spell: @strike_spell, resumed: !@last_sync.nil?, choices: choices, rolls: {}
     }
   end
 
@@ -473,13 +513,17 @@ class ActionFlow
 
   def self.die_size = DiceResolution.config.die_size
 
-  # Luck rerolls (dice_resolution_design.md → Reroll): a positive reroll
-  # rerolls up to +count+ non-Successes, lowest first; a negative reroll up to
-  # +count+ Successes, highest first. Each die is rerolled at most once.
+  # Rerolls (dice_resolution_design.md → Reroll). A Condition's reroll
+  # (+condition+, below) claims its dice first. Luck: a positive reroll rerolls
+  # up to +count+ non-Successes, lowest first; a negative reroll up to +count+
+  # Successes, highest first. Each die is rerolled at most once.
   # Returns [final, rerolled] where rerolled[i] is the new value or nil.
-  def self.apply_rerolls(dice, tn, positive, negative, rng = TestDice.rng)
+  def self.apply_rerolls(dice, tn, positive, negative, rng = TestDice.rng, condition: nil)
     final = dice.dup
     rerolled = Array.new(dice.length)
+    dice.each_index do |i|
+      final[i] = rerolled[i] = rng.rand(1..die_size) if condition_reroll?(dice[i], tn, condition)
+    end
     pick = lambda do |count, eligible, order|
       idx = dice.each_index.select { |i| eligible.call(dice[i]) && rerolled[i].nil? }
       idx = idx.sort_by { |i| [order * dice[i], i] }
@@ -488,6 +532,18 @@ class ActionFlow
     pick.call(negative, ->(v) { v >= tn }, -1) if negative.positive?
     pick.call(positive, ->(v) { v < tn }, 1) if positive.positive?
     [final, rerolled]
+  end
+
+  # A Condition's reroll on an attack roll (encounter_design.md → Rerolls from
+  # Conditions): 'successes' takes every Success, 'criticals' every Ace.
+  CONDITION_REROLLS = %w[successes criticals].freeze
+
+  def self.condition_reroll?(value, tn, scope)
+    case scope.to_s
+    when 'successes' then value >= tn
+    when 'criticals' then value == die_size
+    else false
+    end
   end
 
   # +failure_modifier+: what a 1 counts for (−1; 0 for a Damage Rider, whose
@@ -515,7 +571,6 @@ class ActionFlow
     t.merge!('value' => value.to_s, 'summary' => opt[:summary], 'status' => 'approved', 'by' => 'player')
     return t if value == 'none'
     cid = t['owner_id']
-    @reaction_used << cid
     spec = t.dig('reaction', 'roll').merge('roll_id' => "gambit-#{cid}", 'dice_count' => value.split('|').last.to_i)
     new_task('builder', "roll:gambit-#{cid}", cid, 'kind' => 'roll', 'roll' => spec, 'claimed' => true)
     t
@@ -553,6 +608,7 @@ class ActionFlow
     when 'attacker', 'caster', 'performance' then @actor_id
     when 'defender', 'target' then target_id
     when 'shield' then shield_caster([@choices['ally_defense'].to_s])
+    when 'enchant' then @actor_id # a weapon's +X extra dice, rolled with the attack
     when /\Arider-/ then @actor_id # a weapon's Damage Rider: the attacker's dice, once the hit lands
     when /\Asave-(\d+)\z/ then Regexp.last_match(1).to_i
     else r['owner_id']&.to_i
@@ -566,6 +622,8 @@ class ActionFlow
     spec = { 'roll_id' => rid, 'name' => (rider ? r['creature_name'] : r['roll_name']).to_s, 'creature_name' => r['creature_name'].to_s,
              'dice_count' => r['dice_count'].to_i, 'tn' => r['tn'].to_i, 'starting_value' => r['starting_value'].to_i,
              'positive_reroll' => r['positive_reroll'].to_i, 'negative_reroll' => r['negative_reroll'].to_i,
+             'condition_reroll' => (r['condition_reroll'].to_s if CONDITION_REROLLS.include?(r['condition_reroll'].to_s)),
+             'condition_reroll_label' => r['condition_reroll_label']&.to_s,
              'speed' => r['speed'].to_i, 'side' => r['side'].to_s,
              # For the roll prompt: what is rolled in words and its own bonus,
              # e.g. "Arcana" +3, "Dodging" +2, "Wisdom save" +1.
@@ -574,7 +632,7 @@ class ActionFlow
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
         new_task('builder', "roll:#{rid}", owner, 'kind' => 'roll', 'roll' => spec)
     # The dice or TN changed under it (the DM changed a step): roll again.
-    same = %w[dice_count tn starting_value positive_reroll negative_reroll].all? { |k| t['roll'][k] == spec[k] }
+    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll].all? { |k| t['roll'][k] == spec[k] }
     t.merge!('status' => 'waiting', 'value' => nil, 'summary' => nil, 'by' => nil) unless same && t['owner_id'] == owner
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
@@ -608,12 +666,17 @@ class ActionFlow
   def normalize_options(list)
     seen = {}
     groups = []
-    opts = Array(list).filter_map do |o|
-      o = o.transform_keys(&:to_s)
+    list = Array(list).map { |o| o.transform_keys(&:to_s) }
+    # The builder's quick buttons come first and carry no group. One that
+    # repeats a grouped option is that option — not a group of its own, which
+    # showed a shield twice (its quick button alone, then the other counts).
+    grouped = list.select { |o| o['group'] }.each_with_object({}) { |o, h| h[o['value'].to_s] ||= o }
+    opts = list.filter_map do |o|
       next if o['kind'] == 'info'
       v = o['value'].to_s
       next if v.empty? || seen[v]
       seen[v] = true
+      o = grouped[v] || o
       head, dice = v.split('|', 2)
       dice_n = dice.to_s.match?(/\A\d+\z/) ? dice.to_i : nil
       summary = clean(o['summary'] || o['label'])
@@ -621,7 +684,9 @@ class ActionFlow
       groups << group unless groups.include?(group)
       { value: v, label: clean(o['label']), summary: summary,
         group: group, group_label: summary.split(' — ').first.to_s,
-        dice: dice_n, disabled: !!o['disabled'] }
+        dice: dice_n, disabled: !!o['disabled'],
+        # Combat Pool spent on top of the dice (a parrying weapon's Speed).
+        speed: o['speed'].to_i }
     end
     opts.sort_by { |o| [groups.index(o[:group]), o[:dice] || 0] }
   end
@@ -699,7 +764,7 @@ class ActionFlow
   end
 
   # Check a roll answer and score it on the server (the phone's own total is not trusted).
-  def score_roll(t, value)
+  def score_roll(t, value, rng = TestDice.rng('roll score'))
     v = value.is_a?(Hash) ? value.transform_keys(&:to_s) : {}
     r = t['roll']
     dice = Array(v['dice']).map(&:to_i)
@@ -707,6 +772,12 @@ class ActionFlow
     rerolled = Array(v['rerolled'] || Array.new(dice.length)).map { |x| x.nil? ? nil : x.to_i }
     raise ArgumentError, "expected #{r['dice_count']} dice" unless dice.length == r['dice_count'] && final.length == dice.length
     raise ArgumentError, 'dice out of range' unless (dice + final).all? { |d| d.between?(1, die_size) }
+    # A Condition's reroll the roller left out (an app from before it knew
+    # them) is made here, so the rule holds whoever rolls.
+    dice.each_index do |i|
+      next unless rerolled[i].nil? && ActionFlow.condition_reroll?(dice[i], r['tn'], r['condition_reroll'])
+      final[i] = rerolled[i] = rng.rand(1..die_size)
+    end
     successes = ActionFlow.dois(final, r['tn'], r['starting_value'], r.fetch('failure_modifier', -1))
     crits = final.count(die_size)
     @rolls[r['roll_id']] = { 'successes' => successes, 'crits' => crits, 'final' => final,
@@ -730,6 +801,22 @@ class ActionFlows
   def initialize
     @flows = []
     @mutex = Mutex.new
+    @cleared_at = 0.0
+    @clears = 0
+  end
+
+  # How many times the table was cleared: a phone takes its own thrown dice
+  # off the screen when this moves on.
+  attr_reader :clears
+
+  # A turn ended: the dice shared so far leave every phone, so the next
+  # Combatant's screen shows whose turn it is (docs/project/action_flow.md →
+  # In play). An action still open in a builder stays.
+  def clear_table!
+    @mutex.synchronize do
+      @cleared_at = Time.now.to_f
+      @clears += 1
+    end
   end
 
   def add(flow) = @mutex.synchronize { @flows << flow; flow }
@@ -743,9 +830,19 @@ class ActionFlows
     @mutex.synchronize { @flows.select { |f| f.status == 'done' && f.finished_at && now - f.finished_at < seconds } }
   end
 
+  # The committed actions, newest first, for the phones' History. Kept as
+  # long as the server runs, like every action here.
+  def history(limit = 50)
+    @mutex.synchronize { @flows.select { |f| f.status == 'done' && f.finished_at }.sort_by { |f| -f.finished_at }.first(limit) }
+  end
+
   def recent_shared(seconds = 120)
     now = Time.now.to_f
-    @mutex.synchronize { @flows.select { |f| f.status != 'cancelled' && f.shared_at && now - f.shared_at < seconds } }
+    @mutex.synchronize do
+      @flows.select do |f|
+        f.status != 'cancelled' && f.shared_at && now - f.shared_at < seconds && f.shared_at > @cleared_at
+      end
+    end
   end
   def synchronize(&block) = @mutex.synchronize(&block)
   def clear! = @mutex.synchronize { @flows.clear }

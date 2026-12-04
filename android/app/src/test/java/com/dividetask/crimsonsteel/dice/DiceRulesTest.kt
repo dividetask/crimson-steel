@@ -18,10 +18,20 @@ class DiceRulesTest {
     }
 
     @Test fun untrainedSkillTakesPenaltyButSaveDoesNot() {
-        // attribute 14 -> contribution 7 -> 8 dice, +1
-        assertEquals(RollInputs(8, -1), DiceRules.skill(0, 14))
-        assertEquals(RollInputs(8, 1), DiceRules.save(0, 14))
-        assertEquals(RollInputs(9, 1), DiceRules.skill(1, 14))
+        // attribute 14 is 4 over the Attribute Baseline -> contribution 2 -> 8 dice, +0
+        assertEquals(RollInputs(8, -2), DiceRules.skill(0, 14))
+        assertEquals(RollInputs(8, 0), DiceRules.save(0, 14))
+        assertEquals(RollInputs(9, 0), DiceRules.skill(1, 14))
+    }
+
+    @Test fun attributeIsCountedFromTheBaseline() {
+        // 10 is the minimum dice with no bonus; below it the bonus is one lower.
+        assertEquals(RollInputs(6, 0), DiceRules.attributeCheck(10))
+        assertEquals(RollInputs(10, -1), DiceRules.attributeCheck(9))
+        assertEquals(RollInputs(9, -1), DiceRules.attributeCheck(6))
+        assertEquals(RollInputs(6, -1), DiceRules.attributeCheck(0))
+        assertEquals(RollInputs(10, 0), DiceRules.attributeCheck(18))
+        assertEquals(RollInputs(6, 1), DiceRules.attributeCheck(20))
     }
 
     @Test fun bonusOverflowBecomesStartingSuccesses() {
@@ -55,6 +65,17 @@ class DiceRulesTest {
         val (final, rerolled) = DiceRules.applyRerolls(listOf(2, 9, 3, 7, 1), 7, 2, 1) { 6 }
         assertEquals(listOf(6, 6, null, null, 6), rerolled)
         assertEquals(listOf(6, 6, 3, 7, 6), final)
+    }
+
+    @Test fun conditionRerollsTakeTheirDiceFirst() {
+        // Every Success at TN 7 — the 9, the 7 and the 10 — so Luck's penalty finds none left.
+        val (final, rerolled) = DiceRules.applyRerolls(listOf(2, 9, 3, 7, 10), 7, 0, 1, "successes") { 1 }
+        assertEquals(listOf(null, 1, null, 1, 1), rerolled)
+        assertEquals(listOf(2, 1, 3, 1, 1), final)
+        // Every Ace, once: a reroll that lands on an Ace stays.
+        val (final2, rerolled2) = DiceRules.applyRerolls(listOf(10, 9, 10), 7, 0, 0, "criticals") { 10 }
+        assertEquals(listOf(10, null, 10), rerolled2)
+        assertEquals(listOf(10, 9, 10), final2)
     }
 
     @Test fun noRerollsLeavesDiceAlone() {

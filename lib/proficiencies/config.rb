@@ -12,6 +12,10 @@ module Proficiencies
       @data ||= YAML.safe_load_file(DEFAULT_PATH) || {}
     end
 
+    def attribute_baseline
+      Integer(data['Attribute Baseline'] || 10)
+    end
+
     def attribute_contribution_divisor
       Integer(data['Attribute Contribution Divisor'] || 2)
     end

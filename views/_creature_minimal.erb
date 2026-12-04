@@ -321,6 +321,15 @@
         <% if combined_spells.any? %>
           <section class="cs-section cs-spells-min">
             <h3 class="cs-section-h">Spells</h3>
+            <% Array(demo[:spell_points]).each do |sp| %>
+              <div class="cs-spell-line cs-arcane-study<%= ' cs-over' if sp[:spent] > sp[:budget] %>">
+                <em><%= sp[:mode] == 'arcane_study' ? 'Arcane Study' : 'Spell Points' %></em>
+                <%= sp[:spent] %> / <%= sp[:budget] %><%= ' AP' if sp[:mode] == 'arcane_study' %>
+                <% unless sp[:missing].empty? %> · needs <%= h(sp[:missing].join(', ')) %><% end %>
+                <% unless sp[:over_tier].empty? %> · above Tier <%= sp[:max_tier] %>: <%= h(sp[:over_tier].join(', ')) %><% end %>
+                <% unless sp[:not_allowed].empty? %> · not allowed: <%= h(sp[:not_allowed].join(', ')) %><% end %>
+              </div>
+            <% end %>
             <% combined_spells.each do |grp| %>
               <div class="cs-spell-line">
                 <em class="cs-tier-label tier-<%= grp[:tier] %>">Tier <%= grp[:tier] %>.</em>

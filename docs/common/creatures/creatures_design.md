@@ -24,6 +24,7 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 | `group` | string | `""` | Group classification (`pc`, `npc`, `enemy`, etc.). |
 | `tags` | list of string | `[]` | Free-form tags. Tags drive Tier auto-computation via `Tier Breakpoints` and may be referenced by other domains. |
 | `race` | string | required | Key into `creatures_race.yaml`. Names a single Race entry. Multi-level inheritance is expressed through that entry's `parent:` chain — there is no separate `race_aspect` field. |
+| `race_choices` | dict | `{}` | Picks a racial ability offers, keyed by the ability (`elven_study: Fire Dart`). The pick must be in that ability's `spell_choice` list in `creatures_race.yaml`; it is granted as a race ability. |
 | `attributes` | map of attribute key → integer | required | The six raw scores (`str`, `dex`, `con`, `int`, `wis`, `cha`). Every key is required; default zero is *not* assumed. |
 | `tier` | integer or null | null | Tier Override. When non-null, *Get Tier* returns this verbatim and Tier Breakpoints are ignored. When null, Tier is auto-computed from Total Class Level against the breakpoint list selected by the Creature's `tags`. |
 | `hide_tier` | boolean | false | Display-only flag. When true, the Creature's Tier is withheld from the rendered sheet (the real Tier is still stored and still drives HP/Mana/Toxicity and every other formula). For Creatures whose power level is meant to be hidden from players. |
@@ -79,6 +80,7 @@ The schema for entries in `creatures_race.yaml`. Looked up by the `race` key. Ra
 |---|---|---|---|
 | `name` | string | required (unless context entry) | Ability name. |
 | `min_level` | integer | rolling default | Minimum Tier at which the ability becomes active. |
+| `spell_choice` | list of spell names | — | The ability lets the Creature pick one of these spells (`race_choices.<name>` on the Creature). |
 
 A bare `{ min_level: N }` (no `name`) entry inside `abilities` is a **context entry** — it becomes the rolling default `min_level` for following ability entries until the next context entry. Context entries are flattened at config-load time; the runtime catalog contains only resolved ability entries with explicit `min_level`.
 
@@ -346,6 +348,8 @@ The interface returned by *Look up Creature*. Every method reads fresh from the 
 | `mana_breakdown` | `{tier, formula, vars, base, classes, modifiers, total}` | The parts behind *Get Max Mana*. `classes` lists `{class_key, level, per_level, amount}` for each Class Entry. `total` is `max_mana`. |
 | `granted_abilities(source = null)` | list of `{name, source}` | Equivalent to *Get Granted Abilities*. |
 | `aggregated_modifiers(target = null)` | list of Aggregated Modifier Entry | Equivalent to *Get Aggregated Modifiers*. |
+| `spell_points` | list of `{class_key, mode, budget, spent, missing, not_allowed, over_tier, max_tier}` | One entry per Class Entry whose Class buys spell versions with points (Arcane Study Points or Spell Points): its budget, the points its picks spend, and the picks that break a rule. |
+| `spell_study` | list of `{class_key, mode, free, forget, learn}` | One entry per such Class Entry: the points left and the changes *Study Spells* would accept now. See *Study Spells* in Operations. |
 | `tier_attribute_advancement` | list of attribute keys | The stored flat list of focused-bonus picks. The chunking by Tier is internal to *Effective Attribute Computation*. |
 | `record` | Creature Record | Read-only view of the raw record. Stubs use this for display fields Creatures has no opinion on. |
 
@@ -360,6 +364,7 @@ These mutate the underlying Creature Record and persist on Save Creatures.
 - **Set Class Level** — `(creature_id, class_key, level)`. Adds the Class Entry to `advancement.classes` when absent. Removing a Class is `level = 0` with a follow-up *Prune Empty Classes*. Rejects when adding a Class would violate Archetype Exclusivity (the Creature already has the parent or one of the named Class's siblings).
 - **Set Trained Skills** — `(creature_id, class_key, [skill_keys])`. Replaces the list under that Class Entry's `skills` field.
 - **Set Class Choices** — `(creature_id, class_key, choices_dict)`. Replaces the named Class Entry's `choices` map wholesale. Cleric's `{deity: "...", domain: "..."}`, a spellcaster's `{spellcasting: [<spell_name>, ...]}`, Bard's Versatile Performance choice, etc., all route through this. The dict is stored opaquely; Creatures does not validate the keys or values beyond confirming they're a string-keyed dict.
+- **Study Spells** — `(creature_id, class_key, forget, learn, replace)`, the last three each a spell version name or null. Makes one change to that Class Entry's `choices.spellcasting` under *Study Spells* (Operations), keeps the entry's other choices, and saves the Creature's data file. Returns null, or the reason the change was refused — the picks are then left as they were. Rejects a Creature without that Class, and a Class that buys no spell versions with points.
 
 Tier-up triggered by Class Level changes does not auto-fill `tier_attribute_advancement` — that's a UI flow. Until the Creature's user appends entries to the list, the newly-reached Tier's chosen bonuses simply don't apply.
 
@@ -506,6 +511,25 @@ The Class Entry on the Creature always carries the resolved key — whether top-
 A Creature's `advancement.classes` map must not contain both a Class and one of its Archetypes. The loader inspects every entry: for each key with `parent_class: X`, the map must not also contain key `X`; conversely, for each top-level Class `X` present in the map, the map must not contain any key whose `parent_class` is `X`. Violations are rejected with an Archetype Exclusivity error naming both keys.
 
 Two Archetypes of the same parent may not coexist either — a Creature cannot be both an Arcane Trickster and any other Rogue Archetype simultaneously. The same rule covers that case (the second Archetype's `parent_class` is `rogue`, which collides with the first's parent chain).
+
+### Study Spells
+
+One change to the spell versions a Class Entry holds, for a Class whose `spell_selection.mode` is `arcane_study` or `points`. The budget, costs, pool and Spell Tier Limit are that Class's `spell_selection` (`creatures_advancement.yaml`).
+
+A **Prepared Caster** (`arcane_study`) studies for a day: it forgets one version, learns one, or both.
+
+- A version can be forgotten only when the Class Entry holds no higher version of the same spell.
+- A version can be learned only when the Class Entry holds every lower version of the same spell. The version forgotten that day does not count as held.
+
+A **Spontaneous Caster** (`points`) buys only when it levels up, and forgets nothing. It learns one version, outright or in place of a lower version of the same spell that it holds; the lower version then leaves its picks.
+
+Either way the version learned must be one the Class can buy: in its pool, not already held, not above its Spell Tier Limit, and not advanced unless the Class learns advanced spells. The points spent afterwards — the cost of every version held — must not exceed the budget. A forgotten or replaced version stops counting first, so a replacement costs the difference between the two versions.
+
+A change that breaks a rule is refused whole, with the reason. A pick the Class's pool does not recognize is neither offered nor touched. The new version is stored under its name in key form (`hideous_laughter`).
+
+**Study options** (the Accessor's `spell_study`) are what would be accepted now: the points left, the versions that could be forgotten, and the versions that could be learned, each with its cost and both lists by Tier, then name. A Spontaneous Caster's version appears once outright and once for each lower version it could replace. A version the points cannot cover is left out — for a Spontaneous Caster against the points left, for a Prepared Caster against the points left plus those of the dearest version it could forget without needing it.
+
+Study Spells does not track time or how often it is used. The day a Prepared Caster's study takes, and the level-up that alone lets a Spontaneous Caster buy or swap versions, are the caller's to enforce.
 
 ### Validation
 

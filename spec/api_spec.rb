@@ -74,6 +74,15 @@ RSpec.describe 'Android app JSON API', type: :request do
       assign_device!
       expect(api_get('/api/hello')['character']).to include('id' => pc[:id])
     end
+
+    # docs/project/hotspot.md, "When a phone drops off it"
+    it 'tells a phone that came in over the hotspot what rejoins it, and other devices nothing' do
+      expect(api_get('/api/hello')).to include('hotspot' => nil, 'hotspot_password' => nil, 'hotspot_bssid' => nil)
+      allow(Hotspot.instance).to receive(:join_for)
+        .and_return(ssid: 'Crimson Steel', password: 'roll-for-initiative', bssid: 'a6:b1:c2:0d:ee:fe')
+      expect(api_get('/api/hello')).to include('hotspot' => 'Crimson Steel', 'hotspot_password' => 'roll-for-initiative',
+                                               'hotspot_bssid' => 'a6:b1:c2:0d:ee:fe')
+    end
   end
 
   it 'answers 409 unassigned for Character endpoints until the device is assigned' do
@@ -176,7 +185,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       keys = j['options'].map { |o| o['key'] }
       expect(keys).to include('move', 'end_turn', 'attack:Unarmed')
       attack = j['options'].find { |o| o['key'] == 'attack:Unarmed' }
-      expect(attack['dice'].first['dice']).to eq(2)
+      expect(attack['dice'].first['dice']).to eq(Encounter::Config.main_action_minimum)
       # The skill it rolls, with its Dice Cap and bonus, for the dice picker.
       expect(attack['skill']).to include('name' => 'Martial')
       expect(attack['skill']['dice']).to eq(attack['dice'].last['dice'])
@@ -424,7 +433,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       api_post("/api/prompts/#{flow.id}/#{roll['task_id']}", roll: { dice: [10] * n, final: [10] * n })
       expect(last_response.status).to eq(200)
 
-      # Not shared with the target until the DM approves it.
+      # Not shared with the target until the DM confirms (there is no approving one Roll).
       seen = lambda do
         as_other_phone do
           other_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == roll['task_id'] }
@@ -434,8 +443,6 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, target_id: target_id,
                      choices: { target: target_id.to_s, defense: 'dodge|2' }, rolls: builder_rolls(n))['rolls']['attacker'])
         .to include('by' => 'player', 'final' => [10] * n)
-      dm_json("/encounter/live/#{flow.id}/rolls/#{roll['task_id']}/approve")
-      expect(seen.call['final']).to eq([10] * n)
 
       # The DM rolls the target's dice: only the DM sees them; Confirm shares them.
       dfn = flow.roll_tasks.find { |x| x['roll']['roll_id'] == 'defender' }
@@ -450,6 +457,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       dm_json("/encounter/live/#{flow.id}/share", rolls: {})
       mine_view = api_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == dfn['id'] }
       expect(mine_view['final']).not_to be_nil
+      expect(seen.call['final']).to eq([10] * n) # Confirm shared the player's own roll too
 
       # A committed attack carrying the flow id closes it.
       payload = { target_id: target_id, weapon_type: flow.prefill[:choices][1][1].split('|').first, commit: true,
@@ -462,6 +470,10 @@ RSpec.describe 'Android app JSON API', type: :request do
       news = as_other_phone { other_get('/api/prompts')['news'] }
       expect(news.map { |n| n['text'] }.first).to match(/\A#{Regexp.escape(flow.actor_name)} (hit|missed) /)
       expect(api_get('/api/initiative')['news'].first['yours']).to be true
+      # And it is in the History, under its Round, with the attacker's shared dice.
+      past = api_get('/api/history')['actions'].first
+      expect(past).to include('flow_id' => flow.id, 'text' => news.first['text'], 'round' => Encounter.state.round_label, 'yours' => true)
+      expect(past['rolls'].map { |r| r['final'] }).to all(be_an(Array))
     end
 
     it "asks a player on their phone during an attack the DM started, until the DM chooses for them" do
@@ -542,6 +554,54 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(shared.first['rolls'].first).to include('final' => [3, 9], 'successes' => 1)
     end
 
+    it "takes the dice off every phone when the turn ends" do
+      mine = start_combat_on_my_turn!
+      enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      Encounter.state.set_acting_combatant(enemy[:id])
+      rolls = [{ id: 'attacker', side: 'supporting', creature_name: 'x', roll_name: 'Attack', dice_count: 2, tn: 7 }]
+      res = dm_sync(kind: 'attack', actor_id: enemy[:id], choices: { target: mine[:id].to_s, action: 'Claws|2' },
+                    target_id: mine[:id], rolls: rolls)
+      dm_json("/encounter/live/#{res['flow_id']}/share", rolls: { attacker: { dice: [3, 9], final: [3, 9] } })
+      ActionFlows.instance.find(res['flow_id']).done!('x hit you.')
+      before = api_get('/api/initiative')
+      expect(before['shared']).not_to be_empty
+      expect(before['actions']).not_to be_empty
+      expect(api_get('/api/prompts')['table_clears']).to eq(before['table_clears'])
+
+      dm_post('/encounter/advance_turn')
+      after = api_get('/api/initiative')
+      expect(after['shared']).to eq([])
+      expect(after['actions']).to eq([])
+      expect(after['table_clears']).to eq(before['table_clears'] + 1)
+      # What happened is still said, as before.
+      expect(after['news'].map { |n| n['text'] }).to include('x hit you.')
+    end
+
+    it 'keeps what happened for the History: the outcome, the Round, and the Rolls that were shared' do
+      expect(api_get('/api/history')['actions']).to eq([])
+      mine = start_combat_on_my_turn!
+      enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      rolls = [{ id: 'attacker', side: 'supporting', creature_name: 'x', roll_name: 'Attack', dice_count: 2, tn: 7 },
+               { id: 'defender', side: 'opposing', creature_name: 'y', roll_name: 'Dodge', dice_count: 2, tn: 7 }]
+      res = dm_sync(kind: 'attack', actor_id: enemy[:id], choices: { target: mine[:id].to_s, action: 'Claws|2' },
+                    target_id: mine[:id], rolls: rolls)
+      # Only the attack roll is shared; the Dodge was never rolled.
+      dm_json("/encounter/live/#{res['flow_id']}/share", rolls: { attacker: { dice: [3, 9], final: [3, 9] } })
+      flow = ActionFlows.instance.find(res['flow_id'])
+      expect(api_get('/api/history')['actions']).to eq([]) # not committed yet
+      flow.done!('x hit you.', round: Encounter.state.round_label)
+
+      # Still there once the turn has ended and the dice have left the screen.
+      dm_post('/encounter/advance_turn')
+      expect(api_get('/api/initiative')['actions']).to eq([])
+      past = api_get('/api/history')['actions']
+      expect(past.length).to eq(1)
+      expect(past.first).to include('flow_id' => flow.id, 'text' => 'x hit you.', 'round' => 'Round 1', 'yours' => false)
+      expect(past.first['action_line']).to end_with('Attacks You with Claws')
+      expect(past.first['rolls'].map { |r| r['final'] }).to eq([[3, 9]])
+      expect(past.first['rolls'].first).to include('successes' => 1, 'tn' => 7)
+    end
+
     it 'fudges a player’s roll on their phone only, set with the request or in the builder' do
       flow = attack_other_pc!
       header 'Host', 'localhost'
@@ -590,7 +650,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'opens a spell or ability request in its own builder once approved' do
       start_combat_on_my_turn!
       target = api_get('/api/initiative')['targets'].find { |t| t['name'] == other_pc[:name] }
-      opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Vicious Mockery' && !o['disabled'] },
+      opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Biting Words' && !o['disabled'] },
                                  dice: nil, target_id: target['combatant_id'])
       expect(opt['target']).to eq('creature')
       approve_request!(flow)
@@ -602,16 +662,36 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.body).to include('Open in Cast builder')
     end
 
-    it 'applies an approved Move and End Turn' do
+    it 'applies an approved Move; End Turn happens at once, with no approval' do
       mine = start_combat_on_my_turn!
       pool = Encounter.state.combat_pool_remaining(mine[:id])
       id = api_post('/api/turn/requests', key: 'move')['requests'].last['id']
       dm_post("/encounter/player_requests/#{id}/apply")
       expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool - Encounter::Config.move_cost)
       expect(api_get('/api/initiative')['requests']).to eq([])
-      id = api_post('/api/turn/requests', key: 'end_turn')['requests'].last['id']
-      dm_post("/encounter/player_requests/#{id}/apply")
+      header 'Host', 'localhost'
+      get '/encounter/live/turn', {}, dm_env
+      before = JSON.parse(last_response.body)['turn']
+      expect(before).not_to be_nil
+      header 'Host', '192.168.1.10:4567'
+      expect(api_post('/api/turn/requests', key: 'end_turn')).to include('ok' => true, 'ended' => true)
       expect(Encounter.state.acting_combatant_id).not_to eq(mine[:id])
+      # The DM's page hears of it: the turn it shows is no longer the one in play.
+      header 'Host', 'localhost'
+      get '/encounter/live/turn', {}, dm_env
+      expect(JSON.parse(last_response.body)['turn']).not_to eq(before)
+      header 'Host', '192.168.1.10:4567'
+      # No longer theirs to end.
+      api_post('/api/turn/requests', key: 'end_turn')
+      expect(last_response.status).to eq(409)
+    end
+
+    it 'does not end the turn while one of the player’s own actions is under way' do
+      flow = attack_other_pc!
+      api_post('/api/turn/requests', key: 'end_turn')
+      expect(last_response.status).to eq(409)
+      expect(JSON.parse(last_response.body)['error']).to include('still in progress')
+      expect(Encounter.state.acting_combatant_id).to eq(flow.actor_id)
     end
 
     it 'holds up new requests only while a die roll waits on the player' do
@@ -632,8 +712,8 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'does not hold up actions for a spell that rolls nothing' do
       start_combat_on_my_turn!
       me_id = api_get('/api/initiative')['me']['combatant_id']
-      _, heal = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Healing Word' && !o['disabled'] }, target_id: me_id)
-      expect(heal.blocking?).to be false
+      _, light = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Light' && !o['disabled'] }, target_id: me_id)
+      expect(light.blocking?).to be false
       expect(api_get('/api/initiative')['busy']).to be false
     end
 
@@ -642,6 +722,106 @@ RSpec.describe 'Android app JSON API', type: :request do
       post "/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve", {}, player_env
       expect(last_response.status).to eq(403)
       expect(flow.stage).to eq('declare')
+    end
+  end
+
+  # encounter_design.md → Draw. The first example Character carries a Hand crossbow.
+  describe 'drawing ammunition' do
+    let(:dm_env) { { 'REMOTE_ADDR' => '127.0.0.1' } }
+    let(:cost)   { Encounter::Config.draw_cost }
+    let(:bolt) do
+      Encounter::Draw.piece(ranged: true, natural: false, tags: ['light'], ammo_type: 'Bolt',
+                            item_type: 'Hand crossbow', display_name: 'Hand crossbow')
+    end
+
+    before { assign_device! }
+
+    def crossbow = api_get('/api/initiative')['options'].find { |o| o['key'] == 'attack:Hand crossbow' }
+    def draw_option = api_get('/api/initiative')['options'].find { |o| o['kind'] == 'draw' }
+
+    def as_dm
+      header 'Host', 'localhost'
+      yield
+    ensure
+      header 'Host', '192.168.1.10:4567'
+    end
+
+    it 'adds the Draw Cost to the Speed of a ranged attack and offers Draw as a Free action' do
+      start_combat_on_my_turn!
+      atk = crossbow
+      base = atk['speed'] - cost
+      expect(atk['detail']).to eq("Speed #{base} + #{cost} to draw + 1 per die")
+      expect(atk['dice'].first['pool_cost']).to eq(atk['dice'].first['dice'] + base + cost)
+      expect(draw_option).to include('key' => 'draw:ammo:Bolt', 'name' => 'Draw Bolt', 'category' => 'free',
+                                     'pool_cost' => cost, 'dice' => [])
+      melee = api_get('/api/initiative')['options'].find { |o| o['key'] == 'attack:Unarmed' }
+      expect(melee['detail']).not_to include('draw')
+    end
+
+    it 'draws at once on the player’s own turn: the attack then costs its Speed alone' do
+      mine = start_combat_on_my_turn!
+      pool = Encounter.state.combat_pool_remaining(mine[:id])
+      with_draw = crossbow['speed']
+      j = api_post('/api/turn/requests', key: 'draw:ammo:Bolt')
+      expect(last_response.status).to eq(200), j.inspect
+      expect(j).to include('ok' => true, 'drawn' => 'Bolt')
+      expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool - cost)
+      ini = api_get('/api/initiative')
+      expect(ini['requests']).to eq([]) # nothing waits on the DM
+      expect(draw_option).to be_nil
+      expect(crossbow['speed']).to eq(with_draw - cost)
+      expect(crossbow['detail']).to end_with('Bolt ready')
+      me = ini['order'].find { |r| r['is_you'] }
+      expect(me['conditions']).to include('Bolt ready')
+    end
+
+    it 'is refused off the player’s turn' do
+      mine = start_combat_on_my_turn!
+      other = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      Encounter.state.set_acting_combatant(other[:id])
+      expect(api_get('/api/initiative')['options'].map { |o| o['kind'] }).not_to include('draw')
+      api_post('/api/turn/requests', key: 'draw:ammo:Bolt')
+      expect(last_response.status).to eq(409)
+      expect(Encounter.state.ready_draw(mine[:id])).to be_nil
+    end
+
+    it 'lets the DM draw for the acting Combatant from the turn menu, and only for it' do
+      mine = start_combat_on_my_turn!
+      as_dm { get '/encounter', {}, dm_env }
+      expect(last_response.body).to include('action="/encounter/draw"').and include('Draw Bolt')
+      post '/encounter/draw', { combatant_id: mine[:id], piece: 'ammo:Bolt' }, player_env
+      expect(Encounter.state.ready_draw(mine[:id])).to be_nil # a player is not the DM
+      other = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
+      as_dm { post '/encounter/draw', { combatant_id: other[:id], piece: 'ammo:Bolt' }, dm_env }
+      expect(Encounter.state.ready_draw(other[:id])).to be_nil
+      as_dm { post '/encounter/draw', { combatant_id: mine[:id], piece: 'ammo:Bolt' }, dm_env }
+      expect(Encounter.state.ready_draw(mine[:id])).to eq('ammo:Bolt')
+      as_dm { get '/encounter', {}, dm_env }
+      expect(last_response.body).to include('Bolt ready')
+      expect(last_response.body).not_to include('action="/encounter/draw"')
+    end
+
+    it 'spends the draw with the attack, and uses up a piece held ready' do
+      mine = start_combat_on_my_turn!
+      es = Encounter.state
+      target = es.combatants.find { |c| c[:id] != mine[:id] }
+      base = crossbow['speed'] - cost
+      payload = lambda do |commit|
+        JSON.generate(target_id: target[:id], weapon_type: 'Hand crossbow', commit: commit, luck: [],
+                      defense: { choice: 'none' }, attacker: { id: mine[:id], dice: 4, speed: 0, successes: 0 })
+      end
+      resolve = lambda do |commit|
+        as_dm { post '/encounter/resolve_attack', payload.call(commit), dm_env.merge('CONTENT_TYPE' => 'application/json') }
+        expect(last_response.status).to eq(200), last_response.body[0, 300]
+        JSON.parse(last_response.body)['pool_spends'].find { |sp| sp['id'] == mine[:id] }['amount']
+      end
+      expect(resolve.call(false)).to eq(base + cost + 4)
+      es.draw(mine[:id], bolt)
+      expect(resolve.call(false)).to eq(base + 4)
+      expect(es.ready_draw(mine[:id])).to eq('ammo:Bolt') # a preview uses nothing
+      expect(resolve.call(true)).to eq(base + 4)
+      expect(es.ready_draw(mine[:id])).to be_nil
+      expect(resolve.call(false)).to eq(base + cost + 4)
     end
   end
 

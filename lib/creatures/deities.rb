@@ -1,10 +1,10 @@
 require 'yaml'
+require_relative '../abilities'
 
 module Creatures
   # Deities and Domains catalog.
   #
-  # `Domains` maps a domain name to its bonus `spells` (granted to any
-  # Cleric who picks the domain) and its 1st-level `channel_divinity`
+  # `Domains` maps a domain name to its 1st-level `channel_divinity`
   # Talent (granted only when the domain is one of the Cleric's own
   # deity's domains). `Deities` maps a deity to its favored `domains`,
   # its `anathema` domains, and its 4th-level `channel_divinity` Talent.
@@ -27,9 +27,29 @@ module Creatures
       data['Domains'] || {}
     end
 
-    # Bonus spells granted by a domain, regardless of deity.
-    def domain_spells(domain_name)
-      (domains[domain_name.to_s] || {})['spells'] || []
+    # Candidate Spell series a domain offers a Cleric: every series whose
+    # `domains` (spells.yaml) lists it. Candidates are picked, not granted.
+    def domain_candidates(domain_name)
+      dom = domain_name.to_s
+      Abilities.list(type: 'spell').filter_map do |sp|
+        sp['name'] if Array(sp['domains']).include?(dom) && candidate_series?(sp['name'])
+      end
+    end
+
+    # Only a full Tier ladder that is not a draft may be a Cleric pick.
+    def candidate_series?(name)
+      entry = Abilities.catalog.ability(name.to_s)
+      !!entry && entry['type'] == 'spell' && entry['tier'].is_a?(Array) && entry['status'].to_s != 'draft'
+    end
+
+    # Every series a Cleric with these domains may pick: series cast with
+    # Invocation that need no domain, then each chosen domain's.
+    def candidate_series(_class_def, domain_names)
+      any_cleric = Abilities.list(type: 'spell').filter_map do |sp|
+        sp['name'] if Array(sp['skills']).include?('invocation') && Array(sp['domains']).empty? &&
+                      candidate_series?(sp['name'])
+      end
+      (any_cleric + Array(domain_names).flat_map { |d| domain_candidates(d) }).uniq
     end
 
     # The domain's 1st-level Channel Divinity Talent name, or nil.

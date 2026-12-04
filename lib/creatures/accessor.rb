@@ -12,7 +12,7 @@ module Creatures
   class Accessor
     SPELLCASTING_ABILITIES = %w[
       bardic_spellcasting arcane_spellcasting druidic_spellcasting
-      domain
+      arcane_study combat_trickery domain
     ].freeze
 
     def initialize(record)
@@ -175,7 +175,10 @@ module Creatures
       # Race chain abilities filtered by min_level <= Tier.
       race = Creatures::Races.look_up(@record[:race])
       (race && race[:abilities] || []).each do |ab|
-        push.call(ab[:name], 'race') if ab[:min_level] <= tier
+        next unless ab[:min_level] <= tier
+        push.call(ab[:name], 'race')
+        pick = (@record[:race_choices] || {})[ab[:name].to_s]
+        push.call(pick, 'race') if pick && Array(ab[:spell_choice]).include?(pick)
       end
 
       # Class progression + granted_spells + choices (deity/domain + spellcasting).
@@ -196,7 +199,6 @@ module Creatures
         chosen_domains = [entry[:choices]['domain']].compact if chosen_domains.empty?
         god_domains = deity ? Creatures::Deities.deity_domains(deity) : []
         chosen_domains.each do |dom|
-          Creatures::Deities.domain_spells(dom).each { |name| push.call(name, "class:#{key}") }
           if god_domains.include?(dom)
             cd = Creatures::Deities.domain_channel_divinity(dom)
             push.call(cd, "class:#{key}") if cd
@@ -211,12 +213,53 @@ module Creatures
         next if casting_picks.empty?
         granted_so_far = progression.select { |lvl, _| Integer(lvl) <= entry[:level] }
                                    .values.flatten
-        if granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
-          casting_picks.each { |name| push.call(name, "class:#{key}") }
+        next unless granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
+        series_picks = (cls['spell_selection'] || {})['mode'] == 'domain'
+        casting_picks.each do |name|
+          if series_picks && Creatures::Deities.candidate_series?(name)
+            series_versions(name).each { |v| push.call(v, "class:#{key}") }
+          else
+            push.call(name, "class:#{key}")
+          end
         end
       end
 
       filter_by_source(list, source)
+    end
+
+    # Budget and spend for each Class buying spell versions with points
+    # (Arcane Study, or the Sorcerer's and Bard's Spell Points):
+    # [{ class_key:, mode:, budget:, spent:, missing:, not_allowed:, over_tier:, max_tier: }].
+    def spell_points
+      @record[:classes].filter_map do |key, entry|
+        sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
+        next unless Creatures::SpellPoints.mode?(sel)
+        chk = Creatures::SpellPoints.check(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: tier)
+        { class_key: key.to_s, mode: sel['mode'].to_s,
+          budget: Creatures::SpellPoints.budget(sel, level: entry[:level], int: attribute_value(:int)),
+          spent: chk[:spent], missing: chk[:missing], not_allowed: chk[:not_allowed], over_tier: chk[:over_tier],
+          max_tier: Creatures::SpellPoints.max_tier(sel, level: entry[:level], tier: tier) }
+      end
+    end
+
+    # What each such Class may change about its picks now (creatures_design.md
+    # → Study Spells): [{ class_key:, mode:, free:, forget: [...], learn: [...] }].
+    def spell_study
+      @record[:classes].filter_map do |key, entry|
+        sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
+        next unless Creatures::SpellPoints.mode?(sel)
+        opts = Creatures::SpellPoints.study_options(sel, entry[:choices]['spellcasting'],
+                                                    level: entry[:level], tier: tier, int: attribute_value(:int))
+        opts.merge(class_key: key.to_s, mode: sel['mode'].to_s)
+      end
+    end
+
+    # A picked Cleric series is known at every Tier up to the Creature's.
+    def series_versions(series)
+      count = Abilities.catalog.ability(series)['tier'].size
+      Array.new(count) { |i| Abilities.lookup(series, axis_index: i) }
+           .select { |v| v && v['tier'].to_i <= tier }
+           .map { |v| v['name'] }
     end
 
     def filter_by_source(list, source)

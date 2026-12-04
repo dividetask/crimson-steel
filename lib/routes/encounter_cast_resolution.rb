@@ -15,8 +15,21 @@ helpers do
     {}
   end
 
+  # encounter_glossary.md → Light / Heavy Attack and Block: the names of a dice
+  # choice's two ends — the fewest dice it may roll, never fewer than the Main
+  # Action Minimum, and its Dice Cap. { count => name }; none when they meet.
+  def light_heavy_names(min, cap)
+    light = [min.to_i, Encounter::Config.main_action_minimum].max
+    cap.to_i > light ? { light => 'Light', cap.to_i => 'Heavy' } : {}
+  end
+
+  # "Light 4" / "Heavy 7" for a named dice count, else the bare count.
+  def dice_count_label(count, names)
+    names && names[count] ? "#{names[count]} #{count}" : count.to_s
+  end
+
   def dice_count_group(prefix:, group:, min:, max:, aff:, patch:, summary:,
-                       header_label:, info: nil, key: nil, lead_label: nil, header_min: false)
+                       header_label:, info: nil, key: nil, lead_label: nil, header_min: false, names: nil)
     aff_max = (min..max).select { |n| aff.call(n) }.max
     opt = lambda do |dice, label, disabled|
       o = { value: "#{prefix}|#{dice}", group: group, label: label,
@@ -26,7 +39,7 @@ helpers do
     end
     body = []
     body << opt.call(aff_max || max, lead_label, aff_max.nil?) if lead_label
-    (min..max).each { |n| body << opt.call(n, n.to_s, !aff.call(n)) }
+    (min..max).each { |n| body << opt.call(n, dice_count_label(n, names), !aff.call(n)) }
     # Optional trailing note (e.g. an Attack's weapon bonuses). Omitted when empty.
     body << { kind: 'info', group: group, value: "#{group}|info", label: info } if info && !info.to_s.empty?
     hdice = header_min ? min : (aff_max || max)
@@ -51,7 +64,7 @@ helpers do
     spell  = (payload['spell'] ||= {})
     spell['name'] ||= payload['spell_name']
     caster = payload['caster'] || {}
-    # A constructed per-Tier name ("Standard Shield") resolves to its base
+    # A constructed per-Tier name ("Standard Spiritual Shield") resolves to its base
     # catalog key + Tier axis so every Abilities lookup below succeeds.
     base_name, = spell_base_axis(spell['name']) if spell['name']
 
@@ -100,7 +113,7 @@ helpers do
     spell['cast_skill'] ||= Encounter::Cast::DEFAULT_CAST_SKILL
 
     # Casting-skill Competency also feeds the default Spell-damage formula
-    # (floor(stat/4) + Tier + Competency + Successes): Competency applies to
+    # (Quarter or Half Mod + Tier + Competency + Successes): Competency applies to
     # both the casting Roll and the damage. Resolve it from the caster + skill.
     if spell['cast_competency'].nil? && caster['id']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
@@ -115,7 +128,8 @@ helpers do
     spell = (payload['spell'] ||= {})
     spell['polarity'] = r['polarity'] unless r['polarity'].nil?
 
-    variant = resolve_named_spell(spell['name'])
+    # The cast Tier's own Variant (an Item names the series and carries the Tier).
+    variant = spell_variant_definition(spell['name'], spell['tier'])
     spell['cast_skill'] ||= (Array(variant && variant['skills']).first || Encounter::Cast::DEFAULT_CAST_SKILL)
 
     effects = cast_effects_from_consumption(r['effects'])
@@ -131,11 +145,9 @@ helpers do
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
-    raw_area  = raw_entry['area']
-    area_hash = raw_area.is_a?(Array) ? raw_area.find { |x| x.is_a?(Hash) } : raw_area
+    area_hash = cast_area_of(variant, raw_entry)
     if area_hash.is_a?(Hash) && (oe = Array(area_hash['on_enter']).first)
-      fx = oe['fail'].to_s
-      effects += [{ 'kind' => 'effect', 'name' => fx }] unless fx.empty? || fx == '0'
+      effects += condition_effects(oe['fail'], nil)
     end
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
@@ -147,8 +159,12 @@ helpers do
     reservoir_channel = %w[reservoir auto].include?((variant && variant.dig('channel', 'mode')).to_s) &&
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
+    spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
+      # abilities_design.md → Elemental Ladder: an attack roll with an Area
+      # around its target is a burst.
+      spell['burst'] = true if area_hash.is_a?(Hash) && area_hash['anchor'].to_s == 'target'
       spell['damage_type'] ||= Array(variant['damage_type']).compact.first
       spell['casting_attribute'] ||= (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s
     elsif variant && !reservoir_channel && Array(variant['damage_type']).compact.any? && effects.none? { |e| e['kind'] == 'damage' }
@@ -160,7 +176,17 @@ helpers do
     save_meta = variant && Array(variant['save']).first
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (save_meta['success'].to_s == 'halved' ? 'halved' : 'none')
+      # The Conditions the Save itself names (abilities_design.md → Save
+      # Spec): `fail` for a target that fails it, `success` for one that makes
+      # it. Only where the Spell's targets are the ones who roll: a Save its
+      # observers or its caster rolls says nothing about them.
+      rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
+      dur     = spell['duration'] || variant['duration']
+      failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
+      saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       Array(payload['targets']).each do |t|
+        t['fail_conditions']    = failed unless failed.empty?
+        t['success_conditions'] = saved unless saved.empty?
         next unless t['save']
         t['save']['on_success'] ||= on_success
       end
@@ -170,16 +196,80 @@ helpers do
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
     end
+    # A casting time longer than the turn (encounter_design.md → Long Cast).
+    # A Potion or a Scroll is used in the time its Item takes.
+    if payload['sustain'].nil? && variant && !payload['item'] &&
+       (time = Encounter::Cast.long_cast_time((Abilities.resolve_activation(variant) rescue nil)))
+      payload['sustain'] = { 'kind' => 'long_cast', 'time' => time }
+    end
+  end
+
+  # The Area a cast uses: the cast Tier's own (a Variant Override). A Spell
+  # whose aspects share one name (Slick: on an object, or as an area) is cast
+  # under that name, so its area form is the one placed on the Map.
+  def cast_area_of(variant, raw_entry)
+    raw    = raw_entry || {}
+    ra     = raw['area']
+    listed = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
+    return listed if variant.nil? || variant.empty?
+    variant['area'] || (raw['aspects'] ? listed : nil)
+  end
+
+  # The other living Combatants within 5 feet of this one on the active Map:
+  # the squares around its own, diagonals included (abilities_design.md →
+  # Elemental Ladder, burst). None when it has no Token there.
+  def combatants_within_five_feet(combatant_id)
+    target = encounter_state.combatant(combatant_id) or return []
+    map_id = Atlas.state.active_map_id or return []
+    tokens = Atlas.state.list_tokens(map_id: map_id)
+    mine   = tokens.find { |t| t[:creature_id].to_s == target[:creature_id].to_s } or return []
+    # Squares between two spans; none when they touch or overlap.
+    gap  = ->(a, asz, b, bsz) { [b - (a + asz), a - (b + bsz)].max }
+    near = tokens.select do |t|
+      t[:id] != mine[:id] &&
+        gap.call(mine[:x], mine[:size], t[:x], t[:size]) <= 0 &&
+        gap.call(mine[:y], mine[:size], t[:y], t[:size]) <= 0
+    end
+    ids = near.map { |t| t[:creature_id].to_s }
+    encounter_state.combatants
+                   .select { |c| c[:id] != target[:id] && ids.include?(c[:creature_id].to_s) }
+                   .reject { |c| encounter_state.creature_dead?(c[:id]) }
+                   .map { |c| c[:id] }
+  end
+
+  # Whether this Combatant has a Token on the active Map.
+  def combatant_on_map?(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return false
+    map_id = (Atlas.state.active_map_id rescue nil) or return false
+    Atlas.state.list_tokens(map_id: map_id).any? { |t| t[:creature_id].to_s == c[:creature_id].to_s }
+  end
+
+  # The creatures a burst catches around the one it is aimed at. With no
+  # Token for that creature there is no Map to read them from: the Game
+  # Master names them (+named+, Combat IDs).
+  def burst_neighbours(target_id, named = [])
+    return combatants_within_five_feet(target_id) if combatant_on_map?(target_id)
+    ids = Array(named).map(&:to_i)
+    encounter_state.combatants
+                   .select { |c| c[:id] != target_id && ids.include?(c[:id]) }
+                   .reject { |c| encounter_state.creature_dead?(c[:id]) }
+                   .map { |c| c[:id] }
   end
 
   def place_spell_area_zone!(payload)
     spell = payload['spell'] || {}
     area  = spell['area']
     return nil unless area.is_a?(Hash)
+    # An instant Spell (a burst) is over when it resolves: nothing stays on the Map.
+    return nil if spell['duration'].to_s.strip == 'instant'
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}
     source_id = "encounter:zone:#{spell['name']}:#{caster['id']}"
+    # Cast again while the first still stands: a Zone of its own, with its own end.
+    nth = 1
+    nth += 1 while Conditions.store.zone_effect(source_id: nth == 1 ? source_id : "#{source_id}##{nth}")
+    source_id = "#{source_id}##{nth}" if nth > 1
     placement = payload['placement']
     anchor =
       if placement && placement['x'] && placement['y']
@@ -204,10 +294,24 @@ helpers do
       source_id: source_id, atlas_zone_id: zone_id, ends_on_round: ends,
       triggers: { on_create: area['on_create'], on_enter: area['on_enter'],
                   on_end_of_turn: area['on_end_of_turn'] },
-      metadata: { 'caster_id' => caster['id'] }
+      metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc) }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
       shape: area['shape'], size: size, ends_on_round: ends }
+  end
+
+  # What an Area that lingers deals each creature that starts its turn in it
+  # (abilities_design.md → Area → `linger`): the default Spell damage on no
+  # Successes, with the Area's own mod. Fixed at the cast.
+  def lingering_damage(spell, caster_acc)
+    mod = spell.dig('area', 'linger') or return nil
+    variant = (spell_variant_definition(spell['name'], spell['tier']) rescue nil) || {}
+    stat = (caster_acc&.attribute_value((spell['casting_attribute'] || 'cha').to_sym) rescue 0).to_i
+    { 'spell'       => (variant['name'] || spell['name']).to_s,
+      'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
+                                                            competency: spell['cast_competency'].to_i, damage_mod: mod),
+      'damage_type' => (spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
+      'caster_tier' => (caster_acc&.tier rescue 0).to_i }
   end
 
   # The Creature ID behind a Combatant ID (for caster lookups).
@@ -236,6 +340,8 @@ helpers do
   def expire_caster_zones!(combatant_id)
     round = encounter_state.current_round or return []
     removed = Conditions.store.expire_zone_effects_for(combatant_id, round)
+    # A Zone a Round past its end: its caster took no turn to end it (dead, or gone).
+    removed += Conditions.store.clear_expired_zone_effects(round - 1)
     removed.each { |z| Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id] }
     removed.map { |z| z[:source_id] }
   end
@@ -306,7 +412,7 @@ helpers do
     spec = spell_defends_spec(v) or return
     caster = encounter_state.combatant(caster_id) or return
     # Preserve the block's parameters as first cast. Read them from the existing
-    # grant (a Standard Shield conjures no concentration entry, so the grant is
+    # grant (a Standard Spiritual Shield conjures no concentration entry, so the grant is
     # the only record); fall back to the concentration entry / recomputing them.
     prior  = encounter_state.granted_actions.find { |g| g[:source].to_s == spell_name.to_s && g[:combatant_id] == caster_id }
     entry  = Array(caster[:concentration]).find { |e| e[:spell_name].to_s == spell_name.to_s }
@@ -332,6 +438,19 @@ helpers do
     Conditions.store.persist!
   rescue StandardError
     nil
+  end
+
+  # A Save outcome as named-Effect entries for resolve_cast_payload: one per
+  # Effect Name it lists (a single name or a list — abilities_design.md →
+  # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
+  # Condition and give none.
+  def condition_effects(outcome, duration)
+    known = Conditions.store.catalog
+    Array(outcome).map(&:to_s).select { |n| known.effect_name?(n) }.map do |n|
+      { 'kind' => 'effect', 'name' => n, 'duration' => duration }.compact
+    end
+  rescue StandardError
+    []
   end
 
   def cast_effects_from_consumption(effects)

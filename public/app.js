@@ -14,12 +14,14 @@ import { TurnSkill } from './js/ui/turnSkill.js';
 import { TurnMultiple } from './js/ui/turnMultiple.js';
 import { ActionBuilder } from './js/ui/actionBuilder.js';
 import { TurnMove } from './js/ui/turnMove.js';
+import { TurnBreakFree } from './js/ui/turnBreakFree.js';
 import { TurnSpecial } from './js/ui/turnSpecial.js';
 import { LootPile } from './js/ui/lootPile.js';
 import { PostCombatLoot } from './js/ui/postCombatLoot.js';
 import { UrgentActions } from './js/ui/urgentActions.js';
 import { DiceRenderer } from './js/ui/diceRenderer.js';
 import { CompactRoll } from './js/ui/compactRoll.js';
+import { SpellStudy } from './js/ui/spellStudy.js';
 
 // Loot Pile: confirm the DM's Delete Pile before it submits.
 document.addEventListener('submit', function (e) {
@@ -64,6 +66,20 @@ document.addEventListener('click', function (e) {
   if (rollBtn) {
     const wrapper = rollBtn.closest('.rolls-wrapper');
     if (wrapper) RollController.rollAll(wrapper);
+    return;
+  }
+
+  const rollOne = e.target.closest('.roll-one-btn');
+  if (rollOne) {
+    const group = rollOne.closest('tbody.roll-group');
+    // A locked Roll is kept, as Roll All keeps it.
+    const locked = (g) => !!g.querySelector('.lock-btn.locked');
+    if (group && !locked(group)) {
+      RollController.rollGroup(group);
+      // A weapon's extra dice are thrown with the attack: one button for both.
+      const extra = group.dataset.rollId === 'attacker' && group.parentNode.querySelector('tbody.roll-group[data-roll-id="enchant"]');
+      if (extra && !extra.hidden && !extra.classList.contains('roll-group-excluded') && !locked(extra)) RollController.rollGroup(extra);
+    }
     return;
   }
 
@@ -124,7 +140,10 @@ document.addEventListener('change', function (e) {
   // line when one of its saves changes.
   if (e.target.closest('.ua-toggle')) UrgentActions.handleToggle(e.target);
   if (e.target.closest('.urgent-actions')) UrgentActions.refreshFrom(e.target);
+  const study = e.target.closest('.spell-study-form');
+  if (study) SpellStudy.sync(study);
 });
+document.querySelectorAll('.spell-study-form').forEach(function (form) { SpellStudy.sync(form); });
 
 // Hovering an Attribute cell dismisses any click-stuck popup on the
 // other Attribute cells, so only one Attribute popup is ever visible at
@@ -696,6 +715,11 @@ document.addEventListener('mouseover', function (e) {
       var moveContainer = panel.querySelector('.ta-move');
       if (moveContainer) TurnMove.ensureLoaded(moveContainer);
     }
+    // Break Free loads its Athletics roll on open.
+    if (key === 'break_free') {
+      var breakFreeContainer = panel.querySelector('.ta-break-free');
+      if (breakFreeContainer) TurnBreakFree.ensureLoaded(breakFreeContainer);
+    }
     // Lazily build the Item (Potion / Scroll) flow the first time it is opened.
     if (key === 'item') {
       var itemContainer = panel.querySelector('.ta-item');
@@ -707,6 +731,15 @@ document.addEventListener('mouseover', function (e) {
       if (skillContainer) TurnSkill.ensureLoaded(skillContainer);
     }
   });
+
+  // A Break Free the DM approved from a player's request opens its roll.
+  if (window.location.hash === '#break-free') {
+    var breakFreeBtn = document.querySelector('.turn-action .ta-menu-btn[data-ta-action="break_free"]');
+    if (breakFreeBtn) {
+      breakFreeBtn.click();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
 
   // Active Spells → Attack: reveal and lazily build the strike flow for the
   // channelled Spell whose options step this button belongs to. (End is a

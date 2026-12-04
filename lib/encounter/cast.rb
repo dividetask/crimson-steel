@@ -49,16 +49,19 @@ module Encounter
     end
 
     # Default damage for a damage-dealing Spell that declares no explicit damage
-    # Effect: floor(casting stat / 4) + Spell Tier + casting-skill Competency +
+    # Effect: Quarter Mod (or Half Mod, per the Spell's `damage_mod`) of the
+    # casting stat + Spell Tier + casting-skill Competency +
     # Successes rolled. The casting stat is the attribute backing the Spell's
     # casting skill; the Competency is that skill's Competency Modifier (which
     # also rides the casting-check Roll — Competency applies to both the roll
     # and the damage). Tier 0 is treated as 0.5 (project formula convention);
     # the total is floored. A Spell that states its own damage formula overrides
     # this default.
-    def default_spell_damage(casting_stat:, tier:, successes:, competency: 0)
+    def default_spell_damage(casting_stat:, tier:, successes:, competency: 0, damage_mod: nil)
       tier_value = tier.to_i.zero? ? 0.5 : tier.to_i
-      (casting_stat.to_i / 4 + tier_value + competency.to_i + successes.to_i).floor
+      # `damage_mod: half` adds Half Mod of the casting stat; otherwise Quarter Mod.
+      mod = casting_stat.to_i / (damage_mod.to_s == 'half' ? 2 : 4)
+      (mod + tier_value + competency.to_i + successes.to_i).floor
     end
 
     # Floor-halve a single resolved Effect for the Halved rule. Damage /
@@ -121,6 +124,39 @@ module Encounter
       elsif turns_required.to_i > 1
         { kind: :long_cast, turns_required: turns_required.to_i }
       end
+    end
+
+    # The casting time of a Long Cast (encounter_design.md → Long Cast), from
+    # a resolved activation: nil for a cast that is over within its turn.
+    #   { unit: 'turns' | 'minutes', amount:, dice: '3d10' | nil }
+    # +amount+ is the most a random time can come to, until it is rolled.
+    def long_cast_time(activation)
+      a = activation || {}
+      case a[:kind].to_s
+      when 'turns'
+        { unit: 'turns', amount: a[:turns].to_i, dice: a[:dice] } if a[:dice] || a[:turns].to_i > 1
+      when 'real_time'
+        { unit: 'minutes', amount: a[:minutes].to_i, dice: a[:dice] } if a[:minutes].to_i >= 1
+      end
+    end
+
+    # Roll a random casting time: its dice, summed. A fixed time is itself.
+    def roll_casting_time(time, rng: Random)
+      m = time[:dice].to_s.match(/\A(\d+)d(\d+)\z/) or return time
+      rolled = Array.new(m[1].to_i) { rng.rand(1..m[2].to_i) }
+      time.merge(amount: rolled.sum, rolled: rolled)
+    end
+
+    # A casting time as it came out: "17 minutes (3d10: 4 + 6 + 7)", "2 turns".
+    def casting_time_text(time)
+      n = time[:amount].to_i
+      text = "#{n} #{n == 1 ? time[:unit].to_s.chomp('s') : time[:unit]}"
+      time[:rolled] ? "#{text} (#{time[:dice]}: #{Array(time[:rolled]).join(' + ')})" : text
+    end
+
+    # A casting time as its Spell states it: "3d10 minutes", "5 minutes".
+    def casting_time_label(time)
+      time[:dice] ? "#{time[:dice]} #{time[:unit]}" : casting_time_text(time)
     end
   end
 end

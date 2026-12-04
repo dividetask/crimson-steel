@@ -1,6 +1,7 @@
 import { ActionBuilder } from './actionBuilder.js';
 import { ActionResult } from './actionResult.js';
 import { placeCommitProxy, mountActionRow } from './turnCommit.js';
+import { loadFragment, loadFailed } from './builderLoad.js';
 
 // Turn Action panel — Cast (turn_action_stub.md → Cast).
 //
@@ -15,22 +16,29 @@ import { placeCommitProxy, mountActionRow } from './turnCommit.js';
 //       Magic Toxicity, Effects, sustain), then reloads.
 export class TurnCast {
   static ensureLoaded(container) {
-    if (!container || container.dataset.tcLoaded) return;
+    if (!container) return;
+    // Set up already: only a load that failed is fetched again (builderLoad.js).
+    if (container.dataset.tcLoaded) { if (container._loadFailed) TurnCast._load(container); return; }
     container.dataset.tcLoaded = '1';
     container._casterId = parseInt(container.getAttribute('data-caster-id'), 10);
 
     container.addEventListener('action:confirmed', (e) => TurnCast._preview(container, e.detail));
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-retry')) { TurnCast._load(container); return; }
       if (e.target.closest && e.target.closest('.ar-commit')) { e.preventDefault(); TurnCast._commit(container); }
     });
     // Capture an area placement (re-placement re-fires via the Target step's
     // own Change button, which re-arms the "Place on the map" option).
     document.addEventListener('cast:area-placed', (e) => TurnCast._areaPlaced(container, e.detail || {}));
     document.addEventListener('cast:targets-selected', (e) => TurnCast._targetsSelected(container, e.detail || {}));
+    TurnCast.bindBurst(container);
 
+    TurnCast._load(container);
+  }
+
+  static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading spells…</p>';
-    fetch('/encounter/cast_builder?caster_id=' + encodeURIComponent(container._casterId), { headers: { Accept: 'text/html' } })
-      .then((r) => r.text())
+    loadFragment(container, '/encounter/cast_builder?caster_id=' + encodeURIComponent(container._casterId))
       .then((html) => {
         container.innerHTML = html + '<div class="ta-result tc-result" hidden></div>';
         const builder = container.querySelector('.action-builder');
@@ -41,7 +49,52 @@ export class TurnCast {
           mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Cast');
         } else { container.innerHTML = '<p class="ta-warn">This Combatant knows no castable spells.</p>'; }
       })
-      .catch(() => { container.innerHTML = '<p class="ta-warn">Could not load the cast.</p>'; });
+      .catch((err) => loadFailed(container, container, 'the cast', err));
+  }
+
+  // A burst's target (the builder asks for the Save Rolls of the creatures
+  // around it), and a Target step re-opened (the placement is let go). Shared
+  // with the Item pane.
+  static bindBurst(container) {
+    container.addEventListener('cast:burst-target', (e) => {
+      container._placement = null;
+      if (container._builder) ActionBuilder.burstTargeted(container._builder, container._casterId, e.detail.target);
+    });
+    container.addEventListener('cast:burst-near', (e) => {
+      if (container._builder && e.detail.target != null) {
+        ActionBuilder.burstTargeted(container._builder, container._casterId, e.detail.target, e.detail.near);
+      }
+    });
+    container.addEventListener('cast:targets-cleared', () => { container._placement = null; });
+  }
+
+  // The resolve_cast targets of a confirmed builder. An area or a multi-target
+  // selection sends each caught creature's Save; a single target sends its
+  // Save or its Defensive Action — and, for a burst, the Saves of the
+  // creatures around it after it.
+  static targetsFor(container, choices, rolls) {
+    const saves = rolls
+      .filter((r) => String(r.id).indexOf('save-') === 0)
+      .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes } }));
+    const picked = choices.target == null ? '' : String(choices.target);
+    if (container._placement || picked === 'multi' || picked === 'place') return saves;
+    if (picked === '') return saves;
+
+    const tgtRoll = rolls.find((r) => r.id === 'target');
+    const defType = String(choices.defense == null ? '' : choices.defense).split('|')[0];
+    const target = { id: choices.target };
+    if (defType.indexOf('save') === 0) {
+      // Save Spell: the target's Saving Throw nets against the casting check.
+      target.save = { successes: tgtRoll ? tgtRoll.successes : 0 };
+    } else if (defType === 'dodge' || defType === 'block') {
+      // Attack-roll Spell with a declared Defensive Action.
+      target.defense = { choice: defType, successes: tgtRoll ? tgtRoll.successes : 0,
+                         dice: tgtRoll ? tgtRoll.dice_count : 0, speed: tgtRoll ? (tgtRoll.speed || 0) : 0 };
+    } else if (defType === 'none') {
+      // Attack-roll Spell, no defense declared (net vs zero).
+      target.defense = { choice: 'none' };
+    }
+    return [target].concat(saves);
   }
 
   // Record an area placement: stash it for the payload and hand it to the
@@ -69,51 +122,18 @@ export class TurnCast {
     const spellName = choices.spell;
     const caster = rolls.find((r) => r.id === 'caster') || {};
 
-    // Spread cast — an area Spell's placed footprint OR a multi-target toggle
-    // selection. Each affected creature has its own Save Roll netting against
-    // the cast independently; send each creature's Save successes (plus the
-    // placement point for an area Spell).
-    const spreadTargets = rolls
-      .filter((r) => String(r.id).indexOf('save-') === 0)
-      .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes } }));
-    if (container._placement || spreadTargets.length) {
-      const out = {
-        commit: commit,
-        spell_name: spellName,
-        spell: { name: spellName },
-        luck: ActionBuilder.luckSpends(choices),
-        caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes },
-        targets: spreadTargets
-      };
-      if (container._placement) out.placement = { x: container._placement.x, y: container._placement.y };
-      return out;
-    }
-
-    const tgtRoll = rolls.find((r) => r.id === 'target');
-    const defType = String(choices.defense == null ? '' : choices.defense).split('|')[0];
-
-    const target = { id: choices.target };
-    if (defType.indexOf('save') === 0) {
-      // Save Spell: the target's Saving Throw nets against the casting check.
-      target.save = { successes: tgtRoll ? tgtRoll.successes : 0 };
-    } else if (defType === 'dodge' || defType === 'block') {
-      // Attack-roll Spell with a declared Defensive Action.
-      target.defense = { choice: defType, successes: tgtRoll ? tgtRoll.successes : 0,
-                         dice: tgtRoll ? tgtRoll.dice_count : 0, speed: tgtRoll ? (tgtRoll.speed || 0) : 0 };
-    } else if (defType === 'none') {
-      // Attack-roll Spell, no defense declared (net vs zero).
-      target.defense = { choice: 'none' };
-    }
-
-    return {
+    const out = {
       commit: commit,
       spell_name: spellName,
       spell: { name: spellName },
       // Luck spent on this cast (one entry per source; source_id null = DM).
       luck: ActionBuilder.luckSpends(choices),
       caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes },
-      targets: choices.target != null ? [target] : []
+      targets: TurnCast.targetsFor(container, choices, rolls)
     };
+    // An area Spell's placement point (where its Zone goes).
+    if (container._placement) out.placement = { x: container._placement.x, y: container._placement.y };
+    return out;
   }
 
   static _preview(container, detail) {
@@ -228,7 +248,10 @@ export class TurnCast {
         .map((a) => TurnCast._fxText(a)).filter(Boolean).join(', ');
       notes.push({ label: `#${t.id}`, value: `${t.outcome || ''}${fx ? ' — ' + fx : ''}` });
     });
-    if (res.sustain) notes.push({ label: 'Sustain', value: res.sustain.kind });
+    // A Long Cast: its casting time is rolled as the cast is committed.
+    const time = res.sustain && res.sustain.time;
+    if (time) notes.push({ label: 'Casting time', value: `${time.dice || num(time.amount)} ${esc(time.unit)}${time.dice ? ', rolled on commit' : ''}` });
+    else if (res.sustain) notes.push({ label: 'Sustain', value: res.sustain.kind });
     ActionResult.render(slot, { fields, notes, commitLabel: noRoll ? null : 'Commit cast' });
     slot.hidden = false;
     // A rolled cast surfaces a Commit proxy at the top; a no-roll cast commits
@@ -243,7 +266,7 @@ export class TurnCast {
     if (a.kind === 'heal') return `heal ${splitText(a.severity_map || a.healed)}`;
     if (a.kind === 'mana') return `mana +${a.restored != null ? a.restored : a.amount}`;
     if (a.kind === 'temp_hp') return `temp HP ${num(a.amount)}`;
-    if (a.kind === 'effect') return esc(a.name);
+    if (a.kind === 'effect') return esc(a.name) + (a.turns ? ` (${num(a.turns)} ${a.turns === 1 ? 'turn' : 'turns'})` : '');
     if (a.kind === 'bleed_reduction') return `bleeding −${num(a.removed != null ? a.removed : a.requested)}`;
     return a.error ? `error: ${esc(a.error)}` : '';
   }
@@ -265,6 +288,8 @@ export class TurnCast {
     const byId = {};
     byId[container._casterId] = map.caster || ('#' + container._casterId);
     if (choices.target != null) byId[choices.target] = map.target || ('#' + choices.target);
+    // The creatures an area, a burst or a multi-target selection caught.
+    Object.keys(map).filter((k) => k.indexOf('save-') === 0).forEach((k) => { byId[k.slice(5)] = map[k]; });
     return (id) => byId[id] || ('#' + id);
   }
 }

@@ -113,7 +113,8 @@
         rows: @tracker_rows,
         combat_active: @combat_active,
         viewer: @viewer,
-        round_label: @round_label
+        round_label: @round_label,
+        condition_options: (@viewer == :dm ? condition_options : [])
       } %>
 <% end %>
 
@@ -131,6 +132,8 @@
     the Android app, waiting on the DM's approval. DM-only. %>
 <% if @viewer == :dm %>
   <%= erb :_action_flows, locals: { flows: ActionFlows.instance.active, acting_id: @encounter_state.acting_combatant_id } %>
+  <%# The turn this page was drawn for: liveSync.js loads the page again when a player ends theirs from the phone. %>
+  <div id="encounter-turn" data-turn="<%= h encounter_turn_stamp[:turn] %>" hidden></div>
   <script type="module" src="/js/ui/flowsPanel.js"></script>
   <script type="module" src="/js/ui/liveSync.js"></script>
 <% end %>
@@ -156,9 +159,10 @@
 <% end %>
 
 <%# Acting Combatant's Character Sheet (creatures_minimal_stub.md): sits
-    under the Map during active Combat, but only when the Acting Combatant is
-    a Player Character. An NPC / monster turn shows no sheet — enemy stats are
-    never exposed here. Shown to the DM and players alike. %>
+    under the Map, above the notes, during active Combat. The DM sees it for
+    whoever is acting. Players see it only when the Acting Combatant is a
+    Player Character: enemy and NPC stats are never shown to them (the route
+    leaves @acting_sheet empty). %>
 <% if phase == :combat && @combat_active && @acting_sheet %>
   <section class="encounter-acting-sheet">
     <%= erb :_creature_minimal, locals: { demo: @acting_sheet } %>

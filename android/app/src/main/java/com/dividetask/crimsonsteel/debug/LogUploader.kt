@@ -32,7 +32,7 @@ object LogUploader {
             .put("model", Build.MODEL)
             .put("android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             .put("screen", "${dm.widthPixels}x${dm.heightPixels} @ ${dm.densityDpi}dpi")
-            .put("server", Session.serverAddress ?: "not connected")
+            .put("server", Session.server ?: "not connected")
             .put("cookie id", Session.deviceId ?: "not issued")
             .put("character (app)", Session.sheet?.name ?: "-")
             .put("vpn", if (Session.vpnActive) "on" else "off")

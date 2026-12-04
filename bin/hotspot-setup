@@ -1,0 +1,192 @@
+#!/bin/sh
+# One-time setup so the Crimson Steel server can host its own Wi-Fi hotspot
+# (docs/project/hotspot.md). Run it with sudo: it lists what it will do and
+# asks first. `--remove` takes all of it away again.
+#
+# Plain sh on purpose: under sudo, root may not have the Ruby the server uses.
+set -eu
+
+IFACE=crimson0
+CONNECTION='Crimson Steel hotspot'
+HELPER=/usr/local/sbin/crimson-steel-hotspot-if
+SUDOERS=/etc/sudoers.d/crimson-steel-hotspot
+# Present only when this script installed iw, so --remove knows to remove it.
+MARK=/usr/local/share/crimson-steel-hotspot.installed-iw
+NOTE='Crimson Steel hotspot'
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'hotspot-setup: %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+action=install
+ask=yes
+for arg in "$@"; do
+  case "$arg" in
+    --remove) action=remove ;;
+    --yes) ask=no ;;
+    *) die "unknown option $arg (use: sudo bin/hotspot-setup [--remove] [--yes])" ;;
+  esac
+done
+
+[ "$(id -u)" -eq 0 ] || die "run it with sudo:  sudo bin/hotspot-setup"
+user=${SUDO_USER:-}
+if [ -z "$user" ] || [ "$user" = root ]; then die "run it with sudo from your own account, not as root"; fi
+# The name goes into a sudo rule, so nothing unusual is accepted.
+case "$user" in -*|*[!A-Za-z0-9_.-]*) die "unexpected user name: $user" ;; esac
+
+confirm() {
+  [ "$ask" = yes ] || return 0
+  printf 'Continue? [y/N] '
+  read -r answer || answer=
+  case "$answer" in y|Y|yes|Yes) ;; *) say "Nothing was changed."; exit 0 ;; esac
+}
+
+# The firewall rules, added ("allow") or taken away (anything else): phones on
+# the hotspot get an address (67), look up names (53), reach the server and
+# its discovery, and use the internet through this computer (route).
+firewall() {
+  for rule in 'to any port 67 proto udp' 'to any port 53' 'to any port 4567 proto tcp' 'to any port 47567 proto udp'; do
+    # $rule is left unquoted so it splits into ufw's words.
+    # shellcheck disable=SC2086
+    if [ "$1" = allow ]; then
+      ufw allow in on "$IFACE" $rule comment "$NOTE"
+    else
+      ufw delete allow in on "$IFACE" $rule
+    fi
+  done
+  if [ "$1" = allow ]; then
+    ufw route allow in on "$IFACE" comment "$NOTE"
+  else
+    ufw route delete allow in on "$IFACE"
+  fi
+}
+
+install_helper() {
+  tmp=$(mktemp "$HELPER.XXXXXX")
+  cat > "$tmp" <<'HELPER_END'
+#!/bin/sh
+# Installed by Crimson Steel's bin/hotspot-setup (docs/project/hotspot.md).
+# The game server runs this as root, without a password, to add or remove the
+# one Wi-Fi interface its hotspot uses, and to set the Wi-Fi region to
+# "world". It does nothing else, and it trusts nothing it is given.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+IFACE=crimson0
+# Read by the server (lib/hotspot.rb, HELPER_VERSION): raise both together.
+# shellcheck disable=SC2034
+VERSION=2
+
+case "${1:-}" in
+  check)
+    echo ok
+    ;;
+  add)
+    parent=${2:-}
+    case "$parent" in ''|-*|.*|*[!A-Za-z0-9_.-]*) echo "not an interface name" >&2; exit 2 ;; esac
+    [ "$parent" != "$IFACE" ] || { echo "not on itself" >&2; exit 2; }
+    [ -e "/sys/class/net/$parent/phy80211" ] || { echo "$parent is not a Wi-Fi interface" >&2; exit 2; }
+    mac=$(cat "/sys/class/net/$parent/address")
+    case "$mac" in ??:??:??:??:??:??) ;; *) echo "unexpected address on $parent" >&2; exit 2 ;; esac
+    # The hotspot's own address: the card's, marked "locally administered" and
+    # one bit off at the end, so the two interfaces never share an address.
+    first=${mac%%:*}; rest=${mac#*:}; middle=${rest%:*}; last=${mac##*:}
+    addr=$(printf '%02x:%s:%02x' $(( 0x$first | 2 )) "$middle" $(( 0x$last ^ 1 )))
+    [ -e "/sys/class/net/$IFACE" ] || iw dev "$parent" interface add "$IFACE" type managed addr "$addr"
+    echo "$addr"
+    ;;
+  del)
+    [ ! -e "/sys/class/net/$IFACE/phy80211" ] || iw dev "$IFACE" del
+    ;;
+  world)
+    # Linux's most cautious Wi-Fi region. It lasts until the computer's Wi-Fi
+    # next connects, when the access point's own country takes over again.
+    iw reg set 00
+    ;;
+  *)
+    echo "usage: $0 check | add <wifi interface> | del | world" >&2
+    exit 2
+    ;;
+esac
+HELPER_END
+  chown root:root "$tmp"
+  chmod 0755 "$tmp"
+  mv "$tmp" "$HELPER"
+}
+
+# A sudo rule with a mistake in it can lock sudo, so it is checked before it is put in place.
+install_sudo_rule() {
+  tmp=$(mktemp)
+  printf '%s ALL=(root) NOPASSWD: %s\n' "$user" "$HELPER" > "$tmp"
+  if ! visudo -cf "$tmp" >/dev/null 2>&1; then
+    rm -f "$tmp"
+    die "the sudo rule did not pass visudo's check, so it was not installed"
+  fi
+  install -o root -g root -m 0440 "$tmp" "$SUDOERS"
+  rm -f "$tmp"
+}
+
+if [ "$action" = remove ]; then
+  say "This removes the Crimson Steel hotspot setup:"
+  say "  - the hotspot, if it is running, and its interface \"$IFACE\""
+  say "  - $HELPER and the sudo rule $SUDOERS"
+  have ufw && say "  - the firewall (ufw) rules for \"$IFACE\""
+  [ -e "$MARK" ] && say "  - the 'iw' tool, which this setup installed"
+  confirm
+  if have nmcli; then nmcli connection delete id "$CONNECTION" >/dev/null 2>&1 || true; fi
+  if [ -e "/sys/class/net/$IFACE/phy80211" ] && have iw; then iw dev "$IFACE" del || true; fi
+  if have ufw; then firewall delete >/dev/null 2>&1 || true; fi
+  rm -f "$SUDOERS" "$HELPER"
+  if [ -e "$MARK" ]; then
+    apt-get remove -y iw || say "Could not remove iw; remove it yourself if you want it gone."
+    rm -f "$MARK"
+  fi
+  say "Removed."
+  exit 0
+fi
+
+have nmcli || die "this needs NetworkManager (nmcli), which this computer does not have"
+have visudo || die "this needs sudo's visudo, which this computer does not have"
+
+say "This sets up the Crimson Steel hotspot for the user \"$user\". It will:"
+if have iw; then
+  say "  - leave the 'iw' Wi-Fi tool as it is (already installed)"
+else
+  have apt-get || die "install the 'iw' tool with your package manager, then run this again"
+  say "  - install the 'iw' Wi-Fi tool (apt-get install iw)"
+fi
+say "  - install $HELPER, a small program that can only"
+say "    add or remove the Wi-Fi interface \"$IFACE\" and set the Wi-Fi region to \"world\""
+say "  - let \"$user\" run that one program as root without a password"
+say "    ($SUDOERS)"
+if have ufw; then
+  say "  - tell the firewall (ufw) to let phones on \"$IFACE\" get an address, look up"
+  say "    names, reach the game server (ports 4567 and 47567) and use the internet"
+  say "    through this computer"
+else
+  say "  - add no firewall rules (ufw is not installed)"
+fi
+say "Nothing else is changed. Undo all of it with:  sudo bin/hotspot-setup --remove"
+confirm
+
+if ! have iw; then
+  apt-get install -y iw || die "could not install iw"
+  mkdir -p "$(dirname "$MARK")"
+  : > "$MARK"
+fi
+install_helper
+install_sudo_rule
+if have ufw; then firewall allow >/dev/null; fi
+
+# Proof that the server will be able to use it: the same call it makes.
+if [ "$(sudo -u "$user" sudo -n "$HELPER" check 2>/dev/null || true)" != ok ]; then
+  die "installed, but \"$user\" still cannot run the helper without a password; send this message to whoever set this up"
+fi
+
+say ""
+say "Done. What this computer's Wi-Fi says it can do at once:"
+for phy in /sys/class/ieee80211/*; do
+  [ -e "$phy" ] || continue
+  iw phy "$(basename "$phy")" info | sed -n '/valid interface combinations/,/total <=/p' || true
+done
+say ""
+say "Reload the Status page: the Hotspot switch is there."

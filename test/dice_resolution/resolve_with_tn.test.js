@@ -138,3 +138,33 @@ test('Nudge changes report only the affected position', () => {
   );
   assert.deepEqual(r.nudgeChanges, [null, null, null, 2]);
 });
+
+test('Critical reroll strips a Crit', () => {
+  const rng = new SequenceRng([10, 7, 10, 4, 3, 6, 5]);
+  const r = Roll.resolveWithTn({ diceCount: 6, criticalReroll: { count: 1, max: false } }, rng);
+  assert.deepEqual(r.finalDice, [5, 7, 10, 4, 3, 6]);
+});
+
+test('A max critical reroll strips every Crit, once each', () => {
+  const rng = new SequenceRng([10, 7, 10, 4, 10, 2]);
+  const r = Roll.resolveWithTn({ diceCount: 4, criticalReroll: { count: 0, max: true } }, rng);
+  // The reroll of index 2 lands on a 10 and stays: no die is rerolled twice.
+  assert.deepEqual(r.rerollChanges, [10, null, 2, null]);
+  assert.deepEqual(r.finalDice, [10, 7, 2, 4]);
+});
+
+test('Floor reroll strips a natural 1', () => {
+  const rng = new SequenceRng([1, 5, 1, 8, 1, 4, 6, 7]);
+  const r = Roll.resolveWithTn({ diceCount: 6, floorReroll: { count: 2, max: false } }, rng);
+  assert.deepEqual(r.finalDice, [6, 5, 7, 8, 1, 4]);
+});
+
+test('Extreme-value slots claim their dice before negative/positive', () => {
+  const rng = new SequenceRng([10, 7, 6, 2, 3, 4, 1, 1]);
+  const r = Roll.resolveWithTn(
+    { diceCount: 6, bonusPenaltyList: [['Competency', 2]],
+      negativeReroll: { count: 1, max: false }, criticalReroll: { count: 1, max: false } },
+    rng
+  );
+  assert.deepEqual(r.rerollChanges, [1, 1, null, null, null, null]);
+});

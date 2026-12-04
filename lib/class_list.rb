@@ -88,6 +88,7 @@ module ClassList
       aligned_skills: aligned_skills(cls),
       all_skills:    all_skill_labels,
       spell_tiers:   spell_tiers(cls),
+      spell_points:  !point_pool(cls).nil?,
       spellcasting:  spellcasting_note(cls),
       progression:   prog,
       tier_advancement: tier_advancement(prog.map { |r| r[:level] }.max || 5),
@@ -172,8 +173,8 @@ module ClassList
     (sel.is_a?(Hash) && sel['mode'].to_s == 'tiered_count') ? sel : nil
   end
 
-  # The Spell Tiers a Class tracks in its progression table (e.g. [0, 1, 2]
-  # for the Bard), or nil when the Class has no per-Tier Spell progression.
+  # The Spell Tiers a Class tracks in its progression table (e.g. [0, 1]
+  # for the Bloodrager), or nil when the Class has no per-Tier Spell progression.
   # Only `tiered_count` Classes show Spell columns — no counts are invented
   # for the others; they carry only the spellcasting note.
   def spell_tiers(cls)
@@ -181,11 +182,20 @@ module ClassList
     sp ? Array(sp['tiers']) : nil
   end
 
+  # The `points` spell_selection block when the Class buys spell versions
+  # with a pool set by level alone (Sorcerer, Bard) — the table shows it per
+  # level. Arcane Study pools also depend on Intelligence, so they get none.
+  def point_pool(cls)
+    sel = cls['spell_selection']
+    (sel.is_a?(Hash) && sel['mode'].to_s == 'points') ? sel : nil
+  end
+
   # Levels 1–N (N is the deepest level with authored Spell data, at least 5),
   # each with per-level Mana, the ranks/save-bonus gained at each of the three
   # Proficiency Rates (Aligned / Unaligned / Opposed), the Special Abilities
   # gained, and — for a `tiered_count` Class — the Spells known at each tracked
-  # Tier. The rate values come straight from the game's own rate formulas
+  # Tier, or — for a `points` Class — its Spell Points. The rate values come
+  # straight from the game's own rate formulas
   # (Proficiencies::Ranks): an Aligned Skill or Save advances at 5·level/3, an
   # Unaligned one at level, and an Opposed one at 2·level/3.
   def progression(cls)
@@ -194,7 +204,8 @@ module ClassList
     sp    = tiered_spells(cls)
     tiers = sp ? Array(sp['tiers']) : nil
     by_lv = (sp && sp['by_level']) || {}
-    table_levels(sp).map do |lvl|
+    pool  = point_pool(cls)
+    table_levels(cls).map do |lvl|
       row = {
         level:     lvl,
         mana:      lvl * mpl,
@@ -207,6 +218,7 @@ module ClassList
         counts = by_lv[lvl.to_s] || by_lv[lvl] || []
         row[:spells_by_tier] = tiers.each_index.map { |i| counts[i] }
       end
+      row[:spell_points] = Creatures::SpellPoints.budget(pool, level: lvl) if pool
       row
     end
   end
@@ -223,11 +235,16 @@ module ClassList
   end
 
   # The table runs to level 5, or deeper when a Class has authored Spell
-  # progression beyond it (the Bard's runs to 6).
-  def table_levels(tiered)
+  # progression beyond it: a per-Tier table (the Bloodrager's runs to 6), or
+  # the level its spell Tier limit lifts (the Bard's, at 6).
+  def table_levels(cls)
+    sel = cls['spell_selection']
+    sel = {} unless sel.is_a?(Hash)
     max = 5
-    by_lv = tiered && tiered['by_level']
+    by_lv = sel['by_level']
     max = [max, by_lv.keys.map(&:to_i).max || max].max if by_lv.is_a?(Hash)
+    limit = sel['tier_limit']
+    max = [max, limit['below_level'].to_i].max if limit.is_a?(Hash)
     (1..max).to_a
   end
 
@@ -236,15 +253,30 @@ module ClassList
   def spellcasting_note(cls)
     sel = cls['spell_selection']
     return '' unless sel.is_a?(Hash)
-    filter = sel['filter'].to_s
-    scope  = (filter.empty? || filter == 'any') ? 'any spell' : "#{titleize(filter)} spells"
+    filters = Array(sel['filter']).map(&:to_s)
+    scope   = (filters.empty? || filters.include?('any')) ? 'any spell' : "#{filters.map { |f| titleize(f) }.join(' and ')} spells"
     case sel['mode'].to_s
     when 'count'  then "Learns #{scope}."
-    when 'points' then "Spends a per-level point pool on #{scope}."
-    when 'domain' then 'Prepares spells from the chosen deity domains.'
+    when 'points'
+      "Spends Spell Points on #{scope}#{', advanced ones included' if sel['advanced']}; " \
+        "a version costs #{Array(sel['costs']).join(' / ')} by Tier and needs no lower version.#{tier_limit_note(sel)}"
+    when 'domain' then 'Picks spell series from its class and domain candidates.'
+    when 'arcane_study'
+      skill  = sel['skill'] || 'arcana'
+      kinds  = (Array(sel['schools']) + Array(sel['subschools'])).join(' and ')
+      pool   = Array(sel['schools']).include?('any') ? "any #{skill} spell" : "#{skill} #{kinds} spells"
+      extras = Array(sel['extra_spells'])
+      "Spends Arcane Study points from level #{sel['starts_at_level'] || 1} on " \
+        "#{pool}#{extras.empty? ? '' : ", plus #{extras.join(', ')}"}.#{tier_limit_note(sel)}"
     when 'auto'   then "Automatically knows every #{scope}."
     else ''
     end
+  end
+
+  def tier_limit_note(sel)
+    limit = sel['tier_limit']
+    return '' unless limit.is_a?(Hash)
+    " No spell above Tier #{limit['max_tier']} before level #{limit['below_level']}."
   end
 
   # ---- class features -------------------------------------------------

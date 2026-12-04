@@ -2,10 +2,10 @@
 # attack-payload enrichment / defender-reaction helpers. Extracted from
 # routes/encounter.rb (a separate, accumulating helpers block).
 helpers do
-  # Auto-channel strike Spells with a live Reservoir (Spiritual Weapon) — the
-  # ones whose Active Spells button opens a strike (Attack) flow.
+  # Auto-channel strike Spells (Spiritual Weapon) — the ones whose Active
+  # Spells button opens a strike (Attack) flow.
   def active_spell_strikes(combatant)
-    Array(combatant[:concentration]).select { |e| e[:mode] == 'auto' && e[:reservoir].to_i.positive? }
+    Array(combatant[:concentration]).select { |e| e[:mode] == 'auto' }
   end
 
   # Every active concentration Spell the Combatant is channelling — an auto
@@ -33,16 +33,52 @@ helpers do
       name = e[:spell_name].to_s
       guard = grants.find { |g| g[:spell_name].to_s == name }
       out << { spell_name: name, reservoir: e[:reservoir], mode: e[:mode].to_s,
-               target_id: e[:target_id], defends: guard && guard[:defends] }
+               target_id: e[:target_id], defends: guard && guard[:defends],
+               free_note: free_uses_note(combatant[:id], name, guard ? :block : :attack) }
       seen[name] = true
     end
     grants.each do |g|
       name = g[:spell_name].to_s
       next if seen[name]
       seen[name] = true
-      out << { spell_name: name, reservoir: nil, mode: 'defend', target_id: nil, defends: g[:defends] }
+      out << { spell_name: name, reservoir: nil, mode: 'defend', target_id: nil, defends: g[:defends],
+               free_note: free_uses_note(combatant[:id], name, :block) }
     end
     out
+  end
+
+  FREE_USE_KEYS = { attack: 'free_attacks', block: 'free_blocks' }.freeze
+
+  # A spell version's free attacks or blocks per round (spells.yaml
+  # free_attacks / free_blocks: { per_round:, kind: light|heavy }), or nil.
+  def spell_free_spec(spell_name, kind)
+    info = CreatureSheet.spell_info(spell_name.to_s) or return nil
+    v = Abilities.lookup(info[:base] || info[:name], axis_index: info[:axis].to_i) or return nil
+    v[FREE_USE_KEYS[kind]]
+  rescue StandardError
+    nil
+  end
+
+  # Free attacks / blocks still available this round (Float::INFINITY for
+  # "every attack"), 0 when the spell grants none.
+  def free_uses_left(combatant_id, spell_name, kind)
+    spec = spell_free_spec(spell_name, kind) or return 0
+    return Float::INFINITY if spec['per_round'].to_s == 'all'
+    [spec['per_round'].to_i - encounter_state.free_used(combatant_id, spell_name, kind), 0].max
+  end
+
+  # The dice a free attack or block rolls at no cost: a light one the Main
+  # Action Minimum, a heavy one the caster's Dice Cap.
+  def free_use_dice(spell_name, kind, dice_cap)
+    spec = spell_free_spec(spell_name, kind) or return 0
+    spec['kind'].to_s == 'heavy' ? dice_cap.to_i : Encounter::Config.main_action_minimum
+  end
+
+  # " · 1 free" (or " · free" when unlimited) for a label, or "".
+  def free_uses_note(combatant_id, spell_name, kind)
+    left = free_uses_left(combatant_id, spell_name, kind)
+    return '' unless left.positive?
+    left.infinite? ? ' · free' : " · #{left} free"
   end
 
   # The attacker's equipped weapons (plus natural attacks and Unarmed), each
@@ -50,11 +86,82 @@ helpers do
   # weapon's Martial, Strength a melee one. Shared by the DM's Attack builder
   # and the Android app's turn options (lib/routes/api.rb).
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
+    favor = weapon_blessing(attacker[:creature_id])
     equipped_weapons(attacker[:creature_id]).map do |w|
+      w = bless_weapon(w, favor) if favor && !w[:natural]
       attr = w[:ranged] ? :dex : :str
       ri   = roll_inputs_for(acc, 'martial', attribute_override: attr)
-      w.merge(dice_cap: ri[:dice_cap].to_i, competency: ri[:competency_modifier])
+      w.merge(dice_cap: ri[:dice_cap].to_i, competency: ri[:competency_modifier],
+              guidance: w[:enhancement].to_i)
     end
+  end
+
+  # Weapon blessings a spell puts on the wielder (spells.yaml): Divine Favor's
+  # `radiant_weapon`, Glorious Weapon's `glorious_weapon`.
+  WEAPON_BLESSINGS = %w[radiant_weapon glorious_weapon].freeze
+
+  # The wielder's strongest active weapon blessing as [key, Tier], or nil.
+  # Read from the raw effects because a Trivial blessing's +0 is real.
+  def weapon_blessing(creature_id)
+    inst  = Conditions.store.instance_for(creature_id)
+    round = (encounter_state.current_abs_round rescue nil)
+    live  = inst.state.effects.filter_map do |e|
+      key = (Array(e[:target_key]) & WEAPON_BLESSINGS).first or next
+      next if round && e[:ends_on_round] && e[:ends_on_round] <= round
+      [key, e[:amount].to_i]
+    end
+    live.max_by { |_k, tier| tier }
+  rescue StandardError
+    nil
+  end
+
+  # A blessing makes the weapon a +N Radiant or Glorious weapon (N = the
+  # spell's Tier or the weapon's own +X, whichever is higher), superseding
+  # its enchantment.
+  def bless_weapon(w, blessing)
+    key, tier = blessing
+    ench = if key == 'glorious_weapon'
+             { property: 'Glory', label: 'Glorious', multiplier: 2, only_vs_higher_tier: true,
+               damage_type: (Array(w[:damage_types]).first || 'physical').to_s.downcase }
+           else
+             { property: 'Radiant', label: 'Radiant', damage_type: 'radiant', multiplier: 1 }
+           end
+    w.merge(enhancement: [w[:enhancement].to_i, tier].max, enchantment: ench)
+  end
+
+  # Bonus Types that never cross from the enchantment-dice Roll to the
+  # defender: the attacker's own Roll already carries the same list.
+  ENCHANT_NO_CROSS = %w[Competency Guidance Inherent Ascendancy Circumstance Morale Racial Luck].freeze
+
+  # The weapon's +X extra dice against this target, rolled with the attack
+  # at the attacker's TN (equipment_design.md → Enhancement and Enchantment):
+  # flavored when the weapon is enchanted, plain otherwise. A Glorious
+  # weapon rolls them only against a higher-Tier target.
+  def enchant_dice(w, attacker_tier, target_tier)
+    n = w[:enhancement].to_i
+    ench = w[:enchantment]
+    return 0 if ench && ench[:only_vs_higher_tier] && target_tier.to_i <= attacker_tier.to_i
+    n
+  end
+
+  def enchant_roll_name(w)
+    ench = w[:enchantment]
+    ench ? "#{ench[:label]} dice" : "+#{w[:enhancement].to_i} dice"
+  end
+
+  # Patch entries putting the enchantment Roll in step with the attacker's.
+  def enchant_patch(w, attacker_tier, target_tier, attacker_bpl)
+    n = enchant_dice(w, attacker_tier, target_tier)
+    { set_dice: [{ id: 'enchant', count: n }],
+      set_bpl: [{ id: 'enchant', bonus_penalty_list: attacker_bpl }],
+      set_no_propagate: [{ id: 'enchant', types: ENCHANT_NO_CROSS }],
+      set_name: [{ id: 'enchant', roll_name: enchant_roll_name(w) }],
+      set_excluded: [{ id: 'enchant', excluded: n.zero? }] }
+  end
+
+  # Merge patch hashes, concatenating their per-Roll entry lists.
+  def merge_patch(a, b)
+    a.merge(b) { |_k, x, y| Array(x) + Array(y) }
   end
 
   def attack_builder_blob(attacker, active_spells: false, strike_spell: nil)
@@ -105,12 +212,16 @@ helpers do
         # from their casting Skill (a Cleric's Invocation) rides the roll, plus
         # a Guidance Bonus equal to the Spell's Tier — the same bonuses a
         # normal cast of the Spell carries (see encounter_cast_ui.rb).
+        # The strike spends the caster's own Combat Pool dice, up to the
+        # casting Skill's Dice Cap.
         strike_skill = sw[:cast_skill].to_s
-        strike_comp  = strike_skill.empty? ? nil : roll_inputs_for(acc, strike_skill)[:competency_modifier]
+        strike_in    = strike_skill.empty? ? {} : roll_inputs_for(acc, strike_skill)
+        free = free_uses_left(attacker[:id], sw[:spell_name], :attack).positive? ?
+                 free_use_dice(sw[:spell_name], :attack, strike_in[:dice_cap]) : 0
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
                      speed: 0, damage_types: ['force'], threshold: 0, bleed: 0, base_damage: 0,
-                     dice_cap: sw[:reservoir].to_i, competency: strike_comp,
-                     guidance: sw[:spell_tier].to_i }
+                     dice_cap: strike_in[:dice_cap].to_i, competency: strike_in[:competency_modifier],
+                     guidance: sw[:spell_tier].to_i, free_dice: free }
       end
     end
 
@@ -124,6 +235,8 @@ helpers do
         unaware: encounter_state.unaware?(c[:id]),
         flatfooted_immune: flatfooted_immune?(tacc),
         helpless: !(encounter_state.creature_can_act?(c[:id]) rescue true),
+        # No Reaction — so no Defensive Action — while helpless or distracted.
+        no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         dying: (encounter_state.creature_dying?(c[:id]) rescue false),
         is_pc: creature_is_pc?(c[:creature_id]),
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
@@ -139,13 +252,21 @@ helpers do
         raging:    creature_raging?(c[:creature_id]) }
     end
 
+    # A blind attacker's reroll, whoever the target (the Target step adds the
+    # target's own): on the attack and on the extra dice thrown with it.
+    own_reroll = attack_condition_reroll(attacker[:creature_id])
     rolls = [
       { id: 'attacker', side: 'supporting', creature_name: tracker_name(attacker),
         roll_name: 'Attack', die_size: die, tn: base_tn, starting_value: 0,
-        base_tn: base_tn, bonus_penalty_list: [], dice_count: 2, speed: 0, excluded: false },
+        base_tn: base_tn, bonus_penalty_list: [], dice_count: 2, speed: 0, excluded: false,
+        condition_reroll: own_reroll },
       { id: 'defender', side: 'opposing', creature_name: '—',
         roll_name: 'Defense', die_size: die, tn: base_tn, starting_value: 0,
         base_tn: base_tn, bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true },
+      { id: 'enchant', side: 'supporting', creature_name: tracker_name(attacker),
+        roll_name: 'Extra dice', die_size: die, tn: base_tn, starting_value: 0,
+        base_tn: base_tn, bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true,
+        extra_dice: true, condition_reroll: own_reroll },
       { id: 'shield', side: 'opposing', creature_name: '—',
         roll_name: 'Shield of Faith', die_size: die, tn: base_tn, starting_value: 0,
         base_tn: base_tn, bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true }
@@ -154,6 +275,8 @@ helpers do
     shields = {}
     encounter_state.granted_actions.select { |g| g[:defends] }.each do |g|
       cc = encounter_state.combatant(g[:combatant_id]) or next
+      # Blocking for an ally is the caster's Reaction.
+      next unless (encounter_state.creature_can_react?(g[:combatant_id]) rescue true)
       source = (g[:dice_source] || 'reservoir').to_s
       available =
         if source == 'combat_pool'
@@ -162,14 +285,16 @@ helpers do
           res = Array(cc[:concentration]).find { |e| e[:mode] == 'reservoir' && e[:spell_name].to_s == g[:spell_name].to_s }
           res ? res[:reservoir].to_i : 0
         end
-      next unless available >= 2
+      free_left = free_uses_left(g[:combatant_id], g[:spell_name], :block)
+      next unless available >= 2 || free_left.positive?
       cacc = Creatures.lookup(cc[:creature_id]) rescue nil
       shield_skill = cacc ? (cast_skill_for(cacc, nil, g[:spell_name]) rescue nil) : nil
       shield_comp  = shield_skill ? roll_inputs_for(cacc, shield_skill)[:competency_modifier] : nil
       shields[g[:defends]] = { caster_id: g[:combatant_id], caster_name: tracker_name(cc),
                                available: available, dice_source: source, dice_cap: g[:dice_cap].to_i,
                                tier: (cacc&.tier rescue nil), spell_name: g[:spell_name].to_s,
-                               bonus: g[:shield_bonus].to_i, competency: shield_comp }
+                               bonus: g[:shield_bonus].to_i, competency: shield_comp,
+                               free_dice: free_left.positive? ? free_use_dice(g[:spell_name], :block, g[:dice_cap]) : 0 }
     end
 
     attacker_pc   = creature_is_pc?(attacker[:creature_id])
@@ -178,7 +303,8 @@ helpers do
     enemy_targets = order_targets_by_distance(attacker, enemy_targets)
     header_targets = enemy_targets.first(5)
     all_target_opts = target_options(encounter_state.combatants.reject { |c| c[:id] == attacker[:id] },
-                                     roll_id: 'defender')
+                                     roll_id: 'defender',
+                                     attack: { roll_ids: %w[attacker enchant], creature_id: attacker[:creature_id] })
     aimed = strike_target_id && all_target_opts.find { |o| o[:value] == strike_target_id }
     target_step =
       if aimed
@@ -195,7 +321,11 @@ helpers do
     action_quick = []
     weapons.each do |w|
       cap   = w[:dice_cap]
-      speed = [w[:speed].to_i, 0].max
+      # A weapon whose ammunition (or itself, thrown) is not in hand draws it
+      # as part of the attack: the Draw Cost on top of its Speed.
+      draw  = encounter_state.draw_cost_for(attacker[:id], w[:draw])
+      base  = [w[:speed].to_i, 0].max
+      speed = base + draw
       disp  = w[:display_name]
       grp   = w[:item_type]
       bpl   = weapon_bpl.call(w)
@@ -203,20 +333,20 @@ helpers do
         { set_dice: [{ id: 'attacker', count: dice }], set_speed: [{ id: 'attacker', speed: speed }],
           set_bpl: [{ id: 'attacker', bonus_penalty_list: bpl }] }
       end
-      if active_spells
-        # An active-spell strike (Spiritual Weapon) always rolls its full
-        # Reservoir — there is no dice count to choose. Offer a single forced
-        # (`auto`) option the builder applies without a button, so the pane
-        # goes straight to Target without asking for dice.
-        action_opts << { value: "#{w[:item_type]}|#{cap}", key: w[:item_type], auto: true, group: grp,
-                         summary: "#{disp} — #{cap} Reservoir dice", patch: set_atk.call(cap) }
-        next
-      end
-      free = w[:item_type] == 'spiritual_weapon'
-      g = dice_count_group(prefix: w[:item_type], key: w[:item_type], group: grp, min: 2, max: cap,
-                           aff: ->(n) { free || speed + n <= atk_pool }, patch: set_atk,
-                           summary: ->(n) { "#{disp} — #{n} dice" }, lead_label: "#{disp} (speed #{speed})",
-                           header_label: disp, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)))
+      # Every attack is a Main Action: never fewer than Main Action Minimum dice.
+      min_dice = Encounter::Config.main_action_minimum
+      # A free attack (Spiritual Weapon) is used first: its dice cost nothing.
+      free = w[:free_dice].to_i
+      paid = ->(n) { [n - free, 0].max }
+      free_note = free.positive? ? " (#{free} free)" : ''
+      g = dice_count_group(prefix: w[:item_type], key: w[:item_type], group: grp, min: min_dice, max: cap,
+                           aff: ->(n) { speed + paid.call(n) <= atk_pool }, patch: set_atk,
+                           summary: ->(n) { "#{disp} — #{n} dice#{free_note}" },
+                           lead_label: if free.positive? then "#{disp} — free attack"
+                                       else "#{disp} (speed #{base}#{" + #{draw} to draw" if draw.positive?})"
+                                       end,
+                           header_label: disp + free_note, info: (bpl.empty? ? 'no bonuses' : fmt_mods.call(bpl)),
+                           names: light_heavy_names(min_dice, cap))
       action_opts.concat(g[:body])
       action_quick << g[:header]
     end
@@ -228,23 +358,26 @@ helpers do
       weapons.each do |w|
         comp = weapon_bpl.call(w)
         atk_tier_none = Encounter::Attack.attacker_tier_bonuses(
-          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: w[:tier_advantage],
+          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: true
         )
         def_tier = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
         atk_tier_def = Encounter::Attack.attacker_tier_bonuses(
-          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: w[:tier_advantage],
+          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: false
         )
         atk_none_bpl     = comp + atk_tier_none + Encounter::Attack.attacker_bonuses(
           flatfooted: !t[:flatfooted_immune], unaware: t[:unaware] && !t[:flatfooted_immune], helpless: t[:helpless])
-        opts = [{ value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
-                  patch: { set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_none_bpl }],
-                           restore_dice: [{ id: 'attacker' }],
-                           set_excluded: [{ id: 'defender', excluded: true }] } }]
-        headers = [{ value: 'none', label: 'No defense' }]
+        # A target that could act but may not react (distracted) is told why it has no defense.
+        none_label = t[:no_reactions] && !t[:helpless] ? 'No defense (no reactions)' : 'No defense'
+        opts = [{ value: 'none', group: 'none', label: none_label, summary: 'No defense',
+                  patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_none_bpl }],
+                                       restore_dice: [{ id: 'attacker' }],
+                                       set_excluded: [{ id: 'defender', excluded: true }] },
+                                     enchant_patch(w, atk_tier, t[:tier], atk_none_bpl)) }]
+        headers = [{ value: 'none', label: none_label }]
         branches = []
-        unless t[:helpless]
+        unless t[:no_reactions]
           branches << { key: 'dodge', group: 'dodge', name: 'Dodge', inputs: t[:dodge], speed: 0 }
           if t[:has_shield]
             branches << { key: 'block', group: 'block', name: 'Block', inputs: t[:martial], speed: 0 }
@@ -280,14 +413,17 @@ helpers do
           mk = lambda do |dice, label, disabled|
             { value: "#{b[:key]}|#{dice}", group: b[:group], label: label,
               summary: "#{b[:name]} — #{dice} dice", disabled: disabled,
-              patch: { set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_branch_bpl },
-                                 { id: 'defender', bonus_penalty_list: dcmp }],
-                       set_no_propagate: [{ id: 'defender', types: def_no_prop }],
-                       restore_dice: [{ id: 'attacker' }],
-                       set_dice:  [{ id: 'defender', count: dice }],
-                       set_speed: [{ id: 'defender', speed: dspd }],
-                       set_name:  [{ id: 'defender', roll_name: b[:name] }],
-                       set_excluded: [{ id: 'defender', excluded: false }] } }
+              # A parrying weapon's Speed, spent on top of the dice: the phone shows it on its dice picker.
+              speed: dspd,
+              patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_branch_bpl },
+                                             { id: 'defender', bonus_penalty_list: dcmp }],
+                                   set_no_propagate: [{ id: 'defender', types: def_no_prop }],
+                                   restore_dice: [{ id: 'attacker' }],
+                                   set_dice:  [{ id: 'defender', count: dice }],
+                                   set_speed: [{ id: 'defender', speed: dspd }],
+                                   set_name:  [{ id: 'defender', roll_name: b[:name] }],
+                                   set_excluded: [{ id: 'defender', excluded: false }] },
+                                 enchant_patch(w, atk_tier, t[:tier], atk_branch_bpl)) }
           end
           if b[:free]
             opts << mk.call(cap, "#{b[:name]} — #{cap} dice, free", cap < 1)
@@ -299,23 +435,25 @@ helpers do
           name_label = "#{b[:name]} (speed #{dspd})"
           aff_max = (2..cap).select { |n| dspd + n <= t[:pool] }.max
           opts << mk.call(aff_max || cap, name_label, aff_max.nil?)
-          (2..cap).each { |n| opts << mk.call(n, n.to_s, dspd + n > t[:pool]) }
+          names = b[:key] == 'block' ? light_heavy_names(2, cap) : nil
+          (2..cap).each { |n| opts << mk.call(n, dice_count_label(n, names), dspd + n > t[:pool]) }
           hmin = Encounter::Config.reaction_action_minimum
           headers << { value: "#{b[:key]}|#{hmin}", label: b[:name],
                        disabled: (hmin > cap || dspd + hmin > t[:pool]) }
           opts << { kind: 'info', group: b[:group], value: "#{b[:group]}|info",
                     label: (dcmp.empty? ? 'no bonuses' : fmt_mods.call(dcmp)) }
         end
-        if t[:abilities].include?('Better Lucky Than Good')
+        if t[:abilities].include?('Better Lucky Than Good') && !t[:no_reactions]
           bl_cost = reaction_mana_cost('Better Lucky Than Good')
           bl_cost = 4 if bl_cost.zero?
           bl_afford = t[:mana_left].nil? || t[:mana_left] >= bl_cost
           opts << { value: 'better_lucky', group: 'better_lucky',
                     label: "Better Lucky Than Good (#{bl_cost} mana)",
                     summary: 'Better Lucky Than Good', disabled: !bl_afford,
-                    patch: { set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_none_bpl }],
-                             scale_dice: [{ id: 'attacker', num: 1, den: 2, min: 3 }],
-                             set_excluded: [{ id: 'defender', excluded: true }] } }
+                    patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_none_bpl }],
+                                         scale_dice: [{ id: 'attacker', num: 1, den: 2, min: 3 }],
+                                         set_excluded: [{ id: 'defender', excluded: true }] },
+                                       enchant_patch(w, atk_tier, t[:tier], atk_none_bpl)) }
           headers << { value: 'better_lucky', label: 'Better Lucky', disabled: !bl_afford }
         end
         defense_map["#{t[:id]}|#{w[:item_type]}"] = opts
@@ -329,8 +467,10 @@ helpers do
     ally_defense_map = {}
     ally_defense_header_map = {}
     shields.each do |target_id, sh|
-      dcap = sh[:dice_cap].to_i.positive? ? sh[:dice_cap].to_i : sh[:available]
-      cap  = [sh[:available], dcap].min
+      free = sh[:free_dice].to_i
+      dcap = sh[:dice_cap].to_i.positive? ? sh[:dice_cap].to_i : sh[:available] + free
+      # A free block's dice cost nothing; the caster may add pool dice to it.
+      cap  = [sh[:available] + free, dcap].min
       dice_word = sh[:dice_source] == 'combat_pool' ? 'Combat Pool' : 'Reservoir'
       sh_bpl = []
       sh_bpl << sh[:competency] if sh[:competency]
@@ -343,11 +483,13 @@ helpers do
           set_excluded: [{ id: 'shield', excluded: false }] }
       end
       bonus_note = sh[:bonus].to_i.positive? ? " (+#{sh[:bonus].to_i})" : ''
-      g = dice_count_group(prefix: "shield:#{sh[:caster_id]}", group: 'shield', min: 2, max: cap,
-                           aff: ->(_n) { true }, patch: shield_patch, header_label: sh[:spell_name],
-                           summary: ->(n) { "#{sh[:spell_name]} (#{sh[:caster_name]}) — #{n} dice" },
-                           lead_label: "#{sh[:spell_name]} (#{sh[:caster_name]})",
-                           info: "#{sh[:spell_name]}#{bonus_note} by #{sh[:caster_name]} — up to #{cap} #{dice_word} dice")
+      free_note = free.positive? ? " (#{free} free)" : ''
+      g = dice_count_group(prefix: "shield:#{sh[:caster_id]}", group: 'shield', min: [2, free].max, max: cap,
+                           aff: ->(_n) { true }, patch: shield_patch, header_label: sh[:spell_name] + free_note,
+                           summary: ->(n) { "#{sh[:spell_name]} (#{sh[:caster_name]}) — #{n} dice#{free_note}" },
+                           lead_label: "#{sh[:spell_name]} (#{sh[:caster_name]})#{free.positive? ? ' — free block' : ''}",
+                           info: "#{sh[:spell_name]}#{bonus_note} by #{sh[:caster_name]} — up to #{cap} #{dice_word} dice",
+                           names: light_heavy_names(2, dcap))
       ally_defense_map["#{target_id}"] =
         [{ value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
            patch: { set_excluded: [{ id: 'shield', excluded: true }] } }] + g[:body]
@@ -372,6 +514,7 @@ helpers do
     steps = []
     encounter_state.combatants.each do |c|
       next if c[:id] == actor_id # a Reaction can't fire on your own action
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
       entry = Array(c[:concentration]).find do |e|
         e[:mode] == 'reservoir' && e[:reservoir].to_i.positive? && luck_reservoir?(e)
       end
@@ -423,6 +566,8 @@ helpers do
       if g
         sh['spell_name']  = g[:spell_name].to_s
         sh['dice_source'] = (g[:dice_source] || 'reservoir').to_s
+        sh['free_dice']   = free_uses_left(sh['id'], g[:spell_name], :block).positive? ?
+                            [free_use_dice(g[:spell_name], :block, g[:dice_cap]), sh['dice'].to_i].min : 0
       end
     end
 
@@ -432,39 +577,48 @@ helpers do
     if wt == 'spiritual_weapon'
       payload['attack_kind'] ||= 'ranged'
       atk['speed'] = 0
+      spell = payload['active_spell_name'].to_s
+      if free_uses_left(atk['id'].to_i, spell, :attack).positive?
+        c = encounter_state.combatant(atk['id'].to_i)
+        e = c && Array(c[:concentration]).find { |x| x[:spell_name].to_s == spell }
+        acc = c && (Creatures.lookup(c[:creature_id]) rescue nil)
+        cap = (acc && e && !e[:cast_skill].to_s.empty?) ? roll_inputs_for(acc, e[:cast_skill].to_s)[:dice_cap].to_i : 0
+        payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
+      end
       payload['attacker'] = atk
-      # A Spiritual Weapon strike deals the default Spell damage: floor(casting
-      # stat / 4) + Spell Tier + casting-skill Competency (the net Successes are
-      # added downstream in resolve_attack_payload). Same bonuses that ride the
-      # strike's Roll (Competency + Guidance) — Competency counts twice by
-      # design: it applies to both the roll and the damage.
       payload['weapon'] = { 'damage_types' => ['force'], 'threshold' => 0, 'bleed' => 0,
                             'base_damage' => spiritual_weapon_base_damage(combatant_id: atk['id'].to_i,
                                                                           spell_name: payload['active_spell_name']) }
-      payload['free_attacker_pool'] = true
       return
     end
     combatant = encounter_state.combatant(atk['id'].to_i) or return
     w = equipped_weapons(combatant[:creature_id]).find { |x| x[:item_type] == wt } or return
+    favor = weapon_blessing(combatant[:creature_id])
+    w = bless_weapon(w, favor) if favor && !w[:natural]
     acc = Creatures.lookup(combatant[:creature_id]) rescue nil
     payload['attack_kind'] ||= w[:ranged] ? 'ranged' : 'melee'
-    atk['speed'] = w[:speed]
+    atk['speed'] = w[:speed].to_i + encounter_state.draw_cost_for(combatant[:id], w[:draw])
+    # The commit uses the piece up (Encounter::State#use_draw).
+    w[:draw] ? atk['draw'] = w[:draw].transform_keys(&:to_s) : atk.delete('draw')
     payload['attacker'] = atk
-    # Weapon Competency (the martial Competency Modifier) applies to both the
-    # attack Roll and the damage, so fold it into the weapon's base damage.
+    # The skill bonus — the martial Competency Modifier plus the weapon's +X —
+    # applies to both the attack Roll and the damage. It is kept apart from
+    # the base damage because a typed weapon converts it to its enchantment's
+    # damage (equipment_design.md → Enhancement and Enchantment).
     mcomp = acc ? roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str))[:competency_modifier] : nil
-    base_damage = evaluate_weapon_damage(w[:damage_formula], acc) + (mcomp ? mcomp[1].to_i : 0)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
-                          'base_damage' => base_damage,
-                          'damage_riders' => w[:damage_riders], 'tier_advantage' => w[:tier_advantage] }
+                          'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc),
+                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + w[:enhancement].to_i,
+                          'enchantment' => w[:enchantment] }
   end
 
-  # Base damage for a Spiritual Weapon strike: floor(casting stat / 4) + Spell
-  # Tier + casting-skill Competency (the Successes are added by
-  # resolve_attack_payload). Reads the strike's concentration entry for its
-  # cast skill + Tier; returns 0 when the entry is gone.
+  # Base damage for a Spiritual Weapon strike: a +N one-handed weapon (N = the
+  # Spell's Tier) using the casting stat instead of Strength — the One Handed
+  # formula on the casting stat, + N Guidance, + the casting Skill's Competency
+  # (which, like a weapon's Martial Competency, rides both roll and damage).
+  # Net Successes are added by resolve_attack_payload. 0 when the entry is gone.
   def spiritual_weapon_base_damage(combatant_id:, spell_name:)
     combatant = encounter_state.combatant(combatant_id) or return 0
     entry = Array(combatant[:concentration]).find do |e|
@@ -476,8 +630,10 @@ helpers do
     attr  = (Proficiencies.attribute_for(skill) || :cha)
     cstat = (acc&.attribute_value(attr) rescue 0).to_i
     comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
-    Encounter::Cast.default_spell_damage(casting_stat: cstat, tier: entry[:spell_tier],
-                                         successes: 0, competency: (comp ? comp[1].to_i : 0))
+    one_handed = (Equipment.catalog.weapon_categories['One Handed'] rescue nil)
+    formula    = (one_handed && one_handed['base_damage']) || 'str / 4 - 2'
+    weapon_dmg = [(Abilities::Formula.evaluate(formula.to_s, 'str' => cstat).floor rescue 0), 0].max
+    weapon_dmg + entry[:spell_tier].to_i + (comp ? comp[1].to_i : 0)
   end
 
   POST_ROLL_REACTIONS = {
@@ -491,6 +647,7 @@ helpers do
     choice = (payload['defense'] || {})['choice'].to_s
     return result unless choice.empty? || choice == 'none'
     c   = encounter_state.combatant(payload['target_id'].to_i) or return result
+    return result unless (encounter_state.creature_can_react?(c[:id]) rescue true)
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     abilities = (acc&.granted_abilities rescue []).map { |g| g[:name] }
     mana_left = combatant_mana_left(c[:creature_id], acc)
@@ -507,7 +664,59 @@ helpers do
     result.merge(defender_reactions_available: avail)
   end
 
+  # The highest Healing Word version a Combatant knows, with what it does:
+  # { spell_name:, tier:, per_success:, cap:, temp_hp:, mana_cost: }, or nil.
+  def healing_word_version(combatant)
+    acc = Creatures.lookup(combatant[:creature_id]) rescue nil
+    return nil unless acc
+    known = (acc.granted_abilities rescue []).map { |g| g[:name].to_s }
+    best = Creatures::SpellPoints.versions('Healing Word').select { |v| known.include?(v[:name]) }.last or return nil
+    l = Abilities.lookup('Healing Word', axis_index: best[:axis]) || {}
+    eh = l['effect_hash'] || {}
+    { spell_name: best[:name], tier: best[:tier], per_success: eh['prevented_per_success'].to_i,
+      cap: eh['prevention_cap'].to_i, temp_hp: best[:tier] >= 4, mana_cost: mana_cost_for_tier(best[:tier]) }
+  rescue StandardError
+    nil
+  end
+
+  # Allies of a hit target (its own side, the target included) who can answer
+  # with Healing Word and can pay its Mana.
+  def healing_word_casters(target_id)
+    t = encounter_state.combatant(target_id.to_i) or return []
+    side = creature_is_pc?(t[:creature_id])
+    encounter_state.combatants.filter_map do |c|
+      next unless creature_is_pc?(c[:creature_id]) == side
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
+      hw = healing_word_version(c) or next
+      acc = Creatures.lookup(c[:creature_id]) rescue nil
+      left = combatant_mana_left(c[:creature_id], acc)
+      next if left && left < hw[:mana_cost]
+      cap = hw[:cap].positive? ? ", up to #{hw[:cap]}" : ''
+      what = hw[:temp_hp] ? "#{hw[:per_success]} temporary HP" : "prevents #{hw[:per_success]}"
+      hw.merge(caster_id: c[:id], caster_name: tracker_name(c),
+               label: "#{tracker_name(c)} — #{hw[:spell_name]} (#{what} per success#{cap}; #{hw[:mana_cost]} mana)")
+    end
+  end
+
+  # On a preview whose hit lands, offer the Healing Word step.
+  def attach_healing_word(result, payload)
+    return result if result[:ok] == false || result[:damage].to_i <= 0
+    casters = healing_word_casters(payload['target_id'])
+    casters.empty? ? result : result.merge(healing_word_available: casters)
+  end
+
+  # Fill a chosen Healing Word reaction from the caster's highest version.
+  def enrich_healing_word!(payload)
+    hw = payload['healing_word']
+    return payload.delete('healing_word') unless hw.is_a?(Hash) && hw['caster_id'].to_i.positive?
+    c = encounter_state.combatant(hw['caster_id'].to_i)
+    v = c && healing_word_version(c)
+    return payload.delete('healing_word') unless v
+    payload['healing_word'] = hw.merge(v.transform_keys(&:to_s))
+  end
+
   def enrich_attack_reactions!(payload)
+    enrich_healing_word!(payload)
     dfn = payload['defense']
     if dfn.is_a?(Hash) && dfn['choice'].to_s == 'better_lucky'
       cost = reaction_mana_cost('Better Lucky Than Good')

@@ -64,7 +64,7 @@ Improved Healing:
 
 Domain:
   type: talent
-  description: "You may choose 3 domains granted from your god. These domains cannot be anathema to your god. Each domain grants a number of spells known at each Tier. Choosing a domain in your deity's portfolio grants additional abilities. You may cast any Tier 0 or Tier 1 spells granted from your domain. At level 4 you may cast any Tier 2 spells granted by your domain. All spells gained through your domain must be cast using Invocation."
+  description: "Choose 2 domains from your god. These domains cannot be anathema to your god. Your class and each chosen domain offer a list of candidate spell series; pick 8 series from them. You know every Tier of each picked series up to your own Tier, (Tier + 1) x 8 spells. Choosing a domain in your deity's portfolio grants additional abilities. All your cleric spells must be cast using Invocation."
 
 Martial Devotion:
   type: talent
@@ -253,11 +253,15 @@ Magical Performance:
 
 Bardic Spellcasting:
   type: talent
-  description: "Learn a number of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. See the table for the number of spells known."
+  description: "You become a spontaneous caster of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. You start with 4 Spell Points and gain additional Spell Points equal to half your class level squared. You are limited to learning simple spells that use a Perform skill, and to Tier 1 spells until level 6."
+
+Arcane Study:
+  type: talent
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Half Intelligence plus 5 Arcane Study Points and gain an additional Arcane Study Points equal to your class level squared. You can learn any arcane spell including advanced spells."
 
 Arcane Spellcasting:
   type: talent
-  description: "Cast arcane spells."
+  description: "You become a spontaneous caster and can cast the spells you know without needing a ritual circle. You start with 5 Spell Points and gain additional Spell Points equal to your class level squared. You can learn any spell including advanced spells."
 
 Druidic Spellcasting:
   type: talent
@@ -289,13 +293,17 @@ Unsettling Words:
   inherits_from: Bardic Inspiration
   description: "Use your magical performance to distract your enemies. You may use luck points gained from Bardic Inspiration to force enemies to reroll dice. You must decide how much luck you will spend on a check before the dice are rolled, and each point of luck will allow you to force a creature to reroll a single die of your choice. Dice can never be rerolled more then once."
 
+Elven Study:
+  type: talent
+  description: "High elves learn one Tier 0 spell of their choice: Fire Dart, Light, Message, Mage Hand or Detect Magic. It is known without spending Arcane Study points."
+
 Combat Trickery:
   type: talent
-  description: "Gain a number of arcane spells from the Trickery list as innate spells."
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
 
-Mage Hand Legermain:
+Mage Hand Legerdemain:
   type: talent
-  description: "When you cast Mage Hand the hand can be invisible. Use it to stow or retrieve an item from a container worn or carried by another creature, or to use thieves' tools to pick locks and disarm traps at range."
+  description: "When you cast any Mage Hand spell the hand can be invisible and your hand can enter unwilling creature's square regardless of spell tier. The hand can use your Dexterity score and your skill ranks instead of the spell's but with a -1 Circumstance penalty."
 
 Thieves Cant:
   type: talent

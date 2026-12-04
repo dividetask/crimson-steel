@@ -1,0 +1,239 @@
+require 'spec_helper'
+require 'rack/test'
+require 'json'
+require 'cgi'
+require 'tmpdir'
+require_relative '../../app'
+
+# encounter_design.md → Long Cast, While casting: cases in
+# encounter_tests.md → Long Cast.
+RSpec.describe 'A Long Cast', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('long-cast') }
+  after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
+
+  LONG_CAST_KNOWN = ['Faint Hearsay', 'Detect Overt Magic', 'Fire Dart'].freeze
+
+  def creature(id)
+    id = id.to_s
+    obj = Object.new
+    obj.define_singleton_method(:id) { id }
+    obj.define_singleton_method(:tier) { 1 }
+    obj.define_singleton_method(:total_level) { 4 }
+    obj.define_singleton_method(:attribute_value) { |_a| 14 }
+    obj.define_singleton_method(:ranks_for) { |_k| 3 }
+    obj.define_singleton_method(:trained_skills) { [] }
+    obj.define_singleton_method(:max_mana) { 50 }
+    obj.define_singleton_method(:max_hit_points) { 30 }
+    obj.define_singleton_method(:tags) { [] }
+    obj.define_singleton_method(:name) { "Creature #{id}" }
+    obj.define_singleton_method(:granted_abilities) do
+      id == 'c1' ? LONG_CAST_KNOWN.map { |n| { name: n, source: 'class:sorcerer' } } : []
+    end
+    obj
+  end
+
+  before do
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
+    allow(Creatures).to receive(:lookup) { |cid| creature(cid) }
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c.json'))
+    @round = 100
+    @dice = [4, 6, 7]
+    rng = Object.new
+    dice = @dice
+    rng.define_singleton_method(:rand) { |_range| dice.shift }
+    # 14,400 Rounds a day: ten to the minute.
+    Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'e.json'),
+                                               creature_lookup: ->(id) { creature(id) },
+                                               current_timestamp_fn: -> { { day_index: 0, round_of_day: @round } },
+                                               rounds_per_day: 14_400, rng: rng)
+    @caster, @other = %w[c1 c2].map { |id| Encounter.state.add_combatant(id) }
+    header 'Host', 'localhost'
+  end
+
+  let(:es) { Encounter.state }
+
+  def cast(spell, commit: true)
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: commit, spell_name: spell, spell: { name: spell },
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 }, targets: []
+    ), 'CONTENT_TYPE' => 'application/json'
+    expect(last_response.status).to eq(200), last_response.body
+    JSON.parse(last_response.body)
+  end
+
+  def lines = Sinatra::Application.new!.casting_lines(@caster[:id]).map { |l| l[:text] }
+
+  def in_combat
+    es.start_combat
+    es.set_phase('combat')
+    es.set_acting_combatant(@caster[:id])
+    es.begin_turn_for(@caster[:id])
+  end
+
+  def page
+    # The page draws the acting Creature's sheet below the panel: not this spec's.
+    allow(CreatureSheet).to receive(:build).and_return(nil)
+    get '/encounter'
+    last_response.body.force_encoding('UTF-8')
+  end
+
+  describe 'the casting time' do
+    it 'reads a time longer than the turn from the Spell, and nothing from a Main Action' do
+      time = ->(at) { Encounter::Cast.long_cast_time(Abilities.resolver.resolve_activation('activation_time' => at)) }
+      expect(time.call('3d10 minutes')).to eq(unit: 'minutes', amount: 30, dice: '3d10')
+      expect(time.call('5 minutes')).to eq(unit: 'minutes', amount: 5, dice: nil)
+      expect(time.call('2 turns')).to eq(unit: 'turns', amount: 2, dice: nil)
+      expect(time.call('1d10 turns')).to eq(unit: 'turns', amount: 10, dice: '1d10')
+      expect(time.call('1 turn')).to be_nil
+      expect(time.call('main')).to be_nil
+      expect(time.call('full turn')).to be_nil
+    end
+
+    it 'rolls its dice and sums them; a fixed time is itself' do
+      rolled = Encounter::Cast.roll_casting_time({ unit: 'minutes', amount: 30, dice: '3d10' }, rng: Random.new(1))
+      expect(rolled[:rolled].length).to eq(3)
+      expect(rolled[:rolled]).to all(be_between(1, 10))
+      expect(rolled[:amount]).to eq(rolled[:rolled].sum)
+      fixed = { unit: 'minutes', amount: 5, dice: nil }
+      expect(Encounter::Cast.roll_casting_time(fixed)).to eq(fixed)
+    end
+
+    it 'is named on the Spell in the Cast builder' do
+      get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
+      blob = JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
+      labels = blob['steps'].find { |s| s['key'] == 'spell' }['options'].map { |o| o['label'] }
+      expect(labels).to include('Faint Hearsay (3d10 minutes)', 'Detect Overt Magic (2 turns)', 'Fire Dart')
+    end
+
+    it 'is not rolled by a preview' do
+      out = cast('Faint Hearsay', commit: false)
+      expect(out['sustain']).to eq('kind' => 'long_cast', 'spell_name' => 'Faint Hearsay',
+                                   'time' => { 'unit' => 'minutes', 'amount' => 30, 'dice' => '3d10' })
+      expect(es.casting(@caster[:id])).to eq([])
+      expect(@dice).to eq([4, 6, 7])
+    end
+
+    it 'is rolled as the cast is committed, and runs on the clock' do
+      out = cast('Faint Hearsay')
+      expect(out['sustain']['time']).to eq('unit' => 'minutes', 'amount' => 17, 'dice' => '3d10', 'rolled' => [4, 6, 7])
+      entry = es.casting(@caster[:id]).first
+      # 17 minutes are 170 Rounds.
+      expect(entry).to include(spell_name: 'Faint Hearsay', ends_on_round: 270, left: 170, left_unit: 'rounds')
+      expect(lines).to eq(['Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27'])
+    end
+
+    it 'survives a restart with what was rolled' do
+      cast('Faint Hearsay')
+      again = Encounter::State.new(JSON.parse(File.read(File.join(tmp, 'e.json'))), data_path: File.join(tmp, 'e2.json'),
+                                   creature_lookup: ->(id) { creature(id) },
+                                   current_timestamp_fn: -> { { day_index: 0, round_of_day: @round } }, rounds_per_day: 14_400)
+      expect(again.casting(@caster[:id]).first[:time]).to eq(unit: 'minutes', amount: 17, dice: '3d10', rolled: [4, 6, 7])
+    end
+  end
+
+  describe 'while casting' do
+    it 'closes Reactions' do
+      expect(es.creature_can_react?(@caster[:id])).to be true
+      cast('Faint Hearsay')
+      expect(es.creature_can_react?(@caster[:id])).to be false
+      expect(es.creature_can_react?(@other[:id])).to be true
+    end
+
+    it 'leaves the turn panel nothing but Stop casting and End Turn' do
+      in_combat
+      cast('Faint Hearsay')
+      panel = page[%r{<section class="turn-action".*?</section>}m]
+      expect(panel).to include('Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27', 'Stop casting',
+                               'data-ta-action="end_turn"')
+      expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="cast"', 'data-ta-action="move"')
+    end
+
+    it 'shows on the tracker as a badge whose × stops it' do
+      in_combat
+      cast('Faint Hearsay')
+      expect(page).to include('Casting Faint Hearsay<form method="post" action="/encounter/conditions/remove"')
+    end
+
+    it 'is over when its Round has come' do
+      cast('Faint Hearsay')
+      @round = 269
+      expect(es.casting?(@caster[:id])).to be true
+      @round = 270
+      expect(es.casting?(@caster[:id])).to be false
+      expect(es.creature_can_react?(@caster[:id])).to be true
+      es.begin_turn_for(@caster[:id])
+      expect(es.combatant(@caster[:id])[:casting]).to eq([])
+    end
+
+    it 'is stopped by the Game Master: the Spell\'s Mana is not given back' do
+      cast('Faint Hearsay')
+      spent = Conditions.store.instance_for('c1').state.mana_spent
+      expect(spent).to be > 0
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      expect(es.casting?(@caster[:id])).to be false
+      expect(Conditions.store.instance_for('c1').state.mana_spent).to eq(spent)
+    end
+
+    it 'is stopped when it is the second cast of its Spell, the first long over' do
+      cast('Faint Hearsay')
+      @round = 300
+      @dice.push(1, 2, 3)
+      cast('Faint Hearsay')
+      expect(es.combatant(@caster[:id])[:casting].map { |e| e[:ends_on_round] }).to eq([360])
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'goes on into a fight, and through its end' do
+      cast('Faint Hearsay')
+      es.start_combat
+      expect(es.casting?(@caster[:id])).to be true
+      es.end_combat
+      expect(es.casting?(@caster[:id])).to be true
+    end
+  end
+
+  describe 'a cast counted in turns' do
+    it 'holds its caster for the turn it is cast in and the turns after it' do
+      in_combat
+      out = cast('Detect Overt Magic')
+      expect(out['sustain']['time']).to eq('unit' => 'turns', 'amount' => 2, 'dice' => nil)
+      expect(lines).to eq(['Casting Detect Overt Magic: turn 1 of 2'])
+      es.advance_turn                       # the caster's first turn ends
+      expect(es.casting?(@caster[:id])).to be true
+      es.advance_turn until es.acting_combatant_id == @caster[:id]
+      expect(lines).to eq(['Casting Detect Overt Magic: turn 2 of 2'])
+      es.advance_turn                       # its second turn ends: the cast is done
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'holds nobody out of Combat' do
+      out = cast('Detect Overt Magic')
+      expect(out['sustain']['time']).to include('unit' => 'turns', 'amount' => 2)
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'ends with the fight' do
+      in_combat
+      cast('Detect Overt Magic')
+      es.end_combat
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'is not carried into the next fight' do
+      in_combat
+      cast('Detect Overt Magic')
+      es.start_combat
+      expect(es.casting?(@caster[:id])).to be false
+    end
+  end
+
+  it 'holds nobody for a Spell cast within its turn' do
+    out = cast('Fire Dart')
+    expect(out['sustain']).to be_nil
+    expect(es.casting?(@caster[:id])).to be false
+  end
+end

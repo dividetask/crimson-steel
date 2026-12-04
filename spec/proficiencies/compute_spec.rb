@@ -6,7 +6,8 @@ RSpec.describe 'Proficiencies.compute', type: :model do
   # Records. Methods match the Creature Accessor's documented surface.
   Mock = Struct.new(:ranks_map, :attrs, :abilities_map, :ability_levels) do
     def ranks_for(key);              ranks_map.fetch(key, 0); end
-    def attribute_value(attr);       attrs.fetch(attr.to_sym, 0); end
+    # An attribute left out sits at the Attribute Baseline: it adds nothing.
+    def attribute_value(attr);       attrs.fetch(attr.to_sym, 10); end
     def has_ability(name);           abilities_map[name] == true; end
     def level_for_ability(name);     ability_levels.fetch(name, 0); end
   end
@@ -16,32 +17,32 @@ RSpec.describe 'Proficiencies.compute', type: :model do
   end
 
   describe 'Direct Prowess (no Floor, no Substitution)' do
-    it 'trained skill: ranks + floor(attr/2)' do
-      # Athletics (str). ranks 3, str 4. Prowess = 3 + 2 = 5 → dice 6, bonus 1.
+    it 'trained skill: ranks + the attribute, counted from the Attribute Baseline' do
+      # Athletics (str). ranks 3, str 14. Prowess = 3 + floor((14 - 10) / 2) = 5 → dice 6, bonus 1.
       out = Proficiencies.compute(
         key: 'athletics',
-        creature: mock(ranks: { 'athletics' => 3 }, attrs: { str: 4 })
+        creature: mock(ranks: { 'athletics' => 3 }, attrs: { str: 14 })
       )
       expect(out).to eq(dice_cap: 6, competency_modifier: ['Competency', 1])
     end
 
     it 'untrained skill takes the Non-Proficiency Penalty on the TN, not the dice' do
-      # ranks 0, dex 3. Dice Prowess = 0 + floor(3/2) = 1 → dice 7, bonus 0.
+      # ranks 0, dex 13. Dice Prowess = 0 + floor((13 - 10) / 2) = 1 → dice 7, bonus 0.
       # The −2 Non-Proficiency Penalty rides the Competency (TN), not the dice.
       out = Proficiencies.compute(
         key: 'stealth',
-        creature: mock(ranks: { 'stealth' => 0 }, attrs: { dex: 3 })
+        creature: mock(ranks: { 'stealth' => 0 }, attrs: { dex: 13 })
       )
       expect(out).to eq(dice_cap: 7, competency_modifier: ['Competency', -2])
     end
 
     it 'zero Prowess returns a nil competency_modifier' do
-      # ranks 0, attr 0, no penalty? Actually ranks 0 → penalty -2. So zero
-      # prowess needs ranks 2 + attr 0 = 2 - penalty=0 (effective_ranks > 0).
-      # Use ranks 2, attr 0, no abilities → 2+0+0 = 2. dice 8 bonus 0.
+      # A trained Skill (so no Non-Proficiency Penalty) whose Prowess stays
+      # inside one Dice Count Range: ranks 2, str 10 (the Baseline, adding
+      # nothing) → Prowess 2 → dice 8, bonus 0.
       out = Proficiencies.compute(
         key: 'athletics',
-        creature: mock(ranks: { 'athletics' => 2 }, attrs: { str: 0 })
+        creature: mock(ranks: { 'athletics' => 2 }, attrs: { str: 10 })
       )
       expect(out[:competency_modifier]).to be_nil
     end
@@ -52,7 +53,7 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       # perform_dance via perform_ (cha).
       out = Proficiencies.compute(
         key: 'perform_dance',
-        creature: mock(ranks: { 'perform_dance' => 4 }, attrs: { cha: 6 })
+        creature: mock(ranks: { 'perform_dance' => 4 }, attrs: { cha: 16 })
       )
       # Prowess = 4 + 3 = 7 → dice 8, bonus 1.
       expect(out).to eq(dice_cap: 8, competency_modifier: ['Competency', 1])
@@ -63,7 +64,7 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     it 'save key with no catalog entry uses the override attribute' do
       out = Proficiencies.compute(
         key: 'con_save',
-        creature: mock(ranks: { 'con_save' => 4 }, attrs: { con: 5 }),
+        creature: mock(ranks: { 'con_save' => 4 }, attrs: { con: 15 }),
         attribute_override: :con
       )
       # Prowess = 4 + 2 = 6 → dice 7 bonus 1.
@@ -79,12 +80,12 @@ RSpec.describe 'Proficiencies.compute', type: :model do
 
   describe 'Floor Ability (jack_of_all_trades)' do
     it 'lifts untrained ranks to floor(level/2)' do
-      # history (int). ranks 0, int 2, jack_of_all_trades level 5.
+      # history (int). ranks 0, int 12, jack_of_all_trades level 5.
       # Floor = floor(5/2) = 2. Effective ranks 2. Prowess = 2 + 1 + 0 = 3.
       out = Proficiencies.compute(
         key: 'history',
         creature: mock(
-          ranks: { 'history' => 0 }, attrs: { int: 2 },
+          ranks: { 'history' => 0 }, attrs: { int: 12 },
           abilities: { 'jack_of_all_trades' => true },
           levels: { 'jack_of_all_trades' => 5 }
         )
@@ -93,11 +94,11 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     end
 
     it 'does not lift below actual ranks' do
-      # athletics ranks 6, str 4, floor = floor(8/2) = 4. max(6, 4) = 6. Prowess = 6 + 2 = 8.
+      # athletics ranks 6, str 14, floor = floor(8/2) = 4. max(6, 4) = 6. Prowess = 6 + 2 = 8.
       out = Proficiencies.compute(
         key: 'athletics',
         creature: mock(
-          ranks: { 'athletics' => 6 }, attrs: { str: 4 },
+          ranks: { 'athletics' => 6 }, attrs: { str: 14 },
           abilities: { 'jack_of_all_trades' => true },
           levels: { 'jack_of_all_trades' => 8 }
         )
@@ -111,7 +112,7 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       out = Proficiencies.compute(
         key: 'restricted_magic',
         creature: mock(
-          ranks: { 'restricted_magic' => 0 }, attrs: { int: 2 },
+          ranks: { 'restricted_magic' => 0 }, attrs: { int: 12 },
           abilities: { 'jack_of_all_trades' => true },
           levels: { 'jack_of_all_trades' => 8 }
         )
@@ -126,7 +127,7 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       out = Proficiencies.compute(
         key: 'con_save', attribute_override: :con,
         creature: mock(
-          ranks: { 'con_save' => 0 }, attrs: { con: 8 },
+          ranks: { 'con_save' => 0 }, attrs: { con: 18 },
           abilities: { 'jack_of_all_trades' => true },
           levels: { 'jack_of_all_trades' => 8 }
         )
@@ -140,13 +141,13 @@ RSpec.describe 'Proficiencies.compute', type: :model do
 
   describe 'Substituted Prowess (versatile_performance)' do
     it 'beats Direct when source Prowess is higher' do
-      # deception: ranks 0, cha 6, penalty -2 → Direct = 1.
-      # perform_act ranks 4 cha 6 → Sub = 4 + 3 = 7. Sub wins.
+      # deception: ranks 0, cha 16, penalty -2 → Direct = 1.
+      # perform_act ranks 4 cha 16 → Sub = 4 + 3 = 7. Sub wins.
       out = Proficiencies.compute(
         key: 'deception',
         creature: mock(
           ranks: { 'deception' => 0, 'perform_act' => 4 },
-          attrs: { cha: 6 },
+          attrs: { cha: 16 },
           abilities: { 'versatile_performance' => true }
         )
       )
@@ -155,13 +156,13 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     end
 
     it 'loses when Direct Prowess is higher (Direct wins ties)' do
-      # acrobatics: ranks 4 dex 4 → Direct = 6.
-      # perform_dance ranks 2 cha 0 → Sub = 2 + 0 = 2. Direct wins.
+      # acrobatics: ranks 4 dex 14 → Direct = 6.
+      # perform_dance ranks 2 cha 10 → Sub = 2 + 0 = 2. Direct wins.
       out = Proficiencies.compute(
         key: 'acrobatics',
         creature: mock(
           ranks: { 'acrobatics' => 4, 'perform_dance' => 2 },
-          attrs: { dex: 4, cha: 0 },
+          attrs: { dex: 14, cha: 10 },
           abilities: { 'versatile_performance' => true }
         )
       )
@@ -173,7 +174,7 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       # No versatile_performance ability → no substituted prowess.
       out = Proficiencies.compute(
         key: 'deception',
-        creature: mock(ranks: { 'deception' => 0, 'perform_act' => 8 }, attrs: { cha: 6 })
+        creature: mock(ranks: { 'deception' => 0, 'perform_act' => 8 }, attrs: { cha: 16 })
       )
       # Falls through to direct (untrained Skill): Dice Prowess = 0 + floor(6/2)
       # = 3 → dice 9, bonus 0; the −2 penalty rides the TN.
@@ -186,7 +187,7 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       out = Proficiencies.compute(
         key: 'stealth',
         creature: mock(
-          ranks: { 'stealth' => 0, 'perform_dance' => 8 }, attrs: { dex: 3, cha: 6 },
+          ranks: { 'stealth' => 0, 'perform_dance' => 8 }, attrs: { dex: 13, cha: 16 },
           abilities: { 'versatile_performance' => true }
         )
       )
@@ -199,12 +200,12 @@ RSpec.describe 'Proficiencies.compute', type: :model do
 
   describe 'Floor + Substitution together' do
     it 'Floor does not lift the substitution source ranks' do
-      # deception. Direct: floor lift 5 (jack@10) on deception, ranks 5, cha 6 → 5+3 = 8.
-      # Sub from perform_act: ranks 1 (no floor), cha 6 → 1+3 = 4. Direct wins.
+      # deception. Direct: floor lift 5 (jack@10) on deception, ranks 5, cha 16 → 5+3 = 8.
+      # Sub from perform_act: ranks 1 (no floor), cha 16 → 1+3 = 4. Direct wins.
       out = Proficiencies.compute(
         key: 'deception',
         creature: mock(
-          ranks: { 'deception' => 0, 'perform_act' => 1 }, attrs: { cha: 6 },
+          ranks: { 'deception' => 0, 'perform_act' => 1 }, attrs: { cha: 16 },
           abilities: { 'jack_of_all_trades' => true, 'versatile_performance' => true },
           levels: { 'jack_of_all_trades' => 10 }
         )
@@ -216,12 +217,12 @@ RSpec.describe 'Proficiencies.compute', type: :model do
 
   describe 'untrained_roll_inputs' do
     it 'applies the Floor lift for a Creature with the Floor Ability' do
-      # int 2, jack_of_all_trades level 5 → floor 2. Prowess = 2 + 1 + 0 = 3.
+      # int 12, jack_of_all_trades level 5 → floor 2. Prowess = 2 + 1 + 0 = 3.
       # Matches the trained `history` Floor example (dice 9, bonus 0).
       out = Proficiencies::Compute.untrained_roll_inputs(
         attribute: :int,
         creature: mock(
-          attrs: { int: 2 },
+          attrs: { int: 12 },
           abilities: { 'jack_of_all_trades' => true },
           levels: { 'jack_of_all_trades' => 5 }
         )
@@ -230,11 +231,11 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     end
 
     it 'puts the Non-Proficiency Penalty on the TN (not dice) without the Floor Ability' do
-      # dex 3, no Floor Ability → Dice Prowess = 0 + floor(3/2) = 1 → dice 7;
+      # dex 13, no Floor Ability → Dice Prowess = 0 + floor((13 - 10) / 2) = 1 → dice 7;
       # the −2 penalty rides the Competency.
       out = Proficiencies::Compute.untrained_roll_inputs(
         attribute: :dex,
-        creature: mock(attrs: { dex: 3 })
+        creature: mock(attrs: { dex: 13 })
       )
       expect(out).to eq(dice_cap: 7, competency_modifier: ['Competency', -2])
     end

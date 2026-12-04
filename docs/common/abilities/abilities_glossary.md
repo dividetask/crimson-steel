@@ -20,6 +20,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Spell School**: The magical discipline a Spell belongs to.
 
+**Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion).
+
 **Variant Axis**: The dimension along which a Ability has multiple Variants.
 
 **Variant**: One form of a Ability along its Variant Axis.
@@ -55,6 +57,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 **Area**: The area-of-effect of an Ability. Carries shape, size , and an Area Anchor.
 
 **Area Anchor**: Where an Area is centered.
+
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. Fully Illuminated light comes from everywhere inside the effect, so it casts no shadows.
 
 ## Channeling
 

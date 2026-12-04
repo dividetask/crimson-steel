@@ -91,6 +91,50 @@ RSpec.describe DeviceRegistry do
     end
   end
 
+  describe '#assign_dm' do
+    it 'marks the device a DM device with no Character, across reloads' do
+      r = registry
+      r.assign_character('abc', 7)
+      r.assign_dm('abc')
+      expect(r.dm?('abc')).to be(true)
+      expect(r.character_id_for('abc')).to be_nil
+      expect(DeviceRegistry.new(data_path).dm?('abc')).to be(true)
+    end
+
+    it 'is undone by a Character, or by clearing the assignment' do
+      r = registry
+      r.assign_dm('abc')
+      r.assign_character('abc', 7)
+      expect(r.dm?('abc')).to be(false)
+      r.assign_dm('abc')
+      r.unassign_character('abc')
+      expect(r.dm?('abc')).to be(false)
+      expect(r.find('abc')).not_to have_key('dm')
+    end
+
+    it 'is false for a device never seen, and for records written before DM devices' do
+      r = registry
+      r.touch('old')
+      expect(r.dm?('old')).to be(false)
+      expect(r.dm?('never-seen')).to be(false)
+    end
+
+    it 'keeps a DM device when the unassigned ones are removed' do
+      r = registry
+      %w[dm-tablet stray mine].each { |id| r.touch(id) }
+      r.assign_dm('dm-tablet')
+      expect(r.remove_unassigned(keep: 'mine')).to eq(1)
+      expect(r.list.map { |d| d['device_id'] }).to contain_exactly('dm-tablet', 'mine')
+    end
+
+    it 'is not carried over when the app adopts the record' do
+      r = registry
+      r.assign_dm('old-id')
+      r.adopt('0123456789abcdef', from: 'old-id')
+      expect(r.dm?('0123456789abcdef')).to be(false)
+    end
+  end
+
   describe '#list ordering' do
     it 'returns the most recently seen devices first' do
       r = registry

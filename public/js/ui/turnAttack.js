@@ -4,6 +4,7 @@ import { RollController } from './rollController.js';
 import { RollsWrapper } from './rollsWrapper.js';
 import { placeCommitProxy, mountActionRow } from './turnCommit.js';
 import { TurnRollTable } from './turnRollTable.js';
+import { loadFragment, loadFailed } from './builderLoad.js';
 
 // The chosen action's display name, stashed on the turn panel when the menu
 // button was clicked (app.js selectTurnAction), for the in-builder Action row.
@@ -27,13 +28,15 @@ function actionLabel(container) {
 //       damage), locks.
 export class TurnAttack {
   static ensureLoaded(container) {
-    if (!container || container.dataset.taLoaded) return;
+    if (!container) return;
+    // Set up already: only a load that failed is fetched again (builderLoad.js).
+    if (container.dataset.taLoaded) { if (container._loadFailed) TurnAttack._load(container); return; }
     container.dataset.taLoaded = '1';
-    const attackerId = container.getAttribute('data-attacker-id');
-    container._attackerId = attackerId;
+    container._attackerId = container.getAttribute('data-attacker-id');
 
     container.addEventListener('action:confirmed', (e) => TurnAttack._preview(container, e.detail));
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-retry')) { TurnAttack._load(container); return; }
       if (e.target.closest && e.target.closest('.ar-commit')) { e.preventDefault(); TurnAttack._commit(container); }
       // The rider phase's Roll / Confirm live in the builder's top Rolls
       // header (the same controls slot the attack roll used) with their own
@@ -64,6 +67,10 @@ export class TurnAttack {
       if (e.target.closest && e.target.closest('.ar-reaction-toggle')) TurnAttack._onReactionToggle(container, e.target);
     });
 
+    TurnAttack._load(container);
+  }
+
+  static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading attack…</p><div class="ta-result" hidden></div>';
     // The Active Spells pane reuses this host but loads a different builder (its
     // weapon list is the conjured Spell strikes); resolution is identical, so it
@@ -71,23 +78,21 @@ export class TurnAttack {
     const builderUrl = container.getAttribute('data-builder-url') || '/encounter/attack_builder';
     // Active Spells panes name the specific channelled strike to build (by
     // Spell name); the plain Attack pane has none.
-    const params = new URLSearchParams({ attacker_id: attackerId });
+    const params = new URLSearchParams({ attacker_id: container._attackerId });
     const strikeSpell = container.getAttribute('data-strike-spell');
     if (strikeSpell != null && strikeSpell !== '') params.set('strike_spell', strikeSpell);
-    fetch(builderUrl + '?' + params.toString(), { headers: { Accept: 'text/html' } })
-      .then((r) => r.text())
+    loadFragment(container, builderUrl + '?' + params.toString())
       .then((html) => {
         container.innerHTML = html + '<div class="ta-result" hidden></div>';
         const builder = container.querySelector('.action-builder');
-        if (builder) {
-          ActionBuilder.ensureLoaded(builder);
-          mountActionRow(builder, actionLabel(container));
-          // A Roll Table Reaction (Kesser's Gambit) a bystander may answer this
-          // attack with rides alongside the builder in the same fragment.
-          TurnRollTable.mount(container);
-        } else container.innerHTML = '<p class="ta-warn">Could not load the attack.</p>';
+        if (!builder) throw new Error('no attack came back');
+        ActionBuilder.ensureLoaded(builder);
+        mountActionRow(builder, actionLabel(container));
+        // A Roll Table Reaction (Kesser's Gambit) a bystander may answer this
+        // attack with rides alongside the builder in the same fragment.
+        TurnRollTable.mount(container);
       })
-      .catch(() => { container.innerHTML = '<p class="ta-warn">Could not load the attack.</p>'; });
+      .catch((err) => loadFailed(container, container, 'the attack', err));
   }
 
   // Translate the builder's confirmed choices into a resolve payload.
@@ -108,8 +113,12 @@ export class TurnAttack {
       // The rerolls are already on the chosen Rolls; the server only debits
       // each source's Reservoir / DM pool on commit.
       luck: ActionBuilder.luckSpends(choices),
-      attacker: { id: parseInt(container._attackerId, 10), dice: atk.dice_count, speed: atk.speed, successes: atk.successes }
+      attacker: { id: parseInt(container._attackerId, 10), dice: atk.dice_count, speed: atk.speed, successes: atk.successes,
+                  faces: atk.dice || null }
     };
+    // The weapon's +X extra dice (plain or flavored), rolled with the attack.
+    const ench = rolls.find((r) => r.id === 'enchant');
+    if (ench) base.enchant = { dice: ench.dice_count, successes: ench.successes, tn: ench.tn, faces: ench.dice || null };
     // An Active Spells strike names its Spell so a committed strike can remember
     // the target it hit (the weapon then stops re-asking on later strikes).
     const strikeSpell = container.getAttribute('data-strike-spell');
@@ -147,24 +156,15 @@ export class TurnAttack {
     TurnAttack._post(container, payload, (res) => TurnAttack._renderResult(container, res, false));
   }
 
-  // Second Confirm: apply the attack for real, carrying any DM edits and the
-  // rolled magical Damage Riders.
+  // Second Confirm: apply the attack for real, carrying any DM edits.
   static _commit(container) {
     if (!container._lastDetail) return;
     const payload = TurnAttack._payload(container, container._lastDetail, true);
     payload.override = TurnAttack._gatherOverride(container);
-    payload.rider_results = TurnAttack._gatherRiders(container);
     payload.defender_reactions = TurnAttack._reactionsChosen(container);
+    const hw = TurnAttack._healingWordChosen(container);
+    if (hw) payload.healing_word = hw;
     TurnAttack._post(container, payload, (res) => TurnAttack._renderResult(container, res, true));
-  }
-
-  // The rider amounts for the commit payload, read from the (DM-editable)
-  // damage screen fields: one { id, damage, self_damage } per rider.
-  static _gatherRiders(container) {
-    const f = ActionResult.fields(TurnAttack._screen(container));
-    return (container._riders || []).map((rider) => ({
-      id: rider.id, damage: f[`rider:${rider.id}`] || 0, self_damage: f[`rider_self:${rider.id}`] || 0
-    }));
   }
 
   // Read the editable result fields into an override the server applies.
@@ -174,6 +174,7 @@ export class TurnAttack {
     if ('damage' in f) o.damage = f.damage;
     if ('bleed' in f) o.bleed = f.bleed;
     if ('poison' in f) o.poison = f.poison;
+    ['enchant_damage', 'shock', 'self_damage'].forEach((k) => { if (k in f) o[k] = f[k]; });
     const pools = Object.keys(f).filter((k) => k.indexOf('pool:') === 0)
       .map((k) => ({ id: num(k.slice(5)), amount: f[k] }));
     if (pools.length) o.pool_spends = pools;
@@ -313,25 +314,28 @@ export class TurnAttack {
     if (!screen) return;
     const nameOf = TurnAttack._namer(container);
     const spends = (res.pool_spends || []).filter((s) => s.amount > 0);
-    const rolls = container._riderRolls || {};
     const fields = [];
     const gap = num(res.inherent_dr) > 0 ? ` (−${num(res.inherent_dr)} tier mismatch)` : '';
     const dr = num(res.passive_dr) > 0 ? ` (−${num(res.passive_dr)} reduction)` : '';
     fields.push({ key: 'damage', label: 'Damage', value: res.damage, editable: true,
                   suffix: (res.damage_type || '') + gap + dr, split: true });
-    // One bonus-damage field per rider, plus a self-damage field for a rider
-    // that bites the wielder.
-    (container._riders || []).forEach((rider) => {
-      const roll = rolls[rider.id] || { damage: 0, self_damage: 0 };
-      const note = rider.kind === 'named_effect' ? cap(String(rider.effect || '')) : (rider.damage_type || '');
-      const sev = rider.severity ? rider.severity + ' ' : '';
-      fields.push({ key: `rider:${rider.id}`, label: `${rider.label} damage`, value: roll.damage,
-                    editable: true, suffix: `${sev}${note}` });
-      if (rider.self_damage) {
-        fields.push({ key: `rider_self:${rider.id}`, label: 'Self damage (wielder)', value: roll.self_damage,
-                      editable: true, suffix: rider.self_damage.severity });
+    // A typed weapon's enchantment: its converted bonus + flavored-dice damage
+    // (or Merciful Shock), and Vicious's damage to the wielder.
+    const ench = res.enchantment;
+    if (ench) {
+      if ('shock' in ench) {
+        fields.push({ key: 'shock', label: `${ench.label} shock`, value: ench.shock, editable: true });
+      } else {
+        fields.push({ key: 'enchant_damage', label: `${ench.label} damage`, value: ench.damage,
+                      editable: true, suffix: ench.damage_type || '' });
       }
-    });
+      // Only a weapon that hurts its wielder (Vicious) sends this, and only an
+      // attack that rolled a 1 has any: no empty box on every other hit.
+      if (ench.self_damage && num(ench.self_damage.amount) > 0) {
+        fields.push({ key: 'self_damage', label: 'Self damage (wielder)', value: ench.self_damage.amount,
+                      editable: true, suffix: ench.self_damage.severity });
+      }
+    }
     fields.push({ key: 'bleed', label: 'Bleed', value: res.bleed, editable: true });
     // Poison — only weapons that inject an Affliction (a spider's venom) return
     // a poison_name; its potency is editable like Bleed.
@@ -345,6 +349,7 @@ export class TurnAttack {
     // may use against this hit — offered only when it declared no defense.
     const reactions = (container._lastRes && container._lastRes.defender_reactions_available) || [];
     ActionResult.render(screen, { fields, reactions, commitLabel: 'Commit attack' });
+    TurnAttack._renderHealingWord(screen, (container._lastRes && container._lastRes.healing_word_available) || []);
     // Surface a Commit button at the top of the Turn Action stub (the action
     // menu's confirm slot) so the DM commits without reaching down to the result.
     placeCommitProxy(container, 'Commit attack');
@@ -527,6 +532,30 @@ export class TurnAttack {
   }
 
   // The keys of the checked post-roll Reactions, for the commit payload.
+  // Healing Word: an ally's reaction once the damage is shown. The DM picks
+  // the caster and enters the dice they spend and the Successes rolled; the
+  // commit applies the prevention.
+  static _renderHealingWord(screen, casters) {
+    if (!screen || !casters.length) return;
+    const opts = ['<option value="">None</option>']
+      .concat(casters.map((c) => `<option value="${c.caster_id}">${esc(c.label)}</option>`)).join('');
+    const html = '<div class="ar-reactions ta-healing-word"><div class="ar-reactions-head">Healing Word</div>' +
+      `<label>Caster <select class="ta-hw-caster">${opts}</select></label> ` +
+      '<label>Dice <input class="ta-hw-dice" type="number" min="0" value="0"></label> ' +
+      '<label>Successes <input class="ta-hw-successes" type="number" min="0" value="0"></label></div>';
+    const actions = screen.querySelector('.ar-actions');
+    if (actions) actions.insertAdjacentHTML('beforebegin', html);
+    else screen.insertAdjacentHTML('beforeend', html);
+  }
+
+  static _healingWordChosen(container) {
+    const box = TurnAttack._screen(container);
+    const sel = box && box.querySelector('.ta-hw-caster');
+    if (!sel || !sel.value) return null;
+    const val = (cls) => parseInt((box.querySelector(cls) || {}).value, 10) || 0;
+    return { caster_id: parseInt(sel.value, 10), dice: val('.ta-hw-dice'), successes: val('.ta-hw-successes') };
+  }
+
   static _reactionsChosen(container) {
     return ActionResult.reactionsChosen(TurnAttack._screen(container));
   }

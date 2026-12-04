@@ -1,0 +1,294 @@
+Hideous Laughter Higher Tiers:
+  type: spell
+  tier: [3, 4]
+  name: [Hysterical Laughter, Cruel Laughter]
+  school: enchantment
+  range: Medium
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: [stunned, prone]
+      success: distracted
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    - target: null
+      area: { shape: square, size: 6, anchor: point }
+      description: "Every creature in a 30-foot square within range makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
+    - target: null
+      area: { shape: square, size: 6, anchor: point }
+      damage_type: emotional
+      damage_mod: quarter
+      description: "As Hysterical Laughter, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
+  description: "Laughter that leaves its targets helpless."
+
+Lull:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or cannot take aggressive actions until the start of its next turn."
+    - { duration: rank turns, description: "One creature within range makes a save or cannot take aggressive actions for the duration." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square within range makes a save or cannot take aggressive actions for the duration." }
+  description: "Calm a creature's hostility."
+
+Daze:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or cannot take reactions until the start of its next turn."
+    - description: "One creature within range makes a save or loses its Move Action on its next turn."
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, description: "Every creature in a 10-foot square within range makes a save or loses its Move Action on its next turn." }
+  description: "Leave a creature briefly stunned."
+
+Echo:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Lesser, Standard]
+  school: resonance
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_, arcana]
+  variant_overrides:
+    - description: "Throw your voice so it seems to come from a point within range."
+    - { range: Medium, description: "Throw your voice, or any sound you can make, so it seems to come from a point within range, and it can carry a short phrase." }
+    - { range: Long, duration: rank minutes, description: "Throw your voice so it seems to come from a point within range, and it can carry a conversation. Creatures that fail a Perception check against your casting skill check cannot tell where it really comes from." }
+  description: "Throw a sound to a place you choose."
+
+Rally:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  polarity: positive
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_]
+  variant_overrides:
+    - description: "One ally within range is no longer shaken."
+    - { target: "3", description: "Up to 3 allies within range are no longer shaken or frightened." }
+    - { target: all, description: "Every ally within range is no longer shaken, frightened or panicked, and gains a +1 Morale bonus to checks for the duration." }
+  description: "Steady allies against fear."
+
+Glamour:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Lesser, Standard]
+  school: enchantment
+  range: Self
+  target: self
+  duration: rank hours
+  skills: [arcana, perform_act]
+  variant_overrides:
+    - description: "Change small details of your appearance: hair, scent, voice or the colour of your clothes."
+    - description: "Change your apparent age, build or complexion."
+    - description: "Change your apparent race or sex, within the same size."
+  description: "Subtly reshape how others perceive you."
+
+Dissonance:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: resonance
+  range: Close
+  target: "1"
+  save:
+    - attribute: con
+      fail: deafened
+      success: "0"
+  duration: "1 turn"
+  skills: [perform_]
+  damage_type: sonic
+  variant_overrides:
+    - description: "One creature within range makes a save or is deafened until the start of its next turn."
+    - { duration: rank turns, description: "One creature within range makes a save or is deafened for the duration." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, damage_mod: quarter, description: "Every creature in a 10-foot square within range takes sonic damage and makes a save or is deafened for the duration." }
+  description: "A discordant blast of sound."
+
+Benediction:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: pneumancy
+  polarity: positive
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_, healing]
+  variant_overrides:
+    - description: "One ally within range gains a +1 Morale bonus to its next check."
+    - { target: "3", description: "Up to 3 allies within range gain a +1 minor Providence bonus on all checks." }
+    - { target: all, description: "Every ally within range gains a +1 minor Providence bonus on all checks." }
+  description: "A blessing delivered in song."
+
+Grasp:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: transmutation
+  range: Touch
+  target: "1"
+  duration: rank turns
+  skills: [perform_]
+  effect_hash:
+    bonus: "tier * 2"
+  variant_overrides:
+    - description: "One touched creature gains a +{bonus} Guidance bonus to Climb checks."
+    - description: "One touched creature gains a +{bonus} Guidance bonus to Climb and Athletics checks."
+    - { range: Close, target: "3", description: "Up to 3 creatures within range gain a +{bonus} Guidance bonus to Climb and Athletics checks." }
+  description: "Boost a creature's grip and climbing."
+
+Whisper:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Lesser, Standard]
+  school: augury
+  range: Self
+  target: self
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "Hear whispers and quiet conversations within 30 feet as if you stood beside the speakers."
+    - { duration: rank minutes, description: "Hear whispers and quiet conversations within 100 feet as if you stood beside the speakers, and pick out one speaker through background noise." }
+    - { duration: "rank*10 minutes", description: "Hear whispers and quiet conversations within 300 feet as if you stood beside the speakers, and follow one conversation through walls." }
+  description: "Hear what is meant to stay quiet."
+
+Jeer:
+  type: spell
+  tier: 0
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  description: "One creature within range makes a save or takes a -1 Circumstance penalty on its next attack."
+
+Hurl:
+  type: spell
+  tier: 0
+  school: transmutation
+  range: Close
+  target: "1"
+  attack_roll: true
+  damage_type: physical
+  threshold: 1
+  damage_mod: quarter
+  duration: instant
+  skills: [arcana]
+  description: "Throw a small unattended object at a creature within range; an attack roll deals physical damage."
+
+Script:
+  type: spell
+  tier: 0
+  school: transmutation
+  range: Touch
+  target: object
+  duration: instant
+  skills: [arcana]
+  description: "Write or copy a short message on a surface or page you touch, without a quill."
+
+Sigil:
+  type: spell
+  tier: 0
+  school: resonance
+  range: Touch
+  target: object
+  duration: rank hours
+  skills: [arcana]
+  description: "Place a harmless mark on a surface you touch, visible only to you and creatures you choose."
+
+Surface Thoughts:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: instant
+  skills: [arcana]
+  variant_overrides:
+    - description: "Learn the single strongest emotion of one creature within range."
+    - description: "Learn the single thought at the front of one creature's mind."
+    - { duration: rank minutes, description: "Read the thoughts at the front of one creature's mind for the duration. A creature that succeeds on its save notices the probing." }
+    - { range: Medium, target: rank, duration: rank minutes, description: "Read the thoughts at the front of the minds of up to rank creatures within range for the duration." }
+  description: "Read what a creature is thinking right now."
+
+Locate:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: Self
+  target: self
+  duration: rank minutes
+  skills: [arcana]
+  variant_overrides:
+    - description: "Sense the direction of a familiar object within 100 feet."
+    - description: "Sense the direction of a familiar object or creature within 500 feet."
+    - { duration: rank*10 minutes, description: "Sense the direction and distance of a familiar object or creature within a mile." }
+    - { duration: rank hours, description: "Sense the direction and distance of any object or creature you can describe within 10 miles." }
+  description: "Point the way to something you are looking for."
+
+Lore:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: Self
+  target: self
+  duration: instant
+  skills: [arcana]
+  variant_overrides:
+    - description: "Recall one fact about a subject you can see that a commoner might know."
+    - description: "Recall one fact about a subject you can see that a scholar might know."
+    - description: "Recall two facts about a subject you can see, including one a specialist might know."
+    - description: "Recall everything a specialist would know about a subject you can see."
+  description: "Recall what is known about something."
+
+Omen:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  activation_time: 1 minute
+  range: Self
+  target: self
+  duration: instant
+  skills: [arcana]
+  variant_overrides:
+    - description: "Ask whether a course of action in the next hour will go well or ill."
+    - description: "Ask whether a course of action in the next day will go well or ill, and learn one reason."
+    - description: "Ask about a course of action in the next three days and learn the reason and one danger."
+    - description: "Ask about a course of action in the next week and learn the reasons and every danger you would face."
+  description: "A brief glimpse of how an action will go."

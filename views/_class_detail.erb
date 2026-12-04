@@ -65,7 +65,9 @@
             </tr>
           <% else %>
             <tr>
-              <th>Level</th><th>Mana</th><th>Aligned</th><th>Unaligned</th><th>Opposed</th><th>Special</th>
+              <th>Level</th><th>Mana</th><th>Aligned</th><th>Unaligned</th><th>Opposed</th>
+              <% if detail[:spell_points] %><th>Spell Points</th><% end %>
+              <th>Special</th>
             </tr>
           <% end %>
         </thead>
@@ -80,6 +82,7 @@
               <% if tiers %>
                 <% Array(r[:spells_by_tier]).each do |n| %><td class="cs-class-tier"><%= n.nil? ? '&mdash;' : n.to_i %></td><% end %>
               <% end %>
+              <% if detail[:spell_points] %><td class="cs-class-tier"><%= r[:spell_points] %></td><% end %>
               <td class="cs-class-special"><%= r[:special].empty? ? '&mdash;' : esc.call(r[:special].join(', ')) %></td>
             </tr>
           <% end %>

@@ -69,6 +69,7 @@ require_relative 'lib/design_docs'
 require_relative 'lib/device_registry'
 require_relative 'lib/helpers'
 require_relative 'lib/lan_discovery'
+require_relative 'lib/hotspot'
 require_relative 'lib/player_requests'
 require_relative 'lib/action_flow'
 require_relative 'lib/dice_colors'
@@ -79,7 +80,7 @@ require_relative 'lib/app_release'
 require_relative 'lib/device_logs'
 require_relative 'lib/test_dice'
 
-%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_reactions encounter_special encounter_attack_ui encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api action_flows live_events].each do |name|
+%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_reactions encounter_special encounter_attack_ui encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api action_flows live_events hotspot].each do |name|
   require_relative "lib/routes/#{name}"
 end
 require_relative 'lib/routes/test_dice' if TestDice.enabled?
@@ -92,6 +93,11 @@ if Sinatra::Application.run?
   DataMigrations.run!
   # Still waiting for the build automation's APK? Say so in the console.
   (w = AppRelease.pending_warning) && warn("\n#{w}\n\n")
-  # A test server must not answer the real tablets' discovery probes.
-  LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name }) unless TestDice.enabled?
+  # A test server must not answer the real tablets' discovery probes or run the hotspot.
+  unless TestDice.enabled?
+    LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name },
+                       on_probe: ->(ip) { Hotspot.instance.heard(:searches, ip) })
+    # Starts the hotspot when the DM has it enabled, and keeps it up (lib/hotspot.rb).
+    Hotspot.keeper!
+  end
 end

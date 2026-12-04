@@ -14,7 +14,10 @@ import android.widget.TextView
 import com.dividetask.crimsonsteel.data.Hello
 import com.dividetask.crimsonsteel.debug.DebugLog
 import com.dividetask.crimsonsteel.net.ApiException
+import com.dividetask.crimsonsteel.net.HotspotHold
+import com.dividetask.crimsonsteel.net.HotspotJoin
 import com.dividetask.crimsonsteel.net.LiveEvents
+import com.dividetask.crimsonsteel.net.LocalNetwork
 import com.dividetask.crimsonsteel.net.Session
 import com.dividetask.crimsonsteel.ui.InitiativeScreen
 import com.dividetask.crimsonsteel.ui.InventoryScreen
@@ -52,6 +55,10 @@ class MainActivity : Activity() {
     private var playing = false
     private var resumed = false
     private var searching = false
+    /** Android is putting the phone back on the server's hotspot (net/HotspotHold). */
+    private var joining = false
+    /** The app asks for that by itself once per lost connection; after that the player does, with the button. */
+    private var joinTried = false
     private var lastMessage: String? = null
     /** The Character on screen, and when the assignment was last checked while playing. */
     private var playingId: Int? = null
@@ -132,7 +139,9 @@ class MainActivity : Activity() {
      */
     private fun checkPrompts() {
         Session.promptsAndNews { r ->
-            val (prompts, news) = r.getOrNull() ?: return@promptsAndNews
+            val now = r.getOrNull() ?: return@promptsAndNews
+            now.tableClears?.let { com.dividetask.crimsonsteel.ui.RollTable.sync(it) }
+            val (prompts, news) = now
             val waiting = prompts.filter { it.waiting }
             tabViews[Tab.INITIATIVE]?.let { tv ->
                 tv.text = if (waiting.isEmpty()) Tab.INITIATIVE.label else "${Tab.INITIATIVE.label} \u25CF${waiting.size}"
@@ -185,6 +194,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        HotspotHold.onLost = { if (!searching && !joining) search() }
         live.start()
         if (Session.api == null) search() else checkAssignment()
     }
@@ -192,12 +202,17 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         resumed = false
+        HotspotHold.onLost = null   // off screen, the next request finds the server gone
         live.stop()   // the connection is held only while the app is on screen
         handler.removeCallbacks(poll)
+        handler.removeCallbacks(networkWatch)
     }
 
     override fun onDestroy() {
         audioBar?.detach()
+        HotspotHold.cancel(this)
+        // Closing the app gives the phone back to its own Wi-Fi.
+        if (isFinishing) HotspotHold.release(this)
         super.onDestroy()
     }
 
@@ -209,33 +224,116 @@ class MainActivity : Activity() {
     // --- Connection states ------------------------------------------------------------
 
     private fun search() {
-        if (searching) return
+        if (searching || joining) return
         searching = true
         playing = false
         handler.removeCallbacks(poll)
+        handler.removeCallbacks(networkWatch)
+        failedOn = null
         showMessage("Looking for the Crimson Steel server…",
             "Searching this Wi-Fi network. Make sure the DM's server is running and this phone is on the same Wi-Fi.")
         Session.connect { r ->
             searching = false
             r.onSuccess { onHello(it) }
              .onFailure {
-                 if (!com.dividetask.crimsonsteel.net.LocalNetwork.onLocalNetwork(this)) {
-                     DebugLog.i(TAG, "not on Wi-Fi")
-                     showMessage("Not on Wi-Fi",
-                         "This device isn't connected to Wi-Fi. Connect it to the same Wi-Fi network as the DM's computer, then try again.",
-                         action = "Search again") { search() }
-                     return@onFailure
-                 }
-                 val vpnHint = if (Session.vpnActive) {
-                     "\n\nThis phone has a VPN or firewall app turned on (for example NetGuard). If it blocks " +
-                         "Crimson Steel, allow the app in it, then try again."
-                 } else ""
-                 showMessage("No server found",
-                     "Couldn't reach a Crimson Steel server on this Wi-Fi network. Check the server is running " +
-                         "and the phone is on the same network, then try again." + vpnHint,
-                     action = "Search again") { search() }
+                 val spot = Session.hotspotToJoin(LocalNetwork.interfaceKinds(this))
+                 // Android only takes the request from the app on screen.
+                 if (spot != null && !joinTried && resumed) joinHotspot(spot) else showSearchFailed()
              }
         }
+    }
+
+    private fun showSearchFailed() {
+        val kinds = LocalNetwork.interfaceKinds(this)
+        val spot = Session.hotspotToJoin(kinds)
+        if (!LocalNetwork.onLocalNetwork(this)) {
+            DebugLog.i(TAG, "not on Wi-Fi")
+            watchNetwork()
+            showOffNetwork("Not on Wi-Fi",
+                "This device isn't connected to Wi-Fi. Connect it to the same Wi-Fi network as the DM's computer: " +
+                    "the app reconnects by itself.", spot)
+            return
+        }
+        watchNetwork()
+        // The phone has left the network the server is on (Android moves
+        // between saved networks by itself): say which to rejoin.
+        Session.otherNetwork(kinds)?.let { (title, text) ->
+            DebugLog.i(TAG, "on another network than the last server")
+            showOffNetwork(title, text, spot)
+            return
+        }
+        val vpnHint = if (Session.vpnActive) {
+            "\n\nThis phone has a VPN or firewall app turned on (for example NetGuard). If it blocks " +
+                "Crimson Steel, allow the app in it, then try again."
+        } else ""
+        showMessage("No server found",
+            "Couldn't reach a Crimson Steel server on this Wi-Fi network. Check the server is running " +
+                "and the phone is on the same network, then try again." + vpnHint,
+            action = "Search again") { search() }
+    }
+
+    /** [spot]: the server's hotspot, when Android can put the phone back on it. */
+    private fun showOffNetwork(title: String, text: String, spot: HotspotJoin?) {
+        val wifi = "Wi-Fi settings" to { openWifiSettings() }
+        val again = "Search again" to { search() }
+        if (spot == null) return showMessage(title, text, action = wifi.first, second = again, onAction = wifi.second)
+        val why = HotspotHold.failure?.let { "\n\n$it" } ?: ""
+        showMessage(title, text + why, action = "Join \"${spot.ssid}\"", second = wifi, third = again) { joinHotspot(spot) }
+    }
+
+    private fun joinHotspot(spot: HotspotJoin) {
+        if (joining) return
+        joining = true
+        joinTried = true
+        handler.removeCallbacks(networkWatch)
+        failedOn = null
+        showMessage("Joining the hotspot\u2026",
+            "Android is putting this phone on \"${spot.ssid}\". Allow it if Android asks.",
+            action = "Cancel") { HotspotHold.cancel(this) }
+        HotspotHold.join(this, spot) { ok ->
+            joining = false
+            if (isDestroyed) return@join
+            if (ok) search() else showSearchFailed()
+        }
+    }
+
+    /** The phone's addresses when the last search failed. */
+    private var failedOn: List<String>? = null
+
+    private fun addresses() = com.dividetask.crimsonsteel.net.ServerLocator.localNetworks()
+        .map { "${it.nic} ${it.address.hostAddress}" }.sorted()
+
+    /**
+     * After a failed search: search again by itself once the phone's network
+     * changes (it joined another Wi-Fi), so getting back on the server's
+     * network is all it takes.
+     */
+    private val networkWatch = object : Runnable {
+        override fun run() {
+            val was = failedOn ?: return
+            if (!resumed || searching || playing) return
+            val now = addresses()
+            if (now == was) {
+                handler.postDelayed(this, NETWORK_WATCH_MS)
+            } else {
+                DebugLog.i(TAG, "the phone's network changed ($was -> $now): searching again")
+                search()
+            }
+        }
+    }
+
+    private fun watchNetwork() {
+        failedOn = addresses()
+        handler.removeCallbacks(networkWatch)
+        handler.postDelayed(networkWatch, NETWORK_WATCH_MS)
+    }
+
+    /** Android's Wi-Fi list: over the app where it has a panel for it (Android 10+), else its settings page. */
+    private fun openWifiSettings() {
+        val panel = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+            runCatching { startActivity(android.content.Intent(android.provider.Settings.Panel.ACTION_WIFI)) }.isSuccess
+        if (!panel) runCatching { startActivity(android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)) }
+            .onFailure { DebugLog.e(TAG, "could not open Wi-Fi settings", it) }
     }
 
     private fun checkAssignment() {
@@ -247,11 +345,15 @@ class MainActivity : Activity() {
 
     /** The server's build is newer than this app: every tab waits until it is installed. */
     private fun showUpdateRequired(version: String) {
+        val updater = com.dividetask.crimsonsteel.net.AppUpdater
+        // No button while Android installs: a second install closes the app a second time.
+        updater.installing()?.let { v -> return showMessage("Update required", updater.installingText(v)) }
         showMessage("Update required",
             updateStatus ?: "The server has Crimson Steel $version. Install it to keep playing.",
             action = "Update to $version") {
-            com.dividetask.crimsonsteel.net.AppUpdater.start(this, version) { msg ->
-                updateStatus = msg
+            updater.start(this, version) { msg ->
+                // While it installs the screen says so by itself; only what went wrong is kept for later.
+                updateStatus = msg.takeIf { updater.installing() == null }
                 showUpdateRequired(version)
             }
         }
@@ -266,6 +368,7 @@ class MainActivity : Activity() {
     }
 
     private fun onHello(h: Hello) {
+        joinTried = false
         if (com.dividetask.crimsonsteel.net.AppUpdater.needsUpdate(h.app)) {
             playing = false
             showUpdateRequired(h.app!!.version)
@@ -311,6 +414,7 @@ class MainActivity : Activity() {
 
     /** [big]: shown large under the body (the device id the DM assigns by). */
     private fun showMessage(title: String, body: String, action: String? = null, big: String? = null,
+                            second: Pair<String, () -> Unit>? = null, third: Pair<String, () -> Unit>? = null,
                             onAction: (() -> Unit)? = null) {
         playing = false
         screen = null
@@ -338,7 +442,14 @@ class MainActivity : Activity() {
                     topMargin = Ui.dp(this@MainActivity, 20)
                 })
         }
-        if (action == "Search again") {
+        for (more in listOfNotNull(second, third)) {
+            col.addView(Button(this).apply { text = more.first; setOnClickListener { more.second() } },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    topMargin = Ui.dp(this@MainActivity, 8)
+                })
+        }
+        if (action == "Search again" || second?.first == "Search again" || third?.first == "Search again") {
             col.addView(Ui.text(this, "Settings (\u2699\uFE0E) \u2192 Save debug log saves what the app tried to Downloads.", 12f, Ui.TEXT_FAINT).apply {
                 gravity = Gravity.CENTER
             }, Ui.matchWidth(Ui.dp(this, 16)))
@@ -420,6 +531,7 @@ class MainActivity : Activity() {
         const val ASSIGNMENT_CHECK_MS = 4000L
         /** With live updates on: refresh by itself this rarely, just in case. */
         const val FALLBACK_MS = 30_000L
+        const val NETWORK_WATCH_MS = 3000L
         const val TAG = "main"
     }
 }

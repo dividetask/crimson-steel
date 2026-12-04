@@ -22,6 +22,7 @@ object DiceConfig {
     const val FAILURE_MODIFIER = -1
     const val CRITICAL_MODIFIER = 2
 
+    const val ATTRIBUTE_BASELINE = 10
     const val ATTRIBUTE_DIVISOR = 2
     const val NON_PROFICIENCY_PENALTY = -2
 }
@@ -66,18 +67,22 @@ object DiceRules {
         return RollInputs(DiceConfig.MIN_DICE + remainder, bonus)
     }
 
+    /**
+     * What an attribute adds to Prowess: counted from the Attribute Baseline,
+     * so 10 adds nothing and a lower attribute takes away (6 gives -2).
+     */
     private fun attributeContribution(attribute: Int) =
-        Math.floorDiv(attribute, DiceConfig.ATTRIBUTE_DIVISOR)
+        Math.floorDiv(attribute - DiceConfig.ATTRIBUTE_BASELINE, DiceConfig.ATTRIBUTE_DIVISOR)
 
-    /** Attribute Check: Prowess is floor(attribute / 2); no ranks, no penalty. */
+    /** Attribute Check: Prowess is the attribute's contribution alone; no ranks, no penalty. */
     fun attributeCheck(attribute: Int): RollInputs =
         translateProwess(attributeContribution(attribute))
 
-    /** Saving Throw: ranks + floor(attribute / 2). Saves never take the Non-Proficiency Penalty. */
+    /** Saving Throw: ranks + the attribute's contribution. Saves never take the Non-Proficiency Penalty. */
     fun save(ranks: Int, attribute: Int): RollInputs =
         translateProwess(ranks + attributeContribution(attribute))
 
-    /** Skill: ranks + floor(attribute / 2); untrained adds the Non-Proficiency Penalty to the bonus only. */
+    /** Skill: ranks + the attribute's contribution; untrained adds the Non-Proficiency Penalty to the bonus only. */
     fun skill(ranks: Int, attribute: Int): RollInputs {
         val inputs = translateProwess(ranks + attributeContribution(attribute))
         return if (ranks > 0) inputs
@@ -131,18 +136,33 @@ object DiceRules {
     }
 
     /**
-     * Luck rerolls (dice_resolution_design.md → Reroll; the server's
-     * ActionFlow.apply_rerolls): a positive reroll rerolls up to [positive]
-     * non-Successes, lowest first; a negative reroll up to [negative]
-     * Successes, highest first. Each die is rerolled at most once.
+     * Rerolls (dice_resolution_design.md → Reroll; the server's
+     * ActionFlow.apply_rerolls). A Condition's reroll claims its dice first:
+     * [condition] "successes" takes every Success, "criticals" every Ace.
+     * Luck: a positive reroll rerolls up to [positive] non-Successes, lowest
+     * first; a negative reroll up to [negative] Successes, highest first.
+     * Each die is rerolled at most once.
      * Returns the final dice and, per position, the new value or null.
      */
     fun applyRerolls(
         dice: List<Int>, tn: Int, positive: Int, negative: Int,
+        condition: String? = null,
         roll: () -> Int,
     ): Pair<List<Int>, List<Int?>> {
         val final = dice.toMutableList()
         val rerolled = MutableList<Int?>(dice.size) { null }
+        for (i in dice.indices) {
+            val taken = when (condition) {
+                "successes" -> dice[i] >= tn
+                "criticals" -> dice[i] == DiceConfig.DIE_SIZE
+                else -> false
+            }
+            if (taken) {
+                val v = roll()
+                final[i] = v
+                rerolled[i] = v
+            }
+        }
         fun pick(count: Int, eligible: (Int) -> Boolean, highestFirst: Boolean) {
             if (count <= 0) return
             val idx = dice.indices.filter { eligible(dice[it]) && rerolled[it] == null }

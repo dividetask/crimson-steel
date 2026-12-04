@@ -44,9 +44,9 @@
       <% plain.each do |r| %>
         <div class="dm-notice">
           <span class="dm-notice-what"><strong><%= h(encounter_state.combatant(r['combatant_id']) ? tracker_name(encounter_state.combatant(r['combatant_id'])) : 'A player') %></strong>: <%= h r['label'] %><% if r['dice'] %> — <%= r['dice'] %> dice<% end %></span>
-          <% if %w[move end_turn].include?(r['key']) %>
+          <% if r['key'] == 'move' %>
             <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="af-inline">
-              <button type="submit" class="af-btn af-primary"><%= r['key'] == 'move' ? 'Approve (spend Move)' : 'Approve (end turn)' %></button>
+              <button type="submit" class="af-btn af-primary">Approve (spend Move)</button>
             </form>
           <% end %>
           <form method="post" action="/encounter/player_requests/<%= r['id'] %>/dismiss" class="af-inline">

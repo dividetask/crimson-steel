@@ -157,3 +157,6 @@ characters:
         cleric:
           level: 3
           skills: [healing, nature, perception, survival]
+          choices:
+            domains: [Healing, War]
+            spellcasting: [Heal, Restoration, Spiritual Weapon, Divine Favor, Ward, Healing Word, Sacred Flame, Spiritual Shield]

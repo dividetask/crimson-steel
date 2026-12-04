@@ -6,7 +6,7 @@ require 'proficiencies'
 RSpec.describe 'Proficiencies::Compute.breakdown', type: :model do
   BreakdownMock = Struct.new(:ranks_map, :attrs, :abilities_map, :ability_levels) do
     def ranks_for(key);          ranks_map.fetch(key, 0); end
-    def attribute_value(attr);   attrs.fetch(attr.to_sym, 0); end
+    def attribute_value(attr);   attrs.fetch(attr.to_sym, 10); end
     def has_ability(name);       abilities_map[name] == true; end
     def level_for_ability(name); ability_levels.fetch(name, 0); end
   end
@@ -21,17 +21,28 @@ RSpec.describe 'Proficiencies::Compute.breakdown', type: :model do
 
   it 'carries the ranks, the attribute and the Prowess they make' do
     b = breakdown('athletics', mock(ranks: { 'athletics' => 6 }, attrs: { str: 17 }))
+    # 17 is 7 over the Attribute Baseline, and half of that, rounded down, is 3.
     expect(b).to include(key: 'athletics', source_key: 'athletics', attribute: :str, attribute_value: 17,
-                         attribute_contribution: 8, base_ranks: 6, floor_ranks: 0, ranks: 6,
-                         prowess: 14, trained: true, penalty: 0)
-    dice, bonus = DiceResolution.translate_prowess(14)
+                         attribute_contribution: 3, base_ranks: 6, floor_ranks: 0, ranks: 6,
+                         prowess: 9, trained: true, penalty: 0)
+    dice, bonus = DiceResolution.translate_prowess(9)
     expect(b).to include(dice_cap: dice, bonus: bonus)
+  end
+
+  it 'counts the attribute from the Attribute Baseline, so a low one takes away' do
+    expect([0, 1, 6, 9, 10, 11, 15, 20].map { |value| Proficiencies::Compute.attribute_contribution(value) })
+      .to eq([-5, -5, -2, -1, 0, 0, 2, 5])
+    b = breakdown('athletics', mock(ranks: { 'athletics' => 3 }, attrs: { str: 6 }))
+    expect(b).to include(attribute_contribution: -2, prowess: 1, trained: true)
+    # An attribute of 10 and no ranks is the minimum dice with no bonus; 0 and 9 are one bonus lower.
+    expect([0, 6, 9, 10].map { |value| DiceResolution.translate_prowess(Proficiencies::Compute.attribute_contribution(value)) })
+      .to eq([[6, -1], [9, -1], [10, -1], [6, 0]])
   end
 
   it 'keeps the Non-Proficiency Penalty apart from the bonus' do
     b = breakdown('stealth', mock(attrs: { dex: 12 }))
     expect(b).to include(ranks: 0, trained: false, penalty: Proficiencies::Config.non_proficiency_penalty)
-    expect(b[:bonus]).to eq(DiceResolution.translate_prowess(6)[1])
+    expect(b[:bonus]).to eq(DiceResolution.translate_prowess(1)[1])
   end
 
   it 'never gives a Saving Throw the penalty' do
@@ -49,7 +60,7 @@ RSpec.describe 'Proficiencies::Compute.breakdown', type: :model do
     sub = Proficiencies::Config.substitution_ability
     creature = mock(ranks: { 'perform_sing' => 6 }, attrs: { cha: 18 }, abilities: { sub => true })
     b = breakdown('deception', creature)
-    expect(b).to include(key: 'deception', source_key: 'perform_sing', ranks: 6, prowess: 15)
+    expect(b).to include(key: 'deception', source_key: 'perform_sing', ranks: 6, prowess: 10)
   end
 
   it 'is what roll_inputs is built from' do

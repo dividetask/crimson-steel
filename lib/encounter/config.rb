@@ -54,6 +54,14 @@ module Encounter
     # Faith) to a new target for a flat Combat Pool cost.
     def retarget_cost           = Integer(data['Retarget Cost'] || 4)
 
+    # Draw (encounter_design.md → Draw): Combat Pool dice to draw a ranged
+    # weapon's ammunition, or a thrown weapon that is not in hand.
+    def draw_cost               = Integer(data['Draw Cost'] || 1)
+
+    # Break Free (encounter_design.md → Break Free): Successes its Athletics
+    # check needs.
+    def break_free_successes    = Integer(data['Break Free Successes'] || 1)
+
     # ---- Set-Value Spend ----
     def set_value_spend_ratio = Integer(data['Set Value Spend Ratio'] || 1)
 

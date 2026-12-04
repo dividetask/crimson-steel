@@ -12,9 +12,11 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 ## Ranks and Prowess
 
-**Attribute Contribution Divisor**: Divisor applied to an attribute value before it folds into Prowess. The same divisor applies to every Skill. *(configurable, default 2)*
+**Attribute Baseline**: The attribute value that adds nothing to Prowess. An attribute's contribution is counted from it: above it adds, below it takes away. *(configurable, default 10)*
 
-**Attribute Contribution**: The contribution the driving attribute makes to Prowess.
+**Attribute Contribution Divisor**: Divisor applied to an attribute's distance from the Attribute Baseline before it folds into Prowess. The same divisor applies to every Skill. *(configurable, default 2)*
+
+**Attribute Contribution**: The contribution the driving attribute makes to Prowess: its distance from the Attribute Baseline, divided by the Attribute Contribution Divisor and rounded down. Negative for an attribute below the Baseline.
 
 **Non-Proficiency Penalty**: Penalty applied to Skill Checks for Skills a Creature has no Proficiency Ranks in. *(configurable, default −2)*
 

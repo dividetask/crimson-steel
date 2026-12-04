@@ -26,6 +26,14 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **Declaring both `tier` (as a list) and `aspects` is a validation error.** The two axes are mutually exclusive.
 
+**A shared description prefix leads every Variant's description.** `Hearsay` declares `description_prefix`; each of its Variants resolves to that text, a space, then the Variant's own `description`, and carries no `description_prefix` field.
+
+**`damage_mod` is `quarter` or `half`.** Any other value, on the Ability or in a Variant Override, is a validation error at load time.
+
+**An Area's `linger` is `quarter` or `half`, on a circle or a square.** Any other value, or `linger` on a cone or a line, on the Ability's Area or a Variant Override's, is a validation error at load time. `Fire` at Tier 3 (Fireball) and `Sacred Flame` at Tier 3 (Sacred Pyre) resolve with `linger: quarter` on their Area; their Tier 4 Variants carry none.
+
+**An inheriting Ability keeps its own name.** `Unsettling Words` (`inherits_from: Bardic Inspiration`, no `name`) resolves with the name `Unsettling Words` and its parent's `activation_time`.
+
 **Looking up a name that doesn't exist returns null.**
 
 ---
@@ -71,6 +79,10 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **Explicit `"<N> minutes"` is parsed directly.**
 - `"5 minutes"` → `{ kind: 'real_time', minutes: 5 }`.
+
+**A random time carries its dice and uses the most it can be as its length.**
+- `"3d10 minutes"` → `{ kind: 'real_time', minutes: 30, dice: '3d10' }`.
+- `"1d10 turns"` → `{ kind: 'turns', turns: 10, dice: '1d10' }`.
 
 **Unknown aliases are a validation error at load time.**
 

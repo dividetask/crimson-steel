@@ -143,19 +143,39 @@ helpers do
                  detail: 'Finish your turn.', dice: [], pool_cost: 0, mana_cost: 0, disabled: false }
     return [end_turn] unless can_act && acc
 
-    attack_weapons(combatant, acc).each do |w|
-      speed = [w[:speed].to_i, 0].max
+    weapons = attack_weapons(combatant, acc)
+    weapons.each do |w|
+      # Ammunition (or a thrown weapon) not in hand is drawn with the attack:
+      # the Draw Cost on top of the Speed (encounter_design.md → Draw).
+      draw  = es.draw_cost_for(combatant[:id], w[:draw])
+      base  = [w[:speed].to_i, 0].max
+      speed = base + draw
       cap   = w[:dice_cap].to_i
+      held  = w[:draw] && draw.zero? ? " \u2014 #{w[:draw][:thrown] ? 'in hand' : "#{w[:draw][:label]} ready"}" : ''
       out << { key: "attack:#{w[:item_type]}", label: "Attack: #{w[:display_name]}", name: w[:display_name].to_s,
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
-               detail: "Speed #{speed} + 1 per die",
-               dice: api_dice_choices(2..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
+               detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
+               dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
+    end
+
+    # Draw in advance: a Free Action on the player's own turn, one option per
+    # piece that is not in hand. Only one is held ready.
+    draw_cost = Encounter::Config.draw_cost
+    ready_now = ready_draw_label(combatant)
+    weapons.filter_map { |w| w[:draw] }.uniq { |d| d[:key] }.each do |d|
+      next if es.drawn?(combatant[:id], d)
+      out << { key: "draw:#{d[:key]}", label: "Draw #{d[:label]}", name: "Draw #{d[:label]}", kind: 'draw', category: 'free',
+               tier: nil, ranged: true,
+               detail: "Stays ready until you use it.#{" Puts the #{ready_now} away." if ready_now}",
+               dice: [], pool_cost: draw_cost, mana_cost: 0 }
     end
 
     move = Encounter::Config.move_cost
-    out << { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
-             detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
+    move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
+                 detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
+    move_opt[:disabled_reason] = 'you cannot move' unless es.can_move?(combatant[:id])
+    out << move_opt
 
     castable = lambda do |sp, kind, prefix|
       min    = sp[:action_min].to_i
@@ -167,6 +187,7 @@ helpers do
       parts = []
       parts << "#{sp[:mana_cost]} mana" if sp[:mana_cost].to_i.positive?
       parts << (rolled ? '1 Combat Pool die per die rolled' : "costs #{min} Combat Pool dice")
+      parts << "takes #{sp[:cast_time]}: no actions or reactions while casting" if sp[:cast_time]
       parts << "\u00d7#{sp[:quantity]} carried" if sp[:quantity].to_i > 1
       opt = { key: "#{prefix}:#{sp[:key]}", label: "#{kind == 'item' ? 'Use' : 'Cast'}: #{sp[:display]}",
               name: sp[:display].to_s, kind: kind, tier: sp[:tier].to_i,
@@ -177,9 +198,9 @@ helpers do
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
               # What the player must point it at: a creature (target picker),
               # themselves, an object, or an area the DM places on the map.
-              target: (if sp[:area] then 'area'
+              target: (if sp[:self_only] then 'self'
+                       elsif sp[:area] && !sp[:burst] then 'area'
                        elsif sp[:object_target] then 'object'
-                       elsif sp[:self_only] then 'self'
                        else 'creature'
                        end) }
       # Magic toxicity it adds to the user: a potion (or oil) item.
@@ -191,8 +212,7 @@ helpers do
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt
     end
-    spells = (known_spell_castables(acc, pool, mana) + granted_item_castables(combatant, acc, pool, mana))
-             .reject { |sp| sp[:long_cast] }
+    spells = known_spell_castables(acc, pool, mana) + granted_item_castables(combatant, acc, pool, mana)
     spells.each { |sp| out << castable.call(sp, 'cast', 'cast') }
     consumable_castables(combatant, acc, pool).reject { |sp| sp[:long_cast] }
                                               .each { |sp| out << castable.call(sp, 'item', 'item') }
@@ -217,17 +237,47 @@ helpers do
                detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
+    # A conjured weapon's strike is an attack of its own (action_flow.md): a
+    # free attack's dice cost nothing and it takes no Main Action
+    # (encounter_design.md → Free attacks and blocks are used first).
+    strikes = api_strike_options(combatant, acc, pool)
+    out.concat(strikes)
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
-      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc)", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
-               detail: 'Attack, retarget, refill or end this Spell — the DM picks the details.',
+      strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
+      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
+               detail: "#{strike ? 'Retarget' : 'Attack, retarget, refill'} or end this Spell — the DM picks the details.",
                dice: [], pool_cost: 0, mana_cost: 0 }
+    end
+
+    # Break Free (encounter_design.md → Break Free): asked of the DM, who rolls
+    # the Athletics check. While the Condition leaves no other action, nothing
+    # else is offered.
+    if (held = es.break_free_condition(combatant[:id]))
+      needs = Encounter::Config.break_free_successes
+      label = "Break Free (#{condition_label(held[:name])})"
+      after = held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'frees you'
+      out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
+                    detail: "Athletics check, rolled by the DM: #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
+                    dice: [], pool_cost: 0, mana_cost: 0 })
+      if es.break_free_only?(combatant[:id])
+        out.each { |o| o[:disabled_reason] ||= "#{condition_label(held[:name]).downcase}: break free first" unless o[:key] == 'break_free' }
+      end
+    end
+
+    # A Long Cast holds its caster (encounter_design.md → While casting):
+    # nothing is left but to stop it, which is the player's own call.
+    casting_lines(combatant[:id]).each do |cl|
+      out.each { |o| o[:disabled_reason] ||= "casting #{cl[:spell]}" }
+      out << { key: "stop_cast:#{cl[:spell]}", label: "Stop casting: #{cl[:spell]}", name: "Stop casting: #{cl[:spell]}",
+               kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
     out << end_turn
     # Reckless Attacks dice already spent: only weapon attacks are left this turn.
     if (es.full_round_dice_spent?(combatant[:id]) rescue false)
       out.each do |o|
-        next if o[:kind] == 'attack' || !%w[main minute].include?(o[:category].to_s)
+        # A Spell's strike is no weapon attack (encounter_design.md → Full round attack).
+        next if (o[:kind] == 'attack' && !o[:key].start_with?('strike:')) || !%w[main minute].include?(o[:category].to_s)
         o[:disabled_reason] ||= 'only weapon attacks are left (Reckless Attacks dice spent)'
       end
     end
@@ -238,6 +288,37 @@ helpers do
       next unless %w[special cast item].include?(o[:kind])
       (snd = ActionSounds.path_for(o[:name])) && o[:sound] = snd
     end
+  end
+
+  # One attack option per active Spell that strikes (Spiritual Weapon), with
+  # the dice the Spell's own builder offers. While a free attack is left its
+  # dice cost nothing and the strike is a Free action.
+  def api_strike_options(combatant, acc, pool)
+    es = encounter_state
+    active_spell_strikes(combatant).select { |sw| sw[:reservoir].to_i.positive? }.uniq { |sw| sw[:spell_name].to_s }.map do |sw|
+      name  = sw[:spell_name].to_s
+      skill = sw[:cast_skill].to_s
+      ri    = skill.empty? ? {} : roll_inputs_for(acc, skill)
+      cap   = ri[:dice_cap].to_i
+      min   = Encounter::Config.main_action_minimum
+      free  = free_uses_left(combatant[:id], name, :attack).positive? ? free_use_dice(name, :attack, cap) : 0
+      aim   = sw[:target_id] && es.combatant(sw[:target_id])
+      parts = [free.positive? ? "Free attack: #{free} dice free, 1 Combat Pool die per die above them" : '1 Combat Pool die per die']
+      parts << "aimed at #{tracker_name(aim)}" if aim
+      opt = { key: "strike:#{name}", label: "Attack: #{name}", name: name, kind: 'attack',
+              category: free.positive? ? 'free' : 'main', tier: sw[:spell_tier]&.to_i, ranged: false,
+              skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
+              detail: parts.join(" \u00b7 "),
+              dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
+              pool_cost: nil, mana_cost: 0 }
+      opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
+      # No weapon attack, so a full round attack does not carry it past the Main Actions.
+      left = (es.main_actions_remaining(combatant[:id]) rescue nil)
+      opt[:disabled_reason] ||= 'No Main Actions left' if free.zero? && left && left <= 0
+      opt
+    end
+  rescue StandardError
+    []
   end
 
   # The Active Map as a player sees it (fogged and hidden Tokens removed), for
@@ -258,7 +339,7 @@ helpers do
     nil
   end
 
-  # A Spell's catalog description (a tiered variant such as "Standard Shield"
+  # A Spell's catalog description (a tiered variant such as "Standard Spiritual Shield"
   # falls back to its base Spell's).
   def api_spell_description(name)
     v = (Abilities.lookup(name) rescue nil)
@@ -342,11 +423,13 @@ end
 get '/api/hello' do
   cid = assigned_character_id
   info = cid && (Creatures.get(cid) rescue nil)
+  hotspot = Hotspot.instance.join_for(request.ip) || {}
   api_json(ok: true, service: LanDiscovery::SERVICE, version: LanDiscovery::VERSION,
            campaign: (Chronicle.store.campaign_name rescue nil),
            device: assignment_short_id(current_device_id),
            character: info ? { id: cid, name: info[:name] } : nil,
            dice_color: info ? DiceColors.instance.hex_for(cid) : nil,
+           hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
 end
 
@@ -431,6 +514,8 @@ get '/api/initiative' do
     news: api_in_combat? ? news_view(acc) : [],
     # Every action with Rolls on the table, whether or not this player rolls in it.
     actions: api_in_combat? ? action_views(acc) : [],
+    # Moves on when a turn ends: the phone takes its thrown dice off the screen.
+    table_clears: action_flows.clears,
     requests: mine ? PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) } : []
   )
 end
@@ -459,7 +544,11 @@ post '/api/turn/requests' do
   # Luck and the dice are asked of each player in turn (lib/routes/action_flows.rb).
   if opt[:kind] == 'attack'
     api_error(422, 'choose a target') if body['target_id'].to_s.empty?
-    flow, err = start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
+    flow, err = if opt[:key].start_with?('strike:')
+                  start_attack_flow(mine, 'spiritual_weapon', body['dice'], body['target_id'], strike: opt)
+                else
+                  start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
+                end
     api_error(422, err) if err
     api_json(ok: true, flow: flow_status_view(flow))
   end
@@ -474,6 +563,31 @@ post '/api/turn/requests' do
     flow, err = start_special_flow(mine, opt, body['dice'])
     api_error(422, err) if err
     api_json(ok: true, flow: flow_status_view(flow))
+  end
+  # End Turn is the player's own call: it happens at once, with no DM approval
+  # (docs/project/action_flow.md). An action of theirs still under way comes first.
+  if opt[:kind] == 'end_turn'
+    if (open = action_flows.active.find { |f| f.actor_id == mine[:id] })
+      api_error(409, "your action is still in progress (#{open.summary}): the DM finishes or cancels it first")
+    end
+    new_id = es.advance_turn
+    begin_turn_side_effects!(new_id) if new_id
+    action_flows.clear_table!
+    api_json(ok: true, ended: true, requests: [])
+  end
+  # So is stopping a Long Cast (encounter_design.md → While casting).
+  if opt[:kind] == 'stop_cast'
+    es.cancel_long_cast(mine[:id], opt[:key].sub('stop_cast:', ''), reason: 'caller')
+    api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], PlayerRequests.turn_key(es, mine[:id]))
+                                               .map { |r| api_request_view(r) })
+  end
+  # Drawing is the player's own Free Action: it happens at once, with no DM
+  # approval (encounter_design.md → Draw).
+  if opt[:kind] == 'draw'
+    piece = draw_pieces(mine).find { |d| "draw:#{d[:key]}" == opt[:key] }
+    out = es.draw(mine[:id], piece)
+    api_error(422, out[:error]) unless out[:ok]
+    api_json(ok: true, drawn: piece[:label], pool_remaining: out[:pool_remaining])
   end
   dice = nil
   cost = opt[:pool_cost].to_i

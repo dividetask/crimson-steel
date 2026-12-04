@@ -17,17 +17,28 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
     expect(names).not_to include('combat_healing', 'destroy_undead')
   end
 
-  it 'cleric `granted_spells` appear in the list' do
-    a = Creatures::Accessor.new(korth)
-    names = a.granted_abilities.map { |g| g[:name] }
-    expect(names).to include('Heal', 'Ward', 'Standard Surgery')
+  it 'a cleric is granted no spells it did not pick' do
+    names = Creatures::Accessor.new(korth).granted_abilities.map { |g| g[:name] }
+    expect(names).not_to include('Trivial Ward', 'Sacred Dart', 'Lesser Divine Favor', 'Standard Silence')
+    expect(names).to include('Martial Devotion') # War is Karthak's: its Channel Divinity still comes
   end
 
-  it 'cleric deity+domain resolves through deities.yaml' do
-    a = Creatures::Accessor.new(korth)
-    names = a.granted_abilities.map { |g| g[:name] }
-    # Karthak / War: Divine Favor, Shield of Faith, Spiritual Hammer, Silence
-    expect(names).to include('Divine Favor', 'Shield of Faith', 'Spiritual Hammer', 'Silence')
+  it "a picked cleric series is known at every Tier up to the cleric's" do
+    rec = korth
+    rec[:classes]['cleric'][:choices]['spellcasting'] = ['Spiritual Weapon', 'Ward']
+    names = Creatures::Accessor.new(rec).granted_abilities.map { |g| g[:name] }
+    expect(names).to include('Trivial Spiritual Weapon', 'Lesser Spiritual Weapon', 'Standard Spiritual Weapon',
+                             'Trivial Ward', 'Lesser Ward', 'Standard Ward')
+    expect(names).not_to include('Improved Spiritual Weapon', 'Improved Ward')
+  end
+
+  it "cleric candidates are the class list plus each chosen domain's series" do
+    cls = Creatures::Advancement.look_up_class('cleric')
+    list = Creatures::Deities.candidate_series(cls, %w[War Healing])
+    expect(list).to include('Sacred Flame', 'Spiritual Shield', 'Ward', 'Heal', 'Surgery',
+                            'Divine Favor', 'Spiritual Weapon', 'Silence', 'Restoration', 'Cleanse')
+    expect(list).not_to include('Hold Person', 'Might')
+    expect(Creatures::Deities.domain_candidates('Strength')).to eq(['Might'])
   end
 
   it 'source filter narrows to race only' do
@@ -45,8 +56,8 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
 
   it 'archetype emits source = class:<archetype_key>' do
     a = Creatures::Accessor.new(vex)
-    arcane_spellcasting = a.granted_abilities.find { |g| g[:name] == 'arcane_spellcasting' }
-    expect(arcane_spellcasting[:source]).to eq('class:arcane_trickster')
+    combat_trickery = a.granted_abilities.find { |g| g[:name] == 'combat_trickery' }
+    expect(combat_trickery[:source]).to eq('class:arcane_trickster')
   end
 
   it 'level_for_ability returns Class Level for class-sourced abilities' do
@@ -91,14 +102,14 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
         classes: {
           paragon: { level: 8, skills: %w[arcana perception] },
           wizard:  { level: 4, borrowed: true,
-                     choices: { 'spellcasting' => ['Charm Person'] } }
+                     choices: { 'spellcasting' => ['Trivial Charm'] } }
         }
       )
     end
 
     it 'grants the borrowed class abilities and spells' do
       names = Creatures::Accessor.new(borrower).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('arcane_spellcasting', 'Charm Person')
+      expect(names).to include('arcane_study', 'Trivial Charm')
     end
 
     it 'contributes no Character Levels (excluded from total_level)' do

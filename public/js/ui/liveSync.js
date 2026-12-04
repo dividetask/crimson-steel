@@ -98,7 +98,7 @@ function stepState(root, step) {
   const body = ActionBuilder._optionsFor(root, step).filter((o) => !o.header_only && o.kind !== 'info');
   const options = header.concat(body).map((o) => ({
     value: o.value, label: stripTags(o.label), summary: stripTags(o.summary || o.label),
-    group: o.group, disabled: !!o.disabled,
+    group: o.group, disabled: !!o.disabled, speed: o.speed || 0,
   }));
   return { key: step.key, options };
 }
@@ -113,6 +113,8 @@ function rollsState(root) {
       dice_count: c.dice_count, tn: c.tn, starting_value: c.starting_value || 0, speed: c.speed,
       positive_reroll: c.positive_reroll ? c.positive_reroll.count : 0,
       negative_reroll: c.negative_reroll ? c.negative_reroll.count : 0,
+      condition_reroll: c.condition_reroll ? c.condition_reroll.scope : null,
+      condition_reroll_label: c.condition_reroll ? c.condition_reroll.label : null,
       bonus_penalty_list: c.bonus_penalty_list || [],
       failure_modifier: c.failure_modifier != null ? c.failure_modifier : null,
     };
@@ -137,8 +139,10 @@ function state(root, container) {
     actor_id: panel ? parseInt(panel.dataset.combatantId, 10) : null,
     choices, target_id: /^\d+$/.test(tgt) ? parseInt(tgt, 10) : null,
     action_label: actionLabel(container, kind, root._cb.choices || {}),
+    // An active Spell's strike: which Spell, so the page reopens its builder.
+    strike_spell: container.dataset.strikeSpell || null,
     step: step ? stepState(root, step) : null,
-    // A no-roll action (a buff Cast such as Standard Shield) has no Rolls for the phones.
+    // A no-roll action (a buff Cast such as Standard Spiritual Shield) has no Rolls for the phones.
     rolls: diceUp(root) && !root._cb.noRoll ? rollsState(root) : null,
   };
 }
@@ -184,9 +188,16 @@ function fillDice(g, r) {
   const reroll = g.querySelector('.row-reroll .dice-cell');
   const inputs = g.querySelectorAll('.result-input');
   if (r.final) {
-    if (initial) initial.innerHTML = DiceRenderer.renderDice(r.dice || r.final, tn, size, sv);
-    if (reroll) reroll.innerHTML = r.rerolled && r.rerolled.some((x) => x != null)
-      ? DiceRenderer.renderDice(r.rerolled, tn, size, sv, 'spacer') : '';
+    // The dice Luck rerolled are struck out, their new values under them; a
+    // Luck reroll that found nothing to reroll says so.
+    const pos = c.positive_reroll ? c.positive_reroll.count : 0;
+    const cond = c.condition_reroll ? c.condition_reroll.scope : null;
+    const neg = cond === 'successes' ? 1 : (c.negative_reroll ? c.negative_reroll.count : 0);
+    const crit = cond === 'criticals';
+    const any = !!(r.rerolled && r.rerolled.some((x) => x != null));
+    if (initial) initial.innerHTML = DiceRenderer.renderDice(r.dice || r.final, tn, size, sv, 'shown', r.rerolled);
+    if (reroll) reroll.innerHTML = any || pos || neg || crit
+      ? DiceRenderer.renderRerolls(r.rerolled, tn, size, sv, DiceRenderer.rerollWhy(pos, neg, crit)) : '';
     if (inputs[0]) inputs[0].value = r.successes;
     if (inputs[1]) inputs[1].value = r.crits;
     g.dataset.rolledDice = JSON.stringify(r.final);
@@ -224,15 +235,15 @@ function applyRolls(root, flowId, rolls) {
     const who = esc(r.owner);
     let status;
     if (r.status === 'approved') status = 'Shared with the players.';
-    else if (r.status === 'submitted' && r.by === 'player') status = who + ' rolled on their phone. Only you can see it until you approve.';
-    else if (r.status === 'submitted') status = 'You rolled for ' + who + '. Only you can see it; roll again or approve. ' + who + ' may still roll on their phone instead.';
+    else if (r.status === 'submitted' && r.by === 'player') status = who + ' rolled on their phone. Only you can see it until you confirm.';
+    else if (r.status === 'submitted') status = 'You rolled for ' + who + '. Only you can see it until you confirm. ' + who + ' may still roll on their phone instead.';
     else status = 'Waiting for ' + who + ' to roll on their phone.';
-    const buttons = r.status === 'approved' ? '' :
+    if (r.with && r.status !== 'approved') status += ' Rolled with the attack.';
+    // One button per Roll: the DM rolls it (again). Confirm is what shares it.
+    // A weapon's extra dice are rolled by the attack's button.
+    const buttons = r.status === 'approved' || r.with ? '' :
       '<button type="button" class="af-btn lr-roll" data-flow-id="' + esc(flowId) + '" data-task-id="' + esc(r.task_id) + '">' +
-        (r.status === 'submitted' && r.by === 'dm' ? 'Roll again' : 'Roll for ' + who) + '</button>' +
-      (r.status === 'submitted'
-        ? ' <button type="button" class="af-btn af-primary lr-approve" data-flow-id="' + esc(flowId) + '" data-task-id="' + esc(r.task_id) + '">Approve</button>'
-        : '');
+        (r.status === 'submitted' ? 'Roll again' : 'Roll for ' + who) + '</button>';
     // Fudge (DM only, never shown to the players): until the player has rolled.
     const canFudge = r.status === 'waiting' || (r.status === 'submitted' && r.by === 'dm');
     const fudge = canFudge
@@ -357,12 +368,11 @@ function tick() { builders().forEach((r) => syncOne(r, false)); }
 function refreshAll() { builders().forEach(fetchOne); }
 
 document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('.lr-roll, .lr-approve');
+  const b = e.target.closest && e.target.closest('.lr-roll');
   if (!b) return;
   e.preventDefault();
-  const what = b.classList.contains('lr-roll') ? 'roll' : 'approve';
   b.disabled = true;
-  post('/encounter/live/' + encodeURIComponent(b.dataset.flowId) + '/rolls/' + encodeURIComponent(b.dataset.taskId) + '/' + what)
+  post('/encounter/live/' + encodeURIComponent(b.dataset.flowId) + '/rolls/' + encodeURIComponent(b.dataset.taskId) + '/roll')
     .then((res) => {
       const root = b.closest('.action-builder');
       if (res && res.ok !== false && root) applyRolls(root, res.flow_id, res.rolls);
@@ -481,6 +491,40 @@ function startSync() {
 window.addEventListener('pagehide', () => {
   if (navigator.sendBeacon) navigator.sendBeacon('/encounter/live/left', new Blob(['{}'], { type: 'application/json' }));
 });
+
+// A player ended their own turn from the phone (no approval,
+// docs/project/action_flow.md): this page still shows the turn it was drawn
+// for, so it loads again — by itself, unless the DM is typing somewhere, when
+// a bar offers it instead.
+let turnChecking = false;
+function typing() {
+  const a = document.activeElement;
+  return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !a.closest('.action-builder');
+}
+function turnBar(name) {
+  let bar = document.querySelector('.lr-turn-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'lr-turn-bar';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = '<span>The turn moved on' + (name ? ' to <strong>' + esc(name) + '</strong>' : '') +
+    '.</span> <button type="button" class="af-btn af-primary">Show it</button>';
+  bar.querySelector('button').addEventListener('click', () => window.location.reload());
+}
+function checkTurn() {
+  const stamp = document.getElementById('encounter-turn');
+  if (!stamp || turnChecking) return;
+  turnChecking = true;
+  fetch('/encounter/live/turn', { headers: { Accept: 'application/json' } })
+    .then((r) => r.json()).catch(() => null)
+    .then((res) => {
+      turnChecking = false;
+      if (!res || res.ok === false || res.turn === stamp.dataset.turn) return;
+      if (typing()) turnBar(res.acting_name); else window.location.reload();
+    });
+}
+document.addEventListener('live:changed', checkTurn);
 
 // After the page's own scripts (app.js) have bound the turn panel's buttons.
 if (document.readyState === 'complete') setTimeout(startSync, 250);

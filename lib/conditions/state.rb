@@ -5,7 +5,7 @@ module Conditions
   class State
     attr_accessor :hp_damage, :ability_damage, :temporary_hit_points,
                   :mana_spent, :magic_toxicity, :shock, :acid_counter,
-                  :elemental_wound, :regen_major_round,
+                  :elemental_wound, :regen_major_round, :regen_turns,
                   :afflictions, :effects, :named_effect_mechanics
 
     def initialize(
@@ -18,6 +18,7 @@ module Conditions
       acid_counter: 0,
       elemental_wound: 0,
       regen_major_round: nil,
+      regen_turns: 0,
       afflictions: {},
       effects: [],
       named_effect_mechanics: []
@@ -31,6 +32,7 @@ module Conditions
       @acid_counter = Integer(acid_counter)
       @elemental_wound = Integer(elemental_wound)
       @regen_major_round = regen_major_round.nil? ? nil : Integer(regen_major_round)
+      @regen_turns = Integer(regen_turns)
       @afflictions = normalize_afflictions(afflictions)
       @effects = effects.map { |e| normalize_effect(e) }
       @named_effect_mechanics = named_effect_mechanics.map { |m| m.transform_keys(&:to_sym) }
@@ -50,6 +52,7 @@ module Conditions
         acid_counter:         data.fetch('acid_counter', 0),
         elemental_wound:      data.fetch('elemental_wound', 0),
         regen_major_round:    data['regen_major_round'],
+        regen_turns:          data.fetch('regen_turns', 0),
         afflictions:          data['afflictions'] || {},
         effects:              data['effects'] || [],
         named_effect_mechanics: data['named_effect_mechanics'] || []
@@ -73,6 +76,7 @@ module Conditions
       h['acid_counter']   = @acid_counter   unless @acid_counter.zero?
       h['elemental_wound'] = @elemental_wound unless @elemental_wound.zero?
       h['regen_major_round'] = @regen_major_round unless @regen_major_round.nil?
+      h['regen_turns'] = @regen_turns unless @regen_turns.zero?
       if @afflictions.any?
         h['afflictions'] = @afflictions.each_with_object({}) do |(name, a), m|
           m[name] = a.transform_keys(&:to_s)
@@ -162,7 +166,7 @@ module Conditions
       tk = tk.is_a?(Array) ? tk.map(&:to_s) : tk.to_s
       amt = e.fetch('amount')
       amt = Integer(amt) if amt.is_a?(Numeric) || (amt.is_a?(String) && amt.match?(/\A-?\d+\z/))
-      {
+      out = {
         target_key: tk,
         bonus_type: e.fetch('bonus_type').to_s,
         amount: amt,
@@ -170,6 +174,9 @@ module Conditions
         source_id: e.fetch('source_id').to_s,
         metadata: e['metadata'] || {}
       }
+      # Timed in the Creature's own turns (Conditions#end_turn); absent otherwise.
+      out[:turns_left] = Integer(e['turns_left']) if e['turns_left']
+      out
     end
 
     def validate!

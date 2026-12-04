@@ -15,10 +15,14 @@ module Abilities
 
     # Fields that may be parallel lists indexed by the Variant Axis.
     PARALLEL_FIELDS = %w[name prefix suffix damage_type target area].freeze
+    # An Area's `linger`: the casting attribute's mod its lingering damage adds.
+    LINGER_MODS = %w[quarter half].freeze
     STRUCTURAL_OVERRIDE_FIELDS = %w[tier aspects prefix suffix name variant_overrides].freeze
     # Toxicity Source Kinds a Spell's polarity may name (owned by
     # Conditions; see conditions_design.md "Toxicity Source Kind").
     POLARITIES = %w[positive forced].freeze
+    # Which mod of the casting attribute a Spell adds to its default damage.
+    DAMAGE_MODS = %w[quarter half].freeze
 
     attr_reader :config, :catalog, :stateful, :modifier_abilities, :roll_tables
 
@@ -72,6 +76,13 @@ module Abilities
 
     def ability?(name)
       @catalog.key?(name.to_s)
+    end
+
+    # Variants on an Ability's axis (its Tier list, else its aspects, else 1);
+    # 0 for an unknown Ability.
+    def variant_count(name)
+      a = ability(name)
+      a ? axis_length(a) : 0
     end
 
     def stateful_ability(name)
@@ -154,6 +165,11 @@ module Abilities
       end
       return unless school
       err(name, "unknown school #{school.inspect}") unless @config.spell_schools.key?(school)
+      sub = a['subschool']
+      return unless sub
+      defn = @config.spell_subschools[sub]
+      err(name, "unknown subschool #{sub.inspect}") unless defn
+      err(name, "subschool #{sub} belongs to #{defn['school']}, not #{school}") unless defn['school'] == school
     end
 
     def validate_polarity!(name, a, talent)
@@ -207,6 +223,7 @@ module Abilities
       return if @config.real_time_aliases.key?(at)
       return if at =~ /\A\d+\s+turns?\z/
       return if at =~ /\A\d+\s+minutes?\z/
+      return if at =~ /\A\d+d\d+\s+(turns?|minutes?)\z/
       err(name, "unknown activation_time #{at.inspect}")
     end
 
@@ -277,6 +294,11 @@ module Abilities
         err(name, 'damage_type physical requires a threshold')
       end
 
+      ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|
+        mod = fields['damage_mod']
+        err(name, "unknown damage_mod #{mod.inspect}") unless mod.nil? || DAMAGE_MODS.include?(mod.to_s)
+      end
+
       has_damage_type = !dts.empty?
       damage_effect_strings(a).each do |str|
         m = Effect::DAMAGE_RE.match(str.to_s)
@@ -300,6 +322,7 @@ module Abilities
     end
 
     def validate_area!(name, a)
+      validate_linger!(name, a)
       area = a['area']
       return if area.nil?
       areas = area.is_a?(Array) ? area : [area]
@@ -312,6 +335,17 @@ module Abilities
         ok = (size.is_a?(Integer) && size >= 0) ||
              (size.is_a?(String) && !size.strip.empty?)
         err(name, 'area size must be a non-negative integer or a per-rank formula') unless ok
+      end
+    end
+
+    # `linger` (abilities_design.md → Area), on the Ability's own Area or a Variant's.
+    def validate_linger!(name, a)
+      own = a['area'].is_a?(Array) ? a['area'] : [a['area']]
+      overrides = Array(a['variant_overrides']).map { |o| o.is_a?(Hash) ? o['area'] : nil }
+      (own + overrides).each do |ar|
+        next unless ar.is_a?(Hash) && ar.key?('linger')
+        err(name, "unknown area linger #{ar['linger'].inspect}") unless LINGER_MODS.include?(ar['linger'].to_s)
+        err(name, 'only a circle or a square Area lingers') unless %w[circle square].include?(ar['shape'].to_s)
       end
     end
 

@@ -39,14 +39,14 @@ module Status
       [
         # Acting Combatant: layered Minor + Moderate HP damage, mana and
         # Combat Pool partly spent, Toxicity well under threshold.
-        row(1, 101, 'Ash Windmere', '9742', acting: true,
+        row(1, 101, 'Ash Windmere', '9742', acting: true, tier: 3,
             hp: hp(48, current: 38, minor: 4, moderate: 6),
             mana: { remaining: 9, max: 31 },
             toxicity: { value: 0, threshold: 11 },
             combat_pool: { remaining: 3, max: 5 }),
 
         # Toxicity one point under threshold, a Bleed affliction badge.
-        row(2, 109, 'Veyl Aetheris', '8631',
+        row(2, 109, 'Veyl Aetheris', '8631', tier: 2,
             hp: hp(22, current: 16, minor: 2, moderate: 4),
             mana: { remaining: 12, max: 16 },
             toxicity: { value: 6, threshold: 7 },
@@ -55,7 +55,7 @@ module Status
 
         # Enemy with Major damage and counters; non-caster, so Mana and
         # Toxicity render as dashes.
-        row(3, 303, 'Goblin Archer', '7520',
+        row(3, 303, 'Goblin Archer', '7520', tier: 0,
             hp: hp(11, current: 4, moderate: 3, major: 4),
             combat_pool: { remaining: 2, max: 4 },
             badges: [badge('shock', '2 Shock'), badge('pain', '1 Pain'),
@@ -64,7 +64,7 @@ module Status
         # Downed Combatant: overkilled past 0 (current HP is negative) and
         # cannot act (red row), Major + Poison badges. Demonstrates the
         # tracker showing a negative current-HP value.
-        row(4, 102, 'Bryn Ironvein', '6310', can_act: false,
+        row(4, 102, 'Bryn Ironvein', '6310', can_act: false, tier: 4,
             hp: hp(20, current: -5, major: 25),
             mana: { remaining: 8, max: 8 },
             toxicity: { value: 0, threshold: 7 },
@@ -73,18 +73,18 @@ module Status
 
         # Freshly spawned: Initiative not yet rolled and vitals not yet
         # wired, so every numeric column falls back to a dash.
-        row(5, 305, 'Cult Fanatic', nil)
+        row(5, 305, 'Cult Fanatic', nil, tier: 1)
       ]
     end
 
     # Build one tracker row, defaulting the optional columns to the
     # "not available" forms (nil vitals render as dashes; no badges).
     def row(combatant_id, creature_id, name, initiative,
-            acting: false, can_act: true, hp: nil, mana: nil,
+            acting: false, can_act: true, tier: nil, hp: nil, mana: nil,
             toxicity: nil, combat_pool: nil, badges: [])
       {
         combatant_id: combatant_id, creature_id: creature_id, name: name,
-        initiative: initiative, acting: acting, can_act: can_act,
+        initiative: initiative, acting: acting, can_act: can_act, tier: tier,
         hp: hp, mana: mana, toxicity: toxicity, combat_pool: combat_pool,
         badges: badges
       }

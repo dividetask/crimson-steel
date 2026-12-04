@@ -106,6 +106,42 @@ RSpec.describe ActionFlow do
     expect(f.choice_tasks).to be_empty
   end
 
+  # The builder sends its quick buttons first, without a group: "Standard
+  # Shield" (its highest count), then the pane's own options.
+  def shield_step
+    pane = [{ 'value' => 'shield:5|4', 'group' => 'shield', 'label' => 'Standard Shield (Bryn)', 'summary' => 'Standard Shield (Bryn) — 4 dice' }] +
+           (2..4).map { |n| { 'value' => "shield:5|#{n}", 'group' => 'shield', 'label' => n.to_s, 'summary' => "Standard Shield (Bryn) — #{n} dice" } }
+    { 'key' => 'ally_defense', 'options' => [
+      { 'value' => 'none', 'label' => 'No defense', 'summary' => 'No defense' },
+      { 'value' => 'shield:5|4', 'label' => 'Standard Shield', 'summary' => 'Standard Shield' },
+      { 'value' => 'none', 'group' => 'none', 'label' => 'No defense', 'summary' => 'No defense' }
+    ] + pane }
+  end
+
+  it "shows an ally's shield once: its quick button is one of its dice counts, not a group of its own" do
+    f = dm_flow
+    f.sync!({ 'choices' => { 'target' => '1' }, 'target_id' => 1, 'step' => shield_step }, claimed: claimed)
+    opts = f.options_for(f.choice_tasks.first)
+    expect(f.choice_tasks.first['owner_id']).to eq(5)
+    expect(opts.map { |o| o[:value] }).to eq(%w[none shield:5|2 shield:5|3 shield:5|4])
+    shield = opts.select { |o| o[:dice] }
+    expect(shield.map { |o| o[:group] }.uniq).to eq(['shield'])
+    expect(shield.map { |o| o[:group_label] }.uniq).to eq(['Standard Shield (Bryn)'])
+    expect(shield.last[:summary]).to eq('Standard Shield (Bryn) — 4 dice')
+  end
+
+  it "carries a parrying weapon's Speed to the phone" do
+    step = { 'key' => 'defense', 'options' => [
+      { 'value' => 'none', 'label' => 'No defense', 'summary' => 'No defense' },
+      { 'value' => 'dodge|2', 'group' => 'dodge', 'label' => '2', 'summary' => 'Dodge — 2 dice', 'speed' => 0 },
+      { 'value' => 'parry:Rapier|2', 'group' => 'parry:Rapier', 'label' => '2', 'summary' => 'Parry with Rapier — 2 dice', 'speed' => 2 }
+    ] }
+    f = dm_flow
+    f.sync!({ 'choices' => { 'target' => '1' }, 'target_id' => 1, 'step' => step }, claimed: claimed)
+    speed = f.options_for(f.choice_tasks.first).to_h { |o| [o[:value], o[:speed]] }
+    expect(speed).to eq('none' => 0, 'dodge|2' => 0, 'parry:Rapier|2' => 2)
+  end
+
   it 'asks nobody when the one deciding has no phone' do
     f = flow
     f.approve(f.tasks.first['id'])
@@ -180,6 +216,22 @@ RSpec.describe ActionFlow do
       expect { f.submit(t['id'], { 'dice' => [1, 1] }) }.to raise_error(ArgumentError, /finished/)
     end
 
+    it 'throws a weapon’s extra dice with the attack: listed under it, and rolled by the same button' do
+      f = described_class.new(kind: 'attack', actor_id: 1, actor_name: 'Ash', turn_key: 't', blob: nil, dm_started: true,
+                              names: { 1 => 'Ash', 9 => 'Goblin' })
+      extra = roll('enchant', n: 2).merge('side' => 'supporting', 'roll_name' => 'Flaming dice')
+      f.sync!({ 'choices' => { 'target' => '9' }, 'rolls' => [roll('attacker'), roll('defender', n: 2), extra] }, claimed: claimed)
+      listed = f.public_roll_overview([1])
+      expect(listed.map { |r| [r[:what], r[:extra]] }).to eq([['Martial', false], ['Flaming dice', true], ['Dodging', false]])
+      atk = f.roll_tasks.find { |t| t['roll']['roll_id'] == 'attacker' }
+      f.roll_for(atk['id'], rng: Random.new(1))
+      rolls = f.builder_view[:rolls]
+      expect(rolls['attacker']).to include(status: 'submitted', by: 'dm', with: nil)
+      expect(rolls['enchant']).to include(status: 'submitted', by: 'dm', with: 'attacker')
+      expect(rolls['enchant'][:final].size).to eq(2)
+      expect(rolls['defender']).to include(status: 'waiting')
+    end
+
     it 'rolls again when the dice or TN change under a roll' do
       f = dm_flow
       rolling(f)
@@ -187,6 +239,51 @@ RSpec.describe ActionFlow do
       f.submit(t['id'], { 'dice' => [9, 9] })
       f.sync!({ 'choices' => {}, 'rolls' => [roll('attacker'), roll('defender', n: 3)] }, claimed: claimed)
       expect(f.roll_tasks.last).to include('status' => 'waiting', 'value' => nil)
+    end
+
+    # encounter_design.md → Rerolls from Conditions.
+    describe 'a Condition’s reroll' do
+      def concealed(f, scope, label)
+        atk = roll('attacker').merge('condition_reroll' => scope, 'condition_reroll_label' => label)
+        f.sync!({ 'choices' => { 'target' => '1' }, 'rolls' => [atk, roll('defender', n: 2)] }, claimed: claimed)
+        f.roll_tasks.first
+      end
+
+      it 'goes to the phones with the Roll, named' do
+        f = dm_flow
+        t = concealed(f, 'successes', 'Full Concealment')
+        expect(t['roll']).to include('condition_reroll' => 'successes', 'condition_reroll_label' => 'Full Concealment')
+        expect(f.public_roll_overview([1]).first)
+          .to include(condition_reroll: 'successes', condition_reroll_label: 'Full Concealment')
+        # Anything else is no reroll.
+        expect(concealed(dm_flow, 'everything', 'x')['roll']['condition_reroll']).to be_nil
+      end
+
+      it 'is rolled by the server when the DM rolls for the owner' do
+        f = dm_flow
+        t = concealed(f, 'successes', 'Full Concealment')
+        f.roll_for(t['id'], rng: Random.new(3))
+        v = t['value']
+        tn = t['roll']['tn']
+        expect(v['dice'].each_index.select { |i| v['dice'][i] >= tn }).to eq(v['rerolled'].each_index.reject { |i| v['rerolled'][i].nil? })
+      end
+
+      it 'is made on a roll that came in without it, each die once' do
+        f = dm_flow
+        t = concealed(f, 'criticals', 'Blurred')
+        rng = Class.new { def rand(_r) = 4 }.new
+        # The 10 already rerolled (to a 10) stays; the untouched 10 is rerolled.
+        f.submit(t['id'], { 'dice' => [10, 10, 9], 'rerolled' => [10, nil, nil], 'final' => [10, 10, 9] }, by: 'player', rng: rng)
+        expect(t['value']).to include('dice' => [10, 10, 9], 'rerolled' => [10, 4, nil], 'final' => [10, 4, 9], 'crits' => 1)
+      end
+
+      it 'asks for the roll again when the target’s Condition changes under it' do
+        f = dm_flow
+        t = concealed(f, 'criticals', 'Blurred')
+        f.submit(t['id'], { 'dice' => [9, 9, 9] })
+        f.sync!({ 'choices' => {}, 'rolls' => [roll('attacker'), roll('defender', n: 2)] }, claimed: claimed)
+        expect(f.roll_tasks.first).to include('status' => 'waiting', 'value' => nil)
+      end
     end
 
     it 'counts each Confirm, so every phone throws the shared rolls once' do
@@ -198,6 +295,34 @@ RSpec.describe ActionFlow do
       expect(f.shared_version).to eq(1)
       expect(store.recent_shared).to eq([f])
       expect(f.public_roll_overview([5]).first).to include(dice: [1, 3, 7], rerolled: [6, nil, nil], final: [6, 3, 7])
+    end
+
+    it 'clears the table when a turn ends: the dice shared before it are gone, later ones are not' do
+      store = ActionFlows.new
+      before = store.add(dm_flow)
+      rolling(before)
+      before.share!('attacker' => { 'dice' => [1, 3, 7], 'final' => [1, 3, 7] })
+      expect(store.recent_shared).to eq([before])
+      expect(store.clears).to eq(0)
+      store.clear_table!
+      expect(store.clears).to eq(1)
+      expect(store.recent_shared).to be_empty
+      after = store.add(dm_flow)
+      rolling(after)
+      after.share!('attacker' => { 'dice' => [2, 2, 9], 'final' => [2, 2, 9] })
+      expect(store.recent_shared).to eq([after])
+    end
+
+    it 'keeps the committed actions for the History, newest first' do
+      store = ActionFlows.new
+      first, second, open, dropped = Array.new(4) { store.add(dm_flow) }
+      first.done!('Goblin missed Ash with Claws.', round: 'Round 1')
+      second.done!('Goblin hit Ash with Claws for 3 damage.', round: 'Round 2')
+      dropped.cancel!
+      expect(open).to be_active
+      expect(store.history).to eq([second, first])
+      expect(store.history.map(&:round)).to eq(['Round 2', 'Round 1'])
+      expect(store.history(1)).to eq([second])
     end
 
     it 'shares every roll on Confirm, scoring the ones the builder rolled' do
@@ -240,6 +365,18 @@ RSpec.describe ActionFlow do
       expect(rerolled).to eq([6, 6, nil, nil, 6])
       expect(final).to eq([6, 6, 3, 7, 6])
     end
+
+    it 'lets a Condition take its dice first: every Success, or every Ace' do
+      rng = Class.new { def rand(_r) = 1 }.new
+      # Every Success at TN 7; Luck's penalty finds none left.
+      final, rerolled = described_class.apply_rerolls([2, 9, 3, 7, 10], 7, 0, 1, rng, condition: 'successes')
+      expect(rerolled).to eq([nil, 1, nil, 1, 1])
+      expect(final).to eq([2, 1, 3, 1, 1])
+      # Every Ace; Luck's penalty then takes the highest Success left.
+      final, rerolled = described_class.apply_rerolls([10, 9, 8, 2], 7, 0, 1, rng, condition: 'criticals')
+      expect(rerolled).to eq([1, 1, nil, nil])
+      expect(final).to eq([1, 1, 8, 2])
+    end
   end
 
 
@@ -280,7 +417,22 @@ RSpec.describe ActionFlow do
       g.submit(offer['id'], 'gambit|2')
       g.sync!({ 'choices' => { 'target' => '9' }, 'step' => luck }, claimed: claimed)
       t = g.choice_tasks.find { |x| x['step'] == 'luck:7' }
-      expect(g.options_for(t).reject { |o| o[:group] == 'none' }.map { |o| o[:disabled] }.uniq).to eq([true])
+      greyed = g.options_for(t).reject { |o| o[:group] == 'none' }
+      expect(greyed.map { |o| o[:disabled] }.uniq).to eq([true])
+      expect(greyed.map { |o| o[:disabled_reason] }.uniq).to eq(["Your reaction on this action went to Kesser's Gambit."])
+    end
+
+    it 'gives the reaction back when the builder takes the Luck pick back' do
+      f = flow
+      f.sync!({ 'choices' => { 'target' => '9' }, 'step' => luck }, claimed: claimed)
+      f.submit(f.choice_tasks.first['id'], '7|pos|1|attacker')
+      f.sync!({ 'choices' => { 'target' => '9', 'luck:7' => '7|pos|1|attacker' } }, claimed: claimed)
+      # The DM changes the target: every later step is asked again, Luck included.
+      f.sync!({ 'choices' => { 'target' => '8' }, 'step' => luck }, claimed: claimed)
+      expect(f.reaction_used?(7)).to be(false)
+      t = f.choice_tasks.find { |x| x['step'] == 'luck:7' }
+      expect(t['status']).to eq('waiting')
+      expect(f.options_for(t).map { |o| o[:disabled] }.uniq).to eq([false])
     end
   end
 end

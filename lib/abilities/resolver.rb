@@ -36,7 +36,9 @@ module Abilities
           parent = resolve(raw['inherits_from'], axis_index: 0, bindings: bindings, _stack: _stack + [key])
           child = deep_dup(raw)
           child.delete('inherits_from')
-          parent.merge(child)
+          # The parent's resolved name is its own: a child that declares none
+          # is named by its key.
+          parent.merge(child).tap { |merged| merged.delete('name') unless child.key?('name') }
         else
           deep_dup(raw)
         end
@@ -70,6 +72,12 @@ module Abilities
         { kind: :turns, turns: m[1].to_i }
       elsif (m = at.match(/\A(\d+)\s+minutes?\z/))
         { kind: :real_time, minutes: m[1].to_i }
+      elsif (m = at.match(/\A(\d+)d(\d+)\s+(turns?|minutes?)\z/))
+        # Random casting time (spirits arrive on their own schedule): the DM
+        # rolls it; the maximum stands in wherever a fixed length is needed.
+        most = m[1].to_i * m[2].to_i
+        dice = "#{m[1]}d#{m[2]}"
+        m[3].start_with?('turn') ? { kind: :turns, turns: most, dice: dice } : { kind: :real_time, minutes: most, dice: dice }
       else
         raise ArgumentError, "unknown activation_time #{at.inspect}"
       end
@@ -257,6 +265,9 @@ module Abilities
       append_universal!(a)
 
       a['name'] = construct_name(name_part, prefix, suffix, key)
+
+      shared = a.delete('description_prefix').to_s.strip
+      a['description'] = [shared, a['description'].to_s.strip].reject(&:empty?).join(' ') unless shared.empty?
 
       sub = substitution_context(a['effect_hash'], a['name'], aspect_label)
       a['description'] = substitute(a['description'], sub) if a['description']

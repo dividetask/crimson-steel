@@ -31,6 +31,7 @@ import { RollRows } from './rollRows.js';
 //             set_name:[{id,creature_name?,roll_name?}],
 //             set_excluded:[{id,excluded}],
 //             set_reroll:[{id,sign,count}|{id,clear:true}],
+//             set_condition_reroll:[{id,scope,label}|{id,clear:true}],
 //             set_nudge:[{id,sign,count}|{id,clear:true}] }
 export class ActionBuilder {
   static ensureLoaded(root) {
@@ -40,6 +41,11 @@ export class ActionBuilder {
     try { blob = JSON.parse(root.dataset.builder); } catch (e) { return; }
     root._cb = { steps: blob.steps || [], choices: {} };
     ActionBuilder._bind(root);
+    // A reroll the Roll starts with (a blind attacker's).
+    root.querySelectorAll('.roll-group').forEach((g) => {
+      let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return; }
+      if (c.condition_reroll) RollRows.syncRerollRow(g, c);
+    });
     // The server rendered the first step active; nothing to do until a pick.
   }
 
@@ -190,13 +196,10 @@ export class ActionBuilder {
       if (a && a.pos) c.positive_reroll = { count: a.pos, max: false }; else delete c.positive_reroll;
       if (a && a.neg) c.negative_reroll = { count: a.neg, max: false }; else delete c.negative_reroll;
       g.dataset.config = JSON.stringify(c);
-      // Show the composed Luck reroll as a modifier badge row (the same
-      // dynamic mechanism the Save stub uses); Roll Resolution fills its dice
-      // cell on Roll All. "−2 +3" reads penalty then bonus.
-      const parts = [];
-      if (a && a.neg) parts.push('−' + a.neg);
-      if (a && a.pos) parts.push('+' + a.pos);
-      RollRows.setModRow(g, '.row-reroll', 0, parts.join(' '), 'Luck');
+      // Show the composed reroll as a modifier badge row (the same dynamic
+      // mechanism the Save stub uses); Roll Resolution fills its dice cell on
+      // Roll All.
+      RollRows.syncRerollRow(g, c);
     });
   }
 
@@ -226,6 +229,8 @@ export class ActionBuilder {
   // toggles (the Target step's `multi_map` keyed by the chosen Spell), or 0 for
   // a single-target / self / area Spell.
   static _multiMax(root, step) {
+    // A step that picks any number of its options (a burst's neighbours).
+    if (step && step.pick_many) return Infinity;
     if (!step || step.key !== 'target' || !step.multi_by || !step.multi_map) return 0;
     const k = step.multi_by.map((s) => (root._cb.choices[s] ? root._cb.choices[s].key : '')).join('|');
     return step.multi_map[k] || 0;
@@ -239,7 +244,7 @@ export class ActionBuilder {
     const sel = body ? Array.from(body.querySelectorAll('.cb-opt.cb-opt-selected')) : [];
     if (sel.length > max) { optEl.classList.remove('cb-opt-selected'); return; }
     const labels = sel.map((b) => stripTags(b.innerHTML)).join(', ');
-    ActionBuilder._setSummaryText(root, 'target', labels || 'none');
+    ActionBuilder._setSummaryText(root, step.key, labels || (step.pick_many ? 'nobody' : 'none'));
   }
 
   // Finish a multi-target selection: list the chosen creatures as the Target,
@@ -248,6 +253,7 @@ export class ActionBuilder {
   static _multiDone(root, step) {
     const body = ActionBuilder._body(root, step.key);
     const sel = body ? Array.from(body.querySelectorAll('.cb-opt.cb-opt-selected')) : [];
+    if (step.pick_many) return ActionBuilder._nearDone(root, step, sel);
     if (!sel.length) return;
     const hits = sel.map((b) => ({ combatant_id: parseInt(b.dataset.value, 10), label: stripTags(b.innerHTML) }));
     const names = hits.map((h) => h.label).join(', ');
@@ -256,6 +262,23 @@ export class ActionBuilder {
     const sum = ActionBuilder._sumRow(root, step.key);
     if (sum) { const v = sum.querySelector('.step-summary-value'); if (v) v.textContent = names; sum.hidden = false; }
     document.dispatchEvent(new CustomEvent('cast:targets-selected', { detail: { hits } }));
+    ActionBuilder._activateFrom(root, ActionBuilder._index(root, step.key) + 1);
+  }
+
+  // The creatures the Game Master named within 5 feet of a burst's target —
+  // possibly none. The host fetches their Save Rolls (burstTargeted).
+  static _nearDone(root, step, sel) {
+    const cb = root._cb;
+    const names = sel.map((b) => stripTags(b.innerHTML)).join(', ') || 'nobody';
+    const ids = sel.map((b) => parseInt(b.dataset.value, 10));
+    // The ids are the value, so a reload can press the same buttons (flowsPanel.js).
+    cb.choices[step.key] = { value: ids.join(',') || 'none', key: 'multi', label: names };
+    ActionBuilder._setState(root, step.key, 'complete');
+    ActionBuilder._setSummaryText(root, step.key, names);
+    root.dispatchEvent(new CustomEvent('cast:burst-near', { bubbles: true, detail: {
+      target: cb.choices.target ? cb.choices.target.value : null,
+      near: ids,
+    } }));
     ActionBuilder._activateFrom(root, ActionBuilder._index(root, step.key) + 1);
   }
 
@@ -278,15 +301,20 @@ export class ActionBuilder {
     // A Spell option carries whether casting it rolls a check. A no-roll Spell
     // (a buff, or a reservoir-channel like Shield of Faith) skips the Luck steps
     // — its dice are charged/poured, not rolled.
-    if (opt.cast) cb.noRoll = !opt.cast.roll;
+    if (opt.cast) { cb.noRoll = !opt.cast.roll; cb.burst = !!opt.cast.burst; }
     // The resolved Spell name behind the chosen option (equals the value for a
     // known Spell; the underlying Spell for an Item whose option is keyed by the
     // Stack). Used by the area-placement Save fetch so it resolves the Spell.
-    if (opt.spell_name != null) cb.spellName = opt.spell_name;
+    if (opt.spell_name != null) { cb.spellName = opt.spell_name; cb.spellTier = opt.spell_tier; }
     // An area Spell's "Place on the map" option arms the Atlas; the actual
     // footprint (and the creatures it catches) come back via cast:area-placed.
     if (opt.place) {
       document.dispatchEvent(new CustomEvent('cast:arm-area', { detail: opt.place }));
+    }
+    // A burst is aimed at one creature and catches the ones around it: the
+    // host fetches their Save Rolls (burstTargeted).
+    if (key === 'target' && cb.burst) {
+      root.dispatchEvent(new CustomEvent('cast:burst-target', { bubbles: true, detail: { target: opt.value } }));
     }
     ActionBuilder._setState(root, key, 'complete');
     // A row appears only for a choice the DM actively made and that the step
@@ -409,6 +437,17 @@ export class ActionBuilder {
       ActionBuilder._setState(root, sk, 'pending');
       if (i > ti && !cb.steps[i].options) { const b = ActionBuilder._body(root, sk); if (b) b.innerHTML = ''; }
     }
+    // Re-opening the Target (or a step before it) of a cast lets go of the
+    // creatures an area, a burst or a multi-target selection had caught, and
+    // of the footprint waiting on the map.
+    const targetAt = ActionBuilder._index(root, 'target');
+    if (targetAt >= ti && ActionBuilder._index(root, 'spell') >= 0) {
+      if (cb.spread) { cb.spread = false; ActionBuilder._dropSaveRolls(root); }
+      root.dispatchEvent(new CustomEvent('cast:targets-cleared', { bubbles: true }));
+    } else if (cb.steps[ti].pick_many) {
+      // The neighbours named by hand are being named again.
+      ActionBuilder._dropSaveRolls(root);
+    }
     ActionBuilder._recomputeLuck(root);
     ActionBuilder._setState(root, '__dice', 'pending');
     const results = root.querySelector('.rolls-results'); if (results) results.hidden = true;
@@ -467,22 +506,62 @@ export class ActionBuilder {
     const params = new URLSearchParams();
     params.set('caster_id', casterId);
     params.set('spell', cb.spellName || (cb.choices.spell ? cb.choices.spell.value : ''));
+    if (cb.spellTier != null) params.set('tier', cb.spellTier);
     hits.forEach((h) => params.append('affected[]', h.combatant_id));
     fetch('/encounter/cast_area_rolls?' + params.toString(), { headers: { Accept: 'text/html' } })
       .then((r) => r.text())
       .then((html) => {
         const table = root.querySelector('.roll-table');
         if (!table) return;
-        // Drop the placeholder Target Roll and any prior Save Rolls, then add
-        // the fresh per-creature Save Rolls.
-        table.querySelectorAll('tbody.roll-group').forEach((g) => {
-          const id = g.dataset.rollId || '';
-          if (id === 'target' || id.indexOf('save-') === 0) g.remove();
-        });
+        // Set the placeholder Target Roll aside and drop any prior Save
+        // Rolls, then add the fresh per-creature Save Rolls.
+        ActionBuilder._setExcluded(root, 'target', true);
+        ActionBuilder._dropSaveRolls(root);
         table.insertAdjacentHTML('beforeend', html);
         ActionBuilder._previewTns(root);
       })
       .catch(() => {});
+  }
+
+  // A burst's target was picked: the creatures within 5 feet of it on the map
+  // each get a Save Roll beside the target's own defense — a Spread Check, as
+  // every one of them nets against the cast by itself.
+  // `near`: the creatures the Game Master named, when the target has no Token.
+  static burstTargeted(root, casterId, targetId, near) {
+    const cb = root._cb;
+    if (!cb) return;
+    cb.spread = true;
+    const asked = cb.burstAsked = (cb.burstAsked || 0) + 1;
+    const params = new URLSearchParams();
+    params.set('caster_id', casterId);
+    params.set('spell', cb.spellName || (cb.choices.spell ? cb.choices.spell.value : ''));
+    if (cb.spellTier != null) params.set('tier', cb.spellTier);
+    params.set('around', targetId);
+    (near || []).forEach((id) => params.append('near[]', id));
+    fetch('/encounter/cast_area_rolls?' + params.toString(), { headers: { Accept: 'text/html' } })
+      .then((r) => r.text())
+      .then((html) => {
+        const table = root.querySelector('.roll-table');
+        // The target (or the neighbours named) changed while this was on its way.
+        if (asked !== cb.burstAsked) return;
+        if (!table || !cb.choices.target || String(cb.choices.target.value) !== String(targetId)) return;
+        ActionBuilder._dropSaveRolls(root);
+        table.insertAdjacentHTML('beforeend', html);
+        const names = Array.from(table.querySelectorAll('tbody.roll-group'))
+          .filter((g) => (g.dataset.rollId || '').indexOf('save-') === 0)
+          .map((g) => { const n = g.querySelector('.creature-name'); return n ? nameOnly(n) : ''; })
+          .filter(Boolean);
+        // Named by hand, they are on their own row already.
+        if (names.length && !near) ActionBuilder._setSummaryText(root, 'target', stripTags(cb.choices.target.label) + ' — also ' + names.join(', '));
+        ActionBuilder._previewTns(root);
+      })
+      .catch(() => {});
+  }
+
+  static _dropSaveRolls(root) {
+    root.querySelectorAll('.roll-table tbody.roll-group').forEach((g) => {
+      if ((g.dataset.rollId || '').indexOf('save-') === 0) g.remove();
+    });
   }
 
   static _setSummaryText(root, key, text) {
@@ -534,6 +613,15 @@ export class ActionBuilder {
     (patch.set_no_propagate || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.no_propagate = p.types || []; }));
     (patch.set_reroll || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.reroll = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));
     (patch.set_nudge || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.nudge = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));
+    // A Condition's reroll on an attack roll (blind; the target's concealment
+    // or blur): every Success, or every Ace.
+    (patch.set_condition_reroll || []).forEach((p) => {
+      ActionBuilder._mutate(root, p.id, (c) => {
+        if (p.clear) delete c.condition_reroll; else c.condition_reroll = { scope: p.scope, label: p.label };
+      });
+      const g = ActionBuilder._group(root, p.id);
+      if (g) RollRows.syncRerollRow(g, JSON.parse(g.dataset.config));
+    });
     (patch.set_name || []).forEach((p) => ActionBuilder._setName(root, p));
     (patch.set_excluded || []).forEach((p) => ActionBuilder._setExcluded(root, p.id, p.excluded));
     // Re-preview every Roll's TN through Check Resolution so each row reflects
@@ -559,7 +647,7 @@ export class ActionBuilder {
       .filter((g) => !g.classList.contains('roll-group-excluded'));
     const rollFor = (g) => {
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return null; }
-      return { _g: g, side: g.dataset.side, baseTn: c.base_tn,
+      return { _g: g, side: g.dataset.side, baseTn: c.base_tn, extraDice: !!c.extra_dice,
                bonusPenaltyList: c.bonus_penalty_list || [], noPropagate: c.no_propagate || [],
                startingContribution: 0 };
     };
@@ -572,6 +660,9 @@ export class ActionBuilder {
     const preview = CheckResolution.previewParameters({ supporting, opposing, spread });
     const applyOne = (roll, res) => {
       if (!roll || !res) return;
+      // Extra dice (a weapon's +X dice) share the TN but not the Starting
+      // Value, which counts once per Check.
+      if (roll.extraDice) res = { ...res, startingValue: 0 };
       ActionBuilder._renderTn(roll._g, roll.baseTn, res);
       let c; try { c = JSON.parse(roll._g.dataset.config); } catch (e) { return; }
       c.tn = res.tn; c.starting_value = res.startingValue;
@@ -625,6 +716,11 @@ export class ActionBuilder {
 
   // ----- confirm -----
 
+  static _rolledDice(g) {
+    if (!g.dataset.rolledDice) return null;
+    try { return JSON.parse(g.dataset.rolledDice); } catch (e) { return null; }
+  }
+
   static _confirm(root, opts) {
     opts = opts || {};
     const cb = root._cb;
@@ -639,7 +735,11 @@ export class ActionBuilder {
         successes: inputs[0] ? parseInt(inputs[0].value, 10) || 0 : 0,
         crits: inputs[1] ? parseInt(inputs[1].value, 10) || 0 : 0,
         dice_count: cfg.dice_count,
-        speed: cfg.speed
+        speed: cfg.speed,
+        tn: cfg.tn,
+        // The final dice faces, when rolled here or on a phone (a typed-in
+        // result has none). Enchantment damage and Vicious read them.
+        dice: ActionBuilder._rolledDice(g)
       });
     });
     const choices = {};
@@ -650,10 +750,11 @@ export class ActionBuilder {
       supporting: rolls.filter((r) => r.side !== 'opposing').map((r) => r.successes),
       opposing: rolls.filter((r) => r.side === 'opposing').map((r) => r.successes),
     });
-    // A no-roll action (a buff / reservoir pour) rolls nothing, so there is no
-    // Net Degree of Success to report — leave the line empty rather than "0".
+    // A no-roll action (a buff / reservoir pour) rolls nothing, and a Spread
+    // Check nets against each creature by itself: neither has one Net Degree
+    // of Success to report — leave the line empty.
     const netEl = root.querySelector('.cb-net');
-    if (netEl) netEl.textContent = cb.noRoll ? '' : ('Net Degree of Success ' + net + '.');
+    if (netEl) netEl.textContent = (cb.noRoll || cb.spread) ? '' : ('Net Degree of Success ' + net + '.');
     // `auto`: the builder surfaced the result itself (a no-roll action reaching
     // the end) vs the DM clicking the title "Confirm" — the host uses it to
     // tell a details preview apart from the commit.

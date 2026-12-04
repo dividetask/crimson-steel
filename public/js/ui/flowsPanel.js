@@ -42,12 +42,14 @@ function openApproved() {
   });
 }
 
-function waitFor(fn, timeoutMs = 10000) {
+// +failed+: stop waiting as soon as it says so (a pane whose load failed).
+function waitFor(fn, timeoutMs = 15000, failed = null) {
   return new Promise((resolve, reject) => {
     const started = Date.now();
     const tick = () => {
       const v = fn();
       if (v) return resolve(v);
+      if (failed && failed()) return reject(new Error('failed'));
       if (Date.now() - started > timeoutMs) return reject(new Error('timed out'));
       setTimeout(tick, 100);
     };
@@ -82,7 +84,16 @@ async function openBuilder(flowId, quiet) {
   const pane = PANES[kind] || PANES.attack;
   const panel = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]');
   if (!panel) { if (!quiet) alert('Open the acting Combatant’s turn first.'); return false; }
-  const container = panel.querySelector(pane.container);
+  // An active Spell's strike (Spiritual Weapon) runs in that Spell's own
+  // builder, on its Active Spells pane.
+  const strike = kind === 'attack' && res.strike_spell
+    ? Array.from(panel.querySelectorAll('.ta-active-spells')).find((c) => c.dataset.strikeSpell === res.strike_spell)
+    : null;
+  if (kind === 'attack' && res.strike_spell && !strike) {
+    if (!quiet) alert(res.strike_spell + ' is not active any more.');
+    return false;
+  }
+  const container = strike || panel.querySelector(pane.container);
   if (!container) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
   container.dataset.flowId = flowId;
 
@@ -96,18 +107,31 @@ async function openBuilder(flowId, quiet) {
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (!res.choices.length) { note(container, res.actor_name ? 'Requested by ' + res.actor_name + '. Check it, then press Confirm.' : 'Check it, then press Confirm.', false); return; }
   } else {
-    const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + pane.action + '"]');
-    if (!btn) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
+    // A strike: its Spell's menu button, then that pane's Attack.
+    const action = strike ? strike.closest('.ta-pane').dataset.taPane : pane.action;
+    const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + CSS.escape(action) + '"]');
+    const attack = strike && strike.closest('.ta-conc').querySelector('.ta-conc-attack');
+    if (!btn || (strike && !attack)) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
     btn.click();
+    if (attack) attack.click();
   }
 
+  const ready = () => {
+    const b = container.querySelector('.action-builder');
+    return b && b._cb && b._cb.steps && b._cb.steps.length ? b : null;
+  };
+  // builderLoad.js marks a pane whose load failed and gives it a Try again button.
+  const failed = () => !!container._loadFailed;
   let root;
-  try {
-    root = await waitFor(() => {
-      const b = container.querySelector('.action-builder');
-      return b && b._cb && b._cb.steps && b._cb.steps.length ? b : null;
-    });
-  } catch (e) { if (!quiet) alert('The builder did not load.'); return false; }
+  try { root = await waitFor(ready, 15000, failed); } catch (e) {
+    // Once more by itself: a failed load is fetched again, a slow one gets more time.
+    const retry = container.querySelector('.ta-retry');
+    if (retry) retry.click();
+    try { root = await waitFor(ready, 15000, failed); } catch (e2) {
+      if (!quiet) alert('The builder did not load. Press “Try again” where the action is shown; nothing was lost.');
+      return false;
+    }
+  }
   container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   // Replay the choices in builder order. Each press activates the next step,
@@ -117,6 +141,18 @@ async function openBuilder(flowId, quiet) {
   for (const [step, value] of res.choices) {
     const done = root._cb.choices && root._cb.choices[step];
     if (done && String(done.value) === String(value)) continue;
+    // Any number of options (a burst's neighbours): press each, then Done.
+    if ((root._cb.steps.find((s) => s.key === step) || {}).pick_many) {
+      const end = root.querySelector('.cb-multi-done[data-step="' + CSS.escape(step) + '"]');
+      // Not asked this time (the target has a Token now).
+      if (!end) continue;
+      String(value).split(',').forEach((v) => {
+        const t = root.querySelector('.cb-opt[data-step="' + CSS.escape(step) + '"][data-value="' + CSS.escape(v) + '"]');
+        if (t && !t.disabled) t.click();
+      });
+      end.click();
+      continue;
+    }
     const sel = '.cb-opt[data-step="' + CSS.escape(step) + '"][data-value="' + CSS.escape(String(value)) + '"]';
     const b = Array.from(root.querySelectorAll(sel)).find((x) => !x.disabled);
     if (!b) { missed.push(step); continue; }

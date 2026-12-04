@@ -68,34 +68,44 @@ RSpec.describe CharacterCreation, type: :model do
   describe '.blob spell_selection' do
     let(:by_key) { CharacterCreation.classes.each_with_object({}) { |c, h| h[c[:key]] = c } }
 
-    it 'gives Wizards a 5 + level^2 point pool with 1 + tier costs' do
+    it 'gives Wizards Arcane Study: half Intelligence + level^2 + 5 AP, any arcana spell' do
       sel = by_key['wizard'][:spell_selection]
-      expect(sel[:mode]).to eq('points')
-      expect(sel[:budget]).to eq(6) # 5 + 1*1 at level 1
-      tier0 = sel[:spells].find { |s| s[:tier].zero? }
-      expect(tier0[:cost]).to eq(1) # 1 + tier, floored: a Tier 0 spell costs 1
-      tier1 = sel[:spells].find { |s| s[:tier] == 1 }
-      expect(tier1[:cost]).to eq(2) if tier1
+      expect(sel[:mode]).to eq('arcane_study')
+      expect(sel[:budget_by_int][20]).to eq(16) # 20 / 2 + 1 * 1 + 5 at level 1
+      fire = sel[:series].find { |s| s[:series] == 'Fire' }
+      expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      expect(sel[:series].map { |s| s[:series] }).not_to include('Sacred Flame')
     end
 
-    it 'gives Sorcerers 4 * level spells of any kind' do
+    it 'gives Sorcerers level^2 + 5 Spell Points on Arcana spell versions up to Tier 1' do
       sel = by_key['sorcerer'][:spell_selection]
-      expect(sel[:mode]).to eq('count')
-      expect(sel[:budget]).to eq(4)
+      expect(sel[:mode]).to eq('points')
+      expect(sel[:budget_by_int].values.uniq).to eq([6]) # 1 * 1 + 5, whatever the Intelligence
+      fire = sel[:series].find { |s| s[:series] == 'Fire' }
+      expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1.
+      names = sel[:series].map { |s| s[:series] }
+      expect(names).to include('Charm')
+      # Arcane spells only: nothing cast with Invocation, Nature or Perform alone.
+      expect(names).not_to include('Heal', 'Entangle', 'Mockery')
+      expect(names).not_to include('Hold Person')
     end
 
-    it 'gives Bards a per-Tier Performance spell allotment (4 Tier-0, 2 Tier-1 at level 1)' do
+    it 'gives Bards level^2 / 2 + 4 Spell Points on Perform spells' do
       sel = by_key['bard'][:spell_selection]
-      expect(sel[:mode]).to eq('tiered_count')
-      expect(sel[:tier_caps]).to eq(0 => 4, 1 => 2, 2 => 0)
+      expect(sel[:mode]).to eq('points')
+      expect(sel[:budget_by_int].values.uniq).to eq([4])
+      names = sel[:series].map { |s| s[:series] }
+      expect(names).to include('Mockery', 'Charm')
       # Every offered spell must be castable with a perform_ skill.
-      every_perform = sel[:spells].all? do |sp|
-        entry = Abilities.catalog.ability(sp[:key])
-        skills = Array(entry['skills'])
+      every_perform = names.all? do |name|
+        skills = Array(Abilities.catalog.ability(name)['skills'])
         skills = ['arcana'] if skills.empty?
         skills.any? { |s| s.start_with?('perform') }
       end
       expect(every_perform).to be(true)
+      mockery = sel[:series].find { |s| s[:series] == 'Mockery' }
+      expect(mockery[:versions].map { |v| v[:name] }).to eq(['Vicious Mockery', 'Biting Words'])
     end
 
     it 'does not offer archetypes or NPC classes at creation (archetypes are chosen at level 3)' do
@@ -112,10 +122,12 @@ RSpec.describe CharacterCreation, type: :model do
     it 'has the Cleric pick a deity and domains (any but anathema)' do
       sel = by_key['cleric'][:spell_selection]
       expect(sel[:mode]).to eq('domain')
-      expect(sel[:max_domains]).to eq(3)
-      # The global domain catalog carries each domain's spells.
+      expect(sel[:max_domains]).to eq(2)
+      expect(sel[:series_picks]).to eq(8)
+      expect(sel[:class_candidates]).to include('Sacred Flame', 'Spiritual Shield')
+      # The global domain catalog carries each domain's candidate series.
       war = sel[:domains].find { |d| d[:name] == 'War' }
-      expect(war[:spells]).to include('Spiritual Hammer')
+      expect(war[:spells]).to include('Spiritual Weapon')
       # Deities carry favored (ability-granting) and anathema (forbidden) lists.
       karthak = sel[:deities].find { |d| d[:name] == 'Karthak' }
       expect(karthak[:favored]).to include('War')
@@ -147,7 +159,7 @@ RSpec.describe CharacterCreation, type: :model do
       id = CharacterCreation.create!(
         'name' => 'Mira', 'player' => 'Sam', 'race' => 'human', 'class' => 'wizard',
         'attributes' => { 'str' => 8, 'dex' => 14, 'con' => 12, 'int' => 16, 'wis' => 10, 'cha' => 10 },
-        'skills' => %w[arcana history], 'spells' => ['Mage Hand', 'Charm Person']
+        'skills' => %w[arcana history], 'spells' => ['Mage Hand', 'Trivial Charm']
       )
       a = Creatures.lookup(id)
       expect(a.name).to eq('Mira')
@@ -158,30 +170,33 @@ RSpec.describe CharacterCreation, type: :model do
       # Effective Int = base 16 + Human all:+1 racial + Tier-1 inherent +1.
       expect(a.attribute_value(:int)).to eq(18)
       names = a.granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Mage Hand', 'Charm Person')
+      expect(names).to include('arcane_study', 'Mage Hand', 'Trivial Charm')
     end
 
-    it 'persists a Bard’s per-Tier Performance spell picks (tiered_count)' do
+    it 'persists a Bard’s Spell Point picks' do
       id = CharacterCreation.create!(
         'name' => 'Lyric', 'race' => 'human', 'class' => 'bard',
         'attributes' => { 'str' => 8, 'dex' => 14, 'con' => 12, 'int' => 12, 'wis' => 10, 'cha' => 16 },
         'skills' => %w[persuasion deception],
-        'spells' => ['Create Illusion', 'Detect Magic', 'Disguise Self', 'Friends',
-                     'Auditory Hallucination', 'Beguiling Gift']
+        'spells' => ['Vicious Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic']
       )
-      names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Create Illusion', 'Friends', 'Auditory Hallucination', 'Beguiling Gift')
+      bard = Creatures.lookup(id)
+      expect(bard.granted_abilities.map { |g| g[:name] })
+        .to include('Vicious Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic')
+      expect(bard.spell_points.first).to include(mode: 'points', budget: 4, spent: 4, not_allowed: [], over_tier: [])
     end
 
     it 'records a deity / domains for the Cleric domain flow' do
       id = CharacterCreation.create!(
         'name' => 'Brother Vael', 'race' => 'hill_dwarf', 'class' => 'cleric',
         'attributes' => { 'str' => 12, 'dex' => 10, 'con' => 14, 'int' => 10, 'wis' => 15, 'cha' => 13 },
-        'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Fire Glory]
+        'skills' => %w[healing religion], 'deity' => 'Karthak', 'domains' => %w[War Fire],
+        'spells' => ['Spiritual Weapon', 'Heal']
       )
       names = Creatures.lookup(id).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('Heal')             # class-level granted spell
-      expect(names).to include('Spiritual Hammer') # War-domain spell
+      # A new PC is Tier 1: each picked series up to its Tier 1 version.
+      expect(names).to include('Trivial Spiritual Weapon', 'Lesser Spiritual Weapon', 'Heal Petty Wounds')
+      expect(names).not_to include('Standard Spiritual Weapon', 'Trivial Ward')
     end
 
     it 'rejects a character with no name' do

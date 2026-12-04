@@ -10,6 +10,7 @@ Tests use the defaults from `encounter_config.yaml` unless noted:
 - Combat Pool Attribute = `wis`, Combat Pool Step = 4. Budget = `floor(((martial_ranks * 2) + wis) / Turns Per Round[tier])`.
 - Turns Per Round = `[1, 1, 1, 2, 4, 8]`.
 - Free Action Cost = 0, Bonus Action Minimum = 2, Main Action Minimum = 4.
+- Draw Cost = 1.
 - Flatfooted Bonus = `{Circumstance, +1}`, Unaware Bonus = `{Circumstance, +2}`.
 - Set Value Spend Ratio = 1. (Set Value is read from Dice Resolution's Die Size at use time; tests assume Die Size = 10 per the dice_resolution test config.)
 
@@ -144,23 +145,25 @@ Cases:
 
 **Damage routes through apply_damage.** Resolved damage is dispatched to `apply_damage(target_id, damage, "physical")`. Per Severity Calculation, that bucket-sorts the raw damage into the `{minor, moderate, major}` Severity Map and forwards to `Conditions.apply_hit_point_damage`. The endpoint returns `severity_map` so the client can update the tracker.
 
-### Magical weapon Damage Riders
+### Weapon enhancement and enchantment
 
-A weapon carries `damage_riders` (from *Get Weapon Details*) when its Stack has a magical Property with a `damage_rider`. The rider's extra dice are rolled **at the attack's Target Number, only after the hit lands**, in their own **Roll Resolution Stub** that renders before the editable damage screen; on Confirm it collapses to its own row (with a Change button), then the damage screen appears with a **separate, editable Damage box per rider** (and a Self-damage box for a rider that bites the wielder). Rider (bonus) damage scores with `failure_modifier 0` — Successes and Crits count (Crits double, the Dice Resolution default) but a rolled `1` **never subtracts** from the bonus damage; a `1` only feeds a Vicious-style `self_damage` (its `minimum` plus its `amount` per `1`). The preview returns `riders` (metadata so the panel can build the roll stub); the commit carries the rolled, DM-editable amounts back in `rider_results: [{ id, damage, self_damage }]`. Each rider lands as its **own** Severity Calculation, separate from the weapon's base damage.
+The attack carries an `enchant` Roll (the weapon's X extra dice) and the weapon its `bonus_damage` (Competency + X) and `enchantment` (equipment_design.md → *Enhancement and Enchantment*). Examples: base 2, bonus 3, attacker 2 Successes, extra dice faces `[7, 10]` at TN 6 (3 Successes).
 
-**Rider damage is a separate Severity Calculation.** A `slashing` hit also carries an Elemental(Fire) rider (`damage_type: fire`). The rolled `damage: 2` routes through `apply_damage(target, 2, "fire")` — fire's `damage_per_hit: 1` makes it `3`, bucketed Moderate — landing in Conditions separately from the weapon's slashing damage.
+**Untyped: everything is physical.** Net 5; damage `2 + 3 + 5 = 10`; no `enchantment` outcome.
 
-**A rider only fires on a hit.** When the net DoS is ≤ 0 (a miss), the payload returns no `riders` / `rider_outcomes` and rolls nothing extra.
+**Typed: bonus converts, flavored Successes deal typed damage only.** Flaming: physical `2 + (5 − 3) = 4`; fire `3 + 1 + 2 = 6` as its own Severity Calculation.
 
-**Vicious lands Major and bites the wielder.** A Vicious rider (`severity: major`, `self_damage: {severity: minor, …}`) with `rider_results: { damage: 6, self_damage: 3 }` applies `{major: 6}` to the target and `{minor: 3}` to the **attacker** — all of the bonus damage is Major regardless of its Damage Type, and the self-damage is its own box.
+**Merciful:** `2 × (3 + 3) = 12` Shock instead of typed damage.
 
-**Preview rolls nothing.** A `commit: false` preview returns the `riders` metadata but applies no rider damage and no wielder self-damage.
+**Vicious:** demonic damage forced Major; each `1` on the attacker's or extra dice deals 1 minor to the wielder.
 
-### Tier Mismatch weapon damage reduction + Glory
+**Glorious:** the flavored dice's damage is doubled; the builder rolls them only against a higher-Tier target.
+
+**DM overrides** (`enchant_damage`, `shock`, `self_damage`) replace the computed amounts. **A preview applies nothing; a miss deals no enchantment damage.**
+
+### Tier Mismatch weapon damage reduction
 
 **Higher-Tier defender reduces weapon damage.** Attacker Tier 0 hits a Tier 2 defender for a pre-reduction `11` (base 10 + net 1). With the default `Inherent Damage Reduction Per Tier: 5`, the Tier Mismatch Inherent damage reduction `5 × Δ` (Tier 0 = 0.5) removes `floor(5 × 1.5) = 7`; the payload returns `inherent_dr: 7` and `damage: 4`.
-
-**Glory shrinks the gap.** The same attack with a `tier_advantage: 1` (Glory) weapon raises the wielder's effective Tier to 1: `Δ = 2 − 1 = 1`, reduction `5`, `damage: 6`. Against a defender only one Tier higher, Glory closes the gap entirely — `inherent_dr: 0`, full `damage: 11`.
 
 **No reduction at equal or lower Tier.** An attacker who equals or outranks the defender gets `inherent_dr: 0` (the gap is clamped at zero); the damage is unreduced.
 
@@ -170,13 +173,61 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 **Attacker carries its Inherent Bonus.** `Encounter::Attack.attacker_tier_bonuses(attacker_tier: 1, defender_tier: 2, tier_advantage: 0, no_defense: false)` → `[['Inherent', 1]]`. The defender's Defense Roll carries `[['Inherent', 2]]`, which propagates onto the attacker's TN (fighting up is harder by the gap).
 
-**Glory lifts the attacker's Inherent.** The same call with `tier_advantage: 1` → `[['Inherent', 2]]` — the wielder is treated as Tier 2, so its Inherent matches the defender's and the gap closes.
-
 **No-defense injects the un-rolled defender's Inherent, negated.** With `no_defense: true` and no Glory → `[['Inherent', 1], ['Inherent', -2]]` (the Tier-2 defender does not roll, so nothing would propagate; the injected entry recreates the crossing, and Check Resolution derives the `['Ascendancy', -2]` from the imbalance exactly as in the defended case). With Glory the effective Tier rises to the defender's → `[['Inherent', 2], ['Inherent', -2]]` — balanced, so no Ascendancy will be derived.
 
 **Equal Tiers inject a crossing that cancels.** `attacker_tier_bonuses(attacker_tier: 2, defender_tier: 2, tier_advantage: 0, no_defense: true)` → `[['Inherent', 2], ['Inherent', -2]]` — net zero on the TN and no derived Ascendancy, matching the defended case where the equal Inherents cross and cancel the same way.
 
 **Tier 0 contributes nothing.** Tier-0 attacker vs Tier-0 defender yields `[]` from both `attacker_tier_bonuses` and `defender_tier_bonuses` (the Inherent Bonus at Tier 0 is 0).
+
+## Resolve Cast payload
+
+`resolve_cast_payload` consumes what the Cast and Item panes send to `/encounter/resolve_cast` (`../ui/turn_action_stub.md` → *Cast*).
+
+### A cast uses its own Tier's Variant
+
+A Tier 5 caster knows Fire Dart, Fireball, Judgment, Grease, Silent Entry and Fear.
+
+**The builder aims each Spell by its own Variant.** Fire Dart (Tier 0) offers the other Combatants as targets and, for each, `No defense` and `Dodge`. Fireball (Tier 3) offers only *Place on the map*, with a circle of 4 squares whose creatures roll a Save. Judgment (Tier 5, `target: all`) lets any number of creatures be picked, each rolling a Dexterity save. Fear at Tier 0 is aimed at one creature. Grease, whose two aspects share its name, is still placed on the map. Silent Entry, whose Area is anchored on its caster, is cast on the caster without asking.
+
+**The Saves an Area rolls are its own Tier's.** The rolls for the creatures Fireball catches are Dexterity saves — also when the Spell is named by its series and Tier (`Fire`, Tier 3), as an Item names it.
+
+**Resolution uses the same Variant.** Fireball, casting attribute 18, 3 Successes, no Competency: a creature that fails its Save takes `9 + 3 + 3 = 15`; one that saves takes `floor(15 / 2) = 7`. Neither has a defense to subtract. Committed with a placement at (10, 10), it leaves a circle of 4 squares on the Map at that point.
+
+### A burst
+
+Fire Burst (Tier 2, `damage_mod: half`), casting attribute 10, no Competency: undefended it deals `5 + 2 + Successes`.
+
+| Caster's Successes | The creature it is aimed at | Outcome | Damage |
+|---|---|---|---|
+| 4 | does not defend | `hit` | 11 |
+| 4 | Dodges with 1 Success | `hit` | 10 |
+| 4 | Dodges with 6 Successes | `half_damage` | `floor(11 / 2) = 5` |
+| 12 | Dodges with 11 Successes | `hit` | 9 — the net 1 gives 8; half of the undefended 19 is 9 |
+| 0 | does not defend | `half_damage` | `floor(7 / 2) = 3` |
+
+**The others save for half.** With 4 Successes, a creature beside the target that rolls 1 Success on its Dexterity save takes 11 (`failed_save`); one that rolls 4 takes 5 (`saved_halved`).
+
+**Only the Combat Save costs Combat Pool.** The aimed-at creature Dodging with 3 dice spends 3; a creature rolling the Save spends nothing.
+
+**An attack-roll Spell that is no burst is unchanged.** The same cast without `burst`, Dodged with 6 Successes, is `defended` and applies nothing.
+
+**Who is caught.** Tokens: the Ogre at (5, 5), the Goblin at (6, 5), the Wolf at (4, 4), the Archer at (7, 5), the caster at (12, 12). A burst aimed at the Ogre catches the Goblin and the Wolf (on its diagonal) and nobody else. With the Goblin Dead it catches the Wolf alone.
+
+**Named by hand.** With the Ogre's Token off the Map the burst catches nobody by itself, and the cast asks who is within 5 feet: the caster, the Goblin, the Wolf and the Archer are offered. Naming the Archer and the Wolf gives those two a Save and nobody else. Naming the Ogre itself, or the Dead Goblin, adds nothing. With the Ogre's Token on the Map the names are ignored: the Goblin and the Wolf are caught, whoever is named.
+
+**One cast resolves both.** Casting attribute 18, 3 Successes (14 undefended): the Ogre Dodging with 5 Successes takes 7 (`half_damage`), the Goblin failing its Save takes 14, the Wolf saving takes 7. Committed, the burst leaves no Zone on the Map.
+
+## Light and Heavy
+
+The names the builders give a dice choice (`encounter_design.md` → *Light and Heavy*). Every Skill's Dice Cap is 7.
+
+**A weapon's dice** read `Light 4`, `5`, `6`, `Heavy 7`.
+
+**An attack-roll Spell's dice** (Fire Bolt) are named the same way; a Spell that makes no attack roll (Giggles) shows plain counts.
+
+**A Block's dice** read `2`, `3`, `Light 4`, `5`, `6`, `Heavy 7`, against a weapon and against an attack-roll Spell alike. A Dodge shows plain counts.
+
+**No names without a choice.** A dice choice from 4 to 4 names nothing; one from 2 to 6 names 4 `Light` and 6 `Heavy`.
 
 ## Get / Spend / Reset Combat Pool
 
@@ -195,6 +246,32 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 **Start of Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): the *Start of Turn* action sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
 
 **Apply Per-Turn Cleanup leaves combat_pool_spent untouched.** Outgoing Combatant had `combat_pool_spent` = 5. After cleanup, `combat_pool_spent` is still 5 — the pool is not refilled at end of turn; it refills at the start of the Combatant's next turn.
+
+## Draw
+
+**A ranged attack draws its ammunition.** A Combatant with a Longbow (Speed 2) and nothing held ready attacks with 4 dice: the attack spends 2 + 1 + 4 = 7 Combat Pool dice.
+
+**A piece held ready costs the attack nothing.** The same Combatant first takes *Draw* for an Arrow: 1 die is spent and `ready_draw` holds the Arrow. The 4-dice attack then spends 2 + 4 = 6, and `ready_draw` is empty afterwards. A second attack spends 7 again.
+
+**Held ready across turns.** An Arrow drawn on one turn is still held ready after *Advance Turn* and the Combatant's next *Begin Turn*.
+
+**One piece at a time.** With an Arrow held ready, *Draw* for a Bolt holds the Bolt ready; a Longbow attack draws again.
+
+**Ammunition is shared.** A Combatant with a Longbow and a Short bow holds an Arrow ready: either bow's next attack uses it.
+
+**A thrown weapon begins in hand.** After *Start Combat* a Javelin's first throw adds no Draw Cost; the second adds 1 unless a Javelin was drawn in advance.
+
+**Throwing from the hand leaves a held piece.** With an Arrow held ready, a first Javelin throw leaves the Arrow held ready. A Bolt drawn with a Hand crossbow attack does not: nothing is held ready afterwards.
+
+**Draw refuses what is in hand.** *Draw* for a piece already held ready, or for a Javelin not yet thrown, returns an error and spends nothing.
+
+**Draw refuses to overdraft.** A Combatant with no Combat Pool left cannot Draw; `ready_draw` is unchanged.
+
+**A preview uses nothing.** Resolving an attack without committing it leaves `ready_draw` as it was.
+
+**Melee and natural weapons draw nothing.** A Hand axe (One Handed, `thrown` Tag) and a Bite add no Draw Cost.
+
+**Start Combat resets.** After *Start Combat* nothing is held ready and every thrown weapon is in hand.
 
 ## Apply Damage / Severity Calculation
 
@@ -215,7 +292,7 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 **Radiant against non-undead.** Non-undead defender takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic does not fire. Conditions receives `{moderate: 5}`.
 
-**Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Critical Success on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.
+**Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Ace on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.
 
 **Apply Damage triggers a Concentration Save per active entry.** Defender has two Concentration Entries when 5 damage lands. Combat issues two save Rolls — each keyed by its entry's `cast_skill` and carrying a Circumstance Penalty of `spell_tier + 5`. On failure for an entry, *End Concentration* runs for that entry's spell name (Reservoir included).
 
@@ -255,6 +332,8 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 **End-of-turn check skips auto-mode entries.** A Combatant with a Spiritual Weapon entry (`mode = "auto"`, `channeled_this_turn = false`) does not lose the entry on Per-Turn Cleanup; auto-mode entries persist regardless of channel.
 
+**A free attack is a Free action.** A Combatant with all its Main Actions and `weapon_attacks_only = true` strikes with a Spiritual Weapon that has a free attack left this round: the commit spends no Main Action and leaves `weapon_attacks_only = true`. Its next strike that turn has no free attack left: it spends a Main Action and sets `weapon_attacks_only = false`.
+
 **Per-Turn Cleanup resets channeled_this_turn.** After Per-Turn Cleanup runs, every retained Concentration Entry has `channeled_this_turn = false` ready for the Combatant's next turn.
 
 **Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries (and lose any Reservoir they held); successes leave them.
@@ -274,6 +353,28 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 **Apply Damage triggers Concentration Save against Casting entries too.** Defender with one Concentration Entry and one Casting Entry takes 5 damage. Combat issues two save Rolls — each keyed by its entry's `cast_skill`. A failure for the Casting Entry calls *Cancel Long Cast* with `reason: damage`; a failure for the Concentration Entry calls *End Concentration*.
 
 **Remove Combatant cancels their Long Casts.** Removed Combatant has one Casting Entry. The source receives *Cancel Long Cast* with `reason: caller`; the entry is dropped.
+
+**A casting time longer than the turn makes a Long Cast.** `3d10 minutes` → `{ unit: minutes, amount: 30, dice: 3d10 }`; `5 minutes` → `{ unit: minutes, amount: 5 }`; `2 turns` → `{ unit: turns, amount: 2 }`; `1d10 turns` → `{ unit: turns, amount: 10, dice: 1d10 }`. `1 turn`, `main` and `full turn` make none. In the Cast builder the Spells read `Faint Hearsay (3d10 minutes)`, `Detect Overt Magic (2 turns)` and `Fire Dart`.
+
+**A preview rolls nothing.** Previewing *Faint Hearsay* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
+
+**The casting time is rolled as the cast is committed, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds). It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
+
+**While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Faint Hearsay` badge with a `×`.
+
+**A cast on the clock is over when its Round has come.** At Round 269 the caster is casting. At Round 270 it is not, and it may react again; its next *Begin Turn* drops the entry.
+
+**Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Faint Hearsay"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
+
+**A recast takes the place of the cast before it.** With the first cast long over (Round 300) and the dice coming up 1, 2, 3, a second *Faint Hearsay* leaves one Casting Entry, `ends_on_round = 360`. Stopping it leaves the caster casting nothing.
+
+**A cast on the clock goes on through Start Combat and End Combat.** The caster is still casting after each.
+
+**A cast counted in turns holds the turn it is cast in and the turns after it.** In Combat, on the caster's turn, committing *Detect Overt Magic* (`2 turns`): `sustain.time = { unit: turns, amount: 2 }`, and it reads `Casting Detect Overt Magic: turn 1 of 2`. After *Advance Turn* the caster is still casting. On its next turn it reads `turn 2 of 2`; when that turn ends, the cast is over.
+
+**A cast counted in turns holds nobody out of Combat.** Committing *Detect Overt Magic* out of Combat returns the same `sustain.time` and adds no Casting Entry. Begun in Combat, it ends at *End Combat* and is not carried into the next *Start Combat*.
+
+**A Spell cast within its turn holds nobody.** Committing *Fire Dart* returns no `sustain` and adds no Casting Entry.
 
 ## Set-Value Spend
 
@@ -297,9 +398,66 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 ## Creature Predicates
 
-**Can Act delegates to Conditions.** Combat asks Conditions whether the Combatant has any "cannot act" Active Effect (Paralyzed, Stunned, Unconscious) or is Dying / Dead. Result is forwarded.
+**Can Act delegates to Conditions.** Combat asks Conditions whether the Combatant has any "cannot act" Active Effect (Paralyzed, Unconscious) or is Dying / Dead. Result is forwarded.
 
 **Is Dying / Is Dead delegate to Conditions.** Same pattern.
+
+**Can React.** A baseline Combatant can react. One carrying `distracted` cannot (it can still act). One carrying `paralyzed` can neither act nor react.
+
+## Conditions on a turn
+
+**Distracted: one Main Action, no full round attack.** A Combatant carrying `distracted` begins its turn with `main_actions_remaining = 1` and `weapon_attacks_only = false`. Without the Condition: 2 and `true`.
+
+**Stunned: the turn comes up empty.** A Combatant carrying `stunned` is not passed over. It begins its turn with `main_actions_remaining = 0`, `weapon_attacks_only = false`, and *Get Combat Pool* returns 0.
+
+**A one-turn stun costs exactly one turn.** A is acting and lays `stunned` on B for 1 turn. B's next turn begins with 0 Main Actions; when that turn ends the Condition is gone, and the turn after it begins with 2. Had B been the Acting Combatant when the Condition landed, it would carry `turns_left = 2`: the turn it is in the middle of is not counted.
+
+**Burning.** A Combatant that is Burning 3 begins its turn: exactly 3 fire damage lands (`{moderate: 3}` — the fire Type's +1 per hit is not added, because burning is not a hit). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
+
+**Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
+
+**A passed-over turn still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A passes B over and lands on C; B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
+
+**A passed-over turn that frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A runs B's upkeep; when the mending leaves B no longer Dying, B is the Acting Combatant and the upkeep is not run again (it mended once).
+
+**The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
+
+**Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
+
+- A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 fire damage, and its `turn_start` names Fireball with 7. Beginning a second turn there: 14 in all.
+- A Token at (13, 13) is inside the radius's bounding square and outside the circle (its centre is 4.9 squares away): nothing.
+- A Tier 5 Creature inside: `7 - 5 = 2` (Tier Mismatch).
+- A `stunned` Creature inside, passed over by *Advance Turn*: 7.
+- A Creature that has moved its Token out: nothing.
+- In Round 13 a Creature inside still takes 7; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
+- Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.
+- Fireball cast twice by the same caster: two Zone Effects and two Zones.
+- A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.
+
+**Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
+
+**Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
+
+**Break Free.** A held Creature whose check has 1 Success is no longer held; with 0 Successes it stays held. Either way one Main Action is spent and the full round attack ends. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.
+
+**Can Move?** False for a held, a frozen and a pinned Creature, whose *Move* is refused with nothing spent; true for a hampered one, which moves.
+
+**Break free only.** A frozen or pinned Creature is offered only Break Free and has no Reaction; a held one keeps its other actions and its Reactions.
+
+**Clear Counter.** A Creature with 3 Shock, an Acid Counter of 4, `bleeding` at Potency 2, 1 Minor and 2 Major damage. *Clear Counter* `shock`: Shock is 0 and nothing else changes. `pain`: the Acid Counter is 0 and no damage is dealt. `affliction` `bleeding`: no Affliction is active. `major`: the Major damage is gone and the 1 Minor stays. *Clear Counter* with an unknown `kind`, or `affliction` for one that is not active, returns false and changes nothing.
+
+**Rerolls from Conditions.** Attack rolls at TN 7.
+
+- Target under `full_concealment`: dice `[2, 9, 3, 7, 10]` reroll the 9, the 7 and the 10, each once; the 2 and the 3 stay. With a Luck penalty of 1 as well, the same three dice are rerolled and no fourth.
+- Target `blurred`, or under `partial_concealment`: dice `[10, 9, 8, 2]` reroll the 10 alone. With a Luck penalty of 1 as well, the 10 and then the 9 — the highest Success left.
+- A rerolled die that lands on an Ace again stays.
+- Target under `full_concealment` and `blurred`: every Success is rerolled, named for full concealment alone. Under `partial_concealment` and `blurred`: every Ace, named for both.
+- A `blind` attacker rerolls every Success against any target, on the weapon's extra dice too.
+- A target with no such Condition: no reroll, and one set by an earlier target choice is shed.
+- A Spell that rolls an attack at one `blurred` target rerolls its casting Roll's Aces; a Spell with a Save and no attack roll rerolls nothing against a fully concealed target, nor for a blind caster.
+- A player's roll sent in as `[10, 10, 9]` with only the first die rerolled, against a `blurred` target: the second 10 is rerolled where the roll is scored; the first is not rerolled again.
+
+**Casting check modifiers.** A caster carrying `dazzled` (−1 to `attack_checks`) casting a Spell that makes an attack roll has that −1 on its casting Roll; casting a Spell that makes none, it does not.
 
 ## Critical Modifier For
 
@@ -314,6 +472,8 @@ The Ascendancy (Check) half is tested in the JavaScript suite (`test/check_resol
 **Inherent damage reduction scales with the Tier difference.** `inherent_damage_reduction(defender, attacker)` returns `5 × Δ` when the defender out-Tiers the attacker (`(3, 1) → 10`), and 0 when the defender is equal or lower (`(1, 1)`, `(1, 3) → 0`). Tier 0 counts as 0.5 and the result is floored (`(1, 0) → 2`).
 
 **Inherent DR is subtracted in resolve_attack_payload.** A Tier-3 defender struck by a Tier-1 attacker for net 12 takes `12 − (5 × 2) = 2`; the result reports `inherent_dr: 10`. No reduction applies when the attacker is equal or higher Tier.
+
+**Default Spell damage adds Quarter Mod, or Half Mod under `damage_mod: half`.** A casting stat of 14, a Tier 2 Spell and 3 Successes deal `3 + 2 + 3 = 8`; with `damage_mod: half` they deal `7 + 2 + 3 = 12`. Fire Dart (`quarter`) and Fire Bolt (`half`) cast with a stat of 18 and 3 net Successes deal `4 + 0.5 + 3 = 7` and `9 + 1 + 3 = 13` before Competency.
 
 **Inherent DR also applies to spell damage (resolve_cast_payload).** A Tier-3 target hit by a Tier-1 caster's 14-damage spell takes `14 − (5 × 2) = 4`; it is subtracted from each resolved damage Effect (after Save halving) so preview and commit agree. None applies when the caster is equal or higher Tier; `caster.tier_bonus` (Glorious Charge) shrinks the gap.
 

@@ -27,6 +27,9 @@ module Encounter
     # can see how many a Combatant has used.
     MAIN_ACTIONS_PER_TURN = 2
 
+    # A casting time in minutes runs on the clock (Long Cast).
+    MINUTES_PER_DAY = 1440
+
     attr_reader :data_path
 
     def self.load(data_path: DATA_PATH, example_path: EXAMPLE_PATH, **opts)
@@ -41,10 +44,15 @@ module Encounter
     # and round_elapsed_fn likewise default to the live domains.
     def initialize(raw = {}, data_path: DATA_PATH,
                    creature_lookup: nil, conditions_for: nil,
-                   current_timestamp_fn: nil, rounds_per_day: nil, round_elapsed_fn: nil)
+                   current_timestamp_fn: nil, rounds_per_day: nil, round_elapsed_fn: nil,
+                   lingering_areas: nil, rng: nil)
       @data_path           = data_path
       @creature_lookup     = creature_lookup
       @conditions_for      = conditions_for
+      # (creature id, Round) → the lingering Areas it stands in; the Map's by default.
+      @lingering_areas     = lingering_areas
+      # Rolls a random casting time (Long Cast).
+      @rng                 = rng
       @current_timestamp_fn = current_timestamp_fn
       @rounds_per_day      = rounds_per_day
       @round_elapsed_fn    = round_elapsed_fn
@@ -244,11 +252,16 @@ module Encounter
       @combatants.each do |c|
         c[:luck_points]         = 0
         c[:concentration]       = []
-        c[:casting]             = []
+        # A cast on the clock goes on into the fight; one counted in turns does not.
+        c[:casting]             = c[:casting].select { |e| e[:ends_on_round] }
         # Combat starts with an empty Combat Pool for everyone; each
         # Combatant refills at the start of their turn (Start of Turn).
         # Storing spent = full pool size makes derived remaining 0.
         c[:combat_pool_spent]   = combat_pool_size_for(c)
+        # Nothing is held ready and every thrown weapon is back in hand.
+        c[:ready_draw]          = nil
+        c[:thrown]              = []
+        c[:turn_start]          = []
       end
       recompute_schedules!
       persist!
@@ -268,6 +281,8 @@ module Encounter
       # Initiative is per-fight — clear every Combatant's roll so the
       # next combat starts fresh (and Roll Init rolls everyone).
       @combatants.each { |c| c[:initiative_string] = '' }
+      # No turns are left to count: a cast counted in turns is over.
+      @combatants.each { |c| c[:casting].select! { |e| e[:ends_on_round] } }
       persist!
       self
     end
@@ -281,8 +296,12 @@ module Encounter
       fatigue_adjusted_pool(c[:creature_id], CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id]))
     end
 
+    # The pool after the Creature's Conditions (fatigue, stunned, unconscious).
     def fatigue_adjusted_pool(creature_id, size)
-      defined?(::Conditions) ? ::Conditions.adjust_value(creature_id, :combat_pool, size) : size
+      inst = conditions_for(creature_id)
+      inst.respond_to?(:adjusted_value) ? inst.adjusted_value(:combat_pool, size) : size
+    rescue StandardError
+      size
     end
 
     def combat_pool_remaining(combatant_id)
@@ -321,12 +340,107 @@ module Encounter
     # Combatant is unknown or cannot afford the cost.
     def apply_move(combatant_id, cost: nil)
       return { ok: false, error: 'unknown combatant' } unless combatant_for(combatant_id)
+      return { ok: false, error: 'cannot move' } unless can_move?(combatant_id)
       cost = cost.nil? ? Config.move_cost : [cost.to_i, 0].max
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
       spend_main_action(combatant_id) # Move is a Main Action
       end_weapon_attacks_only(combatant_id)
       { ok: true, pool_spent: cost, pool_remaining: remaining }
+    end
+
+    # False while a Condition sets the Creature's movement to nothing (held,
+    # frozen, pinned).
+    def can_move?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).adjusted_value('speed', 1).positive?
+    end
+
+    # ---------- Break Free (encounter_design.md → Break Free) ----------
+
+    # The Condition a Break Free would end now — { name:, leaves:, turns_left: }
+    # — or nil when the Creature carries none it can break free of.
+    def break_free_condition(combatant_id)
+      c = combatant_for(combatant_id) or return nil
+      conditions_for(c[:creature_id]).break_free_conditions.first
+    end
+
+    # True while a Condition leaves the Creature no action but Break Free
+    # (frozen, pinned).
+    def break_free_only?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).flag?('break_free_only')
+    end
+
+    # A Main Action: the Athletics check's Successes against Break Free
+    # Successes. Freed, the Condition goes and what it leaves takes its place
+    # for the turns it had left.
+    def break_free(combatant_id, successes:)
+      c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
+      held = break_free_condition(combatant_id) or return { ok: false, error: 'nothing to break free of' }
+      spend_main_action(combatant_id)
+      end_weapon_attacks_only(combatant_id)
+      freed = successes.to_i >= Config.break_free_successes
+      if freed
+        inst = conditions_for(c[:creature_id])
+        inst.remove_effects_named(held[:name])
+        if held[:leaves]
+          inst.apply_named_effect(held[:leaves], source_id: "break_free:#{held[:name]}", turns: held[:turns_left])
+        end
+      end
+      { ok: true, freed: freed, condition: held[:name], leaves: (held[:leaves] if freed) }
+    end
+
+    # ---------- Draw (encounter_design.md → Draw) ----------
+    #
+    # `piece` is what the weapon draws (Encounter::Draw.piece), nil for a
+    # weapon that draws nothing.
+
+    # An attack with this weapon needs nothing drawn first: its piece is held
+    # ready, or it is a thrown weapon still in the hand it began the Combat in.
+    def drawn?(combatant_id, piece)
+      return true unless piece
+      c = combatant_for(combatant_id) or return true
+      key = piece[:key].to_s
+      c[:ready_draw] == key || (!!piece[:thrown] && !Array(c[:thrown]).include?(key))
+    end
+
+    # Combat Pool dice the draw adds to an attack's Speed.
+    def draw_cost_for(combatant_id, piece)
+      drawn?(combatant_id, piece) ? 0 : Config.draw_cost
+    end
+
+    # The key of the piece a Combatant holds ready, or nil.
+    def ready_draw(combatant_id)
+      c = combatant_for(combatant_id) or return nil
+      c[:ready_draw]
+    end
+
+    # Draw in advance, a Free Action: spend the Draw Cost and hold the piece
+    # ready until it is used. Only one piece is held, so it replaces any other.
+    def draw(combatant_id, piece)
+      c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
+      return { ok: false, error: 'nothing to draw' } unless piece
+      return { ok: false, error: "#{piece[:label]} is already in hand" } if drawn?(combatant_id, piece)
+      remaining = spend_combat_pool(combatant_id, Config.draw_cost)
+      return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
+      c[:ready_draw] = piece[:key].to_s
+      persist!
+      { ok: true, pool_spent: Config.draw_cost, pool_remaining: remaining }
+    end
+
+    # An attack was made with this weapon. The piece it used is gone: the one
+    # held ready, or one drawn for the attack, which put any other piece away.
+    # A thrown weapon thrown from the hand it began in leaves what is held
+    # ready alone. Either way a thrown weapon is no longer in hand.
+    def use_draw(combatant_id, piece)
+      return unless piece
+      c = combatant_for(combatant_id) or return
+      key = piece[:key].to_s
+      from_hand = !!piece[:thrown] && !Array(c[:thrown]).include?(key)
+      c[:ready_draw] = nil if c[:ready_draw] == key || !from_hand
+      c[:thrown] = Array(c[:thrown]) | [key] if piece[:thrown]
+      persist!
     end
 
     # Debit a Combatant's per-turn Luck Points (clamped at zero). One Luck is
@@ -493,6 +607,7 @@ module Encounter
       return nil unless combat_active?
       apply_per_turn_cleanup(@acting_combatant_id) if @acting_combatant_id
       guard = 0
+      upkeep = nil
       loop do
         guard += 1
         break if guard > (@combatants.length + 1) * (@time_ticks_per_round || 1) + 2
@@ -509,10 +624,18 @@ module Encounter
         end
         @acting_combatant_id = nxt[:id]
         break if creature_can_act?(nxt[:id])
+        # A turn that is passed over still happens to the Creature: its
+        # Effects run out, it burns, it regenerates. If that frees it, the
+        # turn is its own after all.
+        next if creature_dead?(nxt[:id])
+        upkeep = turn_start_upkeep(nxt)
+        break if creature_can_act?(nxt[:id])
+        upkeep = nil
+        end_turn_for_conditions(nxt)
       end
       # Begin the incoming Combatant's turn: refill its Combat Pool, grant its
       # Main Actions, run Per-Turn Setup, and clear its expired Effects.
-      begin_turn_for(@acting_combatant_id) if @acting_combatant_id
+      begin_turn_for(@acting_combatant_id, upkeep: upkeep) if @acting_combatant_id
       persist!
       @acting_combatant_id
     end
@@ -643,7 +766,11 @@ module Encounter
     # (no breakage) until a Check Resolution engine is wired in. On a
     # failed save the matching Concentration ends / Long Cast cancels
     # with reason: damage; those notifications are returned for dispatch.
-    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0)
+    #
+    # `hit: false` is damage that is not a hit (Burning): the Damage Type's
+    # per-hit adjustment does not add to it.
+    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0,
+                     hit: true)
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       # `extra_resilience` is a one-shot Damage Resilience for this hit only
@@ -652,7 +779,7 @@ module Encounter
       tags = creature ? Array(creature.tags) : []
 
       result = Severity.compute(raw: raw, type: type, threshold: threshold,
-                                damage_resilience: resilience, target_tags: tags)
+                                damage_resilience: resilience, target_tags: tags, hit: hit)
       inst = conditions_for(c[:creature_id])
       inst.apply_hit_point_damage(result[:severity_map]) unless result[:severity_map].empty?
       result[:side_effects].each do |fx|
@@ -759,9 +886,12 @@ module Encounter
       over = p[:override] || {}
 
       pool_spends = []
-      # A Spiritual Weapon strike (free_attacker_pool) rolls Reservoir dice, not
-      # Combat Pool, so the attacker spends nothing.
-      pool_spends << { id: attacker[:id], amount: pool_cost(attacker) } if attacker[:id] && !p[:free_attacker_pool]
+      # A spell's free attack (Spiritual Weapon) covers its dice; only the
+      # dice the caster adds on top come from the Combat Pool.
+      free_atk = (p[:free_attack] || {})[:dice].to_i
+      if attacker[:id] && !p[:free_attacker_pool]
+        pool_spends << { id: attacker[:id], amount: [pool_cost(attacker) - free_atk, 0].max }
+      end
       allies.each { |a| pool_spends << { id: a[:id], amount: pool_cost(a) } if a[:id] }
       opposing = 0
       if declared
@@ -778,9 +908,14 @@ module Encounter
       shield = p[:shield] || {}
       opposing += shield[:successes].to_i if shield[:id]
       shield_pool = shield[:id] && shield[:dice_source].to_s == 'combat_pool' && shield[:dice].to_i.positive?
-      pool_spends << { id: shield[:id], amount: shield[:dice].to_i } if shield_pool
+      pool_spends << { id: shield[:id], amount: [shield[:dice].to_i - shield[:free_dice].to_i, 0].max } if shield_pool
+      if commit
+        record_free_use!(attacker[:id], p[:active_spell_name], :attack) if free_atk.positive?
+        record_free_use!(shield[:id], shield[:spell_name], :block) if shield[:id] && shield[:free_dice].to_i.positive?
+      end
       pool_spends = apply_pool_override(pool_spends, over[:pool_spends])
       pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) } if commit
+      use_draw(attacker[:id], attacker[:draw]) if commit && attacker[:id]
       if commit && shield[:id] && shield[:dice].to_i.positive? && shield[:dice_source].to_s != 'combat_pool'
         discharge_reservoir(shield[:id], (shield[:spell_name] || 'Shield of Faith').to_s, shield[:dice].to_i)
       end
@@ -802,8 +937,13 @@ module Encounter
         end
       end
 
-      supporting = attacker[:successes].to_i + allies.sum { |a| a[:successes].to_i }
+      # The weapon's +X extra dice (plain or flavored) were rolled with the
+      # attack and count toward its Successes.
+      ench_roll = p[:enchant] || {}
+      ench_succ = ench_roll[:dice].to_i.positive? ? ench_roll[:successes].to_i : 0
+      supporting = attacker[:successes].to_i + ench_succ + allies.sum { |a| a[:successes].to_i }
       net = supporting - opposing
+      enchantment = weapon[:enchantment]
       threshold = weapon[:threshold].to_i
       # Danger Sense's one-shot Damage Resilience adds to the bucketing for this
       # attack only (it is not a lingering Condition).
@@ -835,6 +975,16 @@ module Encounter
 
       if net.positive?
         base = weapon[:base_damage] ? weapon[:base_damage].to_i : p[:damage_bonus].to_i
+        # The skill bonus damage (Competency + the weapon's +X). On a typed
+        # weapon it converts to the enchantment's damage, and flavored
+        # Successes add none of the physical damage.
+        bonus_dmg = weapon[:bonus_damage].to_i
+        if enchantment
+          phys_net = [net - [ench_succ, 0].max, 0].max
+        else
+          base += bonus_dmg
+          phys_net = net
+        end
         # Computed damage / bleed, each replaceable by a DM override. Bleed is
         # the weapon's Bleed plus the damage dealt (encounter_design.md →
         # "actual bleed = Bleed Constant + damage dealt"), so a 0-Bleed weapon
@@ -843,8 +993,10 @@ module Encounter
         # Primal Tenacity's one-shot Damage Reduction is subtracted here, like
         # the Tier-Mismatch Inherent DR, before the Severity split (floored at 0).
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
-        computed = [base + net - inherent_dr - passive_dr - extra_reduce, 0].max
+        computed = [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max
         damage = over.key?(:damage) ? over[:damage].to_i : computed
+        # Healing Word: an ally's reaction after the damage is rolled.
+        damage, hw_out = apply_healing_word(p[:healing_word], p[:target_id], damage, commit)
         bleed  = over.key?(:bleed)  ? over[:bleed].to_i  : weapon[:bleed].to_i + damage
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
@@ -864,18 +1016,13 @@ module Encounter
         else
           sev = preview_severity(p[:target_id], damage, dtype, threshold, extra_resilience: extra_resil)
         end
-        # Magical weapon Damage Riders: the 4 extra dice the DM rolls
-        # client-side at the attack's Target Number once the hit lands. Each
-        # rider lands as its own Severity Calculation, kept separate from the
-        # weapon's base damage; a Vicious rider also bites the wielder. The
-        # per-rider Success / "1" counts arrive in `rider_results`.
-        riders = Array(weapon[:damage_riders]).each_with_index.map { |r, i| r.merge(id: i) }
-        rider_outcomes = apply_attack_riders(p[:target_id], attacker[:id], riders, p[:rider_results], commit)
+        ench_out = enchantment && apply_enchantment_damage(
+          p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
         { ok: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
           poison: poison, poison_name: poison_label,
-          riders: riders, rider_outcomes: rider_outcomes,
+          enchantment: ench_out, healing_word: hw_out,
           pool_spends: pool_spends, committed: commit }
       else
         { ok: true, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
@@ -908,7 +1055,9 @@ module Encounter
     #   spell:   { name, tier, cast_skill, polarity, mana_cost, toxicity,
     #            source } — interpreted by Abilities; Combat just routes it.
     #   targets: [ { id, save: { successes, on_success, success_effects } | nil,
-    #            effects: [ <resolved effect>, ... ] }, ... ]
+    #            effects: [ <resolved effect>, ... ],
+    #            fail_conditions: [ <effect>, ... ],     # land on a failed Save, or none rolled
+    #            success_conditions: [ <effect>, ... ] }, ... ]  # land on a Save that succeeded
     #   sustain: nil | { kind: 'concentration'|'long_cast', mode:,
     #            reservoir_reset:, initial_reservoir:, turns_required: }
     #   override (commit only): { mana:, toxicity:, pool_spends: [{id, amount}] }
@@ -918,7 +1067,8 @@ module Encounter
     #   { kind: 'heal',    severity_map: { minor:, moderate:, major: } }
     #   { kind: 'mana',    amount: }
     #   { kind: 'temp_hp', amount:, ends_on_round: }
-    #   { kind: 'effect',  name:, ends_on_round: }
+    #   { kind: 'effect',  name:, ends_on_round:, duration: }  # a `duration` in
+    #            turns becomes that many of the target's own turns
     #   { kind: 'modifiers', modifiers: [{ target:, type:, add:, descriptors? }],
     #            duration: }  # buff Spells; amounts evaluated against the caster
     #            and applied as timed Active Effects (Magic Weapon, Magic
@@ -952,7 +1102,7 @@ module Encounter
                        0
                      end
 
-      # Default Spell damage (floor(casting stat / 4) + Tier + Successes) for a
+      # Default Spell damage (Quarter or Half Mod of the casting stat + Tier + Successes) for a
       # Save-based damage Spell that declares no explicit damage Effect. Injected
       # per target before Save resolution, so the target's Save still halves /
       # negates it. Attack-roll Spells instead compute damage from the *net*
@@ -962,7 +1112,8 @@ module Encounter
                        threshold: spell[:threshold].to_i,
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
                                                          tier: spell[:tier], successes: caster[:successes],
-                                                         competency: spell[:cast_competency].to_i) }
+                                                         competency: spell[:cast_competency].to_i,
+                                                         damage_mod: spell[:damage_mod]) }
         targets = targets.map do |t|
           Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
         end
@@ -971,8 +1122,19 @@ module Encounter
       # Resolve every target before mutating anything. An attack-roll Spell nets
       # the casting check against the target's Defensive Action (Block / Dodge,
       # per Encounter::Attack); every other Spell nets against the target's Save.
+      # A burst does both: the creature it is aimed at defends and takes at
+      # least half damage; each other creature it catches (a target that
+      # carries a `save`) rolls that Save for half.
+      burst = attack_roll && spell[:burst] ? true : false
       resolved = targets.map do |t|
-        attack_roll ? cast_attack_target(t, spell, caster, casting_stat) : cast_save_target(t, caster)
+        if burst && t[:save]
+          cast_save_target(t.merge(effects: cast_attack_effects(t, spell, caster[:successes], casting_stat)), caster)
+        elsif attack_roll
+          hit = cast_attack_target(t, spell, caster, casting_stat)
+          burst ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
+        else
+          cast_save_target(t, caster)
+        end
       end
 
       # Damage reduction before the Severity split, subtracted from each
@@ -1004,6 +1166,17 @@ module Encounter
         next t if Array(t[:effects]).none? { |e| e[:kind].to_s == 'modifiers' }
         fx = Array(t[:effects]).map do |e|
           e[:kind].to_s == 'modifiers' ? resolve_modifier_effect(e, mod_binds) : e
+        end
+        t.merge(effects: fx)
+      end
+
+      # A Condition a Spell lays lasts the Spell's `duration` when that is in
+      # turns: so many of the target's own turns (Conditions#end_turn).
+      resolved = resolved.map do |t|
+        next t if Array(t[:effects]).none? { |e| e[:kind].to_s == 'effect' && e[:duration] }
+        fx = Array(t[:effects]).map do |e|
+          next e unless e[:kind].to_s == 'effect' && e[:duration] && e[:turns].nil?
+          e.merge(turns: duration_turns(e[:duration], mod_binds))
         end
         t.merge(effects: fx)
       end
@@ -1055,7 +1228,8 @@ module Encounter
         tox = preview_cast_toxicity(caster_inst, toxicity, polarity, cha, tier)
         previews = resolved.map { |t| preview_cast_target(t) }
         apply_bleed_reduction!(previews, spell[:bleed_reduction].to_i, commit: false)
-        sustain  = p[:sustain] ? { kind: deep_symbolize(p[:sustain])[:kind].to_s, spell_name: spell[:name] } : nil
+        sus      = p[:sustain] && deep_symbolize(p[:sustain])
+        sustain  = sus ? { kind: sus[:kind].to_s, spell_name: spell[:name], time: sus[:time] }.compact : nil
         base.merge(mana_spent: mana_spent, toxicity: tox, targets: previews, sustain: sustain)
       end
     end
@@ -1101,47 +1275,49 @@ module Encounter
       {}
     end
 
-    # ---------- Magical weapon Damage Riders ----------
+    # ---------- Weapon enchantments ----------
 
-    # Apply the weapon's Damage Riders for a landed hit. `riders` are the
-    # resolved rider specs from Get Weapon Details; `results` is the client's
-    # per-rider roll — a list of { id:, damage:, self_damage: } (the rolled,
-    # DM-editable amounts: bonus damage to the target and self-damage to the
-    # wielder). Each rider lands as its own Severity Calculation, separate from
-    # the weapon's base damage. Returns one outcome per rider for the result
-    # panel; only mutates Conditions when `commit` is true.
-    def apply_attack_riders(target_id, attacker_id, riders, results, commit)
-      return [] if riders.nil? || riders.empty?
-      by_id = Array(results).each_with_object({}) do |r, h|
-        rr = deep_symbolize(r)
-        h[rr[:id].to_i] = rr
+    # A typed weapon's enchantment damage on a hit (equipment_design.md →
+    # Enhancement and Enchantment), landing as its own Severity Calculation:
+    #   * the converted bonus damage, plus 1 per flavored die that rolled a
+    #     Success (a Critical counts the Damage Type's critical value, 2 by
+    #     default) — doubled for Glorious, forced to a Severity for Vicious;
+    #   * Merciful: 2 Shock per point of that damage instead;
+    #   * Vicious: each 1 rolled on any attack die deals 1 minor to the wielder.
+    # The DM may override `enchant_damage`, `shock` and `self_damage`.
+    def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit)
+      dtype = ench[:damage_type].to_s
+      tn    = roll[:tn].to_i
+      faces = Array(roll[:faces]).map(&:to_i)
+      size  = DiceResolution.config.die_size
+      crit  = Severity.critical_modifier_for(dtype.empty? ? 'physical' : dtype)
+      flavored = if roll[:dice].to_i.zero? then 0
+                 elsif faces.any? && tn.positive?
+                   faces.sum { |v| v == size ? crit : (v >= tn ? 1 : 0) }
+                 else [roll[:successes].to_i, 0].max
+                 end
+      flavored *= [ench[:multiplier].to_i, 1].max
+      amount = bonus_dmg.to_i + flavored
+      out = { label: ench[:label] }
+
+      if ench[:effect].to_s == 'shock'
+        shock = over.key?(:shock) ? over[:shock].to_i : amount * ench[:amount].to_i
+        out[:shock] = shock
+        apply_rider_named_effect(target_id, 'shock', shock) if commit && shock.positive?
+      else
+        amount = over[:enchant_damage].to_i if over.key?(:enchant_damage)
+        out[:damage] = amount
+        out[:damage_type] = dtype
+        out[:severity_map] = rider_target_severity(target_id, amount, ench, commit)
       end
-      riders.each_with_index.map do |rider, i|
-        # The client rolled each rider (4 dice at the attack's TN) and the DM may
-        # have edited the result in the damage screen; the payload carries the
-        # final `damage` (to the target) and `self_damage` (to the wielder).
-        res      = by_id[i] || {}
-        amt      = res[:damage].to_i
-        self_amt = res[:self_damage].to_i
-        outcome  = { id: i, label: rider[:label] }
 
-        if rider[:kind].to_s == 'named_effect'
-          outcome[:effect] = rider[:effect]
-          outcome[:amount] = amt
-          apply_rider_named_effect(target_id, rider[:effect], amt) if commit && amt.positive?
-        else
-          outcome[:damage]       = amt
-          outcome[:damage_type]  = rider[:damage_type]
-          outcome[:severity_map] = rider_target_severity(target_id, amt, rider, commit)
-        end
-
-        if rider[:self_damage]
-          sev = rider[:self_damage][:severity]
-          outcome[:self_damage] = { severity: sev.to_s, amount: self_amt }
-          apply_hp_severity(attacker_id, sev, self_amt) if commit && self_amt.positive?
-        end
-        outcome
+      if (sd = ench[:self_damage_per_one])
+        ones = (Array(attacker[:faces]) + faces).count { |v| v.to_i == 1 }
+        self_amt = over.key?(:self_damage) ? over[:self_damage].to_i : ones * sd[:amount].to_i
+        out[:self_damage] = { severity: sd[:severity].to_s, amount: self_amt }
+        apply_hp_severity(attacker[:id], sd[:severity], self_amt) if commit && self_amt.positive?
       end
+      out
     end
 
     # A Combatant's Creature Tier (0 when unknown). Tier 0 is the floor; the
@@ -1256,6 +1432,55 @@ module Encounter
     # Combat Pool a Roll spends: the action's flat Speed cost plus one per
     # die rolled (Speed + dice). Speed is a flat surcharge, not a per-die
     # multiplier.
+    # Free attacks / blocks a spell has used this round (spells.yaml
+    # free_attacks / free_blocks): counted on the Spiritual Weapon's
+    # concentration entry or the Spiritual Shield's defend-action, and reset
+    # when the round changes.
+    def free_used(combatant_id, spell_name, kind)
+      e = free_use_holder(combatant_id, spell_name, kind)
+      e && e[:free_round] == current_abs_round ? e[:free_used].to_i : 0
+    end
+
+    def record_free_use!(combatant_id, spell_name, kind)
+      e = free_use_holder(combatant_id, spell_name, kind) or return
+      round = current_abs_round
+      e[:free_used] = (e[:free_round] == round ? e[:free_used].to_i : 0) + 1
+      e[:free_round] = round
+    end
+
+    def free_use_holder(combatant_id, spell_name, kind)
+      if kind == :block
+        @granted_actions.find { |g| g[:combatant_id] == combatant_id && g[:defends] && g[:spell_name].to_s == spell_name.to_s }
+      else
+        c = @combatants.find { |x| x[:id] == combatant_id } or return nil
+        Array(c[:concentration]).find { |e| e[:mode].to_s == 'auto' && e[:spell_name].to_s == spell_name.to_s }
+      end
+    end
+
+    # Healing Word cast as a reaction to a hit (payload `healing_word`:
+    # { caster_id, spell_name, dice, successes, per_success, cap, temp_hp,
+    # mana_cost }). Each success prevents `per_success` damage, up to `cap`
+    # (0 = none); a temp-HP version turns what the hit did not use into
+    # temporary hit points. Returns [damage left, outcome or nil]. On commit the
+    # caster pays the dice and Mana.
+    def apply_healing_word(hw, target_id, damage, commit)
+      return [damage, nil] unless hw.is_a?(Hash) && hw[:caster_id] && hw[:successes].to_i.positive?
+      raw = hw[:per_success].to_i * hw[:successes].to_i
+      raw = [raw, hw[:cap].to_i].min if hw[:cap].to_i.positive?
+      prevented = [raw, damage].min
+      temp = hw[:temp_hp] ? raw - prevented : 0
+      if commit
+        caster = hw[:caster_id].to_i
+        spend_combat_pool(caster, hw[:dice].to_i) if hw[:dice].to_i.positive?
+        spend_reaction_mana(caster, hw[:mana_cost].to_i)
+        if temp.positive? && (t = combatant_for(target_id))
+          conditions_for(t[:creature_id]).apply_temporary_hit_points(amount: temp, source_id: "healing_word:#{caster}")
+        end
+      end
+      [damage - prevented, { caster_id: hw[:caster_id].to_i, spell_name: hw[:spell_name].to_s,
+                             prevented: prevented, temp_hp: temp }]
+    end
+
     def pool_cost(part)
       part[:speed].to_i + part[:dice].to_i
     end
@@ -1302,38 +1527,119 @@ module Encounter
     # Combatant is unknown.
     # Begin a Combatant's turn (turn_action_stub.md). Refills the Combat Pool
     # (Combat begins empty; the refill is at the start of each turn, never at
-    # the end), grants the turn's two Main Actions, applies Per-Turn Setup, and
-    # clears the Active Effects that expire this Round. Called automatically as
-    # the turn passes to a Combatant — for the first Combatant at Start Combat,
-    # and for each Combatant the turn advances to (advance_turn). Returns the
-    # cleared Effects so the caller can persist Conditions.
-    def begin_turn_for(combatant_id)
+    # the end), applies Per-Turn Setup, runs the start-of-turn upkeep, and
+    # grants the turn's Main Actions. Called automatically as the turn passes
+    # to a Combatant — for the first Combatant at Start Combat, and for each
+    # Combatant the turn advances to (advance_turn, which hands over the
+    # upkeep it already ran for a Combatant it expected to pass over).
+    # Returns the upkeep so the caller can persist Conditions.
+    def begin_turn_for(combatant_id, upkeep: nil)
       c = combatant_for(combatant_id) or return nil
       c[:combat_pool_spent] = 0
-      c[:main_actions_remaining] = MAIN_ACTIONS_PER_TURN
-      c[:weapon_attacks_only] = true
       apply_per_turn_setup(combatant_id)
+      # A cast holds its caster (While casting): the turn is committed to it.
+      round = current_abs_round
+      c[:casting].reject! { |e| cast_time_up?(e, round) }
+      c[:casting].each { |e| e[:committed_this_turn] = true }
+      upkeep ||= turn_start_upkeep(c)
+      # Granted after the upkeep: an Effect that has just run out limits nothing.
+      c[:main_actions_remaining] = main_actions_for(c[:creature_id])
+      # A Condition that limits the Main Actions leaves no full round attack.
+      c[:weapon_attacks_only] = c[:main_actions_remaining] >= MAIN_ACTIONS_PER_TURN
+      persist!
+      upkeep
+    end
+
+    # What the start of its turn does to a Combatant's Creature, whether or
+    # not it can act (encounter_design.md → Conditions on a turn): Effects
+    # that expire this Round end, Burning burns, Regeneration mends.
+    def turn_start_upkeep(c)
       round = current_abs_round
       cleared = round ? conditions_for(c[:creature_id]).clear_expired_effects(round) : []
-      regeneration = apply_round_regeneration(c[:creature_id], round)
-      persist!
-      { cleared: cleared, regeneration: regeneration }
+      burning = apply_burning(c)
+      lingering = apply_lingering_areas(c, round)
+      { cleared: cleared, burning: burning, lingering: lingering,
+        regeneration: apply_round_regeneration(c[:creature_id], round) }
+    end
+
+    # A Creature that starts its turn inside an Area that lingers takes its
+    # damage, with no roll and no save (encounter_design.md → Lingering
+    # Areas). Tier Mismatch and the Creature's damage reduction apply as to
+    # any Spell damage. Kept on the Combatant as what the start of this turn
+    # did (#turn_start). Returns it, nil when it stands in none.
+    def apply_lingering_areas(c, round)
+      c[:turn_start] = []
+      find = @lingering_areas || ->(id, r) { Lingering.areas_for(id, r) }
+      areas = Array(find.call(c[:creature_id], round))
+      return nil if areas.empty?
+      c[:turn_start] = areas.map do |a|
+        reduce = TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), a[:caster_tier].to_i) +
+                 defender_reduction(c[:id])
+        amount = [a[:amount].to_i - reduce, 0].max
+        type   = a[:damage_type].to_s
+        out    = amount.positive? ? apply_damage(c[:id], amount, type, hit: false) : { severity_map: {} }
+        { spell: a[:spell].to_s, amount: amount, damage_type: type, severity_map: out[:severity_map] }
+      end
+    rescue StandardError
+      nil
+    end
+
+    # What the start of its current turn did to a Combatant by itself: the
+    # damage of the lingering Areas it stood in.
+    def turn_start(combatant_id)
+      c = combatant_for(combatant_id)
+      c ? Array(c[:turn_start]).map(&:dup) : []
+    end
+
+    # Burning N deals N fire damage at the start of each of the Creature's
+    # turns (conditions_effect_names.yaml → burning). Returns N, nil when the
+    # Creature is not burning.
+    def apply_burning(c)
+      inst = conditions_for(c[:creature_id])
+      n = inst.respond_to?(:burning_amount) ? inst.burning_amount.to_i : 0
+      return nil unless n.positive?
+      apply_damage(c[:id], n, 'fire', hit: false)
+      n
+    rescue StandardError
+      nil
+    end
+
+    # The Main Actions a turn grants: two; one while a Condition allows a
+    # single Main Action (distracted); none while one takes the turn away
+    # (stunned).
+    def main_actions_for(creature_id)
+      inst = conditions_for(creature_id)
+      return MAIN_ACTIONS_PER_TURN unless inst.respond_to?(:flag?)
+      return 0 if inst.flag?('no_main_actions')
+      inst.flag?('single_main_action') ? 1 : MAIN_ACTIONS_PER_TURN
+    rescue StandardError
+      MAIN_ACTIONS_PER_TURN
+    end
+
+    # The Creature's turn is over, taken or passed over: its Effects timed in
+    # turns count one off.
+    def end_turn_for_conditions(c)
+      inst = conditions_for(c[:creature_id])
+      inst.respond_to?(:end_turn) ? inst.end_turn : []
+    rescue StandardError
+      []
     end
 
     # If the Combatant's Creature has the Regeneration ability, mend damage
-    # at the start of its turn: Tier Minor plus 1 Moderate (so faster,
-    # higher-Tier creatures with multiple turns per round heal more), plus 1
-    # Major for every whole hour of game time that has elapsed. All are
-    # suppressed while the Creature carries unhealed acid/fire damage. Also
-    # stamps the visible `regenerating` Condition. Returns the summary, or
-    # nil when the Creature does not regenerate.
+    # at the start of its turn: Tier + 1 Minor (Tier 0 counts as 0.5, rounded
+    # down), 1 Moderate on every fifth turn (so faster, higher-Tier creatures
+    # with multiple turns per round heal more), plus 1 Major for every whole
+    # hour of game time that has elapsed. All are suppressed while the
+    # Creature carries unhealed acid/fire damage. Also stamps the visible
+    # `regenerating` Condition. Returns the summary, or nil when the Creature
+    # does not regenerate.
     def apply_round_regeneration(creature_id, round)
       creature = lookup!(creature_id)
       return nil unless creature.respond_to?(:has_ability) && creature.has_ability('regeneration')
       inst = conditions_for(creature_id)
       stamp_regenerating_condition(inst)
       tier = (creature.tier rescue 0).to_i
-      turn = inst.regenerate_turn(tier)
+      turn = inst.regenerate_turn(((tier.zero? ? 0.5 : tier) + 1).floor)
       major = round ? inst.regenerate_hourly_majors(round, rounds_per_day / 24) : { healed_major: 0 }
       { turn: turn, major: major }
     rescue StandardError
@@ -1515,8 +1821,12 @@ module Encounter
       return { ok: false, error: 'not enough Mana' } if mana_cost.positive? && mana_rem && mana_rem < mana_cost
 
       spend_combat_pool(combatant_id, pool_cost)
-      # A Main-action Special ends a full round attack; Bonus / Free / Reaction ones do not.
-      end_weapon_attacks_only(combatant_id) unless activation && %w[bonus free reaction].include?(activation[:alias].to_s)
+      # A Main-action Special (Bardic Inspiration) spends a Main Action and ends
+      # a full round attack; Bonus / Free / Reaction ones do neither.
+      unless activation && %w[bonus free reaction].include?(activation[:alias].to_s)
+        spend_main_action(combatant_id)
+        end_weapon_attacks_only(combatant_id)
+      end
       if mana_cost.positive? && creature.respond_to?(:max_mana) && creature.max_mana
         inst.apply_mana_cost(amount: mana_cost, mana_max: creature.max_mana)
       end
@@ -1632,6 +1942,58 @@ module Encounter
                     toxicity_threshold: tox_threshold(inst, creature))
     end
 
+    # Reactions — the Defensive Actions among them — are closed to a
+    # Combatant that cannot act, and to one whose Condition takes them away
+    # (distracted: the `cannot_react` flag).
+    def creature_can_react?(combatant_id)
+      c = combatant_for(combatant_id) or return true
+      return false unless creature_can_act?(combatant_id)
+      return false if casting?(combatant_id)
+      inst = conditions_for(c[:creature_id])
+      !(inst.respond_to?(:flag?) && inst.flag?('cannot_react'))
+    end
+
+    # The DM lays a Condition on a Combatant by hand (encounter_design.md →
+    # Conditions on a turn). +turns+ counts the Combatant's own turns; nil
+    # leaves the Condition until the DM removes it. +amount+ is Burning's N.
+    def add_condition(combatant_id, name, turns: nil, amount: nil)
+      c = combatant_for(combatant_id) or return false
+      name = name.to_s
+      metadata = name == 'burning' && amount.to_i.positive? ? { 'burning' => amount.to_i } : {}
+      conditions_for(c[:creature_id]).apply_named_effect(
+        name, source_id: "dm:#{name}", turns: own_turns(c[:id], turns), metadata: metadata
+      )
+      true
+    rescue ArgumentError
+      # A name the Effect Names catalog does not hold.
+      false
+    end
+
+    # The DM takes a Condition off a Combatant, whatever laid it.
+    def remove_condition(combatant_id, name)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).remove_effects_named(name.to_s)
+      true
+    end
+
+    # The DM clears a counter from its tracker badge: all of the Shock, the
+    # Acid Counter (Pain), one Affliction, or the Major damage.
+    def clear_counter(combatant_id, kind, name: nil)
+      c = combatant_for(combatant_id) or return false
+      inst = conditions_for(c[:creature_id])
+      case kind.to_s
+      when 'shock' then inst.consume_shock(inst.state.shock)
+      when 'pain'  then inst.clear_acid_counter
+      when 'affliction'
+        entry = inst.state.afflictions[name.to_s] or return false
+        inst.reduce_affliction_potency(name, entry[:potency])
+      when 'major' then inst.apply_heal(major: inst.state.hp_damage[:major] || 0)
+      when 'casting' then return !!cancel_long_cast(combatant_id, name.to_s, reason: 'caller')
+      else return false
+      end
+      true
+    end
+
     def creature_dying?(combatant_id)
       creature = combatant_creature(combatant_id)
       return false unless creature
@@ -1721,16 +2083,44 @@ module Encounter
 
     # ---------- Long Cast ----------
 
-    def begin_long_cast(combatant_id, spell_name:, source:, spell_tier:, cast_skill:, turns_required:)
+    # A cast counted in the caster's own turns (+turns_required+), or one on
+    # the clock that is over in +ends_on_round+. +time+ is its casting time
+    # as it was rolled, kept for the panels.
+    def begin_long_cast(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
+                        turns_required: nil, ends_on_round: nil, time: nil)
       c = find!(combatant_id)
+      # Out of Combat no turn sweeps a finished cast away, and a recast takes
+      # the place of the cast before it.
+      round = current_abs_round
+      c[:casting].reject! { |e| e[:spell_name] == spell_name || cast_time_up?(e, round) }
       c[:casting] << {
         spell_name: spell_name, source: source, spell_tier: Integer(spell_tier),
-        cast_skill: cast_skill, turns_remaining: Integer(turns_required) - 1,
+        cast_skill: cast_skill,
+        turns_remaining: (ends_on_round ? nil : Integer(turns_required) - 1),
+        ends_on_round: ends_on_round, time: time,
         committed_this_turn: true
-      }
+      }.compact
       persist!
       c[:casting].last.dup
     end
+
+    # The Long Casts a Combatant is in the middle of (encounter_design.md →
+    # While casting), each with what is left of it: `left` in `left_unit`s.
+    def casting(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      round = current_abs_round
+      c[:casting].reject { |e| cast_time_up?(e, round) }.map do |e|
+        if e[:ends_on_round]
+          rounds = round ? e[:ends_on_round] - round : nil
+          e.merge(left: rounds, left_unit: 'rounds')
+        else
+          # The turn it is casting in, and the turns after it.
+          e.merge(left: e[:turns_remaining].to_i + 1, left_unit: 'turns')
+        end
+      end
+    end
+
+    def casting?(combatant_id) = casting(combatant_id).any?
 
     def commit_to_long_cast(combatant_id, spell_name)
       c = find!(combatant_id)
@@ -1744,7 +2134,7 @@ module Encounter
       c = find!(combatant_id)
       entry = c[:casting].find { |e| e[:spell_name] == spell_name }
       return nil unless entry
-      c[:casting].delete(entry)
+      c[:casting].reject! { |e| e[:spell_name] == spell_name }
       persist!
       { source: entry[:source], spell_name: spell_name, reason: reason.to_s }
     end
@@ -1778,24 +2168,29 @@ module Encounter
         end
       end
 
-      # End-of-turn cast check.
+      # End-of-turn cast check. A cast on the clock is over when its Round
+      # has come; one counted in turns, at the end of its last turn.
+      round = current_abs_round
       c[:casting].reject! do |e|
-        if !e[:committed_this_turn]
+        if e[:ends_on_round]
+          next false unless cast_time_up?(e, round)
+          notes << { kind: :cast_completed, source: e[:source], spell_name: e[:spell_name] }
+          true
+        elsif !e[:committed_this_turn]
           notes << { kind: :cast_cancelled, source: e[:source], spell_name: e[:spell_name], reason: 'incomplete_commit' }
+          true
+        elsif e[:turns_remaining] <= 0
+          notes << { kind: :cast_completed, source: e[:source], spell_name: e[:spell_name] }
           true
         else
           e[:turns_remaining] -= 1
-          if e[:turns_remaining] <= 0
-            notes << { kind: :cast_completed, source: e[:source], spell_name: e[:spell_name] }
-            true
-          else
-            false
-          end
+          false
         end
       end
 
       c[:concentration].each { |e| e[:channeled_this_turn] = false }
       c[:casting].each { |e| e[:committed_this_turn] = false }
+      end_turn_for_conditions(c)
       notes
     end
 
@@ -1810,9 +2205,10 @@ module Encounter
     def trigger_concentration_saves(combatant, damage_dealt, save_resolver)
       notes = []
       combatant[:concentration].dup.each do |e|
-        # Timed channels (Spiritual Weapon) are not true Concentration — taking
-        # damage never breaks them; they end only when their time runs out.
-        next if e[:expires_on_round]
+        # Timed channels are not true Concentration — taking damage never breaks
+        # them. Spiritual Weapon (auto mode) is the exception: it needs
+        # Concentration as well as running out after its duration.
+        next if e[:expires_on_round] && e[:mode].to_s != 'auto'
         penalty = e[:spell_tier] + damage_dealt
         passed = save_resolver.call(spell_name: e[:spell_name], cast_skill: e[:cast_skill],
                                     penalty: penalty, kind: :concentration)
@@ -1866,6 +2262,11 @@ module Encounter
     def cast_save_target(t, caster)
       outcome, effects = Cast.resolve_save(effects: t[:effects], caster_successes: caster[:successes],
                                            save: t[:save])
+      # The Save's own named outcomes (abilities_design.md → Save Spec): its
+      # `fail` Effects land on a failed Save, or when none was rolled; its
+      # `success` Effects on a Save that succeeded.
+      effects += Array(t[:fail_conditions]) if %w[hit failed_save].include?(outcome)
+      effects += Array(t[:success_conditions]) if outcome.start_with?('saved')
       { id: t[:id], outcome: outcome, effects: effects, defender_pool: nil }
     end
 
@@ -1895,16 +2296,43 @@ module Encounter
                  defender_pool: defender_pool, net_dos: net }
       end
 
+      { id: t[:id], outcome: 'hit', effects: cast_attack_effects(t, spell, net, casting_stat),
+        defender_pool: defender_pool, net_dos: net }
+    end
+
+    # What an attack-roll Spell does to a target with that many Successes
+    # behind it: its own damage Effects when it states them, else the default
+    # Spell damage, ahead of its other Effects.
+    def cast_attack_effects(t, spell, successes, casting_stat)
       base_effects = Array(t[:effects])
-      effects = if base_effects.any? { |e| e[:kind].to_s == 'damage' }
-                  base_effects
-                else
-                  dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: net,
-                                                  competency: spell[:cast_competency].to_i)
-                  [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
-                     threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
-                end
-      { id: t[:id], outcome: 'hit', effects: effects, defender_pool: defender_pool, net_dos: net }
+      return base_effects if base_effects.any? { |e| e[:kind].to_s == 'damage' }
+      dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: successes,
+                                      competency: spell[:cast_competency].to_i,
+                                      damage_mod: spell[:damage_mod])
+      [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
+         threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
+    end
+
+    # The creature a burst is aimed at takes at least half damage whatever its
+    # Combat Save rolls (abilities_design.md → Elemental Ladder): half of what
+    # the Spell deals undefended. A defense that stops the attack outright
+    # leaves that half and nothing else the Spell does on a hit.
+    def at_least_half_damage(result, t, spell, caster, casting_stat)
+      floors = cast_attack_effects(t, spell, caster[:successes].to_i, casting_stat)
+               .select { |e| e[:kind].to_s == 'damage' }.map { |e| Cast.halve_effect(e) }
+      case result[:outcome]
+      when 'hit'
+        left = floors.dup
+        effects = result[:effects].map do |e|
+          next e unless e[:kind].to_s == 'damage' && (floor = left.shift)
+          e.merge(amount: [e[:amount].to_i, floor[:amount].to_i].max)
+        end
+        result.merge(effects: effects)
+      when 'defended', 'missed'
+        result.merge(outcome: 'half_damage', effects: floors)
+      else
+        result
+      end
     end
 
     # Apply one target's resolved Effects, routing each to its owning domain.
@@ -1993,9 +2421,13 @@ module Encounter
         end
         { kind: 'temp_hp', amount: eff[:amount].to_i }
       when 'effect'
-        inst.apply_named_effect(eff[:name].to_s, source_id: cast_source_id(spell),
-                                ends_on_round: eff[:ends_on_round])
-        { kind: 'effect', name: eff[:name].to_s }
+        name = eff[:name].to_s
+        # One source per name, so a Save that lays two (a laughing fit is
+        # stunned and prone) keeps both.
+        inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
+                                      ends_on_round: eff[:ends_on_round],
+                                      turns: own_turns(target_id, eff[:turns]))
+        { kind: 'effect', name: name, turns: eff[:turns] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|
           inst.apply_effect('target_key' => m[:target_key], 'bonus_type' => m[:bonus_type],
@@ -2043,10 +2475,25 @@ module Encounter
     # (e.g. "1 turn", "rank turns"). Minute/hour/open-ended durations return
     # nil — the DM clears them — matching the self-buff (Special) convention.
     def modifier_ends_on_round(duration, binds)
+      turns = duration_turns(duration, binds)
+      turns ? current_abs_round + turns : nil
+    end
+
+    # A `duration` in turns ("1 turn", "rank turns") as a count; nil for any
+    # other duration.
+    def duration_turns(duration, binds)
       return nil if duration.nil?
       m = duration.to_s.strip.match(/\A(.+?)\s+turns?\z/) or return nil
-      turns = (Abilities::Formula.evaluate(m[1], binds).to_i rescue nil)
-      turns ? current_abs_round + turns : nil
+      Abilities::Formula.evaluate(m[1], binds).to_i
+    rescue StandardError
+      nil
+    end
+
+    # +turns+ of the target's own turns, counted from now: a turn it is in the
+    # middle of is not one of them.
+    def own_turns(target_id, turns)
+      return nil if turns.nil?
+      [turns.to_i, 1].max + (target_id == @acting_combatant_id ? 1 : 0)
     end
 
     # Preview a target's resolved Effects without mutating (damage is bucketed
@@ -2061,7 +2508,7 @@ module Encounter
         when 'heal'    then { kind: 'heal', severity_map: eff[:severity_map] || {} }
         when 'mana'    then { kind: 'mana', amount: eff[:amount].to_i }
         when 'temp_hp' then { kind: 'temp_hp', amount: eff[:amount].to_i }
-        when 'effect'  then { kind: 'effect', name: eff[:name].to_s }
+        when 'effect'  then { kind: 'effect', name: eff[:name].to_s, turns: eff[:turns] }.compact
         when 'modifiers' then { kind: 'modifiers', modifiers: eff[:modifiers] }
         end
       end.compact
@@ -2089,7 +2536,7 @@ module Encounter
                             initial_reservoir: initial, expires_on_round: exp)
         # Spiritual Weapon shows a condition on the caster that fades when the
         # weapon's time runs out.
-        if exp && spell[:name].to_s == 'Spiritual Weapon'
+        if exp && spell[:name].to_s.match?(/Spiritual Weapon\z/)
           ci = conditions_for(find!(caster_id)[:creature_id])
           if ci.respond_to?(:apply_named_effect)
             ci.apply_named_effect('spiritual_weapon', source_id: "#{cast_source_id(spell)}:active",
@@ -2098,10 +2545,32 @@ module Encounter
         end
         { kind: 'concentration', spell_name: common[:spell_name], reservoir: initial }
       when 'long_cast'
+        return register_long_cast(caster_id, common, s[:time]) if s[:time]
         turns = (s[:turns_required] || 1).to_i
         begin_long_cast(caster_id, **common, turns_required: turns)
         { kind: 'long_cast', spell_name: common[:spell_name], turns_required: turns }
       end
+    end
+
+    # A Long Cast's casting time is rolled as the cast is committed
+    # (encounter_design.md → Long Cast). Minutes run on the clock; turns are
+    # the caster's own.
+    def register_long_cast(caster_id, common, time)
+      time = Cast.roll_casting_time(time.merge(unit: time[:unit].to_s), rng: @rng || Random)
+      if time[:unit] == 'minutes'
+        round = current_abs_round
+        ends  = round && round + (time[:amount].to_i * rounds_per_day) / MINUTES_PER_DAY
+        begin_long_cast(caster_id, **common, ends_on_round: ends, time: time) if ends
+      elsif combat_active?
+        # Out of Combat there are no turns to hold the caster for.
+        begin_long_cast(caster_id, **common, turns_required: [time[:amount].to_i, 1].max, time: time)
+      end
+      { kind: 'long_cast', spell_name: common[:spell_name], time: time }
+    end
+
+    # Is a cast on the clock past its end? (One counted in turns never is.)
+    def cast_time_up?(entry, round)
+      !!(entry[:ends_on_round] && round && round >= entry[:ends_on_round])
     end
 
     def target_conditions(target_id)
@@ -2206,7 +2675,7 @@ module Encounter
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', combat_pool_spent: 0, time_tick_schedule: [],
         luck_points: 0, concentration: [], casting: [], main_actions_remaining: -1,
-        weapon_attacks_only: false }
+        weapon_attacks_only: false, ready_draw: nil, thrown: [] }
     end
 
     def recompute_schedules!
@@ -2566,11 +3035,15 @@ module Encounter
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
         concentration:       (c['concentration'] || []).map { |e| symbolize(e) },
-        casting:             (c['casting'] || []).map { |e| symbolize(e) },
+        casting:             (c['casting'] || []).map { |e| deep_symbolize(e) },
         # Main Actions left this turn. -1 = the Combatant has not begun a turn
         # yet (pre-combat / not their turn); a turn-start sets it to 2.
         main_actions_remaining: Integer(c['main_actions_remaining'] || -1),
-        weapon_attacks_only: c['weapon_attacks_only'] == true
+        weapon_attacks_only: c['weapon_attacks_only'] == true,
+        # Draw: the piece held ready, and the thrown weapons out of hand.
+        ready_draw:          (c['ready_draw'].to_s.empty? ? nil : c['ready_draw'].to_s),
+        thrown:              Array(c['thrown']).map(&:to_s),
+        turn_start:          Array(c['turn_start']).map { |e| symbolize(e) }
       }
     end
 
@@ -2582,7 +3055,9 @@ module Encounter
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },
         'main_actions_remaining' => c[:main_actions_remaining],
-        'weapon_attacks_only' => !!c[:weapon_attacks_only]
+        'weapon_attacks_only' => !!c[:weapon_attacks_only],
+        'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
+        'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) }
       }
     end
 

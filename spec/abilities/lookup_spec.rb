@@ -8,18 +8,18 @@ RSpec.describe 'Abilities.lookup' do
     expect(heal['name']).to eq('Heal Simple Wounds')
     expect(heal['tier']).to eq(2)
     expect(heal['effect_hash']['minor_damage']).to eq(8)
-    expect(heal['description']).to include('8 minor damage', '4 moderate damage')
+    expect(heal['description']).to eq('Heals up to 8 minor and 4 moderate damage.')
   end
 
   it 'applies a prefix on a Tier-axis Variant' do
     expect(Abilities.lookup('Ward', axis_index: 2)['name']).to eq('Standard Ward')
   end
 
-  it 'scales the Shield spell by Tier — range widens and its block bonus grows' do
-    tier0 = Abilities.lookup('Shield', axis_index: 0)
-    tier1 = Abilities.lookup('Shield', axis_index: 1)
-    tier2 = Abilities.lookup('Shield', axis_index: 2)
-    expect([tier0['name'], tier1['name'], tier2['name']]).to eq(['Lesser Shield', 'Standard Shield', 'Greater Shield'])
+  it 'scales the Spiritual Shield spell by Tier — range widens and its block bonus grows' do
+    tier0 = Abilities.lookup('Spiritual Shield', axis_index: 0)
+    tier1 = Abilities.lookup('Spiritual Shield', axis_index: 1)
+    tier2 = Abilities.lookup('Spiritual Shield', axis_index: 2)
+    expect([tier0['name'], tier1['name'], tier2['name']]).to eq(['Trivial Spiritual Shield', 'Lesser Spiritual Shield', 'Standard Spiritual Shield'])
     expect([tier0['range'], tier1['range'], tier2['range']]).to eq(%w[Self Close Medium])
     expect([tier0['shield_bonus'], tier1['shield_bonus'], tier2['shield_bonus']]).to eq([0, 1, 2])
     # The shield is a caster-controlled block fueled by the caster's Combat Pool
@@ -30,7 +30,7 @@ RSpec.describe 'Abilities.lookup' do
   end
 
   it 'uses the per-Variant name list and substitutes {aspect} on an Aspect-axis Spell' do
-    dart = Abilities.lookup('Elemental Dart', axis_index: 1)
+    dart = Abilities.lookup('Elemental Dart', axis_index: 0)
     expect(dart['name']).to eq('Acid Dart')
     expect(dart['damage_type']).to eq('acid')
     expect(dart['description']).to start_with('A ranged dart of acid.')
@@ -49,6 +49,22 @@ RSpec.describe 'Abilities.lookup' do
 
   it 'returns nil for an unknown name' do
     expect(Abilities.lookup('No Such Ability')).to be_nil
+  end
+
+  it 'leads every Variant description with the shared description_prefix' do
+    prefix = Abilities.catalog.ability('Hearsay')['description_prefix']
+    (0..2).each do |i|
+      own = Abilities.catalog.ability('Hearsay')['variant_overrides'][i]['description']
+      v = Abilities.lookup('Hearsay', axis_index: i)
+      expect(v['description']).to eq("#{prefix} #{own}")
+      expect(v).not_to have_key('description_prefix')
+    end
+  end
+
+  it 'names an inheriting Ability by its own key, not its parent\'s' do
+    words = Abilities.lookup('Unsettling Words')
+    expect(words['name']).to eq('Unsettling Words')
+    expect(words['activation_time']).to eq(Abilities.lookup('Bardic Inspiration')['activation_time'])
   end
 
   describe 'Variant Overrides' do
@@ -102,6 +118,17 @@ RSpec.describe 'Abilities.resolve_activation' do
   it 'parses an explicit "<N> turns" string' do
     r = build_ability_resolver('T' => { 'type' => 'spell', 'activation_time' => '3 turns' })
     expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 3)
+  end
+
+  it 'gives a random time its dice, and the most it can be as its length' do
+    r = build_ability_resolver('M' => { 'type' => 'spell', 'activation_time' => '3d10 minutes' },
+                               'T' => { 'type' => 'spell', 'activation_time' => '1d10 turns' })
+    expect(r.resolve_activation(r.resolve('M'))).to eq(kind: :real_time, minutes: 30, dice: '3d10')
+    expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 10, dice: '1d10')
+  end
+
+  it 'loads a shipped Spell with a random time (Hearsay)' do
+    expect(Abilities.resolve_activation('Hearsay')).to include(kind: :real_time, minutes: 30, dice: '3d10')
   end
 end
 

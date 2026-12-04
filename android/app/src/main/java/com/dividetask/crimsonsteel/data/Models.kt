@@ -24,13 +24,20 @@ data class CharacterRef(val id: Int, val name: String)
 data class AppRelease(val version: String, val commit: String?)
 
 data class Hello(val campaign: String, val device: String, val character: CharacterRef?, val diceColor: Int? = null,
-                 val app: AppRelease? = null) {
+                 val app: AppRelease? = null,
+                 /** The server's own hotspot, by name, when this phone reached it over that hotspot. */
+                 val hotspot: String? = null,
+                 /** With [hotspot]: what rejoins it (net/HotspotHold). */
+                 val hotspotPassword: String? = null, val hotspotBssid: String? = null) {
     companion object {
         fun from(j: JSONObject) = Hello(
             campaign = j.optString("campaign"),
             device = j.optString("device"),
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
+            hotspot = j.optStringOrNull("hotspot"),
+            hotspotPassword = j.optStringOrNull("hotspot_password"),
+            hotspotBssid = j.optStringOrNull("hotspot_bssid"),
             app = j.optJSONObject("app")?.let { a ->
                 a.optStringOrNull("version")?.let { AppRelease(it, a.optStringOrNull("commit")) }
             },
@@ -310,7 +317,19 @@ data class PromptOption(
     val group: String, val groupLabel: String, val dice: Int?, val disabled: Boolean,
     /** Luck: "help" (a reroll for them) or "hinder" (against them); null otherwise. */
     val tone: String? = null,
+    /** Combat Pool dice spent on top of [dice]: a parrying weapon's Speed. */
+    val speed: Int = 0,
+    /** Why it cannot be picked, when the server says ("Your reaction on this action went to …"). */
+    val reason: String? = null,
 )
+
+/** GET /api/prompts, asked from any tab: the steps waiting on this player and what the DM committed lately. */
+data class PromptsNews(val prompts: List<Prompt>, val news: List<NewsItem>, val tableClears: Int? = null) {
+    companion object {
+        fun from(j: JSONObject) = PromptsNews(Prompt.list(j.optJSONArray("prompts")), NewsItem.list(j.optJSONArray("news")),
+            j.optIntOrNull("table_clears"))
+    }
+}
 
 /** The dice a roll prompt asks for, already worked out by the server (TN after both sides' bonuses). */
 data class PromptRoll(
@@ -318,6 +337,8 @@ data class PromptRoll(
     val positiveReroll: Int, val negativeReroll: Int,
     /** The DM's fudge (never shown): the dice are landed in that band before Luck. */
     val fudge: String? = null,
+    /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
+    val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
 )
 
 /** One Roll of an action, for the overview on a roll prompt: who rolls what, how many dice, at what TN. */
@@ -334,6 +355,10 @@ data class RollLine(
     val failureModifier: Int = -1,
     /** A weapon's Damage Rider (e.g. Vicious), rolled after the attack lands. */
     val rider: Boolean = false,
+    /** A weapon's extra dice ("Flaming dice", "+1 dice"): thrown with the attack, by the same Roll button. */
+    val extra: Boolean = false,
+    /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
+    val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
 ) {
     val rolled: Boolean get() = final != null
 }
@@ -350,7 +375,8 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     final = it.optJSONArray("final").ints(), successes = it.optIntOrNull("successes"),
     color = com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")),
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
-    rider = it.optBoolean("rider"))
+    rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
+    conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"))
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
@@ -360,16 +386,32 @@ data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
 }
 
 /**
+ * A committed action in the History (GET /api/history): what it did, and its
+ * Rolls as this player was shown them. [round]: "Round 2", or null outside combat.
+ */
+data class HistoryEntry(val flowId: String, val text: String, val actionLine: String, val round: String?,
+                        val yours: Boolean, val rolls: List<RollLine>) {
+    companion object {
+        fun list(a: JSONArray?) = a.mapObjects {
+            HistoryEntry(it.optString("flow_id"), it.optString("text"), it.optString("action_line"), it.optStringOrNull("round"),
+                it.optBoolean("yours"), it.optJSONArray("rolls").mapObjects { r -> rollLine(r) })
+        }
+    }
+}
+
+/**
  * An action whose Rolls the DM just shared (Confirm): every phone in combat
  * throws them once. [version] goes up each time the DM shares again.
  */
 data class SharedAction(val flowId: String, val version: Int, val actionLine: String, val rolls: List<RollLine>,
-                        val headline: String? = null)
+                        val headline: String? = null,
+                        /** The DM committed it: nothing more will happen in it (its card may be closed). */
+                        val done: Boolean = false)
 
 /**
  * A step of an attack waiting on this player (docs/project/action_flow.md):
  * choose a defense, shield an ally, use Luck, or roll. [status] is "waiting"
- * (answer it) or "submitted" (sent; waiting for the DM to approve).
+ * (answer it) or "submitted" (sent; the DM's Confirm shares it).
  */
 data class Prompt(
     val flowId: String, val taskId: String, val kind: String, val step: String,
@@ -395,11 +437,12 @@ data class Prompt(
                 options = p.optJSONArray("options").mapObjects {
                     PromptOption(it.optString("value"), it.optString("label"), it.optString("summary"),
                         it.optString("group"), it.optString("group_label"), it.optIntOrNull("dice"), it.optBoolean("disabled"),
-                        it.optStringOrNull("tone"))
+                        it.optStringOrNull("tone"), it.optInt("speed"), it.optStringOrNull("disabled_reason"))
                 },
                 roll = p.optJSONObject("roll")?.let {
                     PromptRoll(it.optString("name"), it.optInt("dice_count"), it.optInt("tn"), it.optInt("starting_value"),
-                        it.optInt("positive_reroll"), it.optInt("negative_reroll"), it.optStringOrNull("fudge"))
+                        it.optInt("positive_reroll"), it.optInt("negative_reroll"), it.optStringOrNull("fudge"),
+                        it.optStringOrNull("condition_reroll"), it.optStringOrNull("condition_reroll_label"))
                 },
                 allRolls = p.optJSONArray("all_rolls").mapObjects { rollLine(it) },
                 headline = p.optStringOrNull("headline"),
@@ -515,6 +558,8 @@ data class Initiative(
     val news: List<NewsItem> = emptyList(),
     /** How many creatures act before the player's next turn; null when the server cannot say. */
     val creaturesBefore: Int? = null,
+    /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
+    val tableClears: Int? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -571,10 +616,11 @@ data class Initiative(
                 prompts = Prompt.list(j.optJSONArray("prompts")),
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
+                tableClears = j.optIntOrNull("table_clears"),
                 news = NewsItem.list(j.optJSONArray("news")),
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),
-                        a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"))
+                        a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"), a.optBoolean("done"))
                 },
                 shared = j.optJSONArray("shared").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), a.optInt("version"), a.optString("action_line"),

@@ -58,13 +58,13 @@ RSpec.describe 'Conditions::Store zone effects' do
   it 'round-trips Zone Effects through to_h and reload' do
     s = store
     s.create_zone_effect(source_id: 'cast:web:3', atlas_zone_id: 4,
-                         triggers: { on_enter: [{ 'attribute' => 'dex', 'fail' => 'restrained' }] },
+                         triggers: { on_enter: [{ 'attribute' => 'dex', 'fail' => 'held' }] },
                          ends_on_round: 12)
     reloaded = store(JSON.parse(JSON.generate(s.to_h)))
     rec = reloaded.zone_effect(source_id: 'cast:web:3')
     expect(rec[:atlas_zone_id]).to eq(4)
     expect(rec[:ends_on_round]).to eq(12)
-    expect(rec[:triggers][:on_enter]).to eq([{ 'attribute' => 'dex', 'fail' => 'restrained' }])
+    expect(rec[:triggers][:on_enter]).to eq([{ 'attribute' => 'dex', 'fail' => 'held' }])
   end
 
   it 'omits zone_effects from the serialized form when there are none' do
