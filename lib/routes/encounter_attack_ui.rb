@@ -9,11 +9,14 @@ helpers do
   end
 
   # Every active concentration Spell the Combatant is channelling — an auto
-  # strike (Spiritual Weapon) or any Spell holding a live Reservoir (Shield of
-  # Faith). Each gets its own Active Spells button and a Conditions-column
-  # badge; all can be ended, and the auto strikes additionally Attack.
+  # strike (Spiritual Weapon), any Spell holding a live Reservoir (Shield of
+  # Faith), or a cone its caster aims again (Surface Thoughts). Each gets its
+  # own Active Spells button and a Conditions-column badge; all can be ended,
+  # and the auto strikes additionally Attack.
   def active_concentration_spells(combatant)
-    Array(combatant[:concentration]).select { |e| e[:mode] == 'auto' || e[:reservoir].to_i.positive? }
+    Array(combatant[:concentration]).select do |e|
+      e[:mode] == 'auto' || e[:reservoir].to_i.positive? || aimed_spell?(e[:spell_name].to_s, e[:spell_tier])
+    end
   end
 
   # Every active persistent Spell a Combatant is sustaining, normalized to one

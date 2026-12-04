@@ -44,6 +44,7 @@ One entry per Channeled spell (or long-cast in-progress spell) a Combatant curre
 | `reservoir` | integer | Current Reservoir amount. Always 0 for `fire` and `maintain` modes. For `reservoir` mode, reset to 0 at the start of the holder's turn (Reservoir Reset = per_turn). For `auto` mode, set at cast and never reset (Reservoir Reset = persistent). |
 | `reservoir_reset` | enum | `per_turn` or `persistent`. Mirrors the Reservoir Block's `reset` field. |
 | `channeled_this_turn` | boolean | True once the Combatant has spent a Main Action channeling this entry on their current turn. Reset to false at the start of each of the Combatant's turns. End-of-turn check ends any entry where this is still false (auto-mode is exempt). |
+| `saves` | list of `{ id, outcome, margin }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, and the margin, the casting check's Successes less the Save's (above zero: failed by that much). Absent on any other Spell. |
 
 ### Casting Entry
 
@@ -465,6 +466,7 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 
 | The Variant has | The cast is aimed at |
 |---|---|
+| a Save and a cone anchored on its caster | the creatures its cone catches — *An aimed cone*, below |
 | `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token |
 | an attack roll and an Area anchored on its target | one creature — *A burst*, below |
 | any other Area | a point on the Map; the creatures its footprint catches roll the Save |
@@ -482,6 +484,16 @@ An Area Spell whose `duration` is `instant` is over when it resolves and leaves 
 - **Every other creature within 5 feet** — a Token whose square touches the aimed-at creature's Token, diagonals included — rolls the Variant's Save against the caster's Successes: full damage when it fails, half when it saves. The Save costs no Combat Pool. The Dead are passed over. When the aimed-at creature has no Token on the active Map there is nothing to read them from: the Game Master names the creatures within 5 feet of it, any of the other living Combatants or none.
 
 In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a `defense` is the creature the burst is aimed at, and a target sent with a `save` is one of the others. `GET /encounter/cast_area_rolls` with `around` (the aimed-at creature) returns the others' Save Rolls; the creatures named by hand are sent as `near[]` and are read only when that creature has no Token.
+
+**An aimed cone.** A Variant with a Save and a cone anchored on its caster (Surface Thoughts) is aimed by its caster: at the cast, and again on each of its turns after.
+
+- **Who it catches.** The cone opens from the caster's Token toward the point it is aimed at (`../atlas/atlas_design.md` → *An aimed cone*). Every creature whose Token it catches rolls the Variant's Save against the casting check; the caster never does. The Save costs no Combat Pool. When the caster has no Token on the active Map there is nothing to read them from: the Game Master names the creatures the cone catches, any of the other living Combatants.
+- **One Save per cast.** What each creature rolled is kept on the Spell's Concentration Entry (`saves`). A creature that has rolled its Save against this cast rolls no other, however often the cone passes over it: it is left out of the Saves a later aim asks for, and a Save sent for it is dropped.
+- **Aiming again.** While its caster holds the Spell, casting it again aims it, and that is the Spell's channel for the turn (*Channel*, `fire` mode). It is a Main Action and a new casting check, paid in Combat Pool dice as the first was. It costs no Mana, adds no Magic Toxicity and begins no second Concentration. The creatures the new cone catches that have not rolled yet roll their Save against the new check.
+- **Not aimed.** A turn that ends with the cone not aimed ends the Spell, as any Concentration not channeled that turn (*Concentration enforcement*).
+- **No Zone.** A cone aimed anew each turn leaves no Zone on the Map.
+
+In `resolve_cast_payload` the Spell carries `aimed: true`. A cast of an aimed Spell its caster already holds comes with `channeling: true`: it reports `channeled: true`, no Mana spent, and the Saves rolled before as `rolled_before`.
 
 **Light and Heavy.** The two ends of a dice choice carry their glossary names (`encounter_glossary.md` → *Light Attack*, *Heavy Attack*, *Light Block* / *Heavy Block*). The builders label the count that makes a Light Attack or a Light Block `Light N` and the Dice Cap `Heavy N` on a weapon's dice, an attack-roll Spell's dice, a Block's dice and the dice of an ally's shield Spell. A Light Attack is the fewest dice the attack allows and never fewer than the Main Action Minimum; a Light Block is the Main Action Minimum, though a Block may still be rolled with fewer dice, down to the Reaction Action Minimum. When the fewest dice are also the most, neither name is shown. A Dodge, a Parry and a Spell that makes no attack roll carry no names.
 
@@ -704,7 +716,7 @@ The builders carry it as the Roll's `condition_reroll` — `scope` (`successes` 
 
 Three enforcement points.
 
-**End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*.
+**End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*. An aimed cone is channeled by aiming it (*An aimed cone*).
 
 **End-of-turn cast check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Casting Entries counted in turns and not yet ready, if `committed_this_turn` is false, cancel the Long Cast — remove the entry and notify the source domain via *Cancel Long Cast* with `reason: incomplete_commit`. Otherwise decrement `turns_remaining` by 1; at 0 the cast is ready, and the source domain is told so (`cast_ready`). A ready entry and an entry on the clock are left alone: a ready cast waits for its caster (*Long Cast → Ready*).
 
@@ -801,6 +813,7 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - Concentration: per-Combatant Concentration entries, Reservoir tracking, per-turn channeling enforcement, damage-triggered saves, end-of-spell notification to the source domain.
 - Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
 - Roll Tables of a Spell: one draw per Success as the cast is committed, each table's `roll` chain followed, the draws kept on the caster until cleared.
+- An aimed cone: the Saves rolled against a cast kept on its Concentration Entry, one Save per creature per cast, the cast repeated as the turn's channel for no Mana.
 - Severity Calculation including Runtime Bucketing, pre-bucketing Damage Type Mechanics, and routing the result to Conditions.
 - Damage Type catalog (`encounter_config.yaml`).
 - Damage Type side-effect routing (`APPLY_ACID_DAMAGE`, Shock apply, etc.).

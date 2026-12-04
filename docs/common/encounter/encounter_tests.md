@@ -217,6 +217,32 @@ Fire Burst (Tier 2, `damage_mod: half`), casting attribute 10, no Competency: un
 
 **One cast resolves both.** Casting attribute 18, 3 Successes (14 undefended): the Ogre Dodging with 5 Successes takes 7 (`half_damage`), the Goblin failing its Save takes 14, the Wolf saving takes 7. Committed, the burst leaves no Zone on the Map.
 
+### An aimed cone
+
+The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares anchored on its caster) and *Fire Dart*. The Goblin, the Orc and the Wolf are the other Combatants. The Default Fumble Threshold is 2.
+
+**Aimed by hand with no Token.** With no Token for the caster, the Target step offers the Goblin, the Orc and the Wolf, any number of them.
+
+**Aimed on the Map with one.** With the caster's Token on the active Map, the Target step offers one option, `place`, carrying `{ shape: cone, size: 6, angle: 90, save: true, origin: <the caster's Combat ID> }`.
+
+**Each creature rolls the Save, and it is kept.** Cast with 3 Successes at the Goblin (0 Successes on its Save), the Orc (2) and the Wolf (5): the outcomes are `failed_save`, `failed_save`, `saved_negated`, the cast begins Concentration, and the entry's `saves` are the Goblin with margin 3, the Orc with margin 1 and the Wolf with margin −2. They read `Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 2)`. A Combat State reloaded from its file has the same.
+
+**A preview keeps nothing.** The same cast previewed begins no Concentration.
+
+**No Zone.** Committed with the caster's Token on the Map, the cast returns no `zone` and the Map has no Zone.
+
+**Aimed again.** The first cast caught the Goblin (0) and the Wolf (5); the caster's turn ends and the next begins.
+
+- The Cast list offers the Spell as `Trivial Surface Thoughts (aim again)`.
+- Asked for the Save Rolls of the Goblin, the Orc, the Wolf and the caster, the cast returns the Orc's alone; aimed by hand, the Orc is the only creature offered.
+- Cast again with 2 Successes at the Goblin (9) and the Orc (1): it returns `channeled`, 0 Mana spent, one target — the Orc, `failed_save` — and `rolled_before` naming the Goblin (`failed_save`) and the Wolf (`saved_negated`). The caster's Mana spent is what it was after the first cast. The caster holds one Concentration Entry, `channeled_this_turn` true, whose `saves` are the Goblin (3), the Wolf (−2) and the Orc (1).
+
+**Not aimed, it ends.** A turn that ends with the cone not aimed ends the Concentration; one in which it was aimed does not.
+
+**Its pane.** On the caster's turn the Spell's Active Spells pane shows the Saves, **Aim** and **End**, and no Retarget, Attack or Refill.
+
+**Any other Spell is unchanged.** *Fire Dart* cast at the Goblin returns neither `channeled` nor `rolled_before`.
+
 ## Light and Heavy
 
 The names the builders give a dice choice (`encounter_design.md` → *Light and Heavy*). Every Skill's Dice Cap is 7.

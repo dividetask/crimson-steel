@@ -18,7 +18,10 @@ export class TurnCast {
   static ensureLoaded(container) {
     if (!container) return;
     // Set up already: only a load that failed is fetched again (builderLoad.js).
-    if (container.dataset.tcLoaded) { if (container._loadFailed) TurnCast._load(container); return; }
+    if (container.dataset.tcLoaded) {
+      if (container._loadFailed) TurnCast._load(container); else TurnCast._pickSpell(container);
+      return;
+    }
     container.dataset.tcLoaded = '1';
     container._casterId = parseInt(container.getAttribute('data-caster-id'), 10);
 
@@ -47,9 +50,20 @@ export class TurnCast {
           container._builder = builder;
           const panel = container.closest && container.closest('.turn-action');
           mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Cast');
+          TurnCast._pickSpell(container);
         } else { container.innerHTML = '<p class="ta-warn">This Combatant knows no castable spells.</p>'; }
       })
       .catch((err) => loadFailed(container, container, 'the cast', err));
+  }
+
+  // Opened on one Spell (Aim, from its Active Spells pane): pick it.
+  static _pickSpell(container) {
+    const want = container.dataset.pickSpell;
+    if (!want || !container._builder) return;
+    delete container.dataset.pickSpell;
+    const opt = Array.from(container._builder.querySelectorAll('.cb-opt[data-step="spell"]'))
+      .find((b) => b.dataset.value === want && !b.disabled);
+    if (opt) opt.click();
   }
 
   // A burst's target (the builder asks for the Save Rolls of the creatures
@@ -253,6 +267,11 @@ export class TurnCast {
     const time = res.sustain && res.sustain.time;
     if (time) notes.push({ label: 'Casting time', value: `${time.dice || num(time.amount)} ${esc(time.unit)}${time.dice ? ', rolled on commit' : ''}` });
     else if (res.sustain) notes.push({ label: 'Sustain', value: res.sustain.kind });
+    // An aimed Spell cast again: who rolled their one Save for this cast already.
+    if (res.rolled_before) {
+      notes.push({ label: 'Rolled before', value: res.rolled_before
+        .map((s) => `${s.name || nameOf(s.id)} ${String(s.outcome).indexOf('saved') === 0 ? 'saved' : 'failed'}`).join(', ') });
+    }
     // Roll Tables the caster rolls, once per Success (Hearsay's spirits).
     const rt = res.roll_tables;
     if (rt) {

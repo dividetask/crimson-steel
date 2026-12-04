@@ -36,7 +36,8 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:
   - **Hearsay**'s spirits are drawn by the app, one per Success, and shown to the DM alone: telling the players, the yes-or-no answers and what a Critical adds are the DM's. A table a row sends to that is not written yet (the Agenda tables, above) reads *(no table yet)*.
   - **Lull**'s Save names no Condition: holding the creature to "no aggressive actions" is the DM's.
-  - **Surface Thoughts** is cast on its caster and held as Concentration. The creatures in the cone, their Saves (one each per cast) and aiming the cone again each turn are the DM's.
+  - **Surface Thoughts**' cone is aimed by the app, at the cast and again each turn, and each creature rolls one Save per cast ([encounter_design.md](../common/encounter/encounter_design.md) → *An aimed cone*). Still the DM's: what the caster reads or hears; the Tier 2 and 3 Main Action spent searching a mind; and which Saves count as a critical success — the rules name a Save's success, failure and fumble, so the pane shows by how much each Save was made or failed and leaves the call to the DM. The cone is `Cone Angle` degrees wide (`atlas_config.yaml`), a quarter circle until the author says otherwise.
+  - **Other Spells channeled with new dice each turn** (the Elemental Dart's further darts) are not offered again on later turns: only an aimed cone is. Their Concentration ends at the end of the caster's next turn.
   - **Glamour** lays `believes_illusion` on a creature that fails, until the DM removes it: minutes and hours are not counted down.
   - **Glamour and Grasp are Reactions** in the catalog; nothing offers a Spell in answer to its trigger, so they are cast from the Cast builder. Grasp's retry and its bonus to climb checks are the DM's.
 

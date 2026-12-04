@@ -732,6 +732,18 @@ document.addEventListener('mouseover', function (e) {
     }
   });
 
+  // Aim (Active Spells): the Spell is cast again, so open the Cast pane on it.
+  document.addEventListener('click', function (e) {
+    var aim = e.target.closest && e.target.closest('.ta-conc-aim');
+    if (!aim) return;
+    var panel = aim.closest('.turn-action');
+    var cast = panel && panel.querySelector('.ta-cast');
+    var castBtn = panel && panel.querySelector('.ta-menu-btn[data-ta-action="cast"]');
+    if (!cast || !castBtn) return;
+    cast.dataset.pickSpell = aim.getAttribute('data-aim-spell');
+    castBtn.click();
+  });
+
   // A Break Free the DM approved from a player's request opens its roll.
   if (window.location.hash === '#break-free') {
     var breakFreeBtn = document.querySelector('.turn-action .ta-menu-btn[data-ta-action="break_free"]');

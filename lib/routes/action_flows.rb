@@ -186,6 +186,8 @@ helpers do
       time = result.dig(:sustain, :time)
       return "#{flow.actor_name} begins casting #{spell}#{": #{Encounter::Cast.casting_time_text(time)}" if time}."
     end
+    # A cone held as Concentration, aimed again (encounter_design.md → An aimed cone).
+    return "#{flow.actor_name} aims #{spell} again." if result[:channeled]
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
     "#{flow.actor_name} #{verb} #{spell}#{target}."
@@ -268,7 +270,10 @@ helpers do
         return [nil, 'choose a target'] unless t
         t[:value].to_s
       else
-        (target_opts.first || {})[:value].to_s
+        # Several creatures the Game Master names in the builder (a cone aimed
+        # with no Map): nothing is declared for them.
+        many = step.call('target')[:multi_map].to_h[spell_key].to_i > 1
+        many ? nil : (target_opts.first || {})[:value].to_s
       end
     where = case opt[:target]
             when 'creature' then " at #{flow_names[target.to_i]}"
@@ -280,7 +285,7 @@ helpers do
     n_text = opt[:dice].empty? ? '' : " \u2014 #{n} dice"
     flow = ActionFlow.new(kind: opt[:kind], category: opt[:category], actor_id: combatant[:id], actor_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
-                          declare: [['spell', spell[:value]], ['dice', dice_opt[:value]], ['target', target]],
+                          declare: [['spell', spell[:value]], ['dice', dice_opt[:value]], (['target', target] if target)].compact,
                           summary: "#{opt[:name]}#{n_text}#{where}", pool_cost: n, names: flow_names)
     [action_flows.add(flow), nil]
   end

@@ -23,6 +23,9 @@ module Atlas
     # ---- Tokens ----
     def default_token_size = (data['Default Token Size'] || 1)
 
+    # ---- Zones ----
+    def cone_angle = (data['Cone Angle'] || 90)
+
     # ---- Grid ----
     def default_grid_type = (data['Default Grid Type'] || 'square').to_s
 

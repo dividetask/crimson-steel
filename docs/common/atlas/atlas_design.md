@@ -259,6 +259,16 @@ When *Move Token* moves a Token whose Creature ID is referenced by one or more Z
 
 When a Token referenced as a Zone Anchor is removed (via *Remove Token*), Atlas does **not** automatically remove the Zone — the Zone retains its last known position, and the consuming domain decides whether to remove it via *Remove Zone*.
 
+### An aimed cone
+
+A cone its caster aims is a footprint, not a stored Zone: the caster points it anew each turn (`../encounter/encounter_design.md` → *An aimed cone*). It is given by the caster's Token, the point it is aimed at, and its `size`.
+
+- It opens from the **center of the caster's Token** toward the point aimed at, `Cone Angle` ({{Cone Angle}}) degrees wide: half to either side of that line.
+- It reaches `size` Map Units past the caster's own square — `size` plus half the Token's Size, measured from the Token's center.
+- It catches every other Token whose **center** lies inside it, its edges included. The caster's own Token is never caught.
+
+The point aimed at is kept as it is; it is not moved onto the Grid.
+
 ### Display data resolution
 
 For a Token's display data, Atlas exposes only the stored fields. UI surfaces look up the referenced Creature through `creature_lookup` to obtain the Creature's name, Tier, and (if the Token's `image` is null) any token-style image associated with the Creature.

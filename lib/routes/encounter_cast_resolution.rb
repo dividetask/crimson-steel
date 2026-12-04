@@ -204,6 +204,18 @@ helpers do
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
     end
+    # A cone its caster aims (encounter_design.md → An aimed cone): each
+    # creature rolls one Save per cast, and the Spell cast again while it is
+    # held is that turn's channel, its Mana paid when it was first cast.
+    # Whether the cast is a channel is the server's to say, never the page's.
+    payload.delete('channeling')
+    if variant && aimed_cone?(variant, area_hash)
+      spell['aimed'] = true
+      if encounter_state.concentrating_on?(payload.dig('caster', 'id').to_i, spell['name'])
+        payload['channeling'] = true
+        spell['mana_cost'] = 0
+      end
+    end
     # Roll Tables its caster rolls (Hearsay's spirits: abilities_design.md → `roll_table`).
     tables = Array(variant && variant['roll_table']).map(&:to_s)
     spell['roll_tables'] = tables unless tables.empty?
@@ -284,6 +296,8 @@ helpers do
     return nil unless area.is_a?(Hash)
     # An instant Spell (a burst) is over when it resolves: nothing stays on the Map.
     return nil if spell['duration'].to_s.strip == 'instant'
+    # A cone is aimed anew each turn: it leaves no Zone.
+    return nil if spell['aimed']
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}

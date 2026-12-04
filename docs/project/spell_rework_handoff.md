@@ -40,7 +40,7 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 9. **Orb** items (store, thrown attack) and **Oil** one-minute application.
 10. **Search** is a Bonus Action; skims writing, remote traps and looting at higher tiers (uses `perception`).
 11. **Creatures** needed by approved spells: Large Recluse Spider, Advanced and Dire templates (Web), Ghoul and Remnant (Harvest).
-12. **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate, Omen** load and cast; what is left to the DM (Spells cast as Reactions, Surface Thoughts' cone) is in [open_items.md](open_items.md).
+12. **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate, Omen** load and cast. Surface Thoughts' cone is aimed by the app, one Save per creature per cast. What is left to the DM (Spells cast as Reactions, a critical Save against Surface Thoughts) is in [open_items.md](open_items.md).
 
 ## 4. Open decisions (the author has not answered; do not implement around them)
 

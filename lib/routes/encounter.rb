@@ -118,7 +118,10 @@ get '/encounter' do
           # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
           can_strike: (e[:mode].to_s == 'auto' && e[:reservoir].to_i.positive?),
           can_refill: (e[:mode].to_s == 'reservoir'),
-          can_retarget: !!(variant && (variant.dig('channel', 'retarget') || spell_defends_spec(variant))),
+          # A cone its caster aims is aimed again by casting it (encounter_design.md → An aimed cone).
+          can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, e[:spell_tier])),
+          saves_text: (aimed ? cast_saves_text(cid, e[:spell_name].to_s) : nil),
+          can_retarget: !aimed && !!(variant && (variant.dig('channel', 'retarget') || spell_defends_spec(variant))),
           current_target: aim && tracker_name(aim), free_note: e[:free_note].to_s }
       end
     else
@@ -1431,6 +1434,12 @@ get '/encounter/cast_area_rolls' do
   # other creatures within 5 feet of it on the Map — or, when it has no Token
   # there, the ones the Game Master named (`near`).
   affected = params[:around] ? burst_neighbours(params[:around].to_i, params[:near]) : Array(params[:affected])
+  # An aimed cone (encounter_design.md → An aimed cone) leaves its caster
+  # behind it, and asks no second Save of a creature that rolled one for this cast.
+  if aimed_cone?(v, area)
+    rolled   = encounter_state.cast_saves(params[:caster_id].to_i, params[:spell].to_s).map { |s| s[:id].to_i }
+    affected = affected.map(&:to_i) - rolled - [params[:caster_id].to_i]
+  end
   rolls = affected.filter_map do |cid|
     c   = encounter_state.combatant(cid.to_i) or next
     acc = Creatures.lookup(c[:creature_id]) rescue nil
@@ -1456,6 +1465,13 @@ post '/encounter/resolve_cast' do
   # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block
   # omits the (always-zero) Mana row on both preview and commit.
   result = result.merge(consumable: true) if payload['item']
+  if result[:rolled_before]
+    named = result[:rolled_before].map do |s|
+      c = encounter_state.combatant(s[:id])
+      s.merge(name: c ? tracker_name(c) : "##{s[:id]}")
+    end
+    result = result.merge(rolled_before: named)
+  end
   # A committed cast mutated Conditions (HP / mana / toxicity / temp HP /
   # active effects) — persist so it survives a restart. A preview mutates
   # nothing. An area Spell also drops a Zone on the active Map.

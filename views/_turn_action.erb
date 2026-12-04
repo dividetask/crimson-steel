@@ -239,7 +239,15 @@
           <div class="ta-conc" data-spell-name="<%= sw[:spell_name] %>">
             <% verb = sw[:can_strike] ? 'striking' : 'protecting' %>
             <p class="ta-pane-lead">Concentrating on <strong><%= sw[:spell_name] %></strong><% if sw[:current_target] %> — <%= verb %> <strong><%= sw[:current_target] %></strong><% end %>.</p>
+            <% unless sw[:saves_text].to_s.empty? %>
+              <p class="ta-conc-saves"><%= Rack::Utils.escape_html(sw[:saves_text]) %></p>
+            <% end %>
             <div class="cb-line ta-conc-options">
+              <% if sw[:can_aim] %>
+                <%# An aimed cone (turn_action_stub.md → Active Spells → Aim):
+                    cast again, for no Mana, at the creatures the new cone catches. %>
+                <button type="button" class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="<%= Rack::Utils.escape_html(sw[:spell_name]) %>">Aim</button>
+              <% end %>
               <% if sw[:can_strike] %>
                 <button type="button" class="cr-mod-btn cb-opt ta-conc-attack">Attack</button>
               <% end %>

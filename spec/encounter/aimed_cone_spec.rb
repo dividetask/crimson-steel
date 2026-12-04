@@ -1,0 +1,198 @@
+require 'spec_helper'
+require 'rack/test'
+require 'json'
+require 'cgi'
+require 'tmpdir'
+require_relative '../../app'
+
+# encounter_design.md → An aimed cone: cases in encounter_tests.md → An aimed cone.
+RSpec.describe 'An aimed cone', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('aimed-cone') }
+  after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
+
+  THOUGHTS = 'Trivial Surface Thoughts'.freeze
+
+  def creature(id)
+    id = id.to_s
+    obj = Object.new
+    obj.define_singleton_method(:id) { id }
+    obj.define_singleton_method(:tier) { 1 }
+    obj.define_singleton_method(:total_level) { 4 }
+    obj.define_singleton_method(:attribute_value) { |_a| 14 }
+    obj.define_singleton_method(:ranks_for) { |_k| 3 }
+    obj.define_singleton_method(:trained_skills) { [] }
+    obj.define_singleton_method(:max_mana) { 50 }
+    obj.define_singleton_method(:max_hit_points) { 30 }
+    obj.define_singleton_method(:tags) { [] }
+    obj.define_singleton_method(:name) { "Creature #{id}" }
+    obj.define_singleton_method(:granted_abilities) do
+      id == 'c1' ? [THOUGHTS, 'Fire Dart'].map { |n| { name: n, source: 'class:wizard' } } : []
+    end
+    obj
+  end
+
+  before do
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
+    allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil)
+    allow(Creatures).to receive(:lookup) { |cid| creature(cid) }
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c.json'))
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'e.json'),
+                                               creature_lookup: ->(id) { creature(id) })
+    @caster, @goblin, @orc, @wolf = %w[c1 c2 c3 c4].map { |id| Encounter.state.add_combatant(id) }
+    header 'Host', 'localhost'
+  end
+
+  let(:es) { Encounter.state }
+
+  # Cast (or aim again) at +saves+: { combatant => the Successes of its Save }.
+  def cast(saves, commit: true, successes: 3)
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: commit, spell_name: THOUGHTS, spell: { name: THOUGHTS },
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: successes },
+      targets: saves.map { |c, n| { id: c[:id], save: { successes: n } } }
+    ), 'CONTENT_TYPE' => 'application/json'
+    expect(last_response.status).to eq(200), last_response.body
+    JSON.parse(last_response.body)
+  end
+
+  def mana_spent = Conditions.store.instance_for('c1').state.mana_spent
+
+  def builder
+    get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
+    JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
+  end
+
+  def step(blob, key) = blob['steps'].find { |st| st['key'] == key }
+
+  def save_rolls(*combatants)
+    get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: THOUGHTS, affected: combatants.map { |c| c[:id] }
+    last_response.body.scan(/data-roll-id="save-(\d+)"/).flatten.map(&:to_i)
+  end
+
+  describe 'the cast' do
+    it 'is aimed at the creatures the Game Master names, when its caster has no Token' do
+      blob = builder
+      opts = step(blob, 'target')['options_map'][THOUGHTS]
+      expect(opts.map { |o| o['value'] }).to eq([@goblin[:id], @orc[:id], @wolf[:id]])
+      expect(step(blob, 'target')['multi_map'][THOUGHTS]).to be > 1
+    end
+
+    it 'is aimed on the Map from its caster\'s Token' do
+      map = Atlas.state.add_map(name: 'Hall', width: 20, height: 20)
+      Atlas.state.set_active_map(map)
+      Atlas.state.place_token(map_id: map, creature_id: 'c1', x: 5, y: 5)
+      opts = step(builder, 'target')['options_map'][THOUGHTS]
+      expect(opts).to match([a_hash_including('value' => 'place',
+                                              'place' => { 'shape' => 'cone', 'size' => 6, 'angle' => 90, 'save' => true,
+                                                           'origin' => @caster[:id] })])
+    end
+
+    it 'has each creature it catches roll the Save, and keeps what each rolled' do
+      out = cast({ @goblin => 0, @orc => 2, @wolf => 5 })
+      expect(out['targets'].map { |t| t['outcome'] }).to eq(%w[failed_save failed_save saved_negated])
+      expect(out['sustain']).to include('kind' => 'concentration', 'spell_name' => THOUGHTS)
+      expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
+        [{ id: @goblin[:id], outcome: 'failed_save', margin: 3 },
+         { id: @orc[:id], outcome: 'failed_save', margin: 1 },
+         { id: @wolf[:id], outcome: 'saved_negated', margin: -2 }]
+      )
+    end
+
+    it 'keeps nothing in a preview' do
+      cast({ @goblin => 0 }, commit: false)
+      expect(es.concentrating_on?(@caster[:id], THOUGHTS)).to be false
+    end
+
+    it 'leaves no Zone on the Map' do
+      map = Atlas.state.add_map(name: 'Hall', width: 20, height: 20)
+      Atlas.state.set_active_map(map)
+      Atlas.state.place_token(map_id: map, creature_id: 'c1', x: 5, y: 5)
+      out = cast({ @goblin => 0 })
+      expect(out).not_to include('zone')
+      expect(Atlas.state.list_zones(map_id: map)).to eq([])
+    end
+  end
+
+  describe 'aimed again' do
+    before do
+      cast({ @goblin => 0, @wolf => 5 })
+      @paid = mana_spent
+      es.apply_per_turn_cleanup(@caster[:id])
+    end
+
+    it 'is offered in the Cast list for no Mana' do
+      spell = step(builder, 'spell')['options'].find { |o| o['value'] == THOUGHTS }
+      expect(spell['label']).to eq("#{THOUGHTS} (aim again)")
+    end
+
+    it 'asks a Save of the creatures that have not rolled one for this cast' do
+      expect(save_rolls(@goblin, @orc, @wolf, @caster)).to eq([@orc[:id]])
+      opts = step(builder, 'target')['options_map'][THOUGHTS]
+      expect(opts.map { |o| o['value'] }).to eq([@orc[:id]])
+    end
+
+    it 'is the turn\'s channel: no Mana, no second Concentration, the Saves added to' do
+      out = cast({ @goblin => 9, @orc => 1 }, successes: 2)
+      expect(out).to include('channeled' => true, 'mana_spent' => 0)
+      expect(out['targets'].map { |t| [t['id'], t['outcome']] }).to eq([[@orc[:id], 'failed_save']])
+      expect(out['rolled_before'].map { |s| [s['name'], s['outcome']] })
+        .to eq([['Creature c2', 'failed_save'], ['Creature c4', 'saved_negated']])
+      expect(mana_spent).to eq(@paid)
+      entries = es.combatant(@caster[:id])[:concentration]
+      expect(entries.size).to eq(1)
+      expect(entries.first[:channeled_this_turn]).to be true
+      expect(es.cast_saves(@caster[:id], THOUGHTS).map { |s| [s[:id], s[:outcome], s[:margin]] })
+        .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 1]])
+    end
+
+    it 'ends at the end of a turn it was not aimed in' do
+      es.apply_per_turn_cleanup(@caster[:id])
+      expect(es.concentrating_on?(@caster[:id], THOUGHTS)).to be false
+    end
+
+    it 'goes on when it was' do
+      cast({ @orc => 1 })
+      es.apply_per_turn_cleanup(@caster[:id])
+      expect(es.concentrating_on?(@caster[:id], THOUGHTS)).to be true
+    end
+
+    it 'keeps its Saves over a restart' do
+      again = Encounter::State.load(data_path: File.join(tmp, 'e.json'), creature_lookup: ->(id) { creature(id) })
+      expect(again.cast_saves(@caster[:id], THOUGHTS).map { |s| s[:id] }).to eq([@goblin[:id], @wolf[:id]])
+    end
+
+    it 'reads who failed and who saved, and by how much' do
+      text = Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS)
+      expect(text).to eq('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)')
+    end
+  end
+
+  it 'has its Active Spells pane in Combat: the Saves, Aim and End, and no Retarget' do
+    es.start_combat
+    es.set_phase('combat')
+    es.set_acting_combatant(@caster[:id])
+    es.begin_turn_for(@caster[:id])
+    cast({ @goblin => 0, @wolf => 5 })
+    # The page draws the acting Creature's sheet below the panel: not this spec's.
+    allow(CreatureSheet).to receive(:build).and_return(nil)
+    get '/encounter'
+    body = last_response.body.force_encoding('UTF-8')
+    pane = body[/<div class="ta-conc" data-spell-name="#{THOUGHTS}">.*?<\/form>\s*<\/div>/m]
+    expect(pane).to include('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)',
+                            %(class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="#{THOUGHTS}"), 'ta-conc-end')
+    expect(pane).not_to include('ta-conc-retarget', 'ta-conc-attack', 'ta-conc-refill')
+  end
+
+  it 'leaves a Spell with no cone as it was' do
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: true, spell_name: 'Fire Dart', spell: { name: 'Fire Dart' },
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 }, targets: [{ id: @goblin[:id], defense: { choice: 'none' } }]
+    ), 'CONTENT_TYPE' => 'application/json'
+    out = JSON.parse(last_response.body)
+    expect(out).not_to include('channeled', 'rolled_before')
+  end
+end

@@ -3782,6 +3782,7 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 .ta-pane-h { margin: 0 0 8px; }
 .ta-pane-lead { margin: 0 0 12px; color: #334155; }
 .ta-pane-lead.ta-staged { color: #64748b; font-style: italic; }
+.ta-conc-saves { margin: -6px 0 12px; color: #334155; }
 
 /* Active Spells concentration options (Attack / Refill / Retarget / End): keep
    each option <form> inline so the buttons sit together in one row. */

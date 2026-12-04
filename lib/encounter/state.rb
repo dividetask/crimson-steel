@@ -1093,6 +1093,11 @@ module Encounter
       caster_creature = lookup!(cc[:creature_id])
       caster_inst     = conditions_for(cc[:creature_id])
 
+      # A Spell aimed again (encounter_design.md → An aimed cone): a creature
+      # that rolled its Save against this cast rolls no other.
+      rolled_before = p[:channeling] ? cast_saves(caster[:id], spell[:name]) : []
+      targets = targets.reject { |t| rolled_before.any? { |s| s[:id].to_i == t[:id].to_i } }
+
       mana_cost = over.key?(:mana) ? over[:mana].to_i : spell[:mana_cost].to_i
       mana_max  = (caster_creature&.max_mana rescue 0).to_i
       toxicity  = over.key?(:toxicity) ? over[:toxicity].to_i : spell[:toxicity].to_i
@@ -1211,6 +1216,8 @@ module Encounter
                pool_spends: pool_spends, mana_cost: mana_cost, mana_max: mana_max }
       base[:begun]    = true if p[:begin]
       base[:finished] = true if p[:finishing]
+      base[:channeled] = true if p[:channeling]
+      base[:rolled_before] = rolled_before unless rolled_before.empty?
       # Roll Tables the caster rolls, once per Success: named by a preview,
       # rolled as the cast is committed.
       tables = p[:begin] ? [] : Array(spell[:roll_tables]).map(&:to_s)
@@ -1234,7 +1241,13 @@ module Encounter
         apply_bleed_reduction!(applied, spell[:bleed_reduction].to_i, commit: true)
         finish_long_cast(caster[:id], spell[:name]) if p[:finishing]
         base[:draws] = draw_spell_tables(caster[:id], spell[:name], tables, draws) unless tables.empty?
-        sustain = p[:sustain] ? register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i) : nil
+        # Aimed again, the Spell is channeled: the Concentration it began goes on.
+        sustain = if p[:channeling]
+                    channel_again(caster[:id], spell[:name])
+                  elsif p[:sustain]
+                    register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i)
+                  end
+        record_cast_saves(caster[:id], spell[:name], resolved, targets, caster) if spell[:aimed]
         base.merge(mana_spent: mana_spent, toxicity: tox, targets: applied, sustain: sustain)
       else
         available  = [mana_max - (caster_inst.state.mana_spent rescue 0), 0].max
@@ -2074,6 +2087,21 @@ module Encounter
       entry.dup
     end
 
+    # The Saves rolled against a Spell that is aimed again each turn
+    # (encounter_design.md → An aimed cone): one per creature per cast.
+    #   [{ id:, outcome:, margin: }] — margin: by how much the Save failed
+    #   (above zero) or held (zero or below).
+    def cast_saves(combatant_id, spell_name)
+      c = combatant_for(combatant_id) or return []
+      entry = c[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return []
+      Array(entry[:saves]).map(&:dup)
+    end
+
+    def concentrating_on?(combatant_id, spell_name)
+      c = combatant_for(combatant_id) or return false
+      c[:concentration].any? { |e| e[:spell_name].to_s == spell_name.to_s }
+    end
+
     # Record which Combatant an active persistent Spell is aimed at (Spiritual
     # Weapon's current strike target). Retargeting sets this; the strike reads
     # it so it never re-asks for a target.
@@ -2603,6 +2631,30 @@ module Encounter
       end
     end
 
+    # A Spell cast again while its Concentration is held is that turn's
+    # channel (encounter_design.md → An aimed cone).
+    def channel_again(caster_id, spell_name)
+      entry = find!(caster_id)[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return nil
+      entry[:channeled_this_turn] = true
+      persist!
+      { kind: 'concentration', spell_name: entry[:spell_name], reservoir: entry[:reservoir].to_i }
+    end
+
+    # Keep each Save a cast's targets rolled on the Spell's Concentration
+    # Entry: a creature rolls one Save per cast, however often it is caught.
+    def record_cast_saves(caster_id, spell_name, resolved, targets, caster)
+      entry = find!(caster_id)[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return
+      kept = Array(entry[:saves])
+      resolved.each do |r|
+        t = targets.find { |x| x[:id].to_i == r[:id].to_i }
+        next unless t && t[:save] && kept.none? { |s| s[:id].to_i == r[:id].to_i }
+        kept << { id: r[:id].to_i, outcome: r[:outcome].to_s,
+                  margin: caster[:successes].to_i - t[:save][:successes].to_i }
+      end
+      entry[:saves] = kept
+      persist!
+    end
+
     # A Spell's caster rolls its Roll Tables once per Success of the casting
     # check (encounter_design.md → Roll Tables of a Spell). The draws are
     # kept on the caster, in place of the same Spell's draws before them.
@@ -3103,7 +3155,7 @@ module Encounter
         combat_pool_spent:   Integer(c['combat_pool_spent'] || 0),
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
-        concentration:       (c['concentration'] || []).map { |e| symbolize(e) },
+        concentration:       (c['concentration'] || []).map { |e| deep_symbolize(e) },
         casting:             (c['casting'] || []).map { |e| deep_symbolize(e) },
         drawn:               Array(c['drawn']).map { |e| deep_symbolize(e) },
         # Main Actions left this turn. -1 = the Combatant has not begun a turn

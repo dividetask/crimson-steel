@@ -26,13 +26,55 @@ helpers do
   def spell_castables(caster, acc, pool, mana_left)
     ready  = encounter_state.casting(caster[:id]).select { |e| e[:ready] }
     names  = ready.map { |e| e[:spell_name].to_s }
-    spells = known_spell_castables(acc, pool, mana_left, ready: names) +
-             granted_item_castables(caster, acc, pool, mana_left, ready: names)
+    held   = aimed_casts(caster[:id])
+    aiming = held.map { |e| e[:spell_name].to_s }
+    spells = known_spell_castables(acc, pool, mana_left, ready: names, held: aiming) +
+             granted_item_castables(caster, acc, pool, mana_left, ready: names, held: aiming)
     lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
+    # Cast from a Scroll, or with an Item since put away: still its caster's to aim.
+    gone = held.reject { |e| spells.any? { |sp| sp[:channeling] && sp[:name].to_s == e[:spell_name].to_s } }
     spells + lost.map do |e|
       castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
                           skill: e[:cast_skill], mana_cost: 0, finishing: true)
+    end + gone.map do |e|
+      castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
+                          skill: e[:cast_skill], mana_cost: 0, channeling: true)
     end
+  end
+
+  # A cone anchored on its caster is aimed by it, at the cast and on each
+  # turn after (encounter_design.md → An aimed cone).
+  def aimed_cone?(variant, area)
+    area.is_a?(Hash) && area['shape'].to_s == 'cone' && area['anchor'].to_s == 'caster' &&
+      !Array(variant && variant['save']).empty?
+  end
+
+  def aimed_spell?(name, tier = nil)
+    v = (spell_variant_definition(name, tier) rescue nil) or return false
+    base, = (spell_base_axis(name) rescue nil)
+    aimed_cone?(v, cast_area_of(v, ((base && Abilities.catalog.ability(base)) rescue nil) || {}))
+  end
+
+  # The aimed Spells a Combatant holds as Concentration: its to aim again.
+  def aimed_casts(combatant_id)
+    Array((encounter_state.combatant(combatant_id) || {})[:concentration])
+      .select { |e| aimed_spell?(e[:spell_name].to_s, e[:spell_tier]) }
+  end
+
+  # Who has rolled a Save against an aimed Spell, as the panels read it:
+  #   "Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 2)"
+  def cast_saves_text(combatant_id, spell_name)
+    fumble = DiceResolution.config.default_fumble_threshold
+    rows = encounter_state.cast_saves(combatant_id, spell_name).map do |s|
+      c = encounter_state.combatant(s[:id])
+      margin = s[:margin].to_i
+      failed = !s[:outcome].to_s.start_with?('saved')
+      note = failed ? "by #{margin}#{', fumbled' if margin >= fumble}" : "by #{-margin}"
+      [failed, "#{c ? tracker_name(c) : "##{s[:id]}"} (#{note})"]
+    end
+    [['Failed', rows.select(&:first)], ['Saved', rows.reject(&:first)]]
+      .reject { |_, list| list.empty? }
+      .map { |label, list| "#{label}: #{list.map(&:last).join(', ')}" }.join(' · ')
   end
 
   # The Long Casts a Combatant is in the middle of, worded for the panels
@@ -85,19 +127,20 @@ helpers do
 
   # The Combatant's known Spells as castable descriptors (the Cast list).
   # +ready+: the names of the Spells whose Long Cast the caster is to finish.
-  def known_spell_castables(acc, pool, mana_left, ready: [])
+  # +held+: the aimed Spells the caster holds, cast again to aim them.
+  def known_spell_castables(acc, pool, mana_left, ready: [], held: [])
     (CreatureSheet.spells(acc) rescue []).flat_map do |g|
       cost = mana_cost_for_tier(g[:tier])
       Array(g[:names]).map do |name|
         v     = spell_variant_definition(name, g[:tier])
         skill = cast_skill_for(acc, v, name)
         castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost,
-                            finishing: ready.include?(name.to_s))
+                            finishing: ready.include?(name.to_s), channeling: held.include?(name.to_s))
       end
     end
   end
 
-  def granted_item_castables(caster, acc, pool, mana_left, ready: [])
+  def granted_item_castables(caster, acc, pool, mana_left, ready: [], held: [])
     known = (CreatureSheet.spells(acc) rescue []).flat_map { |g| Array(g[:names]).map(&:to_s) }
     granted_spell_items(caster[:creature_id]).filter_map do |it|
       vname = spell_variant_name(it[:spell], it[:tier])
@@ -106,7 +149,7 @@ helpers do
       cost = mana_cost_for_tier(it[:tier])
       castable_descriptor(acc, vname, it[:tier], pool, mana_left,
                           skill_options: item_skill_options(v, acc), mana_cost: cost,
-                          finishing: ready.include?(vname.to_s))
+                          finishing: ready.include?(vname.to_s), channeling: held.include?(vname.to_s))
     end
   end
 
@@ -162,9 +205,11 @@ helpers do
 
   # +finishing+: a Long Cast whose time is up, resolved now with its Mana
   # already paid (encounter_design.md → Long Cast).
+  # +channeling+: an aimed Spell its caster holds, cast again to aim it — that
+  # turn's channel, for no Mana (encounter_design.md → An aimed cone).
   def castable_descriptor(acc, name, tier, pool, mana_left, skill: nil, mana_cost:,
                           key: nil, display: nil, item: nil, self_only: false,
-                          skill_options: nil, quantity: nil, finishing: false)
+                          skill_options: nil, quantity: nil, finishing: false, channeling: false)
     # The cast Tier's own Variant: its target, Save, attack roll and Area are
     # the ones the builder asks about (Fireball is not Fire Dart).
     v   = spell_variant_definition(name, tier)
@@ -211,6 +256,7 @@ helpers do
                   end
     area = nil unless area.is_a?(Hash)
     anchor = area && area['anchor'].to_s
+    aimed  = aimed_cone?(v, area)
     # A Potion or a Scroll is used in the time its Item takes.
     long_time = item ? nil : Encounter::Cast.long_cast_time(act)
     d = { name: name, key: (key || name), display: (display || name),
@@ -231,7 +277,9 @@ helpers do
       cast_time: long_time && Encounter::Cast.casting_time_label(long_time),
       affordable: mana_left.nil? || mana_cost <= mana_left,
       # An Area anchored on its caster is cast on the caster: its Zone follows them.
-      item: item, self_only: self_only || v['target'].to_s == 'self' || anchor == 'caster',
+      # A cone is the exception: its caster aims it at the creatures it catches.
+      item: item, self_only: self_only || v['target'].to_s == 'self' || (anchor == 'caster' && !aimed),
+      aimed: aimed,
       # An object-targeted Spell (Silent Portal targets a door/window, not a
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
@@ -239,6 +287,7 @@ helpers do
       # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
       no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'] }
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
+    return d.merge(channeling: true, mana_cost: 0, affordable: true) if channeling && aimed
     return d unless long_time && encounter_state.long_cast_held?(long_time)
     # A Long Cast that holds its caster is only begun here: nothing is asked
     # but the Spell. Its check and its targets come when the time is up.
@@ -417,6 +466,7 @@ helpers do
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
+        button = "#{button} (aim again)" if sp[:channeling]
         spell_opts << { value: sp[:key], key: sp[:key], group: grp,
                         label: button, summary: sp[:display],
                         disabled: !sp[:affordable],
@@ -500,11 +550,25 @@ helpers do
                                         attack: { roll_ids: %w[caster], creature_id: caster[:creature_id] })
     self_combatant   = encounter_state.combatant(caster[:id])
     self_target_opts = self_combatant ? target_options([self_combatant], roll_id: 'target', self_id: caster[:id]).map { |o| o.merge(auto: true) } : []
+    aim_on_map  = combatant_on_map?(caster[:id])
+    aim_by_hand = encounter_state.combatants.reject { |c| c[:id] == caster[:id] || (encounter_state.creature_dead?(c[:id]) rescue false) }
     target_map = {}
     spells.each do |sp|
       target_map[sp[:key]] =
         if sp[:self_only]
           self_target_opts
+        elsif sp[:aimed]
+          # encounter_design.md → An aimed cone: aimed on the Map from the
+          # caster's Token; with no Token, the Game Master names who it catches.
+          if aim_on_map
+            [{ value: 'place', key: 'place', group: 'place', label: 'Aim the cone on the map',
+               summary: 'Aim the cone on the Atlas',
+               place: { shape: 'cone', size: sp[:area]['size'], angle: Atlas::Config.cone_angle,
+                        save: true, origin: caster[:id] } }]
+          else
+            rolled = encounter_state.cast_saves(caster[:id], sp[:name]).map { |s| s[:id].to_i }
+            target_options(aim_by_hand.reject { |c| rolled.include?(c[:id]) }, roll_id: 'target', self_id: caster[:id])
+          end
         elsif sp[:area] && !sp[:burst]
           [{ value: 'place', key: 'place', group: 'place', label: 'Place on the map',
              summary: 'Place the spell effect on the Atlas',
@@ -527,6 +591,7 @@ helpers do
         end
     end
     multi_map = spells.each_with_object({}) { |sp, h| h[sp[:key]] = sp[:multi_max] if sp[:multi_max] }
+    spells.each { |sp| multi_map[sp[:key]] = MULTI_TARGET_ALL if sp[:aimed] && !aim_on_map }
     target_step = { key: 'target', label: 'Target', options_by: %w[spell], options_map: target_map,
                     multi_by: %w[spell], multi_map: multi_map }
 

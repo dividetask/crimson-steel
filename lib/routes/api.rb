@@ -192,7 +192,10 @@ helpers do
         parts << "takes #{sp[:cast_time]}: no actions or reactions while casting#{', then you finish it' if sp[:begins]}"
       end
       parts << "\u00d7#{sp[:quantity]} carried" if sp[:quantity].to_i > 1
-      verb = sp[:finishing] ? 'Finish' : (kind == 'item' ? 'Use' : 'Cast')
+      verb = if sp[:finishing] then 'Finish'
+             elsif sp[:channeling] then 'Aim' # a cone held as Concentration, aimed again
+             else kind == 'item' ? 'Use' : 'Cast'
+             end
       opt = { key: "#{prefix}:#{sp[:key]}", label: "#{verb}: #{sp[:display]}",
               name: sp[:display].to_s, kind: kind, tier: sp[:tier].to_i,
               skill: (rolled ? api_skill_view(skill, cap, sp[:competency]) : nil), speed: 0,
@@ -251,6 +254,8 @@ helpers do
     strikes = api_strike_options(combatant, acc, pool)
     out.concat(strikes)
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
+      # A cone is aimed again from its own "Aim" option, and ends when it is not.
+      next if aimed_spell?(e[:spell_name].to_s)
       strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
       out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
                detail: "#{strike ? 'Retarget' : 'Attack, retarget, refill'} or end this Spell — the DM picks the details.",
