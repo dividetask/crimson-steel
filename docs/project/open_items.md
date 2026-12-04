@@ -26,6 +26,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **A burst with no map**: the creatures within 5 feet are read from the Tokens; without a Token on the aimed-at creature nobody else is caught, and the DM cannot add them by hand.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
 - **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
+- **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies, and does not hold a Sorcerer's or Bard's swap to a level-up.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Spiritual Shield free blocks, Spiritual Weapon free attacks, Portent uses, Bless nudges, and similar banked or triggered effects.

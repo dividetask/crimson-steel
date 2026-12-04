@@ -324,6 +324,30 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Hold Person` has spent 4 points with nothing reported.
 
+### Study Spells
+
+**A Prepared Caster learns a version only over its lower versions.** A Wizard 3 (Tier 1) holding `[Fire Dart]` learns `Fire Bolt`. Holding nothing, it is refused: `Fire Bolt needs Fire Dart.`
+
+**A version another one needs cannot be forgotten.** Holding `[Fire Dart, Fire Bolt]`, forgetting `Fire Dart` is refused: `Fire Dart cannot be forgotten: Fire Bolt needs it.`
+
+**One day forgets one version and learns one.** Holding `[Fire Dart, Fire Bolt, Light]`, forgetting `Fire Bolt` and learning `Bright Light` leaves `[Fire Dart, Light, Bright Light]`. From `[Fire Dart]`, forgetting `Fire Dart` and learning `Fire Bolt` is refused: the forgotten version does not count as held.
+
+**The forgotten version's points count.** A Wizard 3 with Effective Intelligence 0 has `0 / 2 + 3² + 5 = 14` AP. Holding `[Fire Dart, Fire Bolt, Giggles, Hideous Laughter, Light, Bright Light, Trivial Charm, Lesser Charm, Message]` (13 AP), learning `Telepathy` (2 AP) is refused: `Telepathy costs 1 more than there is left.` With `Bright Light` forgotten the same day it is learned.
+
+**Nothing is learned above the Spell Tier Limit.** A Wizard 3 (Tier 1) holding `[Fire Dart, Fire Bolt]` cannot learn `Fire Burst` (Tier 2). A Bard 5 cannot learn `Cutting Words` (Tier 2); a Bard 6 can.
+
+**A Spontaneous Caster swaps a version at the difference.** A Bard 2 (6 Spell Points) holds `[Vicious Mockery, Trivial Charm, Light, Detect Overt Magic]` (4 points). Learning `Lesser Charm` in place of `Trivial Charm` leaves `[Vicious Mockery, Light, Detect Overt Magic, Lesser Charm]`, 5 points spent. Learning `Biting Words` outright instead keeps `Vicious Mockery` too: 6 points spent.
+
+**A Spontaneous Caster forgets nothing, and replaces only a lower version of the same spell.** For that Bard, forgetting `Light` is refused, and so is `Lesser Charm` in place of `Light`. A Wizard cannot replace: it forgets.
+
+**A Spontaneous Caster needs no lower version.** A Sorcerer 4 holding nothing learns `Fire Burst`.
+
+**Study options list what would be accepted.** The Wizard 3 holding `[Fire Dart, Fire Bolt, Light]` may forget `Light` (1 AP) or `Fire Bolt` (2 AP), not `Fire Dart`. Holding `[Fire Dart, Light]`, it may learn `Fire Bolt`, `Bright Light` and `Giggles`, not `Hideous Laughter` (needs `Giggles`) or `Fire Burst` (above Tier 1). The Bard 2 above (2 points left) is offered `Lesser Charm` twice: outright for 2, and in place of `Trivial Charm` for 1. With every point spent it is offered nothing.
+
+**Unaffordable versions are left out of the options.** A Wizard 3 with Effective Intelligence 0 and all 14 AP spent, able to forget a Tier 1 version, is offered versions costing 1 or 2 AP and none costing more.
+
+**An applied change is saved; a refused one changes nothing.** *Study Spells* on the example Wizard (`forget: Fire Bolt, learn: Hideous Laughter`) rewrites `choices.spellcasting`, keeps the Class Entry's other choices, and writes the Creature's data file, so a reload still shows it. Forgetting `Fire Dart` instead returns the reason and writes nothing.
+
 ### Set Class Choices
 
 **Setting `choices.spellcasting` adds the listed spells to Granted Abilities.** *Set Class Choices* on Vex: `(class="arcane_trickster", {spellcasting: ["elemental_dart"]})`. *Get Granted Abilities* now includes `elemental_dart` with `source = "class:arcane_trickster"`.

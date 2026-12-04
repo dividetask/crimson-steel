@@ -3692,6 +3692,10 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 .inv-action { display: flex; align-items: center; gap: 6px; margin: 0; }
 .inv-qty { width: 52px; padding: 3px 5px; }
 
+/* Spell Study stub (views/_spell_study_stub.erb) */
+.spell-study-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.spell-study-form select { max-width: 100%; padding: 4px 6px; }
+
 /* Ritual book card: "(N rituals)" opens a scrollable modal (app.js). */
 .inv-ritual-open {
   display: inline-block;

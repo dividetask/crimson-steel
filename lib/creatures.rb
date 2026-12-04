@@ -116,6 +116,25 @@ module Creatures
     nil
   end
 
+  # One change to a Class Entry's spell picks (creatures_design.md → Study
+  # Spells): a Prepared Caster forgets and/or learns one version, a
+  # Spontaneous Caster buys one, outright or in place of a lower version.
+  # Returns nil once applied and persisted, or the reason it was refused.
+  def study_spells(id, class_key, forget: nil, learn: nil, replace: nil)
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    key = class_key.to_s
+    entry = rec[:classes][key] or raise ArgumentError, "Creature does not have class #{key.inspect}"
+    sel = (Advancement.look_up_class(key) || {})['spell_selection']
+    raise ArgumentError, "class #{key.inspect} buys no spell versions" unless SpellPoints.mode?(sel)
+    a = Accessor.new(rec)
+    picks, reason = SpellPoints.study(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: a.tier,
+                                      int: a.attribute_value(:int), forget: forget, learn: learn, replace: replace)
+    return reason if reason
+    entry[:choices] = entry[:choices].merge('spellcasting' => picks)
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
   # Promote a generated/spawned Creature to a named NPC: optionally rename it
   # and set its group to `npc`, then persist its source file. An NPC is kept
   # (grouped as an ally) through post-combat cleanup rather than deleted with

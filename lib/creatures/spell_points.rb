@@ -126,6 +126,104 @@ module Creatures
         over_tier: cap ? found.select { |f| f[:tier] > cap }.map { |f| f[:name] } : [] }
     end
 
+    # What a Class may change about its picks now (creatures_design.md → Study
+    # Spells): { free:, forget: [...], learn: [...] }, each entry
+    # { name:, tier:, series:, cost: } and, in `learn`, `replaces:`; both
+    # lists run by Tier, then name.
+    # A Prepared Caster (Arcane Study) may forget a version no other held
+    # version needs, and learn one whose lower versions are all held. A
+    # Spontaneous Caster (points) forgets nothing: it buys a version outright,
+    # or in place of a lower version of the same spell at the difference.
+    # `learn` leaves out what the points cannot cover.
+    def study_options(sel, picks, level:, tier:, int: 0)
+      chk  = check(sel, picks, level: level, tier: tier)
+      held = chk[:picks]
+      have = held.map { |f| norm(f[:name]) }
+      free = budget(sel, level: level, int: int) - chk[:spent]
+      buyable = allowed_series(sel).flat_map do |series|
+        buyable_versions(sel, series, level: level, tier: tier).map { |v| v.merge(series: series) }
+      end.reject { |v| have.include?(norm(v[:name])) }
+      if lower_versions_needed?(sel)
+        forget = held.reject { |f| held.any? { |o| o[:series] == f[:series] && o[:tier] > f[:tier] } }
+        learn  = buyable.select { |v| lower_versions(v).all? { |l| have.include?(norm(l[:name])) } }
+                        .map { |v| priced(sel, v) }
+        # The day's forgotten version frees its points first, unless the new
+        # version needs it.
+        learn.select! do |v|
+          freed = forget.reject { |f| f[:series] == v[:series] && f[:tier] < v[:tier] }
+                        .map { |f| cost(sel, f[:tier]) }.max.to_i
+          v[:cost] <= free + freed
+        end
+      else
+        forget = []
+        learn  = buyable.flat_map do |v|
+          lower = held.select { |f| f[:series] == v[:series] && f[:tier] < v[:tier] }
+          [priced(sel, v)] + lower.map { |f| priced(sel, v, f) }
+        end.select { |v| v[:cost] <= free }
+      end
+      { free: free,
+        forget: forget.map { |f| priced(sel, f) }.sort_by { |f| [f[:tier], f[:name]] },
+        learn: learn.sort_by { |v| [v[:tier], v[:name], v[:replaces].to_s] } }
+    end
+
+    # A version with what it costs: outright, or in place of `replaces`.
+    def priced(sel, version, replaces = nil)
+      version.merge(cost: cost(sel, version[:tier]) - (replaces ? cost(sel, replaces[:tier]) : 0),
+                    replaces: replaces && replaces[:name])
+    end
+
+    def lower_versions(version)
+      versions(version[:series]).select { |v| v[:tier] < version[:tier] }
+    end
+
+    # One change to a list of picks: a Prepared Caster's day of study (forget
+    # one version and/or learn one), or a Spontaneous Caster's purchase (learn
+    # one version, optionally in place of a lower one — `replace`). Returns
+    # [new_picks, nil], or [nil, reason] with the picks left alone.
+    def study(sel, picks, level:, tier:, int: 0, forget: nil, learn: nil, replace: nil)
+      forget, learn, replace = [forget, learn, replace].map { |n| n.to_s.strip.empty? ? nil : norm(n) }
+      prepared = lower_versions_needed?(sel)
+      return [nil, 'Only a Prepared Caster forgets a spell.'] if forget && !prepared
+      return [nil, 'Only a Spontaneous Caster replaces a version.'] if replace && prepared
+      return [nil, 'Nothing was chosen.'] unless learn || forget
+
+      allowed = allowed_series(sel)
+      held    = check(sel, picks)[:picks].to_h { |f| [norm(f[:name]), f] }
+      drop    = forget || replace
+      gone    = drop && held[drop]
+      return [nil, "#{display(drop, allowed)} is not known."] if drop && !gone
+      if forget
+        needs = held.values.select { |o| o[:series] == gone[:series] && o[:tier] > gone[:tier] }.map { |o| o[:name] }
+        return [nil, "#{gone[:name]} cannot be forgotten: #{needs.join(', ')} needs it."] unless needs.empty?
+      end
+
+      new = nil
+      if learn
+        new = locate(learn, allowed)
+        return [nil, "#{display(learn, allowed)} is already known."] if new && held.key?(norm(new[:name]))
+        unless new && new[:tier] <= max_tier(sel, level: level, tier: tier) && (sel['advanced'] || !new[:advanced])
+          return [nil, "#{display(learn, allowed)} cannot be learned."]
+        end
+        if replace && !(gone[:series] == new[:series] && gone[:tier] < new[:tier])
+          return [nil, "#{new[:name]} is not a higher version of #{gone[:name]}."]
+        end
+        if prepared
+          missing = lower_versions(new).map { |l| l[:name] }.reject { |n| norm(n) != forget && held.key?(norm(n)) }
+          return [nil, "#{new[:name]} needs #{missing.join(', ')}."] unless missing.empty?
+        end
+        spent = held.values.sum { |f| cost(sel, f[:tier]) } - (gone ? cost(sel, gone[:tier]) : 0) + cost(sel, new[:tier])
+        over  = spent - budget(sel, level: level, int: int)
+        return [nil, "#{new[:name]} costs #{over} more than there is left."] if over.positive?
+      end
+
+      kept = Array(picks).map(&:to_s).reject { |p| drop && (l = locate(p, allowed)) && norm(l[:name]) == drop }
+      [kept + (new ? [norm(new[:name])] : []), nil]
+    end
+
+    def display(key, allowed)
+      (locate(key, allowed) || {})[:name] || key.to_s.split('_').map(&:capitalize).join(' ')
+    end
+
     def norm(name)
       name.to_s.strip.downcase.tr(' ', '_')
     end

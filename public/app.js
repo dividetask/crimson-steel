@@ -20,6 +20,7 @@ import { PostCombatLoot } from './js/ui/postCombatLoot.js';
 import { UrgentActions } from './js/ui/urgentActions.js';
 import { DiceRenderer } from './js/ui/diceRenderer.js';
 import { CompactRoll } from './js/ui/compactRoll.js';
+import { SpellStudy } from './js/ui/spellStudy.js';
 
 // Loot Pile: confirm the DM's Delete Pile before it submits.
 document.addEventListener('submit', function (e) {
@@ -138,7 +139,10 @@ document.addEventListener('change', function (e) {
   // line when one of its saves changes.
   if (e.target.closest('.ua-toggle')) UrgentActions.handleToggle(e.target);
   if (e.target.closest('.urgent-actions')) UrgentActions.refreshFrom(e.target);
+  const study = e.target.closest('.spell-study-form');
+  if (study) SpellStudy.sync(study);
 });
+document.querySelectorAll('.spell-study-form').forEach(function (form) { SpellStudy.sync(form); });
 
 // Hovering an Attribute cell dismisses any click-stuck popup on the
 // other Attribute cells, so only one Attribute popup is ever visible at

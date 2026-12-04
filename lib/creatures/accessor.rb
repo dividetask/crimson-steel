@@ -242,6 +242,18 @@ module Creatures
       end
     end
 
+    # What each such Class may change about its picks now (creatures_design.md
+    # → Study Spells): [{ class_key:, mode:, free:, forget: [...], learn: [...] }].
+    def spell_study
+      @record[:classes].filter_map do |key, entry|
+        sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
+        next unless Creatures::SpellPoints.mode?(sel)
+        opts = Creatures::SpellPoints.study_options(sel, entry[:choices]['spellcasting'],
+                                                    level: entry[:level], tier: tier, int: attribute_value(:int))
+        opts.merge(class_key: key.to_s, mode: sel['mode'].to_s)
+      end
+    end
+
     # A picked Cleric series is known at every Tier up to the Creature's.
     def series_versions(series)
       count = Abilities.catalog.ability(series)['tier'].size

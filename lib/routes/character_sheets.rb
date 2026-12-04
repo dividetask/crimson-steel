@@ -44,6 +44,15 @@ get '/character-sheets' do
   @inventory_stub =
     (@creature_id && manageable_creature?(@creature_id)) ? inventory_stub_data(@creature_id) : nil
 
+  # Spell Study stub (docs/common/ui/creatures_spell_study_stub.md) — the DM
+  # only, for a real Creature whose Class has a change it could make.
+  @spell_study = nil
+  if dm_view? && accessor && manageable_creature?(@creature_id)
+    blocks = accessor.spell_study.reject { |b| b[:forget].empty? && b[:learn].empty? }
+    @spell_study = { creature_id: @creature_id, blocks: blocks,
+                     error: session.delete(:spell_study_error) } unless blocks.empty?
+  end
+
   # Paging arrows — players only (the DM navigates via the sidebar).
   if @player_view && @i >= 0 && ids.length > 1
     @prev_creature_id = ids[(@i - 1) % ids.length]
@@ -70,6 +79,22 @@ get '/character-sheets' do
   end
 
   erb :character_sheets
+end
+
+# Spell Study stub: one change to a Class's spell picks. A Spontaneous
+# Caster's option names the version it replaces after a `|`.
+post '/character-sheets/study' do
+  require_dm!
+  cid = params[:creature_id].to_s
+  halt 404 unless manageable_creature?(cid)
+  learn, replace = params[:learn].to_s.split('|', 2)
+  reason = begin
+    Creatures.study_spells(cid, params[:class_key], forget: params[:forget], learn: learn, replace: replace)
+  rescue ArgumentError => e
+    e.message
+  end
+  session[:spell_study_error] = reason if reason
+  redirect "/character-sheets?creature_id=#{cid}#spell-study"
 end
 
 # JS-driven encounter roll fetch (creatures_random_encounter_roll_result_stub.md).
