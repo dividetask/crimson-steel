@@ -89,10 +89,10 @@ A Skill Feat's effects are filtered by the Skill that granted it. For a Magical 
 ## Metamagic Feats
 
 @player
-Metamagic Feats change how you cast a Spell. Using one or more of them means concentrating on the Spell before you cast it; see Metamagic concentration in the Abilities rules.
+Metamagic Feats change how you cast a Spell. Using one or more of them means concentrating on the Spell before you cast it; you must pass a Concentration Check first.
 
 @implementation
-Metamagic Feats are Skill Feats of Magical Skills. The concentration check they require, its threshold and what a failure costs are owned by Abilities ([abilities_design.md](../abilities/abilities_design.md), *Metamagic concentration*); each Metamagic Feat defines only its own effect and cost change.
+Metamagic Feats are Skill Feats of Magical Skills. The Concentration Check they require, its threshold and what a failure costs are owned by Abilities ([abilities_design.md](../abilities/abilities_design.md), *Concentration checks*); each Metamagic Feat defines only its own effect and cost change.
 
 ## Base Attack Bonus Feats
 
@@ -102,10 +102,28 @@ Base Attack Bonus Feats come in five groups: General, Active Attack, Passive Att
 @implementation
 The five groups are labels used by the Feat List of the Base Attack Bonus Skill. A Class may grant additional Feats from one group by naming that group as a Feat List (a Class's combat Feat is a Base Attack Bonus Feat Slot).
 
+## The catalog
+
+@implementation
+`feats.yaml` holds one entry per Feat, keyed by name:
+
+| Field | Meaning |
+|---|---|
+| `skill` | The Skill whose ranks offer it: `base_attack_bonus`, or `magical` for the five Magical Skills. Absent for a Generic Feat. |
+| `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical Skill, Metamagic). |
+| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}`. |
+| `repeatable` | Default false. |
+| `choice` | What is chosen when taking it, if anything. |
+| `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
+
+`feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill` or `class`), the Skill for a Skill Grant, and its list. Race Grants are not written yet.
+
+The first catalogued Feats are the Base Attack Bonus Feats and the Metamagic Feats, plus Familiar and Spell Focus because the Bard's list names them.
+
 ## Granted abilities
 
 @implementation
-Existing Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` are the earlier placeholders for Feat Grants. This concept replaces them: each becomes a Feat Grant with a list, and `casting_feat` (named by the Cleric) becomes one too. Until the catalog exists they remain placeholders.
+The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `performance_feat`, `combat_feat` and `casting_feat` (named by the Cleric) are defined in `feat_lists.yaml`; the others wait for the Race lists. The placeholders stay until the code reads Feat Grants.
 
 ## Responsibilities
 

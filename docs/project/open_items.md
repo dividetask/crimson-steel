@@ -18,13 +18,16 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 
 ## Feats
 
-Mechanism: [feats_design.md](../common/feats/feats_design.md). No Feat is catalogued yet; the draft's Feats are tested first, and Skills other than the Magical Skills and Base Attack Bonus get no Feats until then.
+Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats are catalogued; the rest wait for testing, and Skills other than the Magical Skills and Base Attack Bonus get no Feats until then.
 
-- **Feat catalog** (`feats.yaml`) — the draft's General, Attack, Defense, Magical Skill and Metamagic Feats, plus each Race's Feat list. Race lists exist only for Human, Dwarf and Elf. Gnome and Halfling grant a Feat but have no list; Satyr grants none.
-- **Feat Grants** — replace the `bonus_feat`, `bonus_racial_feat_*`, `performance_feat`, `combat_feat` placeholders in `modifier_abilities.yaml`; define `casting_feat` and the Bard's Performance list (Familiar, Social Spell, Spell Focus Enchantment or Illusion).
+- **Feat catalog, remaining** — the Magical Skill Feats other than Familiar and Spell Focus (Hidden Spell, Intuitive Caster, Practiced Caster, Spell Bluff, Spell Perfection, Spell Specialization, Uncanny Concentration) and each Race's Feats. Base Attack Bonus and Metamagic Feats are catalogued ([feats.yaml](../common/feats/feats.yaml)). Race lists exist only for Human, Dwarf and Elf; Gnome and Halfling grant a Feat but have no list; Satyr grants none.
+- **Cleric Casting Feats list** — `casting_feat` is a Feat Grant with an empty list.
+- **Barbarian `combat_feat`** — assumed to offer the Base Attack Bonus Feats; the draft says only "Combat Feat".
+- **Race Feat Grants** — `bonus_feat` (any Generic Feat), `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome` are not defined as Grants yet.
 - **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
-- **General Concentration Check rule** — Abilities now holds the metamagic concentration check ([abilities_design.md](../common/abilities/abilities_design.md)); the general rule for concentration checks (used beyond metamagic) is not written.
+- **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
+- **Metamagic wording** — Selective Spell's "(min +2)" is unexplained; Quicken Spell uses "full round action", which the Action Economy may not have; Selective Spell and others say "proficiency bonus" and "spell rank" (Competency Modifier / Tier?).
 - **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
 
 ## Engine

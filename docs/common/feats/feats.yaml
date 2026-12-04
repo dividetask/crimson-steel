@@ -1,0 +1,307 @@
+# Feats — Catalog
+# One entry per Feat, keyed by name. Schema in feats_design.md (Feat entry);
+# vocabulary in feats_glossary.md. Which Slots offer which Feats is in
+# feat_lists.yaml.
+#
+# Fields:
+#   skill          Skill whose ranks offer it (base_attack_bonus, or `magical`
+#                  for the five Magical Skills). Omitted for a Generic Feat.
+#   category       Grouping inside its Skill's list.
+#   prerequisites  All required. `attribute: <abbr>` asks for the Attribute at
+#                  `minimum`, or Default Attribute Prerequisite when omitted.
+#                  `feat: <name>` asks for that Feat; `same_choice: true`
+#                  asks for its Choice to be the same.
+#   repeatable     true if it may be taken more than once. Default false.
+#   choice         What the player chooses when taking it. Omitted if none.
+#   description    The rule, in the words the player reads. Effects are
+#                  described, not yet expressed as Modifiers.
+#
+# Drafted from the author's design document; magic toxicity replaces the
+# draft's "magical saturation", Competency replaces competence/competency.
+
+# --- Base Attack Bonus: General -----------------------------------------
+
+Agile:
+  skill: base_attack_bonus
+  category: General
+  prerequisites: [{attribute: dex}]
+  repeatable: true
+  description: "Increase your Combat Pool by 2."
+
+Armor Training:
+  skill: base_attack_bonus
+  category: General
+  repeatable: true
+  description: "Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor training. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency."
+
+Dodge:
+  skill: base_attack_bonus
+  category: General
+  description: "You gain proficiency in dodging attacks. You may use your Base Attack Bonus to avoid attacks, but this does not change their modifiers like blocking or parrying does."
+
+Extended Health:
+  skill: base_attack_bonus
+  category: General
+  description: "Temporary hit points you gain last twice as long."
+
+Improved Initiative:
+  skill: base_attack_bonus
+  category: General
+  prerequisites: [{attribute: wis}]
+  repeatable: true
+  description: "After rolling initiative you may increase the result of one of your dice by 1. This cannot increase a die above 10. Each additional time you take this feat the die's result increases by an additional point, but all benefits from this feat must be used on the same die. This benefit stacks with spells such as Anticipate Peril."
+
+Saturation Resistance:
+  skill: base_attack_bonus
+  category: General
+  prerequisites: [{attribute: cha}]
+  repeatable: true
+  description: "Magic toxicity inflicted upon you is reduced by 1. This cannot reduce it below its minimum."
+
+Toughness:
+  skill: base_attack_bonus
+  category: General
+  prerequisites: [{attribute: con}]
+  repeatable: true
+  description: "Increase your damage resilience by 1."
+
+Weapon Focus:
+  skill: base_attack_bonus
+  category: General
+  repeatable: true
+  choice: weapon_group
+  description: "Choose one weapon group and gain a +1 Competency bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat."
+
+Weapon Specialization:
+  skill: base_attack_bonus
+  category: General
+  prerequisites: [{feat: Weapon Focus}]
+  repeatable: true
+  choice: weapon_group
+  description: "The +1 Competency bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group."
+
+Weapon Training:
+  skill: base_attack_bonus
+  category: General
+  repeatable: true
+  choice: weapon_group_or_race
+  description: "Gain proficiency with all martial weapons from a specific weapon group or weapons from a specific race. If you already have proficiency with all martial weapons, or have taken this feat before, then gain proficiency with a single exotic weapon."
+
+# --- Base Attack Bonus: Active Attack -----------------------------------
+
+Charged Strike:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, the target's magical damage reduction (including from being a higher tier) is reduced by 3."
+
+Grab:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "After hitting a creature with a natural attack you can attempt a grapple check without provoking an attack of opportunity."
+
+Feint:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "You can make a feint check as part of your attack by spending dice as though it were an attack, but using your Deception skill instead of your skill with your weapon. They gain a free Sense Motive or Wisdom check to resist. If you succeed then they will be flatfooted against your next attack. Feinting with ranged attacks is possible by pretending to aim at a different target, but targets may gain bonuses on their Sense Motive if your intentions become too obvious, such as repeatedly feinting towards the same target or feinting against poor choices of targets."
+
+Focused Shot:
+  skill: base_attack_bonus
+  category: Active Attack
+  prerequisites: [{attribute: wis}]
+  description: "You can spend dice to gain a temporary Competency bonus on your next ranged weapon attack. Each die spent grants a cumulative untyped bonus damage of 1, up to a maximum of your quarter Wisdom modifier. Dice must be spent before making the attack roll."
+
+Follow Up Strike:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "Once per turn, after an opponent takes a 5 foot step away from you, you can take a 5 foot step towards them."
+
+Riposte:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "Whenever you parry an attack you can interrupt their attack with a riposte. You must spend dice on this attack as normal, but the maximum dice allowed for this roll is the number of successes rolled on the defense plus the failures rolled by the attacker. They are flatfooted against this attack even if they have an ability like uncanny dodge."
+
+Knock Back:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target gains a Strength save to resist the movement."
+
+Mage Slayer:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "You can take attacks of opportunity against adjacent creatures casting spells even if they are casting defensively. You can spend mana to regain dice for this attack at a 1 to 1 ratio."
+
+Power Attack:
+  skill: base_attack_bonus
+  category: Active Attack
+  prerequisites: [{attribute: str}]
+  description: "When making a melee attack you can choose to increase the damage dealt by reducing the number of dice you roll. Each die spent that you opt not to roll grants a cumulative untyped damage bonus of 2."
+
+Ranged Mobility:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "After each ranged attack you can take an additional 5 foot step even if you have already. This movement provokes attacks of opportunity. Each 5 foot step costs 1 die plus an additional die for each square of movement you have made this turn."
+
+Sunder:
+  skill: base_attack_bonus
+  category: Active Attack
+  prerequisites: [{attribute: str}]
+  description: "You can attempt to sunder a creature's armor even if that armor is natural, such as a shell or tough hide. Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do temporarily reduces their armor by 1. This penalty, when applied to natural armor, is reduced by 1 for every point of moderate healing the creature receives."
+
+Trip:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an opposed Athletics check. Any dice they spend defending this is free for them, but they cannot spend more dice than they spent dodging the attack, and if they were flatfooted against the triggering attack then the flatfooted bonus applies for this Athletics check."
+
+Vicious Stomp:
+  skill: base_attack_bonus
+  category: Active Attack
+  description: "When a creature adjacent to you falls prone it provokes an attack of opportunity."
+
+# --- Base Attack Bonus: Passive Attack ----------------------------------
+
+Cleave:
+  skill: base_attack_bonus
+  category: Passive Attack
+  prerequisites: [{attribute: str}]
+  description: "After downing an opponent with a slashing or bludgeoning melee attack you can reuse half of the dice to make an additional attack against another target within reach. You cannot add dice to this attack."
+
+Duel Wielding:
+  skill: base_attack_bonus
+  category: Passive Attack
+  description: "When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Competency bonus to damage instead."
+
+Longshot:
+  skill: base_attack_bonus
+  category: Passive Attack
+  description: "The range of your bows and crossbows is increased by half its base range."
+
+Multiattack:
+  skill: base_attack_bonus
+  category: Passive Attack
+  description: "When alternating attacks with natural weapons you gain a +1 Competency bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses."
+
+Precise Throw:
+  skill: base_attack_bonus
+  category: Passive Attack
+  repeatable: true
+  description: "The range of thrown weapons is increased by 20 feet. Each additional time you take this feat the range is only increased by 5 feet."
+
+Rapid Shot:
+  skill: base_attack_bonus
+  category: Passive Attack
+  description: "You can draw ammunition as a free action."
+
+Reach Mastery:
+  skill: base_attack_bonus
+  category: Passive Attack
+  description: "Whenever you hit a creature with an attack of opportunity provoked by entering inside your reach, you have a chance to halt their movement. If your attack succeeded by 4 or more successes then they are prevented from moving inside your reach. If they have another main action remaining then they can attempt to move closer again but will provoke another attack of opportunity."
+
+Trap Weapon:
+  skill: base_attack_bonus
+  category: Passive Attack
+  description: "When parrying an attack you will sometimes trap their weapon, slowing down their next attack. This triggers whenever you beat their attack by 2, and increases the cost of using that weapon again by the number of successes you rolled. Whichever weapon you used to parry the attack is also trapped, and cannot be used to attack or parry unless you spend a free action releasing their weapon."
+
+# --- Base Attack Bonus: Active Defense ----------------------------------
+
+Close Quarters Archery:
+  skill: base_attack_bonus
+  category: Active Defense
+  description: "Despite the name this feat affects all ranged weapons. You do not provoke attacks of opportunity when making ranged weapon attacks."
+
+Defensive Fighting:
+  skill: base_attack_bonus
+  category: Active Defense
+  description: "You can choose to spend a main action entering a defensive stance granting you a +2 Circumstance bonus to any reaction you take dodging, parrying, or blocking attacks. This bonus lasts until the start of your next turn and, as a Circumstance bonus, it will stack with any Competency bonuses you gain from other feats or abilities. This bonus is increased to +3 if you use a full round action to enter this defensive stance."
+
+Parry Allies:
+  skill: base_attack_bonus
+  category: Active Defense
+  description: "You can use your reaction to parry attacks made against your allies, but your attack bonus is reduced by 1 when doing so."
+
+Shield Ally:
+  skill: base_attack_bonus
+  category: Active Defense
+  description: "You can spend two dice to jump in the way of an attack against an adjacent ally. This can be any type of attack including an area of effect. This does not count as a reaction, so you may attempt to block the attack as normal, but not parry or dodge it. If the attack hits then the damage is increased by 2. Area of effect attacks will still hit your ally but do two points less damage to them."
+
+# --- Base Attack Bonus: Passive Defense ---------------------------------
+
+Blind Fight:
+  skill: base_attack_bonus
+  category: Passive Defense
+  prerequisites: [{attribute: wis}]
+  description: "You can attempt to dodge attacks from invisible attackers or when you are blind. This reduces your penalty from being flatfooted from -2 to -1. You are still considered flatfooted."
+
+Deflect Arrow:
+  skill: base_attack_bonus
+  category: Passive Defense
+  prerequisites: [{feat: Dodge}]
+  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 untyped bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
+
+Shield Focus:
+  skill: base_attack_bonus
+  category: Passive Defense
+  description: "Shields under your control gain a +1 Competency bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
+
+# --- Magical Skills (only those Feat Lists name) ------------------------
+
+Familiar:
+  skill: magical
+  category: Magical Skill
+  repeatable: true
+  description: "You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you (minimum 1). You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always cantrips, use your mana, and cost twice the typical mana cost."
+
+Spell Focus:
+  skill: magical
+  category: Magical Skill
+  repeatable: true
+  choice: school
+  description: "You gain a +1 Competency bonus when casting spells of the chosen school."
+
+# --- Metamagic ----------------------------------------------------------
+# Taking more than one in a cast requires a Concentration Check; see
+# abilities_design.md, Concentration checks.
+
+Delayed Spell:
+  skill: magical
+  category: Metamagic
+  description: "The spell does not take effect for up to 1 minute per spell rank. The caster can choose a specific number of rounds for it to activate or take a main action to activate it later. The target must be within range when the spell is cast as well as when it takes effect. All decisions must be made when casting the spell. All spell effects will originate from where the spell was cast and not the caster's current location."
+
+Enlarge Spell:
+  skill: magical
+  category: Metamagic
+  description: "The area of effect of the spell is doubled but the mana cost is doubled."
+
+Elemental Spell:
+  skill: magical
+  category: Metamagic
+  description: "You can change a spell's damage from one elemental type to another. The elemental damage types are acid, cold, electricity, or fire."
+
+Extend Spell:
+  skill: magical
+  category: Metamagic
+  description: "The duration of the spell is doubled but the mana cost is increased by the spell tier."
+
+Selective Spell:
+  skill: magical
+  category: Metamagic
+  description: "(min +2) You can exclude a number of targets from the area of effect equal to your proficiency bonus minus 1."
+
+Social Spell:
+  skill: magical
+  category: Metamagic
+  description: "You can hide the aura of a spell, and disguise the verbal and somatic components of the spell as conversational hand gestures."
+
+Silent Spell:
+  skill: magical
+  category: Metamagic
+  description: "You can cast spells without using verbal components."
+
+Still Spell:
+  skill: magical
+  category: Metamagic
+  description: "You can cast spells without using somatic components."
+
+Quicken Spell:
+  skill: magical
+  category: Metamagic
+  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."

@@ -401,11 +401,21 @@ Every Effect string falls into exactly one of three kinds, by string shape:
 - `"<expression> damage"` or `"<expression> <severity> damage"` → Damage Object.
 - Otherwise → `{ kind: 'effect', name: <string> }`. The Abilities module does not check that the name exists in any catalog — that's the Conditions module's job at apply time.
 
-### Metamagic concentration
+### Concentration checks
 
-Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating on the Spell before it is cast. The concentration check's success threshold is `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing the check loses the Spell and its mana cost. A Metamagic Feat that removes the concentration action does so in its own entry.
+A **Concentration Check** is a check made with the Spell's casting skill (the skill it was cast with) to hold or complete a casting while something works against it. Whether and when one is required belongs to the rule that asks for it; this section defines how it is built.
 
-Concentration is also used elsewhere (Channel Blocks, Concentration maintenance in Encounter). This section covers only the metamagic check; a general Concentration Check rule is not yet written.
+A Concentration Check is made as a normal check, with one of two difficulty forms:
+
+- **Success threshold.** The check must reach a Success Threshold of the stated value. Metamagic uses this form.
+- **Penalty.** A Circumstance Penalty of the stated size is added to the check. Damage uses this form.
+
+Bonuses to Concentration Checks (the Uncanny Concentration Feat) apply to both forms. Passing keeps the casting or Concentration; failing loses it, with the consequence stated by the rule that asked.
+
+Instances:
+
+- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing loses the Spell and its mana cost. A Metamagic Feat that removes the concentration action says so in its own entry.
+- **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
 
 ### Universal forms and skills
 

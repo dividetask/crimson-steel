@@ -38,4 +38,8 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Temporary Feat**: A Feat gained because an effect lets a Creature act as though it had more ranks in a Skill. Its Feat Choice is locked in; the same Choice is made every time the ranks are regained.
 
+**Feat Category**: A grouping inside a Skill's Feat List (for Base Attack Bonus: General, Active Attack, Passive Attack, Active Defense, Passive Defense).
+
+**Concentration Check**: Defined in Abilities. Metamagic Feats require one.
+
 **Skill Ranks Per Feat**: Ranks in a Skill for each Feat that Skill grants. *(configurable)*
