@@ -275,7 +275,7 @@ Returns: boolean. False while a Condition sets the Creature's movement to nothin
 
 Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket), optional `hit` (boolean, default true).
 
-`hit = false` is damage that is not a hit — Burning — and skips the Damage Type's `damage_per_hit` adjustment.
+`hit = false` is damage that is not a hit — Burning, a lingering Area — and skips the Damage Type's `damage_per_hit` adjustment.
 
 Behavior: Run the *Severity Calculation* pipeline (see Operations) and call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map. Apply Damage Type Mechanic side effects (e.g. Acid → call Conditions' `APPLY_ACID_DAMAGE`; Cold → call Conditions' Shock apply). If the defender has any Concentration entries or Casting entries, trigger one Concentration Save per entry (see *Concentration Damage Save* in Operations); on a failed save, call *End Concentration* for the matching Concentration entry, or *Cancel Long Cast* with `reason: damage` for the matching Casting entry.
 
@@ -448,7 +448,7 @@ Inputs: actor Combat ID, target spec, the action data (weapon, spell name, item,
 
 Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to Combat as a *resolved payload* that Combat applies. **Attack** is implemented via `resolve_attack_payload`; **Cast** via `resolve_cast_payload` (with the pure helpers in `Encounter::Cast`) — it spends Combat Pool (`Speed + dice`), debits Mana, applies Magic Toxicity (gated over threshold), nets the casting check against each target's Save, routes the resolved Effects (damage through *Apply Damage*; heal / mana / Temporary HP / named Active Effect through Conditions; and a buff Spell's `modifiers:` — Magic Weapon, Magic Vestments, Expeditious Retreat, Resistance, Protection from Poison — evaluated against the caster and applied as timed modifier Active Effects via Conditions' *Apply Effect*, a turns-based `duration` setting expiry), and registers a Concentration / Long Cast Entry for a sustained spell. The spell's Effects are produced by the Abilities domain (`Abilities.resolve_spell`); Combat never reads spell data, it only routes the resolved Effects, exactly as the Attack flow routes an already-evaluated weapon. **Use Item** is still future work (it needs the Equipment-consumable wiring).
 
-**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run by the `start_combat` and `advance_turn` routes) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. Resolving the Zone's on-enter / on-end-of-turn Saves during movement is still future work.
+**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run by the `start_combat` and `advance_turn` routes) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. Resolving the Zone's on-enter / on-end-of-turn Saves during movement is still future work.
 
 **A cast uses its own Tier's Variant.** The cast builder, the roll for an Area's Saves and the route that feeds `resolve_cast_payload` all read the Variant of the Tier the Spell is cast at (`../abilities/abilities_design.md` → *Variant resolution* → *A cast is its own Variant*): its casting skill, the Save or attack roll it calls for, its Area, and who it is aimed at. The first row that fits decides the aim:
 
@@ -641,11 +641,21 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 
 1. *Clear Expired Effects* for the current Round.
 2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
-3. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
+3. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
+4. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 
 **A passed-over turn is still a turn.** When *Advance Turn* passes over a Combatant that cannot act, the upkeep above still runs for it, and its Effects timed in turns still count the turn off. A Dead Creature gets neither. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own after all, and the upkeep is not run a second time.
+
+**Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + Tier + the casting skill's Competency — with the Spell's Damage Type and its caster's Tier.
+
+- **Who.** Each Creature that starts its turn with its Token inside the Zone on the active Map: the Token's centre within the circle's radius, or within the square. That is how the Map catches Creatures for the cast itself. The caster is no exception. A Creature with no Token takes nothing.
+- **What.** The kept damage, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage* with `hit = false`. Several Areas each deal their own.
+- **How long.** Through the Round the Zone ends in: the caster's turn in that Round takes it off the Map, after the upkeep of that turn (*Area Spells place a Zone*).
+- **Shown.** What the upkeep dealt is kept on the Combatant until its next turn begins (`turn_start`) and is named on its turn panel.
+
+A second cast of the same Spell by the same caster places a Zone of its own; the first runs its course.
 
 **Main Actions.** A turn grants `MAIN_ACTIONS_PER_TURN` Main Actions unless one of the Creature's Conditions carries a flag that says otherwise:
 

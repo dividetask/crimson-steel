@@ -27,7 +27,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Break Free on the phone** is a request: the DM rolls the Athletics check. The player does not roll it on the phone.
 - **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
 - **Rerolls from Conditions** (concealment, blurred, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
-- **Elemental Ladder, after the cast**: the Tier 3 lingering damage, the Tier 4 re-roll and the Tier 5 re-attack are applied by the DM. The cast itself is resolved, bursts included.
+- **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
 - **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
 - **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.

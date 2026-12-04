@@ -260,6 +260,10 @@ helpers do
     return nil unless map_id
     caster = payload['caster'] || {}
     source_id = "encounter:zone:#{spell['name']}:#{caster['id']}"
+    # Cast again while the first still stands: a Zone of its own, with its own end.
+    nth = 1
+    nth += 1 while Conditions.store.zone_effect(source_id: nth == 1 ? source_id : "#{source_id}##{nth}")
+    source_id = "#{source_id}##{nth}" if nth > 1
     placement = payload['placement']
     anchor =
       if placement && placement['x'] && placement['y']
@@ -284,10 +288,24 @@ helpers do
       source_id: source_id, atlas_zone_id: zone_id, ends_on_round: ends,
       triggers: { on_create: area['on_create'], on_enter: area['on_enter'],
                   on_end_of_turn: area['on_end_of_turn'] },
-      metadata: { 'caster_id' => caster['id'] }
+      metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc) }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
       shape: area['shape'], size: size, ends_on_round: ends }
+  end
+
+  # What an Area that lingers deals each creature that starts its turn in it
+  # (abilities_design.md → Area → `linger`): the default Spell damage on no
+  # Successes, with the Area's own mod. Fixed at the cast.
+  def lingering_damage(spell, caster_acc)
+    mod = spell.dig('area', 'linger') or return nil
+    variant = (spell_variant_definition(spell['name'], spell['tier']) rescue nil) || {}
+    stat = (caster_acc&.attribute_value((spell['casting_attribute'] || 'cha').to_sym) rescue 0).to_i
+    { 'spell'       => (variant['name'] || spell['name']).to_s,
+      'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
+                                                            competency: spell['cast_competency'].to_i, damage_mod: mod),
+      'damage_type' => (spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
+      'caster_tier' => (caster_acc&.tier rescue 0).to_i }
   end
 
   # The Creature ID behind a Combatant ID (for caster lookups).
@@ -316,6 +334,8 @@ helpers do
   def expire_caster_zones!(combatant_id)
     round = encounter_state.current_round or return []
     removed = Conditions.store.expire_zone_effects_for(combatant_id, round)
+    # A Zone a Round past its end: its caster took no turn to end it (dead, or gone).
+    removed += Conditions.store.clear_expired_zone_effects(round - 1)
     removed.each { |z| Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id] }
     removed.map { |z| z[:source_id] }
   end

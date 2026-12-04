@@ -176,6 +176,7 @@ A Reservoir Discharge with `amount: "X..dice_cap"` follows the normal Dice Cap r
 | `anchor` | enum | `point` | Where the area is centered. `point` (caster designates a point at cast time), `target` (centered on and moves with the Ability's named target), `caster` (centered on and moves with the caster). |
 | `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |
+| `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
 
 The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
 
@@ -351,7 +352,7 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 - **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within 5 feet of the target, diagonals included, makes a Dexterity save for half.
 - **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
 
-**In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*); the *After the cast* column is applied by the DM.
+**In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
 
 *Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`.*
 

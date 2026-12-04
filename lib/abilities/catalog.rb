@@ -15,6 +15,8 @@ module Abilities
 
     # Fields that may be parallel lists indexed by the Variant Axis.
     PARALLEL_FIELDS = %w[name prefix suffix damage_type target area].freeze
+    # An Area's `linger`: the casting attribute's mod its lingering damage adds.
+    LINGER_MODS = %w[quarter half].freeze
     STRUCTURAL_OVERRIDE_FIELDS = %w[tier aspects prefix suffix name variant_overrides].freeze
     # Toxicity Source Kinds a Spell's polarity may name (owned by
     # Conditions; see conditions_design.md "Toxicity Source Kind").
@@ -320,6 +322,7 @@ module Abilities
     end
 
     def validate_area!(name, a)
+      validate_linger!(name, a)
       area = a['area']
       return if area.nil?
       areas = area.is_a?(Array) ? area : [area]
@@ -332,6 +335,17 @@ module Abilities
         ok = (size.is_a?(Integer) && size >= 0) ||
              (size.is_a?(String) && !size.strip.empty?)
         err(name, 'area size must be a non-negative integer or a per-rank formula') unless ok
+      end
+    end
+
+    # `linger` (abilities_design.md → Area), on the Ability's own Area or a Variant's.
+    def validate_linger!(name, a)
+      own = a['area'].is_a?(Array) ? a['area'] : [a['area']]
+      overrides = Array(a['variant_overrides']).map { |o| o.is_a?(Hash) ? o['area'] : nil }
+      (own + overrides).each do |ar|
+        next unless ar.is_a?(Hash) && ar.key?('linger')
+        err(name, "unknown area linger #{ar['linger'].inspect}") unless LINGER_MODS.include?(ar['linger'].to_s)
+        err(name, 'only a circle or a square Area lingers') unless %w[circle square].include?(ar['shape'].to_s)
       end
     end
 

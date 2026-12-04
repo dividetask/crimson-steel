@@ -30,6 +30,8 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **`damage_mod` is `quarter` or `half`.** Any other value, on the Ability or in a Variant Override, is a validation error at load time.
 
+**An Area's `linger` is `quarter` or `half`, on a circle or a square.** Any other value, or `linger` on a cone or a line, on the Ability's Area or a Variant Override's, is a validation error at load time. `Fire` at Tier 3 (Fireball) and `Sacred Flame` at Tier 3 (Sacred Pyre) resolve with `linger: quarter` on their Area; their Tier 4 Variants carry none.
+
 **An inheriting Ability keeps its own name.** `Unsettling Words` (`inherits_from: Bardic Inspiration`, no `name`) resolves with the name `Unsettling Words` and its parent's `activation_time`.
 
 **Looking up a name that doesn't exist returns null.**

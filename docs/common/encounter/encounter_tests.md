@@ -400,6 +400,18 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
 
+**Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
+
+- A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 fire damage, and its `turn_start` names Fireball with 7. Beginning a second turn there: 14 in all.
+- A Token at (13, 13) is inside the radius's bounding square and outside the circle (its centre is 4.9 squares away): nothing.
+- A Tier 5 Creature inside: `7 - 5 = 2` (Tier Mismatch).
+- A `stunned` Creature inside, passed over by *Advance Turn*: 7.
+- A Creature that has moved its Token out: nothing.
+- In Round 13 a Creature inside still takes 7; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
+- Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.
+- Fireball cast twice by the same caster: two Zone Effects and two Zones.
+- A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.
+
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.

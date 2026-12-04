@@ -39,10 +39,13 @@ module Encounter
     # and round_elapsed_fn likewise default to the live domains.
     def initialize(raw = {}, data_path: DATA_PATH,
                    creature_lookup: nil, conditions_for: nil,
-                   current_timestamp_fn: nil, rounds_per_day: nil, round_elapsed_fn: nil)
+                   current_timestamp_fn: nil, rounds_per_day: nil, round_elapsed_fn: nil,
+                   lingering_areas: nil)
       @data_path           = data_path
       @creature_lookup     = creature_lookup
       @conditions_for      = conditions_for
+      # (creature id, Round) → the lingering Areas it stands in; the Map's by default.
+      @lingering_areas     = lingering_areas
       @current_timestamp_fn = current_timestamp_fn
       @rounds_per_day      = rounds_per_day
       @round_elapsed_fn    = round_elapsed_fn
@@ -250,6 +253,7 @@ module Encounter
         # Nothing is held ready and every thrown weapon is back in hand.
         c[:ready_draw]          = nil
         c[:thrown]              = []
+        c[:turn_start]          = []
       end
       recompute_schedules!
       persist!
@@ -1538,7 +1542,38 @@ module Encounter
       round = current_abs_round
       cleared = round ? conditions_for(c[:creature_id]).clear_expired_effects(round) : []
       burning = apply_burning(c)
-      { cleared: cleared, burning: burning, regeneration: apply_round_regeneration(c[:creature_id], round) }
+      lingering = apply_lingering_areas(c, round)
+      { cleared: cleared, burning: burning, lingering: lingering,
+        regeneration: apply_round_regeneration(c[:creature_id], round) }
+    end
+
+    # A Creature that starts its turn inside an Area that lingers takes its
+    # damage, with no roll and no save (encounter_design.md → Lingering
+    # Areas). Tier Mismatch and the Creature's damage reduction apply as to
+    # any Spell damage. Kept on the Combatant as what the start of this turn
+    # did (#turn_start). Returns it, nil when it stands in none.
+    def apply_lingering_areas(c, round)
+      c[:turn_start] = []
+      find = @lingering_areas || ->(id, r) { Lingering.areas_for(id, r) }
+      areas = Array(find.call(c[:creature_id], round))
+      return nil if areas.empty?
+      c[:turn_start] = areas.map do |a|
+        reduce = TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), a[:caster_tier].to_i) +
+                 defender_reduction(c[:id])
+        amount = [a[:amount].to_i - reduce, 0].max
+        type   = a[:damage_type].to_s
+        out    = amount.positive? ? apply_damage(c[:id], amount, type, hit: false) : { severity_map: {} }
+        { spell: a[:spell].to_s, amount: amount, damage_type: type, severity_map: out[:severity_map] }
+      end
+    rescue StandardError
+      nil
+    end
+
+    # What the start of its current turn did to a Combatant by itself: the
+    # damage of the lingering Areas it stood in.
+    def turn_start(combatant_id)
+      c = combatant_for(combatant_id)
+      c ? Array(c[:turn_start]).map(&:dup) : []
     end
 
     # Burning N deals N fire damage at the start of each of the Creature's
@@ -2936,7 +2971,8 @@ module Encounter
         weapon_attacks_only: c['weapon_attacks_only'] == true,
         # Draw: the piece held ready, and the thrown weapons out of hand.
         ready_draw:          (c['ready_draw'].to_s.empty? ? nil : c['ready_draw'].to_s),
-        thrown:              Array(c['thrown']).map(&:to_s)
+        thrown:              Array(c['thrown']).map(&:to_s),
+        turn_start:          Array(c['turn_start']).map { |e| symbolize(e) }
       }
     end
 
@@ -2949,7 +2985,8 @@ module Encounter
         'casting' => c[:casting].map { |e| stringify(e) },
         'main_actions_remaining' => c[:main_actions_remaining],
         'weapon_attacks_only' => !!c[:weapon_attacks_only],
-        'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown])
+        'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
+        'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) }
       }
     end
 

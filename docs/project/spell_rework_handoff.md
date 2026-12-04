@@ -9,7 +9,7 @@ For threads that implement what the spell rework changed in the docs and catalog
 | Field / term | Meaning | Status |
 |---|---|---|
 | `damage_mod: quarter \| half` on a spell | Adds Quarter Mod (attr ÷ 4) or Half Mod (attr ÷ 2) of the casting attribute to rolled damage. Absent = Quarter Mod. | Done: `Encounter::Cast.default_spell_damage` reads it. |
-| Elemental Ladder (`abilities_design.md`) | Tiers 0–5 fix shape, range, `damage_mod` and what happens after the cast (tier 3 lingers with no roll; tier 4 re-rolls each turn, save only on the first; tier 5 re-attacks every enemy each round). | The cast is resolved by its own Tier (shape, save, burst). The after-cast behavior is still the DM's. |
+| Elemental Ladder (`abilities_design.md`) | Tiers 0–5 fix shape, range, `damage_mod` and what happens after the cast (tier 3 lingers with no roll; tier 4 re-rolls each turn, save only on the first; tier 5 re-attacks every enemy each round). | The cast is resolved by its own Tier (shape, save, burst). Tier 3's lingering damage is dealt at the start of a turn (`encounter_design.md` → *Lingering Areas*); the Tier 4 re-roll and the Tier 5 re-attack are still the DM's. |
 | Weapon damage in Quarter/Half Mod | Weapons are described as Quarter Mod / Half Mod ± flat; `equipment_config.yaml` still stores `str / 4`, `str / 2`. | Docs only. |
 | **Providence** bonus type | Minor nudges one die; major nudges every die. Used by Bless, Hex options and others. | Not read by the engine. |
 | **Light Attack / Heavy Attack** | Dice count at the skill's minimum (never below 4) / maximum. | Named on the web builders' dice (attacks, attack-roll spells, blocks); not on the phone. |
@@ -28,7 +28,7 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 
 1. **Save resolution for area spells** — done (decision 1 below; `encounter_design.md` → *A burst*, *A cast uses its own Tier's Variant*).
 2. **Read `damage_mod`** in default spell damage; keep the Tier 0 = 0.5 rule. — done.
-3. **After-cast behavior** for the Elemental Ladder (linger, re-roll without concentration, re-attack every enemy).
+3. **After-cast behavior** for the Elemental Ladder: the Tier 3 linger is done (`encounter_design.md` → *Lingering Areas*). Not done: the Tier 4 re-roll without concentration and the Tier 5 re-attack of every enemy ([open_items.md](open_items.md): only spells up to Tier 3 are coded).
 4. **Providence** nudges in the roll builder. (**Light/Heavy** are named on the dice — done.)
 5. **Condition mechanics** for hampered, held, frozen, pinned (and the break-free actions). — done, with burning, distracted and stunned (`encounter_design.md` → *Conditions on a turn*, *Break Free*); hampered's half speed is not enforced on a Move.
 6. **Player-applied free actions** — Portent uses, Bless nudges, Grace-type banked effects ([open_items.md](open_items.md)). Spiritual Shield free blocks and Spiritual Weapon free attacks are done ([action_flow.md](action_flow.md)).

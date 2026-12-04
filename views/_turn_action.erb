@@ -108,6 +108,10 @@
       <% end %>
     </div>
   </header>
+  <%# What the start of this turn did by itself (encounter_design.md → Lingering Areas). %>
+  <% (out_of_combat ? [] : encounter_state.turn_start(acting[:combatant_id])).each do |n| %>
+    <div class="ta-turn-start">Started the turn in <%= Rack::Utils.escape_html(n[:spell]) %>: <%= n[:amount].to_i %> <%= Rack::Utils.escape_html(n[:damage_type]) %> damage</div>
+  <% end %>
   <%# Actions the player asked for from the Android app this turn (lib/player_requests.rb).
       They spend nothing; the DM resolves each with the normal actions below. %>
   <% player_requests = out_of_combat ? [] : PlayerRequests.instance.for_turn(acting[:combatant_id], PlayerRequests.turn_key(encounter_state, acting[:combatant_id])) %>

@@ -45,6 +45,17 @@ RSpec.describe 'Abilities::Catalog#validate!' do
                      'unknown damage_mod')
     end
 
+    it 'rejects an Area linger other than quarter or half, or on a shape with no inside to stand in' do
+      area = { 'shape' => 'circle', 'size' => 4 }
+      expect(build_ability_catalog('A' => { 'type' => 'spell', 'area' => area.merge('linger' => 'quarter') }).validate!).to be true
+      expect_invalid({ 'X' => { 'type' => 'spell', 'area' => area.merge('linger' => 'full') } }, 'unknown area linger')
+      expect_invalid({ 'X' => { 'type' => 'spell', 'tier' => [0, 1],
+                                'variant_overrides' => [nil, { 'area' => area.merge('linger' => 'double') }] } },
+                     'unknown area linger')
+      expect_invalid({ 'X' => { 'type' => 'spell', 'area' => { 'shape' => 'cone', 'size' => 4, 'linger' => 'half' } } },
+                     'only a circle or a square')
+    end
+
     it 'rejects both a tier list and aspects' do
       expect_invalid({ 'X' => { 'type' => 'spell', 'tier' => [0, 1], 'aspects' => %w[a b] } },
                      'mutually exclusive')
