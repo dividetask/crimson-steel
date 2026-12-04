@@ -87,9 +87,11 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
       expect(conditions).to include({ name: 'believes_illusion', turns_left: nil })
     end
 
-    it 'lays nothing for Lull, whose Save names no Condition' do
-      cast('Lesser Lull')
+    it 'lays Lulled for Lull, and nothing on a creature that saves' do
+      cast('Trivial Lull', save: 3)
       expect(conditions).to eq([])
+      cast('Trivial Lull')
+      expect(conditions).to eq([{ name: 'lulled', turns_left: 1 }])
     end
 
     it 'holds Surface Thoughts as Concentration, to be aimed again each turn' do

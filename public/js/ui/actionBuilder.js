@@ -26,7 +26,7 @@ import { RollRows } from './rollRows.js';
 //                options_by?: [stepKey,...],      // choice-dependent
 //                options_map?: { "k1|k2": [opt] } // keyed by prior choices' `key`
 //              } ] }
-//   opt = { value, label, key?, group?, summary?, disabled?, patch }
+//   opt = { value, label, key?, group?, summary?, disabled?, title?, patch }
 //   patch = { set_dice:[{id,count}], set_tn:[{id,tn,starting_value}],
 //             set_name:[{id,creature_name?,roll_name?}],
 //             set_excluded:[{id,excluded}],
@@ -482,7 +482,8 @@ export class ActionBuilder {
     if (o.kind === 'info') return '<span class="cb-bonus-note">' + o.label + '</span>';
     const cls = 'cr-mod-btn cb-opt' + (o.dying ? ' cb-opt-dying' : '');
     return '<button type="button" class="' + cls + '" data-step="' + stepKey + '" data-value="' +
-      esc(String(o.value)) + '"' + (o.disabled ? ' disabled' : '') + '>' + o.label + '</button>';
+      esc(String(o.value)) + '"' + (o.title ? ' title="' + esc(String(o.title)) + '"' : '') +
+      (o.disabled ? ' disabled' : '') + '>' + o.label + '</button>';
   }
 
   // ----- area-spell placement (Spread Check) -----

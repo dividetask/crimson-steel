@@ -348,7 +348,10 @@ export class TurnAttack {
     // Post-roll defender Reactions (Danger Sense / Primal Tenacity) the target
     // may use against this hit — offered only when it declared no defense.
     const reactions = (container._lastRes && container._lastRes.defender_reactions_available) || [];
-    ActionResult.render(screen, { fields, reactions, commitLabel: 'Commit attack' });
+    // A hostile action ends the Conditions that say so (lulled), on its target's side.
+    const notes = ((container._lastRes && container._lastRes.ends_conditions) || [])
+      .map((e) => ({ label: `Ends ${e.label}`, value: e.names.join(', ') }));
+    ActionResult.render(screen, { fields, notes, reactions, commitLabel: 'Commit attack' });
     TurnAttack._renderHealingWord(screen, (container._lastRes && container._lastRes.healing_word_available) || []);
     // Surface a Commit button at the top of the Turn Action stub (the action
     // menu's confirm slot) so the DM commits without reaching down to the result.

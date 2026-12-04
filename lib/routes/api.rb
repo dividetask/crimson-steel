@@ -223,6 +223,7 @@ helpers do
       end
       # Asked for on anyone's turn (encounter_design.md → A Reaction Spell).
       opt[:reacts] = true if sp[:reaction] && !sp[:own_trigger]
+      opt[:hostile] = true if sp[:hostile]
       opt[:disabled_reason] = 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt
@@ -280,6 +281,12 @@ helpers do
       if es.break_free_only?(combatant[:id])
         out.each { |o| o[:disabled_reason] ||= "#{condition_label(held[:name]).downcase}: break free first" unless o[:key] == 'break_free' }
       end
+    end
+
+    # No aggressive actions (encounter_design.md): no attack, no Spell's
+    # strike, no aggressive Spell.
+    if (calm = aggression_barred_reason(combatant[:id]))
+      out.each { |o| o[:disabled_reason] ||= calm if o[:kind] == 'attack' || o[:hostile] }
     end
 
     # A Long Cast holds its caster (encounter_design.md → While casting):

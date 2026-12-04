@@ -666,7 +666,7 @@ Lull:
   properties: [language_dependent]
   save:
     - attribute: wis
-      fail: "0"
+      fail: lulled
       success: "0"
   duration: "1 turn"
   skills: [arcana, perform_]

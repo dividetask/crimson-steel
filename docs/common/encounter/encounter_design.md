@@ -707,6 +707,15 @@ A stunned Creature keeps its place in the order: its turn comes up with no Main 
 
 **Break free only.** While one of the Creature's Conditions carries `break_free_only` (frozen, pinned), the only action its turn offers is *Break Free*, and End Turn. Its Main Actions are granted as usual, so a Creature that breaks free of pinned with its first may try the hold with its second.
 
+**No aggressive actions.** While one of the Creature's Conditions carries `no_aggressive_actions` (lulled), *Attack / Cast / Use Item* refuse it every aggressive action, on a preview as on a commit:
+
+- **An attack**: a weapon attack, and a conjured weapon's strike, free or not.
+- **An aggressive Spell**, cast by itself or from an Item: one whose Variant makes an attack roll, deals damage (it names a `damage_type`), or has a Save its targets roll (`save_target` is `target` or `area_creatures`). A Spell whose Save lays nothing but a Condition that itself carries `no_aggressive_actions` (Lull) is not aggressive: it calms.
+
+Everything else stays open to it — a Move, a Defensive Action, Break Free, a Spell that harms nobody. A Long Cast may be begun: it is aimed at nobody until it is finished. Left to the Game Master: Special Abilities and Roll Table Reactions, none of which is sorted into aggressive or not, and whatever else the Condition's Spell asks of the Creature in words.
+
+**Ended by a hostile action.** A Condition that carries `ends_when_attacked` (lulled) ends when a hostile action is aimed at its Creature or at one of its allies. A hostile action is an attack or an aggressive Spell, as above, once it is committed — hit or miss, Save made or failed, whoever makes it. It is aimed at the attack's target, or at every target of the Spell, the creatures its Area catches among them. A Creature's allies are the Combatants on its side: the Player Characters are one side and every other Combatant the other. The preview already names what the commit will end (`ends_conditions`). Damage that nobody aims — Burning, a Lingering Area — ends nothing.
+
 **Timed in the Creature's own turns.** A Condition laid for a number of turns lasts that many of the affected Creature's **own** turns. Conditions' *End Turn* counts one off at the end of each of that Creature's turns, taken or passed over, and removes the Condition when none are left. A turn the Creature is in the middle of when the Condition lands is not one of them. Counting the Creature's own turns rather than Rounds is what makes a one-turn stun cost exactly one turn, wherever the one who laid it sits in the order.
 
 **Conditions from a Save.** When the targets of a Cast roll its Save (`save_target` is `target` or `area_creatures`), every Effect Name in the Save's `fail` outcome is laid on a target that fails, and every Effect Name in its `success` outcome on a target that saves — besides whatever the outcome does to the Spell's damage. An outcome may list several names; an entry that is not an Effect Name (a damage rule such as `halved`) is not a Condition and is left to the damage. The Condition lasts the Spell's `duration` when that is a count of turns; any other duration (instant, minutes, concentration) leaves it until it is removed. A Save rolled by `observers` or by the `caster` lays nothing on the one who rolls: the Condition it names belongs to someone else.
@@ -830,7 +839,7 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - Damage Type catalog (`encounter_config.yaml`).
 - Damage Type side-effect routing (`APPLY_ACID_DAMAGE`, Shock apply, etc.).
 - Telling Dice Resolution which Damage Type's `critical_value` applies via *Critical Modifier For*.
-- What a Condition does to a turn: the turn upkeep (expiry, Burning, Regeneration), the Main Actions a turn grants, who may react, and laying the Conditions a Save's outcome names.
+- What a Condition does to a turn: the turn upkeep (expiry, Burning, Regeneration), the Main Actions a turn grants, who may react, the aggressive actions a Condition holds back and the Conditions a hostile action ends, and laying the Conditions a Save's outcome names.
 - Luck Points (per-Combatant; per-turn clear).
 - DM Luck Points (Combat-level; per-Combat clear).
 - *Is Stale?* drift detection against Chronicle.

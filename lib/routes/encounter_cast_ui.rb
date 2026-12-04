@@ -56,6 +56,56 @@ helpers do
     end
   end
 
+  # An aggressive Spell (encounter_design.md → No aggressive actions): it
+  # rolls to hit, deals damage, or makes its targets roll a Save. One whose
+  # Save only calms (Lull) is not.
+  def hostile_variant?(v)
+    return false unless v.is_a?(Hash)
+    return true if v['attack_roll'] || Array(v['damage_type']).compact.any?
+    save = Array(v['save']).first or return false
+    return false unless %w[target area_creatures].include?((save['save_target'] || 'target').to_s)
+    laid = Array(save['fail']).map(&:to_s)
+    !(laid.any? && laid.all? { |n| calming_condition?(n) })
+  end
+
+  def hostile_spell?(name, tier = nil)
+    hostile_variant?((spell_variant_definition(name, tier) rescue nil))
+  end
+
+  def calming_condition?(name)
+    rule = (Conditions.store.catalog.effect_name(name) rescue nil) or return false
+    Array(rule['mechanics']).any? { |m| m['kind'].to_s == 'flag' && m['flag'].to_s == 'no_aggressive_actions' }
+  end
+
+  # Why the Combatant takes no aggressive action right now ("lulled: no
+  # aggressive actions"), nil when nothing holds it.
+  def aggression_barred_reason(combatant_id)
+    name = (encounter_state.aggression_barred_by(combatant_id) rescue nil) or return nil
+    "#{condition_label(name).downcase}: no aggressive actions"
+  end
+
+  # The Conditions a hostile action aimed at these Combatants ends (lulled):
+  # on each one and on its allies — its side, Player Characters or the rest.
+  # [{ condition:, label:, ids: [...], names: [...] }], one per Condition.
+  def attacked_conditions(target_ids)
+    sides = Array(target_ids).filter_map { |id| encounter_state.combatant(id.to_i) }
+                             .map { |t| creature_is_pc?(t[:creature_id]) }.uniq
+    found = {}
+    encounter_state.combatants.each do |c|
+      next unless sides.include?(creature_is_pc?(c[:creature_id]))
+      encounter_state.attacked_conditions(c[:id]).each do |n|
+        e = (found[n] ||= { condition: n, label: condition_label(n), ids: [], names: [] })
+        e[:ids] << c[:id]
+        e[:names] << tracker_name(c)
+      end
+    end
+    found.values
+  end
+
+  def end_attacked_conditions!(ended)
+    ended.each { |e| e[:ids].each { |id| encounter_state.remove_condition(id, e[:condition]) } }
+  end
+
   # The Spells a Combatant casts: the ones it knows and the ones its Items
   # grant, Long Casts among them (encounter_design.md → Long Cast). One whose
   # time is up is there as the cast to finish — whether or not its caster
@@ -322,6 +372,7 @@ helpers do
       # Cast as a Reaction (encounter_design.md → A Reaction Spell); one that
       # names its own trigger is offered where that trigger is resolved.
       reaction: reacts && !item, own_trigger: !v['reaction_trigger'].to_s.empty?,
+      hostile: hostile_variant?(v),
       # An object-targeted Spell (Silent Portal targets a door/window, not a
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
@@ -489,6 +540,7 @@ helpers do
     spell_mods  = acc ? (CreatureModifiers.check_modifiers(acc, 'spell_checks') rescue []) : []
     attack_mods = acc ? (CreatureModifiers.check_modifiers(acc, 'attack_checks') rescue []) : []
     cond_mods   = ->(sp) { CreatureModifiers.stack_pairs(spell_mods + (sp[:attack_roll] ? attack_mods : [])) }
+    calm = aggression_barred_reason(caster[:id])
     spell_opts = []
     spells.group_by { |sp| sp[:tier].to_i }.sort_by { |tier, _| tier }.each_with_index do |(tier, group_spells), gi|
       hdr = "tier-#{tier}-h"
@@ -510,12 +562,15 @@ helpers do
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
         button = "#{button} (aim again)" if sp[:channeling]
         button = "#{button} (reaction)" if sp[:reaction]
-        spell_opts << { value: sp[:key], key: sp[:key], group: grp,
-                        label: button, summary: sp[:display],
-                        disabled: !sp[:affordable],
-                        spell_name: sp[:name], spell_tier: sp[:tier],
-                        cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
-                        patch: patch }
+        barred = calm && sp[:hostile]
+        opt = { value: sp[:key], key: sp[:key], group: grp,
+                label: button, summary: sp[:display],
+                disabled: !sp[:affordable] || !!barred,
+                spell_name: sp[:name], spell_tier: sp[:tier],
+                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
+                patch: patch }
+        opt[:title] = calm if barred
+        spell_opts << opt
       end
     end
     spell_step = { key: 'spell', label: spell_label, options: spell_opts }

@@ -1341,8 +1341,18 @@ post '/encounter/resolve_attack' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
+  # No aggressive actions (encounter_design.md): a weapon attack and a Spell's
+  # strike are both attacks.
+  attacker_id = payload.dig('attacker', 'id').to_i
+  if (calm = aggression_barred_reason(attacker_id))
+    c = encounter_state.combatant(attacker_id)
+    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
+  end
   enrich_attack_payload!(payload)
   result = encounter_state.resolve_attack_payload(payload)
+  # Hit or miss, it is a hostile action aimed at its target.
+  ended = result[:ok] == false ? [] : attacked_conditions([payload['target_id']])
+  result = result.merge(ends_conditions: ended) unless ended.empty?
   # On a preview, surface the post-roll defender Reactions (Danger Sense /
   # Primal Tenacity) the target may use — but only when it declared no defense
   # and the hit actually landed.
@@ -1353,6 +1363,7 @@ post '/encounter/resolve_attack' do
   # (commit:false) mutates nothing, so there's nothing to write. A commit also
   # spends one of the attacker's Main Actions (Attack is a Main Action).
   if result[:committed]
+    end_attacked_conditions!(ended)
     Conditions.store.persist!
     # A spell's free attack (Spiritual Weapon) takes no Main Action.
     encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
@@ -1470,8 +1481,17 @@ post '/encounter/resolve_cast' do
     c = encounter_state.combatant(caster_id)
     return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} cannot react")
   end
+  # No aggressive actions (encounter_design.md). A Long Cast that is only
+  # begun aims at nobody yet.
+  hostile = !payload['begin'] && hostile_spell?(spell_name, payload.dig('spell', 'tier'))
+  if hostile && (calm = aggression_barred_reason(caster_id))
+    c = encounter_state.combatant(caster_id)
+    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
+  end
   enrich_cast_payload!(payload)
   result = encounter_state.resolve_cast_payload(payload)
+  ended = hostile && result[:ok] != false ? attacked_conditions(Array(payload['targets']).map { |t| t['id'] }) : []
+  result = result.merge(ends_conditions: ended) unless ended.empty?
   # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block
   # omits the (always-zero) Mana row on both preview and commit.
   result = result.merge(consumable: true) if payload['item']
@@ -1497,6 +1517,7 @@ post '/encounter/resolve_cast' do
     # the Inventory side remains.
     consumed = (consume_cast_item!(payload) rescue nil)
     result = result.merge(item_consumed: consumed) if consumed
+    end_attacked_conditions!(ended)
     Conditions.store.persist!
     # An Item, or a Spell that is not a Bonus / Free / Reaction one, is a Main
     # Action and ends a full round attack.

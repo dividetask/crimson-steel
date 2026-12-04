@@ -817,11 +817,20 @@ module Conditions
     # ===== Flag =====
     # True while a `flag` Mechanic of this name is on the Creature. The flags
     # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
-    # `cannot_react`, `break_free_only` (encounter_design.md → Conditions on a turn).
+    # `cannot_react`, `break_free_only`, `no_aggressive_actions`,
+    # `ends_when_attacked` (encounter_design.md → Conditions on a turn).
     def flag?(name)
       @state.named_effect_mechanics.any? do |m|
         m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
       end
+    end
+
+    # The Effect Names on the Creature that carry a `flag` Mechanic of this name.
+    def effects_flagged(name)
+      @state.named_effect_mechanics.filter_map do |m|
+        next unless m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
+        m[:effect_name].to_s
+      end.uniq
     end
 
     # ===== Rerolls =====

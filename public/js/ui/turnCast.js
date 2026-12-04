@@ -288,6 +288,8 @@ export class TurnCast {
         ? `${num(rt.times)} × ${rt.tables.join(', ')}, rolled on commit`
         : 'no Success: nothing is rolled' });
     }
+    // A hostile action ends the Conditions that say so (lulled), on its targets' side.
+    (res.ends_conditions || []).forEach((e) => notes.push({ label: `Ends ${e.label}`, value: e.names.join(', ') }));
     ActionResult.render(slot, { fields, notes, commitLabel: noRoll ? null : 'Commit cast' });
     slot.hidden = false;
     // A rolled cast surfaces a Commit proxy at the top; a no-roll cast commits

@@ -42,8 +42,12 @@
 #       Encounter reads cannot_act (the turn is passed over),
 #       no_main_actions and single_main_action (the Main Actions a turn
 #       grants), cannot_react (no Reaction, so no Parry, Block or
-#       Dodge) and break_free_only (the only action left is Break Free).
-#       See encounter_design.md, "Conditions on a turn".
+#       Dodge), break_free_only (the only action left is Break Free),
+#       no_aggressive_actions (no attack and no hostile Spell) and
+#       ends_when_attacked (the Effect ends when a hostile action is
+#       aimed at its Creature or at one of its allies).
+#       See encounter_design.md, "Conditions on a turn" and "No
+#       aggressive actions".
 #   { kind: "display", text: "<rule for the DM>" }
 #
 # An Effect whose rule needs a number carries it in the applied Effect's
@@ -201,6 +205,14 @@ Effect Names:
     ladder: { more_severe: compelled }
     mechanics:
       - kind: display
+
+  lulled:
+    description: "The target is calm: it takes no aggressive action. A hostile action aimed at it or at one of its allies ends this."
+    mechanics:
+      - kind: flag
+        flag: no_aggressive_actions
+      - kind: flag
+        flag: ends_when_attacked
 
   silenced:
     mechanics:

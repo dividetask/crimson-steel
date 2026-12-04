@@ -369,6 +369,22 @@ module Encounter
       conditions_for(c[:creature_id]).flag?('break_free_only')
     end
 
+    # ---------- No aggressive actions (encounter_design.md) ----------
+
+    # The Condition that holds the Combatant to no aggressive action (lulled),
+    # nil when none does.
+    def aggression_barred_by(combatant_id)
+      c = combatant_for(combatant_id) or return nil
+      conditions_for(c[:creature_id]).effects_flagged('no_aggressive_actions').first
+    end
+
+    # The Conditions on the Combatant that end when a hostile action is aimed
+    # at it or at one of its allies (lulled).
+    def attacked_conditions(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).effects_flagged('ends_when_attacked')
+    end
+
     # A Main Action: the Athletics check's Successes against Break Free
     # Successes. Freed, the Condition goes and what it leaves takes its place
     # for the turns it had left.

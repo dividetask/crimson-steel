@@ -18,6 +18,8 @@ Top to bottom:
 
    An empty category (no generic actions and no Special Abilities) is skipped. A generic action button (styled like a Cast option) opens that action's pane below it; a Special Ability button is handled in place (see *Special*). When the Acting Combatant cannot act (Conditions' *Creature Can Act?* is false — Dying, Dead, or carrying a "cannot act" Active Effect), it is offered no Main/Bonus actions and no Special Abilities — only **End Turn** under Free Action — and the header carries an `(Incapacitated)` suffix. The **Reaction** buttons are the other Combatants' and stay.
 
+   **No aggressive actions.** While a Condition holds the Acting Combatant to none (`encounter_design.md` → *No aggressive actions* — lulled), `Attack` is disabled, and so are the aggressive Spells in its Cast and Item lists and the **Attack** and **Aim** of an active Spell. Each carries the reason as its tooltip: `lulled: no aggressive actions`. The Game Master lifts it by taking the Condition off on the Combat Tracker.
+
    **Once an action is picked the category groups collapse** to a single **selected-action row**: the chosen action's name with a **Change** button (re-opens the menu and clears the open action). The row also carries a **confirm slot** on its right: when a rolled **Attack** or **Cast** is ready to apply, its **Commit** button surfaces there — at the top of the stub — so the DM confirms without reaching down to the result. (It mirrors the real Commit button rendered in the result.)
 
 ## Header
@@ -114,6 +116,8 @@ A player asks for it from the phone like any plain request; the request's button
 **An aimed cone.** A Spell whose cone its caster aims (`encounter_design.md` → *An aimed cone* — Surface Thoughts) asks for it at the Target step. With the caster's Token on the Map the step is **Aim the cone on the map**: a click on the Map points the cone from the caster's Token, the creatures it catches each get a Saving Throw row, and the cone can be dragged to aim it again until the cast is committed. With no Token for the caster, the step lists the other living Combatants as toggles, closed with *Done*. While the caster holds the Spell, the Cast list names it `<Spell> (aim again)`: cast again it costs no Mana, the creatures that rolled their Save before are not asked again, and the Action Result names them — `Rolled before: Goblin failed, Wolf saved`.
 
 **A Reaction Spell.** A Spell cast as a Reaction (`encounter_design.md` → *A Reaction Spell*) is named `<Spell> (reaction)` in its caster's own list. Its dice start at the Reaction Action Minimum, and committing it spends no Main Action; nor does a Bonus or a Free Spell (`encounter_design.md` → *A Spell's action*).
+
+**What it ends.** The Action Result of an attack, and of an aggressive Spell, names the Conditions it will end on its targets' side (`encounter_design.md` → *Ended by a hostile action*) — `Ends Lulled: Goblin, Hyena`.
 
 **Roll Tables.** For a Spell whose caster rolls Roll Tables (`encounter_design.md` → *Roll Tables of a Spell*) the Action Result names them and how many times they will be rolled — `Roll tables: 2 × Town Spirits, Spirit Interests, rolled on commit`, or `no Success: nothing is rolled`. What they drew is shown once the cast is committed (*Spell draws*, below).
 

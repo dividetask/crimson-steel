@@ -54,6 +54,9 @@
   break_free_only = break_free && encounter_state.break_free_only?(acting[:combatant_id])
   break_free_btn = break_free && { key: 'break_free', label: "Break Free (#{condition_label(break_free[:name])})" }
   can_move = out_of_combat || incapacitated || encounter_state.can_move?(acting[:combatant_id])
+  # No aggressive actions (encounter_design.md): Attack and a Spell's strike
+  # are held back; the Cast and Item lists hold back their own.
+  calm = (out_of_combat || incapacitated) ? nil : aggression_barred_reason(acting[:combatant_id])
 
   # Generic Main-Action buttons. An incapacitated Combatant can only end its
   # turn, so it is offered no Main Actions. Cast is offered only when the
@@ -72,7 +75,7 @@
                    [break_free_btn]
                  else
                    [break_free_btn].compact +
-                     (out_of_combat ? [] : [{ key: 'attack', label: 'Attack' }] +
+                     (out_of_combat ? [] : [{ key: 'attack', label: 'Attack', disabled: !!calm, title: calm }] +
                                            (can_move ? [{ key: 'move', label: 'Move' }] : [])) +
                      (has_spells ? [{ key: 'cast', label: 'Cast' }] : []) +
                      active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: "#{sw[:spell_name]} (conc#{sw[:free_note]})" } } +
@@ -192,7 +195,7 @@
         <div class="cb-tier-head ta-action-cat"><%= heading %></div>
         <div class="cb-line">
           <% generics.each do |a| %>
-            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"<% if a[:title] %> title="<%= Rack::Utils.escape_html(a[:title]) %>"<% end %>><%= Rack::Utils.escape_html(a[:label]) %></button>
+            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"<% if a[:title] %> title="<%= Rack::Utils.escape_html(a[:title]) %>"<% end %><%= ' disabled' if a[:disabled] %>><%= Rack::Utils.escape_html(a[:label]) %></button>
           <% end %>
           <% (cat == 'free' ? draws : []).each do |d| %>
             <form method="post" action="/encounter/draw" class="ta-draw-form">
@@ -252,10 +255,10 @@
               <% if sw[:can_aim] %>
                 <%# An aimed cone (turn_action_stub.md → Active Spells → Aim):
                     cast again, for no Mana, at the creatures the new cone catches. %>
-                <button type="button" class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="<%= Rack::Utils.escape_html(sw[:spell_name]) %>">Aim</button>
+                <button type="button" class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="<%= Rack::Utils.escape_html(sw[:spell_name]) %>"<% if calm && hostile_spell?(sw[:spell_name]) %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>>Aim</button>
               <% end %>
               <% if sw[:can_strike] %>
-                <button type="button" class="cr-mod-btn cb-opt ta-conc-attack">Attack</button>
+                <button type="button" class="cr-mod-btn cb-opt ta-conc-attack"<% if calm %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>>Attack</button>
               <% end %>
               <% if sw[:can_refill] %>
                 <%# Refill (turn_action_stub.md → Active Spells → Refill): channel

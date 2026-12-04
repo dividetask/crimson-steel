@@ -529,6 +529,20 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Break free only.** A frozen or pinned Creature is offered only Break Free and has no Reaction; a held one keeps its other actions and its Reactions.
 
+**No aggressive actions.** The Bard is a Player Character; the Orc and the Wolf are not. Every one of them knows *Trivial Lull* (a Wisdom save, `fail: lulled`, `1 turn`), *Fire Dart* (an attack roll), *Daze* (a Save its target rolls) and *Divine Favor* (neither).
+
+- The Bard casts Trivial Lull at the Orc. The Orc fails: it carries `lulled` with `turns_left = 1`. The Orc saves: it carries nothing.
+- The lulled Orc's attack on the Bard is refused, previewed or committed — `<the Orc's name> is lulled: no aggressive actions` — and so are its Fire Dart and its Daze. Its Divine Favor on itself is cast, and so is its Trivial Lull at the Bard; it is still lulled after both.
+- Its Cast list holds Fire Dart back with that reason and leaves Trivial Lull open.
+- With `lulled` removed by the Game Master, its attack goes through.
+
+**Ended by a hostile action.** The Orc and the Wolf are both lulled.
+
+- The Bard's attack on the Wolf, previewed: it names `lulled` on the Orc and the Wolf as what it ends, and both still carry it. Committed, hit or miss: neither does.
+- The Bard's Fire Dart at the Orc, committed: neither carries it.
+- With only the Wolf lulled, the Orc's attack on the Bard ends nothing: the Bard is not the Wolf's ally.
+- With only the Wolf lulled, the Bard's Trivial Lull at the Orc ends nothing, and the Orc is lulled too; nor does the Bard's Divine Favor on the Wolf.
+
 **Clear Counter.** A Creature with 3 Shock, an Acid Counter of 4, `bleeding` at Potency 2, 1 Minor and 2 Major damage. *Clear Counter* `shock`: Shock is 0 and nothing else changes. `pain`: the Acid Counter is 0 and no damage is dealt. `affliction` `bleeding`: no Affliction is active. `major`: the Major damage is gone and the 1 Minor stays. *Clear Counter* with an unknown `kind`, or `affliction` for one that is not active, returns false and changes nothing.
 
 **Rerolls from Conditions.** Attack rolls at TN 7.

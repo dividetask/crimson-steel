@@ -116,6 +116,8 @@ async function openBuilder(flowId, quiet) {
     const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + CSS.escape(action) + '"]');
     const attack = strike && strike.closest('.ta-conc').querySelector('.ta-conc-attack');
     if (!btn || (strike && !attack)) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
+    const held = [btn, attack].find((b) => b && b.disabled);
+    if (held) { if (!quiet) alert(held.title || 'That action is not available right now.'); return false; }
     btn.click();
     if (attack) attack.click();
   }
