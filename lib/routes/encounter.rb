@@ -342,9 +342,9 @@ helpers do
     conc_entries = active_persistent_spells(combatant)
     norm = ->(s) { s.to_s.downcase.gsub(/[^a-z0-9]+/, '') }
     conc_keys = conc_entries.map { |e| norm.call(e[:spell_name]) }
-    inst.active_effect_names.each do |name|
-      next if conc_keys.include?(norm.call(name))
-      badges << { kind: 'effect', label: name.to_s.split(/[_\s]+/).map(&:capitalize).join(' ') }
+    inst.active_conditions.each do |cond|
+      next if conc_keys.include?(norm.call(cond[:name]))
+      badges << condition_badge(cond)
     end
     conc_entries.each do |e|
       label = e[:spell_name].to_s
@@ -384,6 +384,37 @@ helpers do
                        !Array(combatant[:time_tick_schedule]).include?(tick))
 
     row
+  end
+
+  # Conditions the engine lays itself each turn from the Creature's own
+  # Abilities: the DM neither adds nor removes them by hand.
+  def engine_stamped_condition?(name)
+    %w[regenerating].include?(name.to_s)
+  end
+
+  def condition_label(name)
+    name.to_s.split(/[_\s]+/).map(&:capitalize).join(' ')
+  end
+
+  # A Condition's tracker badge: its name, Burning's N, and the turns left
+  # when it is timed in turns. `condition` is what the DM's × removes.
+  def condition_badge(cond)
+    label = condition_label(cond[:name])
+    label += " #{cond[:burning]}" if cond[:burning].to_i.positive?
+    turns = cond[:turns_left]
+    label += " (#{turns} #{turns == 1 ? 'turn' : 'turns'})" if turns
+    badge = { kind: 'effect', label: label }
+    badge[:condition] = cond[:name] unless engine_stamped_condition?(cond[:name])
+    badge
+  end
+
+  # The Conditions the DM can lay from the Combat Tracker: [name, label].
+  def condition_options
+    Conditions.store.catalog.effect_names.keys
+              .reject { |n| engine_stamped_condition?(n) }
+              .sort.map { |n| [n, condition_label(n)] }
+  rescue StandardError
+    []
   end
 
   def creature_attribute_scores(creature)
@@ -986,6 +1017,27 @@ post '/encounter/draw' do
     piece = draw_pieces(combatant).find { |d| d[:key] == params[:piece].to_s }
     encounter_state.draw(combatant[:id], piece) if piece
   end
+  redirect back || '/encounter'
+end
+
+# The DM lays a Condition on a Combatant, or takes one off, from the Combat
+# Tracker (encounter_initiative_stub.md → Conditions).
+post '/encounter/conditions/add' do
+  require_dm!
+  turns = params[:turns].to_s.strip
+  encounter_state.add_condition(
+    params[:combatant_id].to_i, params[:name].to_s,
+    turns: (turns.empty? ? nil : [turns.to_i, 1].max),
+    amount: [params[:amount].to_i, 1].max
+  )
+  Conditions.store.persist!
+  redirect back || '/encounter'
+end
+
+post '/encounter/conditions/remove' do
+  require_dm!
+  encounter_state.remove_condition(params[:combatant_id].to_i, params[:name].to_s)
+  Conditions.store.persist!
   redirect back || '/encounter'
 end
 

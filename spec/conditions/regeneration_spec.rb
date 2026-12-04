@@ -1,24 +1,25 @@
 RSpec.describe 'Regeneration' do
   describe '#regenerate_turn' do
-    it 'mends Tier Minor plus 1 Moderate each turn (each Severity on its own counter)' do
-      inst = build_instance(state: build_state(hp_damage: { minor: 5, moderate: 3 }))
-      result = inst.regenerate_turn(2) # Tier 2 → 2 Minor
-      expect(result).to eq(regenerated: true, healed: { minor: 2, moderate: 1 })
-      expect(inst.state.hp_damage[:minor]).to eq(3)
-      expect(inst.state.hp_damage[:moderate]).to eq(2)
+    it 'mends the given Minor each turn and 1 Moderate on every fifth turn' do
+      inst = build_instance(state: build_state(hp_damage: { minor: 20, moderate: 3 }))
+      healed = (1..10).map { inst.regenerate_turn(3)[:healed] } # Tier 2 → 3 Minor
+      expect(healed.map { |h| h[:moderate] }).to eq([0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+      expect(healed.first).to eq(minor: 3, moderate: 0)
+      expect(inst.state.hp_damage).to eq(moderate: 1)
     end
 
     it 'does not convert Moderate into Minor, and never over-heals past a counter' do
       inst = build_instance(state: build_state(hp_damage: { minor: 1, moderate: 1 }))
-      inst.regenerate_turn(3) # heals only the 1 Minor present, plus the 1 Moderate
-      expect(inst.state.hp_damage).to be_empty
+      expect(inst.regenerate_turn(3)).to eq(regenerated: true, healed: { minor: 1, moderate: 0 })
+      expect(inst.state.hp_damage).to eq(moderate: 1)
     end
 
-    it 'a Tier-0 regenerator mends no Minor but still mends 1 Moderate' do
-      inst = build_instance(state: build_state(hp_damage: { minor: 2, moderate: 2 }))
-      expect(inst.regenerate_turn(0)).to eq(regenerated: true, healed: { minor: 0, moderate: 1 })
-      expect(inst.state.hp_damage[:minor]).to eq(2)
-      expect(inst.state.hp_damage[:moderate]).to eq(1)
+    it 'keeps counting turns while suppressed, banking nothing' do
+      inst = build_instance(state: build_state(hp_damage: { moderate: 2 }, elemental_wound: 1))
+      5.times { expect(inst.regenerate_turn(1)).to eq(regenerated: false, blocked: true) }
+      inst.state.elemental_wound = 0
+      expect(inst.regenerate_turn(1)[:healed]).to eq(minor: 0, moderate: 0) # turn 1 of the next five
+      expect(inst.state.hp_damage[:moderate]).to eq(2)
     end
 
     it 'leaves Major damage to the hourly Regeneration' do
@@ -98,6 +99,11 @@ RSpec.describe 'Regeneration' do
       loaded = Conditions::State.load(Conditions::State.new(elemental_wound: 7).to_h)
       expect(loaded.elemental_wound).to eq(7)
       expect(Conditions::State.new(elemental_wound: 0).to_h).not_to have_key('elemental_wound')
+    end
+
+    it 'round-trips the regeneration turn count and omits it at zero' do
+      expect(Conditions::State.load(Conditions::State.new(regen_turns: 3).to_h).regen_turns).to eq(3)
+      expect(Conditions::State.new.to_h).not_to have_key('regen_turns')
     end
 
     it 'round-trips the regen_major_round (last-fired) timer and omits it when unset' do

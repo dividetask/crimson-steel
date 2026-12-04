@@ -113,7 +113,8 @@
         rows: @tracker_rows,
         combat_active: @combat_active,
         viewer: @viewer,
-        round_label: @round_label
+        round_label: @round_label,
+        condition_options: (@viewer == :dm ? condition_options : [])
       } %>
 <% end %>
 

@@ -32,6 +32,7 @@ helpers do
     rmin = Encounter::Config.reaction_action_minimum
     encounter_state.combatants.filter_map do |c|
       next if c[:id] == attacker_id
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       next unless acc
       found = roll_table_reaction_for(acc, c[:creature_id]) or next

@@ -1,0 +1,97 @@
+require 'spec_helper'
+require 'rack/test'
+require 'json'
+require 'tmpdir'
+require_relative '../../app'
+
+# encounter_design.md → Conditions on a turn → Conditions from a Save. Goes
+# through the real POST /encounter/resolve_cast route, which reads the Save's
+# `fail` / `success` outcomes off the resolved Variant.
+RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('save-cond') }
+  after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
+
+  def creature
+    obj = Object.new
+    obj.define_singleton_method(:tier) { 1 }
+    obj.define_singleton_method(:attribute_value) { |_a| 18 }
+    obj.define_singleton_method(:ranks_for) { |_k| 4 }
+    obj.define_singleton_method(:max_mana) { 20 }
+    obj.define_singleton_method(:max_hit_points) { 60 }
+    obj.define_singleton_method(:tags) { [] }
+    obj.define_singleton_method(:name) { 'Caster' }
+    obj
+  end
+
+  before do
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
+    catalog = Conditions::Catalog.load
+    @cond = Hash.new { |h, k| h[k] = Conditions::Instance.new(catalog: catalog) }
+    Encounter.state = Encounter::State.new(
+      {}, data_path: File.join(tmp, 'encounter.json'),
+      creature_lookup: ->(_id) { creature }, conditions_for: ->(id) { @cond[id.to_s] }
+    )
+    @caster = Encounter.state.add_combatant('1')
+    @target = Encounter.state.add_combatant('2')
+  end
+
+  # Cast +spell_name+ at the target, whose Save rolled +save+ Successes
+  # against the caster's 2.
+  def cast(spell_name, save:, commit: true)
+    header 'Host', 'localhost'
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: commit, spell_name: spell_name, spell: { name: spell_name, cast_competency: 0 },
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 },
+      targets: [{ id: @target[:id], save: { successes: save } }]
+    ), 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1'
+    expect(last_response.status).to eq(200), last_response.body
+    JSON.parse(last_response.body)['targets'].first
+  end
+
+  def target_conditions = @cond['2'].active_conditions
+
+  it 'lays the fail Condition for the Spell\'s turns on a target that fails' do
+    out = cast('Giggles', save: 0) # fail: distracted, duration: 1 turn
+    expect(out['outcome']).to eq('failed_save')
+    expect(out['applied']).to eq([{ 'kind' => 'effect', 'name' => 'distracted', 'turns' => 1 }])
+    expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+  end
+
+  it 'lays nothing on a target that saves' do
+    expect(cast('Giggles', save: 5)['outcome']).to eq('saved_negated')
+    expect(target_conditions).to eq([])
+  end
+
+  it 'lays every Condition of a list outcome (a laughing fit is stunned and prone)' do
+    cast('Hideous Laughter', save: 0) # fail: [stunned, prone], duration: rank turns
+    expect(target_conditions.map { |c| c[:name] }).to eq(%w[stunned prone])
+    expect(target_conditions.map { |c| c[:turns_left] }.uniq).to eq([1])
+  end
+
+  it 'lays the success Condition on a target that saves' do
+    cast('Blinding Flash', save: 5) # fail: blind, success: dazzled
+    expect(target_conditions).to eq([{ name: 'dazzled', turns_left: 1 }])
+  end
+
+  it 'lays the fail Condition, not the success one, on a target that fails' do
+    cast('Blinding Flash', save: 0)
+    expect(target_conditions).to eq([{ name: 'blind', turns_left: 1 }])
+  end
+
+  it 'lays nothing on an observer who rolls the Save (Blindspot)' do
+    cast('Blindspot', save: 0)
+    expect(target_conditions).to eq([])
+    expect(@cond['1'].active_conditions).to eq([])
+  end
+
+  it 'previews the Condition without laying it' do
+    out = cast('Giggles', save: 0, commit: false)
+    expect(out['applied']).to eq([{ 'kind' => 'effect', 'name' => 'distracted', 'turns' => 1 }])
+    expect(target_conditions).to eq([])
+  end
+end

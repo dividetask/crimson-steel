@@ -2220,6 +2220,32 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 .cond-ready   { background: #475569; }
 .cond-other   { background: #64748b; }
 
+/* DM only: take a Condition off (×) or lay one on (+) from the tracker. */
+.cond-x-form { display: inline; margin: 0; }
+.cond-x {
+  margin-left: 4px; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; line-height: 1; cursor: pointer; opacity: 0.8;
+}
+.cond-x:hover { opacity: 1; }
+.cond-add { display: inline-block; position: relative; vertical-align: middle; font-weight: normal; }
+.cond-add > summary {
+  list-style: none; cursor: pointer; width: 16px; text-align: center;
+  font-size: 12px; line-height: 14px; color: #475569;
+  border: 1px solid #cbd5e1; border-radius: 9px;
+}
+.cond-add > summary::-webkit-details-marker { display: none; }
+.cond-add[open] > summary { background: #e2e8f0; }
+.cond-add-form {
+  position: absolute; right: 0; top: 20px; z-index: 5;
+  display: flex; gap: 4px; align-items: center; margin: 0; padding: 6px;
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+.cond-add-form select, .cond-add-form input { font-size: 12px; }
+.cond-add-form input[type="number"] { width: 56px; }
+/* Burning's N: shown only while Burning is the Condition picked. */
+.cond-add-form:not(:has(option[value="burning"]:checked)) .cond-add-n { display: none; }
+
 /* Bardic Inspiration discharge panel (turn_action_stub.md → Special) */
 .inspiration-panel { margin: 12px 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
 .inspiration-h { margin: 0 0 8px; font-size: 1em; }

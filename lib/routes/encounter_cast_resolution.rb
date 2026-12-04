@@ -134,8 +134,7 @@ helpers do
     raw_area  = raw_entry['area']
     area_hash = raw_area.is_a?(Array) ? raw_area.find { |x| x.is_a?(Hash) } : raw_area
     if area_hash.is_a?(Hash) && (oe = Array(area_hash['on_enter']).first)
-      fx = oe['fail'].to_s
-      effects += [{ 'kind' => 'effect', 'name' => fx }] unless fx.empty? || fx == '0'
+      effects += condition_effects(oe['fail'], nil)
     end
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
@@ -161,7 +160,17 @@ helpers do
     save_meta = variant && Array(variant['save']).first
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (save_meta['success'].to_s == 'halved' ? 'halved' : 'none')
+      # The Conditions the Save itself names (abilities_design.md → Save
+      # Spec): `fail` for a target that fails it, `success` for one that makes
+      # it. Only where the Spell's targets are the ones who roll: a Save its
+      # observers or its caster rolls says nothing about them.
+      rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
+      dur     = spell['duration'] || variant['duration']
+      failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
+      saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       Array(payload['targets']).each do |t|
+        t['fail_conditions']    = failed unless failed.empty?
+        t['success_conditions'] = saved unless saved.empty?
         next unless t['save']
         t['save']['on_success'] ||= on_success
       end
@@ -333,6 +342,19 @@ helpers do
     Conditions.store.persist!
   rescue StandardError
     nil
+  end
+
+  # A Save outcome as named-Effect entries for resolve_cast_payload: one per
+  # Effect Name it lists (a single name or a list — abilities_design.md →
+  # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
+  # Condition and give none.
+  def condition_effects(outcome, duration)
+    known = Conditions.store.catalog
+    Array(outcome).map(&:to_s).select { |n| known.effect_name?(n) }.map do |n|
+      { 'kind' => 'effect', 'name' => n, 'duration' => duration }.compact
+    end
+  rescue StandardError
+    []
   end
 
   def cast_effects_from_consumption(effects)

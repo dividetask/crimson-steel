@@ -288,6 +288,8 @@ helpers do
         dodge:   roll_inputs_for(tacc, 'dex_save', attribute_override: :dex),
         martial: roll_inputs_for(tacc, 'martial',  attribute_override: :str),
         has_shield: equipped_shield?(c[:creature_id]),
+        # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
+        no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
     end
 
@@ -304,6 +306,12 @@ helpers do
 
     inh_table  = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
     caster_inh = Encounter::Attack.inherent_amount(inh_table, ((acc&.tier rescue nil) || 0))
+    # What the caster's Conditions do to a casting check (`spell_checks`: the
+    # fear ladder, flustered) and, for a Spell that rolls an attack, to an
+    # attack (`attack_checks`: dazzled).
+    spell_mods  = acc ? (CreatureModifiers.check_modifiers(acc, 'spell_checks') rescue []) : []
+    attack_mods = acc ? (CreatureModifiers.check_modifiers(acc, 'attack_checks') rescue []) : []
+    cond_mods   = ->(sp) { CreatureModifiers.stack_pairs(spell_mods + (sp[:attack_roll] ? attack_mods : [])) }
     spell_opts = []
     spells.group_by { |sp| sp[:tier].to_i }.sort_by { |tier, _| tier }.each_with_index do |(tier, group_spells), gi|
       hdr = "tier-#{tier}-h"
@@ -318,6 +326,7 @@ helpers do
           bpl << sp[:competency] if sp[:competency]
           bpl << ['Inherent', caster_inh]
           bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
+          bpl.concat(cond_mods.call(sp))
           patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
@@ -358,6 +367,7 @@ helpers do
             bpl << so[:competency] if so[:competency]
             bpl << ['Inherent', caster_inh]
             bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
+            bpl.concat(cond_mods.call(sp))
             patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
           end
           patch
@@ -427,16 +437,20 @@ helpers do
         caster_bpl << sp[:competency] if sp[:competency]
         caster_bpl << ['Inherent', caster_inh]
         caster_bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
+        caster_bpl.concat(cond_mods.call(sp))
         if sp[:attack_roll]
           # No defense: the target does not roll, so nothing propagates
           none_bpl = caster_bpl + def_inh.map { |type, amt| [type, -amt] }
-          opts << { value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
+          opts << { value: 'none', group: 'none', summary: 'No defense',
+                    label: (t[:no_reactions] ? 'No defense (no reactions)' : 'No defense'),
                     patch: { set_bpl: [{ id: 'caster', bonus_penalty_list: none_bpl }],
                              set_excluded: [{ id: 'target', excluded: true }] } }
-          opts.concat(cast_defense_branch('dodge', 'Dodge', t[:dodge], speed: 0, save: false, pool: t[:pool],
-                                          extra_bpl: def_inh, caster_bpl: caster_bpl))
-          opts.concat(cast_defense_branch('block', 'Block', t[:martial], speed: 0, save: false, pool: t[:pool],
-                                          extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
+          unless t[:no_reactions]
+            opts.concat(cast_defense_branch('dodge', 'Dodge', t[:dodge], speed: 0, save: false, pool: t[:pool],
+                                            extra_bpl: def_inh, caster_bpl: caster_bpl))
+            opts.concat(cast_defense_branch('block', 'Block', t[:martial], speed: 0, save: false, pool: t[:pool],
+                                            extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
+          end
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil

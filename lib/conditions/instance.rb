@@ -344,12 +344,16 @@ module Conditions
       FATIGUE_TRACK.reverse.find { |n| names.include?(n) }
     end
 
+    # Names the catalog also uses for a derived value adjusted_value reads.
+    VALUE_SYNONYMS = { 'movement' => 'speed', 'combat_dice' => 'combat_pool' }.freeze
+
     # +value+ after this Creature's set_value / scale_value mechanics for +target+.
     def adjusted_value(target, value)
       t = target.to_s
       mechs = @state.named_effect_mechanics.select do |m|
         d = m[:data] || {}
-        %w[set_value scale_value].include?(m[:kind].to_s) && (d['target'] || d[:target]).to_s == t
+        named = (d['target'] || d[:target]).to_s
+        %w[set_value scale_value].include?(m[:kind].to_s) && (VALUE_SYNONYMS[named] || named) == t
       end
       return value if mechs.empty?
       sets = mechs.select { |m| m[:kind].to_s == 'set_value' }.map { |m| (m[:data]['value'] || m[:data][:value]).to_i }
@@ -495,18 +499,26 @@ module Conditions
       @state.elemental_wound.positive?
     end
 
+    # Regeneration mends 1 Moderate on every this-many-th turn
+    # (stateful_abilities.yaml → regeneration).
+    REGEN_MODERATE_EVERY_TURNS = 5
+
     # ===== Regenerate (per turn) =====
-    # Each turn, Regeneration mends `minor_amount` Minor hit-point damage
-    # (the Creature's Tier, so faster, higher-Tier creatures — which take
-    # multiple turns per round — heal more) plus 1 Moderate. Each Severity
-    # heals only its own counter (no cascade, no Minor↔Moderate conversion).
-    # Major damage is left to the hourly Regeneration. Suppressed entirely
-    # while the Creature carries unhealed acid or fire damage.
+    # Each turn, Regeneration mends `minor_amount` Minor hit-point damage (the
+    # Creature's Tier + 1, so faster, higher-Tier creatures — which take
+    # multiple turns per round — heal more), and on every fifth turn 1
+    # Moderate. Each Severity heals only its own counter (no cascade, no
+    # Minor↔Moderate conversion). Major damage is left to the hourly
+    # Regeneration. Nothing mends while the Creature carries unhealed acid or
+    # fire damage; the turn count runs on, as the hourly schedule does.
     def regenerate_turn(minor_amount)
+      @state.regen_turns += 1
+      fifth = @state.regen_turns >= REGEN_MODERATE_EVERY_TURNS
+      @state.regen_turns = 0 if fifth
       return { regenerated: false, blocked: true } if regeneration_blocked?
 
       minor    = heal_severity(:minor, [minor_amount.to_i, 0].max)
-      moderate = heal_severity(:moderate, 1)
+      moderate = fifth ? heal_severity(:moderate, 1) : 0
       { regenerated: (minor + moderate).positive?,
         healed: { minor: minor, moderate: moderate } }
     end
@@ -638,9 +650,15 @@ module Conditions
     # concrete amount stored, so Get Modifiers surfaces it. Combat / Creatures
     # own deciding the bindings (per the design); Conditions just does the
     # arithmetic. Without `bindings`, a Formula amount stays 0 as before.
-    def apply_named_effect(name, source_id:, ends_on_round: nil, metadata: {}, bindings: {})
+    #
+    # `turns` times the Effect in the Creature's own turns instead of Rounds:
+    # *End Turn* counts one off at the end of each, and the Effect goes with
+    # the last (a condition that lasts "1 turn" ends with the Creature's next
+    # turn, not a Round later).
+    def apply_named_effect(name, source_id:, ends_on_round: nil, turns: nil, metadata: {}, bindings: {})
       if FATIGUE_TRACK.include?(name.to_s) && !@stepping_fatigue
-        return apply_fatigue(name.to_s, source_id: source_id, ends_on_round: ends_on_round, metadata: metadata)
+        return apply_fatigue(name.to_s, source_id: source_id, ends_on_round: ends_on_round, turns: turns,
+                                          metadata: metadata)
       end
       entry = @catalog.effect_name(name)
       mechanics = entry['mechanics'] || []
@@ -660,6 +678,7 @@ module Conditions
             amount: amount,
             source_id: mech_source_id,
             ends_on_round: ends_on_round,
+            turns_left: turns,
             metadata: metadata.merge('formula' => mech['amount'].is_a?(String) ? mech['amount'] : nil,
                                      'effect_name' => name.to_s).compact
           )
@@ -672,7 +691,9 @@ module Conditions
             kind: mech['kind'],
             data: mech,
             ends_on_round: ends_on_round,
-            effect_name: name.to_s
+            effect_name: name.to_s,
+            turns_left: turns,
+            metadata: metadata
           )
         end
       end
@@ -751,17 +772,18 @@ module Conditions
     # Gaining fatigue: up one stage from the current one, or straight to
     # +stage+ when that is higher. Already exhausted: unconscious as well.
     # The new stage replaces the old one; its duration is the grantor's.
-    def apply_fatigue(stage, source_id:, ends_on_round: nil, metadata: {})
+    def apply_fatigue(stage, source_id:, ends_on_round: nil, turns: nil, metadata: {})
       current = fatigue_stage
       idx = FATIGUE_TRACK.index(stage)
       if current == FATIGUE_TRACK.last
         return apply_named_effect('unconscious', source_id: source_id.sub(/[^:]*\z/, 'unconscious'),
-                                                 ends_on_round: ends_on_round, metadata: metadata)
+                                                 ends_on_round: ends_on_round, turns: turns, metadata: metadata)
       end
       idx = [idx, FATIGUE_TRACK.index(current) + 1].max if current
       remove_effects_named(FATIGUE_TRACK)
       @stepping_fatigue = true
-      apply_named_effect(FATIGUE_TRACK[idx], source_id: source_id, ends_on_round: ends_on_round, metadata: metadata)
+      apply_named_effect(FATIGUE_TRACK[idx], source_id: source_id, ends_on_round: ends_on_round, turns: turns,
+                                             metadata: metadata)
     ensure
       @stepping_fatigue = false
     end
@@ -782,9 +804,43 @@ module Conditions
     # `flag: cannot_act` mechanic on the sidecar list. True when any
     # such flag is active.
     def cannot_act_effect?
+      flag?('cannot_act')
+    end
+
+    # ===== Flag =====
+    # True while a `flag` Mechanic of this name is on the Creature. The flags
+    # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
+    # `cannot_react` (encounter_design.md → Conditions on a turn).
+    def flag?(name)
       @state.named_effect_mechanics.any? do |m|
-        m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])) == 'cannot_act'
+        m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
       end
+    end
+
+    # ===== Burning =====
+    # The fire damage Burning deals at the start of each of the Creature's
+    # turns: the N its Effect carries (`metadata.burning`). Several fires burn
+    # as the hottest. 0 when the Creature is not burning.
+    def burning_amount
+      entries_named('burning').map { |e| (e[:metadata] || {}).then { |md| md['burning'] || md[:burning] }.to_i }.max.to_i
+    end
+
+    # ===== End Turn =====
+    # Count one of the Creature's own turns off every Effect timed in turns,
+    # removing those with none left. Returns the removed entries.
+    def end_turn
+      removed = []
+      count = lambda do |list|
+        list.reject do |e|
+          next false unless e[:turns_left]
+          e[:turns_left] -= 1
+          removed << e if e[:turns_left] <= 0
+          e[:turns_left] <= 0
+        end
+      end
+      @state.effects = count.call(@state.effects)
+      @state.named_effect_mechanics = count.call(@state.named_effect_mechanics)
+      removed
     end
 
     # ===== Creature Can Act? =====
@@ -845,9 +901,33 @@ module Conditions
       names.compact.uniq
     end
 
+    # One entry per active Condition for display: its name, the turns it has
+    # left (nil when it is not timed in turns) and, for Burning, its N.
+    def active_conditions(current_round: nil)
+      active_effect_names(current_round: current_round).map do |name|
+        entries = entries_named(name)
+        turns = entries.filter_map { |e| e[:turns_left] }.max
+        out = { name: name.to_s, turns_left: turns }
+        out[:burning] = burning_amount if name.to_s == 'burning'
+        out
+      end
+    end
+
     private
 
-    def replace_named_effect_mechanic(source_id:, kind:, data:, ends_on_round:, effect_name:)
+    # Every stored entry (Modifier Active Effect or sidecar Mechanic) of the
+    # named Effect.
+    def entries_named(name)
+      n = name.to_s
+      @state.named_effect_mechanics.select { |m| m[:effect_name].to_s == n } +
+        @state.effects.select do |e|
+          md = e[:metadata] || {}
+          (md['effect_name'] || md[:effect_name]).to_s == n
+        end
+    end
+
+    def replace_named_effect_mechanic(source_id:, kind:, data:, ends_on_round:, effect_name:,
+                                      turns_left: nil, metadata: {})
       list = @state.named_effect_mechanics
       existing = list.find_index { |m| m[:source_id] == source_id }
       entry = {
@@ -857,6 +937,8 @@ module Conditions
         ends_on_round: ends_on_round,
         effect_name: effect_name
       }
+      entry[:turns_left] = Integer(turns_left) if turns_left
+      entry[:metadata] = metadata unless metadata.nil? || metadata.empty?
       if existing
         list[existing] = entry
       else

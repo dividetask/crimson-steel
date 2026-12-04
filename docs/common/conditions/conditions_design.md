@@ -276,6 +276,8 @@ The full per-Creature state, sufficient to round-trip through serialization.
 | `acid_counter` | integer | 0 | Acid Counter. Non-negative; zero means the counter is absent. |
 | `afflictions` | ordered map of name → Active Affliction | empty | Insertion order preserved. |
 | `effects` | list of Active Effect | empty | Append order preserved. Replace-by-Source-ID is in-place. |
+| `named_effect_mechanics` | list of Named Effect Mechanic | empty | The Mechanics of applied Effect Names that are not Modifiers (flags, value adjustments, rerolls, display rules). Same replace-by-Source-ID rule as `effects`. |
+| `regen_turns` | integer | 0 | Turns counted toward the next Moderate mended by Regeneration (see *Regeneration*). |
 
 Every field has a documented default, so a freshly-spawned Creature can be persisted as `{}` and Load State fills in the rest. The defaults are equivalent to "no state of that kind" — zero counters and spend, no grants, no Afflictions, no Effects.
 
@@ -313,6 +315,21 @@ In addition to per-Creature Conditions State, Conditions tracks one module-level
 | `ends_on_round` | integer or null | null | Expiry sweep clears the entry when `Current Round ≥ ends_on_round`. Null means permanent until explicitly removed. |
 | `source_id` | string | required | Opaque caller-supplied identifier. Re-applying the same `source_id` overwrites in place. |
 | `metadata` | dict | `{}` | Caller-supplied. Conditions does not interpret. |
+| `turns_left` | integer or absent | absent | Present on an Effect timed in the Creature's own turns: the turns it still lasts. *End Turn* counts it down. |
+
+### Named Effect Mechanic
+
+One non-Modifier Mechanic of an applied Effect Name.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `source_id` | string | required | `<source_id>:<index>`, per *Apply Named Effect*. |
+| `effect_name` | string | required | The Effect Name it belongs to. |
+| `kind` | string | required | The Mechanic kind (`flag`, `set_value`, `scale_value`, `reroll`, `nudge`, `display`). |
+| `data` | dict | required | The Mechanic as the catalog wrote it. |
+| `ends_on_round` | integer or null | null | As on an Active Effect. |
+| `turns_left` | integer or absent | absent | As on an Active Effect. |
+| `metadata` | dict or absent | absent | The numbers the Effect was applied with (Burning's N under `burning`). |
 
 ### Zone Effect
 
@@ -598,7 +615,9 @@ Returns: a summary of what changed (per-Severity HP healed, per-attribute Abilit
 
 ### Apply Named Effect (`APPLY_NAMED_EFFECT`)
 
-Inputs: Effect Name, `source_id` (string), optional `ends_on_round` (integer).
+Inputs: Effect Name, `source_id` (string), optional `ends_on_round` (integer), optional `turns` (integer), optional `metadata` (dict).
+
+`turns` times the Effect in the Creature's own turns: every Mechanic is stored with `turns_left = turns` (see *End Turn*). `metadata` carries the numbers the Effect's rule needs — the catalog entry names them under its own `metadata` key (Burning N is applied with `metadata.burning = N`) — and is stored on every Mechanic.
 
 Behavior: Look up `name` in `conditions_effect_names.yaml`. Unknown names raise. For each Mechanic in the entry's `mechanics` list:
 
@@ -623,6 +642,50 @@ Input: `current_round` (integer).
 Behavior: Remove every Active Effect and Temporary HP grant whose `ends_on_round` is non-null and `≤ current_round`. When the Temporary HP grant expires, any absorbed pool is lost (no rebate).
 
 Returns: the list of removed entries.
+
+### End Turn (`END_TURN`)
+
+Inputs: none. Called by the consuming domain when one of the Creature's own turns ends, whether the Creature took it or was passed over.
+
+Behavior: Subtract one from `turns_left` on every Active Effect and Named Effect Mechanic that carries it, and remove those that reach zero. Entries without `turns_left` are untouched.
+
+Returns: the list of removed entries.
+
+### Has Flag?
+
+Input: a flag name.
+
+Returns: true when any applied Effect Name carries a `flag` Mechanic of that name. The flag names are free-form; the consuming domain decides what each means (`cannot_act`, `cannot_react`, `no_main_actions`, `single_main_action` are read by Combat).
+
+### Adjust Value
+
+Inputs: a derived value's name, and its unadjusted value.
+
+Returns: the value after the Creature's `set_value` and `scale_value` Mechanics for that name. A `set_value` wins over any `scale_value` (the lowest, when several apply); otherwise the smallest `factor` applies once, its reduction rounded down. Two names have a second spelling in the catalog and are read as one: `movement` is `speed`, and `combat_dice` is `combat_pool`.
+
+### Burning Amount
+
+Returns: the N of Burning N — the highest `metadata.burning` among the Creature's Burning Effects, 0 when it is not burning. Several fires do not add up.
+
+### Active Conditions
+
+Input: optional `current_round`.
+
+Returns: one entry per Effect Name on the Creature, for display: its `name`, the `turns_left` it carries (the highest among its Mechanics; absent when it is not timed in turns) and, for Burning, its N.
+
+### Remove Effects Named
+
+Input: one Effect Name or a list.
+
+Behavior: Remove every Mechanic of the named Effects, whatever Source ID applied them.
+
+### Regenerate Turn
+
+Input: `minor_amount` (integer) — the Minor Damage this turn mends, computed by the caller from the Creature's Tier.
+
+Behavior: see *Regeneration* under Operations.
+
+Returns: whether anything mended, the amounts per Severity, and whether Regeneration was suppressed.
 
 ### Dead?
 
@@ -751,6 +814,15 @@ The rates are tabular rather than a single divisor because different Severities 
 `mode = slow` represents recovery while travelling or otherwise active. `mode = fast` represents bed rest with active care from a healer. The two modes share the same `[amount, tick_length]` shape; the default config sets each Fast rate to exactly twice the corresponding Slow rate, but a consuming project may break that symmetry.
 
 The duration of one Recovery Tick is configurable via `Recovery Tick` in `conditions_config.yaml` — the value is the round count of one Recovery Tick. In the tabletop game one Recovery Tick equals one Day (14400 rounds at the default Round Length); a real-time game may set the Recovery Tick to a much smaller number of rounds and adjust the `[amount, tick_length]` rates accordingly. Conditions never reads the wall clock; the caller is responsible for converting elapsed time into Recovery Ticks before calling *Apply Natural Recovery*.
+
+### Regeneration
+
+The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the consuming domain calls *Regenerate Turn* once on each of the Creature's turns.
+
+- Each turn mends `minor_amount` Minor Damage. On every turn that completes the Ability's Moderate interval, 1 Moderate Damage mends as well. Major Damage mends by the clock, not by turns (the hourly Regeneration).
+- Each Severity mends only its own counter: nothing cascades, and a Moderate is never turned into Minor.
+- `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
+- While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
 
 ### Death Threshold
 

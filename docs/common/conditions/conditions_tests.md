@@ -266,6 +266,38 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Affliction-dispatched named effects use a deterministic Source ID.** When *Resolve Affliction* fires on `ghoul_paralysis` and dispatches to *Apply Named Effect*, the Source ID is `"affliction:ghoul_paralysis"`. A later re-resolution of the same Affliction overwrites the same slots.
 
+**Turns and metadata ride on every Mechanic.** *Apply Named Effect* with `name = "stunned", source_id = "spell:x:stunned", turns = 2`: both of `stunned`'s Mechanics (the `set_value` and the `flag`) are stored with `turns_left = 2`. *Apply Named Effect* with `name = "burning", source_id = "dm:burning", metadata = {burning: 3}`: the stored Mechanic carries `metadata.burning = 3`.
+
+---
+
+## End Turn
+
+**A Condition timed in turns lasts that many of the Creature's turns.** Given `stunned` applied with `turns = 2`. *End Turn*: nothing is removed, `turns_left` is 1, *Has Flag?* `no_main_actions` is still true. *End Turn* again: both Mechanics are returned as removed and the flag is gone.
+
+**Untimed entries are left alone.** Given `prone` applied without `turns` and `dazzled` applied with `ends_on_round = 9`. *End Turn* any number of times: both stay.
+
+---
+
+## Has Flag? / Adjust Value / Burning Amount
+
+**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act`. A baseline Creature carries none.
+
+**The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
+
+**Several fires burn as the highest.** With Burning 2 and Burning 3 applied under different Source IDs, *Burning Amount* is 3. With no Burning Effect it is 0.
+
+**Active Conditions.** With `stunned` applied for 2 turns and Burning 3 applied untimed, *Active Conditions* returns `{name: stunned, turns_left: 2}` and `{name: burning, turns_left: null, burning: 3}`.
+
+---
+
+## Regenerate Turn
+
+**Minor every turn, 1 Moderate on every fifth.** Given `hp_damage = {minor: 20, moderate: 3}`. *Regenerate Turn* with `minor_amount = 2`, four times: `minor` is 12, `moderate` is 3. A fifth time: `minor` is 10 and `moderate` is 2. The turn count is back at 0.
+
+**Each Severity mends only its own counter.** Given `hp_damage = {minor: 1, moderate: 4}`. *Regenerate Turn* with `minor_amount = 3`: `minor` is 0, `moderate` is still 4 — nothing cascades.
+
+**Suppressed turns bank nothing.** Given `hp_damage = {minor: 10, moderate: 2}` and an unhealed fire wound. *Regenerate Turn* five times: nothing mends. Once the wound is healed, the next *Regenerate Turn* mends Minor only — the Moderate of the suppressed interval is not owed.
+
 ---
 
 ## Clear Expired Effects
@@ -295,6 +327,8 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 ## Serialization
 
 **Round-trip preserves field shapes.** Given a populated Conditions State (some HP damage, two Active Afflictions with `next_resolution_round` set, one Temporary HP grant, three Active Effects, non-zero Acid Counter and Shock). *Save State* produces a dict; *Load State* on the dict restores an equivalent instance. Iteration order of `ability_damage`, `afflictions`, and `effects` is preserved.
+
+**Turn counts round-trip.** A state holding `regen_turns = 3` and a Named Effect Mechanic with `turns_left = 2` and `metadata = {burning: 3}` saves and loads to the same values. `regen_turns` is left out of the saved dict at 0.
 
 **Load State rejects malformed input.** Given a state dict with `hp_damage.minor = -1` or a Severity key not present in `Severities`: *Load State* raises rather than silently coercing. The previous in-memory state is left unchanged.
 

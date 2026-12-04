@@ -235,6 +235,8 @@ helpers do
         unaware: encounter_state.unaware?(c[:id]),
         flatfooted_immune: flatfooted_immune?(tacc),
         helpless: !(encounter_state.creature_can_act?(c[:id]) rescue true),
+        # No Reaction — so no Defensive Action — while helpless or distracted.
+        no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         dying: (encounter_state.creature_dying?(c[:id]) rescue false),
         is_pc: creature_is_pc?(c[:creature_id]),
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
@@ -269,6 +271,8 @@ helpers do
     shields = {}
     encounter_state.granted_actions.select { |g| g[:defends] }.each do |g|
       cc = encounter_state.combatant(g[:combatant_id]) or next
+      # Blocking for an ally is the caster's Reaction.
+      next unless (encounter_state.creature_can_react?(g[:combatant_id]) rescue true)
       source = (g[:dice_source] || 'reservoir').to_s
       available =
         if source == 'combat_pool'
@@ -358,14 +362,16 @@ helpers do
         )
         atk_none_bpl     = comp + atk_tier_none + Encounter::Attack.attacker_bonuses(
           flatfooted: !t[:flatfooted_immune], unaware: t[:unaware] && !t[:flatfooted_immune], helpless: t[:helpless])
-        opts = [{ value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
+        # A target that could act but may not react (distracted) is told why it has no defense.
+        none_label = t[:no_reactions] && !t[:helpless] ? 'No defense (no reactions)' : 'No defense'
+        opts = [{ value: 'none', group: 'none', label: none_label, summary: 'No defense',
                   patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_none_bpl }],
                                        restore_dice: [{ id: 'attacker' }],
                                        set_excluded: [{ id: 'defender', excluded: true }] },
                                      enchant_patch(w, atk_tier, t[:tier], atk_none_bpl)) }]
-        headers = [{ value: 'none', label: 'No defense' }]
+        headers = [{ value: 'none', label: none_label }]
         branches = []
-        unless t[:helpless]
+        unless t[:no_reactions]
           branches << { key: 'dodge', group: 'dodge', name: 'Dodge', inputs: t[:dodge], speed: 0 }
           if t[:has_shield]
             branches << { key: 'block', group: 'block', name: 'Block', inputs: t[:martial], speed: 0 }
@@ -430,7 +436,7 @@ helpers do
           opts << { kind: 'info', group: b[:group], value: "#{b[:group]}|info",
                     label: (dcmp.empty? ? 'no bonuses' : fmt_mods.call(dcmp)) }
         end
-        if t[:abilities].include?('Better Lucky Than Good')
+        if t[:abilities].include?('Better Lucky Than Good') && !t[:no_reactions]
           bl_cost = reaction_mana_cost('Better Lucky Than Good')
           bl_cost = 4 if bl_cost.zero?
           bl_afford = t[:mana_left].nil? || t[:mana_left] >= bl_cost
@@ -500,6 +506,7 @@ helpers do
     steps = []
     encounter_state.combatants.each do |c|
       next if c[:id] == actor_id # a Reaction can't fire on your own action
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
       entry = Array(c[:concentration]).find do |e|
         e[:mode] == 'reservoir' && e[:reservoir].to_i.positive? && luck_reservoir?(e)
       end
@@ -632,6 +639,7 @@ helpers do
     choice = (payload['defense'] || {})['choice'].to_s
     return result unless choice.empty? || choice == 'none'
     c   = encounter_state.combatant(payload['target_id'].to_i) or return result
+    return result unless (encounter_state.creature_can_react?(c[:id]) rescue true)
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     abilities = (acc&.granted_abilities rescue []).map { |g| g[:name] }
     mana_left = combatant_mana_left(c[:creature_id], acc)
@@ -670,6 +678,7 @@ helpers do
     side = creature_is_pc?(t[:creature_id])
     encounter_state.combatants.filter_map do |c|
       next unless creature_is_pc?(c[:creature_id]) == side
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
       hw = healing_word_version(c) or next
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       left = combatant_mana_left(c[:creature_id], acc)

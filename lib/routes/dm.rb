@@ -303,7 +303,7 @@ helpers do
     Array(v['save']).each do |s|
       next unless s.is_a?(Hash)
       next unless (s['save_target'] || s[:save_target]).to_s == 'observers'
-      names << (s['fail'] || s[:fail]).to_s
+      names.concat(Array(s['fail'] || s[:fail]).map(&:to_s))
     end
     names.reject { |n| n.empty? || n == '0' }.uniq.map { |n| { 'kind' => 'effect', 'name' => n } }
   end

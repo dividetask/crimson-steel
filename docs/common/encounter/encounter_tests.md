@@ -324,9 +324,35 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 ## Creature Predicates
 
-**Can Act delegates to Conditions.** Combat asks Conditions whether the Combatant has any "cannot act" Active Effect (Paralyzed, Stunned, Unconscious) or is Dying / Dead. Result is forwarded.
+**Can Act delegates to Conditions.** Combat asks Conditions whether the Combatant has any "cannot act" Active Effect (Paralyzed, Unconscious) or is Dying / Dead. Result is forwarded.
 
 **Is Dying / Is Dead delegate to Conditions.** Same pattern.
+
+**Can React.** A baseline Combatant can react. One carrying `distracted` cannot (it can still act). One carrying `paralyzed` can neither act nor react.
+
+## Conditions on a turn
+
+**Distracted: one Main Action, no full round attack.** A Combatant carrying `distracted` begins its turn with `main_actions_remaining = 1` and `weapon_attacks_only = false`. Without the Condition: 2 and `true`.
+
+**Stunned: the turn comes up empty.** A Combatant carrying `stunned` is not passed over. It begins its turn with `main_actions_remaining = 0`, `weapon_attacks_only = false`, and *Get Combat Pool* returns 0.
+
+**A one-turn stun costs exactly one turn.** A is acting and lays `stunned` on B for 1 turn. B's next turn begins with 0 Main Actions; when that turn ends the Condition is gone, and the turn after it begins with 2. Had B been the Acting Combatant when the Condition landed, it would carry `turns_left = 2`: the turn it is in the middle of is not counted.
+
+**Burning.** A Combatant that is Burning 3 begins its turn: exactly 3 fire damage lands (`{moderate: 3}` — the fire Type's +1 per hit is not added, because burning is not a hit). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
+
+**Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
+
+**A passed-over turn still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A passes B over and lands on C; B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
+
+**A passed-over turn that frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A runs B's upkeep; when the mending leaves B no longer Dying, B is the Acting Combatant and the upkeep is not run again (it mended once).
+
+**The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
+
+**Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
+
+**Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
+
+**Casting check modifiers.** A caster carrying `dazzled` (−1 to `attack_checks`) casting a Spell that makes an attack roll has that −1 on its casting Roll; casting a Spell that makes none, it does not.
 
 ## Critical Modifier For
 
