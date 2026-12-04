@@ -28,6 +28,8 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **A shared description prefix leads every Variant's description.** `Hearsay` declares `description_prefix`; each of its Variants resolves to that text, a space, then the Variant's own `description`, and carries no `description_prefix` field.
 
+**A shared description ending closes every Variant's description.** `Hearsay` declares `description_end` too; each of its Variants resolves to the prefix, the Variant's own `description`, then the ending, a space between each, and carries no `description_end` field.
+
 **`damage_mod` is `quarter` or `half`.** Any other value, on the Ability or in a Variant Override, is a validation error at load time.
 
 **An Area's `linger` is `quarter` or `half`, on a circle or a square.** Any other value, or `linger` on a cone or a line, on the Ability's Area or a Variant Override's, is a validation error at load time. `Fire` at Tier 3 (Fireball) and `Sacred Flame` at Tier 3 (Sacred Pyre) resolve with `linger: quarter` on their Area; their Tier 4 Variants carry none.
@@ -55,6 +57,11 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 **Self range returns 0 regardless of rank.**
 
 **An inline per-rank range Formula evaluates against `rank`.** A Spell with `range: "50*rank"` resolves to 150 feet at `rank = 3` — no shared named Range is needed for a one-off per-rank range.
+
+**A list of ranges gives each Variant its own.** Given a Spell with `tier: [0, 1, 2]`, `range: [Close, Close, Long]` and `duration: ["1 minute", "rank*10 minutes", "rank hours"]`:
+- Lookup at `axis_index = 0` returns `range: Close`; at `axis_index = 2`, `range: Long`, which resolves at `rank = 4` to `80 + 20*4 = 160` feet.
+- Lookup at `axis_index = 2` returns `duration: "rank hours"`.
+- A list whose length differs from the Variant Axis is a validation error at load time, and each entry of a `range` list is checked as a range.
 
 **An unknown range is a validation error at load time** (not at resolution). A string that is neither a known named Range nor an evaluable Formula (e.g. a typo like `"Closee"`) is rejected at load.
 
@@ -272,3 +279,17 @@ Given a Damage Object from a Spell `Scorching Ray` with:
 **Returns the `item_only` flag.** `ITEM_ONLY?("Dragon Breath")` returns true for a Spell with `item_only: true`; a Spell without the flag returns false.
 
 **An unknown name returns false** (not null).
+
+---
+
+## Roll Tables
+
+**A Roll Table's keys cover its die once.** Given a table with `die: 10` and `entries` keyed `1`, `2-3`, `4-9` and `10`:
+- Faces 2 and 3 land on the `2-3` row; face 10 on the `10` row.
+- Without the `10` row the table is a validation error at load time (face 10 has no row). So is a second row keyed `3` (face 3 has two rows), a row keyed `11` or `0-2` (outside the die), and a row keyed `two` (neither a face nor a range).
+
+**A row is a name, with an effect or more tables to roll.** A row of `name` alone loads, as does one with `name` and `effect`, and one with `name` and `roll: [Wilderness Spirits, Wild Agenda]` — also when no table is named *Wild Agenda* yet. A row with no `name`, or with a `roll` that is not a list of table names, is a validation error at load time.
+
+**An Ability names one table, or several in order.** A Spell with `roll_table: [Town Spirits, Spirit Interests]` lists both tables, in that order, as its Roll Tables; a Talent with `roll_table: Kesser Reversal Table` lists the one. A `roll_table` naming a table that does not exist is a validation error at load time, in either form.
+
+**Only an Ability that is not a Spell fires on its table as a Reaction.** The Talent above answers with *Kesser Reversal Table*; the Spell has no such table: its caster rolls them.

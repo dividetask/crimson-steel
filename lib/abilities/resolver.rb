@@ -266,8 +266,12 @@ module Abilities
 
       a['name'] = construct_name(name_part, prefix, suffix, key)
 
+      # Text shared by every Variant, written once: before and after its own.
       shared = a.delete('description_prefix').to_s.strip
-      a['description'] = [shared, a['description'].to_s.strip].reject(&:empty?).join(' ') unless shared.empty?
+      ending = a.delete('description_end').to_s.strip
+      unless shared.empty? && ending.empty?
+        a['description'] = [shared, a['description'].to_s.strip, ending].reject(&:empty?).join(' ')
+      end
 
       sub = substitution_context(a['effect_hash'], a['name'], aspect_label)
       a['description'] = substitute(a['description'], sub) if a['description']

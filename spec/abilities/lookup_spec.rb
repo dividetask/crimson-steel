@@ -51,14 +51,26 @@ RSpec.describe 'Abilities.lookup' do
     expect(Abilities.lookup('No Such Ability')).to be_nil
   end
 
-  it 'leads every Variant description with the shared description_prefix' do
-    prefix = Abilities.catalog.ability('Hearsay')['description_prefix']
+  it 'puts the shared description_prefix before, and description_end after, every Variant description' do
+    raw    = Abilities.catalog.ability('Hearsay')
+    prefix = raw['description_prefix']
+    ending = raw['description_end']
+    expect([prefix, ending]).to all(be_a(String))
     (0..2).each do |i|
-      own = Abilities.catalog.ability('Hearsay')['variant_overrides'][i]['description']
+      own = raw['variant_overrides'][i]['description']
       v = Abilities.lookup('Hearsay', axis_index: i)
-      expect(v['description']).to eq("#{prefix} #{own}")
+      expect(v['description']).to eq("#{prefix} #{own} #{ending}")
       expect(v).not_to have_key('description_prefix')
+      expect(v).not_to have_key('description_end')
     end
+  end
+
+  it 'takes a range and a duration given per Variant' do
+    expect((0..2).map { |i| Abilities.lookup('Glamour', axis_index: i)['range'] }).to eq(%w[Close Close Long])
+    expect((0..3).map { |i| Abilities.lookup('Locate', axis_index: i)['range'] }).to eq([100, 500, 5280, 52_800])
+    expect((0..3).map { |i| Abilities.lookup('Locate', axis_index: i)['duration'] })
+      .to eq(['rank minutes', 'rank minutes', 'rank*10 minutes', 'rank hours'])
+    expect(Abilities.resolve_range(Abilities.lookup('Glamour', axis_index: 2), rank: 4)).to be > Abilities.resolve_range(Abilities.lookup('Glamour', axis_index: 0), rank: 4)
   end
 
   it 'names an inheriting Ability by its own key, not its parent\'s' do

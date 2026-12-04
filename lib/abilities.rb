@@ -94,10 +94,23 @@ module Abilities
   end
 
   # The Roll Table name a Catalog Ability fires on (its `roll_table`
-  # field), or nil when it declares none / isn't a Catalog Ability.
+  # field), or nil when it declares none / isn't a Catalog Ability. A Spell
+  # does not fire its tables: its caller rolls them (roll_tables_for).
   def roll_table_for(name)
     entry = catalog.ability(name)
-    entry && entry['roll_table']
+    ref = entry && entry['roll_table']
+    ref.is_a?(String) && entry['type'].to_s != 'spell' ? ref : nil
+  end
+
+  # Every Roll Table a Catalog Ability names, in the order it is rolled.
+  def roll_tables_for(name)
+    entry = catalog.ability(name)
+    Array(entry && entry['roll_table']).map(&:to_s)
+  end
+
+  # The row of a Roll Table (as roll_table returns it) that a face lands on.
+  def roll_table_row(table, face)
+    Catalog.roll_table_row(table, face)
   end
 
   # Modifier Entries verbatim across every Ability flavor that carries

@@ -14,7 +14,7 @@ module Abilities
     DEFAULT_DIR = File.expand_path('../../docs/common/abilities', __dir__)
 
     # Fields that may be parallel lists indexed by the Variant Axis.
-    PARALLEL_FIELDS = %w[name prefix suffix damage_type target area].freeze
+    PARALLEL_FIELDS = %w[name prefix suffix damage_type target area range duration].freeze
     # An Area's `linger`: the casting attribute's mod its lingering damage adds.
     LINGER_MODS = %w[quarter half].freeze
     STRUCTURAL_OVERRIDE_FIELDS = %w[tier aspects prefix suffix name variant_overrides].freeze
@@ -94,10 +94,29 @@ module Abilities
     end
 
     # A named Roll Table (roll_tables.yaml) verbatim, or nil for an
-    # unknown name. Shape: { 'die' => Integer, 'entries' => { face =>
-    # { 'name' =>, 'effect' => } } }.
+    # unknown name. Shape: { 'die' => Integer, 'entries' => { key =>
+    # { 'name' =>, 'effect' =>, 'roll' => [table names] } } }, a key being
+    # a face or an inclusive range of faces ("2-3"). Read a face's row with
+    # Catalog.roll_table_row.
     def roll_table(name)
       @roll_tables[name.to_s]
+    end
+
+    # The faces a Roll Table key covers: 7 → [7], "2-3" → [2, 3]; nil for a
+    # key that is neither.
+    def self.roll_table_faces(key)
+      return [key] if key.is_a?(Integer)
+      m = key.to_s.match(/\A(\d+)\s*-\s*(\d+)\z/) or return (key.to_s =~ /\A\d+\z/ ? [key.to_s.to_i] : nil)
+      lo, hi = m[1].to_i, m[2].to_i
+      lo <= hi ? (lo..hi).to_a : nil
+    end
+
+    # The row of +table+ that +face+ lands on, or nil.
+    def self.roll_table_row(table, face)
+      entries = table.is_a?(Hash) ? table['entries'] : nil
+      return nil unless entries.is_a?(Hash)
+      entries.each { |key, row| return row if (roll_table_faces(key) || []).include?(face.to_i) }
+      nil
     end
 
     # ---- Validation -----------------------------------------------------
@@ -406,32 +425,49 @@ module Abilities
       validate_modifiers!(name, entry['modifiers'])
     end
 
-    # A Roll Table declares a `die` and one `entries` row per face,
-    # keyed 1..die, each carrying a `name` and `effect`.
+    # A Roll Table declares a `die` and `entries` whose keys — a face, or an
+    # inclusive range of faces ("2-3") — cover 1..die exactly once. Each row
+    # carries a `name`, and may carry an `effect` or a `roll` list of tables
+    # to roll next. A table named in `roll` need not exist yet: the spirit
+    # tables name Agenda tables that are still to be written.
     def validate_roll_table!(name, entry)
       err(name, 'roll table must be a mapping') unless entry.is_a?(Hash)
       die = entry['die']
       err(name, 'roll table die must be a positive integer') unless die.is_a?(Integer) && die.positive?
       entries = entry['entries']
       err(name, 'roll table must define entries') unless entries.is_a?(Hash)
-      (1..die).each do |face|
-        row = entries[face]
-        err(name, "roll table is missing the entry for face #{face}") unless row.is_a?(Hash)
-        %w[name effect].each do |k|
-          err(name, "roll table face #{face} is missing #{k}") if row[k].to_s.strip.empty?
+      covered = Hash.new(0)
+      entries.each do |key, row|
+        faces = self.class.roll_table_faces(key)
+        err(name, "roll table key #{key.inspect} is not a face or a range of faces") unless faces
+        outside = faces.reject { |f| f.between?(1, die) }
+        err(name, "roll table has entries outside 1..#{die}: #{outside.inspect}") unless outside.empty?
+        faces.each { |f| covered[f] += 1 }
+        err(name, "roll table entry #{key.inspect} must be a mapping") unless row.is_a?(Hash)
+        err(name, "roll table face #{faces.first} is missing name") if row['name'].to_s.strip.empty?
+        next unless row.key?('roll')
+        chain = row['roll']
+        unless chain.is_a?(Array) && chain.any? && chain.all? { |t| t.is_a?(String) && !t.strip.empty? }
+          err(name, "roll table face #{faces.first} roll must be a list of table names")
         end
       end
-      extra = entries.keys - (1..die).to_a
-      err(name, "roll table has entries outside 1..#{die}: #{extra.inspect}") unless extra.empty?
+      (1..die).each do |face|
+        err(name, "roll table is missing the entry for face #{face}") if covered[face].zero?
+        err(name, "roll table has more than one entry for face #{face}") if covered[face] > 1
+      end
     end
 
-    # Every Catalog Ability that points at a `roll_table` must name a
-    # table that exists.
+    # Every Catalog Ability that points at a `roll_table` — one name, or a
+    # list of them — must name tables that exist.
     def validate_roll_table_refs!
       @catalog.each do |name, entry|
         ref = entry.is_a?(Hash) && entry['roll_table']
         next unless ref
-        err(name, "references unknown roll_table #{ref.inspect}") unless @roll_tables.key?(ref.to_s)
+        refs = ref.is_a?(Array) ? ref : [ref]
+        err(name, 'roll_table must be a table name or a list of them') if refs.empty? || !refs.all? { |r| r.is_a?(String) }
+        refs.each do |r|
+          err(name, "references unknown roll_table #{r.inspect}") unless @roll_tables.key?(r.to_s)
+        end
       end
     end
   end

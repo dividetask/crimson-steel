@@ -15,7 +15,7 @@ module Encounter
     module_function
 
     # Roll on a provided Roll Table (an Abilities catalog Roll Table
-    # Hash: { 'die' =>, 'entries' => { face => { 'name' =>, 'effect' => } } }).
+    # Hash: { 'die' =>, 'entries' => { face or "lo-hi" => { 'name' =>, 'effect' => } } }).
     #
     # `face` forces the result — used by the Stub to report a die the
     # DM rolled client-side, and by tests; otherwise the injected `rng`
@@ -28,7 +28,7 @@ module Encounter
       return nil unless die.positive?
       f = face.nil? ? rng.rand(die) + 1 : Integer(face)
       return nil unless f.between?(1, die)
-      row = (table['entries'] || {})[f]
+      row = Abilities.roll_table_row(table, f)
       return nil unless row.is_a?(Hash)
       { die: die, face: f, name: row['name'].to_s, effect: row['effect'].to_s,
         successes: successes.to_i }

@@ -449,13 +449,13 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Rerolls from Conditions.** Attack rolls at TN 7.
 
 - Target under `full_concealment`: dice `[2, 9, 3, 7, 10]` reroll the 9, the 7 and the 10, each once; the 2 and the 3 stay. With a Luck penalty of 1 as well, the same three dice are rerolled and no fourth.
-- Target `blurred`, or under `partial_concealment`: dice `[10, 9, 8, 2]` reroll the 10 alone. With a Luck penalty of 1 as well, the 10 and then the 9 — the highest Success left.
+- Target under `partial_concealment`: dice `[10, 9, 8, 2]` reroll the 10 alone. With a Luck penalty of 1 as well, the 10 and then the 9 — the highest Success left.
 - A rerolled die that lands on an Ace again stays.
-- Target under `full_concealment` and `blurred`: every Success is rerolled, named for full concealment alone. Under `partial_concealment` and `blurred`: every Ace, named for both.
+- Target under `full_concealment` and `partial_concealment`: every Success is rerolled, named for full concealment alone.
 - A `blind` attacker rerolls every Success against any target, on the weapon's extra dice too.
 - A target with no such Condition: no reroll, and one set by an earlier target choice is shed.
-- A Spell that rolls an attack at one `blurred` target rerolls its casting Roll's Aces; a Spell with a Save and no attack roll rerolls nothing against a fully concealed target, nor for a blind caster.
-- A player's roll sent in as `[10, 10, 9]` with only the first die rerolled, against a `blurred` target: the second 10 is rerolled where the roll is scored; the first is not rerolled again.
+- A Spell that rolls an attack at one target under `partial_concealment` rerolls its casting Roll's Aces; a Spell with a Save and no attack roll rerolls nothing against a fully concealed target, nor for a blind caster.
+- A player's roll sent in as `[10, 10, 9]` with only the first die rerolled, against a target under `partial_concealment`: the second 10 is rerolled where the roll is scored; the first is not rerolled again.
 
 **Casting check modifiers.** A caster carrying `dazzled` (−1 to `attack_checks`) casting a Spell that makes an attack roll has that −1 on its casting Roll; casting a Spell that makes none, it does not.
 

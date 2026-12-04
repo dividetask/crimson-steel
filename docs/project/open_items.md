@@ -11,7 +11,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 ## Rules to define elsewhere
 
 - **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
-- **Spirit Agenda tables** — Human, Wild and Druid Agenda tables are empty, and the spirit tables are not yet in this repo. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
+- **Spirit Agenda tables** — the Human, Wild and Druid Agenda tables are still to be written; the spirit tables (`roll_tables.yaml`) already send rolls to them. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
 - **Mirrored** armor property — not yet defined.
 - **`casting_feat`** — referenced by the Cleric class, not defined.
 - **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
@@ -26,13 +26,20 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
 - **Break Free on the phone** is a request: the DM rolls the Athletics check. The player does not roll it on the phone.
 - **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
-- **Rerolls from Conditions** (concealment, blurred, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
+- **Rerolls from Conditions** (concealment, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
 - **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
 - **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
 - **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
 - **Level-up.** The app has none: a Class level changes in the Creature's data file. A Sorcerer or Bard buys spell versions only when it levels up, so until a level-up exists their picks change in the data file too (*Study Spells* already does the purchase and the swap).
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
+- **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:
+  - **Hearsay's spirit tables** are not rolled by the app: for each spirit, the DM rolls *Town Spirits*, the tables it sends to, and *Spirit Interests*.
+  - **`fumble` outcomes** are not applied: Daze lays what its `fail` names, and the DM lays stunned or paralyzed on a fumble (Deep Freeze's frozen likewise).
+  - **Lull**'s Save names no Condition: holding the creature to "no aggressive actions" is the DM's.
+  - **Surface Thoughts** is cast on its caster and held as Concentration. The creatures in the cone, their Saves (one each per cast) and aiming the cone again each turn are the DM's.
+  - **Glamour** lays `believes_illusion` on a creature that fails, until the DM removes it: minutes and hours are not counted down.
+  - **Glamour and Grasp are Reactions** in the catalog; nothing offers a Spell in answer to its trigger, so they are cast from the Cast builder. Grasp's retry and its bonus to climb checks are the DM's.
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is still the DM's.
 - **Long casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*): a casting time longer than the turn is rolled as the cast is committed, and the caster takes no actions and no Reactions until it is over. Still the DM's:

@@ -4,7 +4,7 @@
 # Adjacent means within this distance.
 Maneuver Reach: 5
 
-# Feet a Bull Rush moves the target on a success, and again for each Critical rolled.
+# Feet a Bull Rush moves the target on a success, and again for each Ace rolled.
 Bull Rush Push Distance: 5
 
 # Bull Rush: you gain a Circumstance bonus of Bull Rush Charge Bonus for every

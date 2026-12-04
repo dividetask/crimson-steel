@@ -4,14 +4,14 @@
 
 The rework renamed and regrouped spells, changed how Clerics, Wizards, Arcane Tricksters and Bards choose them, and added ritual books. The campaign data on `PRODUCTION` still uses the old names and choices. The `claude/wizardly-allen-y2tj56` branch carries a copy of the campaign data with those edits made; this file lists every difference between the two, so the edits can be repeated on `PRODUCTION`.
 
-- Compared: `data/` on `claude/wizardly-allen-y2tj56` at `2642bfa7` (2026-12-03) against `data/` on `PRODUCTION` at `ecdd9b01` (2026-11-18).
+- Compared: `data/` on `claude/wizardly-allen-y2tj56` at `2d30c968` (2026-12-04) against `data/` on `PRODUCTION` at `ecdd9b01` (2026-11-18).
 - To see the differences as a patch:
 
   ```bash
   git diff origin/PRODUCTION origin/claude/wizardly-allen-y2tj56 -- data ':!data/devices.json'
   ```
 
-- Seven campaign files differ, and every difference is listed below. `PRODUCTION`'s data has had other changes since 2026-11-18 only if someone made them after this comparison: compare again before applying.
+- Eight campaign files differ, and every difference is listed below. `PRODUCTION`'s data has had other changes since 2026-11-18 only if someone made them after this comparison: compare again before applying.
 - **Not to migrate:** `data/devices.json` and `data/dice_colors.json` exist only on `claude/wizardly-allen-y2tj56`. They are that checkout's own device list and dice colours, not campaign data.
 
 ## Until this is done
@@ -27,6 +27,8 @@ With the data as it is on `PRODUCTION`, the new catalog does not know these name
 
 Clerics also keep a third domain, where the rules now give two. The NPC Clerics listed below have no series picked, and nothing is granted unpicked, so they know no spells.
 
+Two Creatures still carry the invisibility Condition under its old name, `blindspot` (now `unseen`): it keeps working and reads *Blindspot* on their badge until it is renamed or removed.
+
 ## Check before applying
 
 The data on `claude/wizardly-allen-y2tj56` has four ids the catalog does not know. Do not copy them as they are:
@@ -39,6 +41,16 @@ The data on `claude/wizardly-allen-y2tj56` has four ids the catalog does not kno
 ## The changes
 
 Each entry reads `PRODUCTION` → `claude/wizardly-allen-y2tj56`.
+
+### `data/conditions_data.json`
+
+The Condition `blindspot` is renamed `unseen` (the Blindspot spell keeps its name).
+
+**Lysander** (id 3) and **Caelian di Soliastres** (id 2025)
+
+- `named_effect_mechanics`, the two rows from `encounter:cast:Blindspot` (the `flag` row and the `display` row) — `effect_name`
+  - PRODUCTION: blindspot
+  - wizardly-allen: unseen
 
 ### `data/creatures_data_enemies.yaml`
 

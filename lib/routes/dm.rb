@@ -282,8 +282,8 @@ helpers do
     }
     enrich_cast_payload!(payload)
     # enrich_cast_payload! only derives modifier / consumption / area Effects; a
-    # self-buff Spell's named Active Effect (Blur's `blurred`, an invisibility
-    # Potion's `blindspot`) is not built. Inject those onto the (self) target so
+    # self-buff Spell's named Active Effect (Blur's `partial_concealment`, an
+    # invisibility Potion's `unseen`) is not built. Inject those onto the (self) target so
     # resolve routes them through apply_named_effect like any other Effect.
     buff = self_buff_effects(it[:spell], it[:tier])
     Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + buff } unless buff.empty?
@@ -296,8 +296,8 @@ helpers do
   end
 
   # The named Active Effects a no-roll self-buff Item confers on the drinker: a
-  # Spell's plain `effects:` list (Blur → `blurred`) plus the fail Effect of any
-  # Save its *observers* roll (an invisibility Potion → `blindspot`). A Save the
+  # Spell's plain `effects:` list (Blur → `partial_concealment`) plus the fail Effect of any
+  # Save its *observers* roll (an invisibility Potion → `unseen`). A Save the
   # drinker rolls is already excluded by group_item_eligible?, so only these
   # self-applied buffs remain. Returned as resolve-ready Effect Hashes.
   def self_buff_effects(spell, tier = nil)

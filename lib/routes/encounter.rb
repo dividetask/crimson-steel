@@ -227,7 +227,7 @@ helpers do
 
   # The reroll Conditions lay on an attack roll (encounter_design.md → Rerolls
   # from Conditions): the attacker's own (blind) and its target's
-  # (concealment, blurred). Every Success outranks every Ace.
+  # (concealment). Every Success outranks every Ace.
   # → { scope: 'successes' | 'criticals', label: } or nil.
   def attack_condition_reroll(attacker_creature_id, target_creature_id = nil)
     found = (Conditions.store.instance_for(attacker_creature_id).rerolls('attack_checks') rescue [])

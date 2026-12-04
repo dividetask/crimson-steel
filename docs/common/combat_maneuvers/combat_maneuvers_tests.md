@@ -1,6 +1,6 @@
 # Combat Maneuvers — Tests
 
-**Bull Rush distance.** A success with 2 Criticals moves the target 15 feet (5 × (1 + 2)). A failure moves it 0.
+**Bull Rush distance.** A success with an Ace Count of 2 moves the target 15 feet (5 × (1 + 2)). A failure moves it 0.
 
 **Charge bonus.** An attacker who ran 30 feet in a straight line to the target gains +3 Circumstance. One who ran 25 feet gains +2.
 

@@ -204,9 +204,9 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
     end
 
     it 'derives the named self-buff Effect a buff Item confers on the drinker' do
-      expect(helper.send(:self_buff_effects, 'Blur')).to eq([{ 'kind' => 'effect', 'name' => 'blurred' }])
+      expect(helper.send(:self_buff_effects, 'Blur')).to eq([{ 'kind' => 'effect', 'name' => 'partial_concealment' }])
       # Invisibility's Save is rolled by observers, so its fail Effect lands on self.
-      expect(helper.send(:self_buff_effects, 'Blindspot', 2)).to eq([{ 'kind' => 'effect', 'name' => 'blindspot' }])
+      expect(helper.send(:self_buff_effects, 'Blindspot', 2)).to eq([{ 'kind' => 'effect', 'name' => 'unseen' }])
       expect(helper.send(:self_buff_effects, 'Heal')).to eq([]) # nothing self-applied
     end
 
@@ -273,8 +273,8 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
         expect(res['ok']).to be true
         expect(res['results'].length).to eq(1)
 
-        # The blurred Active Effect landed on the drinker …
-        expect(cond.active_effect_names.map(&:to_s)).to include('blurred')
+        # Blur's Active Effect landed on the drinker …
+        expect(cond.active_effect_names.map(&:to_s)).to include('partial_concealment')
         # … and the one Scroll is gone from the inventory.
         get_dm('/dm/multiple/items', 'actors' => [cid.to_s])
         expect(last_response.body).not_to include('Scroll of Blur')

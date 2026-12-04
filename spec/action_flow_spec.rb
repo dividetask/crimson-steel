@@ -270,7 +270,7 @@ RSpec.describe ActionFlow do
 
       it 'is made on a roll that came in without it, each die once' do
         f = dm_flow
-        t = concealed(f, 'criticals', 'Blurred')
+        t = concealed(f, 'criticals', 'Partial Concealment')
         rng = Class.new { def rand(_r) = 4 }.new
         # The 10 already rerolled (to a 10) stays; the untouched 10 is rerolled.
         f.submit(t['id'], { 'dice' => [10, 10, 9], 'rerolled' => [10, nil, nil], 'final' => [10, 10, 9] }, by: 'player', rng: rng)
@@ -279,7 +279,7 @@ RSpec.describe ActionFlow do
 
       it 'asks for the roll again when the target’s Condition changes under it' do
         f = dm_flow
-        t = concealed(f, 'criticals', 'Blurred')
+        t = concealed(f, 'criticals', 'Partial Concealment')
         f.submit(t['id'], { 'dice' => [9, 9, 9] })
         f.sync!({ 'choices' => {}, 'rolls' => [roll('attacker'), roll('defender', n: 2)] }, claimed: claimed)
         expect(f.roll_tasks.first).to include('status' => 'waiting', 'value' => nil)

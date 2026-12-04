@@ -69,10 +69,10 @@ RSpec.describe 'Rerolls from Conditions', type: :request do
 
   describe 'Conditions::Instance#rerolls' do
     it 'lists the rerolls for a scope: every Success, or every Ace' do
-      lay('r2', 'full_concealment', 'blurred')
+      lay('r2', 'full_concealment', 'partial_concealment')
       inst = Conditions.store.instance_for('r2')
       expect(inst.rerolls('attacks_against'))
-        .to contain_exactly({ name: 'full_concealment', scope: 'successes' }, { name: 'blurred', scope: 'criticals' })
+        .to contain_exactly({ name: 'full_concealment', scope: 'successes' }, { name: 'partial_concealment', scope: 'criticals' })
       expect(inst.rerolls('attack_checks')).to eq([])
       lay('r1', 'blind')
       expect(Conditions.store.instance_for('r1').rerolls('attack_checks')).to eq([{ name: 'blind', scope: 'successes' }])
@@ -90,14 +90,14 @@ RSpec.describe 'Rerolls from Conditions', type: :request do
       end)
     end
 
-    it 'rerolls every Ace against a partly concealed or blurred target, naming both' do
-      lay('r2', 'partial_concealment', 'blurred')
+    it 'rerolls every Ace against a partly concealed target' do
+      lay('r2', 'partial_concealment')
       expect(reroll_of(targets, @target).first)
-        .to eq({ 'id' => 'attacker', 'scope' => 'criticals', 'label' => 'Partial Concealment, Blurred' })
+        .to eq({ 'id' => 'attacker', 'scope' => 'criticals', 'label' => 'Partial Concealment' })
     end
 
     it 'lets every Success outrank every Ace' do
-      lay('r2', 'full_concealment', 'blurred')
+      lay('r2', 'full_concealment', 'partial_concealment')
       expect(reroll_of(targets, @target).first).to include('scope' => 'successes', 'label' => 'Full Concealment')
     end
 
@@ -119,9 +119,9 @@ RSpec.describe 'Rerolls from Conditions', type: :request do
 
   describe 'a Spell' do
     it 'rerolls the cast of a Spell that rolls an attack at one target' do
-      lay('r2', 'blurred')
+      lay('r2', 'partial_concealment')
       opts = step(cast, 'target')['options_map']['Fire Bolt']
-      expect(reroll_of(opts, @target)).to eq([{ 'id' => 'caster', 'scope' => 'criticals', 'label' => 'Blurred' }])
+      expect(reroll_of(opts, @target)).to eq([{ 'id' => 'caster', 'scope' => 'criticals', 'label' => 'Partial Concealment' }])
       expect(reroll_of(opts, @other)).to eq([{ 'id' => 'caster', 'clear' => true }])
     end
 

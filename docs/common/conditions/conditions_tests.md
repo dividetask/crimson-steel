@@ -214,7 +214,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ## Rerolls
 
-**By scope tag.** A Creature carrying `full_concealment` and `blurred` lists, for `attacks_against`, `full_concealment` reaching `successes` and `blurred` reaching `criticals`; for `attack_checks` it lists nothing. A `blind` Creature lists `blind` reaching `successes` for `attack_checks`.
+**By scope tag.** A Creature carrying `full_concealment` and `partial_concealment` lists, for `attacks_against`, `full_concealment` reaching `successes` and `partial_concealment` reaching `criticals`; for `attack_checks` it lists nothing. A `blind` Creature lists `blind` reaching `successes` for `attack_checks`.
 
 **Other Mechanics are not rerolls.** A Creature carrying only `dazzled` (a Modifier on `attack_checks`) lists nothing for `attack_checks`.
 
