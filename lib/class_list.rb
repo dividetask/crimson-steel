@@ -253,8 +253,8 @@ module ClassList
   def spellcasting_note(cls)
     sel = cls['spell_selection']
     return '' unless sel.is_a?(Hash)
-    filter = sel['filter'].to_s
-    scope  = (filter.empty? || filter == 'any') ? 'any spell' : "#{titleize(filter)} spells"
+    filters = Array(sel['filter']).map(&:to_s)
+    scope   = (filters.empty? || filters.include?('any')) ? 'any spell' : "#{filters.map { |f| titleize(f) }.join(' and ')} spells"
     case sel['mode'].to_s
     when 'count'  then "Learns #{scope}."
     when 'points'

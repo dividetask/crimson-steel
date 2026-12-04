@@ -141,7 +141,7 @@
 
             <td class="initiative-col-cond">
               <% row[:badges].each do |b| %>
-                <span class="cond-badge cond-<%= b[:kind] %>"><%= b[:label] %><% if editable && b[:condition] %><form method="post" action="/encounter/conditions/remove" class="cond-x-form"><input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>"><input type="hidden" name="name" value="<%= h(b[:condition]) %>"><button type="submit" class="cond-x" title="Remove" aria-label="Remove <%= h(b[:label]) %>">×</button></form><% end %></span>
+                <span class="cond-badge cond-<%= b[:kind] %>"><%= b[:label] %><% if editable && (b[:condition] || b[:clear]) %><form method="post" action="/encounter/conditions/remove" class="cond-x-form"><input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>"><input type="hidden" name="name" value="<%= h(b[:condition] || b.dig(:clear, :name)) %>"><% if b[:clear] %><input type="hidden" name="kind" value="<%= h(b[:clear][:kind]) %>"><% end %><button type="submit" class="cond-x" title="Remove" aria-label="Remove <%= h(b[:label]) %>">×</button></form><% end %></span>
               <% end %>
               <% if editable && condition_options.any? %>
                 <details class="cond-add">

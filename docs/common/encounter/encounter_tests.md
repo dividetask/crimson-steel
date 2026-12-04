@@ -402,6 +402,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
+**Clear Counter.** A Creature with 3 Shock, an Acid Counter of 4, `bleeding` at Potency 2, 1 Minor and 2 Major damage. *Clear Counter* `shock`: Shock is 0 and nothing else changes. `pain`: the Acid Counter is 0 and no damage is dealt. `affliction` `bleeding`: no Affliction is active. `major`: the Major damage is gone and the 1 Minor stays. *Clear Counter* with an unknown `kind`, or `affliction` for one that is not active, returns false and changes nothing.
+
 **Casting check modifiers.** A caster carrying `dazzled` (−1 to `attack_checks`) casting a Spell that makes an attack roll has that −1 on its casting Roll; casting a Spell that makes none, it does not.
 
 ## Critical Modifier For

@@ -1882,6 +1882,23 @@ module Encounter
       true
     end
 
+    # The DM clears a counter from its tracker badge: all of the Shock, the
+    # Acid Counter (Pain), one Affliction, or the Major damage.
+    def clear_counter(combatant_id, kind, name: nil)
+      c = combatant_for(combatant_id) or return false
+      inst = conditions_for(c[:creature_id])
+      case kind.to_s
+      when 'shock' then inst.consume_shock(inst.state.shock)
+      when 'pain'  then inst.clear_acid_counter
+      when 'affliction'
+        entry = inst.state.afflictions[name.to_s] or return false
+        inst.reduce_affliction_potency(name, entry[:potency])
+      when 'major' then inst.apply_heal(major: inst.state.hp_damage[:major] || 0)
+      else return false
+      end
+      true
+    end
+
     def creature_dying?(combatant_id)
       creature = combatant_creature(combatant_id)
       return false unless creature

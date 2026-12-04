@@ -483,6 +483,13 @@ module Conditions
       damage
     end
 
+    # ===== Clear Acid Counter =====
+    def clear_acid_counter
+      cleared = @state.acid_counter
+      @state.acid_counter = 0
+      cleared
+    end
+
     # ===== Apply Elemental (acid/fire) Wound =====
     # Track unhealed acid/fire hit-point damage. While this is positive,
     # Regeneration is suppressed — but ordinary (natural) healing still

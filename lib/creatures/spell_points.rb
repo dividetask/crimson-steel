@@ -63,8 +63,8 @@ module Creatures
         schools.include?('any') || schools.include?(spell['school'].to_s) ||
           Array(sel['subschools']).map(&:to_s).include?(spell['subschool'].to_s)
       else
-        filter = sel['filter'].to_s
-        filter.empty? || filter == 'any' || skills.any? { |s| s.start_with?(filter) }
+        filters = Array(sel['filter']).map(&:to_s)
+        filters.empty? || filters.include?('any') || skills.any? { |s| filters.any? { |f| s.start_with?(f) } }
       end
     end
 

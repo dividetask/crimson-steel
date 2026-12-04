@@ -231,7 +231,7 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 
 ## 10. Notes for implementing branches (no code written; this branch is documentation only)
 
-**Status on `claude/nice-tesla-ln9n7a`:** done — 1 (the catalog loads and resolves a random time; the DM's roll is not built), 3, 4 (the DM's Spell Study stub below the sheet, [creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md); it also does the Sorcerer's and Bard's swap of item 9, and leaves the day of study and the level-up to the DM), 7 (Classes declare `advanced: true`), 9 (Tier limit set to level 6 until the author picks 5 or 6).
+**Status on `claude/nice-tesla-ln9n7a`:** done — 1 (the catalog loads and resolves a random time; the DM's roll is not built), 3, 4 (the DM's Spell Study stub below the sheet, [creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md); for Prepared Casters, the day of study left to the DM; a Sorcerer's or Bard's purchases and the swap of item 9 wait for a level-up, which the app does not have), 7 (Classes declare `advanced: true`), 9 (Tier limit set to level 6 until the author picks 5 or 6).
 
 1. **Random casting times:** Hearsay uses `activation_time: 3d10 minutes`. Port from ride: the validator regex `/\A\d+d\d+\s+(turns?|minutes?)\z/` in `lib/abilities/catalog.rb` (line ~210) and the resolver that rolls the dice and uses the maximum as the length. Without it the catalog fails to load on this branch.
 2. **Spell rename:** `ears_of_the_city` becomes `modest_hearsay` (ride's `lib/data_migrations.rb` line ~99: `rename_known_spells!`). Data here already uses the new id.
@@ -936,7 +936,7 @@ Effect Names:
         applies_to: [attacks_against, sight_checks_against]
 
   full_concealment:
-    description: "Sight to the target is mostly blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
+    description: "Sight to the target is fully blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
     ladder: { less_severe: partial_concealment }
     mechanics:
       - kind: reroll

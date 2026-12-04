@@ -68,20 +68,12 @@ RSpec.describe 'Spell Study stub', type: :request do
       expect(stub_html(LIRA)).to match(/<form[^>]*class="spell-study-form"[^>]*data-free="1"/)
     end
 
-    it 'hides a Class that can change nothing: a Spontaneous Caster with every point spent' do
+    it 'offers a Spontaneous Caster nothing, points left or not: it buys when it levels up' do
       as_dm
       expect(stub_html(VESSA)).to be_nil
-    end
-
-    it 'offers a Spontaneous Caster with points left each version outright or in place of a lower one' do
-      as_dm
       Creatures::Dataset.get(VESSA)[:classes]['sorcerer'][:choices]['spellcasting'] = %w[fire_dart light]
-      html = stub_html(VESSA)
-      expect(html).to include('Sorcerer ·', '19 Spell Points left')
-      expect(html).not_to include('name="forget"')
-      expect(html).to include('<option value="Fire Burst" data-cost="4"', '>Fire Burst (4)<',
-                              '<option value="Fire Burst|Fire Dart" data-cost="3"',
-                              '>Fire Burst in place of Fire Dart (3)<')
+      expect(Creatures.lookup(VESSA).spell_study.first[:learn]).not_to be_empty
+      expect(stub_html(VESSA)).to be_nil
     end
 
     it 'is not shown for a Creature whose Classes buy no spell versions' do
@@ -101,6 +93,8 @@ RSpec.describe 'Spell Study stub', type: :request do
       last_response
     end
 
+    def session_error = last_request.env['rack.session'][:spell_study_error]
+
     it 'applies a day of study and returns to the stub' do
       as_dm
       res = study(LIRA, 'wizard', forget: 'Fire Bolt', learn: 'Hideous Laughter')
@@ -111,11 +105,12 @@ RSpec.describe 'Spell Study stub', type: :request do
       expect(File.exist?(File.join(@dir, 'creatures_data_pcs.yaml'))).to be(true)
     end
 
-    it 'buys a Spontaneous Caster\'s version in place of the one named after the bar' do
+    it 'refuses a Spontaneous Caster\'s Class' do
       as_dm
       Creatures::Dataset.get(VESSA)[:classes]['sorcerer'][:choices]['spellcasting'] = %w[fire_dart light]
-      study(VESSA, 'sorcerer', learn: 'Fire Burst|Fire Dart')
-      expect(picks(VESSA, 'sorcerer')).to eq(%w[light fire_burst])
+      study(VESSA, 'sorcerer', learn: 'Fire Burst')
+      expect(picks(VESSA, 'sorcerer')).to eq(%w[fire_dart light])
+      expect(session_error).to eq('A Spontaneous Caster buys spells only when it levels up.')
     end
 
     it 'shows why a change was refused, once, and changes nothing' do

@@ -1,19 +1,20 @@
 <%#
   Spell Study Stub — docs/common/ui/creatures_spell_study_stub.md
-  One change to a Class's spell picks, for the Creature on the sheet above.
+  A Prepared Caster's day of study: one change to a Class's spell picks, for
+  the Creature on the sheet above.
 
   Locals:
     creature_id — the Creature whose picks change.
-    blocks      — Accessor#spell_study entries with something to change.
+    blocks      — Accessor#spell_study entries (Prepared Casters) with something to change.
     error       — why the last change was refused, or nil.
 %>
 <%
-  # <option>s grouped by Tier. `value` and `label` take the entry.
-  options = lambda do |entries, unit, value:, label:|
+  # <option>s grouped by Tier.
+  options = lambda do |entries|
     entries.group_by { |e| e[:tier] }.map do |tier, list|
       rows = list.map do |e|
-        %(<option value="#{h value.call(e)}" data-cost="#{e[:cost]}" data-series="#{h e[:series]}" ) +
-          %(data-tier="#{e[:tier]}">#{h label.call(e)} (#{e[:cost]}#{unit})</option>)
+        %(<option value="#{h e[:name]}" data-cost="#{e[:cost]}" data-series="#{h e[:series]}" ) +
+          %(data-tier="#{e[:tier]}">#{h e[:name]} (#{e[:cost]} AP)</option>)
       end
       %(<optgroup label="Tier #{tier}">#{rows.join}</optgroup>)
     end.join
@@ -23,37 +24,21 @@
   <h2 class="inv-title">Spell study</h2>
   <% if error %><div class="store-flash store-flash-error"><%= h error %></div><% end %>
   <% blocks.each do |b| %>
-    <%
-      prepared = b[:mode] == 'arcane_study'
-      unit     = prepared ? ' AP' : ''
-      name     = ->(e) { e[:name] }
-    %>
     <h3 class="inv-section-title">
-      <%= h b[:class_key].split('_').map(&:capitalize).join(' ') %> ·
-      <%= b[:free] %> <%= prepared ? 'AP' : 'Spell Points' %> left
+      <%= h b[:class_key].split('_').map(&:capitalize).join(' ') %> · <%= b[:free] %> AP left
     </h3>
     <form method="post" action="/character-sheets/study" class="spell-study-form" data-free="<%= b[:free] %>">
       <input type="hidden" name="creature_id" value="<%= creature_id %>">
       <input type="hidden" name="class_key" value="<%= h b[:class_key] %>">
-      <% if prepared %>
-        <select name="forget" aria-label="Forget">
-          <option value="">Forget nothing</option>
-          <%= options.call(b[:forget], unit, value: name, label: name) %>
-        </select>
-        <select name="learn" aria-label="Learn">
-          <option value="">Learn nothing</option>
-          <%= options.call(b[:learn], unit, value: name, label: name) %>
-        </select>
-        <button type="submit" class="ce-btn">Study</button>
-      <% else %>
-        <select name="learn" aria-label="Learn" required>
-          <option value="">Choose a spell</option>
-          <%= options.call(b[:learn], unit,
-                           value: ->(e) { [e[:name], e[:replaces]].compact.join('|') },
-                           label: ->(e) { e[:replaces] ? "#{e[:name]} in place of #{e[:replaces]}" : e[:name] }) %>
-        </select>
-        <button type="submit" class="ce-btn">Learn</button>
-      <% end %>
+      <select name="forget" aria-label="Forget">
+        <option value="">Forget nothing</option>
+        <%= options.call(b[:forget]) %>
+      </select>
+      <select name="learn" aria-label="Learn">
+        <option value="">Learn nothing</option>
+        <%= options.call(b[:learn]) %>
+      </select>
+      <button type="submit" class="ce-btn">Study</button>
     </form>
   <% end %>
 </section>

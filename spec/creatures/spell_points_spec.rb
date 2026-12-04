@@ -120,6 +120,20 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     it 'flags a spell outside the pool' do
       expect(sheet_line(:bard, ['Fire Dart'], level: 3)).to include(spent: 0, not_allowed: ['Fire Dart'])
     end
+
+    it 'keeps a Sorcerer to the spells cast with Arcana' do
+      expect(sheet_line(:sorcerer, ['Healing Word'], level: 4)).to include(spent: 0, not_allowed: ['Healing Word'])
+      pool = points.allowed_series(sorcerer)
+      expect(pool).to include('Charm', 'Fire')
+      expect(pool).not_to include('Heal', 'Entangle', 'Mockery')
+    end
+
+    it 'reads `filter` as one casting skill or a list of them' do
+      wider = sorcerer.merge('filter' => %w[arcana healing])
+      expect(points.allowed_series(wider)).to include('Charm', 'Heal')
+      expect(points.allowed_series(wider)).not_to include('Entangle')
+      expect(points.allowed_series(sorcerer.merge('extra_spells' => ['Entangle']))).to include('Entangle')
+    end
   end
 
   it 'lists each named aspect of a spell as its own version, none needing another' do

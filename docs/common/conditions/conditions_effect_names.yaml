@@ -411,7 +411,7 @@ Effect Names:
         applies_to: [attacks_against, sight_checks_against]
 
   full_concealment:
-    description: "Sight to the target is mostly blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
+    description: "Sight to the target is fully blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
     ladder: { less_severe: partial_concealment }
     mechanics:
       - kind: reroll

@@ -45,10 +45,12 @@ get '/character-sheets' do
     (@creature_id && manageable_creature?(@creature_id)) ? inventory_stub_data(@creature_id) : nil
 
   # Spell Study stub (docs/common/ui/creatures_spell_study_stub.md) — the DM
-  # only, for a real Creature whose Class has a change it could make.
+  # only, for a real Creature with a Prepared Caster Class that has a change
+  # it could make. A Spontaneous Caster buys only when it levels up.
   @spell_study = nil
   if dm_view? && accessor && manageable_creature?(@creature_id)
-    blocks = accessor.spell_study.reject { |b| b[:forget].empty? && b[:learn].empty? }
+    blocks = accessor.spell_study.select { |b| b[:mode] == 'arcane_study' }
+                     .reject { |b| b[:forget].empty? && b[:learn].empty? }
     @spell_study = { creature_id: @creature_id, blocks: blocks,
                      error: session.delete(:spell_study_error) } unless blocks.empty?
   end
@@ -81,15 +83,19 @@ get '/character-sheets' do
   erb :character_sheets
 end
 
-# Spell Study stub: one change to a Class's spell picks. A Spontaneous
-# Caster's option names the version it replaces after a `|`.
+# Spell Study stub: a Prepared Caster's day of study, one change to a Class's
+# spell picks. A Spontaneous Caster's purchases belong to its level-up.
 post '/character-sheets/study' do
   require_dm!
   cid = params[:creature_id].to_s
   halt 404 unless manageable_creature?(cid)
-  learn, replace = params[:learn].to_s.split('|', 2)
+  sel = (Creatures::Advancement.look_up_class(params[:class_key].to_s) || {})['spell_selection']
   reason = begin
-    Creatures.study_spells(cid, params[:class_key], forget: params[:forget], learn: learn, replace: replace)
+    if sel.is_a?(Hash) && sel['mode'].to_s == 'points'
+      'A Spontaneous Caster buys spells only when it levels up.'
+    else
+      Creatures.study_spells(cid, params[:class_key], forget: params[:forget], learn: params[:learn])
+    end
   rescue ArgumentError => e
     e.message
   end

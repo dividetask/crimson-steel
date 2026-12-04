@@ -197,7 +197,7 @@ RSpec.describe 'Compendium Classes', type: :request do
 
       sorcerer = ClassList.detail('sorcerer')
       expect(sorcerer[:progression].map { |r| r[:spell_points] }).to eq([6, 9, 14, 21, 30])
-      expect(sorcerer[:spellcasting]).to include('any spell, advanced ones included', '1 / 2 / 4 / 8 / 16 / 32')
+      expect(sorcerer[:spellcasting]).to include('Arcana spells, advanced ones included', '1 / 2 / 4 / 8 / 16 / 32')
 
       # Arcane Study pools depend on Intelligence, so the table shows none.
       expect(ClassList.detail('wizard')[:spell_points]).to be(false)

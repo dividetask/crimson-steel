@@ -521,7 +521,7 @@ A **Prepared Caster** (`arcane_study`) studies for a day: it forgets one version
 - A version can be forgotten only when the Class Entry holds no higher version of the same spell.
 - A version can be learned only when the Class Entry holds every lower version of the same spell. The version forgotten that day does not count as held.
 
-A **Spontaneous Caster** (`points`) forgets nothing. It learns one version, outright or in place of a lower version of the same spell that it holds; the lower version then leaves its picks.
+A **Spontaneous Caster** (`points`) buys only when it levels up, and forgets nothing. It learns one version, outright or in place of a lower version of the same spell that it holds; the lower version then leaves its picks.
 
 Either way the version learned must be one the Class can buy: in its pool, not already held, not above its Spell Tier Limit, and not advanced unless the Class learns advanced spells. The points spent afterwards — the cost of every version held — must not exceed the budget. A forgotten or replaced version stops counting first, so a replacement costs the difference between the two versions.
 
@@ -529,7 +529,7 @@ A change that breaks a rule is refused whole, with the reason. A pick the Class'
 
 **Study options** (the Accessor's `spell_study`) are what would be accepted now: the points left, the versions that could be forgotten, and the versions that could be learned, each with its cost and both lists by Tier, then name. A Spontaneous Caster's version appears once outright and once for each lower version it could replace. A version the points cannot cover is left out — for a Spontaneous Caster against the points left, for a Prepared Caster against the points left plus those of the dearest version it could forget without needing it.
 
-Study Spells does not track time or how often it is used. The day a Prepared Caster's study takes, and the level-up at which a Spontaneous Caster swaps versions, are the caller's to enforce.
+Study Spells does not track time or how often it is used. The day a Prepared Caster's study takes, and the level-up that alone lets a Spontaneous Caster buy or swap versions, are the caller's to enforce.
 
 ### Validation
 

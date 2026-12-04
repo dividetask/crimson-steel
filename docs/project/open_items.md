@@ -18,6 +18,9 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 
 ## Engine
 
+- **Only spells up to Tier 3 are coded** (author, 2026-12-04). Tier 4 and 5 versions load and can be cast, but what is special about them is the DM's: the Elemental Ladder's Tier 4 re-roll each turn and Tier 5 re-attack every round, and Inferno's reach (below).
+- **Combat Maneuvers** (Bull Rush, Steal — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are not built; not yet (author, 2026-12-04).
+- **Spell fields left to the DM**, for now (author, 2026-12-04): `effect_range`, `hostile_penalty`, `reaction_trigger`, `resolution: dm`, `prerequisite`, `target_escape_save`. The engine reads none of them; the DM applies them from the spell's text.
 - **Quarter/Half Mod weapon damage** is in the docs' wording only: `equipment_config.yaml` still stores `str / 4`, `str / 2`. (`damage_mod` on spells is read.)
 - **Providence** bonuses have no engine behavior yet.
 - **Hampered, held, frozen, pinned**: their movement limits, action locks and break-free actions are not built. The DM lays and lifts them by hand ([encounter_design.md](../common/encounter/encounter_design.md) → *Conditions on a turn*).
@@ -26,7 +29,8 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **A burst with no map**: the creatures within 5 feet are read from the Tokens; without a Token on the aimed-at creature nobody else is caught, and the DM cannot add them by hand.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
 - **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
-- **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies, and does not hold a Sorcerer's or Bard's swap to a level-up.
+- **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
+- **Level-up.** The app has none: a Class level changes in the Creature's data file. A Sorcerer or Bard buys spell versions only when it levels up, so until a level-up exists their picks change in the data file too (*Study Spells* already does the purchase and the swap).
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is still the DM's.

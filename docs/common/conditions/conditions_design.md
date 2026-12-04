@@ -571,6 +571,14 @@ The order matters: halving runs first; the post-halving value is what gets dealt
 
 Returns: the post-halving Minor damage that was dealt.
 
+### Clear Acid Counter (`CLEAR_ACID_COUNTER`)
+
+Inputs: none.
+
+Behavior: Clear `acid_counter`, dealing no damage — the acid is washed or scraped off.
+
+Returns: the amount cleared.
+
 ### Apply Mana Cost (`APPLY_MANA_COST`)
 
 Inputs: `amount` (non-negative integer), `mana_max` (non-negative integer).
@@ -791,7 +799,7 @@ This split keeps *Apply Effect* cheap and lets callers compose modifiers by appe
 
 ### Acid Counter
 
-A non-negative integer field with hardcoded behavior — no generic counter framework. Apply increments; *Resolve Acid Turn Start* halves-and-deals at the start of the affected Creature's turn. A counter that drops to zero is removed.
+A non-negative integer field with hardcoded behavior — no generic counter framework. Apply increments; *Resolve Acid Turn Start* halves-and-deals at the start of the affected Creature's turn; *Clear Acid Counter* empties it. A counter that drops to zero is removed.
 
 Like Shock, the Acid Counter earns its own top-level field. Adding a future damage-type counter with similarly distinctive behavior means adding another top-level field plus apply/resolve operations — a code change, not a config change.
 

@@ -75,6 +75,56 @@ RSpec.describe 'Conditions on the Combat Tracker', type: :request do
     expect(inst.active_conditions).to eq([])
   end
 
+  describe 'counter badges' do
+    before do
+      inst.state.shock = 3
+      inst.apply_acid_damage(4)
+      inst.inflict_affliction('bleeding', inflicter_tier: 1, delta: 2)
+      inst.apply_hit_point_damage(minor: 1, major: 2)
+    end
+
+    def clear(kind, name = nil, env = dm)
+      post '/encounter/conditions/remove', { combatant_id: combatant[:id], kind: kind, name: name }.compact, env
+    end
+
+    it 'gives the DM an × on Shock, Pain, an Affliction and Major damage' do
+      get '/encounter', {}, dm
+      body = last_response.body
+      { '3 Shock' => 'shock', '4 Pain' => 'pain', 'Major: 2' => 'major' }.each do |label, kind|
+        expect(body).to match(/>#{label}<form[^>]*cond-x-form[^>]*>.*?name="kind" value="#{kind}"/)
+      end
+      expect(body).to match(/>Bleeding: 2<form.*?name="name" value="bleeding"><input type="hidden" name="kind" value="affliction">/)
+    end
+
+    it 'clears each counter from its ×, and nothing else' do
+      clear('shock')
+      expect(inst.state.shock).to eq(0)
+      expect(inst.state.acid_counter).to eq(4)
+      clear('pain')
+      expect(inst.state.acid_counter).to eq(0)
+      clear('affliction', 'bleeding')
+      expect(inst.state.afflictions).to be_empty
+      clear('major')
+      expect(inst.state.hp_damage).to eq(minor: 1)
+    end
+
+    it 'ignores a counter it does not know, and an Affliction that is not active' do
+      clear('toxicity')
+      clear('affliction', 'poisoned')
+      expect(last_response.status).to eq(302)
+      expect(inst.state.shock).to eq(3)
+      expect(inst.state.afflictions.keys).to eq(['bleeding'])
+    end
+
+    it 'refuses a player, who sees no ×' do
+      clear('shock', nil, player)
+      expect(last_response.status).to eq(403)
+      expect(inst.state.shock).to eq(3)
+      get '/encounter', {}, player
+      expect(last_response.body).not_to include('cond-x')
+    end
+  end
+
   it 'offers the DM every catalog Condition but the ones the engine lays itself' do
     get '/encounter', {}, dm
     body = last_response.body

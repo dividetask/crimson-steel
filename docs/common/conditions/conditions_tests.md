@@ -212,6 +212,8 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Resolve Acid Turn Start halves then deals.** Given `acid_counter = 7`. *Resolve Acid Turn Start*: counter becomes `floor(7 / 2) = 3`; the Creature takes 3 Minor HP damage; the counter persists at 3. Returns 3.
 
+**Clear Acid Counter empties it and deals nothing.** Given `acid_counter = 7`. *Clear Acid Counter*: counter becomes 0; no HP damage is dealt. Returns 7. Called again: returns 0.
+
 **Counter dropping to zero is removed.** Given `acid_counter = 1`. *Resolve Acid Turn Start*: counter becomes `floor(1 / 2) = 0`; no Minor damage is dealt (zero is a no-op against the counters); counter is cleared.
 
 ---

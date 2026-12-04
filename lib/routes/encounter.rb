@@ -329,10 +329,14 @@ helpers do
     end
 
     badges = []
-    badges << { kind: 'shock', label: "#{state.shock} Shock" } if state.shock.positive?
-    badges << { kind: 'pain',  label: "#{state.acid_counter} Pain" } if state.acid_counter.positive?
+    # `clear` is what the DM's × sends to *Clear Counter*.
+    badges << { kind: 'shock', label: "#{state.shock} Shock", clear: { kind: 'shock' } } if state.shock.positive?
+    if state.acid_counter.positive?
+      badges << { kind: 'pain', label: "#{state.acid_counter} Pain", clear: { kind: 'pain' } }
+    end
     inst.affliction_badges.each do |a|
-      badges << { kind: a[:category], label: "#{a[:name].to_s.capitalize}: #{a[:potency]}" }
+      badges << { kind: a[:category], label: "#{a[:name].to_s.capitalize}: #{a[:potency]}",
+                  clear: { kind: 'affliction', name: a[:name].to_s } }
     end
     # Active concentration Spells (Shield of Faith's Reservoir, an auto-channel
     # Spiritual Weapon, …) belong in the Conditions column. A Spell that also
@@ -364,7 +368,9 @@ helpers do
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
     # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
     (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }
-    badges << { kind: 'major', label: "Major: #{state.hp_damage[:major]}" } if (state.hp_damage[:major] || 0).positive?
+    if (state.hp_damage[:major] || 0).positive?
+      badges << { kind: 'major', label: "Major: #{state.hp_damage[:major]}", clear: { kind: 'major' } }
+    end
     row[:badges] = badges
 
     if max_hp
@@ -1034,9 +1040,15 @@ post '/encounter/conditions/add' do
   redirect back || '/encounter'
 end
 
+# The × on a tracker badge: a Condition by name, or — with `kind` — a counter.
 post '/encounter/conditions/remove' do
   require_dm!
-  encounter_state.remove_condition(params[:combatant_id].to_i, params[:name].to_s)
+  cid = params[:combatant_id].to_i
+  if params[:kind].to_s.empty?
+    encounter_state.remove_condition(cid, params[:name].to_s)
+  else
+    encounter_state.clear_counter(cid, params[:kind], name: params[:name])
+  end
   Conditions.store.persist!
   redirect back || '/encounter'
 end

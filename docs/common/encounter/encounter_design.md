@@ -378,6 +378,19 @@ Inputs: Combat ID, Effect Name.
 
 Behavior: Remove every Mechanic of the named Condition from the Combatant's Creature (Conditions' *Remove Effects Named*), whatever laid it.
 
+### Clear Counter
+
+Inputs: Combat ID, `kind` (`shock` | `pain` | `affliction` | `major`), and the Affliction's name for `affliction`.
+
+Behavior: Empty one of the Creature's counters through Conditions, whatever its value:
+
+- `shock` — *Consume Shock*, the whole counter.
+- `pain` — *Clear Acid Counter*.
+- `affliction` — *Reduce Affliction Potency* by its whole Potency, which removes it.
+- `major` — *Apply Heal* of the whole Major damage counter.
+
+Returns: boolean — false for an unknown Combatant or `kind`, and for an Affliction that is not active.
+
 ### Creature Is Dying?
 
 Input: Combat ID. Returns: boolean. Delegates to Conditions.

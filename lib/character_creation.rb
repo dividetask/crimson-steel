@@ -223,8 +223,9 @@ module CharacterCreation
   end
 
   def spell_matches?(skills, filter)
-    return true if filter.nil? || filter.to_s == 'any'
-    skills.any? { |s| s.to_s.start_with?(filter.to_s) }
+    filters = Array(filter).map(&:to_s)
+    return true if filters.empty? || filters.include?('any')
+    skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
   end
 
   # Lowest Tier a spell can be learned at (scalar tier, or the minimum of

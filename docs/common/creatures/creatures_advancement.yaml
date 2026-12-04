@@ -89,9 +89,9 @@ Tier Breakpoints:
 #   tiers / by_level — tiered_count mode only: the Spell Tiers tracked and the
 #             number of each known per class level (see the Bloodrager).
 #   filter  — which Catalog spells are selectable. `any` allows every
-#             spell; otherwise the value is a casting-skill key and a
-#             spell qualifies when one of its `skills` starts with it
-#             (e.g. `perform` matches the `perform_` Set Skill).
+#             spell; otherwise the value is a casting-skill key, or a list
+#             of them, and a spell qualifies when one of its `skills` starts
+#             with one (e.g. `perform` matches the `perform_` Set Skill).
 # A Class with no `spell_selection` block is a non-caster and the Spell
 # Selection step is skipped for it.
 
@@ -376,7 +376,9 @@ Classes:
       mode: points
       budget: "level * level + 5"
       costs: [1, 2, 4, 8, 16, 32]
-      filter: any
+      # Arcane spells only. An Archetype that opens more declares its own
+      # spell_selection (a wider `filter`, or `extra_spells`).
+      filter: arcana
       advanced: true
     aligned_proficiencies:
       - arcana

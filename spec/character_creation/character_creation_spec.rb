@@ -77,7 +77,7 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:series].map { |s| s[:series] }).not_to include('Sacred Flame')
     end
 
-    it 'gives Sorcerers level^2 + 5 Spell Points on any spell version up to Tier 1' do
+    it 'gives Sorcerers level^2 + 5 Spell Points on Arcana spell versions up to Tier 1' do
       sel = by_key['sorcerer'][:spell_selection]
       expect(sel[:mode]).to eq('points')
       expect(sel[:budget_by_int].values.uniq).to eq([6]) # 1 * 1 + 5, whatever the Intelligence
@@ -85,7 +85,9 @@ RSpec.describe CharacterCreation, type: :model do
       expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
       # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1.
       names = sel[:series].map { |s| s[:series] }
-      expect(names).to include('Heal')
+      expect(names).to include('Charm')
+      # Arcane spells only: nothing cast with Invocation, Nature or Perform alone.
+      expect(names).not_to include('Heal', 'Entangle', 'Mockery')
       expect(names).not_to include('Hold Person')
     end
 
