@@ -28,6 +28,8 @@ Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arc
 - **Cottonballs:** final list in §7.
 - **Stumpy's spell book:** "Adept Healing Manual" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
 - **Slick and Wisp:** approved and in the catalog. Slick is Grease at Tier 0 lasting 1 turn. Wisp gives line of sight into or through its square minor concealment (reroll criticals); major concealment rerolls every success.
+- **Approved and added this round:** Scry (revised Tier 1–3 text), Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen. Removed: Echo, Dissonance, Benediction, Whisper, Hurl, Script, Sigil, Lore. Rally and Jeer are revised drafts awaiting approval.
+- **Hearsay:** answers are about "what it knows"; the spirits are not compelled to speak honestly or accurately; one roll on the *Hearsay Spirit Table* (new, in `roll_tables.yaml`, d10) per spirit. The table's entries are my draft.
 - **Mockery:** approved, Tier 0–2 (Vicious Mockery, Biting Words, Cutting Words). Not a concentration spell: it attacks once per cast. **Hearsay replaces Ears of the City** and is in the catalog.
 - **This round:** no unnecessary comments in YAML. Mage Hand fine work uses half your ranks in the skill; its combat maneuvers (bull rush, steal) use your casting skill check. Resisting a shove is an Athletics check. Resistance targets and durations follow Grace, Tier 5 permanent for one creature. Doom (ride's Tier 0–5 Morale series, the opposite of Bless) moves to the not-approved file. Hideous Laughter Tier 0–2 approved, Tier 2 renamed Uproar. Silent Portal series renamed **Muffle** and approved at Tier 0–4. **Diagnose** approved at Tier 0–2. `distracted` approved.
 
@@ -117,6 +119,210 @@ Wisp:
   duration: rank turns
   skills: [arcana]
   description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers minor concealment."
+
+Scry:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Petty, Lesser, Basic, Improved]
+  school: augury
+  target: [self, self, "1", "1"]
+  duration: rank minutes
+  resolution: dm
+  area: { shape: circle, size: "rank", anchor: point }
+  variant_overrides:
+    - range: "50*rank"
+      description: "See a remote location. Requires an unobstructed path. The location is not illuminated, and darkvision and other senses do not function through the scry."
+    - range: "100*rank"
+      description: "See a remote location as though the light level was one step higher. Requires an unobstructed path. Darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
+    - range: "200*rank"
+      save:
+        - attribute: cha
+          save_target: target
+          fail: "0"
+          success: "0"
+      description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
+    - range: "1000*rank"
+      save:
+        - attribute: cha
+          save_target: target
+          fail: "0"
+          success: "0"
+      description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+
+
+Hearsay:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Modest, Full]
+  school: augury
+  activation_time: 3d10 minutes
+  duration: instant
+  skills: [perform_woodwind, perform_oratory]
+  roll_table: Hearsay Spirit Table
+  description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
+  variant_overrides:
+    - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it knows. Once per month in the same settlement."
+    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it knows. Once per week in the same settlement."
+    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions about what it knows with four or fewer words. Once per day in the same settlement."
+  description_end: "Roll the Hearsay Spirit Table for each spirit. The spirits are not compelled to speak honestly or accurately."
+
+
+Lull:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or cannot take aggressive actions until the start of its next turn. A hostile action directed at the target or its allies breaks the spell."
+    - { duration: rank turns, description: "One creature within range makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square within range makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
+  description: "Calm a creature's hostility."
+
+
+Daze:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: distracted
+      fumble: stunned
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or is distracted until the start of its next turn; on a fumble it is stunned."
+    - save:
+        - attribute: wis
+          fail: stunned
+          fumble: paralyzed
+          success: "0"
+      description: "One creature within range makes a save or is stunned; on a fumble it is paralyzed."
+    - range: Medium
+      target: null
+      area: { shape: square, size: 2, anchor: point }
+      save:
+        - attribute: wis
+          fail: stunned
+          fumble: paralyzed
+          success: "0"
+      description: "Every creature in a 10-foot square within range makes a save or is stunned; on a fumble it is paralyzed."
+  description: "Leave a creature briefly stunned."
+
+
+Glamour:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Lesser, Standard]
+  school: enchantment
+  activation_time: reaction
+  range: [Close, Close, Long]
+  target: ["1", null, rank]
+  area: [null, { shape: square, size: 2, anchor: point }, null]
+  save:
+    - attribute: wis
+      fail: believes_illusion
+      success: "0"
+  duration: ["1 minute", "rank*10 minutes", "rank hours"]
+  skills: [arcana, perform_act]
+  variant_overrides:
+    - description: "One creature within range makes a save or sees you with a completely different appearance, that of any creature within one size category of you."
+    - description: "Every creature in a 10-foot square within range makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
+    - description: "Up to rank creatures within range make a save or see you as in Lesser Glamour. You can use each target's knowledge to shape the illusion, including correcting mannerisms and word choice."
+  description: "Make others perceive you as someone else."
+
+
+Grasp:
+  type: spell
+  tier: 1
+  school: transmutation
+  activation_time: reaction
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_]
+  channel:
+    mode: reservoir
+    apply_on_cast: true
+  reservoir:
+    fill:
+      source: channel_dice
+      ratio: 1
+    discharge:
+      action: reaction
+      amount: "2..dice_cap"
+      description: "When the target makes a climb check, discharge {amount} Reservoir dice to add the caster's successes to the target's check."
+  description: "The caster becomes a supporting roll on the target's climb check, adding their successes to the target's check. The initial cast resolves as a reaction to a climb check and applies the boost immediately; subsequent channels fill the Reservoir for additional boosts."
+
+
+Surface Thoughts:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: Close
+  target: ["1", "1", "1", rank]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: [instant, rank minutes, rank minutes, rank minutes]
+  skills: [arcana]
+  variant_overrides:
+    - description: "Feel any strong emotions of creatures who fail their save. Creatures that make their save feel the intrusion."
+    - description: "Hear the internal monologue of creatures who fail their saves. Creatures that make their save feel the intrusion."
+    - description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that fumbled its save. Creatures that critically succeed on their save feel the intrusion."
+    - { range: Medium, description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that failed its save. Creatures of a higher tier than you that critically succeed on their save feel the intrusion." }
+  description: "Read what a creature is thinking right now."
+
+
+Locate:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: [100, 500, 5280, 52800]
+  target: self
+  duration: [rank minutes, rank minutes, "rank*10 minutes", rank hours]
+  skills: [arcana]
+  variant_overrides:
+    - description: "Sense the direction of an object. You can search for a generic object, or a specific object you have previously held or touched. A container made with 1 inch of lead will block the spell. The direction sensed does not account for changes in elevation."
+    - description: "Sense the direction and distance of an object. You can search for a generic object, or a specific object you have previously held or touched. A container made with 1 inch of lead will block the spell. The direction sensed does not account for changes in elevation."
+    - description: "Sense the direction and distance of an object, and its height relative to the ground. You can search for a generic object, or a specific object you have previously held or touched. Non-magical lead does not block the spell. You can also see the object and inspect its condition, but not anything around it."
+    - description: "As Standard Locate, and you can search for any object you can describe."
+  description: "Point the way to something you are looking for."
+
+
+Omen:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  activation_time: main
+  range: Self
+  target: self
+  duration: instant
+  skills: [invocation]
+  variant_overrides:
+    - description: "The answer is \"good\", \"bad\" or \"unknown\"."
+    - description: "The answer is a single word."
+    - description: "The answer is a single sentence."
+    - description: "The answer can be longer."
+  description_prefix: "Ask about a course of action."
+  description_end: "The answer comes from the perspective of your deity, or a deity of your choice. Casting this too often may draw the deity's ire."
+
 
 Combat Trickery:
   type: talent
@@ -252,10 +458,12 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 
 | # | Item | Who |
 |---|---|---|
-| 1 | Approve Search (§13), then add it and give Caelian's spell book Search 2–3 and his class list Search 0–1 | You |
-| 2 | Review the extra bard spells and Tier 0 spells (Appendix C) | You |
-| 3 | Approve the Bull Rush and Steal text (§13) | You |
-| 4 | Merge this branch | You |
+| 1 | Decide how Blind and Blurred combine with minor and major concealment (§12) | You |
+| 2 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
+| 3 | Approve Search (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
+| 4 | Approve Rally and Jeer (Appendix C) | You |
+| 5 | Approve the Bull Rush and Steal text (§13) | You |
+| 6 | Merge this branch | You |
 
 ---
 
@@ -264,6 +472,8 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 Each condition may carry `ladder: { less_severe, more_severe }` (the fields exist in Appendix B). Ladders: shaken, frightened, panicked · distracted, stunned, paralyzed · charmed, compelled, dominated · winded, tired, exhausted · dazzled, blind. `flustered` stays a separate penalty condition.
 
 **Changed this round:** Regeneration (tier + 1 minor per turn, 1 moderate every 5 turns, 1 major per hour). Dazzled affects only attack rolls (including spell attack rolls) and Wisdom-based skill checks. Burning is now "Burning N" (N typically a quarter of the damage that set it alight; ends on a Dexterity save as a Main Action or submerging in water). Laughing fit is gone: spells now give `[stunned, prone]` and describe it as a laughing fit (a flavored condition, `abilities_design.md`). Every spell has verbal and somatic components unless stated. Each Athletics check to climb, pit included, moves a quarter of your speed.
+
+**Blind, Blurred and concealment (recommendation, not applied).** `blurred` is exactly minor concealment (reroll criticals on attacks against the target), so **replace `blurred` with `minor_concealment`** and point the Blur spell at it. `blind` is a different thing: it is a condition of the *viewer* (everything it does by sight is rerolled on successes), while concealment is a condition of the *target* (everyone looking at it is rerolled). Keep `blind`, but give it the same mechanic wording so the two read as a pair, and keep `blind` on the dazzled ladder. If you would rather merge fully, the alternative is to have blind simply mean "treats every target as having major concealment".
 
 ---
 
@@ -506,20 +716,6 @@ Diagnose:
     - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
     - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a knowledge check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
   description: "Read the conditions affecting a creature."
-
-Hearsay:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Modest, Full]
-  school: augury
-  activation_time: 3d10 minutes
-  duration: instant
-  skills: [perform_woodwind, perform_oratory]
-  description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
-  variant_overrides:
-    - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
-    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
-    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
 
 Mockery:
   type: spell
@@ -1007,40 +1203,11 @@ Effect Names:
 
 ---
 
-## Appendix C. Drafts for review: extra bard spells, Tier 0 spells, divination spells
+## Appendix C. Drafts for review
 
-Not loaded by the server. `Hideous Laughter Higher Tiers` is the deferred Tier 3–4. The old Muffle proposals (quiet one creature's footfalls) are superseded by the Muffle series. Scry is the current catalog entry, shown first.
+Not loaded by the server. `Hideous Laughter Higher Tiers` is the deferred Tier 3–4. Rally and Jeer are awaiting approval.
 
 ```yaml
-Scry:
-  type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Petty, Lesser, Basic, Improved]
-  school: augury
-  target: [self, self, "1", "1"]
-  duration: rank minutes
-  resolution: dm
-  area: { shape: circle, size: "rank", anchor: point }
-  variant_overrides:
-    - range: "50*rank"
-      description: "See a remote location. Requires an unobstructed path. The location is not illuminated, and darkvision and other senses do not function through the scry."
-    - range: "100*rank"
-      description: "See a remote location. Requires an unobstructed path. Provides minor illumination visible only to the scrier; darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
-    - range: "200*rank"
-      save:
-        - attribute: cha
-          save_target: target
-          fail: "0"
-          success: "0"
-      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
-    - range: "1000*rank"
-      save:
-        - attribute: cha
-          save_target: target
-          fail: "0"
-          success: "0"
-      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
-
 Hideous Laughter Higher Tiers:
   type: spell
   tier: [3, 4]
@@ -1057,67 +1224,13 @@ Hideous Laughter Higher Tiers:
   variant_overrides:
     - target: null
       area: { shape: square, size: 6, anchor: point }
-      description: "Every creature in a 30-foot square within range makes a save or falls prone in a laughing fit; one that succeeds is distracted."
+      description: "Every creature in a 30-foot square within range makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
     - target: null
       area: { shape: square, size: 6, anchor: point }
       damage_type: emotional
       damage_mod: quarter
       description: "As Hysterical Laughter, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
   description: "Laughter that leaves its targets helpless."
-
-Lull:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
-  school: enchantment
-  range: Close
-  target: "1"
-  properties: [language_dependent]
-  save:
-    - attribute: wis
-      fail: "0"
-      success: "0"
-  duration: "1 turn"
-  skills: [arcana, perform_]
-  variant_overrides:
-    - description: "One creature within range makes a save or cannot take aggressive actions until the start of its next turn."
-    - { duration: rank turns, description: "One creature within range makes a save or cannot take aggressive actions for the duration." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square within range makes a save or cannot take aggressive actions for the duration." }
-  description: "Calm a creature's hostility."
-
-Daze:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
-  school: enchantment
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: "0"
-      success: "0"
-  duration: "1 turn"
-  skills: [arcana, perform_]
-  variant_overrides:
-    - description: "One creature within range makes a save or cannot take reactions until the start of its next turn."
-    - description: "One creature within range makes a save or loses its Move Action on its next turn."
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, description: "Every creature in a 10-foot square within range makes a save or loses its Move Action on its next turn." }
-  description: "Leave a creature briefly stunned."
-
-Echo:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Lesser, Standard]
-  school: resonance
-  range: Close
-  target: "1"
-  duration: rank turns
-  skills: [perform_, arcana]
-  variant_overrides:
-    - description: "Throw your voice so it seems to come from a point within range."
-    - { range: Medium, description: "Throw your voice, or any sound you can make, so it seems to come from a point within range, and it can carry a short phrase." }
-    - { range: Long, duration: rank minutes, description: "Throw your voice so it seems to come from a point within range, and it can carry a conversation. Creatures that fail a Perception check against your casting skill check cannot tell where it really comes from." }
-  description: "Throw a sound to a place you choose."
 
 Rally:
   type: spell
@@ -1130,97 +1243,15 @@ Rally:
   duration: rank turns
   skills: [perform_]
   variant_overrides:
-    - description: "One ally within range is no longer shaken."
-    - { target: "3", description: "Up to 3 allies within range are no longer shaken or frightened." }
-    - { target: all, description: "Every ally within range is no longer shaken, frightened or panicked, and gains a +1 Morale bonus to checks for the duration." }
+    - description: "One ally within range has its fear condition reduced by one step: shaken ends, frightened becomes shaken, and panicked becomes frightened."
+    - { target: null, area: { shape: square, size: 2, anchor: point }, description: "Every ally in a 10-foot square within range has its fear condition reduced by one step, and makes another save to reduce it by a second step." }
+    - { target: all, range: Medium, description: "Every ally within range loses its fear condition completely and gains a +1 Morale bonus to checks for the duration." }
   description: "Steady allies against fear."
-
-Glamour:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Lesser, Standard]
-  school: enchantment
-  range: Self
-  target: self
-  duration: rank hours
-  skills: [arcana, perform_act]
-  variant_overrides:
-    - description: "Change small details of your appearance: hair, scent, voice or the colour of your clothes."
-    - description: "Change your apparent age, build or complexion."
-    - description: "Change your apparent race or sex, within the same size."
-  description: "Subtly reshape how others perceive you."
-
-Dissonance:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
-  school: resonance
-  range: Close
-  target: "1"
-  save:
-    - attribute: con
-      fail: deafened
-      success: "0"
-  duration: "1 turn"
-  skills: [perform_]
-  damage_type: sonic
-  variant_overrides:
-    - description: "One creature within range makes a save or is deafened until the start of its next turn."
-    - { duration: rank turns, description: "One creature within range makes a save or is deafened for the duration." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, damage_mod: quarter, description: "Every creature in a 10-foot square within range takes sonic damage and makes a save or is deafened for the duration." }
-  description: "A discordant blast of sound."
-
-Benediction:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
-  school: pneumancy
-  polarity: positive
-  range: Close
-  target: "1"
-  duration: rank turns
-  skills: [perform_, healing]
-  variant_overrides:
-    - description: "One ally within range gains a +1 Morale bonus to its next check."
-    - { target: "3", description: "Up to 3 allies within range gain a +1 minor Providence bonus on all checks." }
-    - { target: all, description: "Every ally within range gains a +1 minor Providence bonus on all checks." }
-  description: "A blessing delivered in song."
-
-Grasp:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
-  school: transmutation
-  range: Touch
-  target: "1"
-  duration: rank turns
-  skills: [perform_]
-  effect_hash:
-    bonus: "tier * 2"
-  variant_overrides:
-    - description: "One touched creature gains a +{bonus} Guidance bonus to Climb checks."
-    - description: "One touched creature gains a +{bonus} Guidance bonus to Climb and Athletics checks."
-    - { range: Close, target: "3", description: "Up to 3 creatures within range gain a +{bonus} Guidance bonus to Climb and Athletics checks." }
-  description: "Boost a creature's grip and climbing."
-
-Whisper:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Lesser, Standard]
-  school: augury
-  range: Self
-  target: self
-  duration: rank turns
-  skills: [arcana, perform_]
-  variant_overrides:
-    - description: "Hear whispers and quiet conversations within 30 feet as if you stood beside the speakers."
-    - { duration: rank minutes, description: "Hear whispers and quiet conversations within 100 feet as if you stood beside the speakers, and pick out one speaker through background noise." }
-    - { duration: "rank*10 minutes", description: "Hear whispers and quiet conversations within 300 feet as if you stood beside the speakers, and follow one conversation through walls." }
-  description: "Hear what is meant to stay quiet."
 
 Jeer:
   type: spell
-  tier: 0
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
   school: enchantment
   range: Close
   target: "1"
@@ -1231,108 +1262,9 @@ Jeer:
       success: "0"
   duration: "1 turn"
   skills: [arcana, perform_]
-  description: "One creature within range makes a save or takes a -1 Circumstance penalty on its next attack."
-
-Hurl:
-  type: spell
-  tier: 0
-  school: transmutation
-  range: Close
-  target: "1"
-  attack_roll: true
-  damage_type: physical
-  threshold: 1
-  damage_mod: quarter
-  duration: instant
-  skills: [arcana]
-  description: "Throw a small unattended object at a creature within range; an attack roll deals physical damage."
-
-Script:
-  type: spell
-  tier: 0
-  school: transmutation
-  range: Touch
-  target: object
-  duration: instant
-  skills: [arcana]
-  description: "Write or copy a short message on a surface or page you touch, without a quill."
-
-Sigil:
-  type: spell
-  tier: 0
-  school: resonance
-  range: Touch
-  target: object
-  duration: rank hours
-  skills: [arcana]
-  description: "Place a harmless mark on a surface you touch, visible only to you and creatures you choose."
-
-Surface Thoughts:
-  type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Trivial, Lesser, Standard, Improved]
-  school: augury
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: "0"
-      success: "0"
-  duration: instant
-  skills: [arcana]
   variant_overrides:
-    - description: "Learn the single strongest emotion of one creature within range."
-    - description: "Learn the single thought at the front of one creature's mind."
-    - { duration: rank minutes, description: "Read the thoughts at the front of one creature's mind for the duration. A creature that succeeds on its save notices the probing." }
-    - { range: Medium, target: rank, duration: rank minutes, description: "Read the thoughts at the front of the minds of up to rank creatures within range for the duration." }
-  description: "Read what a creature is thinking right now."
-
-Locate:
-  type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Trivial, Lesser, Standard, Improved]
-  school: augury
-  range: Self
-  target: self
-  duration: rank minutes
-  skills: [arcana]
-  variant_overrides:
-    - description: "Sense the direction of a familiar object within 100 feet."
-    - description: "Sense the direction of a familiar object or creature within 500 feet."
-    - { duration: rank*10 minutes, description: "Sense the direction and distance of a familiar object or creature within a mile." }
-    - { duration: rank hours, description: "Sense the direction and distance of any object or creature you can describe within 10 miles." }
-  description: "Point the way to something you are looking for."
-
-Lore:
-  type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Trivial, Lesser, Standard, Improved]
-  school: augury
-  range: Self
-  target: self
-  duration: instant
-  skills: [arcana]
-  variant_overrides:
-    - description: "Recall one fact about a subject you can see that a commoner might know."
-    - description: "Recall one fact about a subject you can see that a scholar might know."
-    - description: "Recall two facts about a subject you can see, including one a specialist might know."
-    - description: "Recall everything a specialist would know about a subject you can see."
-  description: "Recall what is known about something."
-
-Omen:
-  type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Trivial, Lesser, Standard, Improved]
-  school: augury
-  activation_time: 1 minute
-  range: Self
-  target: self
-  duration: instant
-  skills: [arcana]
-  variant_overrides:
-    - description: "Ask whether a course of action in the next hour will go well or ill."
-    - description: "Ask whether a course of action in the next day will go well or ill, and learn one reason."
-    - description: "Ask about a course of action in the next three days and learn the reason and one danger."
-    - description: "Ask about a course of action in the next week and learn the reasons and every danger you would face."
-  description: "A brief glimpse of how an action will go."
+    - description: "One creature within range makes a save or takes a -1 Luck penalty to all checks on its next turn."
+    - description: "One creature within range makes a save or rerolls all its successes on its next turn."
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square within range makes a save or rerolls all its successes for the duration." }
+  description: "Curse an enemy's luck with mockery."
 ```

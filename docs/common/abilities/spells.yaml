@@ -670,11 +670,159 @@ Hearsay:
   activation_time: 3d10 minutes
   duration: instant
   skills: [perform_woodwind, perform_oratory]
+  roll_table: Hearsay Spirit Table
   description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
   variant_overrides:
-    - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it has seen. Once per month in the same settlement."
-    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it has seen. Once per week in the same settlement."
-    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers two yes-or-no questions about what it has seen. Once per day in the same settlement."
+    - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it knows. Once per month in the same settlement."
+    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it knows. Once per week in the same settlement."
+    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions about what it knows with four or fewer words. Once per day in the same settlement."
+  description_end: "Roll the Hearsay Spirit Table for each spirit. The spirits are not compelled to speak honestly or accurately."
+
+Lull:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or cannot take aggressive actions until the start of its next turn. A hostile action directed at the target or its allies breaks the spell."
+    - { duration: rank turns, description: "One creature within range makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square within range makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
+  description: "Calm a creature's hostility."
+
+Daze:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: distracted
+      fumble: stunned
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or is distracted until the start of its next turn; on a fumble it is stunned."
+    - save:
+        - attribute: wis
+          fail: stunned
+          fumble: paralyzed
+          success: "0"
+      description: "One creature within range makes a save or is stunned; on a fumble it is paralyzed."
+    - range: Medium
+      target: null
+      area: { shape: square, size: 2, anchor: point }
+      save:
+        - attribute: wis
+          fail: stunned
+          fumble: paralyzed
+          success: "0"
+      description: "Every creature in a 10-foot square within range makes a save or is stunned; on a fumble it is paralyzed."
+  description: "Leave a creature briefly stunned."
+
+Glamour:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Faint, Lesser, Standard]
+  school: enchantment
+  activation_time: reaction
+  range: [Close, Close, Long]
+  target: ["1", null, rank]
+  area: [null, { shape: square, size: 2, anchor: point }, null]
+  save:
+    - attribute: wis
+      fail: believes_illusion
+      success: "0"
+  duration: ["1 minute", "rank*10 minutes", "rank hours"]
+  skills: [arcana, perform_act]
+  variant_overrides:
+    - description: "One creature within range makes a save or sees you with a completely different appearance, that of any creature within one size category of you."
+    - description: "Every creature in a 10-foot square within range makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
+    - description: "Up to rank creatures within range make a save or see you as in Lesser Glamour. You can use each target's knowledge to shape the illusion, including correcting mannerisms and word choice."
+  description: "Make others perceive you as someone else."
+
+Grasp:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: transmutation
+  activation_time: reaction
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_]
+  effect_hash:
+    bonus: "tier * 2"
+  variant_overrides:
+    - description: "One creature within range retries a failed climb check and gains a +{bonus} Guidance bonus to climb checks."
+    - description: "One creature within range retries a failed climb check and gains a +1 Luck bonus on all climb checks."
+    - description: "One creature within range retries a failed climb check and may reroll every failed climb check."
+  description: "Boost a creature's grip and climbing."
+
+Surface Thoughts:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: Close
+  target: ["1", "1", "1", rank]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: [instant, rank minutes, rank minutes, rank minutes]
+  skills: [arcana]
+  variant_overrides:
+    - description: "Feel any strong emotions of creatures who fail their save. Creatures that make their save feel the intrusion."
+    - description: "Hear the internal monologue of creatures who fail their saves. Creatures that make their save feel the intrusion."
+    - description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that fumbled its save. Creatures that critically succeed on their save feel the intrusion."
+    - { range: Medium, description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that failed its save. Creatures of a higher tier than you that critically succeed on their save feel the intrusion." }
+  description: "Read what a creature is thinking right now."
+
+Locate:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  range: [100, 500, 5280, 52800]
+  target: self
+  duration: [rank minutes, rank minutes, "rank*10 minutes", rank hours]
+  skills: [arcana]
+  variant_overrides:
+    - description: "Sense the direction of an object. You can search for a generic object, or a specific object you have previously held or touched. A container made with 1 inch of lead will block the spell. The direction sensed does not account for changes in elevation."
+    - description: "Sense the direction and distance of an object. You can search for a generic object, or a specific object you have previously held or touched. A container made with 1 inch of lead will block the spell. The direction sensed does not account for changes in elevation."
+    - description: "Sense the direction and distance of an object, and its height relative to the ground. You can search for a generic object, or a specific object you have previously held or touched. Non-magical lead does not block the spell. You can also see the object and inspect its condition, but not anything around it."
+    - description: "As Standard Locate, and you can search for any object you can describe."
+  description: "Point the way to something you are looking for."
+
+Omen:
+  type: spell
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Improved]
+  school: augury
+  activation_time: main
+  range: Self
+  target: self
+  duration: instant
+  skills: [invocation]
+  variant_overrides:
+    - description: "The answer is \"good\", \"bad\" or \"unknown\"."
+    - description: "The answer is a single word."
+    - description: "The answer is a single sentence."
+    - description: "The answer can be longer."
+  description_prefix: "Ask about a course of action."
+  description_end: "The answer comes from the perspective of your deity, or a deity of your choice. Casting this too often may draw the deity's ire."
 
 Timely Inspiration:
   type: spell
@@ -1146,21 +1294,21 @@ Scry:
     - range: "50*rank"
       description: "See a remote location. Requires an unobstructed path. The location is not illuminated, and darkvision and other senses do not function through the scry."
     - range: "100*rank"
-      description: "See a remote location. Requires an unobstructed path. Provides minor illumination visible only to the scrier; darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
+      description: "See a remote location as though the light level was one step higher. Requires an unobstructed path. Darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
     - range: "200*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
+      description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
     - range: "1000*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location regardless of light level as though you had darkvision. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+      description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
 
 Detect Traps:
   type: spell

@@ -42,6 +42,8 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `duration` | string | no | Free-form. |
 | `description` | string | no | Free-form; `{name}` and `{aspect}` substitution. |
 | `description_prefix` | string | no | Text shared by every Variant, written once. The resolved description of a Variant is `description_prefix`, a space, then the Variant's `description`. |
+| `description_end` | string | no | Text shared by every Variant, written once, appended after the Variant's `description` with a space between. |
+| `roll_table` | string | no | Name of a table in `roll_tables.yaml`. On a Talent the table is rolled when the Ability fires. On a Spell whose description says to roll it, the caller rolls it once for each creature or spirit the description names (Hearsay: one roll per spirit drawn, on the *Hearsay Spirit Table*). |
 | `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[arcana]`** when omitted. |
 | `items` | list of string | spell only | Keys into `Item Forms`. **Default `[]`** when omitted. Rejected on Talents. Universal forms appended at lookup unless `item_only`. |
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |

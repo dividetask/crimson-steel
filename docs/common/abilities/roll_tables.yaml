@@ -52,3 +52,37 @@ Kesser Reversal Table:
     10:
       name: Crit
       effect: "Channel Successes are added or subtracted, whichever is best for the channeler, to all checks."
+
+Hearsay Spirit Table:
+  die: 10
+  entries:
+    1:
+      name: Offended
+      effect: "The spirit's attitude toward the caster worsens by one step and it spreads a contrary rumor. Any answer it gives is a lie."
+    2:
+      name: Wary
+      effect: "The spirit listens but answers misleadingly."
+    3:
+      name: Bored
+      effect: "The spirit leaves without answering and the rumor goes no further."
+    4:
+      name: Indifferent
+      effect: "The spirit hears the rumor and lets it fade. It answers only what is common knowledge."
+    5:
+      name: Indifferent
+      effect: "The spirit hears the rumor and lets it fade. It answers only what is common knowledge."
+    6:
+      name: Curious
+      effect: "The spirit passes the rumor to a few other spirits and answers what it knows, with a gap or two."
+    7:
+      name: Friendly
+      effect: "The spirit's attitude toward the caster improves by one step and it passes the rumor on faithfully. It answers what it knows."
+    8:
+      name: Friendly
+      effect: "The spirit's attitude toward the caster improves by one step and it passes the rumor on faithfully. It answers what it knows."
+    9:
+      name: Eager
+      effect: "As Friendly, and the spirit volunteers one more useful thing it knows."
+    10:
+      name: Devoted
+      effect: "The spirit's attitude toward the caster improves by two steps and it spreads the rumor widely. It answers fully and offers a small favor."
