@@ -318,10 +318,11 @@ helpers do
   end
 
   # Free actions that are still the player's own turn only.
-  OWN_TURN_FREE = %w[end_turn draw].freeze
+  OWN_TURN_FREE = %w[end_turn draw attack].freeze
 
   # What a player may ask for right now: everything on their own turn; on
-  # anyone else's, only Free actions (Rage…) — never End Turn or a Draw.
+  # anyone else's, only Free actions (Rage…) — never End Turn, a Draw or a
+  # conjured weapon's free attack.
   def api_available_options(mine, my_turn)
     return [] unless mine && api_in_combat?
     opts = api_turn_options(mine)
@@ -334,19 +335,27 @@ helpers do
   end
 
   # Create an attack flow from a player's request. Returns [flow, error].
-  def start_attack_flow(combatant, weapon_type, dice, target_id)
-    blob = attack_builder_blob(combatant)
+  # +strike+: the phone's option for an active Spell's attack (Spiritual
+  # Weapon), which runs in that Spell's own builder; nil for a weapon.
+  def start_attack_flow(combatant, weapon_type, dice, target_id, strike: nil)
+    blob = strike ? attack_builder_blob(combatant, active_spells: true, strike_spell: strike[:name]) : attack_builder_blob(combatant)
     action_value = "#{weapon_type}|#{dice.to_i}"
     action = Array(blob[:steps].find { |s| s[:key] == 'action' }&.dig(:options))
              .find { |o| o[:value].to_s == action_value && !o[:auto] }
     return [nil, 'choose a weapon and dice count'] unless action
     return [nil, 'not enough Combat Pool'] if action[:disabled]
     targets = Array(blob[:steps].find { |s| s[:key] == 'target' }&.dig(:options))
-    return [nil, 'choose a target'] unless targets.any? { |o| o[:value].to_s == target_id.to_s }
+    unless targets.any? { |o| o[:value].to_s == target_id.to_s }
+      # A conjured weapon already aimed at someone strikes only that target.
+      aimed = strike && targets.length == 1 && targets.first[:auto] && targets.first[:label]
+      return [nil, aimed ? "#{strike[:name]} is aimed at #{aimed}: the DM retargets it" : 'choose a target']
+    end
 
     flow = ActionFlow.new(attacker_id: combatant[:id], attacker_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
-                          target_id: target_id.to_i, action_value: action_value, names: flow_names)
+                          target_id: target_id.to_i, action_value: action_value, names: flow_names,
+                          strike_spell: strike && strike[:name], category: strike && strike[:category],
+                          pool_cost: strike && strike[:dice].find { |d| d[:dice] == dice.to_i }&.dig(:pool_cost))
     [action_flows.add(flow), nil]
   end
 end

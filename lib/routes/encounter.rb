@@ -1274,8 +1274,12 @@ post '/encounter/resolve_attack' do
     Conditions.store.persist!
     # A spell's free attack (Spiritual Weapon) takes no Main Action.
     encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
-    # A spell's strike (Spiritual Weapon) is not a weapon attack: it ends a full round attack.
-    encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i) unless payload['active_spell_name'].to_s.empty?
+    # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a
+    # Main Action it ends a full round attack. Its free attack is a Free
+    # action, which leaves it (encounter_design.md → weapon_attacks_only).
+    unless payload['active_spell_name'].to_s.empty? || payload['free_attack']
+      encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i)
+    end
     # A player-driven attack (lib/action_flow.rb) finished in the pre-filled
     # builder: it is done, so it leaves the Player actions panel and the phones.
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id']))

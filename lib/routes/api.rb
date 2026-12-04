@@ -235,9 +235,15 @@ helpers do
                detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
+    # A conjured weapon's strike is an attack of its own (action_flow.md): a
+    # free attack's dice cost nothing and it takes no Main Action
+    # (encounter_design.md → Free attacks and blocks are used first).
+    strikes = api_strike_options(combatant, acc, pool)
+    out.concat(strikes)
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
-      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note]})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
-               detail: 'Attack, retarget, refill or end this Spell — the DM picks the details.',
+      strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
+      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
+               detail: "#{strike ? 'Retarget' : 'Attack, retarget, refill'} or end this Spell — the DM picks the details.",
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
@@ -245,7 +251,8 @@ helpers do
     # Reckless Attacks dice already spent: only weapon attacks are left this turn.
     if (es.full_round_dice_spent?(combatant[:id]) rescue false)
       out.each do |o|
-        next if o[:kind] == 'attack' || !%w[main minute].include?(o[:category].to_s)
+        # A Spell's strike is no weapon attack (encounter_design.md → Full round attack).
+        next if (o[:kind] == 'attack' && !o[:key].start_with?('strike:')) || !%w[main minute].include?(o[:category].to_s)
         o[:disabled_reason] ||= 'only weapon attacks are left (Reckless Attacks dice spent)'
       end
     end
@@ -256,6 +263,37 @@ helpers do
       next unless %w[special cast item].include?(o[:kind])
       (snd = ActionSounds.path_for(o[:name])) && o[:sound] = snd
     end
+  end
+
+  # One attack option per active Spell that strikes (Spiritual Weapon), with
+  # the dice the Spell's own builder offers. While a free attack is left its
+  # dice cost nothing and the strike is a Free action.
+  def api_strike_options(combatant, acc, pool)
+    es = encounter_state
+    active_spell_strikes(combatant).select { |sw| sw[:reservoir].to_i.positive? }.uniq { |sw| sw[:spell_name].to_s }.map do |sw|
+      name  = sw[:spell_name].to_s
+      skill = sw[:cast_skill].to_s
+      ri    = skill.empty? ? {} : roll_inputs_for(acc, skill)
+      cap   = ri[:dice_cap].to_i
+      min   = Encounter::Config.main_action_minimum
+      free  = free_uses_left(combatant[:id], name, :attack).positive? ? free_use_dice(name, :attack, cap) : 0
+      aim   = sw[:target_id] && es.combatant(sw[:target_id])
+      parts = [free.positive? ? "Free attack: #{free} dice free, 1 Combat Pool die per die above them" : '1 Combat Pool die per die']
+      parts << "aimed at #{tracker_name(aim)}" if aim
+      opt = { key: "strike:#{name}", label: "Attack: #{name}", name: name, kind: 'attack',
+              category: free.positive? ? 'free' : 'main', tier: sw[:spell_tier]&.to_i, ranged: false,
+              skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
+              detail: parts.join(" \u00b7 "),
+              dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
+              pool_cost: nil, mana_cost: 0 }
+      opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
+      # No weapon attack, so a full round attack does not carry it past the Main Actions.
+      left = (es.main_actions_remaining(combatant[:id]) rescue nil)
+      opt[:disabled_reason] ||= 'No Main Actions left' if free.zero? && left && left <= 0
+      opt
+    end
+  rescue StandardError
+    []
   end
 
   # The Active Map as a player sees it (fogged and hidden Tokens removed), for
@@ -481,7 +519,11 @@ post '/api/turn/requests' do
   # Luck and the dice are asked of each player in turn (lib/routes/action_flows.rb).
   if opt[:kind] == 'attack'
     api_error(422, 'choose a target') if body['target_id'].to_s.empty?
-    flow, err = start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
+    flow, err = if opt[:key].start_with?('strike:')
+                  start_attack_flow(mine, 'spiritual_weapon', body['dice'], body['target_id'], strike: opt)
+                else
+                  start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
+                end
     api_error(422, err) if err
     api_json(ok: true, flow: flow_status_view(flow))
   end

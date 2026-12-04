@@ -194,9 +194,9 @@
           additionally offers **Attack** — the strike flow. Attack reuses the
           Attack host — same Target / Defense / Ally Defense / Luck — pointed at
           /encounter/active_spells_builder for that Spell (data-strike-spell);
-          the strike rolls its full Reservoir, so the Weapon & dice step is
-          auto-applied and never asks for a count, and it resolves through the
-          same /encounter/resolve_attack. End posts to
+          the Weapon & dice step asks for the strike's dice (a free attack's
+          dice first), and it resolves through the same
+          /encounter/resolve_attack. End posts to
           /encounter/end_active_spell (confirm-guarded). %>
       <% retarget_cost = Encounter::Config.retarget_cost %>
       <% active_spells.each do |sw| %>

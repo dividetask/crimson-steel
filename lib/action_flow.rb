@@ -54,7 +54,7 @@ class ActionFlow
   attr_reader :id, :kind, :actor_id, :actor_name, :turn_key, :blob, :choices, :tasks, :rolls, :created_at, :ability,
               :last_sync
   attr_accessor :stage, :status, :needs_open
-  attr_reader :category
+  attr_reader :category, :strike_spell
 
   # +kind+: attack / cast / item / special. +blob+: the builder blob (symbol
   # keys) of a player's request, or nil. +declare+: the player's choices as
@@ -62,8 +62,12 @@ class ActionFlow
   # display name. +dm_started+: created by the DM's builder (no request).
   def initialize(turn_key:, blob:, kind: 'attack', actor_id: nil, actor_name: nil, declare: nil, summary: nil,
                  pool_cost: nil, ability: nil, names: {}, dm_started: false,
-                 attacker_id: nil, attacker_name: nil, target_id: nil, action_value: nil, category: nil)
+                 attacker_id: nil, attacker_name: nil, target_id: nil, action_value: nil, category: nil,
+                 strike_spell: nil)
     raise ArgumentError, "unknown kind #{kind}" unless KINDS.include?(kind.to_s)
+    # An attack made by an active Spell (Spiritual Weapon): its builder is that
+    # Spell's own, on the Active Spells pane.
+    @strike_spell = strike_spell.to_s.empty? ? nil : strike_spell.to_s
     # The action's time (main / bonus / free / minute): which ones count as Main Actions.
     @category = (category || (kind.to_s == 'attack' ? 'main' : nil))&.to_s
     @id          = SecureRandom.hex(5)
@@ -268,6 +272,7 @@ class ActionFlow
     @choices = (s['choices'] || {}).to_h { |k, v| [k.to_s, v.to_s] }
     @live_target = s['target_id'] if s.key?('target_id')
     @live_label = s['action_label'].to_s unless s['action_label'].to_s.empty?
+    @strike_spell = s['strike_spell'].to_s unless s['strike_spell'].to_s.empty?
     @ability ||= @live_label if @kind == 'special' # a DM-started Ability: which one, for resuming
     # Reactions (Kesser's Gambit) are not builder steps: they stay.
     keep = @tasks.select { |t| t['kind'] == 'declare' || reaction_task?(t) }
@@ -497,7 +502,7 @@ class ActionFlow
       end
     {
       flow_id: @id, kind: @kind, ability: @ability, attacker_id: @actor_id, actor_id: @actor_id,
-      resumed: !@last_sync.nil?, choices: choices, rolls: {}
+      strike_spell: @strike_spell, resumed: !@last_sync.nil?, choices: choices, rolls: {}
     }
   end
 

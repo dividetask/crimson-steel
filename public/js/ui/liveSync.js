@@ -137,6 +137,8 @@ function state(root, container) {
     actor_id: panel ? parseInt(panel.dataset.combatantId, 10) : null,
     choices, target_id: /^\d+$/.test(tgt) ? parseInt(tgt, 10) : null,
     action_label: actionLabel(container, kind, root._cb.choices || {}),
+    // An active Spell's strike: which Spell, so the page reopens its builder.
+    strike_spell: container.dataset.strikeSpell || null,
     step: step ? stepState(root, step) : null,
     // A no-roll action (a buff Cast such as Standard Spiritual Shield) has no Rolls for the phones.
     rolls: diceUp(root) && !root._cb.noRoll ? rollsState(root) : null,

@@ -29,7 +29,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies, and does not hold a Sorcerer's or Bard's swap to a level-up.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 
-- **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Spiritual Shield free blocks, Spiritual Weapon free attacks, Portent uses, Bless nudges, and similar banked or triggered effects.
+- **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is still the DM's.
 - **Random casting times** (`3d10 minutes`, `1d10 turns`) — the DM rolls them; the engine treats them as their maximum when it needs a fixed length (e.g. to decide the spell is not castable in combat).
 
 ## Items

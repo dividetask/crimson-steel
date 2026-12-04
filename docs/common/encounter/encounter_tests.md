@@ -330,6 +330,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **End-of-turn check skips auto-mode entries.** A Combatant with a Spiritual Weapon entry (`mode = "auto"`, `channeled_this_turn = false`) does not lose the entry on Per-Turn Cleanup; auto-mode entries persist regardless of channel.
 
+**A free attack is a Free action.** A Combatant with all its Main Actions and `weapon_attacks_only = true` strikes with a Spiritual Weapon that has a free attack left this round: the commit spends no Main Action and leaves `weapon_attacks_only = true`. Its next strike that turn has no free attack left: it spends a Main Action and sets `weapon_attacks_only = false`.
+
 **Per-Turn Cleanup resets channeled_this_turn.** After Per-Turn Cleanup runs, every retained Concentration Entry has `channeled_this_turn = false` ready for the Combatant's next turn.
 
 **Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries (and lose any Reservoir they held); successes leave them.

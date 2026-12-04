@@ -31,7 +31,7 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 3. **After-cast behavior** for the Elemental Ladder (linger, re-roll without concentration, re-attack every enemy).
 4. **Providence** nudges in the roll builder. (**Light/Heavy** are named on the dice — done.)
 5. **Condition mechanics** for hampered, held, frozen, pinned (and the break-free actions). Burning, distracted and stunned are done (`encounter_design.md` → *Conditions on a turn*).
-6. **Player-applied free actions** — Spiritual Shield free blocks, Spiritual Weapon free attacks, Portent uses, Bless nudges, Grace-type banked effects ([open_items.md](open_items.md)).
+6. **Player-applied free actions** — Portent uses, Bless nudges, Grace-type banked effects ([open_items.md](open_items.md)). Spiritual Shield free blocks and Spiritual Weapon free attacks are done ([action_flow.md](action_flow.md)).
 7. **Random casting time** — DM roll UI.
 8. **Spell damage to armor** — spells damage armor for a quarter or half of the damage dealt (never reduce armor's damage reduction).
 9. **Orb** items (store, thrown attack) and **Oil** one-minute application.

@@ -87,6 +87,18 @@ RSpec.describe 'Spiritual free attacks and blocks', type: :request do
     expect(spent).to eq(7)
   end
 
+  # encounter_tests.md → A free attack is a Free action.
+  it 'leaves a full round attack standing; a strike made as a Main Action ends it' do
+    conjure!
+    Encounter.state.begin_turn_for(@caster[:id])
+    mine = -> { Encounter.state.combatant(@caster[:id]) }
+    expect(mine.call).to include(main_actions_remaining: 2, weapon_attacks_only: true)
+    strike!(4)
+    expect(mine.call).to include(main_actions_remaining: 2, weapon_attacks_only: true)
+    strike!(4)
+    expect(mine.call).to include(main_actions_remaining: 1, weapon_attacks_only: false)
+  end
+
   it 'shows the free attack on the Spell and in the strike builder' do
     conjure!
     get "/encounter/active_spells_builder?attacker_id=#{@caster[:id]}"

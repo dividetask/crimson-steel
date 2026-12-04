@@ -84,7 +84,16 @@ async function openBuilder(flowId, quiet) {
   const pane = PANES[kind] || PANES.attack;
   const panel = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]');
   if (!panel) { if (!quiet) alert('Open the acting Combatant’s turn first.'); return false; }
-  const container = panel.querySelector(pane.container);
+  // An active Spell's strike (Spiritual Weapon) runs in that Spell's own
+  // builder, on its Active Spells pane.
+  const strike = kind === 'attack' && res.strike_spell
+    ? Array.from(panel.querySelectorAll('.ta-active-spells')).find((c) => c.dataset.strikeSpell === res.strike_spell)
+    : null;
+  if (kind === 'attack' && res.strike_spell && !strike) {
+    if (!quiet) alert(res.strike_spell + ' is not active any more.');
+    return false;
+  }
+  const container = strike || panel.querySelector(pane.container);
   if (!container) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
   container.dataset.flowId = flowId;
 
@@ -98,9 +107,13 @@ async function openBuilder(flowId, quiet) {
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (!res.choices.length) { note(container, res.actor_name ? 'Requested by ' + res.actor_name + '. Check it, then press Confirm.' : 'Check it, then press Confirm.', false); return; }
   } else {
-    const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + pane.action + '"]');
-    if (!btn) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
+    // A strike: its Spell's menu button, then that pane's Attack.
+    const action = strike ? strike.closest('.ta-pane').dataset.taPane : pane.action;
+    const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + CSS.escape(action) + '"]');
+    const attack = strike && strike.closest('.ta-conc').querySelector('.ta-conc-attack');
+    if (!btn || (strike && !attack)) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
     btn.click();
+    if (attack) attack.click();
   }
 
   const ready = () => {

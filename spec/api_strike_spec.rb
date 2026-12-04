@@ -1,0 +1,172 @@
+require 'spec_helper'
+require 'rack/test'
+require 'tmpdir'
+require 'json'
+require_relative '../app'
+
+# docs/project/action_flow.md → An active Spell's strike is an Attack: a player
+# strikes with their Spiritual Weapon from the phone like any attack, its free
+# attack first (encounter_design.md → Free attacks and blocks are used first).
+RSpec.describe 'A Spell\'s strike from the phone', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('api-strike') }
+  # Thora Stoneveil: the example Cleric, who casts with Invocation.
+  let(:pc)  { Creatures.player_controlled.find { |c| Creatures.lookup(c[:id]).record[:classes].key?('cleric') } }
+  let(:player_env) { { 'REMOTE_ADDR' => '192.168.1.50' } }
+  let(:dm_env) { { 'REMOTE_ADDR' => '127.0.0.1' } }
+  let(:weapon) { 'Standard Spiritual Weapon' }
+
+  before do
+    header 'Host', '192.168.1.10:4567'
+    DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
+    PlayerRequests.instance = PlayerRequests.new
+    DiceColors.instance_variable_set(:@instance, DiceColors.new(File.join(tmp, 'dice_colors.json')))
+    ActionFlows.instance = ActionFlows.new
+    cond = Hash.new { |h, id| h[id] = Conditions::Instance.new }
+    Encounter.state = Encounter::State.new(
+      {}, data_path: File.join(tmp, 'encounter.json'),
+      creature_lookup: ->(id) { Creatures.lookup(id) }, conditions_for: ->(id) { cond[id] }
+    )
+    get '/api/hello', {}, player_env
+    DeviceRegistry.instance.assign_character(rack_mock_session.cookie_jar['crimson_device_id'], pc[:id])
+    es = Encounter.state
+    es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+    es.start_combat
+    es.set_phase('combat')
+    @mine = es.combatants.find { |c| c[:creature_id].to_s == pc[:id].to_s }
+    @foe  = es.combatants.find { |c| c[:id] != @mine[:id] }
+    es.set_acting_combatant(@mine[:id])
+    es.begin_turn_for(@mine[:id])
+  end
+
+  after do
+    DeviceRegistry.reset!
+    DiceColors.reset!
+    FileUtils.remove_entry(tmp) if File.exist?(tmp)
+  end
+
+  def api_get(path)
+    get path, {}, player_env
+    JSON.parse(last_response.body)
+  end
+
+  def api_post(path, body = {})
+    post path, JSON.generate(body), player_env.merge('CONTENT_TYPE' => 'application/json')
+    JSON.parse(last_response.body)
+  end
+
+  # Mirrors a committed cast: the weapon is conjured and concentrated on.
+  def conjure!(name = weapon, target: nil)
+    Encounter.state.send(:begin_concentration, @mine[:id], spell_name: name, source: 'x', spell_tier: 2,
+                         cast_skill: 'invocation', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+    Encounter.state.set_concentration_target(@mine[:id], name, target) if target
+  end
+
+  def options = api_get('/api/initiative')['options']
+  def strike  = options.find { |o| o['key'] == "strike:#{weapon}" }
+  let(:minimum) { Encounter::Config.main_action_minimum }
+
+  it 'is not offered without a conjured weapon' do
+    expect(options.map { |o| o['key'] }.grep(/\Astrike:/)).to eq([])
+  end
+
+  it 'is offered as an attack: a target, then dice, the free attack\'s dice at no cost' do
+    conjure!
+    opt = strike
+    # A melee force weapon (turn_action_stub.md → Active Spells): listed with the Melee attacks.
+    expect(opt).to include('kind' => 'attack', 'name' => weapon, 'label' => "Attack: #{weapon}", 'tier' => 2,
+                           'category' => 'free', 'speed' => 0, 'ranged' => false)
+    expect(opt['skill']).to include('name' => 'Invocation')
+    expect(opt['detail']).to start_with("Free attack: #{minimum} dice free")
+    expect(opt['dice'].first).to eq('dice' => minimum, 'pool_cost' => 0, 'affordable' => true)
+    expect(opt['dice'].map { |d| d['pool_cost'] }).to eq(opt['dice'].map { |d| d['dice'] - minimum })
+    expect(opt['dice'].last['dice']).to eq(opt['skill']['dice'])
+  end
+
+  it 'leaves the Spell\'s other uses to the DM' do
+    conjure!
+    conc = options.find { |o| o['key'] == "active:#{weapon}" }
+    expect(conc).to include('kind' => 'active_spell', 'label' => "#{weapon} (conc)")
+    expect(conc['detail']).to start_with('Retarget or end this Spell')
+  end
+
+  it 'is a Main Action at one Combat Pool die per die once the round\'s free attack is used' do
+    conjure!
+    Encounter.state.send(:record_free_use!, @mine[:id], weapon, :attack)
+    opt = strike
+    expect(opt['category']).to eq('main')
+    expect(opt['detail']).to eq('1 Combat Pool die per die')
+    expect(opt['dice'].map { |d| d['pool_cost'] }).to eq(opt['dice'].map { |d| d['dice'] })
+  end
+
+  it 'is not carried past the Main Actions by a full round attack, though its free attack is' do
+    conjure!
+    2.times { Encounter.state.spend_main_action(@mine[:id]) }
+    expect(Encounter.state.combatant(@mine[:id])).to include(main_actions_remaining: 0, weapon_attacks_only: true)
+    expect(strike).to include('category' => 'free', 'disabled' => false)
+    Encounter.state.send(:record_free_use!, @mine[:id], weapon, :attack)
+    expect(strike).to include('category' => 'main', 'disabled' => true, 'disabled_reason' => 'No Main Actions left')
+    api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(422)
+  end
+
+  it 'says whom the weapon is aimed at, and strikes nobody else' do
+    conjure!(target: @foe[:id])
+    name = Sinatra::Application.new!.send(:tracker_name, @foe)
+    expect(strike['detail']).to end_with("aimed at #{name}")
+    other = Encounter.state.combatants.find { |c| ![@mine[:id], @foe[:id]].include?(c[:id]) }
+    j = api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: other[:id])
+    expect(last_response.status).to eq(422)
+    expect(j['error']).to eq("#{weapon} is aimed at #{name}: the DM retargets it")
+    api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(200)
+  end
+
+  it 'becomes an attack in the Spell\'s own builder, costing only the dice above the free ones' do
+    conjure!
+    j = api_post('/api/turn/requests', key: strike['key'], dice: minimum + 1, target_id: @foe[:id])
+    expect(last_response.status).to eq(200), j.inspect
+    flow = ActionFlows.instance.active.last
+    expect(flow).to have_attributes(kind: 'attack', category: 'free', strike_spell: weapon, target_id: @foe[:id])
+    expect(flow.declared_pool_cost).to eq(1)
+    expect(flow.action_name).to eq(weapon)
+    expect(flow.title_line([])).to include("with #{weapon}")
+
+    header 'Host', 'localhost'
+    get "/encounter/flows/#{flow.id}/prefill", {}, dm_env
+    prefill = JSON.parse(last_response.body)
+    expect(prefill).to include('kind' => 'attack', 'strike_spell' => weapon)
+    expect(prefill['choices']).to eq([['target', @foe[:id].to_s], ['action', "spiritual_weapon|#{minimum + 1}"]])
+  end
+
+  it 'needs a target and a dice count the Spell offers' do
+    conjure!
+    api_post('/api/turn/requests', key: strike['key'], dice: minimum)
+    expect(last_response.status).to eq(422)
+    api_post('/api/turn/requests', key: strike['key'], dice: 99, target_id: @foe[:id])
+    expect(last_response.status).to eq(422)
+  end
+
+  it 'is the caster\'s own turn\'s to make, free or not' do
+    conjure!
+    other = Encounter.state.combatants.find { |c| c[:id] != @mine[:id] }
+    Encounter.state.set_acting_combatant(other[:id])
+    expect(options.map { |o| o['key'] }).not_to include("strike:#{weapon}")
+    api_post('/api/turn/requests', key: "strike:#{weapon}", dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(409)
+  end
+
+  it 'remembers its Spell when the DM starts the strike, so the page reopens the right builder' do
+    conjure!
+    header 'Host', 'localhost'
+    post '/encounter/live/sync', JSON.generate(kind: 'attack', actor_id: @mine[:id], strike_spell: weapon,
+                                               choices: { target: @foe[:id].to_s }, target_id: @foe[:id],
+                                               action_label: weapon, step: nil, rolls: nil),
+         dm_env.merge('CONTENT_TYPE' => 'application/json')
+    flow_id = JSON.parse(last_response.body)['flow_id']
+    get "/encounter/flows/#{flow_id}/prefill", {}, dm_env
+    expect(JSON.parse(last_response.body)).to include('strike_spell' => weapon)
+  end
+end
