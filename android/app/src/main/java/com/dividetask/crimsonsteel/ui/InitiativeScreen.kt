@@ -959,7 +959,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val lines = p.allRolls.ifEmpty {
             val r = p.roll ?: return card // an action with no dice
             listOf(com.dividetask.crimsonsteel.data.RollLine(p.taskId, "", r.name, r.diceCount, r.tn, r.startingValue,
-                r.positiveReroll, r.negativeReroll, p.status, p.summary, what = r.name))
+                r.positiveReroll, r.negativeReroll, p.status, p.summary, what = r.name,
+                conditionReroll = r.conditionReroll, conditionRerollLabel = r.conditionRerollLabel))
         }
         // The player's own Rolls still to throw: one Roll button throws them
         // all — an attack and its weapon's extra dice go together.
@@ -972,7 +973,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 listOf(line.what.ifBlank { line.name }, Ui.signed(line.bonus)).joinToString(" ")
             card.addView(Ui.text(ctx, label, 16f, if (mine) Ui.TEXT else Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
             card.addView(Ui.text(ctx, RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue) +
-                luckText(line.positiveReroll, line.negativeReroll), 12f, Ui.TEXT_FAINT))
+                conditionText(line) + luckText(line.positiveReroll, line.negativeReroll), 12f, Ui.TEXT_FAINT))
             // Under the action the dice read by result (Success green, Critical blue,
             // a 1 red); the roller's own colour is for dice rolled on the dice table.
             val dice = DiceView(ctx).apply { perRow = 8; bodyColor = CARD_BLANK; colorByResult = true }
@@ -1036,15 +1037,22 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * were, and why. Null for a Roll with no Luck on it.
      */
     private fun rerollLine(line: com.dividetask.crimsonsteel.data.RollLine): String? {
-        if (line.positiveReroll <= 0 && line.negativeReroll <= 0) return null
+        val luck = line.positiveReroll > 0 || line.negativeReroll > 0
+        val condition = line.conditionReroll != null
+        if (!luck && !condition) return null
+        val who = listOfNotNull(line.conditionRerollLabel ?: if (condition) "A condition" else null,
+            if (luck) "Luck" else null).joinToString(" and ")
         val n = line.rerolled.orEmpty().count { it != null }
-        if (n > 0) return "Luck rerolled $n ${if (n == 1) "die" else "dice"}"
+        if (n > 0) return "$who rerolled $n ${if (n == 1) "die" else "dice"}"
         val why = when {
+            line.conditionReroll == "criticals" && !luck -> " (no Aces)"
+            line.conditionReroll == "successes" && line.positiveReroll <= 0 -> " (no Successes)"
+            condition -> ""
             line.negativeReroll <= 0 -> " (none below the TN)"
             line.positiveReroll <= 0 -> " (no Successes)"
             else -> ""
         }
-        return "Luck: no dice rerolled$why"
+        return "$who: no dice rerolled$why"
     }
 
     /** Throw every Roll of the action that has its dice again, on a fresh dice table. */
@@ -1079,7 +1087,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val initial = com.dividetask.crimsonsteel.dice.DiceRules.fudge(
             List(line.diceCount) { die() }, line.tn, line.startingValue, p.roll?.fudge)
         val (final, rerolled) = com.dividetask.crimsonsteel.dice.DiceRules.applyRerolls(
-            initial, line.tn, line.positiveReroll, line.negativeReroll, die)
+            initial, line.tn, line.positiveReroll, line.negativeReroll, line.conditionReroll, die)
         shownRolling += line.taskId
         inFlightRolls += line.taskId
         result.text = "Rolling\u2026"
@@ -1093,6 +1101,16 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 afterChange(r)
             }
         }
+    }
+
+    /** ", Full Concealment rerolls every Success" for a Condition's reroll on a roll, or "". */
+    private fun conditionText(line: com.dividetask.crimsonsteel.data.RollLine): String {
+        val what = when (line.conditionReroll) {
+            "successes" -> "every Success"
+            "criticals" -> "every Ace"
+            else -> return ""
+        }
+        return ", ${line.conditionRerollLabel ?: "a condition"} rerolls $what"
     }
 
     /** ", reroll +1 / −2" for Luck on a roll, or "". */

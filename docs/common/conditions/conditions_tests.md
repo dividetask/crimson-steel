@@ -212,6 +212,12 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **The turn count is reported.** `pinned` applied for 3 turns is listed with `turns_left = 3`; applied without turns, with none.
 
+## Rerolls
+
+**By scope tag.** A Creature carrying `full_concealment` and `blurred` lists, for `attacks_against`, `full_concealment` reaching `successes` and `blurred` reaching `criticals`; for `attack_checks` it lists nothing. A `blind` Creature lists `blind` reaching `successes` for `attack_checks`.
+
+**Other Mechanics are not rerolls.** A Creature carrying only `dazzled` (a Modifier on `attack_checks`) lists nothing for `attack_checks`.
+
 ## Acid Counter
 
 **Apply Acid Damage adds to the counter.** Given `acid_counter = 0`. *Apply Acid Damage* with `amount = 7`: counter becomes 7. Returns 7.

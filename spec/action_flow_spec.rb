@@ -241,6 +241,51 @@ RSpec.describe ActionFlow do
       expect(f.roll_tasks.last).to include('status' => 'waiting', 'value' => nil)
     end
 
+    # encounter_design.md → Rerolls from Conditions.
+    describe 'a Condition’s reroll' do
+      def concealed(f, scope, label)
+        atk = roll('attacker').merge('condition_reroll' => scope, 'condition_reroll_label' => label)
+        f.sync!({ 'choices' => { 'target' => '1' }, 'rolls' => [atk, roll('defender', n: 2)] }, claimed: claimed)
+        f.roll_tasks.first
+      end
+
+      it 'goes to the phones with the Roll, named' do
+        f = dm_flow
+        t = concealed(f, 'successes', 'Full Concealment')
+        expect(t['roll']).to include('condition_reroll' => 'successes', 'condition_reroll_label' => 'Full Concealment')
+        expect(f.public_roll_overview([1]).first)
+          .to include(condition_reroll: 'successes', condition_reroll_label: 'Full Concealment')
+        # Anything else is no reroll.
+        expect(concealed(dm_flow, 'everything', 'x')['roll']['condition_reroll']).to be_nil
+      end
+
+      it 'is rolled by the server when the DM rolls for the owner' do
+        f = dm_flow
+        t = concealed(f, 'successes', 'Full Concealment')
+        f.roll_for(t['id'], rng: Random.new(3))
+        v = t['value']
+        tn = t['roll']['tn']
+        expect(v['dice'].each_index.select { |i| v['dice'][i] >= tn }).to eq(v['rerolled'].each_index.reject { |i| v['rerolled'][i].nil? })
+      end
+
+      it 'is made on a roll that came in without it, each die once' do
+        f = dm_flow
+        t = concealed(f, 'criticals', 'Blurred')
+        rng = Class.new { def rand(_r) = 4 }.new
+        # The 10 already rerolled (to a 10) stays; the untouched 10 is rerolled.
+        f.submit(t['id'], { 'dice' => [10, 10, 9], 'rerolled' => [10, nil, nil], 'final' => [10, 10, 9] }, by: 'player', rng: rng)
+        expect(t['value']).to include('dice' => [10, 10, 9], 'rerolled' => [10, 4, nil], 'final' => [10, 4, 9], 'crits' => 1)
+      end
+
+      it 'asks for the roll again when the target’s Condition changes under it' do
+        f = dm_flow
+        t = concealed(f, 'criticals', 'Blurred')
+        f.submit(t['id'], { 'dice' => [9, 9, 9] })
+        f.sync!({ 'choices' => {}, 'rolls' => [roll('attacker'), roll('defender', n: 2)] }, claimed: claimed)
+        expect(f.roll_tasks.first).to include('status' => 'waiting', 'value' => nil)
+      end
+    end
+
     it 'counts each Confirm, so every phone throws the shared rolls once' do
       store = ActionFlows.new
       f = store.add(dm_flow)
@@ -319,6 +364,18 @@ RSpec.describe ActionFlow do
       # Negative 1: the 9 (highest Success). Positive 2: the 1 and the 2 (lowest non-Successes).
       expect(rerolled).to eq([6, 6, nil, nil, 6])
       expect(final).to eq([6, 6, 3, 7, 6])
+    end
+
+    it 'lets a Condition take its dice first: every Success, or every Ace' do
+      rng = Class.new { def rand(_r) = 1 }.new
+      # Every Success at TN 7; Luck's penalty finds none left.
+      final, rerolled = described_class.apply_rerolls([2, 9, 3, 7, 10], 7, 0, 1, rng, condition: 'successes')
+      expect(rerolled).to eq([nil, 1, nil, 1, 1])
+      expect(final).to eq([2, 1, 3, 1, 1])
+      # Every Ace; Luck's penalty then takes the highest Success left.
+      final, rerolled = described_class.apply_rerolls([10, 9, 8, 2], 7, 0, 1, rng, condition: 'criticals')
+      expect(rerolled).to eq([1, 1, nil, nil])
+      expect(final).to eq([1, 1, 8, 2])
     end
   end
 

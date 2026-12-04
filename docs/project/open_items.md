@@ -26,6 +26,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
 - **Break Free on the phone** is a request: the DM rolls the Athletics check. The player does not roll it on the phone.
 - **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
+- **Rerolls from Conditions** (concealment, blurred, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
 - **Elemental Ladder, after the cast**: the Tier 3 lingering damage, the Tier 4 re-roll and the Tier 5 re-attack are applied by the DM. The cast itself is resolved, bursts included.
 - **A burst with no map**: the creatures within 5 feet are read from the Tokens; without a Token on the aimed-at creature nobody else is caught, and the DM cannot add them by hand.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.

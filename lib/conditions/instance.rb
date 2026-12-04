@@ -824,6 +824,21 @@ module Conditions
       end
     end
 
+    # ===== Rerolls =====
+    # The `reroll` Mechanics on the Creature that apply to +target+ (a scope
+    # tag: `attack_checks` for its own attacks, `attacks_against` for attacks
+    # aimed at it): [{ name:, scope: }], scope 'successes' (every Success is
+    # rerolled) or 'criticals' (every Ace).
+    def rerolls(target)
+      @state.named_effect_mechanics.filter_map do |m|
+        next unless m[:kind].to_s == 'reroll'
+        d = m[:data] || {}
+        next unless Array(d['applies_to'] || d[:applies_to]).map(&:to_s).include?(target.to_s)
+        scope = (d['scope'] || d[:scope]).to_s == 'criticals' ? 'criticals' : 'successes'
+        { name: m[:effect_name].to_s, scope: scope }
+      end
+    end
+
     # ===== Break Free Conditions =====
     # The Effect Names on the Creature that it can break free of (catalog
     # `break_free:`): [{ name:, leaves:, turns_left: }], the ones that leave

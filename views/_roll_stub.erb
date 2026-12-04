@@ -125,6 +125,8 @@
     # Extra dice rolled with another Roll (a weapon's +X dice) share its TN but
     # never its Starting Value, which counts once per Check.
     group_config[:extra_dice]         = true                     if roll[:extra_dice]
+    # A reroll the Roll starts with: a blind attacker's (encounter_design.md → Rerolls from Conditions).
+    group_config[:condition_reroll]   = roll[:condition_reroll]  if roll[:condition_reroll]
 
     # Computation line for the character-cell TN tooltip: "Base ±mods = TN n".
     # A Bonus lowers the TN, so it shows as a negative term ("−2 Competency");

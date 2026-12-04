@@ -669,6 +669,12 @@ Returns: true when any applied Effect Name carries a `flag` Mechanic of that nam
 
 Returns: one entry per Effect Name on the Creature whose catalog entry carries `break_free`: its `name`, what breaking free `leaves` (an Effect Name, or nothing) and the `turns_left` it carries. Those whose Mechanics carry the `break_free_only` flag come first, then by name. What breaking free means is the consuming domain's.
 
+### Rerolls
+
+Inputs: a scope tag (`attack_checks`, `attacks_against`, …).
+
+Returns: one entry per `reroll` Mechanic on the Creature whose `applies_to` lists that tag: the Effect Name it came from and its reach — `successes` (the catalog's `successes_and_criticals`: every Success, Aces included) or `criticals` (every Ace). A `reroll` Mechanic with no `applies_to` is returned for no tag. Which Rolls it then rerolls is the consuming domain's (`../encounter/encounter_design.md` → *Rerolls from Conditions*).
+
 ### Adjust Value
 
 Inputs: a derived value's name, and its unadjusted value.

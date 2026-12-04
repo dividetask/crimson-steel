@@ -23,6 +23,11 @@
 #       Reroll Operation. Luck/Insight effects live here, not under
 #       `modifier`. `amount` carries direction (positive = advantageous,
 #       negative = disadvantageous); both fields are optional.
+#       Combat applies the ones scoped `attack_checks` (the Creature's
+#       own attack rolls) and `attacks_against` (attack rolls aimed at
+#       it) by itself: scope `criticals` rerolls every Ace, any other
+#       scope every Success (encounter_design.md → Rerolls from
+#       Conditions). Other scope tags are the Game Master's.
 #   { kind: "nudge", applies_to: [<scope tags>],
 #     amount: <signed int>, notes: "..." }
 #       Value Adjustment (Insight). Sign on `amount` carries direction.
@@ -70,6 +75,8 @@ Effect Names:
     mechanics:
       - kind: reroll
         scope: successes_and_criticals
+        applies_to: [attack_checks]
+        notes: "Attack checks include attack rolls made with spells. Sight-based Perception fails outright: the DM's call."
 
   dazzled:
     description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."

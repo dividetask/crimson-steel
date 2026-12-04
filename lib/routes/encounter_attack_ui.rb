@@ -252,17 +252,21 @@ helpers do
         raging:    creature_raging?(c[:creature_id]) }
     end
 
+    # A blind attacker's reroll, whoever the target (the Target step adds the
+    # target's own): on the attack and on the extra dice thrown with it.
+    own_reroll = attack_condition_reroll(attacker[:creature_id])
     rolls = [
       { id: 'attacker', side: 'supporting', creature_name: tracker_name(attacker),
         roll_name: 'Attack', die_size: die, tn: base_tn, starting_value: 0,
-        base_tn: base_tn, bonus_penalty_list: [], dice_count: 2, speed: 0, excluded: false },
+        base_tn: base_tn, bonus_penalty_list: [], dice_count: 2, speed: 0, excluded: false,
+        condition_reroll: own_reroll },
       { id: 'defender', side: 'opposing', creature_name: '—',
         roll_name: 'Defense', die_size: die, tn: base_tn, starting_value: 0,
         base_tn: base_tn, bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true },
       { id: 'enchant', side: 'supporting', creature_name: tracker_name(attacker),
         roll_name: 'Extra dice', die_size: die, tn: base_tn, starting_value: 0,
         base_tn: base_tn, bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true,
-        extra_dice: true },
+        extra_dice: true, condition_reroll: own_reroll },
       { id: 'shield', side: 'opposing', creature_name: '—',
         roll_name: 'Shield of Faith', die_size: die, tn: base_tn, starting_value: 0,
         base_tn: base_tn, bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true }
@@ -299,7 +303,8 @@ helpers do
     enemy_targets = order_targets_by_distance(attacker, enemy_targets)
     header_targets = enemy_targets.first(5)
     all_target_opts = target_options(encounter_state.combatants.reject { |c| c[:id] == attacker[:id] },
-                                     roll_id: 'defender')
+                                     roll_id: 'defender',
+                                     attack: { roll_ids: %w[attacker enchant], creature_id: attacker[:creature_id] })
     aimed = strike_target_id && all_target_opts.find { |o| o[:value] == strike_target_id }
     target_step =
       if aimed

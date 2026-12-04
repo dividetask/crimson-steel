@@ -375,6 +375,10 @@ helpers do
         min = sp[:action_min].to_i
         set = lambda do |n|
           patch = { set_dice: [{ id: 'caster', count: n }] }
+          # Blind rerolls the caster's own attack roll; a Spell with no attack
+          # roll sheds a reroll an earlier pick left.
+          patch[:set_condition_reroll] =
+            [sp[:attack_roll] ? condition_reroll_patch('caster', caster[:creature_id]) : { id: 'caster', clear: true }]
           if has_skill_step
             bpl = []
             bpl << so[:competency] if so[:competency]
@@ -417,6 +421,9 @@ helpers do
                   header_options_by: %w[spell], header_options_map: header_map, no_summary: true }
 
     combatant_target_opts = target_options(encounter_state.combatants, roll_id: 'target', self_id: caster[:id])
+    # A Spell that rolls an attack at one target: its concealment or blur rerolls the cast.
+    attack_target_opts = target_options(encounter_state.combatants, roll_id: 'target', self_id: caster[:id],
+                                        attack: { roll_ids: %w[caster], creature_id: caster[:creature_id] })
     self_combatant   = encounter_state.combatant(caster[:id])
     self_target_opts = self_combatant ? target_options([self_combatant], roll_id: 'target', self_id: caster[:id]).map { |o| o.merge(auto: true) } : []
     target_map = {}
@@ -434,6 +441,8 @@ helpers do
           [{ value: 'object', key: 'object', group: 'object', label: 'Object',
              summary: 'Object', auto: true,
              patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
+        elsif sp[:attack_roll] && sp[:multi_max].to_i <= 1
+          attack_target_opts
         else
           combatant_target_opts
         end

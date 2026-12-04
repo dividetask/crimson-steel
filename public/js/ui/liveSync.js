@@ -113,6 +113,8 @@ function rollsState(root) {
       dice_count: c.dice_count, tn: c.tn, starting_value: c.starting_value || 0, speed: c.speed,
       positive_reroll: c.positive_reroll ? c.positive_reroll.count : 0,
       negative_reroll: c.negative_reroll ? c.negative_reroll.count : 0,
+      condition_reroll: c.condition_reroll ? c.condition_reroll.scope : null,
+      condition_reroll_label: c.condition_reroll ? c.condition_reroll.label : null,
       bonus_penalty_list: c.bonus_penalty_list || [],
       failure_modifier: c.failure_modifier != null ? c.failure_modifier : null,
     };
@@ -189,11 +191,13 @@ function fillDice(g, r) {
     // The dice Luck rerolled are struck out, their new values under them; a
     // Luck reroll that found nothing to reroll says so.
     const pos = c.positive_reroll ? c.positive_reroll.count : 0;
-    const neg = c.negative_reroll ? c.negative_reroll.count : 0;
+    const cond = c.condition_reroll ? c.condition_reroll.scope : null;
+    const neg = cond === 'successes' ? 1 : (c.negative_reroll ? c.negative_reroll.count : 0);
+    const crit = cond === 'criticals';
     const any = !!(r.rerolled && r.rerolled.some((x) => x != null));
     if (initial) initial.innerHTML = DiceRenderer.renderDice(r.dice || r.final, tn, size, sv, 'shown', r.rerolled);
-    if (reroll) reroll.innerHTML = any || pos || neg
-      ? DiceRenderer.renderRerolls(r.rerolled, tn, size, sv, DiceRenderer.rerollWhy(pos, neg)) : '';
+    if (reroll) reroll.innerHTML = any || pos || neg || crit
+      ? DiceRenderer.renderRerolls(r.rerolled, tn, size, sv, DiceRenderer.rerollWhy(pos, neg, crit)) : '';
     if (inputs[0]) inputs[0].value = r.successes;
     if (inputs[1]) inputs[1].value = r.crits;
     g.dataset.rolledDice = JSON.stringify(r.final);

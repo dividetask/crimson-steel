@@ -136,18 +136,33 @@ object DiceRules {
     }
 
     /**
-     * Luck rerolls (dice_resolution_design.md → Reroll; the server's
-     * ActionFlow.apply_rerolls): a positive reroll rerolls up to [positive]
-     * non-Successes, lowest first; a negative reroll up to [negative]
-     * Successes, highest first. Each die is rerolled at most once.
+     * Rerolls (dice_resolution_design.md → Reroll; the server's
+     * ActionFlow.apply_rerolls). A Condition's reroll claims its dice first:
+     * [condition] "successes" takes every Success, "criticals" every Ace.
+     * Luck: a positive reroll rerolls up to [positive] non-Successes, lowest
+     * first; a negative reroll up to [negative] Successes, highest first.
+     * Each die is rerolled at most once.
      * Returns the final dice and, per position, the new value or null.
      */
     fun applyRerolls(
         dice: List<Int>, tn: Int, positive: Int, negative: Int,
+        condition: String? = null,
         roll: () -> Int,
     ): Pair<List<Int>, List<Int?>> {
         val final = dice.toMutableList()
         val rerolled = MutableList<Int?>(dice.size) { null }
+        for (i in dice.indices) {
+            val taken = when (condition) {
+                "successes" -> dice[i] >= tn
+                "criticals" -> dice[i] == DiceConfig.DIE_SIZE
+                else -> false
+            }
+            if (taken) {
+                val v = roll()
+                final[i] = v
+                rerolled[i] = v
+            }
+        }
         fun pick(count: Int, eligible: (Int) -> Boolean, highestFirst: Boolean) {
             if (count <= 0) return
             val idx = dice.indices.filter { eligible(dice[it]) && rerolled[it] == null }

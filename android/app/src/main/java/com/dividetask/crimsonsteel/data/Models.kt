@@ -337,6 +337,8 @@ data class PromptRoll(
     val positiveReroll: Int, val negativeReroll: Int,
     /** The DM's fudge (never shown): the dice are landed in that band before Luck. */
     val fudge: String? = null,
+    /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
+    val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
 )
 
 /** One Roll of an action, for the overview on a roll prompt: who rolls what, how many dice, at what TN. */
@@ -355,6 +357,8 @@ data class RollLine(
     val rider: Boolean = false,
     /** A weapon's extra dice ("Flaming dice", "+1 dice"): thrown with the attack, by the same Roll button. */
     val extra: Boolean = false,
+    /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
+    val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
 ) {
     val rolled: Boolean get() = final != null
 }
@@ -371,7 +375,8 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     final = it.optJSONArray("final").ints(), successes = it.optIntOrNull("successes"),
     color = com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")),
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
-    rider = it.optBoolean("rider"), extra = it.optBoolean("extra"))
+    rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
+    conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"))
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
@@ -436,7 +441,8 @@ data class Prompt(
                 },
                 roll = p.optJSONObject("roll")?.let {
                     PromptRoll(it.optString("name"), it.optInt("dice_count"), it.optInt("tn"), it.optInt("starting_value"),
-                        it.optInt("positive_reroll"), it.optInt("negative_reroll"), it.optStringOrNull("fudge"))
+                        it.optInt("positive_reroll"), it.optInt("negative_reroll"), it.optStringOrNull("fudge"),
+                        it.optStringOrNull("condition_reroll"), it.optStringOrNull("condition_reroll_label"))
                 },
                 allRolls = p.optJSONArray("all_rolls").mapObjects { rollLine(it) },
                 headline = p.optStringOrNull("headline"),

@@ -31,6 +31,7 @@ import { RollRows } from './rollRows.js';
 //             set_name:[{id,creature_name?,roll_name?}],
 //             set_excluded:[{id,excluded}],
 //             set_reroll:[{id,sign,count}|{id,clear:true}],
+//             set_condition_reroll:[{id,scope,label}|{id,clear:true}],
 //             set_nudge:[{id,sign,count}|{id,clear:true}] }
 export class ActionBuilder {
   static ensureLoaded(root) {
@@ -40,6 +41,11 @@ export class ActionBuilder {
     try { blob = JSON.parse(root.dataset.builder); } catch (e) { return; }
     root._cb = { steps: blob.steps || [], choices: {} };
     ActionBuilder._bind(root);
+    // A reroll the Roll starts with (a blind attacker's).
+    root.querySelectorAll('.roll-group').forEach((g) => {
+      let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return; }
+      if (c.condition_reroll) RollRows.syncRerollRow(g, c);
+    });
     // The server rendered the first step active; nothing to do until a pick.
   }
 
@@ -190,13 +196,10 @@ export class ActionBuilder {
       if (a && a.pos) c.positive_reroll = { count: a.pos, max: false }; else delete c.positive_reroll;
       if (a && a.neg) c.negative_reroll = { count: a.neg, max: false }; else delete c.negative_reroll;
       g.dataset.config = JSON.stringify(c);
-      // Show the composed Luck reroll as a modifier badge row (the same
-      // dynamic mechanism the Save stub uses); Roll Resolution fills its dice
-      // cell on Roll All. "−2 +3" reads penalty then bonus.
-      const parts = [];
-      if (a && a.neg) parts.push('−' + a.neg);
-      if (a && a.pos) parts.push('+' + a.pos);
-      RollRows.setModRow(g, '.row-reroll', 0, parts.join(' '), 'Luck');
+      // Show the composed reroll as a modifier badge row (the same dynamic
+      // mechanism the Save stub uses); Roll Resolution fills its dice cell on
+      // Roll All.
+      RollRows.syncRerollRow(g, c);
     });
   }
 
@@ -582,6 +585,15 @@ export class ActionBuilder {
     (patch.set_no_propagate || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.no_propagate = p.types || []; }));
     (patch.set_reroll || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.reroll = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));
     (patch.set_nudge || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.nudge = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));
+    // A Condition's reroll on an attack roll (blind; the target's concealment
+    // or blur): every Success, or every Ace.
+    (patch.set_condition_reroll || []).forEach((p) => {
+      ActionBuilder._mutate(root, p.id, (c) => {
+        if (p.clear) delete c.condition_reroll; else c.condition_reroll = { scope: p.scope, label: p.label };
+      });
+      const g = ActionBuilder._group(root, p.id);
+      if (g) RollRows.syncRerollRow(g, JSON.parse(g.dataset.config));
+    });
     (patch.set_name || []).forEach((p) => ActionBuilder._setName(root, p));
     (patch.set_excluded || []).forEach((p) => ActionBuilder._setExcluded(root, p.id, p.excluded));
     // Re-preview every Roll's TN through Check Resolution so each row reflects

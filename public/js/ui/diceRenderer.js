@@ -57,10 +57,12 @@ export class DiceRenderer {
   }
 
   // Why a reroll with these slots may find nothing: a bonus rerolls dice that
-  // are not Successes, a penalty rerolls Successes.
-  static rerollWhy(positive, negative) {
-    if (positive && !negative) return 'none below the TN';
+  // are not Successes, a penalty rerolls Successes, a Condition may reroll
+  // only Aces.
+  static rerollWhy(positive, negative, critical) {
+    if (positive && !negative && !critical) return 'none below the TN';
     if (negative && !positive) return 'no Successes';
+    if (critical && !positive && !negative) return 'no Aces';
     return '';
   }
 }

@@ -233,6 +233,7 @@ class ActionFlow
       { task_id: t['id'], owner: t['owner_name'], owner_id: t['owner_id'], name: r['name'],
         what: r['what'], bonus: r['bonus'].to_i, dice_count: r['dice_count'], tn: r['tn'],
         starting_value: r['starting_value'], positive_reroll: r['positive_reroll'], negative_reroll: r['negative_reroll'],
+        condition_reroll: r['condition_reroll'], condition_reroll_label: r['condition_reroll_label'],
         failure_modifier: r.fetch('failure_modifier', -1),
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
         extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
@@ -398,12 +399,12 @@ class ActionFlow
   # A player answers their own task. A choice waits for the builder to pick
   # it; a roll waits for the DM's approval (and replaces a DM roll not yet
   # approved).
-  def submit(task_id, value, by: 'player')
+  def submit(task_id, value, by: 'player', rng: Random.new)
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'that step is finished' if t['status'] == 'approved' || t['stage'] != @stage
     return answer_reaction(t, value) if t['step'].start_with?('reaction:')
     if t['kind'] == 'roll'
-      t['value'] = score_roll(t, value)
+      t['value'] = score_roll(t, value, rng)
       t['summary'] = roll_summary(t['value'])
     else
       opt = options_for(t).find { |o| o[:value].to_s == value.to_s }
@@ -468,7 +469,8 @@ class ActionFlow
     ([t] + with).each do |x|
       r = x['roll']
       initial = Array.new(r['dice_count']) { rng.rand(1..die_size) }
-      final, rerolled = ActionFlow.apply_rerolls(initial, r['tn'], r['positive_reroll'].to_i, r['negative_reroll'].to_i, rng)
+      final, rerolled = ActionFlow.apply_rerolls(initial, r['tn'], r['positive_reroll'].to_i, r['negative_reroll'].to_i, rng,
+                                                 condition: r['condition_reroll'])
       submit(x['id'], { 'dice' => initial, 'rerolled' => rerolled, 'final' => final }, by: 'dm')
     end
     t
@@ -510,13 +512,17 @@ class ActionFlow
 
   def self.die_size = DiceResolution.config.die_size
 
-  # Luck rerolls (dice_resolution_design.md → Reroll): a positive reroll
-  # rerolls up to +count+ non-Successes, lowest first; a negative reroll up to
-  # +count+ Successes, highest first. Each die is rerolled at most once.
+  # Rerolls (dice_resolution_design.md → Reroll). A Condition's reroll
+  # (+condition+, below) claims its dice first. Luck: a positive reroll rerolls
+  # up to +count+ non-Successes, lowest first; a negative reroll up to +count+
+  # Successes, highest first. Each die is rerolled at most once.
   # Returns [final, rerolled] where rerolled[i] is the new value or nil.
-  def self.apply_rerolls(dice, tn, positive, negative, rng = Random.new)
+  def self.apply_rerolls(dice, tn, positive, negative, rng = Random.new, condition: nil)
     final = dice.dup
     rerolled = Array.new(dice.length)
+    dice.each_index do |i|
+      final[i] = rerolled[i] = rng.rand(1..die_size) if condition_reroll?(dice[i], tn, condition)
+    end
     pick = lambda do |count, eligible, order|
       idx = dice.each_index.select { |i| eligible.call(dice[i]) && rerolled[i].nil? }
       idx = idx.sort_by { |i| [order * dice[i], i] }
@@ -525,6 +531,18 @@ class ActionFlow
     pick.call(negative, ->(v) { v >= tn }, -1) if negative.positive?
     pick.call(positive, ->(v) { v < tn }, 1) if positive.positive?
     [final, rerolled]
+  end
+
+  # A Condition's reroll on an attack roll (encounter_design.md → Rerolls from
+  # Conditions): 'successes' takes every Success, 'criticals' every Ace.
+  CONDITION_REROLLS = %w[successes criticals].freeze
+
+  def self.condition_reroll?(value, tn, scope)
+    case scope.to_s
+    when 'successes' then value >= tn
+    when 'criticals' then value == die_size
+    else false
+    end
   end
 
   # +failure_modifier+: what a 1 counts for (−1; 0 for a Damage Rider, whose
@@ -603,6 +621,8 @@ class ActionFlow
     spec = { 'roll_id' => rid, 'name' => (rider ? r['creature_name'] : r['roll_name']).to_s, 'creature_name' => r['creature_name'].to_s,
              'dice_count' => r['dice_count'].to_i, 'tn' => r['tn'].to_i, 'starting_value' => r['starting_value'].to_i,
              'positive_reroll' => r['positive_reroll'].to_i, 'negative_reroll' => r['negative_reroll'].to_i,
+             'condition_reroll' => (r['condition_reroll'].to_s if CONDITION_REROLLS.include?(r['condition_reroll'].to_s)),
+             'condition_reroll_label' => r['condition_reroll_label']&.to_s,
              'speed' => r['speed'].to_i, 'side' => r['side'].to_s,
              # For the roll prompt: what is rolled in words and its own bonus,
              # e.g. "Arcana" +3, "Dodging" +2, "Wisdom save" +1.
@@ -611,7 +631,7 @@ class ActionFlow
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
         new_task('builder', "roll:#{rid}", owner, 'kind' => 'roll', 'roll' => spec)
     # The dice or TN changed under it (the DM changed a step): roll again.
-    same = %w[dice_count tn starting_value positive_reroll negative_reroll].all? { |k| t['roll'][k] == spec[k] }
+    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll].all? { |k| t['roll'][k] == spec[k] }
     t.merge!('status' => 'waiting', 'value' => nil, 'summary' => nil, 'by' => nil) unless same && t['owner_id'] == owner
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
@@ -743,7 +763,7 @@ class ActionFlow
   end
 
   # Check a roll answer and score it on the server (the phone's own total is not trusted).
-  def score_roll(t, value)
+  def score_roll(t, value, rng = Random.new)
     v = value.is_a?(Hash) ? value.transform_keys(&:to_s) : {}
     r = t['roll']
     dice = Array(v['dice']).map(&:to_i)
@@ -751,6 +771,12 @@ class ActionFlow
     rerolled = Array(v['rerolled'] || Array.new(dice.length)).map { |x| x.nil? ? nil : x.to_i }
     raise ArgumentError, "expected #{r['dice_count']} dice" unless dice.length == r['dice_count'] && final.length == dice.length
     raise ArgumentError, 'dice out of range' unless (dice + final).all? { |d| d.between?(1, die_size) }
+    # A Condition's reroll the roller left out (an app from before it knew
+    # them) is made here, so the rule holds whoever rolls.
+    dice.each_index do |i|
+      next unless rerolled[i].nil? && ActionFlow.condition_reroll?(dice[i], r['tn'], r['condition_reroll'])
+      final[i] = rerolled[i] = rng.rand(1..die_size)
+    end
     successes = ActionFlow.dois(final, r['tn'], r['starting_value'], r.fetch('failure_modifier', -1))
     crits = final.count(die_size)
     @rolls[r['roll_id']] = { 'successes' => successes, 'crits' => crits, 'final' => final,

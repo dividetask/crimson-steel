@@ -201,21 +201,48 @@ helpers do
     parts.empty? ? '' : " (#{parts.join(', ')})"
   end
 
-  def target_options(combatants, roll_id:, self_id: nil)
+  # +attack+: `{ roll_ids:, creature_id: }` when picking the target of an attack
+  # roll — each option then sets those Rolls' reroll from Conditions.
+  def target_options(combatants, roll_id:, self_id: nil, attack: nil)
     descs = combatants.map do |c|
       tacc = Creatures.lookup(c[:creature_id]) rescue nil
       base = tracker_name(c)
       self_tag = (c[:id] == self_id) ? ' (self)' : ''
       { id: c[:id],
+        creature_id: c[:creature_id],
         name: base + self_tag,
         display_name: base + target_status_suffix(c[:id], c[:creature_id]) + self_tag,
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
         dying: (encounter_state.creature_dying?(c[:id]) rescue false) }
     end
     order_targets_by_category(descs).map do |t|
-      { value: t[:id], key: t[:id], label: t[:display_name], dying: t[:dying], group: t[:category],
-        patch: { set_name: [{ id: roll_id, creature_name: t[:name] }] } }
+      patch = { set_name: [{ id: roll_id, creature_name: t[:name] }] }
+      if attack
+        patch[:set_condition_reroll] =
+          attack[:roll_ids].map { |rid| condition_reroll_patch(rid, attack[:creature_id], t[:creature_id]) }
+      end
+      { value: t[:id], key: t[:id], label: t[:display_name], dying: t[:dying], group: t[:category], patch: patch }
     end
+  end
+
+  # The reroll Conditions lay on an attack roll (encounter_design.md → Rerolls
+  # from Conditions): the attacker's own (blind) and its target's
+  # (concealment, blurred). Every Success outranks every Ace.
+  # → { scope: 'successes' | 'criticals', label: } or nil.
+  def attack_condition_reroll(attacker_creature_id, target_creature_id = nil)
+    found = (Conditions.store.instance_for(attacker_creature_id).rerolls('attack_checks') rescue [])
+    if target_creature_id
+      found += (Conditions.store.instance_for(target_creature_id).rerolls('attacks_against') rescue [])
+    end
+    return nil if found.empty?
+    scope = found.any? { |r| r[:scope] == 'successes' } ? 'successes' : 'criticals'
+    { scope: scope,
+      label: found.select { |r| r[:scope] == scope }.map { |r| condition_label(r[:name]) }.uniq.join(', ') }
+  end
+
+  def condition_reroll_patch(roll_id, attacker_creature_id, target_creature_id = nil)
+    rr = attack_condition_reroll(attacker_creature_id, target_creature_id)
+    rr ? rr.merge(id: roll_id) : { id: roll_id, clear: true }
   end
 
   def order_targets_by_category(targets)

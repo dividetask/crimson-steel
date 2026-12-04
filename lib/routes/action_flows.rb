@@ -39,7 +39,8 @@ helpers do
              # "Garroth Vask Attacks Wolf with Great Sword" — the prompt's heading.
              action_line: flow.title_line(viewer_ids), luck_remaining: t['luck_amount'] }
     if t['kind'] == 'roll'
-      view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll', 'failure_modifier')
+      view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll',
+                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       view[:result] = t['value'] if t['value'] && visible
