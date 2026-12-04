@@ -111,9 +111,10 @@ RSpec.describe Hotspot do
     system.on('nmcli -t -f NAME connection show') { [system.files.key?('profile') ? "Venue Guest\n#{Hotspot::CONNECTION}\n" : "Venue Guest\n", true] }
     system.on("sudo -n #{HELPER} add wlp1s0") do
       system.files['/sys/class/net/crimson0/phy80211/name'] = 'phy0'
+      system.files['/sys/class/net/crimson0/address'] = CARD_MAC
       ["#{CARD_MAC}\n", true]
     end
-    system.on("sudo -n #{HELPER} del") { system.files.delete('/sys/class/net/crimson0/phy80211/name'); ['', true] }
+    system.on("sudo -n #{HELPER} del") { system.files.delete_if { |path, _| path.start_with?('/sys/class/net/crimson0/') }; ['', true] }
     system.on('nmcli -t -f DEVICE,STATE device status', "wlp1s0:connected\ncrimson0:disconnected\n")
     system.on(/\Anmcli connection add /) { system.files['profile'] = ''; ['Connection added', true] }
     system.on(/\Anmcli connection delete /) { system.files.delete('profile'); @up = false; ['', true] }
@@ -557,13 +558,13 @@ RSpec.describe Hotspot do
       expect(hotspot.keep).to be_nil
     end
 
-    it 'tells the app the name of the hotspot it came in over' do
+    it 'tells a phone that came in over the hotspot what rejoins it, and no other device' do
       computer
       hotspot.start
-      expect(hotspot.name_for('10.42.0.57')).to eq(hotspot.status[:ssid])
-      expect(hotspot.name_for('192.168.1.50')).to be_nil
+      expect(hotspot.join_for('10.42.0.57')).to eq(ssid: hotspot.status[:ssid], password: default_password, bssid: CARD_MAC)
+      expect(hotspot.join_for('192.168.1.50')).to be_nil
       hotspot.stop
-      expect(hotspot.name_for('10.42.0.57')).to be_nil
+      expect(hotspot.join_for('10.42.0.57')).to be_nil
     end
   end
 

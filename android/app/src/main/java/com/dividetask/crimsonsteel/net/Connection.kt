@@ -49,15 +49,9 @@ object ConnectionText {
      */
     fun otherNetwork(lastHost: String, hotspot: String?, nets: List<ServerLocator.LocalNet>,
                      kinds: Map<String, String> = emptyMap()): Pair<String, String>? {
-        val server = ipv4(lastHost) ?: return null
+        if (ipv4(lastHost) == null || onServersNetwork(lastHost, nets, kinds)) return null
         val local = nets.filter { ServerLocator.kind(it.nic, kinds) in LOCAL_KINDS }
         if (local.isEmpty()) return null
-        val inside = local.any { n ->
-            val own = ipv4(n.address.hostAddress ?: "") ?: return@any false
-            val mask = if (n.prefix <= 0) 0 else -1 shl (32 - n.prefix.coerceAtMost(32))
-            (own and mask) == (server and mask)
-        }
-        if (inside) return null
         val here = local.joinToString(", ") { it.address.hostAddress ?: "" }
         return if (hotspot != null) {
             "Not on the hotspot" to "This phone last reached the server over the hotspot \"$hotspot\" and is now on " +
@@ -65,6 +59,16 @@ object ConnectionText {
         } else {
             "On a different Wi-Fi network" to "The server was last at $lastHost, which is not on this phone's Wi-Fi " +
                 "network ($here). Join the Wi-Fi network the DM's computer is on: the app reconnects by itself."
+        }
+    }
+
+    /** Whether [lastHost] (an IPv4 address) is on one of the phone's Wi-Fi (or wired) networks. */
+    fun onServersNetwork(lastHost: String, nets: List<ServerLocator.LocalNet>, kinds: Map<String, String> = emptyMap()): Boolean {
+        val server = ipv4(lastHost) ?: return false
+        return nets.filter { ServerLocator.kind(it.nic, kinds) in LOCAL_KINDS }.any { n ->
+            val own = ipv4(n.address.hostAddress ?: "") ?: return@any false
+            val mask = if (n.prefix <= 0) 0 else -1 shl (32 - n.prefix.coerceAtMost(32))
+            (own and mask) == (server and mask)
         }
     }
 

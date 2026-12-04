@@ -74,6 +74,15 @@ RSpec.describe 'Android app JSON API', type: :request do
       assign_device!
       expect(api_get('/api/hello')['character']).to include('id' => pc[:id])
     end
+
+    # docs/project/hotspot.md, "When a phone drops off it"
+    it 'tells a phone that came in over the hotspot what rejoins it, and other devices nothing' do
+      expect(api_get('/api/hello')).to include('hotspot' => nil, 'hotspot_password' => nil, 'hotspot_bssid' => nil)
+      allow(Hotspot.instance).to receive(:join_for)
+        .and_return(ssid: 'Crimson Steel', password: 'roll-for-initiative', bssid: 'a6:b1:c2:0d:ee:fe')
+      expect(api_get('/api/hello')).to include('hotspot' => 'Crimson Steel', 'hotspot_password' => 'roll-for-initiative',
+                                               'hotspot_bssid' => 'a6:b1:c2:0d:ee:fe')
+    end
   end
 
   it 'answers 409 unassigned for Character endpoints until the device is assigned' do

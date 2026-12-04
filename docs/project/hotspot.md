@@ -87,9 +87,25 @@ Under the buttons the card names the other networks in range that are on channel
 
 A phone that has another Wi-Fi network in range saved may move to that one by itself, in the middle of play: Android joins whichever saved network it rates best. The hotspot is still up and the other devices stay on it; only that phone is gone. Seen on 2026-12-03: one phone's address changed from the hotspot's range (`10.42.0.x`) to the venue's while the app was in use; the logs do not say why Android moved it.
 
-- **On the phone:** Wi-Fi settings → the other network → turn off **Auto-connect** (or forget it) while playing over the hotspot.
-- **The app says so** ([android_app.md](android_app.md) → Connecting): *Not on the hotspot*, naming the hotspot to rejoin, with a **Wi-Fi settings** button; it reconnects by itself once the phone is back on it. For this, `/api/hello` carries `hotspot` — the hotspot's name — when the request came in over the hotspot, and the app remembers it with the server's address.
+- **The app puts the phone back, and holds it there** (Android 10 and up; see *The hold* below).
+- **On the phone, as before:** Wi-Fi settings → the other network → turn off **Auto-connect** (or forget it) while playing over the hotspot.
+- **The app says so** ([android_app.md](android_app.md) → Connecting): *Not on the hotspot*, naming the hotspot to rejoin, with **Join "\<name\>"**, **Wi-Fi settings** and **Search again**; it reconnects by itself once the phone is back on it.
 - **The record says which side ended it:** the keeper's *a device joined or left* entry has the system's own lines from that minute, where the access point dropping a device and a device leaving read differently.
+
+### The hold
+
+When a request comes in over the hotspot, `/api/hello` carries `hotspot` (the hotspot's name), `hotspot_password` and `hotspot_bssid` (the access point's own address), and the app remembers them with the server's address. No other device is told: one that is on the hotspot has the password already.
+
+When the server the phone last reached over the hotspot stops answering, the search finds no other, and the phone is no longer on the hotspot's network, the app asks Android to join that one access point (`HotspotHold`, `WifiNetworkSpecifier`):
+
+- **Android asks the player the first time**, in a dialog of its own that names the network. Once allowed, later requests for the same access point go through without the question.
+- **The app asks by itself once** each time the connection is lost; if that fails, the screen says why and the **Join** button asks again.
+- **While it lasts** Android does not move the phone to another network, and Settings has a **Hotspot** row: the name, *held by the app until it closes*. The hold ends when the hotspot stops, when the app is closed, or with **Forget server**; the phone then goes back to its own Wi-Fi by itself.
+- **Only the app uses that connection.** Android gives such a connection to the app that asked for it and to nothing else, so the rest of the phone uses its own Wi-Fi (on phones that can be on two Wi-Fi networks at once) or mobile data, even though the hotspot shares the computer's internet. A phone that needs the hotspot's internet joins it in Wi-Fi settings instead.
+- **It goes around a VPN or firewall app.** The app's connections go straight over the hotspot and not through such an app's tunnel ([android_app.md](android_app.md) → VPNs and firewall apps). Android does not allow that when the firewall app captures Crimson Steel's traffic; the app then says so, lets go of the hotspot, and the phone is joined in Wi-Fi settings as before.
+- **Before Android 10** there is no such request: those devices keep the screen and the Wi-Fi settings button.
+
+The password and the access point's address are not written to the app's debug log.
 
 ## When it does not start
 

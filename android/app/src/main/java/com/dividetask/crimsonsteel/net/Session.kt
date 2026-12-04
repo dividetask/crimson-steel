@@ -25,6 +25,8 @@ object Session {
     private const val KEY_HOST = "last_host"
     private const val KEY_PORT = "last_port"
     private const val KEY_HOTSPOT = "last_hotspot"
+    private const val KEY_HOTSPOT_PASSWORD = "last_hotspot_password"
+    private const val KEY_HOTSPOT_BSSID = "last_hotspot_bssid"
     private const val TAG = "session"
 
     private lateinit var prefs: SharedPreferences
@@ -67,7 +69,11 @@ object Session {
 
     private lateinit var appCtx: Context
 
-    /** An API client for [s]. Connections take the phone's normal route, so a VPN or firewall app (e.g. NetGuard) applies. */
+    /**
+     * An API client for [s]. Connections take the phone's normal route, so a VPN
+     * or firewall app (e.g. NetGuard) applies, except while the phone is held on
+     * the server's hotspot ([HotspotHold]).
+     */
     private fun newApi(s: ServerInfo) = Api(s, cookieStore)
 
     /** True when the phone has a VPN running — often a firewall app such as NetGuard, which may be blocking this app. */
@@ -167,7 +173,10 @@ object Session {
         api = a
         connected = true
         prefs.edit().putString(KEY_HOST, a.server.host).putInt(KEY_PORT, a.server.port)
-            .apply { if (h.hotspot != null) putString(KEY_HOTSPOT, h.hotspot) else remove(KEY_HOTSPOT) }.apply()
+            .put(KEY_HOTSPOT, h.hotspot)
+            .put(KEY_HOTSPOT_PASSWORD, h.hotspotPassword.takeIf { h.hotspot != null })
+            .put(KEY_HOTSPOT_BSSID, h.hotspotBssid.takeIf { h.hotspot != null })
+            .apply()
         return h
     }
 
@@ -189,8 +198,25 @@ object Session {
         return ConnectionText.otherNetwork(host, prefs.getString(KEY_HOTSPOT, null), ServerLocator.localNetworks(), kinds)
     }
 
+    /**
+     * The hotspot to have Android rejoin: the one this phone last reached the
+     * server over, when that server did not answer the last search and the
+     * phone is no longer on its network. Null on Android before 10.
+     */
+    fun hotspotToJoin(kinds: Map<String, String>): HotspotJoin? {
+        if (!::prefs.isInitialized || !HotspotHold.supported || HotspotHold.held != null) return null
+        val tried = lastSearch?.rememberedFailed ?: return null
+        val host = prefs.getString(KEY_HOST, null)?.takeIf { tried == lastServer } ?: return null
+        val ssid = prefs.getString(KEY_HOTSPOT, null) ?: return null
+        val password = prefs.getString(KEY_HOTSPOT_PASSWORD, null) ?: return null
+        if (ConnectionText.onServersNetwork(host, ServerLocator.localNetworks(), kinds)) return null
+        return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
+    }
+
     /** The connection rows of Settings, also written at the top of a shared log. */
-    fun connectionRows(): List<Pair<String, String>> = ConnectionText.rows(server, lastServer, searching, lastSearch)
+    fun connectionRows(): List<Pair<String, String>> =
+        ConnectionText.rows(server, lastServer, searching, lastSearch) +
+            listOfNotNull(HotspotHold.held?.let { "Hotspot" to "\"$it\", held by the app until it closes" })
     val deviceId: String? get() = if (::prefs.isInitialized) cookieStore.deviceCookie?.take(8) else null
 
     /** Drop the remembered server so the next search starts from discovery. Keeps the device id. */
@@ -200,8 +226,12 @@ object Session {
         connected = false
         lastSearch = null
         sheet = null
-        prefs.edit().remove(KEY_HOST).remove(KEY_PORT).remove(KEY_HOTSPOT).apply()
+        HotspotHold.release(appCtx)
+        prefs.edit().remove(KEY_HOST).remove(KEY_PORT).remove(KEY_HOTSPOT).remove(KEY_HOTSPOT_PASSWORD).remove(KEY_HOTSPOT_BSSID).apply()
     }
+
+    private fun SharedPreferences.Editor.put(key: String, value: String?): SharedPreferences.Editor =
+        if (value != null) putString(key, value) else remove(key)
 
     fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c } } }, done)
 

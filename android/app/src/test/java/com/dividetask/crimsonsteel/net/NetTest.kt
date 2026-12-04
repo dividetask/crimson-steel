@@ -5,6 +5,7 @@ import com.dividetask.crimsonsteel.data.SkillView
 import com.dividetask.crimsonsteel.data.Sheet
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -279,5 +280,19 @@ class NetTest {
         assertNull(ConnectionText.otherNetwork("10.42.0.1", null, listOf(net("wlan0", "10.30.34.219", 16)), mapOf("wlan0" to "VPN")))
         // A server remembered by name tells nothing.
         assertNull(ConnectionText.otherNetwork("dm-laptop.local", null, listOf(net("wlan0", "10.30.34.219", 16))))
+    }
+
+    // Android is asked to rejoin the hotspot only when the phone is off the server's network (HotspotHold).
+    @Test fun tellsWhetherThePhoneIsOnTheServersNetwork() {
+        fun net(nic: String, address: String, prefix: Int) =
+            ServerLocator.LocalNet(nic, java.net.InetAddress.getByName(address) as java.net.Inet4Address, prefix, null)
+        assertTrue(ConnectionText.onServersNetwork("10.42.0.1", listOf(net("wlan0", "10.42.0.191", 24))))
+        // A phone on two Wi-Fi networks at once: its own, and the hotspot the app holds.
+        assertTrue(ConnectionText.onServersNetwork("10.42.0.1", listOf(net("wlan0", "10.30.34.219", 16), net("wlan1", "10.42.0.77", 24))))
+        assertFalse(ConnectionText.onServersNetwork("10.42.0.1", listOf(net("wlan0", "10.30.34.219", 16))))
+        // No Wi-Fi at all, or only a VPN's tunnel.
+        assertFalse(ConnectionText.onServersNetwork("10.42.0.1", emptyList()))
+        assertFalse(ConnectionText.onServersNetwork("10.42.0.1", listOf(net("tun0", "10.42.0.9", 24))))
+        assertFalse(ConnectionText.onServersNetwork("dm-laptop.local", listOf(net("wlan0", "10.42.0.191", 24))))
     }
 }

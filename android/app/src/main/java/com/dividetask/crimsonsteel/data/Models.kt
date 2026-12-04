@@ -26,7 +26,9 @@ data class AppRelease(val version: String, val commit: String?)
 data class Hello(val campaign: String, val device: String, val character: CharacterRef?, val diceColor: Int? = null,
                  val app: AppRelease? = null,
                  /** The server's own hotspot, by name, when this phone reached it over that hotspot. */
-                 val hotspot: String? = null) {
+                 val hotspot: String? = null,
+                 /** With [hotspot]: what rejoins it (net/HotspotHold). */
+                 val hotspotPassword: String? = null, val hotspotBssid: String? = null) {
     companion object {
         fun from(j: JSONObject) = Hello(
             campaign = j.optString("campaign"),
@@ -34,6 +36,8 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
             hotspot = j.optStringOrNull("hotspot"),
+            hotspotPassword = j.optStringOrNull("hotspot_password"),
+            hotspotBssid = j.optStringOrNull("hotspot_bssid"),
             app = j.optJSONObject("app")?.let { a ->
                 a.optStringOrNull("version")?.let { AppRelease(it, a.optStringOrNull("commit")) }
             },

@@ -293,14 +293,22 @@ class Hotspot
     end
   end
 
-  # The hotspot's name when +ip+ reached the server over it, else nil. The app
-  # remembers it, to say which network to rejoin when the phone has left it.
-  def name_for(ip)
+  # What rejoins the hotspot, when +ip+ reached the server over it; else nil.
+  # The app remembers it and, once the phone has left the hotspot, has Android
+  # put it back (docs/project/hotspot.md, "When a phone drops off it"). Only a
+  # phone on the hotspot is told, and that one has the password already.
+  def join_for(ip)
     prefix = @subnet
-    prefix && ip.to_s.start_with?(prefix) ? settings.first : nil
+    return nil unless prefix && ip.to_s.start_with?(prefix)
+
+    ssid, password = settings
+    { ssid: ssid, password: password, bssid: bssid }
   rescue Failure
     nil
   end
+
+  # The access point's own address, which is its interface's.
+  def bssid = @shell.read(sys(INTERFACE, 'address')).to_s.downcase[/\A(?:\h{2}:){5}\h{2}\z/]
 
   # The network's name and password: the defaults every checkout shares, or
   # what data/hotspot.json gives in their place (either one, or both). Nothing

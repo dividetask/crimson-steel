@@ -7,8 +7,9 @@ import android.net.NetworkCapabilities
 /**
  * Whether a VPN is running on the phone. Firewall apps such as NetGuard work
  * as a VPN, so this is shown in Settings, written to the debug log, and used
- * for the hint on the No server found screen. The app never routes around a
- * VPN: its connections always take the phone's normal route.
+ * for the hint on the No server found screen. The app's connections take the
+ * phone's normal route, through such an app, except while the phone is held
+ * on the server's hotspot ([HotspotHold]).
  */
 object LocalNetwork {
     fun vpnActive(ctx: Context): Boolean = runCatching {

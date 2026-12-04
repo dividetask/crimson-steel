@@ -360,12 +360,13 @@ end
 get '/api/hello' do
   cid = assigned_character_id
   info = cid && (Creatures.get(cid) rescue nil)
+  hotspot = Hotspot.instance.join_for(request.ip) || {}
   api_json(ok: true, service: LanDiscovery::SERVICE, version: LanDiscovery::VERSION,
            campaign: (Chronicle.store.campaign_name rescue nil),
            device: assignment_short_id(current_device_id),
            character: info ? { id: cid, name: info[:name] } : nil,
            dice_color: info ? DiceColors.instance.hex_for(cid) : nil,
-           hotspot: Hotspot.instance.name_for(request.ip),
+           hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
 end
 
