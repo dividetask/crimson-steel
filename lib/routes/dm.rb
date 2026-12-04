@@ -42,6 +42,10 @@ get '/dm' do
   # (GET /dm/actor_panel) so picking a Character never reloads the page.
   reconcile_player_combatants!
   @dm_actors = dm_actor_options
+  # Characters in the middle of a Long Cast (encounter_design.md → While casting).
+  @dm_casting = @dm_actors.flat_map do |a|
+    casting_lines(a[:combatant_id]).map { |cl| cl.merge(combatant_id: a[:combatant_id], name: a[:name]) }
+  end
 
   # Party overview: the Downtime PC Card per Player Character (the compact
   # status cards shown at the top of the Encounter page during downtime).

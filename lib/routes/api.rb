@@ -187,6 +187,7 @@ helpers do
       parts = []
       parts << "#{sp[:mana_cost]} mana" if sp[:mana_cost].to_i.positive?
       parts << (rolled ? '1 Combat Pool die per die rolled' : "costs #{min} Combat Pool dice")
+      parts << "takes #{sp[:cast_time]}: no actions or reactions while casting" if sp[:cast_time]
       parts << "\u00d7#{sp[:quantity]} carried" if sp[:quantity].to_i > 1
       opt = { key: "#{prefix}:#{sp[:key]}", label: "#{kind == 'item' ? 'Use' : 'Cast'}: #{sp[:display]}",
               name: sp[:display].to_s, kind: kind, tier: sp[:tier].to_i,
@@ -211,8 +212,7 @@ helpers do
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt
     end
-    spells = (known_spell_castables(acc, pool, mana) + granted_item_castables(combatant, acc, pool, mana))
-             .reject { |sp| sp[:long_cast] }
+    spells = known_spell_castables(acc, pool, mana) + granted_item_castables(combatant, acc, pool, mana)
     spells.each { |sp| out << castable.call(sp, 'cast', 'cast') }
     consumable_castables(combatant, acc, pool).reject { |sp| sp[:long_cast] }
                                               .each { |sp| out << castable.call(sp, 'item', 'item') }
@@ -262,6 +262,14 @@ helpers do
       if es.break_free_only?(combatant[:id])
         out.each { |o| o[:disabled_reason] ||= "#{condition_label(held[:name]).downcase}: break free first" unless o[:key] == 'break_free' }
       end
+    end
+
+    # A Long Cast holds its caster (encounter_design.md → While casting):
+    # nothing is left but to stop it, which is the player's own call.
+    casting_lines(combatant[:id]).each do |cl|
+      out.each { |o| o[:disabled_reason] ||= "casting #{cl[:spell]}" }
+      out << { key: "stop_cast:#{cl[:spell]}", label: "Stop casting: #{cl[:spell]}", name: "Stop casting: #{cl[:spell]}",
+               kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
     out << end_turn
@@ -566,6 +574,12 @@ post '/api/turn/requests' do
     begin_turn_side_effects!(new_id) if new_id
     action_flows.clear_table!
     api_json(ok: true, ended: true, requests: [])
+  end
+  # So is stopping a Long Cast (encounter_design.md → While casting).
+  if opt[:kind] == 'stop_cast'
+    es.cancel_long_cast(mine[:id], opt[:key].sub('stop_cast:', ''), reason: 'caller')
+    api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], PlayerRequests.turn_key(es, mine[:id]))
+                                               .map { |r| api_request_view(r) })
   end
   # Drawing is the player's own Free Action: it happens at once, with no DM
   # approval (encounter_design.md → Draw).

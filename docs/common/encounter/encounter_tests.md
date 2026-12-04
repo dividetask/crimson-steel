@@ -354,6 +354,28 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Remove Combatant cancels their Long Casts.** Removed Combatant has one Casting Entry. The source receives *Cancel Long Cast* with `reason: caller`; the entry is dropped.
 
+**A casting time longer than the turn makes a Long Cast.** `3d10 minutes` → `{ unit: minutes, amount: 30, dice: 3d10 }`; `5 minutes` → `{ unit: minutes, amount: 5 }`; `2 turns` → `{ unit: turns, amount: 2 }`; `1d10 turns` → `{ unit: turns, amount: 10, dice: 1d10 }`. `1 turn`, `main` and `full turn` make none. In the Cast builder the Spells read `Faint Hearsay (3d10 minutes)`, `Detect Overt Magic (2 turns)` and `Fire Dart`.
+
+**A preview rolls nothing.** Previewing *Faint Hearsay* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
+
+**The casting time is rolled as the cast is committed, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds). It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
+
+**While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Faint Hearsay` badge with a `×`.
+
+**A cast on the clock is over when its Round has come.** At Round 269 the caster is casting. At Round 270 it is not, and it may react again; its next *Begin Turn* drops the entry.
+
+**Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Faint Hearsay"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
+
+**A recast takes the place of the cast before it.** With the first cast long over (Round 300) and the dice coming up 1, 2, 3, a second *Faint Hearsay* leaves one Casting Entry, `ends_on_round = 360`. Stopping it leaves the caster casting nothing.
+
+**A cast on the clock goes on through Start Combat and End Combat.** The caster is still casting after each.
+
+**A cast counted in turns holds the turn it is cast in and the turns after it.** In Combat, on the caster's turn, committing *Detect Overt Magic* (`2 turns`): `sustain.time = { unit: turns, amount: 2 }`, and it reads `Casting Detect Overt Magic: turn 1 of 2`. After *Advance Turn* the caster is still casting. On its next turn it reads `turn 2 of 2`; when that turn ends, the cast is over.
+
+**A cast counted in turns holds nobody out of Combat.** Committing *Detect Overt Magic* out of Combat returns the same `sustain.time` and adds no Casting Entry. Begun in Combat, it ends at *End Combat* and is not carried into the next *Start Combat*.
+
+**A Spell cast within its turn holds nobody.** Committing *Fire Dart* returns no `sustain` and adds no Casting Entry.
+
 ## Set-Value Spend
 
 **Building a Roll with Preroll.** Combatant has Dice Cap 7, decides to preroll 4 dice. Combat:

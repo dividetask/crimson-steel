@@ -59,7 +59,10 @@
   # turn, so it is offered no Main Actions. Cast is offered only when the
   # Combatant knows a spell (has_spells). Out of Combat, Attack and Move are
   # dropped (Combat-only) — only Cast / Active Spells / Item remain.
-  main_generic = if incapacitated
+  # A Long Cast holds its caster: nothing is left but to stop it, or to end
+  # the turn (encounter_design.md → While casting).
+  casting_now = incapacitated ? [] : casting_lines(acting[:combatant_id])
+  main_generic = if incapacitated || casting_now.any?
                    []
                  elsif break_free_only
                    [break_free_btn]
@@ -75,13 +78,13 @@
   free_generic = out_of_combat ? [] : [{ key: 'end_turn', label: 'End Turn' }]
   # Draw (encounter_design.md → Draw): one button per piece not in hand.
   draw_cost = Encounter::Config.draw_cost
-  draw_from = (out_of_combat || incapacitated || break_free_only) ? nil : encounter_state.combatant(acting[:combatant_id])
+  draw_from = (out_of_combat || incapacitated || break_free_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
   draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
   ready = draw_from && ready_draw_label(draw_from)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
-  specials = (incapacitated || break_free_only) ? [] : special_options
+  specials = (incapacitated || break_free_only || casting_now.any?) ? [] : special_options
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
 
@@ -108,6 +111,15 @@
       <% end %>
     </div>
   </header>
+  <% casting_now.each do |cl| %>
+    <form method="post" action="/encounter/conditions/remove" class="ta-casting">
+      <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+      <input type="hidden" name="kind" value="casting">
+      <input type="hidden" name="name" value="<%= Rack::Utils.escape_html(cl[:spell]) %>">
+      <span><%= Rack::Utils.escape_html(cl[:text]) %></span>
+      <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
+    </form>
+  <% end %>
   <%# What the start of this turn did by itself (encounter_design.md → Lingering Areas). %>
   <% (out_of_combat ? [] : encounter_state.turn_start(acting[:combatant_id])).each do |n| %>
     <div class="ta-turn-start">Started the turn in <%= Rack::Utils.escape_html(n[:spell]) %>: <%= n[:amount].to_i %> <%= Rack::Utils.escape_html(n[:damage_type]) %> damage</div>

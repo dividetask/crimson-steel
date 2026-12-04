@@ -128,9 +128,10 @@ The options come from the same server code that builds the DM's turn menu (`api_
 | `<Ability>` with a free / bonus / main activation (e.g. Rage, Bardic Inspiration) | its activation | channeled Abilities: the Action Minimum up to the pool | Action Minimum (Free 0, Bonus 2, Main 4) | the Ability's `mana_cost` |
 | Attack: `<Spell>` (one per active Spell that strikes, e.g. a Spiritual Weapon) | Free while the Spell has a free attack left this round, otherwise Main; own turn only | 4 (Main Action Minimum) up to the casting skill's Dice Cap | dice, less the free attack's dice | — |
 | `<Spell> (conc)` for each active persistent Spell (retarget, refill or end it) | Main | — | — | — |
+| Stop casting: `<Spell>` (one per Long Cast the Character is in the middle of; own turn only) | Free | — | — | — |
 | End Turn | Free | — | — | — |
 
-Spells that take a minute or longer to cast are not offered, as on the web.
+A spell whose casting time is longer than the turn is a Long Cast ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*). Its card says so — *takes 3d10 minutes: no actions or reactions while casting* — and the casting time is rolled when the DM commits the cast. While the Character is casting, every option but **Stop casting** and End Turn is closed (*casting Faint Hearsay*), and no Reaction is offered to them. **Stop casting** shows how the time came out (*Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 10:17*) and stops the cast at once: it needs no approval, and gives no Mana back. A Potion or Scroll of a spell that takes a minute or longer is not offered, as on the web; one of a spell counted in turns is used in the time its Item takes.
 
 ### Spells
 

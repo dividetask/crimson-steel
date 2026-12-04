@@ -9,12 +9,34 @@ helpers do
     mana_spent = (Conditions.store.instance_for(caster[:creature_id]).state.mana_spent rescue 0)
     mana_left  = mana_max ? [mana_max - mana_spent, 0].max : nil
 
-    spells = (known_spell_castables(acc, pool, mana_left) +
-              granted_item_castables(caster, acc, pool, mana_left))
-             .reject { |sp| sp[:long_cast] }
+    # Long Casts are listed with the rest (encounter_design.md → Long Cast).
+    spells = known_spell_castables(acc, pool, mana_left) +
+             granted_item_castables(caster, acc, pool, mana_left)
 
     build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool,
                     title: "#{tracker_name(caster)} casts", stub_id: "cast-#{caster[:id]}")
+  end
+
+  # The Long Casts a Combatant is in the middle of, worded for the panels
+  # (encounter_design.md → While casting):
+  #   "Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
+  #   "Casting Detect Magic: turn 1 of 2"
+  def casting_lines(combatant_id)
+    encounter_state.casting(combatant_id).map do |e|
+      time = e[:time]
+      detail =
+        if e[:ends_on_round]
+          rod = e[:ends_on_round] % Timekeeping.rounds_per_day
+          [time && Encounter::Cast.casting_time_text(time), "until #{Timekeeping.time_of_day(rod)[0, 5]}"].compact.join(', ')
+        elsif time
+          turn   = [time[:amount].to_i - e[:left].to_i + 1, 1].max
+          rolled = time[:rolled] ? " (#{time[:dice]}: #{Array(time[:rolled]).join(' + ')})" : ''
+          "turn #{turn} of #{time[:amount].to_i}#{rolled}"
+        else
+          "#{e[:left]} #{e[:left] == 1 ? 'turn' : 'turns'} left"
+        end
+      { spell: e[:spell_name].to_s, text: "Casting #{e[:spell_name]}: #{detail}" }
+    end
   end
 
   def item_builder_blob(actor)
@@ -151,6 +173,8 @@ helpers do
                   end
     area = nil unless area.is_a?(Hash)
     anchor = area && area['anchor'].to_s
+    # A Potion or a Scroll is used in the time its Item takes.
+    long_time = item ? nil : Encounter::Cast.long_cast_time(act)
     { name: name, key: (key || name), display: (display || name),
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
@@ -165,6 +189,8 @@ helpers do
       reservoir: fills_reservoir,
       action_min: action_min,
       long_cast: !!(act && act[:kind].to_s == 'real_time' && act[:minutes].to_i >= 1),
+      # A casting time longer than the turn, as the Spell states it ("3d10 minutes").
+      cast_time: long_time && Encounter::Cast.casting_time_label(long_time),
       affordable: mana_left.nil? || mana_cost <= mana_left,
       # An Area anchored on its caster is cast on the caster: its Zone follows them.
       item: item, self_only: self_only || v['target'].to_s == 'self' || anchor == 'caster',
@@ -343,6 +369,7 @@ helpers do
           patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
+        button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
         spell_opts << { value: sp[:key], key: sp[:key], group: grp,
                         label: button, summary: sp[:display],
                         disabled: !sp[:affordable],

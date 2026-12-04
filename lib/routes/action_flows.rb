@@ -182,7 +182,10 @@ helpers do
   def cast_outcome(flow, result)
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
-    "#{flow.actor_name} #{verb} #{result[:spell] || flow.action_name}#{target}."
+    # A Long Cast's casting time, as it was rolled.
+    time = result.dig(:sustain, :time)
+    long = time ? " Casting time: #{Encounter::Cast.casting_time_text(time)}." : ''
+    "#{flow.actor_name} #{verb} #{result[:spell] || flow.action_name}#{target}.#{long}"
   end
 
   # Every action with Rolls on the table, for every phone in combat — the
@@ -319,7 +322,7 @@ helpers do
   end
 
   # Free actions that are still the player's own turn only.
-  OWN_TURN_FREE = %w[end_turn draw attack].freeze
+  OWN_TURN_FREE = %w[end_turn draw attack stop_cast].freeze
 
   # What a player may ask for right now: everything on their own turn; on
   # anyone else's, only Free actions (Rage…) — never End Turn, a Draw or a

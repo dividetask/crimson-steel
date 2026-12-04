@@ -265,7 +265,7 @@ Returns a structured activation result rather than a single number, since Action
 { kind: 'real_time', minutes: <most>, dice: '<N>d<M>' } # "<N>d<M> minutes"
 ```
 
-Aliases are looked up in `Action Aliases` and `Real-Time Aliases`. `"<N> turns"` and `"<N> minutes"` strings are parsed directly. A random time (`"3d10 minutes"`, for Spells whose spirits arrive on their own schedule) is rolled by the DM; the result carries the dice and uses the maximum as its length. Conversion between turns and wall-clock minutes is owned by Combat / Timekeeping — the Abilities module never converts; callers who need both ask Combat for turn duration when they want one in terms of the other.
+Aliases are looked up in `Action Aliases` and `Real-Time Aliases`. `"<N> turns"` and `"<N> minutes"` strings are parsed directly. A random time (`"3d10 minutes"`, for Spells whose spirits arrive on their own schedule) carries its dice, and the most they can come to as its length until it is rolled. Combat rolls it as the cast is committed (`../encounter/encounter_design.md` → *Long Cast*). Conversion between turns and wall-clock minutes is owned by Combat / Timekeeping — the Abilities module never converts; callers who need both ask Combat for turn duration when they want one in terms of the other.
 
 The `value` field on an Action result is a categorical label, not a duration. Combat maps it to an action category.
 

@@ -392,6 +392,10 @@ helpers do
       label += e[:free_note].to_s
       badges << { kind: 'conc', label: label }
     end
+    # A Long Cast in progress; its × stops it (encounter_design.md → While casting).
+    encounter_state.casting(combatant[:id]).each do |e|
+      badges << { kind: 'conc', label: "Casting #{e[:spell_name]}", clear: { kind: 'casting', name: e[:spell_name].to_s } }
+    end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
     # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
     (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }

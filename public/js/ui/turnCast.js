@@ -248,7 +248,10 @@ export class TurnCast {
         .map((a) => TurnCast._fxText(a)).filter(Boolean).join(', ');
       notes.push({ label: `#${t.id}`, value: `${t.outcome || ''}${fx ? ' — ' + fx : ''}` });
     });
-    if (res.sustain) notes.push({ label: 'Sustain', value: res.sustain.kind });
+    // A Long Cast: its casting time is rolled as the cast is committed.
+    const time = res.sustain && res.sustain.time;
+    if (time) notes.push({ label: 'Casting time', value: `${time.dice || num(time.amount)} ${esc(time.unit)}${time.dice ? ', rolled on commit' : ''}` });
+    else if (res.sustain) notes.push({ label: 'Sustain', value: res.sustain.kind });
     ActionResult.render(slot, { fields, notes, commitLabel: noRoll ? null : 'Commit cast' });
     slot.hidden = false;
     // A rolled cast surfaces a Commit proxy at the top; a no-roll cast commits

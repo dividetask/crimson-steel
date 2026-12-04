@@ -196,6 +196,12 @@ helpers do
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
     end
+    # A casting time longer than the turn (encounter_design.md → Long Cast).
+    # A Potion or a Scroll is used in the time its Item takes.
+    if payload['sustain'].nil? && variant && !payload['item'] &&
+       (time = Encounter::Cast.long_cast_time((Abilities.resolve_activation(variant) rescue nil)))
+      payload['sustain'] = { 'kind' => 'long_cast', 'time' => time }
+    end
   end
 
   # The Area a cast uses: the cast Tier's own (a Variant Override). A Spell

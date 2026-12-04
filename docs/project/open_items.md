@@ -35,7 +35,12 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is still the DM's.
-- **Random casting times** (`3d10 minutes`, `1d10 turns`) — the DM rolls them; the engine treats them as their maximum when it needs a fixed length (e.g. to decide the spell is not castable in combat).
+- **Long casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*): a casting time longer than the turn is rolled as the cast is committed, and the caster takes no actions and no Reactions until it is over. Still the DM's:
+  - The spell's check, costs and effects come at the **start** of the cast, not when the time is up.
+  - Damage does not interrupt a cast, or Concentration, by itself: nothing rolls the Concentration Damage Save yet. The DM stops the cast.
+  - Out of Combat the clock is the DM's to advance; a cast does not move it. A cast counted in turns (`2 turns`) holds nobody out of Combat.
+  - A Potion or Scroll of a spell that takes a minute or longer is not offered.
+  - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
 
 ## Items
 
