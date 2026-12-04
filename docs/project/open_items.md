@@ -13,8 +13,21 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
 - **Spirit Agenda tables** — Human, Wild and Druid Agenda tables are empty, and the spirit tables are not yet in this repo. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
 - **Mirrored** armor property — not yet defined.
-- **`casting_feat`** — referenced by the Cleric class, not defined.
+- **`casting_feat`** — referenced by the Cleric class, not defined. Becomes a Feat Grant under [feats_design.md](../common/feats/feats_design.md).
 - **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
+
+## Feats
+
+Mechanism: [feats_design.md](../common/feats/feats_design.md). No Feat is catalogued yet; the draft's Feats are tested first, and Skills other than the Magical Skills and Base Attack Bonus get no Feats until then.
+
+- **Feat catalog** (`feats.yaml`) — the draft's General, Attack, Defense, Magical Skill and Metamagic Feats, plus each Race's Feat list. Race lists exist only for Human, Dwarf and Elf. Gnome and Halfling grant a Feat but have no list; Satyr grants none.
+- **Feat Grants** — replace the `bonus_feat`, `bonus_racial_feat_*`, `performance_feat`, `combat_feat` placeholders in `modifier_abilities.yaml`; define `casting_feat` and the Bard's Performance list (Familiar, Social Spell, Spell Focus Enchantment or Illusion).
+- **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
+- **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
+- **Attribute Prerequisite after a drop** — whether a Feat is lost if its Attribute falls below the minimum.
+- **Metamagic** — whether the concentration rule belongs to Abilities instead.
+- **Taking the same Feat twice from different Slots** — only Repeatable Feats allowed; not stated in the draft.
+- **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
 
 ## Engine
 

@@ -1,0 +1,19 @@
+# Feats Configuration
+
+# Ranks in a Skill (Base Attack Bonus counts as a Skill) needed for each Feat
+# the Skill grants. Feats earned = floor(Ranks / Skill Ranks Per Feat).
+Skill Ranks Per Feat: 5
+
+# Power guideline for authors: a Feat should be worth about one benefit from
+# raising an Attribute by Feat Power Attribute Equivalent, or a single benefit
+# of a +Feat Power Item Equivalent Item. Not enforced by the engine.
+Feat Power Attribute Equivalent: 4
+Feat Power Item Equivalent: 1
+
+# Attribute score a Feat's Attribute Prerequisite asks for unless the Feat
+# names another value. "Requires 14+ dexterity" means a Dexterity of this
+# value or higher.
+Default Attribute Prerequisite: 14
+
+# Feats a Creature takes when a Feat Grant does not say how many.
+Default Feat Grant Count: 1

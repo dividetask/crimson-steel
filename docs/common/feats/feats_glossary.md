@@ -1,0 +1,41 @@
+# Feats — Glossary
+
+Defines the vocabulary used by `feats_design.md`. *(configurable)* values come from `feats_config.yaml`. Terms shared with other concepts ([Tier](../common_glossary.md), Skill, Prowess, Combat Pool) are defined there, not here.
+
+## Feats
+
+**Feat**: A permanent benefit a Creature chooses once, when a Feat Slot is filled. A Feat is roughly as strong as a single benefit from raising an Attribute by {{Feat Power Attribute Equivalent}}, or a single benefit of a +{{Feat Power Item Equivalent}} Item. *(configurable: Feat Power Attribute Equivalent, Feat Power Item Equivalent)*
+
+**Feat Slot**: One empty choice a Creature has earned and not yet spent. Each Slot records where it came from (its Source) and which Feat List it chooses from.
+
+**Feat Grant**: An ability granted by a Race, Class level or Skill that gives a Creature one or more Feat Slots. A Race that gets no starting Feat has no Feat Grant. *(configurable: Default Feat Grant Count)*
+
+**Source**: What gave a Feat Slot: a Race, a Class level, or a Skill threshold.
+
+**Feat List**: The set of Feats a Slot may choose from. Each Source names its own.
+
+## Kinds of Feat
+
+**Generic Feat**: A Feat that is not tied to a Skill. Racial Feats are Generic Feats.
+
+**Racial Feat**: A Generic Feat listed for a Race. A Slot that allows any Generic Feat may take another Race's Racial Feat.
+
+**Skill Feat**: A Feat tied to one Skill. It is only offered by that Skill's threshold, and only affects that Skill.
+
+**Metamagic Feat**: A Skill Feat of a Magical Skill that changes how a Spell is cast, at the price of a concentration check.
+
+**Magical Skill**: A Skill that enables Spellcasting: arcana, druidic, healing, magical performance and restricted magic.
+
+**Base Attack Bonus Feat**: A Feat offered by Base Attack Bonus ranks. Base Attack Bonus is treated as a Skill.
+
+## Choosing
+
+**Prerequisite**: A condition a Creature must meet to take a Feat: an Attribute minimum, or another Feat. Checked when the Feat is taken. *(configurable: Default Attribute Prerequisite)*
+
+**Repeatable Feat**: A Feat that may be taken more than once. Some require a different Choice each time.
+
+**Feat Choice**: A selection made when taking a Feat (a weapon group, a spell, a school). Recorded with the Feat.
+
+**Temporary Feat**: A Feat gained because an effect lets a Creature act as though it had more ranks in a Skill. Its Feat Choice is locked in; the same Choice is made every time the ranks are regained.
+
+**Skill Ranks Per Feat**: Ranks in a Skill for each Feat that Skill grants. *(configurable)*

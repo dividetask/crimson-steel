@@ -14,6 +14,7 @@ The domains that will have file sets per [common/file_conventions.md](common/fil
 | Timekeeping | Calendar and clock calculations. Pure calculation; the current time is owned by Chronicle. |
 | Encounter | What is happening in the present moment of play. Today covers Combat — Combatants, initiative, Time Ticks within a Round, action economy (Main / Bonus / Free actions and Reactions), Combat Pool, defensive bonuses (Flatfooted, Unaware, Hidden), Set-Value Spend, Concentration maintenance, Damage Types and Severity Calculation — and will grow to cover Downtime and Travel. |
 | Abilities | Reference catalog of Spells, Talents, and granted features (Stateful and Always-On Modifier). Owns Variant resolution, Effect Hash evaluation, Effect classification, Concentration Block resolution, Trigger Spec lookup, and the canonical Bonus Types List for Modifiers. Does not roll dice or track active state. |
+| Feats | Permanent choices a Creature earns: Feat Slots from Race, Class and Skill ranks, the Feat Lists each Slot offers, Prerequisites, Repeatable Feats and Choices. Does not own what a Feat does. |
 | Atlas | Maps and the Tokens placed on them. Owns the Active Map pointer and Map archive state. |
 
 ## Domain Order
@@ -30,6 +31,7 @@ Creature - In Progress
 Proficiencies - In Progress
 Equipment - Planned
 Encounter - Planned
+Feats - In Progress
 Atlas - Planned
 
 Second Pass
@@ -53,7 +55,8 @@ A rough sketch of which domains depend on which. The arrow points from caller to
 - Abilities → Roll Resolution, Conditions, Encounter
 - Equipment → Abilities (Bonus Types List), Conditions, Encounter
 - Conditions → Abilities, Creatures
-- Creatures → Proficiencies, Equipment, Abilities, Conditions
+- Creatures → Proficiencies, Equipment, Abilities, Conditions, Feats
+- Feats → Proficiencies (Skill ranks), Abilities (what a Feat does), Creatures (Race and Class Grants)
 - Chronicle → Timekeeping, Creatures
 - Atlas → Creatures
 
