@@ -814,6 +814,10 @@ document.addEventListener('mouseover', function (e) {
         slot.querySelectorAll('.turn-action .ta-special').forEach(function (el) {
           TurnSpecial.ensureLoaded(el);
         });
+        // A button that names an action (a Long Cast's Finish) opens it.
+        var open = btn.getAttribute('data-open-action');
+        var openBtn = open && slot.querySelector('.ta-menu-btn[data-ta-action="' + open + '"]');
+        if (openBtn) openBtn.click();
       })
       .catch(function () { slot.innerHTML = '<p class="ta-warn">Could not load the actions.</p>'; });
   });

@@ -394,7 +394,8 @@ helpers do
     end
     # A Long Cast in progress; its × stops it (encounter_design.md → While casting).
     encounter_state.casting(combatant[:id]).each do |e|
-      badges << { kind: 'conc', label: "Casting #{e[:spell_name]}", clear: { kind: 'casting', name: e[:spell_name].to_s } }
+      badges << { kind: 'conc', label: (e[:ready] ? "#{e[:spell_name]}: ready" : "Casting #{e[:spell_name]}"),
+                  clear: { kind: 'casting', name: e[:spell_name].to_s } }
     end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
     # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
@@ -1459,9 +1460,12 @@ post '/encounter/resolve_cast' do
   # active effects) — persist so it survives a restart. A preview mutates
   # nothing. An area Spell also drops a Zone on the active Map.
   if result[:committed]
-    zone = (place_spell_area_zone!(payload) rescue nil)
-    result = result.merge(zone: zone) if zone
-    grant_defend_reaction!(payload) rescue nil
+    # A Long Cast that is only begun places nothing yet.
+    unless payload['begin']
+      zone = (place_spell_area_zone!(payload) rescue nil)
+      result = result.merge(zone: zone) if zone
+      grant_defend_reaction!(payload) rescue nil
+    end
     # A committed Item cast (Potion / Scroll from the Item pane) decrements the
     # Consumable by one — the Cast pipeline applied its Effects / Toxicity; only
     # the Inventory side remains.

@@ -186,13 +186,18 @@ helpers do
       # (ui_conventions.md → Tier Colors), so it is sent as `tier`.
       parts = []
       parts << "#{sp[:mana_cost]} mana" if sp[:mana_cost].to_i.positive?
-      parts << (rolled ? '1 Combat Pool die per die rolled' : "costs #{min} Combat Pool dice")
-      parts << "takes #{sp[:cast_time]}: no actions or reactions while casting" if sp[:cast_time]
+      # A Long Cast is only begun: its dice are paid as its check is rolled.
+      parts << (rolled ? '1 Combat Pool die per die rolled' : "costs #{min} Combat Pool dice") unless sp[:begins]
+      if sp[:cast_time]
+        parts << "takes #{sp[:cast_time]}: no actions or reactions while casting#{', then you finish it' if sp[:begins]}"
+      end
       parts << "\u00d7#{sp[:quantity]} carried" if sp[:quantity].to_i > 1
-      opt = { key: "#{prefix}:#{sp[:key]}", label: "#{kind == 'item' ? 'Use' : 'Cast'}: #{sp[:display]}",
+      verb = sp[:finishing] ? 'Finish' : (kind == 'item' ? 'Use' : 'Cast')
+      opt = { key: "#{prefix}:#{sp[:key]}", label: "#{verb}: #{sp[:display]}",
               name: sp[:display].to_s, kind: kind, tier: sp[:tier].to_i,
               skill: (rolled ? api_skill_view(skill, cap, sp[:competency]) : nil), speed: 0,
-              category: api_category_for_cost(min), detail: parts.join(" \u00b7 "),
+              # Beginning a Long Cast is a Main Action, though it spends no dice yet.
+              category: (sp[:begins] ? 'main' : api_category_for_cost(min)), detail: parts.join(" \u00b7 "),
               description: api_spell_description(sp[:name]),
               dice: rolled ? api_dice_choices(min..[cap, min - 1].max, pool) : [],
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
@@ -212,8 +217,9 @@ helpers do
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt
     end
-    spells = known_spell_castables(acc, pool, mana) + granted_item_castables(combatant, acc, pool, mana)
+    spells = spell_castables(combatant, acc, pool, mana)
     spells.each { |sp| out << castable.call(sp, 'cast', 'cast') }
+    finish_keys = spells.select { |sp| sp[:finishing] }.map { |sp| "cast:#{sp[:key]}" }
     consumable_castables(combatant, acc, pool).reject { |sp| sp[:long_cast] }
                                               .each { |sp| out << castable.call(sp, 'item', 'item') }
 
@@ -265,9 +271,10 @@ helpers do
     end
 
     # A Long Cast holds its caster (encounter_design.md → While casting):
-    # nothing is left but to stop it, which is the player's own call.
+    # nothing is left but to stop it, which is the player's own call — or,
+    # once its time is up, to finish it.
     casting_lines(combatant[:id]).each do |cl|
-      out.each { |o| o[:disabled_reason] ||= "casting #{cl[:spell]}" }
+      out.each { |o| o[:disabled_reason] ||= "casting #{cl[:spell]}" unless finish_keys.include?(o[:key]) }
       out << { key: "stop_cast:#{cl[:spell]}", label: "Stop casting: #{cl[:spell]}", name: "Stop casting: #{cl[:spell]}",
                kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }
     end

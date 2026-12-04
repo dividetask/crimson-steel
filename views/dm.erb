@@ -97,6 +97,9 @@
         <input type="hidden" name="kind" value="casting">
         <input type="hidden" name="name" value="<%= h(cl[:spell]) %>">
         <span><strong><%= h(cl[:name]) %></strong> <%= h(cl[:text]) %></span>
+        <% if cl[:ready] %>
+          <button type="button" class="ce-btn ce-btn-tight ce-btn-primary dm-actor-btn" data-actor-id="<%= cl[:combatant_id] %>" data-open-action="cast">Finish</button>
+        <% end %>
         <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
       </form>
     <% end %>

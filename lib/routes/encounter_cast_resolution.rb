@@ -204,11 +204,22 @@ helpers do
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
     end
-    # A casting time longer than the turn (encounter_design.md → Long Cast).
-    # A Potion or a Scroll is used in the time its Item takes.
-    if payload['sustain'].nil? && variant && !payload['item'] &&
+    # A casting time longer than the turn (encounter_design.md → Long Cast):
+    # the cast is begun, and finished — its check, its targets, its Effects —
+    # once the time is up. A Potion or a Scroll is used in the time its Item takes.
+    if variant && !payload['item'] &&
        (time = Encounter::Cast.long_cast_time((Abilities.resolve_activation(variant) rescue nil)))
-      payload['sustain'] = { 'kind' => 'long_cast', 'time' => time }
+      caster_id = payload.dig('caster', 'id').to_i
+      if encounter_state.long_cast_ready?(caster_id, spell['name'])
+        payload['finishing'] = true
+        spell['mana_cost'] = 0 # paid as the cast began
+      elsif encounter_state.long_cast_held?(time)
+        payload['begin']   = true
+        payload['targets'] = []
+        payload['caster']  = (payload['caster'] || {}).merge('dice' => 0, 'speed' => 0, 'successes' => 0)
+        payload['sustain'] = { 'kind' => 'long_cast', 'time' => time }
+        payload.delete('placement')
+      end
     end
   end
 

@@ -180,12 +180,15 @@ helpers do
   end
 
   def cast_outcome(flow, result)
+    spell = result[:spell] || flow.action_name
+    # A Long Cast is only begun: its casting time, as it was rolled.
+    if result[:begun]
+      time = result.dig(:sustain, :time)
+      return "#{flow.actor_name} begins casting #{spell}#{": #{Encounter::Cast.casting_time_text(time)}" if time}."
+    end
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
-    # A Long Cast's casting time, as it was rolled.
-    time = result.dig(:sustain, :time)
-    long = time ? " Casting time: #{Encounter::Cast.casting_time_text(time)}." : ''
-    "#{flow.actor_name} #{verb} #{result[:spell] || flow.action_name}#{target}.#{long}"
+    "#{flow.actor_name} #{verb} #{spell}#{target}."
   end
 
   # Every action with Rolls on the table, for every phone in combat — the

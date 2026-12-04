@@ -250,8 +250,7 @@ module Encounter
       @combatants.each do |c|
         c[:luck_points]         = 0
         c[:concentration]       = []
-        # A cast on the clock goes on into the fight; one counted in turns does not.
-        c[:casting]             = c[:casting].select { |e| e[:ends_on_round] }
+        # A Long Cast goes on into the fight: `casting` is left as it is.
         # Combat starts with an empty Combat Pool for everyone; each
         # Combatant refills at the start of their turn (Start of Turn).
         # Storing spent = full pool size makes derived remaining 0.
@@ -279,8 +278,8 @@ module Encounter
       # Initiative is per-fight — clear every Combatant's roll so the
       # next combat starts fresh (and Roll Init rolls everyone).
       @combatants.each { |c| c[:initiative_string] = '' }
-      # No turns are left to count: a cast counted in turns is over.
-      @combatants.each { |c| c[:casting].select! { |e| e[:ends_on_round] } }
+      # No turns are left to count: a cast counted in turns is ready to finish.
+      @combatants.each { |c| c[:casting].each { |e| e[:turns_remaining] = 0 unless e[:ends_on_round] } }
       persist!
       self
     end
@@ -1060,6 +1059,10 @@ module Encounter
     #            success_conditions: [ <effect>, ... ] }, ... ]  # land on a Save that succeeded
     #   sustain: nil | { kind: 'concentration'|'long_cast', mode:,
     #            reservoir_reset:, initial_reservoir:, turns_required: }
+    #   begin:   true — a Long Cast is begun: its costs, and its `long_cast`
+    #            sustain; no check and no targets yet (→ Long Cast)
+    #   finishing: true — a Long Cast whose time is up is resolved: its
+    #            Casting Entry goes as the cast is committed
     #   override (commit only): { mana:, toxicity:, pool_spends: [{id, amount}] }
     #
     # Resolved Effect kinds (the seam with Abilities.resolve_spell):
@@ -1204,6 +1207,8 @@ module Encounter
       base = { ok: true, committed: commit, spell: spell[:name],
                cast_skill: (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s,
                pool_spends: pool_spends, mana_cost: mana_cost, mana_max: mana_max }
+      base[:begun]    = true if p[:begin]
+      base[:finished] = true if p[:finishing]
 
       if commit
         # DM heal override: the confirm page exposes an editable box per Severity
@@ -1220,6 +1225,7 @@ module Encounter
         tox = apply_cast_toxicity(caster_inst, toxicity, polarity, cha, tier)
         applied = resolved.map { |t| apply_cast_target(t, spell) }
         apply_bleed_reduction!(applied, spell[:bleed_reduction].to_i, commit: true)
+        finish_long_cast(caster[:id], spell[:name]) if p[:finishing]
         sustain = p[:sustain] ? register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i) : nil
         base.merge(mana_spent: mana_spent, toxicity: tox, targets: applied, sustain: sustain)
       else
@@ -1538,8 +1544,6 @@ module Encounter
       c[:combat_pool_spent] = 0
       apply_per_turn_setup(combatant_id)
       # A cast holds its caster (While casting): the turn is committed to it.
-      round = current_abs_round
-      c[:casting].reject! { |e| cast_time_up?(e, round) }
       c[:casting].each { |e| e[:committed_this_turn] = true }
       upkeep ||= turn_start_upkeep(c)
       # Granted after the upkeep: an Effect that has just run out limits nothing.
@@ -2084,15 +2088,13 @@ module Encounter
     # ---------- Long Cast ----------
 
     # A cast counted in the caster's own turns (+turns_required+), or one on
-    # the clock that is over in +ends_on_round+. +time+ is its casting time
-    # as it was rolled, kept for the panels.
+    # the clock whose time is up in +ends_on_round+. +time+ is its casting
+    # time as it was rolled, kept for the panels.
     def begin_long_cast(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
                         turns_required: nil, ends_on_round: nil, time: nil)
       c = find!(combatant_id)
-      # Out of Combat no turn sweeps a finished cast away, and a recast takes
-      # the place of the cast before it.
-      round = current_abs_round
-      c[:casting].reject! { |e| e[:spell_name] == spell_name || cast_time_up?(e, round) }
+      # A recast takes the place of the cast before it.
+      c[:casting].reject! { |e| e[:spell_name] == spell_name }
       c[:casting] << {
         spell_name: spell_name, source: source, spell_tier: Integer(spell_tier),
         cast_skill: cast_skill,
@@ -2106,21 +2108,44 @@ module Encounter
 
     # The Long Casts a Combatant is in the middle of (encounter_design.md →
     # While casting), each with what is left of it: `left` in `left_unit`s.
+    # `ready`: its time is up, and it waits for its caster to finish it.
     def casting(combatant_id)
       c = combatant_for(combatant_id) or return []
       round = current_abs_round
-      c[:casting].reject { |e| cast_time_up?(e, round) }.map do |e|
+      c[:casting].map do |e|
+        ready = cast_ready?(e, round)
         if e[:ends_on_round]
-          rounds = round ? e[:ends_on_round] - round : nil
-          e.merge(left: rounds, left_unit: 'rounds')
+          rounds = round ? [e[:ends_on_round] - round, 0].max : nil
+          e.merge(ready: ready, left: rounds, left_unit: 'rounds')
         else
           # The turn it is casting in, and the turns after it.
-          e.merge(left: e[:turns_remaining].to_i + 1, left_unit: 'turns')
+          e.merge(ready: ready, left: [e[:turns_remaining].to_i, 0].max + 1, left_unit: 'turns')
         end
       end
     end
 
     def casting?(combatant_id) = casting(combatant_id).any?
+
+    # A casting time holds its caster only where it can be counted: minutes
+    # on the clock, turns in Combat. Anywhere else the Spell is cast at once.
+    def long_cast_held?(time)
+      (time || {}).transform_keys(&:to_sym)[:unit].to_s == 'minutes' ? !current_abs_round.nil? : combat_active?
+    end
+
+    def long_cast_ready?(combatant_id, spell_name)
+      casting(combatant_id).any? { |e| e[:ready] && e[:spell_name].to_s == spell_name.to_s }
+    end
+
+    # The caster finishes a Long Cast whose time is up: the entry goes, and
+    # the Spell is resolved as any cast is (encounter_design.md → Long Cast).
+    def finish_long_cast(combatant_id, spell_name)
+      return nil unless long_cast_ready?(combatant_id, spell_name)
+      c = find!(combatant_id)
+      entry = c[:casting].find { |e| e[:spell_name].to_s == spell_name.to_s }
+      c[:casting].delete(entry)
+      persist!
+      entry.dup
+    end
 
     def commit_to_long_cast(combatant_id, spell_name)
       c = find!(combatant_id)
@@ -2168,24 +2193,18 @@ module Encounter
         end
       end
 
-      # End-of-turn cast check. A cast on the clock is over when its Round
-      # has come; one counted in turns, at the end of its last turn.
+      # End-of-turn cast check. A cast counted in turns comes a turn closer;
+      # one whose time is up waits for its caster to finish it.
       round = current_abs_round
       c[:casting].reject! do |e|
-        if e[:ends_on_round]
-          next false unless cast_time_up?(e, round)
-          notes << { kind: :cast_completed, source: e[:source], spell_name: e[:spell_name] }
-          true
-        elsif !e[:committed_this_turn]
+        next false if e[:ends_on_round] || cast_ready?(e, round)
+        unless e[:committed_this_turn]
           notes << { kind: :cast_cancelled, source: e[:source], spell_name: e[:spell_name], reason: 'incomplete_commit' }
-          true
-        elsif e[:turns_remaining] <= 0
-          notes << { kind: :cast_completed, source: e[:source], spell_name: e[:spell_name] }
-          true
-        else
-          e[:turns_remaining] -= 1
-          false
+          next true
         end
+        e[:turns_remaining] -= 1
+        notes << { kind: :cast_ready, source: e[:source], spell_name: e[:spell_name] } if e[:turns_remaining] <= 0
+        false
       end
 
       c[:concentration].each { |e| e[:channeled_this_turn] = false }
@@ -2558,7 +2577,7 @@ module Encounter
       end
     end
 
-    # A Long Cast's casting time is rolled as the cast is committed
+    # A Long Cast's casting time is rolled as the cast is begun
     # (encounter_design.md → Long Cast). Minutes run on the clock; turns are
     # the caster's own.
     def register_long_cast(caster_id, common, time)
@@ -2577,6 +2596,12 @@ module Encounter
     # Is a cast on the clock past its end? (One counted in turns never is.)
     def cast_time_up?(entry, round)
       !!(entry[:ends_on_round] && round && round >= entry[:ends_on_round])
+    end
+
+    # Is a Long Cast's time up? On the clock, once its Round has come;
+    # counted in turns, once the turns before its last are behind it.
+    def cast_ready?(entry, round)
+      entry[:ends_on_round] ? cast_time_up?(entry, round) : entry[:turns_remaining].to_i <= 0
     end
 
     def target_conditions(target_id)

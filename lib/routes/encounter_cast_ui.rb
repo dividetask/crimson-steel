@@ -9,21 +9,41 @@ helpers do
     mana_spent = (Conditions.store.instance_for(caster[:creature_id]).state.mana_spent rescue 0)
     mana_left  = mana_max ? [mana_max - mana_spent, 0].max : nil
 
-    # Long Casts are listed with the rest (encounter_design.md → Long Cast).
-    spells = known_spell_castables(acc, pool, mana_left) +
-             granted_item_castables(caster, acc, pool, mana_left)
+    spells = spell_castables(caster, acc, pool, mana_left)
+    # A cast whose time is up is all its caster does: it is finished, or stopped.
+    finishing = spells.select { |sp| sp[:finishing] }
+    spells = finishing unless finishing.empty?
 
     build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool,
-                    title: "#{tracker_name(caster)} casts", stub_id: "cast-#{caster[:id]}")
+                    title: "#{tracker_name(caster)} #{finishing.empty? ? 'casts' : 'finishes casting'}",
+                    stub_id: "cast-#{caster[:id]}")
+  end
+
+  # The Spells a Combatant casts: the ones it knows and the ones its Items
+  # grant, Long Casts among them (encounter_design.md → Long Cast). One whose
+  # time is up is there as the cast to finish — whether or not its caster
+  # still has the Spell.
+  def spell_castables(caster, acc, pool, mana_left)
+    ready  = encounter_state.casting(caster[:id]).select { |e| e[:ready] }
+    names  = ready.map { |e| e[:spell_name].to_s }
+    spells = known_spell_castables(acc, pool, mana_left, ready: names) +
+             granted_item_castables(caster, acc, pool, mana_left, ready: names)
+    lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
+    spells + lost.map do |e|
+      castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
+                          skill: e[:cast_skill], mana_cost: 0, finishing: true)
+    end
   end
 
   # The Long Casts a Combatant is in the middle of, worded for the panels
   # (encounter_design.md → While casting):
   #   "Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
   #   "Casting Detect Magic: turn 1 of 2"
+  #   "Detect Magic: ready to finish"
   def casting_lines(combatant_id)
     encounter_state.casting(combatant_id).map do |e|
       time = e[:time]
+      next { spell: e[:spell_name].to_s, ready: true, text: "#{e[:spell_name]}: ready to finish" } if e[:ready]
       detail =
         if e[:ends_on_round]
           rod = e[:ends_on_round] % Timekeeping.rounds_per_day
@@ -54,18 +74,20 @@ helpers do
   end
 
   # The Combatant's known Spells as castable descriptors (the Cast list).
-  def known_spell_castables(acc, pool, mana_left)
+  # +ready+: the names of the Spells whose Long Cast the caster is to finish.
+  def known_spell_castables(acc, pool, mana_left, ready: [])
     (CreatureSheet.spells(acc) rescue []).flat_map do |g|
       cost = mana_cost_for_tier(g[:tier])
       Array(g[:names]).map do |name|
         v     = spell_variant_definition(name, g[:tier])
         skill = cast_skill_for(acc, v, name)
-        castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost)
+        castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost,
+                            finishing: ready.include?(name.to_s))
       end
     end
   end
 
-  def granted_item_castables(caster, acc, pool, mana_left)
+  def granted_item_castables(caster, acc, pool, mana_left, ready: [])
     known = (CreatureSheet.spells(acc) rescue []).flat_map { |g| Array(g[:names]).map(&:to_s) }
     granted_spell_items(caster[:creature_id]).filter_map do |it|
       vname = spell_variant_name(it[:spell], it[:tier])
@@ -73,7 +95,8 @@ helpers do
       v    = spell_variant_definition(vname)
       cost = mana_cost_for_tier(it[:tier])
       castable_descriptor(acc, vname, it[:tier], pool, mana_left,
-                          skill_options: item_skill_options(v, acc), mana_cost: cost)
+                          skill_options: item_skill_options(v, acc), mana_cost: cost,
+                          finishing: ready.include?(vname.to_s))
     end
   end
 
@@ -127,9 +150,11 @@ helpers do
     (listed + ['evocation']).uniq
   end
 
+  # +finishing+: a Long Cast whose time is up, resolved now with its Mana
+  # already paid (encounter_design.md → Long Cast).
   def castable_descriptor(acc, name, tier, pool, mana_left, skill: nil, mana_cost:,
                           key: nil, display: nil, item: nil, self_only: false,
-                          skill_options: nil, quantity: nil)
+                          skill_options: nil, quantity: nil, finishing: false)
     # The cast Tier's own Variant: its target, Save, attack roll and Area are
     # the ones the builder asks about (Fireball is not Fire Dart).
     v   = spell_variant_definition(name, tier)
@@ -175,7 +200,7 @@ helpers do
     anchor = area && area['anchor'].to_s
     # A Potion or a Scroll is used in the time its Item takes.
     long_time = item ? nil : Encounter::Cast.long_cast_time(act)
-    { name: name, key: (key || name), display: (display || name),
+    d = { name: name, key: (key || name), display: (display || name),
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
@@ -198,6 +223,13 @@ helpers do
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
       object_target: v['target'].to_s == 'object', quantity: quantity }
+    return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
+    return d unless long_time && encounter_state.long_cast_held?(long_time)
+    # A Long Cast that holds its caster is only begun here: nothing is asked
+    # but the Spell. Its check and its targets come when the time is up.
+    d.merge(begins: true, requires_roll: false, reservoir: false, attack_roll: false, save: nil,
+            area: nil, burst: false, multi_max: nil, action_min: 0, self_only: true,
+            object_target: false, skill_options: [skopts.first].compact)
   end
 
   # `target: all` — every creature in range: the DM toggles the ones that are.

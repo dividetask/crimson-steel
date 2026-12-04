@@ -51,8 +51,18 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     JSON.parse(last_response.body)['options']
   end
 
-  def ask(key)
-    post '/api/turn/requests', JSON.generate(key: key), player_env.merge('CONTENT_TYPE' => 'application/json')
+  def ask(key, **more)
+    post '/api/turn/requests', JSON.generate({ key: key }.merge(more)),
+         player_env.merge('CONTENT_TYPE' => 'application/json')
+    JSON.parse(last_response.body)
+  end
+
+  # The Game Master commits the cast a flow asked for.
+  def dm_commits(flow, spell, dice:)
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: true, flow_id: flow.id, spell_name: spell, spell: { name: spell },
+      caster: { id: @mine[:id], dice: dice, speed: 0, successes: 0 }, targets: []
+    ), { 'REMOTE_ADDR' => '127.0.0.1', 'CONTENT_TYPE' => 'application/json' }
     JSON.parse(last_response.body)
   end
 
@@ -89,9 +99,51 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     expect(options.reject { |o| o['disabled'] }).to eq([])
   end
 
-  it 'frees the phone when the time is up' do
-    @round = 270
-    expect(options.map { |o| o['key'] }).not_to include('stop_cast:Faint Hearsay')
-    expect(options.find { |o| o['key'].start_with?('attack:') }['disabled']).to be false
+  describe 'when the time is up' do
+    before { @round = 270 }
+
+    it 'offers to finish the cast, or to stop it' do
+      opts = options
+      expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] })
+        .to contain_exactly('cast:Faint Hearsay', 'stop_cast:Faint Hearsay', 'end_turn')
+      finish = opts.find { |o| o['key'] == 'cast:Faint Hearsay' }
+      expect(finish).to include('label' => 'Finish: Faint Hearsay', 'kind' => 'cast', 'mana_cost' => 0)
+      expect(finish['detail']).not_to include('takes')
+      expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting Faint Hearsay')
+    end
+
+    it 'finishes it as a cast the Game Master confirms' do
+      out = ask('cast:Faint Hearsay', target_id: @mine[:id])
+      expect(out['ok']).to be(true), out.inspect
+      flow = ActionFlows.instance.find(out['flow']['flow_id'])
+      expect(dm_commits(flow, 'Faint Hearsay', dice: 4)).to include('finished' => true, 'mana_spent' => 0)
+      expect(es.casting?(@mine[:id])).to be false
+      expect(flow.outcome).to match(/ cast Faint Hearsay/)
+    end
+  end
+
+  describe 'beginning one' do
+    before do
+      es.cancel_long_cast(@mine[:id], 'Faint Hearsay', reason: 'caller')
+      allow(CreatureSheet).to receive(:spells).and_wrap_original do |original, *args|
+        original.call(*args) + [{ tier: 0, names: ['Faint Hearsay'] }]
+      end
+    end
+
+    it 'asks for the Spell alone, as a Main Action' do
+      opt = options.find { |o| o['key'] == 'cast:Faint Hearsay' }
+      expect(opt).to include('label' => 'Cast: Faint Hearsay', 'category' => 'main', 'dice' => [],
+                             'pool_cost' => 0, 'target' => 'self')
+      expect(opt['detail']).to include('takes 3d10 minutes: no actions or reactions while casting, then you finish it')
+    end
+
+    it 'tells every phone the casting time, as it was rolled' do
+      out = ask('cast:Faint Hearsay')
+      expect(out['ok']).to be(true), out.inspect
+      flow = ActionFlows.instance.find(out['flow']['flow_id'])
+      expect(dm_commits(flow, 'Faint Hearsay', dice: 0)).to include('begun' => true)
+      expect(flow.outcome).to match(/ begins casting Faint Hearsay: \d+ minutes \(3d10: /)
+      expect(es.casting(@mine[:id]).first).to include(spell_name: 'Faint Hearsay', ready: false)
+    end
   end
 end

@@ -55,14 +55,23 @@ RSpec.describe 'A Long Cast', type: :request do
 
   let(:es) { Encounter.state }
 
-  def cast(spell, commit: true)
+  def cast(spell, commit: true, targets: [])
     post '/encounter/resolve_cast', JSON.generate(
       commit: commit, spell_name: spell, spell: { name: spell },
-      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 }, targets: []
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 }, targets: targets
     ), 'CONTENT_TYPE' => 'application/json'
     expect(last_response.status).to eq(200), last_response.body
     JSON.parse(last_response.body)
   end
+
+  def mana_spent = Conditions.store.instance_for('c1').state.mana_spent
+
+  def builder
+    get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
+    JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
+  end
+
+  def step(blob, key) = blob['steps'].find { |st| st['key'] == key }
 
   def lines = Sinatra::Application.new!.casting_lines(@caster[:id]).map { |l| l[:text] }
 
@@ -102,9 +111,7 @@ RSpec.describe 'A Long Cast', type: :request do
     end
 
     it 'is named on the Spell in the Cast builder' do
-      get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
-      blob = JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
-      labels = blob['steps'].find { |s| s['key'] == 'spell' }['options'].map { |o| o['label'] }
+      labels = step(builder, 'spell')['options'].map { |o| o['label'] }
       expect(labels).to include('Faint Hearsay (3d10 minutes)', 'Detect Overt Magic (2 turns)', 'Fire Dart')
     end
 
@@ -116,12 +123,12 @@ RSpec.describe 'A Long Cast', type: :request do
       expect(@dice).to eq([4, 6, 7])
     end
 
-    it 'is rolled as the cast is committed, and runs on the clock' do
+    it 'is rolled as the cast is begun, and runs on the clock' do
       out = cast('Faint Hearsay')
       expect(out['sustain']['time']).to eq('unit' => 'minutes', 'amount' => 17, 'dice' => '3d10', 'rolled' => [4, 6, 7])
       entry = es.casting(@caster[:id]).first
       # 17 minutes are 170 Rounds.
-      expect(entry).to include(spell_name: 'Faint Hearsay', ends_on_round: 270, left: 170, left_unit: 'rounds')
+      expect(entry).to include(spell_name: 'Faint Hearsay', ends_on_round: 270, left: 170, left_unit: 'rounds', ready: false)
       expect(lines).to eq(['Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27'])
     end
 
@@ -131,6 +138,25 @@ RSpec.describe 'A Long Cast', type: :request do
                                    creature_lookup: ->(id) { creature(id) },
                                    current_timestamp_fn: -> { { day_index: 0, round_of_day: @round } }, rounds_per_day: 14_400)
       expect(again.casting(@caster[:id]).first[:time]).to eq(unit: 'minutes', amount: 17, dice: '3d10', rolled: [4, 6, 7])
+    end
+  end
+
+  describe 'beginning the cast' do
+    it 'asks for nothing but the Spell: no dice, no target' do
+      blob = builder
+      hearsay = step(blob, 'spell')['options'].find { |o| o['value'] == 'Faint Hearsay' }
+      expect(hearsay['cast']).to include('roll' => false)
+      dice = step(blob, 'dice')['options_map']['Faint Hearsay']
+      expect(dice.map { |o| [o['key'], o['auto']] }).to eq([[0, true]])
+      expect(step(blob, 'target')['options_map']['Faint Hearsay'].map { |o| o['auto'] }).to eq([true])
+    end
+
+    it 'pays the Mana, and spends no dice and touches no target' do
+      out = cast('Faint Hearsay', targets: [{ id: @other[:id] }])
+      expect(out).to include('begun' => true, 'targets' => [])
+      expect(out['pool_spends']).to eq([{ 'id' => @caster[:id], 'amount' => 0 }])
+      expect(out['mana_spent']).to be > 0
+      expect(mana_spent).to eq(out['mana_spent'])
     end
   end
 
@@ -157,34 +183,33 @@ RSpec.describe 'A Long Cast', type: :request do
       expect(page).to include('Casting Faint Hearsay<form method="post" action="/encounter/conditions/remove"')
     end
 
-    it 'is over when its Round has come' do
+    it 'is ready when its Round has come, and holds its caster until it is finished' do
       cast('Faint Hearsay')
       @round = 269
-      expect(es.casting?(@caster[:id])).to be true
+      expect(es.casting(@caster[:id]).first[:ready]).to be false
       @round = 270
-      expect(es.casting?(@caster[:id])).to be false
-      expect(es.creature_can_react?(@caster[:id])).to be true
+      expect(es.casting(@caster[:id]).first).to include(ready: true, left: 0)
+      expect(es.creature_can_react?(@caster[:id])).to be false
       es.begin_turn_for(@caster[:id])
-      expect(es.combatant(@caster[:id])[:casting]).to eq([])
+      es.apply_per_turn_cleanup(@caster[:id])
+      expect(lines).to eq(['Faint Hearsay: ready to finish'])
     end
 
     it 'is stopped by the Game Master: the Spell\'s Mana is not given back' do
       cast('Faint Hearsay')
-      spent = Conditions.store.instance_for('c1').state.mana_spent
+      spent = mana_spent
       expect(spent).to be > 0
       post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
       expect(es.casting?(@caster[:id])).to be false
-      expect(Conditions.store.instance_for('c1').state.mana_spent).to eq(spent)
+      expect(mana_spent).to eq(spent)
     end
 
-    it 'is stopped when it is the second cast of its Spell, the first long over' do
+    it 'gives way to a second cast of its Spell, begun before its time is up' do
       cast('Faint Hearsay')
-      @round = 300
+      @round = 150
       @dice.push(1, 2, 3)
       cast('Faint Hearsay')
-      expect(es.combatant(@caster[:id])[:casting].map { |e| e[:ends_on_round] }).to eq([360])
-      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
-      expect(es.casting?(@caster[:id])).to be false
+      expect(es.combatant(@caster[:id])[:casting].map { |e| e[:ends_on_round] }).to eq([210])
     end
 
     it 'goes on into a fight, and through its end' do
@@ -196,38 +221,94 @@ RSpec.describe 'A Long Cast', type: :request do
     end
   end
 
+  describe 'finishing the cast' do
+    before do
+      cast('Faint Hearsay')
+      @begun = mana_spent
+      @round = 270
+    end
+
+    it 'is all the Cast builder offers, with the dice and the target the Spell asks for' do
+      blob = builder
+      expect(blob['title']).to include('finishes casting')
+      spells = step(blob, 'spell')['options'].reject { |o| o['kind'] == 'info' }
+      expect(spells.map { |o| o['label'] }).to eq(['Faint Hearsay'])
+      expect(step(blob, 'dice')['options_map']['Faint Hearsay'].map { |o| o['key'] }).to eq([4])
+    end
+
+    it 'resolves the Spell as any cast is, its Mana already paid' do
+      out = cast('Faint Hearsay')
+      expect(out).to include('finished' => true, 'mana_spent' => 0, 'sustain' => nil)
+      expect(out['pool_spends']).to eq([{ 'id' => @caster[:id], 'amount' => 4 }])
+      expect(mana_spent).to eq(@begun)
+      expect(es.casting?(@caster[:id])).to be false
+      expect(es.creature_can_react?(@caster[:id])).to be true
+    end
+
+    it 'is not done by a preview' do
+      expect(cast('Faint Hearsay', commit: false)).to include('finished' => true, 'committed' => false)
+      expect(es.long_cast_ready?(@caster[:id], 'Faint Hearsay')).to be true
+    end
+
+    it 'is the one action the turn panel offers, beside stopping' do
+      in_combat
+      panel = page[%r{<section class="turn-action".*?</section>}m]
+      expect(panel).to include('Faint Hearsay: ready to finish', 'Stop casting',
+                               'data-ta-action="cast">Finish Faint Hearsay<', 'data-ta-action="end_turn"')
+      expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="move"')
+    end
+
+    it 'shows on the tracker as ready' do
+      in_combat
+      expect(page).to include('Faint Hearsay: ready<form method="post" action="/encounter/conditions/remove"')
+    end
+  end
+
   describe 'a cast counted in turns' do
-    it 'holds its caster for the turn it is cast in and the turns after it' do
+    it 'is begun on one turn and finished on its last' do
       in_combat
       out = cast('Detect Overt Magic')
+      expect(out).to include('begun' => true)
       expect(out['sustain']['time']).to eq('unit' => 'turns', 'amount' => 2, 'dice' => nil)
       expect(lines).to eq(['Casting Detect Overt Magic: turn 1 of 2'])
       es.advance_turn                       # the caster's first turn ends
-      expect(es.casting?(@caster[:id])).to be true
       es.advance_turn until es.acting_combatant_id == @caster[:id]
-      expect(lines).to eq(['Casting Detect Overt Magic: turn 2 of 2'])
-      es.advance_turn                       # its second turn ends: the cast is done
+      expect(lines).to eq(['Detect Overt Magic: ready to finish'])
+      expect(cast('Detect Overt Magic')).to include('finished' => true)
       expect(es.casting?(@caster[:id])).to be false
     end
 
-    it 'holds nobody out of Combat' do
+    it 'waits for its caster, turn after turn, once it is ready' do
+      in_combat
+      cast('Detect Overt Magic')
+      3.times do
+        es.advance_turn
+        es.advance_turn until es.acting_combatant_id == @caster[:id]
+      end
+      expect(es.long_cast_ready?(@caster[:id], 'Detect Overt Magic')).to be true
+    end
+
+    it 'is cast at once out of Combat, where no turns are counted' do
       out = cast('Detect Overt Magic')
-      expect(out['sustain']['time']).to include('unit' => 'turns', 'amount' => 2)
+      expect(out['begun']).to be_nil
+      expect(out['sustain']).to be_nil
+      expect(out['pool_spends']).to eq([{ 'id' => @caster[:id], 'amount' => 4 }])
       expect(es.casting?(@caster[:id])).to be false
     end
 
-    it 'ends with the fight' do
+    it 'is ready to finish when the fight ends' do
       in_combat
       cast('Detect Overt Magic')
       es.end_combat
-      expect(es.casting?(@caster[:id])).to be false
+      expect(lines).to eq(['Detect Overt Magic: ready to finish'])
     end
 
-    it 'is not carried into the next fight' do
+    it 'goes on into the next fight' do
       in_combat
       cast('Detect Overt Magic')
+      es.end_combat
       es.start_combat
-      expect(es.casting?(@caster[:id])).to be false
+      expect(es.long_cast_ready?(@caster[:id], 'Detect Overt Magic')).to be true
     end
   end
 

@@ -59,11 +59,15 @@
   # turn, so it is offered no Main Actions. Cast is offered only when the
   # Combatant knows a spell (has_spells). Out of Combat, Attack and Move are
   # dropped (Combat-only) — only Cast / Active Spells / Item remain.
-  # A Long Cast holds its caster: nothing is left but to stop it, or to end
-  # the turn (encounter_design.md → While casting).
+  # A Long Cast holds its caster: nothing is left but to stop it, to end the
+  # turn or, once its time is up, to finish it (encounter_design.md → While
+  # casting).
   casting_now = incapacitated ? [] : casting_lines(acting[:combatant_id])
-  main_generic = if incapacitated || casting_now.any?
+  casts_ready = casting_now.select { |cl| cl[:ready] }
+  main_generic = if incapacitated
                    []
+                 elsif casting_now.any?
+                   casts_ready.empty? ? [] : [{ key: 'cast', label: (casts_ready.size == 1 ? "Finish #{casts_ready.first[:spell]}" : 'Finish casting') }]
                  elsif break_free_only
                    [break_free_btn]
                  else
@@ -182,7 +186,7 @@
         <div class="cb-tier-head ta-action-cat"><%= heading %></div>
         <div class="cb-line">
           <% generics.each do |a| %>
-            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"><%= a[:label] %></button>
+            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"><%= Rack::Utils.escape_html(a[:label]) %></button>
           <% end %>
           <% (cat == 'free' ? draws : []).each do |d| %>
             <form method="post" action="/encounter/draw" class="ta-draw-form">

@@ -348,7 +348,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **End-of-turn cast check cancels when not committed.** A Casting Entry with `committed_this_turn = false` (the Combatant did not call *Commit to Long Cast* on this turn): Per-Turn Cleanup removes the entry and dispatches *Cancel Long Cast* with `reason: incomplete_commit` to the entry's source.
 
-**End-of-turn cast check completes at zero.** A Casting Entry with `turns_remaining = 0`, `committed_this_turn = true` after Per-Turn Cleanup: the entry is removed and the source receives a completion notification (not a cancellation). The completion is the source domain's signal to resolve the spell's effect.
+**End-of-turn cast check makes the cast ready at zero.** A Casting Entry begun with `turns_required = 2` (`turns_remaining = 1`), `committed_this_turn = true`, after Per-Turn Cleanup: `turns_remaining = 0`, the entry is still there, *Long Cast Ready?* is true and the source receives `cast_ready` (not a cancellation). Another Per-Turn Cleanup leaves it as it is, with no notification. *Finish Long Cast* returns the entry and removes it.
 
 **Apply Damage triggers Concentration Save against Casting entries too.** Defender with one Concentration Entry and one Casting Entry takes 5 damage. Combat issues two save Rolls — each keyed by its entry's `cast_skill`. A failure for the Casting Entry calls *Cancel Long Cast* with `reason: damage`; a failure for the Concentration Entry calls *End Concentration*.
 
@@ -358,21 +358,25 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A preview rolls nothing.** Previewing *Faint Hearsay* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
 
-**The casting time is rolled as the cast is committed, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds). It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
+**The casting time is rolled as the cast is begun, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `begun`, `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds), not ready. It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
+
+**Beginning asks for the Spell alone and pays its Mana.** In the Cast builder *Faint Hearsay* rolls no check, its Dice step has one automatic option of 0 dice and its Target step one automatic option. Committing it with 4 dice and a target in the payload returns no targets and a Combat Pool spend of 0 for the caster; the caster's Mana spent is the Spell's Mana Cost.
 
 **While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Faint Hearsay` badge with a `×`.
 
-**A cast on the clock is over when its Round has come.** At Round 269 the caster is casting. At Round 270 it is not, and it may react again; its next *Begin Turn* drops the entry.
+**A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions, and *Begin Turn* and Per-Turn Cleanup leave the entry. It reads `Faint Hearsay: ready to finish`; the Combat Tracker badge reads `Faint Hearsay: ready`.
+
+**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Faint Hearsay` alone, with its dice. The caster's turn panel offers `Finish Faint Hearsay`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
 
 **Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Faint Hearsay"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
 
-**A recast takes the place of the cast before it.** With the first cast long over (Round 300) and the dice coming up 1, 2, 3, a second *Faint Hearsay* leaves one Casting Entry, `ends_on_round = 360`. Stopping it leaves the caster casting nothing.
+**A recast takes the place of the cast before it.** With the first cast not yet ready (Round 150) and the dice coming up 1, 2, 3, beginning *Faint Hearsay* again leaves one Casting Entry, `ends_on_round = 210`.
 
 **A cast on the clock goes on through Start Combat and End Combat.** The caster is still casting after each.
 
-**A cast counted in turns holds the turn it is cast in and the turns after it.** In Combat, on the caster's turn, committing *Detect Overt Magic* (`2 turns`): `sustain.time = { unit: turns, amount: 2 }`, and it reads `Casting Detect Overt Magic: turn 1 of 2`. After *Advance Turn* the caster is still casting. On its next turn it reads `turn 2 of 2`; when that turn ends, the cast is over.
+**A cast counted in turns is begun on one turn and finished on its last.** In Combat, on the caster's turn, committing *Detect Overt Magic* (`2 turns`) returns `begun` and `sustain.time = { unit: turns, amount: 2 }`, and it reads `Casting Detect Overt Magic: turn 1 of 2`. On the caster's next turn it reads `Detect Overt Magic: ready to finish`, and committing it again returns `finished` and removes the entry. Left unfinished, it is still ready three of the caster's turns later.
 
-**A cast counted in turns holds nobody out of Combat.** Committing *Detect Overt Magic* out of Combat returns the same `sustain.time` and adds no Casting Entry. Begun in Combat, it ends at *End Combat* and is not carried into the next *Start Combat*.
+**A cast counted in turns is cast at once out of Combat.** Committing *Detect Overt Magic* out of Combat returns neither `begun` nor `sustain`, spends its 4 dice and adds no Casting Entry. Begun in Combat, it reads `Detect Overt Magic: ready to finish` after *End Combat*, and is still ready after the next *Start Combat*.
 
 **A Spell cast within its turn holds nobody.** Committing *Fire Dart* returns no `sustain` and adds no Casting Entry.
 

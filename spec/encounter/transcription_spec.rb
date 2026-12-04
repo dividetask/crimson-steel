@@ -307,7 +307,7 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     expect(e[:committed_this_turn]).to be true
   end
 
-  it 'End-of-turn cast check: decrement, cancel-if-uncommitted, complete-at-zero' do
+  it 'End-of-turn cast check: decrement, cancel-if-uncommitted, ready-at-zero' do
     s = build(specs: { '7' => { id: 7 } })
     c = s.add_combatant('7')
     # committed, turns_remaining 2 -> 1
@@ -321,10 +321,14 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     notes = s.apply_per_turn_cleanup(c[:id])
     expect(notes).to include(hash_including(kind: :cast_cancelled, spell_name: 'B', reason: 'incomplete_commit'))
 
-    # completes at zero
-    s.begin_long_cast(c[:id], spell_name: 'C', source: 'c', spell_tier: 1, cast_skill: 'arcana', turns_required: 1)
+    # ready at zero: it stays, for its caster to finish
+    s.begin_long_cast(c[:id], spell_name: 'C', source: 'c', spell_tier: 1, cast_skill: 'arcana', turns_required: 2)
     notes2 = s.apply_per_turn_cleanup(c[:id])
-    expect(notes2).to include(hash_including(kind: :cast_completed, spell_name: 'C'))
+    expect(notes2).to include(hash_including(kind: :cast_ready, spell_name: 'C'))
+    expect(s.long_cast_ready?(c[:id], 'C')).to be true
+    expect(s.apply_per_turn_cleanup(c[:id])).not_to include(hash_including(spell_name: 'C'))
+    expect(s.finish_long_cast(c[:id], 'C')).to include(spell_name: 'C')
+    expect(s.casting(c[:id]).map { |e| e[:spell_name] }).not_to include('C')
   end
 
   it 'Remove Combatant cancels their Long Casts' do

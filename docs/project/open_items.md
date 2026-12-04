@@ -41,10 +41,11 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
   - **Glamour and Grasp are Reactions** in the catalog; nothing offers a Spell in answer to its trigger, so they are cast from the Cast builder. Grasp's retry and its bonus to climb checks are the DM's.
 
 - **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is still the DM's.
-- **Long casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*): a casting time longer than the turn is rolled as the cast is committed, and the caster takes no actions and no Reactions until it is over. Still the DM's:
-  - The spell's check, costs and effects come at the **start** of the cast, not when the time is up.
+- **Long casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*): a casting time longer than the turn is rolled as the cast is begun, the caster takes no actions and no Reactions while casting, and the Spell's check, targets and effects come when the caster finishes it, once the time is up. Still the DM's:
+  - The Mana is paid as the cast begins and is not given back when it is stopped.
+  - A cast that is ready waits: nothing finishes it but its caster (the DM's **Finish**, or the player's from the phone in Combat). Out of Combat only the DM finishes it.
   - Damage does not interrupt a cast, or Concentration, by itself: nothing rolls the Concentration Damage Save yet. The DM stops the cast.
-  - Out of Combat the clock is the DM's to advance; a cast does not move it. A cast counted in turns (`2 turns`) holds nobody out of Combat.
+  - Out of Combat the clock is the DM's to advance; a cast does not move it. A cast counted in turns (`2 turns`) holds nobody out of Combat: it is cast at once.
   - A Potion or Scroll of a spell that takes a minute or longer is not offered.
   - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
 
