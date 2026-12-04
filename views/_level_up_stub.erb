@@ -1,0 +1,68 @@
+<%#
+  Level Up Stub — docs/common/ui/creatures_level_up_stub.md
+  One more level in a Class of the Creature on the sheet above, with the
+  picks that level asks for.
+
+  Locals:
+    creature_id — the Creature gaining the level.
+    name        — its name, for the confirm.
+    blocks      — Accessor#level_up_options, one per leveling Class.
+    bonus       — what one chosen attribute bonus adds.
+    error       — why the last level-up was refused, or nil.
+%>
+<%
+  label = ->(key) { CreatureSheet.titleize_ability(key) }
+  # A purchase's <option>s grouped by Tier: a version outright, or in place of
+  # a lower version (value "<version>|<replaced>").
+  buys = lambda do |entries|
+    entries.group_by { |e| e[:tier] }.map do |tier, list|
+      rows = list.map do |e|
+        value = [e[:name], e[:replaces]].compact.join('|')
+        text  = e[:replaces] ? "#{e[:name]}, in place of #{e[:replaces]}" : e[:name]
+        %(<option value="#{h value}" data-name="#{h e[:name]}" data-cost="#{e[:cost]}") +
+          %(#{%( data-replaces="#{h e[:replaces]}") if e[:replaces]}>#{h text} (#{e[:cost]})</option>)
+      end
+      %(<optgroup label="Tier #{tier}">#{rows.join}</optgroup>)
+    end.join
+  end
+%>
+<details class="inv level-up" id="level-up"<%= ' open' if error %>>
+  <summary><h2 class="inv-title">Level up</h2></summary>
+  <% if error %><div class="store-flash store-flash-error"><%= h error %></div><% end %>
+  <% blocks.each do |b| %>
+    <% brings = [("Tier #{b[:tier]} → #{b[:new_tier]}" if b[:new_tier] != b[:tier]),
+                 ("Tier #{b[:new_tier]} set by hand, #{b[:tier_by_level]} by level" if b[:tier_by_level].to_i > b[:new_tier]),
+                 ("Gains #{b[:gains].map { |g| label.call(g) }.join(', ')}" unless b[:gains].empty?)].compact %>
+    <form method="post" action="/character-sheets/level-up" class="level-up-form">
+      <input type="hidden" name="creature_id" value="<%= creature_id %>">
+      <input type="hidden" name="class_key" value="<%= h b[:class_key] %>">
+      <h3 class="inv-section-title"><%= h label.call(b[:class_key]) %> <%= b[:level] %> → <%= b[:level] + 1 %></h3>
+      <% unless brings.empty? %><p class="level-up-brings"><%= h brings.join(' · ') %></p><% end %>
+      <% if b[:tier_picks].positive? %>
+        <div class="level-up-row">
+          <% b[:tier_picks].times do %>
+            <select name="tier_picks[]" required aria-label="Attribute to raise">
+              <option value="">Attribute +<%= bonus %></option>
+              <% Creatures::Config.attribute_keys.each do |a| %>
+                <option value="<%= a %>"><%= h(ClassList::ATTR_NAMES[a.to_s] || a.to_s.capitalize) %></option>
+              <% end %>
+            </select>
+          <% end %>
+        </div>
+      <% end %>
+      <% if b[:purchases] %>
+        <div class="level-up-row level-up-buys" data-free="<%= b[:purchases][:free] %>">
+          <span class="level-up-points"><span class="level-up-left"><%= b[:purchases][:free] %></span> Spell Points left</span>
+          <% unless b[:purchases][:learn].empty? %>
+            <select name="buy[]" aria-label="Spell to buy">
+              <option value="">Buy nothing</option>
+              <%= buys.call(b[:purchases][:learn]) %>
+            </select>
+          <% end %>
+        </div>
+      <% end %>
+      <button type="submit" class="ce-btn"
+              data-confirm="Raise <%= h name %> to <%= h label.call(b[:class_key]) %> <%= b[:level] + 1 %>? A level cannot be taken back here.">Level up</button>
+    </form>
+  <% end %>
+</details>

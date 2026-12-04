@@ -352,6 +352,28 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **An applied change is saved; a refused one changes nothing.** *Study Spells* on the example Wizard (`forget: Fire Bolt, learn: Hideous Laughter`) rewrites `choices.spellcasting`, keeps the Class Entry's other choices, and writes the Creature's data file, so a reload still shows it. Forgetting `Fire Dart` instead returns the reason and writes nothing.
 
+### Level Up
+
+The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion]`: `2 + 2 + 1 + 1 + 1 + 1 = 8` of its 8 Spell Points. Bard 4 is Total Class Level 4, so Tier 2, with 12 Spell Points.
+
+**Level-up options name what the level brings.** For the Bard: `bard`, level 3, Tier 1 → 2, gaining `versatile_performance`. A Class Entry flagged `borrowed` beside it is not listed.
+
+**The chosen bonuses owed are those the list does not hold.** The Bard with an empty `tier_attribute_advancement` is owed 2 on reaching Tier 2; holding `[str, con]` it is owed 0. With a Tier Override of 2 and an empty list it is owed 2 at its next level, Tier-Up or not; holding `[cha]`, 1.
+
+**The level needs exactly the bonuses owed.** The Bard given no attribute, or one, is refused: `Choose 2 attributes to raise.` Given `[cha, cha]` it becomes Bard 4, Tier 2, with the list `[cha, cha]`; its Effective Charisma rises by `(2 − 1) + 2 × 2 = 5`. `[cha, luck]` is refused: `Unknown attribute luck.` Brenna (Barbarian 4, Tier 2, holding `[str, con]`) given `[str]` is refused: `No attribute bonus is owed.` Given none she becomes Barbarian 5 with her list unchanged.
+
+**A Tier Override reaches no new Tier.** The Bard with `tier: 1` is offered Tier 1 → 1 with nothing owed, its options naming Tier 2 as the Tier its level would give, and becomes Bard 4 at Tier 1.
+
+**A Spontaneous Caster buys with the new level's points.** The Bard's options carry 4 points and no version above Tier 1, with `Lesser Illusion` twice: outright for 2, and in place of `Faint Illusion` for 1. Levelling with `Lesser Illusion` in place of `Faint Illusion`, then `Bright Light`, then `Vicious Mockery` leaves `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Lesser Illusion, Bright Light, Vicious Mockery]`: 12 of 12 points. A purchase left blank is skipped.
+
+**A refused purchase refuses the level.** Levelling the Bard with `[cha, dex]` and `Bright Light`, `Hideous Laughter`, then `Grease` is refused: `Grease costs 2 more than there is left.` With `Light`: `Light is already known.` The Bard is still level 3, with its six versions and no chosen bonus.
+
+**Other Classes buy nothing at a level-up.** A Wizard, a Cleric and a Barbarian have no purchases among their options. A Wizard 1 levelled with `Light` as a purchase is refused: `Wizard buys no spell versions when it levels up.`
+
+**Only a Class the Creature levels in.** The Bard (named Pim) levelled in `rogue` is refused: `Pim has no levels in Rogue.` So is a level in a `fighter` entry flagged `borrowed`.
+
+**An applied level is saved; a refused one writes nothing.** *Level Up* on the example Bard 3 with `[cha, dex]` and `Lesser Illusion` in place of `Faint Illusion` writes the Creature's data file: after a reload it is Bard 4, Tier 2, holds `[cha, dex]`, `Lesser Illusion` and not `Faint Illusion`, and has `versatile_performance`. Without the attributes it returns the reason and writes nothing. An unknown Creature ID is an error.
+
 ### Set Class Choices
 
 **Setting `choices.spellcasting` adds the listed spells to Granted Abilities.** *Set Class Choices* on Vex: `(class="arcane_trickster", {spellcasting: ["elemental_dart"]})`. *Get Granted Abilities* now includes `elemental_dart` with `source = "class:arcane_trickster"`.

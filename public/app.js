@@ -22,6 +22,7 @@ import { UrgentActions } from './js/ui/urgentActions.js';
 import { DiceRenderer } from './js/ui/diceRenderer.js';
 import { CompactRoll } from './js/ui/compactRoll.js';
 import { SpellStudy } from './js/ui/spellStudy.js';
+import { LevelUp } from './js/ui/levelUp.js';
 
 // Loot Pile: confirm the DM's Delete Pile before it submits.
 document.addEventListener('submit', function (e) {
@@ -142,8 +143,11 @@ document.addEventListener('change', function (e) {
   if (e.target.closest('.urgent-actions')) UrgentActions.refreshFrom(e.target);
   const study = e.target.closest('.spell-study-form');
   if (study) SpellStudy.sync(study);
+  const levelUp = e.target.closest('.level-up-form');
+  if (levelUp) LevelUp.sync(levelUp);
 });
 document.querySelectorAll('.spell-study-form').forEach(function (form) { SpellStudy.sync(form); });
+document.querySelectorAll('.level-up-form').forEach(function (form) { LevelUp.sync(form); });
 
 // Hovering an Attribute cell dismisses any click-stuck popup on the
 // other Attribute cells, so only one Attribute popup is ever visible at

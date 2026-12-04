@@ -25,6 +25,10 @@
       <%= erb :_creature_minimal, locals: { demo: @demo } %>
     <% end %>
 
+    <% if !@random_encounter_template_id && @level_up %>
+      <%= erb :_level_up_stub, locals: @level_up %>
+    <% end %>
+
     <% if !@random_encounter_template_id && @spell_study %>
       <%= erb :_spell_study_stub, locals: @spell_study %>
     <% end %>

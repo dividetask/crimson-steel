@@ -3,7 +3,8 @@
 A Prepared Caster's day of study: changes the spell versions the shown
 Creature holds, one change at a time, through *Study Spells*
 (`creatures_design.md`). Sits **below the Character Sheet** on
-`/character-sheets`, above the Equipment Inventory Stub.
+`/character-sheets`, under the Level Up Stub and above the Equipment
+Inventory Stub.
 
 See `ui_conventions.md` for shared rules.
 
@@ -15,7 +16,8 @@ nothing to forget and nothing its points cover gets no block, and with no
 block the stub is not rendered at all.
 
 A Spontaneous Caster gets no block: it buys spell versions only when it
-levels up, and the stub is a tool for any day.
+levels up, in the Level Up Stub (`creatures_level_up_stub.md`), and this stub
+is a tool for any day.
 
 ## Viewer
 

@@ -254,6 +254,12 @@ module Creatures
       end
     end
 
+    # What one more level in each leveling Class would bring
+    # (creatures_design.md → Level Up).
+    def level_up_options
+      Creatures::LevelUp.options(@record)
+    end
+
     # A picked Cleric series is known at every Tier up to the Creature's.
     def series_versions(series)
       count = Abilities.catalog.ability(series)['tier'].size

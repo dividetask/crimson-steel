@@ -48,6 +48,8 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Total Class Level**: The sum of a Creature's levels across every Class.
 
+**Level Up**: Gaining one Class Level in a Class the Creature already has, with the picks that level asks for: the chosen attribute bonuses of the Tier it reaches, and the spell versions a Spontaneous Caster buys.
+
 **Archetype**: A Class that is taken in place of its Parent Class once the Creature has reached the eligibility level. When a Creature adopts an Archetype, all of their levels in the Parent Class convert to levels in the Archetype, and they cannot subsequently hold levels in the Parent Class. Archetypes inherit absent fields from their Parent Class and additively adjust proficiency categorizations.
 
 **Parent Class**: A Class that offers one or more Archetypes. The Archetype's `parent_class:` field names this Class.

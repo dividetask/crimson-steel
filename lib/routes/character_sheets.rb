@@ -44,6 +44,16 @@ get '/character-sheets' do
   @inventory_stub =
     (@creature_id && manageable_creature?(@creature_id)) ? inventory_stub_data(@creature_id) : nil
 
+  # Level Up stub (docs/common/ui/creatures_level_up_stub.md) — the DM only,
+  # for a real Creature with a Class to gain a level in.
+  @level_up = nil
+  if dm_view? && accessor && manageable_creature?(@creature_id)
+    blocks = accessor.level_up_options
+    @level_up = { creature_id: @creature_id, name: accessor.name, blocks: blocks,
+                  bonus: Creatures::Config.per_tier_inherent_chosen_bonus_amount,
+                  error: session.delete(:level_up_error) } unless blocks.empty?
+  end
+
   # Spell Study stub (docs/common/ui/creatures_spell_study_stub.md) — the DM
   # only, for a real Creature with a Prepared Caster Class that has a change
   # it could make. A Spontaneous Caster buys only when it levels up.
@@ -101,6 +111,25 @@ post '/character-sheets/study' do
   end
   session[:spell_study_error] = reason if reason
   redirect "/character-sheets?creature_id=#{cid}#spell-study"
+end
+
+# Level Up stub: one more level in a Class, with the picks the level asks for.
+# A purchase arrives as "<version>" or "<version>|<replaced version>".
+post '/character-sheets/level-up' do
+  require_dm!
+  cid = params[:creature_id].to_s
+  halt 404 unless manageable_creature?(cid)
+  buys = Array(params[:buy]).map do |b|
+    learn, replace = b.to_s.split('|', 2)
+    { learn: learn, replace: replace }
+  end
+  reason = begin
+    Creatures.level_up(cid, params[:class_key], tier_picks: Array(params[:tier_picks]), purchases: buys)
+  rescue ArgumentError => e
+    e.message
+  end
+  session[:level_up_error] = reason if reason
+  redirect "/character-sheets?creature_id=#{cid}#level-up"
 end
 
 # JS-driven encounter roll fetch (creatures_random_encounter_roll_result_stub.md).

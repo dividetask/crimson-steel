@@ -31,7 +31,13 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
 - **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
 - **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
-- **Level-up.** The app has none: a Class level changes in the Creature's data file. A Sorcerer or Bard buys spell versions only when it levels up, so until a level-up exists their picks change in the data file too (*Study Spells* already does the purchase and the swap).
+- **Level up** ([creatures_level_up_stub.md](../common/ui/creatures_level_up_stub.md)) is the DM's alone, on the Character Sheets page: one more level in a Class the character already has, with the attributes its Tier raises and a Sorcerer's or Bard's purchases. Not built, and still changed in the Creature's data file:
+  - a level in a **new Class**, and the Skills that Class trains;
+  - taking an **Archetype** — no Class names the level it opens at;
+  - **Class picks**: the Bard's Versatile Performance subject, a Bloodrager's new spells, the feat a level grants;
+  - a **new Skill** when a higher Intelligence raises the Skill Pick Budget;
+  - a character whose **Tier is set by hand** (`tier:`) reaches no new Tier by levelling;
+  - taking a level back.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 - **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:
   - **Hearsay**'s spirits are drawn by the app, one per Success, and shown to the DM alone: telling the players, the yes-or-no answers and what a Critical adds are the DM's. A table a row sends to that is not written yet (the Agenda tables, above) reads *(no table yet)*.

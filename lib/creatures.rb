@@ -9,6 +9,7 @@ require_relative 'creatures/record'
 require_relative 'creatures/dataset'
 require_relative 'creatures/spell_points'
 require_relative 'creatures/accessor'
+require_relative 'creatures/level_up'
 require_relative 'creatures/random_encounter'
 
 # Top-level Creatures module surface. Exposes the public entry
@@ -131,6 +132,18 @@ module Creatures
                                       int: a.attribute_value(:int), forget: forget, learn: learn, replace: replace)
     return reason if reason
     entry[:choices] = entry[:choices].merge('spellcasting' => picks)
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
+  # One Class Level gained (creatures_design.md → Level Up), with the picks
+  # the level asks for: the Tier's chosen attribute bonuses, and a Spontaneous
+  # Caster's purchases as { learn:, replace: }. Returns nil once applied and
+  # persisted, or the reason it was refused.
+  def level_up(id, class_key, tier_picks: [], purchases: [])
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    reason = LevelUp.apply(rec, class_key, tier_picks: tier_picks, purchases: purchases)
+    return reason if reason
     Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
   end

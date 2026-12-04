@@ -350,6 +350,7 @@ The interface returned by *Look up Creature*. Every method reads fresh from the 
 | `aggregated_modifiers(target = null)` | list of Aggregated Modifier Entry | Equivalent to *Get Aggregated Modifiers*. |
 | `spell_points` | list of `{class_key, mode, budget, spent, missing, not_allowed, over_tier, max_tier}` | One entry per Class Entry whose Class buys spell versions with points (Arcane Study Points or Spell Points): its budget, the points its picks spend, and the picks that break a rule. |
 | `spell_study` | list of `{class_key, mode, free, forget, learn}` | One entry per such Class Entry: the points left and the changes *Study Spells* would accept now. See *Study Spells* in Operations. |
+| `level_up_options` | list of `{class_key, level, tier, new_tier, tier_by_level, gains, tier_picks, purchases}` | One entry per Class Entry the Creature has levels of its own in: what one more level there would bring. See *Level Up* in Operations. |
 | `tier_attribute_advancement` | list of attribute keys | The stored flat list of focused-bonus picks. The chunking by Tier is internal to *Effective Attribute Computation*. |
 | `record` | Creature Record | Read-only view of the raw record. Stubs use this for display fields Creatures has no opinion on. |
 
@@ -365,8 +366,9 @@ These mutate the underlying Creature Record and persist on Save Creatures.
 - **Set Trained Skills** — `(creature_id, class_key, [skill_keys])`. Replaces the list under that Class Entry's `skills` field.
 - **Set Class Choices** — `(creature_id, class_key, choices_dict)`. Replaces the named Class Entry's `choices` map wholesale. Cleric's `{deity: "...", domain: "..."}`, a spellcaster's `{spellcasting: [<spell_name>, ...]}`, Bard's Versatile Performance choice, etc., all route through this. The dict is stored opaquely; Creatures does not validate the keys or values beyond confirming they're a string-keyed dict.
 - **Study Spells** — `(creature_id, class_key, forget, learn, replace)`, the last three each a spell version name or null. Makes one change to that Class Entry's `choices.spellcasting` under *Study Spells* (Operations), keeps the entry's other choices, and saves the Creature's data file. Returns null, or the reason the change was refused — the picks are then left as they were. Rejects a Creature without that Class, and a Class that buys no spell versions with points.
+- **Level Up** — `(creature_id, class_key, tier_picks, purchases)`: a list of attribute keys, and a list of `{learn, replace}` spell version names. Raises that Class Entry by one level under *Level Up* (Operations), appends the picks to `tier_attribute_advancement`, makes the purchases, and saves the Creature's data file. Returns null, or the reason the level was refused — the record is then left as it was.
 
-Tier-up triggered by Class Level changes does not auto-fill `tier_attribute_advancement` — that's a UI flow. Until the Creature's user appends entries to the list, the newly-reached Tier's chosen bonuses simply don't apply.
+*Set Class Level* does not fill `tier_attribute_advancement` when the new level reaches a Tier: until entries are appended to the list, that Tier's chosen bonuses simply don't apply. *Level Up* is the entry point that asks for them.
 
 ### Spawn Creature From Template
 
@@ -529,7 +531,24 @@ A change that breaks a rule is refused whole, with the reason. A pick the Class'
 
 **Study options** (the Accessor's `spell_study`) are what would be accepted now: the points left, the versions that could be forgotten, and the versions that could be learned, each with its cost and both lists by Tier, then name. A Spontaneous Caster's version appears once outright and once for each lower version it could replace. A version the points cannot cover is left out — for a Spontaneous Caster against the points left, for a Prepared Caster against the points left plus those of the dearest version it could forget without needing it.
 
-Study Spells does not track time or how often it is used. The day a Prepared Caster's study takes, and the level-up that alone lets a Spontaneous Caster buy or swap versions, are the caller's to enforce.
+Study Spells does not track time or how often it is used. The day a Prepared Caster's study takes is the caller's to enforce. A Spontaneous Caster's purchases belong to *Level Up*, which makes them through these rules.
+
+### Level Up
+
+One more Class Level in a Class the Creature already has levels of its own in. A Class Entry flagged `borrowed` does not level, and neither a new Class nor an Archetype is taken here.
+
+The level asks for two kinds of picks:
+
+- **Chosen bonuses.** The count owed is the sum of `Tier Inherent Chosen Bonus Count[t]` over Tiers `2..T`, less the length of `tier_attribute_advancement`, never below zero — `T` being the Tier the Creature has once the level is gained. Exactly that many attribute keys must be given; they are appended to the list. A Creature whose earlier picks were never made is so asked for them at its next level. Under a Tier Override the level reaches no new Tier, and `T` is the override.
+- **Purchases**, for a Spontaneous Caster's Class only (`spell_selection.mode: points`): any number of versions, each learned outright or in place of a lower version it holds, under *Study Spells* at the new Class Level, the Tier the level reaches, and the Effective Intelligence the chosen bonuses give. They are bought in the order given, each against the picks the one before left. Points left unspent stay in the budget.
+
+A level that breaks a rule — a Class the Creature does not level in, an unknown attribute key, the wrong number of chosen bonuses, a purchase *Study Spells* refuses, a purchase for a Class that buys none at a level-up — is refused whole, with the reason: neither the level, the bonuses nor any purchase is kept.
+
+Everything else the level brings is computed from the record and needs no pick: Tier, ranks, Max Hit Points, Max Mana, the Abilities of the Class Ability Progression, and a Prepared Caster's larger budget, which it spends through *Study Spells*.
+
+**Level-up options** (the Accessor's `level_up_options`) are, for each such Class Entry, what a level there would bring now: the Class Level and Tier it has, the Tier it would reach (and, under a Tier Override, the Tier its Total Class Level would give it), the Granted Abilities it would gain, the count of chosen bonuses owed, and — for a Spontaneous Caster's Class — the points left at the new level with the versions they could buy, as *Study options* lists them.
+
+Level Up does not decide when a level is earned, and cannot take one back.
 
 ### Validation
 
@@ -567,6 +586,7 @@ Malformed records are rejected with a descriptive error naming the file and id; 
 - Race chain resolution and Granted Ability roll-up.
 - Class / Archetype resolution and Granted Ability roll-up, including Archetype Exclusivity enforcement.
 - Per-Class `choices` storage (Spellcasting picks, deity/domain, Versatile Performance subject, etc.).
+- Level Up: one more Class Level with the chosen bonuses and purchases it asks for.
 - Ranks Computation for Skill, Save, and Martial keys.
 - Speed computation: Race chain base + aggregated Speed Modifiers (Class-driven Speed bonuses come through Granted Ability `modifiers:` entries, not a Class table).
 - Max HP and Max Mana formula composition.
