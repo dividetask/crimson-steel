@@ -272,20 +272,25 @@ Surface Thoughts:
   tier: [0, 1, 2, 3]
   prefix: [Trivial, Lesser, Standard, Improved]
   school: augury
-  range: Close
-  target: ["1", "1", "1", rank]
+  range: Self
+  area: { shape: cone, size: 6, anchor: caster }
   save:
     - attribute: wis
       fail: "0"
       success: "0"
-  duration: [instant, rank minutes, rank minutes, rank minutes]
+  duration: [rank turns, rank turns, rank minutes, rank minutes]
   skills: [arcana]
+  channel:
+    mode: fire
+    apply_on_cast: true
+    retarget: true
+    description: "Each turn, aim a new 30-foot cone. A creature makes only one save per cast."
   variant_overrides:
     - description: "Feel any strong emotions of creatures who fail their save. Creatures that make their save feel the intrusion."
     - description: "Hear the internal monologue of creatures who fail their saves. Creatures that make their save feel the intrusion."
     - description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that fumbled its save. Creatures that critically succeed on their save feel the intrusion."
-    - { range: Medium, description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that failed its save. Creatures of a higher tier than you that critically succeed on their save feel the intrusion." }
-  description: "Read what a creature is thinking right now."
+    - description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that failed its save. Creatures of a higher tier than you that critically succeed on their save feel the intrusion."
+  description: "Read what creatures are thinking right now."
 
 
 Locate:
@@ -460,7 +465,82 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 | # | Item | Who |
 |---|---|---|
 | 1 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
-| 2 | Approve Search (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
+| 2 | Approve the Sift and Search merge (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
+| 3 | Approve Rally and Jeer (Appendix C) | You |
+| 4 | Approve the Bull Rush and Steal text (§13) | You |
+| 5 | Merge this branch | You |
+
+---
+
+## 12. Condition ladders
+
+Each condition may carry `ladder: { less_severe, more_severe }` (the fields exist in Appendix B). Ladders: shaken, frightened, panicked · distracted, stunned, paralyzed · charmed, compelled, dominated · winded, tired, exhausted · dazzled, blind. `flustered` stays a separate penalty condition.
+
+**Changed this round:** Regeneration (tier + 1 minor per turn, 1 moderate every 5 turns, 1 major per hour). Dazzled affects only attack rolls (including spell attack rolls) and Wisdom-based skill checks. Burning is now "Burning N" (N typically a quarter of the damage that set it alight; ends on a Dexterity save as a Main Action or submerging in water). Laughing fit is gone: spells now give `[stunned, prone]` and describe it as a laughing fit (a flavored condition, `abilities_design.md`). Every spell has verbal and somatic components unless stated. Each Athletics check to climb, pit included, moves a quarter of your speed.
+
+**Blind and Blurred (applied).** `blind` now means every creature has major concealment against the blinded creature; the concealment conditions hold the rules. `blurred` is removed and the Blur spell grants minor concealment.
+
+---
+
+## 13. Search and Combat Maneuvers
+
+**Sift** (this branch, Tier 0 only):
+
+```yaml
+Sift:
+  type: spell
+  tier: 0
+  school: augury
+  range: Close
+  area: { shape: square, size: 2 }
+  duration: rank turns
+  skills: [arcana, perform_]
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Continue sifting the area."
+  description: "Instantly search a 10-foot cubic area."
+```
+
+**Search** (ride branch; Tiers 0–5; not in the catalog here):
+
+```yaml
+
+```
+
+**Suggested merge** (one series, Sift is Tier 0; Tiers 1–5 are ride's Quick to Flawless; ride's Hasty Search is dropped because Sift replaces it):
+
+```yaml
+Search:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Sift, Quick Search, Careful Search, Thorough Search, Exhaustive Search, Flawless Search]
+  school: augury
+  activation_time: bonus
+  range: Close
+  duration: instant
+  skills: [perception]
+  variant_overrides:
+    - { skills: [arcana, perform_], area: { shape: square, size: 2 }, duration: rank turns, channel: { mode: fire, apply_on_cast: true, description: "Continue sifting the area." }, description: "Instantly search a 10-foot cubic area." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Search a 10-foot cube within range; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
+    - (Tier 2 to Tier 5 exactly as on ride, shown above)
+  description: "Search an area quickly, with your own Perception."
+```
+
+The merged Tier 0 keeps Sift's `channel` and `rank turns` duration and its casting-skill check; Tier 1 and up use your own Perception as on ride. Caelian's data keeps `Sift` as his Tier 0.
+
+**Combat Maneuvers** are a new concept folder; Mage Hand's maneuvers use the spell check.
+14. **`blurred` is removed:** Blur grants `minor_concealment`. `lib/routes/dm.rb` (comments) and `spec/dm_out_of_combat_spec.rb` (lines ~207, 277) still expect `blurred`.
+15. **Specs were not run** on this branch (rspec unavailable here).
+
+---
+
+## 11. What else needs to be done on this thread
+
+| # | Item | Who |
+|---|---|---|
+| 1 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
+| 2 | Approve the Sift and Search merge (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
 | 3 | Approve Rally and Jeer (Appendix C) | You |
 | 4 | Approve the Bull Rush and Steal text (§13) | You |
 | 5 | Merge this branch | You |
@@ -548,6 +628,48 @@ Distance moved by the target = `Bull Rush Push Distance × (1 + Ace Count)` on a
 
 @implementation
 The attacker declares "take" or "knock" before rolling. Knock adds the Steal Knock Bonus to the attacker's check; on a success the item falls to the target's square. Take places the item in the attacker's free hand, and fails if the attacker has none free. The item must be held, not worn or fastened.
+
+---
+
+## 14. Hearsay Spirit Table
+
+The only spirit table; Hearsay rolls it once per spirit drawn. The entries are my draft.
+
+```yaml
+Hearsay Spirit Table:
+  die: 10
+  entries:
+    1:
+      name: Offended
+      effect: "The spirit's attitude toward the caster worsens by one step and it spreads a contrary rumor. Any answer it gives is a lie."
+    2:
+      name: Wary
+      effect: "The spirit listens but answers misleadingly."
+    3:
+      name: Bored
+      effect: "The spirit leaves without answering and the rumor goes no further."
+    4:
+      name: Indifferent
+      effect: "The spirit hears the rumor and lets it fade. It answers only what is common knowledge."
+    5:
+      name: Indifferent
+      effect: "The spirit hears the rumor and lets it fade. It answers only what is common knowledge."
+    6:
+      name: Curious
+      effect: "The spirit passes the rumor to a few other spirits and answers what it knows, with a gap or two."
+    7:
+      name: Friendly
+      effect: "The spirit's attitude toward the caster improves by one step and it passes the rumor on faithfully. It answers what it knows."
+    8:
+      name: Friendly
+      effect: "The spirit's attitude toward the caster improves by one step and it passes the rumor on faithfully. It answers what it knows."
+    9:
+      name: Eager
+      effect: "As Friendly, and the spirit volunteers one more useful thing it knows."
+    10:
+      name: Devoted
+      effect: "The spirit's attitude toward the caster improves by two steps and it spreads the rumor widely. It answers fully and offers a small favor."
+```
 
 ---
 

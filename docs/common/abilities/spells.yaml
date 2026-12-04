@@ -775,20 +775,25 @@ Surface Thoughts:
   tier: [0, 1, 2, 3]
   prefix: [Trivial, Lesser, Standard, Improved]
   school: augury
-  range: Close
-  target: ["1", "1", "1", rank]
+  range: Self
+  area: { shape: cone, size: 6, anchor: caster }
   save:
     - attribute: wis
       fail: "0"
       success: "0"
-  duration: [instant, rank minutes, rank minutes, rank minutes]
+  duration: [rank turns, rank turns, rank minutes, rank minutes]
   skills: [arcana]
+  channel:
+    mode: fire
+    apply_on_cast: true
+    retarget: true
+    description: "Each turn, aim a new 30-foot cone. A creature makes only one save per cast."
   variant_overrides:
     - description: "Feel any strong emotions of creatures who fail their save. Creatures that make their save feel the intrusion."
     - description: "Hear the internal monologue of creatures who fail their saves. Creatures that make their save feel the intrusion."
     - description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that fumbled its save. Creatures that critically succeed on their save feel the intrusion."
-    - { range: Medium, description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that failed its save. Creatures of a higher tier than you that critically succeed on their save feel the intrusion." }
-  description: "Read what a creature is thinking right now."
+    - description: "Hear the internal monologue of creatures who fail their saves. You can spend a main action searching their mind for the answer to one question on any creature that failed its save. Creatures of a higher tier than you that critically succeed on their save feel the intrusion."
+  description: "Read what creatures are thinking right now."
 
 Locate:
   type: spell
