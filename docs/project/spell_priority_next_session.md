@@ -29,7 +29,7 @@ Contents: 1 Decided · 2 Applied · 3 Repo checks · 4 Bonus guidelines · 5 Arc
 - **Stumpy's spell book:** "Adept Healing Manual" (§9). Purify is dropped (Cleanse covers it); Stabilize is obsolete (merged into Heal); Diagnose is in the book but not in the Healing domain.
 - **Slick and Wisp:** approved and in the catalog. Slick is Grease at Tier 0 lasting 1 turn. Wisp gives line of sight into or through its square minor concealment (reroll criticals); major concealment rerolls every success.
 - **Approved and added this round:** Scry (revised Tier 1–3 text), Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen. Removed: Echo, Dissonance, Benediction, Whisper, Hurl, Script, Sigil, Lore. Rally and Jeer are revised drafts awaiting approval.
-- **Hearsay:** answers are about "what it knows"; the spirits are not compelled to speak honestly or accurately; one roll on the *Hearsay Spirit Table* (new, in `roll_tables.yaml`, d10) per spirit. The table's entries are my draft.
+- **Hearsay:** answers are about "what it knows"; the spirits are not compelled to speak honestly or accurately; for each spirit drawn, roll Town Spirits, then Spirit Interests (§14).
 - **Mockery:** approved, Tier 0–2 (Vicious Mockery, Biting Words, Cutting Words). Not a concentration spell: it attacks once per cast. **Hearsay replaces Ears of the City** and is in the catalog.
 - **This round:** no unnecessary comments in YAML. Mage Hand fine work uses half your ranks in the skill; its combat maneuvers (bull rush, steal) use your casting skill check. Resisting a shove is an Athletics check. Resistance targets and durations follow Grace, Tier 5 permanent for one creature. Doom (ride's Tier 0–5 Morale series, the opposite of Bless) moves to the not-approved file. Hideous Laughter Tier 0–2 approved, Tier 2 renamed Uproar. Silent Portal series renamed **Muffle** and approved at Tier 0–4. **Diagnose** approved at Tier 0–2. `distracted` approved.
 
@@ -158,14 +158,13 @@ Hearsay:
   activation_time: 3d10 minutes
   duration: instant
   skills: [perform_woodwind, perform_oratory]
-  roll_table: Hearsay Spirit Table
+  roll_table: [Town Spirits, Spirit Interests]
   description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
   variant_overrides:
     - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it knows. Once per month in the same settlement."
     - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it knows. Once per week in the same settlement."
     - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions about what it knows with four or fewer words. Once per day in the same settlement."
-  description_end: "Roll the Hearsay Spirit Table for each spirit. The spirits are not compelled to speak honestly or accurately."
-
+  description_end: "Roll the Town Spirits table, then Spirit Interests, for each spirit drawn. The spirits are not compelled to speak honestly or accurately."
 
 Lull:
   type: spell
@@ -455,6 +454,7 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 11. **Spell descriptions:** say "save", never the save type (swept in this branch).
 12. **`description_prefix`** (new Catalog Ability field, documented in `abilities_design.md`): Hearsay uses it. Mockery is a single series with no channel; `vicious_mockery` and `biting_words` ids are unchanged.
 13. **Combat Maneuvers** are a new concept folder; Mage Hand's maneuvers use the spell check.
+14. **`blindspot` the condition is renamed `unseen`** (the Blindspot spell keeps its name). Code and specs that use the effect name `blindspot` (`lib/routes/dm.rb`, `lib/routes/encounter_cast_ui.rb`, `spec/dm_out_of_combat_spec.rb`) need updating; `data/conditions_data.json` is already changed.
 14. **`blurred` is removed:** Blur grants `minor_concealment`. `lib/routes/dm.rb` (comments) and `spec/dm_out_of_combat_spec.rb` (lines ~207, 277) still expect `blurred`.
 15. **Specs were not run** on this branch (rspec unavailable here).
 
@@ -464,7 +464,7 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 
 | # | Item | Who |
 |---|---|---|
-| 1 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
+| 1 | Write the Human, Wild and Druid Agenda tables (§14) | You |
 | 2 | Approve the Sift and Search merge (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
 | 3 | Approve Rally and Jeer (Appendix C) | You |
 | 4 | Approve the Bull Rush and Steal text (§13) | You |
@@ -530,6 +530,7 @@ Search:
 The merged Tier 0 keeps Sift's `channel` and `rank turns` duration and its casting-skill check; Tier 1 and up use your own Perception as on ride. Caelian's data keeps `Sift` as his Tier 0.
 
 **Combat Maneuvers** are a new concept folder; Mage Hand's maneuvers use the spell check.
+14. **`blindspot` the condition is renamed `unseen`** (the Blindspot spell keeps its name). Code and specs that use the effect name `blindspot` (`lib/routes/dm.rb`, `lib/routes/encounter_cast_ui.rb`, `spec/dm_out_of_combat_spec.rb`) need updating; `data/conditions_data.json` is already changed.
 14. **`blurred` is removed:** Blur grants `minor_concealment`. `lib/routes/dm.rb` (comments) and `spec/dm_out_of_combat_spec.rb` (lines ~207, 277) still expect `blurred`.
 15. **Specs were not run** on this branch (rspec unavailable here).
 
@@ -539,7 +540,7 @@ The merged Tier 0 keeps Sift's `channel` and `rank turns` duration and its casti
 
 | # | Item | Who |
 |---|---|---|
-| 1 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
+| 1 | Write the Human, Wild and Druid Agenda tables (§14) | You |
 | 2 | Approve the Sift and Search merge (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
 | 3 | Approve Rally and Jeer (Appendix C) | You |
 | 4 | Approve the Bull Rush and Steal text (§13) | You |
@@ -631,44 +632,147 @@ The attacker declares "take" or "knock" before rolling. Knock adds the Steal Kno
 
 ---
 
-## 14. Hearsay Spirit Table
+## 14. Spirit tables (Hearsay)
 
-The only spirit table; Hearsay rolls it once per spirit drawn. The entries are my draft.
+Hearsay rolls **Town Spirits** for each spirit drawn, follows any `roll` list in the result, then rolls **Spirit Interests**. All tables are d10 (or d100); a key is a face or an inclusive range. **Missing:** Human Agenda, Wild Agenda and Druid Agenda have no entries yet, so the tables that name them point at tables that do not exist. Town Spirits 1 sends you to Wilderness Spirits (with Wild Agenda); I read "Wilderness" in your table as that.
 
 ```yaml
-Hearsay Spirit Table:
+Spirit Interests:
   die: 10
   entries:
     1:
-      name: Offended
-      effect: "The spirit's attitude toward the caster worsens by one step and it spreads a contrary rumor. Any answer it gives is a lie."
+      name: Someone who came and went
+      effect: "The spirit talks about: someone who came and went."
     2:
-      name: Wary
-      effect: "The spirit listens but answers misleadingly."
+      name: A place it will not go
+      effect: "The spirit talks about: a place it will not go."
     3:
-      name: Bored
-      effect: "The spirit leaves without answering and the rumor goes no further."
+      name: Something lost or taken
+      effect: "The spirit talks about: something lost or taken."
     4:
-      name: Indifferent
-      effect: "The spirit hears the rumor and lets it fade. It answers only what is common knowledge."
+      name: Something it keeps hidden
+      effect: "The spirit talks about: something it keeps hidden."
     5:
-      name: Indifferent
-      effect: "The spirit hears the rumor and lets it fade. It answers only what is common knowledge."
+      name: A death it witnessed
+      effect: "The spirit talks about: a death it witnessed."
     6:
-      name: Curious
-      effect: "The spirit passes the rumor to a few other spirits and answers what it knows, with a gap or two."
+      name: Work begun and abandoned
+      effect: "The spirit talks about: work begun and abandoned."
     7:
-      name: Friendly
-      effect: "The spirit's attitude toward the caster improves by one step and it passes the rumor on faithfully. It answers what it knows."
+      name: Something it badly wanted
+      effect: "The spirit talks about: something it badly wanted."
     8:
-      name: Friendly
-      effect: "The spirit's attitude toward the caster improves by one step and it passes the rumor on faithfully. It answers what it knows."
+      name: Something that frightened it
+      effect: "The spirit talks about: something that frightened it."
     9:
-      name: Eager
-      effect: "As Friendly, and the spirit volunteers one more useful thing it knows."
+      name: Something out of place
+      effect: "The spirit talks about: something out of place."
     10:
-      name: Devoted
-      effect: "The spirit's attitude toward the caster improves by two steps and it spreads the rumor widely. It answers fully and offers a small favor."
+      name: Something it could not understand
+      effect: "The spirit talks about: something it could not understand."
+
+Town Spirits:
+  die: 10
+  entries:
+    1:
+      name: Wilderness
+      roll: [Wilderness Spirits, Wild Agenda]
+    2-3:
+      name: City Animal
+      roll: [City Animal Spirits]
+    4-8:
+      name: Humanoid
+      roll: [Humanoid Spirits]
+    9-10:
+      name: Humanoid
+      roll: [Humanoid Spirits, Human Agenda]
+
+Wilderness Spirits:
+  die: 10
+  entries:
+    1-4:
+      name: Nature
+      roll: [Nature Spirits]
+    5-7:
+      name: Wild Animal
+      roll: [Wild Animal Spirits]
+    8:
+      name: Wild Animal
+      roll: [Wild Animal Spirits, Wild Agenda]
+    9:
+      name: City Animal
+      roll: [City Animal Spirits, Human Agenda]
+    10:
+      name: Druid
+      roll: [Druid Agenda]
+
+Humanoid Spirits:
+  die: 10
+  entries:
+    1:
+      name: Child
+    2:
+      name: Baker
+    3:
+      name: Smith
+    4:
+      name: Soldier
+    5:
+      name: Thief
+    6:
+      name: Midwife
+    7:
+      name: Sailor
+    8:
+      name: Priest
+    9:
+      name: Merchant
+    10:
+      name: Noble
+
+Nature Spirits:
+  die: 10
+  entries:
+    1-2:
+      name: Fire spirit
+    3-5:
+      name: Water spirit
+    6-8:
+      name: Wind spirit
+    9:
+      name: Fungus spirit
+    10:
+      name: Tree spirit
+
+Wild Animal Spirits:
+  die: 10
+  entries:
+    1-2:
+      name: Bird spirit
+    3-4:
+      name: Rodent spirit
+    5:
+      name: Grazing mammal spirit
+    6:
+      name: Reptile spirit
+    7-9:
+      name: Carnivore mammal spirit
+    10:
+      name: DM choice
+
+City Animal Spirits:
+  die: 10
+  entries:
+    1-4:
+      name: Dog spirit
+    5-7:
+      name: Cat spirit
+    8:
+      name: Rodent spirit
+    9:
+      name: Bird spirit
+    10:
+      name: DM choice
 ```
 
 ---
@@ -1235,7 +1339,7 @@ Effect Names:
       - kind: flag
         flag: unaware
 
-  blindspot:
+  unseen:
     description: "The creature is invisible to one or more observers; an affected observer cannot see it and treats it as unseen."
     mechanics:
       - kind: flag

@@ -13,7 +13,7 @@
             "flag": "unseen"
           },
           "ends_on_round": null,
-          "effect_name": "blindspot"
+          "effect_name": "unseen"
         },
         {
           "source_id": "encounter:cast:Blindspot:1",
@@ -23,7 +23,7 @@
             "text": "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
           },
           "ends_on_round": null,
-          "effect_name": "blindspot"
+          "effect_name": "unseen"
         }
       ]
     },
@@ -51,7 +51,7 @@
             "flag": "unseen"
           },
           "ends_on_round": null,
-          "effect_name": "blindspot"
+          "effect_name": "unseen"
         },
         {
           "source_id": "encounter:cast:Blindspot:1",
@@ -61,7 +61,7 @@
             "text": "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
           },
           "ends_on_round": null,
-          "effect_name": "blindspot"
+          "effect_name": "unseen"
         }
       ]
     }
