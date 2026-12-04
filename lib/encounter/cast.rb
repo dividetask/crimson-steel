@@ -109,6 +109,14 @@ module Encounter
       end
     end
 
+    # A Save is fumbled when it fails by the Default Fumble Threshold or more:
+    # its Degree of Failure against the casting check (abilities_design.md →
+    # Conditional saves).
+    def save_fumbled?(caster_successes:, save:)
+      return false unless save
+      caster_successes.to_i - save[:successes].to_i >= DiceResolution.config.default_fumble_threshold
+    end
+
     # Classify a spell's sustain from its Channel / Reservoir / casting-time
     # metadata into the Encounter bookkeeping it needs:
     #   nil                                   — instantaneous, single-turn cast.

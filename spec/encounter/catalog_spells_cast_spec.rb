@@ -49,13 +49,13 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
     header 'Host', 'localhost'
   end
 
-  # Cast +spell+ at the other Combatant, whose Save rolled nothing against the
-  # caster's 3 Successes.
-  def cast(spell, commit: true)
+  # Cast +spell+ at the other Combatant, whose Save rolled +save+ Successes
+  # against the caster's 3: failed by one unless told otherwise.
+  def cast(spell, commit: true, save: 2)
     post '/encounter/resolve_cast', JSON.generate(
       commit: commit, spell_name: spell, spell: { name: spell, cast_competency: 0 },
       caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 },
-      targets: [{ id: @other[:id], save: { successes: 0 } }]
+      targets: [{ id: @other[:id], save: { successes: save } }]
     ), 'CONTENT_TYPE' => 'application/json'
     last_response
   end
@@ -81,6 +81,8 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
       cast('Lesser Daze')
       expect(conditions).to include({ name: 'stunned', turns_left: 1 })
+      cast('Lesser Daze', save: 0) # a fumble
+      expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
       cast('Faint Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: nil })
     end

@@ -436,6 +436,12 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 
+**A fumbled Save.** Default Fumble Threshold 2; the caster rolled 2 Successes. A Save with `fail: distracted` and `fumble: stunned`:
+- The target rolls 1 Success: `failed_save`, it carries `distracted`.
+- The target rolls 0: `fumbled_save`, it carries `stunned` and not `distracted`.
+- The same Save with no `fumble`, failed by 5: `failed_save`, `distracted`.
+- A Spell whose Save and whose Area's `on_enter` both read `fail: hampered`, `fumble: held`: the target that rolls 0 carries `held` and not `hampered`; the one that rolls 1 carries `hampered`.
+
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
 **Break Free.** A held Creature whose check has 1 Success is no longer held; with 0 Successes it stays held. Either way one Main Action is spent and the full round attack ends. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.

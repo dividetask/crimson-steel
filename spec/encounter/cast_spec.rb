@@ -38,6 +38,15 @@ RSpec.describe Encounter::Cast do
     end
   end
 
+  describe '.save_fumbled?' do
+    it 'is a Save failed by the Default Fumble Threshold or more' do
+      expect(described_class.save_fumbled?(caster_successes: 3, save: { successes: 1 })).to be true
+      expect(described_class.save_fumbled?(caster_successes: 3, save: { successes: 2 })).to be false
+      expect(described_class.save_fumbled?(caster_successes: 1, save: { successes: -1 })).to be true
+      expect(described_class.save_fumbled?(caster_successes: 5, save: nil)).to be false
+    end
+  end
+
   describe '.resolve_save' do
     let(:effects) { [{ kind: 'damage', amount: 6, damage_type: 'fire' }] }
 

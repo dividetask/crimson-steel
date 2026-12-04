@@ -146,9 +146,8 @@ helpers do
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
     area_hash = cast_area_of(variant, raw_entry)
-    if area_hash.is_a?(Hash) && (oe = Array(area_hash['on_enter']).first)
-      effects += condition_effects(oe['fail'], nil)
-    end
+    oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
+    effects += condition_effects(oe['fail'], nil) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
     if area_hash.is_a?(Hash)
@@ -184,9 +183,18 @@ helpers do
       dur     = spell['duration'] || variant['duration']
       failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
       saved   = rolls ? condition_effects(save_meta['success'], dur) : []
+      # A fumbled Save lays what `fumble` names in place of `fail` — the
+      # Area's own `on_enter` likewise (Entangle: held, not hampered).
+      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
+      if fumbled && oe && oe.key?('fumble')
+        fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
+        replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
+      end
       Array(payload['targets']).each do |t|
         t['fail_conditions']    = failed unless failed.empty?
         t['success_conditions'] = saved unless saved.empty?
+        t['fumble_conditions']  = fumbled if fumbled
+        t['fumble_replaces']    = replaced if replaced && !replaced.empty?
         next unless t['save']
         t['save']['on_success'] ||= on_success
       end

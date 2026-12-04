@@ -1055,6 +1055,8 @@ module Encounter
     #   targets: [ { id, save: { successes, on_success, success_effects } | nil,
     #            effects: [ <resolved effect>, ... ],
     #            fail_conditions: [ <effect>, ... ],     # land on a failed Save, or none rolled
+    #            fumble_conditions: [ <effect>, ... ],   # land on a fumbled Save, in place of the
+    #            fumble_replaces: [ <Effect Name>, ... ] #   fail ones and of these named Effects
     #            success_conditions: [ <effect>, ... ] }, ... ]  # land on a Save that succeeded
     #   sustain: nil | { kind: 'concentration'|'long_cast', mode:,
     #            reservoir_reset:, initial_reservoir:, turns_required: }
@@ -2263,6 +2265,12 @@ module Encounter
       # The Save's own named outcomes (abilities_design.md → Save Spec): its
       # `fail` Effects land on a failed Save, or when none was rolled; its
       # `success` Effects on a Save that succeeded.
+      if outcome == 'failed_save' && t.key?(:fumble_conditions) &&
+         Cast.save_fumbled?(caster_successes: caster[:successes], save: t[:save])
+        dropped = Array(t[:fumble_replaces]).map(&:to_s)
+        effects = effects.reject { |e| e[:kind].to_s == 'effect' && dropped.include?(e[:name].to_s) }
+        return { id: t[:id], outcome: 'fumbled_save', effects: effects + Array(t[:fumble_conditions]), defender_pool: nil }
+      end
       effects += Array(t[:fail_conditions]) if %w[hit failed_save].include?(outcome)
       effects += Array(t[:success_conditions]) if outcome.start_with?('saved')
       { id: t[:id], outcome: outcome, effects: effects, defender_pool: nil }

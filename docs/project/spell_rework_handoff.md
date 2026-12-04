@@ -19,7 +19,7 @@ For threads that implement what the spell rework changed in the docs and catalog
 | Random casting times (`3d10 minutes`, `1d10 turns`) | Rolled as part of casting; the caster takes no actions and no Reactions while casting. | Done: rolled as the cast is committed (`encounter_design.md` → *Long Cast*). Limits in [open_items.md](open_items.md). |
 | Roll Tables named by a Spell (`roll_table: [Town Spirits, Spirit Interests]`); range keys, `roll` chains and name-only rows in `roll_tables.yaml` | Hearsay draws one spirit per Success; each is rolled on the spirit tables. | Loaded and validated; nothing rolls them. The Human, Wild and Druid Agenda tables they send to are not written ([open_items.md](open_items.md)). |
 | Per-Variant `range` and `duration` lists; `description_end` | One range or duration per Tier (Glamour, Locate, Surface Thoughts); text shared after every Variant's own (Omen, Hearsay). | Done: read by the resolver. |
-| `fumble` Save outcomes | A worse Condition on a fumbled Save (Daze, Deep Freeze). | Not applied: the DM lays it. |
+| `fumble` Save outcomes | A worse Condition on a fumbled Save (Daze, Entangle). | Done: a Save failed by the Default Fumble Threshold lays it in place of `fail` (`encounter_design.md` → *A fumbled Save*). |
 | Casting skills `appraisal`, `perception` | Added to `abilities_config.yaml`. | Done in config; sheet and UI need to list them. |
 | Tiered `area` | A cast uses the tier's own area when placing a zone on the map. | Fixed. |
 
@@ -40,7 +40,7 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 9. **Orb** items (store, thrown attack) and **Oil** one-minute application.
 10. **Search** is a Bonus Action; skims writing, remote traps and looting at higher tiers (uses `perception`).
 11. **Creatures** needed by approved spells: Large Recluse Spider, Advanced and Dire templates (Web), Ghoul and Remnant (Harvest).
-12. **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate, Omen** load and cast; what is left to the DM (spirit tables, `fumble` outcomes, Spells cast as Reactions, Surface Thoughts' cone) is in [open_items.md](open_items.md).
+12. **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate, Omen** load and cast; what is left to the DM (spirit tables, Spells cast as Reactions, Surface Thoughts' cone) is in [open_items.md](open_items.md).
 
 ## 4. Open decisions (the author has not answered; do not implement around them)
 

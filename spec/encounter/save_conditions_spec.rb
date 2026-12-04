@@ -89,6 +89,35 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['1'].active_conditions).to eq([])
   end
 
+  describe 'a fumbled Save' do
+    it 'lays the fail Condition on a Save failed by less than the Default Fumble Threshold' do
+      out = cast('Trivial Daze', save: 1) # fail: distracted, fumble: stunned
+      expect(out['outcome']).to eq('failed_save')
+      expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+    end
+
+    it 'lays the fumble Condition, in place of the fail one, on a Save failed by the threshold' do
+      out = cast('Trivial Daze', save: 0)
+      expect(out['outcome']).to eq('fumbled_save')
+      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 1 }])
+    end
+
+    it 'is a plain failure where the Save names no fumble outcome' do
+      expect(cast('Giggles', save: -3)['outcome']).to eq('failed_save')
+      expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+    end
+
+    it 'takes the place of the Condition the Area lays on entry (Entangle: held, not hampered)' do
+      cast('Entangle', save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to eq(['held'])
+    end
+
+    it 'leaves the entry Condition on a plain failure' do
+      cast('Entangle', save: 1)
+      expect(target_conditions.map { |c| c[:name] }.uniq).to eq(['hampered'])
+    end
+  end
+
   it 'previews the Condition without laying it' do
     out = cast('Giggles', save: 0, commit: false)
     expect(out['applied']).to eq([{ 'kind' => 'effect', 'name' => 'distracted', 'turns' => 1 }])

@@ -640,28 +640,6 @@ Summon Mount:
   duration: "rank hours"
   description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
 
-Grasp:
-  type: spell
-  tier: 1
-  school: transmutation
-  activation_time: reaction
-  range: Close
-  target: "1"
-  duration: rank turns
-  skills: [perform_]
-  channel:
-    mode: reservoir
-    apply_on_cast: true
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    discharge:
-      action: reaction
-      amount: "2..dice_cap"
-      description: "When the target makes a climb check, discharge {amount} Reservoir dice to add the caster's successes to the target's check."
-  description: "The caster becomes a supporting roll on the target's climb check, adding their successes to the target's check. The initial cast resolves as a reaction to a climb check and applies the boost immediately; subsequent channels fill the Reservoir for additional boosts."
-
 Hearsay:
   type: spell
   tier: [0, 1, 2]

@@ -35,7 +35,6 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 - **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:
   - **Hearsay's spirit tables** are not rolled by the app: for each spirit, the DM rolls *Town Spirits*, the tables it sends to, and *Spirit Interests*.
-  - **`fumble` outcomes** are not applied: Daze lays what its `fail` names, and the DM lays stunned or paralyzed on a fumble (Deep Freeze's frozen likewise).
   - **Lull**'s Save names no Condition: holding the creature to "no aggressive actions" is the DM's.
   - **Surface Thoughts** is cast on its caster and held as Concentration. The creatures in the cone, their Saves (one each per cast) and aiming the cone again each turn are the DM's.
   - **Glamour** lays `believes_illusion` on a creature that fails, until the DM removes it: minutes and hours are not counted down.
