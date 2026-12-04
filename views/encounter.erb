@@ -138,6 +138,10 @@
   <script type="module" src="/js/ui/liveSync.js"></script>
 <% end %>
 
+<% if @viewer == :dm %>
+  <%= erb :_spell_draws, locals: { draws: spell_draw_cards } %>
+<% end %>
+
 <%# Turn Action panel (turn_action_stub.md): DM-only, acts on the Acting
     Combatant. Rendered only when a Combatant currently holds the turn. %>
 <% if @viewer == :dm && phase == :combat && @acting_row %>

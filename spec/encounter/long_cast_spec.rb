@@ -229,11 +229,14 @@ RSpec.describe 'A Long Cast', type: :request do
     end
 
     it 'is all the Cast builder offers, with the dice and the target the Spell asks for' do
+      allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil)
       blob = builder
       expect(blob['title']).to include('finishes casting')
       spells = step(blob, 'spell')['options'].reject { |o| o['kind'] == 'info' }
       expect(spells.map { |o| o['label'] }).to eq(['Faint Hearsay'])
-      expect(step(blob, 'dice')['options_map']['Faint Hearsay'].map { |o| o['key'] }).to eq([4])
+      counts = step(blob, 'dice')['options_map']['Faint Hearsay'].reject { |o| o['kind'] }.map { |o| o['value'].split('|').last.to_i }
+      expect(counts.uniq.sort).to eq([4, 5, 6])
+      expect(step(blob, 'target')['options_map']['Faint Hearsay'].map { |o| o['value'] }).to eq(['none'])
     end
 
     it 'resolves the Spell as any cast is, its Mana already paid' do

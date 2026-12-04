@@ -1063,6 +1063,8 @@ module Encounter
     #            sustain; no check and no targets yet (→ Long Cast)
     #   finishing: true — a Long Cast whose time is up is resolved: its
     #            Casting Entry goes as the cast is committed
+    #   spell.roll_tables: [ <Table Name>, ... ] — rolled by the caster, once
+    #            per Success of the casting check (→ Roll Tables of a Spell)
     #   override (commit only): { mana:, toxicity:, pool_spends: [{id, amount}] }
     #
     # Resolved Effect kinds (the seam with Abilities.resolve_spell):
@@ -1209,6 +1211,11 @@ module Encounter
                pool_spends: pool_spends, mana_cost: mana_cost, mana_max: mana_max }
       base[:begun]    = true if p[:begin]
       base[:finished] = true if p[:finishing]
+      # Roll Tables the caster rolls, once per Success: named by a preview,
+      # rolled as the cast is committed.
+      tables = p[:begin] ? [] : Array(spell[:roll_tables]).map(&:to_s)
+      draws  = [caster[:successes].to_i, 0].max
+      base[:roll_tables] = { tables: tables, times: draws } unless tables.empty?
 
       if commit
         # DM heal override: the confirm page exposes an editable box per Severity
@@ -1226,6 +1233,7 @@ module Encounter
         applied = resolved.map { |t| apply_cast_target(t, spell) }
         apply_bleed_reduction!(applied, spell[:bleed_reduction].to_i, commit: true)
         finish_long_cast(caster[:id], spell[:name]) if p[:finishing]
+        base[:draws] = draw_spell_tables(caster[:id], spell[:name], tables, draws) unless tables.empty?
         sustain = p[:sustain] ? register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i) : nil
         base.merge(mana_spent: mana_spent, toxicity: tox, targets: applied, sustain: sustain)
       else
@@ -1993,6 +2001,7 @@ module Encounter
         inst.reduce_affliction_potency(name, entry[:potency])
       when 'major' then inst.apply_heal(major: inst.state.hp_damage[:major] || 0)
       when 'casting' then return !!cancel_long_cast(combatant_id, name.to_s, reason: 'caller')
+      when 'drawn'   then return clear_spell_draws(combatant_id, name.to_s)
       else return false
       end
       true
@@ -2125,6 +2134,23 @@ module Encounter
     end
 
     def casting?(combatant_id) = casting(combatant_id).any?
+
+    # ---------- Roll Tables of a Spell ----------
+
+    # What a Combatant's Spells drew on their Roll Tables, kept until the
+    # Game Master clears it: [{ spell_name:, lines: [<a draw, as it reads>] }].
+    def spell_draws(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      Array(c[:drawn]).map(&:dup)
+    end
+
+    def clear_spell_draws(combatant_id, spell_name)
+      c = combatant_for(combatant_id) or return false
+      before = Array(c[:drawn]).size
+      c[:drawn] = Array(c[:drawn]).reject { |d| d[:spell_name].to_s == spell_name.to_s }
+      persist!
+      c[:drawn].size < before
+    end
 
     # A casting time holds its caster only where it can be counted: minutes
     # on the clock, turns in Combat. Anywhere else the Spell is cast at once.
@@ -2577,6 +2603,18 @@ module Encounter
       end
     end
 
+    # A Spell's caster rolls its Roll Tables once per Success of the casting
+    # check (encounter_design.md → Roll Tables of a Spell). The draws are
+    # kept on the caster, in place of the same Spell's draws before them.
+    def draw_spell_tables(caster_id, spell_name, tables, times)
+      draws = Array.new(times) { RollTable.draw_each(tables, rng: @rng || Random) }
+      c = find!(caster_id)
+      c[:drawn] = Array(c[:drawn]).reject { |d| d[:spell_name].to_s == spell_name.to_s }
+      c[:drawn] << { spell_name: spell_name.to_s, lines: draws.map { |d| d[:text] } } unless draws.empty?
+      persist!
+      draws
+    end
+
     # A Long Cast's casting time is rolled as the cast is begun
     # (encounter_design.md → Long Cast). Minutes run on the clock; turns are
     # the caster's own.
@@ -2705,7 +2743,7 @@ module Encounter
     def blank_combatant(id, creature_id, name)
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', combat_pool_spent: 0, time_tick_schedule: [],
-        luck_points: 0, concentration: [], casting: [], main_actions_remaining: -1,
+        luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
         weapon_attacks_only: false, ready_draw: nil, thrown: [] }
     end
 
@@ -3067,6 +3105,7 @@ module Encounter
         luck_points:         Integer(c['luck_points'] || 0),
         concentration:       (c['concentration'] || []).map { |e| symbolize(e) },
         casting:             (c['casting'] || []).map { |e| deep_symbolize(e) },
+        drawn:               Array(c['drawn']).map { |e| deep_symbolize(e) },
         # Main Actions left this turn. -1 = the Combatant has not begun a turn
         # yet (pre-combat / not their turn); a turn-start sets it to 2.
         main_actions_remaining: Integer(c['main_actions_remaining'] || -1),
@@ -3085,6 +3124,7 @@ module Encounter
         'time_tick_schedule' => c[:time_tick_schedule], 'luck_points' => c[:luck_points],
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },
+        'drawn' => Array(c[:drawn]).map { |e| stringify(e) },
         'main_actions_remaining' => c[:main_actions_remaining],
         'weapon_attacks_only' => !!c[:weapon_attacks_only],
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),

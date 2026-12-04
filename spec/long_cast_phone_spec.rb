@@ -100,25 +100,31 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
   end
 
   describe 'when the time is up' do
-    before { @round = 270 }
+    before do
+      @round = 270
+      allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil)
+    end
 
     it 'offers to finish the cast, or to stop it' do
       opts = options
       expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] })
         .to contain_exactly('cast:Faint Hearsay', 'stop_cast:Faint Hearsay', 'end_turn')
       finish = opts.find { |o| o['key'] == 'cast:Faint Hearsay' }
-      expect(finish).to include('label' => 'Finish: Faint Hearsay', 'kind' => 'cast', 'mana_cost' => 0)
+      expect(finish).to include('label' => 'Finish: Faint Hearsay', 'kind' => 'cast', 'mana_cost' => 0, 'target' => 'none')
+      expect(finish['dice'].map { |d| d['dice'] }).to eq([4, 5, 6])
       expect(finish['detail']).not_to include('takes')
       expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting Faint Hearsay')
     end
 
     it 'finishes it as a cast the Game Master confirms' do
-      out = ask('cast:Faint Hearsay', target_id: @mine[:id])
+      out = ask('cast:Faint Hearsay', dice: 4)
       expect(out['ok']).to be(true), out.inspect
       flow = ActionFlows.instance.find(out['flow']['flow_id'])
+      expect(flow.target_id).to be_nil
       expect(dm_commits(flow, 'Faint Hearsay', dice: 4)).to include('finished' => true, 'mana_spent' => 0)
       expect(es.casting?(@mine[:id])).to be false
-      expect(flow.outcome).to match(/ cast Faint Hearsay/)
+      # What the spirit tables drew is the Game Master's to tell.
+      expect(flow.outcome).to end_with(' cast Faint Hearsay.')
     end
   end
 

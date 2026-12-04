@@ -135,6 +135,8 @@ The options come from the same server code that builds the DM's turn menu (`api_
 
 A spell whose casting time is longer than the turn is a Long Cast ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*). Its card says so — *takes 3d10 minutes: no actions or reactions while casting, then you finish it* — and asks for neither dice nor a target: the cast is only begun, its Mana paid and its casting time rolled when the DM commits it (*Thora Stoneveil begins casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7).*). While the Character is casting, every option but **Stop casting** and End Turn is closed (*casting Faint Hearsay*), and no Reaction is offered to them. **Stop casting** shows how the time came out (*Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 10:17*) and stops the cast at once: it needs no approval, and gives no Mana back. Once the time is up its card reads *Faint Hearsay: ready to finish*, and the spell's own option comes back as **Finish: `<Spell>`** — the cast itself, with its dice and its target, for no Mana — the one thing open beside Stop casting and End Turn. Out of Combat the DM finishes it. A Potion or Scroll of a spell that takes a minute or longer is not offered, as on the web; one of a spell counted in turns is used in the time its Item takes.
 
+A spell aimed at nobody — one that only rolls its Roll Tables, as Hearsay draws its spirits — asks for its dice and no target (`target: none`). What the tables drew goes to the DM alone ([encounter_design.md](../common/encounter/encounter_design.md) → *Roll Tables of a Spell*): the phone's outcome line stays *Thora Stoneveil cast Faint Hearsay.*
+
 ### Spells
 
 **Spell** opens onto one row per Tier, each with its Mana cost (Tier colour);

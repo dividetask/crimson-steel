@@ -202,9 +202,11 @@ helpers do
               dice: rolled ? api_dice_choices(min..[cap, min - 1].max, pool) : [],
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
               # What the player must point it at: a creature (target picker),
-              # themselves, an object, or an area the DM places on the map.
+              # themselves, an object, an area the DM places on the map, or
+              # nothing at all.
               target: (if sp[:self_only] then 'self'
                        elsif sp[:area] && !sp[:burst] then 'area'
+                       elsif sp[:no_target] then 'none'
                        elsif sp[:object_target] then 'object'
                        else 'creature'
                        end) }

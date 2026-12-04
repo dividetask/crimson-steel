@@ -204,6 +204,9 @@ helpers do
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
     end
+    # Roll Tables its caster rolls (Hearsay's spirits: abilities_design.md → `roll_table`).
+    tables = Array(variant && variant['roll_table']).map(&:to_s)
+    spell['roll_tables'] = tables unless tables.empty?
     # A casting time longer than the turn (encounter_design.md → Long Cast):
     # the cast is begun, and finished — its check, its targets, its Effects —
     # once the time is up. A Potion or a Scroll is used in the time its Item takes.

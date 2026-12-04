@@ -103,6 +103,7 @@
         <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
       </form>
     <% end %>
+    <%= erb :_spell_draws, locals: { draws: spell_draw_cards } %>
     <div id="dm-actor-panel" class="dm-actor-panel"></div>
   </section>
 

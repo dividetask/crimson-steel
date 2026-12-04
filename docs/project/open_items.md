@@ -34,7 +34,7 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Level-up.** The app has none: a Class level changes in the Creature's data file. A Sorcerer or Bard buys spell versions only when it levels up, so until a level-up exists their picks change in the data file too (*Study Spells* already does the purchase and the swap).
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 - **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:
-  - **Hearsay's spirit tables** are not rolled by the app: for each spirit, the DM rolls *Town Spirits*, the tables it sends to, and *Spirit Interests*.
+  - **Hearsay**'s spirits are drawn by the app, one per Success, and shown to the DM alone: telling the players, the yes-or-no answers and what a Critical adds are the DM's. A table a row sends to that is not written yet (the Agenda tables, above) reads *(no table yet)*.
   - **Lull**'s Save names no Condition: holding the creature to "no aggressive actions" is the DM's.
   - **Surface Thoughts** is cast on its caster and held as Concentration. The creatures in the cone, their Saves (one each per cast) and aiming the cone again each turn are the DM's.
   - **Glamour** lays `believes_illusion` on a creature that fails, until the DM removes it: minutes and hours are not counted down.

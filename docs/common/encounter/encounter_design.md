@@ -28,6 +28,7 @@ Sibling domains:
 | `luck_points` | integer | Per-Combatant Luck Points. Cleared at the start of this Combatant's turn. |
 | `concentration` | list of Concentration Entry | Channeled spells the Combatant is currently holding. |
 | `casting` | list of Casting Entry | Long Casts the Combatant is currently performing. |
+| `drawn` | list of `{ spell_name, lines }` | What the Combatant's Spells drew on their Roll Tables, one entry per Spell, each line one draw as it reads (*Roll Tables of a Spell*). Kept until the Game Master clears it. |
 
 ### Concentration Entry
 
@@ -409,7 +410,7 @@ Behavior: Remove every Mechanic of the named Condition from the Combatant's Crea
 
 ### Clear Counter
 
-Inputs: Combat ID, `kind` (`shock` | `pain` | `affliction` | `major` | `casting`), and a name: the Affliction's for `affliction`, the Spell's for `casting`.
+Inputs: Combat ID, `kind` (`shock` | `pain` | `affliction` | `major` | `casting` | `drawn`), and a name: the Affliction's for `affliction`, the Spell's for `casting` and `drawn`.
 
 Behavior: Empty one of the Creature's counters through Conditions, whatever its value:
 
@@ -418,8 +419,9 @@ Behavior: Empty one of the Creature's counters through Conditions, whatever its 
 - `affliction` — *Reduce Affliction Potency* by its whole Potency, which removes it.
 - `major` — *Apply Heal* of the whole Major damage counter.
 - `casting` — not a counter: *Cancel Long Cast* of the named Spell with `reason: caller`.
+- `drawn` — not a counter: drop what the named Spell drew on its Roll Tables (*Roll Tables of a Spell*).
 
-Returns: boolean — false for an unknown Combatant or `kind`, for an Affliction that is not active, and for a Spell the Combatant is not casting.
+Returns: boolean — false for an unknown Combatant or `kind`, for an Affliction that is not active, for a Spell the Combatant is not casting, and for a Spell with no draws kept.
 
 ### Creature Is Dying?
 
@@ -467,6 +469,7 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | an attack roll and an Area anchored on its target | one creature — *A burst*, below |
 | any other Area | a point on the Map; the creatures its footprint catches roll the Save |
 | `target: object` | an object: nobody defends |
+| Roll Tables its caster rolls, and no `target`, Save, attack roll or Area | nobody: the cast has no target (*Roll Tables of a Spell*) |
 | `target: all` | any number of creatures — the Game Master picks the ones in range |
 | a `target` count above one, with a Save or an attack roll | up to that many creatures |
 | anything else | one creature |
@@ -482,7 +485,7 @@ In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a 
 
 **Light and Heavy.** The two ends of a dice choice carry their glossary names (`encounter_glossary.md` → *Light Attack*, *Heavy Attack*, *Light Block* / *Heavy Block*). The builders label the count that makes a Light Attack or a Light Block `Light N` and the Dice Cap `Heavy N` on a weapon's dice, an attack-roll Spell's dice, a Block's dice and the dice of an ally's shield Spell. A Light Attack is the fewest dice the attack allows and never fewer than the Main Action Minimum; a Light Block is the Main Action Minimum, though a Block may still be rolled with fewer dice, down to the Reaction Action Minimum. When the fewest dice are also the most, neither name is shown. A Dodge, a Parry and a Spell that makes no attack roll carry no names.
 
-**No-roll casts skip the roll and Luck.** The cast builder only asks the caster to roll a casting check when its Successes matter — a Save, attack-roll, or damage Spell. The Dice step adapts to the Spell: a Spell with a **variable** dice count — a rolled cast, or a reservoir-channel pour (Shield of Faith), whose dice are **poured into the Reservoir** at cast (`register_cast_sustain`'s `channel_dice`) rather than rolled — asks for a count from the Spell's **Action Minimum** (Main 4 / Bonus 2, `encounter_config.yaml`) up to the casting-skill Dice Cap. A Spell with a **known** dice count — a no-roll, no-Reservoir buff (Ward, Bless, Cure Wounds) costs exactly its Action Minimum — **skips the Dice step entirely**: its option is auto-applied with no button, so the DM never picks a count it can't change. For any no-roll Spell the builder also skips the Luck steps and hides *Roll All*, so the DM just confirms. The builder **hides Spells that take a minute or longer to cast** — they aren't cast in the heat of combat.
+**No-roll casts skip the roll and Luck.** The cast builder only asks the caster to roll a casting check when its Successes matter — a Save, attack-roll, or damage Spell, or one whose caster rolls its Roll Tables once per Success (*Roll Tables of a Spell*). The Dice step adapts to the Spell: a Spell with a **variable** dice count — a rolled cast, or a reservoir-channel pour (Shield of Faith), whose dice are **poured into the Reservoir** at cast (`register_cast_sustain`'s `channel_dice`) rather than rolled — asks for a count from the Spell's **Action Minimum** (Main 4 / Bonus 2, `encounter_config.yaml`) up to the casting-skill Dice Cap. A Spell with a **known** dice count — a no-roll, no-Reservoir buff (Ward, Bless, Cure Wounds) costs exactly its Action Minimum — **skips the Dice step entirely**: its option is auto-applied with no button, so the DM never picks a count it can't change. For any no-roll Spell the builder also skips the Luck steps and hides *Roll All*, so the DM just confirms. The builder **hides Spells that take a minute or longer to cast** — they aren't cast in the heat of combat.
 
 **Shield of Faith hangs a defended ally.** A Spell whose Reservoir discharge is `defends: target` (Shield of Faith) grants the caster, on cast, a reaction tied to the chosen ally (`grant_action` with `defends: <ally combatant id>`); the Reservoir itself rides the cast's sustain (a `reservoir`-mode Concentration the caster channels into). When that ally is attacked, the attack builder offers the **caster's block as a second Opposing Roll** (the alternative is simply not defending), which leaves the target's own Defense Roll out. The block rolls up to the **caster's Dice Cap in the casting skill** (stored on the grant), bounded by the Reservoir, **spending one Reservoir die per die rolled**. `resolve_attack_payload` adds the shield's Successes to the attack's Opposing total (`p.shield = { id: caster, successes, dice }`) and, on commit, discharges that many Reservoir dice (no Combat Pool spent).
 
@@ -730,6 +733,22 @@ A casting time that cannot be counted holds nobody — turns out of Combat, minu
 
 **Stopping.** *Cancel Long Cast*: the caster's own choice on its turn, or the Game Master's at any time (*Clear Counter* with `casting`). Nothing is given back — the Mana is spent.
 
+### Roll Tables of a Spell
+
+A Spell may name Roll Tables its caster rolls (`roll_table`, `../abilities/abilities_design.md` → *Roll Tables*): Hearsay draws its spirits on *Town Spirits*, then *Spirit Interests*.
+
+**The check.** Such a Spell rolls its casting check even when it has no Save, attack roll or damage: its Successes are how many times the tables are rolled. One that names no `target`, Save, attack roll or Area is aimed at nobody.
+
+**A draw.** One draw rolls each of the Spell's tables, in the order the Spell names them. A table is rolled once, on its own die; when the row it lands on names tables to roll next (`roll`), they are rolled the same way, in order, before the Spell's next table. A table that is named but not written yet is not rolled, and is reported as such.
+
+**When.** *Cast* makes **one draw per Success** of the casting check as the cast is committed — for a Long Cast, as it is finished, never as it is begun. A preview rolls nothing: it names the tables and how many times they would be rolled. A check with no Success draws nothing.
+
+**What is kept.** Each draw reads table by table — the table, then the rows landed on from the first to the last it sent to — with the dice as they fell:
+
+`Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)`
+
+The draws are returned with the committed cast and kept on the caster (`drawn`), in place of what the same Spell drew before, until the Game Master clears them (*Clear Counter* with `drawn`). They are the Game Master's to read and to tell: Combat applies nothing from a row, and what a Critical adds (Hearsay's extra answer) is the Game Master's as well.
+
 ### Channeling and Dice Cap
 
 Channeling — adding dice to a Reservoir, or fueling a fire-mode channel's effect Roll — is an exception to the Dice Cap rule. A Combatant may spend up to `combat_pool_spent` dice on a channel; Dice Cap (from Proficiencies) does not apply. When a Combatant later rolls dice **from** a Reservoir (e.g. the auto-mode per-turn attack roll), the normal Dice Cap rule applies to that Roll.
@@ -781,6 +800,7 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - Set-Value Spend translation to Dice Resolution's Preroll.
 - Concentration: per-Combatant Concentration entries, Reservoir tracking, per-turn channeling enforcement, damage-triggered saves, end-of-spell notification to the source domain.
 - Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
+- Roll Tables of a Spell: one draw per Success as the cast is committed, each table's `roll` chain followed, the draws kept on the caster until cleared.
 - Severity Calculation including Runtime Bucketing, pre-bucketing Damage Type Mechanics, and routing the result to Conditions.
 - Damage Type catalog (`encounter_config.yaml`).
 - Damage Type side-effect routing (`APPLY_ACID_DAMAGE`, Shock apply, etc.).

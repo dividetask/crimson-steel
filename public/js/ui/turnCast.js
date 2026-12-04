@@ -78,7 +78,8 @@ export class TurnCast {
       .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes } }));
     const picked = choices.target == null ? '' : String(choices.target);
     if (container._placement || picked === 'multi' || picked === 'place') return saves;
-    if (picked === '') return saves;
+    // No target picked, or a Spell that has none (Hearsay).
+    if (picked === '' || picked === 'none') return saves;
 
     const tgtRoll = rolls.find((r) => r.id === 'target');
     const defType = String(choices.defense == null ? '' : choices.defense).split('|')[0];
@@ -252,6 +253,13 @@ export class TurnCast {
     const time = res.sustain && res.sustain.time;
     if (time) notes.push({ label: 'Casting time', value: `${time.dice || num(time.amount)} ${esc(time.unit)}${time.dice ? ', rolled on commit' : ''}` });
     else if (res.sustain) notes.push({ label: 'Sustain', value: res.sustain.kind });
+    // Roll Tables the caster rolls, once per Success (Hearsay's spirits).
+    const rt = res.roll_tables;
+    if (rt) {
+      notes.push({ label: 'Roll tables', value: rt.times > 0
+        ? `${num(rt.times)} × ${rt.tables.join(', ')}, rolled on commit`
+        : 'no Success: nothing is rolled' });
+    }
     ActionResult.render(slot, { fields, notes, commitLabel: noRoll ? null : 'Commit cast' });
     slot.hidden = false;
     // A rolled cast surfaces a Commit proxy at the top; a no-roll cast commits

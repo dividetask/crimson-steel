@@ -59,6 +59,16 @@ helpers do
     end
   end
 
+  # What Spells drew on their Roll Tables, one card per Spell per caster
+  # (encounter_design.md → Roll Tables of a Spell).
+  def spell_draw_cards
+    encounter_state.combatants.flat_map do |c|
+      encounter_state.spell_draws(c[:id]).map do |d|
+        { combatant_id: c[:id], name: tracker_name(c), spell: d[:spell_name].to_s, lines: Array(d[:lines]) }
+      end
+    end
+  end
+
   def item_builder_blob(actor)
     acc        = Creatures.lookup(actor[:creature_id]) rescue nil
     pool       = (encounter_state.combat_pool_remaining(actor[:id]) rescue 0) || 0
@@ -169,8 +179,11 @@ helpers do
     # bleed_reduction = spell_tier*2*success) needs a real casting check rolled.
     channel_check = !!(v.dig('channel', 'effect_hash', 'bleed_reduction') ||
                        raw.dig('channel', 'effect_hash', 'bleed_reduction'))
+    # Roll Tables its caster rolls once per Success (Hearsay) need the check too.
+    rolls_tables = Array(v['roll_table']).any?
     requires_roll = !fills_reservoir &&
-                    !!(v['attack_roll'] || Array(v['save']).first || Array(v['damage_type']).compact.first || channel_check)
+                    !!(v['attack_roll'] || Array(v['save']).first || Array(v['damage_type']).compact.first ||
+                       channel_check || rolls_tables)
 
     candidate_skills = (skill_options || [skill]).compact
     candidate_skills = ['evocation'] if candidate_skills.empty?
@@ -222,14 +235,16 @@ helpers do
       # An object-targeted Spell (Silent Portal targets a door/window, not a
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
-      object_target: v['target'].to_s == 'object', quantity: quantity }
+      object_target: v['target'].to_s == 'object', quantity: quantity,
+      # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
+      no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'] }
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
     return d unless long_time && encounter_state.long_cast_held?(long_time)
     # A Long Cast that holds its caster is only begun here: nothing is asked
     # but the Spell. Its check and its targets come when the time is up.
     d.merge(begins: true, requires_roll: false, reservoir: false, attack_roll: false, save: nil,
             area: nil, burst: false, multi_max: nil, action_min: 0, self_only: true,
-            object_target: false, skill_options: [skopts.first].compact)
+            object_target: false, no_target: false, skill_options: [skopts.first].compact)
   end
 
   # `target: all` — every creature in range: the DM toggles the ones that are.
@@ -494,6 +509,11 @@ helpers do
           [{ value: 'place', key: 'place', group: 'place', label: 'Place on the map',
              summary: 'Place the spell effect on the Atlas',
              place: { shape: sp[:area]['shape'], size: sp[:area]['size'], save: !!sp[:save] } }]
+        elsif sp[:no_target]
+          # Nobody to aim at: the cast sends no target at all (turnCast.js).
+          [{ value: 'none', key: 'none', group: 'none', label: 'No target',
+             summary: 'No target', auto: true,
+             patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
         elsif sp[:object_target]
           # No Creature target: a single auto option that excludes the (absent)
           # defender Roll, so the builder never prompts for a target.

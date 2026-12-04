@@ -1,0 +1,16 @@
+<%# What Spells drew on their Roll Tables, kept until the Game Master clears
+    them (encounter_design.md → Roll Tables of a Spell). DM-only. %>
+<% draws.each do |d| %>
+  <form method="post" action="/encounter/conditions/remove" class="ta-casting ta-drawn">
+    <input type="hidden" name="combatant_id" value="<%= d[:combatant_id] %>">
+    <input type="hidden" name="kind" value="drawn">
+    <input type="hidden" name="name" value="<%= h(d[:spell]) %>">
+    <div class="ta-drawn-body">
+      <strong><%= h(d[:name]) %></strong> — <%= h(d[:spell]) %>
+      <ol>
+        <% d[:lines].each do |line| %><li><%= h(line) %></li><% end %>
+      </ol>
+    </div>
+    <button type="submit" class="ce-btn ce-btn-tight">Clear</button>
+  </form>
+<% end %>

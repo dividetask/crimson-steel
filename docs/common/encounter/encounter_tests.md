@@ -366,7 +366,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions, and *Begin Turn* and Per-Turn Cleanup leave the entry. It reads `Faint Hearsay: ready to finish`; the Combat Tracker badge reads `Faint Hearsay: ready`.
 
-**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Faint Hearsay` alone, with its dice. The caster's turn panel offers `Finish Faint Hearsay`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
+**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Faint Hearsay` alone, with the dice of its check — 4, 5 or 6 for a caster whose Dice Cap is 6 — and no target. The caster's turn panel offers `Finish Faint Hearsay`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
 
 **Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Faint Hearsay"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
 
@@ -379,6 +379,35 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **A cast counted in turns is cast at once out of Combat.** Committing *Detect Overt Magic* out of Combat returns neither `begun` nor `sustain`, spends its 4 dice and adds no Casting Entry. Begun in Combat, it reads `Detect Overt Magic: ready to finish` after *End Combat*, and is still ready after the next *Start Combat*.
 
 **A Spell cast within its turn holds nobody.** Committing *Fire Dart* returns no `sustain` and adds no Casting Entry.
+
+## Roll Tables of a Spell
+
+The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`). Every die below is a d10.
+
+**A draw rolls a table, then the tables its row sends to.** *Town Spirits* on a 5 lands on `Humanoid`, which sends to *Humanoid Spirits*; a 2 there lands on `Baker`. The draw is those two rows.
+
+**A table not written yet is named and not rolled.** *Town Spirits* on a 1 lands on `Wilderness`, which sends to *Wilderness Spirits* and *Wild Agenda*; *Wilderness Spirits* on a 10 lands on `Druid`, which sends to *Druid Agenda*. The draw is `Wilderness`, `Druid`, then *Druid Agenda* and *Wild Agenda* as unwritten, and two dice were rolled.
+
+**A draw reads table by table.** The Spell's two tables with the dice coming up 5, 2, 3:
+`Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)`. With 1, 10, 5:
+`Town Spirits: Wilderness → Druid → Druid Agenda (no table yet) → Wild Agenda (no table yet) · Spirit Interests: A death it witnessed (d10: 1, 10, 5)`.
+
+**Nothing is rolled as a Long Cast is begun.** Committing *Faint Hearsay* returns `begun` and neither `roll_tables` nor `draws`; the caster has no draws kept.
+
+**A preview names the tables.** With the cast ready, a preview with 2 Successes returns `roll_tables = { tables: [Town Spirits, Spirit Interests], times: 2 }` and no `draws`; the caster has no draws kept.
+
+**A committed cast draws once per Success.** With the dice coming up 5, 2, 3 and then 2, 9, 10, committing with 2 Successes returns two `draws`, and the caster's `drawn` is one entry for `Faint Hearsay` with the lines
+`Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)` and
+`Town Spirits: City Animal → Bird spirit · Spirit Interests: Something it could not understand (d10: 2, 9, 10)`. Another Combatant has none. A Combat State reloaded from its file has the same.
+
+**No Success draws nothing.** Committing with 0 Successes returns `roll_tables.times = 0` and `draws = []`; nothing is kept.
+
+**The draws stay until cleared.** The Game Master's Encounter page lists both lines with a Clear button. *Clear Counter* with `kind = drawn`, `name = "Faint Hearsay"` empties them and the page no longer lists them.
+
+**A new cast's draws take the place of the last.** Casting *Faint Hearsay* again and finishing it with 1 Success, the dice coming up 7, 7, 7, leaves one entry with the one line
+`Town Spirits: Humanoid → Sailor · Spirit Interests: Something it badly wanted (d10: 7, 7, 7)`.
+
+**The builder asks for the check and no target.** With the cast ready and a Dice Cap of 6, the Dice step offers 4, 5 and 6 dice and the Target step one automatic option, `none`.
 
 ## Set-Value Spend
 

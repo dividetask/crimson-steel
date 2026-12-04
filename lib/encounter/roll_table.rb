@@ -38,5 +38,45 @@ module Encounter
     def roll_named(name, face: nil, successes: 0, rng: Random.new)
       roll(Abilities.roll_table(name), face: face, successes: successes, rng: rng)
     end
+
+    # A row may send to tables that send on: no chain runs deeper than this.
+    MAX_CHAIN = 8
+
+    # Roll on a named table, then on the tables its row sends to (`roll:`),
+    # in order: the rows landed on, one per table rolled. A table that is
+    # not written yet (the spirits' Agenda tables) is named as `missing`.
+    def draw(name, rng: Random, depth: 0)
+      table = Abilities.roll_table(name)
+      return [{ table: name.to_s, missing: true }] unless table.is_a?(Hash) && depth < MAX_CHAIN
+      die  = table['die'].to_i
+      face = rng.rand(1..die)
+      row  = Abilities.roll_table_row(table, face) || {}
+      [{ table: name.to_s, die: die, face: face, name: row['name'].to_s, effect: row['effect'].to_s }] +
+        Array(row['roll']).flat_map { |t| draw(t, rng: rng, depth: depth + 1) }
+    end
+
+    # One draw on each of +tables+ in turn (Hearsay: Town Spirits and what it
+    # sends to, then Spirit Interests): its rows, and how they read.
+    def draw_each(tables, rng: Random)
+      drawn = Array(tables).map { |t| draw(t, rng: rng) }
+      { text: describe(drawn), rolls: drawn.flatten }
+    end
+
+    # "Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)"
+    # +drawn+: the rows of each table rolled, one list per table.
+    def describe(drawn)
+      parts = drawn.map do |rows|
+        next "#{rows.first[:table]} (no table yet)" if rows.first[:missing]
+        "#{rows.first[:table]}: #{rows.map { |r| r[:missing] ? "#{r[:table]} (no table yet)" : r[:name] }.join(' → ')}"
+      end
+      rolled = drawn.flatten.reject { |r| r[:missing] }
+      return parts.join(' · ') if rolled.empty?
+      dice = if rolled.map { |r| r[:die] }.uniq.size == 1
+               "d#{rolled.first[:die]}: #{rolled.map { |r| r[:face] }.join(', ')}"
+             else
+               rolled.map { |r| "d#{r[:die]} #{r[:face]}" }.join(', ')
+             end
+      "#{parts.join(' · ')} (#{dice})"
+    end
   end
 end
