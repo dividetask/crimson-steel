@@ -120,7 +120,8 @@ The options come from the same server code that builds the DM's turn menu (`api_
 | Option | Action type | Dice | Combat Pool cost | Mana |
 |---|---|---|---|---|
 | Attack: `<weapon>` (one per equipped weapon, natural attack, and Unarmed) | Main | 4 (Main Action Minimum) up to the weapon's Martial Dice Cap | weapon Speed + dice, + the Draw Cost for a ranged weapon whose ammunition is not in hand | — |
-| Move | Main | — | Move Cost (4) | — |
+| Break Free (`<Condition>`): held, frozen or pinned. Listed first; under frozen or pinned every other option but End Turn is closed (*pinned: break free first*, or *frozen: …*). Shown in the **Special** group | Main | — (the DM rolls the Athletics check) | — | — |
+| Move (closed, *you cannot move*, while held, frozen or pinned) | Main | — | Move Cost (4) | — |
 | Draw `<piece>` (one per piece of ammunition or thrown weapon not in hand) | Free, own turn only | — | Draw Cost (1) | — |
 | Cast: `<spell>` (known spells and spells from an equipped Wand or Ring) | the spell's activation | rolled spells: Action Minimum (Main 4 / Bonus 2) up to the casting skill's Dice Cap | dice (no-roll spells: the Action Minimum) | Mana Cost Per Tier |
 | Use: `<potion or scroll>` | the spell's activation | as Cast | as Cast | — |

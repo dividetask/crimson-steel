@@ -36,12 +36,17 @@
 #   { kind: "flag", flag: "<name>" }
 #       Encounter reads cannot_act (the turn is passed over),
 #       no_main_actions and single_main_action (the Main Actions a turn
-#       grants) and cannot_react (no Reaction, so no Parry, Block or
-#       Dodge). See encounter_design.md, "Conditions on a turn".
+#       grants), cannot_react (no Reaction, so no Parry, Block or
+#       Dodge) and break_free_only (the only action left is Break Free).
+#       See encounter_design.md, "Conditions on a turn".
 #   { kind: "display", text: "<rule for the DM>" }
 #
 # An Effect whose rule needs a number carries it in the applied Effect's
 # `metadata`, named under the entry's own `metadata:` key (Burning N).
+#
+# An Effect a Creature can break free of carries `break_free:` — empty
+# when breaking free simply ends it, `{ leaves: <name> }` when it leaves
+# another Effect in its place (encounter_design.md, "Break Free").
 #
 # Any Effect may carry `ladder: { less_severe: <name>, more_severe: <name> }`
 # naming the neighbouring rungs of a related series (shaken, frightened,
@@ -206,6 +211,7 @@ Effect Names:
 
   held:
     description: "Cannot move. An Athletics check as a Main Action breaks free."
+    break_free: {}
     mechanics:
       - kind: set_value
         target: movement
@@ -223,12 +229,17 @@ Effect Names:
 
   frozen:
     description: "Encased in ice: cannot move or act except to break free with an Athletics check as a Main Action; breaking free leaves it hampered."
+    break_free: { leaves: hampered }
     mechanics:
       - kind: set_value
         target: movement
         value: 0
       - kind: flag
         flag: cannot_run
+      - kind: flag
+        flag: break_free_only
+      - kind: flag
+        flag: cannot_react
       - kind: modifier
         modifier_type: Circumstance
         amount: 4
@@ -236,12 +247,17 @@ Effect Names:
 
   pinned:
     description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held."
+    break_free: { leaves: held }
     mechanics:
       - kind: set_value
         target: movement
         value: 0
       - kind: flag
         flag: cannot_run
+      - kind: flag
+        flag: break_free_only
+      - kind: flag
+        flag: cannot_react
       - kind: modifier
         modifier_type: Circumstance
         amount: 4

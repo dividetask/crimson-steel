@@ -578,7 +578,8 @@ get '/encounter/flows_panel' do
 end
 
 # The DM approves a plain player request and applies it: a Move spends its
-# Combat Pool cost. (Other plain requests are resolved by hand and dismissed;
+# Combat Pool cost, a Break Free opens its roll. (Other plain requests are
+# resolved by hand and dismissed;
 # End Turn is never a request — it happens at once, lib/routes/api.rb.) DM only.
 post '/encounter/player_requests/:id/apply' do
   halt 403 unless dm_view?
@@ -591,5 +592,7 @@ post '/encounter/player_requests/:id/apply' do
     session[:flow_error] = result[:error] if result.is_a?(Hash) && result[:error]
   end
   PlayerRequests.instance.remove(params[:id])
+  # Break Free is rolled in its pane on the turn panel, which the page opens.
+  redirect '/encounter#break-free' if req['key'] == 'break_free'
   redirect(request.referer || '/encounter')
 end

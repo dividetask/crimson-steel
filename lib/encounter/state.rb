@@ -326,12 +326,55 @@ module Encounter
     # Combatant is unknown or cannot afford the cost.
     def apply_move(combatant_id, cost: nil)
       return { ok: false, error: 'unknown combatant' } unless combatant_for(combatant_id)
+      return { ok: false, error: 'cannot move' } unless can_move?(combatant_id)
       cost = cost.nil? ? Config.move_cost : [cost.to_i, 0].max
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
       spend_main_action(combatant_id) # Move is a Main Action
       end_weapon_attacks_only(combatant_id)
       { ok: true, pool_spent: cost, pool_remaining: remaining }
+    end
+
+    # False while a Condition sets the Creature's movement to nothing (held,
+    # frozen, pinned).
+    def can_move?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).adjusted_value('speed', 1).positive?
+    end
+
+    # ---------- Break Free (encounter_design.md → Break Free) ----------
+
+    # The Condition a Break Free would end now — { name:, leaves:, turns_left: }
+    # — or nil when the Creature carries none it can break free of.
+    def break_free_condition(combatant_id)
+      c = combatant_for(combatant_id) or return nil
+      conditions_for(c[:creature_id]).break_free_conditions.first
+    end
+
+    # True while a Condition leaves the Creature no action but Break Free
+    # (frozen, pinned).
+    def break_free_only?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).flag?('break_free_only')
+    end
+
+    # A Main Action: the Athletics check's Successes against Break Free
+    # Successes. Freed, the Condition goes and what it leaves takes its place
+    # for the turns it had left.
+    def break_free(combatant_id, successes:)
+      c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
+      held = break_free_condition(combatant_id) or return { ok: false, error: 'nothing to break free of' }
+      spend_main_action(combatant_id)
+      end_weapon_attacks_only(combatant_id)
+      freed = successes.to_i >= Config.break_free_successes
+      if freed
+        inst = conditions_for(c[:creature_id])
+        inst.remove_effects_named(held[:name])
+        if held[:leaves]
+          inst.apply_named_effect(held[:leaves], source_id: "break_free:#{held[:name]}", turns: held[:turns_left])
+        end
+      end
+      { ok: true, freed: freed, condition: held[:name], leaves: (held[:leaves] if freed) }
     end
 
     # ---------- Draw (encounter_design.md → Draw) ----------

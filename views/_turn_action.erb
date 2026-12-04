@@ -47,15 +47,26 @@
   pool = acting[:combat_pool]
   dash = '—'
 
+  # Break Free (encounter_design.md → Break Free): offered while the Combatant
+  # carries a Condition it can break free of; the only action left while that
+  # Condition says so (frozen, pinned). No Move while it cannot move.
+  break_free = (out_of_combat || incapacitated) ? nil : encounter_state.break_free_condition(acting[:combatant_id])
+  break_free_only = break_free && encounter_state.break_free_only?(acting[:combatant_id])
+  break_free_btn = break_free && { key: 'break_free', label: "Break Free (#{condition_label(break_free[:name])})" }
+  can_move = out_of_combat || incapacitated || encounter_state.can_move?(acting[:combatant_id])
+
   # Generic Main-Action buttons. An incapacitated Combatant can only end its
   # turn, so it is offered no Main Actions. Cast is offered only when the
   # Combatant knows a spell (has_spells). Out of Combat, Attack and Move are
   # dropped (Combat-only) — only Cast / Active Spells / Item remain.
   main_generic = if incapacitated
                    []
+                 elsif break_free_only
+                   [break_free_btn]
                  else
-                   (out_of_combat ? [] : [{ key: 'attack', label: 'Attack' },
-                                          { key: 'move',   label: 'Move' }]) +
+                   [break_free_btn].compact +
+                     (out_of_combat ? [] : [{ key: 'attack', label: 'Attack' }] +
+                                           (can_move ? [{ key: 'move', label: 'Move' }] : [])) +
                      (has_spells ? [{ key: 'cast', label: 'Cast' }] : []) +
                      active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: "#{sw[:spell_name]} (conc#{sw[:free_note]})" } } +
                      (has_items ? [{ key: 'item', label: 'Item' }] : []) +
@@ -64,13 +75,13 @@
   free_generic = out_of_combat ? [] : [{ key: 'end_turn', label: 'End Turn' }]
   # Draw (encounter_design.md → Draw): one button per piece not in hand.
   draw_cost = Encounter::Config.draw_cost
-  draw_from = (out_of_combat || incapacitated) ? nil : encounter_state.combatant(acting[:combatant_id])
+  draw_from = (out_of_combat || incapacitated || break_free_only) ? nil : encounter_state.combatant(acting[:combatant_id])
   draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
   ready = draw_from && ready_draw_label(draw_from)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
-  specials = incapacitated ? [] : special_options
+  specials = (incapacitated || break_free_only) ? [] : special_options
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
 
@@ -111,6 +122,10 @@
             <% if r['key'] == 'move' %>
               <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="ta-player-request-dismiss">
                 <button type="submit">Approve (spend Move)</button>
+              </form>
+            <% elsif r['key'] == 'break_free' %>
+              <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="ta-player-request-dismiss">
+                <button type="submit">Approve (roll Athletics)</button>
               </form>
             <% end %>
             <form method="post" action="/encounter/player_requests/<%= r['id'] %>/dismiss" class="ta-player-request-dismiss">
@@ -251,6 +266,15 @@
               </div>
             <% end %>
           </div>
+        </div>
+      <% end %>
+
+      <% if break_free %>
+        <div class="ta-pane" data-ta-pane="break_free">
+          <div class="ta-break-free" data-combatant-id="<%= acting[:combatant_id] %>"
+               data-condition="<%= h condition_label(break_free[:name]) %>"
+               data-needs="<%= Encounter::Config.break_free_successes %>"<% if break_free[:leaves] %>
+               data-leaves="<%= h condition_label(break_free[:leaves]) %>"<% end %>></div>
         </div>
       <% end %>
 

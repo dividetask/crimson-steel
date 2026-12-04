@@ -663,7 +663,11 @@ Returns: the list of removed entries.
 
 Input: a flag name.
 
-Returns: true when any applied Effect Name carries a `flag` Mechanic of that name. The flag names are free-form; the consuming domain decides what each means (`cannot_act`, `cannot_react`, `no_main_actions`, `single_main_action` are read by Combat).
+Returns: true when any applied Effect Name carries a `flag` Mechanic of that name. The flag names are free-form; the consuming domain decides what each means (`cannot_act`, `cannot_react`, `no_main_actions`, `single_main_action`, `break_free_only` are read by Combat).
+
+### Break Free Conditions
+
+Returns: one entry per Effect Name on the Creature whose catalog entry carries `break_free`: its `name`, what breaking free `leaves` (an Effect Name, or nothing) and the `turns_left` it carries. Those whose Mechanics carry the `break_free_only` flag come first, then by name. What breaking free means is the consuming domain's.
 
 ### Adjust Value
 

@@ -172,8 +172,10 @@ helpers do
     end
 
     move = Encounter::Config.move_cost
-    out << { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
-             detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
+    move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
+                 detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
+    move_opt[:disabled_reason] = 'you cannot move' unless es.can_move?(combatant[:id])
+    out << move_opt
 
     castable = lambda do |sp, kind, prefix|
       min    = sp[:action_min].to_i
@@ -245,6 +247,21 @@ helpers do
       out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
                detail: "#{strike ? 'Retarget' : 'Attack, retarget, refill'} or end this Spell — the DM picks the details.",
                dice: [], pool_cost: 0, mana_cost: 0 }
+    end
+
+    # Break Free (encounter_design.md → Break Free): asked of the DM, who rolls
+    # the Athletics check. While the Condition leaves no other action, nothing
+    # else is offered.
+    if (held = es.break_free_condition(combatant[:id]))
+      needs = Encounter::Config.break_free_successes
+      label = "Break Free (#{condition_label(held[:name])})"
+      after = held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'frees you'
+      out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
+                    detail: "Athletics check, rolled by the DM: #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
+                    dice: [], pool_cost: 0, mana_cost: 0 })
+      if es.break_free_only?(combatant[:id])
+        out.each { |o| o[:disabled_reason] ||= "#{condition_label(held[:name]).downcase}: break free first" unless o[:key] == 'break_free' }
+      end
     end
 
     out << end_turn

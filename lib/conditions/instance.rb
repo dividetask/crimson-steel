@@ -817,11 +817,25 @@ module Conditions
     # ===== Flag =====
     # True while a `flag` Mechanic of this name is on the Creature. The flags
     # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
-    # `cannot_react` (encounter_design.md → Conditions on a turn).
+    # `cannot_react`, `break_free_only` (encounter_design.md → Conditions on a turn).
     def flag?(name)
       @state.named_effect_mechanics.any? do |m|
         m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
       end
+    end
+
+    # ===== Break Free Conditions =====
+    # The Effect Names on the Creature that it can break free of (catalog
+    # `break_free:`): [{ name:, leaves:, turns_left: }], the ones that leave
+    # it no other action first.
+    def break_free_conditions
+      list = active_conditions.filter_map do |c|
+        rule = (@catalog.effect_name(c[:name]) rescue nil)
+        next unless rule.is_a?(Hash) && rule.key?('break_free')
+        only = Array(rule['mechanics']).any? { |m| m['kind'].to_s == 'flag' && m['flag'].to_s == 'break_free_only' }
+        { name: c[:name].to_s, leaves: (rule['break_free'] || {})['leaves'], turns_left: c[:turns_left], only: only }
+      end
+      list.sort_by { |c| [c[:only] ? 0 : 1, c[:name]] }.map { |c| c.except(:only) }
     end
 
     # ===== Burning =====

@@ -204,6 +204,14 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ---
 
+## Break Free Conditions
+
+**Only Effects the catalog marks.** A Creature carrying `prone` and `held` lists `held`, leaving nothing. One carrying `frozen` lists it, leaving `hampered`; `pinned` leaves `held`.
+
+**The one that leaves no other action comes first.** A Creature carrying `held` and `pinned` lists `pinned`, then `held`.
+
+**The turn count is reported.** `pinned` applied for 3 turns is listed with `turns_left = 3`; applied without turns, with none.
+
 ## Acid Counter
 
 **Apply Acid Damage adds to the counter.** Given `acid_counter = 0`. *Apply Acid Damage* with `amount = 7`: counter becomes 7. Returns 7.

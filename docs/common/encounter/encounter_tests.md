@@ -402,6 +402,12 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
+**Break Free.** A held Creature whose check has 1 Success is no longer held; with 0 Successes it stays held. Either way one Main Action is spent and the full round attack ends. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.
+
+**Can Move?** False for a held, a frozen and a pinned Creature, whose *Move* is refused with nothing spent; true for a hampered one, which moves.
+
+**Break free only.** A frozen or pinned Creature is offered only Break Free and has no Reaction; a held one keeps its other actions and its Reactions.
+
 **Clear Counter.** A Creature with 3 Shock, an Acid Counter of 4, `bleeding` at Potency 2, 1 Minor and 2 Major damage. *Clear Counter* `shock`: Shock is 0 and nothing else changes. `pain`: the Acid Counter is 0 and no damage is dealt. `affliction` `bleeding`: no Affliction is active. `major`: the Major damage is gone and the 1 Minor stays. *Clear Counter* with an unknown `kind`, or `affliction` for one that is not active, returns false and changes nothing.
 
 **Casting check modifiers.** A caster carrying `dazzled` (−1 to `attack_checks`) casting a Spell that makes an attack roll has that −1 on its casting Roll; casting a Spell that makes none, it does not.

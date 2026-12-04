@@ -58,6 +58,10 @@ module Encounter
     # weapon's ammunition, or a thrown weapon that is not in hand.
     def draw_cost               = Integer(data['Draw Cost'] || 1)
 
+    # Break Free (encounter_design.md → Break Free): Successes its Athletics
+    # check needs.
+    def break_free_successes    = Integer(data['Break Free Successes'] || 1)
+
     # ---- Set-Value Spend ----
     def set_value_spend_ratio = Integer(data['Set Value Spend Ratio'] || 1)
 

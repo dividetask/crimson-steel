@@ -11,7 +11,7 @@ Top to bottom:
 1. **Header** — `<Combatant Name>'s Turn` and the Combatant's standing resources (below).
 2. **Afflictions due this Round** — one Conditions Save Resolution Stub per due Affliction, shown only when any are due (below). There is no separate "Start of Turn" action: the Combat Pool and Main Actions refill automatically the moment the turn begins (see *Turn start*), so the only start-of-turn interaction is rolling these saves.
 3. **Action menu** — the Combatant's actions as buttons grouped under **Main Action**, **Bonus Action**, and **Free Action** headers (the headers reuse the Cast builder's Tier-header font). Each category lists the generic actions that belong to it plus one button per usable **Special Ability** of that category:
-   - **Main Action** — `Attack`, `Move`, `Cast`, `Item`, **one button per active persistent Spell** the Combatant channels (labelled `<Spell> (conc)`, e.g. `Spiritual Weapon (conc)` — see *Active Spells*), and any `main`-activation Special Ability.
+   - **Main Action** — `Break Free (<Condition>)` first, when the Combatant has something to break free of (below); `Attack`, `Move` (left out when the Combatant cannot move), `Cast`, `Item`, **one button per active persistent Spell** the Combatant channels (labelled `<Spell> (conc)`, e.g. `Spiritual Weapon (conc)` — see *Active Spells*), and any `main`-activation Special Ability.
    - **Bonus Action** — any `bonus`-activation Special Ability.
    - **Free Action** — `End Turn`, one `Draw <piece> (<cost>)` button per piece of ammunition or thrown weapon that is not in hand (Encounter's *Draw*), and any `free`-activation Special Ability.
 
@@ -72,6 +72,17 @@ The shape `Encounter::State#resolve_attack_payload` consumes (symbol or string k
 ### Move
 
 A Main Action that simply spends the **Move Cost** (`encounter_config.yaml` → `Move Cost`, default 4) in Combat Pool dice — no other mechanical effect. The pane states the cost and a **Confirm Move** button (disabled when the Combat Pool can't afford it); confirming POSTs to `/encounter/move` → `Encounter::State#apply_move`, which spends the dice.
+
+`Move` is not on the menu while a Condition sets the Combatant's speed to 0 — held, frozen, pinned (Encounter's *Can Move?*).
+
+### Break Free
+
+A Main Action for a Combatant under a Condition it can break free of (Conditions' *Break Free Conditions*: held, frozen, pinned). The button names the Condition — `Break Free (Pinned)` — and leads the Main Action group. While the Condition leaves the Combatant nothing else (frozen, pinned), the menu is that button and `End Turn` alone: no other Main Action, no Draw, no Special Ability.
+
+1. **Roll.** The pane mounts a **Check Resolution Stub** holding the Combatant's Athletics check, at the skill's Dice Cap, with its own Condition modifiers. It spends no Combat Pool dice.
+2. **Result.** The stub's Confirm shows the **Action Result**: the Successes, and what they do — `No longer Held`, `Held instead of Pinned`, or `Still Pinned`. **Confirm Break Free** applies it (Encounter's *Break Free*): the Main Action is spent either way.
+
+A player asks for it from the phone like any plain request; the request's button reads **Approve (roll Athletics)** and opens this pane, where the DM rolls.
 
 ### Cast
 
@@ -159,6 +170,7 @@ The full layout above is the target. It grows as the owning domains and routes l
   - **Turn start (automatic)** — `Encounter::State#begin_turn_for` refills the Combat Pool, grants the Combatant's two Main Actions (`MAIN_ACTIONS_PER_TURN`; tracked on the Combatant as `main_actions_remaining`, default `-1`, decremented by a committed Attack / Move / Cast), runs Per-Turn Setup, and clears expired Active Effects. It runs for the first Combatant when the `POST /encounter/start_combat` route picks the top of initiative, and for each incoming Combatant inside `advance_turn`; both routes also expire that Combatant's timed spell Zones (`begin_turn_side_effects!`). There is no `start_of_turn` route or finalize button.
   - **Afflictions due this Round** — mounts one **Conditions Save Resolution Stub** (`views/_conditions_save_resolution.erb`) per Affliction due (`start_of_turn_saves` → `Encounter::State#pending_afflictions`, which counts an Affliction as due when its Next Resolution Round has arrived **or** when it is active but unscheduled — `next_resolution_round` null, e.g. seeded data). Each `save` blob carries a `resolve` reference, so the stub's Confirm (`public/js/ui/savePreview.js`) POSTs the rolled DoIS to `POST /encounter/resolve_affliction` (`Encounter::State#resolve_affliction_save` → Conditions' *Resolve Affliction*, persisted); without that reference — the Status demo — Confirm stays display-only.
   - **Move** — a Confirm button (under Main Action) that POSTs to `/encounter/move` → `Encounter::State#apply_move`, spending the **Move Cost** in Combat Pool dice and one Main Action.
+  - **Break Free** — `GET /encounter/break_free_check` renders the Check Resolution Stub (`break_free_roll`: `CreatureSheet.skill_roll` for Athletics plus the Creature's Condition modifiers on Strength checks); `public/js/ui/turnBreakFree.js` hosts it and POSTs `/encounter/break_free` → `Encounter::State#break_free`. The menu's lock is `Encounter::State#break_free_only?`; `Move` is dropped by `#can_move?`. A player's request is applied by `POST /encounter/player_requests/:id/apply`, which redirects to `/encounter#break-free`; `public/app.js` opens the pane on that hash.
   - **End Turn** — `POST /encounter/advance_turn` (Encounter's *Advance Turn*), which then begins the incoming Combatant's turn.
   - **Draw** — `POST /encounter/draw` → `Encounter::State#draw`, for the Acting Combatant only.
   - **Attack** — mounts the shared **Action Builder** (`public/js/ui/actionBuilder.js` + `views/_action_builder.erb`). `GET /encounter/attack_builder` precomputes the blob; `public/js/ui/turnAttack.js` is a thin host that mounts the builder and, on `action:confirmed`, POSTs `/encounter/resolve_attack` (which recomputes the weapon damage server-side, spends Combat Pool, and applies damage). Attacker Bonuses (Flatfooted, Unaware) and Defensive Actions (Parry / Block / Dodge) are assembled server-side into option patches.

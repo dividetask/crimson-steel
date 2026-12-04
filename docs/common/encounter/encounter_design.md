@@ -250,6 +250,27 @@ Behavior: refuses a piece that is already in hand, and a Combatant whose Combat 
 
 Returns: the dice spent and the Combat Pool remaining, or an error.
 
+### Break Free
+
+A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Success frees it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
+
+- **The check** is the Creature's Athletics Skill at its Dice Cap, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them). It spends no Combat Pool.
+- **Which Condition.** One Break Free ends one Condition: the one that leaves the Creature no other action first (*Conditions on a turn → Break free only*), then by name.
+- **What is left** takes the turn count the Condition still had; a Condition with no turn count leaves one without.
+- **A Main Action either way.** Freed or not, the Break Free spends a Main Action and ends the full round attack.
+
+Inputs: Combat ID, the Successes of the check.
+
+Behavior: refuses a Combatant that carries nothing to break free of, spending nothing. Otherwise spends the Main Action; when the Successes reach `Break Free Successes`, removes the Condition (Conditions' *Remove Effects Named*) and lays what it leaves (*Apply Named Effect*, Source ID `break_free:<name>`).
+
+Returns: whether it was freed, the Condition, and what was left in its place; or an error.
+
+### Can Move?
+
+Input: Combat ID.
+
+Returns: boolean. False while a Condition sets the Creature's movement to nothing (held, frozen, pinned — Conditions' *Adjust Value* on `speed`). *Move* refuses such a Combatant and spends nothing. A hampered Creature moves: its halved speed is on its sheet.
+
 ### Apply Damage
 
 Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket), optional `hit` (boolean, default true).
@@ -637,7 +658,9 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is passed over instead.
 
-**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act or whose Condition carries `cannot_react` — see *Defensive Actions → No reactions*.
+**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act or whose Condition carries `cannot_react` (distracted, frozen, pinned) — see *Defensive Actions → No reactions*.
+
+**Break free only.** While one of the Creature's Conditions carries `break_free_only` (frozen, pinned), the only action its turn offers is *Break Free*, and End Turn. Its Main Actions are granted as usual, so a Creature that breaks free of pinned with its first may try the hold with its second.
 
 **Timed in the Creature's own turns.** A Condition laid for a number of turns lasts that many of the affected Creature's **own** turns. Conditions' *End Turn* counts one off at the end of each of that Creature's turns, taken or passed over, and removes the Condition when none are left. A turn the Creature is in the middle of when the Condition lands is not one of them. Counting the Creature's own turns rather than Rounds is what makes a one-turn stun cost exactly one turn, wherever the one who laid it sits in the order.
 

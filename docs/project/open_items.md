@@ -23,7 +23,8 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Spell fields left to the DM**, for now (author, 2026-12-04): `effect_range`, `hostile_penalty`, `reaction_trigger`, `resolution: dm`, `prerequisite`, `target_escape_save`. The engine reads none of them; the DM applies them from the spell's text.
 - **Quarter/Half Mod weapon damage** is in the docs' wording only: `equipment_config.yaml` still stores `str / 4`, `str / 2`. (`damage_mod` on spells is read.)
 - **Providence** bonuses have no engine behavior yet.
-- **Hampered, held, frozen, pinned**: their movement limits, action locks and break-free actions are not built. The DM lays and lifts them by hand ([encounter_design.md](../common/encounter/encounter_design.md) → *Conditions on a turn*).
+- **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
+- **Break Free on the phone** is a request: the DM rolls the Athletics check. The player does not roll it on the phone.
 - **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
 - **Elemental Ladder, after the cast**: the Tier 3 lingering damage, the Tier 4 re-roll and the Tier 5 re-attack are applied by the DM. The cast itself is resolved, bursts included.
 - **A burst with no map**: the creatures within 5 feet are read from the Tokens; without a Token on the aimed-at creature nobody else is caught, and the DM cannot add them by hand.

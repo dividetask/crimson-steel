@@ -392,6 +392,22 @@ helpers do
     row
   end
 
+  # The Athletics check of a Break Free: the Skill at its Dice Cap, with the
+  # Creature's own Condition Modifiers on that check (held's penalty to
+  # Strength checks among them).
+  def break_free_roll(combatant)
+    acc  = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
+    roll = CreatureSheet.skill_roll(acc, 'athletics') or return nil
+    attr = Proficiencies.attribute_for('athletics').to_s
+    mods = %W[ability_checks #{attr}_checks #{attr}_skill_checks].flat_map do |key|
+      CreatureModifiers.check_modifiers(acc, key)
+    end
+    bpl = roll[:bonus_penalty_list] + mods
+    tn  = DiceResolution.compute_target_number(bpl)
+    roll.merge(id: "break-free-#{combatant[:id]}", side: 'supporting', bonus_penalty_list: bpl,
+               tn: tn[:tn], starting_value: tn[:starting_value])
+  end
+
   # Conditions the engine lays itself each turn from the Creature's own
   # Abilities: the DM neither adds nor removes them by hand.
   def engine_stamped_condition?(name)
@@ -1012,6 +1028,25 @@ post '/encounter/move' do
   else
     redirect back || '/encounter'
   end
+end
+
+# Break Free (encounter_design.md → Break Free): the Athletics check, as a
+# Check Resolution Stub for the turn panel.
+get '/encounter/break_free_check' do
+  require_dm!
+  combatant = encounter_state.combatant(params[:combatant_id].to_i)
+  roll = combatant && encounter_state.break_free_condition(combatant[:id]) && break_free_roll(combatant)
+  halt 404 unless roll
+  erb :_check_stub, layout: false, locals: { check: { supporting: [roll], opposing: [] } }
+end
+
+# The check's Successes, from the turn panel: a Main Action either way.
+post '/encounter/break_free' do
+  require_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  result = encounter_state.break_free(body['combatant_id'].to_i, successes: body['successes'].to_i)
+  Conditions.store.persist!
+  encounter_response(result)
 end
 
 # Draw (encounter_design.md → Draw): the acting Combatant draws ammunition, or

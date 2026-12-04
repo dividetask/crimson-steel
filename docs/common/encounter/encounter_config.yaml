@@ -27,6 +27,9 @@ Main Action Minimum: 4
 # attack.
 Draw Cost: 1
 
+# Successes the Athletics check of a Break Free needs (held, frozen, pinned).
+Break Free Successes: 1
+
 Flatfooted Bonus:
   type: Circumstance
   amount: 1

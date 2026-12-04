@@ -14,6 +14,7 @@ import { TurnSkill } from './js/ui/turnSkill.js';
 import { TurnMultiple } from './js/ui/turnMultiple.js';
 import { ActionBuilder } from './js/ui/actionBuilder.js';
 import { TurnMove } from './js/ui/turnMove.js';
+import { TurnBreakFree } from './js/ui/turnBreakFree.js';
 import { TurnSpecial } from './js/ui/turnSpecial.js';
 import { LootPile } from './js/ui/lootPile.js';
 import { PostCombatLoot } from './js/ui/postCombatLoot.js';
@@ -714,6 +715,11 @@ document.addEventListener('mouseover', function (e) {
       var moveContainer = panel.querySelector('.ta-move');
       if (moveContainer) TurnMove.ensureLoaded(moveContainer);
     }
+    // Break Free loads its Athletics roll on open.
+    if (key === 'break_free') {
+      var breakFreeContainer = panel.querySelector('.ta-break-free');
+      if (breakFreeContainer) TurnBreakFree.ensureLoaded(breakFreeContainer);
+    }
     // Lazily build the Item (Potion / Scroll) flow the first time it is opened.
     if (key === 'item') {
       var itemContainer = panel.querySelector('.ta-item');
@@ -725,6 +731,15 @@ document.addEventListener('mouseover', function (e) {
       if (skillContainer) TurnSkill.ensureLoaded(skillContainer);
     }
   });
+
+  // A Break Free the DM approved from a player's request opens its roll.
+  if (window.location.hash === '#break-free') {
+    var breakFreeBtn = document.querySelector('.turn-action .ta-menu-btn[data-ta-action="break_free"]');
+    if (breakFreeBtn) {
+      breakFreeBtn.click();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
 
   // Active Spells → Attack: reveal and lazily build the strike flow for the
   // channelled Spell whose options step this button belongs to. (End is a

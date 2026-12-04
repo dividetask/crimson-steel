@@ -14,7 +14,7 @@ For threads that implement what the spell rework changed in the docs and catalog
 | **Providence** bonus type | Minor nudges one die; major nudges every die. Used by Bless, Hex options and others. | Not read by the engine. |
 | **Light Attack / Heavy Attack** | Dice count at the skill's minimum (never below 4) / maximum. | Named on the web builders' dice (attacks, attack-roll spells, blocks); not on the phone. |
 | **Ace / Critical** | Rename done in docs and `public/js`; `Critical` = 3+ Aces and DoS 4+. | Check any remaining "Windfall" or "Critical Success" in code and specs. |
-| Conditions **hampered, held, frozen, pinned, burning** | Defined in `conditions_effect_names.yaml`. Held and Pinned are escaped with an Athletics check as a Main Action; breaking free from Pinned leaves Held, from Frozen leaves Hampered. | Burning deals its damage each turn. Movement, action lock and the break-free actions are not implemented. |
+| Conditions **hampered, held, frozen, pinned, burning** | Defined in `conditions_effect_names.yaml`. Held and Pinned are escaped with an Athletics check as a Main Action; breaking free from Pinned leaves Held, from Frozen leaves Hampered. | Burning deals its damage each turn. Held, frozen and pinned cannot Move and are escaped with **Break Free** (one Success); frozen and pinned leave nothing else to do and no Reactions (`encounter_design.md` → *Break Free*). Hampered's half speed is on the sheet only: nothing measures a Move's distance. |
 | `domains:` on each spell | Domain spell lists moved out of `deities.yaml`; code reads them from `spells.yaml`. | Done. |
 | Random casting times (`3d10 minutes`, `1d10 turns`) | DM rolls; the engine treats the maximum as the length when it needs a fixed one. | Engine support unverified; no DM roll UI found. |
 | Casting skills `appraisal`, `perception` | Added to `abilities_config.yaml`. | Done in config; sheet and UI need to list them. |
@@ -30,7 +30,7 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 2. **Read `damage_mod`** in default spell damage; keep the Tier 0 = 0.5 rule. — done.
 3. **After-cast behavior** for the Elemental Ladder (linger, re-roll without concentration, re-attack every enemy).
 4. **Providence** nudges in the roll builder. (**Light/Heavy** are named on the dice — done.)
-5. **Condition mechanics** for hampered, held, frozen, pinned (and the break-free actions). Burning, distracted and stunned are done (`encounter_design.md` → *Conditions on a turn*).
+5. **Condition mechanics** for hampered, held, frozen, pinned (and the break-free actions). — done, with burning, distracted and stunned (`encounter_design.md` → *Conditions on a turn*, *Break Free*); hampered's half speed is not enforced on a Move.
 6. **Player-applied free actions** — Portent uses, Bless nudges, Grace-type banked effects ([open_items.md](open_items.md)). Spiritual Shield free blocks and Spiritual Weapon free attacks are done ([action_flow.md](action_flow.md)).
 7. **Random casting time** — DM roll UI.
 8. **Spell damage to armor** — spells damage armor for a quarter or half of the damage dealt (never reduce armor's damage reduction).
