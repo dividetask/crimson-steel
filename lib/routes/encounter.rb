@@ -439,8 +439,43 @@ helpers do
     end
     bpl = roll[:bonus_penalty_list] + mods
     tn  = DiceResolution.compute_target_number(bpl)
-    roll.merge(id: "break-free-#{combatant[:id]}", side: 'supporting', bonus_penalty_list: bpl,
-               tn: tn[:tn], starting_value: tn[:starting_value])
+    roll.merge(id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant), bonus_penalty_list: bpl,
+               tn: tn[:tn], starting_value: tn[:starting_value], speed: 0, excluded: false)
+  end
+
+  # The dice a Break Free may be rolled with (encounter_design.md → Break
+  # Free): the Main Action Minimum up to the Athletics Dice Cap.
+  # [{ dice:, pool_cost:, affordable: }]
+  def break_free_dice(cap, pool)
+    min = Encounter::Config.main_action_minimum
+    counts = cap >= min ? (min..cap).to_a : (cap.positive? ? [cap] : [])
+    counts.map do |n|
+      cost = encounter_state.break_free_cost(n)
+      { dice: n, pool_cost: cost, affordable: cost <= pool }
+    end
+  end
+
+  # The Break Free builder (turn_action_stub.md → Break Free): how many dice,
+  # any Luck spent on the check, then the Athletics Roll. Nil for a Combatant
+  # with nothing to break free of.
+  def break_free_builder_blob(combatant)
+    held = encounter_state.break_free_condition(combatant[:id]) or return nil
+    roll = break_free_roll(combatant) or return nil
+    pool = (encounter_state.combat_pool_remaining(combatant[:id]) rescue 0).to_i
+    counts = break_free_dice(roll[:dice_count].to_i, pool)
+    opt = lambda do |c, label|
+      { value: c[:dice], key: 'dice', group: 'dice', label: label, summary: "#{c[:dice]} dice",
+        disabled: !c[:affordable], patch: { set_dice: [{ id: 'break_free', count: c[:dice] }] } }
+    end
+    best = counts.select { |c| c[:affordable] }.last || counts.last
+    steps = [{ key: 'dice', label: 'Dice', options: counts.map { |c| opt.call(c, c[:dice].to_s) },
+               header_options: (best ? [opt.call(best, 'Athletics')] : []) }]
+    steps.concat(luck_steps(actor_id: combatant[:id],
+                            targets: [{ roll_id: 'break_free', label: tracker_name(combatant) }]))
+    { title: "#{tracker_name(combatant)} breaks free", stub_id: "break-free-#{combatant[:id]}",
+      rolls: [roll.merge(dice_count: (best || { dice: 0 })[:dice])], steps: steps,
+      break_free: { condition: held[:name], leaves: held[:leaves], needs: Encounter::Config.break_free_successes,
+                    minimum: Encounter::Config.main_action_minimum, dice_cap: roll[:dice_count].to_i } }
   end
 
   # Conditions the engine lays itself each turn from the Creature's own
@@ -1065,22 +1100,32 @@ post '/encounter/move' do
   end
 end
 
-# Break Free (encounter_design.md → Break Free): the Athletics check, as a
-# Check Resolution Stub for the turn panel.
-get '/encounter/break_free_check' do
+# Break Free (encounter_design.md → Break Free): the Athletics check as an
+# Action Builder for the turn panel — its dice, then the Roll.
+get '/encounter/break_free_builder' do
   require_dm!
   combatant = encounter_state.combatant(params[:combatant_id].to_i)
-  roll = combatant && encounter_state.break_free_condition(combatant[:id]) && break_free_roll(combatant)
-  halt 404 unless roll
-  erb :_check_stub, layout: false, locals: { check: { supporting: [roll], opposing: [] } }
+  blob = combatant && break_free_builder_blob(combatant)
+  halt 404 unless blob
+  erb :_action_builder, layout: false, locals: { builder: blob }
 end
 
-# The check's Successes, from the turn panel: a Main Action either way.
+# The check's dice and Successes, from the turn panel: the dice are paid from
+# the Combat Pool and the Main Action is spent, freed or not.
 post '/encounter/break_free' do
   require_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
-  result = encounter_state.break_free(body['combatant_id'].to_i, successes: body['successes'].to_i)
+  combatant = encounter_state.combatant(body['combatant_id'].to_i)
+  return encounter_error(404, 'unknown combatant') unless combatant
+  dice = body['dice'].to_i
+  cap  = (break_free_roll(combatant) || {})[:dice_count].to_i
+  return encounter_error(400, "Break Free cannot roll more than the Dice Cap (#{cap})") if dice > cap
+  result = encounter_state.break_free(combatant[:id], successes: body['successes'].to_i, dice: dice,
+                                                      pool: body['pool'], luck: body['luck'])
   Conditions.store.persist!
+  if result[:ok] && body['flow_id'] && (f = ActionFlows.instance.find(body['flow_id']))
+    f.done!(break_free_outcome(f, result), round: encounter_state.round_label)
+  end
   encounter_response(result)
 end
 

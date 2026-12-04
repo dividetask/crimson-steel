@@ -31,7 +31,8 @@ import { TurnRollTable } from './turnRollTable.js';
 // live-updates connection is down.
 const CHECK_MS = 500;
 const FALLBACK_MS = 30000;
-const PANES = { '.ta-attack': 'attack', '.ta-cast': 'cast', '.ta-item': 'item', '.ta-special': 'special' };
+const PANES = { '.ta-attack': 'attack', '.ta-cast': 'cast', '.ta-item': 'item', '.ta-special': 'special',
+                '.ta-break-free': 'break_free' };
 const ANY_PANE = Object.keys(PANES).join(', ');
 
 // Fudge a phone's roll (lib/action_flow.rb FUDGES).
@@ -123,6 +124,7 @@ function rollsState(root) {
 
 function actionLabel(container, kind, choices) {
   if (kind === 'special') return container._ability || '';
+  if (kind === 'break_free') return 'Break Free (' + container.getAttribute('data-condition') + ')';
   const c = kind === 'attack' ? choices.action : choices.spell;
   return c ? stripTags(c.label).split(' — ')[0] : '';
 }

@@ -15,8 +15,9 @@
   Refreshed in place every few seconds by public/js/ui/flowsPanel.js, which
   also opens the builder for a just-approved request (data-open-now).
 %>
-<% verbs = { 'attack' => 'attacks', 'cast' => 'casts', 'item' => 'uses', 'special' => 'uses' } %>
-<% panes = { 'attack' => 'Attack builder', 'cast' => 'Cast builder', 'item' => 'Item builder', 'special' => 'Ability' } %>
+<% verbs = { 'attack' => 'attacks', 'cast' => 'casts', 'item' => 'uses', 'special' => 'uses', 'break_free' => 'rolls' } %>
+<% panes = { 'attack' => 'Attack builder', 'cast' => 'Cast builder', 'item' => 'Item builder', 'special' => 'Ability',
+             'break_free' => 'Break Free' } %>
 <%# An action the DM started shows here only when its builder is closed
     (e.g. the turn moved on before it was finished), so it can be reopened
     or cancelled. %>

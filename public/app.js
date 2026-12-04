@@ -750,14 +750,6 @@ document.addEventListener('mouseover', function (e) {
     castBtn.click();
   });
 
-  // A Break Free the DM approved from a player's request opens its roll.
-  if (window.location.hash === '#break-free') {
-    var breakFreeBtn = document.querySelector('.turn-action .ta-menu-btn[data-ta-action="break_free"]');
-    if (breakFreeBtn) {
-      breakFreeBtn.click();
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  }
 
   // Active Spells → Attack: reveal and lazily build the strike flow for the
   // channelled Spell whose options step this button belongs to. (End is a

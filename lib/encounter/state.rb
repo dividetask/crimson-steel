@@ -385,12 +385,24 @@ module Encounter
       conditions_for(c[:creature_id]).effects_flagged('ends_when_attacked')
     end
 
-    # A Main Action: the Athletics check's Successes against Break Free
-    # Successes. Freed, the Condition goes and what it leaves takes its place
-    # for the turns it had left.
-    def break_free(combatant_id, successes:)
+    # Combat Pool a Break Free rolled with +dice+ dice spends: a die each, and
+    # never less than the Main Action Minimum.
+    def break_free_cost(dice)
+      [dice.to_i, Config.main_action_minimum].max
+    end
+
+    # A Main Action: the Successes of an Athletics check of +dice+ dice
+    # against Break Free Successes, the dice paid from the Combat Pool
+    # (+pool+: the Game Master's own figure for them). +luck+: the Luck spent
+    # on the check. Freed, the Condition goes and what it leaves takes its
+    # place for the turns it had left.
+    def break_free(combatant_id, successes:, dice: nil, pool: nil, luck: nil)
       c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
       held = break_free_condition(combatant_id) or return { ok: false, error: 'nothing to break free of' }
+      cost = pool.nil? ? break_free_cost(dice) : [pool.to_i, 0].max
+      remaining = spend_combat_pool(combatant_id, cost)
+      return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
+      apply_luck_spends(luck)
       spend_main_action(combatant_id)
       end_weapon_attacks_only(combatant_id)
       freed = successes.to_i >= Config.break_free_successes
@@ -401,7 +413,8 @@ module Encounter
           inst.apply_named_effect(held[:leaves], source_id: "break_free:#{held[:name]}", turns: held[:turns_left])
         end
       end
-      { ok: true, freed: freed, condition: held[:name], leaves: (held[:leaves] if freed) }
+      { ok: true, freed: freed, condition: held[:name], leaves: (held[:leaves] if freed),
+        pool_spent: cost, pool_remaining: remaining }
     end
 
     # ---------- Draw (encounter_design.md → Draw) ----------

@@ -179,6 +179,13 @@ helpers do
     "#{line}."
   end
 
+  def break_free_outcome(flow, result)
+    held = condition_label(result[:condition]).downcase
+    return "#{flow.actor_name} did not break free: still #{held}." unless result[:freed]
+    left = result[:leaves] ? "#{condition_label(result[:leaves]).downcase} instead of #{held}" : "no longer #{held}"
+    "#{flow.actor_name} broke free: #{left}."
+  end
+
   def cast_outcome(flow, result)
     spell = result[:spell] || flow.action_name
     # A Long Cast is only begun: its casting time, as it was rolled.
@@ -318,6 +325,21 @@ helpers do
     [action_flows.add(flow), nil]
   end
 
+  # Create a Break Free flow from a player's request: its Athletics check is
+  # rolled on their own phone (encounter_design.md → Break Free). Returns
+  # [flow, error].
+  def start_break_free_flow(combatant, opt, dice)
+    blob = break_free_builder_blob(combatant) or return [nil, 'nothing to break free of']
+    choice = opt[:dice].find { |d| d[:dice] == dice.to_i }
+    return [nil, 'choose a dice count'] unless choice
+    return [nil, 'not enough Combat Pool'] unless choice[:affordable]
+    flow = ActionFlow.new(kind: 'break_free', category: 'main', actor_id: combatant[:id], actor_name: tracker_name(combatant),
+                          turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
+                          declare: [['dice', choice[:dice]]], summary: "#{opt[:name]} — #{choice[:dice]} dice",
+                          pool_cost: choice[:pool_cost], ability: opt[:name], names: flow_names)
+    [action_flows.add(flow), nil]
+  end
+
   # An action with a die roll still waiting on this player (theirs to roll
   # on the phone — or one the DM rolled but has not approved, which the
   # player may still roll over), or nil. Until it is rolled the player cannot
@@ -347,7 +369,8 @@ helpers do
 
   # How each kind reads in a sentence ("Ash casts at you: …").
   def flow_verb(flow)
-    { 'attack' => 'attacks', 'cast' => 'casts', 'item' => 'uses an item', 'special' => 'uses an ability' }[flow.kind]
+    { 'attack' => 'attacks', 'cast' => 'casts', 'item' => 'uses an item', 'special' => 'uses an ability',
+      'break_free' => 'rolls' }[flow.kind]
   end
 
   # Create an attack flow from a player's request. Returns [flow, error].
@@ -595,8 +618,7 @@ get '/encounter/flows_panel' do
 end
 
 # The DM approves a plain player request and applies it: a Move spends its
-# Combat Pool cost, a Break Free opens its roll. (Other plain requests are
-# resolved by hand and dismissed;
+# Combat Pool cost. (Other plain requests are resolved by hand and dismissed;
 # End Turn is never a request — it happens at once, lib/routes/api.rb.) DM only.
 post '/encounter/player_requests/:id/apply' do
   halt 403 unless dm_view?
@@ -609,7 +631,5 @@ post '/encounter/player_requests/:id/apply' do
     session[:flow_error] = result[:error] if result.is_a?(Hash) && result[:error]
   end
   PlayerRequests.instance.remove(params[:id])
-  # Break Free is rolled in its pane on the turn panel, which the page opens.
-  redirect '/encounter#break-free' if req['key'] == 'break_free'
   redirect(request.referer || '/encounter')
 end

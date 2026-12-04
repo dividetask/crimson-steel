@@ -258,16 +258,17 @@ Returns: the dice spent and the Combat Pool remaining, or an error.
 
 A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Success frees it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
 
-- **The check** is the Creature's Athletics Skill at its Dice Cap, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them). It spends no Combat Pool.
+- **The check** is the Creature's Athletics Skill, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them).
+- **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to the Athletics Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
 - **Which Condition.** One Break Free ends one Condition: the one that leaves the Creature no other action first (*Conditions on a turn → Break free only*), then by name.
 - **What is left** takes the turn count the Condition still had; a Condition with no turn count leaves one without.
 - **A Main Action either way.** Freed or not, the Break Free spends a Main Action and ends the full round attack.
 
-Inputs: Combat ID, the Successes of the check.
+Inputs: Combat ID, the dice the check was rolled with, its Successes; optionally the Combat Pool figure to spend instead of the dice's cost (the Game Master's own), and the Luck spent on the check.
 
-Behavior: refuses a Combatant that carries nothing to break free of, spending nothing. Otherwise spends the Main Action; when the Successes reach `Break Free Successes`, removes the Condition (Conditions' *Remove Effects Named*) and lays what it leaves (*Apply Named Effect*, Source ID `break_free:<name>`).
+Behavior: refuses a Combatant that carries nothing to break free of, and one whose Combat Pool cannot pay the cost; neither spends anything. Otherwise spends the cost (*Spend Combat Pool*), the Luck spent on the check (from its giver's Reservoir, or the DM Luck Points) and the Main Action; when the Successes reach `Break Free Successes`, removes the Condition (Conditions' *Remove Effects Named*) and lays what it leaves (*Apply Named Effect*, Source ID `break_free:<name>`).
 
-Returns: whether it was freed, the Condition, and what was left in its place; or an error.
+Returns: whether it was freed, the Condition, what was left in its place, the dice spent and the Combat Pool remaining; or an error.
 
 ### Can Move?
 

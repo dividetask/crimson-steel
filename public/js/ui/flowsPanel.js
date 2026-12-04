@@ -74,6 +74,7 @@ const PANES = {
   cast:   { action: 'cast',   container: '.ta-pane[data-ta-pane="cast"] .ta-cast' },
   item:   { action: 'item',   container: '.ta-item' },
   special: { container: '.ta-special' },
+  break_free: { action: 'break_free', container: '.ta-break-free' },
 };
 
 // +quiet+: reopening on page load — no alerts when it cannot be done here.
