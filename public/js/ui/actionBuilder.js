@@ -229,6 +229,8 @@ export class ActionBuilder {
   // toggles (the Target step's `multi_map` keyed by the chosen Spell), or 0 for
   // a single-target / self / area Spell.
   static _multiMax(root, step) {
+    // A step that picks any number of its options (a burst's neighbours).
+    if (step && step.pick_many) return Infinity;
     if (!step || step.key !== 'target' || !step.multi_by || !step.multi_map) return 0;
     const k = step.multi_by.map((s) => (root._cb.choices[s] ? root._cb.choices[s].key : '')).join('|');
     return step.multi_map[k] || 0;
@@ -242,7 +244,7 @@ export class ActionBuilder {
     const sel = body ? Array.from(body.querySelectorAll('.cb-opt.cb-opt-selected')) : [];
     if (sel.length > max) { optEl.classList.remove('cb-opt-selected'); return; }
     const labels = sel.map((b) => stripTags(b.innerHTML)).join(', ');
-    ActionBuilder._setSummaryText(root, 'target', labels || 'none');
+    ActionBuilder._setSummaryText(root, step.key, labels || (step.pick_many ? 'nobody' : 'none'));
   }
 
   // Finish a multi-target selection: list the chosen creatures as the Target,
@@ -251,6 +253,7 @@ export class ActionBuilder {
   static _multiDone(root, step) {
     const body = ActionBuilder._body(root, step.key);
     const sel = body ? Array.from(body.querySelectorAll('.cb-opt.cb-opt-selected')) : [];
+    if (step.pick_many) return ActionBuilder._nearDone(root, step, sel);
     if (!sel.length) return;
     const hits = sel.map((b) => ({ combatant_id: parseInt(b.dataset.value, 10), label: stripTags(b.innerHTML) }));
     const names = hits.map((h) => h.label).join(', ');
@@ -259,6 +262,23 @@ export class ActionBuilder {
     const sum = ActionBuilder._sumRow(root, step.key);
     if (sum) { const v = sum.querySelector('.step-summary-value'); if (v) v.textContent = names; sum.hidden = false; }
     document.dispatchEvent(new CustomEvent('cast:targets-selected', { detail: { hits } }));
+    ActionBuilder._activateFrom(root, ActionBuilder._index(root, step.key) + 1);
+  }
+
+  // The creatures the Game Master named within 5 feet of a burst's target —
+  // possibly none. The host fetches their Save Rolls (burstTargeted).
+  static _nearDone(root, step, sel) {
+    const cb = root._cb;
+    const names = sel.map((b) => stripTags(b.innerHTML)).join(', ') || 'nobody';
+    const ids = sel.map((b) => parseInt(b.dataset.value, 10));
+    // The ids are the value, so a reload can press the same buttons (flowsPanel.js).
+    cb.choices[step.key] = { value: ids.join(',') || 'none', key: 'multi', label: names };
+    ActionBuilder._setState(root, step.key, 'complete');
+    ActionBuilder._setSummaryText(root, step.key, names);
+    root.dispatchEvent(new CustomEvent('cast:burst-near', { bubbles: true, detail: {
+      target: cb.choices.target ? cb.choices.target.value : null,
+      near: ids,
+    } }));
     ActionBuilder._activateFrom(root, ActionBuilder._index(root, step.key) + 1);
   }
 
@@ -424,6 +444,9 @@ export class ActionBuilder {
     if (targetAt >= ti && ActionBuilder._index(root, 'spell') >= 0) {
       if (cb.spread) { cb.spread = false; ActionBuilder._dropSaveRolls(root); }
       root.dispatchEvent(new CustomEvent('cast:targets-cleared', { bubbles: true }));
+    } else if (cb.steps[ti].pick_many) {
+      // The neighbours named by hand are being named again.
+      ActionBuilder._dropSaveRolls(root);
     }
     ActionBuilder._recomputeLuck(root);
     ActionBuilder._setState(root, '__dice', 'pending');
@@ -503,20 +526,24 @@ export class ActionBuilder {
   // A burst's target was picked: the creatures within 5 feet of it on the map
   // each get a Save Roll beside the target's own defense — a Spread Check, as
   // every one of them nets against the cast by itself.
-  static burstTargeted(root, casterId, targetId) {
+  // `near`: the creatures the Game Master named, when the target has no Token.
+  static burstTargeted(root, casterId, targetId, near) {
     const cb = root._cb;
     if (!cb) return;
     cb.spread = true;
+    const asked = cb.burstAsked = (cb.burstAsked || 0) + 1;
     const params = new URLSearchParams();
     params.set('caster_id', casterId);
     params.set('spell', cb.spellName || (cb.choices.spell ? cb.choices.spell.value : ''));
     if (cb.spellTier != null) params.set('tier', cb.spellTier);
     params.set('around', targetId);
+    (near || []).forEach((id) => params.append('near[]', id));
     fetch('/encounter/cast_area_rolls?' + params.toString(), { headers: { Accept: 'text/html' } })
       .then((r) => r.text())
       .then((html) => {
         const table = root.querySelector('.roll-table');
-        // The target changed while this was on its way.
+        // The target (or the neighbours named) changed while this was on its way.
+        if (asked !== cb.burstAsked) return;
         if (!table || !cb.choices.target || String(cb.choices.target.value) !== String(targetId)) return;
         ActionBuilder._dropSaveRolls(root);
         table.insertAdjacentHTML('beforeend', html);
@@ -524,7 +551,8 @@ export class ActionBuilder {
           .filter((g) => (g.dataset.rollId || '').indexOf('save-') === 0)
           .map((g) => { const n = g.querySelector('.creature-name'); return n ? nameOnly(n) : ''; })
           .filter(Boolean);
-        if (names.length) ActionBuilder._setSummaryText(root, 'target', stripTags(cb.choices.target.label) + ' — also ' + names.join(', '));
+        // Named by hand, they are on their own row already.
+        if (names.length && !near) ActionBuilder._setSummaryText(root, 'target', stripTags(cb.choices.target.label) + ' — also ' + names.join(', '));
         ActionBuilder._previewTns(root);
       })
       .catch(() => {});

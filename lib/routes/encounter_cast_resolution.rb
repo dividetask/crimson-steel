@@ -231,6 +231,25 @@ helpers do
                    .map { |c| c[:id] }
   end
 
+  # Whether this Combatant has a Token on the active Map.
+  def combatant_on_map?(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return false
+    map_id = (Atlas.state.active_map_id rescue nil) or return false
+    Atlas.state.list_tokens(map_id: map_id).any? { |t| t[:creature_id].to_s == c[:creature_id].to_s }
+  end
+
+  # The creatures a burst catches around the one it is aimed at. With no
+  # Token for that creature there is no Map to read them from: the Game
+  # Master names them (+named+, Combat IDs).
+  def burst_neighbours(target_id, named = [])
+    return combatants_within_five_feet(target_id) if combatant_on_map?(target_id)
+    ids = Array(named).map(&:to_i)
+    encounter_state.combatants
+                   .select { |c| c[:id] != target_id && ids.include?(c[:id]) }
+                   .reject { |c| encounter_state.creature_dead?(c[:id]) }
+                   .map { |c| c[:id] }
+  end
+
   def place_spell_area_zone!(payload)
     spell = payload['spell'] || {}
     area  = spell['area']

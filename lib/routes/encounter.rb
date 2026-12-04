@@ -1423,8 +1423,9 @@ get '/encounter/cast_area_rolls' do
   base_tn = DiceResolution.config.base_target_number
   inh_table = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
   # A burst names the creature it is aimed at (`around`): the Opposers are the
-  # other creatures within 5 feet of it on the Map.
-  affected = params[:around] ? combatants_within_five_feet(params[:around].to_i) : Array(params[:affected])
+  # other creatures within 5 feet of it on the Map — or, when it has no Token
+  # there, the ones the Game Master named (`near`).
+  affected = params[:around] ? burst_neighbours(params[:around].to_i, params[:near]) : Array(params[:affected])
   rolls = affected.filter_map do |cid|
     c   = encounter_state.combatant(cid.to_i) or next
     acc = Creatures.lookup(c[:creature_id]) rescue nil

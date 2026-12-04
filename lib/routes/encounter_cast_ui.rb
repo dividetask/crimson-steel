@@ -451,6 +451,21 @@ helpers do
     target_step = { key: 'target', label: 'Target', options_by: %w[spell], options_map: target_map,
                     multi_by: %w[spell], multi_map: multi_map }
 
+    # A burst aimed at a creature with no Token on the Map: the Game Master
+    # picks the creatures within 5 feet of it (encounter_design.md → A burst).
+    near_map = {}
+    bursts = spells.select { |sp| sp[:burst] }
+    unless bursts.empty?
+      encounter_state.combatants.reject { |c| combatant_on_map?(c[:id]) }.each do |t|
+        others = encounter_state.combatants.reject { |c| c[:id] == t[:id] || (encounter_state.creature_dead?(c[:id]) rescue false) }
+        opts   = target_options(others, roll_id: 'target', self_id: caster[:id]).map { |o| o.except(:patch) }
+        bursts.each { |sp| near_map["#{sp[:key]}|#{t[:id]}"] = opts } unless opts.empty?
+      end
+    end
+    near_step = unless near_map.empty?
+                  { key: 'near', label: 'Within 5 feet', options_by: %w[spell target], options_map: near_map, pick_many: true }
+                end
+
     defense_map = {}
     targets.each do |t|
       spells.each do |sp|
@@ -494,7 +509,7 @@ helpers do
     end
     defense_step = { key: 'defense', label: 'Target&rsquo;s defense', options_by: %w[target spell], options_map: defense_map }
 
-    steps = [spell_step, dice_step, target_step, defense_step].compact
+    steps = [spell_step, dice_step, target_step, near_step, defense_step].compact
     steps.concat(luck_steps(actor_id: caster[:id],
                             targets: [{ roll_id: 'caster', label: tracker_name(caster) },
                                       { roll_id: 'target', label: 'Defender' }]))

@@ -60,6 +60,11 @@ export class TurnCast {
       container._placement = null;
       if (container._builder) ActionBuilder.burstTargeted(container._builder, container._casterId, e.detail.target);
     });
+    container.addEventListener('cast:burst-near', (e) => {
+      if (container._builder && e.detail.target != null) {
+        ActionBuilder.burstTargeted(container._builder, container._casterId, e.detail.target, e.detail.near);
+      }
+    });
     container.addEventListener('cast:targets-cleared', () => { container._placement = null; });
   }
 

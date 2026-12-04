@@ -187,11 +187,53 @@ RSpec.describe 'A burst' do
       expect(last_response.body.scan(/data-roll-id="([^"]+)"/).flatten).to eq(["save-#{@wolf[:id]}"])
     end
 
-    it 'catches nobody when the aimed-at creature has no Token on the Map' do
-      Atlas.state.list_tokens(map_id: @map_id).select { |t| t[:creature_id] == 'b2' }
+    def take_off_map(creature_id)
+      Atlas.state.list_tokens(map_id: @map_id).select { |t| t[:creature_id] == creature_id }
            .each { |t| Atlas.state.remove_token(t[:id]) }
+    end
+
+    it 'catches nobody by itself when the aimed-at creature has no Token on the Map' do
+      take_off_map('b2')
       get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Fire Burst', around: @ogre[:id]
       expect(last_response.body.scan(/data-roll-id=/)).to eq([])
+    end
+
+    describe 'aimed at a creature with no Token on the Map' do
+      before { take_off_map('b2') }
+
+      it 'asks the Game Master who is within 5 feet: every other living Combatant, any number of them' do
+        near = step('near')
+        expect(near).to include('label' => 'Within 5 feet', 'pick_many' => true, 'options_by' => %w[spell target])
+        opts = near['options_map']["Fire Burst|#{@ogre[:id]}"]
+        expect(opts.map { |o| o['value'] }).to contain_exactly(@caster[:id], @goblin[:id], @wolf[:id], @archer[:id])
+        expect(opts.first).not_to have_key('patch')
+        # A creature on the Map is read from the Map: nothing to ask.
+        expect(near['options_map'].keys).to eq(["Fire Burst|#{@ogre[:id]}"])
+        expect(blob['steps'].map { |x| x['key'] }.first(5)).to eq(%w[spell dice target near defense])
+      end
+
+      it 'gives the creatures named a Dexterity save, and nobody else' do
+        get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Fire Burst', around: @ogre[:id],
+                                          near: [@archer[:id], @wolf[:id]]
+        ids = last_response.body.scan(/data-roll-id="([^"]+)"/).flatten
+        expect(ids).to contain_exactly("save-#{@archer[:id]}", "save-#{@wolf[:id]}")
+      end
+
+      it 'passes over the aimed-at creature itself and the Dead' do
+        Conditions.store.instance_for('b3').state.hp_damage = { major: 200 }
+        get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Fire Burst', around: @ogre[:id],
+                                          near: [@ogre[:id], @goblin[:id], @wolf[:id]]
+        expect(last_response.body.scan(/data-roll-id="([^"]+)"/).flatten).to eq(["save-#{@wolf[:id]}"])
+        expect(step('near')['options_map']["Fire Burst|#{@ogre[:id]}"].map { |o| o['value'] }).not_to include(@goblin[:id])
+      end
+    end
+
+    it 'reads the Map, whoever is named, when the aimed-at creature has a Token' do
+      get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Fire Burst', around: @ogre[:id],
+                                        near: [@archer[:id]]
+      expect(last_response.body.scan(/data-roll-id="([^"]+)"/).flatten)
+        .to contain_exactly("save-#{@goblin[:id]}", "save-#{@wolf[:id]}")
+      expect(step('near')).to be_nil
     end
 
     def resolve(targets, commit: false)

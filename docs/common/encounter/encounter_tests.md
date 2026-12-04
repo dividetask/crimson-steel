@@ -211,7 +211,9 @@ Fire Burst (Tier 2, `damage_mod: half`), casting attribute 10, no Competency: un
 
 **An attack-roll Spell that is no burst is unchanged.** The same cast without `burst`, Dodged with 6 Successes, is `defended` and applies nothing.
 
-**Who is caught.** Tokens: the Ogre at (5, 5), the Goblin at (6, 5), the Wolf at (4, 4), the Archer at (7, 5), the caster at (12, 12). A burst aimed at the Ogre catches the Goblin and the Wolf (on its diagonal) and nobody else. With the Goblin Dead it catches the Wolf alone. With the Ogre's Token off the Map it catches nobody.
+**Who is caught.** Tokens: the Ogre at (5, 5), the Goblin at (6, 5), the Wolf at (4, 4), the Archer at (7, 5), the caster at (12, 12). A burst aimed at the Ogre catches the Goblin and the Wolf (on its diagonal) and nobody else. With the Goblin Dead it catches the Wolf alone.
+
+**Named by hand.** With the Ogre's Token off the Map the burst catches nobody by itself, and the cast asks who is within 5 feet: the caster, the Goblin, the Wolf and the Archer are offered. Naming the Archer and the Wolf gives those two a Save and nobody else. Naming the Ogre itself, or the Dead Goblin, adds nothing. With the Ogre's Token on the Map the names are ignored: the Goblin and the Wolf are caught, whoever is named.
 
 **One cast resolves both.** Casting attribute 18, 3 Successes (14 undefended): the Ogre Dodging with 5 Successes takes 7 (`half_damage`), the Goblin failing its Save takes 14, the Wolf saving takes 7. Committed, the burst leaves no Zone on the Map.
 

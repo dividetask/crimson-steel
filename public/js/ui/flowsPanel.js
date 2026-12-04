@@ -141,6 +141,18 @@ async function openBuilder(flowId, quiet) {
   for (const [step, value] of res.choices) {
     const done = root._cb.choices && root._cb.choices[step];
     if (done && String(done.value) === String(value)) continue;
+    // Any number of options (a burst's neighbours): press each, then Done.
+    if ((root._cb.steps.find((s) => s.key === step) || {}).pick_many) {
+      const end = root.querySelector('.cb-multi-done[data-step="' + CSS.escape(step) + '"]');
+      // Not asked this time (the target has a Token now).
+      if (!end) continue;
+      String(value).split(',').forEach((v) => {
+        const t = root.querySelector('.cb-opt[data-step="' + CSS.escape(step) + '"][data-value="' + CSS.escape(v) + '"]');
+        if (t && !t.disabled) t.click();
+      });
+      end.click();
+      continue;
+    }
     const sel = '.cb-opt[data-step="' + CSS.escape(step) + '"][data-value="' + CSS.escape(String(value)) + '"]';
     const b = Array.from(root.querySelectorAll(sel)).find((x) => !x.disabled);
     if (!b) { missed.push(step); continue; }
