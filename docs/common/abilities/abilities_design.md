@@ -401,6 +401,12 @@ Every Effect string falls into exactly one of three kinds, by string shape:
 - `"<expression> damage"` or `"<expression> <severity> damage"` → Damage Object.
 - Otherwise → `{ kind: 'effect', name: <string> }`. The Abilities module does not check that the name exists in any catalog — that's the Conditions module's job at apply time.
 
+### Metamagic concentration
+
+Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating on the Spell before it is cast. The concentration check's success threshold is `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing the check loses the Spell and its mana cost. A Metamagic Feat that removes the concentration action does so in its own entry.
+
+Concentration is also used elsewhere (Channel Blocks, Concentration maintenance in Encounter). This section covers only the metamagic check; a general Concentration Check rule is not yet written.
+
 ### Universal forms and skills
 
 `Universal Spell Casting Skills` and `Universal Item Forms` are appended **implicitly** at lookup time, not stored on the Ability. Data files must not list a universal entry in `skills` or `items` (validator rejects). Spells get universal skills/forms appended; Talents do not. Item-Only Spells do **not** receive universal Item Forms — only the explicit list applies, since the universal forms (scroll, wand) wouldn't make sense for them.

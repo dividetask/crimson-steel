@@ -60,21 +60,21 @@ The Feats concept owns every list and every Feat Grant's definition; Race, Class
 ## Prerequisites
 
 @player
-Some Feats have Prerequisites. You must meet them when you take the Feat. There are two kinds:
+Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are two kinds:
 
 - **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
 - **Feat.** Another Feat you already have. Weapon Specialization requires Weapon Focus.
 
 @implementation
-Prerequisites are evaluated against the Creature at the moment the Feat is taken: its current Attribute scores (Racial, Tier and Inherent bonuses included) and the Feats it already has. An Attribute Prerequisite without its own value uses `Default Attribute Prerequisite`. A Feat's Prerequisites are all required.
+Prerequisites are checked when the Feat is taken and again whenever the Creature's Attributes or Feats change. A Feat whose Prerequisites are no longer met is **inactive**: it stays on the Creature, with its Slot spent, but grants nothing until the Prerequisites are met again. An Attribute Prerequisite without its own value uses `Default Attribute Prerequisite`. Attribute scores include Racial, Tier and Inherent bonuses. All of a Feat's Prerequisites are required. A Feat that requires another Feat is inactive while that Feat is.
 
 ## Repeatable Feats and Choices
 
 @player
-Most Feats can be taken only once. A Feat that can be taken again says so. Some Feats ask you to make a choice when you take them, such as a weapon group or a spell. A Feat that asks for a choice and can be taken again needs a different choice each time unless its description says otherwise.
+Most Feats can be taken only once. A Feat that can be taken again says so, and you may take it from any Slot that offers it, even from different sources. Some Feats ask you to make a choice when you take them, such as a weapon group or a spell. A Feat that asks for a choice and can be taken again needs a different choice each time unless its description says otherwise.
 
 @implementation
-A Feat Choice is stored with the Feat on the Creature. A Repeatable Feat with a Choice rejects a duplicate Choice. A Repeatable Feat without a Choice stacks according to its Modifiers' own rules; per-Type stacking applies, so equal Bonus Types do not add. A Feat that depends on another Feat's Choice (Weapon Specialization on Weapon Focus) must name the same Choice.
+A Feat Choice is stored with the Feat on the Creature. A Feat that is not Repeatable can be held once in total, whatever Slots offer it. A Repeatable Feat may be taken from any number of Slots, from the same or different Sources. A Repeatable Feat with a Choice rejects a duplicate Choice. A Repeatable Feat without a Choice stacks according to its Modifiers' own rules; per-Type stacking applies, so equal Bonus Types do not add. A Feat that depends on another Feat's Choice (Weapon Specialization on Weapon Focus) must name the same Choice.
 
 ## Skill Feats
 
@@ -89,10 +89,10 @@ A Skill Feat's effects are filtered by the Skill that granted it. For a Magical 
 ## Metamagic Feats
 
 @player
-Metamagic Feats change how you cast a Spell. Using one or more Metamagic Feats means spending an extra action concentrating on the Spell before you cast it. The concentration check has a success threshold equal to the number of Metamagic Feats you are using plus the Tier of the Spell. If you fail it, the Spell and its mana cost are lost.
+Metamagic Feats change how you cast a Spell. Using one or more of them means concentrating on the Spell before you cast it; see Metamagic concentration in the Abilities rules.
 
 @implementation
-Metamagic Feats are Skill Feats of Magical Skills. Threshold = `number of Metamagic Feats applied + Spell Tier`, with Tier 0 treated as 0.5 (the check threshold uses the resulting value). The concentration action is spent before casting. A Metamagic Feat that removes the need for the concentration action does so by its own rules. Casting cost increases are defined per Feat.
+Metamagic Feats are Skill Feats of Magical Skills. The concentration check they require, its threshold and what a failure costs are owned by Abilities ([abilities_design.md](../abilities/abilities_design.md), *Metamagic concentration*); each Metamagic Feat defines only its own effect and cost change.
 
 ## Base Attack Bonus Feats
 
