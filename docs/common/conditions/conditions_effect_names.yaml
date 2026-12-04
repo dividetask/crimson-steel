@@ -52,11 +52,11 @@ Effect Names:
         text: "Regeneration: tier + 1 minor per turn, 1 moderate every 5 turns, 1 major every hour; stops while unhealed acid or fire damage remains."
 
   blind:
-    description: "The target cannot see; all sight-based perception fails."
+    description: "The target cannot see: every creature has major concealment against it."
     ladder: { less_severe: dazzled }
     mechanics:
-      - kind: reroll
-        scope: successes_and_criticals
+      - kind: display
+        text: "All creatures have major concealment against the target."
 
   dazzled:
     description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."
@@ -407,14 +407,6 @@ Effect Names:
       - kind: reroll
         scope: successes_and_criticals
         applies_to: [attacks_against, sight_checks_against]
-
-  blurred:
-    description: "The creature's form is blurred; Aces rolled on attacks against it are rerolled, blunting decisive blows."
-    mechanics:
-      - kind: reroll
-        scope: criticals
-        applies_to: [attacks_against]
-        amount: -1
 
   shielded:
     description: "An incorporeal floating shield hovers beside the creature. Its caster controls it, spending Reservoir dice as a reaction to interpose it and block an attack made against this creature."

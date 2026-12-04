@@ -1195,8 +1195,8 @@ Blur:
   requires_willing: true
   duration: "rank minutes"
   effects:
-    - "blurred"
-  description: "The touched creature's outline blurs and wavers. For the duration the creature gains the blurred effect: every Ace rolled on an attack against it is rerolled, blunting decisive blows."
+    - "minor_concealment"
+  description: "The touched creature's outline blurs and wavers. For the duration it has minor concealment."
 
 # --- Death domain ---
 

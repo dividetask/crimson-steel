@@ -450,7 +450,8 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 11. **Spell descriptions:** say "save", never the save type (swept in this branch).
 12. **`description_prefix`** (new Catalog Ability field, documented in `abilities_design.md`): Hearsay uses it. Mockery is a single series with no channel; `vicious_mockery` and `biting_words` ids are unchanged.
 13. **Combat Maneuvers** are a new concept folder; Mage Hand's maneuvers use the spell check.
-14. **Specs were not run** on this branch (rspec unavailable here).
+14. **`blurred` is removed:** Blur grants `minor_concealment`. `lib/routes/dm.rb` (comments) and `spec/dm_out_of_combat_spec.rb` (lines ~207, 277) still expect `blurred`.
+15. **Specs were not run** on this branch (rspec unavailable here).
 
 ---
 
@@ -458,12 +459,11 @@ Replaces the "Book of Surgery" ritual book carried by Stumpy (`data/equipment_da
 
 | # | Item | Who |
 |---|---|---|
-| 1 | Decide how Blind and Blurred combine with minor and major concealment (§12) | You |
-| 2 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
-| 3 | Approve Search (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
-| 4 | Approve Rally and Jeer (Appendix C) | You |
-| 5 | Approve the Bull Rush and Steal text (§13) | You |
-| 6 | Merge this branch | You |
+| 1 | Approve or edit the Hearsay Spirit Table entries (`roll_tables.yaml`) | You |
+| 2 | Approve Search (§13), then add it and give Caelian Search 0–1 (class) and 2–3 (book) | You |
+| 3 | Approve Rally and Jeer (Appendix C) | You |
+| 4 | Approve the Bull Rush and Steal text (§13) | You |
+| 5 | Merge this branch | You |
 
 ---
 
@@ -473,7 +473,7 @@ Each condition may carry `ladder: { less_severe, more_severe }` (the fields exis
 
 **Changed this round:** Regeneration (tier + 1 minor per turn, 1 moderate every 5 turns, 1 major per hour). Dazzled affects only attack rolls (including spell attack rolls) and Wisdom-based skill checks. Burning is now "Burning N" (N typically a quarter of the damage that set it alight; ends on a Dexterity save as a Main Action or submerging in water). Laughing fit is gone: spells now give `[stunned, prone]` and describe it as a laughing fit (a flavored condition, `abilities_design.md`). Every spell has verbal and somatic components unless stated. Each Athletics check to climb, pit included, moves a quarter of your speed.
 
-**Blind, Blurred and concealment (recommendation, not applied).** `blurred` is exactly minor concealment (reroll criticals on attacks against the target), so **replace `blurred` with `minor_concealment`** and point the Blur spell at it. `blind` is a different thing: it is a condition of the *viewer* (everything it does by sight is rerolled on successes), while concealment is a condition of the *target* (everyone looking at it is rerolled). Keep `blind`, but give it the same mechanic wording so the two read as a pair, and keep `blind` on the dazzled ladder. If you would rather merge fully, the alternative is to have blind simply mean "treats every target as having major concealment".
+**Blind and Blurred (applied).** `blind` now means every creature has major concealment against the blinded creature; the concealment conditions hold the rules. `blurred` is removed and the Blur spell grants minor concealment.
 
 ---
 
@@ -510,7 +510,7 @@ Search:
 # Adjacent means within this distance.
 Maneuver Reach: 5
 
-# Feet a Bull Rush moves the target on a success, and again for each Critical rolled.
+# Feet a Bull Rush moves the target on a success, and again for each Ace rolled.
 Bull Rush Push Distance: 5
 
 # Bull Rush: you gain a Circumstance bonus of Bull Rush Charge Bonus for every
@@ -536,10 +536,10 @@ A Spell that performs a Maneuver (Mage Hand) makes the check with the caster's s
 ### Bull Rush
 
 @player
-**Bull Rush.** On a success you move the target {{Bull Rush Push Distance}} feet, plus {{Bull Rush Push Distance}} more feet for every Critical you rolled. You gain a +{{Bull Rush Charge Bonus}} Circumstance bonus to the check for every {{Bull Rush Charge Distance}} feet you moved in a straight line towards the target just before making it.
+**Bull Rush.** On a success you move the target {{Bull Rush Push Distance}} feet, plus {{Bull Rush Push Distance}} more feet for every Ace you rolled. You gain a +{{Bull Rush Charge Bonus}} Circumstance bonus to the check for every {{Bull Rush Charge Distance}} feet you moved in a straight line towards the target just before making it.
 
 @implementation
-Distance moved by the target = `Bull Rush Push Distance × (1 + criticals)` on a success; zero on a failure. The target moves directly away from the attacker. Charge bonus = `floor(feet moved in a straight line towards the target / Bull Rush Charge Distance) × Bull Rush Charge Bonus`. The line must be straight and end adjacent to the target.
+Distance moved by the target = `Bull Rush Push Distance × (1 + Ace Count)` on a success; zero on a failure. The target moves directly away from the attacker. Charge bonus = `floor(feet moved in a straight line towards the target / Bull Rush Charge Distance) × Bull Rush Charge Bonus`. The line must be straight and end adjacent to the target.
 
 ### Steal
 
@@ -781,11 +781,11 @@ Effect Names:
         text: "Regeneration: tier + 1 minor per turn, 1 moderate every 5 turns, 1 major every hour; stops while unhealed acid or fire damage remains."
 
   blind:
-    description: "The target cannot see; all sight-based perception fails."
+    description: "The target cannot see: every creature has major concealment against it."
     ladder: { less_severe: dazzled }
     mechanics:
-      - kind: reroll
-        scope: successes_and_criticals
+      - kind: display
+        text: "All creatures have major concealment against the target."
 
   dazzled:
     description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."
@@ -1136,14 +1136,6 @@ Effect Names:
       - kind: reroll
         scope: successes_and_criticals
         applies_to: [attacks_against, sight_checks_against]
-
-  blurred:
-    description: "The creature's form is blurred; Aces rolled on attacks against it are rerolled, blunting decisive blows."
-    mechanics:
-      - kind: reroll
-        scope: criticals
-        applies_to: [attacks_against]
-        amount: -1
 
   shielded:
     description: "An incorporeal floating shield hovers beside the creature. Its caster controls it, spending Reservoir dice as a reaction to interpose it and block an attack made against this creature."
