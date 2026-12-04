@@ -34,7 +34,7 @@ The server and the phone must be on the same network. Guest networks with "clien
 
 The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
-A request from the app is never the DM: it does not come from the server host's loopback address.
+A request from the app is never the DM: it does not come from the server host's loopback address, and the app's id cannot be made a DM device ([device_assignment.md](device_assignment.md)).
 
 ## Layout
 

@@ -20,7 +20,7 @@ get '/status' do
     # live player Characters that can be assigned to a device.
     @devices    = DeviceRegistry.instance.list
     @characters = Creatures.player_controlled
-    @hotspot    = Hotspot.instance.status
+    @hotspot    = Hotspot.instance.status if dm_host?
   elsif @view == 'conditions'
     @catalog = Conditions::Catalog.load
     @creatures = Status::SampleConditions.creatures

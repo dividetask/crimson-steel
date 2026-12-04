@@ -126,14 +126,17 @@
       <h1>Status</h1>
       <p class="lead">DM operations surface. Pick an inspection stub from the menu on the left; the live Device &mdash; Character Assignment tool runs on real data here.</p>
 
+      <% if dm_host? %>
       <h2 id="hotspot">Hotspot</h2>
       <p class="lead">This computer's own Wi-Fi network, for places whose Wi-Fi keeps devices apart. It runs beside the Wi-Fi this computer is on.</p>
       <%= erb :_hotspot, locals: { hotspot: @hotspot } %>
+      <% end %>
 
       <h2>Devices &mdash; Character Assignment</h2>
-      <p class="lead">Every device that connects to the server is tracked here (identified by a per-device cookie, stored in <code>data/devices.json</code>). Assign a player Character to a device and that device opens the Character Sheets page on its own sheet by default &mdash; while still being able to page through the other player Characters.</p>
+      <p class="lead">Every device that connects to the server is tracked here (identified by a per-device cookie, stored in <code>data/devices.json</code>). Assign a player Character to a device and that device opens the Character Sheets page on its own sheet by default &mdash; while still being able to page through the other player Characters. Assign <strong>DM</strong>, on the server's own computer only, and that device's browser gets the DM's controls.</p>
       <%= erb :_assignment_stub, locals: {
-            devices: @devices, characters: @characters, current_id: current_device_id } %>
+            devices: @devices, characters: @characters, current_id: current_device_id,
+            host: dm_host? } %>
 
       <h2 id="dice-colors">Dice colours</h2>
       <p class="lead">Each roller's dice colour, the same on every phone. Players pick their own in the app's Settings; a colour someone already has can't be picked twice. Your dice (enemies, NPCs, and rolls for no Character) are light grey unless you change them.</p>

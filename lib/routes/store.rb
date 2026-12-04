@@ -141,7 +141,7 @@ post '/store/checkout' do
     cost  = unit * qty
 
     # A "Give" line hands the item over for free — but only the DM may gift, so
-    # the flag is honored solely on a DM (loopback) request; a player's line is
+    # the flag is honored solely on a DM request; a player's line is
     # always charged normally.
     gift = truthy(ln['gift']) && dm_view?
 

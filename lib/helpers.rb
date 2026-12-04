@@ -32,8 +32,20 @@ helpers do
     nil
   end
 
+  # The server's own machine: always the DM, and the only place a device is
+  # made a DM device or stops being one.
   def dm_host?
     LOOPBACK_ADDRS.include?(request.ip)
+  end
+
+  # A device the DM made a DM device on the Status page
+  # (docs/project/device_assignment.md → DM devices).
+  def dm_device?
+    current_device['dm'] == true
+  end
+
+  def dm?
+    dm_host? || dm_device?
   end
 
   # The record for the device making this request. The server hands
@@ -94,11 +106,11 @@ helpers do
   end
 
   def viewing_as_player?
-    dm_host? && session[:view_as_player]
+    dm? && session[:view_as_player]
   end
 
   def dm_view?
-    dm_host? && !session[:view_as_player]
+    dm? && !session[:view_as_player]
   end
 
   def server_address

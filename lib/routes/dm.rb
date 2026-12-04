@@ -2,8 +2,7 @@
 # Hosts the Roll Log (every player Skill Roll, so a player cannot silently
 # re-roll until they like the result) alongside the DM's out-of-combat tools.
 
-# Record a Roll. Reachable by players (they are not on the loopback address),
-# so this must NOT be DM-gated. The compact roll stub sends the rolled dice and
+# Record a Roll. Reachable by players, so this must NOT be DM-gated. The compact roll stub sends the rolled dice and
 # the computed result; the DM sees the actual dice on the DM Page.
 post '/dm/roll' do
   content_type :json

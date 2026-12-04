@@ -145,7 +145,7 @@ Optional:
 
 ## DM-only
 
-The entire stub is DM-only. The Encounter page is gated by the project's DM identification (a loopback request is the DM; see the project's DM-vs-player rule). The stub renders nothing for player viewers.
+The entire stub is DM-only. The Encounter page is gated by the project's DM identification (see the project's DM-vs-player rule). The stub renders nothing for player viewers.
 
 ## Composition
 

@@ -25,7 +25,7 @@ The helper carries a version number. When the server needs a newer helper than t
 
 ## The switch
 
-On the DM's **Status** page ([menu_layout.md](menu_layout.md)), under **Hotspot**: a checkbox, **Hotspot enabled**. Players never see it, and the route behind it (`POST /hotspot/enabled`) answers the DM only.
+On the DM's **Status** page ([menu_layout.md](menu_layout.md)), under **Hotspot**: a checkbox, **Hotspot enabled**. Players never see it, nor does a DM device ([device_assignment.md](device_assignment.md)): the route behind it (`POST /hotspot/enabled`) answers the server's own machine only.
 
 Checking it starts the hotspot; unchecking it stops it. The choice is remembered in `data/hotspot_state.json`, so while the box is checked the server starts the hotspot by itself every time it starts, and starts it again if it stops (see *The keeper*).
 

@@ -1,8 +1,8 @@
 # Device Tracking and Character Assignment
 
-Crimson Steel identifies a *viewer's role* (DM vs. player) purely from where the request originates — see `CLAUDE.md` and [menu_layout.md](menu_layout.md). That rule answers "is this the DM?" but it does not answer "**which** player Character is this person?". A household may have several player devices on the LAN, and each player wants the site to open on their own sheet.
+Crimson Steel identifies a *viewer's role* (DM vs. player) from where the request originates — see `CLAUDE.md` and [menu_layout.md](menu_layout.md). That rule answers "is this the DM?" but it does not answer "**which** player Character is this person?". A household may have several player devices on the LAN, and each player wants the site to open on their own sheet.
 
-Device tracking fills that gap. The server remembers every device that connects and lets the DM bind a player Character to each one, so a returning device lands on its assigned sheet by default.
+Device tracking fills that gap. The server remembers every device that connects and lets the DM bind a player Character to each one, so a returning device lands on its assigned sheet by default. The DM can also make a device a **DM device** (below), so the DM is not tied to the server's own machine.
 
 ## Device identity
 
@@ -10,7 +10,7 @@ Identity is a per-device cookie, independent of the DM/player rule:
 
 - On a device's first request the server mints a random UUID and sets it in a long-lived `crimson_device_id` cookie (`HttpOnly`, root path, multi-year expiry).
 - Subsequent requests present the cookie, so the server recognizes the device.
-- DM-vs-player is **not** stored on the device record. It is still derived from the request origin on every request (loopback = DM). The same physical machine is always the DM regardless of its device record.
+- The server's own machine is the DM by its request origin (loopback), whatever its device record says. Any other device is a player unless its record marks it a DM device.
 
 The lookup runs in a `before` filter (see `lib/routes/devices.rb`) so any device that loads any page is recorded the first time it is seen and has its `last_seen` refreshed on return. Static assets do not trigger it.
 
@@ -22,6 +22,7 @@ The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and p
 |----------------|-------------------------------------------------------------------|
 | `device_id`    | The UUID from the cookie (the primary key).                       |
 | `character_id` | The assigned player Character's id, or `null` when unassigned.    |
+| `dm`           | `true` on a DM device; absent otherwise.                          |
 | `last_seen`    | ISO-8601 timestamp of the device's most recent request.           |
 | `user_agent`   | The browser User-Agent string from the device's most recent request, or `null` if none was sent. A diagnostic aid for device-specific display problems. |
 
@@ -34,12 +35,27 @@ The Status page's default landing pane ([menu_layout.md](menu_layout.md), Status
 - **Device** — the eight-character id preview; the viewing device is badged **this device**.
 - **Browser** — the device's recorded `user_agent` string (a dash when none has been captured), so the DM can see what each device is running.
 - **Last Seen** — the formatted `last_seen` timestamp.
-- **Assigned Character** — the bound Character's name, or *unassigned*.
+- **Assigned Character** — the bound Character's name, **DM** for a DM device, or *unassigned*.
 - **Change** — a per-row form (a Character dropdown plus a Save button) that posts to `/devices/assign`.
 
-The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding.
+The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*).
 
-`POST /devices/assign` is gated on the DM host (loopback): a player device cannot reassign itself or anyone else. It takes a `device_id` and a `character_id` (empty = unassign), writes through the registry, and redirects back.
+`POST /devices/assign` answers the DM only: a player device cannot reassign itself or anyone else. It takes a `device_id` and a `character_id` (empty = unassign, `dm` = make it a DM device), writes through the registry, and redirects back.
+
+## DM devices
+
+A device whose record carries `dm` is the DM: its browser gets the DM's menu, pages and controls, the View-As toggle included, exactly as the server's own machine does. It plays no Character — making a device a DM device clears its Character, and giving it a Character (or `(unassign)`) ends its being one.
+
+Only the server's own machine (a loopback request) makes a device a DM device, and only it changes or removes one. So on a DM device the dropdown has no **DM** choice, a DM device's row has no controls, and the routes refuse both. A DM device does everything else on the page: assigning Characters, removing other devices, dice colours.
+
+Not offered, and refused:
+
+- **The Android app's own id** — the app has no DM screens. A record the app adopts (its old id renamed to its own) loses the mark too.
+- **The row of the server's own machine** — it is the DM already.
+
+The **Hotspot** switch stays on the server's own machine: it changes that computer's Wi-Fi ([hotspot.md](hotspot.md)). A DM device's Status page leaves the card out.
+
+A DM device is recognized by its device cookie alone, sent over the LAN unencrypted like everything else: anyone who copies that cookie is the DM until the server's own machine takes the role away.
 
 ## Character Sheets default
 
@@ -54,4 +70,4 @@ On the Character Sheets page (`lib/routes/character_sheets.rb`):
 
 The Android app ([android_app.md](android_app.md)) does not take a random id: it sends **its own per-phone id** in the `crimson_device_id` cookie — Android's per-app id, 16 hex digits, the same for every install of this app on that phone and different for other apps. The server accepts such an id (`DeviceRegistry::APP_ID`) as the device id, so a phone is always one device and never turns into a new one. The first time it connects with that id, the app also sends its old, server-issued id (`X-Crimson-Previous-Device`), and the server renames that row to the new id so its Character assignment carries over. It appears in the assignment table like any device (its Browser column shows the app's HTTP client). Until the DM assigns it a Character, the app shows a waiting screen with the device's eight-character id so the DM can find the right row.
 
-The DM can **Remove** any device on the Status page (except their own), or **Remove unassigned devices** in one go. A removed device that connects again simply appears again.
+The DM can **Remove** any device on the Status page (except their own), or **Remove unassigned devices** in one go, which keeps DM devices. A removed device that connects again simply appears again.

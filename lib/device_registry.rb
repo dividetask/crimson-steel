@@ -14,9 +14,10 @@ require 'monitor'
 #   { "device_id" => "<uuid>", "character_id" => <int|nil>,
 #     "last_seen" => "<iso8601>" }
 #
-# DM-vs-player identity is deliberately NOT stored here. Per CLAUDE.md
-# that is derived from the request's origin (loopback = DM); the same
-# physical machine is always the DM regardless of its device record.
+# A device the DM has made a DM device also carries "dm" => true: its
+# requests are the DM's (docs/project/device_assignment.md → DM devices).
+# The server's own machine needs no such mark — a loopback request is
+# always the DM, whatever its record says.
 #
 # The records persist to a JSON file under data/ (gitignored). The
 # registry starts empty; rows appear only as real devices connect (the
@@ -89,14 +90,31 @@ class DeviceRegistry
 
   # Assign a player Character to a device (creating the record if the
   # DM is assigning a device that has not been seen yet). Pass nil to
-  # clear the assignment.
+  # clear the assignment. Either way the device stops being a DM device.
   def assign_character(device_id, character_id)
     @lock.synchronize do
       rec = find(device_id) || create(device_id)
       rec['character_id'] = normalize_character_id(character_id)
+      rec.delete('dm')
       persist!
       rec
     end
+  end
+
+  # Make a device a DM device: it plays no Character.
+  def assign_dm(device_id)
+    @lock.synchronize do
+      rec = find(device_id) || create(device_id)
+      rec['character_id'] = nil
+      rec['dm'] = true
+      persist!
+      rec
+    end
+  end
+
+  def dm?(device_id)
+    rec = find(device_id)
+    !!(rec && rec['dm'] == true)
   end
 
   def unassign_character(device_id)
@@ -115,6 +133,7 @@ class DeviceRegistry
       old = from && find(from.to_s)
       if old
         old['device_id'] = device_id
+        old.delete('dm') # the app has no DM screens
         persist!
         old
       else
@@ -133,12 +152,12 @@ class DeviceRegistry
     end
   end
 
-  # Forget every device with no Character, except +keep+ (the DM's own).
-  # Returns how many were removed.
+  # Forget every device with no Character, except DM devices and +keep+
+  # (the DM's own). Returns how many were removed.
   def remove_unassigned(keep: nil)
     @lock.synchronize do
       before = @records.length
-      @records.reject! { |r| r['character_id'].nil? && r['device_id'] != keep }
+      @records.reject! { |r| r['character_id'].nil? && r['dm'] != true && r['device_id'] != keep }
       persist! if @records.length != before
       before - @records.length
     end

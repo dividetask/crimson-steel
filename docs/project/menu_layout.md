@@ -1,6 +1,6 @@
 # Menu Layout and Pages
 
-Defines the website's top navigation menu and the set of pages it links to. The DM/player split is the identification rule described in `CLAUDE.md` (loopback request = DM, anything else = player).
+Defines the website's top navigation menu and the set of pages it links to. The DM/player split is the identification rule described in `CLAUDE.md` (a loopback request or a DM device = DM, anything else = player).
 
 ## Menu bar
 
