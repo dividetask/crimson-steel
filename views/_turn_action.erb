@@ -152,6 +152,10 @@
               <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="ta-player-request-dismiss">
                 <button type="submit">Approve (spend Move)</button>
               </form>
+            <% elsif r['key'].to_s.start_with?('retarget:') %>
+              <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="ta-player-request-dismiss">
+                <button type="submit">Approve (retarget)</button>
+              </form>
             <% end %>
             <form method="post" action="/encounter/player_requests/<%= r['id'] %>/dismiss" class="ta-player-request-dismiss">
               <button type="submit">Dismiss</button>

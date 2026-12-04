@@ -23,9 +23,12 @@
     or cancelled. %>
 <% shown = flows.reject { |f| f.dm_started? && f.live? } %>
 <div id="action-flows" class="action-flows" data-flows-panel="1">
-  <% unless shown.empty? %>
+  <%# A plain request that could not be applied (a Move, a Retarget) says why
+      here too, with no action listed. %>
+  <% err = session.delete(:flow_error) %>
+  <% unless shown.empty? && err.nil? %>
     <h3 class="af-title">Player actions</h3>
-    <% if (err = session.delete(:flow_error)) %>
+    <% if err %>
       <p class="af-error"><%= Rack::Utils.escape_html(err) %></p>
     <% end %>
     <% shown.each do |f| %>

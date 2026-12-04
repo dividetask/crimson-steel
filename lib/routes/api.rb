@@ -259,12 +259,29 @@ helpers do
     # (encounter_design.md → Free attacks and blocks are used first).
     strikes = api_strike_options(combatant, acc, pool)
     out.concat(strikes)
+    # Retarget (turn_action_stub.md → Active Spells → Retarget): asked of the
+    # DM with the new target. Offered once the Spell is aimed at someone — a
+    # weapon not yet aimed is pointed by its first strike, for nothing — and
+    # never for a Spell of range Self, which stays on its caster.
+    retargets = retargetable_spells(combatant).select { |r| r[:aim_id] && !r[:range].casecmp?('self') }
+    retarget_cost = Encounter::Config.retarget_cost
+    retargets.each do |r|
+      aim = es.combatant(r[:aim_id])
+      now = aim && "Now #{r[:protects] ? 'protecting' : 'striking'} #{tracker_name(aim)}"
+      # Whom the picker leaves out (retarget_refusal).
+      skip = [r[:aim_id], (combatant[:id] unless r[:protects])].compact.uniq
+      out << { key: "retarget:#{r[:spell_name]}", label: "Retarget: #{r[:spell_name]}", name: "Retarget #{r[:spell_name]}",
+               kind: 'retarget', category: 'main', target: 'creature', not_targets: skip,
+               detail: [now, "costs #{retarget_cost} Combat Pool dice"].compact.join(" · "),
+               dice: [], pool_cost: retarget_cost, mana_cost: 0 }
+    end
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
       # A cone is aimed again from its own "Aim" option, and ends when it is not.
       next if aimed_spell?(e[:spell_name].to_s)
       strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
+      # What has no option of its own is asked of the DM, who does it by hand.
       out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
-               detail: "#{strike ? 'Retarget' : 'Attack, retarget, refill'} or end this Spell — the DM picks the details.",
+               detail: "Ask the DM to #{'refill or ' if e[:mode].to_s == 'reservoir'}end this Spell.",
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
@@ -623,6 +640,16 @@ post '/api/turn/requests' do
     api_error(422, out[:error]) unless out[:ok]
     api_json(ok: true, drawn: piece[:label], pool_remaining: out[:pool_remaining])
   end
+  # Retarget an active Spell: a plain request that carries its new target,
+  # which the DM's Approve applies (docs/project/action_flow.md).
+  retarget = nil
+  if opt[:kind] == 'retarget'
+    spell  = opt[:key].sub('retarget:', '')
+    target = es.combatant(body['target_id'].to_i) or api_error(422, 'choose a target')
+    refusal = retarget_refusal(mine, spell, target)
+    api_error(422, refusal) if refusal
+    retarget = { spell_name: spell, target_id: target[:id], label: "#{opt[:name]} → #{tracker_name(target)}" }
+  end
   dice = nil
   cost = opt[:pool_cost].to_i
   unless opt[:dice].empty?
@@ -633,9 +660,9 @@ post '/api/turn/requests' do
     cost = choice[:pool_cost]
   end
   key = PlayerRequests.turn_key(es, mine[:id])
-  PlayerRequests.instance.add(combatant_id: mine[:id], creature_id: acc.id, turn_key: key,
-                              key: opt[:key], label: opt[:label], category: opt[:category],
-                              dice: dice, pool_cost: cost, mana_cost: opt[:mana_cost])
+  PlayerRequests.instance.add({ combatant_id: mine[:id], creature_id: acc.id, turn_key: key,
+                                key: opt[:key], label: opt[:label], category: opt[:category],
+                                dice: dice, pool_cost: cost, mana_cost: opt[:mana_cost] }.merge(retarget || {}))
   api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) })
 end
 

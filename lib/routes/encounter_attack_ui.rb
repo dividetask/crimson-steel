@@ -50,6 +50,57 @@ helpers do
     out
   end
 
+  # The active Spells a Combatant may redirect (turn_action_stub.md → Active
+  # Spells → Retarget): a strike whose `channel.retarget` is set, or a Spell
+  # that defends a target — never a cone, which is aimed again instead.
+  #   [{ spell_name:, aim_id: (whom it is aimed at, or nil), protects:, range: }]
+  def retargetable_spells(combatant)
+    Array((active_persistent_spells(combatant) rescue [])).filter_map do |e|
+      name = e[:spell_name].to_s
+      next if aimed_spell?(name)
+      variant = (resolve_named_spell(name) rescue nil) or next
+      protects = !!spell_defends_spec(variant)
+      next unless variant.dig('channel', 'retarget') || protects
+      { spell_name: name, aim_id: e[:target_id] || e[:defends], protects: protects, range: variant['range'].to_s }
+    end
+  end
+
+  # Why a player may not point +spell_name+ at +target+, or nil. A protective
+  # Spell may guard its own caster, as at its cast; a strike is never turned
+  # on them.
+  def retarget_refusal(caster, spell_name, target)
+    spell = retargetable_spells(caster).find { |r| r[:spell_name] == spell_name.to_s }
+    return "#{spell_name} is not active any more" unless spell
+    return "#{spell_name} is already #{spell[:protects] ? 'protecting' : 'aimed at'} #{tracker_name(target)}" if spell[:aim_id] == target[:id]
+    return "#{spell_name} cannot be turned on its own caster" if !spell[:protects] && target[:id] == caster[:id]
+    nil
+  end
+
+  # Redirect an active Spell to another Combatant: a Main Action costing the
+  # Retarget Cost. A strike stores the target on its concentration entry; a
+  # protective Spell rebuilds its defend-action around the new ally.
+  # +strict+ (a player's request): refused for what a player may not ask
+  # (retarget_refusal) and when the Combat Pool cannot pay. The DM's own
+  # button points it at any Combatant, and spends what is left of a short pool.
+  def retarget_active_spell!(combatant_id, spell_name, target_id, strict: false)
+    caster = encounter_state.combatant(combatant_id) or return { ok: false, error: 'unknown combatant' }
+    target = encounter_state.combatant(target_id) or return { ok: false, error: 'unknown target' }
+    spell = retargetable_spells(caster).find { |r| r[:spell_name] == spell_name.to_s }
+    return { ok: false, error: "#{spell_name} is not active any more" } unless spell
+    refusal = strict && retarget_refusal(caster, spell_name, target)
+    return { ok: false, error: refusal } if refusal
+    cost      = Encounter::Config.retarget_cost
+    remaining = (encounter_state.combat_pool_remaining(caster[:id]) rescue 0).to_i
+    return { ok: false, error: 'not enough Combat Pool' } if strict && remaining < cost
+    spent = [cost, remaining].min
+    encounter_state.spend_combat_pool(caster[:id], spent) if spent.positive?
+    encounter_state.spend_main_action(caster[:id])
+    encounter_state.end_weapon_attacks_only(caster[:id])
+    encounter_state.set_concentration_target(caster[:id], spell[:spell_name], target[:id])
+    retarget_defend_action!(caster[:id], spell[:spell_name], target[:id]) if spell[:protects]
+    { ok: true, spell: spell[:spell_name], target: tracker_name(target), pool_spent: spent }
+  end
+
   FREE_USE_KEYS = { attack: 'free_attacks', block: 'free_blocks' }.freeze
 
   # A spell version's free attacks or blocks per round (spells.yaml

@@ -564,7 +564,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
 
         if (isSelected) {
-            if (opt.needsTarget) targetPicker(card, d, includeSelf = opt.kind != "attack")
+            if (opt.needsTarget) targetPicker(card, d, opt)
             when (opt.target) {
                 "self" -> card.addView(Ui.text(ctx, "Target: yourself", 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8)))
                 "object" -> card.addView(Ui.text(ctx, "Target: an object (the DM handles it)", 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8)))
@@ -608,6 +608,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     needsTarget -> "Choose a target"
                     needsDice -> "Choose dice"
                     opt.kind == "attack" -> "Attack $targetName with ${opt.name}"
+                    opt.kind == "retarget" -> "${opt.name} to ${targetWord(d)}"
                     opt.needsTarget -> "${opt.actionText} on ${targetWord(d)}"
                     else -> opt.actionText
                 }
@@ -680,13 +681,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun targetWord(d: Initiative): String =
         d.targets.find { it.combatantId == selectedTarget }?.let { if (it.self) "yourself" else it.name } ?: ""
 
-    /** Who an option may target: attacks never yourself; Spells and Items anyone. */
+    /** Who an option may target: attacks never yourself; Spells and Items anyone but those the option leaves out. */
     private fun targetsFor(d: Initiative, opt: TurnOption) =
-        if (opt.kind == "attack") d.targets.filter { !it.self } else d.targets
+        d.targets.filter { (opt.kind != "attack" || !it.self) && it.combatantId !in opt.notTargets }
 
     /** Who to target: one chip per Combatant, enemies first (yourself last, for Spells / Items). */
-    private fun targetPicker(card: LinearLayout, d: Initiative, includeSelf: Boolean) {
-        val all = if (includeSelf) d.targets else d.targets.filter { !it.self }
+    private fun targetPicker(card: LinearLayout, d: Initiative, opt: TurnOption) {
+        val all = targetsFor(d, opt)
         val map = d.map
         val onMap = map?.tokens?.mapNotNull { it.combatantId }?.toSet().orEmpty()
         val mapped = all.filter { it.combatantId in onMap }

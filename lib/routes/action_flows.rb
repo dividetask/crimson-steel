@@ -387,7 +387,7 @@ helpers do
     unless targets.any? { |o| o[:value].to_s == target_id.to_s }
       # A conjured weapon already aimed at someone strikes only that target.
       aimed = strike && targets.length == 1 && targets.first[:auto] && targets.first[:label]
-      return [nil, aimed ? "#{strike[:name]} is aimed at #{aimed}: the DM retargets it" : 'choose a target']
+      return [nil, aimed ? "#{strike[:name]} is aimed at #{aimed}: retarget it first" : 'choose a target']
     end
 
     flow = ActionFlow.new(attacker_id: combatant[:id], attacker_name: tracker_name(combatant),
@@ -618,8 +618,9 @@ get '/encounter/flows_panel' do
 end
 
 # The DM approves a plain player request and applies it: a Move spends its
-# Combat Pool cost. (Other plain requests are resolved by hand and dismissed;
-# End Turn is never a request — it happens at once, lib/routes/api.rb.) DM only.
+# Combat Pool cost, a Retarget redirects the Spell to the target asked for.
+# (Other plain requests are resolved by hand and dismissed; End Turn is never
+# a request — it happens at once, lib/routes/api.rb.) DM only.
 post '/encounter/player_requests/:id/apply' do
   halt 403 unless dm_view?
   acting = encounter_state.acting_combatant_id
@@ -629,6 +630,9 @@ post '/encounter/player_requests/:id/apply' do
   if req['key'] == 'move'
     result = encounter_state.apply_move(acting)
     session[:flow_error] = result[:error] if result.is_a?(Hash) && result[:error]
+  elsif req['key'].to_s.start_with?('retarget:')
+    result = retarget_active_spell!(acting, req['spell_name'], req['target_id'], strict: true)
+    session[:flow_error] = "#{req['label']}: #{result[:error]}" unless result[:ok]
   end
   PlayerRequests.instance.remove(params[:id])
   redirect(request.referer || '/encounter')

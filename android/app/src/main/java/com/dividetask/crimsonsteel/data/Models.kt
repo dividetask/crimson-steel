@@ -272,6 +272,8 @@ data class TurnOption(
     val toxicity: Int = 0,
     /** Spells: the catalog description, shown on the card. */
     val description: String = "",
+    /** Combatants the target picker leaves out: whom a Spell being retargeted is aimed at now, and a strike's own caster. */
+    val notTargets: List<Int> = emptyList(),
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -609,6 +611,7 @@ data class Initiative(
                         sound = o.optStringOrNull("sound"),
                         toxicity = o.optInt("toxicity"),
                         description = o.optStringOrNull("description") ?: "",
+                        notTargets = o.optJSONArray("not_targets")?.let { a -> (0 until a.length()).map { i -> a.optInt(i) } } ?: emptyList(),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),

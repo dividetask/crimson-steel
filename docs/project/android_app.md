@@ -128,7 +128,8 @@ The options come from the same server code that builds the DM's turn menu (`api_
 | Use: `<potion or scroll>` | the spell's activation | as Cast | as Cast | — |
 | `<Ability>` with a free / bonus / main activation (e.g. Rage, Bardic Inspiration) | its activation | channeled Abilities: the Action Minimum up to the pool | Action Minimum (Free 0, Bonus 2, Main 4) | the Ability's `mana_cost` |
 | Attack: `<Spell>` (one per active Spell that strikes, e.g. a Spiritual Weapon) | Free while the Spell has a free attack left this round, otherwise Main; own turn only | 4 (Main Action Minimum) up to the casting skill's Dice Cap | dice, less the free attack's dice | — |
-| `<Spell> (conc)` for each active persistent Spell (retarget, refill or end it) | Main | — | — | — |
+| Retarget: `<Spell>` (one per active Spell that redirects and is aimed at someone, e.g. a Spiritual Weapon or a shield beside an ally; never one of range Self). Asks for the new target: not the creature it is aimed at now, nor — for a weapon — the Character. Shown in the **Special** group | Main | — | Retarget Cost (4) | — |
+| `<Spell> (conc)` for each active persistent Spell (asks the DM to refill or end it) | Main | — | — | — |
 | Aim: `<Spell>` (a cone the Character holds and aims again, e.g. Surface Thoughts; in place of its Cast and `(conc)` options) | Main | as the Spell | as the Spell | 0 |
 | Cast: `<Spell>` whose casting time holds the caster (begins the Long Cast) | Main | — | 0 | the Tier's Mana Cost |
 | Finish: `<Spell>` (a Long Cast whose time is up; own turn only) | as the Spell | as the Spell | as the Spell | 0 |
@@ -171,7 +172,7 @@ above the target buttons; the map comes back for the next action.
 
 ### Requests
 
-**Attacks, Spells, Items and Abilities** are different: they run step by step — the target chooses a defense (or rolls a save) on their own phone, allies and Luck holders are asked, everyone rolls on their phone, and the DM approves each step and finishes it in the pre-filled builder. See [action_flow.md](action_flow.md). **Move** is a plain request that the DM's **Approve** applies; anything else below is a plain request the DM resolves by hand.
+**Attacks, Spells, Items and Abilities** are different: they run step by step — the target chooses a defense (or rolls a save) on their own phone, allies and Luck holders are asked, everyone rolls on their phone, and the DM approves each step and finishes it in the pre-filled builder. See [action_flow.md](action_flow.md). **Move** and **Retarget** are plain requests that the DM's **Approve** applies ([action_flow.md](action_flow.md) → *Retarget is asked for with its new target*); anything else below is a plain request the DM resolves by hand.
 
 Tapping an option opens it: a dice-count picker (counts the pool can't afford are disabled), then **Request**. A request **spends nothing**. It is sent to the server (`POST /api/turn/requests`), listed under *Requested this turn* with an **Undo last** button, and shown to the DM in a **Player requests** box at the top of the turn panel on the web Encounter page. The DM resolves it with the normal Attack / Move / Cast / Item / Special flow, which does the spending, or presses **Dismiss**.
 
@@ -229,12 +230,13 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 | `GET /api/sheet` | The character sheet with server-computed Rolls, and the math behind each number (`math`, `check_math`, `save_math`). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
 | `GET /api/initiative` | Combat state, turn order (no vitals), the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
-| `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n> }`. Records a request for the DM. |
+| `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n>, "target_id": <Combatant id> }` (`dice` and `target_id` when the option asks for them). Records a request for the DM. An option's `not_targets` lists the Combatants its target picker leaves out. |
 | `POST /api/turn/requests/:id/delete` | Withdraws one of this turn's requests. |
 | `GET /api/history` | What has happened: the committed actions with their outcome and shared Rolls ([action_flow.md](action_flow.md) → History). |
 | `GET /api/prompts`, `POST /api/prompts/:flow_id/:task_id` | Attack steps waiting on this player, and answering one ([action_flow.md](action_flow.md)). |
 | `GET /api/notes` | Chronicle entries visible to the Character (public text only), with chapter names. |
 | `GET /api/scene` | Current chapter, in-game time, and the active Chronicle entries visible to the Character. |
+| `POST /encounter/player_requests/:id/apply` | DM only: apply an approved Move or Retarget. |
 | `POST /encounter/player_requests/:id/dismiss` | DM only: dismiss a request from the turn panel. |
 
 ## Not yet decided

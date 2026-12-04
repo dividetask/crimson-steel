@@ -105,8 +105,8 @@ get '/encounter' do
     if @acting_row
       cid = @acting_row[:combatant_id]
       entries = (active_persistent_spells(@encounter_state.combatant(cid)) rescue [])
+      redirects = retargetable_spells(@encounter_state.combatant(cid)).map { |r| r[:spell_name] }
       entries.each_with_index.map do |e, i|
-        variant = (resolve_named_spell(e[:spell_name]) rescue nil)
         # Whom the Spell is aimed at: a strike's stored target, else a protective
         # Spell's defended ally.
         aim_id = e[:target_id] || e[:defends]
@@ -121,7 +121,7 @@ get '/encounter' do
           # A cone its caster aims is aimed again by casting it (encounter_design.md → An aimed cone).
           can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, e[:spell_tier])),
           saves_text: (aimed ? cast_saves_text(cid, e[:spell_name].to_s) : nil),
-          can_retarget: !aimed && !!(variant && (variant.dig('channel', 'retarget') || spell_defends_spec(variant))),
+          can_retarget: redirects.include?(e[:spell_name].to_s),
           current_target: aim && tracker_name(aim), free_note: e[:free_note].to_s }
       end
     else
@@ -1341,21 +1341,7 @@ end
 # rebuilds its granted defend-action so the block now guards the new ally.
 post '/encounter/retarget_active_spell' do
   require_dm!
-  combatant_id = params[:combatant_id].to_i
-  spell_name   = params[:spell_name].to_s
-  target_id    = params[:target_id].to_i
-  caster = encounter_state.combatant(combatant_id)
-  target = encounter_state.combatant(target_id)
-  if caster && target && !spell_name.empty?
-    cost      = Encounter::Config.retarget_cost
-    remaining = (encounter_state.combat_pool_remaining(combatant_id) rescue 0).to_i
-    encounter_state.spend_combat_pool(combatant_id, [cost, remaining].min) if remaining.positive?
-    encounter_state.spend_main_action(combatant_id)
-    encounter_state.end_weapon_attacks_only(combatant_id)
-    encounter_state.set_concentration_target(combatant_id, spell_name, target_id)
-    variant = (resolve_named_spell(spell_name) rescue nil)
-    retarget_defend_action!(combatant_id, spell_name, target_id) if variant && spell_defends_spec(variant)
-  end
+  retarget_active_spell!(params[:combatant_id].to_i, params[:spell_name].to_s, params[:target_id].to_i)
   redirect back || '/encounter'
 end
 

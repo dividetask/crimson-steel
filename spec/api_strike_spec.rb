@@ -89,7 +89,7 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     conjure!
     conc = options.find { |o| o['key'] == "active:#{weapon}" }
     expect(conc).to include('kind' => 'active_spell', 'label' => "#{weapon} (conc)")
-    expect(conc['detail']).to start_with('Retarget or end this Spell')
+    expect(conc['detail']).to eq('Ask the DM to end this Spell.')
   end
 
   it 'is a Main Action at one Combat Pool die per die once the round\'s free attack is used' do
@@ -119,7 +119,7 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     other = Encounter.state.combatants.find { |c| ![@mine[:id], @foe[:id]].include?(c[:id]) }
     j = api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: other[:id])
     expect(last_response.status).to eq(422)
-    expect(j['error']).to eq("#{weapon} is aimed at #{name}: the DM retargets it")
+    expect(j['error']).to eq("#{weapon} is aimed at #{name}: retarget it first")
     api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: @foe[:id])
     expect(last_response.status).to eq(200)
   end
