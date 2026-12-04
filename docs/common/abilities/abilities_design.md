@@ -31,6 +31,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
 | `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
+| `damage_mod` | `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
@@ -330,6 +331,27 @@ The Channel Block has its **own Effect Hash, namespaced separately** from the to
 The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's `attack_roll` and `save` (in reservoir mode) are **independent** of the Ability's top-level versions.
 
 **Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
+
+### Elemental Ladder
+
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency ("damage bonus" below is Tier + Competency).
+
+| Tier | Shape | Range | `damage_mod` | After the cast |
+|---|---|---|---|---|
+| 0 | Ranged spell attack against one creature | Close | quarter | — |
+| 1 | Ranged spell attack against one creature | Close | half | — |
+| 2 | Burst on one creature and the squares around it | Medium | half | — |
+| 3 | 20-foot radius | Long | half | For rank turns, each creature that starts its turn in the area takes Quarter Mod + damage bonus, with no roll and no save |
+| 4 | 40-foot radius | Long | half | For rank turns, at the start of each of your turns roll again against every creature in the area (+ Half Mod + damage bonus); only the first roll allows a save |
+| 5 | Every enemy in range | Long | half | Attack each enemy in range again every round for rank turns |
+
+**Saves against the ladder.**
+
+- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — a **Combat Save** (its Dodge, or a Block with a shield). Its successes are subtracted from the caster's. This is the *save to reduce*.
+- **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within 5 feet of the target, diagonals included, makes a Dexterity save for half.
+- **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
+
+*Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`. The engine reads `damage_mod`; "at least half damage" and the after-cast rows are applied by the DM.*
 
 ## Operations
 

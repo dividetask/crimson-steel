@@ -191,7 +191,7 @@ helpers do
   def action_views(acc)
     mine = my_combatant_ids(acc)
     flows = action_flows.active.select { |f| f.stage == 'builder' && f.roll_tasks.any? } + action_flows.recent_shared
-    # An action with no dice (a no-roll Cast such as Standard Shield) is left out.
+    # An action with no dice (a no-roll Cast such as Standard Spiritual Shield) is left out.
     flows.uniq(&:id).filter_map do |f|
       rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       next if rolls.empty?

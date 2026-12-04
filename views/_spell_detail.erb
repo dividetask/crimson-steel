@@ -42,16 +42,25 @@
       else spell['activation_time'].to_s.tr('_', ' ').split.map(&:capitalize).join(' ')
       end
     range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
+    school = spell['school'].to_s.capitalize
+    school += " (#{spell['subschool']})" unless spell['subschool'].to_s.empty?
+    # Default Spell damage (encounter_design.md): only Spells that state no
+    # damage of their own, so the mod is not in any description.
+    default_damage = spell['damage_mod'] || (spell['attack_roll'] && Array(spell['damage_type']).compact.any?)
+    damage = default_damage && "Successes + #{spell['damage_mod'].to_s == 'half' ? 'Half' : 'Quarter'} Mod + Tier + Competency"
   %>
   <article class="cs-spell-detail">
     <header class="cs-spell-detail-head">
       <h2 class="cs-spell-detail-name"><%= spell['name'] %></h2>
       <div class="cs-spell-detail-tags">
         <% if spell['school'] %>
-          <span class="cs-spell-badge"><%= spell['school'].to_s.capitalize %></span>
+          <span class="cs-spell-badge"><%= school %></span>
         <% end %>
         <% if tier_label %>
           <span class="cs-spell-badge cs-spell-tier-badge">Tier <%= tier_label %></span>
+        <% end %>
+        <% if spell['advanced'] %>
+          <span class="cs-spell-badge">Advanced</span>
         <% end %>
       </div>
     </header>
@@ -62,6 +71,7 @@
         <tr><th>Duration</th><td><%= spell['duration'].to_s.empty? ? '—' : spell['duration'] %></td></tr>
         <tr><th>Activation</th><td><%= act %></td></tr>
         <tr><th>Save</th><td><%= save_label %></td></tr>
+        <% if damage %><tr><th>Damage</th><td><%= damage %></td></tr><% end %>
       </tbody>
     </table>
 

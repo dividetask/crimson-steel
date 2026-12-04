@@ -266,6 +266,9 @@ module Abilities
 
       a['name'] = construct_name(name_part, prefix, suffix, key)
 
+      shared = a.delete('description_prefix').to_s.strip
+      a['description'] = [shared, a['description'].to_s.strip].reject(&:empty?).join(' ') unless shared.empty?
+
       sub = substitution_context(a['effect_hash'], a['name'], aspect_label)
       a['description'] = substitute(a['description'], sub) if a['description']
       resolve_channel!(a, axis_index, len, bindings, a['name'], aspect_label)

@@ -38,6 +38,13 @@ RSpec.describe 'Abilities::Catalog#validate!' do
                      'requires a threshold')
     end
 
+    it 'rejects a damage_mod other than quarter or half, on the Ability or a Variant Override' do
+      expect_invalid({ 'X' => { 'type' => 'spell', 'damage_mod' => 'full' } }, 'unknown damage_mod')
+      expect_invalid({ 'X' => { 'type' => 'spell', 'tier' => [0, 1],
+                                'variant_overrides' => [{ 'damage_mod' => 'half' }, { 'damage_mod' => 'double' }] } },
+                     'unknown damage_mod')
+    end
+
     it 'rejects both a tier list and aspects' do
       expect_invalid({ 'X' => { 'type' => 'spell', 'tier' => [0, 1], 'aspects' => %w[a b] } },
                      'mutually exclusive')

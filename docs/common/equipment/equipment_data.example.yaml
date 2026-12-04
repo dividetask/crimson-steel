@@ -214,9 +214,9 @@ characters:
           - trivial_restoration
           - lesser_restoration
           - standard_restoration
-          - trivial_heal
-          - lesser_heal
-          - standard_heal
+          - heal_petty_wounds
+          - heal_lesser_wounds
+          - heal_simple_wounds
           - trivial_diagnose
           - lesser_diagnose
           - standard_diagnose

@@ -19,6 +19,8 @@ module Abilities
     # Toxicity Source Kinds a Spell's polarity may name (owned by
     # Conditions; see conditions_design.md "Toxicity Source Kind").
     POLARITIES = %w[positive forced].freeze
+    # Which mod of the casting attribute a Spell adds to its default damage.
+    DAMAGE_MODS = %w[quarter half].freeze
 
     attr_reader :config, :catalog, :stateful, :modifier_abilities, :roll_tables
 
@@ -288,6 +290,11 @@ module Abilities
         err(name, 'threshold must be a non-negative integer') unless th.is_a?(Integer) && th >= 0
       elsif physical
         err(name, 'damage_type physical requires a threshold')
+      end
+
+      ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|
+        mod = fields['damage_mod']
+        err(name, "unknown damage_mod #{mod.inspect}") unless mod.nil? || DAMAGE_MODS.include?(mod.to_s)
       end
 
       has_damage_type = !dts.empty?

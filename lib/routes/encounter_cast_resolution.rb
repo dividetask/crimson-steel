@@ -51,7 +51,7 @@ helpers do
     spell  = (payload['spell'] ||= {})
     spell['name'] ||= payload['spell_name']
     caster = payload['caster'] || {}
-    # A constructed per-Tier name ("Standard Shield") resolves to its base
+    # A constructed per-Tier name ("Standard Spiritual Shield") resolves to its base
     # catalog key + Tier axis so every Abilities lookup below succeeds.
     base_name, = spell_base_axis(spell['name']) if spell['name']
 
@@ -100,7 +100,7 @@ helpers do
     spell['cast_skill'] ||= Encounter::Cast::DEFAULT_CAST_SKILL
 
     # Casting-skill Competency also feeds the default Spell-damage formula
-    # (floor(stat/4) + Tier + Competency + Successes): Competency applies to
+    # (Quarter or Half Mod + Tier + Competency + Successes): Competency applies to
     # both the casting Roll and the damage. Resolve it from the caster + skill.
     if spell['cast_competency'].nil? && caster['id']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
@@ -147,6 +147,7 @@ helpers do
     reservoir_channel = %w[reservoir auto].include?((variant && variant.dig('channel', 'mode')).to_s) &&
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
+    spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       spell['damage_type'] ||= Array(variant['damage_type']).compact.first
@@ -306,7 +307,7 @@ helpers do
     spec = spell_defends_spec(v) or return
     caster = encounter_state.combatant(caster_id) or return
     # Preserve the block's parameters as first cast. Read them from the existing
-    # grant (a Standard Shield conjures no concentration entry, so the grant is
+    # grant (a Standard Spiritual Shield conjures no concentration entry, so the grant is
     # the only record); fall back to the concentration entry / recomputing them.
     prior  = encounter_state.granted_actions.find { |g| g[:source].to_s == spell_name.to_s && g[:combatant_id] == caster_id }
     entry  = Array(caster[:concentration]).find { |e| e[:spell_name].to_s == spell_name.to_s }

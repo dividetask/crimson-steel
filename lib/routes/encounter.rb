@@ -115,7 +115,7 @@ get '/encounter' do
           mode: e[:mode].to_s,
           # Auto strike (Spiritual Weapon) → Attack; reservoir channel (Shield of
           # Faith) → Refill; a Spell that retargets (channel.retarget) or defends
-          # a target (Shield of Faith / Standard Shield) → Retarget.
+          # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
           can_strike: (e[:mode].to_s == 'auto' && e[:reservoir].to_i.positive?),
           can_refill: (e[:mode].to_s == 'reservoir'),
           can_retarget: !!(variant && (variant.dig('channel', 'retarget') || spell_defends_spec(variant))),
@@ -181,7 +181,7 @@ end
 
 helpers do
   # Whether casting +name+ takes a Main Action (not Bonus / Free / Reaction).
-  # A per-Tier name ("Standard Shield") falls back to its base Spell.
+  # A per-Tier name ("Standard Spiritual Shield") falls back to its base Spell.
   def main_action_spell?(name)
     return true if name.to_s.empty?
     act = (Abilities.resolve_activation(name) rescue nil)
@@ -1104,7 +1104,7 @@ get '/encounter/attack_builder' do
   return encounter_error(404, 'unknown attacker') unless attacker
   builder_html = erb :_action_builder, layout: false, locals: { builder: attack_builder_blob(attacker) }
   # A Roll Table Reaction (Kesser's Gambit) a bystander may answer this attack
-  # with rides alongside the builder, in the same place as the Standard Shield's
+  # with rides alongside the builder, in the same place as the Standard Spiritual Shield's
   # ally block. Rendered only when an eligible channeler exists.
   channelers = roll_table_reaction_channelers(attacker[:id])
   return builder_html if channelers.empty?

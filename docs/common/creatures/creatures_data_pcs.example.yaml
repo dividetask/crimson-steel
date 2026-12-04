@@ -94,31 +94,22 @@ characters:
           choices:
             spellcasting:
               - fire_dart
-              - light
-              - detect_magic
-              - hold_person
-              - summon_mount
-              - benign_transposition
-              - lesser_illusion
-              - lesser_disguise
-              - sift
+              - fire_bolt
               - message
-              - silent_portal
+              - telepathy
+              - faint_illusion
+              - lesser_illusion
+              - detect_overt_magic
+              - detect_stationary_magic
+              - trivial_charm
+              - lesser_charm
               - mage_hand
-              - hideous_laughter
-              - illusion_of_calm
-              - lesser_phantasm
-              - obscuring_mist
-              - grease
-              - expeditious_retreat
-              - blindspot
-              - greater_darkness
-              - web
-              - create_pit
-              - blur
-              - lesser_shield
-              - standard_shield
-              - greater_shield
+              - deft_hand
+              - faint_disguise
+              - lesser_disguise
+              - light
+              - giggles
+              - sift
           skills:
             - arcana
             - perception

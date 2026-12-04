@@ -407,9 +407,8 @@ module Status
           { name: 'Elemental Dart',       description: 'No description yet.' }
         ],
         spells: [
-          { tier: 0, names: ['Light', 'Message'] },
-          { tier: 1, names: ['Fire Dart', 'Silent Portal'] },
-          { tier: 2, names: ['Hideous Laughter'] }
+          { tier: 0, names: ['Light', 'Message', 'Fire Dart', 'Silent Portal'] },
+          { tier: 1, names: ['Hideous Laughter'] }
         ],
         rituals: [], item_spells: [],
         active_effects: [

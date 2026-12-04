@@ -85,6 +85,12 @@ RSpec.describe Encounter::Cast do
       expect(described_class.default_spell_damage(casting_stat: 18, tier: 2, successes: 6, competency: 3)).to eq(15)
     end
 
+    it 'adds Half Mod of the casting stat under damage_mod: half' do
+      # 14/2 = 7, + tier 2 + 3 successes = 12; `quarter` and absent are the same.
+      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3, damage_mod: 'half')).to eq(12)
+      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3, damage_mod: 'quarter')).to eq(8)
+    end
+
     it 'treats Tier 0 as 0.5 and floors the total (with Competency)' do
       # 14/4 = 3, + 0.5 + Competency 2 + 3 successes = 8.5 -> 8.
       expect(described_class.default_spell_damage(casting_stat: 14, tier: 0, successes: 3, competency: 2)).to eq(8)

@@ -276,7 +276,7 @@ helpers do
     nil
   end
 
-  # A Spell's catalog description (a tiered variant such as "Standard Shield"
+  # A Spell's catalog description (a tiered variant such as "Standard Spiritual Shield"
   # falls back to its base Spell's).
   def api_spell_description(name)
     v = (Abilities.lookup(name) rescue nil)

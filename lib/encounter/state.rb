@@ -1025,7 +1025,7 @@ module Encounter
                        0
                      end
 
-      # Default Spell damage (floor(casting stat / 4) + Tier + Successes) for a
+      # Default Spell damage (Quarter or Half Mod of the casting stat + Tier + Successes) for a
       # Save-based damage Spell that declares no explicit damage Effect. Injected
       # per target before Save resolution, so the target's Save still halves /
       # negates it. Attack-roll Spells instead compute damage from the *net*
@@ -1035,7 +1035,8 @@ module Encounter
                        threshold: spell[:threshold].to_i,
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
                                                          tier: spell[:tier], successes: caster[:successes],
-                                                         competency: spell[:cast_competency].to_i) }
+                                                         competency: spell[:cast_competency].to_i,
+                                                         damage_mod: spell[:damage_mod]) }
         targets = targets.map do |t|
           Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
         end
@@ -2029,7 +2030,8 @@ module Encounter
                   base_effects
                 else
                   dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: net,
-                                                  competency: spell[:cast_competency].to_i)
+                                                  competency: spell[:cast_competency].to_i,
+                                                  damage_mod: spell[:damage_mod])
                   [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
                      threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
                 end

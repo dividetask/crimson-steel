@@ -51,6 +51,16 @@ RSpec.describe 'Abilities.lookup' do
     expect(Abilities.lookup('No Such Ability')).to be_nil
   end
 
+  it 'leads every Variant description with the shared description_prefix' do
+    prefix = Abilities.catalog.ability('Hearsay')['description_prefix']
+    (0..2).each do |i|
+      own = Abilities.catalog.ability('Hearsay')['variant_overrides'][i]['description']
+      v = Abilities.lookup('Hearsay', axis_index: i)
+      expect(v['description']).to eq("#{prefix} #{own}")
+      expect(v).not_to have_key('description_prefix')
+    end
+  end
+
   it 'names an inheriting Ability by its own key, not its parent\'s' do
     words = Abilities.lookup('Unsettling Words')
     expect(words['name']).to eq('Unsettling Words')
