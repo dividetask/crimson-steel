@@ -2,7 +2,9 @@
 # item lists, the Ring-of-Parry defense, and casting-skill helpers. Extracted
 # from routes/encounter.rb (a separate, accumulating helpers block).
 helpers do
-  def cast_builder_blob(caster)
+  # +reaction+: the Spells it casts as a Reaction alone — a Combatant reacting
+  # on another's turn (encounter_design.md → A Reaction Spell).
+  def cast_builder_blob(caster, reaction: false)
     acc        = Creatures.lookup(caster[:creature_id]) rescue nil
     pool       = (encounter_state.combat_pool_remaining(caster[:id]) rescue 0) || 0
     mana_max   = (acc&.max_mana rescue nil)
@@ -10,6 +12,12 @@ helpers do
     mana_left  = mana_max ? [mana_max - mana_spent, 0].max : nil
 
     spells = spell_castables(caster, acc, pool, mana_left)
+    if reaction
+      # Unmarked here: the builder's own title says they are Reactions.
+      spells = spells.select { |sp| sp[:reaction] && !sp[:own_trigger] }.map { |sp| sp.merge(reaction: false) }
+      return build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool,
+                             title: "#{tracker_name(caster)} reacts", stub_id: "react-#{caster[:id]}")
+    end
     # A cast whose time is up is all its caster does: it is finished, or stopped.
     finishing = spells.select { |sp| sp[:finishing] }
     spells = finishing unless finishing.empty?
@@ -17,6 +25,35 @@ helpers do
     build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool,
                     title: "#{tracker_name(caster)} #{finishing.empty? ? 'casts' : 'finishes casting'}",
                     stub_id: "cast-#{caster[:id]}")
+  end
+
+  # A Spell cast as a Reaction (encounter_design.md → A Reaction Spell).
+  def reaction_spell?(name, tier = nil)
+    v = (spell_variant_definition(name, tier) rescue nil) or return false
+    act = (Abilities.resolve_activation(v) rescue nil)
+    !!(act && act[:alias].to_s == Encounter::Special::REACTION)
+  end
+
+  # A Reaction Spell that names its own trigger is offered where that trigger
+  # is resolved (Healing Word, on a wound), not among the Reactions.
+  def reaction_spell_offered?(name, tier = nil)
+    v = (spell_variant_definition(name, tier) rescue nil) or return false
+    reaction_spell?(name, tier) && v['reaction_trigger'].to_s.empty?
+  end
+
+  # The other Combatants who can cast a Spell as a Reaction right now, for
+  # the acting Combatant's turn panel: [{ id:, name:, spells: [names] }].
+  def reaction_casters(acting_id)
+    encounter_state.combatants.filter_map do |c|
+      next if c[:id] == acting_id
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue false)
+      acc = (Creatures.lookup(c[:creature_id]) rescue nil) or next
+      known = (CreatureSheet.spells(acc) rescue []).flat_map { |g| Array(g[:names]).map { |n| [n.to_s, g[:tier]] } }
+      held  = (granted_spell_items(c[:creature_id]) rescue []).map { |it| [spell_variant_name(it[:spell], it[:tier]).to_s, it[:tier]] }
+      names = (known + held).uniq(&:first).select { |n, t| reaction_spell_offered?(n, t) }.map(&:first)
+      next if names.empty?
+      { id: c[:id], name: tracker_name(c), spells: names }
+    end
   end
 
   # The Spells a Combatant casts: the ones it knows and the ones its Items
@@ -242,7 +279,9 @@ helpers do
     skopts = [skopts.first] if !requires_roll && skopts.any?
     primary = skopts.first || { skill: 'evocation', dice_cap: 0, competency: nil }
 
-    action_min = Encounter::Special.action_cost(act && act[:alias])
+    reacts = !!(act && act[:alias].to_s == Encounter::Special::REACTION)
+    # A Potion or a Scroll is used in the time its Item takes, whatever its Spell's.
+    action_min = Encounter::Special.action_cost(item && reacts ? 'main' : (act && act[:alias]))
     target_rank = (acc&.ranks_for(primary[:skill]) rescue 0).to_i
     # A per-rank Area `size` (e.g. "rank", "8*rank") resolves to a concrete
     # 5-foot-square count against the caster's rank before the footprint
@@ -280,6 +319,9 @@ helpers do
       # A cone is the exception: its caster aims it at the creatures it catches.
       item: item, self_only: self_only || v['target'].to_s == 'self' || (anchor == 'caster' && !aimed),
       aimed: aimed,
+      # Cast as a Reaction (encounter_design.md → A Reaction Spell); one that
+      # names its own trigger is offered where that trigger is resolved.
+      reaction: reacts && !item, own_trigger: !v['reaction_trigger'].to_s.empty?,
       # An object-targeted Spell (Silent Portal targets a door/window, not a
       # Creature) has no Creature to pick — the Target step auto-resolves with
       # no defender rather than prompting for one.
@@ -467,6 +509,7 @@ helpers do
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
         button = "#{button} (aim again)" if sp[:channeling]
+        button = "#{button} (reaction)" if sp[:reaction]
         spell_opts << { value: sp[:key], key: sp[:key], group: grp,
                         label: button, summary: sp[:display],
                         disabled: !sp[:affordable],

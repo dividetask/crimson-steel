@@ -68,7 +68,7 @@ class ActionFlow
     # An attack made by an active Spell (Spiritual Weapon): its builder is that
     # Spell's own, on the Active Spells pane.
     @strike_spell = strike_spell.to_s.empty? ? nil : strike_spell.to_s
-    # The action's time (main / bonus / free / minute): which ones count as Main Actions.
+    # The action's time (main / bonus / free / reaction / minute): which ones count as Main Actions.
     @category = (category || (kind.to_s == 'attack' ? 'main' : nil))&.to_s
     @id          = SecureRandom.hex(5)
     @kind        = kind.to_s
@@ -504,7 +504,9 @@ class ActionFlow
       end
     {
       flow_id: @id, kind: @kind, ability: @ability, attacker_id: @actor_id, actor_id: @actor_id,
-      strike_spell: @strike_spell, resumed: !@last_sync.nil?, choices: choices, rolls: {}
+      strike_spell: @strike_spell, resumed: !@last_sync.nil?, choices: choices, rolls: {},
+      # Cast as a Reaction: on another's turn it runs in its caster's Reaction pane.
+      reaction: @category == 'reaction'
     }
   end
 

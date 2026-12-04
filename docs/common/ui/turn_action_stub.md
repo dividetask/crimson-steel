@@ -10,12 +10,13 @@ Top to bottom:
 
 1. **Header** — `<Combatant Name>'s Turn` and the Combatant's standing resources (below).
 2. **Afflictions due this Round** — one Conditions Save Resolution Stub per due Affliction, shown only when any are due (below). There is no separate "Start of Turn" action: the Combat Pool and Main Actions refill automatically the moment the turn begins (see *Turn start*), so the only start-of-turn interaction is rolling these saves.
-3. **Action menu** — the Combatant's actions as buttons grouped under **Main Action**, **Bonus Action**, and **Free Action** headers (the headers reuse the Cast builder's Tier-header font). Each category lists the generic actions that belong to it plus one button per usable **Special Ability** of that category:
+3. **Action menu** — the Combatant's actions as buttons grouped under **Main Action**, **Bonus Action**, and **Free Action** headers, and the other Combatants' under **Reaction** (the headers reuse the Cast builder's Tier-header font). Each category lists the generic actions that belong to it plus one button per usable **Special Ability** of that category:
    - **Main Action** — `Break Free (<Condition>)` first, when the Combatant has something to break free of (below); `Attack`, `Move` (left out when the Combatant cannot move), `Cast`, `Item`, **one button per active persistent Spell** the Combatant channels (labelled `<Spell> (conc)`, e.g. `Spiritual Weapon (conc)` — see *Active Spells*), and any `main`-activation Special Ability.
    - **Bonus Action** — any `bonus`-activation Special Ability.
    - **Free Action** — `End Turn`, one `Draw <piece> (<cost>)` button per piece of ammunition or thrown weapon that is not in hand (Encounter's *Draw*), and any `free`-activation Special Ability.
+   - **Reaction** — one `<Name> reacts` button per other Combatant who can cast a Spell as a Reaction to this turn (see *Reaction*).
 
-   An empty category (no generic actions and no Special Abilities) is skipped. A generic action button (styled like a Cast option) opens that action's pane below it; a Special Ability button is handled in place (see *Special*). When the Acting Combatant cannot act (Conditions' *Creature Can Act?* is false — Dying, Dead, or carrying a "cannot act" Active Effect), it is offered no Main/Bonus actions and no Special Abilities — only **End Turn** under Free Action — and the header carries an `(Incapacitated)` suffix.
+   An empty category (no generic actions and no Special Abilities) is skipped. A generic action button (styled like a Cast option) opens that action's pane below it; a Special Ability button is handled in place (see *Special*). When the Acting Combatant cannot act (Conditions' *Creature Can Act?* is false — Dying, Dead, or carrying a "cannot act" Active Effect), it is offered no Main/Bonus actions and no Special Abilities — only **End Turn** under Free Action — and the header carries an `(Incapacitated)` suffix. The **Reaction** buttons are the other Combatants' and stay.
 
    **Once an action is picked the category groups collapse** to a single **selected-action row**: the chosen action's name with a **Change** button (re-opens the menu and clears the open action). The row also carries a **confirm slot** on its right: when a rolled **Attack** or **Cast** is ready to apply, its **Commit** button surfaces there — at the top of the stub — so the DM confirms without reaching down to the result. (It mirrors the real Commit button rendered in the result.)
 
@@ -112,6 +113,8 @@ A player asks for it from the phone like any plain request; the request's button
 
 **An aimed cone.** A Spell whose cone its caster aims (`encounter_design.md` → *An aimed cone* — Surface Thoughts) asks for it at the Target step. With the caster's Token on the Map the step is **Aim the cone on the map**: a click on the Map points the cone from the caster's Token, the creatures it catches each get a Saving Throw row, and the cone can be dragged to aim it again until the cast is committed. With no Token for the caster, the step lists the other living Combatants as toggles, closed with *Done*. While the caster holds the Spell, the Cast list names it `<Spell> (aim again)`: cast again it costs no Mana, the creatures that rolled their Save before are not asked again, and the Action Result names them — `Rolled before: Goblin failed, Wolf saved`.
 
+**A Reaction Spell.** A Spell cast as a Reaction (`encounter_design.md` → *A Reaction Spell*) is named `<Spell> (reaction)` in its caster's own list. Its dice start at the Reaction Action Minimum, and committing it spends no Main Action; nor does a Bonus or a Free Spell (`encounter_design.md` → *A Spell's action*).
+
 **Roll Tables.** For a Spell whose caster rolls Roll Tables (`encounter_design.md` → *Roll Tables of a Spell*) the Action Result names them and how many times they will be rolled — `Roll tables: 2 × Town Spirits, Spirit Interests, rolled on commit`, or `no Success: nothing is rolled`. What they drew is shown once the cast is committed (*Spell draws*, below).
 
 **Long Casts.** A Spell whose casting time holds its caster (`encounter_design.md` → *Long Cast → Beginning*) is only **begun** by this pane: picking it asks for no dice, no target and no defense. The Action Result shows its Mana and names its casting time (`Casting time: 3d10 minutes, rolled on commit`), and Confirm begins the cast; what is said of it afterwards is how the time came out (`… begins casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7).`). Once its time is up the pane — opened by **Finish `<Spell>`** — is titled `<name> finishes casting` and lists that Spell alone, without its time: steps 2–5 then run as for any Spell, with no Mana to pay.
@@ -142,6 +145,16 @@ Clicking a Spell's button opens its pane on an **options step** — the choices 
 **End** dismisses the Spell (`POST /encounter/end_active_spell`, confirm-guarded): it drops the Combatant's concentration entry, clears the caster-side Active Effect the Spell flagged, and tears down any granted defend-action + `shielded` marker (so a Lesser Spiritual Shield — which is *only* a defend-action — ends here too). This is the manual counterpart to timing out — a Spell with a `duration` expires on its own (Spiritual Weapon lasts `rank turns`, dropped by per-turn cleanup), but a Spell with **no** expiry lasts forever, so End is how the DM removes one.
 
 The strike rolls the Spell's **casting Check**, so its Roll carries the same bonuses a normal cast of that Spell does (see *Cast*): the caster's **Competency** from their casting Skill (e.g. a Cleric's Invocation) and a **Guidance** Bonus equal to the **Spell's Tier**. (Every Spell adds Guidance equal to its Tier to its casting Check.) The attacker's own Tier Inherent Bonus rides the Roll through the standard attack machinery.
+
+### Reaction
+
+A Spell cast as a Reaction to the Acting Combatant's turn (`encounter_design.md` → *A Reaction Spell*). The **Reaction** header holds one button per other Combatant who knows such a Spell — or has one from an equipped Item — and can react: `<Name> reacts`, with those Spells as the button's tooltip. The buttons are there whatever the Acting Combatant can do itself; the header is left out when nobody can react with a Spell.
+
+The button opens that Combatant's own Cast builder, titled `<Name> reacts` and listing its Reaction Spells alone. Steps 2–5 of *Cast* then run as for any Spell, on the reactor's dice and Mana, with the Dice step starting at the Reaction Action Minimum. Committing it spends no Main Action — the reactor's or the Acting Combatant's. What the Spell reacts to is the Game Master's to judge.
+
+Healing Word is not in that list: it is offered in the Action Result of the attack it answers (*Attack*).
+
+Backed server-side by `GET /encounter/cast_builder` with `reaction=1` (the reactor's builder blob) and `POST /encounter/resolve_cast`.
 
 ### Special
 

@@ -243,6 +243,26 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 
 **Any other Spell is unchanged.** *Fire Dart* cast at the Goblin returns neither `channeled` nor `rolled_before`.
 
+### A Reaction Spell
+
+`Main Action Minimum = 4`, `Bonus Action Minimum = 2`, `Reaction Action Minimum = 2`. The Bard knows *Faint Glamour* and *Trivial Grasp* (Reactions), *Lesser Healing Word* (a Reaction that names its own trigger), *Divine Favor* (a Bonus Action) and *Fire Dart* (a Main Action); its Dice Cap is 6. The Orc and the Wolf are the other Combatants. Combat is running.
+
+**In its caster's own list.** On the Bard's turn its Spells name `Faint Glamour (reaction)`. The dice offered are 2 to 6 for Faint Glamour, 2 for Trivial Grasp (it rolls nothing) and 4 to 6 for Fire Dart.
+
+**A cast's action.** On the Bard's turn, with 2 Main Actions and its full round attack:
+
+- Faint Glamour committed: 2 Main Actions left, the full round attack stands.
+- Divine Favor committed: 2 Main Actions left.
+- Fire Dart committed: 1 Main Action left, the full round attack is over.
+
+**On another Combatant's turn.** On the Orc's turn:
+
+- The Bard's Reaction Spells are Faint Glamour and Trivial Grasp, and no other — not Lesser Healing Word, not Fire Dart. Faint Glamour's dice start at 2.
+- Faint Glamour committed with 3 dice at the Orc: the Bard's Combat Pool is 3 lower and its Mana spent is the Spell's Mana; the Bard's Main Actions and the Orc's are what they were, and the Orc's full round attack stands.
+- With the Bard distracted the same cast is refused — `<the Bard's name> cannot react` — and nothing is spent.
+
+**Who can react.** On the Orc's turn the Bard is the one Combatant who can react with a Spell. Distracted, it is not; nor is it on its own turn.
+
 ## Light and Heavy
 
 The names the builders give a dice choice (`encounter_design.md` → *Light and Heavy*). Every Skill's Dice Cap is 7.

@@ -231,6 +231,8 @@ enum class ActionCategory(val key: String, val label: String) {
     MAIN("main", "Main Action"),
     BONUS("bonus", "Bonus Action"),
     FREE("free", "Free Action"),
+    /** A Spell cast as a Reaction: also offered on the other creatures' turns. */
+    REACTION("reaction", "Reaction"),
     MINUTE("minute", "1 minute");
 
     companion object {

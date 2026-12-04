@@ -29,7 +29,9 @@
     <% end %>
     <% shown.each do |f| %>
       <% declare = f.stage_tasks('declare').first %>
-      <section class="af-flow" data-flow-id="<%= f.id %>"<% if f.needs_open && acting_id == f.actor_id %> data-open-now="1"<% end %>>
+      <%# Its builder is on this page: the actor's own turn, or a Reaction to it. %>
+      <% here = acting_id == f.actor_id || f.category == Encounter::Special::REACTION %>
+      <section class="af-flow" data-flow-id="<%= f.id %>"<% if f.needs_open && here %> data-open-now="1"<% end %>>
         <header class="af-head">
           <span class="af-what"><strong><%= Rack::Utils.escape_html(f.actor_name) %></strong> <%= verbs[f.kind] %>: <%= Rack::Utils.escape_html(declare ? declare['summary'].to_s : f.summary) %></span>
           <span class="af-stage"><%= f.stage == 'declare' ? 'Request' : (f.live? ? 'In the builder' : 'Approved') %></span>
@@ -43,7 +45,7 @@
               <button type="submit" class="af-btn af-primary">Approve</button>
             </form>
           <% elsif !f.live? %>
-            <% if acting_id == f.actor_id %>
+            <% if here %>
               <button type="button" class="af-btn af-primary af-open-builder" data-flow-id="<%= f.id %>">Open in <%= panes[f.kind] %></button>
             <% else %>
               <span class="af-note">Open the turn of <%= Rack::Utils.escape_html(f.actor_name) %> to run it.</span>

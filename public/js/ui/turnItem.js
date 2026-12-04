@@ -32,7 +32,7 @@ export class TurnItem {
     });
     // An area Item (a Scroll of an area spell) places its footprint on the map
     // exactly like casting it — the caught creatures become the Save Opposers.
-    document.addEventListener('cast:area-placed', (e) => TurnItem._areaPlaced(container, e.detail || {}));
+    document.addEventListener('cast:area-placed', (e) => { if (TurnCast.open(container)) TurnItem._areaPlaced(container, e.detail || {}); });
     TurnCast.bindBurst(container);
 
     TurnItem._load(container);

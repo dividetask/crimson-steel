@@ -32,16 +32,25 @@ export class TurnCast {
     });
     // Capture an area placement (re-placement re-fires via the Target step's
     // own Change button, which re-arms the "Place on the map" option).
-    document.addEventListener('cast:area-placed', (e) => TurnCast._areaPlaced(container, e.detail || {}));
-    document.addEventListener('cast:targets-selected', (e) => TurnCast._targetsSelected(container, e.detail || {}));
+    document.addEventListener('cast:area-placed', (e) => { if (TurnCast.open(container)) TurnCast._areaPlaced(container, e.detail || {}); });
+    document.addEventListener('cast:targets-selected', (e) => { if (TurnCast.open(container)) TurnCast._targetsSelected(container, e.detail || {}); });
     TurnCast.bindBurst(container);
 
     TurnCast._load(container);
   }
 
+  // Several builders share a turn panel (Cast, Item, each reactor's): what is
+  // placed or picked on the map belongs to the one whose pane is open.
+  static open(container) {
+    const pane = container.closest('.ta-pane');
+    return !pane || pane.classList.contains('ta-pane-active');
+  }
+
   static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading spells…</p>';
-    loadFragment(container, '/encounter/cast_builder?caster_id=' + encodeURIComponent(container._casterId))
+    // A reactor's pane lists the Spells it casts as a Reaction (turn_action_stub.md → Reaction).
+    loadFragment(container, '/encounter/cast_builder?caster_id=' + encodeURIComponent(container._casterId) +
+                            (container.dataset.reaction ? '&reaction=1' : ''))
       .then((html) => {
         container.innerHTML = html + '<div class="ta-result tc-result" hidden></div>';
         const builder = container.querySelector('.action-builder');

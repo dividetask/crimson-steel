@@ -136,7 +136,9 @@ function state(root, container) {
   const tgt = String(choices.target || '');
   return {
     flow_id: container.dataset.flowId || null, kind,
-    actor_id: panel ? parseInt(panel.dataset.combatantId, 10) : null,
+    // A Reaction is its caster's action, on the acting Combatant's panel.
+    actor_id: parseInt(container.dataset.reaction ? container.dataset.casterId : (panel ? panel.dataset.combatantId : ''), 10) || null,
+    reaction: !!container.dataset.reaction,
     choices, target_id: /^\d+$/.test(tgt) ? parseInt(tgt, 10) : null,
     action_label: actionLabel(container, kind, root._cb.choices || {}),
     // An active Spell's strike: which Spell, so the page reopens its builder.
@@ -473,7 +475,8 @@ async function resume() {
   const res = await fetch('/encounter/live/open', { headers: { Accept: 'application/json' } }).then((r) => r.json()).catch(() => null);
   for (const f of (res && res.flows) || []) {
     if (!window.openFlowBuilder) break;
-    if (!document.querySelector('.turn-action[data-combatant-id="' + f.actor_id + '"]')) continue; // not this turn
+    // Not this turn — unless it is a Reaction to it.
+    if (!document.querySelector('.turn-action[data-combatant-id="' + f.actor_id + '"], .turn-action .ta-react[data-caster-id="' + f.actor_id + '"]')) continue;
     try { await window.openFlowBuilder(f.flow_id, true); } catch (e) { /* leave it in the panel */ }
   }
 }

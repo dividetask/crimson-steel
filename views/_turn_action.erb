@@ -92,10 +92,16 @@
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
 
+  # Reaction (turn_action_stub.md → Reaction): the other Combatants who can
+  # cast a Spell as a Reaction to this turn, one button each.
+  reactors = out_of_combat ? [] : reaction_casters(acting[:combatant_id])
+  react_generic = reactors.map { |r| { key: "react:#{r[:id]}", label: "#{r[:name]} reacts", title: r[:spells].join(', ') } }
+
   categories = [
     ['main',  'Main Action',  main_generic, special_by_cat['main']],
     ['bonus', 'Bonus Action', [],           special_by_cat['bonus']],
-    ['free',  'Free Action',  free_generic, special_by_cat['free']]
+    ['free',  'Free Action',  free_generic, special_by_cat['free']],
+    ['reaction', 'Reaction',  react_generic, []]
   ]
 
   ma_label = main_actions.to_i.negative? ? dash : main_actions.to_i.to_s
@@ -186,7 +192,7 @@
         <div class="cb-tier-head ta-action-cat"><%= heading %></div>
         <div class="cb-line">
           <% generics.each do |a| %>
-            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"><%= Rack::Utils.escape_html(a[:label]) %></button>
+            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"<% if a[:title] %> title="<%= Rack::Utils.escape_html(a[:title]) %>"<% end %>><%= Rack::Utils.escape_html(a[:label]) %></button>
           <% end %>
           <% (cat == 'free' ? draws : []).each do |d| %>
             <form method="post" action="/encounter/draw" class="ta-draw-form">
@@ -350,6 +356,16 @@
           </div>
         </div>
       <% end %>
+    <% end %>
+
+    <%# Reaction (turn_action_stub.md → Reaction): the reactor's own Cast
+        builder, holding the Spells it casts as a Reaction. %>
+    <% reactors.each do |r| %>
+      <div class="ta-pane" data-ta-pane="react:<%= r[:id] %>">
+        <div class="ta-cast ta-react" data-caster-id="<%= r[:id] %>" data-reaction="1">
+          <p class="ta-attack-loading">Loading spells…</p>
+        </div>
+      </div>
     <% end %>
 
     <% unless out_of_combat %>

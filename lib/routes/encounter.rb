@@ -1396,7 +1396,7 @@ get '/encounter/cast_builder' do
   require_dm!
   caster = encounter_state.combatant(params[:caster_id].to_i)
   return encounter_error(404, 'unknown caster') unless caster
-  erb :_action_builder, layout: false, locals: { builder: cast_builder_blob(caster) }
+  erb :_action_builder, layout: false, locals: { builder: cast_builder_blob(caster, reaction: params[:reaction] == '1') }
 end
 
 # item_builder serves the Item pane's builder blob (turn_action_stub.md → Item):
@@ -1460,6 +1460,16 @@ post '/encounter/resolve_cast' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
+  # A Spell cast as a Reaction, out of its caster's turn, needs a caster who
+  # can react (encounter_design.md → A Reaction Spell).
+  caster_id = payload.dig('caster', 'id').to_i
+  spell_name = (payload.dig('spell', 'name') || payload['spell_name']).to_s
+  reacting = !payload['item'] && encounter_state.combat_active? && encounter_state.acting_combatant_id != caster_id &&
+             reaction_spell?(spell_name)
+  if reacting && !(encounter_state.creature_can_react?(caster_id) rescue true)
+    c = encounter_state.combatant(caster_id)
+    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} cannot react")
+  end
   enrich_cast_payload!(payload)
   result = encounter_state.resolve_cast_payload(payload)
   # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block
@@ -1488,10 +1498,11 @@ post '/encounter/resolve_cast' do
     consumed = (consume_cast_item!(payload) rescue nil)
     result = result.merge(item_consumed: consumed) if consumed
     Conditions.store.persist!
-    encounter_state.spend_main_action(payload.dig('caster', 'id').to_i) # Cast is a Main Action
-    # An Item, or a Spell that is not a Bonus / Free / Reaction one, ends a full round attack.
+    # An Item, or a Spell that is not a Bonus / Free / Reaction one, is a Main
+    # Action and ends a full round attack.
     if payload['item'] || main_action_spell?(payload.dig('spell', 'name'))
-      encounter_state.end_weapon_attacks_only(payload.dig('caster', 'id').to_i)
+      encounter_state.spend_main_action(caster_id)
+      encounter_state.end_weapon_attacks_only(caster_id)
     end
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # a cast / item in a flow
       f.done!(cast_outcome(f, result), round: encounter_state.round_label)

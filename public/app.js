@@ -707,8 +707,14 @@ document.addEventListener('mouseover', function (e) {
     }
     // Lazily build the Cast flow the first time its pane is opened.
     if (key === 'cast') {
-      var castContainer = panel.querySelector('.ta-cast');
+      var castContainer = panel.querySelector('.ta-pane[data-ta-pane="cast"] .ta-cast');
       if (castContainer) TurnCast.ensureLoaded(castContainer);
+    }
+    // Reaction: another Combatant's Reaction Spells, in that Combatant's own pane.
+    if (key.indexOf('react:') === 0) {
+      var reactPane = panel.querySelector('.ta-pane[data-ta-pane="' + key + '"]');
+      var reactContainer = reactPane && reactPane.querySelector('.ta-react');
+      if (reactContainer) TurnCast.ensureLoaded(reactContainer);
     }
     // Move renders its (editable) Combat-Pool result block on open.
     if (key === 'move') {
@@ -737,7 +743,7 @@ document.addEventListener('mouseover', function (e) {
     var aim = e.target.closest && e.target.closest('.ta-conc-aim');
     if (!aim) return;
     var panel = aim.closest('.turn-action');
-    var cast = panel && panel.querySelector('.ta-cast');
+    var cast = panel && panel.querySelector('.ta-pane[data-ta-pane="cast"] .ta-cast');
     var castBtn = panel && panel.querySelector('.ta-menu-btn[data-ta-action="cast"]');
     if (!cast || !castBtn) return;
     cast.dataset.pickSpell = aim.getAttribute('data-aim-spell');

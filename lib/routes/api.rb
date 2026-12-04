@@ -200,7 +200,10 @@ helpers do
               name: sp[:display].to_s, kind: kind, tier: sp[:tier].to_i,
               skill: (rolled ? api_skill_view(skill, cap, sp[:competency]) : nil), speed: 0,
               # Beginning a Long Cast is a Main Action, though it spends no dice yet.
-              category: (sp[:begins] ? 'main' : api_category_for_cost(min)), detail: parts.join(" \u00b7 "),
+              category: (if sp[:begins] then 'main'
+                         elsif sp[:reaction] then Encounter::Special::REACTION
+                         else api_category_for_cost(min)
+                         end), detail: parts.join(" \u00b7 "),
               description: api_spell_description(sp[:name]),
               dice: rolled ? api_dice_choices(min..[cap, min - 1].max, pool) : [],
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
@@ -218,6 +221,8 @@ helpers do
         tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil)) rescue 0).to_i
         opt[:toxicity] = tox if tox.positive?
       end
+      # Asked for on anyone's turn (encounter_design.md → A Reaction Spell).
+      opt[:reacts] = true if sp[:reaction] && !sp[:own_trigger]
       opt[:disabled_reason] = 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt

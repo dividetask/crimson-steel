@@ -44,11 +44,12 @@ module Encounter
 
     # Combat Pool dice the action economy charges to take this action — the
     # Action Minimum for the action's category (encounter_config.yaml). A
-    # Free action costs nothing; Bonus / Main cost their respective minima.
+    # Free action costs nothing; Bonus / Reaction / Main cost their minima.
     def action_cost(activation_alias)
       case activation_alias.to_s
-      when 'free'  then Config.free_action_minimum
-      when 'bonus' then Config.bonus_action_minimum
+      when 'free'   then Config.free_action_minimum
+      when 'bonus'  then Config.bonus_action_minimum
+      when REACTION then Config.reaction_action_minimum
       else Config.main_action_minimum
       end
     end

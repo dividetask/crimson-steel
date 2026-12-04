@@ -71,7 +71,7 @@ function note(container, text, warn) {
 // Where each kind of action lives on the turn panel.
 const PANES = {
   attack: { action: 'attack', container: '.ta-pane[data-ta-pane="attack"] .ta-attack' },
-  cast:   { action: 'cast',   container: '.ta-cast' },
+  cast:   { action: 'cast',   container: '.ta-pane[data-ta-pane="cast"] .ta-cast' },
   item:   { action: 'item',   container: '.ta-item' },
   special: { container: '.ta-special' },
 };
@@ -82,8 +82,12 @@ async function openBuilder(flowId, quiet) {
   if (!res || res.ok === false) { if (!quiet) alert('This action is no longer available.'); return false; }
   const kind = res.kind || 'attack';
   const pane = PANES[kind] || PANES.attack;
-  const panel = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]');
-  if (!panel) { if (!quiet) alert('Open the acting Combatant’s turn first.'); return false; }
+  const own = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]');
+  // A Reaction to another's turn runs on that turn's panel, in its caster's own pane.
+  const react = !own && res.reaction
+    ? document.querySelector('.turn-action .ta-react[data-caster-id="' + res.actor_id + '"]') : null;
+  const panel = own || (react && react.closest('.turn-action'));
+  if (!panel) { if (!quiet) alert(res.reaction ? 'They cannot react right now.' : 'Open the acting Combatant’s turn first.'); return false; }
   // An active Spell's strike (Spiritual Weapon) runs in that Spell's own
   // builder, on its Active Spells pane.
   const strike = kind === 'attack' && res.strike_spell
@@ -93,7 +97,7 @@ async function openBuilder(flowId, quiet) {
     if (!quiet) alert(res.strike_spell + ' is not active any more.');
     return false;
   }
-  const container = strike || panel.querySelector(pane.container);
+  const container = react || strike || panel.querySelector(pane.container);
   if (!container) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
   container.dataset.flowId = flowId;
 
@@ -108,7 +112,7 @@ async function openBuilder(flowId, quiet) {
     if (!res.choices.length) { note(container, res.actor_name ? 'Requested by ' + res.actor_name + '. Check it, then press Confirm.' : 'Check it, then press Confirm.', false); return; }
   } else {
     // A strike: its Spell's menu button, then that pane's Attack.
-    const action = strike ? strike.closest('.ta-pane').dataset.taPane : pane.action;
+    const action = react || strike ? (react || strike).closest('.ta-pane').dataset.taPane : pane.action;
     const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + CSS.escape(action) + '"]');
     const attack = strike && strike.closest('.ta-conc').querySelector('.ta-conc-attack');
     if (!btn || (strike && !attack)) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }

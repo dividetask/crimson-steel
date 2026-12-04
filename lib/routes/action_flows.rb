@@ -248,7 +248,8 @@ helpers do
   # option). Returns [flow, error].
   def start_cast_flow(combatant, opt, dice, target_id)
     item = opt[:kind] == 'item'
-    blob = item ? item_builder_blob(combatant) : cast_builder_blob(combatant)
+    reacting = !!opt[:reacts] && encounter_state.acting_combatant_id != combatant[:id]
+    blob = item ? item_builder_blob(combatant) : cast_builder_blob(combatant, reaction: reacting)
     spell_key = opt[:key].sub(/\A(cast|item):/, '')
     step = ->(k) { blob[:steps].find { |st| st[:key] == k } }
     spell = Array(step.call('spell')[:options]).find { |o| o[:value].to_s == spell_key && o[:kind] != 'info' }
@@ -333,12 +334,15 @@ helpers do
   OWN_TURN_FREE = %w[end_turn draw attack stop_cast].freeze
 
   # What a player may ask for right now: everything on their own turn; on
-  # anyone else's, only Free actions (Rage…) — never End Turn, a Draw or a
-  # conjured weapon's free attack.
+  # anyone else's, Free actions (Rage…) — never End Turn, a Draw or a
+  # conjured weapon's free attack — and, while they can react, the Spells
+  # they cast as a Reaction (encounter_design.md → A Reaction Spell).
   def api_available_options(mine, my_turn)
     return [] unless mine && api_in_combat?
     opts = api_turn_options(mine)
-    my_turn ? opts : opts.select { |o| o[:category] == 'free' && !OWN_TURN_FREE.include?(o[:kind]) }
+    return opts if my_turn
+    reacts = (encounter_state.creature_can_react?(mine[:id]) rescue false)
+    opts.select { |o| o[:category] == 'free' ? !OWN_TURN_FREE.include?(o[:kind]) : (o[:reacts] && reacts) }
   end
 
   # How each kind reads in a sentence ("Ash casts at you: …").
@@ -488,6 +492,7 @@ post '/encounter/live/sync' do
     kind = ActionFlow::KINDS.include?(s['kind'].to_s) ? s['kind'].to_s : 'attack'
     f = action_flows.add(ActionFlow.new(kind: kind, actor_id: actor[:id], actor_name: tracker_name(actor),
                                         turn_key: PlayerRequests.turn_key(encounter_state, actor[:id]), blob: nil,
+                                        category: (Encounter::Special::REACTION if s['reaction']),
                                         names: flow_names, dm_started: true))
   end
   action_flows.synchronize do

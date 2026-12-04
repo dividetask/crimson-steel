@@ -139,7 +139,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             col.addView(Ui.text(ctx, waiting, 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
                 Ui.matchWidth(Ui.dp(ctx, 14)))
         }
-        // Everything on the player's turn; on anyone else's, their Free actions (Rage…).
+        // Everything on the player's turn; on anyone else's, their Free actions (Rage…) and Reaction Spells.
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
     }
@@ -405,7 +405,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
         flowsSection(col, d)
 
-        col.addView(Ui.sectionHeader(ctx, if (d.myTurn) "Actions" else "Free actions"))
+        val reactions = d.options.count { it.category == ActionCategory.REACTION }
+        col.addView(Ui.sectionHeader(ctx, when {
+            d.myTurn -> "Actions"
+            reactions == 0 -> "Free actions"
+            reactions == d.options.size -> "Reactions"
+            else -> "Free actions and reactions"
+        }))
         if (d.myTurn && fullRound(d) && (mainLeft(d) ?: 1) <= 0) {
             col.addView(Ui.text(ctx, "Full round attack: keep attacking while your Combat Pool lasts.", 13f, Ui.GOLD),
                 Ui.matchWidth(Ui.dp(ctx, 2)))
