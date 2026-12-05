@@ -70,13 +70,12 @@ object Session {
     private lateinit var appCtx: Context
 
     /**
-     * An API client for [s]. Connections take the phone's normal route, so a VPN
-     * or firewall app (e.g. NetGuard) applies, except while the phone is held on
-     * the server's hotspot ([HotspotHold]) or would send them to another network
-     * than the server's ([LanRoute]).
+     * An API client for [s]. Its connections only go over Wi-Fi ([LanRoute]):
+     * on the phone's own route when that leads over Wi-Fi, where a VPN or
+     * firewall app (e.g. NetGuard) applies, else on the Wi-Fi itself.
      */
     private fun newApi(s: ServerInfo) =
-        Api(s, cookieStore, { LanRoute.open(appCtx, it) }, { LanRoute.refusedBy(appCtx, it) })
+        Api(s, cookieStore, { LanRoute.open(appCtx, it) }, { LanRoute.failed(appCtx, it) })
 
     /** True when the phone has a VPN running — often a firewall app such as NetGuard, which may be blocking this app. */
     val vpnActive: Boolean get() = ::appCtx.isInitialized && LocalNetwork.vpnActive(appCtx)
@@ -146,7 +145,7 @@ object Session {
                 }
                 fromMemory ?: run {
                     DebugLog.i(TAG, "broadcasting a discovery probe on UDP ${ServerLocator.PORT}")
-                    val d = ServerLocator.discover()
+                    val d = ServerLocator.discover(known = LocalNetwork.interfaceKinds(appCtx), everywhere = LanRoute.ownRouteLocal(appCtx))
                     report = report.copy(probed = d.probed, probeError = d.error, found = d.server?.baseUrl)
                     val found = d.server ?: throw java.io.IOException("No reply to the discovery broadcast")
                     DebugLog.i(TAG, "found ${found.name.ifBlank { "server" }} at ${found.baseUrl} by broadcast")

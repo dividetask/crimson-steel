@@ -2,6 +2,8 @@
 
 Work that other threads own, or that a spell relies on before it is defined.
 
+Where each part of the work stands, the questions the author has not answered, and the state of the other branches: [thread_notes.md](thread_notes.md).
+
 The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
 
 ## Data
@@ -54,6 +56,14 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
   - Out of Combat the clock is the DM's to advance; a cast does not move it. A cast counted in turns (`2 turns`) holds nobody out of Combat: it is cast at once.
   - A Scroll of a spell with a longer casting time begins the cast and is used up as it begins; a Potion is always drunk in one Main Action.
   - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
+
+## Phone connection and hotspot
+
+- **Nothing of the Wi-Fi-only connection has run on a phone** ([android_app.md](android_app.md) → Wi-Fi only): what to try, and what the debug log should show, is in [thread_notes.md](thread_notes.md) → *Not tested*.
+- **A phone with a firewall app** still needs mobile data off, or staying connected, on a hotspot without internet: Android refuses the app the Wi-Fi there.
+- **What the hotspot does when the computer's own Wi-Fi drops and comes back** is not known; the record now has an entry for each change of the computer's internet ([hotspot.md](hotspot.md) → The keeper).
+- **Should the hotspot pass on the computer's internet at all?** Not asked, not built.
+- **The Wi-Fi card's PCIe errors** and its link's power saving: asked, not answered.
 
 ## Items
 

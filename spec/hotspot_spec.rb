@@ -573,6 +573,30 @@ RSpec.describe Hotspot do
       expect(hotspot.keep).to be_nil
     end
 
+    # 2026-12-04: the venue's Wi-Fi cut out again and again, and with it the hotspot's internet.
+    it "records this computer's internet coming and going, with what the system logged" do
+      computer
+      system.on(/\Ajournalctl -u /, "Dec 04 17:20:01 host wpa_supplicant[812]: wlp1s0: CTRL-EVENT-DISCONNECTED bssid=aa:aa:aa:aa:aa:01 reason=4\n")
+      hotspot.enable
+      expect(hotspot.keep).to be_nil # NetworkManager does not say
+      system.on('nmcli networking connectivity', "full\n")
+      expect(hotspot.keep).to be_nil # the first answer is only kept
+      expect(hotspot.keep).to be_nil
+      system.on('nmcli networking connectivity', "limited\n")
+      expect(hotspot.keep).to eq("this computer's internet: full to limited")
+      expect(log).to include("this computer's internet: full to limited: ok", '$ iw dev', 'CTRL-EVENT-DISCONNECTED bssid=xx:xx:xx:xx:xx:xx')
+      expect(hotspot.keep).to be_nil
+      system.on('nmcli networking connectivity', "\n")
+      expect(hotspot.keep).to be_nil
+      system.on('nmcli networking connectivity', "full\n")
+      expect(hotspot.keep).to eq("this computer's internet: limited to full")
+      # A hotspot started again starts its count again.
+      hotspot.stop
+      system.on('nmcli networking connectivity', "none\n")
+      hotspot.start
+      expect(hotspot.keep).to be_nil
+    end
+
     # device-logs/hotspot.log of 2026-12-04: 150 such lines were all the excerpt held.
     it 'counts the lines of a card whose PCIe link floods the system log, and keeps the rest' do
       computer

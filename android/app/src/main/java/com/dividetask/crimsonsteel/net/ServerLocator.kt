@@ -73,6 +73,8 @@ object ServerLocator {
         }
 
     private const val WIFI = "Wi-Fi"
+    /** The kinds of interface the app sends nothing over. */
+    val NOT_LOCAL = setOf("Mobile data", "VPN")
     private val KIND_ORDER = listOf(WIFI, "Ethernet", "Mobile data", "VPN")
 
     /**
@@ -85,13 +87,28 @@ object ServerLocator {
             .sortedBy { (k, _) -> KIND_ORDER.indexOf(k).let { i -> if (i < 0) KIND_ORDER.size else i } }
             .map { (k, address) -> "$k $address" }
 
-    /** Blocking. Call from a background thread. */
-    fun discover(attempts: Int = 3, listenMs: Long = 1200): Discovery {
+    /**
+     * Where the probe goes: the broadcast address of every network the phone
+     * is on except mobile data and a VPN's tunnel, which the app does not
+     * use. A broadcast to such an address leaves on its own network whatever
+     * the phone's route is. [everywhere] adds 255.255.255.255, which follows
+     * that route: for when it leads over Wi-Fi.
+     */
+    fun targets(nets: List<LocalNet>, known: Map<String, String> = emptyMap(), everywhere: Boolean = true): List<InetAddress> =
+        (nets.filter { kind(it.nic, known) !in NOT_LOCAL }.mapNotNull { it.broadcast } +
+            listOfNotNull(InetAddress.getByName("255.255.255.255").takeIf { everywhere })).distinct()
+
+    /** Blocking. Call from a background thread. [known], [everywhere]: see [targets]. */
+    fun discover(attempts: Int = 3, listenMs: Long = 1200, known: Map<String, String> = emptyMap(), everywhere: Boolean = true): Discovery {
         val probe = PROBE.toByteArray()
         val nets = localNetworks()
         if (nets.isEmpty()) DebugLog.i(TAG, "no active IPv4 network interface (is Wi-Fi on?)")
         nets.forEach { DebugLog.i(TAG, "interface ${it.nic}: ${it.address.hostAddress}/${it.prefix} broadcast ${it.broadcast?.hostAddress}") }
-        val targets = (nets.mapNotNull { it.broadcast } + InetAddress.getByName("255.255.255.255")).distinct()
+        val targets = targets(nets, known, everywhere)
+        if (targets.isEmpty()) {
+            DebugLog.i(TAG, "no Wi-Fi or wired network to search on")
+            return Discovery(null, emptyList(), "not on Wi-Fi")
+        }
         val probed = LinkedHashSet<String>()
         var error: String? = null
         try {

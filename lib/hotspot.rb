@@ -256,6 +256,7 @@ class Hotspot
       @was_up = false
       @subnet = nil
       @devices = nil
+      @connectivity = nil
       status
     end
   end
@@ -273,12 +274,13 @@ class Hotspot
 
       if running?
         mark_up
-        hold_region || note_devices
+        hold_region || note_devices || note_internet
       elsif @retry_at.nil? || @clock.call >= @retry_at
         stopped = @was_up
         @was_up = false
         @subnet = nil
         @devices = nil
+        @connectivity = nil
         start_locked(false, stopped ? 'start again: it had stopped by itself' : 'start: it is enabled', record_stop: stopped)
         @error ? "did not start: #{@error}" : "on#{' again' if stopped}: #{settings.first}"
       end
@@ -620,6 +622,28 @@ class Hotspot
     attempt(change) do
       run('iw', 'dev', INTERFACE, 'station', 'dump')
       run(*CONNECTIVITY)
+      note_card_link
+      note_system_log('-1min')
+    end
+    change
+  end
+
+  # This computer's internet coming or going goes into the record too, with
+  # what the system logged at that moment. A phone with mobile data on stops
+  # sending its connections to a hotspot that has lost its internet
+  # (docs/project/hotspot.md, "Without internet"), so a venue Wi-Fi that cuts
+  # out shows at the table as phones losing the server.
+  def note_internet
+    now = run(*CONNECTIVITY, quiet: true).out.strip
+    return if now.empty?
+
+    was = @connectivity
+    @connectivity = now
+    return if was.nil? || was == now
+
+    change = "this computer's internet: #{was} to #{now}"
+    attempt(change) do
+      run('iw', 'dev')
       note_card_link
       note_system_log('-1min')
     end

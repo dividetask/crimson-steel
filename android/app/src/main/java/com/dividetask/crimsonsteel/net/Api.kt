@@ -29,8 +29,8 @@ class Api(
     private val cookies: CookieStore,
     /** Opens a connection to the server: the app picks the network ([LanRoute.open]). */
     private val opener: (java.net.URL) -> java.net.URLConnection = { it.openConnection() },
-    /** A request failed: whether to make it again at once, because [opener] now takes another route. */
-    private val reroute: (IOException) -> Boolean = { false },
+    /** Told of each request the server did not answer ([LanRoute.failed]). */
+    private val failed: (IOException) -> Unit = {},
 ) {
 
     /**
@@ -40,28 +40,28 @@ class Api(
     var logEvery = false
     private val lastStatus = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
-    fun get(path: String): JSONObject = routed { request("GET", path, null, null) }
+    fun get(path: String): JSONObject = noting { request("GET", path, null, null) }
 
     fun postJson(path: String, body: JSONObject = JSONObject()): JSONObject =
-        routed { request("POST", path, body.toString(), "application/json") }
+        noting { request("POST", path, body.toString(), "application/json") }
 
-    private fun <T> routed(attempt: () -> T): T = try {
+    private fun <T> noting(attempt: () -> T): T = try {
         attempt()
     } catch (e: IOException) {
-        if (e is ApiException || !reroute(e)) throw e
-        attempt()
+        if (e !is ApiException) failed(e)
+        throw e
     }
 
-    /** The live-updates stream failed with [e]: the next [openEvents] may need another route. */
-    fun eventsFailed(e: IOException) { reroute(e) }
+    /** The live-updates stream failed with [e]. */
+    fun eventsFailed(e: IOException) = failed(e)
 
     /**
      * POST a form to one of the web routes (e.g. /inventory/equip). Those
      * answer with a redirect back to the sheet, which is not followed.
      */
-    fun postForm(path: String, fields: Map<String, String>) = routed { postFormOnce(path, fields) }
+    fun postForm(path: String, fields: Map<String, String>) = noting { sendForm(path, fields) }
 
-    private fun postFormOnce(path: String, fields: Map<String, String>) {
+    private fun sendForm(path: String, fields: Map<String, String>) {
         val body = fields.entries.joinToString("&") {
             URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
         }
@@ -82,9 +82,9 @@ class Api(
     }
 
     /** Download [path] (e.g. a sound) into [to], with this device's cookie. */
-    fun download(path: String, to: java.io.File) = routed { downloadOnce(path, to) }
+    fun download(path: String, to: java.io.File) = noting { fetch(path, to) }
 
-    private fun downloadOnce(path: String, to: java.io.File) {
+    private fun fetch(path: String, to: java.io.File) {
         dropCookieHandler()
         val conn = opener(URI(server.baseUrl + path).toURL()) as HttpURLConnection
         conn.connectTimeout = 4000

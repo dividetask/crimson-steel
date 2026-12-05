@@ -80,7 +80,7 @@ object HotspotHold {
         answer(false)
     }
 
-    /** Let go: this app's connections take the phone's normal route again, and Android returns the phone to its own Wi-Fi. */
+    /** Let go: [LanRoute] decides for each of this app's connections again, and Android returns the phone to its own Wi-Fi. */
     fun release(ctx: Context) {
         val cb = callback ?: return
         callback = null

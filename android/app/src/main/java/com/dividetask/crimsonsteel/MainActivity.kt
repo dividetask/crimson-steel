@@ -257,8 +257,9 @@ class MainActivity : Activity() {
         }
         watchNetwork()
         // The phone has left the network the server is on (Android moves
-        // between saved networks by itself): say which to rejoin.
-        Session.otherNetwork(kinds)?.let { (title, text) ->
+        // between saved networks by itself): say which to rejoin. Not when a
+        // server answered on this one.
+        if (!Session.foundButUnreachable) Session.otherNetwork(kinds)?.let { (title, text) ->
             DebugLog.i(TAG, "on another network than the last server")
             showOffNetwork(title, text, spot)
             return
@@ -267,15 +268,18 @@ class MainActivity : Activity() {
             "\n\nThis phone has a VPN or firewall app turned on (for example NetGuard). If it blocks " +
                 "Crimson Steel, allow the app in it, then try again."
         } else ""
-        // The broadcast reached the server and the connection after it did not.
-        if (Session.foundButUnreachable) {
-            val why = LanRoute.refused?.let { "\n\n$it" }
-                ?: vpnHint.ifEmpty { "\n\nA firewall on the DM's computer may be blocking port 4567." }
-            DebugLog.i(TAG, "the server answered the search, but the connection failed" +
-                if (LanRoute.refused != null) "; Android kept the app off the server's network" else "")
-            showMessage("Can't reach the server",
-                "The DM's server answered on this network, but the connection to it did not get through.$why",
-                action = "Search again") { search() }
+        // Android kept the app off the Wi-Fi, or the broadcast reached the
+        // server and the connection after it did not.
+        val refused = LanRoute.refused
+        if (refused != null || Session.foundButUnreachable) {
+            val lead = if (Session.foundButUnreachable) "The DM's server answered on this network, but the connection to it did not get through."
+                else "The connection to the DM's server did not get through."
+            val why = refused?.let { "\n\n$it" } ?: vpnHint.ifEmpty { "\n\nA firewall on the DM's computer may be blocking port 4567." }
+            DebugLog.i(TAG, if (refused != null) "Android kept the app off the Wi-Fi"
+                else "the server answered the search, but the connection failed")
+            // A refusal is fixed with the mobile data switch.
+            val internet = ("Internet settings" to { openInternetSettings() }).takeIf { refused != null }
+            showMessage("Can't reach the server", lead + why, action = "Search again", second = internet) { search() }
             return
         }
         showMessage("No server found",
@@ -309,16 +313,16 @@ class MainActivity : Activity() {
         }
     }
 
-    /** The phone's addresses when the last search failed. */
+    /** The phone's addresses, and where its own route led, when the last search failed. */
     private var failedOn: List<String>? = null
 
     private fun addresses() = com.dividetask.crimsonsteel.net.ServerLocator.localNetworks()
-        .map { "${it.nic} ${it.address.hostAddress}" }.sorted()
+        .map { "${it.nic} ${it.address.hostAddress}" }.sorted() + "own route: ${LanRoute.ownRoute(this)}"
 
     /**
      * After a failed search: search again by itself once the phone's network
-     * changes (it joined another Wi-Fi), so getting back on the server's
-     * network is all it takes.
+     * changes (it joined another Wi-Fi) or its own route does (mobile data
+     * went off), so getting back to the server's network is all it takes.
      */
     private val networkWatch = object : Runnable {
         override fun run() {
@@ -346,6 +350,14 @@ class MainActivity : Activity() {
             runCatching { startActivity(android.content.Intent(android.provider.Settings.Panel.ACTION_WIFI)) }.isSuccess
         if (!panel) runCatching { startActivity(android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)) }
             .onFailure { DebugLog.e(TAG, "could not open Wi-Fi settings", it) }
+    }
+
+    /** Android's panel with the mobile data and Wi-Fi switches (Android 10 and up); before that, its network settings. */
+    private fun openInternetSettings() {
+        val panel = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+            runCatching { startActivity(android.content.Intent(android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY)) }.isSuccess
+        if (!panel) runCatching { startActivity(android.content.Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS)) }
+            .onFailure { DebugLog.e(TAG, "could not open the internet settings", it) }
     }
 
     private fun checkAssignment() {

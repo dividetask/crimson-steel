@@ -318,38 +318,90 @@ class NetTest {
         assertFalse(ConnectionText.onServersNetwork("dm-laptop.local", listOf(net("wlan0", "10.42.0.191", 24))))
     }
 
-    // --- LanRoute: the server's Wi-Fi is not the network the phone sends its connections to ---
+    // --- LanRoute: the app's connections only go over Wi-Fi (the DM's rule, 2026-12-04) ---
 
     private fun wifi(validated: Boolean = true) = LanRoute.Link("wifi", "Wi-Fi", listOf("10.42.0.182" to 24), validated = validated)
     private val mobile = LanRoute.Link("mobile", "Mobile data", listOf("192.0.0.4" to 32))
     private fun vpn(over: String?) = LanRoute.Link("vpn", "VPN", listOf("10.1.10.1" to 32), over = over)
+    private fun on(link: LanRoute.Link<String>, main: LanRoute.Link<String>?) = LanRoute.Route.On(link, main)
 
     // The hotspot had no internet, and every connection left from the VPN's address (device log, 2026-12-04).
-    @Test fun opensConnectionsOnTheServersWifiWhenThePhoneSendsThemElsewhere() {
+    @Test fun opensConnectionsOnTheWifiItselfWhenThePhoneSendsThemOverMobileData() {
         val hotspot = wifi(validated = false)
         // Mobile data is the phone's main network.
-        assertEquals(hotspot, LanRoute.pick("10.42.0.1", listOf(hotspot, mobile), "mobile"))
+        assertEquals(on(hotspot, mobile), LanRoute.route("10.42.0.1", listOf(hotspot, mobile), "mobile"))
         // A VPN or firewall app over mobile data has the app's connections.
-        assertEquals(hotspot, LanRoute.pick("10.42.0.1", listOf(hotspot, mobile, vpn("Mobile data")), "vpn"))
+        assertEquals(on(hotspot, vpn("Mobile data")), LanRoute.route("10.42.0.1", listOf(hotspot, mobile, vpn("Mobile data")), "vpn"))
         // The phone has no main network.
-        assertEquals(hotspot, LanRoute.pick("10.42.0.1", listOf(hotspot), null))
+        assertEquals(on(hotspot, null), LanRoute.route("10.42.0.1", listOf(hotspot), null))
         // A wired network counts like Wi-Fi.
         val wired = LanRoute.Link("eth", "Ethernet", listOf("192.168.7.20" to 24), validated = false)
-        assertEquals(wired, LanRoute.pick("192.168.7.1", listOf(wired, mobile), "mobile"))
+        assertEquals(on(wired, mobile), LanRoute.route("192.168.7.1", listOf(wired, mobile), "mobile"))
+        // A server beyond the Wi-Fi's own addresses, or known by name: through the Wi-Fi all the same.
+        assertEquals(on(hotspot, mobile), LanRoute.route("192.168.1.163", listOf(hotspot, mobile), "mobile"))
+        assertEquals(on(hotspot, mobile), LanRoute.route("dm-laptop.local", listOf(hotspot, mobile), "mobile"))
+        // The phone's route leads over one Wi-Fi or wired network, and the server is on another.
+        assertEquals(on(wired, wifi()), LanRoute.route("192.168.7.1", listOf(wifi(), wired), "wifi"))
     }
 
-    @Test fun leavesTheRouteToThePhoneWhenItsConnectionsReachTheServer() {
+    @Test fun takesThePhonesOwnRouteWhenItLeadsOverWifi() {
+        val own = LanRoute.Route.Own
         // The server's Wi-Fi is the phone's main network.
-        assertNull(LanRoute.pick("10.42.0.1", listOf(wifi(), mobile), "wifi"))
-        assertNull(LanRoute.pick("10.42.0.1", listOf(wifi(validated = false)), "wifi"))
-        // A VPN or firewall app over that Wi-Fi: the player's rule for Wi-Fi stands.
-        assertNull(LanRoute.pick("10.42.0.1", listOf(wifi(), mobile, vpn("Wi-Fi")), "vpn"))
-        // The server is on none of the phone's networks, or is known by name.
-        assertNull(LanRoute.pick("192.168.1.163", listOf(wifi(validated = false), mobile), "mobile"))
-        assertNull(LanRoute.pick("dm-laptop.local", listOf(wifi(validated = false), mobile), "mobile"))
-        // Mobile data and a VPN's tunnel are not where a server is.
-        assertNull(LanRoute.pick("10.1.10.7", listOf(mobile, vpn("Mobile data")), "vpn"))
-        assertNull(LanRoute.pick("10.42.0.1", emptyList<LanRoute.Link<String>>(), null))
+        assertEquals(own, LanRoute.route("10.42.0.1", listOf(wifi(), mobile), "wifi"))
+        assertEquals(own, LanRoute.route("10.42.0.1", listOf(wifi(validated = false)), "wifi"))
+        // A VPN or firewall app over Wi-Fi: the player's rule for Wi-Fi stands.
+        assertEquals(own, LanRoute.route("10.42.0.1", listOf(wifi(), mobile, vpn("Wi-Fi")), "vpn"))
+        // A server beyond the Wi-Fi's own addresses: the Wi-Fi's router knows the way.
+        assertEquals(own, LanRoute.route("192.168.1.163", listOf(wifi(), mobile), "wifi"))
+    }
+
+    @Test fun sendsNothingWithoutWifi() {
+        val none = LanRoute.Route.None
+        assertEquals(none, LanRoute.route("10.42.0.1", listOf(mobile), "mobile"))
+        assertEquals(none, LanRoute.route("10.1.10.7", listOf(mobile, vpn("Mobile data")), "vpn"))
+        assertEquals(none, LanRoute.route("10.42.0.1", emptyList<LanRoute.Link<String>>(), null))
+        // The phone's own hotspot is no network of Android's: what is addressed to it goes straight there.
+        assertEquals(LanRoute.Route.Own, LanRoute.route("192.168.43.20", listOf(mobile), "mobile") { true })
+    }
+
+    @Test fun knowsANetworkThePhoneHostsItself() {
+        fun net(nic: String, address: String, prefix: Int) =
+            ServerLocator.LocalNet(nic, java.net.InetAddress.getByName(address) as java.net.Inet4Address, prefix, null)
+        val nets = listOf(net("v4-rmnet2", "192.0.0.4", 32), net("ap0", "192.168.43.1", 24), net("wlan0", "10.42.0.182", 24))
+        val androids = setOf("192.0.0.4", "10.42.0.182")
+        assertTrue(LanRoute.hostedHere("192.168.43.20", nets, androids))
+        // Not one of Android's networks, and not mobile data or a VPN's tunnel by its name.
+        assertFalse(LanRoute.hostedHere("10.42.0.1", nets, androids))
+        assertFalse(LanRoute.hostedHere("10.9.0.7", listOf(net("tun0", "10.9.0.2", 24), net("rmnet1", "10.9.0.3", 24)), emptySet()))
+        assertFalse(LanRoute.hostedHere("dm-laptop.local", nets, androids))
+    }
+
+    // A broadcast to 255.255.255.255 follows the phone's own route.
+    @Test fun tellsWhetherThePhonesOwnRouteLeadsOverWifi() {
+        assertTrue(LanRoute.ownRouteLocal(listOf(wifi(), mobile), "wifi"))
+        assertTrue(LanRoute.ownRouteLocal(listOf(wifi(), mobile, vpn("Wi-Fi")), "vpn"))
+        assertFalse(LanRoute.ownRouteLocal(listOf(wifi(validated = false), mobile), "mobile"))
+        assertFalse(LanRoute.ownRouteLocal(listOf(wifi(validated = false), mobile, vpn("Mobile data")), "vpn"))
+        assertFalse(LanRoute.ownRouteLocal(listOf(wifi()), null))
+    }
+
+    // The probe never goes out on mobile data or into a VPN's tunnel.
+    @Test fun searchesOnlyOnWifi() {
+        fun net(nic: String, address: String, prefix: Int, broadcast: String?) = ServerLocator.LocalNet(nic,
+            java.net.InetAddress.getByName(address) as java.net.Inet4Address, prefix, broadcast?.let { java.net.InetAddress.getByName(it) })
+        fun targets(nets: List<ServerLocator.LocalNet>, known: Map<String, String> = emptyMap(), everywhere: Boolean) =
+            ServerLocator.targets(nets, known, everywhere).map { it.hostAddress }
+        val nets = listOf(net("v4-rmnet2", "192.0.0.4", 32, null), net("tun0", "10.1.10.1", 32, null),
+            net("rmnet1", "10.90.4.2", 30, "10.90.4.3"), net("wlan0", "10.42.0.182", 24, "10.42.0.255"))
+        // The phone's own route leads over mobile data: only the Wi-Fi's own broadcast address.
+        assertEquals(listOf("10.42.0.255"), targets(nets, everywhere = false))
+        assertEquals(listOf("10.42.0.255", "255.255.255.255"), targets(nets, everywhere = true))
+        // Android's own answer for an interface wins over its name.
+        assertEquals(emptyList<String>(), targets(nets, mapOf("wlan0" to "VPN"), everywhere = false))
+        // A network the phone hosts itself (its own hotspot) is searched too.
+        assertEquals(listOf("192.168.43.255"), targets(listOf(net("ap0", "192.168.43.1", 24, "192.168.43.255")), everywhere = false))
+        // No Wi-Fi: nowhere to search.
+        assertEquals(emptyList<String>(), targets(listOf(net("v4-rmnet2", "192.0.0.4", 32, null)), everywhere = false))
     }
 
     // Before Android 9 a VPN does not say what it runs over.
@@ -363,9 +415,9 @@ class NetTest {
         assertEquals("Mobile data", over(listOf(wifi(), mobile, vpn("Mobile data"))))
         // So a VPN over a Wi-Fi with internet is not gone around on an older phone either.
         val home = LanRoute.nameCarriers(listOf(wifi(), mobile, vpn(null)))
-        assertNull(LanRoute.pick("10.42.0.1", home, "vpn"))
+        assertEquals(LanRoute.Route.Own, LanRoute.route("10.42.0.1", home, "vpn"))
         val offline = LanRoute.nameCarriers(listOf(wifi(validated = false), mobile, vpn(null)))
-        assertEquals("wifi", LanRoute.pick("10.42.0.1", offline, "vpn")?.handle)
+        assertEquals("wifi", (LanRoute.route("10.42.0.1", offline, "vpn") as LanRoute.Route.On).link.handle)
     }
 
     @Test fun saysHowTheAppReachesTheServer() {
@@ -377,17 +429,26 @@ class NetTest {
         assertEquals("Straight over Wi-Fi.", LanRoute.describe(wifi(), null))
     }
 
-    @Test fun saysWhatToChangeWhenAndroidKeepsTheAppOffTheServersWifi() {
+    @Test fun saysWhatToChangeWhenAndroidKeepsTheAppOffTheWifi() {
         val hotspot = wifi(validated = false)
-        assertEquals("This phone sends its connections over mobile data, not the Wi-Fi the server is on, because that " +
-            "Wi-Fi has no internet. A VPN or firewall app (for example NetGuard) keeps Crimson Steel from using it " +
-            "directly: allow Crimson Steel on mobile data in that app, or turn mobile data off.",
-            LanRoute.refusalText(hotspot, vpn("Mobile data"), vpn = true))
-        assertEquals("This phone sends its connections over mobile data, not the Wi-Fi the server is on, because that " +
-            "Wi-Fi has no internet. Android would not let Crimson Steel use it directly. Turn mobile data off.",
+        val held = LanRoute.refusalText(hotspot, vpn("Mobile data"), vpn = true)
+        assertEquals("This phone's Wi-Fi has no internet, so Android sends the phone's connections over mobile data. " +
+            "A VPN or firewall app (for example NetGuard) then keeps Crimson Steel off the Wi-Fi, and Crimson Steel " +
+            "does not use mobile data.\n\nTurn mobile data off, or choose to stay connected when Android says the Wi-Fi " +
+            "has no internet.", held)
+        // The player's rule for mobile data in that app is theirs: the app does not ask for it to be lifted.
+        assertFalse("allow" in held.lowercase())
+        assertEquals("This phone's Wi-Fi has no internet, so Android sends the phone's connections over mobile data. " +
+            "Android would not let Crimson Steel use the Wi-Fi itself.\n\nTurn mobile data off, or choose to stay " +
+            "connected when Android says the Wi-Fi has no internet.",
             LanRoute.refusalText(hotspot, mobile, vpn = false))
-        assertTrue(LanRoute.refusalText(wifi(), null, vpn = true).startsWith(
-            "This phone sends its connections over another network, not the Wi-Fi the server is on. A VPN or firewall app"))
+        assertEquals("Android sends this phone's connections over mobile data, not its Wi-Fi. A VPN or firewall app " +
+            "(for example NetGuard) then keeps Crimson Steel off the Wi-Fi, and Crimson Steel does not use mobile data." +
+            "\n\nTurn mobile data off.",
+            LanRoute.refusalText(wifi(), vpn("Mobile data"), vpn = true))
+        assertEquals("Android does not send this phone's connections over its Wi-Fi. A VPN or firewall app (for example " +
+            "NetGuard) keeps Crimson Steel off the Wi-Fi.\n\nLeave Crimson Steel out of that app.",
+            LanRoute.refusalText(wifi(), null, vpn = true))
     }
 
     @Test fun tellsARefusedNetworkFromAnUnreachableServer() {
@@ -402,7 +463,7 @@ class NetTest {
             "failed to connect to /10.42.0.1 (port 4567) from /:: (port 0) after 4000ms: connect failed: EPERM (Operation not permitted)")))
         // The Wi-Fi went away meanwhile.
         assertFalse(LanRoute.isRefusal(java.net.SocketException("Binding socket to network 157 failed: ENONET (Machine is not on the network)")))
-        // After the request went out, it is not made twice.
+        // Something else that was not permitted.
         assertFalse(LanRoute.isRefusal(java.net.SocketException("recvfrom failed: EPERM (Operation not permitted)")))
     }
 
@@ -413,25 +474,26 @@ class NetTest {
         assertEquals("Wi-Fi (no IPv4 address), takes this app's connections",
             LanRoute.summary(listOf(LanRoute.Link("wifi", "Wi-Fi", emptyList())), "wifi"))
         assertEquals("none", LanRoute.summary(emptyList(), null))
+        // What a failed search watches for a change in.
+        assertEquals("VPN over mobile data", LanRoute.title(vpn("Mobile data")))
+        assertEquals("Wi-Fi", LanRoute.title(wifi()))
+        assertEquals("none", LanRoute.title(null))
     }
 
-    // A request the phone would not put on the server's Wi-Fi is made once more, on the route the app takes next.
-    @Test fun makesARequestAgainWhenTheRouteChanges() {
+    // A request Android would not put on the Wi-Fi fails there: made again on the phone's own route, it would go over mobile data.
+    @Test fun makesARequestOnceAndTellsWhyItFailed() {
         val cookies = object : CookieStore { override var deviceCookie: String? = null }
         val refused = java.net.SocketException("Binding socket to network 157 failed: EPERM (Operation not permitted)")
         var opened = 0
-        var asked = 0
-        val api = Api(ServerInfo("10.42.0.1", 4567, ""), cookies,
-            opener = { opened++; throw if (opened == 1) refused else java.net.SocketTimeoutException("timed out") },
-            reroute = { asked++; it === refused })
-        val failure = runCatching { api.get("/api/hello") }.exceptionOrNull()
-        assertTrue(failure is java.net.SocketTimeoutException)
-        assertEquals(2, opened)
-        assertEquals(1, asked)
-        // No other route to take: the request is made once.
-        opened = 0
-        val plain = Api(ServerInfo("10.42.0.1", 4567, ""), cookies, opener = { opened++; throw refused })
-        assertTrue(runCatching { plain.get("/api/hello") }.exceptionOrNull() === refused)
+        val told = mutableListOf<java.io.IOException>()
+        val api = Api(ServerInfo("10.42.0.1", 4567, ""), cookies, opener = { opened++; throw refused }, failed = { told += it })
+        assertTrue(runCatching { api.get("/api/hello") }.exceptionOrNull() === refused)
         assertEquals(1, opened)
+        assertEquals(listOf<java.io.IOException>(refused), told)
+        assertTrue(runCatching { api.postForm("/inventory/equip", mapOf("index" to "0")) }.exceptionOrNull() === refused)
+        assertEquals(2, opened)
+        assertEquals(2, told.size)
+        api.eventsFailed(refused)
+        assertEquals(3, told.size)
     }
 }

@@ -6,25 +6,33 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import com.dividetask.crimsonsteel.debug.DebugLog
+import java.io.IOException
 import java.net.Inet4Address
 import java.net.URL
 import java.net.URLConnection
 
+/** Nothing was sent: the phone is on no Wi-Fi or wired network. */
+class NotOnWifiException : IOException("this phone is on no Wi-Fi or wired network, and the app does not use mobile data")
+
 /**
- * Opens the app's connections on the network the server is on, when the
- * phone would send them somewhere else (docs/project/android_app.md →
- * Connecting, "A Wi-Fi with no internet").
+ * Keeps the app's connections on Wi-Fi (docs/project/android_app.md →
+ * Connecting, "Wi-Fi only").
  *
- * Android gives an app's connections to one network: the one it trusts to
- * reach the internet. A Wi-Fi with no internet — the DM's hotspot while the
- * DM's computer is offline — is not that network on a phone with mobile
- * data. The phone stays joined to it and still sends everything over mobile
- * data, where the server is not. A connection opened on the Wi-Fi itself
- * arrives.
+ * The server is on the local network, so the app never uses mobile data (the
+ * DM's decision, 2026-12-04). Android gives an app's connections to one
+ * network: the one it has found to reach the internet. On a phone with
+ * mobile data on, that is not a Wi-Fi with no internet — the DM's hotspot
+ * while the DM's computer is offline. The phone stays joined to it and still
+ * sends everything over mobile data, where the server is not.
  *
- * Android refuses that to an app whose traffic a VPN or firewall app has
- * taken (VpnService.Builder.allowBypass). The request is then made again on
- * the normal route, and [refused] says what the player can change.
+ * So each connection is opened where it can only go over Wi-Fi (or a wired
+ * network): on the phone's own route when that leads over one, else on the
+ * Wi-Fi itself. With no Wi-Fi, nothing is sent.
+ *
+ * Android refuses the second to an app whose traffic a VPN or firewall app
+ * has taken (VpnService.Builder.allowBypass). The connection then fails —
+ * it is not made again on the phone's own route, which is mobile data — and
+ * [refused] says what the player can change.
  */
 object LanRoute {
     private const val TAG = "route"
@@ -47,24 +55,59 @@ object LanRoute {
         val carrier: String get() = over ?: kind
     }
 
+    /** Where a connection to the server is opened. */
+    sealed class Route<out T> {
+        /** On this network, which the app names itself. [main]: where the phone would have sent it. */
+        data class On<T>(val link: Link<T>, val main: Link<T>?) : Route<T>()
+
+        /** On the phone's own route, which leads over Wi-Fi or a wired network. */
+        object Own : Route<Nothing>()
+
+        /** Nowhere: the phone is on no Wi-Fi or wired network. */
+        object None : Route<Nothing>()
+    }
+
     /**
-     * The network to open a connection to [server] on, or null to leave it to
-     * the phone: the Wi-Fi or wired network [server] is on, unless the
-     * phone's connections go there already. [active] is the network they go
-     * to — a VPN's, when one has taken this app's traffic.
+     * The route for a connection to [server]. [active] is the network the
+     * phone's own route leads to — a VPN's, when one has taken this app's
+     * traffic. [hostedHere]: whether the server is on a network the phone
+     * hosts itself (the function of that name).
      */
-    fun <T> pick(server: String, links: List<Link<T>>, active: T?): Link<T>? {
-        val lan = links.firstOrNull { l ->
-            l.kind in ConnectionText.LOCAL_KINDS && l.addresses.any { (own, prefix) -> ConnectionText.sameSubnet(own, prefix, server) }
-        } ?: return null
-        val main = links.firstOrNull { it.handle == active } ?: return lan
+    fun <T> route(server: String, links: List<Link<T>>, active: T?, hostedHere: () -> Boolean = { false }): Route<T> {
+        val local = links.filter { it.kind in ConnectionText.LOCAL_KINDS }
+        val main = links.firstOrNull { it.handle == active }
+        val lan = local.firstOrNull { l -> l.addresses.any { (own, prefix) -> ConnectionText.sameSubnet(own, prefix, server) } }
         return when {
-            main.handle == lan.handle -> null
-            // A firewall app over Wi-Fi is applying the player's own rule for Wi-Fi: not the app's to go around.
-            main.kind == VPN && main.over in ConnectionText.LOCAL_KINDS -> null
-            else -> lan
+            // Over Wi-Fi already. Through a VPN or firewall app there, the player's own rule for Wi-Fi
+            // stands: it is not the app's to go around. Straight, unless the server is on another
+            // Wi-Fi or wired network of the phone's.
+            main != null && main.carrier in ConnectionText.LOCAL_KINDS &&
+                (main.kind == VPN || lan == null || lan.handle == main.handle) -> Route.Own
+            lan != null -> Route.On(lan, main)
+            hostedHere() -> Route.Own
+            // The server is beyond the Wi-Fi's own addresses: through the Wi-Fi all the same, never mobile data.
+            local.isNotEmpty() -> Route.On(local.first(), main)
+            else -> Route.None
         }
     }
+
+    /**
+     * Whether [server] is on a network this phone hosts itself: its own
+     * hotspot, Wi-Fi Direct, a cable to a computer. Such a network is none
+     * of Android's ([known]: the addresses of those), so there is nothing to
+     * name, and the phone sends what is addressed to it straight there.
+     */
+    fun hostedHere(server: String, nets: List<ServerLocator.LocalNet>, known: Set<String>): Boolean = nets.any { n ->
+        val own = n.address.hostAddress ?: return@any false
+        own !in known && ServerLocator.kind(n.nic) !in ServerLocator.NOT_LOCAL && ConnectionText.sameSubnet(own, n.prefix, server)
+    }
+
+    /**
+     * Whether the phone's own route leads over Wi-Fi or a wired network. A
+     * broadcast to 255.255.255.255 follows that route.
+     */
+    fun <T> ownRouteLocal(links: List<Link<T>>, active: T?): Boolean =
+        links.firstOrNull { it.handle == active }?.let { it.carrier in ConnectionText.LOCAL_KINDS } ?: false
 
     /**
      * Android 9 and up say what a VPN runs over. Before that it is worked
@@ -79,29 +122,43 @@ object LanRoute {
         return links.map { if (it.kind == VPN && it.over == null) it.copy(over = under) else it }
     }
 
-    /** The Settings row: how the app reaches the server while it does not take the phone's normal route. */
+    /** The Settings row while the app names the network itself. */
     fun describe(lan: Link<*>, main: Link<*>?): String =
         "Straight over ${lan.kind}" + (if (!lan.validated) ", which has no internet" else "") + "." +
             (main?.let { " Everything else on the phone uses ${inText(it.carrier)}${if (it.kind == VPN) ", through a VPN" else ""}." } ?: "")
 
-    /** For the screen of a failed search: Android would not open a connection on [lan]. [vpn]: one is on. */
+    /**
+     * For the screen of a failed search: Android would not open a connection
+     * on [lan]. [main]: where the phone sends its connections. [vpn]: one is on.
+     */
     fun refusalText(lan: Link<*>, main: Link<*>?, vpn: Boolean): String {
         val mobile = main?.carrier == MOBILE
-        val where = "This phone sends its connections over ${inText(main?.carrier ?: "another network")}, not the ${lan.kind} " +
-            "the server is on" + (if (!lan.validated) ", because that ${lan.kind} has no internet" else "") + "."
-        val how = when {
-            vpn && mobile -> " A VPN or firewall app (for example NetGuard) keeps Crimson Steel from using it directly: " +
-                "allow Crimson Steel on mobile data in that app, or turn mobile data off."
-            vpn -> " A VPN or firewall app (for example NetGuard) keeps Crimson Steel from using it directly: leave Crimson Steel out of that app."
-            mobile -> " Android would not let Crimson Steel use it directly. Turn mobile data off."
-            else -> " Android would not let Crimson Steel use it directly."
+        val where = when {
+            mobile && !lan.validated -> "This phone's ${lan.kind} has no internet, so Android sends the phone's connections over mobile data."
+            mobile -> "Android sends this phone's connections over mobile data, not its ${lan.kind}."
+            else -> "Android does not send this phone's connections over its ${lan.kind}."
         }
-        return where + how
+        val who = when {
+            vpn && mobile -> " A VPN or firewall app (for example NetGuard) then keeps Crimson Steel off the ${lan.kind}, " +
+                "and Crimson Steel does not use mobile data."
+            vpn -> " A VPN or firewall app (for example NetGuard) keeps Crimson Steel off the ${lan.kind}."
+            else -> " Android would not let Crimson Steel use the ${lan.kind} itself."
+        }
+        val fix = when {
+            mobile && !lan.validated -> "\n\nTurn mobile data off, or choose to stay connected when Android says the ${lan.kind} has no internet."
+            mobile -> "\n\nTurn mobile data off."
+            vpn -> "\n\nLeave Crimson Steel out of that app."
+            else -> ""
+        }
+        return where + who + fix
     }
+
+    /** A network by name: "Wi-Fi", "VPN over mobile data". No network is "none". */
+    fun title(link: Link<*>?): String = link?.let { l -> l.kind + (l.over?.let { " over ${inText(it)}" } ?: "") } ?: "none"
 
     /** The phone's networks in one line, for the debug log. */
     fun summary(links: List<Link<*>>, active: Any?): String = links.joinToString("; ") { l ->
-        l.kind + (l.over?.let { " over ${inText(it)}" } ?: "") + " " +
+        title(l) + " " +
             l.addresses.joinToString(" ") { "${it.first}/${it.second}" }.ifEmpty { "(no IPv4 address)" } +
             (if (!l.validated && l.kind != VPN) ", no internet" else "") +
             (if (l.handle == active) ", takes this app's connections" else "")
@@ -109,9 +166,8 @@ object LanRoute {
 
     /**
      * Android's answer to a socket it will not put on a network
-     * (Network.bindSocket), or will not let connect there. Both come before
-     * anything is sent, so the request can be made again. A network that has
-     * just gone answers ENONET, which is not a refusal.
+     * (Network.bindSocket), or will not let connect there. A network that
+     * has just gone answers ENONET, which is not a refusal.
      */
     fun isRefusal(e: Throwable): Boolean = generateSequence(e) { it.cause }.take(5).any { t ->
         t.message.orEmpty().let { "EPERM" in it && ("Binding socket to network" in it || "connect" in it) }
@@ -121,23 +177,18 @@ object LanRoute {
 
     // --- On the phone -----------------------------------------------------------------
 
-    private class Choice(val lan: Link<Network>, val main: Link<Network>?)
-
-    /** The route in use, for Settings and a saved log. Null on the phone's normal route. */
+    /** How the app reaches the server while it names the network itself, for Settings and a saved log. */
     @Volatile var direct: String? = null
         private set
 
-    /** Why the app could not use the server's own network, for the screen of a failed search. */
+    /** Why Android would not open a connection on the Wi-Fi, for the screen of a failed search. */
     @Volatile var refused: String? = null
         private set
 
-    @Volatile private var chosen: Choice? = null
-    /** A network Android refused: left alone until the next search. */
-    @Volatile private var barred: Network? = null
+    @Volatile private var taken: Route<Network>? = null
 
     /** A new search starts: what an earlier one was refused may be allowed now. */
     fun reset(ctx: Context) {
-        barred = null
         refused = null
         runCatching {
             val cm = manager(ctx) ?: return
@@ -145,46 +196,79 @@ object LanRoute {
         }
     }
 
-    /** A connection to [url], on the server's own network when the phone would not use it. */
+    /** A connection to [url] that can only go over Wi-Fi or a wired network. */
     fun open(ctx: Context, url: URL): URLConnection {
-        // Held on the hotspot, every connection of the app is on it already (HotspotHold).
-        val choice = if (HotspotHold.held != null) null else runCatching { choose(ctx, url.host) }.getOrNull()
-        val use = choice?.takeIf { it.lan.handle != barred }
-        val changed = use?.lan?.handle != chosen?.lan?.handle
-        chosen = use
-        direct = use?.let { describe(it.lan, it.main) }
-        if (changed) {
-            DebugLog.i(TAG, if (use == null) "taking the phone's normal route" else
-                "the server is on this phone's ${use.lan.kind}, and the phone sends its connections over " +
-                    "${inText(use.main?.carrier ?: "no network")}: opening them on the ${use.lan.kind} itself")
+        val route: Route<Network> = when {
+            // Held on the hotspot, every connection of the app is on it already (HotspotHold).
+            HotspotHold.held != null -> Route.Own
+            else -> try {
+                choose(ctx, url.host)
+            } catch (e: Exception) {
+                // Better the phone's own route than no app at all on a phone that will not tell.
+                if (taken != Route.Own) DebugLog.e(TAG, "could not read the phone's networks", e)
+                Route.Own
+            }
         }
-        return use?.lan?.handle?.openConnection(url) ?: url.openConnection()
+        note(route)
+        return when (route) {
+            is Route.On -> route.link.handle.openConnection(url)
+            Route.Own -> url.openConnection()
+            Route.None -> throw NotOnWifiException()
+        }
     }
 
     /**
-     * A connection [open] gave out failed with [e]. True when Android would
-     * not put it on the chosen network: the caller makes the request again,
-     * and [open] then takes the normal route.
+     * A connection [open] gave out failed with [e]. When Android would not
+     * put it on the network the app named, [refused] says so.
      */
-    fun refusedBy(ctx: Context, e: Throwable): Boolean {
-        val was = chosen ?: return false
-        if (!isRefusal(e)) return false
+    fun failed(ctx: Context, e: Throwable) {
+        val on = taken as? Route.On ?: return
+        if (refused != null || !isRefusal(e)) return
         val vpn = LocalNetwork.vpnActive(ctx)
-        barred = was.lan.handle
-        refused = refusalText(was.lan, was.main, vpn)
-        DebugLog.i(TAG, "Android would not open a connection on the ${was.lan.kind} itself " +
+        refused = refusalText(on.link, on.main, vpn)
+        DebugLog.i(TAG, "Android would not open a connection on the ${on.link.kind} itself " +
             "(${DebugLog.describe(e)}; VPN ${if (vpn) "on" else "off"})")
-        return true
+    }
+
+    /** Whether a broadcast to 255.255.255.255 would leave over Wi-Fi or a wired network. */
+    fun ownRouteLocal(ctx: Context): Boolean = HotspotHold.held != null || runCatching {
+        val cm = manager(ctx) ?: return true
+        ownRouteLocal(links(cm), active(cm))
+    }.getOrDefault(true)
+
+    /**
+     * What the phone's own route leads to, by name. When it changes, a
+     * connection Android refused may get through: mobile data went off, or
+     * Android was told to stay on a Wi-Fi with no internet.
+     */
+    fun ownRoute(ctx: Context): String = runCatching {
+        val cm = manager(ctx) ?: return "unknown"
+        val active = active(cm)
+        title(links(cm).firstOrNull { it.handle == active })
+    }.getOrDefault("unknown")
+
+    private fun note(route: Route<Network>) {
+        val was = taken
+        taken = route
+        direct = (route as? Route.On)?.let { describe(it.link, it.main) }
+        val same = if (was is Route.On && route is Route.On) was.link.handle == route.link.handle else was == route
+        if (same) return
+        DebugLog.i(TAG, when (route) {
+            is Route.On -> "the phone sends its connections over ${inText(route.main?.carrier ?: "no network")}: " +
+                "opening them on the ${route.link.kind} itself"
+            Route.Own -> "taking the phone's own route"
+            Route.None -> "on no Wi-Fi or wired network: nothing is sent"
+        })
     }
 
     private fun manager(ctx: Context) = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
 
-    private fun choose(ctx: Context, host: String): Choice? {
-        val cm = manager(ctx) ?: return null
+    private fun choose(ctx: Context, host: String): Route<Network> {
+        val cm = manager(ctx) ?: return Route.Own
         val links = links(cm)
-        val active = active(cm)
-        val lan = pick(host, links, active) ?: return null
-        return Choice(lan, links.firstOrNull { it.handle == active })
+        return route(host, links, active(cm)) {
+            hostedHere(host, ServerLocator.localNetworks(), links.flatMap { l -> l.addresses.map { it.first } }.toSet())
+        }
     }
 
     private fun links(cm: ConnectivityManager): List<Link<Network>> {
