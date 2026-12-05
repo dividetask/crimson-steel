@@ -11,6 +11,9 @@
 #                  `minimum`, or Default Attribute Prerequisite when omitted.
 #                  `feat: <name>` asks for that Feat; `same_choice: true`
 #                  asks for its Choice to be the same.
+#   minimum_skill_bonus  Competency bonus the Skill must give: to take the Feat
+#                  (the Skill that offers it) and to use it on a Spell (the
+#                  Skill the Spell is cast with).
 #   repeatable     true if it may be taken more than once. Default false.
 #   choice         What the player chooses when taking it. Omitted if none.
 #   description    The rule, in the words the player reads. Effects are
@@ -284,7 +287,8 @@ Extend Spell:
 Selective Spell:
   skill: magical
   category: Metamagic
-  description: "(min +2) You can exclude a number of targets from the area of effect equal to your proficiency bonus minus 1."
+  minimum_skill_bonus: 2
+  description: "You can exclude a number of targets from the area of effect equal to your proficiency bonus minus 1."
 
 Social Spell:
   skill: magical
@@ -304,4 +308,4 @@ Still Spell:
 Quicken Spell:
   skill: magical
   category: Metamagic
-  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
+  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."

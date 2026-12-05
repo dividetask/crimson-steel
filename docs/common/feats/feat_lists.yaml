@@ -21,8 +21,6 @@ Feat Lists:
       - Social Spell
       - {feat: Spell Focus, choice: enchantment}
       - {feat: Spell Focus, choice: illusion}
-  Cleric Casting Feats:
-    feats: []   # pending: the draft names the Cleric's Casting Feat but gives no list
 
 Feat Grants:
   # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.
@@ -55,10 +53,10 @@ Feat Grants:
   # modifier_abilities.yaml.
   combat_feat:
     source: class
-    list: Base Attack Bonus Feats   # assumed: the draft says only "Combat Feat"
+    list: Base Attack Bonus Feats
   performance_feat:
     source: class
     list: Bard Performance Feats
   casting_feat:
     source: class
-    list: Cleric Casting Feats
+    list: Magical Skill Feats

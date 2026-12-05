@@ -34,6 +34,8 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Repeatable Feat**: A Feat that may be taken more than once. Some require a different Choice each time.
 
+**Skill Bonus Prerequisite**: A Feat's minimum Competency bonus in a Skill, needed to take the Feat and to use it on a Spell.
+
 **Feat Choice**: A selection made when taking a Feat (a weapon group, a spell, a school). Recorded with the Feat.
 
 **Temporary Feat**: A Feat gained because an effect lets a Creature act as though it had more ranks in a Skill. Its Feat Choice is locked in; the same Choice is made every time the ranks are regained.

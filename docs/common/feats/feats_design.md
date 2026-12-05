@@ -60,13 +60,16 @@ The Feats concept owns every list and every Feat Grant's definition; Race, Class
 ## Prerequisites
 
 @player
-Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are two kinds:
+Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are three kinds:
 
 - **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
 - **Feat.** Another Feat you already have. Weapon Specialization requires Weapon Focus.
+- **Skill bonus.** Some Feats need a minimum Competency bonus in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
 
 @implementation
 Prerequisites are checked when the Feat is taken and again whenever the Creature's Attributes or Feats change. A Feat whose Prerequisites are no longer met is **inactive**: it stays on the Creature, with its Slot spent, but grants nothing until the Prerequisites are met again. An Attribute Prerequisite without its own value uses `Default Attribute Prerequisite`. Attribute scores include Racial, Tier and Inherent bonuses. All of a Feat's Prerequisites are required. A Feat that requires another Feat is inactive while that Feat is.
+
+A Feat with `minimum_skill_bonus` has a Skill-bonus Prerequisite: the Skill that offers it must give at least that Competency bonus when the Feat is taken, and a Slot stays unspent until it does. When applied to a Spell, the Feat is inactive for that Spell if the casting Skill gives less than the minimum.
 
 ## Repeatable Feats and Choices
 
@@ -112,6 +115,7 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 | `skill` | The Skill whose ranks offer it: `base_attack_bonus`, or `magical` for the five Magical Skills. Absent for a Generic Feat. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical Skill, Metamagic). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}`. |
+| `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. |
 | `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
@@ -123,7 +127,7 @@ The first catalogued Feats are the Base Attack Bonus Feats and the Metamagic Fea
 ## Granted abilities
 
 @implementation
-The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `performance_feat`, `combat_feat` and `casting_feat` (named by the Cleric) are defined in `feat_lists.yaml`; the others wait for the Race lists. The placeholders stay until the code reads Feat Grants.
+The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `performance_feat`, `combat_feat` and `casting_feat` (the Cleric's, from the Magical Skill Feats) are defined in `feat_lists.yaml`; the others wait for the Race lists. The placeholders stay until the code reads Feat Grants.
 
 ## Responsibilities
 
