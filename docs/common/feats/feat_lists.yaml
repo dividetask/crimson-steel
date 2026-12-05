@@ -8,6 +8,7 @@
 #   skill:      every Feat whose `skill` matches
 #   categories: with `skill`, only these categories
 #   any_generic: every Generic Feat, other races' Racial Feats included
+#   A list may combine `feats` with `any_generic`; it then offers both.
 
 Feat Lists:
   Base Attack Bonus Feats:
@@ -15,6 +16,17 @@ Feat Lists:
   Magical Skill Feats:
     skill: magical
     categories: [Magical Skill, Metamagic]
+  Human Bonus Feats:
+    any_generic: true
+    feats: [Armor Training]
+  Dwarven Feats:
+    feats: [Dwarven Magic, Armor Training, Superior Low Light, Rock Runner]
+  Elven Feats:
+    feats: [Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot]
+  Gnomish Feats:
+    feats: []   # pending: the draft gives no gnome list
+  Halfling Feats:
+    feats: []   # pending: the draft gives no halfling list
   Bard Performance Feats:
     feats:
       - Familiar
@@ -48,6 +60,24 @@ Feat Grants:
     source: skill
     skill: restricted_magic
     list: Magical Skill Feats
+
+  # Race grants, taken at character creation. A Race with no Grant (Satyr)
+  # gets no starting Feat.
+  bonus_feat:
+    source: race
+    list: Human Bonus Feats
+  bonus_racial_feat_dwarf:
+    source: race
+    list: Dwarven Feats
+  bonus_racial_feat_elf:
+    source: race
+    list: Elven Feats
+  bonus_racial_feat_gnome:
+    source: race
+    list: Gnomish Feats
+  bonus_racial_feat_halfling:
+    source: race
+    list: Halfling Feats
 
   # Class grants. Replace the placeholders of the same name in
   # modifier_abilities.yaml.

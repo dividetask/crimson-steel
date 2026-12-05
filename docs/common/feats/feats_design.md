@@ -112,7 +112,8 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 
 | Field | Meaning |
 |---|---|
-| `skill` | The Skill whose ranks offer it: `base_attack_bonus`, or `magical` for the five Magical Skills. Absent for a Generic Feat. |
+| `skill` | The Skill whose ranks offer it: `base_attack_bonus`, or `magical` for the five Magical Skills. Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
+| `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical Skill, Metamagic). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}`. |
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
@@ -120,14 +121,16 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 | `choice` | What is chosen when taking it, if anything. |
 | `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
 
-`feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill` or `class`), the Skill for a Skill Grant, and its list. Race Grants are not written yet.
+`feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill`, `class` or `race`), the Skill for a Skill Grant, and its list. A list may combine explicit `feats` with `any_generic`. Race Grants exist for Human (`bonus_feat`), Dwarf and Elf; Gnome and Halfling have Grants with empty lists. Satyr has none.
 
-The catalogued Feats are the Base Attack Bonus Feats, the Magical Skill Feats and the Metamagic Feats.
+Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
+
+The catalogued Feats are the Base Attack Bonus Feats, the Magical Skill Feats, the Metamagic Feats and the Human, Dwarf and Elf Racial Feats.
 
 ## Granted abilities
 
 @implementation
-The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `performance_feat`, `combat_feat` and `casting_feat` (the Cleric's, from the Magical Skill Feats) are defined in `feat_lists.yaml`; the others wait for the Race lists. The placeholders stay until the code reads Feat Grants.
+The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `feat_lists.yaml` defines them all, and adds `bonus_racial_feat_dwarf` and `bonus_racial_feat_elf`. The placeholders stay until the code reads Feat Grants.
 
 ## Responsibilities
 

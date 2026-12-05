@@ -6,6 +6,8 @@
 # Fields:
 #   skill          Skill whose ranks offer it (base_attack_bonus, or `magical`
 #                  for the five Magical Skills). Omitted for a Generic Feat.
+#                  A Race's list may still name a Skill Feat (Armor Training).
+#   race           Race it is a Racial Feat of. Omitted otherwise.
 #   category       Grouping inside its Skill's list.
 #   prerequisites  All required. `attribute: <abbr>` asks for the Attribute at
 #                  `minimum`, or Default Attribute Prerequisite when omitted.
@@ -18,6 +20,9 @@
 #   choice         What the player chooses when taking it. Omitted if none.
 #   description    The rule, in the words the player reads. Effects are
 #                  described, not yet expressed as Modifiers.
+#
+# Descriptions use the Spell vocabulary: durations and distances scale with
+# `rank` (Ability Rank), as in "rank minutes".
 #
 # Drafted from the author's design document; magic toxicity replaces the
 # draft's "magical saturation", Competency bonus replaces proficiency or competence bonus.
@@ -269,7 +274,7 @@ Intuitive Caster:
   skill: magical
   category: Magical Skill
   choice: spell
-  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose tier is less than or equal to half your Competency bonus."
+  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your Competency bonus."
 
 Practiced Caster:
   skill: magical
@@ -306,7 +311,7 @@ Uncanny Concentration:
 Delayed Spell:
   skill: magical
   category: Metamagic
-  description: "The spell does not take effect for up to 1 minute per rank in the skill used to cast it. The caster can choose a specific number of rounds for it to activate or take a main action to activate it later. The target must be within range when the spell is cast as well as when it takes effect. All decisions must be made when casting the spell. All spell effects will originate from where the spell was cast and not the caster's current location."
+  description: "The spell does not take effect for up to rank minutes (see Ability Rank). The caster can choose a specific number of rounds for it to activate or take a main action to activate it later. The target must be within range when the spell is cast as well as when it takes effect. All decisions must be made when casting the spell. All spell effects will originate from where the spell was cast and not the caster's current location."
 
 Enlarge Spell:
   skill: magical
@@ -321,7 +326,7 @@ Elemental Spell:
 Extend Spell:
   skill: magical
   category: Metamagic
-  description: "The duration of the spell is doubled but the mana cost is increased by the spell tier."
+  description: "The duration of the spell is doubled but the mana cost is increased by the spell's Tier."
 
 Selective Spell:
   skill: magical
@@ -348,3 +353,64 @@ Quicken Spell:
   skill: magical
   category: Metamagic
   description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
+
+# --- Racial: Human ------------------------------------------------------
+
+Quarter Blood:
+  race: human
+  choice: racial_trait
+  description: "You share ancestry with another common race. Choose any other racial trait and gain it."
+
+Magical Training:
+  race: human
+  choice: spell
+  description: "Choose any Tier 0 spell and learn it as a spell-like ability."
+
+Skilled:
+  race: human
+  choice: skill
+  description: "Gain one additional skill."
+
+Prodigy:
+  race: human
+  choice: attributes
+  description: "Choose any two attributes and increase each by an additional 1 point."
+
+# --- Racial: Dwarf ------------------------------------------------------
+
+Dwarven Magic:
+  race: dwarf
+  choice: spell
+  description: "Learn any Tier 1 spell with the earth descriptor as a spell-like ability."
+
+Superior Low Light:
+  race: dwarf
+  description: "The benefits of your low light vision are doubled."
+
+Rock Runner:
+  race: dwarf
+  description: "You ignore difficult terrain from rocks, and gain +1 to checks involving rock hazards."
+
+# --- Racial: Elf --------------------------------------------------------
+
+Fey Magic:
+  race: elf
+  choice: spell
+  description: "Learn any Tier 0 spell from the druid list as a spell-like ability."
+
+Arcane Training:
+  race: elf
+  choice: spell
+  description: "Learn any Tier 0 spell from the wizard list as a spell-like ability."
+
+Envoy:
+  race: elf
+  description: "You learn Comprehend Languages as a spell-like ability."
+
+Drow Heritage:
+  race: elf
+  description: "You gain low light vision."
+
+Fleet of Foot:
+  race: elf
+  description: "Your movement speed is 35 feet."

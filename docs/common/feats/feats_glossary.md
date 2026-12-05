@@ -18,9 +18,11 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Generic Feat**: A Feat that is not tied to a Skill. Racial Feats are Generic Feats.
 
-**Racial Feat**: A Generic Feat listed for a Race. A Slot that allows any Generic Feat may take another Race's Racial Feat.
+**Racial Feat**: A Generic Feat belonging to a Race. A Slot that allows any Generic Feat may take another Race's Racial Feat. A Race's list may also name a Skill Feat, such as Armor Training.
 
 **Skill Feat**: A Feat tied to one Skill. It is only offered by that Skill's threshold, and only affects that Skill.
+
+**Rank**: In Feat text, as in Spell text, the Ability Rank: your ranks in the Skill used (see Ability Rank in [abilities_glossary.md](../abilities/abilities_glossary.md)). "Rank minutes" is your rank in minutes.
 
 **Metamagic Feat**: A Skill Feat of a Magical Skill that changes how a Spell is cast, at the price of a concentration check.
 
