@@ -19,8 +19,9 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 
 Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats are catalogued; the rest wait for testing, and Skills other than the Magical Skills and Base Attack Bonus get no Feats until then.
 
-- **Gnome and Halfling Feats** — both Races grant a Feat but the draft gives no list (empty lists in [feat_lists.yaml](../common/feats/feat_lists.yaml)). Elven Study (high elf, in the spell-review docs) is not in the feat draft.
-- **Racial spell-like abilities** — whether Dwarven Magic, Fey Magic, Arcane Training, Magical Training and Envoy cost mana; assumed Tier 1 for "1st level" and Tier 0 for cantrips.
+- **Gnome and Halfling Feats** — both Races grant a Feat but their lists are empty ([feat_lists.yaml](../common/feats/feat_lists.yaml)). Added after the first Feats are tested.
+- **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
+- **Elven Study is both a Feat and a talent** — `talents.yaml` and `creatures_race.yaml` (`race_choices.elven_study`) grant it to high elves automatically. As a Feat it is chosen from the Elf list; the talent and race ability are unchanged until decided.
 - **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Fleet of Foot, Rock Runner and Quarter Blood are catalogued from the Race lists. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.

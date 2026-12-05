@@ -417,6 +417,10 @@ Instances:
 - **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell, Spell Perfection) says so in its own entry.
 - **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
 
+### Spell-like abilities
+
+A Spell a Creature gains through a Feat, Race or Class, rather than learning it as a Spell of its own list, is a spell-like ability. It costs mana as the Spell normally does; a granting source may change the cost (a Familiar's spell-like abilities cost twice as much). Whether it also spends Arcane Study points is the granting source's rule.
+
 ### Universal forms and skills
 
 `Universal Spell Casting Skills` and `Universal Item Forms` are appended **implicitly** at lookup time, not stored on the Ability. Data files must not list a universal entry in `skills` or `items` (validator rejects). Spells get universal skills/forms appended; Talents do not. Item-Only Spells do **not** receive universal Item Forms — only the explicit list applies, since the universal forms (scroll, wand) wouldn't make sense for them.

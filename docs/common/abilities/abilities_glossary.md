@@ -14,6 +14,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 ## Variants
 
+**Spell-Like Ability**: A Spell gained through a Feat, Race or Class rather than learned from the Creature's own spell list. It costs mana as the Spell normally does unless its source says otherwise.
+
 **Ability Rank**: The Proficiency Ranks investing in the Skill used by the specified Ability. (See Proficiencies)
 
 **Ability Skill**: The skill used with and associated with an Ability. Some Abilities may allow a Creature to choose from multiple Skills when using the Ability.

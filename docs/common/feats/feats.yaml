@@ -9,7 +9,8 @@
 #                  A Race's list may still name a Skill Feat (Armor Training).
 #   race           Race it is a Racial Feat of. Omitted otherwise.
 #   category       Grouping inside its Skill's list.
-#   prerequisites  All required. `attribute: <abbr>` asks for the Attribute at
+#   prerequisites  All required. `race: <name>` asks for that Race or subrace.
+#                  `attribute: <abbr>` asks for the Attribute at
 #                  `minimum`, or Default Attribute Prerequisite when omitted.
 #                  `feat: <name>` asks for that Feat; `same_choice: true`
 #                  asks for its Choice to be the same.
@@ -410,6 +411,12 @@ Envoy:
 Drow Heritage:
   race: elf
   description: "You gain low light vision."
+
+Elven Study:
+  race: elf
+  prerequisites: [{race: high_elf}]
+  choice: spell
+  description: "Choose one Tier 0 spell from Fire Dart, Light, Message, Mage Hand or Detect Magic. You know it without spending Arcane Study points."
 
 Fleet of Foot:
   race: elf

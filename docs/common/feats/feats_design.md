@@ -60,10 +60,11 @@ The Feats concept owns every list and every Feat Grant's definition; Race, Class
 ## Prerequisites
 
 @player
-Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are three kinds:
+Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are four kinds:
 
 - **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
 - **Feat.** Another Feat you already have. Weapon Specialization requires Weapon Focus.
+- **Race.** Some Feats are only for a subrace, such as Elven Study for high elves.
 - **Skill bonus.** Some Feats need a minimum Competency bonus in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
 
 @implementation
@@ -78,6 +79,14 @@ Most Feats can be taken only once. A Feat that can be taken again says so, and y
 
 @implementation
 A Feat Choice is stored with the Feat on the Creature. A Feat that is not Repeatable can be held once in total, whatever Slots offer it. A Repeatable Feat may be taken from any number of Slots, from the same or different Sources. A Repeatable Feat with a Choice rejects a duplicate Choice. A Repeatable Feat without a Choice stacks according to its Modifiers' own rules; per-Type stacking applies, so equal Bonus Types do not add. A Feat that depends on another Feat's Choice (Weapon Specialization on Weapon Focus) must name the same Choice.
+
+## Spells from Feats
+
+@player
+A Feat that teaches you a spell gives it to you as a spell-like ability. It costs mana to cast, as the spell normally does, unless the Feat says otherwise (a familiar's spells cost twice as much). Learning a spell through a Feat does not spend Arcane Study points unless the Feat says so.
+
+@implementation
+A Spell granted by a Feat is a spell-like ability, defined in Abilities ([abilities_design.md](../abilities/abilities_design.md), *Spell-like abilities*). Its Feat Choice records the Spell. Where the Feat says the Spell is known without spending Arcane Study points (Elven Study), Creatures does not charge it against the Class's budget.
 
 ## Skill Feats
 
@@ -115,7 +124,7 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 | `skill` | The Skill whose ranks offer it: `base_attack_bonus`, or `magical` for the five Magical Skills. Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical Skill, Metamagic). |
-| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}`. |
+| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace). |
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. |
