@@ -3699,9 +3699,13 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 /* Level Up stub (views/_level_up_stub.erb) */
 .level-up > summary { cursor: pointer; }
 .level-up > summary .inv-title { display: inline; }
-.level-up-brings { margin: 0 0 8px; }
 .level-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .level-up-row select { max-width: 100%; padding: 4px 6px; }
+.level-up-row input[type="text"] { max-width: 100%; padding: 4px 6px; }
+.level-up-summary { margin: 0 0 8px; padding-left: 18px; }
+.level-up-many { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; margin: 0 0 8px; }
+.level-up-group { grid-column: 1 / -1; margin-top: 6px; font-weight: 600; }
+.level-up-pick { display: flex; align-items: center; gap: 6px; min-height: 28px; }
 
 /* Ritual book card: "(N rituals)" opens a scrollable modal (app.js). */
 .inv-ritual-open {

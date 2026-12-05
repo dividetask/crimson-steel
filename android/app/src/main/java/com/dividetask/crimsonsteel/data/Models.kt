@@ -18,6 +18,9 @@ private fun JSONObject.optIntOrNull(key: String): Int? = if (has(key) && !isNull
 private fun JSONObject.optStringOrNull(key: String): String? =
     if (has(key) && !isNull(key)) optString(key).takeIf { it.isNotEmpty() } else null
 
+private fun JSONArray?.stringList(): List<String> =
+    if (this == null) emptyList() else (0 until length()).map { optString(it) }
+
 data class CharacterRef(val id: Int, val name: String)
 
 /** The newest app build on the server: its version ("v0.040") and the commit it was built from. */
@@ -155,6 +158,8 @@ data class Sheet(
     val combatPool: Int? = null,
     /** The math behind each vital, by the server's key ("hp", "mana", "combat_pool"…). */
     val math: Map<String, StatMath> = emptyMap(),
+    /** Levels the DM has granted that this player has yet to take ([LevelUpStep]). */
+    val levelsToTake: Int = 0,
 ) {
     /** Whether the server sent any math: without it there is nothing for "?" to show. */
     val hasMath: Boolean
@@ -190,8 +195,37 @@ data class Sheet(
                 abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description")) },
                 combatPool = v.optIntOrNull("combat_pool"),
                 math = StatMath.mapFrom(v.optJSONObject("math")),
+                levelsToTake = j.optInt("levels_to_take"),
             )
         }
+    }
+}
+
+// --- Level up ------------------------------------------------------------------
+
+data class LevelUpOption(val value: String, val label: String, val group: String?)
+
+/** [kind]: "one" (one of [options]), "many" (exactly [count] of them) or "text" (a typed name). */
+data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>)
+
+/**
+ * Where the answers so far lead (POST /api/level_up): the next [question], or
+ * none once the level can be taken. [answers] are those the server let stand.
+ */
+data class LevelUpStep(val answers: List<String>, val summary: List<String>, val question: LevelUpQuestion?,
+                       val error: String?) {
+    companion object {
+        fun from(j: JSONObject) = LevelUpStep(
+            answers = j.optJSONArray("answers").stringList(),
+            summary = j.optJSONArray("summary").stringList(),
+            question = j.optJSONObject("question")?.let { q ->
+                LevelUpQuestion(q.optString("title"), q.optString("kind"), q.optInt("count", 1),
+                    q.optJSONArray("options").mapObjects {
+                        LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"))
+                    })
+            },
+            error = j.optStringOrNull("error"),
+        )
     }
 }
 

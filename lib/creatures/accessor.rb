@@ -47,6 +47,13 @@ module Creatures
       @effective ||= compute_effective_attributes
     end
 
+    # The attribute as the record alone gives it (creatures_design.md →
+    # Effective Attribute Computation): no Aggregated Modifier, no Condition.
+    def unmodified_attribute_value(attr)
+      attr = attr.to_sym
+      [@record[:attributes][attr].to_i + racial_adjustment(attr) + inherent_bonus(attr), 1].max
+    end
+
     def attribute_breakdown(attr)
       attr = attr.to_sym
       parts = [{ label: 'base', amount: @record[:attributes][attr].to_i }]

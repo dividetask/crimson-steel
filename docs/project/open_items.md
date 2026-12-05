@@ -31,12 +31,11 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
 - **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
 - **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
-- **Level up** ([creatures_level_up_stub.md](../common/ui/creatures_level_up_stub.md)) is the DM's alone, on the Character Sheets page: one more level in a Class the character already has, with the attributes its Tier raises and a Sorcerer's or Bard's purchases. Not built, and still changed in the Creature's data file:
-  - a level in a **new Class**, and the Skills that Class trains;
-  - taking an **Archetype** — no Class names the level it opens at;
-  - **Class picks**: the Bard's Versatile Performance subject, a Bloodrager's new spells, the feat a level grants;
-  - a **new Skill** when a higher Intelligence raises the Skill Pick Budget;
-  - a character whose **Tier is set by hand** (`tier:`) reaches no new Tier by levelling;
+- **Level up** ([level_up.md](level_up.md)): the DM levels any character, and a player their own once the DM has granted a level — in a new Class too, with its Archetype, attributes, Skills, deity and spells. Not built, and still changed in the Creature's data file:
+  - a new Skill from an **Intelligence item** worn for a week — nothing records how long an item has been worn;
+  - an **Archetype without a level**, for a character already at the Archetype Level;
+  - **Class picks**: the Bard's Versatile Performance subject, the feat a level grants;
+  - a **Tier set by hand** (`tier:`), which a level leaves as it is;
   - taking a level back.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
 - **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:

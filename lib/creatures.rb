@@ -137,12 +137,11 @@ module Creatures
   end
 
   # One Class Level gained (creatures_design.md → Level Up), with the picks
-  # the level asks for: the Tier's chosen attribute bonuses, and a Spontaneous
-  # Caster's purchases as { learn:, replace: }. Returns nil once applied and
+  # the level asks for (LevelUp.apply). Returns nil once applied and
   # persisted, or the reason it was refused.
-  def level_up(id, class_key, tier_picks: [], purchases: [])
+  def level_up(id, class_key, **picks)
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
-    reason = LevelUp.apply(rec, class_key, tier_picks: tier_picks, purchases: purchases)
+    reason = LevelUp.apply(rec, class_key, **picks)
     return reason if reason
     Dataset.persist_source!(rec[:source]) if rec[:source]
     nil

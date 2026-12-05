@@ -83,6 +83,7 @@ helpers do
     {
       ok: true,
       id: acc.id, name: h[:name], player: h[:player], summary: h[:summary],
+      levels_to_take: LevelGrants.instance.available(acc.id),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
@@ -502,6 +503,24 @@ end
 
 get '/api/sheet' do
   api_json(api_sheet(api_character!))
+end
+
+# Level up from the phone (docs/project/level_up.md): the question the
+# answers so far lead to, or — with `commit` — the level itself.
+post '/api/level_up' do
+  acc = api_character!
+  api_error(403, 'no level to take') unless level_up_open?(acc.id.to_s)
+  body = (JSON.parse(request.body.read) rescue nil)
+  api_error(400, 'invalid payload') unless body.is_a?(Hash)
+  answers = Array(body['answers']).map(&:to_s)
+  if body['commit']
+    reason = take_level(acc.id.to_s, answers)
+    api_error(403, 'no level to take') if reason == :closed
+    api_error(422, reason) if reason
+    api_json(ok: true, done: true)
+  end
+  walk = LevelUpWizard.walk(acc.record, answers)
+  api_json(ok: true, answers: walk[:answers], summary: walk[:summary], question: walk[:question], error: walk[:error])
 end
 
 get '/api/inventory' do

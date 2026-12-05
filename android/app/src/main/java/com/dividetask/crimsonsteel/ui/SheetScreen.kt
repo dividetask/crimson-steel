@@ -50,6 +50,17 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
         val col = Ui.vertical(ctx, 12)
         val tapFor = if (explain) "tap for the math" else "tap to roll"
 
+        if (d.levelsToTake > 0) {
+            val more = if (d.levelsToTake > 1) " — ${d.levelsToTake} levels to take" else ""
+            val levelUp = Ui.text(ctx, "Level up$more", 16f, Ui.BG, bold = true).apply {
+                gravity = Gravity.CENTER
+                background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f))
+                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12))
+            }
+            Ui.makeTappable(levelUp, ctx) { LevelUpFlow.start(ctx) { refresh(force = true) } }
+            col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
+        }
+
         // --- Vitals -----------------------------------------------------------
         val vitals = Ui.horizontal(ctx)
         val hp = d.hp?.let { "${it.current}/${it.max}" + if (d.tempHp > 0) " +${d.tempHp}" else "" } ?: "—"

@@ -33,6 +33,22 @@ module Creatures
       !!(entry && entry['npc_class'])
     end
 
+    # Catalog spells a Class picking by `filter` (a casting Skill prefix, or
+    # `any`) chooses from, by lowest Tier then name: [{ key:, label:, tier: }].
+    def spell_pool(filter)
+      filters = Array(filter).map(&:to_s)
+      Abilities.catalog.catalog.filter_map do |name, entry|
+        next unless entry['type'] == 'spell'
+        skills = Array(entry['skills'])
+        skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
+        next unless filters.empty? || filters.include?('any') ||
+                    skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
+
+        tier = entry['tier']
+        { key: name, label: name, tier: tier.is_a?(Array) ? tier.map(&:to_i).min : tier.to_i }
+      end.sort_by { |s| [s[:tier], s[:label]] }
+    end
+
     # Class keys selectable by player characters: every Class except those
     # flagged `npc_class: true`.
     def pc_class_keys

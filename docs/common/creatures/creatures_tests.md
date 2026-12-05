@@ -354,13 +354,13 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Level Up
 
-The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion]`: `2 + 2 + 1 + 1 + 1 + 1 = 8` of its 8 Spell Points. Bard 4 is Total Class Level 4, so Tier 2, with 12 Spell Points.
+The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion]`: `2 + 2 + 1 + 1 + 1 + 1 = 8` of its 8 Spell Points. Bard 4 is Total Class Level 4, so Tier 2, with 12 Spell Points. Its Base Intelligence is 12 — 13 at Tier 1, 14 at Tier 2 — so its Skill Pick Budget stays `floor(13 / 4) + 4 = floor(14 / 4) + 4 = 7` unless a case says otherwise. `Archetype Level` and `Archetype Required Count` are both 3, and the `Multiclass Skill Pick Formula` is the `Skill Pick Formula`.
 
 **Level-up options name what the level brings.** For the Bard: `bard`, level 3, Tier 1 → 2, gaining `versatile_performance`. A Class Entry flagged `borrowed` beside it is not listed.
 
 **The chosen bonuses owed are those the list does not hold.** The Bard with an empty `tier_attribute_advancement` is owed 2 on reaching Tier 2; holding `[str, con]` it is owed 0. With a Tier Override of 2 and an empty list it is owed 2 at its next level, Tier-Up or not; holding `[cha]`, 1.
 
-**The level needs exactly the bonuses owed.** The Bard given no attribute, or one, is refused: `Choose 2 attributes to raise.` Given `[cha, cha]` it becomes Bard 4, Tier 2, with the list `[cha, cha]`; its Effective Charisma rises by `(2 − 1) + 2 × 2 = 5`. `[cha, luck]` is refused: `Unknown attribute luck.` Brenna (Barbarian 4, Tier 2, holding `[str, con]`) given `[str]` is refused: `No attribute bonus is owed.` Given none she becomes Barbarian 5 with her list unchanged.
+**The level needs exactly the bonuses owed.** The Bard given no attribute, or one, is refused: `Choose 2 attributes to raise.` Given `[cha, cha]` it becomes Bard 4, Tier 2, with the list `[cha, cha]`; its Effective Charisma rises by `(2 − 1) + 2 × 2 = 5`. `[cha, luck]` is refused: `Unknown attribute luck.` Brenna (Barbarian 4, Tier 2, holding `[str, con]`) taking `berserker` and given `[str]` is refused: `No attribute bonus is owed.` A Fighter 4 at Tier 2 holding `[str, con]`, given none, becomes Fighter 5 with its list unchanged.
 
 **A Tier Override reaches no new Tier.** The Bard with `tier: 1` is offered Tier 1 → 1 with nothing owed, its options naming Tier 2 as the Tier its level would give, and becomes Bard 4 at Tier 1.
 
@@ -368,11 +368,37 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **A refused purchase refuses the level.** Levelling the Bard with `[cha, dex]` and `Bright Light`, `Hideous Laughter`, then `Grease` is refused: `Grease costs 2 more than there is left.` With `Light`: `Light is already known.` The Bard is still level 3, with its six versions and no chosen bonus.
 
-**Other Classes buy nothing at a level-up.** A Wizard, a Cleric and a Barbarian have no purchases among their options. A Wizard 1 levelled with `Light` as a purchase is refused: `Wizard buys no spell versions when it levels up.`
+**A Prepared Caster buys with a level only while it holds no spell.** A Wizard holding `Light`, a Cleric and a Barbarian have no purchases among their options; that Wizard at level 1, levelled with `Detect Overt Magic` as a purchase, is refused: `Wizard buys no spell versions when it levels up.` A Wizard 3 holding no spell is offered its points and what they buy, `Light` among them.
 
-**Only a Class the Creature levels in.** The Bard (named Pim) levelled in `rogue` is refused: `Pim has no levels in Rogue.` So is a level in a `fighter` entry flagged `borrowed`.
+**Only a Class the Creature levels in, or one it could add.** The Bard (named Pim) with a `fighter` entry flagged `borrowed`, levelled in `fighter`, is refused: `Pim cannot take a level in Fighter.` So is a level in `berserker` (an Archetype), in `warrior` (an NPC Class) and in `dragon` (no such Class).
 
-**An applied level is saved; a refused one writes nothing.** *Level Up* on the example Bard 3 with `[cha, dex]` and `Lesser Illusion` in place of `Faint Illusion` writes the Creature's data file: after a reload it is Bard 4, Tier 2, holds `[cha, dex]`, `Lesser Illusion` and not `Faint Illusion`, and has `versatile_performance`. Without the attributes it returns the reason and writes nothing. An unknown Creature ID is an error.
+**A level may go to a new Class.** The Bard may take its first level in `fighter`, `rogue`, `barbarian`, `cleric` or `wizard`. Vex (an Arcane Trickster) may add `fighter`, not `rogue`. A Creature that is not a Player Character may add `warrior` and `commoner`.
+
+**A new Class trains the Skills of the Multiclass Skill Pick Formula.** The Bard with `tier: 1` (Intelligence 13) adding `fighter` (`bonus_skills: 2`) is owed `floor(13 / 4) + 2 = 5` Skills; adding `rogue` (`bonus_skills: 4`), 7. Given none it is refused: `Choose 5 Skills for Fighter to train.` Given five it is Bard 3 / Fighter 1, the Fighter entry last, at level 1, training those five.
+
+**A new Class counts toward the Tier.** The Bard, with no Tier Override, adding `fighter` reaches Total Class Level 4: Tier 1 → 2, and 2 chosen bonuses owed.
+
+**A caster's first level makes its Class's picks.** A Fighter 2 adding `sorcerer` buys `Light` with the level. Adding `wizard`, `Lesser Illusion` is refused — `Lesser Illusion needs Faint Illusion.` — and `Faint Illusion`, then `Light`, are bought. Adding `cleric`, it is refused in turn without a deity (`Choose a deity.`), with one domain where the Class picks two (`Choose 2 domains open to <deity>.`), with a domain that is anathema to the deity (the same reason), and with fewer spell series than it is owed (`Choose 8 spell series.`); given all three it holds `deity`, `domains` and the series as `choices.spellcasting`. A Cleric that has them is asked for none, and one given is refused: `Cleric chooses no deity with this level.`
+
+**A higher Skill Pick Budget trains a new Skill.** The Bard with Base Intelligence 10 has 11 at Tier 1 (`floor(11 / 4) = 2`) and 12 at Tier 2 (`floor(12 / 4) = 3`): its level to Bard 4 owes 1 Skill. With Base Intelligence 12 it owes none — unless one of its chosen bonuses is `int` (`12 + 2 + 2 = 16`, `floor(16 / 4) = 4`), which owes 1. Under `tier: 1` it owes none.
+
+**Every Class of the Creature's own is owed the rise.** A Bard 2 / Fighter 1 with Base Intelligence 10 and a `borrowed` Rogue entry, levelling in Bard, owes 1 Skill to `bard` and 1 to `fighter`, none to `rogue`.
+
+**Modifiers on Intelligence do not count.** The Bard (Intelligence 13) with +4 Intelligence from an item, an Ability or a Condition has Effective Intelligence 17 and still a Skill Pick Budget of `floor(13 / 4) + 4 = 7`.
+
+**The Skills are trained with the level, in the Class owed them.** The Base Intelligence 10 Bard trains `deception` and `perform_sing`. Given no Skill, or two, it is refused: `Choose 1 Skill for Bard to train.` Given `juggling`, or the bare Set Skill `perform_`: `Unknown Skill juggling.` Given `deception`: `Bard trains Deception already.` Given one for `fighter` as well: `Fighter trains no new Skill with this level.` Given `perform_dance` it is Bard 4, training all three. A Skill given when none is owed is refused: `Bard trains no new Skill with this level.`
+
+**An Archetype opens at the Archetype Level.** A Rogue 2 levelling to 3 may take `arcane_trickster` or `poisoner`. A Rogue 1 may not — `Poisoner cannot be taken with this level.` — and a Fighter, whose Class has no Archetype, is offered none.
+
+**It must be taken when the Class offers the Archetype Required Count.** Brenna (Barbarian 4: `berserker`, `weretouched_barbarian`, `bloodrager`) levelled without one is refused: `Choose an Archetype for Barbarian.` The Rogue, offered two, levels without one and is offered them again at its next level.
+
+**The Archetype takes the Class Entry over.** A Rogue 2 / Fighter 1 training `stealth` that takes `poisoner` is Poisoner 3 / Fighter 1, in that order, still training `stealth` and keeping its choices. It satisfies *Archetype Exclusivity*, can no longer add `rogue`, and is offered no Archetype again.
+
+**An Archetype's own picks come with the level.** The Rogue 2 taking `arcane_trickster` buys `Faint Illusion` with the level. A Barbarian 2 taking `bloodrager` is owed its level-3 row, 3 Tier 0 spells and 1 Tier 1 spell: fewer or more is refused (`Choose 3 Tier 0 spells.`, `Choose 1 Tier 1 spell.`), and so is a spell outside its pool (`Bloodrager cannot learn Heal.`). At Bloodrager 4 it is owed 1 more Tier 0 spell, and cannot pick one it holds. A Bard given a spell this way is refused: `Bard picks no spell with this level.`
+
+**`floor(…)` in a formula changes nothing.** `floor(int / 4) + bonus_skills` with Intelligence 15 and 2 bonus Skills is 5.
+
+**An applied level is saved; a refused one writes nothing.** *Level Up* on the example Bard 3 (Intelligence 15 at Tier 1 and 16 at Tier 2, so one Skill owed) with `[cha, dex]`, the Skill `craft_baskets`, and `Lesser Illusion` in place of `Faint Illusion` writes the Creature's data file: after a reload it is Bard 4, Tier 2, holds `[cha, dex]`, `Lesser Illusion` and not `Faint Illusion`, trains `craft_baskets`, and has `versatile_performance`. Without the attributes it returns the reason and writes nothing. An unknown Creature ID is an error.
 
 ### Set Class Choices
 

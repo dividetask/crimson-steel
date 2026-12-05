@@ -103,7 +103,7 @@ The schema for entries in `creatures_advancement.yaml`'s `Classes:` map. Looked 
 | `parent_class` | string or null | null | When non-null, this Class is an **Archetype** of the named parent Class. See *Archetype* below. |
 | `npc_class` | boolean | false | When true, this is an NPC/enemy-only Class (e.g. `warrior`, `commoner`) excluded from the player-character class picker (*pc_class_keys*). Otherwise a normal Class in every mechanical respect. |
 | `martial_advancement` | enum | required | One of `aligned`, `unaligned`, `opposed`. The rate at which each Class Level adds Martial ranks. (Martial is computed from this field, not from any proficiency list.) |
-| `bonus_skills` | integer | 0 | Bonus Skill picks per Class Level used by the `Skill Pick Formula`. Advisory — Creatures does not enforce trained-skill counts. |
+| `bonus_skills` | integer | 0 | Bonus Skill picks of the Class, read by the `Skill Pick Formula` and the `Multiclass Skill Pick Formula`. *Level Up* asks for the Skills those formulas count; nothing else enforces trained-skill counts. |
 | `mana_per_level` | integer | 0 | Mana per Class Level contributed by this Class. Folds into Max Mana on top of the per-Tier `Mana Base Formula`. |
 | `saves` | map | required | Save Attribute categorization. Has two sub-keys: `aligned` (the Save Attributes that advance at the fast `aligned` rate) and `opposed` (Save Attributes that advance at the slow `opposed` rate). A Save Attribute in **neither** list advances at the medium **`unaligned`** rate. The two lists must be disjoint. (The shipped Classes leave `saves.aligned` empty, so their listed-`opposed` Saves are Opposed and every other Save is Unaligned.) |
 | `aligned_proficiencies` | list of string | none | Skills that advance at the `aligned` rate. Mutually exclusive with `unaligned_proficiencies` *at the top level of a non-Archetype Class*. Set Skill keys (ending `_`) are valid; any Set Instance whose prefix appears here is treated the same way. |
@@ -129,6 +129,8 @@ Rules:
 - For proficiency-list inheritance: the parent's lists are taken verbatim. The Archetype's lists, if present, are *additive adjustments* — `aligned_proficiencies` entries are added to the Aligned-rate set, `unaligned_proficiencies` entries are added to the Unaligned-rate set (and removed from Aligned if present there), `opposed_proficiencies` entries are added to the Opposed-rate set.
 
 This means a Creature with `arcane_trickster: 4` (and no explicit rogue entry) gets the merged level-1 / level-2 progressions of both Rogue and Arcane Trickster at Class Level 1 and 2 respectively — the Archetype's level count is what drives the lookup, not the parent's.
+
+A Creature takes an Archetype with a level, once its Class Entry has `Archetype Level` levels: see *Level Up* in Operations.
 
 ### Effective Attribute Map
 
@@ -350,7 +352,7 @@ The interface returned by *Look up Creature*. Every method reads fresh from the 
 | `aggregated_modifiers(target = null)` | list of Aggregated Modifier Entry | Equivalent to *Get Aggregated Modifiers*. |
 | `spell_points` | list of `{class_key, mode, budget, spent, missing, not_allowed, over_tier, max_tier}` | One entry per Class Entry whose Class buys spell versions with points (Arcane Study Points or Spell Points): its budget, the points its picks spend, and the picks that break a rule. |
 | `spell_study` | list of `{class_key, mode, free, forget, learn}` | One entry per such Class Entry: the points left and the changes *Study Spells* would accept now. See *Study Spells* in Operations. |
-| `level_up_options` | list of `{class_key, level, tier, new_tier, tier_by_level, gains, tier_picks, purchases}` | One entry per Class Entry the Creature has levels of its own in: what one more level there would bring. See *Level Up* in Operations. |
+| `level_up_options` | list of `{class_key, level, new_class, tier, new_tier, tier_by_level, gains, tier_picks, archetypes, purchases}` | One entry per Class Entry the Creature has levels of its own in: what one more level there would bring. See *Level Up* in Operations. |
 | `tier_attribute_advancement` | list of attribute keys | The stored flat list of focused-bonus picks. The chunking by Tier is internal to *Effective Attribute Computation*. |
 | `record` | Creature Record | Read-only view of the raw record. Stubs use this for display fields Creatures has no opinion on. |
 
@@ -366,7 +368,7 @@ These mutate the underlying Creature Record and persist on Save Creatures.
 - **Set Trained Skills** — `(creature_id, class_key, [skill_keys])`. Replaces the list under that Class Entry's `skills` field.
 - **Set Class Choices** — `(creature_id, class_key, choices_dict)`. Replaces the named Class Entry's `choices` map wholesale. Cleric's `{deity: "...", domain: "..."}`, a spellcaster's `{spellcasting: [<spell_name>, ...]}`, Bard's Versatile Performance choice, etc., all route through this. The dict is stored opaquely; Creatures does not validate the keys or values beyond confirming they're a string-keyed dict.
 - **Study Spells** — `(creature_id, class_key, forget, learn, replace)`, the last three each a spell version name or null. Makes one change to that Class Entry's `choices.spellcasting` under *Study Spells* (Operations), keeps the entry's other choices, and saves the Creature's data file. Returns null, or the reason the change was refused — the picks are then left as they were. Rejects a Creature without that Class, and a Class that buys no spell versions with points.
-- **Level Up** — `(creature_id, class_key, tier_picks, purchases)`: a list of attribute keys, and a list of `{learn, replace}` spell version names. Raises that Class Entry by one level under *Level Up* (Operations), appends the picks to `tier_attribute_advancement`, makes the purchases, and saves the Creature's data file. Returns null, or the reason the level was refused — the record is then left as it was.
+- **Level Up** — `(creature_id, class_key, picks)`, the picks being `archetype` (a class key), `tier_picks` (attribute keys), `skills` (class key → Skill keys), `deity`, `domains`, `spells` (spell series, or spell names) and `purchases` (a list of `{learn, replace}` spell version names); each may be left out when the level does not ask for it. Raises that Class Entry by one level — or adds it at level 1 — under *Level Up* (Operations), stores the picks, and saves the Creature's data file. Returns null, or the reason the level was refused — the record is then left as it was.
 
 *Set Class Level* does not fill `tier_attribute_advancement` when the new level reaches a Tier: until entries are appended to the list, that Tier's chosen bonuses simply don't apply. *Level Up* is the entry point that asks for them.
 
@@ -485,7 +487,7 @@ This mirrors Conditions' *Get Modifiers* shape so the consuming project's Modifi
 
 `Max Mana = floor(Mana Base Formula[tier]) + sum over Classes of (resolved_class.mana_per_level × class.level) + aggregated mana_bonus`. `Mana Base Formula` is a per-Tier list of expressions in `creatures_advancement.yaml`.
 
-Both formulas accept `+`, `-`, `*`, `/`, `()`, integer literals, and the attribute symbols `str` / `dex` / `con` / `int` / `wis` / `cha` (resolved to the Creature's Effective Attribute). Other symbols are a configuration error.
+Both formulas accept `+`, `-`, `*`, `/`, `()`, integer literals, and the attribute symbols `str` / `dex` / `con` / `int` / `wis` / `cha` (resolved to the Creature's Effective Attribute). Other symbols are a configuration error. Division rounds down, so `floor(…)` may be written around one and changes nothing.
 
 A Tier beyond the configured `HP Formula` or `Mana Base Formula` array is an error rather than a clamp.
 
@@ -535,20 +537,26 @@ Study Spells does not track time or how often it is used. The day a Prepared Cas
 
 ### Level Up
 
-One more Class Level in a Class the Creature already has levels of its own in. A Class Entry flagged `borrowed` does not level, and neither a new Class nor an Archetype is taken here.
+One Class Level: one more in a Class the Creature has levels of its own in, or the first in a Class it could add. A Class Entry flagged `borrowed` does not level.
 
-The level asks for two kinds of picks:
+**A new Class** is any Class Catalog Entry that is not an Archetype, that the Creature has no entry for, and that is not the Parent Class of an Archetype it holds — nor, for a Creature tagged `player_character`, an `npc_class`. Its Class Entry is added after the others, at level 1.
 
-- **Chosen bonuses.** The count owed is the sum of `Tier Inherent Chosen Bonus Count[t]` over Tiers `2..T`, less the length of `tier_attribute_advancement`, never below zero — `T` being the Tier the Creature has once the level is gained. Exactly that many attribute keys must be given; they are appended to the list. A Creature whose earlier picks were never made is so asked for them at its next level. Under a Tier Override the level reaches no new Tier, and `T` is the override.
-- **Purchases**, for a Spontaneous Caster's Class only (`spell_selection.mode: points`): any number of versions, each learned outright or in place of a lower version it holds, under *Study Spells* at the new Class Level, the Tier the level reaches, and the Effective Intelligence the chosen bonuses give. They are bought in the order given, each against the picks the one before left. Points left unspent stay in the budget.
+The level asks for these picks, in this order. Each is checked against the record as the picks before it left it:
 
-A level that breaks a rule — a Class the Creature does not level in, an unknown attribute key, the wrong number of chosen bonuses, a purchase *Study Spells* refuses, a purchase for a Class that buys none at a level-up — is refused whole, with the reason: neither the level, the bonuses nor any purchase is kept.
+1. **Archetype.** A Class Entry the level leaves at `Archetype Level` or above, whose Class is the Parent Class of at least one Archetype, may take one of them. It must take one when its Class offers `Archetype Required Count` Archetypes or more. The Archetype takes the Class Entry over: the entry keeps its place, level, Skills and choices under the Archetype's key, and every pick below is the Archetype's. An Archetype is taken no other way, and is not given back.
+2. **Chosen bonuses.** The count owed is the sum of `Tier Inherent Chosen Bonus Count[t]` over Tiers `2..T`, less the length of `tier_attribute_advancement`, never below zero — `T` being the Tier the Creature has once the level is gained. Exactly that many attribute keys must be given; they are appended to the list. A Creature whose earlier picks were never made is so asked for them at its next level. Under a Tier Override the level reaches no new Tier, and `T` is the override.
+3. **Skills.** A new Class trains the Skills the `Multiclass Skill Pick Formula` counts for it. Every other Class Entry of the Creature's own trains one Skill for each point its Skill Pick Budget (`Skill Pick Formula`) rose by with the level. Both formulas read the Class's `bonus_skills` and the Creature's Intelligence as the record alone gives it once the chosen bonuses are in: Base, Racial Adjustment and the per-Tier bonuses — no Aggregated Modifier, no Condition. Exactly the Skills owed must be given for each Class Entry, under its key after the level: catalog Skills or Set Instances (never a bare Set Skill) that the entry does not train already.
+4. **Deity**, for a Class whose `spell_selection.mode` is `domain` and whose entry holds no deity, domain or spell: a deity of `deities.yaml`, `spell_selection.domains` domains — any but the deity's `anathema` — and `spell_selection.series_picks` of the spell series those domains offer, or all of them when they offer fewer.
+5. **Spells**, for a Class that learns a count of each Tier (`spell_selection.mode: tiered_count`): for each Tier, the count its `by_level` row gives the new Class Level, less the spells of that Tier the entry holds. Exactly those must be given, from the Class's pool, none of them held.
+6. **Purchases**, for a Spontaneous Caster's Class (`spell_selection.mode: points`), and for a Prepared Caster's (`arcane_study`) while its entry holds no spell: any number of versions, each learned under *Study Spells* at the new Class Level, the Tier the level reaches, and the Effective Intelligence the chosen bonuses give. They are bought in the order given, each against the picks the one before left. Points left unspent stay in the budget.
 
-Everything else the level brings is computed from the record and needs no pick: Tier, ranks, Max Hit Points, Max Mana, the Abilities of the Class Ability Progression, and a Prepared Caster's larger budget, which it spends through *Study Spells*.
+A level that breaks a rule — a Class the Creature neither levels in nor could add, an Archetype not on offer, an unknown attribute key, the wrong number of chosen bonuses, Skills, domains, series or spells, a purchase *Study Spells* refuses, a pick the level does not ask for — is refused whole, with the reason: nothing of it is kept.
 
-**Level-up options** (the Accessor's `level_up_options`) are, for each such Class Entry, what a level there would bring now: the Class Level and Tier it has, the Tier it would reach (and, under a Tier Override, the Tier its Total Class Level would give it), the Granted Abilities it would gain, the count of chosen bonuses owed, and — for a Spontaneous Caster's Class — the points left at the new level with the versions they could buy, as *Study options* lists them.
+Everything else the level brings is computed from the record and needs no pick: Tier, ranks, Max Hit Points, Max Mana, the Abilities of the Class Ability Progression, and the larger budget of a Prepared Caster that holds spells, which it spends through *Study Spells*.
 
-Level Up does not decide when a level is earned, and cannot take one back.
+**Level-up options** (the Accessor's `level_up_options`) are, for each Class Entry of the Creature's own, what a level there would bring now: the Class Level and Tier it has, the Tier it would reach (and, under a Tier Override, the Tier its Total Class Level would give it), the Granted Abilities it would gain, the count of chosen bonuses owed, the Archetypes it may take and whether it must, and — for a Class that buys with the level — the points left at the new level with the versions they could buy, as *Study options* lists them. The Abilities and the purchases are the Class's own: an Archetype taken with the level changes both.
+
+Level Up does not decide when a level is earned, and cannot take one back. It leaves a Tier Override as it is.
 
 ### Validation
 
@@ -586,7 +594,7 @@ Malformed records are rejected with a descriptive error naming the file and id; 
 - Race chain resolution and Granted Ability roll-up.
 - Class / Archetype resolution and Granted Ability roll-up, including Archetype Exclusivity enforcement.
 - Per-Class `choices` storage (Spellcasting picks, deity/domain, Versatile Performance subject, etc.).
-- Level Up: one more Class Level with the chosen bonuses and purchases it asks for.
+- Level Up: one Class Level, in a Class the Creature has or a new one, with the picks it asks for.
 - Ranks Computation for Skill, Save, and Martial keys.
 - Speed computation: Race chain base + aggregated Speed Modifiers (Class-driven Speed bonuses come through Granted Ability `modifiers:` entries, not a Class table).
 - Max HP and Max Mana formula composition.

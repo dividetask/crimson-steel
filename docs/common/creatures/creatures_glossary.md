@@ -48,9 +48,13 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Total Class Level**: The sum of a Creature's levels across every Class.
 
-**Level Up**: Gaining one Class Level in a Class the Creature already has, with the picks that level asks for: the chosen attribute bonuses of the Tier it reaches, and the spell versions a Spontaneous Caster buys.
+**Level Up**: Gaining one Class Level — one more in a Class the Creature has, or the first in a new one — with the picks that level asks for: an Archetype, the chosen attribute bonuses of the Tier it reaches, the Skills it trains, a deity with its domains and spell series, and the spells its Class picks or buys.
 
-**Archetype**: A Class that is taken in place of its Parent Class once the Creature has reached the eligibility level. When a Creature adopts an Archetype, all of their levels in the Parent Class convert to levels in the Archetype, and they cannot subsequently hold levels in the Parent Class. Archetypes inherit absent fields from their Parent Class and additively adjust proficiency categorizations.
+**Archetype**: A Class that is taken in place of its Parent Class, with a level, once the Creature's Class Entry has the Archetype Level. When a Creature adopts an Archetype, all of their levels in the Parent Class convert to levels in the Archetype, and they cannot subsequently hold levels in the Parent Class. Archetypes inherit absent fields from their Parent Class and additively adjust proficiency categorizations.
+
+**Archetype Level**: The Class Level at which a Class Entry may take one of its Class's Archetypes. *(configurable)*
+
+**Archetype Required Count**: The number of Archetypes a Class must offer before a Class Entry at the Archetype Level has to take one with its level. A Class that offers fewer leaves the choice open. *(configurable)*
 
 **Parent Class**: A Class that offers one or more Archetypes. The Archetype's `parent_class:` field names this Class.
 
@@ -60,7 +64,9 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Trained Skill**: A Skill the Creature has chosen to invest in under a given Class. Stored in that Class Entry's `skills:` list.
 
-**Skill Pick Budget**: The number of Skill choices a Creature is *expected* to have, computed from `Skill Pick Formula` (`floor(int/4) + bonus_skills`) against the Creature's Effective Intelligence and the chosen Class's `bonus_skills` field. The count is fixed for the Class — it does *not* scale with Class Level (a higher-level Creature advances the same Skills further rather than training more of them). Advisory — Creatures does not enforce the count.
+**Skill Pick Budget**: The number of Skill choices a Creature is *expected* to have in a Class, computed from `Skill Pick Formula` (`floor(int/4) + bonus_skills`) against the Creature's Intelligence and the chosen Class's `bonus_skills` field. The count is fixed for the Class — it does *not* scale with Class Level (a higher-level Creature advances the same Skills further rather than training more of them) — and rises only with Intelligence: *Level Up* then asks for one new Skill for each point it rose, counting Intelligence without items, Abilities or Conditions. Nothing else enforces the count. *(configurable)*
+
+**Multiclass Skill Pick Formula**: The count of Skills the first level in a further Class trains, read like the `Skill Pick Formula`. *(configurable)*
 
 **Prepared Caster**: A caster who memorizes spells from a fixed budget instead of choosing freely each cast. To learn a spell version, the caster must first know every lower version of that spell. Advanced spells cannot be learned unless the ability says so. One day of study (8 hours) lets the caster forget one spell and/or learn one new spell, provided the memorized spells stay within the budget and no remaining spell depends on the forgotten one.
 

@@ -72,6 +72,16 @@ The server computes every Roll's Dice Count, final TN and Starting Value (Profic
 
 Abilities are descriptive only (tap to expand) and are not rollable.
 
+### Level up
+
+While the DM has granted the Character a level it has not taken ([level_up.md](level_up.md)), a gold **Level up** button stands at the top of the sheet, naming the count when more than one waits. It opens the questions of the [Level Up Stub](../common/ui/creatures_level_up_stub.md), one at a time, with what the level is so far above each:
+
+- a question with one answer is a list — a tap answers it;
+- one with several is a list of checkboxes that takes exactly the count asked for (`2 of 3`), then **Next**;
+- a Set Skill's name is typed.
+
+**Back** drops the last answer, **Cancel** leaves the level untaken. With nothing left to ask, **Level up** takes it. The server asks every question and holds every rule (`POST /api/level_up`); an answer it refuses comes back with the reason above the question.
+
 ### The math
 
 The line with the race, class, Tier and Speed is pinned at the top of the sheet, with a **?** button at its right. While **?** is on (gold), a tap opens the math behind a number instead of rolling; tapping **?** again goes back to rolling.
@@ -228,7 +238,8 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 | Endpoint | Returns / does |
 |---|---|
 | `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`. |
-| `GET /api/sheet` | The character sheet with server-computed Rolls, and the math behind each number (`math`, `check_math`, `save_math`). |
+| `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the DM has granted that are not taken yet. |
+| `POST /api/level_up` | Body `{ "answers": [...] }`: where those answers lead — `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options }`, or `null` once the level can be taken) and `error`. With `"commit": true` it takes the level. `403` with no level to take ([level_up.md](level_up.md)). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
 | `GET /api/initiative` | Combat state, turn order (no vitals), the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
 | `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n>, "target_id": <Combatant id> }` (`dice` and `target_id` when the option asks for them). Records a request for the DM. An option's `not_targets` lists the Combatants its target picker leaves out. |

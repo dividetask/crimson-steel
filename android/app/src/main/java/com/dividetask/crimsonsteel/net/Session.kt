@@ -251,6 +251,17 @@ object Session {
         Pair(Sheet.from(j), j.toString())
     }, { r -> r.onSuccess { sheet = it.first }; done(r) })
 
+    /** Level up, one question at a time: where [answers] lead (docs/project/level_up.md). */
+    fun levelUpStep(answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) = withApi({
+        com.dividetask.crimsonsteel.data.LevelUpStep.from(
+            it.postJson("/api/level_up", JSONObject().put("answers", org.json.JSONArray(answers))))
+    }, done)
+
+    /** Take the level [answers] add up to. */
+    fun takeLevel(answers: List<String>, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/level_up", JSONObject().put("answers", org.json.JSONArray(answers)).put("commit", true)); Unit
+    }, done)
+
     fun initiative(done: (Result<Pair<Initiative, String>>) -> Unit) =
         withApi({ val j = it.get("/api/initiative"); Pair(Initiative.from(j), j.toString()) }, done)
 

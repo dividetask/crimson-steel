@@ -35,6 +35,19 @@ module Creatures
       data['Skill Pick Formula']
     end
 
+    # Skills the first level in a further Class trains (Level Up).
+    def multiclass_skill_pick_formula
+      data['Multiclass Skill Pick Formula'] || skill_pick_formula
+    end
+
+    def archetype_level
+      Integer(data['Archetype Level'] || 3)
+    end
+
+    def archetype_required_count
+      Integer(data['Archetype Required Count'] || 3)
+    end
+
     def tier_minimum_inherent_bonus
       data['Tier Minimum Inherent Bonus'] || [0, 1, 2, 3, 4, 5]
     end

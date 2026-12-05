@@ -208,32 +208,7 @@ module CharacterCreation
     end
   end
 
-  # Catalog spells matching `filter`, sorted by Tier then name.
-  def spell_pool(filter)
-    pool = []
-    Abilities.catalog.catalog.each do |name, entry|
-      next unless entry['type'] == 'spell'
-      skills = Array(entry['skills'])
-      skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
-      next unless spell_matches?(skills, filter)
-
-      pool << { key: name, label: name, tier: base_tier(entry['tier']) }
-    end
-    pool.sort_by { |s| [s[:tier], s[:label]] }
-  end
-
-  def spell_matches?(skills, filter)
-    filters = Array(filter).map(&:to_s)
-    return true if filters.empty? || filters.include?('any')
-    skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
-  end
-
-  # Lowest Tier a spell can be learned at (scalar tier, or the minimum of
-  # a Tier-axis array).
-  def base_tier(tier)
-    return 0 if tier.nil?
-    tier.is_a?(Array) ? tier.map(&:to_i).min : tier.to_i
-  end
+  def spell_pool(filter) = Creatures::Advancement.spell_pool(filter)
 
   def eval_budget(expr)
     Creatures::Formula.eval(expr, level: CREATION_LEVEL)

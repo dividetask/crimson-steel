@@ -14,6 +14,8 @@ The rework renamed and regrouped spells, changed how Clerics, Wizards, Arcane Tr
 - Eight campaign files differ, and every difference is listed below. `PRODUCTION`'s data has had other changes since 2026-11-18 only if someone made them after this comparison: compare again before applying.
 - **Not to migrate:** `data/devices.json` and `data/dice_colors.json` exist only on `claude/wizardly-allen-y2tj56`. They are that checkout's own device list and dice colours, not campaign data.
 
+- **New, nothing to migrate:** `data/level_grants.json` holds the levels the DM has granted and the players have not taken ([level_up.md](level_up.md)). The server writes it the first time a level is granted.
+
 ## Until this is done
 
 With the data as it is on `PRODUCTION`, the new catalog does not know these names, so the sheets list them as unknown and they cannot be cast:

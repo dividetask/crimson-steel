@@ -84,6 +84,28 @@ class NetTest {
         assertEquals("Arcana", s.skills[0].math!!.title)
     }
 
+    @Test fun parsesALevelUpStep() {
+        val j = JSONObject("""
+            {"ok":true,"answers":["bard"],"summary":["Bard 3 → 4","Tier 1 → 2"],
+             "question":{"title":"Bard: 1 new Skill","kind":"many","count":1,
+               "options":[{"value":"athletics","label":"Athletics","group":"Unaligned"},
+                          {"value":"perform_","label":"Perform","group":"Aligned","set":true}]},
+             "error":null}
+        """.trimIndent())
+        val s = com.dividetask.crimsonsteel.data.LevelUpStep.from(j)
+        assertEquals(listOf("bard"), s.answers)
+        assertEquals(listOf("Bard 3 → 4", "Tier 1 → 2"), s.summary)
+        assertEquals("many", s.question!!.kind)
+        assertEquals(1, s.question!!.count)
+        assertEquals("Aligned", s.question!!.options[1].group)
+        assertNull(s.error)
+        // Nothing left to ask: the level can be taken.
+        val ready = com.dividetask.crimsonsteel.data.LevelUpStep.from(
+            JSONObject("""{"ok":true,"answers":["bard","athletics"],"summary":[],"question":null}"""))
+        assertNull(ready.question)
+        assertEquals(1, Sheet.from(JSONObject("""{"ok":true,"id":1,"levels_to_take":1}""")).levelsToTake)
+    }
+
     @Test fun parsesInitiativeOptions() {
         val j = JSONObject("""
             {"ok":true,"combat_active":true,"round_label":"Round 2","my_turn":true,

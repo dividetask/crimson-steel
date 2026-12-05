@@ -30,8 +30,19 @@ Proficiency Advancement Rates:
 # Other tokens refer to the Creature's Effective Attribute values.
 # The system advertises this budget but does not enforce that a
 # Creature's actual `skills` choices match it — enforcement is the
-# concern of the future Creature-creation flow.
+# concern of the future Creature-creation flow. Level Up trains one
+# more Skill for each point the budget rises by.
 Skill Pick Formula: "floor(int / 4) + bonus_skills"
+
+# Skills trained by the first level a Creature takes in a further Class
+# (Level Up). Same tokens as the Skill Pick Formula.
+Multiclass Skill Pick Formula: "floor(int / 4) + bonus_skills"
+
+# Class Level at which a Class Entry may take one of its Class's
+# Archetypes, and how many Archetypes a Class must offer before one has to
+# be taken at that level.
+Archetype Level: 3
+Archetype Required Count: 3
 
 # Each creature gains an inherent bonus to all of their stats
 # equal to Tier Minimum Inherent Bonus based upon their tier

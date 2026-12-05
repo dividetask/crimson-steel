@@ -105,6 +105,8 @@ module Creatures
         when :num then tok[1]
         when :ident
           name = tok[1]
+          # Division already rounds down, so floor(…) is its argument.
+          return factor if name == 'floor' && peek_op?('(')
           raise ArgumentError, "unknown formula variable #{name.inspect}" unless @vars.key?(name)
           @vars[name]
         else
