@@ -26,7 +26,9 @@ module Encounter
   module_function
 
   def state
-    @state ||= State.load
+    # Conditions are saved apart from the Combat State: a loaded state lays
+    # `casting` on whoever it finds in the middle of a Long Cast.
+    @state ||= State.load.sync_casting_conditions
   end
 
   # Test seam — swap the live state. Pass nil to lazy-reload.

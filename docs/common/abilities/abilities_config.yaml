@@ -141,6 +141,12 @@ Catalog Ability Types:
   - spell
   - talent
 
+# Roll Table Draw Names. What one draw on a Spell's Roll Tables is called
+# when the players are told how many were made, keyed by the first table
+# the Spell names. A table not listed here is counted in "draws".
+Roll Table Draw Names:
+  Town Spirits: spirit
+
 # Accepted values for a Trigger's `on` field. Action-name events
 # (attack_check, attack_action, on_hit) fire during a Combatant's
 # own action of that name or class of action. Event-name triggers

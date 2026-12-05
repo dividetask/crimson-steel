@@ -237,6 +237,10 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 - Asked for the Save Rolls of the Goblin, the Orc, the Wolf and the caster, the cast returns the Orc's alone; aimed by hand, the Orc is the only creature offered.
 - Cast again with 2 Successes at the Goblin (9) and the Orc (1): it returns `channeled`, 0 Mana spent, one target — the Orc, `failed_save` — and `rolled_before` naming the Goblin (`failed_save`) and the Wolf (`saved_negated`). The caster's Mana spent is what it was after the first cast. The caster holds one Concentration Entry, `channeled_this_turn` true, whose `saves` are the Goblin (3), the Wolf (−2) and the Orc (1).
 
+- Aimed away from the Goblin instead — at the Orc (1) alone — and, a turn later, back onto it: asked for the Save Rolls of the Goblin and the Orc, the cast returns none. Cast with 1 Success at the Goblin (9), it returns no target, and the Goblin's kept Save is still `failed_save` with a margin of 3, in `rolled_before` as in `saves`.
+
+**A Save that is a Critical.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Cast with 3 Successes at the Goblin (7 Successes on its Save, 3 Aces), the Orc (7 Successes, 2 Aces) and the Wolf (6 Successes, 3 Aces): all three are `saved_negated`, and the Goblin alone comes back with `critical: true`. The entry's `saves` are the Goblin with margin −4 and `critical: true`, the Orc with margin −4 and the Wolf with margin −3. They read `Saved: Goblin (by 4, critical), Orc (by 4), Wolf (by 3)`. Aimed again with 9 Successes at the Goblin (0), `rolled_before` names the Goblin as `saved_negated` with `critical: true`.
+
 **Not aimed, it ends.** A turn that ends with the cone not aimed ends the Concentration; one in which it was aimed does not.
 
 **Its pane.** On the caster's turn the Spell's Active Spells pane shows the Saves, **Aim** and **End**, and no Retarget, Attack or Refill.
@@ -404,11 +408,25 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A preview rolls nothing.** Previewing *Faint Hearsay* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
 
+**An Item is a Main Action.** `Main Action Minimum = 4`. A *Scroll of Divine Favor* (a Bonus-action Spell) and a *Scroll of Glamour* (a Reaction Spell) each start at 4 dice and are not offered as Reactions; a Potion of a Bonus-action Spell starts at 4 as well. Using one spends one of its user's Main Actions.
+
+**A Scroll takes its Spell's casting time.** In Combat, with a clock, a Character carries a *Scroll of Hearsay* (Tier 0) and a *Scroll of Detect Magic* (Tier 0). Both are offered as casts to begin, reading `3d10 minutes` and `2 turns`.
+
+- A preview of the *Scroll of Hearsay* returns `begun`, leaves the Scroll carried and adds no Casting Entry.
+- Committed, it returns `begun` under the Spell `Faint Hearsay` with no `draws`; the Scroll is gone, the reader holds a Casting Entry `Faint Hearsay` and carries `casting`.
+- Once the time is up the reader's Cast list offers `Faint Hearsay` to finish for 0 Mana, though it does not know the Spell. Finished with 1 Success it returns `finished`, 0 Mana spent and one draw, and the Casting Entry is gone.
+- The *Scroll of Detect Magic*, committed, leaves a Casting Entry with `turns_remaining = 1`.
+- A *Scroll of Divine Favor*, committed, returns no `begun` and adds no Casting Entry.
+
 **The casting time is rolled as the cast is begun, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `begun`, `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds), not ready. It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
 
 **Beginning asks for the Spell alone and pays its Mana.** In the Cast builder *Faint Hearsay* rolls no check, its Dice step has one automatic option of 0 dice and its Target step one automatic option. Committing it with 4 dice and a target in the payload returns no targets and a Combat Pool spend of 0 for the caster; the caster's Mana spent is the Spell's Mana Cost.
 
 **While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Faint Hearsay` badge with a `×`.
+
+**The `casting` Condition follows the cast.** Before that commit the caster's Creature carries no `casting`; after it, it does, and another Combatant's does not; once the cast is finished it carries none. It is lifted as well by *Clear Counter* with `casting`, by damage whose Concentration Save fails, and by *Remove Combatant*. With *Faint Hearsay* and *Detect Overt Magic* both under way, cancelling the first leaves it and cancelling the second lifts it. *Remove Condition* with `casting` cancels the cast. The caster's Combat Tracker row shows `Casting Faint Hearsay` and no second `Casting` badge. A Combat State loaded with the cast in it, beside Conditions that hold no `casting`, lays it again on *Sync Casting Conditions*, and on nobody else.
+
+**`casting` laid by hand.** With no Long Cast under way, *Add Condition* `casting` with `turns = 2` on the Combatant whose turn it is: *Cast Only?* is true (false for another Combatant), *Creature Can React?* is false, and no Casting Entry exists. Its turn panel reads `Casting: 3 turns left` — the turn it is in is not one of the two — with Stop casting and End Turn, and no Attack, Move or Cast; Stop casting carries the Condition's name and no `kind`. Its Combat Tracker row carries `Casting (3 turns)` with a `×`. *Remove Condition* `casting` gives it its Reactions back. Left alone, *Cast Only?* is still true at the start of its next turn and of the one after, and false at the start of the third.
 
 **A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions, and *Begin Turn* and Per-Turn Cleanup leave the entry. It reads `Faint Hearsay: ready to finish`; the Combat Tracker badge reads `Faint Hearsay: ready`.
 
@@ -440,6 +458,8 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Nothing is rolled as a Long Cast is begun.** Committing *Faint Hearsay* returns `begun` and neither `roll_tables` nor `draws`; the caster has no draws kept.
 
+**The players are told the count alone.** *Town Spirits* is drawn in `spirit`s. A committed cast with 2 Successes is told as `2 spirits`, one with no Success as `no spirits`; neither the tables' names nor a drawn line reaches a player.
+
 **A preview names the tables.** With the cast ready, a preview with 2 Successes returns `roll_tables = { tables: [Town Spirits, Spirit Interests], times: 2 }` and no `draws`; the caster has no draws kept.
 
 **A committed cast draws once per Success.** With the dice coming up 5, 2, 3 and then 2, 9, 10, committing with 2 Successes returns two `draws`, and the caster's `drawn` is one entry for `Faint Hearsay` with the lines
@@ -447,6 +467,8 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 `Town Spirits: City Animal → Bird spirit · Spirit Interests: Something it could not understand (d10: 2, 9, 10)`. Another Combatant has none. A Combat State reloaded from its file has the same.
 
 **No Success draws nothing.** Committing with 0 Successes returns `roll_tables.times = 0` and `draws = []`; nothing is kept.
+
+**A Critical is kept with the draws.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Finished with 4 Successes and 3 Aces, the cast returns `critical: true` and the caster's `drawn` entry carries `critical: true`; the Game Master's card reads `Faint Hearsay · Critical`. With 4 Successes and 2 Aces neither does. Begun with 4 Successes and 3 Aces, the cast returns no `critical`.
 
 **The draws stay until cleared.** The Game Master's Encounter page lists both lines with a Clear button. *Clear Counter* with `kind = drawn`, `name = "Faint Hearsay"` empties them and the page no longer lists them.
 

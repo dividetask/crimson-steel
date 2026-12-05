@@ -74,11 +74,15 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Held Ready**: Ammunition, or a thrown weapon, drawn in advance and not yet used. It stays ready across turns; a Combatant holds only one piece ready.
 
-**Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not take a Move Action.
+**Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not Move.
 
 **Granted Action**: An Action made available to a Combatant by another domain (Spells, Abilities, Equipment), to be presented as part of that Combatant's action options.
 
 **Ended Concentration**: An maintained Ability that the Combatant stopped maintaining — either by a failed Concentration Save, by skipping the Channel Action on the Combatant's turn, or by direct end-of-ability.
+
+**Long Cast**: A Spell whose casting time is longer than the turn it is cast in. It is begun on one turn and finished once its time is up; its caster is casting in between.
+
+**Casting**: The Condition of a Combatant in the middle of a cast: it takes no action but to finish the cast or to stop it, and has no Reactions. A Long Cast lays it on its caster; the Game Master may lay it by hand.
 
 ## Attacker Bonuses
 

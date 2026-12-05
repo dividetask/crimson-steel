@@ -5287,7 +5287,7 @@ button.spell-school-badge { font-family: inherit; }
   background: #f1ecfa;
 }
 .ta-drawn { align-items: flex-start; }
-.ta-drawn-body { flex: 1; }
+.ta-drawn-body { flex: 1; min-width: 0; }
 .ta-drawn ol { margin: 4px 0 0; padding-left: 22px; }
 .ta-player-requests-title { font-weight: bold; margin-bottom: 4px; }
 .ta-player-requests ul { list-style: none; margin: 0; padding: 0; }

@@ -197,7 +197,19 @@ helpers do
     return "#{flow.actor_name} aims #{spell} again." if result[:channeled]
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
-    "#{flow.actor_name} #{verb} #{spell}#{target}."
+    count = draw_count_text(result)
+    "#{flow.actor_name} #{verb} #{spell}#{target}#{": #{count}" if count}."
+  end
+
+  # "3 spirits": how many draws a committed cast made on its Roll Tables.
+  # The players are told the count and never what was drawn
+  # (encounter_design.md → Roll Tables of a Spell).
+  def draw_count_text(result)
+    tables = Array(result.dig(:roll_tables, :tables))
+    return nil if tables.empty? || result[:draws].nil?
+    n = Array(result[:draws]).size
+    noun = Abilities.catalog.config.roll_table_draw_name(tables.first) || 'draw'
+    "#{n.zero? ? 'no' : n} #{noun}#{'s' unless n == 1}"
   end
 
   # Every action with Rolls on the table, for every phone in combat — the

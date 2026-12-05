@@ -94,8 +94,8 @@
     <% Array(@dm_casting).each do |cl| %>
       <form method="post" action="/encounter/conditions/remove" class="ta-casting">
         <input type="hidden" name="combatant_id" value="<%= cl[:combatant_id] %>">
-        <input type="hidden" name="kind" value="casting">
-        <input type="hidden" name="name" value="<%= h(cl[:spell]) %>">
+        <% unless cl[:condition] %><input type="hidden" name="kind" value="casting"><% end %>
+        <input type="hidden" name="name" value="<%= h(cl[:condition] || cl[:spell]) %>">
         <span><strong><%= h(cl[:name]) %></strong> <%= h(cl[:text]) %></span>
         <% if cl[:ready] %>
           <button type="button" class="ce-btn ce-btn-tight ce-btn-primary dm-actor-btn" data-actor-id="<%= cl[:combatant_id] %>" data-open-action="cast">Finish</button>

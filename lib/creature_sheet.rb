@@ -56,7 +56,9 @@ module CreatureSheet
   def active_effects(accessor)
     cond = conditions_for(accessor.id)
     return [] unless cond
-    cond.active_effect_names.map { |name| { name: titleize_ability(name) } }
+    scores = Creatures::Config.attribute_keys.to_h { |a| [a, accessor.attribute_value(a)] }
+    cond.active_effect_names.map { |name| { name: titleize_ability(name) } } +
+      cond.unconscious_at_zero(scores).map { |a| { name: "Unconscious: #{ClassList::ATTR_NAMES[a.to_s] || a} 0" } }
   rescue StandardError
     []
   end

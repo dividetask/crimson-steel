@@ -320,4 +320,118 @@ RSpec.describe 'A Long Cast', type: :request do
     expect(out['sustain']).to be_nil
     expect(es.casting?(@caster[:id])).to be false
   end
+
+  # encounter_design.md → While casting: the `casting` Condition.
+  describe 'the casting Condition' do
+    def conditions_of(combatant) = Conditions.store.instance_for(combatant[:creature_id]).active_effect_names
+
+    it 'is laid as the cast is begun and lifted as it is finished' do
+      expect(conditions_of(@caster)).not_to include('casting')
+      cast('Faint Hearsay')
+      expect(conditions_of(@caster)).to include('casting')
+      expect(conditions_of(@other)).not_to include('casting')
+      @round = 270
+      expect(cast('Faint Hearsay')).to include('finished' => true)
+      expect(conditions_of(@caster)).not_to include('casting')
+    end
+
+    it 'is lifted as the cast is stopped' do
+      cast('Faint Hearsay')
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      expect(conditions_of(@caster)).not_to include('casting')
+    end
+
+    it 'is lifted when damage breaks the cast' do
+      cast('Faint Hearsay')
+      es.apply_damage(@caster[:id], 6, 'slashing', save_resolver: ->(_) { false })
+      expect(es.casting?(@caster[:id])).to be false
+      expect(conditions_of(@caster)).not_to include('casting')
+    end
+
+    it 'stays until the last of two casts is over' do
+      in_combat
+      cast('Faint Hearsay')
+      cast('Detect Overt Magic')
+      es.cancel_long_cast(@caster[:id], 'Faint Hearsay', reason: 'caller')
+      expect(conditions_of(@caster)).to include('casting')
+      es.cancel_long_cast(@caster[:id], 'Detect Overt Magic', reason: 'caller')
+      expect(conditions_of(@caster)).not_to include('casting')
+    end
+
+    it 'stops the casts it stands for when the Game Master takes it off' do
+      cast('Faint Hearsay')
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], name: 'casting'
+      expect(es.casting?(@caster[:id])).to be false
+      expect(conditions_of(@caster)).not_to include('casting')
+    end
+
+    it 'goes with a Combatant taken out of the Encounter' do
+      cast('Faint Hearsay')
+      es.remove_combatant(@caster[:id])
+      expect(conditions_of(@caster)).not_to include('casting')
+    end
+
+    it 'shows on the tracker once: the cast\'s own badge stands for it' do
+      in_combat
+      cast('Faint Hearsay')
+      body = page
+      expect(body).to include('Casting Faint Hearsay<form')
+      expect(body).not_to include('Casting<form')
+    end
+
+    it 'is laid again on a state loaded with a cast in it' do
+      cast('Faint Hearsay')
+      Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c2.json'))
+      loaded = Encounter::State.load(data_path: File.join(tmp, 'e.json'), creature_lookup: ->(id) { creature(id) })
+      expect(conditions_of(@caster)).not_to include('casting')
+      loaded.sync_casting_conditions
+      expect(conditions_of(@caster)).to include('casting')
+      expect(conditions_of(@other)).not_to include('casting')
+    end
+
+    describe 'laid by hand, with no Long Cast behind it' do
+      # Laid on its own turn for two turns: the turn it is in is not one of them.
+      before do
+        in_combat
+        post '/encounter/conditions/add', combatant_id: @caster[:id], name: 'casting', turns: '2'
+      end
+
+      it 'holds the Combatant: no Reactions, and nothing on its turn but Stop casting and End Turn' do
+        expect(es.casting?(@caster[:id])).to be false
+        expect(es.cast_only?(@caster[:id])).to be true
+        expect(es.cast_only?(@other[:id])).to be false
+        expect(es.creature_can_react?(@caster[:id])).to be false
+        panel = page[%r{<section class="turn-action".*?</section>}m]
+        expect(panel).to include('Casting: 3 turns left', 'Stop casting', 'data-ta-action="end_turn"')
+        expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="cast"', 'data-ta-action="move"')
+      end
+
+      it 'shows on the tracker with its turns, and a × that takes it off' do
+        expect(page).to include('Casting (3 turns)<form method="post" action="/encounter/conditions/remove"')
+      end
+
+      it 'is taken off by Stop casting' do
+        panel = page[%r{<section class="turn-action".*?</section>}m]
+        form = panel[%r{<form method="post" action="/encounter/conditions/remove" class="ta-casting">.*?</form>}m]
+        expect(form).to include('name="name" value="casting"')
+        expect(form).not_to include('name="kind"')
+        post '/encounter/conditions/remove', combatant_id: @caster[:id], name: 'casting'
+        expect(es.cast_only?(@caster[:id])).to be false
+        expect(es.creature_can_react?(@caster[:id])).to be true
+      end
+
+      it 'runs out with its turns' do
+        next_turn = lambda do
+          es.advance_turn
+          es.advance_turn until es.acting_combatant_id == @caster[:id]
+        end
+        2.times do
+          next_turn.call
+          expect(es.cast_only?(@caster[:id])).to be true
+        end
+        next_turn.call
+        expect(es.cast_only?(@caster[:id])).to be false
+      end
+    end
+  end
 end

@@ -165,6 +165,30 @@ RSpec.describe 'Conditions on a turn' do
       expect(s.main_actions_remaining(b)).to eq(2)
     end
 
+    # conditions_design.md → Attributes at zero. The stub Creature's Charisma is 10.
+    it 'passes over a Combatant whose Charisma is at zero: unconscious, not dead' do
+      s, _a, b, c = three
+      conditions['2'].state.ability_damage = { major: { cha: 10 } }
+      expect(s.creature_unconscious_at_zero(b)).to eq([:cha])
+      expect(s.creature_can_act?(b)).to be(false)
+      expect(s.creature_can_react?(b)).to be(false)
+      expect(s.creature_dead?(b)).to be(false)
+      expect(s.advance_turn).to eq(c)
+
+      conditions['2'].state.ability_damage = { major: { cha: 9 } }
+      expect(s.creature_unconscious_at_zero(b)).to eq([])
+      expect(s.creature_can_act?(b)).to be(true)
+    end
+
+    it 'does not read a Creature with no toxicity as dead of it' do
+      weak = creature
+      weak.define_singleton_method(:attribute_value) { |_a| 1 } # Charisma 1 at Tier 0
+      creatures['2'] = weak
+      s, _a, b, = three
+      expect(s.creature_dead?(b)).to be(false)
+      expect(s.creature_can_act?(b)).to be(true)
+    end
+
     it 'gives the Dead no upkeep' do
       s, _a, b, c = three
       conditions['2'].state.hp_damage = { major: 40 }

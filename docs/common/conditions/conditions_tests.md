@@ -108,6 +108,8 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Tier 0 uses the 0.5 substitution.** Given `charisma = 8, tier = 0`, Tier Scaled true: threshold = `floor(8 × 0.5) = 4`.
 
+**The Threshold is never less than its Minimum.** Given `charisma = 1, tier = 0`: `floor(1 × 0.5) = 0`, so the threshold is the Minimum, 1. Config override `Toxicity Threshold.Minimum: 0`: the threshold is 0.
+
 **Magic Toxicity counter never goes negative.** Given `magic_toxicity = 2`, *Apply Magic Toxicity* with `amount = 0`: returns `{accepted: true, charisma_damage: 0}` and the counter stays at 2 (the call is structurally a no-op).
 
 ---
@@ -296,7 +298,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ## Has Flag? / Adjust Value / Burning Amount
 
-**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act`. A baseline Creature carries none.
+**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
 
 **The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
 
@@ -336,7 +338,20 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Toxicity track triggers death at the threshold.** Given a precomputed Toxicity Threshold of 4, Death Multiplier = 2.0, and `magic_toxicity = 8`. *Dead?*: returns `true`. At `magic_toxicity = 7`: returns `false`.
 
+**A cap of zero kills nobody.** Given a Toxicity Threshold of 0, an `attribute_score("str")` of 0 and no damage or toxicity at all. *Dead?*: returns `false`.
+
 **Death triggers on the first track to hit.** Given a Creature with HP track at 90% of its threshold and Toxicity at the threshold. *Dead?*: returns `true`. The check is a disjunction over the three tracks.
+
+
+---
+
+## Attributes at zero
+
+**Charisma at zero leaves a Creature unconscious.** Given `attribute_score("cha") = 3` and Ability Damage to `cha` of 2 Minor and 1 Major. *Attributes At Zero*: `[cha]`. *Unconscious At Zero*: `[cha]`. *Creature Can Act?*: `false`. *Dead?*: `false` (the cap is 6). With 2 Ability Damage in all: nothing is at zero and the Creature can act.
+
+**Another attribute at zero does not.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Unconscious At Zero*: `[]`. The Creature can act. Config override `Unconscious At Zero: [cha, str]`: it cannot.
+
+**Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 2` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
 
 ---
 

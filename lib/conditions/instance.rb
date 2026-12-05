@@ -175,12 +175,12 @@ module Conditions
     end
 
     def toxicity_threshold(charisma, tier)
-      if @catalog.toxicity_threshold_tier_scaled?
-        tier_value = [0.5, tier].max
-        (charisma * tier_value).floor
-      else
-        charisma.floor
-      end
+      threshold = if @catalog.toxicity_threshold_tier_scaled?
+                    (charisma * [0.5, tier].max).floor
+                  else
+                    charisma.floor
+                  end
+      [threshold, @catalog.toxicity_threshold_minimum].max
     end
 
     # ===== Inflict Affliction =====
@@ -757,12 +757,33 @@ module Conditions
       return true if hp_total >= (mult * max_hit_points).floor
 
       attribute_scores.each do |attr, score|
-        total = SEVERITIES.sum { |sev| @state.ability_damage[sev]&.[](attr.to_sym) || 0 }
-        return true if total >= (mult * score).floor
+        cap = (mult * score).floor
+        return true if cap.positive? && ability_damage_to(attr) >= cap
       end
 
-      return true if @state.magic_toxicity >= (mult * toxicity_threshold).floor
-      false
+      # No Threshold (zero) is no Toxicity track: nobody dies of no toxicity.
+      cap = (mult * toxicity_threshold).floor
+      cap.positive? && @state.magic_toxicity >= cap
+    end
+
+    # ===== Attributes at zero =====
+    #
+    # An attribute is at zero once the Ability Damage to it has reached its
+    # score. The attributes of `Unconscious At Zero` (Charisma) leave the
+    # Creature unconscious there: it cannot act (conditions_design.md →
+    # Attributes at zero).
+    def attributes_at_zero(attribute_scores)
+      attribute_scores.filter_map do |attr, score|
+        attr.to_sym if score.to_i.positive? && ability_damage_to(attr) >= score.to_i
+      end
+    end
+
+    def unconscious_at_zero(attribute_scores)
+      attributes_at_zero(attribute_scores) & @catalog.unconscious_at_zero
+    end
+
+    def ability_damage_to(attribute)
+      SEVERITIES.sum { |sev| @state.ability_damage[sev]&.[](attribute.to_sym) || 0 }
     end
 
     # ===== Dying? =====
@@ -891,16 +912,14 @@ module Conditions
     # ===== Creature Can Act? =====
     #
     # Delegated target for Encounter's *Creature Can Act?*. False when
-    # the Creature is Dead, Dying, or carries a "cannot act" effect.
+    # the Creature is Dead, Dying, unconscious with an attribute at zero, or
+    # carries a "cannot act" effect.
     def can_act?(max_hit_points:, attribute_scores: {}, toxicity_threshold: 0)
-      # dead?'s toxicity check is `toxicity >= mult * threshold`, which a
-      # zero threshold turns into `0 >= 0` (everyone "dead"). When the
-      # caller has no real threshold, neutralize that arm with a sentinel.
-      tox = toxicity_threshold.to_i > 0 ? toxicity_threshold : 10**9
       return false if dead?(max_hit_points: max_hit_points,
                             attribute_scores: attribute_scores,
-                            toxicity_threshold: tox)
+                            toxicity_threshold: toxicity_threshold)
       return false if dying?(max_hit_points: max_hit_points)
+      return false if unconscious_at_zero(attribute_scores).any?
       return false if cannot_act_effect?
       true
     end

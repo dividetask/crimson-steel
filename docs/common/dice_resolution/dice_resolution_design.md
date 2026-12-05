@@ -147,6 +147,11 @@ The DoIS becomes the Roll's verdict using two thresholds from config:
 
 Some Rolls explicitly *ignore* Failures. Those Rolls can't Fumble either; their 1s simply contribute nothing.
 
+### A Critical
+
+@player
+A Check is a **Critical** when its Roll shows at least {{Critical Ace Threshold}} Aces and its Degree of Success is at least {{Critical Success Threshold}}. With nothing rolled against it, a Roll's DoIS is its Degree of Success; rolled against, it is what is left of the DoIS once the Roll against it is taken away. A rule that gives a Critical something more says so.
+
 ## After-the-roll modifiers
 
 @player
@@ -268,6 +273,19 @@ Rules:
 - `failure` otherwise.
 
 Used internally by Scoring (with `can_fumble = (failure_modifier ≠ 0)`) and called by check resolution to derive a Check Outcome from a Degree of Success.
+
+### Tell a Critical
+
+@implementation
+Pure predicate over a Check's result.
+
+Inputs:
+- `ace_count` — the Ace Count of the Roll whose Check it is.
+- `degree_of_success` — the Check's Degree of Success: that Roll's DoIS, less the DoIS of a Roll made against it.
+
+Returns: true when `ace_count ≥ Critical Ace Threshold` and `degree_of_success ≥ Critical Success Threshold`.
+
+The caller says whose Check it is. A Save rolled against a casting check is the saver's: its Aces, and the DoIS it was made by.
 
 ## Operations
 

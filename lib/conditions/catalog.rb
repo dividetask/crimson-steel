@@ -43,8 +43,18 @@ module Conditions
       v.nil? ? true : v
     end
 
+    # The least a Toxicity Threshold can be, whatever its formula gives.
+    def toxicity_threshold_minimum
+      (@config.dig('Toxicity Threshold', 'Minimum') || 1).to_i
+    end
+
     def toxicity_damage_severity
       (@config.fetch('Toxicity Damage Severity', 'major')).to_sym
+    end
+
+    # The attributes a Creature cannot lose all of and stay conscious.
+    def unconscious_at_zero
+      Array(@config.fetch('Unconscious At Zero', ['cha'])).map(&:to_sym)
     end
 
     # ---- Death ----

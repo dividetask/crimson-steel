@@ -39,11 +39,11 @@ This all happens server-side as the turn passes; the DM does not press anything 
 
 ## Spell draws
 
-What Spells drew on their Roll Tables (`encounter_design.md` → *Roll Tables of a Spell*) is listed above the stub on the Game Master's Encounter page, and above the panel on the DM page: one card per Spell per caster — the caster, the Spell, and a numbered line per draw —
+What Spells drew on their Roll Tables (`encounter_design.md` → *Roll Tables of a Spell*) is listed above the stub on the Game Master's Encounter page, and above the panel on the DM page: one card per Spell per caster — the caster, the Spell (followed by `· Critical` when its casting check was one), and a numbered line per draw —
 
 `Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)`
 
-with a **Clear** button (Encounter's *Clear Counter* with `drawn`). The cards are every caster's, whoever's turn it is, and stay until cleared. Players are not shown them.
+with a **Clear** button (Encounter's *Clear Counter* with `drawn`). The cards are every caster's, whoever's turn it is, and stay until cleared. They are the Game Master's on any device; players are not shown them.
 
 ## While casting
 
@@ -52,6 +52,8 @@ While the Combatant is in the middle of a Long Cast (`encounter_design.md` → *
 - a cast on the clock: `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 10:17`;
 - a cast counted in turns: `Casting Detect Overt Magic: turn 1 of 2`;
 - a cast whose time is up: `Faint Hearsay: ready to finish`.
+
+A Combatant held by a `casting` Condition with no Long Cast behind it (*`casting` laid by hand*) has one line, `Casting`, or `Casting: 3 turns left` when the Condition is timed; its **Stop casting** takes the Condition off (Encounter's *Remove Condition*).
 
 The menu then offers End Turn alone: no Main Action, no Draw and no special action — but for a cast that is ready, whose **Finish `<Spell>`** is the one Main Action: it opens the Cast pane on that Spell (*Cast → Long Casts*). Out of Combat, where the stub has no End Turn, the line, its button and Finish are all there is.
 
@@ -112,7 +114,7 @@ A Main Action for a Combatant under a Condition it can break free of (Conditions
 4. **Roll & defend.** Client-side dice for the spell's casting skill (`skills`, default `arcana`). Spells with a `save:` block prompt the target's Saving Throw (named by the Save Attribute — e.g. a **Wisdom save**); attack-roll spells prompt a Defensive Action (Dodge / Block). A Save spell's Saving Throw always spends the full Dice Cap — the DM is not asked how many dice; the pool-costed Defensive Actions (Dodge / Block) pick their dice. An area, a multi-target selection and a burst are Spread Checks (`check_resolution_design.md` → *Spread Check*): each creature nets against the cast by itself, so the builder shows no Net Degree of Success for them.
 5. **Submit.** The Spells/Abilities domain resolves the spell's Effects and applies them to the target(s): Mana is debited via Conditions' *Apply Mana Cost*; **magic toxicity** rises via Conditions' *Apply Magic Toxicity* (a positive contribution is blocked when the Combatant's toxicity already exceeds the Toxicity Threshold — `floor(Charisma × Tier)`, with Tier 0 treated as 0.5); cure / heal / Temporary HP / mana / Active-Effect (ward, enhancement) outcomes route to Conditions. Channeled or multi-turn spells register a Concentration or Casting Entry via Encounter (`encounter_design.md` → *Begin Concentration* / *Begin Long Cast*). A Long Cast is begun here and finished here (*Long Casts*, below).
 
-**An aimed cone.** A Spell whose cone its caster aims (`encounter_design.md` → *An aimed cone* — Surface Thoughts) asks for it at the Target step. With the caster's Token on the Map the step is **Aim the cone on the map**: a click on the Map points the cone from the caster's Token, the creatures it catches each get a Saving Throw row, and the cone can be dragged to aim it again until the cast is committed. With no Token for the caster, the step lists the other living Combatants as toggles, closed with *Done*. While the caster holds the Spell, the Cast list names it `<Spell> (aim again)`: cast again it costs no Mana, the creatures that rolled their Save before are not asked again, and the Action Result names them — `Rolled before: Goblin failed, Wolf saved`.
+**An aimed cone.** A Spell whose cone its caster aims (`encounter_design.md` → *An aimed cone* — Surface Thoughts) asks for it at the Target step. With the caster's Token on the Map the step is **Aim the cone on the map**: a click on the Map points the cone from the caster's Token, the creatures it catches each get a Saving Throw row, and the cone can be dragged to aim it again until the cast is committed. With no Token for the caster, the step lists the other living Combatants as toggles, closed with *Done*. While the caster holds the Spell, the Cast list names it `<Spell> (aim again)`: cast again it costs no Mana, the creatures that rolled their Save before are not asked again, and the Action Result names them — `Rolled before: Goblin failed, Wolf saved`, a Save that was a Critical as `saved (critical)`.
 
 **A Reaction Spell.** A Spell cast as a Reaction (`encounter_design.md` → *A Reaction Spell*) is named `<Spell> (reaction)` in its caster's own list. Its dice start at the Reaction Action Minimum, and committing it spends no Main Action; nor does a Bonus or a Free Spell (`encounter_design.md` → *A Spell's action*).
 
@@ -120,11 +122,15 @@ A Main Action for a Combatant under a Condition it can break free of (Conditions
 
 **Roll Tables.** For a Spell whose caster rolls Roll Tables (`encounter_design.md` → *Roll Tables of a Spell*) the Action Result names them and how many times they will be rolled — `Roll tables: 2 × Town Spirits, Spirit Interests, rolled on commit`, or `no Success: nothing is rolled`. What they drew is shown once the cast is committed (*Spell draws*, below).
 
+**A Critical.** The Action Result marks a Save that was a Critical (`encounter_design.md` → *A Critical*) on its target's line — `saved_negated, critical` — and a casting check that was one with the line `Casting check: Critical`.
+
 **Long Casts.** A Spell whose casting time holds its caster (`encounter_design.md` → *Long Cast → Beginning*) is only **begun** by this pane: picking it asks for no dice, no target and no defense. The Action Result shows its Mana and names its casting time (`Casting time: 3d10 minutes, rolled on commit`), and Confirm begins the cast; what is said of it afterwards is how the time came out (`… begins casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7).`). Once its time is up the pane — opened by **Finish `<Spell>`** — is titled `<name> finishes casting` and lists that Spell alone, without its time: steps 2–5 then run as for any Spell, with no Mana to pay.
 
 ### Item
 
 The Item pane **reuses the Cast flow**: a carried consumable casts its Item's spell through the same Action Builder as Cast, so a **Scroll behaves exactly like casting the spell** (same targeting, saves, attack rolls, area placement, and effects) and a **Potion** like casting it on yourself. It reads identically (Spell → Dice → Target → Defense, then a preview → Commit); only the list source and a few resolution inputs differ. The button appears only when the Combatant carries a usable Potion or Scroll.
+
+An Item is a Main Action whatever its Spell's own (`encounter_design.md` → *An Item's action*): its dice start at the Main Action Minimum. A Scroll of a Spell with a longer casting time reads it on its button — `Scroll of Faint Hearsay (3d10 minutes)` — and only begins the cast (*While casting*, above); the Scroll is used up then, and the cast is finished from **Finish**, as any Long Cast.
 
 1. **Pick item.** The Combatant's carried **Potions** and **Scrolls** (Consumable spell-form Items), grouped by Tier like the Cast list — **one button per Item** (you are choosing an *item*, not a skill). The button shows the Item's spell **resolved to the Stack's Tier**, so a multi-Tier spell is never ambiguous: a Tier-1 Potion of Heal reads *Potion of Heal Lesser Wounds*, a Tier-2 one *Potion of Heal Simple Wounds* (a single-Tier spell keeps its plain name, e.g. *Scroll of Fireball*), and the carried quantity shows as *×N* when more than one is held. Each option carries its underlying spell; two Items of the same spell never collide (the option is keyed by the Stack).
 2. **Pick dice (and skill).** A consumable offers a choice of casting skill — the spell's own primary skill **and Evocation** (the item-form default), deduped — but rather than ask separately, the skill is **folded into the Dice step**: one Dice row per available skill, each labelled by that skill (*Healing* / *Evocation*), with its own count buttons up to that skill's Dice Cap. Picking a die sets both the dice count and that skill's Competency + the Spell Tier's Inherent Bonus, so it determines how much bleeding a Heal clears (below). Only the **highest-prowess skill's max** is a top-bar quick-pick; the rest live in the rows. A consumable with one usable skill shows a single row (and a no-roll buff auto-applies its known count).
@@ -141,7 +147,7 @@ Clicking a Spell's button opens its pane on an **options step** — the choices 
 
 **Retarget** redirects the Spell to a new Combatant (`POST /encounter/retarget_active_spell`, confirm-guarded). It is a **Main Action** costing a flat **Combat Pool** amount (`Retarget Cost`, default **4** dice); any Combatant is an eligible target, and a Spell that is no longer active is left alone, at no cost. A strike Spell (Spiritual Weapon) stores the new target on its concentration entry so the strike aims there without re-asking; a protective Spell (Shield of Faith) rebuilds the caster's granted defend-action so the block now guards the new ally (and moves the `shielded` marker to them). As a Reaction, a protective Spell can still only be spent against **its** target — so re-pointing Shield of Faith at Olga is what makes it offered when Olga is attacked.
 
-**Aim** casts the cone again (`encounter_design.md` → *An aimed cone*): it opens the Cast pane on that Spell, where it is aimed as at the cast. Above the options the pane lists the Saves rolled against this cast so far, and by how much — `Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 2)`; a Save failed by the Default Fumble Threshold or more reads as fumbled.
+**Aim** casts the cone again (`encounter_design.md` → *An aimed cone*): it opens the Cast pane on that Spell, where it is aimed as at the cast. Above the options the pane lists the Saves rolled against this cast so far, and by how much — `Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 2)`; a Save failed by the Default Fumble Threshold or more reads as fumbled, and a Save that was a Critical as `Wolf (by 5, critical)`.
 
 **Refill** channels Combat Pool dice into a Reservoir Spell (`POST /encounter/refill_active_spell`, confirm-guarded): a **Main Action** that adds the entered number of dice to the Spell's Reservoir at **1:1**, topping up its block dice (bounded by the pool it can afford). Only a **reservoir**-mode channel refills — an auto strike (Spiritual Weapon) never changes its Reservoir, so it offers no Refill.
 

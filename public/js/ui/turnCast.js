@@ -98,7 +98,7 @@ export class TurnCast {
   static targetsFor(container, choices, rolls) {
     const saves = rolls
       .filter((r) => String(r.id).indexOf('save-') === 0)
-      .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes } }));
+      .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes, aces: r.crits || 0 } }));
     const picked = choices.target == null ? '' : String(choices.target);
     if (container._placement || picked === 'multi' || picked === 'place') return saves;
     // No target picked, or a Spell that has none (Hearsay).
@@ -109,7 +109,7 @@ export class TurnCast {
     const target = { id: choices.target };
     if (defType.indexOf('save') === 0) {
       // Save Spell: the target's Saving Throw nets against the casting check.
-      target.save = { successes: tgtRoll ? tgtRoll.successes : 0 };
+      target.save = { successes: tgtRoll ? tgtRoll.successes : 0, aces: tgtRoll ? (tgtRoll.crits || 0) : 0 };
     } else if (defType === 'dodge' || defType === 'block') {
       // Attack-roll Spell with a declared Defensive Action.
       target.defense = { choice: defType, successes: tgtRoll ? tgtRoll.successes : 0,
@@ -152,7 +152,7 @@ export class TurnCast {
       spell: { name: spellName },
       // Luck spent on this cast (one entry per source; source_id null = DM).
       luck: ActionBuilder.luckSpends(choices),
-      caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes },
+      caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes, aces: caster.crits || 0 },
       targets: TurnCast.targetsFor(container, choices, rolls)
     };
     // An area Spell's placement point (where its Zone goes).
@@ -270,8 +270,10 @@ export class TurnCast {
       // drop them from the read-only outcome note here.
       const fx = (t.applied || []).filter((a) => a.kind !== 'heal' && a.kind !== 'damage')
         .map((a) => TurnCast._fxText(a)).filter(Boolean).join(', ');
-      notes.push({ label: `#${t.id}`, value: `${t.outcome || ''}${fx ? ' — ' + fx : ''}` });
+      notes.push({ label: `#${t.id}`, value: `${t.outcome || ''}${t.critical ? ', critical' : ''}${fx ? ' — ' + fx : ''}` });
     });
+    // The casting check, nothing rolled against it, is a Critical.
+    if (res.critical) notes.push({ label: 'Casting check', value: 'Critical' });
     // A Long Cast: its casting time is rolled as the cast is committed.
     const time = res.sustain && res.sustain.time;
     if (time) notes.push({ label: 'Casting time', value: `${time.dice || num(time.amount)} ${esc(time.unit)}${time.dice ? ', rolled on commit' : ''}` });
@@ -279,7 +281,7 @@ export class TurnCast {
     // An aimed Spell cast again: who rolled their one Save for this cast already.
     if (res.rolled_before) {
       notes.push({ label: 'Rolled before', value: res.rolled_before
-        .map((s) => `${s.name || nameOf(s.id)} ${String(s.outcome).indexOf('saved') === 0 ? 'saved' : 'failed'}`).join(', ') });
+        .map((s) => `${s.name || nameOf(s.id)} ${String(s.outcome).indexOf('saved') === 0 ? 'saved' : 'failed'}${s.critical ? ' (critical)' : ''}`).join(', ') });
     }
     // Roll Tables the caster rolls, once per Success (Hearsay's spirits).
     const rt = res.roll_tables;

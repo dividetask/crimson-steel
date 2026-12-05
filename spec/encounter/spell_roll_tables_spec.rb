@@ -85,10 +85,10 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
       header 'Host', 'localhost'
     end
 
-    def cast(successes: 2, commit: true)
+    def cast(successes: 2, commit: true, aces: 0)
       post '/encounter/resolve_cast', JSON.generate(
         commit: commit, spell_name: 'Faint Hearsay', spell: { name: 'Faint Hearsay' },
-        caster: { id: @caster[:id], dice: 4, speed: 0, successes: successes }, targets: []
+        caster: { id: @caster[:id], dice: 4, speed: 0, successes: successes, aces: aces }, targets: []
       ), 'CONTENT_TYPE' => 'application/json'
       expect(last_response.status).to eq(200), last_response.body
       JSON.parse(last_response.body)
@@ -169,6 +169,38 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
       expect(es.spell_draws(@caster[:id])).to eq([])
       get '/encounter'
       expect(last_response.body).not_to include('name="kind" value="drawn"')
+    end
+
+    # encounter_design.md → A Critical.
+    context 'cast with a Critical' do
+      let(:aces) { DiceResolution.config.critical_ace_threshold }
+      let(:need) { DiceResolution.config.critical_success_threshold }
+      # The casting time, then three dice a draw.
+      let(:dice) { [4, 6, 7] + [5, 2, 3] * need }
+
+      def draw_cards
+        get '/dm'
+        expect(last_response.status).to eq(200)
+        last_response.body.force_encoding('UTF-8')
+      end
+
+      it 'says so to the Game Master, on the cast and on its draws' do
+        out = finish(successes: need, aces: aces)
+        expect(out['critical']).to be true
+        expect(es.spell_draws(@caster[:id]).first).to include(critical: true)
+        expect(draw_cards).to include('Faint Hearsay · Critical')
+      end
+
+      it 'is none short of the Aces' do
+        out = finish(successes: need, aces: aces - 1)
+        expect(out).not_to include('critical')
+        expect(es.spell_draws(@caster[:id]).first).not_to include(:critical)
+        expect(draw_cards).to include('— Faint Hearsay').and(satisfy { |b| !b.include?('· Critical') })
+      end
+
+      it 'is none as the cast is only begun' do
+        expect(cast(successes: need, aces: aces)).not_to include('critical')
+      end
     end
 
     context 'cast again' do

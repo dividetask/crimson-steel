@@ -2,6 +2,7 @@ require 'spec_helper'
 require 'rack/test'
 require 'tmpdir'
 require 'json'
+require 'cgi'
 require_relative '../app'
 
 # A Long Cast from the phone (docs/project/android_app.md → Actions;
@@ -58,10 +59,10 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
   end
 
   # The Game Master commits the cast a flow asked for.
-  def dm_commits(flow, spell, dice:)
+  def dm_commits(flow, spell, dice:, successes: 0)
     post '/encounter/resolve_cast', JSON.generate(
       commit: true, flow_id: flow.id, spell_name: spell, spell: { name: spell },
-      caster: { id: @mine[:id], dice: dice, speed: 0, successes: 0 }, targets: []
+      caster: { id: @mine[:id], dice: dice, speed: 0, successes: successes }, targets: []
     ), { 'REMOTE_ADDR' => '127.0.0.1', 'CONTENT_TYPE' => 'application/json' }
     JSON.parse(last_response.body)
   end
@@ -90,6 +91,35 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     keys = options.reject { |o| o['disabled'] }.map { |o| o['key'] }
     expect(keys).to include(a_string_starting_with('attack:'))
     expect(keys).not_to include('stop_cast:Faint Hearsay')
+  end
+
+  it 'lifts the casting Condition as it stops the cast' do
+    mine = Conditions.store.instance_for(@mine[:creature_id])
+    expect(mine.active_effect_names).to include('casting')
+    ask('stop_cast:Faint Hearsay')
+    expect(mine.active_effect_names).not_to include('casting')
+  end
+
+  describe 'a casting Condition laid by hand' do
+    # Laid on its own turn for three turns: the turn it is in is not one of them.
+    before do
+      es.cancel_long_cast(@mine[:id], 'Faint Hearsay', reason: 'caller')
+      es.add_condition(@mine[:id], 'casting', turns: 3)
+    end
+
+    it 'leaves nothing to do but stop casting or end the turn' do
+      opts = options
+      expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] }).to contain_exactly('stop_cast:casting', 'end_turn')
+      expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting')
+      expect(opts.find { |o| o['key'] == 'stop_cast:casting' })
+        .to include('label' => 'Stop casting', 'category' => 'free', 'detail' => 'Casting: 4 turns left')
+    end
+
+    it 'is taken off by Stop casting' do
+      expect(ask('stop_cast:casting')['ok']).to be true
+      expect(es.cast_only?(@mine[:id])).to be false
+      expect(options.reject { |o| o['disabled'] }.map { |o| o['key'] }).to include(a_string_starting_with('attack:'))
+    end
   end
 
   it 'is stopped on the caster\'s own turn only' do
@@ -123,8 +153,41 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
       expect(flow.target_id).to be_nil
       expect(dm_commits(flow, 'Faint Hearsay', dice: 4)).to include('finished' => true, 'mana_spent' => 0)
       expect(es.casting?(@mine[:id])).to be false
-      # What the spirit tables drew is the Game Master's to tell.
-      expect(flow.outcome).to end_with(' cast Faint Hearsay.')
+      expect(flow.outcome).to end_with(' cast Faint Hearsay: no spirits.')
+    end
+
+    it 'tells the phones how many spirits came, and nothing of what they are' do
+      flow = ActionFlows.instance.find(ask('cast:Faint Hearsay', dice: 4)['flow']['flow_id'])
+      dm_commits(flow, 'Faint Hearsay', dice: 4, successes: 2)
+      expect(flow.outcome).to end_with(' cast Faint Hearsay: 2 spirits.')
+      drawn = es.spell_draws(@mine[:id]).first[:lines]
+      expect(drawn.size).to eq(2)
+      %w[/api/prompts /api/history /api/initiative].each do |path|
+        get path, {}, player_env
+        body = last_response.body.force_encoding('UTF-8')
+        expect(body).not_to include('Town Spirits', 'Spirit Interests', *drawn), path
+      end
+      get '/api/prompts', {}, player_env
+      expect(JSON.parse(last_response.body)['news'].map { |n| n['text'] }).to eq([flow.outcome])
+    end
+
+    it 'shows what they are to the DM alone, on a DM device as on the server' do
+      flow = ActionFlows.instance.find(ask('cast:Faint Hearsay', dice: 4)['flow']['flow_id'])
+      dm_commits(flow, 'Faint Hearsay', dice: 4, successes: 2)
+      drawn = es.spell_draws(@mine[:id]).first[:lines].map { |line| CGI.escapeHTML(line) }
+      tablet = '41d5075b-aaaa-bbbb-cccc-000000000001'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_device = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}" }
+      page = lambda do |path, env|
+        get path, {}, env
+        last_response.body.force_encoding('UTF-8')
+      end
+      expect(page.call('/encounter', player_env)).not_to include('Town Spirits')
+      ['/encounter', '/dm'].each do |path|
+        expect(page.call(path, dm_device)).to include(*drawn), path
+        expect(page.call(path, { 'REMOTE_ADDR' => '127.0.0.1' })).to include(*drawn), path
+      end
     end
   end
 

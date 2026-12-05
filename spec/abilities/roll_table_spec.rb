@@ -1,4 +1,5 @@
 require_relative 'support'
+require 'encounter'
 
 # Roll Tables (roll_tables.yaml): a named die-table an Ability fires on
 # via its `roll_table:` field. Exercised against the shipped catalog plus

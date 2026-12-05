@@ -6,7 +6,7 @@
     <input type="hidden" name="kind" value="drawn">
     <input type="hidden" name="name" value="<%= h(d[:spell]) %>">
     <div class="ta-drawn-body">
-      <strong><%= h(d[:name]) %></strong> — <%= h(d[:spell]) %>
+      <strong><%= h(d[:name]) %></strong> — <%= h(d[:spell]) %><%= ' · Critical' if d[:critical] %>
       <ol>
         <% d[:lines].each do |line| %><li><%= h(line) %></li><% end %>
       </ol>

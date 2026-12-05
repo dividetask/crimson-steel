@@ -95,7 +95,7 @@ export class TurnItem {
       spell: { name: spellName, tier: item ? item.tier : null, cast_skill: skill },
       item: TurnItem._itemRef(item),
       luck: ActionBuilder.luckSpends(choices),
-      caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes },
+      caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes, aces: caster.crits || 0 },
       // An area Item's caught creatures, a single target, or a burst's target
       // and the creatures around it — as for a cast.
       targets: TurnCast.targetsFor(container, choices, rolls)

@@ -43,11 +43,12 @@
 #       no_main_actions and single_main_action (the Main Actions a turn
 #       grants), cannot_react (no Reaction, so no Parry, Block or
 #       Dodge), break_free_only (the only action left is Break Free),
+#       cast_only (no action but to finish or stop a cast),
 #       no_aggressive_actions (no attack and no hostile Spell) and
 #       ends_when_attacked (the Effect ends when a hostile action is
 #       aimed at its Creature or at one of its allies).
-#       See encounter_design.md, "Conditions on a turn" and "No
-#       aggressive actions".
+#       See encounter_design.md, "Conditions on a turn", "Long Cast"
+#       and "No aggressive actions".
 #   { kind: "display", text: "<rule for the DM>" }
 #
 # An Effect whose rule needs a number carries it in the applied Effect's
@@ -178,6 +179,14 @@ Effect Names:
     mechanics:
       - kind: flag
         flag: single_main_action
+      - kind: flag
+        flag: cannot_react
+
+  casting:
+    description: "In the middle of a casting time longer than one turn. The caster takes no action but to finish the cast, once its time is up, or to stop it, and has no reactions. Damage forces a Concentration save, and a failed one loses the cast."
+    mechanics:
+      - kind: flag
+        flag: cast_only
       - kind: flag
         flag: cannot_react
 

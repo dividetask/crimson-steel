@@ -149,6 +149,7 @@ RSpec.describe 'Encounter combat-mode operations' do
       s.start_combat
       s.set_initiative(a[:id], '9'); s.set_initiative(b[:id], '7')
       s.set_acting_combatant(a[:id])
+      s.advance_turn # on to b, still Round 1
       s.advance_turn # tpr 1 → wraps the tick and bumps the Round
       expect(s.round_number).to be >= 2
       expect(s.unaware?(a[:id])).to be false

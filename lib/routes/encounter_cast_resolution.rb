@@ -221,19 +221,27 @@ helpers do
     spell['roll_tables'] = tables unless tables.empty?
     # A casting time longer than the turn (encounter_design.md → Long Cast):
     # the cast is begun, and finished — its check, its targets, its Effects —
-    # once the time is up. A Potion or a Scroll is used in the time its Item takes.
-    if variant && !payload['item'] &&
+    # once the time is up. A Scroll takes its Spell's time; a Potion is drunk
+    # in its Main Action whatever the Spell's.
+    item = payload['item']
+    if variant && (item.nil? || item['form'].to_s == 'scroll') &&
        (time = Encounter::Cast.long_cast_time((Abilities.resolve_activation(variant) rescue nil)))
       caster_id = payload.dig('caster', 'id').to_i
-      if encounter_state.long_cast_ready?(caster_id, spell['name'])
+      entry = item ? nil : encounter_state.casting(caster_id).find { |e| e[:ready] && e[:spell_name].to_s == spell['name'].to_s }
+      if entry
         payload['finishing'] = true
         spell['mana_cost'] = 0 # paid as the cast began
+        # Finished with the Skill it was begun with (a Scroll's is its reader's pick).
+        spell['cast_skill'] = entry[:cast_skill].to_s unless entry[:cast_skill].to_s.empty?
       elsif encounter_state.long_cast_held?(time)
         payload['begin']   = true
         payload['targets'] = []
         payload['caster']  = (payload['caster'] || {}).merge('dice' => 0, 'speed' => 0, 'successes' => 0)
         payload['sustain'] = { 'kind' => 'long_cast', 'time' => time }
         payload.delete('placement')
+        # A Scroll's cast is held under its Tier's own name: the Scroll is
+        # gone as the cast begins, and its reader finishes it by that name.
+        spell['name'] = spell_variant_name(spell['name'], spell['tier']).to_s if item
       end
     end
   end

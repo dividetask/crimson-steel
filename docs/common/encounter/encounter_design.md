@@ -28,7 +28,7 @@ Sibling domains:
 | `luck_points` | integer | Per-Combatant Luck Points. Cleared at the start of this Combatant's turn. |
 | `concentration` | list of Concentration Entry | Channeled spells the Combatant is currently holding. |
 | `casting` | list of Casting Entry | Long Casts the Combatant is currently performing. |
-| `drawn` | list of `{ spell_name, lines }` | What the Combatant's Spells drew on their Roll Tables, one entry per Spell, each line one draw as it reads (*Roll Tables of a Spell*). Kept until the Game Master clears it. |
+| `drawn` | list of `{ spell_name, lines, critical }` | What the Combatant's Spells drew on their Roll Tables, one entry per Spell, each line one draw as it reads (*Roll Tables of a Spell*); `critical` is true when the casting check was a Critical (*A Critical*), and absent otherwise. Kept until the Game Master clears it. |
 
 ### Concentration Entry
 
@@ -44,7 +44,7 @@ One entry per Channeled spell (or long-cast in-progress spell) a Combatant curre
 | `reservoir` | integer | Current Reservoir amount. Always 0 for `fire` and `maintain` modes. For `reservoir` mode, reset to 0 at the start of the holder's turn (Reservoir Reset = per_turn). For `auto` mode, set at cast and never reset (Reservoir Reset = persistent). |
 | `reservoir_reset` | enum | `per_turn` or `persistent`. Mirrors the Reservoir Block's `reset` field. |
 | `channeled_this_turn` | boolean | True once the Combatant has spent a Main Action channeling this entry on their current turn. Reset to false at the start of each of the Combatant's turns. End-of-turn check ends any entry where this is still false (auto-mode is exempt). |
-| `saves` | list of `{ id, outcome, margin }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, and the margin, the casting check's Successes less the Save's (above zero: failed by that much). Absent on any other Spell. |
+| `saves` | list of `{ id, outcome, margin, critical }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, the margin, the casting check's Successes less the Save's (above zero: failed by that much), and `critical`, true on a Save that was a Critical (*A Critical*) and absent otherwise. Absent on any other Spell. |
 
 ### Casting Entry
 
@@ -372,6 +372,12 @@ Inputs: Combat ID, spell name, reason (`damage` / `incomplete_commit` / `caller`
 
 Behavior: Remove the Casting Entry. Notify the source domain that the cast was cancelled (no mana refund, no spell effect). Persist.
 
+### Sync Casting Conditions
+
+Inputs: none.
+
+Behavior: For each Creature in the roster, lay the `casting` Condition (Source ID `long_cast`) if one of its Combatants holds a Casting Entry, and lift what was laid under that Source ID otherwise. A `casting` laid by hand is left alone. Called when the Combat State is loaded; *Begin Long Cast*, *Finish Long Cast*, *Cancel Long Cast*, the end-of-turn cast check and *Remove Combatant* do the same for the one Creature they touch (*Long Cast → While casting*).
+
 ### Handle Movement Notification
 
 Inputs: an Atlas Movement Notification — `{creature_id, map_id, entered, exited}`.
@@ -388,13 +394,19 @@ Called as part of *Apply Per-Turn Cleanup* on the outgoing Combatant. For each Z
 
 Input: Combat ID.
 
-Returns: boolean. Delegates to Conditions: false if the Combatant is Dying or Dead, or carries a "cannot act" Active Effect (Paralyzed, Unconscious, etc.). Combat does not enumerate the list — it asks Conditions. Stunned is not one of them: its turn comes up with nothing to spend (*Conditions on a turn*).
+Returns: boolean. Delegates to Conditions: false if the Combatant is Dying or Dead, is unconscious with an attribute at zero (`../conditions/conditions_design.md` → *Attributes at zero*), or carries a "cannot act" Active Effect (Paralyzed, Unconscious, etc.). Combat does not enumerate the list — it asks Conditions. Stunned is not one of them: its turn comes up with nothing to spend (*Conditions on a turn*).
 
 ### Creature Can React?
 
 Input: Combat ID.
 
-Returns: boolean. False when *Creature Can Act?* is false, when one of the Creature's Conditions carries the `cannot_react` flag (distracted), and while the Combatant is in the middle of a Long Cast (*Long Cast → While casting*). See *Defensive Actions → No reactions*.
+Returns: boolean. False when *Creature Can Act?* is false, when one of the Creature's Conditions carries the `cannot_react` flag (distracted, casting), and while the Combatant is in the middle of a Long Cast (*Long Cast → While casting*). See *Defensive Actions → No reactions*.
+
+### Cast Only?
+
+Input: Combat ID.
+
+Returns: boolean. True while the Combatant holds a Casting Entry, or one of its Creature's Conditions carries the `cast_only` flag (casting): its turn offers nothing but what belongs to the cast (*Long Cast → While casting*).
 
 ### Add Condition
 
@@ -408,7 +420,7 @@ Returns: boolean — false for an unknown Combatant or an Effect Name the catalo
 
 Inputs: Combat ID, Effect Name.
 
-Behavior: Remove every Mechanic of the named Condition from the Combatant's Creature (Conditions' *Remove Effects Named*), whatever laid it.
+Behavior: Remove every Mechanic of the named Condition from the Combatant's Creature (Conditions' *Remove Effects Named*), whatever laid it. Removing `casting` first cancels every Long Cast of the Combatant (*Cancel Long Cast*, `reason: caller`): the Condition stands for them.
 
 ### Clear Counter
 
@@ -489,14 +501,23 @@ In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a 
 **An aimed cone.** A Variant with a Save and a cone anchored on its caster (Surface Thoughts) is aimed by its caster: at the cast, and again on each of its turns after.
 
 - **Who it catches.** The cone opens from the caster's Token toward the point it is aimed at (`../atlas/atlas_design.md` → *An aimed cone*). Every creature whose Token it catches rolls the Variant's Save against the casting check; the caster never does. The Save costs no Combat Pool. When the caster has no Token on the active Map there is nothing to read them from: the Game Master names the creatures the cone catches, any of the other living Combatants.
-- **One Save per cast.** What each creature rolled is kept on the Spell's Concentration Entry (`saves`). A creature that has rolled its Save against this cast rolls no other, however often the cone passes over it: it is left out of the Saves a later aim asks for, and a Save sent for it is dropped.
+- **One Save per cast.** What each creature rolled is kept on the Spell's Concentration Entry (`saves`). A creature that has rolled its Save against this cast rolls no other, however often the cone passes over it: it is left out of the Saves a later aim asks for, and a Save sent for it is dropped. One that leaves the cone and comes back into it is no exception: its first Save stands, with its outcome, its margin and whether it was a Critical, whatever the later casting checks come to.
 - **Aiming again.** While its caster holds the Spell, casting it again aims it, and that is the Spell's channel for the turn (*Channel*, `fire` mode). It is a Main Action and a new casting check, paid in Combat Pool dice as the first was. It costs no Mana, adds no Magic Toxicity and begins no second Concentration. The creatures the new cone catches that have not rolled yet roll their Save against the new check.
 - **Not aimed.** A turn that ends with the cone not aimed ends the Spell, as any Concentration not channeled that turn (*Concentration enforcement*).
 - **No Zone.** A cone aimed anew each turn leaves no Zone on the Map.
 
 In `resolve_cast_payload` the Spell carries `aimed: true`. A cast of an aimed Spell its caster already holds comes with `channeling: true`: it reports `channeled: true`, no Mana spent, and the Saves rolled before as `rolled_before`.
 
-**A Spell's action.** A cast takes the action its Spell's `activation_time` names (`../abilities/abilities_design.md`). A Main-action Spell, a Long Cast as it is begun and as it is finished, and an Item (a Potion or a Scroll, whatever its Spell's own time) each spend one of the caster's Main Actions and end its full round attack. A Bonus, Free or Reaction Spell spends none and leaves a full round attack as it is. The dice of a rolled cast start at the Action Minimum of its action — {{Main Action Minimum}}, {{Bonus Action Minimum}}, {{Reaction Action Minimum}} — and a cast that rolls nothing costs exactly that minimum.
+**A Critical.** *Cast* tells a Critical (`../dice_resolution/dice_resolution_design.md` → *Tell a Critical*) from the Ace Counts sent with the Rolls — `caster.aces`, and `save.aces` on a target. A Roll sent with none has no Aces.
+
+- **A Save.** A Save that was made is the saver's Check, with the casting check rolled against it: its Ace Count is the Save Roll's, and its Degree of Success is what the Save was made by. A Save that is a Critical comes back on its target as `critical: true`, and an aimed cone keeps it with the Save (`saves`). A Save that failed is never one.
+- **The casting check.** When no target rolls a Save or a Defensive Action against it, the casting check's Degree of Success is its Successes. One that is a Critical comes back on the cast as `critical: true`, and is kept with what the Spell drew on its Roll Tables (`drawn`). A Long Cast that is only begun has no check yet.
+
+What a Critical adds is the Spell's to say and the Game Master's to apply: who feels Surface Thoughts' intrusion, the extra answer of Hearsay's spirit.
+
+**A Spell's action.** A cast takes the action its Spell's `activation_time` names (`../abilities/abilities_design.md`). A Main-action Spell, a Long Cast as it is begun and as it is finished, and an Item (a Potion or a Scroll, whatever its Spell's own action) each spend one of the caster's Main Actions and end its full round attack. A Bonus, Free or Reaction Spell spends none and leaves a full round attack as it is. The dice of a rolled cast start at the Action Minimum of its action — {{Main Action Minimum}}, {{Bonus Action Minimum}}, {{Reaction Action Minimum}} — and a cast that rolls nothing costs exactly that minimum.
+
+**An Item's action.** A Potion is always a Main Action. A Scroll is never less than one, and takes its Spell's casting time when that is longer (*Long Cast → From a Scroll*). Either way its dice start at the Main Action Minimum, {{Main Action Minimum}}, whatever action its Spell is cast with — a Bonus-action or a Reaction Spell is a Main Action from a Potion or a Scroll.
 
 **A Reaction Spell.** A Spell whose `activation_time` is `reaction` (Glamour, Grasp, Timely Inspiration) is cast as a Reaction (`encounter_glossary.md` → *Reaction*): on any Combatant's turn, the caster's own or another's.
 
@@ -704,7 +725,9 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is passed over instead.
 
-**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
+**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
+
+**Cast only.** While one of the Creature's Conditions carries `cast_only` (casting), its turn is given to a cast: *Cast Only?* is true and the turn offers what *Long Cast → While casting* leaves it, and nothing else.
 
 **Break free only.** While one of the Creature's Conditions carries `break_free_only` (frozen, pinned), the only action its turn offers is *Break Free*, and End Turn. Its Main Actions are granted as usual, so a Creature that breaks free of pinned with its first may try the hold with its second.
 
@@ -745,7 +768,7 @@ Three enforcement points.
 
 ### Long Cast
 
-A Spell whose casting time is longer than the turn it is cast in is a **Long Cast**: a time in minutes, or of two turns or more, fixed or random (`../abilities/abilities_design.md` → *Resolve a Catalog Ability's activation time*). A Potion or a Scroll is used in the time its Item takes, whatever the Spell's own.
+A Spell whose casting time is longer than the turn it is cast in is a **Long Cast**: a time in minutes, or of two turns or more, fixed or random (`../abilities/abilities_design.md` → *Resolve a Catalog Ability's activation time*). A Potion is drunk in its Main Action whatever its Spell's casting time, and is never a Long Cast. A Scroll takes its Spell's (*From a Scroll*, below).
 
 **Beginning.** A Long Cast is cast in two steps. *Cast* first **begins** it, as the caster's Main Action: the Spell's Mana is paid, its casting time is settled — a random time is rolled then, each die from 1 to its size, summed; a preview rolls nothing and names the dice — and *Begin Long Cast* holds the caster for it. Nothing else happens yet: no check is rolled, no Combat Pool dice are spent, no target is chosen, no Effect is applied and no Area is placed.
 
@@ -754,17 +777,23 @@ A Spell whose casting time is longer than the turn it is cast in is a **Long Cas
 
 A casting time that cannot be counted holds nobody — turns out of Combat, minutes where there is no clock: that Spell is cast at once, in one step, as any other.
 
-**While casting.** A Combatant with a Casting Entry:
+**While casting.** A Combatant with a Casting Entry carries the **`casting`** Condition (`../conditions/conditions_effect_names.yaml`: the flags `cast_only` and `cannot_react`). Combat lays it on the Creature with its first Casting Entry, under the Source ID `long_cast`, and lifts it with its last — the cast finished, stopped, broken by damage or dropped by the end-of-turn cast check, or the Combatant removed. Such a Combatant:
 
-- takes **no actions** but the cast's own. Its turn offers *Stop casting* and End Turn — and *Finish*, once the cast is ready — and nothing else. *Begin Turn* gives each of its turns to the cast (`committed_this_turn`).
+- takes **no actions** but the cast's own. Its turn offers *Stop casting* and End Turn — and *Finish*, once the cast is ready — and nothing else (*Cast Only?*). *Begin Turn* gives each of its turns to the cast (`committed_this_turn`).
 - has **no Reactions**: *Creature Can React?* is false (*Defensive Actions → No reactions*). A Saving Throw is not a Reaction and is rolled as always.
 - is shown as casting: the Spell, its casting time as it came out, and when it is ready — or that it is.
+
+Conditions are stored apart from the Combat State, so a Combat State that is loaded brings each Creature's `casting` back in step with its Casting Entries (*Sync Casting Conditions*). Where the catalog holds no `casting`, the Casting Entry holds its caster alone.
+
+**`casting` laid by hand.** The Game Master may lay `casting` on any Combatant through *Add Condition*, with or without a count of turns — a ritual, a working no Spell stands for, a casting time the app does not count. It holds the Combatant exactly as a Long Cast does: no Reactions, and a turn that offers *Stop casting* and End Turn alone. *Stop casting* is then *Remove Condition*, the caster's own choice on its turn or the Game Master's at any time; with a count of turns the Condition also ends by itself (*Conditions on a turn → Timed in the Creature's own turns*). Nothing is resolved as it ends: what the casting did is the Game Master's to say. *Remove Condition* with `casting` on a Combatant that does hold Casting Entries stops those casts.
 
 **Ready.** A cast on the clock is ready once the current Round reaches `ends_on_round`; a cast counted in turns, once `turns_remaining` is 0 (*End-of-turn cast check*). A ready cast still holds its caster and waits: nothing ends it but its caster finishing it or stopping it.
 
 **Finishing.** The caster finishes a ready cast through *Cast*, as its Main Action. The Spell is then resolved as any Spell is — its check rolled with Combat Pool dice, its targets chosen, their Saves rolled, its Effects applied, its Area placed, its Concentration begun — except that its Mana, paid as the cast began, is not paid again. *Finish Long Cast* drops the entry as the cast is committed. A caster that no longer has the Spell (the Item that granted it put away) still finishes the cast it began.
 
 **Stopping.** *Cancel Long Cast*: the caster's own choice on its turn, or the Game Master's at any time (*Clear Counter* with `casting`). Nothing is given back — the Mana is spent.
+
+**From a Scroll.** A Scroll of a Spell that is a Long Cast begins it as any caster does, as its reader's Main Action: the casting time is settled and the reader is held for it. It costs no Mana, at the beginning or at the end. The Scroll is used up as the cast begins — a cast stopped or broken gives it back no more than it would Mana. The cast is held under the name the Spell has at the Scroll's Tier, with the Skill its reader took for it, and its reader finishes it through *Cast* like any other: it need not know the Spell. A casting time that holds nobody (turns out of Combat, minutes with no clock) leaves the Scroll read at once, in its Main Action.
 
 ### Roll Tables of a Spell
 
@@ -780,7 +809,9 @@ A Spell may name Roll Tables its caster rolls (`roll_table`, `../abilities/abili
 
 `Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)`
 
-The draws are returned with the committed cast and kept on the caster (`drawn`), in place of what the same Spell drew before, until the Game Master clears them (*Clear Counter* with `drawn`). They are the Game Master's to read and to tell: Combat applies nothing from a row, and what a Critical adds (Hearsay's extra answer) is the Game Master's as well.
+The draws are returned with the committed cast and kept on the caster (`drawn`), in place of what the same Spell drew before, until the Game Master clears them (*Clear Counter* with `drawn`). They are the Game Master's to read and to tell: Combat applies nothing from a row. A casting check that was a Critical is kept with them (*A Critical*); what it adds (Hearsay's extra answer) is the Game Master's as well.
+
+**What the players are told.** How many draws the committed cast made, and nothing of what they drew: no table, no row, no die. The count is named in the word the first of the Spell's tables gives a draw (`Roll Table Draw Names` in `../abilities/abilities_config.yaml`), or in draws where it gives none, and a check with no Success is told as none. Nothing is told as a Long Cast is begun, or by a preview.
 
 ### Channeling and Dice Cap
 
@@ -836,6 +867,7 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
 - Roll Tables of a Spell: one draw per Success as the cast is committed, each table's `roll` chain followed, the draws kept on the caster until cleared.
 - An aimed cone: the Saves rolled against a cast kept on its Concentration Entry, one Save per creature per cast, the cast repeated as the turn's channel for no Mana.
+- Telling a Critical on a cast: a Save that was made, by the saver's Aces and what it was made by; the casting check with nothing rolled against it.
 - Severity Calculation including Runtime Bucketing, pre-bucketing Damage Type Mechanics, and routing the result to Conditions.
 - Damage Type catalog (`encounter_config.yaml`).
 - Damage Type side-effect routing (`APPLY_ACID_DAMAGE`, Shock apply, etc.).

@@ -46,6 +46,8 @@ Defines the Conditions-specific vocabulary used by `conditions_design.md` and `c
 
 **Death Threshold**: A Creature is Dead when any one of the three Death Tracks (HP, Attribute, Toxicity) has crossed its threshold. Each threshold is derived from a corresponding Creature maximum scaled by the Death Multiplier. *(configurable)*
 
+**Attribute at Zero**: An attribute whose Ability Damage has reached its score. A Creature whose Charisma is at zero is unconscious and cannot act. *(configurable: which attributes)*
+
 **Death Multiplier**: The multiplier applied to each Death Track's maximum to produce the death threshold. *(configurable)*
 
 ## Shock

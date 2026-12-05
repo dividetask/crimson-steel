@@ -149,14 +149,14 @@ helpers do
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
-  #   "Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 2)"
+  #   "Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 5, critical)"
   def cast_saves_text(combatant_id, spell_name)
     fumble = DiceResolution.config.default_fumble_threshold
     rows = encounter_state.cast_saves(combatant_id, spell_name).map do |s|
       c = encounter_state.combatant(s[:id])
       margin = s[:margin].to_i
       failed = !s[:outcome].to_s.start_with?('saved')
-      note = failed ? "by #{margin}#{', fumbled' if margin >= fumble}" : "by #{-margin}"
+      note = failed ? "by #{margin}#{', fumbled' if margin >= fumble}" : "by #{-margin}#{', critical' if s[:critical]}"
       [failed, "#{c ? tracker_name(c) : "##{s[:id]}"} (#{note})"]
     end
     [['Failed', rows.select(&:first)], ['Saved', rows.reject(&:first)]]
@@ -169,8 +169,14 @@ helpers do
   #   "Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
   #   "Casting Detect Magic: turn 1 of 2"
   #   "Detect Magic: ready to finish"
+  # A `casting` Condition laid by hand has no Spell: its line carries the
+  # `condition` that Stop casting takes off.
   def casting_lines(combatant_id)
-    encounter_state.casting(combatant_id).map do |e|
+    by_hand = encounter_state.cast_only_conditions(combatant_id).map do |cond|
+      turns = cond[:turns_left]
+      { condition: cond[:name], text: condition_label(cond[:name]) + (turns ? ": #{turns} #{turns == 1 ? 'turn' : 'turns'} left" : '') }
+    end
+    by_hand + encounter_state.casting(combatant_id).map do |e|
       time = e[:time]
       next { spell: e[:spell_name].to_s, ready: true, text: "#{e[:spell_name]}: ready to finish" } if e[:ready]
       detail =
@@ -193,7 +199,8 @@ helpers do
   def spell_draw_cards
     encounter_state.combatants.flat_map do |c|
       encounter_state.spell_draws(c[:id]).map do |d|
-        { combatant_id: c[:id], name: tracker_name(c), spell: d[:spell_name].to_s, lines: Array(d[:lines]) }
+        { combatant_id: c[:id], name: tracker_name(c), spell: d[:spell_name].to_s, lines: Array(d[:lines]),
+          critical: d[:critical] ? true : false }
       end
     end
   end
@@ -204,9 +211,8 @@ helpers do
     mana_max   = (acc&.max_mana rescue nil)
     mana_spent = (Conditions.store.instance_for(actor[:creature_id]).state.mana_spent rescue 0)
     mana_left  = mana_max ? [mana_max - mana_spent, 0].max : nil
-    spells = (consumable_castables(actor, acc, pool) +
-              granted_item_castables(actor, acc, pool, mana_left))
-             .reject { |sp| sp[:long_cast] }
+    spells = consumable_castables(actor, acc, pool) +
+             granted_item_castables(actor, acc, pool, mana_left)
     build_cast_blob(caster: actor, acc: acc, spells: spells, pool: pool,
                     title: "#{tracker_name(actor)} uses an item", stub_id: "item-#{actor[:id]}",
                     spell_label: 'Item', cast_verb: 'Use')
@@ -330,8 +336,9 @@ helpers do
     primary = skopts.first || { skill: 'evocation', dice_cap: 0, competency: nil }
 
     reacts = !!(act && act[:alias].to_s == Encounter::Special::REACTION)
-    # A Potion or a Scroll is used in the time its Item takes, whatever its Spell's.
-    action_min = Encounter::Special.action_cost(item && reacts ? 'main' : (act && act[:alias]))
+    # A Potion or a Scroll is a Main Action, whatever its Spell's own action
+    # (encounter_design.md → A Spell's action).
+    action_min = Encounter::Special.action_cost(item ? 'main' : (act && act[:alias]))
     target_rank = (acc&.ranks_for(primary[:skill]) rescue 0).to_i
     # A per-rank Area `size` (e.g. "rank", "8*rank") resolves to a concrete
     # 5-foot-square count against the caster's rank before the footprint
@@ -346,8 +353,9 @@ helpers do
     area = nil unless area.is_a?(Hash)
     anchor = area && area['anchor'].to_s
     aimed  = aimed_cone?(v, area)
-    # A Potion or a Scroll is used in the time its Item takes.
-    long_time = item ? nil : Encounter::Cast.long_cast_time(act)
+    # A Scroll takes its Spell's casting time when that is longer; a Potion
+    # never does (encounter_design.md → Long Cast).
+    long_time = item && item[:form].to_s != 'scroll' ? nil : Encounter::Cast.long_cast_time(act)
     d = { name: name, key: (key || name), display: (display || name),
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
@@ -361,7 +369,6 @@ helpers do
       requires_roll: requires_roll,
       reservoir: fills_reservoir,
       action_min: action_min,
-      long_cast: !!(act && act[:kind].to_s == 'real_time' && act[:minutes].to_i >= 1),
       # A casting time longer than the turn, as the Spell states it ("3d10 minutes").
       cast_time: long_time && Encounter::Cast.casting_time_label(long_time),
       affordable: mana_left.nil? || mana_cost <= mana_left,

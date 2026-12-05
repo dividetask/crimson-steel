@@ -28,6 +28,11 @@ module Encounter
     # A casting time in minutes runs on the clock (Long Cast).
     MINUTES_PER_DAY = 1440
 
+    # The Condition a Long Cast lays on its caster, and the Source ID it is
+    # laid under (encounter_design.md → While casting).
+    CASTING_CONDITION = 'casting'
+    LONG_CAST_SOURCE  = 'long_cast'
+
     attr_reader :data_path
 
     def self.load(data_path: DATA_PATH, example_path: EXAMPLE_PATH, **opts)
@@ -149,6 +154,8 @@ module Encounter
       idx = @combatants.index { |c| c[:id] == combatant_id }
       return nil unless idx
       removed = @combatants.delete_at(idx)
+      # Its casts go with it, and so does the Condition they laid.
+      sync_casting_condition(removed[:creature_id])
       clear_granted_for(combatant_id)
       @acting_combatant_id = nil if @acting_combatant_id == combatant_id
       recompute_schedules! if combat_active?
@@ -1076,11 +1083,12 @@ module Encounter
     # target Saves) never cost Combat Pool; only the caster spends.
     #
     # Payload (symbol or string keys):
-    #   caster:  { id, dice, speed, successes } — speed is the casting time's
-    #            flat Combat-Pool cost; successes the casting-check net.
+    #   caster:  { id, dice, speed, successes, aces } — speed is the casting
+    #            time's flat Combat-Pool cost; successes the casting-check
+    #            net; aces its Ace Count (→ A Critical).
     #   spell:   { name, tier, cast_skill, polarity, mana_cost, toxicity,
     #            source } — interpreted by Abilities; Combat just routes it.
-    #   targets: [ { id, save: { successes, on_success, success_effects } | nil,
+    #   targets: [ { id, save: { successes, aces, on_success, success_effects } | nil,
     #            effects: [ <resolved effect>, ... ],
     #            fail_conditions: [ <effect>, ... ],     # land on a failed Save, or none rolled
     #            fumble_conditions: [ <effect>, ... ],   # land on a fumbled Save, in place of the
@@ -1247,6 +1255,7 @@ module Encounter
       base[:finished] = true if p[:finishing]
       base[:channeled] = true if p[:channeling]
       base[:rolled_before] = rolled_before unless rolled_before.empty?
+      base[:critical] = true if casting_critical?(p, caster, targets)
       # Roll Tables the caster rolls, once per Success: named by a preview,
       # rolled as the cast is committed.
       tables = p[:begin] ? [] : Array(spell[:roll_tables]).map(&:to_s)
@@ -1269,7 +1278,9 @@ module Encounter
         applied = resolved.map { |t| apply_cast_target(t, spell) }
         apply_bleed_reduction!(applied, spell[:bleed_reduction].to_i, commit: true)
         finish_long_cast(caster[:id], spell[:name]) if p[:finishing]
-        base[:draws] = draw_spell_tables(caster[:id], spell[:name], tables, draws) unless tables.empty?
+        unless tables.empty?
+          base[:draws] = draw_spell_tables(caster[:id], spell[:name], tables, draws, critical: base[:critical])
+        end
         # Aimed again, the Spell is channeled: the Concentration it began goes on.
         sustain = if p[:channeling]
                     channel_again(caster[:id], spell[:name])
@@ -2026,6 +2037,10 @@ module Encounter
     # The DM takes a Condition off a Combatant, whatever laid it.
     def remove_condition(combatant_id, name)
       c = combatant_for(combatant_id) or return false
+      # Taking `casting` off stops the casts it stands for.
+      if name.to_s == CASTING_CONDITION
+        c[:casting].map { |e| e[:spell_name] }.each { |spell| cancel_long_cast(c[:id], spell, reason: 'caller') }
+      end
       conditions_for(c[:creature_id]).remove_effects_named(name.to_s)
       true
     end
@@ -2047,6 +2062,15 @@ module Encounter
       else return false
       end
       true
+    end
+
+    # The attributes at zero that leave the Combatant unconscious
+    # (conditions_design.md → Attributes at zero): [] when it is not.
+    def creature_unconscious_at_zero(combatant_id)
+      creature = combatant_creature(combatant_id) or return []
+      conditions_for(combatant_for(combatant_id)[:creature_id]).unconscious_at_zero(attr_scores(creature))
+    rescue StandardError
+      []
     end
 
     def creature_dying?(combatant_id)
@@ -2118,8 +2142,9 @@ module Encounter
 
     # The Saves rolled against a Spell that is aimed again each turn
     # (encounter_design.md → An aimed cone): one per creature per cast.
-    #   [{ id:, outcome:, margin: }] — margin: by how much the Save failed
-    #   (above zero) or held (zero or below).
+    #   [{ id:, outcome:, margin:, critical: }] — margin: by how much the Save
+    #   failed (above zero) or held (zero or below); critical: true on a Save
+    #   that was a Critical.
     def cast_saves(combatant_id, spell_name)
       c = combatant_for(combatant_id) or return []
       entry = c[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return []
@@ -2168,6 +2193,7 @@ module Encounter
         ends_on_round: ends_on_round, time: time,
         committed_this_turn: true
       }.compact
+      sync_casting_condition(c[:creature_id])
       persist!
       c[:casting].last.dup
     end
@@ -2191,6 +2217,38 @@ module Encounter
     end
 
     def casting?(combatant_id) = casting(combatant_id).any?
+
+    # Nothing is open to the Combatant but its cast (While casting): it holds
+    # a Casting Entry, or carries a Condition flagged `cast_only` — `casting`,
+    # which the Game Master may also lay by hand.
+    def cast_only?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      return true if c[:casting].any?
+      inst = conditions_for(c[:creature_id])
+      inst.respond_to?(:flag?) && inst.flag?('cast_only')
+    rescue StandardError
+      false
+    end
+
+    # The Conditions holding the Combatant to a cast it has no Casting Entry
+    # for — `casting` laid by hand: [{ name:, turns_left: }].
+    def cast_only_conditions(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      return [] if c[:casting].any?
+      inst = conditions_for(c[:creature_id])
+      return [] unless inst.respond_to?(:effects_flagged)
+      names = inst.effects_flagged('cast_only')
+      inst.active_conditions.select { |cond| names.include?(cond[:name]) }
+    rescue StandardError
+      []
+    end
+
+    # Conditions are stored apart from the Combat State, so the two are
+    # brought back in step when the state is loaded.
+    def sync_casting_conditions
+      @combatants.map { |c| c[:creature_id] }.uniq.each { |id| sync_casting_condition(id) }
+      self
+    end
 
     # ---------- Roll Tables of a Spell ----------
 
@@ -2226,6 +2284,7 @@ module Encounter
       c = find!(combatant_id)
       entry = c[:casting].find { |e| e[:spell_name].to_s == spell_name.to_s }
       c[:casting].delete(entry)
+      sync_casting_condition(c[:creature_id])
       persist!
       entry.dup
     end
@@ -2243,6 +2302,7 @@ module Encounter
       entry = c[:casting].find { |e| e[:spell_name] == spell_name }
       return nil unless entry
       c[:casting].reject! { |e| e[:spell_name] == spell_name }
+      sync_casting_condition(c[:creature_id])
       persist!
       { source: entry[:source], spell_name: spell_name, reason: reason.to_s }
     end
@@ -2289,6 +2349,7 @@ module Encounter
         notes << { kind: :cast_ready, source: e[:source], spell_name: e[:spell_name] } if e[:turns_remaining] <= 0
         false
       end
+      sync_casting_condition(c[:creature_id])
 
       c[:concentration].each { |e| e[:channeled_this_turn] = false }
       c[:casting].each { |e| e[:committed_this_turn] = false }
@@ -2333,6 +2394,22 @@ module Encounter
 
     # ---------- Cast helpers ----------
 
+    # A Creature with a Casting Entry carries the `casting` Condition: laid
+    # with its first entry, lifted with its last. A `casting` laid by hand
+    # has another Source ID and is left alone.
+    def sync_casting_condition(creature_id)
+      inst = conditions_for(creature_id)
+      return unless inst.respond_to?(:apply_named_effect)
+      if @combatants.any? { |c| c[:creature_id] == creature_id && c[:casting].any? }
+        inst.apply_named_effect(CASTING_CONDITION, source_id: LONG_CAST_SOURCE)
+      else
+        inst.remove_effects_by_prefix("#{LONG_CAST_SOURCE}:")
+      end
+    rescue StandardError
+      # A catalog without the Condition: the Casting Entry holds its caster alone.
+      nil
+    end
+
     def cast_error(msg)
       { ok: false, error: msg, committed: false, pool_spends: [], targets: [], sustain: nil }
     end
@@ -2375,7 +2452,24 @@ module Encounter
       end
       effects += Array(t[:fail_conditions]) if %w[hit failed_save].include?(outcome)
       effects += Array(t[:success_conditions]) if outcome.start_with?('saved')
-      { id: t[:id], outcome: outcome, effects: effects, defender_pool: nil }
+      out = { id: t[:id], outcome: outcome, effects: effects, defender_pool: nil }
+      out[:critical] = true if outcome.start_with?('saved') && save_critical?(t[:save], caster)
+      out
+    end
+
+    # A Save is the saver's Check, the casting check its Opposing Roll: its
+    # Degree of Success is what it was made by (encounter_design.md → A Critical).
+    def save_critical?(save, caster)
+      DiceResolution.critical?(ace_count: save[:aces],
+                               degree_of_success: save[:successes].to_i - caster[:successes].to_i)
+    end
+
+    # The casting check with nothing rolled against it: its Successes are its
+    # Degree of Success.
+    def casting_critical?(payload, caster, targets)
+      return false if payload[:begin]
+      return false if targets.any? { |t| t[:save] || t[:defense] }
+      DiceResolution.critical?(ace_count: caster[:aces], degree_of_success: caster[:successes])
     end
 
     # An attack-roll Spell target: net the casting check against the target's
@@ -2446,7 +2540,13 @@ module Encounter
     # Apply one target's resolved Effects, routing each to its owning domain.
     def apply_cast_target(t, spell)
       applied = Array(t[:effects]).map { |e| route_cast_effect(t[:id], e, spell) }.compact
-      { id: t[:id], outcome: t[:outcome], applied: applied }
+      cast_target_result(t, applied)
+    end
+
+    def cast_target_result(t, applied)
+      out = { id: t[:id], outcome: t[:outcome], applied: applied }
+      out[:critical] = true if t[:critical]
+      out
     end
 
     # A Heal-style channel reduces each target's bleeding by `amount` (the spell
@@ -2620,7 +2720,7 @@ module Encounter
         when 'modifiers' then { kind: 'modifiers', modifiers: eff[:modifiers] }
         end
       end.compact
-      { id: t[:id], outcome: t[:outcome], applied: applied }
+      cast_target_result(t, applied)
     end
 
     # Register the sustain bookkeeping a Channeled / multi-turn cast needs.
@@ -2678,7 +2778,8 @@ module Encounter
         t = targets.find { |x| x[:id].to_i == r[:id].to_i }
         next unless t && t[:save] && kept.none? { |s| s[:id].to_i == r[:id].to_i }
         kept << { id: r[:id].to_i, outcome: r[:outcome].to_s,
-                  margin: caster[:successes].to_i - t[:save][:successes].to_i }
+                  margin: caster[:successes].to_i - t[:save][:successes].to_i,
+                  critical: r[:critical] }.compact
       end
       entry[:saves] = kept
       persist!
@@ -2687,11 +2788,13 @@ module Encounter
     # A Spell's caster rolls its Roll Tables once per Success of the casting
     # check (encounter_design.md → Roll Tables of a Spell). The draws are
     # kept on the caster, in place of the same Spell's draws before them.
-    def draw_spell_tables(caster_id, spell_name, tables, times)
+    def draw_spell_tables(caster_id, spell_name, tables, times, critical: nil)
       draws = Array.new(times) { RollTable.draw_each(tables, rng: @rng || Random) }
       c = find!(caster_id)
       c[:drawn] = Array(c[:drawn]).reject { |d| d[:spell_name].to_s == spell_name.to_s }
-      c[:drawn] << { spell_name: spell_name.to_s, lines: draws.map { |d| d[:text] } } unless draws.empty?
+      unless draws.empty?
+        c[:drawn] << { spell_name: spell_name.to_s, lines: draws.map { |d| d[:text] }, critical: critical }.compact
+      end
       persist!
       draws
     end

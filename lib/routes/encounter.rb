@@ -376,9 +376,17 @@ helpers do
     conc_entries = active_persistent_spells(combatant)
     norm = ->(s) { s.to_s.downcase.gsub(/[^a-z0-9]+/, '') }
     conc_keys = conc_entries.map { |e| norm.call(e[:spell_name]) }
+    casts = encounter_state.casting(combatant[:id])
     inst.active_conditions.each do |cond|
       next if conc_keys.include?(norm.call(cond[:name]))
+      # A Long Cast's own badges, below, stand for the Condition it lays.
+      next if casts.any? && cond[:name] == Encounter::State::CASTING_CONDITION
       badges << condition_badge(cond)
+    end
+    # Unconscious with an attribute at zero (conditions_design.md → Attributes
+    # at zero): it lifts as the attribute mends, so it has no ×.
+    inst.unconscious_at_zero(creature_attribute_scores(creature)).each do |attr|
+      badges << { kind: 'effect', label: "Unconscious: #{ClassList::ATTR_NAMES[attr.to_s] || attr} 0" }
     end
     conc_entries.each do |e|
       label = e[:spell_name].to_s
@@ -396,7 +404,7 @@ helpers do
       badges << { kind: 'conc', label: label }
     end
     # A Long Cast in progress; its × stops it (encounter_design.md → While casting).
-    encounter_state.casting(combatant[:id]).each do |e|
+    casts.each do |e|
       badges << { kind: 'conc', label: (e[:ready] ? "#{e[:spell_name]}: ready" : "Casting #{e[:spell_name]}"),
                   clear: { kind: 'casting', name: e[:spell_name].to_s } }
     end

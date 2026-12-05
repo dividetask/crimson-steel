@@ -43,6 +43,12 @@ module Abilities
     def trigger_events;         @data['Trigger Events'] || [];            end
     def bonus_types;            @data['Bonus Types List'] || {};          end
 
+    # What one draw on a Spell's Roll Tables is called, by the first table
+    # the Spell names; nil for a table that names none.
+    def roll_table_draw_name(table)
+      (@data['Roll Table Draw Names'] || {})[table.to_s]
+    end
+
     # A casting skill is valid if it names a key directly, or if a family
     # key (one ending in `_`) is a prefix of it.
     def casting_skill?(skill)

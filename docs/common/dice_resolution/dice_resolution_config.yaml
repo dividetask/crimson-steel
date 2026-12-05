@@ -27,3 +27,8 @@ Default Success Threshold: 2
 
 # Default excess of Failures over Successes for a Fumble.
 Default Fumble Threshold: 2
+
+# A Critical: a Check with at least this many Aces and at least this
+# Degree of Success.
+Critical Ace Threshold: 3
+Critical Success Threshold: 4

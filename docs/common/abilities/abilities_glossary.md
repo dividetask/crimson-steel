@@ -88,6 +88,14 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 (Damage Type: see combat glossary.)
 
+## Roll Tables
+
+**Roll Table**: A named table of results an Ability rolls a die on. A row may send on to further tables.
+
+**Roll Table Draw**: One roll of each Roll Table a Spell names, and of the tables their rows send to. A Spell makes one per Success of its casting check.
+
+**Roll Table Draw Name**: What one Roll Table Draw is called when the players are told how many were made — a spirit, for *Town Spirits*. *(configurable)*
+
 ## Triggers
 
 **Trigger**: A circumstance that allows an Ability to take Effect.

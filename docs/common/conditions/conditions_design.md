@@ -103,7 +103,7 @@ Mana doesn't have Severities. It doesn't cascade. It's just a number that goes u
 
 @player
 
-Every magical effect that touches a Creature — beneficial buffs, healing potions, harmful magic, environmental exposure — leaves a residue called **Magic Toxicity**. Each Creature has a **Toxicity Threshold** based on their Charisma and Tier (default formula: `floor(charisma × tier)`, with Tier 0 treated as 0.5). Toxicity above that threshold starts hurting the Creature.
+Every magical effect that touches a Creature — beneficial buffs, healing potions, harmful magic, environmental exposure — leaves a residue called **Magic Toxicity**. Each Creature has a **Toxicity Threshold** based on their Charisma and Tier (default formula: `floor(charisma × tier)`, with Tier 0 treated as 0.5, and never less than `Toxicity Threshold.Minimum`). Toxicity above that threshold starts hurting the Creature.
 
 Every call to apply Toxicity comes tagged as one of two kinds:
 
@@ -250,6 +250,8 @@ A Creature is **Dead** when any one of three **Death Tracks** crosses its thresh
 | Toxicity | `floor(Death Multiplier × Toxicity Threshold)` |
 
 The HP track is the sum of all Severities of HP damage. The Ability track is per attribute — exceeding the cap on Strength alone is enough; the other attributes don't have to be hurt at all. The Toxicity track is straight `magic_toxicity`.
+
+Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. A Creature whose Charisma is at zero is **unconscious**: it cannot act until the damage mends. Magic Toxicity is the usual road there — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
 
 `Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. A `Death Multiplier` of 2 means a Creature can soak twice their Max HP before dying; a `Death Multiplier` of 1.5 makes them die at +50%.
 
@@ -663,7 +665,7 @@ Returns: the list of removed entries.
 
 Input: a flag name.
 
-Returns: true when any applied Effect Name carries a `flag` Mechanic of that name. The flag names are free-form; the consuming domain decides what each means (`cannot_act`, `cannot_react`, `no_main_actions`, `single_main_action`, `break_free_only` are read by Combat).
+Returns: true when any applied Effect Name carries a `flag` Mechanic of that name. The flag names are free-form; the consuming domain decides what each means (`cannot_act`, `cannot_react`, `no_main_actions`, `single_main_action`, `break_free_only`, `cast_only` are read by Combat).
 
 ### Break Free Conditions
 
@@ -777,7 +779,9 @@ Toxicity Block is the only kind-discriminating step. Toxicity Damage is computed
 
 ### Toxicity Threshold
 
-`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × Tier," or any other simple function of those two values without code changes. The default formula is `floor(charisma × tier_value)`, where `tier_value = max(0.5, tier)` per the project-wide Tier 0 → 0.5 convention. The config keys `Toxicity Threshold Attribute` and `Toxicity Threshold Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
+`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × Tier," or any other simple function of those two values without code changes. The default formula is `floor(charisma × tier_value)`, where `tier_value = max(0.5, tier)` per the project-wide Tier 0 → 0.5 convention. The config keys `Toxicity Threshold.Attribute` and `Toxicity Threshold.Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
+
+The result is never less than `Toxicity Threshold.Minimum`: the floor of the Tier 0 half would otherwise leave a Creature with the least Charisma no Threshold at all.
 
 ### Affliction Resolution
 
@@ -850,7 +854,15 @@ A Creature is Dead when **any** of these is reached:
 - For any single attribute, `sum(ability_damage[severity][attribute] for severity in Severities) ≥ floor(Death Multiplier × attribute_score)`.
 - `magic_toxicity ≥ floor(Death Multiplier × toxicity_threshold)`.
 
+A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller passes as zero (unknown) kills nobody.
+
 `Death Multiplier` is a number (integer or float). `max_hit_points`, attribute scores, and the Toxicity Threshold are read by the caller through the Creatures domain and passed in. A fractional `Death Multiplier` lets a consuming project tune lethality without altering any Creature-side maximum.
+
+### Attributes at zero
+
+An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Unconscious At Zero* returns the ones among them that `Unconscious At Zero` names.
+
+A Creature with any of those is unconscious: *Creature Can Act?* is false for it, as it is for a Creature that is Dead or Dying. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
 
 ## Responsibilities
 

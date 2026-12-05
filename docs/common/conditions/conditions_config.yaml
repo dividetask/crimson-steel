@@ -27,14 +27,16 @@ Potency Divisor: 10
 # Determines the Threshold gating positive Magic-Toxicity-imposing
 # effects, and the value used in the Toxicity Damage formula.
 #
-# Threshold = floor(attribute_value × tier_multiplier), where
+# Threshold = max(Minimum, floor(attribute_value × tier_multiplier)), where
 #   attribute_value = the named Creature attribute
 #   tier_multiplier = max(0.5, creature_tier) when Tier Scaled is
 #                     true; 1 when Tier Scaled is false.
 # The Tier 0 → 0.5 substitution matches the project-wide convention.
+# Minimum keeps a Threshold off zero: Charisma 1 at Tier 0 is floor(0.5).
 Toxicity Threshold:
   Attribute: cha
   Tier Scaled: true
+  Minimum: 1
 
 # Severity of the Charisma Ability Damage inflicted when Magic
 # Toxicity is pushed further past the Toxicity Threshold. The
@@ -52,6 +54,13 @@ Toxicity Damage Severity: major
 # Fractional values are permitted (e.g. 1.5 tunes lethality between
 # the canonical 1× and 2× thresholds).
 Death Multiplier: 2.0
+
+# ---- Attributes at zero ----
+#
+# An attribute is at zero once the Ability Damage to it reaches its
+# score. A Creature with one of these attributes at zero is unconscious
+# and cannot act.
+Unconscious At Zero: [cha]
 
 # ---- Default Potency evolution ----
 #

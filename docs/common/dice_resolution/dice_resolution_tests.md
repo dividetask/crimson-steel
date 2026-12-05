@@ -9,6 +9,7 @@ Unless a test specifies a different config, all tests use the values in `dice_re
 - Minimum Dice Count: 6, Dice Count Range: 5 (so Maximum Dice Count = 10)
 - Default Success Threshold: 2
 - Default Fumble Threshold: 2
+- Critical Ace Threshold: 3, Critical Success Threshold: 4
 - Default `failure_modifier`: -1, `critical_modifier`: 2
 
 Tests that depend on randomness (the actual values dice land on) state the *rolled* dice as input rather than calling the random source. An implementation should expose a seam (test-only injection or a deterministic random source) so tests can exercise specific dice patterns. Tests that don't depend on dice values use the input directly.
@@ -122,6 +123,18 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 **`can_fumble = false` suppresses the Fumble outcome.** Given `value = -5` and `can_fumble = false`: outcome = `failure`, not `fumble`. The Fumble check is skipped entirely; only Success classification runs.
 
 **`can_fumble = false` still allows Success.** Given `value = 3` and `can_fumble = false`: outcome = `success`. The flag only suppresses Fumble; Success is unaffected.
+
+---
+
+## Tell a Critical
+
+**Both thresholds met.** Given `ace_count = 3` and `degree_of_success = 4`: a Critical. Given `ace_count = 4` and `degree_of_success = 7`: a Critical.
+
+**Aces short.** Given `ace_count = 2` and `degree_of_success = 9`: not a Critical.
+
+**Degree of Success short.** Given `ace_count = 5` and `degree_of_success = 3`: not a Critical.
+
+**The thresholds are the config's.** With `Critical Ace Threshold = 2`: `ace_count = 2` and `degree_of_success = 4` is a Critical.
 
 ---
 

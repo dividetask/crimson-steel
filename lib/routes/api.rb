@@ -231,8 +231,7 @@ helpers do
     spells = spell_castables(combatant, acc, pool, mana)
     spells.each { |sp| out << castable.call(sp, 'cast', 'cast') }
     finish_keys = spells.select { |sp| sp[:finishing] }.map { |sp| "cast:#{sp[:key]}" }
-    consumable_castables(combatant, acc, pool).reject { |sp| sp[:long_cast] }
-                                              .each { |sp| out << castable.call(sp, 'item', 'item') }
+    consumable_castables(combatant, acc, pool).each { |sp| out << castable.call(sp, 'item', 'item') }
 
     Array((es.special_options(combatant[:id]) rescue [])).each do |s|
       cost = s[:action_cost].to_i
@@ -313,9 +312,11 @@ helpers do
     # nothing is left but to stop it, which is the player's own call — or,
     # once its time is up, to finish it.
     casting_lines(combatant[:id]).each do |cl|
-      out.each { |o| o[:disabled_reason] ||= "casting #{cl[:spell]}" unless finish_keys.include?(o[:key]) }
-      out << { key: "stop_cast:#{cl[:spell]}", label: "Stop casting: #{cl[:spell]}", name: "Stop casting: #{cl[:spell]}",
-               kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }
+      out.each { |o| o[:disabled_reason] ||= ['casting', cl[:spell]].compact.join(' ') unless finish_keys.include?(o[:key]) }
+      label = ['Stop casting', cl[:spell]].compact.join(': ')
+      # `condition`: a `casting` laid by hand, which stopping takes off.
+      out << { key: "stop_cast:#{cl[:spell] || cl[:condition]}", label: label, name: label, condition: cl[:condition],
+               kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }.compact
     end
 
     out << end_turn
@@ -628,7 +629,12 @@ post '/api/turn/requests' do
   end
   # So is stopping a Long Cast (encounter_design.md → While casting).
   if opt[:kind] == 'stop_cast'
-    es.cancel_long_cast(mine[:id], opt[:key].sub('stop_cast:', ''), reason: 'caller')
+    if opt[:condition]
+      es.remove_condition(mine[:id], opt[:condition])
+    else
+      es.cancel_long_cast(mine[:id], opt[:key].sub('stop_cast:', ''), reason: 'caller')
+    end
+    Conditions.store.persist!
     api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], PlayerRequests.turn_key(es, mine[:id]))
                                                .map { |r| api_request_view(r) })
   end

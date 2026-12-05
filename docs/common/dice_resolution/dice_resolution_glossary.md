@@ -18,7 +18,11 @@ Defines the vocabulary used by `dice_resolution_design.md` and `dice_resolution_
 
 **Ace Count**: The number of dice in a Roll that came up as an Ace.
 
-**Critical**: A Check with an Ace Count of 3 or more and a Degree of Success of 4 or more, so it can never also be a fumble.
+**Critical**: A Check with an Ace Count of at least the Critical Ace Threshold and a Degree of Success of at least the Critical Success Threshold, so it can never also be a fumble.
+
+**Critical Ace Threshold**: The fewest Aces a Critical is rolled with. *(configurable)*
+
+**Critical Success Threshold**: The lowest Degree of Success a Critical has. *(configurable)*
 
 ## Resolution
 

@@ -48,12 +48,15 @@ RSpec.describe 'An aimed cone', type: :request do
 
   let(:es) { Encounter.state }
 
-  # Cast (or aim again) at +saves+: { combatant => the Successes of its Save }.
+  # Cast (or aim again) at +saves+: { combatant => the Successes of its
+  # Save, or [its Successes, its Aces] }.
   def cast(saves, commit: true, successes: 3)
     post '/encounter/resolve_cast', JSON.generate(
       commit: commit, spell_name: THOUGHTS, spell: { name: THOUGHTS },
       caster: { id: @caster[:id], dice: 4, speed: 0, successes: successes },
-      targets: saves.map { |c, n| { id: c[:id], save: { successes: n } } }
+      targets: saves.map do |c, n|
+        { id: c[:id], save: n.is_a?(Array) ? { successes: n[0], aces: n[1] } : { successes: n } }
+      end
     ), 'CONTENT_TYPE' => 'application/json'
     expect(last_response.status).to eq(200), last_response.body
     JSON.parse(last_response.body)
@@ -149,6 +152,18 @@ RSpec.describe 'An aimed cone', type: :request do
         .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 1]])
     end
 
+    it 'asks no second Save of a creature that left the cone and came back into it' do
+      # Aimed away from the goblin, then back onto it.
+      cast({ @orc => 1 })
+      es.apply_per_turn_cleanup(@caster[:id])
+      expect(save_rolls(@goblin, @orc)).to eq([])
+      out = cast({ @goblin => 9 }, successes: 1)
+      expect(out['targets']).to eq([])
+      expect(out['rolled_before'].find { |s| s['id'] == @goblin[:id] }).to include('outcome' => 'failed_save', 'margin' => 3)
+      expect(es.cast_saves(@caster[:id], THOUGHTS).find { |s| s[:id] == @goblin[:id] })
+        .to include(outcome: 'failed_save', margin: 3)
+    end
+
     it 'ends at the end of a turn it was not aimed in' do
       es.apply_per_turn_cleanup(@caster[:id])
       expect(es.concentrating_on?(@caster[:id], THOUGHTS)).to be false
@@ -168,6 +183,34 @@ RSpec.describe 'An aimed cone', type: :request do
     it 'reads who failed and who saved, and by how much' do
       text = Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS)
       expect(text).to eq('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)')
+    end
+  end
+
+  # encounter_design.md → A Critical.
+  describe 'a Save that is a Critical' do
+    let(:aces) { DiceResolution.config.critical_ace_threshold }
+    let(:by)   { DiceResolution.config.critical_success_threshold }
+
+    before { cast({ @goblin => [3 + by, aces], @orc => [3 + by, aces - 1], @wolf => [2 + by, aces] }) }
+
+    it 'is made by enough, with Aces enough' do
+      expect(JSON.parse(last_response.body)['targets'].map { |t| t['critical'] }).to eq([true, nil, nil])
+      expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
+        [{ id: @goblin[:id], outcome: 'saved_negated', margin: -by, critical: true },
+         { id: @orc[:id], outcome: 'saved_negated', margin: -by },
+         { id: @wolf[:id], outcome: 'saved_negated', margin: 1 - by }]
+      )
+    end
+
+    it 'is read in the Saves' do
+      text = Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS)
+      expect(text).to eq("Saved: Creature c2 (by #{by}, critical), Creature c3 (by #{by}), Creature c4 (by #{by - 1})")
+    end
+
+    it 'stands when the cone is aimed again' do
+      es.end_turn_for(@caster[:id]) rescue nil
+      out = cast({ @goblin => 0 }, successes: 9)
+      expect(out['rolled_before'].find { |s| s['id'] == @goblin[:id] }).to include('outcome' => 'saved_negated', 'critical' => true)
     end
   end
 
