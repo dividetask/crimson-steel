@@ -39,6 +39,9 @@ class Hotspot
   # interface, region changes, and the computer's own Wi-Fi coming and going.
   WATCHED = Regexp.union(/crimson0|Crimson Steel hotspot|nl80211|dnsmasq|regdom|regulatory|cfg80211|ath9k|ath:|deauth|disassoc/i,
                          /CTRL-EVENT-(?:CONNECTED|DISCONNECTED|REGDOM|CHANNEL|BEACON)|AP-(?:ENABLED|DISABLED|STA)/).freeze
+  # A card whose PCIe link corrects errors logs three kernel lines for each,
+  # many times a second: counted, not kept, or nothing else fits the excerpt.
+  BUS_ERROR = Regexp.union(/PCIe Bus Error/, %r{error status/mask=}, /\h{4}:\h\h:\h\h\.\h:\s+\[\s*\d+\]\s+\w+/).freeze
   # Where to host when the card is on no network: the 2.4 GHz channels that do not overlap.
   FREE_CHANNELS = [2437, 2412, 2462].freeze
   SETUP = 'The one-time setup is missing or out of date: run `sudo bin/hotspot-setup` in a terminal.'.freeze
@@ -393,6 +396,7 @@ class Hotspot
     @blocked = nil
     teardown
     mac = create_interface(card[:name])
+    note_card_link
     wait_for_network_manager
     run('nmcli', 'device', 'set', INTERFACE, 'autoconnect', 'no')
     add_profile(ssid, password, mhz, mac)
@@ -608,6 +612,7 @@ class Hotspot
     change = "devices on the hotspot: #{was} to #{now}"
     attempt(change) do
       run('iw', 'dev', INTERFACE, 'station', 'dump')
+      note_card_link
       note_system_log('-1min')
     end
     change
@@ -653,11 +658,37 @@ class Hotspot
     logs = [%w[-u NetworkManager -u wpa_supplicant], %w[-k]].map do |which|
       @shell.run('journalctl', *which, '--since', since, '--no-pager', '-o', 'short', timeout: 10).out.lines
     end
-    lines = logs.flatten.grep(WATCHED).sort.last(150).map do |line|
+    errors, kept = logs.flatten.grep(WATCHED).sort.partition { |line| line.match?(BUS_ERROR) }
+    lines = kept.last(150).map do |line|
       line.gsub(/'[^']*'|"[^"]*"/) { |quoted| quoted[1..-2] == CONNECTION ? quoted : "#{quoted[0]}(hidden)#{quoted[0]}" }
           .sub(/(DHCP[A-Z]+\(\w+\) \S+ \S+) \S+$/, '\1')
     end
     note("system log, lines about the Wi-Fi:\n#{lines.join.rstrip}")
+    note_bus_errors(errors, since) unless errors.empty?
+  end
+
+  def note_bus_errors(lines, since)
+    count = lines.count { |line| line.include?('PCIe Bus Error') }
+    kinds = lines.filter_map { |line| line[/severity=\w+, type=[\w ]+/] }.uniq
+    note("the Wi-Fi card's PCIe link logged #{count} errors in the last #{since.delete('-').sub('min', ' min')}" \
+         "#{" (#{kinds.join('; ')})" unless kinds.empty?}; their lines are left out")
+  end
+
+  # The card's own count of the errors its PCIe link corrected, and whether
+  # the link saves power (ASPM), which is what usually causes them.
+  def note_card_link
+    device = sys(INTERFACE, 'device')
+    counts = @shell.read(File.join(device, 'aer_dev_correctable')).to_s
+    total  = counts[/TOTAL_ERR_COR (\d+)/, 1]
+    saving = { 'L0s' => 'l0s_aspm', 'L1' => 'l1_aspm' }.filter_map do |name, file|
+      value = @shell.read(File.join(device, 'link', file)) or next
+      "#{name} #{value == '1' ? 'on' : 'off'}"
+    end
+    return if total.nil? && saving.empty?
+
+    kinds = counts.scan(/^(\w+) (\d+)$/).reject { |name, n| name.start_with?('TOTAL') || n == '0' }.map { |name, n| "#{name} #{n}" }
+    note("Wi-Fi card PCIe link: #{total || 'an unknown number of'} errors corrected since the computer started" \
+         "#{" (#{kinds.join(', ')})" unless kinds.empty?}; power saving: #{saving.empty? ? 'not shown' : saving.join(', ')}")
   end
 
   # Each attempt is added to the end of the record.

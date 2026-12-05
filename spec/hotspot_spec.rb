@@ -558,6 +558,36 @@ RSpec.describe Hotspot do
       expect(hotspot.keep).to be_nil
     end
 
+    # device-logs/hotspot.log of 2026-12-04: 150 such lines were all the excerpt held.
+    it 'counts the lines of a card whose PCIe link floods the system log, and keeps the rest' do
+      computer
+      flood = (0...200).flat_map do |i|
+        at = format('Dec 04 17:18:%02d host kernel: ath9k 0000:01:00.0:', 49 + i / 40)
+        ["#{at} PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)\n",
+         "#{at}   device [168c:0034] error status/mask=00000001/00002000\n",
+         "#{at}    [ 0] RxErr                  (First)\n"]
+      end
+      system.on(/\Ajournalctl -k /, flood.join)
+      system.on(/\Ajournalctl -u /, "Dec 04 17:18:48 host wpa_supplicant[812]: crimson0: AP-STA-DISCONNECTED 11:22:33:44:55:77\n")
+      hotspot.enable
+      system.files['/sys/class/net/crimson0/device/aer_dev_correctable'] = "RxErr 5120\nBadTLP 0\nTOTAL_ERR_COR 5120"
+      system.files['/sys/class/net/crimson0/device/link/l1_aspm'] = '1'
+      hotspot.keep
+      system.on('iw dev crimson0 station dump', '')
+      expect(hotspot.keep).to eq('devices on the hotspot: 2 to 0')
+      expect(log).to include('AP-STA-DISCONNECTED',
+                             "the Wi-Fi card's PCIe link logged 200 errors in the last 1 min " \
+                             '(severity=Correctable, type=Physical Layer); their lines are left out',
+                             'Wi-Fi card PCIe link: 5120 errors corrected since the computer started (RxErr 5120); power saving: L1 on')
+      expect(log).not_to include('RxErr                  (First)', 'error status/mask')
+    end
+
+    it 'says nothing of the card\'s PCIe link when the computer does not show it' do
+      computer
+      hotspot.start
+      expect(log).not_to include('PCIe')
+    end
+
     it 'tells a phone that came in over the hotspot what rejoins it, and no other device' do
       computer
       hotspot.start

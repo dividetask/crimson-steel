@@ -54,6 +54,7 @@ While the server runs it looks at the hotspot every 15 seconds:
 - **The region changed back:** when the computer's own Wi-Fi reconnects, its access point's country takes over again and the hotspot's channel turns listen-only; the kernel then stops the hotspot about a minute later. Seen in time, the keeper sets the region to "world" again and the hotspot stays up (see *When the channel is not allowed*).
 
 - **A device joined or left:** when the number of devices on the hotspot changes, the keeper adds an entry to the record (`devices on the hotspot: 4 to 3`) with the card's list of the devices still on it and what the system logged about the Wi-Fi in the last minute. The server's terminal shows the same line.
+- **A Wi-Fi card with a faulty link:** a card whose PCIe link corrects errors writes three lines to the system log for each, many times a second. The record counts them (`the Wi-Fi card's PCIe link logged 51 errors in the last 1 min`) and leaves their lines out, so the lines that say why a device left still fit. Each start, and each change in the devices on the hotspot, also records the card's own count since the computer started and whether its link saves power — `Wi-Fi card PCIe link: 5120 errors corrected since the computer started (RxErr 5120); power saving: L1 on` — when the computer shows them. The server changes neither.
 
 The hotspot is not tied to the server process: it stays up while the server restarts. It ends when the DM unchecks the box, or when the computer restarts (and then comes back with the server, if still enabled).
 
