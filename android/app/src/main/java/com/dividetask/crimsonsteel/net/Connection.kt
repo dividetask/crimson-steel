@@ -64,15 +64,21 @@ object ConnectionText {
 
     /** Whether [lastHost] (an IPv4 address) is on one of the phone's Wi-Fi (or wired) networks. */
     fun onServersNetwork(lastHost: String, nets: List<ServerLocator.LocalNet>, kinds: Map<String, String> = emptyMap()): Boolean {
-        val server = ipv4(lastHost) ?: return false
-        return nets.filter { ServerLocator.kind(it.nic, kinds) in LOCAL_KINDS }.any { n ->
-            val own = ipv4(n.address.hostAddress ?: "") ?: return@any false
-            val mask = if (n.prefix <= 0) 0 else -1 shl (32 - n.prefix.coerceAtMost(32))
-            (own and mask) == (server and mask)
-        }
+        if (ipv4(lastHost) == null) return false
+        return nets.filter { ServerLocator.kind(it.nic, kinds) in LOCAL_KINDS }
+            .any { sameSubnet(it.address.hostAddress ?: "", it.prefix, lastHost) }
     }
 
-    private val LOCAL_KINDS = setOf("Wi-Fi", "Ethernet")
+    /** Whether [other] is inside the network of the address [own]/[prefix] (IPv4). */
+    fun sameSubnet(own: String, prefix: Int, other: String): Boolean {
+        val a = ipv4(own) ?: return false
+        val b = ipv4(other) ?: return false
+        val mask = if (prefix <= 0) 0 else -1 shl (32 - prefix.coerceAtMost(32))
+        return (a and mask) == (b and mask)
+    }
+
+    /** The kinds of network a server is found on. */
+    val LOCAL_KINDS = setOf("Wi-Fi", "Ethernet")
 
     private fun ipv4(text: String): Int? {
         val parts = text.split('.')

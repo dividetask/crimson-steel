@@ -72,9 +72,11 @@ object Session {
     /**
      * An API client for [s]. Connections take the phone's normal route, so a VPN
      * or firewall app (e.g. NetGuard) applies, except while the phone is held on
-     * the server's hotspot ([HotspotHold]).
+     * the server's hotspot ([HotspotHold]) or would send them to another network
+     * than the server's ([LanRoute]).
      */
-    private fun newApi(s: ServerInfo) = Api(s, cookieStore)
+    private fun newApi(s: ServerInfo) =
+        Api(s, cookieStore, { LanRoute.open(appCtx, it) }, { LanRoute.refusedBy(appCtx, it) })
 
     /** True when the phone has a VPN running — often a firewall app such as NetGuard, which may be blocking this app. */
     val vpnActive: Boolean get() = ::appCtx.isInitialized && LocalNetwork.vpnActive(appCtx)
@@ -129,6 +131,7 @@ object Session {
         onConnectionChanged?.invoke()
         background({
             DebugLog.i(TAG, "searching for the server")
+            LanRoute.reset(appCtx)
             var report = SearchReport()
             try {
                 val remembered = prefs.getString(KEY_HOST, null)?.let { ServerInfo(it, prefs.getInt(KEY_PORT, ServerLocator.DEFAULT_HTTP_PORT), "") }
@@ -216,7 +219,11 @@ object Session {
     /** The connection rows of Settings, also written at the top of a shared log. */
     fun connectionRows(): List<Pair<String, String>> =
         ConnectionText.rows(server, lastServer, searching, lastSearch) +
-            listOfNotNull(HotspotHold.held?.let { "Hotspot" to "\"$it\", held by the app until it closes" })
+            listOfNotNull(HotspotHold.held?.let { "Hotspot" to "\"$it\", held by the app until it closes" },
+                LanRoute.direct?.takeIf { server != null }?.let { "Route" to it })
+
+    /** The server answered the last search's broadcast, yet the connection to it failed. */
+    val foundButUnreachable: Boolean get() = !connected && lastSearch?.found != null
     val deviceId: String? get() = if (::prefs.isInitialized) cookieStore.deviceCookie?.take(8) else null
 
     /** Drop the remembered server so the next search starts from discovery. Keeps the device id. */

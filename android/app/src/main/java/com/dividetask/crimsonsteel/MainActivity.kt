@@ -16,6 +16,7 @@ import com.dividetask.crimsonsteel.debug.DebugLog
 import com.dividetask.crimsonsteel.net.ApiException
 import com.dividetask.crimsonsteel.net.HotspotHold
 import com.dividetask.crimsonsteel.net.HotspotJoin
+import com.dividetask.crimsonsteel.net.LanRoute
 import com.dividetask.crimsonsteel.net.LiveEvents
 import com.dividetask.crimsonsteel.net.LocalNetwork
 import com.dividetask.crimsonsteel.net.Session
@@ -266,6 +267,17 @@ class MainActivity : Activity() {
             "\n\nThis phone has a VPN or firewall app turned on (for example NetGuard). If it blocks " +
                 "Crimson Steel, allow the app in it, then try again."
         } else ""
+        // The broadcast reached the server and the connection after it did not.
+        if (Session.foundButUnreachable) {
+            val why = LanRoute.refused?.let { "\n\n$it" }
+                ?: vpnHint.ifEmpty { "\n\nA firewall on the DM's computer may be blocking port 4567." }
+            DebugLog.i(TAG, "the server answered the search, but the connection failed" +
+                if (LanRoute.refused != null) "; Android kept the app off the server's network" else "")
+            showMessage("Can't reach the server",
+                "The DM's server answered on this network, but the connection to it did not get through.$why",
+                action = "Search again") { search() }
+            return
+        }
         showMessage("No server found",
             "Couldn't reach a Crimson Steel server on this Wi-Fi network. Check the server is running " +
                 "and the phone is on the same network, then try again." + vpnHint,

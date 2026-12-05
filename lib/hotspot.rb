@@ -45,6 +45,8 @@ class Hotspot
   # Where to host when the card is on no network: the 2.4 GHz channels that do not overlap.
   FREE_CHANNELS = [2437, 2412, 2462].freeze
   SETUP = 'The one-time setup is missing or out of date: run `sudo bin/hotspot-setup` in a terminal.'.freeze
+  # Asks NetworkManager whether this computer reaches the internet: full, limited, portal, none or unknown.
+  CONNECTIVITY = %w[nmcli networking connectivity].freeze
 
   # Why the hotspot cannot start, worded for the DM. +kind+ :channel means
   # the "move" start may get around it.
@@ -203,8 +205,9 @@ class Hotspot
   #   :off          not hosting (enabled: the DM wants it on, so the keeper is trying;
   #                 error: why the last start failed; movable: the "move" start may work;
   #                 nearby: networks this computer could join to get past a blocked channel)
-  #   :on           hosting (enabled, ssid, password, address, phones on it, and
-  #                 heard: the searches and requests that reached the server over it)
+  #   :on           hosting (enabled, ssid, password, address, phones on it,
+  #                 heard: the searches and requests that reached the server over it,
+  #                 and internet: whether this computer has any to share; nil when unknown)
   def status
     return { state: :unsupported } unless @shell.tool?('nmcli')
     return { state: :needs_setup, outdated: @shell.exist?(HELPER) } unless set_up?
@@ -212,7 +215,7 @@ class Hotspot
 
     ssid, password = settings
     mark_up
-    { state: :on, enabled: enabled?, ssid: ssid, password: password, address: address, phones: phones,
+    { state: :on, enabled: enabled?, ssid: ssid, password: password, address: address, phones: phones, internet: internet?,
       heard: @heard_lock.synchronize { { searches: @heard[:searches], requests: @heard[:requests], last: @heard_at } } }
   rescue Failure => e
     { state: :off, enabled: enabled?, error: e.message, movable: false, nearby: [] }
@@ -401,7 +404,11 @@ class Hotspot
     run('nmcli', 'device', 'set', INTERFACE, 'autoconnect', 'no')
     add_profile(ssid, password, mhz, mac)
     up = run('nmcli', '-w', '30', 'connection', 'up', 'id', CONNECTION, 'ifname', INTERFACE, timeout: 45)
-    return if up.ok && running?
+    if up.ok && running?
+      # In the record: a hotspot with no internet is one phones treat differently.
+      run(*CONNECTIVITY)
+      return
+    end
 
     note_system_log if @log_path
     raise Failure, "The hotspot did not start#{detail(up)}.#{' The steps are in device-logs/hotspot.log.' if @log_path}"
@@ -612,6 +619,7 @@ class Hotspot
     change = "devices on the hotspot: #{was} to #{now}"
     attempt(change) do
       run('iw', 'dev', INTERFACE, 'station', 'dump')
+      run(*CONNECTIVITY)
       note_card_link
       note_system_log('-1min')
     end
@@ -627,6 +635,17 @@ class Hotspot
   end
 
   def address = device_field('IP4.ADDRESS')[/\d+\.\d+\.\d+\.\d+/]
+
+  # Whether this computer has internet for the hotspot to share, as
+  # NetworkManager last found it; nil when it does not say. A phone with
+  # mobile data on does not send its connections to a Wi-Fi that has none
+  # (docs/project/hotspot.md, "Without internet").
+  def internet?
+    case run(*CONNECTIVITY, quiet: true).out.strip
+    when 'full' then true
+    when 'none', 'limited', 'portal' then false
+    end
+  end
 
   def phones = run('iw', 'dev', INTERFACE, 'station', 'dump', quiet: true).out.scan(/^Station /).length
 

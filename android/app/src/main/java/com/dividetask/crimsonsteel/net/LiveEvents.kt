@@ -59,6 +59,7 @@ class LiveEvents(private val onChange: () -> Unit) {
                 }
             } catch (e: Exception) {
                 if (running) DebugLog.i(TAG, "live updates dropped (${e.javaClass.simpleName}: ${e.message}); retrying")
+                if (e is java.io.IOException) api.eventsFailed(e)
             } finally {
                 connected = false
                 conn?.disconnect()

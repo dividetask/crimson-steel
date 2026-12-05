@@ -35,6 +35,7 @@ Checking it starts the hotspot; unchecking it stops it. The choice is remembered
 | The setup command | The setup has not been run, or the helper it installed is older than the server needs. |
 | The checkbox alone | Not enabled. |
 | The checkbox, checked, with the network name, its password, the server's address on it, how many phones are on it, and what the server has heard from them | Hosting. |
+| The same, with a note that the hotspot has no internet | Hosting while the computer has no internet (see *Without internet*). |
 | The checkbox, checked, with why the last start failed and *The server tries again every minute* | Enabled, but not hosting. |
 
 Starting takes a few seconds; the page waits for it.
@@ -53,7 +54,7 @@ While the server runs it looks at the hotspot every 15 seconds:
 - **Hosting:** it checks the channel. NetworkManager can go on showing the hotspot as connected after the kernel has stopped it, so the card itself is asked (`iw`) whether it is still hosting; the Status page uses the same check.
 - **The region changed back:** when the computer's own Wi-Fi reconnects, its access point's country takes over again and the hotspot's channel turns listen-only; the kernel then stops the hotspot about a minute later. Seen in time, the keeper sets the region to "world" again and the hotspot stays up (see *When the channel is not allowed*).
 
-- **A device joined or left:** when the number of devices on the hotspot changes, the keeper adds an entry to the record (`devices on the hotspot: 4 to 3`) with the card's list of the devices still on it and what the system logged about the Wi-Fi in the last minute. The server's terminal shows the same line.
+- **A device joined or left:** when the number of devices on the hotspot changes, the keeper adds an entry to the record (`devices on the hotspot: 4 to 3`) with the card's list of the devices still on it, whether the computer has internet, and what the system logged about the Wi-Fi in the last minute. The server's terminal shows the same line.
 - **A Wi-Fi card with a faulty link:** a card whose PCIe link corrects errors writes three lines to the system log for each, many times a second. The record counts them (`the Wi-Fi card's PCIe link logged 51 errors in the last 1 min`) and leaves their lines out, so the lines that say why a device left still fit. Each start, and each change in the devices on the hotspot, also records the card's own count since the computer started and whether its link saves power — `Wi-Fi card PCIe link: 5120 errors corrected since the computer started (RxErr 5120); power saving: L1 on` — when the computer shows them. The server changes neither.
 
 The hotspot is not tied to the server process: it stays up while the server restarts. It ends when the DM unchecks the box, or when the computer restarts (and then comes back with the server, if still enabled).
@@ -107,6 +108,24 @@ When the server the phone last reached over the hotspot stops answering, the sea
 - **Before Android 10** there is no such request: those devices keep the screen and the Wi-Fi settings button.
 
 The password and the access point's address are not written to the app's debug log.
+
+## Without internet
+
+The hotspot passes the phones' traffic on to the computer's own connection. When the computer has none — its Wi-Fi is on no network and no cable is in — the hotspot is a Wi-Fi with no internet, and a phone treats such a network differently:
+
+- **A phone with mobile data on keeps using mobile data.** It stays joined to the hotspot and sends its connections over mobile data all the same, where the server is not: a browser does not open the server's page. Searches still arrive, because broadcasts go out on the Wi-Fi, so the card shows phones with searches and no requests.
+- **A firewall app may apply its rule for mobile data.** An app allowed there on Wi-Fi only is then blocked ([android_app.md](android_app.md) → VPNs and firewall apps).
+- **Android may move the phone** to another saved network that has internet (see *When a phone drops off it*).
+
+Seen on 2026-12-04: the computer's Wi-Fi was on no network, and the one phone on the hotspot found the server by broadcast four times while every connection after it left from its VPN's address and timed out. The day before, with the computer on a Wi-Fi network, the same phone connected.
+
+Any one of these gets a phone through:
+
+- **The computer online**, over its own Wi-Fi or a cable. The hotspot then has internet and phones use it for everything.
+- **On the phone, mobile data off**, or staying connected when Android says the Wi-Fi has no internet. The hotspot is then the phone's main network.
+- **The app**, which opens its connections on the hotspot itself ([android_app.md](android_app.md) → A Wi-Fi with no internet). On a phone where a VPN or firewall app has taken the app's traffic, Android does not allow that: there the app is allowed on mobile data in that app, or one of the two above is done. The app's screen says which.
+
+While it lasts the card says so: *NetworkManager finds no internet on this computer, so the hotspot has none…* It goes by `nmcli networking connectivity`, and shows the note for `none`, `limited` and `portal`. The same answer goes into the record with every start and every change in the devices on the hotspot.
 
 ## When it does not start
 

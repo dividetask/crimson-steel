@@ -186,6 +186,19 @@ RSpec.describe Hotspot do
       expect(system.commands.find { |c| c.start_with?('nmcli connection add ') }).to include('802-11-wireless.band bg 802-11-wireless.channel 6')
     end
 
+    # device-logs/hotspot.log of 2026-12-04: the computer was on no network, and the
+    # phone on the hotspot sent its connections over mobile data.
+    it 'tells whether this computer has internet to share, and records it with the start' do
+      computer(mhz: nil)
+      system.on('nmcli networking connectivity', "limited\n")
+      expect(hotspot.start).to include(state: :on, internet: false)
+      expect(log).to include("$ nmcli networking connectivity\n[ok, 0.0s]\nlimited")
+      { 'full' => true, 'none' => false, 'portal' => false, 'unknown' => nil, '' => nil }.each do |answer, internet|
+        system.on('nmcli networking connectivity', "#{answer}\n")
+        expect(hotspot.status[:internet]).to be(internet)
+      end
+    end
+
     it 'keeps the password out of the record, and MAC addresses and network names too' do
       computer
       password = hotspot.start[:password]
@@ -552,8 +565,10 @@ RSpec.describe Hotspot do
       expect(hotspot.keep).to be_nil # the first look only counts
       expect(hotspot.keep).to be_nil
       system.on('iw dev crimson0 station dump', "Station 11:22:33:44:55:66 (on crimson0)\n\tsignal: -40\n")
+      system.on('nmcli networking connectivity', "none\n")
       expect(hotspot.keep).to eq('devices on the hotspot: 2 to 1')
       expect(log).to include('devices on the hotspot: 2 to 1: ok', 'AP-STA-DISCONNECTED')
+      expect(log.split('devices on the hotspot: 2 to 1: ok').last).to include("$ nmcli networking connectivity\n[ok, 0.0s]\nnone")
       expect(log).not_to include('11:22:33:44:55:77')
       expect(hotspot.keep).to be_nil
     end

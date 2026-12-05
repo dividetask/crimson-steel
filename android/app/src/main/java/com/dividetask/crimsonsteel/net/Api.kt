@@ -24,7 +24,14 @@ interface CookieStore {
  * `crimson_device_id` cookie, which is saved and sent on every request. The
  * DM assigns this device a Character on the web Status page.
  */
-class Api(val server: ServerInfo, private val cookies: CookieStore) {
+class Api(
+    val server: ServerInfo,
+    private val cookies: CookieStore,
+    /** Opens a connection to the server: the app picks the network ([LanRoute.open]). */
+    private val opener: (java.net.URL) -> java.net.URLConnection = { it.openConnection() },
+    /** A request failed: whether to make it again at once, because [opener] now takes another route. */
+    private val reroute: (IOException) -> Boolean = { false },
+) {
 
     /**
      * Polling repeats the same GETs every few seconds; by default a successful
@@ -33,16 +40,28 @@ class Api(val server: ServerInfo, private val cookies: CookieStore) {
     var logEvery = false
     private val lastStatus = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
-    fun get(path: String): JSONObject = request("GET", path, null, null)
+    fun get(path: String): JSONObject = routed { request("GET", path, null, null) }
 
     fun postJson(path: String, body: JSONObject = JSONObject()): JSONObject =
-        request("POST", path, body.toString(), "application/json")
+        routed { request("POST", path, body.toString(), "application/json") }
+
+    private fun <T> routed(attempt: () -> T): T = try {
+        attempt()
+    } catch (e: IOException) {
+        if (e is ApiException || !reroute(e)) throw e
+        attempt()
+    }
+
+    /** The live-updates stream failed with [e]: the next [openEvents] may need another route. */
+    fun eventsFailed(e: IOException) { reroute(e) }
 
     /**
      * POST a form to one of the web routes (e.g. /inventory/equip). Those
      * answer with a redirect back to the sheet, which is not followed.
      */
-    fun postForm(path: String, fields: Map<String, String>) {
+    fun postForm(path: String, fields: Map<String, String>) = routed { postFormOnce(path, fields) }
+
+    private fun postFormOnce(path: String, fields: Map<String, String>) {
         val body = fields.entries.joinToString("&") {
             URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
         }
@@ -63,9 +82,11 @@ class Api(val server: ServerInfo, private val cookies: CookieStore) {
     }
 
     /** Download [path] (e.g. a sound) into [to], with this device's cookie. */
-    fun download(path: String, to: java.io.File) {
+    fun download(path: String, to: java.io.File) = routed { downloadOnce(path, to) }
+
+    private fun downloadOnce(path: String, to: java.io.File) {
         dropCookieHandler()
-        val conn = URI(server.baseUrl + path).toURL().openConnection() as HttpURLConnection
+        val conn = opener(URI(server.baseUrl + path).toURL()) as HttpURLConnection
         conn.connectTimeout = 4000
         conn.readTimeout = 20_000
         cookies.deviceCookie?.let { conn.setRequestProperty("Cookie", "$COOKIE=$it") }
@@ -85,7 +106,7 @@ class Api(val server: ServerInfo, private val cookies: CookieStore) {
      */
     fun openEvents(): HttpURLConnection {
         dropCookieHandler()
-        val conn = URI(server.baseUrl + "/api/events").toURL().openConnection() as HttpURLConnection
+        val conn = opener(URI(server.baseUrl + "/api/events").toURL()) as HttpURLConnection
         conn.requestMethod = "GET"
         conn.connectTimeout = 4000
         conn.readTimeout = 50_000
@@ -96,7 +117,7 @@ class Api(val server: ServerInfo, private val cookies: CookieStore) {
 
     private fun open(method: String, path: String, contentType: String?): HttpURLConnection {
         dropCookieHandler()
-        val conn = URI(server.baseUrl + path).toURL().openConnection() as HttpURLConnection
+        val conn = opener(URI(server.baseUrl + path).toURL()) as HttpURLConnection
         conn.requestMethod = method
         conn.connectTimeout = 4000
         conn.readTimeout = 8000
