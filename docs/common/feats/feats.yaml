@@ -20,7 +20,7 @@
 #                  described, not yet expressed as Modifiers.
 #
 # Drafted from the author's design document; magic toxicity replaces the
-# draft's "magical saturation", Competency replaces competence/competency.
+# draft's "magical saturation", Competency bonus replaces proficiency or competence bonus.
 
 # --- Base Attack Bonus: General -----------------------------------------
 
@@ -245,7 +245,7 @@ Shield Focus:
   category: Passive Defense
   description: "Shields under your control gain a +1 Competency bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
 
-# --- Magical Skills (only those Feat Lists name) ------------------------
+# --- Magical Skills -----------------------------------------------------
 
 Familiar:
   skill: magical
@@ -260,6 +260,45 @@ Spell Focus:
   choice: school
   description: "You gain a +1 Competency bonus when casting spells of the chosen school."
 
+Hidden Spell:
+  skill: magical
+  category: Magical Skill
+  description: "You can hide the aura of a spell as though the spell had the hidden descriptor. This allows a free skill check opposed by the observer's Perception check to notice the magical aura."
+
+Intuitive Caster:
+  skill: magical
+  category: Magical Skill
+  choice: spell
+  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose tier is less than or equal to half your Competency bonus."
+
+Practiced Caster:
+  skill: magical
+  category: Magical Skill
+  description: "You can remove a single failure whenever you make a skill check."
+
+Spell Bluff:
+  skill: magical
+  category: Magical Skill
+  description: "You can attempt to disguise your spell casting as though you were casting a different spell. You can disguise the spell as any spell you can cast, even if you can only cast it as a ritual."
+
+Spell Perfection:
+  skill: magical
+  category: Magical Skill
+  choice: spell
+  description: "Choose a single spell when taking this feat. Whenever you cast that spell you can apply any Metamagic Feat you possess without requiring a concentration action. If the Metamagic Feat increases the casting cost, that additional cost is reduced by your Competency bonus (minimum 0)."
+
+Spell Specialization:
+  skill: magical
+  category: Magical Skill
+  prerequisites: [{feat: Spell Focus}]
+  choice: spell
+  description: "When taking this feat you must choose a single spell from a school that you have Spell Focus for. Whenever you cast that spell you can choose one of the following benefits: halve the mana cost, decrease the casting time as though applying Quicken Spell, or temporarily increase your Competency bonus to +2."
+
+Uncanny Concentration:
+  skill: magical
+  category: Magical Skill
+  description: "You gain a +2 untyped bonus to Concentration Checks. This feat can only be taken once."
+
 # --- Metamagic ----------------------------------------------------------
 # Taking more than one in a cast requires a Concentration Check; see
 # abilities_design.md, Concentration checks.
@@ -267,7 +306,7 @@ Spell Focus:
 Delayed Spell:
   skill: magical
   category: Metamagic
-  description: "The spell does not take effect for up to 1 minute per spell rank. The caster can choose a specific number of rounds for it to activate or take a main action to activate it later. The target must be within range when the spell is cast as well as when it takes effect. All decisions must be made when casting the spell. All spell effects will originate from where the spell was cast and not the caster's current location."
+  description: "The spell does not take effect for up to 1 minute per rank in the skill used to cast it. The caster can choose a specific number of rounds for it to activate or take a main action to activate it later. The target must be within range when the spell is cast as well as when it takes effect. All decisions must be made when casting the spell. All spell effects will originate from where the spell was cast and not the caster's current location."
 
 Enlarge Spell:
   skill: magical
@@ -288,7 +327,7 @@ Selective Spell:
   skill: magical
   category: Metamagic
   minimum_skill_bonus: 2
-  description: "You can exclude a number of targets from the area of effect equal to your proficiency bonus minus 1."
+  description: "You can exclude a number of targets from the area of effect equal to your Competency bonus minus 1."
 
 Social Spell:
   skill: magical

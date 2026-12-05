@@ -414,7 +414,7 @@ Bonuses to Concentration Checks (the Uncanny Concentration Feat) apply to both f
 
 Instances:
 
-- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing loses the Spell and its mana cost. A Metamagic Feat that removes the concentration action says so in its own entry.
+- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell, Spell Perfection) says so in its own entry.
 - **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
 
 ### Universal forms and skills

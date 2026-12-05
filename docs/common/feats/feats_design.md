@@ -122,7 +122,7 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 
 `feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill` or `class`), the Skill for a Skill Grant, and its list. Race Grants are not written yet.
 
-The first catalogued Feats are the Base Attack Bonus Feats and the Metamagic Feats, plus Familiar and Spell Focus because the Bard's list names them.
+The catalogued Feats are the Base Attack Bonus Feats, the Magical Skill Feats and the Metamagic Feats.
 
 ## Granted abilities
 
