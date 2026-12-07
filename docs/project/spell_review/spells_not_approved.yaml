@@ -179,22 +179,23 @@ Pyre:
 
 Coalesce:
   type: spell
-  status: draft # renamed from Coalesce Beast
+  status: draft # one creature; same casting time at every Tier; Spirit Trapper and Bridled Spirit apply (feats.yaml)
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
   school: convergence
+  subschool: calling
   activation_time: 1d10 turns
   range: Close
-  duration: 1 turn per success
   skills: [arcana, nature]
-  description_end: "You command the body, never the spirit: how it acts depends on that spirit and how it regards you (see Errand), and orders it dislikes may sour its attitude."
+  description_end: "The creature's form is random, partly what its spirit wants to be and partly what the place suggests. It dissolves into residue when the spell ends and needs no concentration. A spirit of lower Tier than the spell may animate it: the creature keeps the spirit's Tier and is otherwise like the creature the lower Tier would summon, but it lasts for this spell's duration and has more hit points. How it acts is up to the DM: it depends on the spirit and how it regards you."
   variant_overrides:
-    - { description: "Condense ambient magic into a tier 0 beast for a passing spirit to animate. You have no control over the body." }
-    - { duration: 1 minute per success, description: "Condense a beast of Tier 1 or lower. You choose its kind; you have no control over the body." }
-    - { duration: 1 minute per success, description: "Condense a beast of Tier 2 or lower, shaped as you like. You can give the body simple commands: attack, guard or follow." }
-    - { duration: 10 minutes per success, description: "Condense a beast of Tier 3 or lower, or one tier 0 beast per success. You may call a specific spirit you have met to animate it. Simple commands." }
-    - { activation_time: 1 turn, duration: 10 minutes per success, description: "Condense a creature of Tier 4 or lower, of any form you choose, or one tier 1 creature per success. You may call a specific spirit you have met. You command the body fully." }
-    - { activation_time: 1 turn, duration: 1 hour per success, description: "Condense a creature of Tier 5 or lower, of any form you choose, or one tier 2 creature per success, and call a specific spirit you have met. You command the body fully. If you condense only one creature and its spirit agrees, the summoning is permanent." }
+    - { duration: rank turns, description: "Condense ambient magic into a Tier 0 creature for a passing spirit to animate." }
+    - { duration: rank minutes, description: "Condense a creature of Tier 1 or lower." }
+    - { duration: rank minutes, description: "Condense a creature of Tier 2 or lower." }
+    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 3 or lower. You may call a specific spirit you have met to animate it." }
+    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 4 or lower. You may call a specific spirit you have met." }
+    - { duration: rank hours, description: "Condense a creature of Tier 5 or lower, and call a specific spirit you have met. If its spirit agrees, the summoning is permanent." }
+  description: "Condense ambient magic into a creature for a spirit to animate."
 
 # ---------------------------------------------------------------------------
 # DETECT MAGIC (changed by claude/gallant-heisenberg-w7id8c)
@@ -509,6 +510,7 @@ Summon Mount:
   type: spell
   tier: 1
   school: convergence
+  subschool: calling
   activation_time: full turn
   range: Close
   duration: "rank hours"
