@@ -147,11 +147,4 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     expect(points.versions('Murderous Command').map { |v| v[:name] }).to eq(['Murderous Command'])
   end
 
-  it 'Elven Study grants the high elf its chosen Tier 0 spell' do
-    rec = caster(:arcane_trickster, [], level: 4).merge(race: 'high_elf', race_choices: { 'elven_study' => 'Fire Dart' })
-    names = Creatures::Accessor.new(rec).granted_abilities.map { |g| g[:name] }
-    expect(names).to include('elven_study', 'Fire Dart')
-    rec[:race_choices] = { 'elven_study' => 'Fireball' }
-    expect(Creatures::Accessor.new(rec).granted_abilities.map { |g| g[:name] }).not_to include('Fireball')
-  end
 end

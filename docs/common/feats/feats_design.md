@@ -1,0 +1,152 @@
+@chapter 6 Feats
+
+# Feats — Design
+
+A Feat is a permanent benefit a Creature chooses when it earns a Feat Slot. This document defines how Slots are earned, which Feats a Slot may choose from, what a Feat may require, and how a choice is recorded. It does not list the Feats themselves; the catalog is written after the first Feats are play-tested.
+
+Sibling concepts:
+- **Creatures** owns Race and Class; it reads the Feat Grants they give.
+- **Proficiencies** owns Skills and ranks; a Skill's rank thresholds produce Feat Slots here.
+- **Abilities** owns what a Feat does once taken (Modifiers, Talents, Spells).
+
+## What a Feat is
+
+@player
+A Feat is a permanent choice that makes your character better at something. You take a Feat once, when you earn the chance to, and keep it for good. A Feat is worth about one benefit from raising an Attribute by {{Feat Power Attribute Equivalent}}, or a single benefit of a +{{Feat Power Item Equivalent}} Item. It is meant to be a meaningful choice, not a large one.
+
+@implementation
+A Feat is a Catalog entry with a name, a description, an optional Prerequisite list, a Repeatable flag, an optional Feat Choice, and the Modifiers, Talents or Spells it grants. The power guideline is a review aid for authors; the engine never evaluates it.
+
+## Earning Feats
+
+@player
+You earn Feat Slots from three places:
+
+- **Race.** Most races give a Feat when you create your character. A race that gives no Feat says so by not granting one.
+- **Class.** Some classes give a Feat at set levels.
+- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in a Skill. Base Attack Bonus counts as a Skill for this, so it earns Feats the same way.
+
+Each Slot is filled from a list that depends on where the Slot came from, described next.
+
+@implementation
+Every Slot has a Source and a Feat List. Sources:
+
+- **Race:** the Race grants a Feat Grant ability. A Race without that ability has no starting Slot; absence is not an error, and a Race never gets a Slot by default.
+- **Class level:** the Class advancement table lists a Feat Grant at that level.
+- **Skill:** a Skill produces `floor(Ranks / Skill Ranks Per Feat)` Slots in total. Ranks that make the count rise are the only trigger; later ranks never remove a Slot. Base Attack Bonus is evaluated as a Skill, with its ranks equal to its value.
+
+A Feat Grant gives `Default Feat Grant Count` Slots unless it names another count. A Slot is spent by choosing one Feat from its list; an empty Slot is kept until spent. The Slot records its Source so the sheet can show where each Feat came from.
+
+## Feat Lists
+
+@player
+Each Slot says which Feats you can choose from:
+
+- A **Race** names the Feats its Slot offers. A race that lets you pick "any Generic Feat" lets you take any Feat that is not tied to a Skill, including another race's Feats.
+- A **Skill** names the Feats it offers as you gain ranks. Skill Feats only improve that Skill.
+- A **Class** names the list for each Feat it grants, such as a combat Feat or a performance Feat.
+
+You must meet a Feat's Prerequisites to take it.
+
+@implementation
+A Feat List is one of:
+
+- **Named list:** an explicit set of Feat names, owned by the Feat Grant that uses it.
+- **Any Generic Feat:** every Generic Feat, Racial Feats of every Race included, excluding Skill Feats.
+- **Skill list:** the Skill's offered Feats.
+
+The Feats concept owns every list and every Feat Grant's definition; Race, Class and Skill data refer to a Grant by name. A Feat on the list is selectable only when its Prerequisites are met.
+
+## Prerequisites
+
+@player
+Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are four kinds:
+
+- **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
+- **Feat.** Another Feat you already have. Weapon Specialization requires Weapon Focus.
+- **Race.** Some Feats are only for a subrace, such as Elven Study for high elves.
+- **Skill bonus.** Some Feats need a minimum Competency bonus in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
+
+@implementation
+Prerequisites are checked when the Feat is taken and again whenever the Creature's Attributes or Feats change. A Feat whose Prerequisites are no longer met is **inactive**: it stays on the Creature, with its Slot spent, but grants nothing until the Prerequisites are met again. An Attribute Prerequisite without its own value uses `Default Attribute Prerequisite`. Attribute scores include Racial, Tier and Inherent bonuses. All of a Feat's Prerequisites are required. A Feat that requires another Feat is inactive while that Feat is.
+
+A Feat with `minimum_skill_bonus` has a Skill-bonus Prerequisite: the Skill that offers it must give at least that Competency bonus when the Feat is taken, and a Slot stays unspent until it does. When applied to a Spell, the Feat is inactive for that Spell if the casting Skill gives less than the minimum.
+
+## Repeatable Feats and Choices
+
+@player
+Most Feats can be taken only once. A Feat that can be taken again says so, and you may take it from any Slot that offers it, even from different sources. Some Feats ask you to make a choice when you take them, such as a weapon group or a spell. A Feat that asks for a choice and can be taken again needs a different choice each time unless its description says otherwise.
+
+@implementation
+A Feat Choice is stored with the Feat on the Creature. A Feat that is not Repeatable can be held once in total, whatever Slots offer it. A Repeatable Feat may be taken from any number of Slots, from the same or different Sources. A Repeatable Feat with a Choice rejects a duplicate Choice. A Repeatable Feat without a Choice stacks according to its Modifiers' own rules; per-Type stacking applies, so equal Bonus Types do not add. A Feat that depends on another Feat's Choice (Weapon Specialization on Weapon Focus) must name the same Choice.
+
+## Spells from Feats
+
+@player
+A Feat that teaches you a spell gives it to you as a spell-like ability. It costs mana to cast, as the spell normally does, unless the Feat says otherwise (a familiar's spells cost twice as much). Learning a spell through a Feat does not spend Arcane Study points unless the Feat says so.
+
+@implementation
+A Spell granted by a Feat is a spell-like ability, defined in Abilities ([abilities_design.md](../abilities/abilities_design.md), *Spell-like abilities*). Its Feat Choice records the Spell. Where the Feat says the Spell is known without spending Arcane Study points (Elven Study), Creatures does not charge it against the Class's budget.
+
+## Skill Feats
+
+@player
+Skill Feats belong to one Skill and only affect that Skill. The five Magical Skills — arcana, druidic, healing, magical performance and restricted magic — each earn Feats, and each Feat only affects Spells cast with that Skill. Some Classes give extra Feats that affect all of your Spells.
+
+If an effect lets you act as though you had more ranks in a Skill, you gain any Feat those ranks would give. You choose the Feat when you gain it, and for as long as the effect lasts. If you gain those ranks again, you must make the same choice.
+
+@implementation
+A Skill Feat's effects are filtered by the Skill that granted it. For a Magical Skill, a Spell's Skill Feats are those taken through the Skill used to cast it. A Temporary Feat is added for the duration of the granting effect and removed when it ends. Its Feat Choice is stored on the Creature against the effect so a later re-grant reuses it.
+
+## Metamagic Feats
+
+@player
+Metamagic Feats change how you cast a Spell. Using one or more of them means concentrating on the Spell before you cast it; you must pass a Concentration Check first.
+
+@implementation
+Metamagic Feats are Skill Feats of Magical Skills. The Concentration Check they require, its threshold and what a failure costs are owned by Abilities ([abilities_design.md](../abilities/abilities_design.md), *Concentration checks*); each Metamagic Feat defines only its own effect and cost change.
+
+## Base Attack Bonus Feats
+
+@player
+Base Attack Bonus Feats come in five groups: General, Active Attack, Passive Attack, Active Defense and Passive Defense. Active Feats are things you choose to do; Passive Feats are always on. Bonuses of the same type do not stack, and only the highest applies.
+
+@implementation
+The five groups are labels used by the Feat List of the Base Attack Bonus Skill. A Class may grant additional Feats from one group by naming that group as a Feat List (a Class's combat Feat is a Base Attack Bonus Feat Slot).
+
+## The catalog
+
+@implementation
+`feats.yaml` holds one entry per Feat, keyed by name:
+
+| Field | Meaning |
+|---|---|
+| `skill` | The Skill whose ranks offer it: `base_attack_bonus`, or `magical` for the five Magical Skills. Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
+| `race` | The Race it is a Racial Feat of. |
+| `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical Skill, Metamagic). |
+| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace). |
+| `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
+| `repeatable` | Default false. |
+| `choice` | What is chosen when taking it, if anything. |
+| `flavor` | Optional in-world text, shown before the description. |
+| `modifies` | Optional. A Feat whose rules this one changes. Both apply; this Feat's text wins where they differ. |
+| `applies_to` | Optional. The Spells the Feat affects, by `school` and `subschool`, so a Feat names its Spells instead of listing them. |
+| `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
+
+`feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill`, `class` or `race`), the Skill for a Skill Grant, and its list. A list may combine explicit `feats` with `any_generic`. Race Grants exist for Human (`bonus_feat`), Dwarf and Elf; Gnome and Halfling have Grants with empty lists. Satyr has none.
+
+Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
+
+The catalogued Feats are the Base Attack Bonus Feats, the Magical Skill Feats, the Metamagic Feats and the Human, Dwarf and Elf Racial Feats.
+
+## Granted abilities
+
+@implementation
+The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `feat_lists.yaml` defines them all, and adds `bonus_racial_feat_dwarf` and `bonus_racial_feat_elf`. The placeholders stay until the code reads Feat Grants.
+
+## Responsibilities
+
+@implementation
+**Owned by Feats:** Feat Slots, Feat Grants, Feat Lists, Prerequisites, Repeatable and Choice rules, Temporary Feats.
+
+**Not owned here:** what a Feat does (Abilities and Conditions), Skill ranks (Proficiencies), a Race's or Class's other abilities (Creatures), spending the concentration action (Encounter).

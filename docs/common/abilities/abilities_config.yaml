@@ -114,6 +114,7 @@ Spell Schools:
 # "resonance (illusion)". Each names the School it belongs to.
 Spell Subschools:
   illusion: { school: resonance, description: "Light, sound and false appearances." }
+  calling: { school: convergence, description: "Summoning a creature to fight, serve or carry for a time." }
 
 # Physical forms a Spell may be packaged into.
 Item Forms:

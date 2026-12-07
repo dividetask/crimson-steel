@@ -52,6 +52,8 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Main Action**: An Action with a minimum dice cost. A Combatant gets two Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
 
+**Full Round Action**: An Action that uses both of a Combatant's Main Actions in one turn.
+
 **Light Attack**: An attack (weapon or spell) rolled with the minimum dice its skill allows, never fewer than the Main Action Minimum. *(configurable: Main Action Minimum)*
 
 **Heavy Attack**: An attack (weapon or spell) rolled with the maximum dice its skill allows (its Dice Cap).

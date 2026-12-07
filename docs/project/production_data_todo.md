@@ -104,7 +104,7 @@ The Condition `blindspot` is renamed `unseen` (the Blindspot spell keeps its nam
 - `advancement.classes.arcane_trickster.choices.spellcasting`
   - PRODUCTION: fire_dart, message, silent_portal, create_illusionary_sound, mage_hand, hideous_laughter, illusion_of_calm, auditory_hallucination
   - wizardly-allen: Message, Silent Portal, Faint Illusion, Mage Hand, Giggles, Hideous Laughter, Calm Draw, Illusion of Calm, Faint Phantasm, Lesser Phantasm
-- `race_choices.elven_study` added: "Fire Dart"
+- Elven Study is now a Feat ([feats](../common/feats/feat_lists.yaml)), not `race_choices`: record "Fire Dart" as its Feat Choice once Creatures stores Feats
 
 **Cottonballs** (id 4)
 
