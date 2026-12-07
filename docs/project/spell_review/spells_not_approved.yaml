@@ -26,8 +26,8 @@ Mage Hand:
   duration: rank turns
   description_end: "The spell ends if the object goes beyond range."
   variant_overrides:
-    - { range: Close, description: "An invisible hand with Strength 2 lifts and moves one unattended object within range; moving it up to 15 feet takes a Move Action." }
-    - { range: Medium, description: "An invisible hand with Strength 6 lifts and moves one unattended object within range; moving it up to 15 feet takes a Move Action." }
+    - { range: Close, description: "An invisible hand with Strength 2 lifts and moves one unattended object within range; moving it up to 15 feet takes a Main Action." }
+    - { range: Medium, description: "An invisible hand with Strength 6 lifts and moves one unattended object within range; moving it up to 15 feet takes a Main Action." }
     - { range: Medium, description: "An invisible hand with Strength 10 lifts and moves one unattended object within range up to 15 feet each turn, without an action." }
     - { range: Long, description: "An invisible hand with Strength 16 lifts and moves one unattended object within range up to 30 feet each turn, without an action." }
     - { range: Long, description: "An invisible hand with Strength 24 lifts and moves one object or creature within range up to 30 feet each turn, without an action; a creature resists with a grapple check." }
@@ -53,7 +53,7 @@ Grease:
     - { range: Medium, description: "Coat a 20-foot square within range with grease. A creature entering the area or ending its turn there makes a save or falls prone, and is hampered while in it." }
     - { range: Medium, duration: rank minutes, description: "Coat up to rank creatures or items, or a 30-foot radius, within range with grease, with the effects of Slick Grease." }
     - { range: Long, duration: rank minutes, description: "As Greater Grease, and the grease spreads 10 feet in every direction at the start of each of your turns, up to a 60-foot radius." }
-    - { range: Long, duration: rank minutes, damage_type: fire, description: "As Spreading Grease, and you may ignite it with a Move Action: the grease burns for rank turns, setting every creature in it or coated by it burning." }
+    - { range: Long, duration: rank minutes, damage_type: fire, description: "As Spreading Grease, and you may ignite it with a Main Action: the grease burns for rank turns, setting every creature in it or coated by it burning." }
 
 Blindspot:
   type: spell
@@ -173,8 +173,8 @@ Pyre:
     - { target: "1", damage_mod: quarter, description: "Flame rises under one creature within range." }
     - { range: Medium, area: { shape: circle, size: 1, anchor: target }, description: "A 5-foot-radius pillar of flame rises within range." }
     - { range: Medium, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame rises within range, setting each creature hit burning." }
-    - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame within range burns for rank turns, striking again at the start of each of your turns. You may move it 30 feet with a Move Action." }
-    - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "Up to 3 pillars of flame, each a 10-foot radius within range, burn for rank turns, striking again at the start of each of your turns. You may move each 30 feet with a Move Action." }
+    - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame within range burns for rank turns, striking again at the start of each of your turns. You may move it 30 feet with a Main Action." }
+    - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "Up to 3 pillars of flame, each a 10-foot radius within range, burn for rank turns, striking again at the start of each of your turns. You may move each 30 feet with a Main Action." }
     - { range: Long, duration: rank turns, area: { shape: circle, size: 6, anchor: target }, description: "A 30-foot-radius column of flame within range burns for rank turns, striking again at the start of each of your turns, and the ground there burns until the spell ends." }
 
 Coalesce:

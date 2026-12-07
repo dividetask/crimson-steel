@@ -428,15 +428,15 @@ Silence:
     - range: Long
       area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank minutes"
-      description: "No sound is made in or passes through a 30-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, and no spell can be cast inside."
+      description: "No sound is made in or passes through a 30-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Main Action, and no spell can be cast inside."
     - range: Long
       area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank hours"
-      description: "No sound is made in or passes through a 40-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, and no magic works inside."
+      description: "No sound is made in or passes through a 40-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Main Action, and no magic works inside."
     - range: Long
       area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
       duration: "rank hours"
-      description: "No sound is made in or passes through a 60-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Move Action, no magic works inside, and you choose who inside is affected."
+      description: "No sound is made in or passes through a 60-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Main Action, no magic works inside, and you choose who inside is affected."
   description: "Silence an area around a creature or point; spells requiring verbal components cannot be cast inside."
 
 Message:

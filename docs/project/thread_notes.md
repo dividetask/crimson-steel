@@ -76,7 +76,7 @@ Asked on 2026-12-04, numbered as asked so they can be answered by number. Questi
 9. **Intelligence item worn a week:** nothing records when an item was put on. A DM **Train a Skill** button, or should the app track the week?
 10. **Same attribute twice at one Tier:** the config comment forbids it; the design doc and tests allow it; Level up allows it. Which is right?
 11. **Spiritual Weapon +0 and +1:** their text does not say they change targets, but the app offers it. Allow?
-12. **Silence:** "You can move it 30 feet as a Move Action" — an actual move, or a Main Action?
+12. **Silence:** answered 2026-12-07: a Main Action. "Move Action" is used only when the creature itself moves.
 13. **Wi-Fi card:** see *The Wi-Fi card's PCIe errors* above.
 
 Older, also unanswered. Each is all that was written down:
