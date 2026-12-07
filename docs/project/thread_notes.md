@@ -2,7 +2,7 @@
 
 Where the work on `claude/nice-tesla-ln9n7a` stands on 2026-12-04, written when the author split it into several threads. Each section is for the thread that takes that part over. Dates are the author's (US Pacific).
 
-Backlog: [open_items.md](open_items.md). Spells: [spell_rework_handoff.md](spell_rework_handoff.md), [spell_rework_context.md](spell_rework_context.md), [spell_rework_other_threads.md](spell_rework_other_threads.md). Level up: [level_up.md](level_up.md). Data to migrate: [production_data_todo.md](production_data_todo.md).
+Backlog: [open_items.md](open_items.md). Spells: [spell_review/pc_spells_review.md](spell_review/pc_spells_review.md) (PC spells against the engine), [spell_rework_handoff.md](spell_rework_handoff.md), [spell_rework_context.md](spell_rework_context.md), [spell_rework_other_threads.md](spell_rework_other_threads.md). Level up: [level_up.md](level_up.md). Data to migrate: [production_data_todo.md](production_data_todo.md).
 
 ## 1. Working here
 
