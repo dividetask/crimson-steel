@@ -7,7 +7,7 @@ Backlog: [open_items.md](open_items.md). Spells: [spell_review/pc_spells_review.
 ## 1. Working here
 
 - **Rules:** [/CLAUDE.md](../../CLAUDE.md). `main` is the author's; every thread works on its own `claude/` branch.
-- **Server tests:** `bundle exec rspec` runs about 2080 examples and has **3 old failures**, there before this work and left alone: `spec/dm_out_of_combat_spec.rb:213`, `:225` and `spec/store_recipient_and_sell_delete_spec.rb:56`. Anything else failing is new. `npm test` runs 90 JavaScript tests.
+- **Server tests:** `bundle exec rspec` runs about 2070 examples and all pass, so any failure is new. The three that always failed were deleted on the author's word (2026-12-07): the two Darkvision potion tests of `spec/dm_out_of_combat_spec.rb`, and `spec/store_recipient_and_sell_delete_spec.rb` whole, so the Sell Pile's Delete and the Store's recipient list have no spec now. `npm test` runs 90 JavaScript tests.
 - **`data/` is not on the branch** (gitignored) and holds the author's campaign: never add it, never change it. A spec that saves a Creature uses a temporary folder. A full run rewrites `data/devices.json` in the working copy.
 - **The app has no compile check here** but the build automation ([/CLAUDE.md](../../CLAUDE.md) → *After pushing*): it runs `assembleDebug` only, so the unit tests in `android/app/src/test` are never run by it.
 - **A local check, gone with the session that made it:** the Kotlin 2.0.21 compiler (`K2JVMCompiler`, from the Maven cache) type-checks `android/app/src/main/java` against Robolectric's `android-all` 15 jar, with a one-file stub for `BuildConfig`; the tests then compile against that output plus JUnit 4.13.2 and run with `JUnitCore`. It caught every compile error before a push, and the tests were at 55 passing. It is not the real build: resources and the manifest are not checked.
@@ -86,7 +86,6 @@ Older, also unanswered. Each is all that was written down:
 - Whether a `data/hotspot.json` on the DM's computer still holds an older password than the default ([hotspot.md](hotspot.md) → The switch).
 - `claude/game-session-tests-qesi72`: named by the author; no branch of that name is on the remote.
 - Should the app's History survive a server restart?
-- The 3 old failing specs: is the spec right, or the code?
 
 ## 4. Found, not changed
 

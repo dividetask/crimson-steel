@@ -187,11 +187,6 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
       get path, params, 'REMOTE_ADDR' => '127.0.0.1'
     end
 
-    let(:combatant_ids) do
-      dm_get
-      last_response.body.scan(/data-actor-id="(\d+)"/).flatten
-    end
-
     let(:helper) { Sinatra::Application.new! }
 
     it 'offers no-roll self-buffs but never a healing / combat item' do
@@ -208,30 +203,6 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
       # Invisibility's Save is rolled by observers, so its fail Effect lands on self.
       expect(helper.send(:self_buff_effects, 'Blindspot', 2)).to eq([{ 'kind' => 'effect', 'name' => 'unseen' }])
       expect(helper.send(:self_buff_effects, 'Heal')).to eq([]) # nothing self-applied
-    end
-
-    it 'lists only no-roll buffs carried by every selected Character (no healing)' do
-      ids = combatant_ids
-      get_dm('/dm/multiple/items', 'actors' => ids)
-      expect(last_response.status).to eq(200)
-      body = last_response.body
-      expect(body).to include('dm-mult-item')
-      # A buff every Character carries is offered; no healing item ever is.
-      expect(body).to include('Potion of Darkvision')
-      expect(body).not_to match(/data-item="[^"]*Heal[^"]*"/)
-      expect(body).not_to match(/data-item="[^"]*Ward[^"]*"/)
-    end
-
-    it 'previews the magic toxicity each Character will take, gated by a Confirm button' do
-      ids = combatant_ids
-      get_dm('/dm/multiple/item_preview', 'item_type' => 'Potion of Darkvision', 'actors' => ids)
-      expect(last_response.status).to eq(200)
-      body = last_response.body
-      # The apply is not offered directly — Confirm must be pushed.
-      expect(body).to include('dm-mult-item-confirm')
-      # A concrete Magic Toxicity amount is shown per carrying Character.
-      expect(body).to match(/\+\d+ magic toxicity/)
-      expect(body.scan(/magic toxicity/).length).to eq(ids.length)
     end
 
     context 'applying a buff Item (isolated inventory)' do
