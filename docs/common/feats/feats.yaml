@@ -21,6 +21,8 @@
 #   choice         What the player chooses when taking it. Omitted if none.
 #   flavor         One or two sentences of in-world colour, shown before the
 #                  description. Optional.
+#   modifies       Feat whose rules this Feat changes; both apply, and this
+#                  Feat's text overrides where they differ. Optional.
 #   applies_to     Spells the Feat affects, by `school` and `subschool`.
 #                  Optional; without it the Feat's own rules say what it affects.
 #   description    The rule, in the words the player reads. Effects are
@@ -275,15 +277,16 @@ Spirit Trapper:
   category: Magical Skill
   applies_to: {school: convergence, subschool: calling}
   flavor: "You have learned to trap a spirit and keep it ready. A trapped spirit can inhabit a summoned creature, so the summoning is answered at once instead of waiting for a wild spirit to appear."
-  description: "Capturing a spirit takes 1d10 days and always succeeds. You can search for one while travelling. Once you have captured a spirit you keep it, unless the DM creates a situation where it escapes. The spirit is Tier 0, which limits the mental attributes of a creature it inhabits to 1 or 2. When you cast a Convergence (Calling) spell that has a variable casting time, it takes a full turn instead. Spells that call spirits for information, such as Hearsay, are not affected. The summoned creature prefers to attack you over other creatures when both are the same distance from it."
+  description: "Capturing a spirit takes 1d10 days. You can search for one while travelling, and no skill check is needed. The DM randomly determines what type of spirit you capture and keeps that secret. You can only trap Tier 0 spirits, and a trapped spirit is hostile towards you. Spirits can occasionally escape, and then you must trap a new one. The spirit limits the mental attributes of a creature it inhabits to 1 or 2. When you cast a Convergence (Calling) spell that has a variable casting time, it takes a full turn instead. Spells that call spirits for information, such as Hearsay, are not affected. The summoned creature prefers to attack you over other creatures when both are the same distance from it."
 
 Bridled Spirit:
   skill: magical
   category: Magical Skill
   prerequisites: [{feat: Spirit Trapper}]
+  modifies: Spirit Trapper
   applies_to: {school: convergence, subschool: calling}
-  flavor: "You have found ways to control the spirits you cage."
-  description: "You can trap spirits of up to one Tier below your own, capturing them as Spirit Trapper does. Immediately after you cast a spell that Spirit Trapper applies to, make a Charisma check opposed by the spirit. If you succeed, the summoned creature obeys your commands for the spell's duration. If you fail, it stays hostile and still prefers to attack you over other creatures at the same distance."
+  flavor: "You have found ways to influence the spirits you cage."
+  description: "You can trap spirits up to one Tier below your own. As a free action after casting a calling spell you may make a single Charisma check opposed by the spirit. On a success the summoned creature obeys for the spell's duration. On a failure it stays hostile. Everything else about Spirit Trapper remains the same."
 
 Hidden Spell:
   skill: magical

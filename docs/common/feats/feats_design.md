@@ -129,6 +129,7 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. |
 | `flavor` | Optional in-world text, shown before the description. |
+| `modifies` | Optional. A Feat whose rules this one changes. Both apply; this Feat's text wins where they differ. |
 | `applies_to` | Optional. The Spells the Feat affects, by `school` and `subschool`, so a Feat names its Spells instead of listing them. |
 | `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
 
