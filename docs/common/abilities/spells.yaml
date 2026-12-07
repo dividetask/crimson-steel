@@ -635,6 +635,7 @@ Summon Mount:
   type: spell
   tier: 1
   school: convergence
+  subschool: calling
   activation_time: full turn
   range: Close
   duration: "rank hours"

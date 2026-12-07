@@ -308,8 +308,6 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **The Spell Tier Limit holds an Arcane Trickster to Tier 1 before level 6.** An Arcane Trickster 5 (Tier 2) holding `Standard Charm` has it reported as above Tier 1; at level 6 it is not.
 
-**Elven Study grants one listed spell.** A high elf with `race_choices: {elven_study: Fire Dart}` has `Fire Dart` among its race Granted Abilities; a pick outside the ability's `spell_choice` list grants nothing.
-
 ### Spell Points
 
 **A Sorcerer has `level² + 5` Spell Points, a Bard `floor(level² / 2) + 4`.** Levels 1 to 6 give a Sorcerer 6, 9, 14, 21, 30, 41 and a Bard 4, 6, 8, 12, 16, 22.

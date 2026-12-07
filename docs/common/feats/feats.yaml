@@ -19,6 +19,10 @@
 #                  Skill the Spell is cast with).
 #   repeatable     true if it may be taken more than once. Default false.
 #   choice         What the player chooses when taking it. Omitted if none.
+#   flavor         One or two sentences of in-world colour, shown before the
+#                  description. Optional.
+#   applies_to     Spells the Feat affects, by `school` and `subschool`.
+#                  Optional; without it the Feat's own rules say what it affects.
 #   description    The rule, in the words the player reads. Effects are
 #                  described, not yet expressed as Modifiers.
 #
@@ -265,6 +269,21 @@ Spell Focus:
   repeatable: true
   choice: school
   description: "You gain a +1 Competency bonus when casting spells of the chosen school."
+
+Spirit Trapper:
+  skill: magical
+  category: Magical Skill
+  applies_to: {school: convergence, subschool: calling}
+  flavor: "You have learned to trap a spirit and keep it ready. A trapped spirit can inhabit a summoned creature, so the summoning is answered at once instead of waiting for a wild spirit to appear."
+  description: "Capturing a spirit takes 1d10 days and always succeeds. You can search for one while travelling. Once you have captured a spirit you keep it, unless the DM creates a situation where it escapes. The spirit is Tier 0, which limits the mental attributes of a creature it inhabits to 1 or 2. When you cast a Convergence (Calling) spell that has a variable casting time, it takes a full turn instead. Spells that call spirits for information, such as Hearsay, are not affected. The summoned creature prefers to attack you over other creatures when both are the same distance from it."
+
+Bridled Spirit:
+  skill: magical
+  category: Magical Skill
+  prerequisites: [{feat: Spirit Trapper}]
+  applies_to: {school: convergence, subschool: calling}
+  flavor: "You have found ways to control the spirits you cage."
+  description: "You can trap spirits of up to one Tier below your own, capturing them as Spirit Trapper does. Immediately after you cast a spell that Spirit Trapper applies to, make a Charisma check opposed by the spirit. If you succeed, the summoned creature obeys your commands for the spell's duration. If you fail, it stays hostile and still prefers to attack you over other creatures at the same distance."
 
 Hidden Spell:
   skill: magical

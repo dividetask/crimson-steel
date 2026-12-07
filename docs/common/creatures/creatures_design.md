@@ -24,7 +24,7 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 | `group` | string | `""` | Group classification (`pc`, `npc`, `enemy`, etc.). |
 | `tags` | list of string | `[]` | Free-form tags. Tags drive Tier auto-computation via `Tier Breakpoints` and may be referenced by other domains. |
 | `race` | string | required | Key into `creatures_race.yaml`. Names a single Race entry. Multi-level inheritance is expressed through that entry's `parent:` chain — there is no separate `race_aspect` field. |
-| `race_choices` | dict | `{}` | Picks a racial ability offers, keyed by the ability (`elven_study: Fire Dart`). The pick must be in that ability's `spell_choice` list in `creatures_race.yaml`; it is granted as a race ability. |
+| `race_choices` | dict | `{}` | Picks a racial ability offers, keyed by the ability. The pick must be in that ability's `spell_choice` list in `creatures_race.yaml`; it is granted as a race ability. No Race offers one now. |
 | `attributes` | map of attribute key → integer | required | The six raw scores (`str`, `dex`, `con`, `int`, `wis`, `cha`). Every key is required; default zero is *not* assumed. |
 | `tier` | integer or null | null | Tier Override. When non-null, *Get Tier* returns this verbatim and Tier Breakpoints are ignored. When null, Tier is auto-computed from Total Class Level against the breakpoint list selected by the Creature's `tags`. |
 | `hide_tier` | boolean | false | Display-only flag. When true, the Creature's Tier is withheld from the rendered sheet (the real Tier is still stored and still drives HP/Mana/Toxicity and every other formula). For Creatures whose power level is meant to be hidden from players. |

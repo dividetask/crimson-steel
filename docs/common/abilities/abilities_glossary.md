@@ -22,7 +22,7 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Spell School**: The magical discipline a Spell belongs to.
 
-**Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion).
+**Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion), convergence (calling).
 
 **Variant Axis**: The dimension along which a Ability has multiple Variants.
 

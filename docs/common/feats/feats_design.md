@@ -128,6 +128,8 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. |
+| `flavor` | Optional in-world text, shown before the description. |
+| `applies_to` | Optional. The Spells the Feat affects, by `school` and `subschool`, so a Feat names its Spells instead of listing them. |
 | `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
 
 `feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill`, `class` or `race`), the Skill for a Skill Grant, and its list. A list may combine explicit `feats` with `any_generic`. Race Grants exist for Human (`bonus_feat`), Dwarf and Elf; Gnome and Halfling have Grants with empty lists. Satyr has none.
