@@ -15,8 +15,23 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
 - **Spirit Agenda tables** — the Human, Wild and Druid Agenda tables are still to be written; the spirit tables (`roll_tables.yaml`) already send rolls to them. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
 - **Mirrored** armor property — not yet defined.
-- **`casting_feat`** — referenced by the Cleric class, not defined.
 - **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
+
+## Feats
+
+Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats are catalogued; the rest wait for testing, and Skills other than the Magical Skills and Base Attack Bonus get no Feats until then.
+
+- **Gnome and Halfling Feats** — both Races grant a Feat but their lists are empty ([feat_lists.yaml](../common/feats/feat_lists.yaml)). Added after the first Feats are tested.
+- **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
+- **Remove unused race-choice code** — Elven Study is now a Feat, so no Race offers a pick. To do in code: remove `race_choices` (`lib/creatures/record.rb`, `accessor.rb`), `spell_choice` (`lib/creatures/races.rb`), and the `race_choices` row in `creatures_design.md`. The only spec of that mechanism was removed with the Elven Study grant.
+- **Feats on a Creature** — Creatures has no field yet for chosen Feats, their Choices or Slots, and no code reads `feats.yaml` or `feat_lists.yaml`. Until it does, **Elven Study grants nothing**: the race ability is gone, so a high elf's `race_choices.elven_study` pick is ignored and the spell it named is no longer granted.
+- **Trapped spirit** — Creatures or Conditions has no state for a held spirit (its type, rolled in secret by the DM, and whether it has escaped). The 1d10-day capture and the summoned creature's "prefers the summoner" targeting (Encounter) are not modelled, and Bridled Spirit's opposed Charisma check uses the spirit's Charisma, which has no stat block yet.
+- **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Fleet of Foot, Rock Runner and Quarter Blood are catalogued from the Race lists. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
+- **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
+- **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
+- **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Skill Feats do.
+- **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
+- **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
 
 ## Engine
 

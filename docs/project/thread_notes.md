@@ -65,7 +65,7 @@ Every search writes the phone's networks to the debug log (`[route] networks: �
 
 Asked on 2026-12-04, numbered as asked so they can be answered by number. Question 14 (what the phone did on 2026-12-04) was answered by its log.
 
-1. **Other branch:** is there newer work to push to `claude/wizardly-allen-y2tj56`? Its spirit tables point to three tables that do not exist yet: *Wild Agenda*, *Human Agenda*, *Druid Agenda*. Should `claude/keen-dijkstra-cgxzmn` (the Feats docs) be merged too?
+1. **Other branch:** is there newer work to push to `claude/wizardly-allen-y2tj56`? Its spirit tables point to three tables that do not exist yet: *Wild Agenda*, *Human Agenda*, *Druid Agenda*.
 2. **Lull's sides:** the app knows two sides, Player Characters and everyone else, so an NPC fighting beside the party counts with the monsters. Should the Combat Tracker's NPC group count as the party's side, or should each Combatant have a side switch?
 3. **Critical:** the docs say 3 Aces and the author remembered 2. Set `Critical Ace Threshold` to 2? (It is 3, with `Critical Success Threshold: 4`, in `dice_resolution_config.yaml`.)
 4. **Magic toxicity:** the threshold is Charisma × Tier, at least 1. Was Charisma alone meant?
@@ -98,7 +98,7 @@ Older, also unanswered. Each is all that was written down:
 | Branch | State |
 |---|---|
 | `claude/wizardly-allen-y2tj56` | Merged up to `2d30c968` (2026-12-03), without its `data/`. The author said spirit tables and minor changes were added to it; nothing newer had been pushed by the evening of 2026-12-04. Fetch it and merge again when there is. |
-| `claude/keen-dijkstra-cgxzmn` | The Feats docs, still moving (`dc35f340` on 2026-12-04). **Not merged**: the author has not asked (question 1). |
+| `claude/keen-dijkstra-cgxzmn` | The Feats docs. Merged up to `4c4b2bb3` (2026-12-07), without its APKs and build log. Docs only: no code reads Feats yet ([open_items.md](open_items.md) → Feats). Still moving: fetch it and merge again when there is more. |
 | `claude/wizardly-ride-tbxz4c` | Nothing more is to be brought from it (author, 2026-12-04). |
 | `PRODUCTION` | Its campaign data needs migrating when these rules go there: [production_data_todo.md](production_data_todo.md). |
 

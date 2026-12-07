@@ -1,0 +1,92 @@
+# Feat Lists and Feat Grants
+# A Feat List is the set of Feats a Slot may choose from. A Feat Grant gives a
+# Creature Feat Slots and names the list they choose from. Race, Class and Skill
+# data refer to a Grant by its key. Schema in feats_design.md.
+#
+# List forms:
+#   feats:      explicit Feat names; `{feat: X, choice: Y}` fixes the Choice
+#   skill:      every Feat whose `skill` matches
+#   categories: with `skill`, only these categories
+#   any_generic: every Generic Feat, other races' Racial Feats included
+#   A list may combine `feats` with `any_generic`; it then offers both.
+
+Feat Lists:
+  Base Attack Bonus Feats:
+    skill: base_attack_bonus
+  Magical Skill Feats:
+    skill: magical
+    categories: [Magical Skill, Metamagic]
+  Human Bonus Feats:
+    any_generic: true
+    feats: [Armor Training]
+  Dwarven Feats:
+    feats: [Dwarven Magic, Armor Training, Superior Low Light, Rock Runner]
+  Elven Feats:
+    feats: [Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study]
+  Gnomish Feats:
+    feats: []
+  Halfling Feats:
+    feats: []
+  Bard Performance Feats:
+    feats:
+      - Familiar
+      - Social Spell
+      - {feat: Spell Focus, choice: enchantment}
+      - {feat: Spell Focus, choice: illusion}
+
+Feat Grants:
+  # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.
+  base_attack_bonus_feat:
+    source: skill
+    skill: base_attack_bonus
+    list: Base Attack Bonus Feats
+  arcana_feat:
+    source: skill
+    skill: arcana
+    list: Magical Skill Feats
+  druidic_feat:
+    source: skill
+    skill: druidic
+    list: Magical Skill Feats
+  healing_feat:
+    source: skill
+    skill: healing
+    list: Magical Skill Feats
+  magical_performance_feat:
+    source: skill
+    skill: magical_performance
+    list: Magical Skill Feats
+  restricted_magic_feat:
+    source: skill
+    skill: restricted_magic
+    list: Magical Skill Feats
+
+  # Race grants, taken at character creation. A Race with no Grant (Satyr)
+  # gets no starting Feat.
+  bonus_feat:
+    source: race
+    list: Human Bonus Feats
+  bonus_racial_feat_dwarf:
+    source: race
+    list: Dwarven Feats
+  bonus_racial_feat_elf:
+    source: race
+    list: Elven Feats
+  bonus_racial_feat_gnome:
+    source: race
+    list: Gnomish Feats
+  bonus_racial_feat_halfling:
+    source: race
+    list: Halfling Feats
+
+  # Class grants. Replace the placeholders of the same name in
+  # modifier_abilities.yaml.
+  combat_feat:
+    source: class
+    list: Base Attack Bonus Feats
+  performance_feat:
+    source: class
+    list: Bard Performance Feats
+  casting_feat:
+    source: class
+    list: Magical Skill Feats
