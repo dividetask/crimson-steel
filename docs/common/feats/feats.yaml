@@ -31,8 +31,6 @@
 # Descriptions use the Spell vocabulary: durations and distances scale with
 # `rank` (Ability Rank), as in "rank minutes".
 #
-# Drafted from the author's design document; magic toxicity replaces the
-# draft's "magical saturation", Competency bonus replaces proficiency or competence bonus.
 
 # --- Base Attack Bonus: General -----------------------------------------
 

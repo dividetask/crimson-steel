@@ -24,9 +24,9 @@ Feat Lists:
   Elven Feats:
     feats: [Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study]
   Gnomish Feats:
-    feats: []   # pending: the draft gives no gnome list
+    feats: []
   Halfling Feats:
-    feats: []   # pending: the draft gives no halfling list
+    feats: []
   Bard Performance Feats:
     feats:
       - Familiar

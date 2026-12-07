@@ -63,7 +63,6 @@ high_elf:
   attribute_adjustments:
     dex: 2
     int: 2
-    # Elven Study is a Feat (docs/common/feats), not a Race ability.
 
 wood_elf:
   parent: elf
