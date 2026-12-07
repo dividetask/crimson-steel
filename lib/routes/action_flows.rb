@@ -27,6 +27,7 @@ helpers do
       when 'defense'      then ['Choose your defense', what]
       when 'ally_defense' then ["Shield #{flow.name_of(flow.target_id)}?", what]
       when /\Aluck:/      then ['Use your luck?', what]
+      when /\Ainspire:/   then ["Inspire #{flow.name_of(flow.target_id)}? (Timely Inspiration)", what]
       when /\Areaction:/  then ["#{t.dig('reaction', 'ability')}? (your reaction)", what]
       when /\Aroll:/      then ["Roll #{t.dig('roll', 'name')}", what]
       else [t['step'].to_s, what]

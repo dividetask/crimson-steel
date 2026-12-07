@@ -362,7 +362,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Begin Concentration with a reservoir.** Combatant 5 casts Shield of Faith and channels 5 dice into it on the cast. Begin Concentration is called with `mode = "reservoir"`, `reservoir_reset = "per_turn"`, and `initial_reservoir = 5` (caller pre-applied the Ability's fill ratio of 1). After call: the new entry has `reservoir = 5` and `channeled_this_turn = true`.
 
-**Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`, `reservoir_reset = "persistent"`, and `initial_reservoir = 4`. The entry persists with `reservoir = 4` and is exempt from Per-Turn Setup reset.
+**Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`, `reservoir_reset = "persistent"`, and `initial_reservoir = 0`: the weapon keeps no Reservoir and strikes from the caster's Combat Pool.
 
 **Channel adds reservoir amount.** Combatant holds a Shield of Faith entry (`mode = "reservoir"`, `reservoir = 0` at start of their turn after Per-Turn Setup reset). On their turn the Combatant calls Channel with `dice_spent = 4`, `reservoir_delta = 4`. The entry's `reservoir` becomes 4 and `channeled_this_turn` becomes true.
 
@@ -376,9 +376,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Per-Turn Setup resets per-turn reservoirs.** A Combatant with a Shield of Faith entry (`reservoir_reset = per_turn`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs and the entry's `reservoir` becomes 0.
 
-**Per-Turn Setup leaves persistent reservoirs alone.** A Combatant with a Spiritual Weapon entry (`reservoir_reset = persistent`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs; the entry's `reservoir` is still 4.
+**Per-Turn Setup leaves persistent reservoirs alone.** A Combatant with an auto-mode entry (`reservoir_reset = persistent`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs; the entry's `reservoir` is still 4.
 
-**End-of-turn check ends spells that were not channeled.** During Apply Per-Turn Cleanup for a Combatant with two Concentration Entries — Sacred Flame `channeled_this_turn = true`, Vicious Mockery `channeled_this_turn = false` — the Vicious Mockery entry is removed and its `source` receives an end-of-spell notification. Sacred Flame persists.
+**End-of-turn check ends spells that were not channeled.** During Apply Per-Turn Cleanup for a Combatant with two Concentration Entries — Sacred Flame `channeled_this_turn = true`, Petty Mockery `channeled_this_turn = false` — the Petty Mockery entry is removed and its `source` receives an end-of-spell notification. Sacred Flame persists.
 
 **End-of-turn check skips auto-mode entries.** A Combatant with a Spiritual Weapon entry (`mode = "auto"`, `channeled_this_turn = false`) does not lose the entry on Per-Turn Cleanup; auto-mode entries persist regardless of channel.
 

@@ -8,7 +8,7 @@ The characters are read from the campaign data committed on `claude/wizardly-all
 |---|---|---|
 | Stumpy | Cleric 4, Tier 2, Karthak (Healing, War), Invocation 6 ranks | Sacred Flame, Spiritual Shield, Spiritual Weapon, Silence, Divine Favor, Healing Word, Ward, Heal at Tiers 0–2; ritual book *Adept Healing Manual* |
 | Lysander | Arcane Trickster 4, Tier 2, Arcana 6 ranks, 13 / 13 points | Fire Dart (race), Message, Silent Portal (Muffle 0), Faint Illusion, Mage Hand, Giggles, Hideous Laughter, Calm Draw, Illusion of Calm, Faint Phantasm, Lesser Phantasm |
-| Cottonballs | Bard 4, Tier 2, Sing and Percussion 6 ranks, 12 / 12 points | Vicious Mockery, Biting Words, Lesser Illusion, Lesser Dimensional Painting, Modest Hearsay, Detect Magic, Timely Inspiration |
+| Cottonballs | Bard 4, Tier 2, Sing and Percussion 6 ranks, 12 / 12 points | Petty Mockery, Biting Words, Lesser Illusion, Lesser Dimensional Painting, Modest Hearsay, Detect Magic, Timely Inspiration |
 | Olga | Barbarian | none |
 
 Every name resolves to a catalog version. Both point budgets add up. Each issue below gives the text, what the engine does (file:line), and a suggested fix. **❓** marks a choice that is yours to make.
@@ -143,11 +143,13 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 
 ## 4. Cottonballs
 
-### Vicious Mockery (Mockery T0)
+### Petty Mockery (Mockery T0)
+- ✅ **Done (2026-12-07):** renamed from Vicious Mockery. Damage = casting Skill's total bonus + 2 per Ace; save for half; flustered.
 - **Deals damage the text doesn't mention.** It inherits the series' `damage_type: emotional`: 9 damage on a failed save, 4 on a success, plus `flustered`. ❓ **Fix:** add `damage_type: null` to T0, or say "…makes a save or takes emotional damage and is flustered; on a success it takes half."
 - `flustered` (−2 Circumstance) works. "demoralizing them with stinging insults" is flavour; "One creature within range…" matches Daze and Lull.
 
 ### Biting Words (Mockery T1)
+- ✅ **Done (2026-12-07):** no attack roll. Half Charisma + total bonus + Tier + Successes; save for half; flustered.
 - **Never lays `flustered`.** An attack-roll spell never reads its Save (`state.rb:1179-1180`, `cast_attack_target`). The text also asks for both an attack and a save, and an insult is defended with Block or Dodge.
 - **Fix ❓:** (a, data only, recommended) drop `attack_roll`: "One creature within range makes a save or takes emotional damage and is flustered; on a success it takes half." (b) keep the attack and lay `flustered` on a hit (code).
 - "One attack per cast" restates the rule and can go.
@@ -157,6 +159,7 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 - T0 says "5-foot square", T1 and up say "cube". Pick one.
 
 ### Lesser Dimensional Painting (Dimensional Space T1)
+- ✅ **Done (2026-12-07):** contents spill out when it ends; every Tier written out.
 - Works: Touch, an object target, no roll. Casting skill: 1-G.
 - **Doesn't say what happens when "rank hours" end.** **Fix:** "When the spell ends, its contents appear beside its entrance."
 - "As Faint, but…" sends the reader to a version Cottonballs doesn't have. Write it out.
@@ -170,6 +173,7 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 - **Doc conflict:** `encounter_design.md:533` says the builder hides spells that take a minute or longer, but they are offered as a Long Cast. **Fix:** delete that sentence.
 
 ### Detect Magic (T0, Detect Overt Magic)
+- ✅ **Done (2026-12-07):** 10-turn activation; Touch, then 30 ft, then 60 ft; "not hidden" in place of "overt". Id rename is in the data TODO.
 - The id `detect_magic` resolves to the T0 version, but the sheet shows "Detect Magic". **Fix:** rename the id to `detect_overt_magic` when the data is migrated.
 - **Text "after 1 minute of focused concentration", field `activation_time: 2 turns`.** **Fix:** one or the other.
 - **"within range", but `range: Self`, no area.** **Fix:** give it a range, or say "around you".
@@ -177,12 +181,15 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 - `spells_review_notes.md:4` still lists Detect Magic as not approved. ❓ Approved since?
 
 ### Timely Inspiration (T1)
+- ✅ **Done (2026-12-07):** offered as a Reaction on each attack on an ally; the caster's roll opposes the attack. Not yet on skill checks or attack-roll Spells.
 - **Does nothing in the engine.** No check is rolled (`requires_roll`, `encounter_cast_ui.rb:322-324`), and nothing adds it to an ally's roll.
 - **Fix:** small, roll the check and show the Successes for the DM to add; full, offer it as a Supporting Roll in the attack builder and the DM skill check.
 - Text: "The caster" → "you"; "becomes a supporting roll" is jargon. Suggested: "When a creature within range makes an attack or skill check, roll your casting check with it; your Successes add to its check."
 - Still on the "to convert to Tiers 0–5" list.
 
 ## 5. Grasp
+
+✅ **Done (2026-12-07):** a Reaction that adds the caster's Successes to an ally's climb (Athletics) check, then +{bonus} Guidance on climb checks for the duration (T1 adds +1 Luck, T2 rerolls failed dice). No Reservoir. The stale drafts of Grasp and Timely Inspiration were removed from `spells_not_approved.yaml`. The DM applies it; no climb check is automated.
 
 Two versions exist.
 

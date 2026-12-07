@@ -31,6 +31,10 @@ Every Spell becomes a **Tier 0–5 series** (Tier 6 is reserved for gods and is 
 - A spell's text never refers to a lower tier of itself ("As X, but…"); each tier is written out in full (2026-12-07).
 - No Reservoir for Spells: a channeled Spell is a button the caster presses on their turn (2026-12-07).
 - A Combat Save is a chance to dodge: it allows the same reactions as any melee or ranged attack (2026-12-07).
+- Mockery damage uses the casting Skill's total bonus (every bonus on it). Petty Mockery (renamed from Vicious Mockery): only Aces add, 2 each. Biting Words and up: Half Charisma + total bonus + Tier + Successes. Save for half (2026-12-07).
+- Grasp adds to an ally's climb (Athletics) check. Timely Inspiration adds the caster as an opposed roll against an attack on an ally (2026-12-07).
+- Detect Magic: 10-turn activation for now; 60 ft from Tier 2 up (2026-12-07).
+- Spiritual Weapon keeps no Reservoir. Bardic Inspiration keeps its Reservoir for now (2026-12-07).
 - Descriptions are short. No "As the previous spell…", no restating the save/stacking rules, no cure instructions. Put numbers in fields (`damage_mod`, `range`, `area`), not prose.
 - Tier 0 is a small, real effect — never strong. Tier 0 and 1 are usually Close range.
 - Use **Wisdom save** / **Dexterity save**. Curses are Circumstance penalties; Providence is for nudges. Areas rather than "up to N creatures" at higher tiers.

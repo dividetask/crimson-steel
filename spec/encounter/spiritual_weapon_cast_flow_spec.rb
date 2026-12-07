@@ -78,7 +78,7 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect((defense['options_map'] || {})["#{@target[:id]}|Spiritual Weapon"]).to eq([])
   end
 
-  it 'a committed cast deals no damage but fills the Reservoir and flags the caster' do
+  it 'a committed cast deals no damage, keeps no Reservoir and flags the caster' do
     post '/encounter/resolve_cast', JSON.generate(
       commit: true, spell_name: 'Spiritual Weapon', spell: { name: 'Spiritual Weapon' },
       caster: { id: @caster[:id], dice: 5, speed: 0, successes: 0 },
@@ -87,13 +87,12 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect(last_response.status).to eq(200)
     expect(@cond['2'].state.hp_damage.values.sum).to eq(0)      # the cast struck nobody
     held = Encounter.state.combatant(@caster[:id])[:concentration].find { |e| e[:spell_name] == 'Spiritual Weapon' }
-    expect(held[:reservoir]).to eq(5)
+    expect(held[:reservoir]).to eq(0)
     expect(@cond['1'].active_effect_names).to include('spiritual_weapon')
   end
 
   it 'deals no damage even when the conjure cast is aimed at a target' do
-    # A conjure (reservoir channel) that also declares a damage_type must not
-    # fall through to default_damage — casting only fills the Reservoir.
+    # The conjure cast strikes nobody; the weapon strikes on later turns.
     post '/encounter/resolve_cast', JSON.generate(
       commit: true, spell_name: 'Spiritual Weapon', spell: { name: 'Spiritual Weapon' },
       caster: { id: @caster[:id], dice: 5, speed: 0, successes: 0 },
@@ -101,8 +100,6 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     ), 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1'
     expect(last_response.status).to eq(200)
     expect(@cond['2'].state.hp_damage.values.sum).to eq(0)   # the cast dealt no damage
-    held = Encounter.state.combatant(@caster[:id])[:concentration].find { |e| e[:spell_name] == 'Spiritual Weapon' }
-    expect(held[:reservoir]).to eq(5)
   end
 
   it 'keeps the conjured strike out of the Attack pane' do

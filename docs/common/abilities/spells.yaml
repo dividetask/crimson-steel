@@ -71,7 +71,7 @@ Heal:
 Mockery:
   type: spell
   tier: [0, 1, 2]
-  name: [Vicious Mockery, Biting Words, Cutting Words]
+  name: [Petty Mockery, Biting Words, Cutting Words]
   school: enchantment
   range: Close
   target: "1"
@@ -83,10 +83,13 @@ Mockery:
       fail: flustered
       success: "0"
   duration: rank turns
+  damage_bonus: skill_total
   variant_overrides:
-    - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
+    - damage_mod: none
+      damage_successes: aces
+      description: "Hurl stinging insults at one creature within range. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
-      prerequisite: Vicious Mockery
+      prerequisite: Petty Mockery
       description: "One creature within range makes a save or takes emotional damage and is flustered; on a success it takes half."
     - range: Medium
       target: null
@@ -138,14 +141,15 @@ Detect Magic:
     - Identify Magic
     - Read Magic
   school: augury
-  range: Self
+  activation_time: 10 turns
+  range: 60
   target: self
   duration: rank minutes
   skills: [perform_, arcana]
   variant_overrides:
-    - { activation_time: 10 turns, range: Touch, target: object, description: "Detects every magical aura that is not hidden on a creature or object you touch." }
+    - { range: Touch, target: object, description: "Detects every magical aura that is not hidden on a creature or object you touch." }
     - { range: 30, description: "Reveals every stationary magical aura within range that is not hidden. Auras attached to moving creatures or objects stay hidden." }
-    - { range: 60, description: "Identifies the caster of a spell cast within range within the last day, and the maker of a magic item within range." }
+    - { description: "Identifies the caster of a spell cast within range within the last day, and the maker of a magic item within range." }
     - { description: "Reveals all magical auras within range including moving auras. Identifies magical signatures up to 1 week after the spell was cast or the item was made." }
     - { description: "Identifies magic items, spell effects active on creatures, and the nature of any magical phenomenon within range." }
     - { description: "Sees all magic at once and undetectably; reveals magical traps, illusions, and hidden enchantments without alerting their owners." }
@@ -449,9 +453,9 @@ Message:
     - { description: "You can whisper messages and hear whispered replies while targets are within range." }
     - { range: Long, description: "You and every target can speak mind to mind while within range." }
     - { range: Long, description: "You and every target can speak mind to mind while within range, and each knows which conditions, if any, affect the others." }
-    - { range: Long, save: [{ attribute: wis, fail: "0", success: "0" }], description: "As Linked Minds, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion; a creature makes a save to hide specific knowledge relevant to the conversation." }
-    - { range: Long, effect_range: 1 mile, description: "As Shared Mind within 1 mile, and no save is needed to withhold knowledge. While three or more of you are in combat with the same foes, each gains a +3 Circumstance bonus to combat checks." }
-    - { range: Long, effect_range: 1 mile, description: "As Battle Mind, but the bonus is +5 and each also gains a +1 minor Luck bonus to combat checks. You automatically succeed on saves against spells your allies cast." }
+    - { range: Long, save: [{ attribute: wis, fail: "0", success: "0" }], description: "You and every target can speak mind to mind while within range, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion; a creature makes a save to hide specific knowledge relevant to the conversation." }
+    - { range: Long, effect_range: 1 mile, description: "You and every target within 1 mile can speak mind to mind, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion, and a creature may withhold any knowledge without a save. While three or more of you are in combat with the same foes, each gains a +3 Circumstance bonus to combat checks." }
+    - { range: Long, effect_range: 1 mile, description: "You and every target within 1 mile can speak mind to mind, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion, and a creature may withhold any knowledge without a save. While three or more of you are in combat with the same foes, each gains a +5 Circumstance bonus and a +1 minor Luck bonus to combat checks. You automatically succeed on saves against spells your allies cast." }
   description: "Link the minds of your allies."
 
 Muffle:
@@ -493,7 +497,7 @@ Muffle:
         size: 12
         anchor: point
       duration: rank hours
-      description: "As Muffled Room in a 60-foot cube, and enemies inside the bubble cannot speak or cast spells with verbal components."
+      description: "Creates a stationary 60-foot cube bubble within range in which sound cannot escape but can still be heard inside. Enemies inside the bubble cannot speak or cast spells with verbal components. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
   description: "Keep a break-in quiet: silent doors and steps, then bubbles of silence."
 
 Hideous Laughter:
@@ -626,7 +630,7 @@ Mage Hand:
         - attribute: str
           fail: "0"
           success: "0"
-      description: "As Greater Telekinesis, with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} for each hand. A creature that fails its save is held in place."
+      description: "Up to rank glowing incorporeal hands, each with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed}, lift and move objects or creatures within range; a creature makes a save to resist, and one that fails is held in place. You direct each hand as a free action."
   description: "A glowing incorporeal hand that lifts and moves things at a distance."
 
 Summon Mount:
@@ -742,9 +746,9 @@ Grasp:
   effect_hash:
     bonus: "tier * 2"
   variant_overrides:
-    - description: "One creature within range retries a failed climb check and gains a +{bonus} Guidance bonus to climb checks."
-    - description: "One creature within range retries a failed climb check and gains a +1 Luck bonus on all climb checks."
-    - description: "One creature within range retries a failed climb check and may reroll every failed climb check."
+    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. Until the spell ends, it gains a +{bonus} Guidance bonus on climb checks."
+    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. Until the spell ends, it gains a +{bonus} Guidance bonus and +1 Luck on climb checks."
+    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. Until the spell ends, it gains a +{bonus} Guidance bonus on climb checks and may reroll every failed die on them."
   description: "Boost a creature's grip and climbing."
 
 Surface Thoughts:
@@ -785,7 +789,7 @@ Locate:
     - description: "Sense the direction of an object. You can search for a generic object, or a specific object you have previously held or touched. A container made with 1 inch of lead will block the spell. The direction sensed does not account for changes in elevation."
     - description: "Sense the direction and distance of an object. You can search for a generic object, or a specific object you have previously held or touched. A container made with 1 inch of lead will block the spell. The direction sensed does not account for changes in elevation."
     - description: "Sense the direction and distance of an object, and its height relative to the ground. You can search for a generic object, or a specific object you have previously held or touched. Non-magical lead does not block the spell. You can also see the object and inspect its condition, but not anything around it."
-    - description: "As Standard Locate, and you can search for any object you can describe."
+    - description: "Sense the direction and distance of an object, and its height relative to the ground. You can search for any object you can describe, or a specific object you have previously held or touched. Non-magical lead does not block the spell. You can also see the object and inspect its condition, but not anything around it."
   description: "Point the way to something you are looking for."
 
 Omen:
@@ -815,7 +819,7 @@ Timely Inspiration:
   target: "1"
   duration: instant
   skills: [perform_]
-  description: "The caster becomes a supporting roll on the target's attack or skill check, adding their successes to the target's check."
+  description: "When an ally within range is attacked, your casting roll joins its defense as an opposed roll against the attack."
 
 Web:
   type: spell
@@ -1643,7 +1647,7 @@ Disguise:
     - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion sees through it with an Intelligence check."
     - range: Touch
       target: "1"
-      description: "Alter the whole appearance of you or one touched creature, as Lesser Disguise, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
+      description: "Alter the whole appearance of you or one touched creature, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
     - range: Touch
       target: "rank/2"
       description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
@@ -1708,7 +1712,7 @@ Latchwork:
   duration: instant
   variant_overrides:
     - { description: "Open or close one unlocked door, window, lid, drawer or curtain you can see. It cannot work a lock or lift a bar." }
-    - { range: Medium, description: "As Latchwork, and you may also work a latch, bolt or bar that has no keyhole." }
+    - { range: Medium, description: "Open or close one unlocked door, window, lid, drawer or curtain you can see, or work a latch, bolt or bar that has no keyhole. It cannot work a lock." }
     - { range: Medium, description: "Unlock or lock one mechanical lock you can see. A complex lock needs a casting check against its difficulty." }
     - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers you can see." }
     - { range: Long, target: null, area: { shape: square, size: 8 }, description: "Every door, lock and container in a 40-foot cube opens or closes, locks or unlocks, as you choose." }
@@ -1772,11 +1776,11 @@ Clatter:
   duration: "1 turn"
   variant_overrides:
     - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +1 Circumstance bonus to Stealth checks against creatures that heard it." }
-    - { description: "As Clatter, with a +2 Circumstance bonus, and creatures within 30 feet of the noise may go to investigate it." }
+    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +2 Circumstance bonus to Stealth checks against creatures that heard it, and creatures within 30 feet of the noise may go to investigate it." }
     - { duration: "rank turns", description: "Noises move along a path you choose within range. Creatures that hear them make a save or follow them; you gain a +2 Circumstance bonus to Stealth checks against any that do." }
     - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at a point within range. Every creature that hears it makes a save or goes to it." }
-    - { range: Long, duration: "rank minutes", description: "As False Alarm, at up to rank points within range, and you choose which creatures hear each." }
-    - { range: Long, duration: "rank hours", description: "As Commotion, and the noises follow you as you choose. Creatures that go to them take a -4 Circumstance penalty to Perception checks to notice you." }
+    - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at up to rank points within range, and you choose which creatures hear each. Every creature that hears one makes a save or goes to it." }
+    - { range: Long, duration: "rank hours", description: "The sounds of a fight, a fire or an alarm at up to rank points within range, and you choose which creatures hear each and move them as you choose. Every creature that hears one makes a save or goes to it. Creatures that go to them take a -4 Circumstance penalty to Perception checks to notice you." }
   description: "A noise that pulls attention where you want it."
 
 Diagnose:

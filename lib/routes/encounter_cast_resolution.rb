@@ -120,7 +120,16 @@ helpers do
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
       comp  = cacc ? roll_inputs_for(cacc, spell['cast_skill'])[:competency_modifier] : nil
       spell['cast_competency'] = comp ? comp[1].to_i : 0
+      spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
+  end
+
+  # The casting Skill's bonuses beyond Competency (an Item's, like magic drums).
+  def cast_skill_modifier_total(caster, skill)
+    ccomb = caster['id'] && (encounter_state.combatant(caster['id'].to_i) rescue nil)
+    cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
+    return 0 unless cacc && skill
+    Array(roll_inputs_for(cacc, skill)[:skill_modifiers]).sum { |_type, amt| amt.to_i }
   end
 
   def apply_resolved_spell!(payload, resolved)
@@ -159,6 +168,8 @@ helpers do
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
+    spell['damage_successes'] ||= variant['damage_successes'] if variant && variant['damage_successes']
+    spell['damage_bonus'] ||= variant['damage_bonus'] if variant && variant['damage_bonus']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       # abilities_design.md → Elemental Ladder: an attack roll with an Area

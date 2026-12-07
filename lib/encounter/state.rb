@@ -944,6 +944,14 @@ module Encounter
       opposing += shield[:successes].to_i if shield[:id]
       shield_pool = shield[:id] && shield[:dice_source].to_s == 'combat_pool' && shield[:dice].to_i.positive?
       pool_spends << { id: shield[:id], amount: [shield[:dice].to_i - shield[:free_dice].to_i, 0].max } if shield_pool
+      # Timely Inspiration: each Bard's casting Roll is one more Opposing Roll,
+      # paid from their Combat Pool and Mana (abilities_design.md → Timely Inspiration).
+      inspiration = Array(p[:inspiration]).select { |x| x[:id] && x[:dice].to_i.positive? }
+      inspiration.each do |x|
+        opposing += x[:successes].to_i
+        pool_spends << { id: x[:id], amount: x[:dice].to_i }
+      end
+      inspiration.each { |x| spend_reaction_mana(x[:id], x[:mana_cost].to_i) } if commit
       if commit
         record_free_use!(attacker[:id], p[:active_spell_name], :attack) if free_atk.positive?
         record_free_use!(shield[:id], shield[:spell_name], :block) if shield[:id] && shield[:free_dice].to_i.positive?
@@ -1164,7 +1172,8 @@ module Encounter
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
                                                          tier: spell[:tier], successes: caster[:successes],
                                                          competency: spell[:cast_competency].to_i,
-                                                         damage_mod: spell[:damage_mod]) }
+                                                         damage_mod: spell[:damage_mod], aces: caster[:aces],
+                                                         damage_successes: spell[:damage_successes]) }
         targets = targets.map do |t|
           Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
         end
@@ -2757,10 +2766,10 @@ module Encounter
                  cast_skill: (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s }
       case s[:kind].to_s
       when 'concentration'
-        # A reservoir- or auto-channel Spell pours the dice it was cast with
-        # straight into the Reservoir (they are not rolled). Auto reservoirs are
-        # persistent (Spiritual Weapon strikes from them each turn).
-        initial = %w[reservoir auto].include?(s[:mode].to_s) ? channel_dice.to_i : (s[:initial_reservoir] || 0).to_i
+        # A reservoir-channel Spell pours the dice it was cast with straight
+        # into the Reservoir (they are not rolled). An auto strike (Spiritual
+        # Weapon) keeps none: it strikes from the caster's Combat Pool.
+        initial = s[:mode].to_s == 'reservoir' ? channel_dice.to_i : (s[:initial_reservoir] || 0).to_i
         # A timed channel (Spiritual Weapon, "rank turns") carries an expiry
         # Round; it is not true Concentration (immune to the damage-break Save)
         # and is dropped by per-turn cleanup when its time runs out.

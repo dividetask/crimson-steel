@@ -90,13 +90,13 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'charges the difference for swapping a version for a higher one' do
-      before = points.check(bard, ['Vicious Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic'])[:spent]
-      after  = points.check(bard, ['Vicious Mockery', 'Lesser Charm', 'Light', 'Detect Overt Magic'])[:spent]
+      before = points.check(bard, ['Petty Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic'])[:spent]
+      after  = points.check(bard, ['Petty Mockery', 'Lesser Charm', 'Light', 'Detect Overt Magic'])[:spent]
       expect([before, after]).to eq([4, 5])
     end
 
     it 'lets a caster keep both versions by paying for both' do
-      expect(points.check(bard, ['Vicious Mockery', 'Biting Words'])[:spent]).to eq(3)
+      expect(points.check(bard, ['Petty Mockery', 'Biting Words'])[:spent]).to eq(3)
     end
 
     it 'counts a version once however it is written' do

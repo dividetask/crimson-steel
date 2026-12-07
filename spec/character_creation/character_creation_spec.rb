@@ -105,7 +105,7 @@ RSpec.describe CharacterCreation, type: :model do
       end
       expect(every_perform).to be(true)
       mockery = sel[:series].find { |s| s[:series] == 'Mockery' }
-      expect(mockery[:versions].map { |v| v[:name] }).to eq(['Vicious Mockery', 'Biting Words'])
+      expect(mockery[:versions].map { |v| v[:name] }).to eq(['Petty Mockery', 'Biting Words'])
     end
 
     it 'does not offer archetypes or NPC classes at creation (archetypes are chosen at level 3)' do
@@ -178,11 +178,11 @@ RSpec.describe CharacterCreation, type: :model do
         'name' => 'Lyric', 'race' => 'human', 'class' => 'bard',
         'attributes' => { 'str' => 8, 'dex' => 14, 'con' => 12, 'int' => 12, 'wis' => 10, 'cha' => 16 },
         'skills' => %w[persuasion deception],
-        'spells' => ['Vicious Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic']
+        'spells' => ['Petty Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic']
       )
       bard = Creatures.lookup(id)
       expect(bard.granted_abilities.map { |g| g[:name] })
-        .to include('Vicious Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic')
+        .to include('Petty Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic')
       expect(bard.spell_points.first).to include(mode: 'points', budget: 4, spent: 4, not_allowed: [], over_tier: [])
     end
 

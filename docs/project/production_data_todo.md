@@ -112,6 +112,7 @@ The Condition `blindspot` is renamed `unseen` (the Blindspot spell keeps its nam
   - PRODUCTION: detect_magic, friends, create_illusionary_sound, sift, vacuous_vessel, vicious_mockery, biting_words, ears_of_the_city, create_illusionary_image, timely_inspiration
   - wizardly-allen: vicious_mockery, biting_words, lesser_illusion, lesser_dimensional_painting, modest_hearsay, detect_magic, timely_inspiration
 - Rename the spell id `detect_magic` to `detect_overt_magic` wherever it is listed (2026-12-07).
+- Rename the spell id `vicious_mockery` to `petty_mockery` wherever it is listed (2026-12-07).
 
 ### `data/creatures_data_rise_of_the_slavelords.yaml`
 

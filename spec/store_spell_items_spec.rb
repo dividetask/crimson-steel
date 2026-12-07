@@ -53,8 +53,8 @@ RSpec.describe StoreSpellItems do
     end
 
     it 'rejects a potion/oil for a scroll-only spell' do
-      expect(described_class.fields('Vicious Mockery', 'potion', 0, catalog)[:error]).not_to be_nil
-      expect(described_class.fields('Vicious Mockery', 'oil', 0, catalog)[:error]).not_to be_nil
+      expect(described_class.fields('Petty Mockery', 'potion', 0, catalog)[:error]).not_to be_nil
+      expect(described_class.fields('Petty Mockery', 'oil', 0, catalog)[:error]).not_to be_nil
     end
 
     it 'rejects a tier the spell does not offer and an unknown form' do

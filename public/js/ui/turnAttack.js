@@ -145,6 +145,15 @@ export class TurnAttack {
       base.shield = { id: parseInt(allyFull.split('|')[0].split(':')[1], 10),
                       dice: parseInt(allyFull.split('|')[1], 10) || 0, successes: sh.successes || 0 };
     }
+    // Timely Inspiration: value "inspire:<casterId>|<dice>", rolled as "inspire-<casterId>".
+    const inspiration = Object.keys(choices).filter((k) => k.indexOf('inspire:') === 0).map((k) => {
+      const v = String(choices[k] || 'none').split('|');
+      if (v[0].indexOf('inspire:') !== 0) return null;
+      const id = parseInt(v[0].split(':')[1], 10);
+      const r = rolls.find((x) => x.id === `inspire-${id}`) || {};
+      return { id, dice: parseInt(v[1], 10) || 0, successes: r.successes || 0 };
+    }).filter((x) => x && x.dice > 0);
+    if (inspiration.length) base.inspiration = inspiration;
     return base;
   }
 

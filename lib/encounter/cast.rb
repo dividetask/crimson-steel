@@ -57,11 +57,18 @@ module Encounter
     # and the damage). Tier 0 is treated as 0.5 (project formula convention);
     # the total is floored. A Spell that states its own damage formula overrides
     # this default.
-    def default_spell_damage(casting_stat:, tier:, successes:, competency: 0, damage_mod: nil)
+    # `damage_mod: none` adds no attribute. `damage_successes: aces` counts
+    # 2 per Ace instead of the Successes (abilities_design.md → damage_successes).
+    def default_spell_damage(casting_stat:, tier:, successes:, competency: 0, damage_mod: nil,
+                             aces: 0, damage_successes: nil)
       tier_value = tier.to_i.zero? ? 0.5 : tier.to_i
-      # `damage_mod: half` adds Half Mod of the casting stat; otherwise Quarter Mod.
-      mod = casting_stat.to_i / (damage_mod.to_s == 'half' ? 2 : 4)
-      (mod + tier_value + competency.to_i + successes.to_i).floor
+      mod = case damage_mod.to_s
+            when 'none' then 0
+            when 'half' then casting_stat.to_i / 2
+            else casting_stat.to_i / 4
+            end
+      rolled = damage_successes.to_s == 'aces' ? aces.to_i * 2 : successes.to_i
+      (mod + tier_value + competency.to_i + rolled).floor
     end
 
     # Floor-halve a single resolved Effect for the Halved rule. Damage /

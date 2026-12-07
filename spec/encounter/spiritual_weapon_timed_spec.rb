@@ -47,13 +47,13 @@ RSpec.describe 'Encounter — Spiritual Weapon (timed)' do
     )
   end
 
-  it 'casts with a turns-based expiry, a filled Reservoir, and a caster condition' do
+  it 'casts with a turns-based expiry and a caster condition' do
     s = state
     caster = s.add_combatant('1')
     cast_sw(s, caster)
 
     held = s.combatant(caster[:id])[:concentration].find { |e| e[:spell_name] == 'Spiritual Weapon' }
-    expect(held[:reservoir]).to eq(5)
+    expect(held[:reservoir]).to eq(0)
     expect(held[:expires_on_round]).to eq(s.current_round + 4) # rank = Invocation ranks
     expect(conditions[caster[:creature_id]].active_effect_names).to include('spiritual_weapon')
   end

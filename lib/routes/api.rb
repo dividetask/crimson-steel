@@ -349,7 +349,7 @@ helpers do
   # dice cost nothing and the strike is a Free action.
   def api_strike_options(combatant, acc, pool)
     es = encounter_state
-    active_spell_strikes(combatant).select { |sw| sw[:reservoir].to_i.positive? }.uniq { |sw| sw[:spell_name].to_s }.map do |sw|
+    active_spell_strikes(combatant).uniq { |sw| sw[:spell_name].to_s }.map do |sw|
       name  = sw[:spell_name].to_s
       skill = sw[:cast_skill].to_s
       ri    = skill.empty? ? {} : roll_inputs_for(acc, skill)

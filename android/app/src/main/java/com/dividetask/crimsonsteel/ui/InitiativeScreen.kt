@@ -791,6 +791,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     st.step == "defense" -> "${st.owner}'s defense"
                     st.step == "ally_defense" -> "${st.owner}'s shield"
                     st.step.startsWith("luck:") -> "${st.owner}'s Luck"
+                    st.step.startsWith("inspire:") -> "${st.owner}'s Timely Inspiration"
                     st.step.startsWith("roll:") -> "${st.owner} rolls"
                     else -> st.step
                 }

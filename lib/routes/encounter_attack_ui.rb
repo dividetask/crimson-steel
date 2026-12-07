@@ -555,6 +555,38 @@ helpers do
 
     steps = [target_step, action_step, defense_step, ally_defense_step]
 
+    # Timely Inspiration: a Bard's casting Roll joins the defense of an ally
+    # under attack, one step and one Opposing Roll per Bard.
+    min_react = Encounter::Config.reaction_action_minimum
+    timely_inspirers(attacker).each do |bard|
+      rid = "inspire-#{bard[:id]}"
+      rolls << { id: rid, side: 'opposing', creature_name: bard[:name], roll_name: TIMELY_INSPIRATION,
+                 die_size: die, tn: base_tn, starting_value: 0, base_tn: base_tn,
+                 bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true }
+      bpl = [bard[:competency], *bard[:skill_mods],
+             ['Inherent', Encounter::Attack.inherent_amount(inh_table, bard[:tier].to_i)]].compact
+      patch = lambda do |dice|
+        { set_dice: [{ id: rid, count: dice }], set_bpl: [{ id: rid, bonus_penalty_list: bpl }],
+          set_excluded: [{ id: rid, excluded: false }] }
+      end
+      map = {}
+      hmap = {}
+      targets.each do |t|
+        next if t[:id] == bard[:id] || t[:is_pc] != bard[:is_pc]
+        g = dice_count_group(prefix: "inspire:#{bard[:id]}", group: 'inspire', min: min_react, max: bard[:cap],
+                             aff: ->(_n) { true }, patch: patch, header_label: TIMELY_INSPIRATION,
+                             summary: ->(n) { "#{TIMELY_INSPIRATION} (#{bard[:name]}) — #{n} dice" },
+                             lead_label: "#{TIMELY_INSPIRATION} (#{bard[:name]}, #{bard[:mana_cost]} mana)",
+                             names: light_heavy_names(min_react, bard[:cap]))
+        map[t[:id].to_s] = [{ value: 'none', group: 'none', label: 'No inspiration', summary: 'No inspiration',
+                              patch: { set_excluded: [{ id: rid, excluded: true }] } }] + g[:body]
+        hmap[t[:id].to_s] = [{ value: 'none', label: 'No inspiration' }, g[:header]]
+      end
+      next if map.empty?
+      steps << { key: "inspire:#{bard[:id]}", label: "#{TIMELY_INSPIRATION} — #{bard[:name]}",
+                 options_by: %w[target], options_map: map, header_options_by: %w[target], header_options_map: hmap }
+    end
+
     steps.concat(luck_steps(actor_id: attacker[:id],
                             targets: [{ roll_id: 'attacker', label: tracker_name(attacker) },
                                       { roll_id: 'defender', label: 'Defender' },
@@ -718,6 +750,33 @@ helpers do
     result.merge(defender_reactions_available: avail)
   end
 
+  TIMELY_INSPIRATION = 'Timely Inspiration'.freeze
+
+  # Who may answer an attack on an ally with Timely Inspiration: a Combatant
+  # that knows it, can react, and can pay its Mana and the Reaction minimum.
+  def timely_inspirers(attacker)
+    version = Creatures::SpellPoints.versions(TIMELY_INSPIRATION).first or return []
+    ids = [version[:name], version[:name].downcase.tr(' ', '_')]
+    cost = mana_cost_for_tier(version[:tier])
+    encounter_state.combatants.filter_map do |c|
+      next if c[:id] == attacker[:id]
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
+      acc = Creatures.lookup(c[:creature_id]) rescue nil
+      next unless acc && (acc.granted_abilities rescue []).any? { |g| ids.include?(g[:name].to_s) }
+      left = combatant_mana_left(c[:creature_id], acc)
+      next if left && left < cost
+      skill = (cast_skill_choices(acc, TIMELY_INSPIRATION).max_by { |k| roll_inputs_for(acc, k)[:dice_cap].to_i } ||
+               cast_skill_for(acc, nil, TIMELY_INSPIRATION))
+      ri  = roll_inputs_for(acc, skill)
+      cap = [ri[:dice_cap].to_i, (encounter_state.combat_pool_remaining(c[:id]) rescue 0).to_i].min
+      next if cap < Encounter::Config.reaction_action_minimum
+      { id: c[:id], name: tracker_name(c), is_pc: creature_is_pc?(c[:creature_id]), tier: (acc.tier rescue 0).to_i,
+        cap: cap, competency: ri[:competency_modifier], skill_mods: Array(ri[:skill_modifiers]), mana_cost: cost }
+    end
+  rescue StandardError
+    []
+  end
+
   # The highest Healing Word version a Combatant knows, with what it does:
   # { spell_name:, tier:, per_success:, cap:, temp_hp:, mana_cost: }, or nil.
   def healing_word_version(combatant)
@@ -771,6 +830,12 @@ helpers do
 
   def enrich_attack_reactions!(payload)
     enrich_healing_word!(payload)
+    if payload['inspiration'].is_a?(Array)
+      version = Creatures::SpellPoints.versions(TIMELY_INSPIRATION).first
+      cost = version ? mana_cost_for_tier(version[:tier]) : 0
+      payload['inspiration'] = payload['inspiration'].select { |x| x.is_a?(Hash) && x['id'] }
+                                                     .map { |x| x.merge('mana_cost' => cost) }
+    end
     dfn = payload['defense']
     if dfn.is_a?(Hash) && dfn['choice'].to_s == 'better_lucky'
       cost = reaction_mana_cost('Better Lucky Than Good')

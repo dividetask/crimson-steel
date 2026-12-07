@@ -116,7 +116,7 @@ get '/encounter' do
           # Auto strike (Spiritual Weapon) → Attack; reservoir channel (Shield of
           # Faith) → Refill; a Spell that retargets (channel.retarget) or defends
           # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
-          can_strike: (e[:mode].to_s == 'auto' && e[:reservoir].to_i.positive?),
+          can_strike: e[:mode].to_s == 'auto',
           can_refill: (e[:mode].to_s == 'reservoir'),
           # A cone its caster aims is aimed again by casting it (encounter_design.md → An aimed cone).
           can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, e[:spell_tier])),

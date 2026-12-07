@@ -49,7 +49,7 @@ class ActionFlow
 
   # Steps the other players answer; every other step is the actor's own
   # choice, which the DM makes in the builder.
-  PLAYER_STEPS = /\A(defense|ally_defense|luck:.+)\z/
+  PLAYER_STEPS = /\A(defense|ally_defense|luck:.+|inspire:\d+)\z/
 
   attr_reader :id, :kind, :actor_id, :actor_name, :turn_key, :blob, :choices, :tasks, :rolls, :created_at, :ability,
               :last_sync
@@ -594,6 +594,7 @@ class ActionFlow
     case step['key'].to_s
     when 'defense' then target_id
     when 'ally_defense' then shield_caster(Array(step['options']).map { |o| o['value'].to_s })
+    when /\Ainspire:(\d+)\z/ then Regexp.last_match(1).to_i
     else
       id = step.dig('luck', 'source', 'id')
       id.nil? ? nil : id.to_i
@@ -614,7 +615,7 @@ class ActionFlow
     when 'shield' then shield_caster([@choices['ally_defense'].to_s])
     when 'enchant' then @actor_id # a weapon's +X extra dice, rolled with the attack
     when /\Arider-/ then @actor_id # a weapon's Damage Rider: the attacker's dice, once the hit lands
-    when /\Asave-(\d+)\z/ then Regexp.last_match(1).to_i
+    when /\Asave-(\d+)\z/, /\Ainspire-(\d+)\z/ then Regexp.last_match(1).to_i
     else r['owner_id']&.to_i
     end
   end

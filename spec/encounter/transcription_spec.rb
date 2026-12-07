@@ -280,18 +280,18 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     c = s.add_combatant('4')
     s.begin_concentration(c[:id], spell_name: 'Sacred Flame', source: 'sf', spell_tier: 0,
                           cast_skill: 'religion', mode: 'fire', reservoir_reset: 'per_turn')
-    s.begin_concentration(c[:id], spell_name: 'Vicious Mockery', source: 'vm', spell_tier: 0,
+    s.begin_concentration(c[:id], spell_name: 'Petty Mockery', source: 'vm', spell_tier: 0,
                           cast_skill: 'arcana', mode: 'fire', reservoir_reset: 'per_turn')
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'sw', spell_tier: 2,
                           cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
-    # Sacred Flame stays channeled; Vicious Mockery is not re-channeled.
+    # Sacred Flame stays channeled; Petty Mockery is not re-channeled.
     s.combatant(c[:id]) # touch
     state_c = s.send(:combatant_for, c[:id])
-    state_c[:concentration].find { |e| e[:spell_name] == 'Vicious Mockery' }[:channeled_this_turn] = false
+    state_c[:concentration].find { |e| e[:spell_name] == 'Petty Mockery' }[:channeled_this_turn] = false
     notes = s.apply_per_turn_cleanup(c[:id])
     held = s.combatant(c[:id])[:concentration].map { |e| e[:spell_name] }
     expect(held).to contain_exactly('Sacred Flame', 'Spiritual Weapon')
-    expect(notes).to include(hash_including(kind: :concentration_ended, spell_name: 'Vicious Mockery'))
+    expect(notes).to include(hash_including(kind: :concentration_ended, spell_name: 'Petty Mockery'))
     expect(s.combatant(c[:id])[:concentration]).to all(satisfy { |e| e[:channeled_this_turn] == false })
   end
 

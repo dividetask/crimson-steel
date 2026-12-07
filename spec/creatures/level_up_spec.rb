@@ -117,9 +117,9 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'buys a Spontaneous Caster\'s versions in order, with the new level\'s points' do
       rec = bard
-      buys = [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }, { learn: 'Bright Light' }, { learn: 'Vicious Mockery' }]
+      buys = [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }, { learn: 'Bright Light' }, { learn: 'Petty Mockery' }]
       expect(level_up.apply(rec, 'bard', tier_picks: %w[cha dex], purchases: buys)).to be_nil
-      expect(spells(rec)).to eq(bard_picks - %w[faint_illusion] + %w[lesser_illusion bright_light vicious_mockery])
+      expect(spells(rec)).to eq(bard_picks - %w[faint_illusion] + %w[lesser_illusion bright_light petty_mockery])
       sel = Creatures::Advancement.look_up_class('bard')['spell_selection']
       expect(Creatures::SpellPoints.check(sel, spells(rec))[:spent]).to eq(12)
     end

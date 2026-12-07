@@ -111,7 +111,7 @@ RSpec.describe 'Study Spells', type: :model do
   describe 'a Spontaneous Caster' do
     let(:bard)     { selection('bard') }
     let(:sorcerer) { selection('sorcerer') }
-    let(:held)     { ['Vicious Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic'] } # 4 points
+    let(:held)     { ['Petty Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic'] } # 4 points
 
     def study(picks, level: 2, tier: 1, sel: bard, **change)
       points.study(sel, picks, level: level, tier: tier, **change)
@@ -120,14 +120,14 @@ RSpec.describe 'Study Spells', type: :model do
     it 'swaps a version for a higher one of the same spell at the difference' do
       picks, reason = study(held, learn: 'Lesser Charm', replace: 'Trivial Charm')
       expect(reason).to be_nil
-      expect(picks).to eq(['Vicious Mockery', 'Light', 'Detect Overt Magic', 'lesser_charm'])
+      expect(picks).to eq(['Petty Mockery', 'Light', 'Detect Overt Magic', 'lesser_charm'])
       expect(points.check(bard, picks)[:spent]).to eq(5)
     end
 
     it 'keeps both versions when it pays for both' do
       picks, reason = study(held, learn: 'Biting Words')
       expect(reason).to be_nil
-      expect(picks).to include('Vicious Mockery', 'biting_words')
+      expect(picks).to include('Petty Mockery', 'biting_words')
       expect(points.check(bard, picks)[:spent]).to eq(6)
     end
 

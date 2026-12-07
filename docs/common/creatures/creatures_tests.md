@@ -314,7 +314,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A version costs the same as in Arcane Study and needs no lower version.** A Sorcerer 4 holding `[Fire Burst, Standard Charm, Hideous Laughter, Giggles, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift]` has spent `4 + 4 + 2 + 1 + 2 + 2 + 2 + 1 + 1 + 1 + 1 = 21` of 21 points with nothing missing.
 
-**Swapping a version for a higher one costs the difference.** A Bard holding `[Vicious Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Vicious Mockery` and `Biting Words` costs `1 + 2 = 3`.
+**Swapping a version for a higher one costs the difference.** A Bard holding `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Petty Mockery` and `Biting Words` costs `1 + 2 = 3`.
 
 **A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Nature only) is reported as not allowed for a Bard.
 
@@ -338,7 +338,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Nothing is learned above the Spell Tier Limit.** A Wizard 3 (Tier 1) holding `[Fire Dart, Fire Bolt]` cannot learn `Fire Burst` (Tier 2). A Bard 5 cannot learn `Cutting Words` (Tier 2); a Bard 6 can.
 
-**A Spontaneous Caster swaps a version at the difference.** A Bard 2 (6 Spell Points) holds `[Vicious Mockery, Trivial Charm, Light, Detect Overt Magic]` (4 points). Learning `Lesser Charm` in place of `Trivial Charm` leaves `[Vicious Mockery, Light, Detect Overt Magic, Lesser Charm]`, 5 points spent. Learning `Biting Words` outright instead keeps `Vicious Mockery` too: 6 points spent.
+**A Spontaneous Caster swaps a version at the difference.** A Bard 2 (6 Spell Points) holds `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` (4 points). Learning `Lesser Charm` in place of `Trivial Charm` leaves `[Petty Mockery, Light, Detect Overt Magic, Lesser Charm]`, 5 points spent. Learning `Biting Words` outright instead keeps `Petty Mockery` too: 6 points spent.
 
 **A Spontaneous Caster forgets nothing, and replaces only a lower version of the same spell.** For that Bard, forgetting `Light` is refused, and so is `Lesser Charm` in place of `Light`. A Wizard cannot replace: it forgets.
 
@@ -362,7 +362,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **A Tier Override reaches no new Tier.** The Bard with `tier: 1` is offered Tier 1 → 1 with nothing owed, its options naming Tier 2 as the Tier its level would give, and becomes Bard 4 at Tier 1.
 
-**A Spontaneous Caster buys with the new level's points.** The Bard's options carry 4 points and no version above Tier 1, with `Lesser Illusion` twice: outright for 2, and in place of `Faint Illusion` for 1. Levelling with `Lesser Illusion` in place of `Faint Illusion`, then `Bright Light`, then `Vicious Mockery` leaves `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Lesser Illusion, Bright Light, Vicious Mockery]`: 12 of 12 points. A purchase left blank is skipped.
+**A Spontaneous Caster buys with the new level's points.** The Bard's options carry 4 points and no version above Tier 1, with `Lesser Illusion` twice: outright for 2, and in place of `Faint Illusion` for 1. Levelling with `Lesser Illusion` in place of `Faint Illusion`, then `Bright Light`, then `Petty Mockery` leaves `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Lesser Illusion, Bright Light, Petty Mockery]`: 12 of 12 points. A purchase left blank is skipped.
 
 **A refused purchase refuses the level.** Levelling the Bard with `[cha, dex]` and `Bright Light`, `Hideous Laughter`, then `Grease` is refused: `Grease costs 2 more than there is left.` With `Light`: `Light is already known.` The Bard is still level 3, with its six versions and no chosen bonus.
 

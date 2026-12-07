@@ -22,7 +22,9 @@ module Abilities
     # Conditions; see conditions_design.md "Toxicity Source Kind").
     POLARITIES = %w[positive forced].freeze
     # Which mod of the casting attribute a Spell adds to its default damage.
-    DAMAGE_MODS = %w[quarter half].freeze
+    DAMAGE_MODS = %w[none quarter half].freeze
+    DAMAGE_BONUSES = %w[competency skill_total].freeze
+    DAMAGE_SUCCESSES = %w[successes aces].freeze
 
     attr_reader :config, :catalog, :stateful, :modifier_abilities, :roll_tables
 
@@ -316,6 +318,10 @@ module Abilities
       ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|
         mod = fields['damage_mod']
         err(name, "unknown damage_mod #{mod.inspect}") unless mod.nil? || DAMAGE_MODS.include?(mod.to_s)
+        b = fields['damage_bonus']
+        err(name, "unknown damage_bonus #{b.inspect}") unless b.nil? || DAMAGE_BONUSES.include?(b.to_s)
+        ds = fields['damage_successes']
+        err(name, "unknown damage_successes #{ds.inspect}") unless ds.nil? || DAMAGE_SUCCESSES.include?(ds.to_s)
       end
 
       has_damage_type = !dts.empty?

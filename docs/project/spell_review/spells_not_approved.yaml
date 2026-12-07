@@ -51,9 +51,9 @@ Grease:
     - { target: "1", description: "Coat one held item or a 5-foot square within range with grease; a creature in the square makes a save or falls prone." }
     - { description: "Coat one creature, one held item, or a 10-foot square within range with grease. A creature entering the area or ending its turn there makes a save or falls prone." }
     - { range: Medium, description: "Coat a 20-foot square within range with grease. A creature entering the area or ending its turn there makes a save or falls prone, and is hampered while in it." }
-    - { range: Medium, duration: rank minutes, description: "Coat up to rank creatures or items, or a 30-foot radius, within range with grease, with the effects of Slick Grease." }
-    - { range: Long, duration: rank minutes, description: "As Greater Grease, and the grease spreads 10 feet in every direction at the start of each of your turns, up to a 60-foot radius." }
-    - { range: Long, duration: rank minutes, damage_type: fire, description: "As Spreading Grease, and you may ignite it with a Main Action: the grease burns for rank turns, setting every creature in it or coated by it burning." }
+    - { range: Medium, duration: rank minutes, description: "Coat up to rank creatures or items, or a 30-foot radius, within range with grease. A creature entering the area or ending its turn there makes a save or falls prone, and is hampered while in it." }
+    - { range: Long, duration: rank minutes, description: "Coat up to rank creatures or items, or a 30-foot radius, within range with grease. A creature entering the area or ending its turn there makes a save or falls prone, and is hampered while in it. The grease spreads 10 feet in every direction at the start of each of your turns, up to a 60-foot radius." }
+    - { range: Long, duration: rank minutes, damage_type: fire, description: "Coat up to rank creatures or items, or a 30-foot radius, within range with grease. A creature entering the area or ending its turn there makes a save or falls prone, and is hampered while in it. The grease spreads 10 feet in every direction at the start of each of your turns, up to a 60-foot radius. You may ignite it with a Main Action: the grease burns for rank turns, setting every creature in it or coated by it burning." }
 
 Blindspot:
   type: spell
@@ -111,8 +111,8 @@ Hideous Laughter:
     - { description: "One creature within range makes a save or falls into a laughing fit." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or falls into a laughing fit." }
     - { target: null, area: { shape: square, size: 6, anchor: target }, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it." }
-    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "As Uproar, and each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
-    - { target: all, damage_type: emotional, damage_mod: half, description: "As Cruel Laughter, against every enemy within range, and a creature must succeed on two saves in a row to end its laughing fit." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it. Each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
+    - { target: all, damage_type: emotional, damage_mod: half, description: "Every enemy within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it. Each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns, and must succeed on two saves in a row to end it." }
 
 # From claude/gallant-heisenberg-w7id8c, with Tier 0 added and renamed
 
@@ -515,39 +515,6 @@ Summon Mount:
   range: Close
   duration: "rank hours"
   description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
-
-Grasp:
-  type: spell
-  tier: 1
-  school: transmutation
-  activation_time: reaction
-  range: Close
-  target: "1"
-  duration: rank turns
-  skills: [perform_]
-  channel:
-    mode: reservoir
-    apply_on_cast: true
-  reservoir:
-    fill:
-      source: channel_dice
-      ratio: 1
-    discharge:
-      action: reaction
-      amount: "2..dice_cap"
-      description: "When the target makes a climb check, discharge {amount} Reservoir dice to add the caster's successes to the target's check."
-  description: "The caster becomes a supporting roll on the target's climb check, adding their successes to the target's check. The initial cast resolves as a reaction to a climb check and applies the boost immediately; subsequent channels fill the Reservoir for additional boosts."
-
-Timely Inspiration:
-  type: spell
-  tier: 1
-  school: enchantment
-  activation_time: reaction
-  range: Close
-  target: "1"
-  duration: instant
-  skills: [perform_brass, perform_dance]
-  description: "The caster becomes a supporting roll on the target's attack or skill check, adding their successes to the target's check."
 
 Darkvision:
   type: spell
