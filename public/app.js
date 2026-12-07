@@ -24,6 +24,16 @@ import { CompactRoll } from './js/ui/compactRoll.js';
 import { SpellStudy } from './js/ui/spellStudy.js';
 import { LevelUp } from './js/ui/levelUp.js';
 
+// Initiative "+ condition" pop-up: × or Esc closes it.
+document.addEventListener('click', function (e) {
+  const close = e.target.closest('.cond-add-close');
+  if (close) close.closest('details.cond-add').open = false;
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('details.cond-add[open]').forEach(function (d) { d.open = false; });
+});
+
 // Loot Pile: confirm the DM's Delete Pile before it submits.
 document.addEventListener('submit', function (e) {
   LootPile.handleConfirmSubmit(e);

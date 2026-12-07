@@ -2242,6 +2242,11 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
 }
 .cond-add-form select, .cond-add-form input { font-size: 12px; }
+.cond-add-close {
+  padding: 0 2px; border: 0; background: none; cursor: pointer;
+  font-size: 16px; line-height: 1; color: #475569;
+}
+.cond-add-close:hover { color: #0f172a; }
 .cond-add-form input[type="number"] { width: 56px; }
 /* Burning's N: shown only while Burning is the Condition picked. */
 .cond-add-form:not(:has(option[value="burning"]:checked)) .cond-add-n { display: none; }
