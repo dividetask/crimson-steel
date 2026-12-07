@@ -16,7 +16,7 @@ RSpec.describe 'Encounter — Spiritual Weapon (timed)' do
     obj.define_singleton_method(:tier) { 2 }
     obj.define_singleton_method(:attribute_value) { |_a| 10 }
     obj.define_singleton_method(:ranks_for) { |_k| 4 }
-    obj.define_singleton_method(:total_level) { 3 } # rank = 3 → 3 turns
+    obj.define_singleton_method(:total_level) { 3 }
     obj.define_singleton_method(:max_hit_points) { 40 }
     obj.define_singleton_method(:max_mana) { 8 }
     obj.define_singleton_method(:tags) { ['player_character'] }
@@ -54,7 +54,7 @@ RSpec.describe 'Encounter — Spiritual Weapon (timed)' do
 
     held = s.combatant(caster[:id])[:concentration].find { |e| e[:spell_name] == 'Spiritual Weapon' }
     expect(held[:reservoir]).to eq(5)
-    expect(held[:expires_on_round]).to eq(s.current_round + 3) # rank (total_level) = 3
+    expect(held[:expires_on_round]).to eq(s.current_round + 4) # rank = Invocation ranks
     expect(conditions[caster[:creature_id]].active_effect_names).to include('spiritual_weapon')
   end
 

@@ -70,7 +70,7 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   it 'lays every Condition of a list outcome (a laughing fit is stunned and prone)' do
     cast('Hideous Laughter', save: 0) # fail: [stunned, prone], duration: rank turns
     expect(target_conditions.map { |c| c[:name] }).to eq(%w[stunned prone])
-    expect(target_conditions.map { |c| c[:turns_left] }.uniq).to eq([1])
+    expect(target_conditions.map { |c| c[:turns_left] }.uniq).to eq([4]) # rank = casting Skill ranks
   end
 
   it 'lays the success Condition on a target that saves' do

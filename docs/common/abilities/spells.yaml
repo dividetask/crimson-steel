@@ -85,10 +85,9 @@ Mockery:
   duration: rank turns
   variant_overrides:
     - description: "Hurl mocking words at a target, demoralizing them with stinging insults. A target failing its save is flustered."
-    - attack_roll: true
-      damage_mod: half
+    - damage_mod: half
       prerequisite: Vicious Mockery
-      description: "One attack per cast: an attack roll lands the insult and deals emotional damage, and a target failing its save is flustered."
+      description: "One creature within range makes a save or takes emotional damage and is flustered; on a success it takes half."
     - range: Medium
       target: null
       area: { shape: square, size: 2, anchor: point }
@@ -139,15 +138,14 @@ Detect Magic:
     - Identify Magic
     - Read Magic
   school: augury
-  activation_time: 2 turns
   range: Self
   target: self
   duration: rank minutes
   skills: [perform_, arcana]
   variant_overrides:
-    - { description: "Detects magical auras within range, but only after 1 minute of focused concentration on the area." }
-    - { description: "Reveals stationary magical auras instantly. Auras attached to moving creatures or objects remain hidden." }
-    - { description: "Identifies the caster of a spell cast within the last day, and identifies the maker of a magic item." }
+    - { activation_time: 10 turns, range: Touch, target: object, description: "Detects every magical aura that is not hidden on a creature or object you touch." }
+    - { range: 30, description: "Reveals every stationary magical aura within range that is not hidden. Auras attached to moving creatures or objects stay hidden." }
+    - { range: 60, description: "Identifies the caster of a spell cast within range within the last day, and the maker of a magic item within range." }
     - { description: "Reveals all magical auras within range including moving auras. Identifies magical signatures up to 1 week after the spell was cast or the item was made." }
     - { description: "Identifies magic items, spell effects active on creatures, and the nature of any magical phenomenon within range." }
     - { description: "Sees all magic at once and undetectably; reveals magical traps, illusions, and hidden enchantments without alerting their owners." }
@@ -1516,8 +1514,7 @@ Illusion:
   effect_hash:
     force_strength: [0, 0, 12, 16, 24, 32]   # True: emotional attacks only
   channel:
-    mode: fire
-    apply_on_cast: false
+    mode: maintain
     description: "Maintain the illusion or change what it presents."
   variant_overrides:
     - { range: Close, area: { shape: square, size: 1 }, description: "Create real sound in a 5-foot square within range: voices, music, footsteps or a roar loud enough to drown out speech." }
@@ -1543,8 +1540,7 @@ Phantasm:
   skills: [arcana, perform_percussion, perform_ventriloquism]
   # Lives only in the targets' minds, built from their own knowledge.
   channel:
-    mode: fire
-    apply_on_cast: false
+    mode: maintain
     description: "Change the phantasm slightly."
   variant_overrides:
     - { target: "1", channel: null, description: "One creature within range makes a save or hears a sound only it can hear, for rank turns. Everything it presents is drawn from the target's own knowledge, not yours." }
@@ -1577,8 +1573,8 @@ Dimensional Space:
   effect_hash:
     spaces_held: [1, 1, 1, 1, 2, 3]
   variant_overrides:
-    - { duration: "rank hours", description: "Turn a painting or drawing you touch into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-    - { duration: "rank hours", description: "As Faint, but the space is a 5-foot cube and the picture may be a pocket-sized painting you carry. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Turn a painting or drawing you touch into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Turn a painting or drawing you touch, or a pocket-sized painting you carry, into a 5-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "A backpack-sized bag holds a 10-foot cube space. Unlike a painting it hides its contents: anyone searching it finds it empty unless they succeed on a save, though a bag that weighs nothing while swallowing whole crates may make guards suspicious. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space, with up to two entrances at once. Attacks and scrying from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank days", description: "A tattoo on your skin opens onto a 40-foot cube space, furnished with food and water for rank people; you can also open an entrance from up to Medium range. You may make it permanent. You can hold two spaces at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }

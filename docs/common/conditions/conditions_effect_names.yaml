@@ -224,6 +224,7 @@ Effect Names:
         flag: ends_when_attacked
 
   silenced:
+    description: "Cannot speak or cast spells that need words."
     mechanics:
       - kind: flag
         flag: cannot_speak

@@ -28,6 +28,8 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 | I | **"combat save" is named in the text** of Sacred and Fire Dart, Bolt and Burst. The style is to name no save in a description. | Stumpy, Lysander | Dart: "Fires a dart of radiant energy at a creature." Burst: "Radiant energy bursts on a creature, which takes at least half damage, and on every creature within 5 feet." Fire the same. |
 | J | **Range is never checked.** The DM judges it. | all | Leave as is (noted only). |
 
+**Outcomes (2026-12-07):** A, B, C, D fixed. C: the Reservoir is gone for spells; a held `fire` or `maintain` spell offers a **Channel** button on the DM page and the phone. G: a bard picks which trained Perform skill to cast with. F: `silenced` now has a description, so it shows; refusing the cast is a TODO. E and H are TODOs in [open_items.md](../open_items.md). I: a Combat Save is a chance to dodge. J: left as is.
+
 ## 2. Stumpy
 
 ### Sacred Flame

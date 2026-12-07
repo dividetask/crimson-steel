@@ -97,7 +97,7 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
     it 'lasts "rank turns" from the Lesser Spell, as any Spell\'s Condition does' do
       cast('Lesser Lull')
       held = Conditions.store.instance_for('c2').active_conditions.find { |c| c[:name].to_s == 'lulled' }
-      expect(held[:turns_left]).to eq(creature('c1').total_level)
+      expect(held[:turns_left]).to eq(creature('c1').ranks_for('arcana'))
     end
 
     it 'made, lays nothing' do

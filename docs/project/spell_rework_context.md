@@ -27,6 +27,10 @@ Every Spell becomes a **Tier 0–5 series** (Tier 6 is reserved for gods and is 
 **Writing spells**
 - One-word spell names where possible; the tier adjective is added in front. Never reuse an instrument's name for a spell. Tier words come from `tier_words.yaml`; avoid Transcendent, Perfect and Mythic for Tier 5.
 - "Move Action" only when the creature itself moves. Moving or redirecting anything else (a weapon, a hand, an area) is a Main Action (2026-12-07).
+- "rank" in a formula is the caster's ranks in the casting Skill, never their level (2026-12-07).
+- A spell's text never refers to a lower tier of itself ("As X, but…"); each tier is written out in full (2026-12-07).
+- No Reservoir for Spells: a channeled Spell is a button the caster presses on their turn (2026-12-07).
+- A Combat Save is a chance to dodge: it allows the same reactions as any melee or ranged attack (2026-12-07).
 - Descriptions are short. No "As the previous spell…", no restating the save/stacking rules, no cure instructions. Put numbers in fields (`damage_mod`, `range`, `area`), not prose.
 - Tier 0 is a small, real effect — never strong. Tier 0 and 1 are usually Close range.
 - Use **Wisdom save** / **Dexterity save**. Curses are Circumstance penalties; Providence is for nudges. Areas rather than "up to N creatures" at higher tiers.

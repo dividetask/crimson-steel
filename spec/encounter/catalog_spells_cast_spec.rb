@@ -76,7 +76,7 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
   end
 
   describe 'the Spells of the enchantment and augury round' do
-    it 'lays what a failed Save names: Daze by its Tier, Glamour until it is removed' do
+    it 'lays what a failed Save names: Daze by its Tier, Glamour for its minute' do
       cast('Trivial Daze')
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
       cast('Lesser Daze')
@@ -84,7 +84,7 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
       cast('Lesser Daze', save: 0) # a fumble
       expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
       cast('Faint Glamour') # duration: 1 minute
-      expect(conditions).to include({ name: 'believes_illusion', turns_left: nil })
+      expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })
     end
 
     it 'lays Lulled for Lull, and nothing on a creature that saves' do

@@ -282,9 +282,16 @@ RSpec.describe 'Conditions on a turn' do
       expect(conditions['2'].active_conditions).to eq([{ name: 'dazzled', turns_left: 2 }])
     end
 
-    it 'gives a duration that is not in turns no turn count' do
+    it 'counts a duration in minutes as 10 Rounds a minute' do
       s, a, b, = three
       held = [{ kind: 'effect', name: 'held', duration: 'rank minutes' }]
+      cast(s, a, b, save: { successes: 0, on_success: 'negated' }, fail: held)
+      expect(conditions['2'].active_conditions).to eq([{ name: 'held', turns_left: 40 }])
+    end
+
+    it 'gives an open-ended duration no turn count' do
+      s, a, b, = three
+      held = [{ kind: 'effect', name: 'held', duration: 'until removed' }]
       cast(s, a, b, save: { successes: 0, on_success: 'negated' }, fail: held)
       expect(conditions['2'].active_conditions).to eq([{ name: 'held', turns_left: nil }])
     end

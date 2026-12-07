@@ -279,6 +279,9 @@ data class DiceChoice(val dice: Int, val poolCost: Int, val affordable: Boolean)
 /** The skill a turn option rolls: e.g. Nature, 6 dice, +2. */
 data class SkillView(val name: String, val dice: Int, val bonus: Int)
 
+/** A Skill a spell may be cast with: [key] is sent back with the request. */
+data class SkillChoice(val key: String, val name: String, val dice: Int, val bonus: Int)
+
 data class TurnOption(
     val key: String,
     val label: String,
@@ -308,6 +311,8 @@ data class TurnOption(
     val description: String = "",
     /** Combatants the target picker leaves out: whom a Spell being retargeted is aimed at now, and a strike's own caster. */
     val notTargets: List<Int> = emptyList(),
+    /** A Bard's spell: the Perform Skills it may be cast with (the first is the default); empty when there is no choice. */
+    val skills: List<SkillChoice> = emptyList(),
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -646,6 +651,9 @@ data class Initiative(
                         toxicity = o.optInt("toxicity"),
                         description = o.optStringOrNull("description") ?: "",
                         notTargets = o.optJSONArray("not_targets")?.let { a -> (0 until a.length()).map { i -> a.optInt(i) } } ?: emptyList(),
+                        skills = o.optJSONArray("skills").mapObjects {
+                            SkillChoice(it.optString("key"), it.optString("name"), it.optInt("dice"), it.optInt("bonus"))
+                        },
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),

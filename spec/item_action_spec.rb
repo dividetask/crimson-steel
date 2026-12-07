@@ -110,7 +110,7 @@ RSpec.describe 'A Potion or a Scroll', type: :request do
   describe 'a Scroll of a Spell with a longer casting time' do
     it 'is offered, as a cast to begin' do
       expect(items.fetch('Scroll of Hearsay')).to include(begins: true, cast_time: '3d10 minutes')
-      expect(items.fetch('Scroll of Detect Magic')).to include(begins: true, cast_time: '2 turns')
+      expect(items.fetch('Scroll of Detect Magic')).to include(begins: true, cast_time: '10 turns')
       opt = phone_items.fetch(items.fetch('Scroll of Hearsay')[:display])
       expect(opt).to include('category' => 'main')
       expect(opt['detail']).to include('takes 3d10 minutes')
@@ -150,7 +150,7 @@ RSpec.describe 'A Potion or a Scroll', type: :request do
     it 'takes its turns in Combat' do
       out = use('Scroll of Detect Magic')
       expect(out).to include('begun' => true)
-      expect(es.casting(@mine[:id]).first).to include(turns_remaining: 1)
+      expect(es.casting(@mine[:id]).first).to include(turns_remaining: 9)
       expect(carried).not_to include('Scroll of Detect Magic')
     end
   end

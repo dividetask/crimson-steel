@@ -193,8 +193,11 @@ helpers do
       time = result.dig(:sustain, :time)
       return "#{flow.actor_name} begins casting #{spell}#{": #{Encounter::Cast.casting_time_text(time)}" if time}."
     end
-    # A cone held as Concentration, aimed again (encounter_design.md → An aimed cone).
-    return "#{flow.actor_name} aims #{spell} again." if result[:channeled]
+    # A held Spell channeled on its caster's turn; a cone is aimed again
+    # (encounter_design.md → Channel a held Spell, An aimed cone).
+    if result[:channeled]
+      return result[:aimed] ? "#{flow.actor_name} aims #{spell} again." : "#{flow.actor_name} channels #{spell}."
+    end
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
     count = draw_count_text(result)
@@ -265,7 +268,7 @@ helpers do
 
   # Create a Cast or Item flow from a player's request (+opt+ is the turn
   # option). Returns [flow, error].
-  def start_cast_flow(combatant, opt, dice, target_id)
+  def start_cast_flow(combatant, opt, dice, target_id, skill: nil)
     item = opt[:kind] == 'item'
     reacting = !!opt[:reacts] && encounter_state.acting_combatant_id != combatant[:id]
     blob = item ? item_builder_blob(combatant) : cast_builder_blob(combatant, reaction: reacting)
@@ -276,6 +279,11 @@ helpers do
     return [nil, 'not enough Mana'] if spell[:disabled]
 
     dice_opts = Array(step.call('dice')[:options_map][spell_key]).reject { |o| o[:kind] == 'info' }
+    # The Skill the player picked ("<spell>|<skill>|<dice>"); none, the first.
+    unless skill.to_s.empty?
+      dice_opts = dice_opts.select { |o| o[:value].to_s.split('|')[-2] == skill.to_s }
+      return [nil, 'unknown skill'] if dice_opts.empty?
+    end
     n = opt[:dice].empty? ? opt[:pool_cost].to_i : dice.to_i
     dice_opt = dice_opts.find { |o| o[:value].to_s.split('|').last.to_i == n } ||
                (opt[:dice].empty? ? dice_opts.first : nil)

@@ -112,7 +112,7 @@ RSpec.describe 'A Long Cast', type: :request do
 
     it 'is named on the Spell in the Cast builder' do
       labels = step(builder, 'spell')['options'].map { |o| o['label'] }
-      expect(labels).to include('Faint Hearsay (3d10 minutes)', 'Detect Overt Magic (2 turns)', 'Fire Dart')
+      expect(labels).to include('Faint Hearsay (3d10 minutes)', 'Detect Overt Magic (10 turns)', 'Fire Dart')
     end
 
     it 'is not rolled by a preview' do
@@ -272,10 +272,12 @@ RSpec.describe 'A Long Cast', type: :request do
       in_combat
       out = cast('Detect Overt Magic')
       expect(out).to include('begun' => true)
-      expect(out['sustain']['time']).to eq('unit' => 'turns', 'amount' => 2, 'dice' => nil)
-      expect(lines).to eq(['Casting Detect Overt Magic: turn 1 of 2'])
-      es.advance_turn                       # the caster's first turn ends
-      es.advance_turn until es.acting_combatant_id == @caster[:id]
+      expect(out['sustain']['time']).to eq('unit' => 'turns', 'amount' => 10, 'dice' => nil)
+      expect(lines).to eq(['Casting Detect Overt Magic: turn 1 of 10'])
+      9.times do
+        es.advance_turn
+        es.advance_turn until es.acting_combatant_id == @caster[:id]
+      end
       expect(lines).to eq(['Detect Overt Magic: ready to finish'])
       expect(cast('Detect Overt Magic')).to include('finished' => true)
       expect(es.casting?(@caster[:id])).to be false
@@ -284,7 +286,7 @@ RSpec.describe 'A Long Cast', type: :request do
     it 'waits for its caster, turn after turn, once it is ready' do
       in_combat
       cast('Detect Overt Magic')
-      3.times do
+      12.times do
         es.advance_turn
         es.advance_turn until es.acting_combatant_id == @caster[:id]
       end

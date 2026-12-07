@@ -48,8 +48,10 @@ module Encounter
     def initialize(raw = {}, data_path: DATA_PATH,
                    creature_lookup: nil, conditions_for: nil,
                    current_timestamp_fn: nil, rounds_per_day: nil, round_elapsed_fn: nil,
-                   lingering_areas: nil, rng: nil)
+                   lingering_areas: nil, rng: nil, spell_zones: nil)
       @data_path           = data_path
+      # (caster id, Spell name) → removes the Zones that Spell placed.
+      @spell_zones         = spell_zones
       @creature_lookup     = creature_lookup
       @conditions_for      = conditions_for
       # (creature id, Round) → the lingering Areas it stands in; the Map's by default.
@@ -1129,6 +1131,8 @@ module Encounter
 
       caster_creature = lookup!(cc[:creature_id])
       caster_inst     = conditions_for(cc[:creature_id])
+      # Each caster's cast has its own source, so ending it clears only its Effects.
+      spell = spell.merge(source: "encounter:cast:#{spell[:name]}@#{caster[:id]}") unless spell[:source]
 
       # A Spell aimed again (encounter_design.md → An aimed cone): a creature
       # that rolled its Save against this cast rolls no other.
@@ -1208,7 +1212,7 @@ module Encounter
       # expiry, once, so both preview and commit apply the same Active Effects.
       caster_level = (caster_creature.total_level rescue nil) || tier
       mod_binds = { 'caster_tier' => tier, 'tier' => (spell[:tier] || 0),
-                    'level' => caster_level, 'rank' => caster_level }
+                    'level' => caster_level, 'rank' => cast_rank(caster_creature, spell) }
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:kind].to_s == 'modifiers' }
         fx = Array(t[:effects]).map do |e|
@@ -1254,6 +1258,7 @@ module Encounter
       base[:begun]    = true if p[:begin]
       base[:finished] = true if p[:finishing]
       base[:channeled] = true if p[:channeling]
+      base[:aimed] = true if p[:channeling] && spell[:aimed]
       base[:rolled_before] = rolled_before unless rolled_before.empty?
       base[:critical] = true if casting_critical?(p, caster, targets)
       # Roll Tables the caster rolls, once per Success: named by a preview,
@@ -2172,8 +2177,25 @@ module Encounter
       entry = c[:concentration].find { |e| e[:spell_name] == spell_name }
       return nil unless entry
       c[:concentration].delete(entry)
+      clear_spell_traces(combatant_id, entry)
       persist!
       { source: entry[:source], spell_name: spell_name }
+    end
+
+    # A Spell that ends takes what it laid with it: the Effects its cast put on
+    # any Combatant, and its Zones (encounter_design.md → End Concentration).
+    def clear_spell_traces(caster_id, entry)
+      src = entry[:source].to_s
+      unless src.empty?
+        @combatants.each do |c|
+          (conditions_for(c[:creature_id]).remove_effects_by_prefix("#{src}:") rescue nil)
+        end
+        (Conditions.store.persist! rescue nil) unless @conditions_for
+      end
+      zones = @spell_zones || ->(id, name) { SpellZones.remove(id, name) }
+      zones.call(caster_id, entry[:spell_name])
+    rescue StandardError
+      nil
     end
 
     # ---------- Long Cast ----------
@@ -2327,9 +2349,11 @@ module Encounter
       c[:concentration].reject! do |e|
         if e[:expires_on_round] && current_abs_round >= e[:expires_on_round]
           notes << { kind: :concentration_ended, source: e[:source], spell_name: e[:spell_name], reason: 'expired' }
+          clear_spell_traces(c[:id], e)
           true
         elsif !e[:channeled_this_turn] && e[:mode] != 'auto'
           notes << { kind: :concentration_ended, source: e[:source], spell_name: e[:spell_name] }
+          clear_spell_traces(c[:id], e)
           true
         else
           false
@@ -2679,22 +2703,24 @@ module Encounter
       nil
     end
 
-    # The absolute Round a buff expires on, when its `duration` is in turns
-    # (e.g. "1 turn", "rank turns"). Minute/hour/open-ended durations return
-    # nil — the DM clears them — matching the self-buff (Special) convention.
+    # The absolute Round a buff expires on; nil for an instant or open-ended
+    # duration, which the DM clears.
     def modifier_ends_on_round(duration, binds)
       turns = duration_turns(duration, binds)
       turns ? current_abs_round + turns : nil
     end
 
-    # A `duration` in turns ("1 turn", "rank turns") as a count; nil for any
-    # other duration.
+    # A `duration` ("rank turns", "rank minutes", "1 hour") as a count of
+    # Rounds; nil for any other duration.
     def duration_turns(duration, binds)
-      return nil if duration.nil?
-      m = duration.to_s.strip.match(/\A(.+?)\s+turns?\z/) or return nil
-      Abilities::Formula.evaluate(m[1], binds).to_i
-    rescue StandardError
-      nil
+      Duration.rounds(duration, binds)
+    end
+
+    # The caster's ranks in the casting Skill: what `rank` means in a Spell
+    # (abilities_glossary.md → Ability Rank).
+    def cast_rank(caster_creature, spell)
+      skill = (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s
+      (caster_creature&.ranks_for(skill) rescue 0).to_i
     end
 
     # +turns+ of the target's own turns, counted from now: a turn it is in the
@@ -2832,15 +2858,14 @@ module Encounter
     end
 
     # The absolute Round a timed channel expires on (Spiritual Weapon's
-    # "rank turns"), or nil for an open-ended channel. `rank`/`level` bind to
-    # the caster's Total Level so "rank turns" is one turn per caster level.
+    # "rank turns"), or nil for an open-ended channel.
     def concentration_expiry(caster_id, spell)
       dur = spell[:duration]
       return nil if dur.nil?
       cc = combatant_for(caster_id) or return nil
       acc = (lookup!(cc[:creature_id]) rescue nil)
       lvl = (acc&.total_level rescue nil) || (acc&.tier rescue 0) || 0
-      modifier_ends_on_round(dur, { 'rank' => lvl, 'level' => lvl, 'tier' => (spell[:tier] || 0) })
+      modifier_ends_on_round(dur, { 'rank' => cast_rank(acc, spell), 'level' => lvl, 'tier' => (spell[:tier] || 0) })
     end
 
     def cast_source_id(spell)
@@ -3110,14 +3135,11 @@ module Encounter
       applied
     end
 
-    # The absolute Round an Ability's Effect expires on, when its `duration`
-    # is expressed in turns (e.g. "1 turn", "con/2 + level turns"). Other
-    # duration shapes (minutes, "concentration", "1 attack") return nil
-    # (open-ended — the DM clears them).
+    # The absolute Round an Ability's Effect expires on ("1 turn", "con/2 +
+    # level turns", "1 minute"); nil for "concentration", "1 attack" and other
+    # open-ended durations, which the DM clears.
     def special_ends_on_round(duration, creature, level)
-      return nil if duration.nil?
-      m = duration.to_s.strip.match(/\A(.+?)\s+turns?\z/) or return nil
-      turns = (Abilities::Formula.evaluate(m[1], special_formula_binds(creature, level)).to_i rescue nil)
+      turns = Duration.rounds(duration, special_formula_binds(creature, level))
       base  = current_abs_round
       (base && turns) ? base + turns : nil
     end

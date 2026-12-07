@@ -281,10 +281,11 @@ object Session {
         withApi({ val j = it.get("/api/scene"); Pair(Scene.from(j), j.toString()) }, done)
 
     /** Ask the DM for an action this turn. An attack also names its target and starts a step-by-step attack. */
-    fun requestAction(key: String, dice: Int?, targetId: Int? = null, done: (Result<Unit>) -> Unit) = withApi({
+    fun requestAction(key: String, dice: Int?, targetId: Int? = null, skill: String? = null, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/turn/requests", JSONObject().put("key", key).apply {
             if (dice != null) put("dice", dice)
             if (targetId != null) put("target_id", targetId)
+            if (skill != null) put("skill", skill)
         })
         Unit
     }, done)

@@ -142,10 +142,27 @@ helpers do
     aimed_cone?(v, cast_area_of(v, ((base && Abilities.catalog.ability(base)) rescue nil) || {}))
   end
 
-  # The aimed Spells a Combatant holds as Concentration: its to aim again.
+  # The Spells a Combatant holds as Concentration and channels on its turn:
+  # a cone aimed again, or a `fire` / `maintain` channel (encounter_design.md
+  # → Channel a held Spell).
   def aimed_casts(combatant_id)
     Array((encounter_state.combatant(combatant_id) || {})[:concentration])
-      .select { |e| aimed_spell?(e[:spell_name].to_s, e[:spell_tier]) }
+      .select { |e| CHANNELED_MODES.include?(e[:mode].to_s) || aimed_spell?(e[:spell_name].to_s, e[:spell_tier]) }
+  end
+
+  CHANNELED_MODES = %w[fire maintain].freeze
+
+  # What channeling a held Spell does: :aim (a cone aimed again), :attack (a
+  # fire channel that attacks again: Elemental Dart), :check (a fire channel
+  # whose effect scales with a casting check: Heal's bleeding), or :upkeep
+  # (nothing rolled; the Spell goes on).
+  def channel_kind(variant, raw, area)
+    return :aim if aimed_cone?(variant, area)
+    ch = variant['channel'] || raw['channel'] || {}
+    return :upkeep unless ch['mode'].to_s == 'fire'
+    return :attack if ch['attack_roll']
+    return :check if (ch['effect_hash'] || {})['bleed_reduction']
+    :upkeep
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
@@ -227,7 +244,9 @@ helpers do
       Array(g[:names]).map do |name|
         v     = spell_variant_definition(name, g[:tier])
         skill = cast_skill_for(acc, v, name)
+        choices = cast_skill_choices(acc, name)
         castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost,
+                            skill_options: (choices if choices.size > 1),
                             finishing: ready.include?(name.to_s), channeling: held.include?(name.to_s))
       end
     end
@@ -387,7 +406,14 @@ helpers do
       # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
       no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'] }
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
-    return d.merge(channeling: true, mana_cost: 0, affordable: true) if channeling && aimed
+    if channeling
+      ch = d.merge(channeling: true, mana_cost: 0, affordable: true, cast_time: nil, reaction: false,
+                   action_min: Encounter::Special.action_cost('main'))
+      return ch if %i[aim attack check].include?(channel_kind(v, raw, area))
+      return ch.merge(requires_roll: false, attack_roll: false, save: nil, area: nil, burst: false,
+                      multi_max: nil, self_only: true, object_target: false, no_target: false,
+                      skill_options: [skopts.first].compact)
+    end
     return d unless long_time && encounter_state.long_cast_held?(long_time)
     # A Long Cast that holds its caster is only begun here: nothing is asked
     # but the Spell. Its check and its targets come when the time is up.
@@ -567,7 +593,7 @@ helpers do
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
-        button = "#{button} (aim again)" if sp[:channeling]
+        button = "#{button} (#{sp[:aimed] ? 'aim again' : 'channel'})" if sp[:channeling]
         button = "#{button} (reaction)" if sp[:reaction]
         barred = calm && sp[:hostile]
         opt = { value: sp[:key], key: sp[:key], group: grp,
@@ -821,6 +847,16 @@ helpers do
     klass = spell_source_classes(acc)[spell_name.to_s]
     cs = klass && class_casting_skill(acc, klass)
     cs || (Array((variant || {})['skills']).first || default)
+  end
+
+  # The Skills a class's Spell may be cast with, when the class casts with a
+  # family of them: a Bard picks any Perform Skill they have trained (each
+  # may carry its own bonus, e.g. drums for Percussion).
+  def cast_skill_choices(acc, spell_name)
+    klass = spell_source_classes(acc)[spell_name.to_s] or return []
+    family = CLASS_CASTING_SKILL[klass.to_s].to_s
+    return [] unless family.end_with?('_')
+    (acc&.trained_skills rescue []).select { |s| s.start_with?(family) }.sort
   end
 
   def spell_source_classes(acc)

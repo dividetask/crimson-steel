@@ -90,8 +90,7 @@ Older, also unanswered. Each is all that was written down:
 
 ## 4. Found, not changed
 
-- A duration in "rank turns" counts the caster's level, not the casting Skill's ranks.
-- `silenced` does not stop a verbal Spell.
+- `silenced` does not stop a verbal Spell; the Condition is shown so the caster knows not to cast (TODO in [open_items.md](open_items.md)).
 - The docs still use "Shield of Faith" as an example; it is no longer in the catalog.
 
 ## 5. Other branches

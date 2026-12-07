@@ -209,12 +209,14 @@ helpers do
     # held is that turn's channel, its Mana paid when it was first cast.
     # Whether the cast is a channel is the server's to say, never the page's.
     payload.delete('channeling')
-    if variant && aimed_cone?(variant, area_hash)
-      spell['aimed'] = true
-      if encounter_state.concentrating_on?(payload.dig('caster', 'id').to_i, spell['name'])
-        payload['channeling'] = true
-        spell['mana_cost'] = 0
-      end
+    spell['aimed'] = true if variant && aimed_cone?(variant, area_hash)
+    held = variant && encounter_state.combatant(payload.dig('caster', 'id').to_i).then do |c|
+      Array(c && c[:concentration]).find { |e| e[:spell_name].to_s == spell['name'].to_s }
+    end
+    if held && (spell['aimed'] || CHANNELED_MODES.include?(held[:mode].to_s))
+      payload['channeling'] = true
+      spell['mana_cost'] = 0
+      apply_channel_shape!(payload, channel_kind(variant, raw_entry, area_hash))
     end
     # Roll Tables its caster rolls (Hearsay's spirits: abilities_design.md → `roll_table`).
     tables = Array(variant && variant['roll_table']).map(&:to_s)
@@ -365,19 +367,23 @@ helpers do
   end
 
   def duration_in_rounds(duration, rank)
-    return nil if duration.nil?
-    s = duration.to_s.strip
-    binds = { 'rank' => rank.to_i }
-    rl = (Timekeeping.config.round_length.to_f rescue 6.0)
-    rl = 6.0 if rl <= 0
-    if (m = s.match(/\A(.+?)\s+turns?\z/))
-      (Abilities::Formula.evaluate(m[1], binds).to_i rescue nil)
-    elsif (m = s.match(/\A(.+?)\s+minutes?\z/))
-      n = (Abilities::Formula.evaluate(m[1], binds).to_f rescue nil)
-      n && (n * 60 / rl).ceil
-    elsif (m = s.match(/\A(.+?)\s+hours?\z/))
-      n = (Abilities::Formula.evaluate(m[1], binds).to_f rescue nil)
-      n && (n * 3600 / rl).ceil
+    Encounter::Duration.rounds(duration, { 'rank' => rank.to_i })
+  end
+
+  # Channeling a held Spell fires its channel, not the cast again
+  # (encounter_design.md → Channel a held Spell): an upkeep touches nobody;
+  # a check channel (Heal) only reduces its targets' bleeding.
+  def apply_channel_shape!(payload, kind)
+    spell = payload['spell']
+    case kind
+    when :upkeep
+      payload['targets'] = []
+      %w[attack_roll burst default_damage area].each { |k| spell.delete(k) }
+    when :check
+      Array(payload['targets']).each do |t|
+        t['effects'] = []
+        %w[save fail_conditions success_conditions fumble_conditions].each { |k| t.delete(k) }
+      end
     end
   end
 

@@ -194,7 +194,7 @@ helpers do
       end
       parts << "\u00d7#{sp[:quantity]} carried" if sp[:quantity].to_i > 1
       verb = if sp[:finishing] then 'Finish'
-             elsif sp[:channeling] then 'Aim' # a cone held as Concentration, aimed again
+             elsif sp[:channeling] then sp[:aimed] ? 'Aim' : 'Channel'
              else kind == 'item' ? 'Use' : 'Cast'
              end
       opt = { key: "#{prefix}:#{sp[:key]}", label: "#{verb}: #{sp[:display]}",
@@ -221,6 +221,12 @@ helpers do
       if kind == 'item' && sp[:item] && %w[potion oil].include?(sp[:item][:form].to_s)
         tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil)) rescue 0).to_i
         opt[:toxicity] = tox if tox.positive?
+      end
+      # A Bard picks which Perform Skill casts it; the first is the default.
+      if rolled && Array(sp[:skill_options]).size > 1
+        opt[:skills] = sp[:skill_options].map do |so|
+          api_skill_view(so[:label], so[:dice_cap], so[:competency]).merge(key: so[:skill].to_s)
+        end
       end
       # Asked for on anyone's turn (encounter_design.md → A Reaction Spell).
       opt[:reacts] = true if sp[:reaction] && !sp[:own_trigger]
@@ -621,7 +627,7 @@ post '/api/turn/requests' do
   # Spells, Potions / Scrolls and Special Abilities run the same way
   # (docs/project/action_flow.md).
   if %w[cast item].include?(opt[:kind])
-    flow, err = start_cast_flow(mine, opt, body['dice'], body['target_id'])
+    flow, err = start_cast_flow(mine, opt, body['dice'], body['target_id'], skill: body['skill'])
     api_error(422, err) if err
     api_json(ok: true, flow: flow_status_view(flow))
   end

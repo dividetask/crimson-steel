@@ -7,7 +7,9 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import com.dividetask.crimsonsteel.data.ActionCategory
+import com.dividetask.crimsonsteel.data.DiceChoice
 import com.dividetask.crimsonsteel.data.Initiative
+import com.dividetask.crimsonsteel.data.SkillChoice
 import com.dividetask.crimsonsteel.data.InitiativeEntry
 import com.dividetask.crimsonsteel.data.Stat
 import com.dividetask.crimsonsteel.data.TurnOption
@@ -32,6 +34,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private var selectedKey: String? = null
     private var selectedDice: Int? = null
+    /** The Skill picked for a spell that offers several; null is the first. */
+    private var selectedSkill: String? = null
     private var selectedTarget: Int? = null
     /** The target map is shown; tapping a target on it hides it (the Show map button brings it back). */
     private var mapOpen = true
@@ -445,7 +449,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 openTier = null
                 if (open || opts.none { it.key == selectedKey }) clearSelection()
                 // A group of one opens straight onto its option.
-                if (!open && opts.size == 1) { selectedKey = opts.first().key; selectedDice = null }
+                if (!open && opts.size == 1) { selectedKey = opts.first().key; selectedDice = null; selectedSkill = null }
                 // Opening a group brings it to the top of the screen.
                 scrollTarget = when { open -> null; opts.size == 1 -> opts.first().key; else -> "group:$g" }
                 render()
@@ -534,7 +538,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (opt.kind == "cast") {
             // "Heal  (Invocation +3)", then "4–7 dice", then what the spell does. Mana is on the Tier row.
             title.addView(Ui.text(ctx, opt.name, 16f, nameColor, bold = true))
-            opt.skill?.let { sk ->
+            val picked = chosenSkill(opt)
+            if (isSelected && picked != null) {
+                title.addView(Ui.text(ctx, "  (${picked.name} ${Ui.signed(picked.bonus)})", 14f, Ui.TEXT_DIM))
+            } else opt.skill?.let { sk ->
                 title.addView(Ui.text(ctx, "  (${sk.name} ${Ui.signed(sk.bonus)})", 14f, Ui.TEXT_DIM))
             }
             card.addView(title, Ui.matchWidth())
@@ -557,7 +564,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
         Ui.makeTappable(card, ctx) {
             if (selectedKey == opt.key) clearSelection() else {
-                selectedKey = opt.key; selectedDice = null
+                selectedKey = opt.key; selectedDice = null; selectedSkill = null
                 scrollTarget = opt.key  // the chosen action comes to the top of the screen
             }
             render()
@@ -591,6 +598,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 card.addView(Ui.text(ctx, "Magic toxicity: ${t.current} (threshold ${t.max}) \u2014 this adds ${opt.toxicity}",
                     13f, if (t.current + opt.toxicity > t.max) Ui.DIE_FAIL else Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 6)))
             }
+            if (opt.skills.size > 1) skillPicker(card, opt)
             if (opt.dice.isNotEmpty()) {
                 card.addView(Ui.text(ctx, "How many dice?", 13f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
                 card.addView(diceStrip(d, opt), Ui.matchWidth(Ui.dp(ctx, 4)))
@@ -628,7 +636,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * die up to it — choosing 6 lights the 5 dice to its left and the 6 button.
      */
     private fun diceStrip(d: Initiative, opt: TurnOption): View =
-        Ui.diceStrip(ctx, opt.dice.map { c ->
+        Ui.diceStrip(ctx, diceFor(opt).map { c ->
             Triple(c.dice, affordable(d, c.poolCost, c.affordable)) { selectedDice = c.dice; render() }
         }, selectedDice ?: 0, speed = opt.speed)
 
@@ -637,7 +645,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             busy = true
             render()
             val target = if (opt.needsTarget) selectedTarget else null
-            Session.requestAction(opt.key, if (opt.dice.isEmpty()) null else selectedDice, target) { r ->
+            val skill = if (opt.skills.size > 1) chosenSkill(opt)?.key else null
+            Session.requestAction(opt.key, if (opt.dice.isEmpty()) null else selectedDice, target, skill) { r ->
                 busy = false
                 if (r.isSuccess) {
                     clearSelection()
@@ -671,6 +680,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun clearSelection() {
         selectedKey = null
         selectedDice = null
+        selectedSkill = null
         selectedTarget = null
         mapOpen = true
     }
@@ -686,6 +696,43 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         d.targets.filter { (opt.kind != "attack" || !it.self) && it.combatantId !in opt.notTargets }
 
     /** Who to target: one chip per Combatant, enemies first (yourself last, for Spells / Items). */
+    private fun chosenSkill(opt: TurnOption): SkillChoice? =
+        opt.skills.find { it.key == selectedSkill } ?: opt.skills.firstOrNull()
+
+    /** The dice counts the chosen Skill's Dice Cap allows. */
+    private fun diceFor(opt: TurnOption): List<DiceChoice> {
+        val cap = chosenSkill(opt)?.dice ?: return opt.dice
+        return opt.dice.filter { it.dice <= cap }
+    }
+
+    /** A Bard's spell: which Perform Skill casts it (each may carry its own bonus). */
+    private fun skillPicker(card: LinearLayout, opt: TurnOption) {
+        card.addView(Ui.text(ctx, "Which skill?", 13f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
+        val current = chosenSkill(opt)
+        var row: LinearLayout? = null
+        opt.skills.forEachIndexed { i, sk ->
+            if (i % 2 == 0) {
+                row = Ui.horizontal(ctx)
+                card.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
+            val on = sk.key == current?.key
+            val chip = Ui.text(ctx, "${sk.name} ${Ui.signed(sk.bonus)}", 14f, Ui.TEXT, bold = on).apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setPadding(Ui.dp(ctx, 8), Ui.dp(ctx, 9), Ui.dp(ctx, 8), Ui.dp(ctx, 9))
+                background = Ui.rounded(if (on) Ui.CRIMSON else Ui.BG, Ui.dpf(ctx, 8f),
+                    if (on) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 1))
+            }
+            Ui.makeTappable(chip, ctx) {
+                selectedSkill = sk.key
+                if ((selectedDice ?: 0) > sk.dice) selectedDice = null
+                render()
+            }
+            row!!.addView(chip, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+        }
+        if (opt.skills.size % 2 == 1) row?.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+    }
+
     private fun targetPicker(card: LinearLayout, d: Initiative, opt: TurnOption) {
         val all = targetsFor(d, opt)
         val map = d.map
