@@ -147,6 +147,20 @@ helpers do
     end
   end
 
+  # Damage dealt in the last minute, for every phone's damage cards
+  # (action_flow.md → Damage cards): "Garroth Vask did 7 slashing damage to Wolf".
+  def damage_view(acc)
+    return [] unless api_in_combat?
+    mine = my_combatant_ids(acc)
+    now = Time.now
+    DamageFeed.recent(now).map do |e|
+      amounts = e[:damage].map { |d| "#{d[:amount]} #{d[:type]}".strip }.join(' + ')
+      { id: e[:id], text: "#{e[:by]} did #{amounts} damage to #{e[:target]}",
+        afflictions: e[:afflictions], age_seconds: (now - e[:at]).to_i,
+        yours: mine.include?(e[:target_id]) || mine.include?(e[:by_id]) }
+    end
+  end
+
   # Every committed action, newest first, for the phone's History: what it
   # did, and its Rolls as this player was shown them. A Roll that was never
   # shared stays out — the commit does not reveal it.
@@ -422,11 +436,18 @@ end
 
 # --- Player (Android app) ---------------------------------------------------------
 
+# The tracker's name for a combatant (tracker_name), for the damage cards.
+DamageFeed.namer = lambda do |cid|
+  c = Encounter.state.combatants.find { |x| x[:id] == cid.to_i } or next nil
+  next c[:name] unless c[:name].to_s.empty?
+  (Creatures.lookup(c[:creature_id]).name rescue nil)
+end
+
 get '/api/prompts' do
   acc = api_character!
   prompts = my_prompts(acc)
   api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(acc),
-           table_clears: action_flows.clears)
+           damage: damage_view(acc), table_clears: action_flows.clears)
 end
 
 # What has happened so far (the app's History button).

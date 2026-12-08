@@ -324,10 +324,8 @@ export class TurnAttack {
     const nameOf = TurnAttack._namer(container);
     const spends = (res.pool_spends || []).filter((s) => s.amount > 0);
     const fields = [];
-    const gap = num(res.inherent_dr) > 0 ? ` (−${num(res.inherent_dr)} tier mismatch)` : '';
-    const dr = num(res.passive_dr) > 0 ? ` (−${num(res.passive_dr)} reduction)` : '';
     fields.push({ key: 'damage', label: 'Damage', value: res.damage, editable: true,
-                  suffix: (res.damage_type || '') + gap + dr, split: true });
+                  suffix: res.damage_type || '', split: true, math: TurnAttack._mathText(res, res.damage) });
     // A typed weapon's enchantment: its converted bonus + flavored-dice damage
     // (or Merciful Shock), and Vicious's damage to the wielder.
     const ench = res.enchantment;
@@ -508,11 +506,34 @@ export class TurnAttack {
 
   // Re-bucket the current Damage input into Minor/Moderate/Major using the
   // target's Threshold + Damage Resilience (mirrors the server's bucketing).
+  // How the Damage box's number was reached (encounter_design.md → Apply
+  // Damage): "6 base + 2 bonus + 3 Successes − 5 tier mismatch − 2 armor = 4".
+  // A typed-in value, or Healing Word, shows after it.
+  static _mathText(res, shown) {
+    const m = res && res.damage_math;
+    if (!m) return '';
+    const terms = [`${num(m.base)} base`];
+    if (num(m.bonus)) terms.push(`+ ${num(m.bonus)} bonus`);
+    terms.push(`+ ${num(m.successes)} Success${num(m.successes) === 1 ? '' : 'es'}`);
+    if (num(m.inherent_dr)) terms.push(`− ${num(m.inherent_dr)} tier mismatch`);
+    if (num(m.passive_dr)) terms.push(`− ${num(m.passive_dr)} armor`);
+    if (num(m.reaction_dr)) terms.push(`− ${num(m.reaction_dr)} reaction`);
+    const raw = num(m.base) + num(m.bonus) + num(m.successes) - num(m.inherent_dr) - num(m.passive_dr) - num(m.reaction_dr);
+    let text = `${terms.join(' ')} = ${num(m.computed)}${raw < 0 ? ' (not below 0)' : ''}`;
+    const hw = res.healing_word;
+    const afterHw = num(m.computed) - (hw ? num(hw.prevented) : 0);
+    if (hw && num(hw.prevented)) text += ` − ${num(hw.prevented)} ${hw.spell_name || 'Healing Word'} = ${afterHw}`;
+    if (num(shown) !== afterHw) text += ` · set to ${num(shown)}`;
+    return text;
+  }
+
   static _renderSplit(container) {
     const res = container._lastRes || {};
     const screen = TurnAttack._screen(container);
     const input = screen && screen.querySelector('.ar-input[data-key="damage"]');
     const out = screen && screen.querySelector('.ar-split');
+    const math = screen && screen.querySelector('.ar-field[data-key="damage"] .ar-math');
+    if (math && input) math.textContent = TurnAttack._mathText(res, input.value);
     if (!input || !out) return;
     const resil = (res.damage_resilience || 0) + TurnAttack._reactionResilience(container);
     const sev = bucketSeverity(num(input.value), res.threshold || 0, resil);

@@ -367,10 +367,23 @@ data class PromptOption(
 )
 
 /** GET /api/prompts, asked from any tab: the steps waiting on this player and what the DM committed lately. */
-data class PromptsNews(val prompts: List<Prompt>, val news: List<NewsItem>, val tableClears: Int? = null) {
+data class PromptsNews(val prompts: List<Prompt>, val news: List<NewsItem>, val tableClears: Int? = null,
+                       val damage: List<DamageItem> = emptyList()) {
     companion object {
         fun from(j: JSONObject) = PromptsNews(Prompt.list(j.optJSONArray("prompts")), NewsItem.list(j.optJSONArray("news")),
-            j.optIntOrNull("table_clears"))
+            j.optIntOrNull("table_clears"), DamageItem.list(j.optJSONArray("damage")))
+    }
+}
+
+/** Damage done in the last minute, for the damage cards (docs/project/action_flow.md → Damage cards). */
+data class DamageItem(val id: Int, val text: String, val afflictions: List<String>, val ageSeconds: Int, val yours: Boolean) {
+    companion object {
+        fun list(a: JSONArray?) = a.mapObjects {
+            val aff = it.optJSONArray("afflictions")
+            DamageItem(it.optInt("id"), it.optString("text"),
+                if (aff == null) emptyList() else (0 until aff.length()).map { i -> aff.optString(i) },
+                it.optInt("age_seconds"), it.optBoolean("yours"))
+        }
     }
 }
 

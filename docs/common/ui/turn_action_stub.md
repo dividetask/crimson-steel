@@ -80,6 +80,8 @@ When every step is resolved the embedded **Check Resolution Stub** appears (`Rol
 
 A weapon's **+X extra dice** (plain, or flavored for an enchanted weapon) are a second row of the attack roll — the `enchant` Roll, rolled at the attacker's Target Number with the attack's `Roll All` and counted toward its Successes (`equipment/equipment_design.md` → *Enhancement and Enchantment*). A Glorious weapon shows the row only against a higher-Tier target. After `Confirm` the editable damage screen carries, beside the physical Damage / Bleed / Combat-Pool fields, the enchantment's own box — `<Enchantment> damage` (or Merciful's `shock`) — and Vicious's `Self damage (wielder)`; their edited values ride the commit as `override.enchant_damage` / `shock` / `self_damage`.
 
+Under the Damage box, a line shows how it was reached: `6 base + 2 bonus + 3 Successes − 5 tier mismatch − 2 armor − 1 reaction = 3` (terms that are 0 are left out, Successes always shown), then Healing Word's prevention (`− 2 Healing Word = 1`), then `· set to N` while the box holds another number.
+
 #### Confirm payload
 
 The shape `Encounter::State#resolve_attack_payload` consumes (symbol or string keys):

@@ -6,7 +6,7 @@
 //
 //   model = {
 //     spent:   [ { label, value } ],           // resources spent (Combat Pool, Mana, …)
-//     fields:  [ { key, label, value, editable?, min?, suffix?, split? } ],
+//     fields:  [ { key, label, value, editable?, min?, suffix?, split?, math? } ],
 //                                               // the action's numeric outcomes,
 //                                               // editable where the resolver accepts an override
 //     notes:   [ { label, value } ],            // read-only outcome lines (effects, sustain, …)
@@ -79,6 +79,7 @@ function fieldHtml(f) {
     `<label>${esc(f.label)} ${inner}</label>` +
     (f.suffix ? ` <span class="ar-dim">${esc(f.suffix)}</span>` : '') +
     (f.split ? ' <span class="ar-split"></span>' : '') +
+    (f.math ? `<div class="ar-math">${esc(f.math)}</div>` : '') +
     '</div>';
 }
 

@@ -84,6 +84,19 @@ class MainActivity : Activity() {
         })
     }
 
+    /** Damage cards, over the middle of every screen. */
+    private var damageCards: com.dividetask.crimsonsteel.ui.DamageCards? = null
+
+    private fun attachDamageCards() {
+        val cards = damageCards ?: com.dividetask.crimsonsteel.ui.DamageCards(this).also { damageCards = it }
+        (cards.view.parent as? ViewGroup)?.removeView(cards.view)
+        root.addView(cards.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER
+            val m = Ui.dp(this@MainActivity, 16)
+            setMargins(m, m, m, m)
+        })
+    }
+
     private fun onLiveChange() {
         if (!resumed) return
         if (playing) {
@@ -158,9 +171,16 @@ class MainActivity : Activity() {
             }
             // What just happened — not the outcomes from before the app opened.
             val freshNews = news.filter { announcedNews.add(it.flowId) }
+            val cards = damageCards
+            val carded = when {
+                cards == null -> false
+                newsPrimed -> cards.show(now.damage)
+                else -> { cards.skip(now.damage); false }
+            }
             if (newsPrimed) freshNews.forEach {
                 DebugLog.i(TAG, "news: ${it.text}")
-                android.widget.Toast.makeText(this, it.text, android.widget.Toast.LENGTH_LONG).show()
+                // A hit's line would repeat its damage card.
+                if (!carded) android.widget.Toast.makeText(this, it.text, android.widget.Toast.LENGTH_LONG).show()
             }
             newsPrimed = true
         }
@@ -481,6 +501,7 @@ class MainActivity : Activity() {
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         attachAudioBar()
+        attachDamageCards()
         tabViews.clear()
         headerName = null
         content = null
@@ -517,6 +538,7 @@ class MainActivity : Activity() {
         root.removeAllViews()
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         attachAudioBar()
+        attachDamageCards()
         select(current)
     }
 

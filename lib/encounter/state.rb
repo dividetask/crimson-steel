@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'json'
+require_relative '../damage_feed'
 
 module Encounter
   # In-memory state for the active Encounter, persisted to
@@ -825,6 +826,7 @@ module Encounter
       end
 
       damage_dealt = result[:severity_map].values.sum
+      DamageFeed.damage(combatant_id, damage_dealt, type)
       # Unhealed acid/fire *hit-point damage* suppresses Regeneration (see
       # Conditions). This is the damage actually dealt by the hit — distinct
       # from the acid_counter, which is a separate lingering-corrosion pool.
@@ -861,7 +863,9 @@ module Encounter
       per10 = [Config.falling_damage_per_10_feet + modifier, 0].max
       raw = (fall_distance / 10) * per10
       raw = [raw - acrobatics_successes, 0].max
-      apply_damage(combatant_id, raw, 'physical', threshold: Config.falling_damage_threshold)
+      DamageFeed.from(label: 'Falling') do
+        apply_damage(combatant_id, raw, 'physical', threshold: Config.falling_damage_threshold)
+      end
     end
 
     # ---------- Resolve Attack payload ----------
@@ -1038,6 +1042,10 @@ module Encounter
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
         computed = [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max
         damage = over.key?(:damage) ? over[:damage].to_i : computed
+        # The DM's damage screen shows how `computed` was reached.
+        math = { base: enchantment ? base : base - bonus_dmg, bonus: enchantment ? 0 : bonus_dmg,
+                 successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
+                 reaction_dr: extra_reduce, computed: computed }
         # Healing Word: an ally's reaction after the damage is rolled.
         damage, hw_out = apply_healing_word(p[:healing_word], p[:target_id], damage, commit)
         bleed  = over.key?(:bleed)  ? over[:bleed].to_i  : weapon[:bleed].to_i + damage
@@ -1065,7 +1073,7 @@ module Encounter
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
           poison: poison, poison_name: poison_label,
-          enchantment: ench_out, healing_word: hw_out,
+          enchantment: ench_out, healing_word: hw_out, damage_math: math,
           pool_spends: pool_spends, committed: commit }
       else
         { ok: true, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
@@ -1472,6 +1480,7 @@ module Encounter
       conditions_for(combatant_for(target_id)[:creature_id])
         .inflict_affliction('bleeding', inflicter_tier: tier, delta: amount,
                             current_round: bleed_first_resolution_round(target_id))
+      DamageFeed.affliction(target_id, "Bleed #{amount}")
     rescue StandardError
       nil
     end
@@ -1486,6 +1495,7 @@ module Encounter
       conditions_for(combatant_for(target_id)[:creature_id])
         .inflict_affliction(affliction_name.to_s, inflicter_tier: tier, delta: amount.to_i,
                             current_round: bleed_first_resolution_round(target_id))
+      DamageFeed.affliction(target_id, "#{affliction_name.to_s.split('_').map(&:capitalize).join(' ')} #{amount.to_i}")
     rescue StandardError
       nil
     end
@@ -1656,7 +1666,11 @@ module Encounter
                  defender_reduction(c[:id])
         amount = [a[:amount].to_i - reduce, 0].max
         type   = a[:damage_type].to_s
-        out    = amount.positive? ? apply_damage(c[:id], amount, type, hit: false) : { severity_map: {} }
+        out    = if amount.positive?
+                   DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type, hit: false) }
+                 else
+                   { severity_map: {} }
+                 end
         { spell: a[:spell].to_s, amount: amount, damage_type: type, severity_map: out[:severity_map] }
       end
     rescue StandardError
@@ -1677,7 +1691,7 @@ module Encounter
       inst = conditions_for(c[:creature_id])
       n = inst.respond_to?(:burning_amount) ? inst.burning_amount.to_i : 0
       return nil unless n.positive?
-      apply_damage(c[:id], n, 'fire', hit: false)
+      DamageFeed.from(label: 'Burning') { apply_damage(c[:id], n, 'fire', hit: false) }
       n
     rescue StandardError
       nil
@@ -2663,6 +2677,7 @@ module Encounter
         { kind: 'temp_hp', amount: eff[:amount].to_i }
       when 'effect'
         name = eff[:name].to_s
+        DamageFeed.affliction(target_id, name.split('_').map(&:capitalize).join(' '))
         # One source per name, so a Save that lays two (a laughing fit is
         # stunned and prone) keeps both.
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
@@ -3362,4 +3377,16 @@ module Encounter
       h.respond_to?(:transform_keys) ? h.transform_keys(&:to_s) : h
     end
   end
+
+  # Damage cards: whatever an attack or a cast hurts is dealt by its actor.
+  module FeedsDamageCards
+    def resolve_attack_payload(payload)
+      DamageFeed.from(combatant_id: DamageFeed.actor_id(payload, :attacker)) { super }
+    end
+
+    def resolve_cast_payload(payload)
+      DamageFeed.from(combatant_id: DamageFeed.actor_id(payload, :caster)) { super }
+    end
+  end
+  State.prepend(FeedsDamageCards)
 end
