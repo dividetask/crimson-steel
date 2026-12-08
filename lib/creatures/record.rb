@@ -117,7 +117,8 @@ module Creatures
       out['race_choices'] = rec[:race_choices]                 unless (rec[:race_choices] || {}).empty?
       out['player']       = rec[:player]                       unless rec[:player].nil?
       out['group']        = rec[:group]                        unless rec[:group].to_s.empty?
-      out['tags']         = rec[:tags]                         unless Array(rec[:tags]).empty?
+      # An absent `tags` reads back as [player_character], so an empty list is written.
+      out['tags']         = Array(rec[:tags])                  unless rec[:tags] == ['player_character']
       out['tier']         = rec[:tier]                         unless rec[:tier].nil?
       out['hide_tier']    = true                               if rec[:hide_tier]
       out['loot_table']   = rec[:loot_table]                   unless rec[:loot_table].nil?

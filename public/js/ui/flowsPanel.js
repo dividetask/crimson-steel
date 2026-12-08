@@ -38,8 +38,26 @@ function openApproved() {
     const id = el.dataset.flowId;
     if (!id || opened.has(id)) return;
     opened.add(id);
-    openBuilder(id);
+    lastFail = null;
+    openBuilder(id)
+      .then((ok) => { if (ok === false) reportFail(id, lastFail || 'no reason given'); })
+      .catch((e) => reportFail(id, 'error: ' + (e && e.stack || e)));
   });
+}
+
+// Why the last openBuilder gave up, for the server's console: an approved
+// request whose builder never opens leaves the player waiting.
+let lastFail = null;
+function fail(msg, quiet) {
+  lastFail = msg;
+  if (!quiet) alert(msg);
+  return false;
+}
+function reportFail(flowId, why) {
+  console.warn('Builder did not open for', flowId, why);
+  fetch('/encounter/flows/' + encodeURIComponent(flowId) + '/open_failed', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ why: String(why).slice(0, 2000) }),
+  }).catch(() => {});
 }
 
 // +failed+: stop waiting as soon as it says so (a pane whose load failed).
@@ -80,7 +98,7 @@ const PANES = {
 // +quiet+: reopening on page load — no alerts when it cannot be done here.
 async function openBuilder(flowId, quiet) {
   const res = await fetch('/encounter/flows/' + encodeURIComponent(flowId) + '/prefill').then((r) => r.json()).catch(() => null);
-  if (!res || res.ok === false) { if (!quiet) alert('This action is no longer available.'); return false; }
+  if (!res || res.ok === false) return fail('This action is no longer available.', quiet);
   const kind = res.kind || 'attack';
   const pane = PANES[kind] || PANES.attack;
   const own = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]');
@@ -88,18 +106,17 @@ async function openBuilder(flowId, quiet) {
   const react = !own && res.reaction
     ? document.querySelector('.turn-action .ta-react[data-caster-id="' + res.actor_id + '"]') : null;
   const panel = own || (react && react.closest('.turn-action'));
-  if (!panel) { if (!quiet) alert(res.reaction ? 'They cannot react right now.' : 'Open the acting Combatant’s turn first.'); return false; }
+  if (!panel) return fail(res.reaction ? 'They cannot react right now.' : 'Open the acting Combatant’s turn first.', quiet);
   // An active Spell's strike (Spiritual Weapon) runs in that Spell's own
   // builder, on its Active Spells pane.
   const strike = kind === 'attack' && res.strike_spell
     ? Array.from(panel.querySelectorAll('.ta-active-spells')).find((c) => c.dataset.strikeSpell === res.strike_spell)
     : null;
   if (kind === 'attack' && res.strike_spell && !strike) {
-    if (!quiet) alert(res.strike_spell + ' is not active any more.');
-    return false;
+    return fail(res.strike_spell + ' is not active any more.', quiet);
   }
   const container = react || strike || panel.querySelector(pane.container);
-  if (!container) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
+  if (!container) return fail('That action is not available on this turn panel.', quiet);
   container.dataset.flowId = flowId;
 
   if (kind === 'special') {
@@ -107,7 +124,7 @@ async function openBuilder(flowId, quiet) {
     // (Bardic Performance) then loads its builder; any other shows its summary
     // and Confirm.
     const opt = Array.from(panel.querySelectorAll('.ta-special-opt')).find((b) => b.dataset.ability === res.ability);
-    if (!opt || opt.disabled) { if (!quiet) alert(res.ability + ' is not available right now.'); return false; }
+    if (!opt || opt.disabled) return fail(res.ability + ' is not available right now.', quiet);
     opt.click();
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (!res.choices.length) { note(container, res.actor_name ? 'Requested by ' + res.actor_name + '. Check it, then press Confirm.' : 'Check it, then press Confirm.', false); return; }
@@ -116,9 +133,9 @@ async function openBuilder(flowId, quiet) {
     const action = react || strike ? (react || strike).closest('.ta-pane').dataset.taPane : pane.action;
     const btn = panel.querySelector('.ta-menu-btn[data-ta-action="' + CSS.escape(action) + '"]');
     const attack = strike && strike.closest('.ta-conc').querySelector('.ta-conc-attack');
-    if (!btn || (strike && !attack)) { if (!quiet) alert('That action is not available on this turn panel.'); return false; }
+    if (!btn || (strike && !attack)) return fail('That action is not available on this turn panel.', quiet);
     const held = [btn, attack].find((b) => b && b.disabled);
-    if (held) { if (!quiet) alert(held.title || 'That action is not available right now.'); return false; }
+    if (held) return fail(held.title || 'That action is not available right now.', quiet);
     btn.click();
     if (attack) attack.click();
   }
@@ -135,8 +152,7 @@ async function openBuilder(flowId, quiet) {
     const retry = container.querySelector('.ta-retry');
     if (retry) retry.click();
     try { root = await waitFor(ready, 15000, failed); } catch (e2) {
-      if (!quiet) alert('The builder did not load. Press “Try again” where the action is shown; nothing was lost.');
-      return false;
+      return fail('The builder did not load. Press “Try again” where the action is shown; nothing was lost.', quiet);
     }
   }
   container.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -113,7 +113,18 @@ module Creatures
       order = found.filter_map { |rec, _| rec[:id] if kept[rec[:id]][0].equal?(rec) }
       @records = kept.transform_values(&:first)
       @order = order
+      seed_campaign!
       self
+    end
+
+    # Once a campaign has a creature file of its own in `data/`, every shipped
+    # example still in use is copied there too, so the campaign stops reading
+    # `docs/`: a later change to an example never reaches it.
+    def seed_campaign!
+      return if Dir.glob(File.join(data_dir, PATTERN)).empty?
+      missing = @records.values.map { |r| r[:source] }.uniq.compact
+                        .reject { |b| File.exist?(data_path_for(b)) }
+      missing.each { |b| write_source(b) }
     end
 
     def reset!
@@ -169,6 +180,11 @@ module Creatures
     # order within the file.
     def persist_source!(basename)
       return if basename.nil?
+      write_source(basename)
+      seed_campaign!
+    end
+
+    def write_source(basename)
       characters = @order
                    .map { |id| @records[id] }
                    .select { |r| r && r[:source] == basename }

@@ -513,6 +513,18 @@ post '/encounter/flows/:id/tasks/:task_id/approve' do
   redirect(params[:go] == 'encounter' && f.active? ? '/encounter' : (request.referer || '/encounter'))
 end
 
+# The Encounter page could not open a just-approved request in its builder
+# (public/js/ui/flowsPanel.js): say why in the console.
+post '/encounter/flows/:id/open_failed' do
+  halt 403 unless dm_view?
+  f = action_flows.find(params[:id])
+  why = ((JSON.parse(request.body.read) rescue {})['why']).to_s[0, 2000]
+  acting = encounter_state.acting_combatant_id
+  warn "[flows] #{f ? "#{f.actor_name}: #{f.summary}" : params[:id]} did not open in the builder " \
+       "(acting combatant #{acting.inspect}, actor #{f&.actor_id.inspect}): #{why}"
+  status 204
+end
+
 post '/encounter/flows/:id/cancel' do
   flow_dm_action(&:cancel!)
 end

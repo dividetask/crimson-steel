@@ -31,4 +31,14 @@ RSpec.describe Creatures::Dataset do
     expect { described_class.all }.to raise_error(ArgumentError, /9001/)
     expect { described_class.all }.to raise_error(ArgumentError, /9001/)
   end
+
+  it "copies the examples into a campaign's data and stops reading them" do
+    write('creatures_data_mine.yaml', [{ 'id' => 2950, 'name' => 'Gnoll 9', 'race' => 'gnoll', 'group' => 'enemy' }])
+    described_class.data_dir = dir
+    pcs = described_class.all.values.select { |r| r[:source] == 'creatures_data_pcs.yaml' }
+    expect(File).to exist(File.join(dir, 'creatures_data_pcs.yaml'))
+    described_class.reset!
+    described_class.data_dir = dir
+    expect(described_class.all.values.select { |r| r[:source] == 'creatures_data_pcs.yaml' }).to eq(pcs)
+  end
 end

@@ -41,6 +41,8 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 
 The persisted dataset is split across multiple files using the pattern `creatures_data_<suffix>.example.{json,yaml}` — by project convention, one each for PCs (ids 1..99), enemies and templates (100..1999), and NPCs (2000+). The loader concatenates every matching file into one dataset; the `id` field must be unique across every file. Creatures itself is indifferent to which file a record lives in.
 
+A campaign's own copy of a file (`data/creatures_data_<suffix>.yaml`) replaces the `.example` file of the same name. Once the campaign has any creature file of its own, every example file it still reads is copied into `data/` and the examples are not read again, so a later change to an example never reaches a running campaign. Should an example ever share an id with one of the campaign's own records (a Creature spawned there first), the campaign's record wins and the example's is dropped, with a warning; two of the campaign's own files sharing an id is an error. A load that fails keeps nothing.
+
 ### Advancement Block
 
 The `advancement` field of a Creature Record.
