@@ -359,6 +359,10 @@ Behavior: Add the Source ID to the entry's `zones`. Called as a committed cast p
 
 Behavior: End every Concentration Entry whose `expires_on_round` the clock has reached, as *End Concentration* does. In a fight the End-of-turn channel check does this on the caster's own turn; this is for the clock moving outside one (`../conditions/conditions_design.md` → *Pass Time*). Returns the entries ended.
 
+### End Channels Of Those Who Cannot Act
+
+Behavior: End every Concentration Entry of every Combatant for which *Creature Can Act?* is false, as *End Concentration* does (*Concentration enforcement → Cannot act*). Returns the entries ended.
+
 ### Begin Long Cast
 
 Inputs: Combat ID, spell name, source, spell tier (integer), cast skill (string), and either turns required (integer ≥ 1) or the absolute Round the cast is over in; optionally the casting time as it was settled (the entry's `time`).
@@ -791,13 +795,15 @@ The builders carry it as the Roll's `condition_reroll` — `scope` (`successes` 
 
 ### Concentration enforcement
 
-Three enforcement points.
+Four enforcement points.
 
 **End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*. Each entry is checked on its own: of two casts of one Spell, the one channeled goes on and the other ends. An aimed cone is channeled by aiming it (*An aimed cone*).
 
 **End-of-turn cast check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Casting Entries counted in turns and not yet ready, if `committed_this_turn` is false, cancel the Long Cast — remove the entry and notify the source domain via *Cancel Long Cast* with `reason: incomplete_commit`. Otherwise decrement `turns_remaining` by 1; at 0 the cast is ready, and the source domain is told so (`cast_ready`). A ready entry and an entry on the clock are left alone: a ready cast waits for its caster (*Long Cast → Ready*).
 
 **Concentration Damage Save** (during *Apply Damage*): for each Concentration or Casting Entry on the defender, build a check Roll keyed by the entry's `cast_skill` and add a `Circumstance` Penalty of magnitude `spell_tier + damage_dealt` to `bonus_penalty_list`. Resolve through Dice / Check Resolution; TN clamping and outcome are theirs to compute. On failure: for Concentration Entries, end the Concentration as above (the Reservoir is lost with it); for Casting Entries, *Cancel Long Cast* with `reason: damage`. The penalty is unstacked within the entry — Combat appends a single Penalty entry; Roll Resolution's same-type stacking handles interaction with any other Circumstance Penalties already on the Roll.
+
+**Cannot act** (author, 2026-12-08): a Combatant for whom *Creature Can Act?* is false channels nothing. Every Concentration Entry it holds ends at once — whatever its mode, an `auto` strike and a timed channel included — each as *End Concentration* ends it, with what its cast laid. It is enforced after every change to the game, whatever made it — damage, a Condition, an attribute at zero — and at the start and the end of *Advance Turn*; outside Combat as in it. A Combatant that can act again gets nothing back. A Condition that leaves the Combatant its turn (stunned, distracted, pinned) ends nothing here: the end-of-turn channel check is what ends a channel it could not keep up. Casting Entries are left alone: a Long Cast whose caster drops is stopped by the Game Master (*Long Cast*).
 
 ### Long Cast
 

@@ -782,6 +782,18 @@ helpers do
 
 end
 
+# A Combatant that cannot act channels nothing (encounter_design.md →
+# Concentration enforcement). Whatever a POST did to it — damage, a
+# Condition, an attribute at zero — what it held ends with that POST.
+after do
+  next unless request.post? && response.status < 400
+  begin
+    encounter_state.end_channels_of_those_who_cannot_act
+  rescue StandardError => e
+    warn "end_channels_of_those_who_cannot_act: #{e.class}: #{e.message}"
+  end
+end
+
 post '/encounter/add' do
   require_dm!
   creature_id = params[:creature_id]

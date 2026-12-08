@@ -107,6 +107,13 @@ RSpec.describe "A Bard's Luck pool", type: :request do
       expect(step.dig('luck', 'targets').map { |t| t['roll_id'] }).to eq(%w[caster target])
     end
 
+    # A Reaction is not used on one's own action (author, 2026-12-08).
+    it 'never in the Bard\'s own action: not on the Save against its own Spell' do
+      own = steps("/encounter/cast_builder?caster_id=#{@bard[:id]}")
+      expect(own).not_to be_empty
+      expect(own.map { |st| st['key'] }).not_to include("luck:#{@bard[:id]}")
+    end
+
     it 'by a Bard who is nobody\'s Player Character as well: on a Player Character\'s roll and an enemy\'s' do
       es.grant_luck(@pippin[:id], 2)
       [@lira, @gnoll].each do |actor|

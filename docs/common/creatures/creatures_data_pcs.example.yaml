@@ -222,7 +222,7 @@ characters:
               - mage_hand
               - sift
           skills:
-            - arcana
+            - evocation
             - deception
             - persuasion
             - intimidate

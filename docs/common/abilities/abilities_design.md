@@ -340,6 +340,8 @@ The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's
 
 **Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
 
+**Rule: a caster who cannot act channels nothing** (author, 2026-12-08). Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
+
 ### Elemental Ladder
 
 Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency ("damage bonus" below is Tier + Competency).

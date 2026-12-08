@@ -51,6 +51,19 @@ module DataMigrations
       end
       cleared = gone.empty? ? '' : " (cleared what was left of creatures #{gone.join(', ')})"
       "#{joined.size} goblins joined the encounter, #{placed} placed on the map#{cleared}"
+    end,
+    # Vessa Thornbridge, the example Sorcerer, casts with Evocation and had no
+    # ranks in it: it takes the place of her Arcana (author, 2026-12-08). A
+    # campaign still reading her from docs/ has the swap already.
+    '2026-12-08-vessa-evocation' => lambda do
+      rec = Creatures::Dataset.all.values.find { |r| r[:name] == 'Vessa Thornbridge' }
+      skills = rec && rec.dig(:classes, 'sorcerer', :skills)
+      next 'no Vessa Thornbridge the Sorcerer in this campaign; nothing to do' unless skills
+      next 'Vessa Thornbridge already trains Evocation' if skills.include?('evocation')
+      next 'Vessa Thornbridge has no Arcana to give up; left as she is' unless skills.include?('arcana')
+      skills[skills.index('arcana')] = 'evocation'
+      Creatures::Dataset.persist_source!(rec[:source])
+      'Vessa Thornbridge trains Evocation in place of Arcana'
     end
   }.freeze
 

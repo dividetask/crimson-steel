@@ -440,6 +440,12 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **End Expired Channels.** The clock is at Round 1000 of the day. A Combatant holds an entry with `expires_on_round` 4 Rounds on, and carries a Condition its cast laid. The clock moves 3 Rounds: *End Expired Channels* ends nothing. One more: it ends the entry, and the Condition goes with it.
 
+**A caster who cannot act channels nothing.** A caster holds three entries — *Call of Kali Ma* (`maintain`), a Spiritual Weapon (`auto`, timed) and a *Lesser Phantasm* (`maintain`, timed) — and the Gnoll carries the `paralyzed` the first one laid; another Combatant holds a *Mage Hand*. The Game Master lays `paralyzed` on the caster: with that POST the caster holds nothing and the Gnoll is no longer `paralyzed`; the *Mage Hand* goes on. `unconscious` laid outside Combat does the same. `stunned` and `distracted`, which leave the caster its turn, end nothing.
+
+**Dying and Dead.** The same caster brought to Dying with nothing posted holds nothing once *Advance Turn* has run. Dead, *End Channels Of Those Who Cannot Act* returns the three entries.
+
+**Nothing comes back.** The caster's `paralyzed` is taken off again: it can act, and holds nothing.
+
 ## Long Cast
 
 **Begin Long Cast appends a Casting Entry.** Combatant 7 starts a 3-turn cast: Begin Long Cast with `spell_name = "Greater Summoning"`, `source = "spells:greater_summoning"`, `spell_tier = 3`, `cast_skill = "arcana"`, `turns_required = 3`. After call: Combatant 7's `casting` has one entry with `turns_remaining = 2` (the call itself counts as the first turn's commitment) and `committed_this_turn = true`.
@@ -548,6 +554,8 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 **A turn that is passed over clears it too.** The Bard has `luck_points = 3` and is paralyzed. Through the rest of the Round it stays `3`; once *Advance Turn* has passed over the Bard's turn it is `0`, and the Bard, freed afterwards, is offered no Luck step on the next Combatant's roll. The same for a Bard who is Dying, and for one who is Dead.
 
 **It is spent on any other creature's roll.** The Bard, a Player Character with `luck_points = 3` who knows *Unsettling Words*, is offered a Luck step — amount `3`, to inspire or to unsettle — on an enemy's attack, on another Player Character's and on a Non-Player Character's, each with the attacker's roll and the defender's among its Rolls; on a cast, with the caster's roll and the target's. A Bard who is a Non-Player Character is offered the same on a Player Character's attack and on an enemy's.
+
+**Never in its holder's own action.** The same Bard attacks, or casts: no Luck step is offered for the Bard's own Luck — not on the Bard's roll, and not on the defence or the Save against it. A Reaction is not used on one's own action.
 
 **DM Luck Points persist across turns and rounds.** With `dm_luck_points = 4`, advancing through several turns and a Round boundary leaves `dm_luck_points = 4`. Only End Combat clears it.
 

@@ -36,9 +36,7 @@ RSpec.describe 'The Skill a class casts with', type: :request do
 
     it 'is a Skill a Sorcerer trains at the Aligned rate' do
       expect(Creatures::Advancement.look_up_class('sorcerer')['aligned_proficiencies']).to include('evocation')
-      rec = Marshal.load(Marshal.dump(accessor('Vessa Thornbridge').record))
-      rec[:classes]['sorcerer'][:skills] << 'evocation'
-      expect(Creatures::Accessor.new(rec).ranks_for('evocation')).to eq(6) # floor(5 × 4 / 3); Unaligned is 4
+      expect(accessor('Vessa Thornbridge').ranks_for('evocation')).to eq(6) # Sorcerer 4: floor(5 × 4 / 3); Unaligned is 4
     end
   end
 
@@ -51,6 +49,14 @@ RSpec.describe 'The Skill a class casts with', type: :request do
         expect(spells.map { |sp| sp[:skill] }.uniq).to eq([skill])
         expect(spells.map { |sp| sp[:skill_options].size }.uniq).to eq([1])
       end
+    end
+
+    it 'has a Sorcerer with no ranks in Evocation cast with it all the same' do
+      rec = Marshal.load(Marshal.dump(accessor('Vessa Thornbridge').record))
+      rec[:classes]['sorcerer'][:skills] = %w[arcana deception persuasion intimidate]
+      untrained = Creatures::Accessor.new(rec)
+      expect([untrained.ranks_for('evocation'), untrained.ranks_for('arcana')]).to eq([0, 6])
+      expect(helpers.send(:known_spell_castables, untrained, 20, 99).map { |sp| sp[:skill] }.uniq).to eq(%w[evocation])
     end
 
     it 'has a Bard pick among the Perform Skills they have trained, the one they are best at first' do

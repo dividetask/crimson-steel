@@ -651,6 +651,7 @@ module Encounter
       # the End Turn button showing in the Combat phase before Start Combat —
       # must no-op rather than crash on nil Time-Tick arithmetic.
       return nil unless combat_active?
+      end_channels_of_those_who_cannot_act
       apply_per_turn_cleanup(@acting_combatant_id) if @acting_combatant_id
       guard = 0
       upkeep = nil
@@ -685,6 +686,8 @@ module Encounter
       # Begin the incoming Combatant's turn: refill its Combat Pool, grant its
       # Main Actions, run Per-Turn Setup, and clear its expired Effects.
       begin_turn_for(@acting_combatant_id, upkeep: upkeep) if @acting_combatant_id
+      # The upkeep can drop the Combatant whose turn it is (Burning).
+      end_channels_of_those_who_cannot_act
       persist!
       @acting_combatant_id
     end
@@ -2296,6 +2299,18 @@ module Encounter
       ended
     end
 
+    # A Combatant that cannot act channels nothing (author, 2026-12-08;
+    # encounter_design.md → Concentration enforcement): everything it holds
+    # ends at once, whatever its mode. Returns the ended Entries.
+    def end_channels_of_those_who_cannot_act
+      ended = @combatants.flat_map do |c|
+        next [] if c[:concentration].empty? || (creature_can_act?(c[:id]) rescue true)
+        end_all_channels(c)
+      end
+      persist! unless ended.empty?
+      ended
+    end
+
     # A Spell that ends takes what it laid with it: the Effects its cast put on
     # any Combatant, and its Zones (encounter_design.md → End Concentration).
     def clear_spell_traces(caster_id, entry)
@@ -2499,6 +2514,16 @@ module Encounter
     # ---------- Internal ----------
 
     private
+
+    # End Concentration for every Entry +c+ holds. Does not persist.
+    def end_all_channels(c)
+      ended = c[:concentration].map do |e|
+        clear_spell_traces(c[:id], e)
+        { combatant_id: c[:id], spell_name: e[:spell_name], source: e[:source], id: e[:id] }
+      end
+      c[:concentration].clear
+      ended
+    end
 
     # One Concentration Save per Concentration + Casting entry. Penalty
     # magnitude = spell_tier + damage_dealt (Circumstance). On failure
