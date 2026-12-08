@@ -72,6 +72,7 @@ The schema for entries in `creatures_race.yaml`. Looked up by the `race` key. Ra
 | `size` | string | from parent (first-in-chain wins) | Creature size category (`small`, `medium`, etc.). |
 | `speed` | integer | `Default Base Speed` config (first-in-chain wins) | Base speed in feet. |
 | `attribute_adjustments` | map of attribute key → integer | `{}` | Adjustments to attributes contributed by this Race entry. `all: N` is shorthand for `+N` to every attribute and is mutually exclusive with per-attribute entries on the same entry. Adjustments accumulate down the chain (root + intermediate + leaf). |
+| `attribute_substitution` | map of attribute key → attribute key | `{}` (first-in-chain wins) | An attribute the Race has no score in, mapped to the attribute used everywhere in its place. Undead: `{ con: cha }`. See *Attribute substitution*. |
 | `abilities` | list of Race Ability Entry | `[]` | Race Granted Abilities. Concatenates down the chain with child-wins dedup on ability name. |
 
 #### Race Ability Entry
@@ -287,7 +288,7 @@ Input: a Race key.
 
 Behavior: Walk the `parent:` chain from the named entry. Apply the *Race Chain Walk* rules to produce a single resolved Race description.
 
-Returns: a resolved Race Entry containing `size`, `speed`, `attribute_adjustments` (the per-attribute accumulated map), and `abilities` (the chain-resolved list, with context entries flattened), plus the original `race_key` that was queried. Returns null when the key matches nothing.
+Returns: a resolved Race Entry containing `size`, `speed`, `attribute_adjustments` (the per-attribute accumulated map), `attribute_substitution`, and `abilities` (the chain-resolved list, with context entries flattened), plus the original `race_key` that was queried. Returns null when the key matches nothing.
 
 ### Get Aggregated Modifiers
 
@@ -438,8 +439,15 @@ Reads the Creature Record. For each attribute `a`:
 3. `per_tier = Tier Minimum Inherent Bonus[tier]` — read directly from `creatures_config.yaml`'s per-Tier list.
 4. `chosen = Per-Tier Inherent Chosen Bonus Amount × count of attribute key a in the slice of `tier_attribute_advancement` consumed by Tiers 2..tier`. The slice is built by walking the Tiers in order, taking `Tier Inherent Chosen Bonus Count[t]` entries from the head of the list for each Tier `t`. Tier 1 grants only the Per-Tier Inherent Bonus, not the Chosen Bonus — the Chosen Bonus begins at Tier 2.
 5. `effective = max(1, base + racial + per_tier + chosen)` — every Effective Attribute floors at 1, so racial penalties (notably beasts' -8 Int) never drive a score below 1.
+6. An attribute in the Race's `attribute_substitution` takes the effective value of the attribute it maps to (Undead: Constitution = Charisma). Its own `attributes` value is ignored.
 
 With the default `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`, step 3 produces +0 at Tier 0, +1 at Tier 1, +2 at Tier 2, and so on. Tier 1 is the first Tier with a non-zero Per-Tier Inherent Bonus; Tier 2 is the first Tier with chosen bonus picks (per `Tier Inherent Chosen Bonus Count: [0, 0, 2, 2, 2, 2]`).
+
+### Attribute substitution
+
+Undead have no Constitution score and use Charisma in its place (`creatures_race.yaml`: `attribute_substitution: { con: cha }`). Every reader of Constitution — Hit Points, saves, the Combat Pool — gets Charisma through step 6 of *Effective Attribute Computation*, and the attribute breakdown reads `base (cha)`.
+
+A substituted attribute has no score of its own, so the Accessor's *Scored Attributes* (the effective attributes less the substituted ones) is what Conditions is given for its attribute-at-zero and death checks: Ability Damage to an Undead's Constitution never drops or kills it.
 
 ### Tier Attribute Advancement Chunking
 
@@ -635,4 +643,3 @@ Malformed records are rejected with a descriptive error naming the file and id; 
 - **Aging.** Tier and Level capture mechanical progression; biological aging (chronological age, lifespan) has no design.
 - **Heritage events / story facts.** Background narrative belongs in Chronicle when it lands as a richer entity model; Creatures' `metadata` is the temporary home.
 - **Companions and minions.** Creatures linked to one another (familiar, animal companion, summoned creature) currently use independent Creature records; a "controlling Creature" relationship is not modeled.
-- **Attribute substitution.** Some Races (notably Undead) classically substitute one attribute for another in derived formulas (e.g. Charisma stands in for Constitution in HP calculations). The Race Entry schema does not yet carry a substitution map; until it does, such Creatures must either store the substituted value directly in `attributes` or be handled by a consumer-level shim. A future Race Entry field (e.g. `attribute_substitution: { con: cha }`) would route through *Effective Attribute Computation*.

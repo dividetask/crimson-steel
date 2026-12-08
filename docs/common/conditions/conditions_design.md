@@ -251,7 +251,12 @@ A Creature is **Dead** when any one of three **Death Tracks** crosses its thresh
 
 The HP track is the sum of all Severities of HP damage. The Ability track is per attribute — exceeding the cap on Strength alone is enough; the other attributes don't have to be hurt at all. The Toxicity track is straight `magic_toxicity`.
 
-Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. A Creature whose Charisma is at zero is **unconscious**: it cannot act until the damage mends. Magic Toxicity is the usual road there — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
+Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. Until the damage mends:
+
+- A mental attribute (Intelligence, Wisdom or Charisma) at zero leaves the Creature **unconscious**.
+- A physical attribute (Strength, Dexterity or Constitution) at zero leaves it **prone** and **paralyzed**.
+
+Either way it cannot act. Undead have no Constitution: they use Charisma in its place, so only Charisma can drop them. Magic Toxicity is the usual road to a Charisma at zero — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
 
 `Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. A `Death Multiplier` of 2 means a Creature can soak twice their Max HP before dying; a `Death Multiplier` of 1.5 makes them die at +50%.
 
@@ -891,9 +896,11 @@ A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller p
 
 ### Attributes at zero
 
-An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Unconscious At Zero* returns the ones among them that `Unconscious At Zero` names.
+An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Zero Effects* returns, for each, the Named Effects that the `Attributes At Zero` config lists for it: `unconscious` for a mental attribute, `prone` and `paralyzed` for a physical one.
 
-A Creature with any of those is unconscious: *Creature Can Act?* is false for it, as it is for a Creature that is Dead or Dying. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
+The caller passes only the attributes the Creature has a score in: an Undead's Constitution is Charisma (`../creatures/creatures_design.md` → *Attribute substitution*), so its `con` is left out and checked neither here nor on the Ability death track.
+
+*Creature Can Act?* is false while any of those Effects carries `flag: cannot_act` (unconscious and paralyzed both do), as it is for a Creature that is Dead or Dying. The Effects are shown, and stop the Creature acting, but their other Mechanics (prone's and paralyzed's modifiers to attacks against it, unconscious's attribute values) are not applied. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
 
 ## Responsibilities
 

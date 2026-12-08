@@ -775,17 +775,25 @@ module Conditions
     # ===== Attributes at zero =====
     #
     # An attribute is at zero once the Ability Damage to it has reached its
-    # score. The attributes of `Unconscious At Zero` (Charisma) leave the
-    # Creature unconscious there: it cannot act (conditions_design.md →
-    # Attributes at zero).
+    # score. `Attributes At Zero` names the Effects each one brings
+    # (conditions_design.md → Attributes at zero).
     def attributes_at_zero(attribute_scores)
       attribute_scores.filter_map do |attr, score|
         attr.to_sym if score.to_i.positive? && ability_damage_to(attr) >= score.to_i
       end
     end
 
-    def unconscious_at_zero(attribute_scores)
-      attributes_at_zero(attribute_scores) & @catalog.unconscious_at_zero
+    # [{ attribute:, effects: [names] }] for each attribute at zero that brings any.
+    def zero_effects(attribute_scores)
+      table = @catalog.attributes_at_zero_effects
+      attributes_at_zero(attribute_scores).filter_map do |attr|
+        names = table[attr] || []
+        { attribute: attr, effects: names } if names.any?
+      end
+    end
+
+    def zero_effect_names(attribute_scores)
+      zero_effects(attribute_scores).flat_map { |z| z[:effects] }.uniq
     end
 
     def ability_damage_to(attribute)
@@ -925,14 +933,14 @@ module Conditions
     # ===== Creature Can Act? =====
     #
     # Delegated target for Encounter's *Creature Can Act?*. False when
-    # the Creature is Dead, Dying, unconscious with an attribute at zero, or
-    # carries a "cannot act" effect.
+    # the Creature is Dead, Dying, has an attribute at zero whose Effects
+    # include `cannot_act`, or carries a "cannot act" effect.
     def can_act?(max_hit_points:, attribute_scores: {}, toxicity_threshold: 0)
       return false if dead?(max_hit_points: max_hit_points,
                             attribute_scores: attribute_scores,
                             toxicity_threshold: toxicity_threshold)
       return false if dying?(max_hit_points: max_hit_points)
-      return false if unconscious_at_zero(attribute_scores).any?
+      return false if zero_effect_names(attribute_scores).any? { |n| @catalog.effect_flags(n).include?('cannot_act') }
       return false if cannot_act_effect?
       true
     end

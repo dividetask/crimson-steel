@@ -7,7 +7,7 @@ RSpec.describe 'Attributes at zero' do
   it 'leaves a Creature unconscious once the damage to its Charisma reaches the score' do
     inst = build_instance(state: build_state(ability_damage: { minor: { cha: 2 }, major: { cha: 1 } }))
     expect(inst.attributes_at_zero(cha: 3, str: 5)).to eq([:cha])
-    expect(inst.unconscious_at_zero(cha: 3, str: 5)).to eq([:cha])
+    expect(inst.zero_effects(cha: 3, str: 5)).to eq([{ attribute: :cha, effects: ['unconscious'] }])
     expect(can_act?(inst, cha: 3)).to be(false)
     expect(inst.dead?(max_hit_points: 20, attribute_scores: { cha: 3 }, toxicity_threshold: 100)).to be(false)
 
@@ -16,16 +16,29 @@ RSpec.describe 'Attributes at zero' do
     expect(can_act?(hurt, cha: 3)).to be(true)
   end
 
-  it 'takes only the attributes Unconscious At Zero names' do
-    state = build_state(ability_damage: { moderate: { str: 4 } })
-    inst  = build_instance(state: state)
-    expect(inst.attributes_at_zero(str: 4)).to eq([:str])
-    expect(inst.unconscious_at_zero(str: 4)).to eq([])
-    expect(can_act?(inst, str: 4)).to be(true)
+  it 'leaves a Creature unconscious at any mental attribute at zero' do
+    %i[int wis].each do |attr|
+      inst = build_instance(state: build_state(ability_damage: { moderate: { attr => 4 } }))
+      expect(inst.zero_effects(attr => 4)).to eq([{ attribute: attr, effects: ['unconscious'] }])
+      expect(can_act?(inst, attr => 4)).to be(false)
+    end
+  end
 
-    catalog = build_catalog
-    catalog.config['Unconscious At Zero'] = %w[cha str]
-    expect(can_act?(build_instance(state: state, catalog: catalog), str: 4)).to be(false)
+  it 'leaves a Creature prone and paralyzed at any physical attribute at zero' do
+    %i[str dex con].each do |attr|
+      inst = build_instance(state: build_state(ability_damage: { moderate: { attr => 4 } }))
+      expect(inst.zero_effects(attr => 4)).to eq([{ attribute: attr, effects: %w[prone paralyzed] }])
+      expect(inst.zero_effect_names(attr => 4, cha: 9)).to eq(%w[prone paralyzed])
+      expect(can_act?(inst, attr => 4)).to be(false)
+    end
+  end
+
+  it 'brings only the Effects Attributes At Zero names' do
+    state = build_state(ability_damage: { moderate: { str: 4 } })
+    config = build_catalog.config.merge('Attributes At Zero' => { 'str' => ['prone'] })
+    inst = build_instance(state: state, catalog: build_catalog(config: config))
+    expect(inst.zero_effects(str: 4)).to eq([{ attribute: :str, effects: ['prone'] }])
+    expect(can_act?(inst, str: 4)).to be(true)
   end
 
   it 'is reached by toxicity past the Threshold, short of death' do

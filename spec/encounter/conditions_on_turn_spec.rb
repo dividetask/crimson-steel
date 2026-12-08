@@ -169,14 +169,14 @@ RSpec.describe 'Conditions on a turn' do
     it 'passes over a Combatant whose Charisma is at zero: unconscious, not dead' do
       s, _a, b, c = three
       conditions['2'].state.ability_damage = { major: { cha: 10 } }
-      expect(s.creature_unconscious_at_zero(b)).to eq([:cha])
+      expect(s.creature_zero_effects(b)).to eq([{ attribute: :cha, effects: ['unconscious'] }])
       expect(s.creature_can_act?(b)).to be(false)
       expect(s.creature_can_react?(b)).to be(false)
       expect(s.creature_dead?(b)).to be(false)
       expect(s.advance_turn).to eq(c)
 
       conditions['2'].state.ability_damage = { major: { cha: 9 } }
-      expect(s.creature_unconscious_at_zero(b)).to eq([])
+      expect(s.creature_zero_effects(b)).to eq([])
       expect(s.creature_can_act?(b)).to be(true)
     end
 

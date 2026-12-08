@@ -385,9 +385,11 @@ All with 600 Rounds in an hour.
 
 ## Attributes at zero
 
-**Charisma at zero leaves a Creature unconscious.** Given `attribute_score("cha") = 3` and Ability Damage to `cha` of 2 Minor and 1 Major. *Attributes At Zero*: `[cha]`. *Unconscious At Zero*: `[cha]`. *Creature Can Act?*: `false`. *Dead?*: `false` (the cap is 6). With 2 Ability Damage in all: nothing is at zero and the Creature can act.
+**Charisma at zero leaves a Creature unconscious.** Given `attribute_score("cha") = 3` and Ability Damage to `cha` of 2 Minor and 1 Major. *Attributes At Zero*: `[cha]`. *Zero Effects*: `cha → [unconscious]`. *Creature Can Act?*: `false`. *Dead?*: `false` (the cap is 6). With 2 Ability Damage in all: nothing is at zero and the Creature can act.
 
-**Another attribute at zero does not.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Unconscious At Zero*: `[]`. The Creature can act. Config override `Unconscious At Zero: [cha, str]`: it cannot.
+**Any mental attribute at zero leaves a Creature unconscious.** Given `attribute_score("int") = 4` and 4 Ability Damage to `int`: *Zero Effects*: `int → [unconscious]`, and the Creature cannot act. The same for `wis`.
+
+**A physical attribute at zero leaves a Creature prone and paralyzed.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Zero Effects*: `str → [prone, paralyzed]`. The Creature cannot act. The same for `dex` and `con`. Config override `Attributes At Zero: { str: [prone] }`: `str → [prone]`, and it can act (prone carries no `cannot_act`).
 
 **Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 2` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
 

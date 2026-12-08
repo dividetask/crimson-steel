@@ -2132,11 +2132,11 @@ module Encounter
       true
     end
 
-    # The attributes at zero that leave the Combatant unconscious
-    # (conditions_design.md → Attributes at zero): [] when it is not.
-    def creature_unconscious_at_zero(combatant_id)
+    # The Combatant's attributes at zero and the Effects each brings
+    # (conditions_design.md → Attributes at zero): [] when none is.
+    def creature_zero_effects(combatant_id)
       creature = combatant_creature(combatant_id) or return []
-      conditions_for(combatant_for(combatant_id)[:creature_id]).unconscious_at_zero(attr_scores(creature))
+      conditions_for(combatant_for(combatant_id)[:creature_id]).zero_effects(attr_scores(creature))
     rescue StandardError
       []
     end
@@ -3434,6 +3434,7 @@ module Encounter
     end
 
     def attr_scores(creature)
+      return creature.scored_attributes if creature.respond_to?(:scored_attributes)
       %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = (creature.attribute_value(a) rescue 0) }
     end
 

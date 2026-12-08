@@ -56,11 +56,17 @@ module CreatureSheet
   def active_effects(accessor)
     cond = conditions_for(accessor.id)
     return [] unless cond
-    scores = Creatures::Config.attribute_keys.to_h { |a| [a, accessor.attribute_value(a)] }
     cond.active_effect_names.map { |name| { name: titleize_ability(name) } } +
-      cond.unconscious_at_zero(scores).map { |a| { name: "Unconscious: #{ClassList::ATTR_NAMES[a.to_s] || a} 0" } }
+      cond.zero_effects(accessor.scored_attributes).map { |z| { name: zero_effect_label(z) } }
   rescue StandardError
     []
+  end
+
+  # "Prone, Paralyzed: Strength 0" for an attribute at zero (conditions_design.md →
+  # Attributes at zero).
+  def zero_effect_label(zero)
+    effects = zero[:effects].map { |e| titleize_ability(e) }.join(', ')
+    "#{effects}: #{ClassList::ATTR_NAMES[zero[:attribute].to_s] || zero[:attribute]} 0"
   end
 
   def roster_group(rec)

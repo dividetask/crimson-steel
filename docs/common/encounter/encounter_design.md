@@ -407,7 +407,7 @@ Called as part of *Apply Per-Turn Cleanup* on the outgoing Combatant. For each Z
 
 Input: Combat ID.
 
-Returns: boolean. Delegates to Conditions: false if the Combatant is Dying or Dead, is unconscious with an attribute at zero (`../conditions/conditions_design.md` → *Attributes at zero*), or carries a "cannot act" Active Effect (Paralyzed, Unconscious, etc.). Combat does not enumerate the list — it asks Conditions. Stunned is not one of them: its turn comes up with nothing to spend (*Conditions on a turn*).
+Returns: boolean. Delegates to Conditions: false if the Combatant is Dying or Dead, has an attribute at zero (unconscious, or prone and paralyzed: `../conditions/conditions_design.md` → *Attributes at zero*), or carries a "cannot act" Active Effect (Paralyzed, Unconscious, etc.). Combat does not enumerate the list — it asks Conditions. Stunned is not one of them: its turn comes up with nothing to spend (*Conditions on a turn*).
 
 ### Creature Can React?
 

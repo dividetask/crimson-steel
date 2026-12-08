@@ -389,10 +389,10 @@ helpers do
       next if casts.any? && cond[:name] == Encounter::State::CASTING_CONDITION
       badges << condition_badge(cond)
     end
-    # Unconscious with an attribute at zero (conditions_design.md → Attributes
-    # at zero): it lifts as the attribute mends, so it has no ×.
-    inst.unconscious_at_zero(creature_attribute_scores(creature)).each do |attr|
-      badges << { kind: 'effect', label: "Unconscious: #{ClassList::ATTR_NAMES[attr.to_s] || attr} 0" }
+    # An attribute at zero (conditions_design.md → Attributes at zero): it
+    # lifts as the attribute mends, so it has no ×.
+    inst.zero_effects(creature_attribute_scores(creature)).each do |z|
+      badges << { kind: 'effect', label: CreatureSheet.zero_effect_label(z) }
     end
     conc_entries.each do |e|
       # A cast kept up by hand reads by its Tier's name, and whom its channel is on.
@@ -529,6 +529,7 @@ helpers do
   end
 
   def creature_attribute_scores(creature)
+    return creature.scored_attributes if creature.respond_to?(:scored_attributes)
     %i[str dex con int wis cha].each_with_object({}) do |a, h|
       h[a] = (creature.attribute_value(a) rescue 0)
     end

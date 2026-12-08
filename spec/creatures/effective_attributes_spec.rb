@@ -70,4 +70,21 @@ RSpec.describe 'Creatures Get Effective Attributes', type: :model do
     # Tier-2 chunk = [str, str] → +2 +2 = +4 on str.
     expect(a.effective_attributes[:str]).to eq(16)
   end
+
+  # creatures_design.md → Attribute substitution.
+  it 'Undead have no Constitution: Charisma stands in for it' do
+    a = Creatures::Accessor.new(record(
+      race: 'undead', tier: 0,
+      attributes: { str: 10, dex: 10, con: 4, int: 10, wis: 10, cha: 14 }
+    ))
+    expect(a.attribute_value(:con)).to eq(14)
+    expect(a.unmodified_attribute_value(:con)).to eq(14)
+    expect(a.attribute_breakdown(:con).first).to eq(label: 'base (cha)', amount: 14)
+    expect(a.scored_attributes.keys).to eq(%i[str dex int wis cha])
+  end
+
+  it 'a living Creature keeps every score' do
+    a = Creatures::Accessor.new(record(tier: 0))
+    expect(a.scored_attributes.keys).to eq(%i[str dex con int wis cha])
+  end
 end

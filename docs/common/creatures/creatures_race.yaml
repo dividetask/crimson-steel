@@ -3,7 +3,7 @@
 # Each entry is a Race Entry. A Creature's `race:` field names one entry;
 # the catalog walks the entry's `parent:` chain (leaf → root) to resolve
 # the effective Race. Field rules during chain walk:
-#   first-in-chain wins: size, speed
+#   first-in-chain wins: size, speed, attribute_substitution
 #   accumulate: attribute_adjustments
 #   concatenate-with-dedup (child wins on duplicate name): abilities
 #
@@ -11,6 +11,9 @@
 # becomes the rolling default `min_level` for following ability
 # entries until the next context entry. Context entries are
 # flattened at config-load time.
+#
+# `attribute_substitution` maps an attribute the Race has no score in to
+# the attribute used everywhere in its place.
 
 # --- Roots -------------------------------------------------------------
 
@@ -21,6 +24,7 @@ humanoid:
 undead:
   size: medium
   speed: 30
+  attribute_substitution: { con: cha }
   abilities:
     - name: undead_traits
       min_level: 0
