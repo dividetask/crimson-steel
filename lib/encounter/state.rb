@@ -1246,7 +1246,7 @@ module Encounter
       # (so Magic Weapon's `caster_tier` etc. become concrete) and compute its
       # expiry, once, so both preview and commit apply the same Active Effects.
       caster_level = (caster_creature.total_level rescue nil) || tier
-      mod_binds = { 'caster_tier' => tier, 'tier' => (spell[:tier] || 0),
+      mod_binds = { 'caster_tier' => tier, 'tier' => formula_tier(spell[:tier]),
                     'level' => caster_level, 'rank' => cast_rank(caster_creature, spell) }
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:kind].to_s == 'modifiers' }
@@ -2809,6 +2809,12 @@ module Encounter
       Duration.rounds(duration, binds)
     end
 
+    # A Spell's Tier as its Formulas read it: Tier 0 counts as 0.5, so a
+    # Trivial Spell's `tier * 2` bonus is +1 and not +0.
+    def formula_tier(tier)
+      TierMismatch.effective_tier(tier.to_i)
+    end
+
     # The caster's ranks in the casting Skill: what `rank` means in a Spell
     # (abilities_glossary.md → Ability Rank). Never below the cast's own
     # `min_rank` (a Potion's: equipment_design.md → Item Forms → Rank).
@@ -2981,7 +2987,7 @@ module Encounter
       cc = combatant_for(caster_id) or return nil
       acc = (lookup!(cc[:creature_id]) rescue nil)
       lvl = (acc&.total_level rescue nil) || (acc&.tier rescue 0) || 0
-      modifier_ends_on_round(dur, { 'rank' => cast_rank(acc, spell), 'level' => lvl, 'tier' => (spell[:tier] || 0) })
+      modifier_ends_on_round(dur, { 'rank' => cast_rank(acc, spell), 'level' => lvl, 'tier' => formula_tier(spell[:tier]) })
     end
 
     def cast_source_id(spell)

@@ -2,10 +2,11 @@ require 'spec_helper'
 require 'tmpdir'
 require_relative '../../app'
 
-# A Spell cast from an item (a consumable, or a Wand / Ring grant) may be rolled
-# with any skill the Spell lists plus Evocation (the universal item-form skill).
-# And every Spell castable from an item is offered under the Item pane — the
-# Wand / Ring grants additionally still appear under Cast.
+# A Spell cast from an item (a consumable, or a Wand / Ring grant) is rolled
+# with the one its user is best at of the skills the Spell lists and Evocation
+# (the universal item-form skill): equipment_design.md → Item Forms → Casting
+# skill. And every Spell castable from an item is offered under the Item pane —
+# the Wand / Ring grants additionally still appear under Cast.
 RSpec.describe 'Item-cast skills and pane listing', type: :request do
   let(:helpers) { Sinatra::Application.new! }
 
@@ -30,10 +31,13 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
       a = Object.new
       { max_mana: 12, tier: 2, id: 'r1', name: 'Wielder', tags: [], granted_abilities: [],
         trained_skills: [], record: {} }.each { |m, val| a.define_singleton_method(m) { val } }
-      a.define_singleton_method(:ranks_for) { |_k| 0 }
+      table = skill_ranks
+      a.define_singleton_method(:ranks_for) { |k| table.fetch(k.to_s, 0) }
       a.define_singleton_method(:attribute_value) { |_x| 12 }
+      a.define_singleton_method(:has_ability) { |_x| false }
       a
     end
+    let(:skill_ranks) { {} }
 
     before do
       File.write(File.join(tmp, 'equipment_data.yaml'), <<~YAML)
@@ -79,10 +83,40 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
         .to include('Spark Shower', 'Shooting Stars')
     end
 
-    it 'offers all listed skills plus Evocation on a granted Spell' do
-      granted = helpers.send(:granted_item_castables, @cid, acc, 10, 12)
-      spark = granted.find { |g| g[:name] == 'Spark Shower' }
-      expect(spark[:skill_options].map { |s| s[:skill] }).to eq(%w[nature arcana evocation])
+    def spark
+      helpers.send(:granted_item_castables, @cid, acc, 10, 12).find { |g| g[:name] == 'Spark Shower' }
+    end
+
+    it 'casts a granted Spell with the first Skill it lists when its wearer is as good at each' do
+      expect(spark).to include(skill: 'nature')
+      expect(spark[:skill_options].map { |s| s[:skill] }).to eq(%w[nature])
+    end
+
+    context 'worn by someone with ranks in Arcana' do
+      let(:skill_ranks) { { 'arcana' => 6 } }
+
+      it 'casts it with Arcana, and asks nobody' do
+        expect(spark).to include(skill: 'arcana')
+        expect(spark[:skill_options].map { |s| s[:skill] }).to eq(%w[arcana])
+        %i[item_builder_blob cast_builder_blob].each do |pane|
+          dice = helpers.send(pane, @cid)[:steps].find { |st| st[:key] == 'dice' }[:options_map]
+          expect(dice.fetch('Spark Shower').map { |o| o[:value].to_s.split('|')[1] }.uniq).to eq(%w[arcana])
+        end
+      end
+
+      it 'is the server\'s pick, whatever the page sends' do
+        expect(helpers.send(:cast_skill_for, acc, Abilities.lookup('Spark Shower'), 'Spark Shower')).to eq('arcana')
+        payload = { 'spell' => { 'name' => 'Spark Shower', 'cast_skill' => 'nature' }, 'caster' => { 'id' => @cid[:id] },
+                    'targets' => [] }
+        helpers.send(:enrich_cast_payload!, payload)
+        expect(payload['spell']['cast_skill']).to eq('arcana')
+      end
+    end
+
+    context 'worn by someone with ranks in Evocation' do
+      let(:skill_ranks) { { 'evocation' => 6 } }
+
+      it('casts it with Evocation') { expect(spark).to include(skill: 'evocation') }
     end
 
     it 'grants each named Tier-axis variant at its own tier, not the item tier' do

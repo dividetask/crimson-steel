@@ -145,11 +145,16 @@ export class TurnCast {
     const rolls = detail.rolls || [];
     const spellName = choices.spell;
     const caster = rolls.find((r) => r.id === 'caster') || {};
+    // The Skill picked rides the Dice option's value ("<spell>|<skill>|<n>"):
+    // a Bard's own Perform Skill. The server keeps it only where the caster
+    // has a choice.
+    const dice = String(choices.dice || '').split('|');
+    const skill = dice.length >= 3 ? dice[dice.length - 2] : null;
 
     const out = {
       commit: commit,
       spell_name: spellName,
-      spell: { name: spellName },
+      spell: { name: spellName, cast_skill: skill },
       // Luck spent on this cast (one entry per source; source_id null = DM).
       luck: ActionBuilder.luckSpends(choices),
       caster: { id: container._casterId, dice: caster.dice_count, speed: caster.speed || 0, successes: caster.successes, aces: caster.crits || 0 },

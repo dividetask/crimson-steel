@@ -53,7 +53,7 @@ Below the Initiative · Combat Pool · Perception · Speed row the sheet splits 
 
 6. **Spells** (right column) — `SPELLS`. Lists **every spell the Creature can cast** — the spells granted by its Classes together with the spells it can cast from carried items — a scroll or wand's stored spell, and every spell named by a worn spell-granting item (`grants_spell`, e.g. a Ring of Shooting Stars) — merged and grouped by Tier (each at the spell's own Tier), with duplicate names collapsed. One line per spell tier the Creature has at least one castable spell in: `Tier <n>. <names, comma-separated>`. The `Tier <n>.` label is italic and uses the Tier Color **of that spell tier** (not the Creature's Tier). Each spell name is clickable: clicking it opens that spell's description in a modal (`abilities_spell_detail_stub.md`). Omitted when the Creature has no castable spells.
 
-7. **Rituals** (right column) — `RITUALS`. Same line format as Spells, sourced from the Creature's carried Ritual books. Spell names are clickable to their description just like the Spells section. Omitted when the Creature has no rituals.
+7. **Rituals** (right column) — `RITUALS`. Same line format as Spells, sourced from the Creature's carried Ritual books. The Tier label also names what drawing a Ritual of that Tier takes (`abilities_design.md` → *Rituals*): `Tier 1 (10 minutes, 50 gp).`, the time in whole minutes, hours or days. Spell names are clickable to their description just like the Spells section. Omitted when the Creature has no rituals.
 
 Below the Actions / Skills / Spells / Rituals / Items two-column body the sheet renders a second two-column row holding Abilities and Item Descriptions side by side.
 

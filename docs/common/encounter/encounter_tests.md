@@ -273,6 +273,22 @@ The caster knows *Mage Hand* (`maintain`; its channel is upkeep) and *Heal Petty
 
 **A Potion's cast is held like any other.** A Combatant that knows no Spell, with 4 ranks in `evocation`, 6 Minor damage and Bleeding of Potency 9, drinks a Tier 0 Potion of Heal: `heal` is applied and one entry is held. A turn later its Cast list is that entry's channel alone, `Heal Petty Wounds (channel)`. Committed with 2 Successes: `channeled`, 0 Mana spent, rolled with `evocation`, `bleed_reduction` alone, and the Bleeding is at Potency 6 (`floor((0.5 + 1) × 2) = 3` less). A second Potion drunk that turn heals again, and the channels read `(channel 1)` and `(channel 2)`. Of the two, the one a turn ends without channeling is lost; the other goes on.
 
+### The Skill a Spell is cast with
+
+**A Skill sent in place of the Class's is dropped.** A Sorcerer's Spell sent with `cast_skill: arcana` is resolved with `evocation`; a Wizard's sent with `evocation`, with `arcana`; a Cleric's sent with `healing`, with `invocation`. Sent with none, each is resolved with its Class's Skill.
+
+**A Bard's pick is kept.** A Bard trained in `perform_sing` and `perform_percussion`: a Spell sent with either is resolved with it. Sent with `arcana`, or with none, it is resolved with the one of the two the Bard is best at.
+
+**A Ring's Spell asks nobody.** A Ring grants Spark Shower, which lists `nature` and `arcana`. Worn by a Combatant as good at each, its dice are offered for `nature` alone, the first listed. Worn by one with 6 ranks in `arcana`, for `arcana` alone, and a cast sent with `nature` is resolved with `arcana`. Worn by one with 6 ranks in `evocation`, for `evocation`.
+
+### Spell Tier in a Formula
+
+The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
+
+**Tier 0 counts as a half.** Trivial Resistance (`tier * 2`, `rank turns`) lays a +1 Guidance bonus on its target's saves, for 4 Rounds. Lesser Resistance (`rank minutes`) lays +2, for 40 Rounds.
+
+**A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4, and the target's Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.
+
 ### A Reaction Spell
 
 `Main Action Minimum = 4`, `Bonus Action Minimum = 2`, `Reaction Action Minimum = 2`. The Bard knows *Faint Glamour* and *Trivial Grasp* (Reactions), *Lesser Healing Word* (a Reaction that names its own trigger), *Divine Favor* (a Bonus Action) and *Fire Dart* (a Main Action); its Dice Cap is 6. The Orc and the Wolf are the other Combatants. Combat is running.
@@ -409,6 +425,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **End-of-turn check ends spells that were not channeled.** During Apply Per-Turn Cleanup for a Combatant with two Concentration Entries — Sacred Flame `channeled_this_turn = true`, Petty Mockery `channeled_this_turn = false` — the Petty Mockery entry is removed and its `source` receives an end-of-spell notification. Sacred Flame persists.
 
 **End-of-turn check skips auto-mode entries.** A Combatant with a Spiritual Weapon entry (`mode = "auto"`, `channeled_this_turn = false`) does not lose the entry on Per-Turn Cleanup; auto-mode entries persist regardless of channel.
+
+**A strike is a melee attack.** A Spiritual Weapon strikes with 4 Successes. Its target parries with 2: the Parry is accepted, and the strike deals 2 less than it does undefended. A Parry of 4 Successes leaves it no damage. The same strike sent as `attack_kind: ranged` is parried all the same.
 
 **A free attack is a Free action.** A Combatant with all its Main Actions and `weapon_attacks_only = true` strikes with a Spiritual Weapon that has a free attack left this round: the commit spends no Main Action and leaves `weapon_attacks_only = true`. Its next strike that turn has no free attack left: it spends a Main Action and sets `weapon_attacks_only = false`.
 

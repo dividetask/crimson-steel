@@ -58,7 +58,12 @@ Every Spell becomes a **Tier 0–5 series** (Tier 6 is reserved for gods and is 
 - A cast is never a channel: casting a spell does what the spell does at once, whatever else is being channeled. Each cast of a spell that can be channeled adds a channel of its own, kept until a turn goes by without it; the cast counts as that turn's channel (2026-12-08).
 - Drinking a potion lets the drinker channel its spell on themselves; a second potion is a second channel (2026-12-08).
 - A potion's spell is cast with a rank of at least the potion's Tier + 1 (`Potion Minimum Rank`, `equipment_config.yaml`) (2026-12-08).
-- Potions and scrolls always use the skill with the greatest benefit to their user (2026-12-08).
+- Potions and scrolls always use the skill with the greatest benefit to their user (2026-12-08). Greatest benefit is the highest bonus, then the highest Prowess; wands and rings use it too, and ask nobody (2026-12-08).
+- A class casts with its own skill, whatever skills a spell lists: Sorcerers with Evocation, Wizards and Arcane Tricksters with Arcana, Clerics with Invocation, Bards with a Perform skill (`casting_skill`, `creatures_advancement.yaml`). A character with no spellcasting ability from a class casts no spell except as a ritual, which takes far longer than a round (2026-12-08). Set by the thread, not by the author: Druids and Rangers with Nature, Bloodragers with Evocation.
+- A Spiritual Weapon's strike is a melee attack and can be parried (2026-12-08).
+- Trivial Resistance gives +1 and lasts far shorter than the Tier 1 version (2026-12-08). Set by the thread: `rank turns`, a tenth of Lesser Resistance's `rank minutes`.
+- Grace, Vigor, Wit, Insight and Presence give a Guidance bonus to their attribute, as Might does to Strength (2026-12-08).
+- Regeneration's Major per hour is caught up by a wait and a night's rest, as by Set time (2026-12-08).
 - A timed effect ends when its time is up, in a fight or out of one (2026-12-08).
 
 ## Where things live

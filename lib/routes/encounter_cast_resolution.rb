@@ -116,13 +116,21 @@ helpers do
       end
     end
 
-    # Resolve the caster's own Casting Skill (a Cleric's Invocation) so the
-    # casting check rolls that Skill, not the Spell's generic `arcana` default.
-    if spell['cast_skill'].nil? && caster['id'] && spell['name']
+    # A Spell its caster has from a class, or from an Item it wears, is cast
+    # with the Skill that source gives it (creatures_design.md → Casting
+    # Skill), whatever the page sent: only a pick among the Skills a class
+    # casts with (a Bard's Perform Skills) is the caster's own. A held cast
+    # keeps the Skill it was cast with.
+    if !payload['item'] && !payload['channel_id'] && caster['id'] && spell['name']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
-      variant = resolve_named_spell(spell['name'])
-      spell['cast_skill'] = cast_skill_for(cacc, variant, spell['name']) if cacc
+      if cacc
+        picked = spell['cast_skill'].to_s
+        sourced = spell_source_classes(cacc).key?(spell['name'].to_s) || item_granted_spell?(cacc, spell['name'])
+        unless cast_skill_choices(cacc, spell['name']).include?(picked) || (!sourced && !picked.empty?)
+          spell['cast_skill'] = cast_skill_for(cacc, resolve_named_spell(spell['name']), spell['name'])
+        end
+      end
     end
 
     if spell['tier'].nil? && spell['name']

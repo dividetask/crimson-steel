@@ -94,6 +94,11 @@ Tier Breakpoints:
 #             with one (e.g. `perform` matches the `perform_` Set Skill).
 # A Class with no `spell_selection` block is a non-caster and the Spell
 # Selection step is skipped for it.
+#
+# A spellcasting Class also names `casting_skill`: the Skill it casts its
+# own Spells with, whatever Skills a Spell lists. A bare Set Skill key
+# (`perform_`) is any Skill of the set its caster has trained. An Archetype
+# inherits its parent's unless it names its own.
 
 Classes:
 
@@ -132,6 +137,7 @@ Classes:
     parent_class: barbarian
     martial_advancement: unaligned
     mana_per_level: 2
+    casting_skill: evocation
     ability_progression:
       "3": [bloodrager_spellcasting]
     aligned_proficiencies:
@@ -152,6 +158,7 @@ Classes:
     martial_advancement: unaligned
     bonus_skills: 4
     mana_per_level: 2
+    casting_skill: perform_
     saves:
       aligned: []
       opposed: [str, con, int, wis]
@@ -174,6 +181,7 @@ Classes:
     martial_advancement: unaligned
     bonus_skills: 2
     mana_per_level: 4
+    casting_skill: invocation
     saves:
       aligned: []
       opposed: [str, dex, con, int]
@@ -205,6 +213,7 @@ Classes:
     martial_advancement: unaligned
     bonus_skills: 4
     mana_per_level: 4
+    casting_skill: nature
     saves:
       aligned: []
       opposed: [str, dex, con, cha]
@@ -295,6 +304,7 @@ Classes:
     parent_class: rogue
     bonus_skills: 4
     mana_per_level: 2
+    casting_skill: arcana
     ability_progression:
       "3": [combat_trickery, mage_hand_legerdemain]
     aligned_proficiencies:
@@ -342,6 +352,7 @@ Classes:
     martial_advancement: opposed
     bonus_skills: 2
     mana_per_level: 4
+    casting_skill: arcana
     saves:
       aligned: []
       opposed: [str, dex, con, cha]
@@ -367,6 +378,7 @@ Classes:
     martial_advancement: opposed
     bonus_skills: 2
     mana_per_level: 4
+    casting_skill: evocation
     saves:
       aligned: [con, cha]
       opposed: [str, dex, int, wis]

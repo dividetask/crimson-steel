@@ -310,7 +310,7 @@ helpers do
       v    = spell_variant_definition(vname)
       cost = mana_cost_for_tier(it[:tier])
       castable_descriptor(acc, vname, it[:tier], pool, mana_left,
-                          skill_options: item_skill_options(v, acc), mana_cost: cost,
+                          skill: best_item_skill(acc, v), mana_cost: cost,
                           finishing: ready.include?(vname.to_s))
     end
   end
@@ -342,8 +342,8 @@ helpers do
     CreatureSheet.item_display_name(stack, cat)
   end
 
-  # A Potion or a Scroll is cast with the Skill its user is best at: nobody
-  # is asked (equipment_design.md → Item Forms → Casting skill).
+  # An Item's Spell is cast with the Skill its user is best at: nobody is
+  # asked (equipment_design.md → Item Forms → Casting skill).
   def consumable_castables(actor, acc, pool)
     consumable_spell_items(actor[:creature_id]).map do |it|
       v = spell_variant_definition(it[:spell], it[:tier])
@@ -363,15 +363,29 @@ helpers do
     (listed + ['evocation']).uniq
   end
 
-  # The one of them its user is best at: the highest Competency (so the
-  # highest Prowess, an untrained Skill counted with its penalty), then the
-  # highest Dice Cap, then the most ranks; of equals, the first listed.
+  # The one of them its user is best at: the highest bonus, then the highest
+  # Prowess; of equals, the first listed.
   def best_item_skill(acc, variant)
-    item_skill_options(variant, acc).each_with_index.max_by do |skill, i|
-      r    = roll_inputs_for(acc, skill)
-      comp = r[:competency_modifier]
-      [comp ? comp[1].to_i : 0, r[:dice_cap].to_i, (acc&.ranks_for(skill) rescue 0).to_i, -i]
-    end.first
+    best_skill_of(acc, item_skill_options(variant, acc))
+  end
+
+  def best_skill_of(acc, skills)
+    skills.each_with_index.max_by { |skill, i| skill_standing(acc, skill) + [-i] }&.first
+  end
+
+  # [bonus, Prowess] of a Skill for its user. The bonus is the Competency
+  # its roll carries, so an untrained Skill counts its penalty.
+  def skill_standing(acc, skill)
+    b = Proficiencies::Compute.breakdown(key: skill, creature: acc)
+    [b[:bonus].to_i + b[:penalty].to_i, b[:prowess].to_i]
+  rescue StandardError
+    [0, 0]
+  end
+
+  def item_granted_spell?(acc, spell_name)
+    granted_spell_items(acc.id).any? { |it| spell_variant_name(it[:spell], it[:tier]).to_s == spell_name.to_s }
+  rescue StandardError
+    false
   end
 
   # The least `rank` an Item's Spell is cast with: a Potion's own
@@ -417,7 +431,8 @@ helpers do
       { skill: sk, label: Encounter::Special.pretty_skill(sk),
         dice_cap: r[:dice_cap].to_i, competency: comp, bonus: (comp ? comp[1].to_i : 0) }
     end
-    skopts.sort_by! { |o| [-o[:dice_cap], -o[:bonus]] }
+    # The Skill its caster is best at leads: the one cast with when none is picked.
+    skopts = skopts.each_with_index.sort_by { |o, i| skill_standing(acc, o[:skill]).map(&:-@) + [i] }.map(&:first)
     skopts = [skopts.first] if !requires_roll && skopts.any?
     primary = skopts.first || { skill: 'evocation', dice_cap: 0, competency: nil }
 
@@ -932,13 +947,13 @@ helpers do
       'int' => 'Intelligence', 'wis' => 'Wisdom', 'cha' => 'Charisma' }[attr.to_s] || attr.to_s
   end
 
-  CLASS_CASTING_SKILL = { 'cleric' => 'invocation', 'bard' => 'perform_' }.freeze
-
+  # The Skill a Creature casts a Spell with (creatures_design.md → Casting
+  # Skill): its class's own, for a Spell that class gave it; for any other —
+  # an Item's, a spell-like ability — the one it is best at of the Skills the
+  # Spell lists and Evocation.
   def cast_skill_for(acc, variant, spell_name)
-    default = Encounter::Cast::DEFAULT_CAST_SKILL
     klass = spell_source_classes(acc)[spell_name.to_s]
-    cs = klass && class_casting_skill(acc, klass)
-    cs || (Array((variant || {})['skills']).first || default)
+    (klass && class_casting_skill(acc, klass)) || best_item_skill(acc, variant || resolve_named_spell(spell_name))
   end
 
   # The Skills a class's Spell may be cast with, when the class casts with a
@@ -946,7 +961,7 @@ helpers do
   # may carry its own bonus, e.g. drums for Percussion).
   def cast_skill_choices(acc, spell_name)
     klass = spell_source_classes(acc)[spell_name.to_s] or return []
-    family = CLASS_CASTING_SKILL[klass.to_s].to_s
+    family = Creatures::Advancement.casting_skill(klass).to_s
     return [] unless family.end_with?('_')
     (acc&.trained_skills rescue []).select { |s| s.start_with?(family) }.sort
   end
@@ -962,15 +977,11 @@ helpers do
     map
   end
 
+  # A family of Skills (`perform_`) is the one of them its caster is best at.
   def class_casting_skill(acc, class_key)
-    skill = CLASS_CASTING_SKILL[class_key.to_s] or return nil
-    resolved = resolve_skill_family(acc, skill)
-    resolved.to_s.end_with?('_') ? nil : resolved
-  end
-
-  def resolve_skill_family(acc, skill)
-    return skill unless skill.to_s.end_with?('_')
-    (acc&.trained_skills rescue []).find { |s| s.start_with?(skill) } || skill
+    skill = Creatures::Advancement.casting_skill(class_key) or return nil
+    return skill unless skill.end_with?('_')
+    best_skill_of(acc, (acc&.trained_skills rescue []).select { |s| s.start_with?(skill) }.sort)
   end
 
   def combatant_mana_left(creature_id, acc)

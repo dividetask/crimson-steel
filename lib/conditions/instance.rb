@@ -540,11 +540,17 @@ module Conditions
     # The schedule always advances with the clock; a Major only mends on an
     # elapsed hour when the Creature is not suppressed and actually carries
     # Major damage, so hours spent blocked (or undamaged) are not banked.
-    def regenerate_hourly_majors(now_round, rounds_per_hour)
+    #
+    # `since`: where the clock stood before it moved. A schedule that starts
+    # with this call counts its first hour from there, so the wait that
+    # starts it mends for the hours it covers.
+    def regenerate_hourly_majors(now_round, rounds_per_hour, since: now_round)
       rounds_per_hour = rounds_per_hour.to_i
       return { healed_major: 0 } if rounds_per_hour <= 0 || now_round.nil?
 
-      @state.regen_major_round ||= now_round + rounds_per_hour
+      @state.regen_major_round ||= [(since || now_round).to_i, now_round].min + rounds_per_hour
+      # A clock set back never leaves the next Major more than an hour off.
+      @state.regen_major_round = [@state.regen_major_round, now_round + rounds_per_hour].min
       healed = 0
       while now_round >= @state.regen_major_round
         if !regeneration_blocked? && (@state.hp_damage[:major] || 0).positive?

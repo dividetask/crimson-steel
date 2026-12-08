@@ -494,6 +494,24 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 ---
 
+## Casting Skill
+
+**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `nature` for `druid`, and the bare Set Skill key `perform_` for `bard`.
+
+**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `nature`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
+
+**A Class that casts nothing names none.** `fighter` and `rogue` read none.
+
+**A class Spell is cast with the Class's Skill, whatever Skills the Spell lists.** A Sorcerer casts every Spell its Class gave it with `evocation`; a Wizard and an Arcane Trickster with `arcana`; a Cleric with `invocation`. Each has that one Skill to cast with, and a cast that names another is cast with the Class's all the same: `arcana` sent for a Sorcerer's Spell is `evocation`, `healing` sent for a Cleric's is `invocation`.
+
+**No ranks do not change the Skill.** A Sorcerer with 0 ranks in `evocation` and 6 in `arcana` casts with `evocation`: untrained, at a `rank` of 0.
+
+**A Bard picks among the Perform Skills they have trained.** A Bard trained in `perform_sing` and `perform_percussion` may cast with either, and the pick is kept. With no pick, or a pick of `arcana`, the Spell is cast with the one of the two the Bard is best at: `perform_sing` at a bonus of +2 over `perform_percussion` at +1; `perform_percussion` once it stands at +2 with the higher Prowess.
+
+**Any other Spell goes by the Skills it lists.** A Creature casting a spell-like ability of its Race, with ranks in none of the Spell's Skills and in none of the Universal Spell Casting Skills, casts with the first Skill the Spell lists; with ranks in one of them, with that one.
+
+---
+
 ## Archetype Exclusivity
 
 **A Creature cannot hold both a Class and its Archetype.** A record with `advancement.classes = { rogue: 3, arcane_trickster: 1 }` is rejected at load with an Archetype Exclusivity error naming `rogue` and `arcane_trickster`.

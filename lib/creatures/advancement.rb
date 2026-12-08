@@ -55,6 +55,14 @@ module Creatures
       classes.reject { |_k, entry| entry['npc_class'] }.keys
     end
 
+    # The Skill a Class casts its Spells with (creatures_design.md → Casting
+    # Skill): a Skill key, or a family of them (`perform_`). nil for a Class
+    # that names none.
+    def casting_skill(key)
+      skill = (look_up_class(key.to_s) || {})['casting_skill'].to_s
+      skill.empty? ? nil : skill
+    end
+
     # Look up a Class key. Returns the resolved Class Catalog Entry,
     # applying Archetype merge when the entry declares `parent_class`.
     # Returns nil when the key is absent.
@@ -77,7 +85,7 @@ module Creatures
       merged = parent.dup
       merged['parent_class'] = archetype['parent_class']
 
-      %w[martial_advancement saves bonus_skills mana_per_level granted_spells spell_selection].each do |f|
+      %w[martial_advancement saves bonus_skills mana_per_level granted_spells spell_selection casting_skill].each do |f|
         merged[f] = archetype[f] if archetype.key?(f)
       end
 

@@ -111,6 +111,7 @@ The schema for entries in `creatures_advancement.yaml`'s `Classes:` map. Looked 
 | `opposed_proficiencies` | list of string | `[]` | Skills that advance at the `opposed` rate. Combines with either `aligned_proficiencies` or `unaligned_proficiencies`; takes precedence over the default for the Skills listed here. |
 | `ability_progression` | map of integer (Class Level) → list of string | `{}` | Class Ability Progression. |
 | `granted_spells` | list of Catalog Ability name | `[]` | Spells every Creature of this Class learns regardless of their `choices`. Domain-specific or otherwise choice-dependent spells live elsewhere (e.g. the Cleric Class resolves additional spells from `deities.yaml` via the Creature's `choices.deity` and `choices.domain`). |
+| `casting_skill` | Skill key | none | The Skill the Class casts its own Spells with, whatever Skills a Spell lists. A bare Set Skill key (`perform_`) stands for any Skill of the set its caster has trained. Absent on a Class that casts nothing. See *Casting Skill*. |
 
 A non-Archetype Class that declares neither `aligned_proficiencies` nor `unaligned_proficiencies` has no inclusion / exclusion declaration: every trained Skill advances at the `Default Skill Rate` (`unaligned`) unless it appears in `opposed_proficiencies`. Declaring both `aligned_proficiencies` and `unaligned_proficiencies` on a non-Archetype Class is a configuration error.
 
@@ -124,7 +125,7 @@ Rules:
 
 - A Creature cannot hold levels in both a Class and one of its Archetypes simultaneously. The validator rejects records that violate this rule.
 - A Creature may multi-class across unrelated Classes (e.g. Rogue + Fighter), and may multi-class across an Archetype and any Class that is *not* its parent (e.g. Arcane Trickster + Fighter, Arcane Trickster + Cleric).
-- An Archetype Class Entry inherits absent top-level fields from its parent: `martial_advancement`, `saves`, `bonus_skills`, `mana_per_level`, `granted_spells`, `spell_selection`, `aligned_proficiencies`, `unaligned_proficiencies`, `opposed_proficiencies`. When the Archetype declares one of those fields, it replaces the parent's.
+- An Archetype Class Entry inherits absent top-level fields from its parent: `martial_advancement`, `saves`, `bonus_skills`, `mana_per_level`, `granted_spells`, `spell_selection`, `casting_skill`, `aligned_proficiencies`, `unaligned_proficiencies`, `opposed_proficiencies`. When the Archetype declares one of those fields, it replaces the parent's.
 - An Archetype's `ability_progression` extends the parent's: at each Class Level, the Archetype's list is appended to the parent's. The parent and Archetype must not name the same Ability at the same Level (validator rejects).
 - For proficiency-list inheritance: the parent's lists are taken verbatim. The Archetype's lists, if present, are *additive adjustments* — `aligned_proficiencies` entries are added to the Aligned-rate set, `unaligned_proficiencies` entries are added to the Unaligned-rate set (and removed from Aligned if present there), `opposed_proficiencies` entries are added to the Opposed-rate set.
 
@@ -509,6 +510,19 @@ Resolve a Class Entry's key against `creatures_advancement.yaml`'s `Classes:` ma
 3. If the key matches nothing, raise a configuration error at load time. Lookups at runtime treat the unknown key as zero contribution and emit a warning.
 
 The Class Entry on the Creature always carries the resolved key — whether top-level Class or Archetype — so reverse lookups (Granted Ability source attribution) name the Archetype when the Creature took the Archetype.
+
+### Casting Skill
+
+The Skill a Creature casts a Spell with is decided by where it has the Spell from, not by the Skills the Spell lists alone:
+
+1. **A Spell a Class gave it** (*Get Granted Abilities*, source `class:<key>`) is cast with that Class's `casting_skill`. Where that is a bare Set Skill key, the caster picks at each cast any Skill of the set it has trained; with none picked, the one of them it is best at. A pick outside those Skills is not kept.
+2. **Any other Spell** — one an Item grants, a spell-like ability of a Race ([abilities_design.md](../abilities/abilities_design.md) → *Spell-like abilities*) — is cast with the one it is best at of the Skills the Spell lists and the Universal Spell Casting Skills ([equipment_design.md](../equipment/equipment_design.md) → *Item Forms → Casting skill*). So is a Spell of a Class that names no `casting_skill`, and of a caster that has trained no Skill of its Class's set.
+
+Best is the highest bonus, then the highest Prowess, as that section has it. A Spell two of a Creature's Classes give it is cast as the first of them, in the order of its Class Entries; one its Race gives it as well is its Race's.
+
+The Skill decides the casting check, the Spell's `rank` and its Concentration's Skill. A caster with no ranks in its Class's Skill still casts with it: untrained, at a `rank` of 0.
+
+Who may cast at all is Abilities' ([abilities_design.md](../abilities/abilities_design.md) → *Who casts a Spell*).
 
 ### Archetype Exclusivity
 

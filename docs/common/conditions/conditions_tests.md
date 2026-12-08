@@ -334,6 +334,28 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ---
 
+## Regenerate Hourly Majors
+
+All with 600 Rounds in an hour.
+
+**The first call starts the count.** Given `hp_damage = {major: 3}` and no `regen_major_round`. *Regenerate Hourly Majors* at Round 1000: nothing mends and `regen_major_round` is 1600.
+
+**A whole hour mends 1 Major.** Given `hp_damage = {major: 3}` and `regen_major_round = 1600`. At Round 1599: nothing mends. At Round 1600: `major` is 2 and `regen_major_round` is 2200. Asked again at Round 1600: nothing more.
+
+**Several hours are caught up at once.** Given `hp_damage = {major: 5}` and `regen_major_round = 600`. At Round 1800: the hours due at 600, 1200 and 1800 mend 3, and `major` is 2.
+
+**The wait that starts the count is counted.** Given `hp_damage = {major: 3}` and no `regen_major_round`. At Round 2200 with `since = 1000`: the hours due at 1600 and 2200 mend 2, and `regen_major_round` is 2800.
+
+**A suppressed hour is not owed.** Given `hp_damage = {major: 3}`, `regen_major_round = 100` and an unhealed fire wound. At Round 700: nothing mends and `regen_major_round` is 1300.
+
+**A clock set back.** Given `regen_major_round = 90000`. At Round 1000: nothing mends and `regen_major_round` is 1600.
+
+**Every clock movement outside a fight.** A Troll (`regeneration`) and a Fighter each carry 5 Major Damage. A wait of an hour less a Round: the Troll's is 5. One Round more: 4. A wait of two hours: 2. A night's rest instead: 0. The Fighter's is 5 throughout.
+
+**A Combatant waits for its own turns.** The Troll is in a fight that is on while the clock passes its hour: its Major Damage is 5 until its next turn begins, then 4.
+
+---
+
 ## Clear Expired Effects
 
 **Active Effects past their expiry are removed.** Given `effects` containing entries with `ends_on_round` values `[3, 5, null, 10]`. *Clear Expired Effects* with `current_round = 5`: removes the entries with `ends_on_round` 3 and 5 (boundary inclusive). The entry with `null` and the entry with 10 remain.

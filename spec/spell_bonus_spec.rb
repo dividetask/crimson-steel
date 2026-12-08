@@ -1,0 +1,90 @@
+require 'spec_helper'
+require 'tmpdir'
+require 'yaml'
+require_relative '../app'
+
+# The bonus a Spell's own data lays as it is cast (abilities_design.md →
+# Modifier Entry; encounter_design.md → Spell Tier in a Formula).
+RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
+  let(:tmp) { Dir.mktmpdir('spell-bonus') }
+  let(:helpers) { Sinatra::Application.new! }
+  let(:es) { Encounter.state }
+  let(:caster_id) { Creatures::Dataset.all.values.find { |r| r[:name] == 'Lira Duskmoor' }[:id] }
+  let(:target_id) { Creatures::Dataset.all.values.find { |r| r[:name] == 'Garroth Vask' }[:id] }
+  let(:target) { Conditions.store.instance_for(target_id.to_s) }
+  let(:rank) { Creatures.lookup(caster_id).ranks_for('arcana') }
+  let(:now) { 100 }
+
+  before do
+    # Nobody carries anything: an Item's own Guidance bonus would hide a Spell's.
+    File.write(File.join(tmp, 'equipment_data.yaml'), YAML.dump('characters' => {}))
+    ds = Equipment::Dataset.load(data_path: File.join(tmp, 'equipment_data.yaml'))
+    Equipment.instance_variable_set(:@instance, Equipment::Instance.new(
+      catalog: Equipment.catalog, store: Equipment::Dataset::StoreAdapter.new(ds),
+      creature_accessor: Equipment::Dataset::CreatureAdapter.new(ds), loot: Equipment::LootTables.load
+    ))
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
+    ActionFlows.instance = ActionFlows.new
+    Encounter.state = Encounter::State.new(
+      {}, data_path: File.join(tmp, 'encounter.json'), creature_lookup: ->(id) { Creatures.lookup(id) },
+          current_timestamp_fn: -> { { day_index: 0, round_of_day: now } }, rounds_per_day: 14_400
+    )
+    @caster = es.add_combatant(caster_id)
+    @target = es.add_combatant(target_id)
+  end
+
+  after do
+    Equipment.reset!
+    FileUtils.remove_entry(tmp) if File.exist?(tmp)
+  end
+
+  def cast(spell)
+    payload = { 'commit' => true, 'spell_name' => spell, 'spell' => { 'name' => spell, 'cast_skill' => 'arcana' },
+                'caster' => { 'id' => @caster[:id], 'dice' => 0, 'speed' => 0, 'successes' => 0 },
+                'targets' => [{ 'id' => @target[:id] }] }
+    helpers.send(:enrich_cast_payload!, payload)
+    es.resolve_cast_payload(payload)
+  end
+
+  # The last Round a bonus still counts on.
+  def lasts_through(key, bonus)
+    (now..now + 20_000).find { |r| !target.get_modifiers(key, current_round: r + 1).include?(bonus) }
+  end
+
+  describe 'Resistance' do
+    it 'is +1 at Tier 0, where Tier counts as a half, and lasts turns' do
+      expect(rank).to be > 1
+      cast('Trivial Resistance')
+      expect(target.get_modifiers('save', current_round: now)).to eq([['Guidance', 1]])
+      expect(lasts_through('save', ['Guidance', 1])).to eq(now + rank - 1)
+    end
+
+    it 'is +2 at Tier 1 and lasts minutes: ten times as long' do
+      cast('Lesser Resistance')
+      expect(target.get_modifiers('save', current_round: now)).to eq([['Guidance', 2]])
+      expect(lasts_through('save', ['Guidance', 2])).to eq(now + rank * 10 - 1)
+    end
+  end
+
+  { 'Might' => :str, 'Grace' => :dex, 'Vigor' => :con, 'Wit' => :int, 'Insight' => :wis, 'Presence' => :cha }.each do |spell, attr|
+    describe spell do
+      it "lays its Guidance bonus on #{attr}, Tier by Tier" do
+        before = Creatures.lookup(target_id).attribute_value(attr)
+        { "Minor #{spell}" => 1, "Lesser #{spell}" => 2, "Proper #{spell}" => 4 }.each do |version, bonus|
+          cast(version)
+          expect(target.get_modifiers(attr.to_s, current_round: now)).to eq([['Guidance', bonus]])
+          expect(Creatures.lookup(target_id).attribute_value(attr)).to eq(before + bonus)
+        end
+      end
+
+      it 'names in its text the bonus it lays, at every Tier' do
+        (0..5).each do |axis|
+          version = Abilities.lookup(spell, axis_index: axis)
+          amount = version['modifiers'].first['add']
+          expect(version['modifiers']).to eq([{ 'target' => attr.to_s, 'type' => 'Guidance', 'add' => amount }])
+          expect(version['description']).to include("+#{amount} Guidance bonus")
+        end
+      end
+    end
+  end
+end

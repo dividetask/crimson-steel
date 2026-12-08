@@ -280,6 +280,7 @@ The full per-Creature state, sufficient to round-trip through serialization.
 | `effects` | list of Active Effect | empty | Append order preserved. Replace-by-Source-ID is in-place. |
 | `named_effect_mechanics` | list of Named Effect Mechanic | empty | The Mechanics of applied Effect Names that are not Modifiers (flags, value adjustments, rerolls, display rules). Same replace-by-Source-ID rule as `effects`. |
 | `regen_turns` | integer | 0 | Turns counted toward the next Moderate mended by Regeneration (see *Regeneration*). |
+| `regen_major_round` | integer or null | null | The Round the next Major mended by Regeneration is due (see *Regeneration*). Null until the count first starts. |
 
 Every field has a documented default, so a freshly-spawned Creature can be persisted as `{}` and Load State fills in the rest. The defaults are equivalent to "no state of that kind" — zero counters and spend, no grants, no Afflictions, no Effects.
 
@@ -671,6 +672,8 @@ Behavior: For every Creature with recorded Conditions but those in `except`: *Cl
 
 `except` names the Creatures in a fight that is on: theirs wait for their own turns, so an Effect lasts through the Round it ends in exactly as it would have.
 
+The clock moving is also when Regeneration's hourly Major is caught up (*Regeneration*).
+
 Returns: the removed entries, by Creature ID.
 
 ### Has Flag?
@@ -718,6 +721,14 @@ Input: `minor_amount` (integer) — the Minor Damage this turn mends, computed b
 Behavior: see *Regeneration* under Operations.
 
 Returns: whether anything mended, the amounts per Severity, and whether Regeneration was suppressed.
+
+### Regenerate Hourly Majors
+
+Inputs: `now_round` (the game's Round, counted from the start of the calendar), `rounds_per_hour`, and `since` (where the clock stood before it moved; `now_round` when it did not).
+
+Behavior: see *Regeneration* under Operations.
+
+Returns: the Major Damage mended, and whether Regeneration was suppressed.
 
 ### Dead?
 
@@ -857,6 +868,14 @@ The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the con
 - Each Severity mends only its own counter: nothing cascades, and a Moderate is never turned into Minor.
 - `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
 - While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
+
+**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started.
+
+- `regen_major_round` is the Round the next Major is due. Each due Round the clock has reached mends 1 Major and moves it on an hour, so asking again in the same Round mends nothing more.
+- The count starts the first time it is asked for: an hour after `since`. The wait that starts it mends for the hours it covers.
+- An hour that comes due while the Creature is suppressed, or carries no Major Damage, mends nothing and is not owed later.
+- A clock set back never leaves the next Major more than an hour off.
+- The consuming domain asks on each of the Creature's turns in a fight, and for every regenerating Creature outside one whenever the game clock moves — a wait, a night's rest and a set time alike, the same moments as *Pass Time*. A Creature in a fight that is on is left to its own turns.
 
 ### Death Threshold
 
