@@ -34,7 +34,7 @@ Every Spell becomes a **Tier 0–5 series** (Tier 6 is reserved for gods and is 
 - Mockery damage uses the casting Skill's total bonus (every bonus on it). Petty Mockery (renamed from Vicious Mockery): only Aces add, 2 each. Biting Words and up: Half Charisma + total bonus + Tier + Successes. Save for half (2026-12-07).
 - Grasp adds to an ally's climb (Athletics) check. Timely Inspiration adds the caster as an opposed roll against an attack on an ally (2026-12-07).
 - Detect Magic: 10-turn activation for now; 60 ft from Tier 2 up (2026-12-07).
-- Spiritual Weapon keeps no Reservoir. Bardic Inspiration keeps its Reservoir for now (2026-12-07).
+- Spiritual Weapon keeps no Reservoir. Bardic Inspiration gives one ally 1 Luck per Success, held until the start of the Bard's next turn; the Bard holds nothing. Grasp keeps its lasting climb bonus (2026-12-08).
 - Descriptions are short. No "As the previous spell…", no restating the save/stacking rules, no cure instructions. Put numbers in fields (`damage_mod`, `range`, `area`), not prose.
 - Tier 0 is a small, real effect — never strong. Tier 0 and 1 are usually Close range.
 - Use **Wisdom save** / **Dexterity save**. Curses are Circumstance penalties; Providence is for nudges. Areas rather than "up to N creatures" at higher tiers.

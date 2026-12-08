@@ -270,28 +270,18 @@ Druidic Spellcasting:
 Bardic Inspiration:
   type: talent
   activation_time: main
-  range: Self
-  target: self
+  range: Close
+  target: "1"
   mana_cost: 1
   duration: "1 turn"
   skills: [perform_]
-  description: "Use your magical performance to inspire your allies. Roll a perform check and gain a point of luck for each success rolled. Luck points gained in this manner last until the start of your next turn and can be spent to grant a luck bonus on another creature's check. You must decide how much luck you will spend on a check before the dice are rolled, and each point of luck will allow that creature to reroll a single die. Dice can never be rerolled more then once."
-  channel:
-    mode: reservoir
-    description: "Make a Performance check; each Success grants one point of luck."
-  reservoir:
-    fill:
-      source: check_successes
-      ratio: 1
-    discharge:
-      action: reaction
-      amount: "1..reservoir"
-      description: "Spend luck to allow target roll to reroll low rolls."
+  luck_grant: check_successes
+  description: "Use your magical performance to inspire an ally within range. Roll a perform check; the ally gains a point of luck for each success rolled, which lasts until the start of your next turn. The ally spends luck on its own checks: it must decide how much before the dice are rolled, and each point of luck lets it reroll a single die. Dice can never be rerolled more than once."
 
 Unsettling Words:
   type: talent
   inherits_from: Bardic Inspiration
-  description: "Use your magical performance to distract your enemies. You may use luck points gained from Bardic Inspiration to force enemies to reroll dice. You must decide how much luck you will spend on a check before the dice are rolled, and each point of luck will allow you to force a creature to reroll a single die of your choice. Dice can never be rerolled more then once."
+  description: "Use your magical performance to distract your enemies. An ally you inspire may also spend its luck to force an enemy to reroll dice on a check made against it or by it. It must decide how much luck to spend before the dice are rolled, and each point of luck forces a reroll of a single die of its choice. Dice can never be rerolled more than once."
 
 Combat Trickery:
   type: talent
