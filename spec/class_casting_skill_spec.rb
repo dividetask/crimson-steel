@@ -33,6 +33,13 @@ RSpec.describe 'The Skill a class casts with', type: :request do
       expect(Creatures::Advancement.casting_skill('fighter')).to be_nil
       expect(Creatures::Advancement.casting_skill('rogue')).to be_nil
     end
+
+    it 'is a Skill a Sorcerer trains at the Aligned rate' do
+      expect(Creatures::Advancement.look_up_class('sorcerer')['aligned_proficiencies']).to include('evocation')
+      rec = Marshal.load(Marshal.dump(accessor('Vessa Thornbridge').record))
+      rec[:classes]['sorcerer'][:skills] << 'evocation'
+      expect(Creatures::Accessor.new(rec).ranks_for('evocation')).to eq(6) # floor(5 × 4 / 3); Unaligned is 4
+    end
   end
 
   describe 'on the Cast list' do

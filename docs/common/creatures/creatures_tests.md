@@ -502,6 +502,8 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **A Class that casts nothing names none.** `fighter` and `rogue` read none.
 
+**A Sorcerer trains its casting Skill at the Aligned rate.** `sorcerer` lists `evocation` among its `aligned_proficiencies`: a Sorcerer 4 who advances it has `floor(5 × 4 / 3) = 6` ranks, not the Unaligned 4.
+
 **A class Spell is cast with the Class's Skill, whatever Skills the Spell lists.** A Sorcerer casts every Spell its Class gave it with `evocation`; a Wizard and an Arcane Trickster with `arcana`; a Cleric with `invocation`. Each has that one Skill to cast with, and a cast that names another is cast with the Class's all the same: `arcana` sent for a Sorcerer's Spell is `evocation`, `healing` sent for a Cleric's is `invocation`.
 
 **No ranks do not change the Skill.** A Sorcerer with 0 ranks in `evocation` and 6 in `arcana` casts with `evocation`: untrained, at a `rank` of 0.

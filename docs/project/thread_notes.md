@@ -7,7 +7,7 @@ Backlog: [open_items.md](open_items.md). Spells: [spell_review/pc_spells_review.
 ## 1. Working here
 
 - **Rules:** [/CLAUDE.md](../../CLAUDE.md). `main` is the author's; every thread works on its own `claude/` branch.
-- **Server tests:** `bundle exec rspec` runs about 2190 examples and all pass, so any failure is new. The three that always failed were deleted on the author's word (2026-12-07): the two Darkvision potion tests of `spec/dm_out_of_combat_spec.rb`, and `spec/store_recipient_and_sell_delete_spec.rb` whole, so the Sell Pile's Delete and the Store's recipient list have no spec now. `npm test` runs 90 JavaScript tests.
+- **Server tests:** `bundle exec rspec` runs about 2200 examples and all pass, so any failure is new. The three that always failed were deleted on the author's word (2026-12-07): the two Darkvision potion tests of `spec/dm_out_of_combat_spec.rb`, and `spec/store_recipient_and_sell_delete_spec.rb` whole, so the Sell Pile's Delete and the Store's recipient list have no spec now. `npm test` runs 90 JavaScript tests.
 - **`data/` is not on the branch** (gitignored) and holds the author's campaign: never add it, never change it. A spec that saves a Creature uses a temporary folder. A full run rewrites `data/devices.json` in the working copy.
 - **The app has no compile check here** but the build automation ([/CLAUDE.md](../../CLAUDE.md) → *After pushing*): it runs `assembleDebug` only, so the unit tests in `android/app/src/test` are never run by it.
 - **A local check, gone with the session that made it:** the Kotlin 2.0.21 compiler (`K2JVMCompiler`, from the Maven cache) type-checks `android/app/src/main/java` against Robolectric's `android-all` 15 jar, with a one-file stub for `BuildConfig`; the tests then compile against that output plus JUnit 4.13.2 and run with `JUnitCore`. It caught every compile error before a push, and the tests were at 55 passing. It is not the real build: resources and the manifest are not checked.
@@ -98,15 +98,17 @@ Found by the review thread and told to the author on 2026-12-08. Not answered:
 
 Found while the author's answers of 2026-12-08 were put in ([spell_rework_context.md](spell_rework_context.md) → Mechanics); none answered yet:
 
-- **The Sorcerer class does not list Evocation** among its aligned proficiencies (`creatures_advancement.yaml`), and the example Sorcerer has no ranks in it: with no ranks a Sorcerer casts untrained, and `rank` in its Spells is 0.
+- **The example Sorcerer has no ranks in Evocation** (Vessa Thornbridge, `creatures_data_pcs.example.yaml`): she casts untrained, and `rank` in her Spells is 0. The Class has listed Evocation as Aligned since 2026-12-08 (author); which of her four Skills gives way to it is the author's to say.
 - **Bloodrager spellcasting is not wired**: `bloodrager_spellcasting` is not one of the abilities that grant a Class's spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 - **A ritual is run by hand.** The sheet lists a Ritual book's Spells with what drawing each takes; nothing casts one. The Game Master lays `casting`, moves the clock and takes the gold ([encounter_design.md](../common/encounter/encounter_design.md) → *`casting` laid by hand*). A Spell's Tier above its caster's is not held back from that list.
 - **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts, a Cloaker's Darkvision): a spell-like ability, not a Class's Spell ([abilities_design.md](../common/abilities/abilities_design.md) → *Who casts a Spell*).
 
-Found reviewing Bardic Inspiration's Luck (`f71ff9dc`, 2026-12-08); settled the same day when the Luck moved to the Bard's own pool:
+Bardic Inspiration's Luck, as the author set it on 2026-12-08: the Bard's own pool, spent as a Reaction on any other creature's roll whatever its side, and gone when the Bard's next turn comes round, taken or passed over ([encounter_design.md](../common/encounter/encounter_design.md) → *Apply Per-Turn Setup*). Found, not changed:
 
-- **Luck outlasting a passed-over turn.** It is cleared as the Bard's turn begins, but a Bard who cannot react (stunned, held, Dying, Dead) is not offered it, so it goes unused.
-- **The Ally step** is gone: the Bard spends on any creature's roll.
+- **Not on the Bard's own action.** No Reaction fires on its holder's own action, so a Bard cannot unsettle the save against their own Spell, nor the defence against their own attack (`luck_steps` in `lib/routes/encounter_attack_ui.rb`). Asked of the author on 2026-12-08; not answered.
+- **The tracker's *Set* button** (`/encounter/set_acting`) points the turn at a Combatant without beginning it: no Combat Pool is refilled and no Luck is cleared.
+- **Two Bards on phones** can each take the same side of one roll: the live sync does not apply the one-inspirer rule the Action Builder applies.
+- **The Afflictions section counts in absolute Rounds** (*next at Round 173101* beside the tracker's *Round 1*): `CreatureSheet.afflictions`, `views/_creature_minimal.erb`, `SheetScreen.kt`.
 
 ## 5. Other branches
 

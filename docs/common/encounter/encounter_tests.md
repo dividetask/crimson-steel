@@ -112,7 +112,7 @@ Cases:
 
 **Advance Turn moves to the next Acting Combatant.** Time Tick has three Acting Combatants sorted A, B, C by Initiative; `acting_combatant_id` = A. After one Advance Turn: `acting_combatant_id` = B. After two more Advance Turns: pointer falls off the end → Combat calls Advance Time Tick → `acting_combatant_id` = the first Acting Combatant of the new Time Tick.
 
-**Advance Turn applies Per-Turn Cleanup to the outgoing Combatant.** The outgoing Combatant's `luck_points` clears to 0. The Combat Pool is **not** refilled by cleanup — `combat_pool_spent` is left untouched (the pool refills at the start of a turn, not the end).
+**Advance Turn applies Per-Turn Cleanup to the outgoing Combatant.** The outgoing Combatant's `luck_points` is left as it is (*Luck Points*, below). The Combat Pool is **not** refilled by cleanup — `combat_pool_spent` is left untouched (the pool refills at the start of a turn, not the end).
 
 **Initiative ties break by Combat ID.** Acting Combatants at the current Time Tick include two Combatants with `initiative_string = "97"`, IDs 5 and 12. The sorted order is `[5, 12]` — ascending Combat ID breaks the tie. Advance Turn from `acting_combatant_id = 5` moves to `acting_combatant_id = 12`.
 
@@ -544,6 +544,10 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 ## Luck Points
 
 **Per-Combatant Luck clears at start of that Combatant's turn.** Bard Combatant has `luck_points = 5`. After Apply Per-Turn Cleanup at the end of their turn: still `5`. When their next turn begins: `luck_points = 0`.
+
+**A turn that is passed over clears it too.** The Bard has `luck_points = 3` and is paralyzed. Through the rest of the Round it stays `3`; once *Advance Turn* has passed over the Bard's turn it is `0`, and the Bard, freed afterwards, is offered no Luck step on the next Combatant's roll. The same for a Bard who is Dying, and for one who is Dead.
+
+**It is spent on any other creature's roll.** The Bard, a Player Character with `luck_points = 3` who knows *Unsettling Words*, is offered a Luck step — amount `3`, to inspire or to unsettle — on an enemy's attack, on another Player Character's and on a Non-Player Character's, each with the attacker's roll and the defender's among its Rolls; on a cast, with the caster's roll and the target's. A Bard who is a Non-Player Character is offered the same on a Player Character's attack and on an enemy's.
 
 **DM Luck Points persist across turns and rounds.** With `dm_luck_points = 4`, advancing through several turns and a Round boundary leaves `dm_luck_points = 4`. Only End Combat clears it.
 

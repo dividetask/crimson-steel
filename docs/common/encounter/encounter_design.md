@@ -25,7 +25,7 @@ Sibling domains:
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
 | `thrown` | list of string | The thrown weapons that have left the Combatant's hand in this Combat (*Draw*). Emptied at *Start Combat*. |
-| `luck_points` | integer | Per-Combatant Luck Points. Cleared at the start of this Combatant's turn. |
+| `luck_points` | integer | Per-Combatant Luck Points. Cleared when this Combatant's next turn comes round, taken or passed over (*Apply Per-Turn Setup*). |
 | `concentration` | list of Concentration Entry | Channeled spells the Combatant is currently holding. |
 | `casting` | list of Casting Entry | Long Casts the Combatant is currently performing. |
 | `drawn` | list of `{ spell_name, lines, critical }` | What the Combatant's Spells drew on their Roll Tables, one entry per Spell, each line one draw as it reads (*Roll Tables of a Spell*); `critical` is true when the casting check was a Critical (*A Critical*), and absent otherwise. Kept until the Game Master clears it. |
@@ -194,7 +194,7 @@ Behavior:
 1. Apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended).
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick, sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
-4. **Skip Combatants who cannot act.** Before settling on a new `acting_combatant_id`, query *Creature Can Act?*. If it returns false, repeat steps 2–3 to find the next Combatant. Combatants whose turn is skipped remain in the Combat's roster so the Game Master can see them and intervene on their behalf. A turn that is passed over still happens to the Creature — see *Conditions on a turn*.
+4. **Skip Combatants who cannot act.** Before settling on a new `acting_combatant_id`, query *Creature Can Act?*. If it returns false, repeat steps 2–3 to find the next Combatant. Combatants whose turn is skipped remain in the Combat's roster so the Game Master can see them and intervene on their behalf. A turn that is passed over still happens to the Creature — see *Conditions on a turn* — and *Apply Per-Turn Setup* runs for it, the Dead included, so what lasts until the start of a Combatant's next turn (its Luck Points) ends there whether or not the turn is taken.
 5. Persist.
 
 Acting Combatants is an internal computation, not a public entry point — callers don't need to enumerate the list; they query the Acting Combatant directly via `acting_combatant_id`.
@@ -857,7 +857,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 ## Per-turn / per-round cleanup
 
 **Apply Per-Turn Cleanup** (called as part of *Advance Turn* on the outgoing Combatant):
-- Clear `luck_points` (per the Luck Points clear rule).
+- `luck_points` is **not** cleared here: a Luck pool is spent on the turns that follow, and ends in *Apply Per-Turn Setup*.
 - The Combat Pool is **not** refilled here. It refills automatically at the *start* of a Combatant's turn (*Begin Turn*), so a spent pool stays spent until then. (Combat itself starts every Combatant's pool empty — see *Start Combat*.)
 - Run the End-of-turn channel check.
 - Run the End-of-turn cast check.
@@ -866,8 +866,9 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Run *Handle End-of-Turn Zone Triggers* for the outgoing Combatant.
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
-**Apply Per-Turn Setup** (called as part of *Advance Turn* on the incoming Combatant, before that Combatant's turn begins):
+**Apply Per-Turn Setup** (called as part of *Advance Turn* on the incoming Combatant, before that Combatant's turn begins, and on every Combatant *Advance Turn* passes over on the way):
 - For each of the Combatant's Concentration Entries with `reservoir_reset = per_turn`, reset `reservoir` to 0.
+- Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other.
 
 **Apply Per-Round Cleanup** (called as part of *Advance Time Tick* when `time_tick` resets to 0):
 - No per-Round Concentration bookkeeping is required under the per-turn channel model. Place for future per-Round housekeeping.

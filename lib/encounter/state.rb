@@ -670,6 +670,9 @@ module Encounter
         end
         @acting_combatant_id = nxt[:id]
         break if creature_can_act?(nxt[:id])
+        # Its turn has come round, whatever keeps it from taking it: what
+        # lasts until the start of its next turn (its Luck) ends here.
+        apply_per_turn_setup(nxt[:id])
         # A turn that is passed over still happens to the Creature: its
         # Effects run out, it burns, it regenerates. If that frees it, the
         # turn is its own after all.

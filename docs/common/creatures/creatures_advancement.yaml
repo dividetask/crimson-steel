@@ -379,6 +379,7 @@ Classes:
     aligned_proficiencies:
       - arcana
       - deception
+      - evocation
       - intimidate
       - persuasion
       - planes
