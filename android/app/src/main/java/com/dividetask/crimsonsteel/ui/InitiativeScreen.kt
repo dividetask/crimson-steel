@@ -165,6 +165,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val closedNews = mutableSetOf<String>()
         /** Finished "In play" cards the player closed (flow ids). */
         val closedActions = mutableSetOf<String>()
+        // The screen is built again on every tab change: what was thrown stays thrown.
+        /** Shared Rolls already thrown ("task id:final dice"). */
+        val thrownShared = mutableSetOf<String>()
+        /** Rolls whose dice have already been shown rolling (task ids). */
+        val shownRolling = mutableSetOf<String>()
         /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
         const val EXTRA_MARK = "\u2726"
     }
@@ -960,18 +965,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
     }
 
-    /** Shared Rolls already thrown here ("task id:final dice"). */
-    private val thrownShared = mutableSetOf<String>()
 
     // --- Rolls ----------------------------------------------------------------------
+
+    /**
+     * The player's own Rolls thrown here whose dice the server has not sent back
+     * yet (task ids). Per screen: leaving the tab clears a throw that never finished.
+     */
+    private val inFlightRolls = mutableSetOf<String>()
 
     /** Not-yet-rolled dice under an action: plain light grey. */
     private val CARD_BLANK = 0xFFE5E7EB.toInt()
 
-    /** Rolls whose dice have already been shown rolling (task ids). */
-    private val shownRolling = mutableSetOf<String>()
-    /** The player's own Rolls thrown here whose dice the server has not sent back yet (task ids). */
-    private val inFlightRolls = mutableSetOf<String>()
     /** The dice table's parts of the screen for an action: one per Roll, the player's own first. */
     private fun zonesFor(p: com.dividetask.crimsonsteel.data.Prompt): List<RollTable.Zone> {
         val mine = p.allRolls.filter { it.taskId in myRollTasks || it.taskId == p.taskId }

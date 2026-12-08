@@ -11,12 +11,8 @@
         1
       ],
       "luck_points": 0,
-      "concentration": [
-
-      ],
-      "casting": [
-
-      ]
+      "concentration": [],
+      "casting": []
     },
     {
       "id": 2,
@@ -28,12 +24,8 @@
         1
       ],
       "luck_points": 0,
-      "concentration": [
-
-      ],
-      "casting": [
-
-      ]
+      "concentration": [],
+      "casting": []
     },
     {
       "id": 3,
@@ -45,12 +37,61 @@
         1
       ],
       "luck_points": 0,
-      "concentration": [
-
+      "concentration": [],
+      "casting": []
+    },
+    {
+      "id": 8,
+      "creature_id": "2006",
+      "name": "",
+      "initiative_string": "X653",
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [
+        1
       ],
-      "casting": [
-
-      ]
+      "luck_points": 0,
+      "concentration": [],
+      "casting": []
+    },
+    {
+      "id": 9,
+      "creature_id": "2007",
+      "name": "",
+      "initiative_string": "X85",
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [
+        1
+      ],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": []
+    },
+    {
+      "id": 10,
+      "creature_id": "2008",
+      "name": "",
+      "initiative_string": "9864",
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [
+        1
+      ],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": []
+    },
+    {
+      "id": 11,
+      "creature_id": "2009",
+      "name": "",
+      "initiative_string": "XX75",
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [
+        1,
+        2
+      ],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": []
     },
     {
       "id": 4,
@@ -74,9 +115,7 @@
           "channeled_this_turn": true
         }
       ],
-      "casting": [
-
-      ]
+      "casting": []
     },
     {
       "id": 5,
@@ -88,12 +127,8 @@
         1
       ],
       "luck_points": 0,
-      "concentration": [
-
-      ],
-      "casting": [
-
-      ]
+      "concentration": [],
+      "casting": []
     },
     {
       "id": 6,
@@ -105,12 +140,8 @@
         1
       ],
       "luck_points": 0,
-      "concentration": [
-
-      ],
-      "casting": [
-
-      ]
+      "concentration": [],
+      "casting": []
     },
     {
       "id": 7,
@@ -122,19 +153,13 @@
         1
       ],
       "luck_points": 0,
-      "concentration": [
-
-      ],
-      "casting": [
-
-      ]
+      "concentration": [],
+      "casting": []
     }
   ],
-  "next_combatant_id": 8,
-  "excluded_pcs": [
-
-  ],
-  "time_ticks_per_round": 1,
+  "next_combatant_id": 12,
+  "excluded_pcs": [],
+  "time_ticks_per_round": 2,
   "time_tick": 1,
   "combat_anchor": {
     "day_index": 0,
@@ -142,8 +167,6 @@
   },
   "elapsed_time_ticks": 0,
   "acting_combatant_id": 3,
-  "granted_actions": [
-
-  ],
+  "granted_actions": [],
   "dm_luck_points": 0
 }

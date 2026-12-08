@@ -117,20 +117,62 @@
       "image": null,
       "owner_id": null,
       "hidden": false
+    },
+    {
+      "id": 13,
+      "map_id": 5,
+      "creature_id": "2006",
+      "x": 3.0,
+      "y": 1.0,
+      "size": 1,
+      "label": null,
+      "image": null,
+      "owner_id": null,
+      "hidden": false
+    },
+    {
+      "id": 14,
+      "map_id": 5,
+      "creature_id": "2007",
+      "x": 4.0,
+      "y": 1.0,
+      "size": 1,
+      "label": null,
+      "image": null,
+      "owner_id": null,
+      "hidden": false
+    },
+    {
+      "id": 15,
+      "map_id": 5,
+      "creature_id": "2008",
+      "x": 3.0,
+      "y": 2.0,
+      "size": 1,
+      "label": null,
+      "image": null,
+      "owner_id": null,
+      "hidden": false
+    },
+    {
+      "id": 16,
+      "map_id": 5,
+      "creature_id": "2009",
+      "x": 4.0,
+      "y": 2.0,
+      "size": 1,
+      "label": null,
+      "image": null,
+      "owner_id": null,
+      "hidden": false
     }
   ],
-  "zones": [
-
-  ],
-  "annotations": [
-
-  ],
-  "fog": [
-
-  ],
+  "zones": [],
+  "annotations": [],
+  "fog": [],
   "active_map_id": 5,
   "next_map_id": 7,
-  "next_token_id": 13,
+  "next_token_id": 17,
   "next_zone_id": 1,
   "next_annotation_id": 3,
   "next_fog_id": 1
