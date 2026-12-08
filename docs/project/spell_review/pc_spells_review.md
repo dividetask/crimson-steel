@@ -30,6 +30,8 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 
 **Outcomes (2026-12-07):** A, B, C, D fixed. C: the Reservoir is gone for spells; a held `fire` or `maintain` spell offers a **Channel** button on the DM page and the phone. G: a bard picks which trained Perform skill to cast with. F: `silenced` now has a description, so it shows; refusing the cast is a TODO. E and H are TODOs in [open_items.md](../open_items.md). I: a Combat Save is a chance to dodge. J: left as is.
 
+**Outcomes (2026-12-08):** B: a timed buff or Condition now ends out of combat too, as the clock passes it ([conditions_design.md](../../common/conditions/conditions_design.md) → *Pass Time*). C: a cast is never a channel. Each cast of a `fire` or `maintain` spell is held on its own and has its own channel beside the spell, on the DM page and the phone; casting the spell again casts it ([encounter_design.md](../../common/encounter/encounter_design.md) → *Channel a held Spell*). A Potion's or a Scroll's cast is held the same way, and is cast with the Skill its user is best at; a Potion's rank is at least its Tier + 1 ([equipment_design.md](../../common/equipment/equipment_design.md) → *Item Forms*).
+
 ## 2. Stumpy
 
 ### Sacred Flame
@@ -137,7 +139,7 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 - 6 targets for 4 turns (1-A). Wrong channel mode: should be `maintain`. "you may change it slightly each turn" repeats the channel text.
 
 ### Talents
-- **Elven Study:** ✅ Fire Dart is free, and all five choices resolve.
+- **Elven Study:** now a Feat, and no code reads Feats yet: it grants nothing ([open_items.md](../open_items.md) → Feats).
 - **Combat Trickery, the points text doesn't match the formula.** The formula `int / 4 + 2 × level + 2` gives 13. The text ("Quarter Intelligence plus 4, then 2 more each level") gives 9 at level 4. **Fix ❓:** text "At 3rd level you gain Quarter Intelligence plus 8 Arcane Study Points, and 2 more each level after", or formula `… − 2` if 9 was meant.
 - **Mage Hand Legerdemain:** text only, no engine support. "unwilling creature's square" is missing "an". Entering a creature's square goes beyond the ruling. ❓ At T0 the hand does no fine work; does Legerdemain give it fine work? Suggested: "When you cast any Mage Hand spell, the hand can be invisible and can enter an unwilling creature's square. It can do fine work using your Dexterity and your skill ranks, with a −1 Circumstance penalty, in place of its own."
 

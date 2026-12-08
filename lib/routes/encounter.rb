@@ -86,7 +86,9 @@ get '/encounter' do
     if @acting_row
       aacc = Creatures.lookup(@acting_row[:creature_id]) rescue nil
       knows = aacc ? (CreatureSheet.spells(aacc) rescue []).any? { |g| Array(g[:names]).any? } : false
-      knows || (granted_spell_items(@acting_row[:creature_id]).any? rescue false)
+      # A cast it holds is channeled from the Cast list, whoever drank or read it.
+      knows || (granted_spell_items(@acting_row[:creature_id]).any? rescue false) ||
+        (aimed_casts(@acting_row[:combatant_id]).any? rescue false)
     else
       false
     end
@@ -111,16 +113,20 @@ get '/encounter' do
         # Spell's defended ally.
         aim_id = e[:target_id] || e[:defends]
         aim = aim_id && @encounter_state.combatant(aim_id)
+        ch  = e[:channel]
         { index: i, spell_name: e[:spell_name].to_s, reservoir: e[:reservoir].to_i,
           mode: e[:mode].to_s,
+          # A cast kept up by hand (encounter_design.md → Channel a held
+          # Spell): channeled from the Cast list, by its own key.
+          channel: ch,
           # Auto strike (Spiritual Weapon) → Attack; reservoir channel (Shield of
           # Faith) → Refill; a Spell that retargets (channel.retarget) or defends
           # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
           can_strike: e[:mode].to_s == 'auto',
           can_refill: (e[:mode].to_s == 'reservoir'),
-          # A cone its caster aims is aimed again by casting it (encounter_design.md → An aimed cone).
-          can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, e[:spell_tier])),
-          saves_text: (aimed ? cast_saves_text(cid, e[:spell_name].to_s) : nil),
+          # A cone its caster aims is aimed again from its channel (encounter_design.md → An aimed cone).
+          can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, ch && ch[:tier])),
+          saves_text: (aimed ? cast_saves_text(cid, ch ? ch[:id] : e[:spell_name].to_s) : nil),
           can_retarget: redirects.include?(e[:spell_name].to_s),
           current_target: aim && tracker_name(aim), free_note: e[:free_note].to_s }
       end
@@ -389,6 +395,11 @@ helpers do
       badges << { kind: 'effect', label: "Unconscious: #{ClassList::ATTR_NAMES[attr.to_s] || attr} 0" }
     end
     conc_entries.each do |e|
+      # A cast kept up by hand reads by its Tier's name, and whom its channel is on.
+      if (ch = e[:channel])
+        badges << { kind: 'conc', label: [ch[:name], ch[:on]].compact.join(' → ') }
+        next
+      end
       label = e[:spell_name].to_s
       # Show whom the Spell is aimed at: a strike Spell (Spiritual Weapon) at
       # its stored target; a protective Spell (Shield of Faith / Standard
@@ -1328,11 +1339,13 @@ post '/encounter/end_active_spell' do
   combatant_id = params[:combatant_id].to_i
   spell_name   = params[:spell_name].to_s
   combatant    = encounter_state.combatant(combatant_id)
-  ended        = encounter_state.end_concentration(combatant_id, spell_name)
+  # A cast held on its own (Active Spells → Channel) is ended by its id.
+  entry_id     = params[:entry_id].to_s
+  ended        = encounter_state.end_concentration(combatant_id, entry_id.empty? ? spell_name : entry_id.to_i)
   if ended && combatant && ended[:source]
     inst = (Conditions.store.instance_for(combatant[:creature_id]) rescue nil)
     if inst.respond_to?(:remove_effects_by_prefix)
-      inst.remove_effects_by_prefix(ended[:source].to_s)
+      inst.remove_effects_by_prefix("#{ended[:source]}:")
       Conditions.store.persist!
     end
   end
@@ -1471,9 +1484,14 @@ get '/encounter/cast_area_rolls' do
   # bare `Abilities.lookup` only knows base catalog keys, so a variant name
   # (e.g. "Create Illusionary Sound") would miss the `save` and leave every
   # caught creature at zero Save dice.
-  tier = params[:tier].to_s.strip
-  v    = spell_variant_definition(params[:spell].to_s, (tier.empty? ? nil : tier.to_i))
-  base, = spell_base_axis(params[:spell].to_s)
+  # A channel's key ("channel:<id>") names the held cast it belongs to.
+  channel = params[:spell].to_s.match?(CHANNEL_KEY)
+  held    = channel ? held_cast_for(params[:caster_id], params[:spell]) : nil
+  return encounter_error(404, 'that Spell is no longer held') if channel && !held
+  spell = held ? held[:spell_name].to_s : params[:spell].to_s
+  tier  = held ? held[:spell_tier].to_s : params[:tier].to_s.strip
+  v    = spell_variant_definition(spell, (tier.empty? ? nil : tier.to_i))
+  base, = spell_base_axis(spell)
   area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
   save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
   attr = save && save['attribute'].to_s
@@ -1485,9 +1503,10 @@ get '/encounter/cast_area_rolls' do
   # there, the ones the Game Master named (`near`).
   affected = params[:around] ? burst_neighbours(params[:around].to_i, params[:near]) : Array(params[:affected])
   # An aimed cone (encounter_design.md → An aimed cone) leaves its caster
-  # behind it, and asks no second Save of a creature that rolled one for this cast.
+  # behind it, and asks no second Save of a creature that rolled one for this
+  # cast. A cone cast anew is a cast nobody has rolled against yet.
   if aimed_cone?(v, area)
-    rolled   = encounter_state.cast_saves(params[:caster_id].to_i, params[:spell].to_s).map { |s| s[:id].to_i }
+    rolled   = Array(held && held[:saves]).map { |s| s[:id].to_i }
     affected = affected.map(&:to_i) - rolled - [params[:caster_id].to_i]
   end
   rolls = affected.filter_map do |cid|
@@ -1510,6 +1529,9 @@ post '/encounter/resolve_cast' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
+  if (gone = claim_channel!(payload))
+    return encounter_error(422, gone)
+  end
   # A Spell cast as a Reaction, out of its caster's turn, needs a caster who
   # can react (encounter_design.md → A Reaction Spell).
   caster_id = payload.dig('caster', 'id').to_i
@@ -1545,10 +1567,15 @@ post '/encounter/resolve_cast' do
   # active effects) — persist so it survives a restart. A preview mutates
   # nothing. An area Spell also drops a Zone on the active Map.
   if result[:committed]
-    # A Long Cast that is only begun places nothing yet.
-    unless payload['begin']
+    # A Long Cast that is only begun places nothing yet; a channel places
+    # nothing more.
+    unless payload['begin'] || payload['channel_id']
       zone = (place_spell_area_zone!(payload) rescue nil)
       result = result.merge(zone: zone) if zone
+      # Kept on the cast that placed it, so its end removes that Zone alone.
+      if zone && (entry_id = result.dig(:sustain, :id))
+        encounter_state.note_cast_zone(caster_id, entry_id, zone[:source_id])
+      end
       grant_defend_reaction!(payload) rescue nil
     end
     # A committed Item cast (Potion / Scroll from the Item pane) decrements the
@@ -1558,9 +1585,9 @@ post '/encounter/resolve_cast' do
     result = result.merge(item_consumed: consumed) if consumed
     end_attacked_conditions!(ended)
     Conditions.store.persist!
-    # An Item, or a Spell that is not a Bonus / Free / Reaction one, is a Main
-    # Action and ends a full round attack.
-    if payload['item'] || main_action_spell?(payload.dig('spell', 'name'))
+    # An Item, a channel, or a Spell that is not a Bonus / Free / Reaction one,
+    # is a Main Action and ends a full round attack.
+    if payload['item'] || payload['channel_id'] || main_action_spell?(payload.dig('spell', 'name'))
       encounter_state.spend_main_action(caster_id)
       encounter_state.end_weapon_attacks_only(caster_id)
     end

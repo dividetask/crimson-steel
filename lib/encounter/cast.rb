@@ -20,6 +20,11 @@ module Encounter
     # Concentration / Begin Long Cast).
     SUSTAIN_KINDS = %w[concentration long_cast].freeze
 
+    # Channel Modes a caster keeps up by hand, a Main Action each turn
+    # (abilities_design.md → Channel Block). Each cast of such a Spell is held
+    # on its own (encounter_design.md → Channel a held Spell).
+    CHANNELED_MODES = %w[fire maintain].freeze
+
     module_function
 
     # Can the caster pay a spell's per-Tier Mana Cost out of what remains?

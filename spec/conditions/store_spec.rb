@@ -97,6 +97,63 @@ RSpec.describe Conditions::Store do
     end
   end
 
+  # conditions_tests.md → Pass Time.
+  describe 'pass_time' do
+    def favor(s, id, ends_on_round)
+      s.instance_for(id).apply_effect(target_key: 'attack', bonus_type: 'Luck', amount: 1,
+                                      source_id: "spell:favor:#{id}", ends_on_round: ends_on_round)
+    end
+
+    def sources(s, id) = s.instance_for(id).state.effects.map { |e| e[:source_id] }
+
+    it 'ends an Effect on the clock once the clock reaches it, and returns it by Creature' do
+      s = store
+      favor(s, 'a', 110)
+      expect(s.pass_time(current_round: 109, rounds: 9)).to eq({})
+      removed = s.pass_time(current_round: 110, rounds: 1)
+      expect(removed.keys).to eq(['a'])
+      expect(removed['a'].map { |e| e[:source_id] }).to eq(['spell:favor:a'])
+      expect(sources(s, 'a')).to eq([])
+    end
+
+    it 'counts each Round as a turn' do
+      s = store
+      s.instance_for('a').apply_named_effect('dazzled', source_id: 'd', turns: 3)
+      s.pass_time(current_round: 2, rounds: 2)
+      expect(s.instance_for('a').state.effects.first[:turns_left]).to eq(1)
+      s.pass_time(current_round: 3, rounds: 1)
+      expect(s.instance_for('a').active_effect_names).to eq([])
+
+      s.instance_for('b').apply_named_effect('stunned', source_id: 's', turns: 2)
+      expect(s.pass_time(current_round: 8, rounds: 5)['b'].map { |e| e[:effect_name] }).to eq(%w[stunned stunned])
+    end
+
+    it 'counts no turn when the clock did not move' do
+      s = store
+      s.instance_for('a').apply_named_effect('dazzled', source_id: 'd', turns: 1)
+      expect(s.pass_time(current_round: 50)).to eq({})
+      expect(s.instance_for('a').active_effect_names).to eq(['dazzled'])
+    end
+
+    it 'leaves an Effect with no end' do
+      s = store
+      s.instance_for('a').apply_named_effect('prone', source_id: 'p')
+      expect(s.pass_time(current_round: 9_999_999, rounds: 9_999_999)).to eq({})
+      expect(s.instance_for('a').active_effect_names).to eq(['prone'])
+    end
+
+    it 'leaves the Creatures named in except to their own turns' do
+      s = store
+      favor(s, 'a', 5)
+      favor(s, 'b', 5)
+      s.instance_for('a').apply_named_effect('dazzled', source_id: 'd', turns: 1)
+      expect(s.pass_time(current_round: 5, rounds: 1, except: [:a]).keys).to eq(['b'])
+      expect(sources(s, 'a')).to include('spell:favor:a')
+      expect(s.instance_for('a').active_effect_names).to eq(['dazzled'])
+      expect(sources(s, 'b')).to eq([])
+    end
+  end
+
   describe 'load fallback' do
     it 'falls back to the example file when the data file is absent' do
       reloaded = Conditions::Store.load(

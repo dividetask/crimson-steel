@@ -88,6 +88,23 @@ module Conditions
       removable
     end
 
+    # ---------- Time passing ----------
+
+    # The clock has moved to +current_round+, +rounds+ Rounds on, outside a
+    # fight (conditions_design.md → Pass Time): on every recorded Creature
+    # but +except+, an Effect whose end Round has come is over, and one timed
+    # in turns counts each Round as a turn. Returns { creature_id => removed }.
+    def pass_time(current_round:, rounds: 0, except: [])
+      skip = Array(except).map(&:to_s)
+      @states.keys.each_with_object({}) do |id, out|
+        next if skip.include?(id)
+        inst    = instance_for(id)
+        removed = inst.clear_expired_effects(current_round)
+        removed += inst.pass_turns(rounds) if rounds.positive?
+        out[id] = removed unless removed.empty?
+      end
+    end
+
     # ---------- Reads ----------
 
     # The stored State for a Creature, or a fresh empty State when the

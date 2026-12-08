@@ -48,11 +48,12 @@ RSpec.describe 'An aimed cone', type: :request do
 
   let(:es) { Encounter.state }
 
-  # Cast (or aim again) at +saves+: { combatant => the Successes of its
-  # Save, or [its Successes, its Aces] }.
-  def cast(saves, commit: true, successes: 3)
+  # Cast at +saves+: { combatant => the Successes of its Save, or [its
+  # Successes, its Aces] }. +spell+: the Spell, or the key of a held cast's
+  # channel (aim_key) to aim that cast again.
+  def cast(saves, commit: true, successes: 3, spell: THOUGHTS)
     post '/encounter/resolve_cast', JSON.generate(
-      commit: commit, spell_name: THOUGHTS, spell: { name: THOUGHTS },
+      commit: commit, spell_name: spell, spell: { name: spell },
       caster: { id: @caster[:id], dice: 4, speed: 0, successes: successes },
       targets: saves.map do |c, n|
         { id: c[:id], save: n.is_a?(Array) ? { successes: n[0], aces: n[1] } : { successes: n } }
@@ -71,10 +72,15 @@ RSpec.describe 'An aimed cone', type: :request do
 
   def step(blob, key) = blob['steps'].find { |st| st['key'] == key }
 
-  def save_rolls(*combatants)
-    get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: THOUGHTS, affected: combatants.map { |c| c[:id] }
+  def save_rolls(*combatants, spell: THOUGHTS)
+    get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: spell, affected: combatants.map { |c| c[:id] }
     last_response.body.scan(/data-roll-id="save-(\d+)"/).flatten.map(&:to_i)
   end
+
+  def held = es.combatant(@caster[:id])[:concentration]
+
+  # The key of the first held cast's channel.
+  def aim_key = "channel:#{held.first[:id]}"
 
   describe 'the cast' do
     it 'is aimed at the creatures the Game Master names, when its caster has no Token' do
@@ -127,19 +133,19 @@ RSpec.describe 'An aimed cone', type: :request do
       es.apply_per_turn_cleanup(@caster[:id])
     end
 
-    it 'is offered in the Cast list for no Mana' do
-      spell = step(builder, 'spell')['options'].find { |o| o['value'] == THOUGHTS }
-      expect(spell['label']).to eq("#{THOUGHTS} (aim again)")
+    it 'is offered in the Cast list as its own channel, beside the Spell' do
+      labels = step(builder, 'spell')['options'].to_h { |o| [o['value'], o['label']] }
+      expect(labels).to include(aim_key => "#{THOUGHTS} (aim again)", THOUGHTS => THOUGHTS)
     end
 
     it 'asks a Save of the creatures that have not rolled one for this cast' do
-      expect(save_rolls(@goblin, @orc, @wolf, @caster)).to eq([@orc[:id]])
-      opts = step(builder, 'target')['options_map'][THOUGHTS]
+      expect(save_rolls(@goblin, @orc, @wolf, @caster, spell: aim_key)).to eq([@orc[:id]])
+      opts = step(builder, 'target')['options_map'][aim_key]
       expect(opts.map { |o| o['value'] }).to eq([@orc[:id]])
     end
 
     it 'is the turn\'s channel: no Mana, no second Concentration, the Saves added to' do
-      out = cast({ @goblin => 9, @orc => 1 }, successes: 2)
+      out = cast({ @goblin => 9, @orc => 1 }, successes: 2, spell: aim_key)
       expect(out).to include('channeled' => true, 'mana_spent' => 0)
       expect(out['targets'].map { |t| [t['id'], t['outcome']] }).to eq([[@orc[:id], 'failed_save']])
       expect(out['rolled_before'].map { |s| [s['name'], s['outcome']] })
@@ -154,10 +160,10 @@ RSpec.describe 'An aimed cone', type: :request do
 
     it 'asks no second Save of a creature that left the cone and came back into it' do
       # Aimed away from the goblin, then back onto it.
-      cast({ @orc => 1 })
+      cast({ @orc => 1 }, spell: aim_key)
       es.apply_per_turn_cleanup(@caster[:id])
-      expect(save_rolls(@goblin, @orc)).to eq([])
-      out = cast({ @goblin => 9 }, successes: 1)
+      expect(save_rolls(@goblin, @orc, spell: aim_key)).to eq([])
+      out = cast({ @goblin => 9 }, successes: 1, spell: aim_key)
       expect(out['targets']).to eq([])
       expect(out['rolled_before'].find { |s| s['id'] == @goblin[:id] }).to include('outcome' => 'failed_save', 'margin' => 3)
       expect(es.cast_saves(@caster[:id], THOUGHTS).find { |s| s[:id] == @goblin[:id] })
@@ -170,9 +176,36 @@ RSpec.describe 'An aimed cone', type: :request do
     end
 
     it 'goes on when it was' do
-      cast({ @orc => 1 })
+      cast({ @orc => 1 }, spell: aim_key)
       es.apply_per_turn_cleanup(@caster[:id])
       expect(es.concentrating_on?(@caster[:id], THOUGHTS)).to be true
+    end
+
+    # encounter_design.md → Channel a held Spell: a cast is always a cast.
+    it 'cast again is a cast of its own: its Mana, its Concentration, its own Saves' do
+      first = held.first[:id]
+      out = cast({ @goblin => 9, @orc => 1 }, successes: 2)
+      expect(out).not_to include('channeled', 'rolled_before')
+      expect(mana_spent).to be > @paid
+      expect(out['targets'].map { |t| [t['id'], t['outcome']] })
+        .to eq([[@goblin[:id], 'saved_negated'], [@orc[:id], 'failed_save']])
+      expect(held.size).to eq(2)
+      expect(es.cast_saves(@caster[:id], first).map { |s| s[:id] }).to eq([@goblin[:id], @wolf[:id]])
+      expect(es.cast_saves(@caster[:id], held.last[:id]).map { |s| s[:id] }).to eq([@goblin[:id], @orc[:id]])
+      # The first was not aimed this turn: it ends, the new one goes on.
+      es.apply_per_turn_cleanup(@caster[:id])
+      expect(held.map { |e| e[:id] }).to eq([out.dig('sustain', 'id')])
+    end
+
+    it 'cannot be aimed once it has ended' do
+      key = aim_key
+      es.apply_per_turn_cleanup(@caster[:id])
+      post '/encounter/resolve_cast', JSON.generate(
+        commit: true, spell_name: key, spell: { name: key },
+        caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 }, targets: []
+      ), 'CONTENT_TYPE' => 'application/json'
+      expect(last_response.status).to eq(422)
+      expect(JSON.parse(last_response.body)['error']).to eq('that Spell is no longer held')
     end
 
     it 'keeps its Saves over a restart' do
@@ -209,7 +242,7 @@ RSpec.describe 'An aimed cone', type: :request do
 
     it 'stands when the cone is aimed again' do
       es.end_turn_for(@caster[:id]) rescue nil
-      out = cast({ @goblin => 0 }, successes: 9)
+      out = cast({ @goblin => 0 }, successes: 9, spell: aim_key)
       expect(out['rolled_before'].find { |s| s['id'] == @goblin[:id] }).to include('outcome' => 'saved_negated', 'critical' => true)
     end
   end
@@ -226,7 +259,8 @@ RSpec.describe 'An aimed cone', type: :request do
     body = last_response.body.force_encoding('UTF-8')
     pane = body[/<div class="ta-conc" data-spell-name="#{THOUGHTS}">.*?<\/form>\s*<\/div>/m]
     expect(pane).to include('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)',
-                            %(class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="#{THOUGHTS}"), 'ta-conc-end')
+                            %(class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="#{aim_key}"), '>Aim</button>',
+                            %(name="entry_id" value="#{held.first[:id]}"), 'ta-conc-end')
     expect(pane).not_to include('ta-conc-retarget', 'ta-conc-attack', 'ta-conc-refill')
   end
 

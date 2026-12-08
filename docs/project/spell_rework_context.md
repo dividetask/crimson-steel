@@ -55,6 +55,11 @@ Every Spell becomes a **Tier 0–5 series** (Tier 6 is reserved for gods and is 
 - Spells cannot reduce an armor's damage reduction; they damage armor for quarter or half of the damage dealt.
 - Clerics pick domains not granted by their god unless anathema to it, at reduced benefit. Each spell lists its own `domains:`.
 - Casting skills now include `appraisal` and `perception`.
+- A cast is never a channel: casting a spell does what the spell does at once, whatever else is being channeled. Each cast of a spell that can be channeled adds a channel of its own, kept until a turn goes by without it; the cast counts as that turn's channel (2026-12-08).
+- Drinking a potion lets the drinker channel its spell on themselves; a second potion is a second channel (2026-12-08).
+- A potion's spell is cast with a rank of at least the potion's Tier + 1 (`Potion Minimum Rank`, `equipment_config.yaml`) (2026-12-08).
+- Potions and scrolls always use the skill with the greatest benefit to their user (2026-12-08).
+- A timed effect ends when its time is up, in a fight or out of one (2026-12-08).
 
 ## Where things live
 

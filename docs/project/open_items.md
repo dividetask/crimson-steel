@@ -61,6 +61,8 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - **Surface Thoughts**' cone is aimed by the app, at the cast and again each turn, and each creature rolls one Save per cast ([encounter_design.md](../common/encounter/encounter_design.md) → *An aimed cone*). Still the DM's: what the caster reads or hears; the Tier 2 and 3 Main Action spent searching a mind; and who feels the intrusion — the pane shows by how much each Save was made or failed and marks a Save that was a Critical (`Critical Ace Threshold` Aces on the Save and made by `Critical Success Threshold`, both in `dice_resolution_config.yaml`). The cone is `Cone Angle` degrees wide (`atlas_config.yaml`): a quarter circle.
   - **Glamour, Grasp and Timely Inspiration are cast as Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *A Reaction Spell*): on anyone's turn, from the **Reaction** buttons of the turn panel or from the caster's phone. Still the DM's: what the Spell reacts to; the one Reaction a Combatant has in each Main Action, which is not counted; Grasp's retry and its bonus to climb checks; the Successes Timely Inspiration adds to its target's check.
 
+- **Held casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Channel a held Spell*): each cast of a Spell channeled by hand has its own channel. Still held one to a name: a conjured weapon or shield (`auto`, `reservoir`), and a Special. A channel that rolls the casting check (Heal) acts on the creatures its cast acted on and cannot be moved to another.
+- **Time passing** ([conditions_design.md](../common/conditions/conditions_design.md) → *Pass Time*): out of Combat a timed Effect ends as the clock passes it, and each Round the clock moves is a turn for a Condition counted in turns. Not caught up by a wait or a night's rest: Regeneration's Major per hour, which only **Set time** and a turn in Combat mend.
 - **Concentration broken by damage** (author, 2026-12-07: to add later, not yet). Damage breaks only an untimed channel and Spiritual Weapon today: a "Concentrate:" spell with a duration (Phantasm, Illusion) goes on whatever damage its caster takes.
 - **Silenced** is shown as a Condition but stops nothing (author, 2026-12-07: to add later). The DM keeps a silenced creature from casting.
 - **Bardic performance** (author, 2026-12-07: to add later). Bardic Spellcasting says a Spell cast outside a magical performance takes twice as long; nothing checks for the performance.
@@ -85,6 +87,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 - **Orb** item form (thrown, +1 physical damage on a hit, thrown-weapon rules): the catalog and generated items exist; the store does not sell Orbs yet and the attack flow does not throw them yet.
 - **Oil** takes 1 minute to apply: written into the item form; the engine does not enforce the time yet.
+- **Wands and Rings** still ask which Skill casts their Spell, and have no minimum rank. A Potion or a Scroll takes the Skill its user is best at, and a Potion a rank of at least its Tier + 1 (author, 2026-12-08: [equipment_design.md](../common/equipment/equipment_design.md) → *Item Forms*). Not asked: whether the other forms should follow.
 
 ## Spells awaiting the author
 

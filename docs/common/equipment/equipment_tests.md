@@ -10,6 +10,7 @@ Unless a test specifies otherwise, all tests use the values in `equipment_config
 - Innately Usable Price Multiplier: 2.0.
 - Tier Prefix Format: `"+{tier}"`, Tier Hidden For: `[Consumable]`, Default Property Position: `prefix`.
 - Consumable Saturation: `Base = [2, 4, 6, 8, 10, 12]`, `Minimum = [1, 2, 3, 4, 5, 6]`, `Lower Tier Multiplier = 2`.
+- Potion Minimum Rank: `"tier + 1"`.
 - Slots, Weapons, Armor, Weapon / Armor Properties, Materials, Items, Consumables, Books, Misc Items: as configured.
 
 Test Owners are referenced by Owner ID. `creature:42` denotes a Creature whose accessor returns the listed Inventory; `party`, `ground:<location>`, `shop:<id>`, `generic_shop:<id>` follow the conventions defined in `equipment_design.md`.
@@ -278,6 +279,38 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 **Scroll consumption imposes no Equipment-side saturation.** *Consume Item* on a Scroll Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The spell's own Mana cost is the Abilities domain's concern.
 
 **Wand consumption imposes no Equipment-side saturation.** *Consume Item* on a Wand Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The Mana spend is delegated to Abilities.
+
+### Casting skill
+
+*Heal* lists the skills `healing` and `nature`. A skill's Competency and Dice Cap are stated directly rather than derived from Prowess.
+
+**A Potion or a Scroll takes the best of the spell's own skills and evocation.** A user with 3 ranks in `evocation` and none in `healing` or `nature` casts a Potion of Heal with `evocation`. A user with 6 ranks in `nature`, 3 in `evocation` and none in `healing` casts a Potion of Heal, and a Scroll of Heal, with `nature`.
+
+**Competency first.** `healing` Dice Cap 10 at +0, `nature` Dice Cap 6 at +1, `evocation` Dice Cap 9 at +0: `nature`. All untrained but `evocation` — `healing` and `nature` Dice Cap 10 at −2, `evocation` Dice Cap 6 at +0: `evocation`.
+
+**Then Dice Cap.** All three at +1; `healing` Dice Cap 7, `nature` 9, `evocation` 8: `nature`.
+
+**Then ranks.** All three Dice Cap 8 at +1; 3 ranks in `evocation`, none in the others: `evocation`.
+
+**Then the order listed, evocation last.** All three Dice Cap 8 at +1 with equal ranks: `healing`.
+
+**A family of skills is each one trained.** A spell listing `perform_` and `arcana`, for a user who has trained `perform_sing`, `perform_dance` and `arcana`: the skills are `perform_dance`, `perform_sing`, `arcana`, `evocation`. For a user with none trained, a spell listing `perform_` alone: `evocation`.
+
+**Nobody picks.** A Potion or a Scroll offers one skill. Cast with `evocation` sent in its place by a user who is best at `nature`: the cast, and the Concentration it begins, carry `nature`.
+
+### Potion Minimum Rank
+
+**The Formula of the Potion's Tier.** `Potion Minimum Rank = "tier + 1"`: a Tier 0 Potion gives `floor(0.5 + 1) = 1`, a Tier 1 Potion 2, a Tier 2 Potion 3.
+
+**It lifts a lower rank.** A drinker with no ranks in the cast's skill drinks a Tier 0 and a Tier 1 Potion of Heal (held for `rank turns`): the first cast is held until 1 Round after it, the second until 2.
+
+**It leaves a higher one.** A drinker with 5 ranks in the cast's skill drinks a Tier 0 Potion of Heal: the cast is held until 5 Rounds after it.
+
+**It times a bonus.** A drinker with no ranks drinks a Tier 1 Potion of Expeditious Retreat (`rank minutes`): its speed bonus ends 2 minutes after the cast.
+
+**A Scroll has none.** A reader with no ranks reads a Tier 0 Scroll of Heal: `rank` is 0, and the cast is held no further than the Round it was made in.
+
+**The caller cannot set it.** The same Scroll read with a minimum rank of 9 sent with the cast: `rank` is still 0.
 
 ### Saturation Gate
 

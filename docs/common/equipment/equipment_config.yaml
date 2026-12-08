@@ -71,6 +71,11 @@ Consumable Saturation:
   Base:    [2, 4, 6, 8, 10, 12]
   Lower Tier Multiplier: 2
 
+# The least `rank` a Potion's Spell is cast with, as a Formula of the
+# Potion's Tier: whoever drinks it, the Spell lasts and reaches as if they
+# had this many ranks.
+Potion Minimum Rank: "tier + 1"
+
 # =====================================================================
 # SLOTS
 # =====================================================================

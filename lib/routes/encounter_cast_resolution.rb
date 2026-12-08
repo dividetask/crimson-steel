@@ -60,6 +60,35 @@ helpers do
     (tbl[tier] || tbl[tier.to_s] || tbl[tier.to_i] || 0).to_i
   end
 
+  # A channel is asked for by its own key, "channel:<id>": the id of the
+  # Concentration Entry it keeps going (encounter_design.md → Channel a held
+  # Spell). Whether a cast is a channel is the server's to say, never the
+  # page's: the Spell, its Tier and its Skill are read from the Entry.
+  CHANNEL_KEY = /\Achannel:(\d+)\z/.freeze
+
+  # The held cast a Spell key names, or nil: for a plain Spell name, and for
+  # the key of a cast that is no longer held.
+  def held_cast_for(caster_id, key)
+    m = key.to_s.match(CHANNEL_KEY) or return nil
+    encounter_state.concentration_entry(caster_id.to_i, m[1].to_i)
+  end
+
+  # Turn a channel's key into the Spell of the cast it belongs to. Returns
+  # why it cannot be channeled, or nil.
+  def claim_channel!(payload)
+    payload.delete('channel_id')
+    payload.delete('channeling')
+    spell = (payload['spell'] ||= {})
+    key = (spell['name'] || payload['spell_name']).to_s
+    return nil unless key.match?(CHANNEL_KEY)
+    held = held_cast_for(payload.dig('caster', 'id'), key) or return 'that Spell is no longer held'
+    payload['channel_id'] = held[:id]
+    payload['spell_name'] = held[:spell_name].to_s
+    spell.merge!('name' => held[:spell_name].to_s, 'tier' => held[:spell_tier], 'cast_skill' => held[:cast_skill].to_s)
+    payload.delete('item')
+    nil
+  end
+
   def enrich_cast_payload!(payload)
     spell  = (payload['spell'] ||= {})
     spell['name'] ||= payload['spell_name']
@@ -68,12 +97,20 @@ helpers do
     # catalog key + Tier axis so every Abilities lookup below succeeds.
     base_name, = spell_base_axis(spell['name']) if spell['name']
 
+    # How a cast is ranked is an Item's own rule, never the page's.
+    spell.delete('min_rank')
     if (item = payload['item']) && spell['name']
       spell['mana_cost'] = 0
-      spell['cast_skill'] ||= item_cast_skill(resolve_named_spell(spell['name']))
+      ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
+      cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
+      # The Item carries its Spell's Tier (a Potion of Heal is one Tier of Heal).
+      spell['tier'] = item['tier'] if spell['tier'].nil? && !item['tier'].nil?
+      # Cast with the Skill its user is best at, whatever the page picked
+      # (equipment_design.md → Item Forms → Casting skill).
+      spell['cast_skill'] = best_item_skill(cacc, spell_variant_definition(spell['name'], spell['tier']))
+      rank = item_minimum_rank(item['form'], item['tier'])
+      spell['min_rank'] = rank if rank.positive?
       if item['form'].to_s == 'potion'
-        ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
-        cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
         spell['toxicity'] = (Equipment.instance.item_form_toxicity(
           item_tier: item['tier'].to_i, target_tier: (cacc&.tier rescue nil)) rescue 0)
       end
@@ -216,18 +253,15 @@ helpers do
       payload['sustain'] = sustain if sustain
     end
     # A cone its caster aims (encounter_design.md → An aimed cone): each
-    # creature rolls one Save per cast, and the Spell cast again while it is
-    # held is that turn's channel, its Mana paid when it was first cast.
-    # Whether the cast is a channel is the server's to say, never the page's.
-    payload.delete('channeling')
+    # creature rolls one Save per cast.
     spell['aimed'] = true if variant && aimed_cone?(variant, area_hash)
-    held = variant && encounter_state.combatant(payload.dig('caster', 'id').to_i).then do |c|
-      Array(c && c[:concentration]).find { |e| e[:spell_name].to_s == spell['name'].to_s }
-    end
-    if held && (spell['aimed'] || CHANNELED_MODES.include?(held[:mode].to_s))
-      payload['channeling'] = true
+    # A channel fires the held cast's channel, not the cast again: its Mana
+    # was paid when it was cast, and it begins no Concentration of its own.
+    if payload['channel_id']
+      held = encounter_state.concentration_entry(payload.dig('caster', 'id').to_i, payload['channel_id'])
       spell['mana_cost'] = 0
-      apply_channel_shape!(payload, channel_kind(variant, raw_entry, area_hash))
+      payload.delete('sustain')
+      apply_channel_shape!(payload, channel_kind(variant || {}, raw_entry, area_hash), held)
     end
     # Roll Tables its caster rolls (Hearsay's spirits: abilities_design.md → `roll_table`).
     tables = Array(variant && variant['roll_table']).map(&:to_s)
@@ -244,7 +278,7 @@ helpers do
       if entry
         payload['finishing'] = true
         spell['mana_cost'] = 0 # paid as the cast began
-        # Finished with the Skill it was begun with (a Scroll's is its reader's pick).
+        # Finished with the Skill it was begun with (a Scroll's: the one its reader is best at).
         spell['cast_skill'] = entry[:cast_skill].to_s unless entry[:cast_skill].to_s.empty?
       elsif encounter_state.long_cast_held?(time)
         payload['begin']   = true
@@ -337,7 +371,7 @@ helpers do
         { 'type' => 'target', 'creature_id' => combatant[:creature_id] }
       end
     cacc  = (Creatures.lookup(combatant_for_id_creature(caster['id'])) rescue nil)
-    rank  = (cacc&.ranks_for(spell['cast_skill']) rescue 0) || 0
+    rank  = [(cacc&.ranks_for(spell['cast_skill']) rescue 0).to_i, spell['min_rank'].to_i].max
     # Resolve a per-rank Area `size` Formula to a concrete square count
     # before the footprint reaches Atlas (which requires an integer size).
     size  = (Abilities.resolver.resolve_area_size(area['size'], rank: rank) rescue nil) || area['size']
@@ -381,16 +415,20 @@ helpers do
     Encounter::Duration.rounds(duration, { 'rank' => rank.to_i })
   end
 
-  # Channeling a held Spell fires its channel, not the cast again
+  # Channeling a held cast fires its channel, not the cast again
   # (encounter_design.md → Channel a held Spell): an upkeep touches nobody;
-  # a check channel (Heal) only reduces its targets' bleeding.
-  def apply_channel_shape!(payload, kind)
+  # a check channel (Heal) only reduces the bleeding of the creatures the
+  # cast acted on, whoever the page names.
+  def apply_channel_shape!(payload, kind, held = nil)
     spell = payload['spell']
     case kind
     when :upkeep
       payload['targets'] = []
       %w[attack_roll burst default_damage area].each { |k| spell.delete(k) }
     when :check
+      own = held_cast_present_targets(held)
+      payload['targets'] = own.map { |id| { 'id' => id } } unless own.nil?
+      %w[attack_roll burst default_damage area].each { |k| spell.delete(k) }
       Array(payload['targets']).each do |t|
         t['effects'] = []
         %w[save fail_conditions success_conditions fumble_conditions].each { |k| t.delete(k) }

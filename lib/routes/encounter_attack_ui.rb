@@ -10,12 +10,13 @@ helpers do
 
   # Every active concentration Spell the Combatant is channelling — an auto
   # strike (Spiritual Weapon), any Spell holding a live Reservoir (Shield of
-  # Faith), or a cone its caster aims again (Surface Thoughts). Each gets its
+  # Faith), or a cast it keeps up by hand: a cone aimed again (Surface
+  # Thoughts), a `fire` / `maintain` channel (Heal, Mage Hand). Each gets its
   # own Active Spells button and a Conditions-column badge; all can be ended,
   # and the auto strikes additionally Attack.
   def active_concentration_spells(combatant)
     Array(combatant[:concentration]).select do |e|
-      e[:mode] == 'auto' || e[:reservoir].to_i.positive? || aimed_spell?(e[:spell_name].to_s, e[:spell_tier])
+      e[:mode] == 'auto' || e[:reservoir].to_i.positive? || hand_channeled?(e)
     end
   end
 
@@ -28,16 +29,25 @@ helpers do
   # Faith (concentration + defend-action) lists once.
   #   { spell_name:, reservoir: (int|nil), mode: 'auto'|'reservoir'|'defend',
   #     target_id: (int|nil), defends: (int|nil) }
+  # A cast kept up by hand (encounter_design.md → Channel a held Spell) adds
+  # `channel`: its own key, its Tier, how it reads and whom its channel is on.
   def active_persistent_spells(combatant)
     grants = encounter_state.granted_actions.select { |g| g[:combatant_id] == combatant[:id] && g[:defends] }
     out  = []
     seen = {}
+    held = aimed_casts(combatant[:id])
     active_concentration_spells(combatant).each do |e|
       name = e[:spell_name].to_s
       guard = grants.find { |g| g[:spell_name].to_s == name }
-      out << { spell_name: name, reservoir: e[:reservoir], mode: e[:mode].to_s,
-               target_id: e[:target_id], defends: guard && guard[:defends],
-               free_note: free_uses_note(combatant[:id], name, guard ? :block : :attack) }
+      row = { spell_name: name, reservoir: e[:reservoir], mode: e[:mode].to_s,
+              target_id: e[:target_id], defends: guard && guard[:defends],
+              free_note: free_uses_note(combatant[:id], name, guard ? :block : :attack) }
+      if hand_channeled?(e)
+        row[:channel] = { id: e[:id], key: "channel:#{e[:id]}", tier: e[:spell_tier], name: held_cast_name(e),
+                          label: held_cast_label(e, held, combatant[:id]),
+                          on: held_cast_targets(e, combatant[:id]) }
+      end
+      out << row
       seen[name] = true
     end
     grants.each do |g|
@@ -57,7 +67,8 @@ helpers do
   def retargetable_spells(combatant)
     Array((active_persistent_spells(combatant) rescue [])).filter_map do |e|
       name = e[:spell_name].to_s
-      next if aimed_spell?(name)
+      # A cast kept up by hand is pointed by its own channel.
+      next if e[:channel] || aimed_spell?(name)
       variant = (resolve_named_spell(name) rescue nil) or next
       protects = !!spell_defends_spec(variant)
       next unless variant.dig('channel', 'retarget') || protects

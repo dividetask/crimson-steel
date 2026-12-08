@@ -1,3 +1,5 @@
+require_relative '../abilities/formula'
+
 module Equipment
   # Consume Item: invoke the spell a Potion / Oil / Scroll / Wand /
   # spell-storing item carries, route its Effects, impose Item-form
@@ -46,6 +48,14 @@ module Equipment
         minimum *= @catalog.lower_tier_multiplier
       end
       [base - saturation_reducer, minimum].max
+    end
+
+    # The least `rank` a Potion of this Tier casts its Spell with
+    # (equipment_design.md → Item Forms → Rank). Tier 0 counts as 0.5.
+    def potion_minimum_rank(item_tier)
+      expr = @catalog.potion_minimum_rank or return 0
+      tier = item_tier.to_i.zero? ? 0.5 : item_tier.to_i
+      [Abilities::Formula.evaluate(expr.to_s, 'tier' => tier).floor, 0].max
     end
 
     private

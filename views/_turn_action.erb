@@ -78,7 +78,7 @@
                      (out_of_combat ? [] : [{ key: 'attack', label: 'Attack', disabled: !!calm, title: calm }] +
                                            (can_move ? [{ key: 'move', label: 'Move' }] : [])) +
                      (has_spells ? [{ key: 'cast', label: 'Cast' }] : []) +
-                     active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: "#{sw[:spell_name]} (conc#{sw[:free_note]})" } } +
+                     active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: (sw[:channel] ? sw[:channel][:label] : "#{sw[:spell_name]} (conc#{sw[:free_note]})") } } +
                      (has_items ? [{ key: 'item', label: 'Item' }] : []) +
                      (out_of_combat ? [{ key: 'skill', label: 'Skill' }] : [])
                  end
@@ -247,15 +247,21 @@
         <div class="ta-pane" data-ta-pane="active_spell:<%= sw[:index] %>">
           <div class="ta-conc" data-spell-name="<%= sw[:spell_name] %>">
             <% verb = sw[:can_strike] ? 'striking' : 'protecting' %>
-            <p class="ta-pane-lead">Concentrating on <strong><%= sw[:spell_name] %></strong><% if sw[:current_target] %> — <%= verb %> <strong><%= sw[:current_target] %></strong><% end %>.</p>
+            <% ch = sw[:channel] %>
+            <% if ch %>
+              <p class="ta-pane-lead">Holding <strong><%= h ch[:name] %></strong><% if ch[:on] %> on <strong><%= h ch[:on] %></strong><% end %>.</p>
+            <% else %>
+              <p class="ta-pane-lead">Concentrating on <strong><%= sw[:spell_name] %></strong><% if sw[:current_target] %> — <%= verb %> <strong><%= sw[:current_target] %></strong><% end %>.</p>
+            <% end %>
             <% unless sw[:saves_text].to_s.empty? %>
               <p class="ta-conc-saves"><%= Rack::Utils.escape_html(sw[:saves_text]) %></p>
             <% end %>
             <div class="cb-line ta-conc-options">
-              <% if sw[:can_aim] %>
-                <%# An aimed cone (turn_action_stub.md → Active Spells → Aim):
-                    cast again, for no Mana, at the creatures the new cone catches. %>
-                <button type="button" class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="<%= Rack::Utils.escape_html(sw[:spell_name]) %>"<% if calm && hostile_spell?(sw[:spell_name]) %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>>Aim</button>
+              <% if ch %>
+                <%# A cast kept up by hand (turn_action_stub.md → Active Spells →
+                    Channel): opens the Cast pane on its own channel — a cone is
+                    aimed at the creatures the new cone catches. %>
+                <button type="button" class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="<%= h ch[:key] %>"<% if calm && hostile_spell?(sw[:spell_name], ch[:tier]) %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>><%= sw[:can_aim] ? 'Aim' : 'Channel' %></button>
               <% end %>
               <% if sw[:can_strike] %>
                 <button type="button" class="cr-mod-btn cb-opt ta-conc-attack"<% if calm %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>>Attack</button>
@@ -290,8 +296,9 @@
               <form method="post" action="/encounter/end_active_spell" class="ta-conc-end-form">
                 <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
                 <input type="hidden" name="spell_name" value="<%= sw[:spell_name] %>">
+                <% if ch %><input type="hidden" name="entry_id" value="<%= ch[:id] %>"><% end %>
                 <button type="submit" class="cr-mod-btn cb-opt ta-conc-end"
-                        data-confirm="End <%= sw[:spell_name] %>?">End</button>
+                        data-confirm="End <%= h(ch ? ch[:label] : sw[:spell_name]) %>?">End</button>
               </form>
             </div>
             <% if sw[:can_strike] %>

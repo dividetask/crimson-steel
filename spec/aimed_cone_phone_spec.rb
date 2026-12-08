@@ -48,20 +48,21 @@ RSpec.describe 'An aimed cone on the phone', type: :request do
     FileUtils.remove_entry(tmp) if File.exist?(tmp)
   end
 
-  def option
+  def option(key = THOUGHTS_KEY)
     get '/api/initiative', {}, player_env
-    JSON.parse(last_response.body)['options'].find { |o| o['key'] == THOUGHTS_KEY }
+    JSON.parse(last_response.body)['options'].find { |o| o['key'] == key }
   end
 
-  def ask(**more)
-    post '/api/turn/requests', JSON.generate({ key: THOUGHTS_KEY }.merge(more)),
+  def ask(key = THOUGHTS_KEY, **more)
+    post '/api/turn/requests', JSON.generate({ key: key }.merge(more)),
          player_env.merge('CONTENT_TYPE' => 'application/json')
     JSON.parse(last_response.body)
   end
 
-  def dm_commits(flow)
+  # +spell+: the Spell, or the key of the held cast's channel to aim it again.
+  def dm_commits(flow, spell = 'Trivial Surface Thoughts')
     post '/encounter/resolve_cast', JSON.generate(
-      commit: true, flow_id: flow.id, spell_name: 'Trivial Surface Thoughts', spell: { name: 'Trivial Surface Thoughts' },
+      commit: true, flow_id: flow.id, spell_name: spell, spell: { name: spell },
       caster: { id: @mine[:id], dice: 4, speed: 0, successes: 2 }, targets: [{ id: @other[:id], save: { successes: 0 } }]
     ), { 'REMOTE_ADDR' => '127.0.0.1', 'CONTENT_TYPE' => 'application/json' }
     JSON.parse(last_response.body)
@@ -94,18 +95,22 @@ RSpec.describe 'An aimed cone on the phone', type: :request do
       dm_commits(flow_of(ask(dice: 4)))
       es.apply_per_turn_cleanup(@mine[:id])
       es.begin_turn_for(@mine[:id])
+      @aim = "channel:#{es.combatant(@mine[:id])[:concentration].first[:id]}"
     end
 
-    it 'is offered to aim again, for no Mana' do
-      expect(option).to include('label' => 'Aim: Trivial Surface Thoughts', 'mana_cost' => 0, 'category' => 'main')
-      expect(option['detail']).not_to include('mana')
+    it 'is offered to aim again, for no Mana, beside the Spell' do
+      aim = option("cast:#{@aim}")
+      expect(aim).to include('name' => 'Trivial Surface Thoughts (aim again)', 'mana_cost' => 0, 'category' => 'main')
+      expect(aim['detail']).not_to include('mana')
+      keys = JSON.parse(last_response.body)['options'].map { |o| o['key'] }
       # Aim is its only action: it has no "(conc)" option of its own.
-      expect(JSON.parse(last_response.body)['options'].map { |o| o['key'] }).not_to include('active:Trivial Surface Thoughts')
+      expect(keys).to include(THOUGHTS_KEY)
+      expect(keys).not_to include('active:Trivial Surface Thoughts')
     end
 
     it 'is aimed again as a cast the Game Master confirms' do
-      flow = flow_of(ask(dice: 4))
-      out = dm_commits(flow)
+      flow = flow_of(ask("cast:#{@aim}", dice: 4))
+      out = dm_commits(flow, @aim)
       expect(out).to include('channeled' => true, 'mana_spent' => 0)
       # The creature that rolled its Save before rolls no other.
       expect(out['targets']).to eq([])

@@ -22,6 +22,34 @@ helpers do
     Conditions.store.persist!
   end
 
+  # Where the game clock stands (an absolute Round) and whether a fight is
+  # on; nil when the clock cannot be read.
+  def clock_mark
+    es = encounter_state
+    round = es.current_abs_round
+    round && [round, es.combat_active?]
+  rescue StandardError
+    nil
+  end
+
+  # The clock moved +rounds+ Rounds, or a fight ended: every timed Effect it
+  # has passed is over (conditions_design.md → Pass Time). In a fight a
+  # Combatant's end on its own turns, so only the Creatures outside it are
+  # swept; the Zones and timed channels wait for its casters' turns too.
+  def time_passed!(rounds)
+    es    = encounter_state
+    round = es.current_abs_round or return
+    fighting = es.combat_active? ? es.combatants.map { |c| c[:creature_id].to_s } : []
+    Conditions.store.pass_time(current_round: round, rounds: [rounds.to_i, 0].max, except: fighting)
+    unless es.combat_active?
+      Conditions.store.clear_expired_zone_effects(round).each do |z|
+        Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
+      end
+      es.end_expired_channels
+    end
+    Conditions.store.persist!
+  end
+
   def viewer_role
     dm_view? ? :dm : :player
   end
@@ -73,6 +101,22 @@ end
 
 before '/chronicle/*' do
   halt 403 unless dm_view?
+end
+
+# Whatever moves the game clock, or ends a fight, lets time pass for the
+# timed Effects (time_passed!). Only a POST changes the game.
+before { @clock_mark = clock_mark if request.post? }
+
+after do
+  was = @clock_mark
+  now = was && clock_mark
+  if now && (now[0] != was[0] || (was[1] && !now[1]))
+    begin
+      time_passed!(now[0] - was[0])
+    rescue StandardError => e
+      warn "time_passed!: #{e.class}: #{e.message}"
+    end
+  end
 end
 
 post '/chronicle/advance-time' do

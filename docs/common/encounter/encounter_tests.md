@@ -233,11 +233,15 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 
 **Aimed again.** The first cast caught the Goblin (0) and the Wolf (5); the caster's turn ends and the next begins.
 
-- The Cast list offers the Spell as `Trivial Surface Thoughts (aim again)`.
-- Asked for the Save Rolls of the Goblin, the Orc, the Wolf and the caster, the cast returns the Orc's alone; aimed by hand, the Orc is the only creature offered.
-- Cast again with 2 Successes at the Goblin (9) and the Orc (1): it returns `channeled`, 0 Mana spent, one target — the Orc, `failed_save` — and `rolled_before` naming the Goblin (`failed_save`) and the Wolf (`saved_negated`). The caster's Mana spent is what it was after the first cast. The caster holds one Concentration Entry, `channeled_this_turn` true, whose `saves` are the Goblin (3), the Wolf (−2) and the Orc (1).
+- The Cast list offers the held cast's channel, `Trivial Surface Thoughts (aim again)` (the key `channel:<its id>`), and beside it the Spell under its own name.
+- Asked for the Save Rolls of the Goblin, the Orc, the Wolf and the caster, the channel returns the Orc's alone; aimed by hand, the Orc is the only creature offered.
+- The channel with 2 Successes at the Goblin (9) and the Orc (1): it returns `channeled`, 0 Mana spent, one target — the Orc, `failed_save` — and `rolled_before` naming the Goblin (`failed_save`) and the Wolf (`saved_negated`). The caster's Mana spent is what it was after the first cast. The caster holds one Concentration Entry, `channeled_this_turn` true, whose `saves` are the Goblin (3), the Wolf (−2) and the Orc (1).
 
-- Aimed away from the Goblin instead — at the Orc (1) alone — and, a turn later, back onto it: asked for the Save Rolls of the Goblin and the Orc, the cast returns none. Cast with 1 Success at the Goblin (9), it returns no target, and the Goblin's kept Save is still `failed_save` with a margin of 3, in `rolled_before` as in `saves`.
+- Aimed away from the Goblin instead — at the Orc (1) alone — and, a turn later, back onto it: asked for the Save Rolls of the Goblin and the Orc, the channel returns none. Channeled with 1 Success at the Goblin (9), it returns no target, and the Goblin's kept Save is still `failed_save` with a margin of 3, in `rolled_before` as in `saves`.
+
+**Cast again.** In the turn after the first cast, the Spell itself is cast with 2 Successes at the Goblin (9) and the Orc (1): it returns neither `channeled` nor `rolled_before`, the caster's Mana spent goes up, and both roll — the Goblin `saved_negated`, the Orc `failed_save`. The caster holds two Concentration Entries: the first's `saves` are still the Goblin and the Wolf, the second's the Goblin and the Orc. That turn ends: the first, not aimed in it, ends; the second goes on.
+
+**A cast that has ended.** The first cast's turn ends, and the next ends with the cone not aimed. Its channel, asked for by the key it had: refused, `that Spell is no longer held`.
 
 **A Save that is a Critical.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Cast with 3 Successes at the Goblin (7 Successes on its Save, 3 Aces), the Orc (7 Successes, 2 Aces) and the Wolf (6 Successes, 3 Aces): all three are `saved_negated`, and the Goblin alone comes back with `critical: true`. The entry's `saves` are the Goblin with margin −4 and `critical: true`, the Orc with margin −4 and the Wolf with margin −3. They read `Saved: Goblin (by 4, critical), Orc (by 4), Wolf (by 3)`. Aimed again with 9 Successes at the Goblin (0), `rolled_before` names the Goblin as `saved_negated` with `critical: true`.
 
@@ -246,6 +250,28 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 **Its pane.** On the caster's turn the Spell's Active Spells pane shows the Saves, **Aim** and **End**, and no Retarget, Attack or Refill.
 
 **Any other Spell is unchanged.** *Fire Dart* cast at the Goblin returns neither `channeled` nor `rolled_before`.
+
+### Channel a held Spell
+
+The caster knows *Mage Hand* (`maintain`; its channel is upkeep) and *Heal Petty Wounds* (Tier 0; held for `rank turns`, its channel rolls the casting check) and has 4 ranks in each Skill it casts with. The Orc is another Combatant, and bleeds.
+
+**A cast is held and offers its channel.** *Mage Hand* cast: the caster holds one Concentration Entry, and its Cast list offers `Mage Hand (channel)` — a Main Action for no Mana, the key `channel:<its id>` — beside *Mage Hand*.
+
+**Channeled, it goes on; not channeled, it ends.** A turn later that channel is committed: `channeled`, 0 Mana spent, nobody acted on, and the entry is still held when the turn ends. The turn after ends without it: the caster holds nothing.
+
+**Cast again is a second cast.** *Mage Hand* cast while the first is held returns no `channeled`; the caster holds two entries, and their channels read `Mage Hand (channel 1)` and `Mage Hand (channel 2)`.
+
+**Heal heals at every cast.** *Heal Petty Wounds* cast at the Orc with 2 Successes applies `heal` and `bleed_reduction`. A turn later, cast at the Orc again with 2 Successes while the first is held: it applies `heal` and `bleed_reduction` again, returns no `channeled`, and the caster holds two entries.
+
+**Its channel only reduces bleeding, on the creature its cast acted on.** One cast at the Orc. A turn later its channel reads `Heal Petty Wounds (channel: Orc)` and asks for no target. Committed with 3 Successes, the caster named as its target: `channeled`, 0 Mana spent, and its one target is the Orc, with `bleed_reduction` alone.
+
+**Its target gone, it acts on nobody.** One cast at the Orc; the Orc is removed from the Encounter. A turn later the channel reads `Heal Petty Wounds (channel)` and asks for no target. Committed with the caster named as its target: `channeled`, nobody acted on, and the entry is still held when the turn ends.
+
+**Each cast is kept up on its own.** Two casts in one turn, at the Orc and at the caster. A turn later the first is channeled and the second is not: when that turn ends the caster holds the first alone, and the second's channel is no longer offered.
+
+**A cast that has ended is refused.** The key of an entry the caster no longer holds: `that Spell is no longer held`.
+
+**A Potion's cast is held like any other.** A Combatant that knows no Spell, with 4 ranks in `evocation`, 6 Minor damage and Bleeding of Potency 9, drinks a Tier 0 Potion of Heal: `heal` is applied and one entry is held. A turn later its Cast list is that entry's channel alone, `Heal Petty Wounds (channel)`. Committed with 2 Successes: `channeled`, 0 Mana spent, rolled with `evocation`, `bleed_reduction` alone, and the Bleeding is at Potency 6 (`floor((0.5 + 1) × 2) = 3` less). A second Potion drunk that turn heals again, and the channels read `(channel 1)` and `(channel 2)`. Of the two, the one a turn ends without channeling is lost; the other goes on.
 
 ### A Reaction Spell
 
@@ -358,7 +384,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Concentration
 
-**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "religion"`, `mode = "fire"`, `reservoir_reset = "per_turn"`, `initial_reservoir = 0`. After call: Combatant 4's `concentration` has one entry with `channeled_this_turn = true` (the cast counts as that turn's channel) and `reservoir = 0`.
+**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "religion"`, `mode = "fire"`, `reservoir_reset = "per_turn"`, `initial_reservoir = 0`. After call: Combatant 4's `concentration` has one entry with an `id`, `channeled_this_turn = true` (the cast counts as that turn's channel) and `reservoir = 0`.
+
+**Each cast is an entry of its own.** A caster casts *Lesser Phantasm* (`maintain`) at Combatant 2, then again at Combatant 3. It holds two entries with different `id`s, the first with `targets = [2]`, the second with `targets = [3]`. A Combat State reloaded from its file has the first under the same `id`, and its `next_cast_id` is above it.
 
 **Begin Concentration with a reservoir.** Combatant 5 casts Shield of Faith and channels 5 dice into it on the cast. Begin Concentration is called with `mode = "reservoir"`, `reservoir_reset = "per_turn"`, and `initial_reservoir = 5` (caller pre-applied the Ability's fill ratio of 1). After call: the new entry has `reservoir = 5` and `channeled_this_turn = true`.
 
@@ -389,6 +417,10 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries (and lose any Reservoir they held); successes leave them.
 
 **End Concentration removes the entry and notifies the source.** Calling *End Concentration* on a Combatant for a specific `spell_name` removes that entry from `concentration` (Reservoir included) and dispatches an end-of-spell notification to the entry's `source`. Other entries are untouched.
+
+**End Concentration ends one cast.** A caster holds two casts of *Lesser Phantasm*: the first on Combatant 2, with one Zone noted for it (*Note Cast Zone*); the second on Combatant 3. Both targets carry `believes_illusion`. *End Concentration* with the first's `id` returns that `id` and `spell_name = "Lesser Phantasm"`: Combatant 2 loses `believes_illusion` and Combatant 3 keeps it; the Zone removed is the first's own; the second entry still holds `targets = [3]` and no Zone.
+
+**End Expired Channels.** The clock is at Round 1000 of the day. A Combatant holds an entry with `expires_on_round` 4 Rounds on, and carries a Condition its cast laid. The clock moves 3 Rounds: *End Expired Channels* ends nothing. One more: it ends the entry, and the Condition goes with it.
 
 ## Long Cast
 

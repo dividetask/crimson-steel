@@ -32,12 +32,15 @@ Sibling domains:
 
 ### Concentration Entry
 
-One entry per Channeled spell (or long-cast in-progress spell) a Combatant currently holds.
+One entry per cast of a Channeled spell a Combatant currently holds. A Spell channeled by hand (`fire` / `maintain`) may be held more than once: each cast has an entry of its own (*Channel a held Spell*).
 
 | Field | Type | Description |
 |---|---|---|
+| `id` | integer | The cast's own number: unique in the Encounter and never used again (the State keeps the next one as `next_cast_id`). A channel is asked for by it. |
 | `spell_name` | string | Display name. Combat does not interpret it. |
-| `source` | string | Opaque domain reference handed back when Combat needs the source domain to tear down the effect. |
+| `source` | string | Opaque domain reference handed back when Combat needs the source domain to tear down the effect. For a Spell channeled by hand it names the cast as well as the Spell and its caster (`…@<caster>#<id>`), so one cast's Effects are told from another's. |
+| `targets` | list of Combat IDs | The Combatants the cast acted on: whom a channel that rolls a check acts on again (*Channel a held Spell*). Absent on an entry begun without them. |
+| `zones` | list of strings | The Source IDs of the Zones this cast placed (*Area Spells place a Zone*), kept as they are placed (*Note Cast Zone*): the ones *End Concentration* removes. Absent on an entry that keeps none (a Special), which takes every Zone of its Spell by its caster. |
 | `spell_tier` | integer | The cast spell's tier. Used in the Concentration Save penalty formula. |
 | `cast_skill` | string | The skill the spell was cast with. The Concentration Saving Throw uses this skill. |
 | `mode` | enum | Channel Mode mirrored from the Ability — `fire`, `reservoir`, `maintain`, or `auto`. |
@@ -322,17 +325,17 @@ Returns: the Granted Actions targeting that Combatant as actor. The caller filte
 
 ### Begin Concentration
 
-Inputs: Combat ID, spell name, source, spell tier (integer), cast skill (string), Channel Mode (`fire` / `reservoir` / `maintain` / `auto`), Reservoir Reset (`per_turn` / `persistent`), initial reservoir amount (integer, may be 0).
+Inputs: Combat ID, spell name, source, spell tier (integer), cast skill (string), Channel Mode (`fire` / `reservoir` / `maintain` / `auto`), Reservoir Reset (`per_turn` / `persistent`), initial reservoir amount (integer, may be 0); optionally the entry's `id` (when the cast took one beforehand, to name it in its `source`), its `targets` and its `zones`.
 
-Behavior: Append a Concentration Entry to the Combatant with `channeled_this_turn` set to true (the cast itself counts as that turn's channel), `reservoir_reset` set to the supplied value, and `reservoir` set to the initial reservoir amount. Persist. The caller — typically a Spell domain casting routine — is responsible for ensuring the casting itself paid the appropriate dice through *Spend Combat Pool*, that the on-target effect was added to Conditions, and that the initial reservoir amount already accounts for the Ability's Reservoir fill ratio. Combat only owns the channel and breakage flags from this point on.
+Behavior: Append a Concentration Entry to the Combatant — never in place of another, whatever the Combatant already holds — with an `id` of its own, `channeled_this_turn` set to true (the cast itself counts as that turn's channel), `reservoir_reset` set to the supplied value, and `reservoir` set to the initial reservoir amount. Persist. Returns the entry. The caller — typically a Spell domain casting routine — is responsible for ensuring the casting itself paid the appropriate dice through *Spend Combat Pool*, that the on-target effect was added to Conditions, and that the initial reservoir amount already accounts for the Ability's Reservoir fill ratio. Combat only owns the channel and breakage flags from this point on.
 
 For `fire` and `maintain` modes the initial reservoir is always 0 and `reservoir_reset` is irrelevant (no Reservoir is held). For `reservoir` mode the caller passes `per_turn`. For `auto` mode the caller passes `persistent`.
 
 ### Channel
 
-Inputs: Combat ID, spell name, dice spent (integer), reservoir delta (integer).
+Inputs: Combat ID, the entry's `id` or its spell name, dice spent (integer), reservoir delta (integer).
 
-Behavior: Validate that the Combatant holds a Concentration Entry by that name. Refuse if the dice spent is below Main Action Minimum, or — for `maintain` mode — anything other than Main Action Minimum. For `fire` mode the caller is responsible for using the dice spent as the Roll's dice count (Dice Cap does not apply to channeling). For `reservoir` mode, add `reservoir_delta` to the entry's `reservoir` (the caller pre-applies the Ability's fill ratio). For `auto` mode and `maintain` mode, `reservoir_delta` must be 0. Set `channeled_this_turn` to true. Combat does not itself debit `combat_pool_spent` — the caller is expected to call *Spend Combat Pool* for the dice cost in coordination.
+Behavior: Validate that the Combatant holds that Concentration Entry: the one with that `id`, or the first it holds by that name (a Reservoir, a strike and a Special are held one at a time). *Discharge Reservoir*, *End Concentration* and the other operations that name an entry find it the same way. Refuse if the dice spent is below Main Action Minimum, or — for `maintain` mode — anything other than Main Action Minimum. For `fire` mode the caller is responsible for using the dice spent as the Roll's dice count (Dice Cap does not apply to channeling). For `reservoir` mode, add `reservoir_delta` to the entry's `reservoir` (the caller pre-applies the Ability's fill ratio). For `auto` mode and `maintain` mode, `reservoir_delta` must be 0. Set `channeled_this_turn` to true. Combat does not itself debit `combat_pool_spent` — the caller is expected to call *Spend Combat Pool* for the dice cost in coordination.
 
 ### Discharge Reservoir
 
@@ -342,9 +345,19 @@ Behavior: For a Concentration Entry with `reservoir_reset = per_turn` and `mode 
 
 ### End Concentration
 
-Inputs: Combat ID, spell name.
+Inputs: Combat ID, the entry's `id` or its spell name.
 
-Behavior: Remove the matching Concentration Entry from the Combatant (including any held Reservoir), remove every Active Effect the cast laid on any Combatant (those whose `source_id` starts with the entry's `source`, which names the Spell and its caster), and remove the Zones the caster's Spell placed. Persist. The same clearing happens when the End-of-turn channel check ends an entry.
+Behavior: Remove the matching Concentration Entry from the Combatant (including any held Reservoir), remove every Active Effect the cast laid on any Combatant (those whose `source_id` starts with the entry's `source`), and remove the Zones the entry kept (`zones`) — for an entry that keeps none, every Zone the caster's Spell placed. Another cast of the same Spell, by the same caster or anyone else, keeps what it laid. Persist. Returns the entry's `id`, `spell_name` and `source`. The same clearing happens when the End-of-turn channel check ends an entry, and when the clock passes a timed channel outside a fight (*End Expired Channels*).
+
+### Note Cast Zone
+
+Inputs: Combat ID, entry `id`, the Zone's Source ID.
+
+Behavior: Add the Source ID to the entry's `zones`. Called as a committed cast places its Zone.
+
+### End Expired Channels
+
+Behavior: End every Concentration Entry whose `expires_on_round` the clock has reached, as *End Concentration* does. In a fight the End-of-turn channel check does this on the caster's own turn; this is for the clock moving outside one (`../conditions/conditions_design.md` → *Pass Time*). Returns the entries ended.
 
 ### Begin Long Cast
 
@@ -500,17 +513,25 @@ In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a 
 
 **A Bard's casting Skill.** A Class that casts with a family of Skills (the Bard, `perform_`) casts each of its Spells with any Skill of that family the caster has trained, picked at the cast: the builder's Skill step on the DM's page, **Which skill?** on the phone. The Skill with the most dice comes first. Each may carry its own bonus (an instrument that helps one Perform Skill).
 
-**Channel a held Spell.** While a caster holds a Spell whose channel is `fire` or `maintain` (abilities_design.md → Channel Block), its Cast list offers that Spell again as its channel: a Main Action, for no Mana, which keeps the Spell going for the turn. What it does depends on the channel: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again (Elemental Dart); a channel whose effect scales with the casting check rolls it and applies only that effect (Heal reduces its targets' bleeding and heals nothing again); any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm). A turn that ends without the channel ends the Spell (*End-of-turn channel check*), and with it everything the Spell laid (*End Concentration*).
+**Channel a held Spell.** A cast is never a channel. Casting a Spell does what the Spell does, at once, whatever else its caster holds: Heal heals at every cast. Each cast of a Spell whose channel is `fire` or `maintain` (abilities_design.md → Channel Block) — of a Spell the caster knows, from a Potion or from a Scroll — begins a Concentration Entry of its own, and the cast counts as that entry's channel for the turn.
+
+- **Its own channel.** While the entry is held, the caster's Cast list offers it as a channel beside the Spell: a Main Action, for no Mana, which keeps that cast going for the turn. Several casts of one Spell are several channels, each kept up or let go on its own. A caster who knows no Spell (the drinker of a Potion) has the Cast list for its channels alone.
+- **What it does** depends on the Spell: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again, at a target picked anew (Elemental Dart); a channel whose effect scales with the casting check rolls it and applies only that effect, to the creatures its cast acted on (`targets`) that are still Combatants and nobody else — with none of them left it acts on nobody, and still keeps the cast going: Heal reduces their bleeding and heals nothing again, and the drinker of a Potion of Heal channels it on themselves; any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm).
+- **Its Skill** is the one its cast was made with (`cast_skill`).
+- **Not channeled.** A turn that ends without an entry's channel ends that cast (*End-of-turn channel check*), and with it everything it laid (*End Concentration*) — and nothing of another cast of the same Spell.
+
+A channel is asked for by its entry's `id`, as the Spell key `channel:<id>`, and never by casting the Spell again. *Cast* takes the entry as `channel_id`; the server sets it from that key alone, with the entry's Spell, Tier and Skill, and whatever the page sent in its place is dropped. A key whose entry is gone is refused: `that Spell is no longer held`. `auto` and `reservoir` Spells (Spiritual Weapon, Shield of Faith) have no channel of this kind: their entry is found by its Spell's name.
 
 **An aimed cone.** A Variant with a Save and a cone anchored on its caster (Surface Thoughts) is aimed by its caster: at the cast, and again on each of its turns after.
 
 - **Who it catches.** The cone opens from the caster's Token toward the point it is aimed at (`../atlas/atlas_design.md` → *An aimed cone*). Every creature whose Token it catches rolls the Variant's Save against the casting check; the caster never does. The Save costs no Combat Pool. When the caster has no Token on the active Map there is nothing to read them from: the Game Master names the creatures the cone catches, any of the other living Combatants.
 - **One Save per cast.** What each creature rolled is kept on the Spell's Concentration Entry (`saves`). A creature that has rolled its Save against this cast rolls no other, however often the cone passes over it: it is left out of the Saves a later aim asks for, and a Save sent for it is dropped. One that leaves the cone and comes back into it is no exception: its first Save stands, with its outcome, its margin and whether it was a Critical, whatever the later casting checks come to.
-- **Aiming again.** While its caster holds the Spell, casting it again aims it, and that is the Spell's channel for the turn (*Channel*, `fire` mode). It is a Main Action and a new casting check, paid in Combat Pool dice as the first was. It costs no Mana, adds no Magic Toxicity and begins no second Concentration. The creatures the new cone catches that have not rolled yet roll their Save against the new check.
+- **Aiming again.** While its caster holds the cast, its channel aims it again (*Channel a held Spell*). It is a Main Action and a new casting check, paid in Combat Pool dice as the first was. It costs no Mana, adds no Magic Toxicity and begins no second Concentration. The creatures the new cone catches that have not rolled yet roll their Save against the new check.
+- **Cast again.** Casting the Spell again is a new cast, with its Mana, its own Concentration Entry and nobody's Save rolled yet: a creature that saved against the first rolls against the second.
 - **Not aimed.** A turn that ends with the cone not aimed ends the Spell, as any Concentration not channeled that turn (*Concentration enforcement*).
 - **No Zone.** A cone aimed anew each turn leaves no Zone on the Map.
 
-In `resolve_cast_payload` the Spell carries `aimed: true`. A cast of an aimed Spell its caster already holds comes with `channeling: true`: it reports `channeled: true`, no Mana spent, and the Saves rolled before as `rolled_before`.
+In `resolve_cast_payload` the Spell carries `aimed: true`. A channel (`channel_id`) reports `channeled: true` and no Mana spent; one that aims a cone again also reports `aimed: true` and the Saves rolled before as `rolled_before`.
 
 **A Critical.** *Cast* tells a Critical (`../dice_resolution/dice_resolution_design.md` → *Tell a Critical*) from the Ace Counts sent with the Rolls — `caster.aces`, and `save.aces` on a target. A Roll sent with none has no Aces.
 
@@ -709,6 +730,8 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 
+**Outside a fight** nobody takes a turn, so nothing above runs: a timed Effect ends as the clock passes it instead (`../conditions/conditions_design.md` → *Pass Time*). While a fight is on that reaches only the Creatures that are not in it, and when the fight ends, everyone.
+
 **A passed-over turn is still a turn.** When *Advance Turn* passes over a Combatant that cannot act, the upkeep above still runs for it, and its Effects timed in turns still count the turn off. A Dead Creature gets neither. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own after all, and the upkeep is not run a second time.
 
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + Tier + the casting skill's Competency — with the Spell's Damage Type and its caster's Tier.
@@ -766,7 +789,7 @@ The builders carry it as the Roll's `condition_reroll` — `scope` (`successes` 
 
 Three enforcement points.
 
-**End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*. An aimed cone is channeled by aiming it (*An aimed cone*).
+**End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*. Each entry is checked on its own: of two casts of one Spell, the one channeled goes on and the other ends. An aimed cone is channeled by aiming it (*An aimed cone*).
 
 **End-of-turn cast check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Casting Entries counted in turns and not yet ready, if `committed_this_turn` is false, cancel the Long Cast — remove the entry and notify the source domain via *Cancel Long Cast* with `reason: incomplete_commit`. Otherwise decrement `turns_remaining` by 1; at 0 the cast is ready, and the source domain is told so (`cast_ready`). A ready entry and an entry on the clock are left alone: a ready cast waits for its caster (*Long Cast → Ready*).
 

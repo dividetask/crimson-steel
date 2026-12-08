@@ -4,9 +4,12 @@ module Encounter
   module SpellZones
     module_function
 
-    def remove(caster_id, spell_name)
+    # +only+: the Zones one cast kept as its own (their source ids); nil
+    # takes every Zone of the Spell by that caster.
+    def remove(caster_id, spell_name, only: nil)
       base = "encounter:zone:#{spell_name}:#{caster_id}"
       gone = Conditions.store.list_zone_effects.select do |z|
+        next only.include?(z[:source_id].to_s) if only
         z[:source_id] == base || z[:source_id].to_s.start_with?("#{base}#")
       end
       gone.each do |z|

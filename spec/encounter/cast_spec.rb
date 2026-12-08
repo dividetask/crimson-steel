@@ -406,8 +406,8 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       sustain: { kind: 'concentration', mode: 'maintain', reservoir_reset: 'per_turn' }
     )
     # maintain-mode sustain seeds an empty Reservoir.
-    expect(out[:sustain]).to eq(kind: 'concentration', spell_name: 'Bless', reservoir: 0)
     held = s.combatant(caster[:id])[:concentration]
+    expect(out[:sustain]).to eq(kind: 'concentration', spell_name: 'Bless', reservoir: 0, id: held.first[:id])
     expect(held.map { |e| e[:spell_name] }).to include('Bless')
     expect(held.first[:cast_skill]).to eq('faith')
   end

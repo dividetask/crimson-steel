@@ -895,17 +895,24 @@ module Conditions
     # Count one of the Creature's own turns off every Effect timed in turns,
     # removing those with none left. Returns the removed entries.
     def end_turn
+      pass_turns(1)
+    end
+
+    # ===== Pass Turns =====
+    # Count +count+ turns off every Effect timed in turns. Outside a fight
+    # nobody takes a turn: each Round the clock moves is one (Store#pass_time).
+    def pass_turns(count)
       removed = []
-      count = lambda do |list|
+      tick = lambda do |list|
         list.reject do |e|
           next false unless e[:turns_left]
-          e[:turns_left] -= 1
+          e[:turns_left] -= count
           removed << e if e[:turns_left] <= 0
           e[:turns_left] <= 0
         end
       end
-      @state.effects = count.call(@state.effects)
-      @state.named_effect_mechanics = count.call(@state.named_effect_mechanics)
+      @state.effects = tick.call(@state.effects)
+      @state.named_effect_mechanics = tick.call(@state.named_effect_mechanics)
       removed
     end
 

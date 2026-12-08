@@ -661,6 +661,18 @@ Behavior: Subtract one from `turns_left` on every Active Effect and Named Effect
 
 Returns: the list of removed entries.
 
+### Pass Time (`PASS_TIME`)
+
+Inputs: `current_round` (integer), `rounds` (the Rounds the clock moved forward; 0 when it did not), `except` (Creature IDs to leave alone).
+
+A timed Effect ends when its time is up, in a fight or out of one. In a fight the consuming domain ends each Creature's on that Creature's own turns (*Clear Expired Effects* as a turn begins, *End Turn* as it ends). Outside a fight nobody takes a turn, so the consuming domain calls this whenever the game clock moves — by any means: a wait, a set time, a night's rest, a Round counted out of combat — and when a fight ends.
+
+Behavior: For every Creature with recorded Conditions but those in `except`: *Clear Expired Effects* for `current_round`; then, when `rounds` is above zero, count `rounds` turns off every entry that carries `turns_left`, removing those that reach zero — out of a fight each Round is a turn for everyone. An Effect with neither `ends_on_round` nor `turns_left` is untouched. Zone Effects are not a Creature's: outside a fight the consuming domain removes those whose `ends_on_round` has come in the same pass (*Remove Zone Effect*); in one, each ends on its caster's turn.
+
+`except` names the Creatures in a fight that is on: theirs wait for their own turns, so an Effect lasts through the Round it ends in exactly as it would have.
+
+Returns: the removed entries, by Creature ID.
+
 ### Has Flag?
 
 Input: a flag name.
@@ -881,7 +893,7 @@ A Creature with any of those is unconscious: *Creature Can Act?* is false for it
 - Mana operations: cost, restore, set.
 - Natural Recovery: rolls HP, Ability Damage, Mana, Magic Toxicity forward by N Periods; Temporary HP clears.
 - Named Effect dispatch with per-Mechanic Source IDs; raise on unknown names.
-- Expiry sweep (*Clear Expired Effects*).
+- Expiry sweep (*Clear Expired Effects*), and time passing outside a fight (*Pass Time*).
 - Death Threshold check.
 - Serialization round-trip with validation.
 

@@ -332,16 +332,18 @@ helpers do
       saves:             (start_of_turn_saves(combatant) rescue []),
       main_actions:      (encounter_state.main_actions_remaining(actor_id) rescue -1),
       special_options:   (encounter_state.special_options(actor_id) rescue []),
-      has_spells:        dm_actor_has_spells?(cid),
+      has_spells:        dm_actor_has_spells?(cid, actor_id),
       has_items:         dm_actor_has_items?(cid),
       has_active_spells: (active_spell_strikes(combatant).any? rescue false)
     }
   end
 
-  def dm_actor_has_spells?(creature_id)
+  def dm_actor_has_spells?(creature_id, combatant_id = nil)
     acc = Creatures.lookup(creature_id) rescue nil
     knows = acc ? (CreatureSheet.spells(acc) rescue []).any? { |g| Array(g[:names]).any? } : false
-    knows || (granted_spell_items(creature_id).any? rescue false)
+    # A cast it holds is channeled from the Cast list, whoever drank or read it.
+    knows || (granted_spell_items(creature_id).any? rescue false) ||
+      (!combatant_id.nil? && (aimed_casts(combatant_id).any? rescue false))
   end
 
   def dm_actor_has_items?(creature_id)

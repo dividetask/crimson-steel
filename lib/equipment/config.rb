@@ -111,6 +111,11 @@ module Equipment
       (@data.dig('Consumable Saturation', 'Lower Tier Multiplier')) || 1
     end
 
+    # Formula of the Potion's Tier; nil when no minimum is set.
+    def potion_minimum_rank
+      @data['Potion Minimum Rank']
+    end
+
     # ---- structural catalogs -------------------------------------------
 
     def slots         ; @data['Slots'] || []                 ; end

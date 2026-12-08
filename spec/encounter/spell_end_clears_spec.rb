@@ -33,7 +33,7 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
     Encounter::State.new({}, data_path: data_path,
                          creature_lookup: ->(_id) { creature },
                          conditions_for: ->(id) { conditions[id] },
-                         spell_zones: ->(id, name) { @zones_removed << [id, name] },
+                         spell_zones: ->(id, name, own = nil) { (@zones_own ||= []) << own; @zones_removed << [id, name] },
                          current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
                          rounds_per_day: 10_000)
   end
@@ -79,5 +79,34 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
     expect(names(target)).to include('believes_illusion')
     s.end_concentration(two[:id], 'Lesser Phantasm')
     expect(names(target)).not_to include('believes_illusion')
+  end
+
+  # encounter_design.md → Channel a held Spell: each cast is held on its own.
+  it 'leaves the same Spell cast again by the same caster' do
+    s = state
+    caster = s.add_combatant('1')
+    a = s.add_combatant('2')
+    b = s.add_combatant('3')
+    first  = cast_phantasm(s, caster, a)[:sustain][:id]
+    second = cast_phantasm(s, caster, b)[:sustain][:id]
+    expect(second).not_to eq(first)
+    s.note_cast_zone(caster[:id], first, 'encounter:zone:Lesser Phantasm:1')
+
+    expect(s.end_concentration(caster[:id], first)).to include(id: first, spell_name: 'Lesser Phantasm')
+    expect(names(a)).not_to include('believes_illusion')
+    expect(names(b)).to include('believes_illusion')
+    expect(@zones_own.last).to eq(['encounter:zone:Lesser Phantasm:1']) # its own Zone, not the other cast's
+    expect(s.concentration_entry(caster[:id], second)).to include(targets: [b[:id]], zones: [])
+  end
+
+  it 'keeps a cast\'s id across a reload' do
+    s = state
+    caster = s.add_combatant('1')
+    target = s.add_combatant('2')
+    id = cast_phantasm(s, caster, target)[:sustain][:id]
+    again = Encounter::State.new(JSON.parse(File.read(data_path)), data_path: data_path,
+                                 creature_lookup: ->(_id) { creature }, conditions_for: ->(cid) { conditions[cid] })
+    expect(again.concentration_entry(caster[:id], id)).to include(spell_name: 'Lesser Phantasm')
+    expect(again.to_h['next_cast_id']).to be > id
   end
 end

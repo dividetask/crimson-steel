@@ -109,24 +109,72 @@ helpers do
   # The Spells a Combatant casts: the ones it knows and the ones its Items
   # grant, Long Casts among them (encounter_design.md → Long Cast). One whose
   # time is up is there as the cast to finish — whether or not its caster
-  # still has the Spell.
+  # still has the Spell. The casts it holds lead the list, each as its own
+  # channel (encounter_design.md → Channel a held Spell).
   def spell_castables(caster, acc, pool, mana_left)
     ready  = encounter_state.casting(caster[:id]).select { |e| e[:ready] }
     names  = ready.map { |e| e[:spell_name].to_s }
-    held   = aimed_casts(caster[:id])
-    aiming = held.map { |e| e[:spell_name].to_s }
-    spells = known_spell_castables(acc, pool, mana_left, ready: names, held: aiming) +
-             granted_item_castables(caster, acc, pool, mana_left, ready: names, held: aiming)
+    spells = known_spell_castables(acc, pool, mana_left, ready: names) +
+             granted_item_castables(caster, acc, pool, mana_left, ready: names)
     lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
-    # Cast from a Scroll, or with an Item since put away: still its caster's to aim.
-    gone = held.reject { |e| spells.any? { |sp| sp[:channeling] && sp[:name].to_s == e[:spell_name].to_s } }
-    spells + lost.map do |e|
+    channel_castables(caster, acc, pool) + spells + lost.map do |e|
       castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
                           skill: e[:cast_skill], mana_cost: 0, finishing: true)
-    end + gone.map do |e|
-      castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
-                          skill: e[:cast_skill], mana_cost: 0, channeling: true)
     end
+  end
+
+  # One channel per cast the Combatant holds, whatever it was cast from (a
+  # Spell it knows, a Potion, a Scroll): keyed by the cast's own id, rolled
+  # with the Skill it was cast with.
+  def channel_castables(caster, acc, pool)
+    held = aimed_casts(caster[:id])
+    held.map do |e|
+      castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, nil,
+                          skill: e[:cast_skill], mana_cost: 0, key: "channel:#{e[:id]}",
+                          display: held_cast_label(e, held, caster[:id]), channel: e)
+    end
+  end
+
+  # A held cast as its channel reads: "Heal Petty Wounds (channel)", with whom
+  # it is on when that is not only its caster — "(channel: Olga)" — and its
+  # place among the casts of the same Spell when there are several: "(channel 2)".
+  def held_cast_label(entry, held, caster_id)
+    name  = held_cast_name(entry)
+    same  = held.select { |e| e[:spell_name].to_s == entry[:spell_name].to_s && e[:spell_tier] == entry[:spell_tier] }
+    word  = aimed_spell?(entry[:spell_name].to_s, entry[:spell_tier]) ? 'aim again' : 'channel'
+    word  = "#{word} #{same.index { |e| e[:id] == entry[:id] }.to_i + 1}" if same.size > 1
+    "#{name} (#{[word, held_cast_targets(entry, caster_id)].compact.join(': ')})"
+  end
+
+  # The Spell of a held cast by its Tier's own name: a Potion of Heal is held
+  # as "Heal", and reads "Heal Petty Wounds".
+  def held_cast_name(entry)
+    (spell_variant_name(entry[:spell_name], entry[:spell_tier]) rescue nil) || entry[:spell_name].to_s
+  end
+
+  # Whom a held cast's channel acts on, by name; nil when that is only its
+  # caster, or when the channel is pointed anew each turn.
+  def held_cast_targets(entry, caster_id)
+    return nil unless held_cast_kind(entry) == :check
+    ids = held_cast_present_targets(entry) || []
+    return nil if ids.empty? || ids == [caster_id]
+    ids.map { |id| tracker_name(encounter_state.combatant(id)) }.join(', ')
+  end
+
+  # The creatures a held cast acted on that are still in the tracker: whom
+  # its channel acts on. nil for an Entry that kept none (one begun before
+  # they were kept): the page points its channel.
+  def held_cast_present_targets(entry)
+    ids = entry && entry[:targets] or return nil
+    Array(ids).select { |id| encounter_state.combatant(id) }
+  end
+
+  def held_cast_kind(entry)
+    name = entry[:spell_name].to_s
+    v    = (spell_variant_definition(name, entry[:spell_tier]) rescue nil) || {}
+    base = (spell_base_axis(name).first rescue nil)
+    raw  = (Abilities.catalog.ability(name) rescue nil) || ((base && Abilities.catalog.ability(base)) rescue nil) || {}
+    channel_kind(v, raw, cast_area_of(v, raw))
   end
 
   # A cone anchored on its caster is aimed by it, at the cast and on each
@@ -142,15 +190,18 @@ helpers do
     aimed_cone?(v, cast_area_of(v, ((base && Abilities.catalog.ability(base)) rescue nil) || {}))
   end
 
-  # The Spells a Combatant holds as Concentration and channels on its turn:
+  # The casts a Combatant holds as Concentration and channels on its turn:
   # a cone aimed again, or a `fire` / `maintain` channel (encounter_design.md
   # → Channel a held Spell).
   def aimed_casts(combatant_id)
-    Array((encounter_state.combatant(combatant_id) || {})[:concentration])
-      .select { |e| CHANNELED_MODES.include?(e[:mode].to_s) || aimed_spell?(e[:spell_name].to_s, e[:spell_tier]) }
+    Array((encounter_state.combatant(combatant_id) || {})[:concentration]).select { |e| hand_channeled?(e) }
   end
 
-  CHANNELED_MODES = %w[fire maintain].freeze
+  # A held cast its caster keeps up with a Main Action each turn.
+  def hand_channeled?(entry)
+    Encounter::Cast::CHANNELED_MODES.include?(entry[:mode].to_s) ||
+      aimed_spell?(entry[:spell_name].to_s, entry[:spell_tier])
+  end
 
   # What channeling a held Spell does: :aim (a cone aimed again), :attack (a
   # fire channel that attacks again: Elemental Dart), :check (a fire channel
@@ -237,8 +288,7 @@ helpers do
 
   # The Combatant's known Spells as castable descriptors (the Cast list).
   # +ready+: the names of the Spells whose Long Cast the caster is to finish.
-  # +held+: the aimed Spells the caster holds, cast again to aim them.
-  def known_spell_castables(acc, pool, mana_left, ready: [], held: [])
+  def known_spell_castables(acc, pool, mana_left, ready: [])
     (CreatureSheet.spells(acc) rescue []).flat_map do |g|
       cost = mana_cost_for_tier(g[:tier])
       Array(g[:names]).map do |name|
@@ -247,12 +297,12 @@ helpers do
         choices = cast_skill_choices(acc, name)
         castable_descriptor(acc, name, g[:tier], pool, mana_left, skill: skill, mana_cost: cost,
                             skill_options: (choices if choices.size > 1),
-                            finishing: ready.include?(name.to_s), channeling: held.include?(name.to_s))
+                            finishing: ready.include?(name.to_s))
       end
     end
   end
 
-  def granted_item_castables(caster, acc, pool, mana_left, ready: [], held: [])
+  def granted_item_castables(caster, acc, pool, mana_left, ready: [])
     known = (CreatureSheet.spells(acc) rescue []).flat_map { |g| Array(g[:names]).map(&:to_s) }
     granted_spell_items(caster[:creature_id]).filter_map do |it|
       vname = spell_variant_name(it[:spell], it[:tier])
@@ -261,7 +311,7 @@ helpers do
       cost = mana_cost_for_tier(it[:tier])
       castable_descriptor(acc, vname, it[:tier], pool, mana_left,
                           skill_options: item_skill_options(v, acc), mana_cost: cost,
-                          finishing: ready.include?(vname.to_s), channeling: held.include?(vname.to_s))
+                          finishing: ready.include?(vname.to_s))
     end
   end
 
@@ -292,36 +342,53 @@ helpers do
     CreatureSheet.item_display_name(stack, cat)
   end
 
+  # A Potion or a Scroll is cast with the Skill its user is best at: nobody
+  # is asked (equipment_design.md → Item Forms → Casting skill).
   def consumable_castables(actor, acc, pool)
     consumable_spell_items(actor[:creature_id]).map do |it|
       v = spell_variant_definition(it[:spell], it[:tier])
-      castable_descriptor(acc, it[:spell], it[:tier], pool, nil,
+      castable_descriptor(acc, it[:spell], it[:tier], pool, nil, skill: best_item_skill(acc, v),
                           mana_cost: 0, key: "item:#{it[:ref]}", display: it[:display],
-                          item: it, self_only: it[:form] == 'potion',
-                          quantity: it[:quantity], skill_options: item_skill_options(v, acc))
+                          item: it, self_only: it[:form] == 'potion', quantity: it[:quantity])
     end
   end
 
-  def item_cast_skill(variant)
-    (Array(variant && variant['skills']).first || 'evocation').to_s
-  end
-
+  # The Skills an Item's Spell may be cast with: the Spell's own — a family
+  # (`perform_`) as each of its Skills the user has trained — or evocation.
   def item_skill_options(variant, acc = nil)
+    trained = Array((acc&.trained_skills rescue nil)).map(&:to_s)
     listed = Array(variant && variant['skills']).map(&:to_s).flat_map do |s|
-      next [s] unless s.end_with?('_')
-      resolved = acc ? resolve_skill_family(acc, s) : s
-      resolved.to_s.end_with?('_') ? [] : [resolved.to_s]
+      s.end_with?('_') ? trained.select { |t| t.start_with?(s) }.sort : [s]
     end
     (listed + ['evocation']).uniq
   end
 
+  # The one of them its user is best at: the highest Competency (so the
+  # highest Prowess, an untrained Skill counted with its penalty), then the
+  # highest Dice Cap, then the most ranks; of equals, the first listed.
+  def best_item_skill(acc, variant)
+    item_skill_options(variant, acc).each_with_index.max_by do |skill, i|
+      r    = roll_inputs_for(acc, skill)
+      comp = r[:competency_modifier]
+      [comp ? comp[1].to_i : 0, r[:dice_cap].to_i, (acc&.ranks_for(skill) rescue 0).to_i, -i]
+    end.first
+  end
+
+  # The least `rank` an Item's Spell is cast with: a Potion's own
+  # (equipment_design.md → Item Forms → Rank); nothing for any other form.
+  def item_minimum_rank(form, tier)
+    return 0 unless form.to_s == 'potion'
+    (Equipment.instance.potion_minimum_rank(tier) rescue 0).to_i
+  end
+
   # +finishing+: a Long Cast whose time is up, resolved now with its Mana
   # already paid (encounter_design.md → Long Cast).
-  # +channeling+: an aimed Spell its caster holds, cast again to aim it — that
-  # turn's channel, for no Mana (encounter_design.md → An aimed cone).
+  # +channel+: the Concentration Entry of a cast its caster holds — the
+  # descriptor is that cast's channel, a Main Action for no Mana
+  # (encounter_design.md → Channel a held Spell).
   def castable_descriptor(acc, name, tier, pool, mana_left, skill: nil, mana_cost:,
                           key: nil, display: nil, item: nil, self_only: false,
-                          skill_options: nil, quantity: nil, finishing: false, channeling: false)
+                          skill_options: nil, quantity: nil, finishing: false, channel: nil)
     # The cast Tier's own Variant: its target, Save, attack roll and Area are
     # the ones the builder asks about (Fireball is not Fire Dart).
     v   = spell_variant_definition(name, tier)
@@ -358,7 +425,8 @@ helpers do
     # A Potion or a Scroll is a Main Action, whatever its Spell's own action
     # (encounter_design.md → A Spell's action).
     action_min = Encounter::Special.action_cost(item ? 'main' : (act && act[:alias]))
-    target_rank = (acc&.ranks_for(primary[:skill]) rescue 0).to_i
+    target_rank = [(acc&.ranks_for(primary[:skill]) rescue 0).to_i,
+                   item ? item_minimum_rank(item[:form], item[:tier]) : 0].max
     # A per-rank Area `size` (e.g. "rank", "8*rank") resolves to a concrete
     # 5-foot-square count against the caster's rank before the footprint
     # reaches the placement UI / Atlas.
@@ -406,13 +474,26 @@ helpers do
       # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
       no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'] }
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
-    if channeling
-      ch = d.merge(channeling: true, mana_cost: 0, affordable: true, cast_time: nil, reaction: false,
-                   action_min: Encounter::Special.action_cost('main'))
-      return ch if %i[aim attack check].include?(channel_kind(v, raw, area))
-      return ch.merge(requires_roll: false, attack_roll: false, save: nil, area: nil, burst: false,
-                      multi_max: nil, self_only: true, object_target: false, no_target: false,
-                      skill_options: [skopts.first].compact)
+    if channel
+      kind = channel_kind(v, raw, area)
+      ch = d.merge(channeling: true, channel_kind: kind, mana_cost: 0, affordable: true, cast_time: nil,
+                   reaction: false, action_min: Encounter::Special.action_cost('main'),
+                   skill_options: [skopts.first].compact,
+                   # What the channel does each turn, as the Spell words it.
+                   channel_text: (v.dig('channel', 'description') || raw.dig('channel', 'description')).to_s)
+      plain = { attack_roll: false, save: nil, area: nil, burst: false, multi_max: nil,
+                object_target: false, no_target: false }
+      case kind
+      when :aim, :attack then return ch
+      when :check
+        # The check alone, on the creatures the cast acted on; with none of
+        # them left in the tracker, on nobody.
+        own = held_cast_present_targets(channel)
+        return ch.merge(plain).merge(self_only: d[:self_only]) if own.nil?
+        return ch.merge(plain).merge(held_targets: own, self_only: false, no_target: own.empty?)
+      else
+        return ch.merge(plain).merge(requires_roll: false, self_only: true)
+      end
     end
     return d unless long_time && encounter_state.long_cast_held?(long_time)
     # A Long Cast that holds its caster is only begun here: nothing is asked
@@ -593,13 +674,14 @@ helpers do
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
-        button = "#{button} (#{sp[:aimed] ? 'aim again' : 'channel'})" if sp[:channeling]
         button = "#{button} (reaction)" if sp[:reaction]
         barred = calm && sp[:hostile]
         opt = { value: sp[:key], key: sp[:key], group: grp,
                 label: button, summary: sp[:display],
                 disabled: !sp[:affordable] || !!barred,
-                spell_name: sp[:name], spell_tier: sp[:tier],
+                # A channel goes by its own key wherever the page names it
+                # (the Saves of the creatures its cone catches).
+                spell_name: (sp[:channeling] ? sp[:key] : sp[:name]), spell_tier: sp[:tier],
                 cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
                 patch: patch }
         opt[:title] = calm if barred
@@ -685,8 +767,16 @@ helpers do
     aim_by_hand = encounter_state.combatants.reject { |c| c[:id] == caster[:id] || (encounter_state.creature_dead?(c[:id]) rescue false) }
     target_map = {}
     spells.each do |sp|
+      own = Array(sp[:held_targets]).filter_map { |id| encounter_state.combatant(id) }
       target_map[sp[:key]] =
-        if sp[:self_only]
+        if own.size == 1
+          # A channel on the creature its cast acted on: nobody is asked.
+          target_options(own, roll_id: 'target', self_id: caster[:id]).map { |o| o.merge(auto: true) }
+        elsif own.size > 1
+          names = own.map { |c| tracker_name(c) }.join(', ')
+          [{ value: 'held', key: 'held', group: 'held', label: names, summary: names, auto: true,
+             patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
+        elsif sp[:self_only]
           self_target_opts
         elsif sp[:aimed]
           # encounter_design.md → An aimed cone: aimed on the Map from the
@@ -697,7 +787,9 @@ helpers do
                place: { shape: 'cone', size: sp[:area]['size'], angle: Atlas::Config.cone_angle,
                         save: true, origin: caster[:id] } }]
           else
-            rolled = encounter_state.cast_saves(caster[:id], sp[:name]).map { |s| s[:id].to_i }
+            # A cone cast anew is a cast nobody has rolled against yet.
+            held   = sp[:channeling] ? held_cast_for(caster[:id], sp[:key]) : nil
+            rolled = Array(held && held[:saves]).map { |s| s[:id].to_i }
             target_options(aim_by_hand.reject { |c| rolled.include?(c[:id]) }, roll_id: 'target', self_id: caster[:id])
           end
         elsif sp[:area] && !sp[:burst]

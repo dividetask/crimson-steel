@@ -194,10 +194,11 @@ helpers do
       end
       parts << "\u00d7#{sp[:quantity]} carried" if sp[:quantity].to_i > 1
       verb = if sp[:finishing] then 'Finish'
-             elsif sp[:channeling] then sp[:aimed] ? 'Aim' : 'Channel'
              else kind == 'item' ? 'Use' : 'Cast'
              end
-      opt = { key: "#{prefix}:#{sp[:key]}", label: "#{verb}: #{sp[:display]}",
+      # A held cast's channel names itself: "Heal Petty Wounds (channel: Olga)".
+      own = Array(sp[:held_targets])
+      opt = { key: "#{prefix}:#{sp[:key]}", label: (sp[:channeling] ? sp[:display].to_s : "#{verb}: #{sp[:display]}"),
               name: sp[:display].to_s, kind: kind, tier: sp[:tier].to_i,
               skill: (rolled ? api_skill_view(skill, cap, sp[:competency]) : nil), speed: 0,
               # Beginning a Long Cast is a Main Action, though it spends no dice yet.
@@ -205,13 +206,15 @@ helpers do
                          elsif sp[:reaction] then Encounter::Special::REACTION
                          else api_category_for_cost(min)
                          end), detail: parts.join(" \u00b7 "),
-              description: api_spell_description(sp[:name]),
+              description: (sp[:channel_text].to_s.empty? ? api_spell_description(sp[:name]) : sp[:channel_text]),
               dice: rolled ? api_dice_choices(min..[cap, min - 1].max, pool) : [],
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
               # What the player must point it at: a creature (target picker),
-              # themselves, an object, an area the DM places on the map, or
-              # nothing at all.
-              target: (if sp[:self_only] then 'self'
+              # themselves, an object, an area the DM places on the map,
+              # nothing at all — or, for a channel, the creatures its cast
+              # acted on (`held`: nothing is asked).
+              target: (if sp[:self_only] || own == [combatant[:id]] then 'self'
+                       elsif !own.empty? then 'held'
                        elsif sp[:area] && !sp[:burst] then 'area'
                        elsif sp[:no_target] then 'none'
                        elsif sp[:object_target] then 'object'
@@ -282,8 +285,8 @@ helpers do
                dice: [], pool_cost: retarget_cost, mana_cost: 0 }
     end
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
-      # A cone is aimed again from its own "Aim" option, and ends when it is not.
-      next if aimed_spell?(e[:spell_name].to_s)
+      # A cast kept up by hand has its own channel option, and ends when it is not channeled.
+      next if e[:channel] || aimed_spell?(e[:spell_name].to_s)
       strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
       # What has no option of its own is asked of the DM, who does it by hand.
       out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',

@@ -7,7 +7,7 @@ Backlog: [open_items.md](open_items.md). Spells: [spell_review/pc_spells_review.
 ## 1. Working here
 
 - **Rules:** [/CLAUDE.md](../../CLAUDE.md). `main` is the author's; every thread works on its own `claude/` branch.
-- **Server tests:** `bundle exec rspec` runs about 2070 examples and all pass, so any failure is new. The three that always failed were deleted on the author's word (2026-12-07): the two Darkvision potion tests of `spec/dm_out_of_combat_spec.rb`, and `spec/store_recipient_and_sell_delete_spec.rb` whole, so the Sell Pile's Delete and the Store's recipient list have no spec now. `npm test` runs 90 JavaScript tests.
+- **Server tests:** `bundle exec rspec` runs about 2130 examples and all pass, so any failure is new. The three that always failed were deleted on the author's word (2026-12-07): the two Darkvision potion tests of `spec/dm_out_of_combat_spec.rb`, and `spec/store_recipient_and_sell_delete_spec.rb` whole, so the Sell Pile's Delete and the Store's recipient list have no spec now. `npm test` runs 90 JavaScript tests.
 - **`data/` is not on the branch** (gitignored) and holds the author's campaign: never add it, never change it. A spec that saves a Creature uses a temporary folder. A full run rewrites `data/devices.json` in the working copy.
 - **The app has no compile check here** but the build automation ([/CLAUDE.md](../../CLAUDE.md) → *After pushing*): it runs `assembleDebug` only, so the unit tests in `android/app/src/test` are never run by it.
 - **A local check, gone with the session that made it:** the Kotlin 2.0.21 compiler (`K2JVMCompiler`, from the Maven cache) type-checks `android/app/src/main/java` against Robolectric's `android-all` 15 jar, with a one-file stub for `BuildConfig`; the tests then compile against that output plus JUnit 4.13.2 and run with `JUnitCore`. It caught every compile error before a push, and the tests were at 55 passing. It is not the real build: resources and the manifest are not checked.
@@ -91,6 +91,15 @@ Older, also unanswered. Each is all that was written down:
 
 - `silenced` does not stop a verbal Spell; the Condition is shown so the caster knows not to cast (TODO in [open_items.md](open_items.md)).
 - The docs still use "Shield of Faith" as an example; it is no longer in the catalog.
+
+Found by the review thread and told to the author on 2026-12-08; none answered yet:
+
+- **A Spiritual Weapon's strike cannot be parried**: it is sent as a ranged attack (`lib/routes/encounter_attack_ui.rb`, `attack_kind ||= 'ranged'`), so the defender is offered Dodge and Block only.
+- **Trivial Resistance reads +1 and applies +0.** Its text counts Tier 0 as 0.5 (`tier * 2`); the bonus laid at the cast binds Tier 0 as 0 (`lib/encounter/state.rb`, `mod_binds`). Every `modifiers` Formula that reads `tier` has the same gap at Tier 0.
+- **Grace, Vigor, Wit, Insight and Presence lay no bonus**: they have no `modifiers` (Might has), so the DM applies the attribute bonus by hand.
+- **A caster that is neither a Cleric nor a Bard casts with the first Skill the Spell lists** (`cast_skill_for`), whichever of its Skills they have trained.
+- **Regeneration is not caught up by a wait or a night's rest** ([open_items.md](open_items.md) → Engine → Time passing).
+- **A damage card hides the other news of the same poll** on the phone (`MainActivity.kt`): an unrelated action's toast that arrives with it is not shown.
 
 ## 5. Other branches
 

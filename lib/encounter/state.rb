@@ -64,6 +64,11 @@ module Encounter
       @round_elapsed_fn    = round_elapsed_fn
       @combatants          = (raw['combatants'] || []).map { |c| normalize_combatant(c) }
       @next_combatant_id   = Integer(raw['next_combatant_id'] || ((@combatants.map { |c| c[:id] }.max || 0) + 1))
+      # Each Concentration Entry has an id of its own (encounter_design.md →
+      # Concentration Entry); one saved before they had is given its id here.
+      held = @combatants.flat_map { |c| c[:concentration] }
+      @next_cast_id        = Integer(raw['next_cast_id'] || ((held.map { |e| e[:id].to_i }.max || 0) + 1))
+      held.each { |e| e[:id] ||= take_cast_id }
       @excluded_pcs        = (raw['excluded_pcs'] || []).map(&:to_s)
       @time_ticks_per_round = raw['time_ticks_per_round']
       @time_tick           = raw['time_tick']
@@ -84,6 +89,7 @@ module Encounter
       {
         'combatants'           => @combatants.map { |c| stringify_combatant(c) },
         'next_combatant_id'    => @next_combatant_id,
+        'next_cast_id'         => @next_cast_id,
         'excluded_pcs'         => @excluded_pcs,
         'time_ticks_per_round' => @time_ticks_per_round,
         'time_tick'            => @time_tick,
@@ -1147,12 +1153,24 @@ module Encounter
 
       caster_creature = lookup!(cc[:creature_id])
       caster_inst     = conditions_for(cc[:creature_id])
-      # Each caster's cast has its own source, so ending it clears only its Effects.
-      spell = spell.merge(source: "encounter:cast:#{spell[:name]}@#{caster[:id]}") unless spell[:source]
+      # A channel is one held cast's own (encounter_design.md → Channel a held
+      # Spell): it goes on under that cast's source, and begins no other.
+      held = nil
+      if p[:channel_id]
+        held = held_entry(cc, p[:channel_id].to_i) or return cast_error('that Spell is no longer held')
+        spell = spell.merge(source: held[:source])
+      end
+      # Each cast has its own source, so ending it clears only its Effects. A
+      # Spell channeled by hand may be held more than once: its source carries
+      # the id of the Entry the cast is about to begin.
+      cast_id = take_cast_id if commit && held.nil? && own_channel?(p[:sustain])
+      unless spell[:source]
+        spell = spell.merge(source: ["encounter:cast:#{spell[:name]}@#{caster[:id]}", cast_id].compact.join('#'))
+      end
 
       # A Spell aimed again (encounter_design.md → An aimed cone): a creature
       # that rolled its Save against this cast rolls no other.
-      rolled_before = p[:channeling] ? cast_saves(caster[:id], spell[:name]) : []
+      rolled_before = held ? Array(held[:saves]).map(&:dup) : []
       targets = targets.reject { |t| rolled_before.any? { |s| s[:id].to_i == t[:id].to_i } }
 
       mana_cost = over.key?(:mana) ? over[:mana].to_i : spell[:mana_cost].to_i
@@ -1274,8 +1292,8 @@ module Encounter
                pool_spends: pool_spends, mana_cost: mana_cost, mana_max: mana_max }
       base[:begun]    = true if p[:begin]
       base[:finished] = true if p[:finishing]
-      base[:channeled] = true if p[:channeling]
-      base[:aimed] = true if p[:channeling] && spell[:aimed]
+      base[:channeled] = true if held
+      base[:aimed] = true if held && spell[:aimed]
       base[:rolled_before] = rolled_before unless rolled_before.empty?
       base[:critical] = true if casting_critical?(p, caster, targets)
       # Roll Tables the caster rolls, once per Success: named by a preview,
@@ -1303,13 +1321,15 @@ module Encounter
         unless tables.empty?
           base[:draws] = draw_spell_tables(caster[:id], spell[:name], tables, draws, critical: base[:critical])
         end
-        # Aimed again, the Spell is channeled: the Concentration it began goes on.
-        sustain = if p[:channeling]
-                    channel_again(caster[:id], spell[:name])
+        # A channel keeps the cast it belongs to going; a cast begins its own.
+        sustain = if held
+                    channel_again(held)
                   elsif p[:sustain]
-                    register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i)
+                    register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i,
+                                          id: cast_id, targets: targets.map { |t| t[:id] })
                   end
-        record_cast_saves(caster[:id], spell[:name], resolved, targets, caster) if spell[:aimed]
+        entry_id = held ? held[:id] : cast_id
+        record_cast_saves(caster[:id], entry_id, resolved, targets, caster) if spell[:aimed] && entry_id
         base.merge(mana_spent: mana_spent, toxicity: tox, targets: applied, sustain: sustain)
       else
         available  = [mana_max - (caster_inst.state.mana_spent rescue 0), 0].max
@@ -2119,22 +2139,35 @@ module Encounter
 
     # ---------- Concentration ----------
 
+    # +id+: the Entry's own, when its cast took one beforehand (its `source`
+    # carries it). +targets+: the Combatants the cast acted on — whom its
+    # channel acts on again. +zones+: the Zones it placed, kept as they are
+    # placed (note_cast_zone); nil for an Entry whose Zones are found by name.
     def begin_concentration(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
-                            mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil)
+                            mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil,
+                            id: nil, targets: nil, zones: nil)
       c = find!(combatant_id)
-      c[:concentration] << {
+      entry = {
+        id: id || take_cast_id,
         spell_name: spell_name, source: source, spell_tier: Integer(spell_tier),
         cast_skill: cast_skill, mode: mode.to_s, reservoir: Integer(initial_reservoir),
         reservoir_reset: reservoir_reset.to_s, channeled_this_turn: true,
         expires_on_round: expires_on_round
       }
+      entry[:targets] = Array(targets).map(&:to_i).uniq unless targets.nil?
+      entry[:zones]   = Array(zones).map(&:to_s) unless zones.nil?
+      c[:concentration] << entry
       persist!
-      c[:concentration].last.dup
+      entry.dup
     end
+
+    # Every Concentration lookup below takes the Entry's id (an Integer: one
+    # cast's own) or its Spell's name (the first the Combatant holds — a
+    # Reservoir, a strike and a Special are held one at a time).
 
     def channel(combatant_id, spell_name, dice_spent:, reservoir_delta: 0)
       c = find!(combatant_id)
-      entry = c[:concentration].find { |e| e[:spell_name] == spell_name } or return nil
+      entry = held_entry(c, spell_name) or return nil
       return nil if dice_spent < Config.main_action_minimum
       return nil if entry[:mode] == 'maintain' && dice_spent != Config.main_action_minimum
       return nil if %w[auto maintain].include?(entry[:mode]) && reservoir_delta != 0
@@ -2146,7 +2179,7 @@ module Encounter
 
     def discharge_reservoir(combatant_id, spell_name, amount)
       c = find!(combatant_id)
-      entry = c[:concentration].find { |e| e[:spell_name] == spell_name } or return nil
+      entry = held_entry(c, spell_name) or return nil
       return nil unless entry[:mode] == 'reservoir' && entry[:reservoir_reset] == 'per_turn'
       return nil if amount > entry[:reservoir]
       entry[:reservoir] -= amount
@@ -2161,7 +2194,7 @@ module Encounter
     # the Spell is not a reservoir channel.
     def refill_reservoir(combatant_id, spell_name, amount)
       c = find!(combatant_id)
-      entry = c[:concentration].find { |e| e[:spell_name] == spell_name } or return nil
+      entry = held_entry(c, spell_name) or return nil
       return nil unless entry[:mode] == 'reservoir'
       entry[:reservoir] = [entry[:reservoir].to_i + amount.to_i, 0].max
       persist!
@@ -2175,13 +2208,29 @@ module Encounter
     #   that was a Critical.
     def cast_saves(combatant_id, spell_name)
       c = combatant_for(combatant_id) or return []
-      entry = c[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return []
+      entry = held_entry(c, spell_name) or return []
       Array(entry[:saves]).map(&:dup)
     end
 
     def concentrating_on?(combatant_id, spell_name)
       c = combatant_for(combatant_id) or return false
-      c[:concentration].any? { |e| e[:spell_name].to_s == spell_name.to_s }
+      !held_entry(c, spell_name).nil?
+    end
+
+    # The Concentration Entry with this id, or nil.
+    def concentration_entry(combatant_id, entry_id)
+      c = combatant_for(combatant_id) or return nil
+      held_entry(c, entry_id.to_i)&.dup
+    end
+
+    # A Zone a held cast placed, kept on its Entry: the Spell's end removes
+    # that Zone and no other (encounter_design.md → End Concentration).
+    def note_cast_zone(combatant_id, entry_id, zone_source)
+      c = combatant_for(combatant_id) or return nil
+      entry = held_entry(c, entry_id.to_i) or return nil
+      entry[:zones] = Array(entry[:zones]) | [zone_source.to_s]
+      persist!
+      entry.dup
     end
 
     # Record which Combatant an active persistent Spell is aimed at (Spiritual
@@ -2189,7 +2238,7 @@ module Encounter
     # it so it never re-asks for a target.
     def set_concentration_target(combatant_id, spell_name, target_id)
       c = find!(combatant_id)
-      entry = c[:concentration].find { |e| e[:spell_name] == spell_name } or return nil
+      entry = held_entry(c, spell_name) or return nil
       entry[:target_id] = target_id
       persist!
       entry.dup
@@ -2197,12 +2246,30 @@ module Encounter
 
     def end_concentration(combatant_id, spell_name)
       c = find!(combatant_id)
-      entry = c[:concentration].find { |e| e[:spell_name] == spell_name }
+      entry = held_entry(c, spell_name)
       return nil unless entry
       c[:concentration].delete(entry)
       clear_spell_traces(combatant_id, entry)
       persist!
-      { source: entry[:source], spell_name: spell_name }
+      { source: entry[:source], spell_name: entry[:spell_name], id: entry[:id] }
+    end
+
+    # A timed channel the clock has passed ends, with what its cast laid.
+    # Outside a fight no turn ends it (in one, apply_per_turn_cleanup does).
+    # Returns the ended Entries.
+    def end_expired_channels
+      round = current_abs_round or return []
+      ended = []
+      @combatants.each do |c|
+        c[:concentration].reject! do |e|
+          next false unless e[:expires_on_round] && round >= e[:expires_on_round]
+          clear_spell_traces(c[:id], e)
+          ended << { combatant_id: c[:id], spell_name: e[:spell_name], source: e[:source], id: e[:id] }
+          true
+        end
+      end
+      persist! unless ended.empty?
+      ended
     end
 
     # A Spell that ends takes what it laid with it: the Effects its cast put on
@@ -2215,8 +2282,10 @@ module Encounter
         end
         (Conditions.store.persist! rescue nil) unless @conditions_for
       end
-      zones = @spell_zones || ->(id, name) { SpellZones.remove(id, name) }
-      zones.call(caster_id, entry[:spell_name])
+      # The Zones the Entry kept are its own; one that keeps none (a Special, a
+      # cast saved before they were kept) takes every Zone of its Spell by its caster.
+      zones = @spell_zones || ->(id, name, own) { SpellZones.remove(id, name, only: own) }
+      zones.call(caster_id, entry[:spell_name], entry[:zones])
     rescue StandardError
       nil
     end
@@ -2423,7 +2492,7 @@ module Encounter
         passed = save_resolver.call(spell_name: e[:spell_name], cast_skill: e[:cast_skill],
                                     penalty: penalty, kind: :concentration)
         unless passed
-          ended = end_concentration(combatant[:id], e[:spell_name])
+          ended = end_concentration(combatant[:id], e[:id] || e[:spell_name])
           notes << ended.merge(kind: :concentration_ended) if ended
         end
       end
@@ -2741,10 +2810,11 @@ module Encounter
     end
 
     # The caster's ranks in the casting Skill: what `rank` means in a Spell
-    # (abilities_glossary.md → Ability Rank).
+    # (abilities_glossary.md → Ability Rank). Never below the cast's own
+    # `min_rank` (a Potion's: equipment_design.md → Item Forms → Rank).
     def cast_rank(caster_creature, spell)
       skill = (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s
-      (caster_creature&.ranks_for(skill) rescue 0).to_i
+      [(caster_creature&.ranks_for(skill) rescue 0).to_i, spell[:min_rank].to_i].max
     end
 
     # +turns+ of the target's own turns, counted from now: a turn it is in the
@@ -2774,7 +2844,9 @@ module Encounter
     end
 
     # Register the sustain bookkeeping a Channeled / multi-turn cast needs.
-    def register_cast_sustain(caster_id, spell, sustain, channel_dice: 0)
+    # +id+ / +targets+: the Concentration Entry's own id and the Combatants
+    # the cast acted on (begin_concentration).
+    def register_cast_sustain(caster_id, spell, sustain, channel_dice: 0, id: nil, targets: nil)
       s = deep_symbolize(sustain)
       common = { spell_name: spell[:name].to_s, source: cast_source_id(spell),
                  spell_tier: (spell[:tier] || 0).to_i,
@@ -2789,9 +2861,10 @@ module Encounter
         # Round; it is not true Concentration (immune to the damage-break Save)
         # and is dropped by per-turn cleanup when its time runs out.
         exp = concentration_expiry(caster_id, spell)
-        begin_concentration(caster_id, **common, mode: (s[:mode] || 'maintain').to_s,
-                            reservoir_reset: (s[:reservoir_reset] || 'per_turn').to_s,
-                            initial_reservoir: initial, expires_on_round: exp)
+        entry = begin_concentration(caster_id, **common, mode: (s[:mode] || 'maintain').to_s,
+                                    reservoir_reset: (s[:reservoir_reset] || 'per_turn').to_s,
+                                    initial_reservoir: initial, expires_on_round: exp,
+                                    id: id, targets: targets, zones: [])
         # Spiritual Weapon shows a condition on the caster that fades when the
         # weapon's time runs out.
         if exp && spell[:name].to_s.match?(/Spiritual Weapon\z/)
@@ -2801,7 +2874,7 @@ module Encounter
                                   ends_on_round: exp)
           end
         end
-        { kind: 'concentration', spell_name: common[:spell_name], reservoir: initial }
+        { kind: 'concentration', spell_name: common[:spell_name], reservoir: initial, id: entry[:id] }
       when 'long_cast'
         return register_long_cast(caster_id, common, s[:time]) if s[:time]
         turns = (s[:turns_required] || 1).to_i
@@ -2810,19 +2883,38 @@ module Encounter
       end
     end
 
-    # A Spell cast again while its Concentration is held is that turn's
-    # channel (encounter_design.md → An aimed cone).
-    def channel_again(caster_id, spell_name)
-      entry = find!(caster_id)[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return nil
+    # A held cast channeled on its caster's turn goes on (encounter_design.md
+    # → Channel a held Spell).
+    def channel_again(entry)
       entry[:channeled_this_turn] = true
       persist!
-      { kind: 'concentration', spell_name: entry[:spell_name], reservoir: entry[:reservoir].to_i }
+      { kind: 'concentration', spell_name: entry[:spell_name], reservoir: entry[:reservoir].to_i, id: entry[:id] }
     end
 
-    # Keep each Save a cast's targets rolled on the Spell's Concentration
+    # A Concentration Entry by its id (an Integer) or by its Spell's name
+    # (the first one held).
+    def held_entry(combatant, key)
+      list = Array(combatant && combatant[:concentration])
+      return list.find { |e| e[:id] == key } if key.is_a?(Integer)
+      list.find { |e| e[:spell_name].to_s == key.to_s }
+    end
+
+    def take_cast_id
+      id = @next_cast_id
+      @next_cast_id += 1
+      id
+    end
+
+    # A sustain its caster channels by hand: each cast of it is held on its own.
+    def own_channel?(sustain)
+      s = sustain && deep_symbolize(sustain)
+      !!s && s[:kind].to_s == 'concentration' && Cast::CHANNELED_MODES.include?((s[:mode] || 'maintain').to_s)
+    end
+
+    # Keep each Save a cast's targets rolled on the cast's Concentration
     # Entry: a creature rolls one Save per cast, however often it is caught.
-    def record_cast_saves(caster_id, spell_name, resolved, targets, caster)
-      entry = find!(caster_id)[:concentration].find { |e| e[:spell_name].to_s == spell_name.to_s } or return
+    def record_cast_saves(caster_id, entry_id, resolved, targets, caster)
+      entry = held_entry(find!(caster_id), entry_id) or return
       kept = Array(entry[:saves])
       resolved.each do |r|
         t = targets.find { |x| x[:id].to_i == r[:id].to_i }

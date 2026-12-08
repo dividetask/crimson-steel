@@ -296,6 +296,22 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ---
 
+## Pass Time
+
+**An Effect on the clock ends when the clock reaches it.** Given Creature A with an Active Effect `ends_on_round = 110`. *Pass Time* with `current_round = 109, rounds = 9`: nothing is removed. *Pass Time* with `current_round = 110, rounds = 1`: the Effect is removed and returned under A.
+
+**Each Round is a turn.** Given `dazzled` applied to A with `turns = 3`. *Pass Time* with `rounds = 2`: `turns_left` is 1. *Pass Time* with `rounds = 1`: it is removed. Given `stunned` applied to B with `turns = 2`: one *Pass Time* with `rounds = 5` returns both of its Mechanics as removed.
+
+**No Rounds, no turns.** Given `dazzled` applied with `turns = 1`. *Pass Time* with `rounds = 0` (a fight ended and the clock did not move): it stays.
+
+**Untimed entries are left alone.** Given `prone` applied without `turns` or `ends_on_round`. *Pass Time* with any `current_round` and `rounds`: it stays, and nothing is returned.
+
+**Every Creature with recorded Conditions.** Given A and B, each with an Active Effect `ends_on_round = 5`. *Pass Time* with `current_round = 5, rounds = 1`: both are removed.
+
+**`except` waits for its own turns.** The same, A also carrying `dazzled` with `turns = 1`, and `except = [A]`: B's Effect is removed and returned; A keeps both of its own.
+
+---
+
 ## Has Flag? / Adjust Value / Burning Amount
 
 **Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
