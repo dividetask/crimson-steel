@@ -196,7 +196,8 @@ Resistance:
   modifiers:
     - { target: save, type: Guidance, descriptors: [all], add: "tier * 2" }
   variant_overrides:
-    - { description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
+    # Half the bonus of the Tier 1 version for a quarter of its Mana: it lasts turns, not minutes.
+    - { duration: rank turns, description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
     - { description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
     - { range: Close, target: "2", description: "Up to 2 creatures within range gain a +{bonus} Guidance bonus to all saving throws." }
     - { range: Close, target: "4", duration: rank hours, description: "Up to 4 creatures within range gain a +{bonus} Guidance bonus to all saving throws." }
@@ -1595,13 +1596,81 @@ Grace:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { description: "One touched creature gains a +1 Guidance bonus to Dexterity." }
-    - { description: "One touched creature gains a +2 Guidance bonus to Dexterity." }
-    - { range: Close, target: "2", description: "Up to 2 creatures within range gain a +4 Guidance bonus to Dexterity." }
-    - { range: Close, target: "4", duration: rank hours, description: "Up to 4 creatures within range gain a +6 Guidance bonus to Dexterity." }
-    - { range: Close, target: all, duration: rank hours, description: "Every ally within range gains a +8 Guidance bonus to Dexterity." }
-    - { range: Close, target: all, duration: 24 hours, description: "Every ally within range gains a +10 Guidance bonus to Dexterity. If you choose only one creature, the bonus is permanent." }
+    - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Dexterity." }
+    - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Dexterity." }
+    - { range: Close, target: "2", modifiers: [{ target: dex, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Dexterity." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Dexterity." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Dexterity." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: dex, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Dexterity. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Dexterity."
+
+Vigor:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: transmutation
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Constitution." }
+    - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Constitution." }
+    - { range: Close, target: "2", modifiers: [{ target: con, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Constitution." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Constitution." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Constitution." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: con, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Constitution. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Constitution."
+
+Wit:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: enchantment
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Intelligence." }
+    - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Intelligence." }
+    - { range: Close, target: "2", modifiers: [{ target: int, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Intelligence." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Intelligence." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Intelligence." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: int, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Intelligence. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Intelligence."
+
+Insight:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: enchantment
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Wisdom." }
+    - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Wisdom." }
+    - { range: Close, target: "2", modifiers: [{ target: wis, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Wisdom." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Wisdom." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Wisdom." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: wis, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Wisdom. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Wisdom."
+
+Presence:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
+  school: enchantment
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  variant_overrides:
+    - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Charisma." }
+    - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Charisma." }
+    - { range: Close, target: "2", modifiers: [{ target: cha, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Charisma." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Charisma." }
+    - { range: Close, target: all, duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Charisma." }
+    - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: cha, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Charisma. If you choose only one creature, the bonus is permanent." }
+  description: "Grant a Guidance bonus to Charisma."
 
 Charm:
   # From wizardly-ride; added to the Arcane Trickster pool for review.

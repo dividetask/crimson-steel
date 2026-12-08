@@ -244,13 +244,16 @@ casting check uses a skill defined on the spell (or evocation): the spell's
 standing for each of its skills the user has trained. The consumer need not be
 a caster; the item supplies the spell and the spell supplies the skill.
 
-A **Potion** or a **Scroll** is always cast with the one of those skills its
-user is best at; nobody picks. Best is the highest Competency (so the highest
-Prowess, an untrained skill counted with its Non-Proficiency Penalty), then the
-highest Dice Cap, then the most ranks; of equals, the one the spell lists
-first, with evocation last. Whatever a page sends in its place is dropped. The
-skill decides the casting check, the spell's `rank`, and the skill its channel
-is rolled with afterwards.
+An item's spell is always cast with the one of those skills its user is best
+at, whatever the item — a Potion, a Scroll, a Wand, a Ring; nobody picks. Best
+is the highest bonus — the Competency the skill's roll carries, so an untrained
+skill counts its Non-Proficiency Penalty — then the highest Prowess; of equals,
+the one the spell lists first, with evocation last. Dice Cap is not weighed: a
+skill with the higher bonus is taken even where it rolls fewer dice. Whatever a
+page sends in its place is dropped. The skill decides the casting check, the
+spell's `rank`, and the skill its channel is rolled with afterwards. A spell
+its user also has from a Class is cast as that Class casts it
+([creatures_design.md](../creatures/creatures_design.md) → *Casting Skill*).
 
 **Rank.** `rank` in a spell cast from an item is its user's ranks in that
 skill, as for any cast. A **Potion**'s is never below *Potion Minimum Rank*

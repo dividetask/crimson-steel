@@ -88,6 +88,8 @@ Field on a Catalog Ability or on an entry in `modifier_abilities.yaml`. Shape:
 
 The Abilities module validates `type` against the `Bonus Types List` and returns the Modifier Entry verbatim. Aggregation across Abilities, type-stacking rules, and Formula evaluation against the Creature's level happen in Creatures and Combat.
 
+A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*Effect Hash resolution*): Tier 0 counts as 0.5, so a bonus written on `tier` is halved, not lost, at Tier 0.
+
 ### Save Spec
 
 | Field | Type | Description |
@@ -426,6 +428,27 @@ Instances:
 
 - **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell, Spell Perfection) says so in its own entry.
 - **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
+
+### Who casts a Spell
+
+A Creature casts a Spell at its `activation_time` only where one of these gives it the Spell:
+
+- **A Class's spellcasting ability.** The Spells its Class gave it, once the Class's progression has granted the ability that casts them and not before ([creatures_design.md](../creatures/creatures_design.md) → *Get Granted Abilities*).
+- **A spell-like ability** (below).
+- **An Item** that holds the Spell ([equipment_design.md](../equipment/equipment_design.md) → *Item Forms*).
+
+A Creature with none of these for a Spell casts it only as a Ritual (below). Knowing of a Spell lets nobody cast it, and the Spells of a Ritual book are its bearer's Rituals, never its Spells to cast.
+
+The Skill each is cast with is Creatures' ([creatures_design.md](../creatures/creatures_design.md) → *Casting Skill*).
+
+### Rituals
+
+A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). Any Creature may draw one for a Spell of a Ritual book it carries, whatever its Classes, so long as the Spell's Tier is no higher than its own.
+
+- **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
+- **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.
+
+Nothing keeps track of a Ritual being drawn: the Game Master moves the clock and takes the gold.
 
 ### Spell-like abilities
 

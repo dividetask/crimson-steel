@@ -11,15 +11,19 @@ helpers do
   # Catch up every regenerating Creature's hourly Major Regeneration to the
   # given absolute game Round (day_index * rounds_per_day + round_of_day).
   # Suppressed Creatures still advance their schedule but mend nothing;
-  # see Conditions#regenerate_hourly_majors.
-  def advance_regeneration_to(abs_round)
+  # see Conditions#regenerate_hourly_majors. +except+: the Creatures in a
+  # fight, whose own turns catch them up. A Creature with no Conditions
+  # recorded has no damage to mend and no schedule to advance. +since+: where
+  # the clock stood before it moved.
+  def advance_regeneration_to(abs_round, except: [], since: abs_round)
     rounds_per_hour = Timekeeping.rounds_per_day / 24
+    skip = Array(except).map(&:to_s)
     Creatures::Dataset.all.each_value do |rec|
+      next if skip.include?(rec[:id].to_s) || !Conditions.store.state?(rec[:id])
       acc = (Creatures.lookup(rec[:id]) rescue nil) or next
       next unless acc.respond_to?(:has_ability) && acc.has_ability('regeneration')
-      Conditions.store.instance_for(rec[:id]).regenerate_hourly_majors(abs_round, rounds_per_hour)
+      Conditions.store.instance_for(rec[:id]).regenerate_hourly_majors(abs_round, rounds_per_hour, since: since)
     end
-    Conditions.store.persist!
   end
 
   # Where the game clock stands (an absolute Round) and whether a fight is
@@ -33,14 +37,18 @@ helpers do
   end
 
   # The clock moved +rounds+ Rounds, or a fight ended: every timed Effect it
-  # has passed is over (conditions_design.md → Pass Time). In a fight a
-  # Combatant's end on its own turns, so only the Creatures outside it are
-  # swept; the Zones and timed channels wait for its casters' turns too.
+  # has passed is over (conditions_design.md → Pass Time), and Regeneration
+  # mends its Major for each hour gone by — a wait and a night's rest as much
+  # as a set time. In a fight a Combatant's end on its own turns, so only the
+  # Creatures outside it are swept; the Zones and timed channels wait for its
+  # casters' turns too.
   def time_passed!(rounds)
     es    = encounter_state
     round = es.current_abs_round or return
     fighting = es.combat_active? ? es.combatants.map { |c| c[:creature_id].to_s } : []
-    Conditions.store.pass_time(current_round: round, rounds: [rounds.to_i, 0].max, except: fighting)
+    rounds = [rounds.to_i, 0].max
+    Conditions.store.pass_time(current_round: round, rounds: rounds, except: fighting)
+    advance_regeneration_to(round, except: fighting, since: round - rounds)
     unless es.combat_active?
       Conditions.store.clear_expired_zone_effects(round).each do |z|
         Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
@@ -132,10 +140,6 @@ post '/chronicle/set-time' do
   )
   rod = Timekeeping.round_of_day_for(hour: params[:hour].to_i, minute: params[:minute].to_i)
   chronicle_store.set_time(day_index: di, round_of_day: rod)
-  # Advancing the game clock lets regenerating Creatures mend their 1 Major
-  # per elapsed hour, the same catch-up combat runs each turn — so downtime
-  # counts toward Regeneration too.
-  advance_regeneration_to(di * Timekeeping.rounds_per_day + rod)
   redirect(request.referer || '/encounter')
 end
 

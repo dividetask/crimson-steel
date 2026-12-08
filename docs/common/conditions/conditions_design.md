@@ -251,7 +251,12 @@ A Creature is **Dead** when any one of three **Death Tracks** crosses its thresh
 
 The HP track is the sum of all Severities of HP damage. The Ability track is per attribute — exceeding the cap on Strength alone is enough; the other attributes don't have to be hurt at all. The Toxicity track is straight `magic_toxicity`.
 
-Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. A Creature whose Charisma is at zero is **unconscious**: it cannot act until the damage mends. Magic Toxicity is the usual road there — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
+Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. Until the damage mends:
+
+- A mental attribute (Intelligence, Wisdom or Charisma) at zero leaves the Creature **unconscious**.
+- A physical attribute (Strength, Dexterity or Constitution) at zero leaves it **prone** and **paralyzed**.
+
+Either way it cannot act. Undead have no Constitution: they use Charisma in its place, so only Charisma can drop them. Magic Toxicity is the usual road to a Charisma at zero — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
 
 `Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. A `Death Multiplier` of 2 means a Creature can soak twice their Max HP before dying; a `Death Multiplier` of 1.5 makes them die at +50%.
 
@@ -280,6 +285,7 @@ The full per-Creature state, sufficient to round-trip through serialization.
 | `effects` | list of Active Effect | empty | Append order preserved. Replace-by-Source-ID is in-place. |
 | `named_effect_mechanics` | list of Named Effect Mechanic | empty | The Mechanics of applied Effect Names that are not Modifiers (flags, value adjustments, rerolls, display rules). Same replace-by-Source-ID rule as `effects`. |
 | `regen_turns` | integer | 0 | Turns counted toward the next Moderate mended by Regeneration (see *Regeneration*). |
+| `regen_major_round` | integer or null | null | The Round the next Major mended by Regeneration is due (see *Regeneration*). Null until the count first starts. |
 
 Every field has a documented default, so a freshly-spawned Creature can be persisted as `{}` and Load State fills in the rest. The defaults are equivalent to "no state of that kind" — zero counters and spend, no grants, no Afflictions, no Effects.
 
@@ -671,6 +677,8 @@ Behavior: For every Creature with recorded Conditions but those in `except`: *Cl
 
 `except` names the Creatures in a fight that is on: theirs wait for their own turns, so an Effect lasts through the Round it ends in exactly as it would have.
 
+The clock moving is also when Regeneration's hourly Major is caught up (*Regeneration*).
+
 Returns: the removed entries, by Creature ID.
 
 ### Has Flag?
@@ -718,6 +726,14 @@ Input: `minor_amount` (integer) — the Minor Damage this turn mends, computed b
 Behavior: see *Regeneration* under Operations.
 
 Returns: whether anything mended, the amounts per Severity, and whether Regeneration was suppressed.
+
+### Regenerate Hourly Majors
+
+Inputs: `now_round` (the game's Round, counted from the start of the calendar), `rounds_per_hour`, and `since` (where the clock stood before it moved; `now_round` when it did not).
+
+Behavior: see *Regeneration* under Operations.
+
+Returns: the Major Damage mended, and whether Regeneration was suppressed.
 
 ### Dead?
 
@@ -858,6 +874,14 @@ The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the con
 - `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
 - While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
 
+**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started.
+
+- `regen_major_round` is the Round the next Major is due. Each due Round the clock has reached mends 1 Major and moves it on an hour, so asking again in the same Round mends nothing more.
+- The count starts the first time it is asked for: an hour after `since`. The wait that starts it mends for the hours it covers.
+- An hour that comes due while the Creature is suppressed, or carries no Major Damage, mends nothing and is not owed later.
+- A clock set back never leaves the next Major more than an hour off.
+- The consuming domain asks on each of the Creature's turns in a fight, and for every regenerating Creature outside one whenever the game clock moves — a wait, a night's rest and a set time alike, the same moments as *Pass Time*. A Creature in a fight that is on is left to its own turns.
+
 ### Death Threshold
 
 A Creature is Dead when **any** of these is reached:
@@ -872,9 +896,11 @@ A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller p
 
 ### Attributes at zero
 
-An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Unconscious At Zero* returns the ones among them that `Unconscious At Zero` names.
+An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Zero Effects* returns, for each, the Named Effects that the `Attributes At Zero` config lists for it: `unconscious` for a mental attribute, `prone` and `paralyzed` for a physical one.
 
-A Creature with any of those is unconscious: *Creature Can Act?* is false for it, as it is for a Creature that is Dead or Dying. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
+The caller passes only the attributes the Creature has a score in: an Undead's Constitution is Charisma (`../creatures/creatures_design.md` → *Attribute substitution*), so its `con` is left out and checked neither here nor on the Ability death track.
+
+*Creature Can Act?* is false while any of those Effects carries `flag: cannot_act` (unconscious and paralyzed both do), as it is for a Creature that is Dead or Dying. The Effects are shown, and stop the Creature acting, but their other Mechanics (prone's and paralyzed's modifiers to attacks against it, unconscious's attribute values) are not applied. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
 
 ## Responsibilities
 

@@ -370,7 +370,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **Only a Class the Creature levels in, or one it could add.** The Bard (named Pim) with a `fighter` entry flagged `borrowed`, levelled in `fighter`, is refused: `Pim cannot take a level in Fighter.` So is a level in `berserker` (an Archetype), in `warrior` (an NPC Class) and in `dragon` (no such Class).
 
-**A level may go to a new Class.** The Bard may take its first level in `fighter`, `rogue`, `barbarian`, `cleric` or `wizard`. Vex (an Arcane Trickster) may add `fighter`, not `rogue`. A Creature that is not a Player Character may add `warrior` and `commoner`.
+**A level may go to a new Class.** The Bard may take its first level in `fighter`, `rogue`, `barbarian`, `cleric` or `wizard`. Vex (an Arcane Trickster) may add `fighter`, not `rogue`. A Creature that is not a Player Character may add `warrior` and `serf`.
 
 **A new Class trains the Skills of the Multiclass Skill Pick Formula.** The Bard with `tier: 1` (Intelligence 13) adding `fighter` (`bonus_skills: 2`) is owed `floor(13 / 4) + 2 = 5` Skills; adding `rogue` (`bonus_skills: 4`), 7. Given none it is refused: `Choose 5 Skills for Fighter to train.` Given five it is Bard 3 / Fighter 1, the Fighter entry last, at level 1, training those five.
 
@@ -491,6 +491,24 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 **Archetype is detected through its own `parent_class:` field.** The resolver finds `arcane_trickster` as a top-level entry in `Classes:`, sees its `parent_class: rogue`, and applies the Archetype merge against rogue.
 
 **Unknown key raises at load time and warns at runtime.** A Creature with an `advancement.classes` key that resolves to nothing in `Classes:` causes load-time validation to fail. (A consuming project that bypasses validation gets a warning at runtime and zero contribution.)
+
+---
+
+## Casting Skill
+
+**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `nature` for `druid`, and the bare Set Skill key `perform_` for `bard`.
+
+**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `nature`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
+
+**A Class that casts nothing names none.** `fighter` and `rogue` read none.
+
+**A class Spell is cast with the Class's Skill, whatever Skills the Spell lists.** A Sorcerer casts every Spell its Class gave it with `evocation`; a Wizard and an Arcane Trickster with `arcana`; a Cleric with `invocation`. Each has that one Skill to cast with, and a cast that names another is cast with the Class's all the same: `arcana` sent for a Sorcerer's Spell is `evocation`, `healing` sent for a Cleric's is `invocation`.
+
+**No ranks do not change the Skill.** A Sorcerer with 0 ranks in `evocation` and 6 in `arcana` casts with `evocation`: untrained, at a `rank` of 0.
+
+**A Bard picks among the Perform Skills they have trained.** A Bard trained in `perform_sing` and `perform_percussion` may cast with either, and the pick is kept. With no pick, or a pick of `arcana`, the Spell is cast with the one of the two the Bard is best at: `perform_sing` at a bonus of +2 over `perform_percussion` at +1; `perform_percussion` once it stands at +2 with the higher Prowess.
+
+**Any other Spell goes by the Skills it lists.** A Creature casting a spell-like ability of its Race, with ranks in none of the Spell's Skills and in none of the Universal Spell Casting Skills, casts with the first Skill the Spell lists; with ranks in one of them, with that one.
 
 ---
 

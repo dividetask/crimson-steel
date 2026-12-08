@@ -32,6 +32,8 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 
 **Outcomes (2026-12-08):** B: a timed buff or Condition now ends out of combat too, as the clock passes it ([conditions_design.md](../../common/conditions/conditions_design.md) → *Pass Time*). C: a cast is never a channel. Each cast of a `fire` or `maintain` spell is held on its own and has its own channel beside the spell, on the DM page and the phone; casting the spell again casts it ([encounter_design.md](../../common/encounter/encounter_design.md) → *Channel a held Spell*). A Potion's or a Scroll's cast is held the same way, and is cast with the Skill its user is best at; a Potion's rank is at least its Tier + 1 ([equipment_design.md](../../common/equipment/equipment_design.md) → *Item Forms*).
 
+**Outcomes (2026-12-08, second round):** G: a class casts with its own skill ([creatures_design.md](../../common/creatures/creatures_design.md) → *Casting Skill*) — Sorcerers with Evocation, Wizards and Arcane Tricksters with Arcana; a Bard's pick now reaches the server, and the Perform skill they are best at comes first. A Spiritual Weapon's strike is a melee attack and can be parried. Trivial Resistance gives +1 for `rank turns`. Grace gives its Guidance bonus; Vigor, Wit, Insight and Presence were brought in from ride as approved there, with theirs.
+
 ## 2. Stumpy
 
 ### Sacred Flame
@@ -216,7 +218,6 @@ Ride's last commit is 2026-12-02, and it was never merged here as history. Compa
   - Search: here Sift and Detect Traps; the merge waits on your approval.
   - Pit: here Create Pit and Create Spiked Pit.
   - Harvest: here only Call of Kali Ma.
-  - Vigor, Wit, Insight, Presence: Grace is here.
   - Jingle, Rending Chord, Petition, Portent, Sending, Spirit Sight, Errand, Warded Walls, Glory, Challenge, Last Stand, Arcane Shield, Sit With the Fire, Sunder Enchantment, Condense Essence, Reap Essence.
 - **Drafts on ride that are already in this branch's not-approved file:** Bless, Hex, Frenzy, Battle Cry, Doom, Covet, Golden Touch, Dread Drums.
 - **In both, with different text (47):** mostly spells allen reworked afterwards (the Cleric spells, Mockery, Hearsay, Mage Hand…). Allen's versions are newer.

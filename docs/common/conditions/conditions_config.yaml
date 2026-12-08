@@ -58,9 +58,16 @@ Death Multiplier: 2.0
 # ---- Attributes at zero ----
 #
 # An attribute is at zero once the Ability Damage to it reaches its
-# score. A Creature with one of these attributes at zero is unconscious
-# and cannot act.
-Unconscious At Zero: [cha]
+# score. While it is, the Creature has the Named Effects listed for that
+# attribute (conditions_effect_names.yaml). Nothing is stored: they lift
+# as the attribute mends.
+Attributes At Zero:
+  str: [prone, paralyzed]
+  dex: [prone, paralyzed]
+  con: [prone, paralyzed]
+  int: [unconscious]
+  wis: [unconscious]
+  cha: [unconscious]
 
 # ---- Default Potency evolution ----
 #

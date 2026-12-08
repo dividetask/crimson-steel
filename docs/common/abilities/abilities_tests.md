@@ -151,6 +151,10 @@ modifiers:
 
 **Looking up a name that exists in no catalog returns an empty list.** This is distinct from null — `GET_ABILITY_MODIFIERS` always returns a list.
 
+**Resistance is weaker and shorter at Tier 0.** Resistance carries `{target: save, type: Guidance, add: "tier * 2"}` at every Tier. Its Tier 0 version (Trivial Resistance) reads a `duration` of `rank turns` and names a +1 Guidance bonus; its Tier 1 version (Lesser Resistance), `rank minutes` and +2.
+
+**Each attribute Spell lays the bonus its text names.** Might, Grace, Vigor, Wit, Insight and Presence each carry one Modifier Entry on their attribute (`str`, `dex`, `con`, `int`, `wis`, `cha`), of type `Guidance`: +1, +2, +4, +6, +8 and +10 at Tiers 0 to 5. The version's description names the same amount.
+
 ---
 
 ## Classify an Effect string
@@ -199,6 +203,22 @@ Given a Damage Object from a Spell `Scorching Ray` with:
 **Variant Overrides can replace or remove the entire Channel Block.** A variant override of `channel: null` removes the block from that Variant.
 
 **`{name}` and `{aspect}` substitution applies inside the Channel Block's `description`.** Same substitution rules as the top-level description.
+
+---
+
+## Who casts a Spell
+
+**No spellcasting ability from a Class, no Spell to cast.** A Barbarian of a Race that gives no Spell has no Spell, so none to cast. Carrying a Ritual book inscribed with Light and Mage Hand gives it those two as Rituals, and still no Spell to cast.
+
+**A Class's picks wait for its spellcasting ability.** An Arcane Trickster with picked Spells has them once its Class has given Combat Trickery, at level 3. At level 2 it has none of them.
+
+---
+
+## Rituals
+
+**Time and gold go by the Spell's Tier.** With the `Ritual` config's `cast_time` of 1, 10, 60, 360, 1440 and 10080 minutes and `gold` of 25, 50, 200, 800, 3000 and 12000 for Tiers 0 to 5: the Ritual of Light (Tier 0) takes 1 minute and 25 gold; of Lesser Disguise (Tier 1), 10 minutes and 50 gold; of a Tier 3 Spell, 6 hours and 800 gold; of a Tier 5 Spell, 7 days and 12000 gold.
+
+**The shortest Ritual is longer than a turn.** With a Round of 6 seconds, the Tier 0 Ritual's 1 minute is 10 Rounds.
 
 ---
 

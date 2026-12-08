@@ -139,4 +139,73 @@ RSpec.describe 'Time passing for timed Effects', type: :request do
       expect(bonuses(fighter)).to eq([])
     end
   end
+
+  # conditions_design.md → Regeneration.
+  describe 'Regeneration' do
+    let(:troll) { Creatures::Dataset.all.values.find { |r| r[:name] == 'Troll' }[:id].to_s }
+    let(:hour) { Timekeeping.rounds_per_day / 24 }
+
+    def majors(id) = conditions(id).state.hp_damage[:major].to_i
+
+    before do
+      expect(Creatures.lookup(troll).has_ability('regeneration')).to be(true)
+      conditions(troll).apply_hit_point_damage(major: 5)
+      conditions(fighter).apply_hit_point_damage(major: 5)
+    end
+
+    it 'mends a Major for each hour a wait covers' do
+      wait(hour - 1)
+      expect(majors(troll)).to eq(5)
+      wait(1)
+      expect(majors(troll)).to eq(4)
+      wait(2 * hour)
+      expect(majors(troll)).to eq(2)
+    end
+
+    it 'mends through a night\'s rest' do
+      post '/chronicle/rest-night', {}, dm_env
+      expect(majors(troll)).to eq(0)
+    end
+
+    it 'mends when the clock is set forward' do
+      date = Timekeeping.calendar_date(3)
+      post '/chronicle/set-time', { year: date[:year], month: date[:month], day: date[:day_of_month], hour: 12, minute: 0 }, dm_env
+      expect(last_response.status).to eq(302)
+      expect(majors(troll)).to be < 5
+    end
+
+    it 'counts on from where the last wait left it' do
+      wait(hour / 2)
+      wait(hour / 2)
+      expect(majors(troll)).to eq(4)
+      wait(hour - 1)
+      expect(majors(troll)).to eq(4)
+    end
+
+    it 'is due within the hour again after the clock is set back' do
+      wait(hour)
+      expect(majors(troll)).to eq(4)
+      date = Timekeeping.calendar_date(1)
+      post '/chronicle/set-time', { year: date[:year], month: date[:month], day: date[:day_of_month], hour: 12, minute: 0 }, dm_env
+      expect(majors(troll)).to eq(4)
+      wait(hour)
+      expect(majors(troll)).to eq(3)
+    end
+
+    it 'mends nothing for a Creature that does not regenerate' do
+      wait(3 * hour)
+      expect(majors(fighter)).to eq(5)
+    end
+
+    it 'leaves a Combatant to its own turns' do
+      wait(1) # its hours are counted from here
+      mine = es.add_combatant(troll)
+      es.start_combat
+      es.set_phase('combat')
+      wait(hour)
+      expect(majors(troll)).to eq(5)
+      es.begin_turn_for(mine[:id])
+      expect(majors(troll)).to eq(4)
+    end
+  end
 end

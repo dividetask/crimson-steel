@@ -56,11 +56,17 @@ module CreatureSheet
   def active_effects(accessor)
     cond = conditions_for(accessor.id)
     return [] unless cond
-    scores = Creatures::Config.attribute_keys.to_h { |a| [a, accessor.attribute_value(a)] }
     cond.active_effect_names.map { |name| { name: titleize_ability(name) } } +
-      cond.unconscious_at_zero(scores).map { |a| { name: "Unconscious: #{ClassList::ATTR_NAMES[a.to_s] || a} 0" } }
+      cond.zero_effects(accessor.scored_attributes).map { |z| { name: zero_effect_label(z) } }
   rescue StandardError
     []
+  end
+
+  # "Prone, Paralyzed: Strength 0" for an attribute at zero (conditions_design.md →
+  # Attributes at zero).
+  def zero_effect_label(zero)
+    effects = zero[:effects].map { |e| titleize_ability(e) }.join(', ')
+    "#{effects}: #{ClassList::ATTR_NAMES[zero[:attribute].to_s] || zero[:attribute]} 0"
   end
 
   def roster_group(rec)
@@ -464,8 +470,26 @@ module CreatureSheet
     inventory(accessor).select { |s| inscribable?(s, cat) }
                        .flat_map { |s| Array(s.inscribed_spells) }
                        .then { |keys| spell_groups(keys) }
+                       .map { |g| g.merge(cost: ritual_cost(g[:tier])) }
   rescue StandardError
     []
+  end
+
+  # What drawing a Ritual of a Tier takes, as the sheet words it:
+  # "10 minutes, 50 gp" (abilities_design.md → Rituals).
+  def ritual_cost(tier)
+    r = Abilities.catalog.config.ritual(tier)
+    [r[:minutes] && ritual_time_label(r[:minutes].to_i), r[:gold] && "#{r[:gold]} gp"].compact.join(', ')
+  rescue StandardError
+    ''
+  end
+
+  def ritual_time_label(minutes)
+    n, unit = if (minutes % 1440).zero? then [minutes / 1440, 'day']
+              elsif (minutes % 60).zero? then [minutes / 60, 'hour']
+              else [minutes, 'minute']
+              end
+    "#{n} #{unit}#{'s' unless n == 1}"
   end
 
   # Item Spells — every Spell the Creature can cast from a carried item.

@@ -169,23 +169,29 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
       expect(items.fetch(['Potion of Heal', 0])).to include(skill: 'healing')
     end
 
-    # Prowess 5 is 6 dice at +1 and Prowess 4 is 10 dice at +0: the bonus counts first.
-    it 'is ranked by Competency, then Dice Cap, then ranks, then the order listed' do
+    # Prowess 5 is a +1 bonus on 6 dice, Prowess 4 no bonus on 10: the bonus counts first.
+    it 'is ranked by bonus, then Prowess, then the order listed' do
       spell = { 'skills' => %w[healing nature] }
-      best = lambda do |inputs, ranked = {}|
-        acc = double('user', trained_skills: [])
-        allow(acc).to receive(:ranks_for) { |skill| ranked.fetch(skill.to_s, 0) }
-        allow(helpers).to receive(:roll_inputs_for) do |_acc, skill|
-          cap, bonus = inputs.fetch(skill.to_s)
-          { dice_cap: cap, competency_modifier: bonus.zero? ? nil : ['Competency', bonus] }
-        end
-        helpers.send(:best_item_skill, acc, spell)
+      best = lambda do |standing|
+        allow(helpers).to receive(:skill_standing) { |_acc, skill| standing.fetch(skill.to_s) }
+        helpers.send(:best_item_skill, double('user', trained_skills: []), spell)
       end
-      expect(best.call('healing' => [10, 0], 'nature' => [6, 1], 'evocation' => [9, 0])).to eq('nature')
-      expect(best.call('healing' => [10, -2], 'nature' => [10, -2], 'evocation' => [6, 0])).to eq('evocation')
-      expect(best.call('healing' => [7, 1], 'nature' => [9, 1], 'evocation' => [8, 1])).to eq('nature')
-      expect(best.call({ 'healing' => [8, 1], 'nature' => [8, 1], 'evocation' => [8, 1] }, 'evocation' => 3)).to eq('evocation')
-      expect(best.call('healing' => [8, 1], 'nature' => [8, 1], 'evocation' => [8, 1])).to eq('healing')
+      expect(best.call('healing' => [0, 4], 'nature' => [1, 5], 'evocation' => [0, 3])).to eq('nature')
+      expect(best.call('healing' => [-2, 4], 'nature' => [-2, 4], 'evocation' => [0, 1])).to eq('evocation')
+      expect(best.call('healing' => [1, 5], 'nature' => [1, 7], 'evocation' => [1, 6])).to eq('nature')
+      expect(best.call('healing' => [1, 6], 'nature' => [1, 6], 'evocation' => [1, 6])).to eq('healing')
+    end
+
+    it 'reads a Skill\'s bonus as its roll carries it, and its Prowess' do
+      acc = Creatures.lookup(pc[:id])
+      nature = Proficiencies::Compute.breakdown(key: 'nature', creature: acc)
+      expect(nature[:trained]).to be(false)
+      expect(helpers.send(:skill_standing, acc, 'nature'))
+        .to eq([nature[:bonus] + Proficiencies::Config.non_proficiency_penalty, nature[:prowess]])
+      ranks('nature' => 9)
+      trained = Proficiencies::Compute.breakdown(key: 'nature', creature: acc)
+      expect(helpers.send(:skill_standing, acc, 'nature')).to eq([trained[:prowess] / 5, trained[:prowess]])
+      expect(helpers.send(:skill_standing, nil, 'nature')).to eq([0, 0])
     end
 
     it 'takes a family of Skills as each one its user has trained' do

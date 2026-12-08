@@ -353,7 +353,9 @@ helpers do
       free_left = free_uses_left(g[:combatant_id], g[:spell_name], :block)
       next unless available >= 2 || free_left.positive?
       cacc = Creatures.lookup(cc[:creature_id]) rescue nil
-      shield_skill = cacc ? (cast_skill_for(cacc, nil, g[:spell_name]) rescue nil) : nil
+      # The Skill the shield was cast with; an older grant kept none.
+      shield_skill = g[:cast_skill].to_s
+      shield_skill = (cacc ? (cast_skill_for(cacc, nil, g[:spell_name]) rescue nil) : nil) if shield_skill.empty?
       shield_comp  = shield_skill ? roll_inputs_for(cacc, shield_skill)[:competency_modifier] : nil
       shields[g[:defends]] = { caster_id: g[:combatant_id], caster_name: tracker_name(cc),
                                available: available, dice_source: source, dice_cap: g[:dice_cap].to_i,
@@ -680,7 +682,9 @@ helpers do
     atk = payload['attacker'] || {}
     return unless wt && atk['id']
     if wt == 'spiritual_weapon'
-      payload['attack_kind'] ||= 'ranged'
+      # A conjured weapon strikes as a melee weapon does: it can be parried
+      # (encounter_design.md → Spiritual Weapon strikes with the caster's own dice).
+      payload['attack_kind'] = 'melee'
       atk['speed'] = 0
       spell = payload['active_spell_name'].to_s
       if free_uses_left(atk['id'].to_i, spell, :attack).positive?

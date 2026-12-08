@@ -344,7 +344,8 @@
             <h3 class="cs-section-h">Rituals</h3>
             <% demo[:rituals].each do |grp| %>
               <div class="cs-spell-line">
-                <em class="cs-tier-label tier-<%= grp[:tier] %>">Tier <%= grp[:tier] %>.</em>
+                <%# What drawing one takes: far longer than a Round (abilities_design.md → Rituals). %>
+                <em class="cs-tier-label tier-<%= grp[:tier] %>">Tier <%= grp[:tier] %><%= " (#{grp[:cost]})" unless grp[:cost].to_s.empty? %>.</em>
                 <%= spell_link.call(grp[:names]) %>
               </div>
             <% end %>

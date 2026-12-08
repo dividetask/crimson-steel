@@ -74,11 +74,11 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
   end
 
   describe 'warrior NPC class' do
-    it 'is flagged npc_class and excluded from the PC class picker (with commoner)' do
+    it 'is flagged npc_class and excluded from the PC class picker (with serf)' do
       expect(Creatures::Advancement.npc_class?('warrior')).to be(true)
-      expect(Creatures::Advancement.npc_class?('commoner')).to be(true)
+      expect(Creatures::Advancement.npc_class?('serf')).to be(true)
       expect(Creatures::Advancement.npc_class?('fighter')).to be(false)
-      expect(Creatures::Advancement.pc_class_keys).not_to include('warrior', 'commoner')
+      expect(Creatures::Advancement.pc_class_keys).not_to include('warrior', 'serf')
       expect(Creatures::Advancement.pc_class_keys).to include('fighter')
     end
 

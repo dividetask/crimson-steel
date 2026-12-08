@@ -307,6 +307,28 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect(Encounter.state.combatant(@caster[:id])[:combat_pool_spent].to_i).to be > 0 # the caster's own dice
   end
 
+  it 'resolves a strike its target parries: the Parry nets against the strike' do
+    conjure!(dice: 6)
+    strike = lambda do |defense, sent = {}|
+      post '/encounter/resolve_attack', JSON.generate({
+        weapon_type: 'spiritual_weapon', active_spell_name: 'Spiritual Weapon',
+        target_id: @target[:id],
+        attacker: { id: @caster[:id], dice: 6, speed: 0, successes: 4 },
+        defense: defense
+      }.merge(sent)), 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1'
+      JSON.parse(last_response.body)
+    end
+    open = strike.call({ choice: 'none' })
+    parry = { choice: 'parry', id: @target[:id], dice: 4, speed: 0, successes: 2 }
+    parried = strike.call(parry)
+    expect(parried['ok']).not_to be(false)
+    expect(parried['error']).to be_nil
+    expect(parried['damage']).to eq(open['damage'] - 2)
+    expect(strike.call(parry.merge(successes: 4))['damage'].to_i).to eq(0)
+    # Melee whatever the page calls it.
+    expect(strike.call(parry, attack_kind: 'ranged')['damage']).to eq(open['damage'] - 2)
+  end
+
   it 'the strike is a +1 one-handed weapon on the casting stat: floor(stat / 4) - 2 + 1 + Competency + net Successes' do
     # Route enrichment (weapon_type: spiritual_weapon) computes the base damage
     # from the strike's concentration entry (Tier 1, Invocation).

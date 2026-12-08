@@ -51,11 +51,30 @@ module Creatures
     # Effective Attribute Computation): no Aggregated Modifier, no Condition.
     def unmodified_attribute_value(attr)
       attr = attr.to_sym
+      attr = attribute_substitution.fetch(attr, attr)
       [@record[:attributes][attr].to_i + racial_adjustment(attr) + inherent_bonus(attr), 1].max
+    end
+
+    # attribute => the attribute the Race uses in its place (undead: con => cha).
+    # A substituted attribute has no score of its own (creatures_design.md →
+    # Attribute substitution).
+    def attribute_substitution
+      @attribute_substitution ||= (Creatures::Races.look_up(@record[:race]) || {})[:attribute_substitution] || {}
+    end
+
+    # The attributes the Creature has a score of its own in, for Conditions'
+    # attribute-at-zero and death checks.
+    def scored_attributes
+      effective_attributes.reject { |a, _| attribute_substitution.key?(a) }
     end
 
     def attribute_breakdown(attr)
       attr = attr.to_sym
+      if (src = attribute_substitution[attr])
+        parts = attribute_breakdown(src)
+        parts[0] = parts[0].merge(label: "base (#{src})")
+        return parts
+      end
       parts = [{ label: 'base', amount: @record[:attributes][attr].to_i }]
       racial = racial_adjustment(attr)
       parts << { label: 'racial', amount: racial } unless racial.zero?
@@ -330,13 +349,15 @@ module Creatures
 
     def compute_effective_attributes
       base = @record[:attributes]
-      Creatures::Config.attribute_keys.each_with_object({}) do |a, h|
+      out = Creatures::Config.attribute_keys.each_with_object({}) do |a, h|
         raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + attribute_modifier(a)
         # Every Effective Attribute floors at 1 — racial penalties (notably
         # beasts' -8 Int) never drop a score below 1 — before Conditions'
         # fatigue / unconscious adjustments (which may set it to 0).
         h[a] = condition_adjusted(a, [raw, 1].max)
       end
+      attribute_substitution.each { |from, to| out[from] = out[to] }
+      out
     end
 
     def condition_adjusted(target, value)

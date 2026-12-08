@@ -115,15 +115,15 @@ RSpec.describe 'CreatureSheet Combat Pool' do
     # Points 1..Step are free, so a Creature with no martial ranks and a
     # minimal Combat Pool Attribute still buys the Step floor at zero cost —
     # the popup's Buy line covers the guarantee without a special case.
-    let(:commoner) do
+    let(:serf) do
       Creatures::Accessor.new(
         record(attributes: { str: 8, dex: 8, con: 8, int: 8, wis: 3, cha: 8 },
-               classes: { 'commoner' => { level: 1, skills: [] } })
+               classes: { 'serf' => { level: 1, skills: [] } })
       )
     end
 
     it 'never reports a Pool below the Step, and never a cost above the Budget' do
-      brk = CreatureSheet.build(commoner)[:vitals][:combat_pool_breakdown]
+      brk = CreatureSheet.build(serf)[:vitals][:combat_pool_breakdown]
       expect(brk[:size]).to be >= brk[:step]
       expect(brk[:cost]).to be <= brk[:budget]
     end

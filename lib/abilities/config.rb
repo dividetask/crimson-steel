@@ -25,6 +25,15 @@ module Abilities
     end
 
     def mana_cost_per_tier;     @data['Mana Cost Per Tier'] || {};        end
+
+    # What drawing the Ritual of a Spell of the given Tier takes:
+    # { minutes:, gold: }, each nil where the table has none.
+    def ritual(tier)
+      table = @data['Ritual'] || {}
+      pick  = ->(h) { (h || {})[tier.to_i] || (h || {})[tier.to_s] }
+      { minutes: pick.call(table['cast_time']), gold: pick.call(table['gold']) }
+    end
+
     def action_aliases;         @data['Action Aliases'] || {};            end
     def real_time_aliases;      @data['Real-Time Aliases'] || {};         end
     def range_formulas;         @data['Range Formulas'] || {};            end

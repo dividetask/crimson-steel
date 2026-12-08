@@ -52,9 +52,15 @@ module Conditions
       (@config.fetch('Toxicity Damage Severity', 'major')).to_sym
     end
 
-    # The attributes a Creature cannot lose all of and stay conscious.
-    def unconscious_at_zero
-      Array(@config.fetch('Unconscious At Zero', ['cha'])).map(&:to_sym)
+    # attribute => the Named Effects a Creature has while that attribute is at zero.
+    def attributes_at_zero_effects
+      (@config['Attributes At Zero'] || {}).to_h { |attr, names| [attr.to_sym, Array(names).map(&:to_s)] }
+    end
+
+    def effect_flags(name)
+      Array((@effect_names[name.to_s] || {})['mechanics']).filter_map do |m|
+        m['flag'].to_s if m['kind'].to_s == 'flag'
+      end
     end
 
     # ---- Death ----

@@ -46,6 +46,18 @@ RSpec.describe 'Regeneration' do
       expect(inst.state.hp_damage[:major]).to eq(3)
     end
 
+    it 'counts a new schedule\'s first hour from where the clock stood before it moved' do
+      inst = build_instance(state: build_state(hp_damage: { major: 3 }))
+      expect(inst.regenerate_hourly_majors(1000 + (2 * per_hour), per_hour, since: 1000)).to include(healed_major: 2)
+      expect(inst.state.regen_major_round).to eq(1000 + (3 * per_hour))
+    end
+
+    it 'is never due more than an hour off once the clock is set back' do
+      inst = build_instance(state: build_state(hp_damage: { major: 3 }, regen_major_round: 90_000))
+      expect(inst.regenerate_hourly_majors(1000, per_hour)).to include(healed_major: 0)
+      expect(inst.state.regen_major_round).to eq(1000 + per_hour)
+    end
+
     it 'mends 1 Major once a whole hour has elapsed' do
       inst = build_instance(state: build_state(hp_damage: { major: 3 }, regen_major_round: 1600))
       expect(inst.regenerate_hourly_majors(1600, per_hour)).to eq(healed_major: 1, blocked: false)
