@@ -51,12 +51,12 @@ RSpec.describe 'DM devices', type: :request do
       expect(JSON.parse(File.read(File.join(tmp, 'devices.json'))).find { |d| d['device_id'] == TABLET }['dm']).to be(true)
     end
 
-    it 'offers DM on a browser’s row, not on the app’s or on its own' do
+    it 'offers DM on a browser’s row and the app’s, not on its own' do
       get '/status', {}, host
       rows = last_response.body.scan(%r{<tr class="[^"]*">.*?</tr>}m)
       row = ->(id) { rows.find { |r| r.include?(%(title="#{id}")) } }
       expect(row.call(TABLET)).to include('<option value="dm">DM</option>')
-      expect(row.call(APP)).not_to include('<option value="dm"')
+      expect(row.call(APP)).to include('<option value="dm">DM</option>')
       expect(rows.find { |r| r.include?('this device') }).not_to include('<option value="dm"')
     end
 
@@ -67,9 +67,14 @@ RSpec.describe 'DM devices', type: :request do
       expect(row).to include('<strong>DM</strong>', '<option value="dm" selected>DM</option>')
     end
 
-    it 'refuses the app’s own id: the app has no DM screens' do
-      expect(assign(APP, 'dm')).to eq(400)
-      expect(registry.dm?(APP)).to be(false)
+    it 'makes the app a DM device, which /api/hello reports so it opens the DM pages' do
+      app_env = { 'REMOTE_ADDR' => '192.168.1.70', 'HTTP_COOKIE' => "crimson_device_id=#{APP}" }
+      get '/api/hello', {}, app_env
+      expect(JSON.parse(last_response.body)['dm']).to be(false)
+      expect(assign(APP, 'dm')).to eq(302)
+      expect(registry.dm?(APP)).to be(true)
+      get '/api/hello', {}, app_env
+      expect(JSON.parse(last_response.body)['dm']).to be(true)
     end
 
     it 'takes the role away again with a Character or (unassign)' do
@@ -154,10 +159,10 @@ RSpec.describe 'DM devices', type: :request do
     expect(assign(PHONE, 'dm', phone)).to eq(403)
   end
 
-  it 'drops the role when the app adopts the device’s record' do
+  it 'keeps the role when the app adopts the device’s record' do
     make_tablet_dm
     get '/api/hello', {}, { 'REMOTE_ADDR' => '192.168.1.70', 'HTTP_COOKIE' => 'crimson_device_id=fedcba9876543210',
                             'HTTP_X_CRIMSON_PREVIOUS_DEVICE' => TABLET }
-    expect(registry.dm?('fedcba9876543210')).to be(false)
+    expect(registry.dm?('fedcba9876543210')).to be(true)
   end
 end

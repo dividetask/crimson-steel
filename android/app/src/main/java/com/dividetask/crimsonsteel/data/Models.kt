@@ -27,6 +27,8 @@ data class CharacterRef(val id: Int, val name: String)
 data class AppRelease(val version: String, val commit: String?)
 
 data class Hello(val campaign: String, val device: String, val character: CharacterRef?, val diceColor: Int? = null,
+                 /** A DM device: the app shows the website's DM pages. */
+                 val dm: Boolean = false,
                  val app: AppRelease? = null,
                  /** The server's own hotspot, by name, when this phone reached it over that hotspot. */
                  val hotspot: String? = null,
@@ -37,6 +39,7 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             campaign = j.optString("campaign"),
             device = j.optString("device"),
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
+            dm = j.optBoolean("dm", false),
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
             hotspot = j.optStringOrNull("hotspot"),
             hotspotPassword = j.optStringOrNull("hotspot_password"),

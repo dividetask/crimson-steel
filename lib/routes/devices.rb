@@ -28,8 +28,6 @@ post '/devices/assign' do
   character_id = params[:character_id].to_s.strip
   if character_id == 'dm'
     halt 403 unless dm_host?
-    # The Android app has no DM screens.
-    halt 400 if device_id.match?(DeviceRegistry::APP_ID)
     DeviceRegistry.instance.assign_dm(device_id)
   elsif character_id.empty?
     DeviceRegistry.instance.unassign_character(device_id)

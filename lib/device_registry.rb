@@ -133,7 +133,6 @@ class DeviceRegistry
       old = from && find(from.to_s)
       if old
         old['device_id'] = device_id
-        old.delete('dm') # the app has no DM screens
         persist!
         old
       else

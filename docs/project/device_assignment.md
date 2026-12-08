@@ -48,10 +48,9 @@ A device whose record carries `dm` is the DM: its browser gets the DM's menu, pa
 
 Only the server's own machine (a loopback request) makes a device a DM device, and only it changes or removes one. So on a DM device the dropdown has no **DM** choice, a DM device's row has no controls, and the routes refuse both. A DM device does everything else on the page: assigning Characters, removing other devices, dice colours.
 
-Not offered, and refused:
+Not offered, and refused: **the row of the server's own machine** — it is the DM already.
 
-- **The Android app's own id** — the app has no DM screens. A record the app adopts (its old id renamed to its own) loses the mark too.
-- **The row of the server's own machine** — it is the DM already.
+The **Android app** can be a DM device too (a tablet the DM runs combat from). `/api/hello` then answers `dm: true`, and the app shows nothing but the website's DM pages, opened on the Encounter page inside the app with its own device id as the cookie: approving players' requests and running the NPCs' turns need nothing on the server's own machine. It never plays a Character while it is a DM device; giving it one (or `(unassign)`) brings back the player screens. A record the app adopts (its old id renamed to its own) keeps the mark.
 
 The **Hotspot** switch stays on the server's own machine: it changes that computer's Wi-Fi ([hotspot.md](hotspot.md)). A DM device's Status page leaves the card out.
 

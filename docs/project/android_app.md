@@ -64,7 +64,7 @@ The server and the phone must be on the same network. Guest networks with "clien
 
 The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
-A request from the app is never the DM: it does not come from the server host's loopback address, and the app's id cannot be made a DM device ([device_assignment.md](device_assignment.md)).
+A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app shows only the website's DM pages, opened on the Encounter page in a WebView (the top bar keeps Settings); the back button goes back a page. Taking the role away brings back the waiting or player screens at the next check.
 
 ## Layout
 
@@ -261,7 +261,7 @@ What is logged:
 - `session` — app start (version, Android release, phone model), each search step and its result, the connection (server, campaign, device id, Character), forgetting the server.
 - `discovery` — the phone's network interfaces and broadcast addresses, every probe sent (or the error), every reply received, and timeouts.
 - `http` — every request that fails or changes status, and every POST (turn requests, inventory actions, public rolls), with the status and time taken; the device id the first time the server issues it. Repeated polling GETs with an unchanged status are not repeated in the log.
-- `main` — which screen is showing (searching, no server, waiting, playing), losing the server, being unassigned.
+- `main` — which screen is showing (searching, no server, waiting, playing, DM pages), losing the server, being unassigned.
 - `route` — the phone's networks when a search starts (what each is, its addresses, whether it has internet, which one takes the app's connections), each change between the Wi-Fi itself, the phone's own route and sending nothing, and Android refusing the first.
 - `crash` — any uncaught exception, with its stack trace, before the app closes.
 

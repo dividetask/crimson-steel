@@ -422,7 +422,9 @@ class MainActivity : Activity() {
         }
         updateStatus = null
         val c = h.character
-        if (c == null) {
+        if (h.dm) {
+            if (dmWeb == null) showDm()
+        } else if (c == null) {
             playing = false
             showMessage("Connected to ${h.campaign.ifBlank { "Crimson Steel" }}",
                 "Waiting for the DM to assign this device a character.\n\n" +
@@ -462,6 +464,7 @@ class MainActivity : Activity() {
                             onAction: (() -> Unit)? = null) {
         playing = false
         screen = null
+        dropDm()
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -509,8 +512,51 @@ class MainActivity : Activity() {
 
     // --- Playing -------------------------------------------------------------------------
 
+    // --- DM device (docs/project/device_assignment.md → DM devices) ---------------------
+
+    /** The website's DM pages, on a tablet the DM made a DM device. */
+    private var dmWeb: android.webkit.WebView? = null
+
+    private fun showDm() {
+        val base = Session.server ?: return search()
+        playing = false
+        screen = null
+        lastMessage = null
+        DebugLog.i(TAG, "screen: DM pages")
+        val cookies = android.webkit.CookieManager.getInstance()
+        cookies.setAcceptCookie(true)
+        Session.deviceCookie?.let { cookies.setCookie(base, "${com.dividetask.crimsonsteel.net.Api.COOKIE}=$it; path=/") }
+        cookies.flush()
+        val web = android.webkit.WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            // The website's alert() and confirm() (Cancel asks first) need a chrome client.
+            webChromeClient = android.webkit.WebChromeClient()
+            webViewClient = android.webkit.WebViewClient()
+            loadUrl("$base/encounter")
+        }
+        dmWeb = web
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(Ui.topBar(this, "DM", ::openSettings).first, Ui.matchWidth())
+        col.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
+    private fun dropDm() {
+        dmWeb?.destroy()
+        dmWeb = null
+    }
+
+    @Deprecated("Activity's own back handling")
+    override fun onBackPressed() {
+        val web = dmWeb
+        if (web != null && web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
     private fun showPlaying(characterName: String) {
         playing = true
+        dropDm()
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         DebugLog.i(TAG, "screen: playing as $characterName")

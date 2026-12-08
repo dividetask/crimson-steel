@@ -486,6 +486,8 @@ get '/api/hello' do
            campaign: (Chronicle.store.campaign_name rescue nil),
            device: assignment_short_id(current_device_id),
            character: info ? { id: cid, name: info[:name] } : nil,
+           # A DM device: the app shows the website's DM pages instead of a Character.
+           dm: dm_device?,
            dice_color: info ? DiceColors.instance.hex_for(cid) : nil,
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)

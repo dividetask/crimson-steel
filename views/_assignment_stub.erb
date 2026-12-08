@@ -40,7 +40,7 @@
              is_current  = current_id && device_id == current_id
              is_dm       = d['dm'] == true
              # The app has no DM screens; the server's own machine is the DM already.
-             dm_choice   = host && !device_id.to_s.match?(DeviceRegistry::APP_ID) && !is_current
+             dm_choice   = host && !is_current
         %>
           <tr class="<%= 'assignment-self' if is_current %>">
             <td class="assignment-id" title="<%= h device_id %>">

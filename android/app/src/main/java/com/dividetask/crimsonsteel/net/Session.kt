@@ -224,6 +224,8 @@ object Session {
     /** The server answered the last search's broadcast, yet the connection to it failed. */
     val foundButUnreachable: Boolean get() = !connected && lastSearch?.found != null
     val deviceId: String? get() = if (::prefs.isInitialized) cookieStore.deviceCookie?.take(8) else null
+    /** The whole device id, for the DM pages' WebView cookie. */
+    val deviceCookie: String? get() = if (::prefs.isInitialized) cookieStore.deviceCookie else null
 
     /** Drop the remembered server so the next search starts from discovery. Keeps the device id. */
     fun forgetServer() {
