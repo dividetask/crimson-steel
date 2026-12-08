@@ -101,7 +101,7 @@ The schema for entries in `creatures_advancement.yaml`'s `Classes:` map. Looked 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `parent_class` | string or null | null | When non-null, this Class is an **Archetype** of the named parent Class. See *Archetype* below. |
-| `npc_class` | boolean | false | When true, this is an NPC/enemy-only Class (e.g. `warrior`, `commoner`) excluded from the player-character class picker (*pc_class_keys*). Otherwise a normal Class in every mechanical respect. |
+| `npc_class` | boolean | false | When true, this is an NPC/enemy-only Class (e.g. `warrior`, `serf`) excluded from the player-character class picker (*pc_class_keys*). Otherwise a normal Class in every mechanical respect. |
 | `martial_advancement` | enum | required | One of `aligned`, `unaligned`, `opposed`. The rate at which each Class Level adds Martial ranks. (Martial is computed from this field, not from any proficiency list.) |
 | `bonus_skills` | integer | 0 | Bonus Skill picks of the Class, read by the `Skill Pick Formula` and the `Multiclass Skill Pick Formula`. *Level Up* asks for the Skills those formulas count; nothing else enforces trained-skill counts. |
 | `mana_per_level` | integer | 0 | Mana per Class Level contributed by this Class. Folds into Max Mana on top of the per-Tier `Mana Base Formula`. |

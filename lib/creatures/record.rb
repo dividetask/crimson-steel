@@ -13,6 +13,10 @@ module Creatures
 
     REQUIRED_ATTR_KEYS = Creatures::Config.attribute_keys.freeze
 
+    # Old class keys still found in saved campaign data, read as their new
+    # name; the next save writes the new name.
+    RENAMED_CLASSES = { 'commoner' => 'serf' }.freeze
+
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message
     # that includes the source file path when supplied.
@@ -257,7 +261,7 @@ module Creatures
 
       out = {}
       raw_classes.each do |key, val|
-        class_key = key.to_s
+        class_key = RENAMED_CLASSES.fetch(key.to_s, key.to_s)
         unless Creatures::Advancement.classes.key?(class_key)
           raise ArgumentError, "Creature #{cid}: unknown class #{class_key.inspect}" \
                                "#{source ? " (in #{source})" : ''}"

@@ -370,7 +370,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **Only a Class the Creature levels in, or one it could add.** The Bard (named Pim) with a `fighter` entry flagged `borrowed`, levelled in `fighter`, is refused: `Pim cannot take a level in Fighter.` So is a level in `berserker` (an Archetype), in `warrior` (an NPC Class) and in `dragon` (no such Class).
 
-**A level may go to a new Class.** The Bard may take its first level in `fighter`, `rogue`, `barbarian`, `cleric` or `wizard`. Vex (an Arcane Trickster) may add `fighter`, not `rogue`. A Creature that is not a Player Character may add `warrior` and `commoner`.
+**A level may go to a new Class.** The Bard may take its first level in `fighter`, `rogue`, `barbarian`, `cleric` or `wizard`. Vex (an Arcane Trickster) may add `fighter`, not `rogue`. A Creature that is not a Player Character may add `warrior` and `serf`.
 
 **A new Class trains the Skills of the Multiclass Skill Pick Formula.** The Bard with `tier: 1` (Intelligence 13) adding `fighter` (`bonus_skills: 2`) is owed `floor(13 / 4) + 2 = 5` Skills; adding `rogue` (`bonus_skills: 4`), 7. Given none it is refused: `Choose 5 Skills for Fighter to train.` Given five it is Bard 3 / Fighter 1, the Fighter entry last, at level 1, training those five.
 

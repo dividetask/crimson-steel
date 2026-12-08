@@ -9,6 +9,11 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 ## Data
 
 - **Migrate `PRODUCTION`'s campaign data** for the spell rework when these rules are pushed there: [production_data_todo.md](production_data_todo.md) lists every change. Not done; no `data/` directory has been changed.
+- **`commoner` is now `serf`.** Saved data that still says `commoner` loads as `serf` and is written back as `serf` on its next save. `PRODUCTION` has one: the Slave enemy template (id 104).
+
+## Classes pending approval
+
+- **Monk** (out of the catalog) and **Druid** — two versions of each to merge: [pending_approval.md](pending_approval.md).
 
 ## Rules to define elsewhere
 

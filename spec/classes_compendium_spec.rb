@@ -19,9 +19,9 @@ RSpec.describe 'Compendium Classes', type: :request do
   describe 'ClassList.rows' do
     it 'lists base playable classes and excludes archetypes + NPC classes' do
       keys = ClassList.rows.map { |r| r[:key] }
-      expect(keys).to include('barbarian', 'bard', 'cleric', 'druid', 'fighter', 'rogue', 'wizard', 'sorcerer', 'monk')
+      expect(keys).to include('barbarian', 'bard', 'cleric', 'druid', 'fighter', 'rogue', 'wizard', 'sorcerer')
       expect(keys).not_to include('ranger', 'arcane_trickster') # archetypes
-      expect(keys).not_to include('warrior', 'feral', 'commoner', 'paragon') # npc_class
+      expect(keys).not_to include('warrior', 'feral', 'serf', 'paragon') # npc_class
     end
 
     it 'carries a summary for the list only' do

@@ -26,7 +26,7 @@ module Creatures
     end
 
     # True when the Class is flagged `npc_class: true` — an enemy/NPC-only
-    # Class (e.g. `warrior`, `commoner`) that should not be offered in the
+    # Class (e.g. `warrior`, `serf`) that should not be offered in the
     # player-character class picker.
     def npc_class?(key)
       entry = classes[key.to_s]

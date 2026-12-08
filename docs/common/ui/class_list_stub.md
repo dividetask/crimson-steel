@@ -10,7 +10,7 @@ design document.
 - One card per **base playable Class** — every Class in
   `creatures_advancement.yaml` that is **not** flagged `npc_class: true`
   **and not an archetype** (a Class with `parent_class:`). So `warrior`,
-  `feral`, `commoner`, `paragon` (NPC-only) and `ranger`, `arcane_trickster`
+  `feral`, `serf`, `paragon` (NPC-only) and `ranger`, `arcane_trickster`
   (archetypes) never appear. Cards are sorted by display name.
 - Each card shows the Class **name** and its one-line **summary**
   (`docs/common/creatures/class_descriptions.yaml` → `summary`). The summary

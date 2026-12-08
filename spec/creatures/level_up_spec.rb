@@ -163,13 +163,13 @@ RSpec.describe 'Level Up', type: :model do
     it 'is open in any Class but an Archetype, one it has, or the Parent Class of its Archetype' do
       keys = level_up.new_class_keys(bard)
       expect(keys).to include('fighter', 'rogue', 'barbarian', 'cleric', 'wizard')
-      expect(keys).not_to include('bard', 'berserker', 'arcane_trickster', 'warrior', 'commoner')
+      expect(keys).not_to include('bard', 'berserker', 'arcane_trickster', 'warrior', 'serf')
       expect(level_up.new_class_keys(vex)).not_to include('rogue', 'arcane_trickster')
       expect(level_up.new_class_keys(vex)).to include('fighter')
     end
 
     it 'offers an NPC Class to a Creature that is not a Player Character' do
-      expect(level_up.new_class_keys(record(classes: { fighter: 1 }))).to include('warrior', 'commoner', 'bard')
+      expect(level_up.new_class_keys(record(classes: { fighter: 1 }))).to include('warrior', 'serf', 'bard')
     end
 
     it 'trains the Skills of the Multiclass Skill Pick Formula, by its own bonus Skills' do

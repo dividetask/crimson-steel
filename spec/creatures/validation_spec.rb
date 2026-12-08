@@ -42,6 +42,14 @@ RSpec.describe 'Creatures::Record validation', type: :model do
     }.to raise_error(ArgumentError, /unknown class/)
   end
 
+  it 'reads the old `commoner` class key as `serf`' do
+    rec = Creatures::Record.normalize({
+      'id' => 1, 'name' => 'X', 'race' => 'human', 'attributes' => ATTRS,
+      'advancement' => { 'classes' => { 'commoner' => 2 } }
+    })
+    expect(rec[:classes].keys.map(&:to_s)).to eq(['serf'])
+  end
+
   it 'rejects Archetype Exclusivity violations: parent + archetype' do
     expect {
       Creatures::Record.normalize({
