@@ -103,10 +103,10 @@ Found while the author's answers of 2026-12-08 were put in ([spell_rework_contex
 - **A ritual is run by hand.** The sheet lists a Ritual book's Spells with what drawing each takes; nothing casts one. The Game Master lays `casting`, moves the clock and takes the gold ([encounter_design.md](../common/encounter/encounter_design.md) → *`casting` laid by hand*). A Spell's Tier above its caster's is not held back from that list.
 - **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts, a Cloaker's Darkvision): a spell-like ability, not a Class's Spell ([abilities_design.md](../common/abilities/abilities_design.md) → *Who casts a Spell*).
 
-Found reviewing Bardic Inspiration's Luck (`f71ff9dc`, 2026-12-08); none answered yet:
+Found reviewing Bardic Inspiration's Luck (`f71ff9dc`, 2026-12-08); settled the same day when the Luck moved to the Bard's own pool:
 
-- **Luck a Bard gave outlasts a turn the Bard does not take.** It is cleared as the Bard's turn begins (`apply_per_turn_setup`), which a passed-over turn (stunned, held, Dying, Dead) never reaches, and removing the Bard from the fight leaves it too: the ally keeps the Luck until the Bard next acts or the fight ends.
-- **The Ally step offers the Bard's own side only**, and sides are Player Characters against everyone else: an NPC Bard travelling with the party cannot inspire a Player Character.
+- **Luck outlasting a passed-over turn.** It is cleared as the Bard's turn begins, but a Bard who cannot react (stunned, held, Dying, Dead) is not offered it, so it goes unused.
+- **The Ally step** is gone: the Bard spends on any creature's roll.
 
 ## 5. Other branches
 
