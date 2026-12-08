@@ -42,7 +42,7 @@
     },
     {
       "id": 8,
-      "creature_id": "2006",
+      "creature_id": "2901",
       "name": "",
       "initiative_string": "X653",
       "combat_pool_spent": 0,
@@ -55,7 +55,7 @@
     },
     {
       "id": 9,
-      "creature_id": "2007",
+      "creature_id": "2902",
       "name": "",
       "initiative_string": "X85",
       "combat_pool_spent": 0,
@@ -68,7 +68,7 @@
     },
     {
       "id": 10,
-      "creature_id": "2008",
+      "creature_id": "2903",
       "name": "",
       "initiative_string": "9864",
       "combat_pool_spent": 0,
@@ -81,7 +81,7 @@
     },
     {
       "id": 11,
-      "creature_id": "2009",
+      "creature_id": "2904",
       "name": "",
       "initiative_string": "XX75",
       "combat_pool_spent": 0,

@@ -77,24 +77,42 @@ module Creatures
       File.join(data_dir, basename)
     end
 
+    # An id in both a `data/` file and a shipped example: the campaign's own
+    # record wins (a Creature spawned there before the example gained that
+    # id), with a warning. Two `data/` files sharing an id is an error.
+    # Nothing is kept from a load that fails, so a half-read dataset can
+    # never be shown or written back.
     def load!
-      @records = {}
-      @order   = []
+      @records = nil
+      @order   = nil
+      found = []
       source_files.each do |basename|
         path = load_path_for(basename)
         next unless File.exist?(path)
+        own = path.start_with?(File.join(data_dir, ''))
         data = YAML.safe_load_file(path) || {}
         (data['characters'] || []).each do |raw|
           rec = Creatures::Record.normalize(raw, source: basename)
-          if @records.key?(rec[:id])
-            raise ArgumentError, "Creature id #{rec[:id]} appears in multiple " \
-                                 "creatures_data_* files (second sighting in #{basename})"
-          end
           rec[:source] = basename
-          @records[rec[:id]] = rec
-          @order << rec[:id]
+          found << [rec, own]
         end
       end
+      kept = {}
+      found.each do |rec, own|
+        prev = kept[rec[:id]]
+        if prev.nil? || (own && !prev[1])
+          warn "[creatures] id #{rec[:id]}: #{rec[:source]} replaces the example's #{prev[0][:name]}" if prev
+          kept[rec[:id]] = [rec, own]
+        elsif !own
+          warn "[creatures] id #{rec[:id]}: the example's #{rec[:name]} is skipped; #{prev[0][:source]} has that id"
+        else
+          raise ArgumentError, "Creature id #{rec[:id]} appears in multiple " \
+                               "creatures_data_* files (second sighting in #{rec[:source]})"
+        end
+      end
+      order = found.filter_map { |rec, _| rec[:id] if kept[rec[:id]][0].equal?(rec) }
+      @records = kept.transform_values(&:first)
+      @order = order
       self
     end
 

@@ -19,27 +19,38 @@ module DataMigrations
       Equipment.instance.add_item(owner, { 'item' => 'Scroll of Fire', 'tier' => 3, 'quantity' => 1 })
       "gave #{lira[:name]} a Scroll of Fireball"
     end,
-    # Goblins C–F (Tiers 0–3) join the Goblin Fight, so there is more to target.
-    '2026-12-08-four-more-goblins' => lambda do
-      goblins = { '2006' => [3, 1], '2007' => [4, 1], '2008' => [3, 2], '2009' => [4, 2] }
-      goblins.select! { |id, _| Creatures.lookup(id) rescue nil }
-      next 'no Goblins C–F in this campaign; nothing to do' if goblins.empty?
+    # Goblins C–F (Tiers 0–3, creatures 2901–2904) join the Goblin Fight, so
+    # there is more to target. Replaces an earlier version that used ids
+    # 2006–2009, which campaigns had already given to their own spawns: what
+    # it added for a creature that does not exist is taken away again.
+    '2026-12-08-goblins-c-f' => lambda do
+      Creatures::Dataset.all # a dataset that does not load: try again next start
       enc = Encounter.state
-      joined = goblins.keys.reject { |id| enc.includes_creature?(id) }
-      joined.each { |id| enc.add_combatant(id) }
       atlas = Atlas.state
+      gone = %w[2006 2007 2008 2009].reject { |id| Creatures.lookup(id) }
+      enc.combatants.select { |c| gone.include?(c[:creature_id].to_s) }.each { |c| enc.remove_combatant(c[:id]) }
+      atlas.list_tokens.select { |t| gone.include?(t[:creature_id].to_s) }.each { |t| atlas.remove_token(t[:id]) }
+      goblins = %w[2901 2902 2903 2904].select { |id| Creatures.lookup(id) }
+      next 'no Goblins C–F in this campaign; nothing to do' if goblins.empty?
+      joined = goblins.reject { |id| enc.includes_creature?(id) }
+      joined.each { |id| enc.add_combatant(id) }
       kin = atlas.list_tokens.find { |t| %w[2004 2005].include?(t[:creature_id].to_s) }
       map = kin ? kin[:map_id] : atlas.active_map_id
       placed = 0
       if map
-        on_map = atlas.list_tokens(map_id: map).map { |t| t[:creature_id].to_s }
-        goblins.each do |id, (x, y)|
-          next if on_map.include?(id)
+        tokens = atlas.list_tokens(map_id: map)
+        taken = tokens.map { |t| [t[:x].to_i, t[:y].to_i] }
+        free = (1..4).flat_map { |y| (1..9).map { |x| [x, y] } } - taken
+        goblins.each do |id|
+          next if tokens.any? { |t| t[:creature_id].to_s == id }
+          break if free.empty?
+          x, y = free.shift
           atlas.place_token(map_id: map, creature_id: id, x: x.to_f, y: y.to_f)
           placed += 1
         end
       end
-      "#{joined.size} goblins joined the encounter, #{placed} placed on the map"
+      cleared = gone.empty? ? '' : " (cleared what was left of creatures #{gone.join(', ')})"
+      "#{joined.size} goblins joined the encounter, #{placed} placed on the map#{cleared}"
     end
   }.freeze
 

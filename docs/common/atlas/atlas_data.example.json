@@ -121,7 +121,7 @@
     {
       "id": 13,
       "map_id": 5,
-      "creature_id": "2006",
+      "creature_id": "2901",
       "x": 3.0,
       "y": 1.0,
       "size": 1,
@@ -133,7 +133,7 @@
     {
       "id": 14,
       "map_id": 5,
-      "creature_id": "2007",
+      "creature_id": "2902",
       "x": 4.0,
       "y": 1.0,
       "size": 1,
@@ -145,7 +145,7 @@
     {
       "id": 15,
       "map_id": 5,
-      "creature_id": "2008",
+      "creature_id": "2903",
       "x": 3.0,
       "y": 2.0,
       "size": 1,
@@ -157,7 +157,7 @@
     {
       "id": 16,
       "map_id": 5,
-      "creature_id": "2009",
+      "creature_id": "2904",
       "x": 4.0,
       "y": 2.0,
       "size": 1,
