@@ -21,10 +21,10 @@ RSpec.describe 'Encounter::Special — channel Check skills' do
     end.new({ classes: { 'bard' => { level: 1, skills: skills } } }, ranks, attrs)
   end
 
-  let(:bardic) { Abilities.catalog.ability('Bardic Inspiration') }
+  let(:bardic) { Abilities.catalog.ability('Magical Performance') }
 
   describe '.check_channel?' do
-    it 'is true for Bardic Inspiration (fills from check successes)' do
+    it 'is true for Magical Performance (fills from check successes)' do
       expect(Encounter::Special.check_channel?(bardic)).to be(true)
     end
 

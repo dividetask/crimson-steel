@@ -245,11 +245,14 @@ Better Lucky Than Good:
 
 Magical Performance:
   type: talent
+  activation_time: main
   range: Self
   target: self
-  duration: concentration
+  mana_cost: 1
+  duration: "1 turn"
   skills: [perform_]
-  description: "Create a magical performance using any perform skill to create magical effects depending upon the type of performance. Magical performances cost a main action and a point of mana each turn. You can only use this ability with perform skills advanced with this class, and perform skills used for magical performance cannot be advanced by any other class."
+  luck_grant: check_successes
+  description: "Use a perform skill to give a magical performance and fill your own pool of luck. Roll a perform check and gain a point of luck for each success rolled; it lasts until the start of your next turn. Spend it with Bardic Inspiration (and Unsettling Words). You can only use this ability with perform skills advanced with this class, and perform skills used for magical performance cannot be advanced by any other class."
 
 Bardic Spellcasting:
   type: talent
@@ -269,19 +272,15 @@ Druidic Spellcasting:
 
 Bardic Inspiration:
   type: talent
-  activation_time: main
-  range: Self
-  target: self
-  mana_cost: 1
-  duration: "1 turn"
-  skills: [perform_]
-  luck_grant: check_successes
-  description: "Use your magical performance to fill your own pool of luck. Roll a perform check and gain a point of luck for each success rolled; it lasts until the start of your next turn. As a reaction, spend luck on a single roll by any creature: from 1 up to the number of dice on that roll. Each point rerolls one die in the creature's favour — 1s first, then other dice that failed, never a success. Only one creature can inspire a given roll. Dice can never be rerolled more than once."
+  activation_time: reaction
+  range: Close
+  target: "1"
+  description: "As a reaction, spend luck from your Magical Performance on a single roll by another creature: from 1 up to the number of dice on that roll. Each point rerolls one die in the creature's favour — 1s first, then other dice that failed, never a success. Only one creature can inspire a given roll. Dice can never be rerolled more than once."
 
 Unsettling Words:
   type: talent
   inherits_from: Bardic Inspiration
-  description: "Your luck can also hamper. As a reaction, spend luck on a single roll by any creature to reroll its dice against it, one per point — Aces first, then other successes. Only one creature can unsettle a given roll. When one roll is both inspired and unsettled, the two cancel and the difference applies: 3 luck against 1 unsettling leaves 2 luck."
+  description: "Your luck can also hamper. As a reaction, spend luck from your Magical Performance on a single roll by another creature to reroll its dice against it, one per point — Aces first, then other successes. Only one creature can unsettle a given roll. When one roll is both inspired and unsettled, the two cancel and the difference applies: 3 luck against 1 unsettling leaves 2 luck."
 
 Combat Trickery:
   type: talent

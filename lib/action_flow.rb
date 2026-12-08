@@ -294,6 +294,7 @@ class ActionFlow
             t['options'] = t['options'].map { |o| o[:group] == 'none' ? o : o.merge(disabled: true, disabled_reason: why) }
           end
           t['luck_amount'] = step.dig('luck', 'source', 'amount')&.to_i
+          t['luck_title'] = step.dig('luck', 'source', 'bard') ? "#{step.dig('luck', 'source', 'title')}?" : nil
           keep << t
         end
       end
@@ -701,6 +702,8 @@ class ActionFlow
   def luck_options(luck)
     src = luck['source'] || {}
     sid = src['sid'].to_s
+    # A Bard's Luck: Bardic Inspiration helps, Unsettling Words hinders.
+    help, hinder = src['bard'] ? %w[Inspire Unsettle] : %w[Help Hinder]
     out = [{ value: "#{sid}|none", label: 'No luck', summary: "#{src['label']}: no luck", group: 'none',
              group_label: 'No luck', dice: nil, disabled: false }]
     Array(luck['targets']).each do |tgt|
@@ -710,13 +713,13 @@ class ActionFlow
       who = tgt['label'].to_s
       dice = ->(n) { "#{n} #{n == 1 ? 'die' : 'dice'}" }
       (1..cap).each do |n|
-        out << { value: "#{sid}|pos|#{n}|#{rid}", label: "+#{n}", summary: "Help #{who} \u2014 reroll #{dice.call(n)}",
-                 group: "pos:#{rid}", group_label: "Help #{who}", dice: n, disabled: false, tone: 'help' }
+        out << { value: "#{sid}|pos|#{n}|#{rid}", label: "+#{n}", summary: "#{help} #{who} \u2014 reroll #{dice.call(n)}",
+                 group: "pos:#{rid}", group_label: "#{help} #{who}", dice: n, disabled: false, tone: 'help' }
       end
       next unless src['penalty']
       (1..cap).each do |n|
-        out << { value: "#{sid}|neg|#{n}|#{rid}", label: "−#{n}", summary: "Hinder #{who} \u2014 reroll #{dice.call(n)}",
-                 group: "neg:#{rid}", group_label: "Hinder #{who}", dice: n, disabled: false, tone: 'hinder' }
+        out << { value: "#{sid}|neg|#{n}|#{rid}", label: "−#{n}", summary: "#{hinder} #{who} \u2014 reroll #{dice.call(n)}",
+                 group: "neg:#{rid}", group_label: "#{hinder} #{who}", dice: n, disabled: false, tone: 'hinder' }
       end
     end
     out

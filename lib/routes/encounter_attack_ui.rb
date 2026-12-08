@@ -621,13 +621,15 @@ helpers do
       steps << luck_step("#{c[:id]}", c[:id], tracker_name(c), entry[:reservoir].to_i,
                          bard_has_unsettling_words?(c[:creature_id]), targets)
     end
-    # A Luck pool (talents.yaml → Bardic Inspiration), spent as a Reaction on
-    # someone else's action: to aid, or with Unsettling Words to hamper.
+    # A Luck pool filled by Magical Performance (talents.yaml), spent as a
+    # Reaction on someone else's roll: Bardic Inspiration to aid, Unsettling
+    # Words to hamper.
     encounter_state.combatants.each do |c|
       next if c[:id] == actor_id || c[:luck_points].to_i <= 0
       next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
-      steps << luck_step("#{c[:id]}", c[:id], tracker_name(c), c[:luck_points].to_i,
-                         bard_has_unsettling_words?(c[:creature_id]), targets)
+      unsettles = bard_has_unsettling_words?(c[:creature_id])
+      steps << luck_step("#{c[:id]}", c[:id], tracker_name(c), c[:luck_points].to_i, unsettles, targets,
+                         title: unsettles ? 'Bardic Inspiration / Unsettling Words' : 'Bardic Inspiration', bard: true)
     end
     if encounter_state.dm_luck_points.to_i.positive?
       steps << luck_step('dm', nil, 'DM', encounter_state.dm_luck_points.to_i, true, targets)
@@ -642,10 +644,12 @@ helpers do
     true
   end
 
-  def luck_step(sid, source_id, label, amount, penalty, targets)
-    { key: "luck:#{sid}", label: 'Luck', dynamic: 'luck', heading: label,
+  # +title+: the step's name ("Luck"; a Bard's "Bardic Inspiration"); +name+:
+  # whose Luck it is.
+  def luck_step(sid, source_id, name, amount, penalty, targets, title: 'Luck', bard: false)
+    { key: "luck:#{sid}", label: title, dynamic: 'luck', heading: name,
       header_options: [{ value: "#{sid}|none", label: 'No luck' }],
-      luck: { source: { id: source_id, sid: sid, label: label, amount: amount, penalty: penalty },
+      luck: { source: { id: source_id, sid: sid, label: name, amount: amount, penalty: penalty, bard: bard, title: title },
               targets: targets } }
   end
 
