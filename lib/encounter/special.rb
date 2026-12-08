@@ -59,7 +59,12 @@ module Encounter
     # Inspiration) rather than `channel_dice` / fire (which pour dice straight
     # into the effect and ignore the Dice Cap, per abilities_design.md).
     def check_channel?(raw)
-      !!(raw && raw.dig('reservoir', 'fill', 'source').to_s == 'check_successes')
+      !!(raw && (raw.dig('reservoir', 'fill', 'source').to_s == 'check_successes' || luck_grant?(raw)))
+    end
+
+    # An Ability whose check gives an ally 1 Luck per Success (Bardic Inspiration).
+    def luck_grant?(raw)
+      !!(raw.is_a?(Hash) && raw['luck_grant'].to_s == 'check_successes')
     end
 
     # The Creature's trained skills usable for a check-based channel's Check,

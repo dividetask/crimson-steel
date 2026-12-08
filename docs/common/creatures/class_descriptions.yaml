@@ -46,11 +46,6 @@ rogue:
   armor: "Light armor"
   weapons: "Simple weapons, hand crossbows, longswords, rapiers, shortswords"
 
-monk:
-  summary: "A martial artist who channels ki into stunning, unarmed precision."
-  armor: "None"
-  weapons: "Simple weapons, unarmed strikes"
-
 wizard:
   summary: "A scholarly arcanist commanding the widest spellbook through relentless study."
   armor: "None"

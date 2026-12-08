@@ -332,22 +332,6 @@ Classes:
     parent_class: druid
     martial_advancement: aligned
 
-  monk:
-    martial_advancement: aligned
-    bonus_skills: 4
-    mana_per_level: 2
-    saves:
-      aligned: []
-      opposed: [str, con, int, cha]
-    ability_progression:
-      "1": [stunning_strike, ki_pool]
-    aligned_proficiencies:
-      - acrobatics
-      - athletics
-      - perception
-      - sense_motive
-      - stealth
-
   wizard:
     martial_advancement: opposed
     bonus_skills: 2
@@ -400,7 +384,7 @@ Classes:
       - planes
       - religion
 
-  commoner:
+  serf:
     npc_class: true
     martial_advancement: opposed
     bonus_skills: 2

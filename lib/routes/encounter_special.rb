@@ -32,6 +32,12 @@ helpers do
     end
 
     steps = []
+    if Encounter::Special.luck_grant?(raw)
+      side = creature_is_pc?(combatant[:creature_id])
+      allies = encounter_state.combatants.select { |c| c[:id] != combatant[:id] && creature_is_pc?(c[:creature_id]) == side }
+      steps << { key: 'target', label: 'Ally',
+                 options: allies.map { |c| { value: c[:id], key: c[:id], label: tracker_name(c), summary: "Inspire #{tracker_name(c)}" } } }
+    end
     perform_skill = nil
     if check_channel && skills.length > 1
       # Several trained Performance skills — ask which (its Competency rides the

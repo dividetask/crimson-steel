@@ -114,7 +114,7 @@ RSpec.describe CharacterCreation, type: :model do
       expect(by_key).not_to have_key('ranger')
       expect(by_key).not_to have_key('berserker')
       expect(by_key).not_to have_key('warrior')   # npc_class
-      expect(by_key).not_to have_key('commoner')  # npc_class
+      expect(by_key).not_to have_key('serf')  # npc_class
       # base classes are still offered
       expect(by_key).to include('barbarian', 'rogue', 'wizard', 'cleric')
     end

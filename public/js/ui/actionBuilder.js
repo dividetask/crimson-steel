@@ -102,6 +102,12 @@ export class ActionBuilder {
     };
     let any = false;
     const rows = [];
+    // An inspired creature's Luck is theirs: on someone else's action only
+    // when that action is aimed at them.
+    if (src.only_target != null) {
+      const tc = root._cb.choices.target;
+      if (!tc || String(tc.value) !== String(src.only_target)) return { html: '', any: false };
+    }
     targets.forEach((t) => {
       const cap = Math.min(src.amount || 0, diceOf(t.roll_id));
       if (cap <= 0) return;

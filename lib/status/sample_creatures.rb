@@ -427,11 +427,11 @@ module Status
 
     def daven_korr_npc
       attrs = { str: 10, dex: 10, con: 11, int: 12, wis: 13, cha: 14 }
-      classes = [{ key: 'commoner', level: 1, trained_skills: %w[perception persuasion] }]
+      classes = [{ key: 'serf', level: 1, trained_skills: %w[perception persuasion] }]
       simple_demo(
         id: 2001, label: 'Daven Korr — NPC quest-giver',
         roster_group: :npcs,
-        header: { name: 'Daven Korr', player: nil, summary: 'Human Commoner 1', tier: 1, bab: 0 },
+        header: { name: 'Daven Korr', player: nil, summary: 'Human Serf 1', tier: 1, bab: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [{ name: 'Robes' }], consumable: [], ammunition: [], other: [] }
