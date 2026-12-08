@@ -1413,6 +1413,7 @@ post '/encounter/resolve_attack' do
     c = encounter_state.combatant(attacker_id)
     return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
   end
+  apply_attack_damage_reactions!(payload) if payload['commit'] != false
   enrich_attack_payload!(payload)
   result = encounter_state.resolve_attack_payload(payload)
   # Hit or miss, it is a hostile action aimed at its target.
@@ -1423,6 +1424,14 @@ post '/encounter/resolve_attack' do
   # and the hit actually landed.
   result = attach_defender_reactions(result, payload) unless result[:committed]
   result = attach_healing_word(result, payload) unless result[:committed]
+  # Damage reactions: asked on the phones (and of the DM) once the damage shows.
+  if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
+    tid = payload['target_id'].to_i
+    defended = !%w[none].include?(payload.dig('defense', 'choice').to_s.then { |x| x.empty? ? 'none' : x })
+    offer_damage_reactions!(flow, result[:damage].to_i.positive? && tid.positive? ? [{ id: tid, defended: defended }] : [],
+                            payload.dig('attacker', 'id'))
+    result = result.merge(damage_reactions: flow.damage_reactions_view)
+  end
   # A committed attack mutated the target's Conditions (HP damage, bleed) —
   # persist the Conditions store so the damage survives a restart. A preview
   # (commit:false) mutates nothing, so there's nothing to write. A commit also
@@ -1562,8 +1571,13 @@ post '/encounter/resolve_cast' do
     c = encounter_state.combatant(caster_id)
     return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
   end
+  apply_cast_damage_reactions!(payload) if payload['commit'] != false
   enrich_cast_payload!(payload)
   result = encounter_state.resolve_cast_payload(payload)
+  if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
+    offer_damage_reactions!(flow, cast_damaged_targets(result, payload), caster_id)
+    result = result.merge(damage_reactions: flow.damage_reactions_view)
+  end
   ended = hostile && result[:ok] != false ? attacked_conditions(Array(payload['targets']).map { |t| t['id'] }) : []
   result = result.merge(ends_conditions: ended) unless ended.empty?
   # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block

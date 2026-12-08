@@ -81,7 +81,7 @@ require_relative 'lib/data_migrations'
 require_relative 'lib/app_release'
 require_relative 'lib/device_logs'
 
-%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_reactions encounter_special encounter_attack_ui encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api action_flows live_events hotspot].each do |name|
+%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_reactions encounter_special encounter_attack_ui encounter_damage_reactions encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api action_flows live_events hotspot].each do |name|
   require_relative "lib/routes/#{name}"
 end
 

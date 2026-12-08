@@ -1060,13 +1060,21 @@ module Encounter
         # the Tier-Mismatch Inherent DR, before the Severity split (floored at 0).
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
         computed = [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max
-        damage = over.key?(:damage) ? over[:damage].to_i : computed
+        # The DM's damage box shows the hit before Primal Tenacity, which is
+        # answered afterwards (action_flow.md → Damage reactions).
+        damage = over.key?(:damage) ? [over[:damage].to_i - extra_reduce, 0].max : computed
         # The DM's damage screen shows how `computed` was reached.
         math = { base: enchantment ? base : base - bonus_dmg, bonus: enchantment ? 0 : bonus_dmg,
                  successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
                  reaction_dr: extra_reduce, computed: computed }
         # Healing Word: an ally's reaction after the damage is rolled.
         damage, hw_out = apply_healing_word(p[:healing_word], p[:target_id], damage, commit)
+        # Every Healing Word answered on a phone stacks, each up to its own cap.
+        hw_list = []
+        Array(p[:healing_words]).each do |hw|
+          damage, out = apply_healing_word(hw, p[:target_id], damage, commit)
+          hw_list << out if out
+        end
         bleed  = over.key?(:bleed)  ? over[:bleed].to_i  : weapon[:bleed].to_i + damage
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
@@ -1092,7 +1100,8 @@ module Encounter
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
           poison: poison, poison_name: poison_label,
-          enchantment: ench_out, healing_word: hw_out, damage_math: math,
+          enchantment: ench_out, healing_word: hw_out || hw_list.first, healing_words: ([hw_out].compact + hw_list),
+          damage_math: math,
           pool_spends: pool_spends, committed: commit }
       else
         { ok: true, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
@@ -1324,6 +1333,7 @@ module Encounter
         # damaged target; fold the entered amount onto its damage Effect so the
         # Severity split is recomputed from exactly what the DM committed.
         apply_damage_override!(resolved, over[:damages]) if over[:damages]
+        resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: true)
         pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) }
         apply_luck_spends(p[:luck])
         mana_spent = mana_cost.positive? ? caster_inst.apply_mana_cost(amount: mana_cost, mana_max: mana_max) : 0
@@ -1348,6 +1358,7 @@ module Encounter
         available  = [mana_max - (caster_inst.state.mana_spent rescue 0), 0].max
         mana_spent = mana_cost.positive? ? [mana_cost, available].min : 0
         tox = preview_cast_toxicity(caster_inst, toxicity, polarity, cha, tier)
+        resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: false)
         previews = resolved.map { |t| preview_cast_target(t) }
         apply_bleed_reduction!(previews, spell[:bleed_reduction].to_i, commit: false)
         sus      = p[:sustain] && deep_symbolize(p[:sustain])
@@ -1607,6 +1618,32 @@ module Encounter
 
     def pool_cost(part)
       part[:speed].to_i + part[:dice].to_i
+    end
+
+    # The damage Reactions answered for a Spell's targets (action_flow.md →
+    # Damage reactions), keyed by target id: { reduce:, resilience:,
+    # mana: [{ id, amount }], healing_words: [...] }. Primal Tenacity's
+    # reduction is subtracted, Danger Sense's resilience rides the damage, then
+    # each Healing Word prevents what it can. Mana is spent on commit.
+    def apply_cast_damage_reactions(resolved, reactions, commit:)
+      return resolved unless reactions.is_a?(Hash) && !reactions.empty?
+      by_id = reactions.to_h { |k, v| [k.to_s.to_i, v] }
+      resolved.map do |t|
+        r = by_id[t[:id].to_i] or next t
+        Array(r[:mana]).each { |m| spend_reaction_mana(m[:id], m[:amount].to_i) } if commit
+        fx = Array(t[:effects]).map do |e|
+          next e unless e[:kind].to_s == 'damage'
+          amount = [e[:amount].to_i - r[:reduce].to_i, 0].max
+          prevented = []
+          Array(r[:healing_words]).each do |hw|
+            amount, out = apply_healing_word(hw, t[:id], amount, commit)
+            prevented << out if out
+          end
+          e.merge(amount: amount, extra_resilience: e[:extra_resilience].to_i + r[:resilience].to_i,
+                  reaction_dr: r[:reduce].to_i, healing_words: prevented)
+        end
+        t.merge(effects: fx)
+      end
     end
 
     # ---------- Start of Turn ----------
@@ -2774,7 +2811,8 @@ module Encounter
       when 'damage'
         type = (eff[:damage_type] || 'physical').to_s
         raw  = eff[:amount].to_i
-        out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i)
+        out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i,
+                            extra_resilience: eff[:extra_resilience].to_i)
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
       when 'heal'
         healed = inst.apply_heal(eff[:severity_map] || {})
@@ -2886,7 +2924,8 @@ module Encounter
         when 'damage'
           type = (eff[:damage_type] || 'physical').to_s
           { kind: 'damage', amount: eff[:amount].to_i, damage_type: type,
-            severity_map: preview_severity(t[:id], eff[:amount].to_i, type, eff[:threshold].to_i) }
+            severity_map: preview_severity(t[:id], eff[:amount].to_i, type, eff[:threshold].to_i,
+                                            extra_resilience: eff[:extra_resilience].to_i) }
         when 'heal'    then { kind: 'heal', severity_map: eff[:severity_map] || {} }
         when 'mana'    then { kind: 'mana', amount: eff[:amount].to_i }
         when 'temp_hp' then { kind: 'temp_hp', amount: eff[:amount].to_i }
@@ -3298,10 +3337,20 @@ module Encounter
     # skipped. Returns the names actually applied.
     def apply_self_special_effects(creature_id, inst, creature, level, name, raw)
       effects = Special.named_effects(raw['effects'])
-      return [] if effects.empty?
+      mods = Array(raw['modifiers']).reject { |m| m['target'].to_s == 'combat_pool' }
+      return [] if effects.empty? && mods.empty?
       ends   = special_ends_on_round(raw['duration'], creature, level)
       binds  = special_formula_binds(creature, level)
       applied = []
+      # The Ability's own Modifiers (Karthak's Resolve's +5 Morale resilience)
+      # last its Duration; Combat Pool ones are passive (combat_pool_ability_bonus).
+      mods.each_with_index do |m, i|
+        inst.apply_effect(target_key: [m['target'].to_s], bonus_type: m['type'].to_s,
+                          amount: eval_modifier_amount(m['add'], binds).to_i,
+                          source_id: "special:#{creature_id}:#{name}:mod#{i}", ends_on_round: ends,
+                          metadata: { 'effect_name' => name })
+      end
+      applied << name unless mods.empty?
       effects.each do |fx|
         begin
           # Pass bindings so the Effect's Modifier Formulas (e.g. rage's

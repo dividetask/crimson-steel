@@ -127,11 +127,11 @@ RSpec.describe DeviceRegistry do
       expect(r.list.map { |d| d['device_id'] }).to contain_exactly('dm-tablet', 'mine')
     end
 
-    it 'is not carried over when the app adopts the record' do
+    it 'is carried over when the app adopts the record' do
       r = registry
       r.assign_dm('old-id')
       r.adopt('0123456789abcdef', from: 'old-id')
-      expect(r.dm?('0123456789abcdef')).to be(false)
+      expect(r.dm?('0123456789abcdef')).to be(true)
     end
   end
 

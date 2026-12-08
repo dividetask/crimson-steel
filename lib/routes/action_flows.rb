@@ -29,6 +29,8 @@ helpers do
       when /\Aluck:/      then [t['luck_title'] || 'Use your luck?', what]
       when /\Ainspire:/   then ["Inspire #{flow.name_of(flow.target_id)}? (Timely Inspiration)", what]
       when /\Areaction:/  then ["#{t.dig('reaction', 'ability')}? (your reaction)", what]
+      when /\Adamage:/    then ['Reduce the damage? (your reaction)', damage_prompt_body(flow)]
+      when /\Akarthak:/   then ["Use Karthak's Resolve? (free action)", damage_prompt_body(flow)]
       when /\Aroll:/      then ["Roll #{t.dig('roll', 'name')}", what]
       else [t['step'].to_s, what]
       end
@@ -56,6 +58,15 @@ helpers do
       view[:options] = flow.options_for(t)
     end
     view
+  end
+
+  # "Wolf hits Lira Duskmoor for 7." — the damage a damage reaction answers.
+  def damage_prompt_body(flow)
+    hurt = Array(flow.damage_offers).flat_map { |o| o[:options].filter_map { |x| x[:value].to_s.split('|')[1] } }.uniq
+    names = hurt.map { |id| flow.name_of(id.to_i) }
+    names = [flow.name_of(flow.target_id)] if names.empty? && flow.target_id
+    what = flow.summary.to_s.strip
+    "#{flow.actor_name}#{what.empty? ? '' : " (#{what})"} is about to hurt #{names.join(', ')}."
   end
 
   # One line per step for the actor's own status view (nothing the DM has
@@ -132,7 +143,7 @@ helpers do
     action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
       tasks = f.tasks.select do |t|
         next false unless mine.include?(t['owner_id'])
-        next false if t['step'].start_with?('reaction:') && t['status'] == 'approved' # answered
+        next false if t['step'].start_with?('reaction:', 'damage:', 'karthak:') && t['status'] == 'approved' # answered
         t['kind'] == 'choice' || (t['kind'] == 'roll' && t['claimed'])
       end
       tasks.map { |t| flow_prompt_view(f, t, mine) }

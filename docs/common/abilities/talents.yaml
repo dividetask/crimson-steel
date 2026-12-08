@@ -123,7 +123,8 @@ Karthak's Resolve:
   type: talent
   inherits_from: Channel Divinity
   mana_cost: 4
-  activation_time: reaction
+  # Free, so it is offered as damage lands even after a Block or Dodge (action_flow.md → Damage reactions).
+  activation_time: free
   range: Self
   target: self
   duration: "1 turn"

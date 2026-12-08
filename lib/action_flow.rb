@@ -318,6 +318,7 @@ class ActionFlow
       answer: answer && { step: answer['step'], value: answer['value'] },
       waiting_on: asked && asked['status'] == 'waiting' && !reaction_task?(asked) ? asked['owner_name'] : nil,
       reactions: reactions_view,
+      damage_reactions: damage_reactions_view,
       rolls: roll_tasks.to_h do |t|
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],
@@ -356,6 +357,13 @@ class ActionFlow
   # a Luck pick the builder took back (an earlier step was changed) frees the
   # reaction again.
   def reaction_used?(cid) = !gambit_taken(cid).nil? || luck_spent?(cid)
+  # A Gambit / Luck / Timely Inspiration / Shield on this action: the damage
+  # Reactions are not offered to +cid+ afterwards.
+  def reaction_spent_before_damage?(cid)
+    reaction_used?(cid) || @choices.any? do |k, v|
+      (k == "inspire:#{cid}" && !v.to_s.end_with?('none')) || (k == 'ally_defense' && v.to_s.start_with?("shield:#{cid}|"))
+    end
+  end
 
   # The Roll Table reaction +cid+ took on this action (its Ability's name), or nil.
   def gambit_taken(cid)
@@ -371,7 +379,7 @@ class ActionFlow
     picks.compact.any? { |v| !v.to_s.end_with?('|none') }
   end
   def reaction_offered?(cid) = @tasks.any? { |t| t['step'] == "reaction:#{cid}" }
-  def reaction_task?(t) = t['step'].start_with?('reaction:', 'roll:gambit-')
+  def reaction_task?(t) = t['step'].start_with?('reaction:', 'roll:gambit-', 'damage:', 'karthak:', 'roll:hw-')
 
   # Offer a Roll Table reaction to +cid+'s phone. +dice+: the dice counts it may
   # channel with; +roll+: the Channel check's spec without dice_count.
@@ -398,6 +406,96 @@ class ActionFlow
     end
   end
 
+  # --- Damage reactions (action_flow.md → Damage reactions) -----------------------------
+
+  # Who may answer the damage the DM's first Confirm showed, and with what:
+  # [{ id:, name:, claimed:, options: [...], hw_roll: spec, karthak: bool }].
+  # A phone player is asked on their phone (a `damage:<id>` choice and, for
+  # Karthak's Resolve, a `karthak:<id>` one); the DM answers for the others on
+  # the damage screen. Offered again on each preview: an answer stays while
+  # its creature is still offered the same choices.
+  attr_reader :damage_offers
+
+  def offer_damage_reactions(offers)
+    @damage_offers = offers
+    ids = offers.select { |o| o[:claimed] }.map { |o| o[:id] }
+    @tasks.reject! do |t|
+      next false unless t['step'].start_with?('damage:', 'karthak:', 'roll:hw-')
+      !ids.include?(t['owner_id'])
+    end
+    offers.each do |o|
+      next unless o[:claimed]
+      if o[:options].size > 1
+        t = @tasks.find { |x| x['step'] == "damage:#{o[:id]}" }
+        if t && t['options'] != o[:options]
+          @tasks.delete(t)
+          @tasks.reject! { |x| x['step'] == "roll:hw-#{o[:id]}" }
+          t = nil
+        end
+        t || new_task('builder', "damage:#{o[:id]}", o[:id], 'kind' => 'choice', 'options' => o[:options],
+                                                            'hw_roll' => o[:hw_roll])
+      end
+      next unless o[:karthak] && @tasks.none? { |x| x['step'] == "karthak:#{o[:id]}" }
+      new_task('builder', "karthak:#{o[:id]}", o[:id], 'kind' => 'choice', 'options' => KARTHAK_OPTIONS)
+    end
+  end
+
+  KARTHAK_OPTIONS = [
+    { value: 'none', label: 'No', summary: "Karthak's Resolve: no", group: 'none', group_label: 'No', dice: nil, disabled: false },
+    { value: 'yes', label: "Karthak's Resolve", summary: "Karthak's Resolve (+5 damage resilience)",
+      group: 'karthak', group_label: "Karthak's Resolve", dice: nil, disabled: false }
+  ].freeze
+
+  def clear_damage_offers!
+    @damage_offers = nil
+    @tasks.reject! { |t| t['step'].start_with?('damage:', 'karthak:', 'roll:hw-') }
+  end
+
+  # What each phone answered: { combatant_id => { choice:, karthak:, successes:, dice: } }.
+  # A Healing Word not yet rolled counts as no Successes.
+  def damage_answers
+    out = Hash.new { |h, k| h[k] = {} }
+    @tasks.each do |t|
+      next unless t['status'] == 'approved' || t['status'] == 'submitted'
+      cid = t['owner_id']
+      case t['step']
+      when /\Adamage:/ then out[cid][:choice] = t['value'].to_s
+      when /\Akarthak:/ then out[cid][:karthak] = t['value'] == 'yes'
+      when /\Aroll:hw-/
+        v = t['value'] || {}
+        out[cid][:successes] = v['successes'].to_i
+        out[cid][:rolled] = true
+      end
+    end
+    out
+  end
+
+  # The DM's view: each offered creature, its phone's answer and roll.
+  def damage_reactions_view
+    return [] unless @damage_offers
+    answers = damage_answers
+    @damage_offers.map do |o|
+      a = answers.fetch(o[:id], {})
+      roll = @tasks.find { |t| t['step'] == "roll:hw-#{o[:id]}" }
+      v = (roll && roll['value']) || {}
+      o.slice(:id, :name, :claimed, :options, :karthak)
+       .merge(answered: a.key?(:choice) || a.key?(:karthak), choice: a[:choice], karthak_used: a[:karthak],
+              rolled: !v['final'].nil?, final: v['final'], successes: v['successes'],
+              tn: roll && roll.dig('roll', 'tn'), starting_value: roll && roll.dig('roll', 'starting_value'))
+    end
+  end
+
+  def answer_damage_reaction(t, value)
+    opt = options_for(t).find { |o| (o[:value] || o['value']).to_s == value.to_s }
+    raise ArgumentError, 'not one of the options' unless opt
+    t.merge!('value' => value.to_s, 'summary' => opt[:summary] || opt['summary'], 'status' => 'approved', 'by' => 'player')
+    return t unless t['step'].start_with?('damage:') && value.to_s.start_with?('hw|')
+    cid = t['owner_id']
+    spec = (t['hw_roll'] || {}).transform_keys(&:to_s).merge('roll_id' => "hw-#{cid}", 'dice_count' => value.split('|').last.to_i)
+    new_task('builder', "roll:hw-#{cid}", cid, 'kind' => 'roll', 'roll' => spec, 'claimed' => true)
+    t
+  end
+
   # --- Answers ----------------------------------------------------------------------
 
   # A player answers their own task. A choice waits for the builder to pick
@@ -407,6 +505,7 @@ class ActionFlow
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'that step is finished' if t['status'] == 'approved' || t['stage'] != @stage
     return answer_reaction(t, value) if t['step'].start_with?('reaction:')
+    return answer_damage_reaction(t, value) if t['step'].start_with?('damage:', 'karthak:')
     if t['kind'] == 'roll'
       t['value'] = score_roll(t, value, rng)
       t['summary'] = roll_summary(t['value'])
