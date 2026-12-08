@@ -2138,6 +2138,17 @@ module Encounter
         .dying?(max_hit_points: (creature.max_hit_points rescue 0))
     end
 
+    # Taken out by damage: Dying, Dead, or an attribute damaged to 0 that
+    # leaves it unable to act. The Map marks it with an X (atlas_stub.md).
+    def down_from_damage?(combatant_id)
+      creature = combatant_creature(combatant_id) or return false
+      inst = conditions_for(combatant_for(combatant_id)[:creature_id])
+      return true if creature_dying?(combatant_id) || creature_dead?(combatant_id)
+      inst.zero_effect_names(attr_scores(creature)).any? { |n| inst.catalog.effect_flags(n).include?('cannot_act') }
+    rescue StandardError
+      false
+    end
+
     def creature_dead?(combatant_id)
       creature = combatant_creature(combatant_id)
       return false unless creature

@@ -268,7 +268,8 @@
     end
 
     items_have_content = it[:equipped].any? || it[:consumable].any? || it[:other].any?
-    right_has_content  = items_have_content || combined_spells.any? || demo[:rituals].any?
+    afflictions        = Array(demo[:afflictions])
+    right_has_content  = items_have_content || combined_spells.any? || demo[:rituals].any? || afflictions.any?
   %>
 
   <div class="cs-minimal-body<%= ' cs-no-right' unless right_has_content %>">
@@ -372,6 +373,20 @@
                 <%= comma_series.call(it[:other].map { |i|
                       label = i[:quantity].to_i > 1 ? "#{i[:name]} (#{i[:quantity]})" : i[:name].to_s
                       Rack::Utils.escape_html(label) }) %>
+              </div>
+            <% end %>
+          </section>
+        <% end %>
+
+        <% if afflictions.any? %>
+          <section class="cs-section cs-afflictions-min">
+            <h3 class="cs-section-h">Afflictions</h3>
+            <% afflictions.each do |a| %>
+              <div class="cs-affliction cs-aff-<%= h(a[:category]) %>">
+                <div><strong><%= h(a[:name]) %></strong>
+                  <% if a[:tier] %><span class="cs-tier-label tier-<%= a[:tier] %>">Tier <%= a[:tier] %></span><% end %>
+                  · Potency <%= a[:potency] %></div>
+                <div class="cs-aff-detail"><%= h(a[:save]) %><% unless a[:effect].to_s.empty? %>; a failed save: <%= h(a[:effect]) %><% end %><% if a[:next_round] %> · next at Round <%= a[:next_round] %><% end %></div>
               </div>
             <% end %>
           </section>

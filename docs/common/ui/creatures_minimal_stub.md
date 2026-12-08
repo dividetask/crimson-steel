@@ -64,6 +64,7 @@ Below the Actions / Skills / Spells / Rituals / Items two-column body the sheet 
 ## Section visibility
 
 - Skills, Spells, Rituals, Items, Abilities, and Item Descriptions are each omitted when they have no content.
+- **Afflictions** sit at the bottom of the right column, under Items, when the Creature has any: name, Tier (the inflicter's), Potency, then the save (attribute, how often, its Competency Penalty `floor(Potency / {{Potency Divisor}})`), what a failed save does at most (`1 + floor(Potency / {{Potency Divisor}})`, less one per Success) and the Round it next resolves.
 - Actions always renders (a single Dodge row at minimum).
 - When the upper-right column is empty (no Spells, no Rituals, no Items) the upper two-column body collapses to single-column for Actions + Skills.
 - When the lower row has only one of Abilities or Item Descriptions, that section takes the full width.

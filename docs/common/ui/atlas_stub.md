@@ -44,6 +44,8 @@ Icon precedence:
 
 When the parent supplies a Combat roster, Tokens whose `creature_id` is in the roster are outlined with a Combatant ring. Tokens whose `creature_id` matches the active Combat's `acting_combatant_id` (the parent supplies this separately) get a thicker, animated ring.
 
+A Combatant taken out by damage — Dying, Dead, or an attribute at 0 that leaves it unable to act (`Encounter::State#down_from_damage?`) — is crossed out with a red X over its Token, for every viewer, so players see who is left to target.
+
 When a Token's referenced Creature does not exist (deleted from the Creatures domain), the icon falls back to a neutral `?` marker. (If a Creature's `creature_token` path fails to load, the icon also falls back to the `?` marker.)
 
 ## Hover behavior

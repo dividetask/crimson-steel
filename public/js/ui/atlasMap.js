@@ -488,6 +488,15 @@ class AtlasCanvas {
       el.classList.add('atlas-token-noicon');
       el.appendChild(qmark());
     }
+    // Taken out by damage: crossed out, so players see who is left to target.
+    if (t.down) {
+      el.classList.add('atlas-token-down');
+      const x = document.createElement('span');
+      x.className = 'atlas-token-x';
+      x.textContent = '\u2715';
+      x.style.fontSize = (t.size * BASE_CELL * 0.9) + 'px';
+      el.appendChild(x);
+    }
     return el;
   }
 

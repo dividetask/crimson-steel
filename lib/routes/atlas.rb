@@ -60,6 +60,8 @@ helpers do
       combatant_id: combatant && combatant[:id],
       initiative:   combatant ? combatant[:initiative_string].to_s : nil,
       acting:       !!(combatant && combatant[:id] == acting_id),
+      # Taken out by damage: the Map crosses it out.
+      down:         !!(combatant && encounter_state.down_from_damage?(combatant[:id])),
       # The ring: its player's dice colour, or the DM's (token_color, api.rb).
       ring:         token_color(token[:creature_id], assigned),
       unknown:      creature.nil?

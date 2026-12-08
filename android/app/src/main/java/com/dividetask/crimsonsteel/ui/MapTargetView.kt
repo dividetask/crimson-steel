@@ -231,6 +231,19 @@ class MapTargetView(
             paint.color = if (pickable) tc else Color.argb(alpha, Color.red(tc), Color.green(tc), Color.blue(tc))
             c.drawOval(inner, paint)
         }
+        // Taken out by damage: a red X, so the players see who is left to target.
+        if (t.down) {
+            val x = RectF(r).apply { inset(r.width() * 0.12f, r.height() * 0.12f) }
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.color = Color.BLACK
+            paint.strokeWidth = cell * 0.22f
+            c.drawLine(x.left, x.top, x.right, x.bottom, paint); c.drawLine(x.right, x.top, x.left, x.bottom, paint)
+            paint.color = Color.rgb(220, 38, 38)
+            paint.strokeWidth = cell * 0.14f
+            c.drawLine(x.left, x.top, x.right, x.bottom, paint); c.drawLine(x.right, x.top, x.left, x.bottom, paint)
+            paint.strokeCap = Paint.Cap.BUTT
+        }
         if (id != null && id == selected) {
             val out = RectF(r).apply { inset(-cell * 0.1f, -cell * 0.1f) }
             paint.strokeWidth = cell * 0.08f

@@ -95,7 +95,8 @@ helpers do
       attributes: attributes, skills: skills,
       abilities: Array(d[:abilities]).map { |a| { name: a[:name], description: a[:description].to_s } },
       spells: Array(d[:spells]).map { |g| { tier: g[:tier], names: Array(g[:names]) } },
-      active_effects: Array(d[:active_effects])
+      active_effects: Array(d[:active_effects]),
+      afflictions: Array(d[:afflictions])
     }
   end
 
@@ -388,7 +389,7 @@ helpers do
       origin: (m[:grid] || {})[:origin] || [0, 0],
       tokens: snap[:tokens].map do |t|
         { x: t[:x], y: t[:y], size: t[:size] || 1, label: t[:label], image: t[:image], combatant_id: t[:combatant_id],
-          color: t[:ring], tier: t[:tier] }
+          color: t[:ring], tier: t[:tier], down: t[:down] }
       end,
       terrain: snap[:terrain].map { |t| { shape: t[:shape_kind], points: t[:points], texture: t[:texture] } },
       fog: snap[:fog].map { |f| { shape: f[:shape_kind], points: f[:points] } } }

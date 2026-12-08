@@ -146,6 +146,30 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
             }
             col.addView(abilityCard, Ui.matchWidth())
         }
+
+        // --- Afflictions --------------------------------------------------------
+        if (d.afflictions.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Afflictions"))
+            val card = Ui.card(ctx)
+            for (a in d.afflictions) {
+                val item = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 6), 0, Ui.dp(ctx, 6)) }
+                val head = Ui.horizontal(ctx)
+                head.addView(Ui.text(ctx, a.name, 15f, Ui.TEXT, bold = true), Ui.weighted())
+                a.tier?.let { head.addView(Ui.text(ctx, "Tier $it", 14f, Ui.tierColor(it), bold = true)) }
+                head.addView(Ui.text(ctx, "Potency ${a.potency}", 14f, Ui.AMBER, bold = true).apply {
+                    setPadding(Ui.dp(ctx, 12), 0, 0, 0)
+                })
+                item.addView(head, Ui.matchWidth())
+                val detail = buildString {
+                    append(a.save)
+                    if (a.effect.isNotBlank()) append("; a failed save: ").append(a.effect)
+                    a.nextRound?.let { append(" · next at Round ").append(it) }
+                }
+                item.addView(Ui.text(ctx, detail, 13f, Ui.TEXT_DIM))
+                card.addView(item, Ui.matchWidth())
+            }
+            col.addView(card, Ui.matchWidth())
+        }
         return col
     }
 

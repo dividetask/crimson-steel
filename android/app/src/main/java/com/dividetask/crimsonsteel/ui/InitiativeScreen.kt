@@ -325,6 +325,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         head.addView(Ui.text(ctx, if (orderOpen) "\u25b4" else "\u25be", 16f, Ui.TEXT_DIM))
         card.addView(head, Ui.matchWidth())
+        if (acting?.isYou == true) myStats(d)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
         // The acting Combatant's Combat Pool dice (the player's own are in Status).
         acting?.takeIf { !it.isYou }?.pool?.takeIf { !it.hidden }?.let { pool ->
             card.addView(PoolView(ctx).apply { max = pool.max; remaining = pool.current }, Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -332,6 +333,17 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         Ui.makeTappable(card, ctx) { orderOpen = !orderOpen; render() }
         col.addView(card, Ui.matchWidth())
         if (orderOpen) fullOrder(col, d)
+    }
+
+    /** "HP 30/40   Mana 5/8   Toxicity 2/10" under "Your Turn"; what the server does not send is left out. */
+    private fun myStats(d: Initiative): View? {
+        val parts = listOfNotNull(
+            d.order.find { it.isYou }?.hp?.takeIf { !it.hidden }?.let { "HP ${it.current}/${it.max}" },
+            d.mana?.takeIf { it.max > 0 }?.let { "Mana ${it.current}/${it.max}" },
+            d.toxicity?.takeIf { it.max > 0 }?.let { "Toxicity ${it.current}/${it.max}" },
+        )
+        if (parts.isEmpty()) return null
+        return Ui.text(ctx, parts.joinToString("   "), 14f, Ui.TEXT)
     }
 
     /**

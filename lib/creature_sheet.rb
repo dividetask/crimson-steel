@@ -47,8 +47,44 @@ module CreatureSheet
       abilities:    abilities(accessor),
       spells:       spells(accessor), rituals: rituals(accessor), item_spells: item_spells(accessor),
       spell_points: (accessor.spell_points rescue []),
-      active_effects: active_effects(accessor), usable_spells: [], notes: []
+      active_effects: active_effects(accessor), afflictions: afflictions(accessor), usable_spells: [], notes: []
     }
+  end
+
+  # The Afflictions on the Creature (conditions_afflictions.yaml), for the
+  # sheet's Afflictions section: Tier and Potency, and what its save is.
+  def afflictions(accessor)
+    cond = conditions_for(accessor.id) or return []
+    cat = cond.catalog
+    cond.state.afflictions.map do |name, entry|
+      rule = (cat.affliction(name) rescue nil) || {}
+      potency = entry[:potency].to_i
+      penalty = (potency / cat.potency_divisor.to_f).floor
+      save = ClassList::ATTR_NAMES[(rule['save'] || 'con').to_s] || rule['save'].to_s
+      { name: titleize_ability(name), category: (rule['category'] || 'other').to_s,
+        tier: entry[:inflicting_tier], potency: potency,
+        save: "#{save} save each #{rule['save_frequency'] || 'round'}#{" (−#{penalty})" if penalty.positive?}",
+        effect: affliction_effect_text(rule['effect'], 1 + penalty),
+        next_round: entry[:next_resolution_round] }
+    end
+  rescue StandardError
+    []
+  end
+
+  # What a failed save does, at most (conditions_afflictions.yaml → effect):
+  # each Success on the save takes 1 off.
+  def affliction_effect_text(effect, magnitude)
+    effect ||= {}
+    case effect['kind'].to_s
+    when 'hit_point_damage' then "up to #{magnitude} #{effect['severity']} damage"
+    when 'ability_damage'
+      attr = ClassList::ATTR_NAMES[effect['attribute'].to_s] || effect['attribute'].to_s
+      "up to #{magnitude} #{effect['severity']} #{attr} damage"
+    when 'named_effect'
+      rounds = effect['duration_rounds'].to_i
+      "#{titleize_ability(effect['name'].to_s)}#{" for #{rounds} #{rounds == 1 ? 'round' : 'rounds'}" if rounds.positive?}"
+    else ''
+    end
   end
 
   # Conditions (named Active Effects) currently on the Creature — e.g. Rage —

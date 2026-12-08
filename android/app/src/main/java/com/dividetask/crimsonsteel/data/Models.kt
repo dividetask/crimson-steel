@@ -160,6 +160,7 @@ data class Sheet(
     val math: Map<String, StatMath> = emptyMap(),
     /** Levels the DM has granted that this player has yet to take ([LevelUpStep]). */
     val levelsToTake: Int = 0,
+    val afflictions: List<SheetAffliction> = emptyList(),
 ) {
     /** Whether the server sent any math: without it there is nothing for "?" to show. */
     val hasMath: Boolean
@@ -196,10 +197,18 @@ data class Sheet(
                 combatPool = v.optIntOrNull("combat_pool"),
                 math = StatMath.mapFrom(v.optJSONObject("math")),
                 levelsToTake = j.optInt("levels_to_take"),
+                afflictions = j.optJSONArray("afflictions").mapObjects {
+                    SheetAffliction(it.optString("name"), it.optString("category"), it.optIntOrNull("tier"),
+                        it.optInt("potency"), it.optString("save"), it.optString("effect"), it.optIntOrNull("next_round"))
+                },
             )
         }
     }
 }
+
+/** An Affliction on the Character: "a failed save: [effect]"; [nextRound] when it next resolves. */
+data class SheetAffliction(val name: String, val category: String, val tier: Int?, val potency: Int,
+                           val save: String, val effect: String, val nextRound: Int?)
 
 // --- Level up ------------------------------------------------------------------
 
@@ -563,7 +572,9 @@ data class MapShape(val ellipse: Boolean, val x0: Float, val y0: Float, val x1: 
 
 /** [color]: the ring — the owning player's dice colour, or the DM's. */
 data class MapToken(val x: Float, val y: Float, val size: Float, val label: String, val image: String?, val combatantId: Int?,
-                    val color: Int? = null, val tier: Int? = null)
+                    val color: Int? = null, val tier: Int? = null,
+                    /** Taken out by damage (Dying, Dead, an attribute at 0): drawn with an X. */
+                    val down: Boolean = false)
 
 /** The Active Map as a player sees it (GET /api/initiative → map). Units are grid squares. */
 data class MapSnapshot(
@@ -577,7 +588,8 @@ data class MapSnapshot(
             tokens = j.optJSONArray("tokens").mapObjects {
                 MapToken(it.optDouble("x").toFloat(), it.optDouble("y").toFloat(), it.optDouble("size", 1.0).toFloat(),
                     it.optString("label"), it.optStringOrNull("image"), it.optIntOrNull("combatant_id"),
-                    com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")), it.optIntOrNull("tier"))
+                    com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")), it.optIntOrNull("tier"),
+                    it.optBoolean("down"))
             },
             terrain = j.optJSONArray("terrain").mapObjects { MapShape.from(it) }.filterNotNull(),
             fog = j.optJSONArray("fog").mapObjects { MapShape.from(it) }.filterNotNull(),
