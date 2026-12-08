@@ -131,7 +131,7 @@ RSpec.describe 'Encounter::State special actions' do
       # Bardic Inspiration's dice are chosen in the roll builder, so the
       # summary quotes no fixed pool number.
       bi = opts.find { |o| o[:name] == 'Bardic Inspiration' }
-      expect(bi[:summary]).to eq('Spend 1 mana, inspire an ally.')
+      expect(bi[:summary]).to eq('Spend 1 mana, gain Luck.')
     end
 
     it 'disables an Ability the Combatant cannot pay the Mana for' do
@@ -146,97 +146,70 @@ RSpec.describe 'Encounter::State special actions' do
   end
 
   describe '#use_special_payload' do
-    it 'inspires an ally: 1 Luck per Success, spending the chosen dice and its Mana' do
+    it "fills the Bard's own Luck pool: 1 Luck per Success, spending the chosen dice and its Mana" do
       cond = Conditions::Instance.new
       s = state(creature(bard_abilities), cond)
       bard = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      out = s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3,
-                                  target_id: ally[:id])
-      expect(out).to include(ok: true, luck_granted: 3, mana_spent: 1, pool_spent: 6)
-      expect(cond.state.mana_spent).to eq(1)
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(3)
-      expect(s.combatant(bard[:id])[:concentration]).to be_empty # the Bard holds nothing
-    end
-
-    it 'needs an ally other than the Bard' do
-      s = state(creature(bard_abilities))
-      bard = s.add_combatant('1')
       out = s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3)
-      expect(out[:ok]).to be false
-      out = s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3,
-                                  target_id: bard[:id])
-      expect(out[:ok]).to be false
-      expect(s.combatant(bard[:id])[:combat_pool_spent]).to eq(0)
+      expect(out).to include(ok: true, luck_gained: 3, luck_points: 3, mana_spent: 1, pool_spent: 6)
+      expect(cond.state.mana_spent).to eq(1)
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(3)
+      expect(s.combatant(bard[:id])[:concentration]).to be_empty
     end
 
     it 'spends a Main Action for a Main-action Ability (Bardic Inspiration), not for a Free one (Rage)' do
       s = state(creature(bard_abilities), build_instance)
       c = s.add_combatant('1')
-      ally = s.add_combatant('2')
       before = s.main_actions_remaining(c[:id])
       expect(Abilities.resolve_activation(Abilities.catalog.ability('Bardic Inspiration'))[:alias]).to eq('main')
-      s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3, target_id: ally[:id])
+      s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3)
       expect(s.main_actions_remaining(c[:id])).to eq(before - 1)
       expect(Abilities.resolve_activation(Abilities.catalog.ability('Rage'))[:alias]).to eq('free')
       s.use_special_payload(combatant_id: c[:id], ability: 'Rage')
       expect(s.main_actions_remaining(c[:id])).to eq(before - 1)
     end
 
-    it 'gives the DM the inverse of negative Successes, and the ally nothing' do
+    it 'gives the DM the inverse of negative Successes, and the Bard nothing' do
       s = state(creature(bard_abilities))
       bard = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      out = s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: -3,
-                                  target_id: ally[:id])
-      expect(out).to include(ok: true, dm_luck: 3)
+      out = s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: -3)
+      expect(out).to include(ok: true, dm_luck_gained: 3)
       expect(s.dm_luck_points).to eq(3)
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(0)
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(0)
     end
 
-    it 'keeps DM Luck across a turn cleanup (it does not expire at end of turn/round)' do
+    it "keeps the Bard's Luck until the start of the Bard's next turn, and DM Luck past it" do
       s = state(creature(bard_abilities))
-      c = s.add_combatant('1')
+      bard = s.add_combatant('1')
+      s.add_combatant('2')
       s.grant_dm_luck(4)
-      s.grant_luck(c[:id], 3) # a Combatant's per-turn Luck, by contrast
-      s.apply_per_turn_cleanup(c[:id])
-      expect(s.dm_luck_points).to eq(4)          # DM Luck persists
-      expect(s.combatant(c[:id])[:luck_points]).to eq(0) # per-turn Luck cleared
-    end
-
-    it 'keeps the inspired Luck past the ally\'s turn, until the start of the Bard\'s next turn' do
-      s = state(creature(bard_abilities))
-      bard = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 2, target_id: ally[:id])
-      s.apply_per_turn_cleanup(ally[:id])
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(2)
+      s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 2)
+      s.apply_per_turn_cleanup(bard[:id])
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(2)
       s.begin_turn_for(bard[:id])
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(0)
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(0)
+      expect(s.dm_luck_points).to eq(4)
     end
 
-    it 'is spent from the ally\'s own Luck' do
+    it "is spent from the Bard's own pool" do
       s = state(creature(bard_abilities))
       bard = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3, target_id: ally[:id])
-      s.apply_luck_spends([{ source_id: ally[:id], amount: 2 }])
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(1)
+      s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3)
+      s.apply_luck_spends([{ source_id: bard[:id], amount: 2 }])
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(1)
     end
 
     it 'defaults the dice to Main Action Minimum when none is supplied' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', successes: 1, target_id: ally[:id])
+      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', successes: 1)
       expect(out[:pool_spent]).to eq(Encounter::Config.main_action_minimum)
     end
 
     it 'refuses dice below Main Action Minimum, spending nothing' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 2, successes: 1, target_id: ally[:id])
+      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 2, successes: 1)
       expect(out[:ok]).to be false
       expect(s.combatant(c[:id])[:combat_pool_spent]).to eq(0)
     end
@@ -244,10 +217,8 @@ RSpec.describe 'Encounter::State special actions' do
     it 'refuses dice beyond Combat Pool Remaining' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
-      ally = s.add_combatant('2')
       pool = s.combat_pool_remaining(c[:id])
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: pool + 1, successes: 1,
-                                  target_id: ally[:id])
+      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: pool + 1, successes: 1)
       expect(out[:ok]).to be false
       expect(s.combatant(c[:id])[:combat_pool_spent]).to eq(0)
     end

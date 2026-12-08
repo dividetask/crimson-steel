@@ -525,7 +525,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 ## Luck Points
 
-**Per-Combatant Luck clears at start of that Combatant's turn.** Bard Combatant has `luck_points = 5` when their turn begins. After Apply Per-Turn Cleanup (which runs as part of Advance Turn for the outgoing Combatant — i.e. the moment their turn *ends*): `luck_points = 0`.
+**Per-Combatant Luck clears at start of that Combatant's turn.** Bard Combatant has `luck_points = 5`. After Apply Per-Turn Cleanup at the end of their turn: still `5`. When their next turn begins: `luck_points = 0`.
 
 **DM Luck Points persist across turns and rounds.** With `dm_luck_points = 4`, advancing through several turns and a Round boundary leaves `dm_luck_points = 4`. Only End Combat clears it.
 

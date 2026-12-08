@@ -253,11 +253,6 @@ helpers do
               dice: channel.map { |n| { dice: n, pool_cost: n, affordable: n <= pool } },
               pool_cost: s[:channeled] ? nil : cost }
       opt[:category] = 'main' unless %w[main bonus free minute].include?(opt[:category])
-      if s[:inspires]
-        side = creature_is_pc?(combatant[:creature_id])
-        opt[:target] = 'creature'
-        opt[:not_targets] = es.combatants.select { |c| c[:id] == combatant[:id] || creature_is_pc?(c[:creature_id]) != side }.map { |c| c[:id] }
-      end
       opt[:disabled_reason] = s[:disabled_reason] if s[:disabled]
       out << opt
     end
@@ -640,7 +635,7 @@ post '/api/turn/requests' do
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'special'
-    flow, err = start_special_flow(mine, opt, body['dice'], body['target_id'])
+    flow, err = start_special_flow(mine, opt, body['dice'])
     api_error(422, err) if err
     api_json(ok: true, flow: flow_status_view(flow))
   end

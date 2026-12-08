@@ -39,18 +39,12 @@ export class TurnSpecial {
       const successes = roll.successes || 0;
       const luck = successes * (container._ratio || 1);
       // Luck an ally Bard / the DM spent (as a Reaction) on this Performance.
-      const choices = e.detail.choices || {};
       container._pending = { dice: roll.dice_count, successes: successes,
-                             luck: ActionBuilder.luckSpends(choices) };
-      // Bardic Inspiration: the chosen ally gains the Luck.
-      const tgtId = choices.target;
-      if (tgtId != null && tgtId !== '') container._pending.target_id = parseInt(tgtId, 10);
-      const who = container._pending.target_id
-        ? ((container._allies || {})[String(tgtId)] || 'The ally') + ' gains' : 'Gaining';
+                             luck: ActionBuilder.luckSpends(e.detail.choices || {}) };
       const commit = container.querySelector('.ta-special-commit');
       if (!commit) return;
       ActionResult.render(commit, {
-        notes: [{ label: 'Luck', value: `${who} ${luck} luck point${luck === 1 ? '' : 's'}` }],
+        notes: [{ label: 'Luck', value: `Gaining ${luck} luck point${luck === 1 ? '' : 's'}` }],
         commitLabel: 'Confirm'
       });
       commit.hidden = false;
@@ -92,9 +86,6 @@ export class TurnSpecial {
         if (!builder) throw new Error('no builder came back');
         let blob; try { blob = JSON.parse(builder.dataset.builder); } catch (e) { blob = {}; }
         container._ratio = blob.reservoir_ratio || 1;
-        const tstep = (blob.steps || []).find((st) => st.key === 'target');
-        container._allies = {};
-        if (tstep) (tstep.options || []).forEach((o) => { container._allies[String(o.value)] = o.label; });
         ActionBuilder.ensureLoaded(builder);
         const panel = container.closest && container.closest('.turn-action');
         mountActionRow(builder, (panel && panel.dataset.actionLabel) || 'Special');

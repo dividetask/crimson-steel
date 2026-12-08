@@ -35,7 +35,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `damage_bonus` | `competency` / `skill_total` | no | What the casting Skill adds to default damage: its Competency (default), or its total bonus — Competency plus every other bonus on that Skill (an Item's, like magic drums on Perform: Percussion). |
 | `damage_successes` | `successes` / `aces` | no | What the casting check adds to default damage: 1 per Success (default), or 2 per Ace and nothing for other Successes. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. |
-| `luck_grant` | `check_successes` | talent only | The Ability rolls a check with its `skills` and gives one ally within range 1 Luck per Success, held until the start of the user's next turn (Bardic Inspiration). Negative net Successes give the DM that much Luck instead. |
+| `luck_grant` | `check_successes` | talent only | The Ability rolls a check with its `skills` and puts 1 Luck per Success in the user's own Luck pool, held until the start of the user's next turn (Bardic Inspiration). Negative net Successes give the DM that much Luck instead. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
 | `reservoir` | Reservoir Block | no | Presence gives the Ability a Reservoir. Required when `channel.mode` is `reservoir`. |

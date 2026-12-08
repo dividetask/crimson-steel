@@ -341,11 +341,13 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
 
   # ---- Luck Points ----
 
-  it 'Per-Combatant Luck clears in Per-Turn Cleanup; DM Luck clears only at End Combat' do
+  it "Per-Combatant Luck clears at the start of that Combatant's turn; DM Luck clears only at End Combat" do
     s = build(specs: { '1' => { id: 1 } }, raw: { 'dm_luck_points' => 4 })
     c = s.add_combatant('1')
     s.send(:combatant_for, c[:id])[:luck_points] = 5
     s.apply_per_turn_cleanup(c[:id])
+    expect(s.combatant(c[:id])[:luck_points]).to eq(5)
+    s.begin_turn_for(c[:id])
     expect(s.combatant(c[:id])[:luck_points]).to eq(0)
     expect(s.dm_luck_points).to eq(4)
     s.start_combat

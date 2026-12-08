@@ -265,7 +265,6 @@ module Encounter
       @dm_luck_points = 0
       @combatants.each do |c|
         c[:luck_points]         = 0
-        c[:luck_from]           = nil
         c[:concentration]       = []
         # A Long Cast goes on into the fight: `casting` is left as it is.
         # Combat starts with an empty Combat Pool for everyone; each
@@ -720,14 +719,9 @@ module Encounter
       c[:concentration].each do |e|
         e[:reservoir] = 0 if e[:reservoir_reset] == 'per_turn'
       end
-      # Luck a Bard's inspiration gave lasts until the start of that Bard's next turn.
-      @combatants.each { |x| clear_inspired_luck(x) if x[:luck_from] == combatant_id }
-    end
-
-    def clear_inspired_luck(c)
+      # A Luck pool lasts until the start of its holder's next turn: it is
+      # spent as Reactions on other creatures' turns (talents.yaml → Bardic Inspiration).
       c[:luck_points] = 0
-      c[:luck_from] = nil
-      c[:luck_unsettling] = false
     end
 
     def advance_time_tick
@@ -1915,10 +1909,6 @@ module Encounter
 
       inspires  = Special.luck_grant?(raw)
       channeled = raw.key?('channel') || inspires
-      if inspires
-        target = combatant_for(p[:target_id].to_i) if p[:target_id]
-        return { ok: false, error: 'choose an ally to inspire' } unless target && target[:id] != combatant_id
-      end
       # Resolve the Mana cost so inherited costs are charged — a Channel
       # Divinity action inherits `mana_cost` from the base Channel Divinity
       # Talent, which the raw catalog entry omits.
@@ -1969,7 +1959,7 @@ module Encounter
                  applied_effects: [], log: "#{actor} uses #{name}" }
 
       if inspires
-        result.merge!(inspire_with_luck(c, creature, target, successes))
+        result.merge!(fill_luck_pool(c, successes))
       elsif channeled
         result.merge!(use_channeled_special(combatant_id, actor, creature, name, raw, pool_cost, successes))
       elsif raw['target'] == 'self'
@@ -2452,9 +2442,7 @@ module Encounter
 
       # The Combat Pool is NOT refilled here — it refills at the start of
       # the Combatant's turn (Start of Turn), so a spent pool stays spent
-      # until then. Only luck points clear at end of turn — not a Bard's
-      # inspiration, which lasts until the Bard's next turn.
-      c[:luck_points] = 0 unless c[:luck_from]
+      # until then. Luck points clear at the start of the holder's next turn.
 
       # End-of-turn channel check. A timed channel (Spiritual Weapon) ends when
       # its expiry Round arrives; a true Concentration ends if it was not
@@ -3193,7 +3181,7 @@ module Encounter
         # Channeled Abilities choose their channel dice in the roll builder,
         # so don't quote a fixed Combat-Pool number here.
         clauses << "spend #{desc[:mana_cost]} mana" if desc[:mana_cost].to_i.positive?
-        clauses << (desc[:inspires] ? 'inspire an ally' : "#{desc[:active] ? 'continue' : 'begin'} #{desc[:label]}")
+        clauses << (desc[:inspires] ? 'gain Luck' : "#{desc[:active] ? 'continue' : 'begin'} #{desc[:label]}")
       else
         # Non-channeled (e.g. a Channel Divinity action like Turn Undead): show
         # the Mana cost AND the Combat-Pool dice count together before Confirm.
@@ -3212,21 +3200,15 @@ module Encounter
       "#{summary}."
     end
 
-    # Bardic Inspiration (talents.yaml): the ally gains 1 Luck per Success,
-    # held until the start of the Bard's next turn. A failed check (negative
-    # net Successes) gives the DM that much Luck instead. An ally inspired by a
-    # Bard with Unsettling Words may also spend it to hinder.
-    def inspire_with_luck(bard, creature, target, successes)
+    # Bardic Inspiration (talents.yaml): 1 Luck per Success into the Bard's own
+    # Luck pool, spent as Reactions on other creatures' rolls. A failed check
+    # (negative net Successes) gives the DM that much Luck instead.
+    def fill_luck_pool(c, successes)
       if successes.negative?
         grant_dm_luck(-successes)
-        return { luck_granted: 0, dm_luck: -successes, target_id: target[:id] }
+        return { luck_gained: 0, dm_luck_gained: -successes, dm_luck_points: @dm_luck_points }
       end
-      clear_inspired_luck(target) if target[:luck_from] && target[:luck_from] != bard[:id]
-      grant_luck(target[:id], successes)
-      target[:luck_from] = bard[:id]
-      target[:luck_unsettling] = Array(creature.granted_abilities).any? { |g| g[:name].to_s == 'unsettling_words' } rescue false
-      persist!
-      { luck_granted: successes, target_id: target[:id], target_luck: target[:luck_points] }
+      { luck_gained: successes, luck_points: grant_luck(c[:id], successes) }
     end
 
     # Begin (or continue) a Bardic Performance for a channeled Special
@@ -3464,8 +3446,6 @@ module Encounter
         combat_pool_spent:   Integer(c['combat_pool_spent'] || 0),
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
-        luck_from:           (c['luck_from'].nil? ? nil : Integer(c['luck_from'])),
-        luck_unsettling:     c['luck_unsettling'] == true,
         concentration:       (c['concentration'] || []).map { |e| deep_symbolize(e) },
         casting:             (c['casting'] || []).map { |e| deep_symbolize(e) },
         drawn:               Array(c['drawn']).map { |e| deep_symbolize(e) },
@@ -3485,7 +3465,6 @@ module Encounter
         'id' => c[:id], 'creature_id' => c[:creature_id], 'name' => c[:name],
         'initiative_string' => c[:initiative_string], 'combat_pool_spent' => c[:combat_pool_spent],
         'time_tick_schedule' => c[:time_tick_schedule], 'luck_points' => c[:luck_points],
-        'luck_from' => c[:luck_from], 'luck_unsettling' => c[:luck_unsettling],
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },
         'drawn' => Array(c[:drawn]).map { |e| stringify(e) },

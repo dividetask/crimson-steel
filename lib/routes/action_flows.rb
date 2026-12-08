@@ -336,7 +336,7 @@ helpers do
   # Create a Special Ability flow. A channeled Ability (Bardic Performance)
   # rolls its check on the performer's phone; any other (e.g. Rage) is just
   # approved and confirmed by the DM. Returns [flow, error].
-  def start_special_flow(combatant, opt, dice, target_id = nil)
+  def start_special_flow(combatant, opt, dice)
     name = opt[:key].sub('special:', '')
     declare = []
     blob = nil
@@ -344,11 +344,6 @@ helpers do
     summary = opt[:name]
     unless opt[:dice].empty?
       blob = special_builder_blob(combatant, name)
-      if (tstep = blob[:steps].find { |st| st[:key] == 'target' })
-        ally = tstep[:options].find { |o| o[:value].to_s == target_id.to_s }
-        return [nil, 'choose an ally to inspire'] unless ally
-        declare << ['target', ally[:value]]
-      end
       perf = blob[:steps].find { |st| st[:key] == 'performance' }
       declare << ['performance', perf[:options].first[:value]] if perf
       n = dice.to_i
@@ -357,7 +352,7 @@ helpers do
       return [nil, 'not enough Combat Pool'] unless choice[:affordable]
       declare << ['dice', n]
       cost = n
-      summary = "#{opt[:name]}#{" \u2192 #{ally[:label]}" if ally} \u2014 #{n} dice"
+      summary = "#{opt[:name]} \u2014 #{n} dice"
     end
     flow = ActionFlow.new(kind: 'special', category: opt[:category], actor_id: combatant[:id], actor_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,

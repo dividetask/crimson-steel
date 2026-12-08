@@ -270,18 +270,18 @@ Druidic Spellcasting:
 Bardic Inspiration:
   type: talent
   activation_time: main
-  range: Close
-  target: "1"
+  range: Self
+  target: self
   mana_cost: 1
   duration: "1 turn"
   skills: [perform_]
   luck_grant: check_successes
-  description: "Use your magical performance to inspire an ally within range. Roll a perform check; the ally gains a point of luck for each success rolled, which lasts until the start of your next turn. The ally spends luck on its own checks: it must decide how much before the dice are rolled, and each point of luck lets it reroll a single die. Dice can never be rerolled more than once."
+  description: "Use your magical performance to fill your own pool of luck. Roll a perform check and gain a point of luck for each success rolled; it lasts until the start of your next turn. As a reaction, spend luck on a single roll by any creature: from 1 up to the number of dice on that roll. Each point rerolls one die in the creature's favour — 1s first, then other dice that failed, never a success. Only one creature can inspire a given roll. Dice can never be rerolled more than once."
 
 Unsettling Words:
   type: talent
   inherits_from: Bardic Inspiration
-  description: "Use your magical performance to distract your enemies. An ally you inspire may also spend its luck to force an enemy to reroll dice on a check made against it or by it. It must decide how much luck to spend before the dice are rolled, and each point of luck forces a reroll of a single die of its choice. Dice can never be rerolled more than once."
+  description: "Your luck can also hamper. As a reaction, spend luck on a single roll by any creature to reroll its dice against it, one per point — Aces first, then other successes. Only one creature can unsettle a given roll. When one roll is both inspired and unsettled, the two cancel and the difference applies: 3 luck against 1 unsettling leaves 2 luck."
 
 Combat Trickery:
   type: talent

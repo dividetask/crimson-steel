@@ -5,9 +5,8 @@ require 'cgi'
 require 'tmpdir'
 require_relative '../../app'
 
-# Bardic Inspiration gives an ally the Luck (talents.yaml): the Special builder
-# asks which ally, and the ally's Luck is offered on its own action or an
-# attack aimed at it.
+# Bardic Inspiration fills the Bard's own Luck pool (talents.yaml); the Bard
+# spends it as a Reaction on any creature's roll.
 RSpec.describe 'Bardic Inspiration Luck', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -50,26 +49,15 @@ RSpec.describe 'Bardic Inspiration Luck', type: :request do
     JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
   end
 
-  it 'asks the Bard which ally to inspire' do
+  it 'asks for no ally: the Luck goes to the Bard' do
     b = blob("/encounter/special_builder?combatant_id=#{@bard[:id]}&ability=Bardic%20Inspiration")
-    step = b['steps'].first
-    expect(step['key']).to eq('target')
-    expect(step['options'].map { |o| o['value'] }).to eq([@fighter[:id]])
+    expect(b['steps'].map { |st| st['key'] }).not_to include('target')
   end
 
-  it "offers the ally's Luck on an attack, only when the attack is aimed at them" do
-    Encounter.state.grant_luck(@fighter[:id], 2)
-    Encounter.state.send(:combatant_for, @fighter[:id])[:luck_from] = @bard[:id]
+  it "offers the Bard's Luck on another creature's attack" do
+    Encounter.state.grant_luck(@bard[:id], 2)
     b = blob("/encounter/attack_builder?attacker_id=#{@ogre[:id]}")
-    step = b['steps'].find { |s| s['key'] == "luck:#{@fighter[:id]}" }
-    expect(step.dig('luck', 'source')).to include('amount' => 2, 'only_target' => @fighter[:id])
-  end
-
-  it "offers it on the ally's own attack, for any of its Rolls" do
-    Encounter.state.grant_luck(@fighter[:id], 2)
-    Encounter.state.send(:combatant_for, @fighter[:id])[:luck_from] = @bard[:id]
-    b = blob("/encounter/attack_builder?attacker_id=#{@fighter[:id]}")
-    step = b['steps'].find { |s| s['key'] == "luck:#{@fighter[:id]}" }
-    expect(step.dig('luck', 'source')).not_to have_key('only_target')
+    step = b['steps'].find { |st| st['key'] == "luck:#{@bard[:id]}" }
+    expect(step.dig('luck', 'source')).to include('amount' => 2)
   end
 end

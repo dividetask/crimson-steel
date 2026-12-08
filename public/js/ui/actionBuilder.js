@@ -102,28 +102,31 @@ export class ActionBuilder {
     };
     let any = false;
     const rows = [];
-    // An inspired creature's Luck is theirs: on someone else's action only
-    // when that action is aimed at them.
-    if (src.only_target != null) {
-      const tc = root._cb.choices.target;
-      if (!tc || String(tc.value) !== String(src.only_target)) return { html: '', any: false };
-    }
+    // One source aids and one hampers each Roll (talents.yaml → Bardic
+    // Inspiration): a side another source already took is not offered.
+    const taken = (rollId, sign) => Object.keys(root._cb.luck || {}).some((k) => {
+      const ch = root._cb.luck[k];
+      return k !== step.key && ch && ch.roll_id === rollId && ch.sign === sign;
+    });
     targets.forEach((t) => {
       const cap = Math.min(src.amount || 0, diceOf(t.roll_id));
       if (cap <= 0) return;
-      any = true;
       const rl = ActionBuilder._rollLabel(root, t.roll_id) || t.label || t.roll_id;
       // Unsettling Words (penalty) column first, right-aligned and descending
       // (−cap … −1) so the smallest penalty sits next to the smallest bonus —
       // a continuous number line. Bardic Inspiration (bonus) column second.
+      const posOk = !taken(t.roll_id, 'pos');
+      const negOk = src.penalty && !taken(t.roll_id, 'neg');
+      if (!posOk && !negOk) return;
+      any = true;
       let penCell = '';
       if (src.penalty) {
         const pen = [];
-        for (let n = cap; n >= 1; n--) pen.push(ActionBuilder._luckBtn(step.key, src.sid, 'neg', n, t.roll_id));
+        if (negOk) for (let n = cap; n >= 1; n--) pen.push(ActionBuilder._luckBtn(step.key, src.sid, 'neg', n, t.roll_id));
         penCell = '<td class="cb-luck-cell cb-luck-penalty">' + pen.join(' ') + '</td>';
       }
       const bonus = [];
-      for (let n = 1; n <= cap; n++) bonus.push(ActionBuilder._luckBtn(step.key, src.sid, 'pos', n, t.roll_id));
+      if (posOk) for (let n = 1; n <= cap; n++) bonus.push(ActionBuilder._luckBtn(step.key, src.sid, 'pos', n, t.roll_id));
       rows.push('<tr><td class="cb-luck-roll">' + esc(rl) + '</td>' + penCell +
                 '<td class="cb-luck-cell">' + bonus.join(' ') + '</td></tr>');
     });
@@ -182,10 +185,9 @@ export class ActionBuilder {
   }
 
   // Compose all Luck picks into each Roll's reroll modifiers (data only — the
-  // application is Roll Resolution's job). Per Roll: positive_reroll = max
-  // bonus, negative_reroll = max penalty (no stacking, per the TN per-Type
-  // rule). The Dice Resolution engine applies both slots in one pass, rerolling
-  // each die at most once.
+  // application is Roll Resolution's job). Per Roll the aid and the hampering
+  // cancel: 3 Luck against 1 unluck rerolls 2 as Luck (talents.yaml → Bardic
+  // Inspiration). Luck rerolls 1s, then failed dice; unluck Aces, then Successes.
   static _recomputeLuck(root) {
     const agg = {};
     Object.keys(root._cb.luck || {}).forEach((k) => {
@@ -199,8 +201,9 @@ export class ActionBuilder {
       const id = g.dataset.rollId;
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return; }
       const a = agg[id];
-      if (a && a.pos) c.positive_reroll = { count: a.pos, max: false }; else delete c.positive_reroll;
-      if (a && a.neg) c.negative_reroll = { count: a.neg, max: false }; else delete c.negative_reroll;
+      const net = a ? a.pos - a.neg : 0;
+      if (net > 0) c.positive_reroll = { count: net, max: false }; else delete c.positive_reroll;
+      if (net < 0) c.negative_reroll = { count: -net, max: false }; else delete c.negative_reroll;
       g.dataset.config = JSON.stringify(c);
       // Show the composed reroll as a modifier badge row (the same dynamic
       // mechanism the Save stub uses); Roll Resolution fills its dice cell on

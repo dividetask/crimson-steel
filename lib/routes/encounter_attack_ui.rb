@@ -619,14 +619,13 @@ helpers do
       steps << luck_step("#{c[:id]}", c[:id], tracker_name(c), entry[:reservoir].to_i,
                          bard_has_unsettling_words?(c[:creature_id]), targets)
     end
-    # Luck a Bard's inspiration gave (talents.yaml → Bardic Inspiration): its
-    # holder spends it on their own action, or on an attack aimed at them.
+    # A Luck pool (talents.yaml → Bardic Inspiration), spent as a Reaction on
+    # someone else's action: to aid, or with Unsettling Words to hamper.
     encounter_state.combatants.each do |c|
-      next unless c[:luck_from] && c[:luck_points].to_i.positive?
-      step = luck_step("#{c[:id]}", c[:id], "#{tracker_name(c)}'s Luck", c[:luck_points].to_i,
-                       c[:luck_unsettling] == true, targets)
-      step[:luck][:source][:only_target] = c[:id] unless c[:id] == actor_id
-      steps << step
+      next if c[:id] == actor_id || c[:luck_points].to_i <= 0
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
+      steps << luck_step("#{c[:id]}", c[:id], tracker_name(c), c[:luck_points].to_i,
+                         bard_has_unsettling_words?(c[:creature_id]), targets)
     end
     if encounter_state.dm_luck_points.to_i.positive?
       steps << luck_step('dm', nil, 'DM', encounter_state.dm_luck_points.to_i, true, targets)
