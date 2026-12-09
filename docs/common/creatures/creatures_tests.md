@@ -214,7 +214,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, nature, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
 
-**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `nature` is unaligned and its `lore_nature` aligned: the list names `nature`, not the `lore_` Set Skill.
+**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `nature` is unaligned and its `lore_nature` aligned: the list names `nature`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned and its `nature` is not.
 
 **A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, nature, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
 

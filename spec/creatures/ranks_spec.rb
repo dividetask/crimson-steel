@@ -46,6 +46,14 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       expect([a.ranks_for('lore_nature'), a.ranks_for('lore_arcana')]).to eq([6, 6])
     end
 
+    it 'every Lore is aligned for a Wizard and a Bard' do
+      %w[lore_arcana lore_nature lore_history lore_cheese].each do |lore|
+        expect(Proficiencies::Ranks.skill_rate('wizard', lore, trained: true)).to eq(:aligned)
+        expect(Proficiencies::Ranks.skill_rate('bard', lore, trained: true)).to eq(:aligned)
+      end
+      expect(Proficiencies::Ranks.skill_rate('wizard', 'nature', trained: true)).to eq(:unaligned)
+    end
+
     it 'Set Skill prefix match: cleric craft_blacksmith via craft_ → aligned' do
       rec = korth
       rec[:classes]['cleric'][:skills] << 'craft_blacksmith'

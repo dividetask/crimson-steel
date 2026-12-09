@@ -351,13 +351,11 @@ Classes:
       skill: arcana
       schools: [any]
       advanced: true
+    # Every Lore is aligned (author, 2026-12-09).
     aligned_proficiencies:
       - arcana
-      - lore_history
       - investigation
-      - lore_linguistics
-      - lore_planes
-      - lore_religion
+      - lore_
 
   sorcerer:
     martial_advancement: opposed
