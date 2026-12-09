@@ -458,16 +458,16 @@ helpers do
   # redacted tracker row (Encounter::Visibility): what a player may not see
   # is marked hidden, and the app shows a "?" for it. Tier (for the name's
   # colour) is sent for Player Characters only.
-  def api_status_view(r, es)
+  def api_status_view(r, es, dm: false)
     hp = r[:hp]
-    tier = r[:is_pc] ? ((Creatures.lookup(r[:creature_id]).tier rescue nil)) : nil
+    tier = r[:is_pc] || dm ? ((Creatures.lookup(r[:creature_id]).tier rescue nil)) : nil
     {
       tier: tier.nil? ? nil : tier.to_i,
       acted: !r[:acting] && !es.turn_pending_this_round?(r[:combatant_id]),
       pool: r[:combat_pool],
       hp: hp && (hp[:hide_numbers] ? { hidden: true } : { current: hp[:current], max: hp[:max] }),
-      mana: r[:is_pc] ? r[:mana] : { hidden: true },
-      conditions: r[:is_pc] ? Array(r[:badges]).map { |b| b[:label].to_s } : nil
+      mana: r[:is_pc] || dm ? r[:mana] : { hidden: true },
+      conditions: r[:is_pc] || dm ? Array(r[:badges]).map { |b| b[:label].to_s } : nil
     }
   end
 
@@ -552,6 +552,7 @@ get '/api/inventory' do
 end
 
 get '/api/initiative' do
+  api_json(dm_initiative_view) if dm_device?
   acc = api_character!
   es  = encounter_state
   reconcile_player_combatants!
@@ -609,10 +610,17 @@ end
 
 # Ask the DM for an action this turn. Body (JSON): { key, dice }.
 post '/api/turn/requests' do
-  acc = api_character!
   es  = encounter_state
-  mine = api_my_combatant(acc)
-  api_error(409, 'not_your_turn') unless mine && api_in_combat?
+  dm_tablet = dm_device?
+  if dm_tablet
+    # The DM tablet asks for the NPC whose turn it is; approved at once.
+    mine = dm_actor
+    acc = mine && (Creatures.lookup(mine[:creature_id]) rescue nil)
+  else
+    acc = api_character!
+    mine = api_my_combatant(acc)
+  end
+  api_error(409, 'not_your_turn') unless mine && acc && api_in_combat?
   my_turn = es.acting_combatant_id == mine[:id]
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
@@ -637,6 +645,7 @@ post '/api/turn/requests' do
                   start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
                 end
     api_error(422, err) if err
+    dm_auto_approve!(flow) if dm_tablet
     api_json(ok: true, flow: flow_status_view(flow))
   end
   # Spells, Potions / Scrolls and Special Abilities run the same way
@@ -644,16 +653,19 @@ post '/api/turn/requests' do
   if %w[cast item].include?(opt[:kind])
     flow, err = start_cast_flow(mine, opt, body['dice'], body['target_id'], skill: body['skill'])
     api_error(422, err) if err
+    dm_auto_approve!(flow) if dm_tablet
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'special'
     flow, err = start_special_flow(mine, opt, body['dice'])
     api_error(422, err) if err
+    dm_auto_approve!(flow) if dm_tablet
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'break_free'
     flow, err = start_break_free_flow(mine, opt, body['dice'])
     api_error(422, err) if err
+    dm_auto_approve!(flow) if dm_tablet
     api_json(ok: true, flow: flow_status_view(flow))
   end
   # End Turn is the player's own call: it happens at once, with no DM approval
@@ -720,6 +732,11 @@ post '/api/turn/requests' do
   PlayerRequests.instance.add({ combatant_id: mine[:id], creature_id: acc.id, turn_key: key,
                                 key: opt[:key], label: opt[:label], category: opt[:category],
                                 dice: dice, pool_cost: cost, mana_cost: opt[:mana_cost] }.merge(retarget || {}))
+  if dm_tablet
+    req = PlayerRequests.instance.for_turn(mine[:id], key).last
+    err = req && apply_player_request!(mine[:id], req)
+    api_error(422, err) if err
+  end
   api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) })
 end
 

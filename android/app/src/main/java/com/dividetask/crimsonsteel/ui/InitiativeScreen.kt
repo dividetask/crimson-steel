@@ -54,6 +54,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private var newsPrimed = false
     private var wasMyTurn = false
     private var busy = false
+    /** The DM tablet: the same screen, for whichever creature the DM is playing (DmView). */
+    private var dmMode = false
+    /** The fudge picked for each request before it is approved (flow id -> fudge). */
+    private val requestFudge = mutableMapOf<String, String>()
 
     /** History is on screen in place of the live view; [history] is null while it loads. */
     private var historyOpen = false
@@ -96,6 +100,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun manaLeft(d: Initiative): Int? = d.mana?.let { m -> m.current - d.requests.sumOf { it.manaCost } }
 
     override fun build(d: Initiative): View {
+        dmMode = d.dm != null
         if (historyOpen) return historyView()
         val col = Ui.vertical(ctx, 12)
         if (toTop) { toTop = false; scrollToTop(col) }
@@ -110,6 +115,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             card.addView(withClose(lines) { closedNews += news.map { it.flowId }; render() })
             col.addView(card, Ui.matchWidth())
         }
+        d.dm?.let { dmSections(col, it) }
         // Steps of an action waiting on this player — on anyone's turn.
         if (d.prompts.isNotEmpty()) promptsSection(col, d)
         // Every other action with dice on the table: everyone sees it, rolling or not.
@@ -170,8 +176,121 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val thrownShared = mutableSetOf<String>()
         /** Rolls whose dice have already been shown rolling (task ids). */
         val shownRolling = mutableSetOf<String>()
+        val FUDGES = listOf("none" to "No fudge", "success" to "Success", "failure" to "Failure", "crit" to "Critical", "fumble" to "Fumble")
         /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
         const val EXTRA_MARK = "\u2726"
+    }
+
+    // --- DM tablet (docs/project/device_assignment.md → DM devices) ------------------
+
+    private fun dmSections(col: LinearLayout, dm: com.dividetask.crimsonsteel.data.DmView) {
+        if (dm.requests.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Requests"))
+            for (r in dm.requests) col.addView(requestCard(r), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        if (dm.actions.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Being resolved"))
+            for (a in dm.actions) col.addView(dmActionCard(a), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+    }
+
+    private fun requestCard(r: com.dividetask.crimsonsteel.data.DmRequest): View {
+        val card = Ui.card(ctx)
+        card.addView(Ui.text(ctx, r.actor, 13f, Ui.TEXT_DIM, bold = true))
+        card.addView(Ui.text(ctx, r.text, 16f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
+        if (r.fudge) {
+            card.addView(fudgeRow(requestFudge[r.id] ?: "none") { requestFudge[r.id] = it; render() }, Ui.matchWidth(Ui.dp(ctx, 8)))
+        }
+        card.addView(buttonRow(
+            "Approve" to {
+                busy = true
+                val done: (Result<Unit>) -> Unit = { res -> busy = false; requestFudge.remove(r.id); afterChange(res) }
+                if (r.isAction) Session.dmApprove(r.id, requestFudge[r.id]?.takeIf { it != "none" }, done)
+                else Session.dmRequest(r.id, true, done)
+                Unit
+            },
+            "Deny" to {
+                busy = true
+                val done: (Result<Unit>) -> Unit = { res -> busy = false; afterChange(res) }
+                if (r.isAction) Session.dmCancel(r.id, done) else Session.dmRequest(r.id, false, done)
+                Unit
+            },
+        ), Ui.matchWidth(Ui.dp(ctx, 8)))
+        return card
+    }
+
+    /** An action in the builder on the DM's page: its Rolls, the damage screen's lines, and the buttons to press there. */
+    private fun dmActionCard(a: com.dividetask.crimsonsteel.data.DmAction): View {
+        val card = Ui.card(ctx)
+        card.addView(Ui.text(ctx, a.actionLine, 16f, Ui.TEXT, bold = true))
+        if (!a.live) card.addView(Ui.text(ctx, "Not open on the DM's page.", 13f, Ui.DIE_FAIL), Ui.matchWidth(Ui.dp(ctx, 4)))
+        a.waitingOn?.let { card.addView(Ui.text(ctx, "Waiting on $it.", 13f, Ui.GOLD), Ui.matchWidth(Ui.dp(ctx, 4))) }
+        for (r in a.rolls) {
+            val state = when {
+                r.successes != null -> "${r.successes} ${if (kotlin.math.abs(r.successes) == 1) "success" else "successes"}" +
+                    if (r.status != "approved") " (not shared)" else ""
+                else -> "not rolled"
+            }
+            card.addView(Ui.text(ctx, "\u2022 ${r.owner} \u2014 ${r.name}: $state", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4)))
+            r.fudge?.let { f ->
+                card.addView(fudgeRow(f) { pick ->
+                    busy = true
+                    Session.dmFudge(a.flowId, r.taskId, pick) { res -> busy = false; afterChange(res) }
+                }, Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
+        }
+        for ((label, value) in a.result) {
+            val row = Ui.horizontal(ctx)
+            row.addView(Ui.text(ctx, label, 14f, Ui.TEXT_DIM), LinearLayout.LayoutParams(Ui.dp(ctx, 140), LinearLayout.LayoutParams.WRAP_CONTENT))
+            row.addView(Ui.text(ctx, value, 14f, Ui.TEXT, bold = true), Ui.weighted())
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 3)))
+        }
+        val command: (String) -> Unit = { action ->
+            busy = true
+            Session.dmCommand(a.flowId, action) { res -> busy = false; afterChange(res) }
+        }
+        val cancel: () -> Unit = {
+            AlertDialog.Builder(ctx).setMessage("Cancel ${a.actionLine}?")
+                .setPositiveButton("Cancel it") { _, _ ->
+                    busy = true
+                    Session.dmCancel(a.flowId) { res -> busy = false; afterChange(res) }
+                }
+                .setNegativeButton("Keep", null).show()
+        }
+        val buttons = mutableListOf<Pair<String, () -> Unit>>()
+        if (a.riderConfirm) buttons.add(Pair("Confirm riders") { command("confirm") })
+        else if (a.confirm) buttons.add(Pair("Confirm") { command("confirm") })
+        if (a.commit) buttons.add(Pair("Commit") { command("commit") })
+        buttons.add(Pair("Cancel", cancel))
+        card.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
+        return card
+    }
+
+    /** The DM's fudge for a player's roll (lib/action_flow.rb FUDGES). */
+    private fun fudgeRow(current: String, onPick: (String) -> Unit): View {
+        val row = Ui.horizontal(ctx)
+        for ((value, label) in FUDGES) {
+            row.addView(Ui.text(ctx, label, 12f, if (value == current) Ui.TEXT else Ui.TEXT_DIM, bold = value == current).apply {
+                gravity = Gravity.CENTER
+                setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 8), Ui.dp(ctx, 6), Ui.dp(ctx, 8))
+                background = Ui.rounded(if (value == current) Ui.CRIMSON else Ui.BG, Ui.dpf(ctx, 8f),
+                    if (value == current) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 1))
+                if (value != current) Ui.makeTappable(this, ctx) { onPick(value) }
+            }, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 4) })
+        }
+        return row
+    }
+
+    private fun buttonRow(vararg buttons: Pair<String, () -> Unit>): View {
+        val row = Ui.horizontal(ctx)
+        for ((label, onTap) in buttons) {
+            row.addView(Button(ctx).apply {
+                text = label
+                isEnabled = !busy
+                setOnClickListener { onTap() }
+            }, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+        }
+        return row
     }
 
     // --- History ------------------------------------------------------------------
@@ -259,7 +378,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /** The Combat Pool a row shows: the player's own less what this turn's requests would spend. */
     private fun poolOf(d: Initiative, e: InitiativeEntry): Stat? =
-        if (e.isYou) d.pool?.let { Stat(poolLeft(d).coerceAtLeast(0), it.max) } else e.pool
+        if (e.isYou && d.pool != null) d.pool.let { Stat(poolLeft(d).coerceAtLeast(0), it.max) } else e.pool
 
     private fun statusRow(d: Initiative, e: InitiativeEntry, open: Boolean): View {
         val card = Ui.vertical(ctx, 12).apply {
@@ -268,7 +387,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         val top = Ui.horizontal(ctx)
         val nameColor = e.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT
-        top.addView(Ui.text(ctx, e.name + if (e.isYou) "  (you)" else "", 16f, nameColor, bold = true), Ui.weighted())
+        top.addView(Ui.text(ctx, e.name + if (e.isYou && !dmMode) "  (you)" else "", 16f, nameColor, bold = true), Ui.weighted())
         top.addView(Ui.text(ctx, if (e.acted) "Acted" else "Waiting", 13f, if (e.acted) Ui.TEXT_DIM else Ui.GOLD, bold = true))
         card.addView(top, Ui.matchWidth())
         val pool = poolOf(d, e)
@@ -321,16 +440,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val head = Ui.horizontal(ctx)
         val who = when {
             acting == null -> "Nobody's turn yet"
-            acting.isYou -> "Your Turn"
+            acting.isYou && !dmMode -> "Your Turn"
             else -> "${acting.name}'s Turn"
         }
-        head.addView(Ui.text(ctx, who, 16f, if (acting?.isYou == true) Ui.GOLD else Ui.TEXT, bold = true), Ui.weighted())
-        if (acting?.isYou == true) actionsLeft(d)?.let { (text, color) ->
+        // On the DM tablet: the creature the DM is playing now.
+        val mine = acting?.isYou == true && (!dmMode || d.myTurn)
+        head.addView(Ui.text(ctx, who, 16f, if (mine) Ui.GOLD else Ui.TEXT, bold = true), Ui.weighted())
+        if (mine) actionsLeft(d)?.let { (text, color) ->
             head.addView(Ui.text(ctx, text, 14f, color, bold = true).apply { setPadding(0, 0, Ui.dp(ctx, 10), 0) })
         }
         head.addView(Ui.text(ctx, if (orderOpen) "\u25b4" else "\u25be", 16f, Ui.TEXT_DIM))
         card.addView(head, Ui.matchWidth())
-        if (acting?.isYou == true) myStats(d)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
+        if (mine) myStats(d)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
         // The acting Combatant's Combat Pool dice (the player's own are in Status).
         acting?.takeIf { !it.isYou }?.pool?.takeIf { !it.hidden }?.let { pool ->
             card.addView(PoolView(ctx).apply { max = pool.max; remaining = pool.current }, Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -377,7 +498,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             card.addView(Ui.text(ctx, "${i + 1}", 16f, Ui.TEXT_DIM, bold = true),
                 LinearLayout.LayoutParams(Ui.dp(ctx, 28), LinearLayout.LayoutParams.WRAP_CONTENT))
             val names = Ui.vertical(ctx)
-            names.addView(Ui.text(ctx, e.name + if (e.isYou) "  (you)" else "", 15f,
+            names.addView(Ui.text(ctx, e.name + if (e.isYou && !dmMode) "  (you)" else "", 15f,
                 e.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = e.acting || e.isYou))
             names.addView(Ui.text(ctx, if (e.isPc) "Player character" else "Enemy", 12f,
                 if (e.isPc) Ui.TEXT_DIM else Ui.DIE_FAIL))
@@ -405,7 +526,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     private fun actionMenu(col: LinearLayout, d: Initiative) {
-        if (d.requests.isNotEmpty()) {
+        if (d.requests.isNotEmpty() && !dmMode) {
             col.addView(Ui.sectionHeader(ctx, "Sent to the DM this turn"))
             val card = Ui.card(ctx)
             for (r in d.requests) card.addView(Ui.text(ctx, "\u2022 ${r.summary}", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
@@ -885,7 +1006,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         card.addView(question, Ui.matchWidth(Ui.dp(ctx, 4)))
         if (!p.waiting) {
-            card.addView(Ui.text(ctx, "Sent: ${p.summary ?: ""} \u2014 waiting for the DM.", 13f, Ui.TEXT_DIM),
+            card.addView(Ui.text(ctx, if (dmMode) "Sent: ${p.summary ?: ""}." else "Sent: ${p.summary ?: ""} \u2014 waiting for the DM.", 13f, Ui.TEXT_DIM),
                 Ui.matchWidth(Ui.dp(ctx, 8)))
             return card
         }

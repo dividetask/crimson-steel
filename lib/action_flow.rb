@@ -284,7 +284,8 @@ class ActionFlow
       step = s['step']
       if step.is_a?(Hash) && step['key'].to_s.match?(PLAYER_STEPS)
         owner = step_owner(step)
-        if owner && claimed.call(owner)
+        # nil: the DM's own Luck, asked on the DM tablet when one is on.
+        if claimed.call(owner)
           key = step['key'].to_s
           t = choice_tasks.find { |x| x['step'] == key && x['owner_id'] == owner } ||
               new_task('builder', key, owner, 'kind' => 'choice')
@@ -301,6 +302,28 @@ class ActionFlow
       Array(s['rolls']).each { |r| keep << sync_roll(r, claimed) } if s['rolls'].is_a?(Array)
     end
     @tasks.replace(keep)
+    @ui = s['ui'].is_a?(Hash) ? s['ui'] : nil unless s['idle']
+  end
+
+  # --- The DM tablet (docs/project/device_assignment.md → DM devices) ---------------
+
+  # What the builder on the DM's page can do now ({ confirm, rider_confirm,
+  # commit } booleans, and +result+: the damage screen's lines), as it last said.
+  attr_reader :ui
+
+  # The DM tablet pressed one of the builder's buttons: the page presses it
+  # (public/js/ui/liveSync.js). +action+: confirm or commit.
+  COMMANDS = %w[confirm commit].freeze
+
+  def command!(action)
+    raise ArgumentError, 'unknown command' unless COMMANDS.include?(action.to_s)
+    @command = { seq: @command.to_h[:seq].to_i + 1, action: action.to_s, at: Time.now.to_f }
+  end
+
+  # A command the page has not run yet (a stale one is dropped: a page that
+  # loads later must not press a button by itself).
+  def pending_command
+    @command if @command && Time.now.to_f - @command[:at] < 30
   end
 
   # The builder is still open (it fetched where things stand).
@@ -319,6 +342,7 @@ class ActionFlow
       waiting_on: asked && asked['status'] == 'waiting' && !reaction_task?(asked) ? asked['owner_name'] : nil,
       reactions: reactions_view,
       damage_reactions: damage_reactions_view,
+      command: pending_command,
       rolls: roll_tasks.to_h do |t|
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],

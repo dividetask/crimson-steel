@@ -600,7 +600,46 @@ data class MapSnapshot(
     }
 }
 
+/** A player's request waiting on the DM tablet: an action (with a fudge for its roll) or a plain request (a Move). */
+data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean) {
+    val isAction: Boolean get() = kind == "action"
+}
+
+/** A Roll of an action in progress as the DM sees it; [fudge] is set while a player's Roll may still be fudged. */
+data class DmRoll(val taskId: String, val owner: String, val name: String, val status: String, val by: String?,
+                  val successes: Int?, val final: List<Int>?, val tn: Int, val fudge: String?)
+
+/** An action open in the builder on the DM's page, and which of its buttons the tablet may press. */
+data class DmAction(val flowId: String, val actionLine: String, val live: Boolean, val waitingOn: String?,
+                    val rolls: List<DmRoll>, val confirm: Boolean, val riderConfirm: Boolean, val commit: Boolean,
+                    val result: List<Pair<String, String>>)
+
+/** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
+data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
+    companion object {
+        fun from(j: JSONObject?): DmView? = j?.let { d ->
+            DmView(
+                requests = d.optJSONArray("requests").mapObjects {
+                    DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"))
+                },
+                actions = d.optJSONArray("actions").mapObjects { a ->
+                    DmAction(a.optString("flow_id"), a.optString("action_line"), a.optBoolean("live"), a.optStringOrNull("waiting_on"),
+                        a.optJSONArray("rolls").mapObjects {
+                            DmRoll(it.optString("task_id"), it.optString("owner"), it.optString("name"), it.optString("status"),
+                                it.optStringOrNull("by"), it.optIntOrNull("successes"), it.optJSONArray("final")?.ints(),
+                                it.optInt("tn"), it.optStringOrNull("fudge"))
+                        },
+                        a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
+                        a.optJSONArray("result").mapObjects { Pair(it.optString("label"), it.optString("value")) })
+                },
+            )
+        }
+    }
+}
+
 data class Initiative(
+    /** Set on the DM tablet only: the requests to approve and the actions in progress. */
+    val dm: DmView? = null,
     val combatActive: Boolean,
     val roundLabel: String,
     val myTurn: Boolean,
@@ -637,6 +676,7 @@ data class Initiative(
             val me = j.optJSONObject("me")
             val pool = me?.optJSONObject("pool")?.let { Meter(it.optInt("remaining"), it.optInt("max")) }
             return Initiative(
+                dm = DmView.from(j.optJSONObject("dm")),
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),

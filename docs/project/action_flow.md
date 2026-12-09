@@ -75,6 +75,16 @@ Channel Divinity) may answer **any attack or spell roll, by anyone**.
   the d10 on the Kesser Reversal Table, with Reroll and Confirm (Confirm
   spends the Combat Pool dice and Mana). The DM adjusts the outcome by hand.
 
+## Damage reactions
+
+After the DM's first Confirm shows the damage, before the Commit applies it, everything that can lessen it is offered — for an Attack and for a Spell's damage alike:
+
+- **Healing Word**, to every creature on the hurt creature's side (itself included) that knows it, still has its reaction on this action (no Luck, Shield or Timely Inspiration spent on it), has the Mana, and has the Combat Pool for its dice. Several creatures may cast it on one hit: their Healing Words stack. The caster rolls it on their own device.
+- **Danger Sense** and **Primal Tenacity**, to the hurt creature itself, unless it used its reaction to defend.
+- **Karthak's Resolve**, to the hurt creature itself: a free action, so it is offered even after a Block or Dodge. Only when the attacker is a higher Tier, or two or more enemies are within 5 feet and no ally within 15 feet. Its +5 Morale damage resilience lands before the damage and lasts the turn.
+
+A creature that cannot act is not asked. A player is asked on their phone; every other creature on the DM tablet ([device_assignment.md](device_assignment.md) → The DM tablet). With no DM tablet on, the damage screen still has its own Defender reactions and one Healing Word for the DM to fill in; the others' choices are not shown there yet. **The DM can always Commit**: anyone who has not answered counts as *no*, and so does a Healing Word picked but not yet rolled.
+
 ## Ending Rage
 
 **End Rage** appears in a raging player's actions. It takes 1 minute and

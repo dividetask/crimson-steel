@@ -1,0 +1,163 @@
+require 'spec_helper'
+require 'rack/test'
+require 'tmpdir'
+require_relative '../app'
+
+# docs/project/device_assignment.md → DM devices → The DM tablet.
+RSpec.describe 'The DM tablet', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  TAB_ID = '0123456789abcdef'.freeze
+  let(:tmp) { Dir.mktmpdir('dm-tablet') }
+  let(:tab) { { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{TAB_ID}" } }
+  let(:phone) { { 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_COOKIE' => 'crimson_device_id=fedcba9876543210' } }
+  let(:host) { { 'REMOTE_ADDR' => '127.0.0.1' } }
+  let(:es) { Encounter.state }
+
+  before do
+    header 'Host', '192.168.1.10:4567'
+    DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
+    DiceColors.instance_variable_set(:@instance, DiceColors.new(File.join(tmp, 'dice_colors.json')))
+    PlayerRequests.instance = PlayerRequests.new
+    ActionFlows.instance = ActionFlows.new
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'encounter.json'),
+                                               creature_lookup: ->(id) { Creatures.lookup(id) })
+    es.add_combatant('2003')
+    es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+    es.start_combat
+    es.set_phase('combat')
+    es.set_acting_combatant(wolf[:id])
+    es.begin_turn_for(wolf[:id])
+    DeviceRegistry.instance.touch(TAB_ID)
+    DeviceRegistry.instance.assign_dm(TAB_ID)
+    DeviceRegistry.instance.touch('fedcba9876543210')
+    DeviceRegistry.instance.assign_character('fedcba9876543210', 3)
+  end
+
+  after do
+    DeviceRegistry.reset!
+    DiceColors.reset!
+    FileUtils.remove_entry(tmp) if File.exist?(tmp)
+  end
+
+  def wolf = es.combatants.find { |c| c[:creature_id].to_s == '2003' }
+  def lira = es.combatants.find { |c| c[:creature_id].to_s == '3' }
+
+  def get_json(path, env)
+    get path, {}, env
+    [last_response.status, JSON.parse(last_response.body)]
+  end
+
+  def post_json(path, body, env)
+    post path, JSON.generate(body), env.merge('CONTENT_TYPE' => 'application/json')
+    [last_response.status, JSON.parse(last_response.body)]
+  end
+
+  def laptop_sync(flow, extra = {})
+    header 'Host', 'localhost'
+    post_json('/encounter/live/sync', { 'flow_id' => flow.id, 'choices' => {},
+                                        'rolls' => [{ 'id' => 'attacker', 'dice_count' => 3, 'tn' => 5, 'roll_name' => 'Attack' },
+                                                    { 'id' => 'defender', 'dice_count' => 2, 'tn' => 5, 'roll_name' => 'Dodge' }] }
+                                       .merge(extra), host)
+  ensure
+    header 'Host', '192.168.1.10:4567'
+  end
+
+  def ask_bite
+    _, init = get_json('/api/initiative', tab)
+    opt = init['options'].find { |o| o['kind'] == 'attack' }
+    post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: lira[:id] }, tab)
+    ActionFlows.instance.active.first
+  end
+
+  it "plays the acting NPC: its options, every creature's full status, the bar following the acting creature" do
+    status, init = get_json('/api/initiative', tab)
+    expect(status).to eq(200)
+    expect(init['my_turn']).to be(true)
+    expect(init['options'].map { |o| o['kind'] }).to include('attack', 'end_turn')
+    expect(init['order'].find { |o| o['is_you'] }['combatant_id']).to eq(wolf[:id])
+    expect(init['order'].find { |o| o['combatant_id'] == wolf[:id] }['hp']).to include('current')
+    expect(init['dm']).to eq('requests' => [], 'actions' => [])
+  end
+
+  it 'offers no actions on a turn a phone plays' do
+    es.set_acting_combatant(lira[:id])
+    _, init = get_json('/api/initiative', tab)
+    expect(init['my_turn']).to be(false)
+    expect(init['options']).to be_empty
+  end
+
+  it "approves the NPC's own action at once: it opens in the builder" do
+    f = ask_bite
+    expect(f.stage).to eq('builder')
+    expect(f.needs_open).to be(true)
+  end
+
+  it "asks the NPC's roll on the tablet and the player's on their phone; fudges the player's" do
+    f = ask_bite
+    _, view = laptop_sync(f, 'ui' => { 'confirm' => true, 'result' => [] })
+    expect(view['rolls'].values.map { |r| r['claimed'] }).to eq([true, true])
+    _, init = get_json('/api/initiative', tab)
+    expect(init['prompts'].map { |p| p['title'] }).to eq(['Wolf: Roll Attack'])
+    expect(init['prompts'].first['action_line']).to start_with('Wolf Attacks')
+    action = init['dm']['actions'].first
+    expect(action['confirm']).to be(true)
+    dodge = action['rolls'].find { |r| r['name'] == 'Dodge' }
+    expect(dodge['fudge']).to eq('none')
+    expect(action['rolls'].find { |r| r['name'] == 'Attack' }['fudge']).to be_nil
+    expect(post_json("/api/dm/flows/#{f.id}/rolls/#{dodge['task_id']}/fudge", { fudge: 'failure' }, tab)[0]).to eq(200)
+    expect(f.task(dodge['task_id'])['fudge']).to eq('failure')
+    roll = init['prompts'].first
+    expect(post_json("/api/prompts/#{f.id}/#{roll['task_id']}", { roll: { dice: [5, 6, 1], rerolled: [nil, nil, nil], final: [5, 6, 1] } }, tab)[0])
+      .to eq(200)
+  end
+
+  it "presses Confirm and Commit on the DM's page" do
+    f = ask_bite
+    laptop_sync(f)
+    expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, tab)[0]).to eq(200)
+    _, view = laptop_sync(f)
+    expect(view['command']).to include('action' => 'confirm', 'seq' => 1)
+    expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'explode' }, tab)[0]).to eq(422)
+  end
+
+  it "approves and denies a player's request, with a fudge" do
+    es.set_acting_combatant(lira[:id])
+    es.begin_turn_for(lira[:id])
+    _, init = get_json('/api/initiative', phone)
+    opt = init['options'].find { |o| o['kind'] == 'attack' }
+    post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: wolf[:id] }, phone)
+    _, init = get_json('/api/initiative', tab)
+    req = init['dm']['requests'].first
+    expect(req).to include('kind' => 'action', 'actor' => 'Lira Duskmoor', 'fudge' => true)
+    expect(post_json("/api/dm/flows/#{req['id']}/approve", { fudge: 'crit' }, tab)[0]).to eq(200)
+    f = ActionFlows.instance.find(req['id'])
+    expect(f.stage).to eq('builder')
+    expect(f.instance_variable_get(:@request_fudge)).to eq('crit')
+
+    post_json('/api/turn/requests', { key: 'move' }, phone)
+    _, init = get_json('/api/initiative', tab)
+    move = init['dm']['requests'].find { |r| r['kind'] == 'request' }
+    expect(post_json("/api/dm/requests/#{move['id']}/deny", {}, tab)[0]).to eq(200)
+    expect(PlayerRequests.instance.for_turn(lira[:id], PlayerRequests.turn_key(es, lira[:id]))).to be_empty
+  end
+
+  it 'refuses the DM routes to a player' do
+    f = ask_bite
+    expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, phone)[0]).to eq(403)
+  end
+
+  it 'leaves the rolls to the DM page once the tablet has not been seen for a while' do
+    rec = DeviceRegistry.instance.find(TAB_ID)
+    rec['last_seen'] = (Time.now - 600).iso8601
+    f = ActionFlow.new(kind: 'attack', actor_id: wolf[:id], actor_name: 'Wolf', blob: nil, dm_started: true,
+                       turn_key: PlayerRequests.turn_key(es, wolf[:id]), names: {})
+    ActionFlows.instance.add(f)
+    _, view = laptop_sync(f, 'target_id' => lira[:id])
+    expect(view['rolls']['attacker']['claimed']).to be(false)
+    expect(view['rolls']['defender']['claimed']).to be(true)
+  end
+end

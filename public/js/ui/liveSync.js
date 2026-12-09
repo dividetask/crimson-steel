@@ -148,7 +148,66 @@ function state(root, container) {
     step: step ? stepState(root, step) : null,
     // A no-roll action (a buff Cast such as Standard Spiritual Shield) has no Rolls for the phones.
     rolls: diceUp(root) && !root._cb.noRoll ? rollsState(root) : null,
+    ui: uiState(root, container),
   };
+}
+
+// --- The DM tablet (docs/project/device_assignment.md → DM devices) -----------
+//
+// The tablet shows what the builder can do now and presses its buttons: the
+// page reports which of Confirm / the Damage Riders' Confirm / Commit is on
+// screen, with the damage screen's lines, and presses the one the tablet asks for.
+
+function shown(el) { return !!(el && el.offsetParent && !el.disabled); }
+function confirmBtn(root) {
+  return Array.from(root.querySelectorAll('.btn-confirm')).find((b) => !b.closest('.ta-rider-stub') && shown(b));
+}
+function riderConfirmBtn(container) {
+  return Array.from(container.querySelectorAll('.ta-rider-confirm')).find(shown);
+}
+function commitBtn(container) {
+  return Array.from(container.querySelectorAll('.ar-commit')).find(shown);
+}
+
+function uiState(root, container) {
+  const result = Array.from(container.querySelectorAll('.ar-field')).filter((f) => f.offsetParent).map((f) => {
+    const label = f.querySelector('label');
+    const input = f.querySelector('.ar-input');
+    const val = f.querySelector('.ar-value');
+    const suffix = f.querySelector('.ar-dim');
+    const name = label ? Array.from(label.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : '';
+    const value = (input ? input.value : (val ? val.textContent : '')) + (suffix && suffix.textContent ? ' ' + suffix.textContent.trim() : '');
+    return { label: name, value: value.trim() };
+  });
+  return { confirm: !!confirmBtn(root), rider_confirm: !!riderConfirmBtn(container), commit: !!commitBtn(container), result };
+}
+
+// Run the tablet's command once (a command older than this page is not run).
+const pageLoaded = Date.now() / 1000;
+function runCommand(root, container, cmd) {
+  if (!cmd || cmd.at < pageLoaded) return;
+  if (root._lrCmd && root._lrCmd >= cmd.seq) return;
+  root._lrCmd = cmd.seq;
+  if (cmd.action === 'commit') {
+    const btn = commitBtn(container);
+    if (btn) btn.click();
+    return;
+  }
+  if (cmd.action !== 'confirm') return;
+  const rider = riderConfirmBtn(container);
+  if (rider) { rider.click(); return; }
+  // Rolls nobody is asked for (no owner) are the page's own: Roll All first,
+  // then Confirm once their dice are in.
+  const unrolled = () => rollGroups(root).filter((g) => inPlay(g) && !g.dataset.lrSig && !g.dataset.rolledDice);
+  const all = root.querySelector('.btn-roll-all');
+  if (shown(all) && unrolled().length) all.click();
+  let tries = 0;
+  const press = () => {
+    if (unrolled().length && tries++ < 25) { setTimeout(press, 200); return; }
+    const btn = confirmBtn(root);
+    if (btn) btn.click();
+  };
+  press();
 }
 
 function post(url, body) {
@@ -282,6 +341,7 @@ function apply(root, container, res) {
   applyReactions(root, res.reactions);
   stepNote(root, res);
   applyAnswer(root, res.answer);
+  runCommand(root, container, res.command);
 }
 
 // Kesser's Gambit from a phone: the player rolls the Channel check; the DM

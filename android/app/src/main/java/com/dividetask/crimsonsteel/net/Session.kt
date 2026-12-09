@@ -319,6 +319,27 @@ object Session {
         it.postJson("/api/prompts/$flowId/$taskId", JSONObject().put("roll", roll)); Unit
     }, done)
 
+    // --- DM tablet (lib/routes/dm_tablet.rb) ---
+
+    /** Approve a player's action; [fudge] lands their own roll in that band. */
+    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/flows/$flowId/approve", JSONObject().apply { if (fudge != null) put("fudge", fudge) }); Unit
+    }, done)
+
+    /** Deny a player's action, or cancel one in progress. */
+    fun dmCancel(flowId: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/cancel"); Unit }, done)
+
+    fun dmRequest(id: String, approve: Boolean, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/requests/$id/${if (approve) "approve" else "deny"}"); Unit }, done)
+
+    /** Press the builder's Confirm or Commit on the DM's page. */
+    fun dmCommand(flowId: String, action: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/command", JSONObject().put("action", action)); Unit }, done)
+
+    fun dmFudge(flowId: String, taskId: String, fudge: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/fudge", JSONObject().put("fudge", fudge)); Unit }, done)
+
     fun withdrawRequest(id: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/turn/requests/$id/delete"); Unit }, done)
 

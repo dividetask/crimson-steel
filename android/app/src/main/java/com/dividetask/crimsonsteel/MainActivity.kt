@@ -423,14 +423,14 @@ class MainActivity : Activity() {
         updateStatus = null
         val c = h.character
         if (h.dm) {
-            if (dmWeb == null) showDm()
+            if (!playing || !playingDm) { playingId = null; showPlaying("DM", dm = true) }
         } else if (c == null) {
             playing = false
             showMessage("Connected to ${h.campaign.ifBlank { "Crimson Steel" }}",
                 "Waiting for the DM to assign this device a character.\n\n" +
                     "DM: open the Status page on the server and assign this device:",
                 big = h.device)
-        } else if (!playing) {
+        } else if (!playing || playingDm) {
             playingId = c.id
             showPlaying(c.name)
         } else if (c.id != playingId) {
@@ -464,7 +464,6 @@ class MainActivity : Activity() {
                             onAction: (() -> Unit)? = null) {
         playing = false
         screen = null
-        dropDm()
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -512,51 +511,13 @@ class MainActivity : Activity() {
 
     // --- Playing -------------------------------------------------------------------------
 
-    // --- DM device (docs/project/device_assignment.md → DM devices) ---------------------
+    /** The DM tablet plays as the DM: the Initiative screen only (docs/project/device_assignment.md → DM devices). */
+    private var playingDm = false
 
-    /** The website's DM pages, on a tablet the DM made a DM device. */
-    private var dmWeb: android.webkit.WebView? = null
-
-    private fun showDm() {
-        val base = Session.server ?: return search()
-        playing = false
-        screen = null
-        lastMessage = null
-        DebugLog.i(TAG, "screen: DM pages")
-        val cookies = android.webkit.CookieManager.getInstance()
-        cookies.setAcceptCookie(true)
-        Session.deviceCookie?.let { cookies.setCookie(base, "${com.dividetask.crimsonsteel.net.Api.COOKIE}=$it; path=/") }
-        cookies.flush()
-        val web = android.webkit.WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            // The website's alert() and confirm() (Cancel asks first) need a chrome client.
-            webChromeClient = android.webkit.WebChromeClient()
-            webViewClient = android.webkit.WebViewClient()
-            loadUrl("$base/encounter")
-        }
-        dmWeb = web
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(Ui.topBar(this, "DM", ::openSettings).first, Ui.matchWidth())
-        col.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.removeAllViews()
-        root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    }
-
-    private fun dropDm() {
-        dmWeb?.destroy()
-        dmWeb = null
-    }
-
-    @Deprecated("Activity's own back handling")
-    override fun onBackPressed() {
-        val web = dmWeb
-        if (web != null && web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
-    }
-
-    private fun showPlaying(characterName: String) {
+    private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
-        dropDm()
+        playingDm = dm
+        if (dm) current = Tab.INITIATIVE
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         DebugLog.i(TAG, "screen: playing as $characterName")
@@ -567,7 +528,7 @@ class MainActivity : Activity() {
 
         val tabs = Ui.horizontal(this).apply { setBackgroundColor(Ui.SURFACE) }
         tabViews.clear()
-        for (tab in Tab.entries) {
+        for (tab in if (dm) emptyList() else Tab.entries) {
             val tv = Ui.text(this, tab.label, 13f, Ui.TEXT_DIM, bold = true).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, Ui.dp(context, 12), 0, Ui.dp(context, 12))
@@ -576,7 +537,7 @@ class MainActivity : Activity() {
             tabViews[tab] = tv
             tabs.addView(tv, Ui.weighted())
         }
-        col.addView(tabs, Ui.matchWidth())
+        if (!dm) col.addView(tabs, Ui.matchWidth())
 
         content = FrameLayout(this)
         col.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -609,7 +570,7 @@ class MainActivity : Activity() {
         content?.addView(s.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         s.refresh(force = true)
         // The sheet also feeds public rolls (character id + name), so make sure it is loaded once.
-        if (tab != Tab.SHEET && Session.sheet == null) Session.sheet { }
+        if (tab != Tab.SHEET && Session.sheet == null && !playingDm) Session.sheet { }
         handler.removeCallbacks(poll)
         handler.postDelayed(poll, if (live.connected) FALLBACK_MS else tab.pollMs)
     }

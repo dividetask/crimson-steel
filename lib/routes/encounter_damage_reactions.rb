@@ -25,11 +25,12 @@ helpers do
       tname = tracker_name(target)
       encounter_state.combatants.each do |c|
         next if c[:id] == attacker_id.to_i
+        next unless (encounter_state.creature_can_act?(c[:id]) rescue true)
         next unless creature_is_pc?(c[:creature_id]) == side
         acc = Creatures.lookup(c[:creature_id]) rescue nil
         next unless acc
         self_hit = c[:id] == target[:id]
-        offer = offers[c[:id]] ||= { id: c[:id], name: tracker_name(c), claimed: claimed_combatant?(c[:id]),
+        offer = offers[c[:id]] ||= { id: c[:id], name: tracker_name(c), claimed: prompt_claimed?(c[:id]),
                                      options: [damage_none_option], hw_roll: nil, karthak: false }
         offer[:karthak] ||= self_hit && karthak_eligible?(c, acc, attacker_id)
         can_react = (encounter_state.creature_can_react?(c[:id]) rescue true) &&

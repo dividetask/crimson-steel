@@ -50,7 +50,17 @@ Only the server's own machine (a loopback request) makes a device a DM device, a
 
 Not offered, and refused: **the row of the server's own machine** — it is the DM already.
 
-The **Android app** can be a DM device too (a tablet the DM runs combat from). `/api/hello` then answers `dm: true`, and the app shows nothing but the website's DM pages, opened on the Encounter page inside the app with its own device id as the cookie: approving players' requests and running the NPCs' turns need nothing on the server's own machine. It never plays a Character while it is a DM device; giving it one (or `(unassign)`) brings back the player screens. A record the app adopts (its old id renamed to its own) keeps the mark.
+The **Android app** can be a DM device too: the **DM tablet**, which runs combat so the DM does nothing on the server's machine. `/api/hello` then answers `dm: true`, and the app shows its own Initiative screen, the player's screen with more information and options (no other tabs, no web pages — those stay in a browser). It never plays a Character while it is a DM device; giving it one (or `(unassign)`) brings back the player screens. A record the app adopts (its old id renamed to its own) keeps the mark.
+
+### The DM tablet
+
+- **The Encounter page stays open on the server's machine**, and nobody touches it: every action still runs in its builder ([action_flow.md](action_flow.md)); the tablet presses that builder's buttons. Running the builder on the server instead is a future goal ([open_items.md](open_items.md) → Engine).
+- **It plays every creature no player's phone plays**: enemies, NPCs, players without the app, and the DM's own Luck. Their steps (a defense, a shield, Luck, a damage reaction) and their Rolls are asked on the tablet the way a phone is asked for its player's, each headed by the creature's name. Meanwhile the builder leaves those Rolls to the tablet (Roll All does not roll them). The tablet counts as on while it has been heard from in the last 90 seconds; after that the builder rolls them again.
+- **Initiative** shows every creature's HP, Mana, Combat Pool and Conditions (nothing hidden). The heading reads *\<name\>'s Turn*, never *Your Turn*, and the bar at the bottom shows the acting creature, whoever it is.
+- **On a creature's turn that it plays**, it offers that creature's actions, as a player's phone does. What it asks for is approved at once: an action opens in its builder on the Encounter page; a Move or a Retarget is applied.
+- **Requests**: each player's request with **Approve** and **Deny**; an action also offers the fudge for the player's own roll (*No fudge, Success, Failure, Critical, Fumble* — [action_flow.md](action_flow.md) → Fudging).
+- **Being resolved**: each action open in a builder — who rolls what and how many Successes (*not shared* until Confirm), a fudge for a player's Roll not rolled yet, the damage screen's lines once there, and **Confirm** (rolling any Roll nobody is asked for first), **Confirm riders**, **Commit** and **Cancel**, as the builder offers them. *Not open on the DM's page* when the page has not had it open lately: the buttons wait for it.
+- No dice animations are thrown on the tablet for other people's Rolls.
 
 The **Hotspot** switch stays on the server's own machine: it changes that computer's Wi-Fi ([hotspot.md](hotspot.md)). A DM device's Status page leaves the card out.
 

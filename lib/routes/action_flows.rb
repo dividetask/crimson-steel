@@ -16,6 +16,7 @@ helpers do
 
   # Combatant ids played by this device's assigned Character.
   def my_combatant_ids(acc)
+    return acc if acc.is_a?(Array) # the DM tablet's: every creature no phone plays
     encounter_state.combatants.select { |c| c[:creature_id].to_s == acc.id.to_s }.map { |c| c[:id] }
   end
 
@@ -270,6 +271,28 @@ helpers do
     end
   end
 
+  # The DM approves a request (from the panel or the DM tablet): it opens in
+  # its builder on the Encounter page, or — an Ability with no builder — is
+  # used at once. Returns the refusal, or nil.
+  def approve_flow!(f, task_id, fudge = nil)
+    action_flows.synchronize do
+      f.request_fudge = fudge if fudge
+      f.approve(task_id)
+    end
+    return nil unless f.kind == 'special' && f.blob.nil?
+    result = if f.ability.to_s == 'End Rage'
+               encounter_state.end_rage(f.actor_id)
+             else
+               encounter_state.use_special_payload('combatant_id' => f.actor_id, 'ability' => f.ability.to_s)
+             end
+    return "#{f.ability}: #{result[:error]}" unless result[:ok]
+    Conditions.store.persist!
+    f.done!("#{f.actor_name} used #{f.ability}.", round: encounter_state.round_label)
+    nil
+  rescue ArgumentError => e
+    e.message
+  end
+
   def flow_and_task!(flow_id, task_id)
     f = action_flows.find(flow_id)
     halt 404, JSON.generate(ok: false, error: 'unknown action') unless f && f.active?
@@ -455,6 +478,12 @@ DamageFeed.namer = lambda do |cid|
 end
 
 get '/api/prompts' do
+  if dm_device?
+    ids = dm_combatant_ids
+    prompts = dm_prompts
+    api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(ids),
+             damage: damage_view(ids), table_clears: action_flows.clears)
+  end
   acc = api_character!
   prompts = my_prompts(acc)
   api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(acc),
@@ -463,6 +492,7 @@ end
 
 # What has happened so far (the app's History button).
 get '/api/history' do
+  api_json(ok: true, actions: history_view(dm_combatant_ids)) if dm_device?
   acc = api_character!
   api_json(ok: true, actions: history_view(acc))
 end
@@ -470,7 +500,9 @@ end
 # Answer a prompt. Body: { "value": "<option value>" } for a choice, or
 # { "roll": { "dice": [...], "rerolled": [... or null], "final": [...] } }.
 post '/api/prompts/:flow_id/:task_id' do
-  acc = api_character!
+  dm_tablet = dm_device?
+  # The DM tablet answers for every Combatant no phone plays (and the DM's own Luck).
+  acc = dm_tablet ? dm_combatant_ids + [nil] : api_character!
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
   f = action_flows.find(params[:flow_id])
@@ -486,10 +518,27 @@ post '/api/prompts/:flow_id/:task_id' do
       api_error(422, e.message)
     end
   end
-  api_json(ok: true, prompts: my_prompts(acc))
+  api_json(ok: true, prompts: dm_tablet ? dm_prompts : my_prompts(acc))
 end
 
 # --- DM -----------------------------------------------------------------------------
+
+helpers do
+  # Apply a plain request of the acting Combatant (+acting+) and take it off
+  # the list. Returns the refusal, or nil.
+  def apply_player_request!(acting, req)
+    err = nil
+    if req['key'] == 'move'
+      result = encounter_state.apply_move(acting)
+      err = result[:error] if result.is_a?(Hash) && result[:error]
+    elsif req['key'].to_s.start_with?('retarget:')
+      result = retarget_active_spell!(acting, req['spell_name'], req['target_id'], strict: true)
+      err = "#{req['label']}: #{result[:error]}" unless result[:ok]
+    end
+    PlayerRequests.instance.remove(req['id'])
+    err
+  end
+end
 
 
 # Approve a player's request. An Ability with no builder (Rage…) is used at
@@ -500,27 +549,8 @@ post '/encounter/flows/:id/tasks/:task_id/approve' do
   halt 403 unless dm_view?
   f = action_flows.find(params[:id])
   halt 404 unless f
-  begin
-    action_flows.synchronize do
-      f.request_fudge = params[:fudge] if params[:fudge]
-      f.approve(params[:task_id])
-    end
-    if f.kind == 'special' && f.blob.nil?
-      result = if f.ability.to_s == 'End Rage'
-                 encounter_state.end_rage(f.actor_id)
-               else
-                 encounter_state.use_special_payload('combatant_id' => f.actor_id, 'ability' => f.ability.to_s)
-               end
-      if result[:ok]
-        Conditions.store.persist!
-        f.done!("#{f.actor_name} used #{f.ability}.", round: encounter_state.round_label)
-      else
-        session[:flow_error] = "#{f.ability}: #{result[:error]}"
-      end
-    end
-  rescue ArgumentError => e
-    session[:flow_error] = e.message
-  end
+  err = approve_flow!(f, params[:task_id], params[:fudge])
+  session[:flow_error] = err if err
   redirect(params[:go] == 'encounter' && f.active? ? '/encounter' : (request.referer || '/encounter'))
 end
 
@@ -584,7 +614,7 @@ post '/encounter/live/sync' do
                                         names: flow_names, dm_started: true))
   end
   action_flows.synchronize do
-    f.sync!(s, claimed: ->(cid) { claimed_combatant?(cid) })
+    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) })
     offer_reactions!(f) unless s['idle']
   end
   # A builder the DM closed without committing: nothing was spent.
@@ -692,13 +722,7 @@ post '/encounter/player_requests/:id/apply' do
   key = PlayerRequests.turn_key(encounter_state, acting)
   req = PlayerRequests.instance.for_turn(acting, key).find { |r| r['id'] == params[:id] }
   halt 404 unless req
-  if req['key'] == 'move'
-    result = encounter_state.apply_move(acting)
-    session[:flow_error] = result[:error] if result.is_a?(Hash) && result[:error]
-  elsif req['key'].to_s.start_with?('retarget:')
-    result = retarget_active_spell!(acting, req['spell_name'], req['target_id'], strict: true)
-    session[:flow_error] = "#{req['label']}: #{result[:error]}" unless result[:ok]
-  end
-  PlayerRequests.instance.remove(params[:id])
+  err = apply_player_request!(acting, req)
+  session[:flow_error] = err if err
   redirect(request.referer || '/encounter')
 end

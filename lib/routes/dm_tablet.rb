@@ -1,0 +1,231 @@
+# The DM tablet (docs/project/device_assignment.md → DM devices): the Android
+# app on a device the DM made a DM device. It shows the player's Initiative
+# screen, as the DM:
+#
+# * It plays every Combatant no player's phone plays (NPCs, enemies, players
+#   without the app): their steps and Rolls in an action are asked on it, the
+#   way a phone is asked for its player's (lib/action_flow.rb). While it is on,
+#   the builder on the DM's page leaves those Rolls to it.
+# * On such a Combatant's turn it offers that Combatant's actions; what it
+#   asks for is approved at once.
+# * It approves or denies the players' requests (with a fudge), and presses
+#   the builder's Confirm and Commit, which run on the DM's page — that page
+#   stays open on the server's machine.
+#
+# Same JSON as the player's GET /api/initiative and /api/prompts (lib/routes/api.rb),
+# plus `dm: { requests, actions }`.
+
+helpers do
+  # Seen this recently, the DM tablet counts as on: the app fetches at least
+  # every 30 seconds while it is on screen.
+  DM_TABLET_SEEN_SECONDS = 90
+
+  def dm_tablet_present?
+    return @dm_tablet_present unless @dm_tablet_present.nil?
+    cutoff = Time.now - DM_TABLET_SEEN_SECONDS
+    @dm_tablet_present = DeviceRegistry.instance.list.any? do |d|
+      d['dm'] == true && DeviceRegistry::APP_ID.match?(d['device_id'].to_s) &&
+        ((Time.iso8601(d['last_seen'].to_s) rescue Time.at(0)) > cutoff)
+    end
+  end
+
+  # A step or Roll of +cid+ is asked on a device: their player's phone, or
+  # the DM tablet for everyone else. nil is the DM's own Luck.
+  def prompt_claimed?(cid)
+    return dm_tablet_present? if cid.nil?
+    claimed_combatant?(cid) || dm_tablet_present?
+  end
+
+  # The Combatants the DM plays: every one no phone plays.
+  def dm_combatant_ids
+    encounter_state.combatants.reject { |c| claimed_combatant?(c[:id]) }.map { |c| c[:id] }
+  end
+
+  # The Acting Combatant when the DM plays it, or nil (a player's turn).
+  def dm_actor
+    es = encounter_state
+    return nil unless api_in_combat?
+    c = es.combatant(es.acting_combatant_id) or return nil
+    claimed_combatant?(c[:id]) ? nil : c
+  end
+
+  def api_dm!
+    api_error(403, 'DM only') unless dm_device?
+  end
+
+  # Steps and Rolls waiting on the DM tablet, each headed by whose it is.
+  def dm_prompts
+    ids = dm_combatant_ids
+    action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
+      f.tasks.select do |t|
+        next false unless t['owner_id'].nil? || ids.include?(t['owner_id'])
+        next false if t['step'].start_with?('reaction:', 'damage:', 'karthak:') && t['status'] == 'approved'
+        t['kind'] == 'choice' || (t['kind'] == 'roll' && t['claimed'])
+      end.map do |t|
+        view = flow_prompt_view(f, t, ids)
+        # Told from no one's side: the DM is not the creature.
+        view.merge(title: "#{t['owner_name']}: #{view[:title]}", action_line: f.title_line([]),
+                   headline: view[:headline] && f.headline([]))
+      end
+    end
+  end
+
+  # The players' requests waiting on the DM: actions (with the fudge for
+  # their roll) and plain requests (a Move, a Retarget).
+  def dm_requests_view
+    es = encounter_state
+    flows = action_flows.active.select { |f| f.stage == 'declare' }.map do |f|
+      decl = f.stage_tasks('declare').first
+      { kind: 'action', id: f.id, task_id: decl && decl['id'], actor: f.actor_name, text: f.summary,
+        fudge: !f.blob.nil? || %w[attack cast item break_free].include?(f.kind) }
+    end
+    acting = es.acting_combatant_id
+    plain = if acting
+              PlayerRequests.instance.for_turn(acting, PlayerRequests.turn_key(es, acting)).map do |r|
+                { kind: 'request', id: r['id'], actor: flow_names[acting], text: r['label'].to_s, fudge: false }
+              end
+            else
+              []
+            end
+    flows + plain
+  end
+
+  # The actions open in a builder: every Roll as the DM sees it, what the
+  # builder can do now, and the damage screen's lines.
+  def dm_actions_view
+    action_flows.active.select { |f| f.stage == 'builder' }.map do |f|
+      bv = f.builder_view
+      rolls = f.roll_overview.map do |r|
+        phone = r[:owner_id] && claimed_combatant?(r[:owner_id])
+        { task_id: r[:task_id], owner: r[:owner], name: r[:name], status: r[:status], by: r[:by],
+          successes: r[:successes], final: r[:final], tn: r[:tn], starting_value: r[:starting_value],
+          # A player's Roll not rolled yet: the DM may fudge it.
+          fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil }
+      end
+      ui = f.ui || {}
+      { flow_id: f.id, action_line: f.title_line([]), live: f.live?, waiting_on: bv[:waiting_on], rolls: rolls,
+        confirm: !!ui['confirm'], rider_confirm: !!ui['rider_confirm'], commit: !!ui['commit'],
+        result: Array(ui['result']).map { |l| { label: l['label'].to_s, value: l['value'].to_s } } }
+    end
+  end
+
+  # GET /api/initiative for the DM tablet.
+  def dm_initiative_view
+    es = encounter_state
+    reconcile_player_combatants!
+    acting = es.acting_combatant_id
+    actor = dm_actor
+    rows = es.combatants.map { |c| build_tracker_row(c, acting) }
+    rows = rows.sort_by { |r| [r[:initiative].to_s.empty? ? 1 : 0, invert_init(r[:initiative].to_s), r[:combatant_id]] }
+    me = nil
+    if actor
+      acc = (Creatures.lookup(actor[:creature_id]) rescue nil)
+      pool_max = (es.get_combat_pool(actor[:id]) rescue nil)
+      v = acc && (CreatureSheet.vitals(acc, acc.tier) rescue nil)
+      me = { combatant_id: actor[:id],
+             pool: pool_max && { remaining: (es.combat_pool_remaining(actor[:id]) rescue 0), max: pool_max },
+             main_actions_remaining: (es.main_actions_remaining(actor[:id]) rescue nil),
+             mana: v && v[:mana], toxicity: v && v[:toxicity],
+             weapon_attacks_only: es.weapon_attacks_only?(actor[:id]), creatures_before: 0 }
+    end
+    ids = dm_combatant_ids
+    offered = actor ? api_available_options(actor, true) : []
+    key = actor && PlayerRequests.turn_key(es, actor[:id])
+    {
+      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view },
+      combat_active: api_in_combat?, round_label: es.round_label,
+      acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
+      order: rows.map do |r|
+        { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
+          # The bar at the bottom follows the Acting Combatant.
+          is_you: r[:combatant_id] == acting, initiative: r[:initiative] }.merge(api_status_view(r, es, dm: true))
+      end,
+      options: offered,
+      busy: !!(actor && blocking_flow(actor)),
+      targets: offered.empty? ? [] : api_targets(actor),
+      prompts: dm_prompts,
+      flows: actor ? action_flows.active.select { |f| f.attacker_id == actor[:id] }.map { |f| flow_status_view(f) } : [],
+      shared: [],
+      news: api_in_combat? ? news_view(ids) : [],
+      actions: [],
+      table_clears: action_flows.clears,
+      requests: actor ? PlayerRequests.instance.for_turn(actor[:id], key).map { |r| api_request_view(r) } : []
+    }
+  end
+
+  # What the DM tablet asks for an NPC is approved at once: an action opens
+  # in its builder on the DM's page; a plain request is applied.
+  def dm_auto_approve!(flow)
+    decl = flow.stage_tasks('declare').first
+    err = decl && approve_flow!(flow, decl['id'])
+    api_error(422, err) if err
+  end
+end
+
+# Approve a player's request. Body: { fudge } for an action's own roll.
+post '/api/dm/flows/:id/approve' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  decl = f.stage == 'declare' && f.stage_tasks('declare').first
+  api_error(409, 'already approved') unless decl
+  err = approve_flow!(f, decl['id'], body['fudge'])
+  api_error(422, err) if err
+  api_json(ok: true)
+end
+
+# Deny a request, or cancel an action in progress.
+post '/api/dm/flows/:id/cancel' do
+  api_dm!
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  action_flows.synchronize { f.cancel! }
+  api_json(ok: true)
+end
+
+post '/api/dm/requests/:id/approve' do
+  api_dm!
+  es = encounter_state
+  acting = es.acting_combatant_id
+  req = acting && PlayerRequests.instance.for_turn(acting, PlayerRequests.turn_key(es, acting)).find { |r| r['id'] == params[:id] }
+  api_error(404, 'unknown request') unless req
+  err = apply_player_request!(acting, req)
+  api_error(422, err) if err
+  api_json(ok: true)
+end
+
+post '/api/dm/requests/:id/deny' do
+  api_dm!
+  PlayerRequests.instance.remove(params[:id])
+  api_json(ok: true)
+end
+
+# Press the builder's Confirm or Commit on the DM's page. Body: { action }.
+post '/api/dm/flows/:id/command' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  api_error(409, "the DM's page does not have this action open") unless f.live?
+  begin
+    action_flows.synchronize { f.command!(body['action']) }
+  rescue ArgumentError => e
+    api_error(422, e.message)
+  end
+  api_json(ok: true)
+end
+
+# Fudge a player's Roll before it is rolled. Body: { fudge }.
+post '/api/dm/flows/:id/rolls/:task_id/fudge' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  begin
+    action_flows.synchronize { f.set_fudge(params[:task_id], body['fudge']) }
+  rescue ArgumentError => e
+    api_error(422, e.message)
+  end
+  api_json(ok: true)
+end

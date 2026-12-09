@@ -40,6 +40,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Engine
 
+- **Future goal: run the Action Builder on the server** (author, 2026-12-09). Today an action's steps, Rolls, Confirm and Commit run in the DM's web page ([action_flow.md](action_flow.md)); the DM tablet drives that page, which must stay open on the laptop ([device_assignment.md](device_assignment.md)). Moving the builder to the server would let the tablet run combat with no web page open, and make the laptop page a viewer.
 - **Only spells up to Tier 3 are coded** (author, 2026-12-04). Tier 4 and 5 versions load and can be cast, but what is special about them is the DM's: the Elemental Ladder's Tier 4 re-roll each turn and Tier 5 re-attack every round, and Inferno's reach (below).
 - **Combat Maneuvers** (Bull Rush, Steal — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are not built; not yet (author, 2026-12-04).
 - **Spell fields left to the DM**, for now (author, 2026-12-04): `effect_range`, `hostile_penalty`, `reaction_trigger`, `resolution: dm`, `prerequisite`, `target_escape_save`. The engine reads none of them; the DM applies them from the spell's text.
