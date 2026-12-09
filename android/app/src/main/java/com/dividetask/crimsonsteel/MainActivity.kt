@@ -511,13 +511,16 @@ class MainActivity : Activity() {
 
     // --- Playing -------------------------------------------------------------------------
 
-    /** The DM tablet plays as the DM: the Initiative screen only (docs/project/device_assignment.md → DM devices). */
+    /** The DM tablet plays as the DM: Initiative, and any creature's Sheet (docs/project/device_assignment.md → DM devices). */
     private var playingDm = false
 
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
+        // The DM's Sheet tab views other creatures' sheets, and rolls are sent as Session.sheet.
+        if (playingDm != dm) Session.sheet = null
         playingDm = dm
-        if (dm) current = Tab.INITIATIVE
+        if (dm && current !in DM_TABS) current = Tab.INITIATIVE
+        if (!dm) Session.dmSheetId = null
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         DebugLog.i(TAG, "screen: playing as $characterName")
@@ -528,7 +531,7 @@ class MainActivity : Activity() {
 
         val tabs = Ui.horizontal(this).apply { setBackgroundColor(Ui.SURFACE) }
         tabViews.clear()
-        for (tab in if (dm) emptyList() else Tab.entries) {
+        for (tab in if (dm) DM_TABS else Tab.entries) {
             val tv = Ui.text(this, tab.label, 13f, Ui.TEXT_DIM, bold = true).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, Ui.dp(context, 12), 0, Ui.dp(context, 12))
@@ -537,7 +540,7 @@ class MainActivity : Activity() {
             tabViews[tab] = tv
             tabs.addView(tv, Ui.weighted())
         }
-        if (!dm) col.addView(tabs, Ui.matchWidth())
+        col.addView(tabs, Ui.matchWidth())
 
         content = FrameLayout(this)
         col.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -581,6 +584,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val KEY_TAB = "tab"
+        val DM_TABS = listOf(Tab.INITIATIVE, Tab.SHEET)
         const val ASSIGNMENT_CHECK_MS = 4000L
         /** With live updates on: refresh by itself this rarely, just in case. */
         const val FALLBACK_MS = 30_000L

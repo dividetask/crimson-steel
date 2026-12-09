@@ -523,6 +523,7 @@ post '/api/dice_color' do
 end
 
 get '/api/sheet' do
+  api_json(dm_sheet_view(params[:creature_id])) if dm_device?
   api_json(api_sheet(api_character!))
 end
 

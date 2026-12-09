@@ -60,7 +60,7 @@ characters:
     - str
     - con
     classes:
-      barbarian:
+      berserker:
         level: 4
         skills:
         - athletics

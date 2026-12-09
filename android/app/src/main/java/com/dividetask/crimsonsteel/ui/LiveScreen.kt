@@ -10,7 +10,7 @@ import android.widget.ScrollView
  * rebuilt only when the server's answer actually changed, so polling does not
  * reset the scroll position or an in-progress selection.
  */
-abstract class LiveScreen<T>(protected val ctx: Context, private val onError: (Throwable) -> Unit) {
+abstract class LiveScreen<T>(protected val ctx: Context, protected val onError: (Throwable) -> Unit) {
 
     private val scroll = ScrollView(ctx).apply { isFillViewport = true }
     /** Pinned over the scrolling content, always in view ([buildHeader]). */

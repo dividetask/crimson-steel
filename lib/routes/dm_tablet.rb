@@ -70,6 +70,17 @@ helpers do
     end
   end
 
+  # The DM tablet's Sheet tab: +creature_id+'s sheet, or (none given) the
+  # acting creature's, else the first Player Character's.
+  def dm_sheet_view(creature_id)
+    es = encounter_state
+    cid = creature_id.to_s
+    cid = es.combatant(es.acting_combatant_id)&.dig(:creature_id).to_s if cid.empty? && es.combat_active?
+    cid = Creatures.player_controlled.first&.dig(:id).to_s if cid.empty?
+    acc = (Creatures.lookup(cid) rescue nil) or api_error(404, 'no such creature')
+    api_sheet(acc).merge(levels_to_take: 0, dm_view: true, following_turn: creature_id.to_s.empty?)
+  end
+
   # The acting creature's saves due at the start of its turn (the laptop's
   # Start of Turn pane), as roll prompts the tablet rolls like any other.
   SAVE_ATTRIBUTES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution', 'int' => 'Intelligence',
@@ -282,4 +293,24 @@ post '/api/prompts/:flow_id/:task_id' do
   api_error(404, 'unknown combatant or affliction') unless encounter_state.resolve_affliction_save(cid.to_i, name, dois)
   Conditions.store.persist!
   api_json(ok: true, prompts: dm_prompts)
+end
+
+# Every sheet the DM tablet can open, in groups: who is in the encounter, the
+# Player Characters, everyone else.
+get '/api/dm/sheets' do
+  api_dm!
+  es = encounter_state
+  seen = []
+  encounter = es.combatants.filter_map do |c|
+    id = c[:creature_id].to_s
+    next if id.empty? || seen.include?(id)
+    seen << id
+    { id: id, name: tracker_name(c) }
+  end
+  pcs = Creatures.player_controlled.map { |c| { id: c[:id].to_s, name: c[:name] } }.reject { |c| seen.include?(c[:id]) }
+  seen += pcs.map { |c| c[:id] }
+  rest = Creatures.list.map { |id, name| { id: id.to_s, name: name } }.reject { |c| seen.include?(c[:id]) }
+                  .sort_by { |c| c[:name].to_s }
+  groups = [['In this encounter', encounter], ['Player Characters', pcs], ['Everyone else', rest]]
+  api_json(ok: true, groups: groups.reject { |_, l| l.empty? }.map { |g, l| { label: g, sheets: l } })
 end

@@ -30,7 +30,16 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 8), Ui.dp(ctx, 4))
         }
         val tier = d.tier?.let { " · Tier $it" } ?: ""
-        row.addView(Ui.text(ctx, "${d.summary}$tier · Speed ${d.speed}", 14f, Ui.TEXT_DIM), Ui.weighted())
+        if (d.dmView) {
+            val who = Ui.vertical(ctx)
+            who.addView(Ui.text(ctx, d.name, 16f, Ui.TEXT, bold = true))
+            who.addView(Ui.text(ctx, "${d.summary}$tier · Speed ${d.speed}", 13f, Ui.TEXT_DIM))
+            row.addView(who, Ui.weighted())
+            if (!d.followingTurn) row.addView(pill("Current turn") { show(null) }, pillParams())
+            row.addView(pill("Other sheets") { pickSheet() }, pillParams())
+        } else {
+            row.addView(Ui.text(ctx, "${d.summary}$tier · Speed ${d.speed}", 14f, Ui.TEXT_DIM), Ui.weighted())
+        }
         if (d.hasMath) {
             val help = Ui.text(ctx, "?", 18f, if (explain) Ui.BG else Ui.GOLD, bold = true).apply {
                 gravity = Gravity.CENTER
@@ -44,6 +53,45 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
             row.addView(help, LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40)))
         }
         return row
+    }
+
+    private fun pill(label: String, onTap: () -> Unit) = Ui.text(ctx, label, 13f, Ui.GOLD, bold = true).apply {
+        gravity = Gravity.CENTER
+        setPadding(Ui.dp(ctx, 12), 0, Ui.dp(ctx, 12), 0)
+        background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 20f), Ui.GOLD, Ui.dp(ctx, 1))
+        Ui.makeTappable(this, ctx, onTap)
+    }
+
+    private fun pillParams() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(ctx, 40)).apply {
+        marginEnd = Ui.dp(ctx, 8)
+    }
+
+    /** DM tablet: open [creatureId]'s sheet; null follows the acting creature. */
+    private fun show(creatureId: String?) {
+        Session.dmSheetId = creatureId
+        refresh(force = true)
+    }
+
+    private fun pickSheet() = Session.dmSheets { r ->
+        r.onFailure { onError(it) }
+        r.onSuccess { groups ->
+            val labels = mutableListOf<CharSequence>()
+            val ids = mutableListOf<String?>()
+            for (g in groups) {
+                if (g.sheets.isEmpty()) continue
+                labels += android.text.SpannableString(g.label).apply {
+                    setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0)
+                    setSpan(android.text.style.ForegroundColorSpan(Ui.GOLD), 0, length, 0)
+                }
+                ids += null
+                for ((id, name) in g.sheets) { labels += "   $name"; ids += id }
+            }
+            android.app.AlertDialog.Builder(ctx)
+                .setTitle("Open a sheet")
+                .setItems(labels.toTypedArray()) { _, i -> ids[i]?.let { show(it) } }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
     }
 
     override fun build(d: Sheet): View {

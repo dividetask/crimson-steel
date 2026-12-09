@@ -164,6 +164,9 @@ data class Sheet(
     /** Levels the DM has granted that this player has yet to take ([LevelUpStep]). */
     val levelsToTake: Int = 0,
     val afflictions: List<SheetAffliction> = emptyList(),
+    /** Opened on the DM tablet: any creature's sheet ([followingTurn]: the acting creature's, by default). */
+    val dmView: Boolean = false,
+    val followingTurn: Boolean = false,
 ) {
     /** Whether the server sent any math: without it there is nothing for "?" to show. */
     val hasMath: Boolean
@@ -204,7 +207,18 @@ data class Sheet(
                     SheetAffliction(it.optString("name"), it.optString("category"), it.optIntOrNull("tier"),
                         it.optInt("potency"), it.optString("save"), it.optString("effect"), it.optIntOrNull("next_round"))
                 },
+                dmView = j.optBoolean("dm_view"),
+                followingTurn = j.optBoolean("following_turn"),
             )
+        }
+    }
+}
+
+/** The sheets the DM tablet can open, in groups ("In this encounter", "Player Characters", "Everyone else"). */
+data class DmSheetGroup(val label: String, val sheets: List<Pair<String, String>>) {
+    companion object {
+        fun list(j: JSONObject) = j.optJSONArray("groups").mapObjects { g ->
+            DmSheetGroup(g.optString("label"), g.optJSONArray("sheets").mapObjects { Pair(it.optString("id"), it.optString("name")) })
         }
     }
 }

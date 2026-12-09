@@ -222,4 +222,37 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(view['rolls']['attacker']['claimed']).to be(false)
     expect(view['rolls']['defender']['claimed']).to be(true)
   end
+
+  describe 'the Sheet tab' do
+    it "follows the acting creature's sheet" do
+      status, body = get_json('/api/sheet', tab)
+      expect(status).to eq(200)
+      expect(body).to include('id' => 2003, 'dm_view' => true, 'following_turn' => true, 'levels_to_take' => 0)
+    end
+
+    it 'opens any sheet by creature_id' do
+      _, body = get_json('/api/sheet?creature_id=3', tab)
+      expect(body).to include('id' => 3, 'following_turn' => false)
+    end
+
+    it "keeps a player's device on its own Character" do
+      _, body = get_json('/api/sheet?creature_id=2003', phone)
+      expect(body['id']).to eq(3)
+      expect(body).not_to have_key('dm_view')
+    end
+
+    it 'lists the encounter first, then the Player Characters, then everyone else' do
+      status, body = get_json('/api/dm/sheets', tab)
+      expect(status).to eq(200)
+      labels = body['groups'].map { |g| g['label'] }
+      expect(labels.first).to eq('In this encounter')
+      ids = body['groups'].flat_map { |g| g['sheets'].map { |c| c['id'] } }
+      expect(ids).to include('2003', '3')
+      expect(ids.uniq.size).to eq(ids.size)
+    end
+
+    it 'is not for players' do
+      expect(get_json('/api/dm/sheets', phone).first).to eq(403)
+    end
+  end
 end

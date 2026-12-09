@@ -50,7 +50,7 @@ Only the server's own machine (a loopback request) makes a device a DM device, a
 
 Not offered, and refused: **the row of the server's own machine** — it is the DM already.
 
-The **Android app** can be a DM device too: the **DM tablet**, which runs combat so the DM does nothing on the server's machine. `/api/hello` then answers `dm: true`, and the app shows its own Initiative screen, the player's screen with more information and options (no other tabs, no web pages — those stay in a browser). It never plays a Character while it is a DM device; giving it one (or `(unassign)`) brings back the player screens. A record the app adopts (its old id renamed to its own) keeps the mark.
+The **Android app** can be a DM device too: the **DM tablet**, which runs combat so the DM does nothing on the server's machine. `/api/hello` then answers `dm: true`, and the app shows its own Initiative screen, the player's screen with more information and options, and a **Sheet** tab (no other tabs, no web pages — those stay in a browser). The Sheet tab shows the acting creature's sheet and follows the turn; **Other sheets** opens any creature's (this encounter, the Player Characters, everyone else) and **Current turn** goes back to following. Checks and saves roll from it as they do on a player's sheet, in that creature's name. `GET /api/sheet?creature_id=` and `GET /api/dm/sheets` serve it. It never plays a Character while it is a DM device; giving it one (or `(unassign)`) brings back the player screens. A record the app adopts (its old id renamed to its own) keeps the mark.
 
 ### The DM tablet
 

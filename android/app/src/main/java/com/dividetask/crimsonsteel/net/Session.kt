@@ -254,8 +254,11 @@ object Session {
         d
     }, done)
 
+    /** The DM tablet's chosen sheet; null follows the acting creature. */
+    var dmSheetId: String? = null
+
     fun sheet(done: (Result<Pair<Sheet, String>>) -> Unit) = withApi({
-        val j = it.get("/api/sheet")
+        val j = it.get("/api/sheet" + (dmSheetId?.let { id -> "?creature_id=" + java.net.URLEncoder.encode(id, "UTF-8") } ?: ""))
         Pair(Sheet.from(j), j.toString())
     }, { r -> r.onSuccess { sheet = it.first }; done(r) })
 
@@ -336,6 +339,9 @@ object Session {
     /** Press the builder's Confirm or Commit on the DM's page. */
     fun dmCommand(flowId: String, action: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/command", JSONObject().put("action", action)); Unit }, done)
+
+    fun dmSheets(done: (Result<List<com.dividetask.crimsonsteel.data.DmSheetGroup>>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.DmSheetGroup.list(it.get("/api/dm/sheets")) }, done)
 
     /** Open an approved action in its builder on the DM's page again. */
     fun dmOpen(flowId: String, done: (Result<Unit>) -> Unit) =
