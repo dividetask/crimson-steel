@@ -100,3 +100,34 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 - **Status:** open
 - **Where:** tablet, skill list
 - **Wanted:** known skills first, then untrained skills.
+
+### T-12 — Test-roll pop-up: dice graphic instead of per-die results
+- **Status:** open
+- **Reported:** 2026-12-09
+- **Where:** tablet, test roll result pop-up
+- **What happened:** the results of each die are written below the outcome, though the player can see the dice images.
+- **Wanted:**
+  - Drop the written per-die results.
+  - Show small dice with no numbers, one per starting success or starting failure, coloured to show success or failure.
+  - Leave out the character's name.
+  - Leave out the "starting with 1 failure" text; the `S-1` in the title already says it.
+  - The modifier line says "-2 Competency Penalty" for a negative Competency and "+3 Competency Bonus" for a positive one.
+- **Layout, as given** (`<H1>`/`<H2>` are heading levels):
+
+```
+<H1>Dungeoneering Check TN 9, S-1
+<H2>8 Dice B-2   (Prowess 0, -2 Competency Penalty)
+<Dice Graphic>
+<H2>Success (6 total, 7 Rolled - 1 Starting Failure)
+<buttons>
+```
+
+### T-13 — Waiting for DM approval: text, and DM modifiers made public circumstance modifiers
+- **Status:** open (the second part needs a decision)
+- **Reported:** 2026-12-09
+- **Where:** tablet, while a roll waits for the DM's approval
+- **Wanted:**
+  - The waiting text says "waiting for DM to calculate modifiers".
+  - Whether the DM fudges stays hidden from the player. Any modifiers the DM applies are shown to the player.
+  - The DM's modifiers are currently untyped; make them circumstance bonuses/penalties.
+- **Open problem (author):** a roll may already carry circumstance bonuses/penalties, and the DM's would then clash with them. A way to handle that is still to be decided.
