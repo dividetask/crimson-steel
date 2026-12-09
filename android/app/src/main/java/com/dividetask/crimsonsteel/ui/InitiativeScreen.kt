@@ -59,6 +59,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private var dmMode = false
     /** The fudge picked for each request before it is approved (flow id -> fudge). */
     private val requestFudge = mutableMapOf<String, String>()
+    private val requestModifier = mutableMapOf<String, Int>()
 
     /** History is on screen in place of the live view; [history] is null while it loads. */
     private var historyOpen = false
@@ -205,15 +206,20 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         card.addView(Ui.text(ctx, r.actor, 13f, Ui.TEXT_DIM, bold = true))
         card.addView(Ui.text(ctx, r.text, 16f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
         if (r.fudge) {
-            card.addView(fudgeRow(requestFudge[r.id] ?: "none") { requestFudge[r.id] = it; render() }, Ui.matchWidth(Ui.dp(ctx, 8)))
+            card.addView(rollControls(requestFudge[r.id] ?: "none", requestModifier[r.id] ?: 0,
+                { requestFudge[r.id] = it; render() }, { requestModifier[r.id] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
         card.addView(buttonRow(
             "Approve" to {
                 busy = true
-                val done: (Result<Unit>) -> Unit = { res -> busy = false; requestFudge.remove(r.id); afterChange(res) }
+                val fudge = requestFudge[r.id]?.takeIf { it != "none" }
+                val mod = requestModifier[r.id] ?: 0
+                val done: (Result<Unit>) -> Unit = { res ->
+                    busy = false; requestFudge.remove(r.id); requestModifier.remove(r.id); afterChange(res)
+                }
                 when {
-                    r.isCheck -> Session.dmCheck(r.id, true, requestFudge[r.id]?.takeIf { it != "none" }, done)
-                    r.isAction -> Session.dmApprove(r.id, requestFudge[r.id]?.takeIf { it != "none" }, done)
+                    r.isCheck -> Session.dmCheck(r.id, true, fudge, done, mod)
+                    r.isAction -> Session.dmApprove(r.id, fudge, done, mod)
                     else -> Session.dmRequest(r.id, true, done)
                 }
                 Unit
@@ -247,21 +253,34 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 else -> "not rolled"
             }
             card.addView(Ui.text(ctx, "\u2022 ${r.owner} \u2014 ${r.name}: $state", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4)))
-            r.fudge?.let { f ->
-                card.addView(fudgeRow(f) { pick ->
-                    busy = true
-                    Session.dmFudge(a.flowId, r.taskId, pick) { res -> busy = false; afterChange(res) }
-                }, Ui.matchWidth(Ui.dp(ctx, 4)))
-            }
+            if (r.fudge != null || r.modifier != null) card.addView(rollControls(r.fudge, r.modifier, { pick ->
+                busy = true
+                Session.dmFudge(a.flowId, r.taskId, pick) { res -> busy = false; afterChange(res) }
+            }, { n ->
+                busy = true
+                Session.dmModifier(a.flowId, r.taskId, n) { res -> busy = false; afterChange(res) }
+            }), Ui.matchWidth(Ui.dp(ctx, 4)))
             if (r.locked) card.addView(buttonRow("Approve ${r.owner}'s roll" to {
                 busy = true
                 Session.dmRelease(a.flowId, r.taskId) { res -> busy = false; afterChange(res) }
             }), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
-        for ((label, value) in a.result) {
-            val row = Ui.horizontal(ctx)
-            row.addView(Ui.text(ctx, label, 14f, Ui.TEXT_DIM), LinearLayout.LayoutParams(Ui.dp(ctx, 140), LinearLayout.LayoutParams.WRAP_CONTENT))
-            row.addView(Ui.text(ctx, value, 14f, Ui.TEXT, bold = true), Ui.weighted())
+        for (line in a.result) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(ctx, line.label, 14f, Ui.TEXT_DIM), LinearLayout.LayoutParams(Ui.dp(ctx, 140), LinearLayout.LayoutParams.WRAP_CONTENT))
+            val key = line.key
+            if (key != null && a.live) {
+                // A number the DM may change (damage, an affliction's amount, Combat Pool…): it goes into the page's field.
+                row.addView(Ui.text(ctx, line.value, 15f, Ui.GOLD, bold = true).apply {
+                    setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 6), Ui.dp(ctx, 10), Ui.dp(ctx, 6))
+                    background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1))
+                    contentDescription = "Change ${line.label}"
+                    Ui.makeTappable(this, ctx) { editField(a.flowId, line) }
+                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                row.addView(View(ctx), Ui.weighted())
+            } else {
+                row.addView(Ui.text(ctx, line.value, 14f, Ui.TEXT, bold = true), Ui.weighted())
+            }
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 3)))
         }
         val command: (String) -> Unit = { action ->
@@ -284,7 +303,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // Approving the rolls shares them (the builder's Confirm); approving the result applies it (Commit).
         if (a.riderConfirm) buttons.add(Pair("Approve rider rolls") { command("confirm") })
         else if (a.confirm) buttons.add(Pair("Approve rolls") { command("confirm") })
-        val damage = a.result.any { it.first.startsWith("Damage") }
+        val damage = a.result.any { it.label.startsWith("Damage") }
         if (a.commit) buttons.add(Pair(if (damage) "Approve damage" else "Approve") { command("commit") })
         buttons.add(Pair("Cancel", cancel))
         card.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
@@ -292,6 +311,49 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     /** The DM's fudge for a player's roll (lib/action_flow.rb FUDGES). */
+    /** Change a number on the damage screen: typed here, put into the field on the DM's page. */
+    private fun editField(flowId: String, line: com.dividetask.crimsonsteel.data.DmResultLine) {
+        val input = android.widget.EditText(ctx).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+            setText(line.value.takeWhile { it == '-' || it.isDigit() })
+            selectAll()
+        }
+        AlertDialog.Builder(ctx).setTitle(line.label).setView(input)
+            .setPositiveButton("Set") { _, _ ->
+                val n = input.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
+                busy = true
+                Session.dmField(flowId, line.key ?: return@setPositiveButton, n) { res -> busy = false; afterChange(res) }
+            }
+            .setNegativeButton("Cancel", null).show()
+        input.requestFocus()
+    }
+
+    /**
+     * One line per Roll for the DM: the fudge (a player's Roll) and the
+     * modifier, an Untyped Bonus or Penalty on that Roll alone (any Roll).
+     */
+    private fun rollControls(fudge: String?, modifier: Int?, onFudge: (String) -> Unit, onModifier: (Int) -> Unit): View {
+        val row = if (fudge != null) fudgeRow(fudge, onFudge) as LinearLayout else Ui.horizontal(ctx)
+        if (modifier != null) {
+            val step = { label: String, delta: Int ->
+                Ui.text(ctx, label, 16f, Ui.GOLD, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 8f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
+                    contentDescription = if (delta > 0) "Raise the modifier" else "Lower the modifier"
+                    if (!busy) Ui.makeTappable(this, ctx) { onModifier(modifier + delta) }
+                }
+            }
+            if (fudge == null) row.addView(Ui.text(ctx, "Modifier", 13f, Ui.TEXT_DIM), Ui.weighted())
+            row.addView(step("\u2212", -1), LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 36)))
+            row.addView(Ui.text(ctx, if (modifier == 0) "\u00B10" else Ui.signed(modifier), 15f,
+                if (modifier == 0) Ui.TEXT_DIM else Ui.TEXT, bold = modifier != 0).apply { gravity = Gravity.CENTER },
+                LinearLayout.LayoutParams(Ui.dp(ctx, 40), LinearLayout.LayoutParams.WRAP_CONTENT))
+            row.addView(step("+", 1), LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 36)))
+        }
+        row.gravity = Gravity.CENTER_VERTICAL
+        return row
+    }
+
     private fun fudgeRow(current: String, onPick: (String) -> Unit): View {
         val row = Ui.horizontal(ctx)
         for ((value, label) in FUDGES) {

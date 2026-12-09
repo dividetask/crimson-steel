@@ -30,6 +30,7 @@
               <select name="fudge" class="af-fudge" title="Fudge the player's roll (they never see it)">
                 <% ActionFlow::FUDGES.each do |k| %><option value="<%= k %>"><%= ActionFlow::FUDGE_LABELS[k] %></option><% end %>
               </select>
+              <input type="number" name="modifier" class="af-mod" value="0" step="1" title="Modifier: an Untyped Bonus (+) or Penalty (−) on this roll alone">
             <% end %>
             <button type="submit" class="af-btn af-primary"><%= f.kind == 'special' && f.blob.nil? ? 'Approve' : 'Approve (opens Encounter)' %></button>
           </form>
@@ -46,6 +47,7 @@
             <select name="fudge" class="af-fudge" title="Fudge the player's roll (they never see it)">
               <% ActionFlow::FUDGES.each do |k| %><option value="<%= k %>"><%= ActionFlow::FUDGE_LABELS[k] %></option><% end %>
             </select>
+              <input type="number" name="modifier" class="af-mod" value="0" step="1" title="Modifier: an Untyped Bonus (+) or Penalty (−) on this roll alone">
             <button type="submit" class="af-btn af-primary">Approve</button>
           </form>
           <form method="post" action="/dm/checks/<%= c['id'] %>/deny" class="af-inline">

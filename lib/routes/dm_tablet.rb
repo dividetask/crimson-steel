@@ -136,6 +136,8 @@ helpers do
           successes: r[:successes], final: r[:final], tn: r[:tn], starting_value: r[:starting_value],
           # A player's Roll not rolled yet: the DM may fudge it.
           fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil,
+          # The DM's modifier: settable until the Roll is in.
+          modifier: r[:by] != 'player' && r[:status] != 'approved' && !r[:rider] && !r[:extra] ? r[:modifier] : nil,
           locked: r[:locked] }
       end
       ui = (f.live? && f.ui) || {}
@@ -143,7 +145,10 @@ helpers do
         # Open, but the page never says what it can do: its scripts are from before the DM tablet.
         page_outdated: f.live? && f.ui.nil?,
         confirm: !!ui['confirm'], rider_confirm: !!ui['rider_confirm'], commit: !!ui['commit'],
-        result: Array(ui['result']).map { |l| { label: l['label'].to_s, value: l['value'].to_s } } }
+        # The damage screen's lines; an editable one (its key) the tablet may change.
+        result: Array(ui['result']).map do |l|
+          { label: l['label'].to_s, value: l['value'].to_s, key: (l['key'].to_s if l['editable']) }
+        end }
     end
   end
 
@@ -208,7 +213,7 @@ post '/api/dm/flows/:id/approve' do
   api_error(404, 'unknown action') unless f && f.active?
   decl = f.stage == 'declare' && f.stage_tasks('declare').first
   api_error(409, 'already approved') unless decl
-  err = approve_flow!(f, decl['id'], body['fudge'])
+  err = approve_flow!(f, decl['id'], body['fudge'], body['modifier'])
   api_error(422, err) if err
   api_json(ok: true)
 end
@@ -277,6 +282,36 @@ post '/api/dm/flows/:id/rolls/:task_id/fudge' do
   api_json(ok: true)
 end
 
+# The DM's modifier on any Roll not rolled yet. Body: { modifier }.
+post '/api/dm/flows/:id/rolls/:task_id/modifier' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  begin
+    action_flows.synchronize { f.set_modifier(params[:task_id], body['modifier']) }
+  rescue ArgumentError => e
+    api_error(422, e.message)
+  end
+  api_json(ok: true)
+end
+
+# Change a number on the damage screen on the DM's page. Body: { key, value }.
+post '/api/dm/flows/:id/field' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  api_error(409, "the DM's page does not have this action open") unless f.live?
+  api_error(422, 'no such field') unless Array(f.ui && f.ui['result']).any? { |l| l['editable'] && l['key'].to_s == body['key'].to_s }
+  begin
+    action_flows.synchronize { f.edit_field!(body['key'], body['value']) }
+  rescue ArgumentError => e
+    api_error(422, e.message)
+  end
+  api_json(ok: true)
+end
+
 # Approve a player's Roll (with its fudge): their phone may roll it. Body: { fudge }.
 post '/api/dm/flows/:id/rolls/:task_id/release' do
   api_dm!
@@ -284,7 +319,7 @@ post '/api/dm/flows/:id/rolls/:task_id/release' do
   f = action_flows.find(params[:id])
   api_error(404, 'unknown action') unless f && f.active?
   begin
-    action_flows.synchronize { f.release(params[:task_id], body['fudge']) }
+    action_flows.synchronize { f.release(params[:task_id], body['fudge'], body['modifier']) }
   rescue ArgumentError => e
     api_error(422, e.message)
   end

@@ -325,9 +325,20 @@ object Session {
     // --- DM tablet (lib/routes/dm_tablet.rb) ---
 
     /** Approve a player's action; [fudge] lands their own roll in that band. */
-    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit) = withApi({
-        it.postJson("/api/dm/flows/$flowId/approve", JSONObject().apply { if (fudge != null) put("fudge", fudge) }); Unit
+    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, modifier: Int = 0) = withApi({
+        it.postJson("/api/dm/flows/$flowId/approve", JSONObject().apply {
+            if (fudge != null) put("fudge", fudge)
+            if (modifier != 0) put("modifier", modifier)
+        }); Unit
     }, done)
+
+    /** Change a number on the damage screen on the DM's page ([key]: the field's, e.g. damage, bleed). */
+    fun dmField(flowId: String, key: String, value: Int, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/field", JSONObject().put("key", key).put("value", value)); Unit }, done)
+
+    /** The DM's modifier on a Roll not rolled yet: an Untyped Bonus (+) or Penalty (−) on that Roll alone. */
+    fun dmModifier(flowId: String, taskId: String, modifier: Int, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/modifier", JSONObject().put("modifier", modifier)); Unit }, done)
 
     /** Deny a player's action, or cancel one in progress. */
     fun dmCancel(flowId: String, done: (Result<Unit>) -> Unit) =
@@ -381,19 +392,30 @@ object Session {
     /** Ask the DM to approve a public check (docs/project/android_app.md → Rolling). Gives its id. */
     fun askCheck(spec: com.dividetask.crimsonsteel.dice.RollSpec, done: (Result<String>) -> Unit) = withApi({
         it.postJson("/api/checks", JSONObject().put("roll", JSONObject().put("name", spec.name)
-            .put("dice_count", spec.diceCount).put("tn", spec.tn).put("starting_value", spec.startingValue))).getString("id")
+            .put("dice_count", spec.diceCount).put("tn", spec.tn).put("starting_value", spec.startingValue)
+            .put("bonus_penalty_list", org.json.JSONArray().apply {
+                spec.bonusPenaltyList.forEach { (type, v) -> put(org.json.JSONArray().put(type).put(v)) }
+            }))).getString("id")
     }, done)
 
-    /** Where an ask stands: "waiting", "approved" (with the DM's fudge) or "denied". */
-    fun checkStatus(id: String, done: (Result<Pair<String, String?>>) -> Unit) = withApi({
+    /** Where an ask stands: "waiting", "approved" (with the DM's fudge, modifier and the TN to roll at) or "denied". */
+    data class CheckStatus(val status: String, val fudge: String? = null, val modifier: Int = 0,
+                           val tn: Int? = null, val startingValue: Int? = null)
+
+    fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
-        Pair(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" })
+        CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
+            j.optInt("modifier"), if (j.isNull("tn")) null else j.optInt("tn"),
+            if (j.isNull("starting_value")) null else j.optInt("starting_value"))
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }
 
-    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit) = withApi({
-        it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply { fudge?.let { f -> put("fudge", f) } })
+    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, modifier: Int = 0) = withApi({
+        it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply {
+            fudge?.let { f -> put("fudge", f) }
+            if (modifier != 0) put("modifier", modifier)
+        })
         Unit
     }, done)
 }

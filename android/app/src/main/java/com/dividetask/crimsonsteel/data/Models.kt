@@ -630,12 +630,17 @@ data class DmRequest(val kind: String, val id: String, val actor: String, val te
 data class DmRoll(val taskId: String, val owner: String, val name: String, val status: String, val by: String?,
                   val successes: Int?, val final: List<Int>?, val tn: Int, val fudge: String?,
                   /** The player cannot roll it until the DM approves. */
-                  val locked: Boolean = false)
+                  val locked: Boolean = false,
+                  /** The DM's modifier, while it may still be changed (null after). */
+                  val modifier: Int? = null)
+
+/** A line of the damage screen on the DM's page; [key] is set when the tablet may change its number. */
+data class DmResultLine(val label: String, val value: String, val key: String? = null)
 
 /** An action open in the builder on the DM's page, and which of its buttons the tablet may press. */
 data class DmAction(val flowId: String, val actionLine: String, val live: Boolean, val waitingOn: String?,
                     val rolls: List<DmRoll>, val confirm: Boolean, val riderConfirm: Boolean, val commit: Boolean,
-                    val result: List<Pair<String, String>>,
+                    val result: List<DmResultLine>,
                     /** Open on the DM's page, but its scripts are too old to be driven from here: reload it. */
                     val pageOutdated: Boolean = false)
 
@@ -652,10 +657,10 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
                         a.optJSONArray("rolls").mapObjects {
                             DmRoll(it.optString("task_id"), it.optString("owner"), it.optString("name"), it.optString("status"),
                                 it.optStringOrNull("by"), it.optIntOrNull("successes"), it.optJSONArray("final")?.ints(),
-                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"))
+                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"), it.optIntOrNull("modifier"))
                         },
                         a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
-                        a.optJSONArray("result").mapObjects { Pair(it.optString("label"), it.optString("value")) },
+                        a.optJSONArray("result").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },
                         a.optBoolean("page_outdated"))
                 },
             )

@@ -88,7 +88,7 @@ Where Neutral ends and Success begins moves with the TN. At TN 6 a `5` is Neutra
 ## Bonuses, Penalties, and the TN
 
 @player
-Bonuses *lower* the TN (easier to hit), Penalties *raise* it. Every Bonus and Penalty carries a **Bonus/Penalty Type** — the same Type doesn't stack with itself. If you have a +1 Skill Bonus and a +2 Skill Bonus, only the +2 counts; the +1 is wasted because they share a Type. Mix a +2 Skill Bonus with a +1 Equipment Bonus though, and both apply: different Types, no overlap.
+Bonuses *lower* the TN (easier to hit), Penalties *raise* it. Every Bonus and Penalty carries a **Bonus/Penalty Type** — the same Type doesn't stack with itself. If you have a +1 Skill Bonus and a +2 Skill Bonus, only the +2 counts; the +1 is wasted because they share a Type. Mix a +2 Skill Bonus with a +1 Equipment Bonus though, and both apply: different Types, no overlap. The one exception is **Untyped**: every Untyped Bonus and Penalty counts, with each other and with everything else.
 
 After stacking, every contributing Bonus and Penalty sums into the **TN Net Modifier**, which shifts the TN.
 
@@ -299,7 +299,7 @@ Reads a Roll's `bonus_penalty_list` and `starting_contribution`. Produces final 
 
 The **Ascendancy** entry (below) is derived first, from any Inherent imbalance in the list, and folded in before stacking.
 
-Per-Type stacking: for each Bonus/Penalty Type, only the highest-positive entry and the lowest-negative entry contribute. All other entries on that Type are ignored. The contributing entries from all Types sum into the TN Net Modifier.
+Per-Type stacking: for each Bonus/Penalty Type, only the highest-positive entry and the lowest-negative entry contribute. All other entries on that Type are ignored. **Untyped** entries are the exception: every one contributes. The contributing entries from all Types sum into the TN Net Modifier.
 
 Final TN = `clamp(Base Target Number - TN Net Modifier, Minimum Target Number, Maximum Target Number)`.
 

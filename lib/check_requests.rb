@@ -33,12 +33,21 @@ class CheckRequests
 
   def waiting = @mutex.synchronize { @entries.select { |e| e['status'] == 'waiting' }.map(&:dup) }
 
-  # The DM's Approve. Returns the entry, or nil when it is gone.
-  def approve(id, fudge)
+  # The DM's Approve, with a fudge and a modifier (an Untyped Bonus or
+  # Penalty on this roll alone, folded into its TN). Returns the entry, or
+  # nil when it is gone.
+  def approve(id, fudge, modifier = 0)
     @mutex.synchronize do
       e = @entries.find { |x| x['id'] == id.to_s && x['status'] == 'waiting' } or return nil
       e['status'] = 'approved'
       e['fudge'] = ActionFlow::FUDGES.include?(fudge.to_s) && fudge.to_s != 'none' ? fudge.to_s : nil
+      mod = Integer(modifier.to_s, exception: false).to_i
+      e['modifier'] = mod
+      unless mod.zero?
+        list = Array(e['roll']['bonus_penalty_list']) + [[DiceResolution::UNTYPED, mod]]
+        tn = DiceResolution.compute_target_number(list)
+        e['roll'] = e['roll'].merge('tn' => tn[:tn], 'starting_value' => tn[:starting_value])
+      end
       e.dup
     end
   end

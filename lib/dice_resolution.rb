@@ -38,6 +38,10 @@ module DiceResolution
   # (Bonuses below the Minimum become Starting Successes, Penalties above the
   # Maximum become Starting Failures). `list` is an Array of `[type, amount]`
   # pairs. Returns `{ tn:, starting_value: }`.
+  # The Bonus Type that stacks with everything, itself included (the DM's
+  # modifier on a Roll — docs/project/action_flow.md → Fudging).
+  UNTYPED = 'Untyped'.freeze
+
   def compute_target_number(list, cfg = config)
     candidate = cfg.base_target_number - net_modifier(with_ascendancy(list))
     min = cfg.minimum_target_number
@@ -60,8 +64,10 @@ module DiceResolution
   def net_modifier(list)
     highest = {}
     lowest  = {}
-    Array(list).each do |type, amount|
+    Array(list).each_with_index do |(type, amount), i|
       next if amount.nil? || amount.zero?
+      # Untyped entries always stack: each counts on its own.
+      type = "#{UNTYPED}##{i}" if type == UNTYPED
       if amount.positive?
         highest[type] = amount if !highest.key?(type) || amount > highest[type]
       else

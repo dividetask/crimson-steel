@@ -241,6 +241,7 @@ class ActionFlow
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
         extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
         status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'], locked: locked?(t),
+        modifier: t['modifier'].to_i,
         dice: v['dice'], rerolled: v['rerolled'], final: v['final'], successes: v['successes'] }
     end
   end
@@ -348,6 +349,17 @@ class ActionFlow
     @command = { seq: @command.to_h[:seq].to_i + 1, action: action.to_s, at: Time.now.to_f }
   end
 
+  # The DM tablet changed a number on the damage screen (+key+: the field's
+  # data-key, e.g. damage, bleed, pool:3): the page puts it in the field.
+  def edit_field!(key, value)
+    raise ArgumentError, 'no field' if key.to_s.empty?
+    n = Integer(value.to_s, exception: false) or raise ArgumentError, 'not a number'
+    @edit_seq = @edit_seq.to_i + 1
+    (@edits ||= {})[key.to_s] = { key: key.to_s, value: n, seq: @edit_seq, at: Time.now.to_f }
+  end
+
+  def field_edits = (@edits || {}).values
+
   # A command the page has not run yet (a stale one is dropped: a page that
   # loads later must not press a button by itself).
   def pending_command
@@ -371,10 +383,12 @@ class ActionFlow
       reactions: reactions_view,
       damage_reactions: damage_reactions_view,
       command: pending_command,
+      edits: field_edits,
       rolls: roll_tasks.to_h do |t|
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],
                                  fudge: t['fudge'] || 'none', with: COMPANION[t['roll']['roll_id']], locked: locked?(t),
+                                 modifier: t['modifier'].to_i,
                                  status: t['status'], by: t['by'], dice: v['dice'], rerolled: v['rerolled'],
                                  final: v['final'], successes: v['successes'], crits: v['crits'] }]
       end }
@@ -601,6 +615,17 @@ class ActionFlow
     t
   end
 
+  # The DM's modifier on any Roll not rolled yet: an Untyped Bonus (or
+  # Penalty) on that Roll alone. The builder folds it into the TN.
+  def set_modifier(task_id, amount)
+    t = task(task_id) or raise ArgumentError, 'unknown task'
+    raise ArgumentError, 'not a roll' unless t['kind'] == 'roll'
+    raise ArgumentError, 'already rolled' if t['by'] == 'player' || t['status'] == 'approved'
+    n = Integer(amount.to_s.strip.empty? ? 0 : amount, exception: false) or raise ArgumentError, 'not a number'
+    t['modifier'] = n.zero? ? nil : n
+    t
+  end
+
   # A player's Roll waits for the DM's Approve, so the DM always gets the
   # chance to fudge it first (docs/project/action_flow.md → Fudging).
   def locked?(t)
@@ -608,7 +633,8 @@ class ActionFlow
   end
 
   # The DM's Approve of a player's Roll, with its fudge: the phone may roll.
-  def release(task_id, fudge = nil)
+  def release(task_id, fudge = nil, modifier = nil)
+    set_modifier(task_id, modifier) unless modifier.nil?
     t = fudge ? set_fudge(task_id, fudge) : task(task_id)
     raise ArgumentError, 'not a roll' unless t && t['kind'] == 'roll'
     t['released'] = true
@@ -619,6 +645,12 @@ class ActionFlow
   # own roll once the builder brings it up.
   def request_fudge=(fudge)
     @request_fudge = FUDGES.include?(fudge.to_s) && fudge.to_s != 'none' ? fudge.to_s : nil
+  end
+
+  # The modifier chosen with the request, for the same Roll.
+  def request_modifier=(amount)
+    n = Integer(amount.to_s, exception: false).to_i
+    @request_modifier = n.zero? ? nil : n
   end
 
   # DM approves: the player's request (opens the builder), or a roll (shares it).
@@ -826,7 +858,9 @@ class ActionFlow
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
     # The fudge chosen with the request applies to the requester's own roll.
-    t['fudge'] ||= @request_fudge if @request_fudge && owner == @actor_id && %w[attacker caster performance break_free].include?(rid)
+    own = owner == @actor_id && %w[attacker caster performance break_free].include?(rid)
+    t['fudge'] ||= @request_fudge if @request_fudge && own
+    t['modifier'] ||= @request_modifier if @request_modifier && own
     # The weapon's extra dice are rolled with the attack, so only the attack waits.
     t['needs_release'] = !owner.nil? && !COMPANION.key?(rid) && @player_check&.call(owner) ? true : nil
     # Approving the request approved the requester's own Rolls.

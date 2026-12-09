@@ -655,11 +655,15 @@ export class ActionBuilder {
   static _previewTns(root) {
     const groups = Array.from(root.querySelectorAll('.roll-group'))
       .filter((g) => !g.classList.contains('roll-group-excluded'));
+    // The DM's modifier on a Roll (liveSync.js keeps them on the root, so a
+    // rebuilt row keeps it): Untyped, on that Roll alone.
+    const mods = root._lrMods || {};
     const rollFor = (g) => {
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return null; }
+      const mod = mods[g.dataset.rollId] || 0;
       return { _g: g, side: g.dataset.side, baseTn: c.base_tn, extraDice: !!c.extra_dice,
                bonusPenaltyList: c.bonus_penalty_list || [], noPropagate: c.no_propagate || [],
-               startingContribution: 0 };
+               ownOnly: mod ? [['Untyped', mod, 'DM']] : [], startingContribution: 0 };
     };
     const supporting = groups.filter((g) => g.dataset.side === 'supporting').map(rollFor);
     const opposing   = groups.filter((g) => g.dataset.side === 'opposing').map(rollFor);

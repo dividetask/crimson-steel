@@ -16,8 +16,10 @@ end
 post '/api/checks' do
   acc = api_character!
   body = (JSON.parse(request.body.read) rescue nil)
-  roll = body.is_a?(Hash) && body['roll'].is_a?(Hash) ? body['roll'].slice('name', 'dice_count', 'tn', 'starting_value') : nil
+  roll = body.is_a?(Hash) && body['roll'].is_a?(Hash) ? body['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'bonus_penalty_list') : nil
   api_error(400, 'invalid payload') unless roll && !roll['name'].to_s.empty?
+  roll['bonus_penalty_list'] = Array(roll['bonus_penalty_list']).select { |x| x.is_a?(Array) && x.size >= 2 }
+                                                                 .map { |type, v| [type.to_s, v.to_i] }
   e = check_requests.add(creature_id: acc.id, creature_name: acc.name, roll: roll)
   api_json(ok: true, id: e['id'])
 end
@@ -29,7 +31,10 @@ get '/api/checks/:id' do
   e = check_requests.find(params[:id])
   e = nil unless e && e['creature_id'] == acc.id.to_s
   state = e ? e['status'] : 'denied'
-  api_json({ ok: true, status: state, fudge: (e['fudge'] if state == 'approved') })
+  ok = state == 'approved'
+  # Approved: the TN and Starting Value to roll at, with the DM's modifier in.
+  api_json({ ok: true, status: state, fudge: (e['fudge'] if ok), modifier: (e['modifier'].to_i if ok),
+             tn: (e['roll']['tn'] if ok), starting_value: (e['roll']['starting_value'] if ok) })
 end
 
 post '/api/checks/:id/cancel' do
@@ -41,7 +46,7 @@ end
 # The DM's notice on every DM page.
 post '/dm/checks/:id/approve' do
   halt 403 unless dm_view?
-  check_requests.approve(params[:id], params[:fudge])
+  check_requests.approve(params[:id], params[:fudge], params[:modifier])
   redirect(request.referer || '/')
 end
 
@@ -55,7 +60,7 @@ end
 post '/api/dm/checks/:id/approve' do
   api_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
-  api_error(404, 'that roll is gone') unless check_requests.approve(params[:id], body['fudge'])
+  api_error(404, 'that roll is gone') unless check_requests.approve(params[:id], body['fudge'], body['modifier'])
   api_json(ok: true)
 end
 

@@ -119,3 +119,21 @@ test('An explicit Ascendancy entry never crosses sides', () => {
   });
   assert.deepEqual(params.opposing[0].bonusPenaltyList, [['Competency', 1]]);
 });
+
+test('Untyped entries all stack', () => {
+  const params = CheckResolution.computeParameters({
+    supporting: [{ bonusPenaltyList: [['Untyped', 1], ['Untyped', 1], ['A', 1], ['A', 1]] }],
+    opposing: [],
+  });
+  // +1 +1 (Untyped, both) +1 (A, once) = +3; TN 5.
+  assert.equal(params.supporting[0].tn, 5);
+});
+
+test("A Roll's ownOnly entries (the DM's modifier) stay on that Roll", () => {
+  const params = CheckResolution.computeParameters({
+    supporting: [{ bonusPenaltyList: [], ownOnly: [['Untyped', 2, 'DM']] }],
+    opposing: [{ bonusPenaltyList: [] }],
+  });
+  assert.equal(params.supporting[0].tn, 6);
+  assert.equal(params.opposing[0].tn, 8);
+});

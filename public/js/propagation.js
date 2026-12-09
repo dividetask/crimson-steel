@@ -56,6 +56,7 @@ export class Propagation {
         base.push(src === undefined ? [type, -value] : [type, -value, src]);
       }
     }
-    return { ...roll, bonusPenaltyList: base };
+    // Entries that stay on this Roll alone (the DM's modifier) join after crossing.
+    return { ...roll, bonusPenaltyList: base.concat(roll.ownOnly || []) };
   }
 }

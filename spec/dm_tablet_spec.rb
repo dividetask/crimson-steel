@@ -224,6 +224,54 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(post_json("/api/prompts/#{f.id}/#{dodge}", { roll: { dice: [5, 5], final: [5, 5] } }, phone)[0]).to eq(200)
   end
 
+  def wolf_bites_lira(extra = {})
+    f = ActionFlow.new(kind: 'attack', actor_id: wolf[:id], actor_name: 'Wolf', blob: nil, dm_started: true,
+                       turn_key: PlayerRequests.turn_key(es, wolf[:id]), names: {})
+    ActionFlows.instance.add(f)
+    [f, laptop_sync(f, { 'target_id' => lira[:id] }.merge(extra))[1]]
+  end
+
+  it "puts the DM's modifier on any Roll, until it is rolled" do
+    f, view = wolf_bites_lira
+    bite = view['rolls']['attacker']['task_id']
+    dodge = view['rolls']['defender']['task_id']
+    expect(post_json("/api/dm/flows/#{f.id}/rolls/#{bite}/modifier", { modifier: -2 }, tab)[0]).to eq(200)
+    _, init = get_json('/api/initiative', tab)
+    rolls = init['dm']['actions'].first['rolls']
+    expect(rolls.find { |r| r['task_id'] == bite }['modifier']).to eq(-2)
+    expect(rolls.find { |r| r['task_id'] == dodge }['modifier']).to eq(0)
+    expect(laptop_sync(f, 'target_id' => lira[:id])[1]['rolls']['attacker']['modifier']).to eq(-2)
+    # Approving the player's Roll may set it too; once rolled it is fixed.
+    post_json("/api/dm/flows/#{f.id}/rolls/#{dodge}/release", { fudge: 'none', modifier: 3 }, tab)
+    expect(f.task(dodge)['modifier']).to eq(3)
+    post_json("/api/prompts/#{f.id}/#{dodge}", { roll: { dice: [5, 5], final: [5, 5] } }, phone)
+    expect(post_json("/api/dm/flows/#{f.id}/rolls/#{dodge}/modifier", { modifier: 1 }, tab)[0]).to eq(422)
+  end
+
+  it "puts the modifier chosen with a request on the requester's own Roll" do
+    f = ActionFlow.new(kind: 'attack', actor_id: lira[:id], actor_name: 'Lira', blob: nil,
+                       turn_key: PlayerRequests.turn_key(es, lira[:id]), names: {})
+    ActionFlows.instance.add(f)
+    f.request_modifier = '2'
+    laptop_sync(f, 'target_id' => wolf[:id])
+    expect(f.roll_tasks.find { |t| t['roll']['roll_id'] == 'attacker' }['modifier']).to eq(2)
+    expect(f.roll_tasks.find { |t| t['roll']['roll_id'] == 'defender' }['modifier']).to be_nil
+  end
+
+  it "changes a number on the damage screen on the DM's page" do
+    result = [{ 'label' => 'Damage', 'value' => '7', 'key' => 'damage', 'editable' => true },
+              { 'label' => 'Bleed', 'value' => '2', 'key' => 'bleed', 'editable' => true },
+              { 'label' => 'Effect', 'value' => 'Prone', 'key' => nil, 'editable' => false }]
+    f, = wolf_bites_lira('ui' => { 'commit' => true, 'result' => result })
+    _, init = get_json('/api/initiative', tab)
+    lines = init['dm']['actions'].first['result']
+    expect(lines.map { |l| l['key'] }).to eq(['damage', 'bleed', nil])
+    expect(post_json("/api/dm/flows/#{f.id}/field", { key: 'bleed', value: 4 }, tab)[0]).to eq(200)
+    expect(post_json("/api/dm/flows/#{f.id}/field", { key: 'nope', value: 4 }, tab)[0]).to eq(422)
+    edits = laptop_sync(f, 'target_id' => lira[:id], 'ui' => { 'commit' => true, 'result' => result })[1]['edits']
+    expect(edits).to contain_exactly(include('key' => 'bleed', 'value' => 4))
+  end
+
   it 'refuses the DM routes to a player' do
     f = ask_bite
     expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, phone)[0]).to eq(403)
@@ -308,6 +356,13 @@ RSpec.describe 'The DM tablet', type: :request do
       id = ask
       post_json("/api/checks/#{id}/cancel", {}, phone)
       expect(CheckRequests.instance.waiting).to be_empty
+    end
+
+    it "moves the TN by the DM's modifier when approved with one" do
+      id = post_json('/api/checks', { roll: roll.merge(bonus_penalty_list: [['Competency', 2]]) }, phone)[1]['id']
+      post_json("/api/dm/checks/#{id}/approve", { modifier: -3 }, tab)
+      # Base 8, Competency +2, Untyped -3: TN 9.
+      expect(get_json("/api/checks/#{id}", phone)[1]).to include('status' => 'approved', 'modifier' => -3, 'tn' => 9)
     end
 
     it "is approved on the DM's page too" do

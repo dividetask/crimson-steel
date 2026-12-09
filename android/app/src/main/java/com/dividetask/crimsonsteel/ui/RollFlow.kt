@@ -96,8 +96,9 @@ object RollFlow {
         root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 14)))
 
         var checkId: String? = null
+        var spec = request
         fun doRoll(fudge: String? = null) {
-            val result = Roller.roll(request, visibility, fudge = fudge)
+            val result = Roller.roll(spec, visibility, fudge = fudge)
             if (visibility == RollVisibility.PUBLIC) {
                 // Rolled once, then logged for the DM (POST /dm/roll), like the web compact roll.
                 Session.sendRoll(result, checkId) { r ->
@@ -142,9 +143,15 @@ object RollFlow {
             val id = checkId ?: return@Runnable
             Session.checkStatus(id) { r ->
                 if (!dialog.isShowing) return@checkStatus
-                val (status, fudge) = r.getOrNull() ?: Pair("waiting", null)
-                when (status) {
-                    "approved" -> doRoll(fudge)
+                val st = r.getOrNull() ?: Session.CheckStatus("waiting")
+                when (st.status) {
+                    "approved" -> {
+                        // The DM's modifier: an Untyped Bonus or Penalty, already in the TN the server sent.
+                        if (st.modifier != 0) spec = request.copy(tn = st.tn ?: request.tn,
+                            startingValue = st.startingValue ?: request.startingValue,
+                            bonusPenaltyList = request.bonusPenaltyList + ("Untyped" to st.modifier))
+                        doRoll(st.fudge)
+                    }
                     "denied" -> {
                         checkId = null
                         badge.text = "PUBLIC ROLL — not approved"

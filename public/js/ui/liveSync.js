@@ -177,7 +177,7 @@ function uiState(root, container) {
     const suffix = f.querySelector('.ar-dim');
     const name = label ? Array.from(label.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() : '';
     const value = (input ? input.value : (val ? val.textContent : '')) + (suffix && suffix.textContent ? ' ' + suffix.textContent.trim() : '');
-    return { label: name, value: value.trim() };
+    return { label: name, value: value.trim(), key: f.dataset.key || null, editable: !!input };
   });
   return { confirm: !!confirmBtn(root), rider_confirm: !!riderConfirmBtn(container), commit: !!commitBtn(container), result };
 }
@@ -227,7 +227,7 @@ function applyAnswer(root, answer) {
 }
 
 function lrRow(g) {
-  let row = g.querySelector('tr.lr-row');
+  let row = g.querySelector('tr.lr-row:not(.lr-modrow)');
   if (!row) {
     row = document.createElement('tr');
     row.className = 'lr-row';
@@ -275,17 +275,52 @@ function fillDice(g, r) {
   }
 }
 
+function modInput(flowId, r) {
+  return ' <input type="number" step="1" class="lr-mod" value="' + (r.modifier || 0) + '" data-flow-id="' + esc(flowId) +
+    '" data-task-id="' + esc(r.task_id) + '" title="Modifier: an Untyped Bonus (+) or Penalty (−) on this roll alone">';
+}
+
+// The DM's own Roll: only the modifier, on a line of its own.
+function modRow(g, flowId, r) {
+  let row = g.querySelector('tr.lr-modrow');
+  // A Damage Rider's TN is its own builder's: not moved from here.
+  const want = r && r.status !== 'approved' && !r.with && !g.dataset.rollId.startsWith('rider-');
+  if (!want) { if (row) row.remove(); return; }
+  const sig = String(r.modifier || 0) + '|' + r.task_id;
+  if (row && row.dataset.sig === sig) return;
+  if (!row) {
+    row = document.createElement('tr');
+    row.className = 'lr-row lr-modrow';
+    const table = g.closest('table');
+    const cols = (table && (table.querySelectorAll('colgroup col').length ||
+                  (table.querySelector('thead tr') || { children: [] }).children.length)) || 7;
+    row.innerHTML = '<td colspan="' + cols + '" class="lr-cell"></td>';
+    g.appendChild(row);
+  }
+  row.dataset.sig = sig;
+  row.querySelector('.lr-cell').innerHTML = 'Modifier' + modInput(flowId, r);
+}
+
 function applyRolls(root, flowId, rolls) {
+  // The DM's modifiers (set here or on the DM tablet) move the TNs.
+  const mods = {};
+  Object.keys(rolls || {}).forEach((id) => { if (rolls[id].modifier) mods[id] = rolls[id].modifier; });
+  if (JSON.stringify(mods) !== JSON.stringify(root._lrMods || {})) {
+    root._lrMods = mods;
+    ActionBuilder._previewTns(root);
+  }
   allGroups(root).forEach((g) => {
     const r = rolls && rolls[g.dataset.rollId];
     if (!r || !r.claimed) {
-      const row = g.querySelector('tr.lr-row');
+      const row = g.querySelector('tr.lr-row:not(.lr-modrow)');
       if (row) row.remove();
       delete g.dataset.lrSig;
       delete g.dataset.lrStatus;
       delete g.dataset.lrOwner;
+      modRow(g, flowId, r);
       return;
     }
+    modRow(g, flowId, null);
     g.dataset.lrStatus = r.status;
     g.dataset.lrOwner = r.owner;
     const sig = JSON.stringify(r);
@@ -318,7 +353,8 @@ function applyRolls(root, flowId, rolls) {
     const approve = r.locked && r.status === 'waiting'
       ? ' <button type="button" class="af-btn af-primary lr-release" data-flow-id="' + esc(flowId) + '" data-task-id="' + esc(r.task_id) + '">Approve</button>'
       : '';
-    lrRow(g).innerHTML = '<span class="lr-phone">📱</span> <span class="lr-status">' + status + '</span> ' + buttons + fudge + approve;
+    const mod = canFudge && !r.with && !g.dataset.rollId.startsWith('rider-') ? modInput(flowId, r) : '';
+    lrRow(g).innerHTML = '<span class="lr-phone">📱</span> <span class="lr-status">' + status + '</span> ' + buttons + fudge + mod + approve;
   });
 }
 
@@ -346,6 +382,21 @@ function apply(root, container, res) {
   stepNote(root, res);
   applyAnswer(root, res.answer);
   runCommand(root, container, res.command);
+  applyEdits(container, res.edits);
+}
+
+// Numbers the DM changed on the tablet's damage screen: into the same fields here.
+function applyEdits(container, edits) {
+  const done = container._lrEdits || (container._lrEdits = {});
+  (edits || []).forEach((e) => {
+    if (e.at < pageLoaded || (done[e.key] || 0) >= e.seq) return;
+    const input = Array.from(container.querySelectorAll('.ar-input')).find((i) => i.dataset.key === e.key && i.offsetParent);
+    if (!input) return;
+    done[e.key] = e.seq;
+    input.value = e.value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
 }
 
 // Kesser's Gambit from a phone: the player rolls the Channel check; the DM
@@ -469,6 +520,17 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  const m = e.target.closest && e.target.closest('.lr-mod');
+  if (!m) return;
+  post('/encounter/live/' + encodeURIComponent(m.dataset.flowId) + '/rolls/' + encodeURIComponent(m.dataset.taskId) + '/modifier',
+       { modifier: parseInt(m.value, 10) || 0 })
+    .then((res) => {
+      const root = m.closest('.action-builder');
+      if (res && res.ok !== false && root) applyRolls(root, res.flow_id, res.rolls);
+    });
+});
+
+document.addEventListener('change', (e) => {
   const s = e.target.closest && e.target.closest('.lr-fudge');
   if (!s) return;
   post('/encounter/live/' + encodeURIComponent(s.dataset.flowId) + '/rolls/' + encodeURIComponent(s.dataset.taskId) + '/fudge',
@@ -492,7 +554,7 @@ function blockConfirm(e, groups) {
   e.stopImmediatePropagation();
   const names = Array.from(new Set(waiting.map((g) => g.dataset.lrOwner || 'a player')));
   waiting.forEach((g) => {
-    const row = g.querySelector('tr.lr-row');
+    const row = g.querySelector('tr.lr-row:not(.lr-modrow)');
     if (!row) return;
     row.classList.remove('lr-flash');
     void row.offsetWidth;
