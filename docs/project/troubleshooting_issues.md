@@ -132,3 +132,38 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
   - The DM's modifiers are currently untyped; make them circumstance bonuses/penalties.
 - **Decided (author):** the type is Circumstance, as the DM's social row bonus already is ([encounter_dm_social_stub.md](../common/ui/encounter_dm_social_stub.md)).
 - **Open problem (author):** a roll may already carry circumstance bonuses/penalties, and the DM's would then clash with them. A way to handle that is still to be decided.
+
+### T-14 — Redesign the tablet character sheet
+- **Status:** open
+- **Reported:** 2026-12-09
+- **Where:** tablet, character sheet
+- **What happened:** the sheet is ugly and hard to read. Hide most of the information until something is tapped.
+- **Related:** T-03 (portrait and icon), T-04 and T-06 (items layout and item card), T-10 (Nature/Survival), T-11 (skill order). The Items tab goes away and items are shown on the sheet (below).
+- **Wanted, top to bottom:**
+  - **Header:** portrait at top left; the name beside it, coloured by Tier; the character icon to its right. Below: race, and class with class level.
+  - **Attributes:** a left column of attributes with their totals. An asterisk beside an attribute that equipment, a spell or another effect modifies. Tapping one opens the attribute pop-up (below).
+  - **Skills:** a column of every skill the character has ranks in. Each skill has a letter before it (`A` aligned, `U` unaligned, `O` opposed) and its rank count after it. An asterisk before the name when a spell, ability or equipment benefits it. After the last skill, a "show all" button reveals the remaining skills, which have zero ranks. Tapping a skill opens the skill pop-up (below).
+  - **Abilities:** a column listing the abilities, to the right of the skills.
+  - **Items:** below everything, the character's items. The separate Items tab is removed.
+- **Pop-up layouts, as given:**
+
+```
+Attribute pop-up
+<H1>Strength 18 (19 base + 2 inherent + 1 equipment - 4 damage)
+<H3>Attribute Check
+10 dice, B+0
+<Button: Test Roll> <Button: Public Roll>
+<H3>Saving Throw
+<B>Aligned: 4 Ranks
+9 dice, B+1
+<Button: Test Roll> <Button: Public Roll>
+
+Skill pop-up
+<H1>Stealth
+<H3>Prowess 8 (4 attribute + 4 ranks)
+7 dice, B+2  (+1 Competency + 1 guidance)
+<Button: Test Roll> <Button: Public Roll>
+```
+
+- **Roll pop-ups:** the Test Roll and Public Roll pop-ups look alike. Test Roll needs no DM approval and shows "Test" on the pop-up. See T-12 for the result layout.
+- **Unclear, to confirm:** the attribute column is described as the "left column", and the skills and abilities as "two columns" after that. Are the attributes a narrow column beside the skills and abilities (three columns in all), or a block above them?
