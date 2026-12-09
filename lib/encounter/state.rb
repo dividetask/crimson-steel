@@ -651,7 +651,7 @@ module Encounter
       # the End Turn button showing in the Combat phase before Start Combat —
       # must no-op rather than crash on nil Time-Tick arithmetic.
       return nil unless combat_active?
-      end_channels_of_those_who_cannot_act
+      end_channels_and_casts_of_those_who_cannot_act
       apply_per_turn_cleanup(@acting_combatant_id) if @acting_combatant_id
       guard = 0
       upkeep = nil
@@ -687,7 +687,7 @@ module Encounter
       # Main Actions, run Per-Turn Setup, and clear its expired Effects.
       begin_turn_for(@acting_combatant_id, upkeep: upkeep) if @acting_combatant_id
       # The upkeep can drop the Combatant whose turn it is (Burning).
-      end_channels_of_those_who_cannot_act
+      end_channels_and_casts_of_those_who_cannot_act
       persist!
       @acting_combatant_id
     end
@@ -1698,8 +1698,9 @@ module Encounter
       c = combatant_for(combatant_id) or return nil
       c[:combat_pool_spent] = 0
       apply_per_turn_setup(combatant_id)
-      # A cast holds its caster (While casting): the turn is committed to it.
-      c[:casting].each { |e| e[:committed_this_turn] = true }
+      # A Long Cast is not kept up by itself: its caster gives it this turn
+      # (maintain_long_cast), or it ends with the turn.
+      c[:casting].each { |e| e[:committed_this_turn] = false }
       upkeep ||= turn_start_upkeep(c)
       # Granted after the upkeep: an Effect that has just run out limits nothing.
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
@@ -2336,13 +2337,14 @@ module Encounter
       ended
     end
 
-    # A Combatant that cannot act channels nothing (author, 2026-12-08;
-    # encounter_design.md → Concentration enforcement): everything it holds
-    # ends at once, whatever its mode. Returns the ended Entries.
-    def end_channels_of_those_who_cannot_act
+    # A Combatant that cannot act channels nothing and casts nothing (author,
+    # 2026-12-08; encounter_design.md → Concentration enforcement → Cannot
+    # act): every Concentration Entry it holds ends at once, whatever its
+    # mode, and every Long Cast it is in the middle of. Returns what ended.
+    def end_channels_and_casts_of_those_who_cannot_act
       ended = @combatants.flat_map do |c|
-        next [] if c[:concentration].empty? || (creature_can_act?(c[:id]) rescue true)
-        end_all_channels(c)
+        next [] if (c[:concentration].empty? && c[:casting].empty?) || (creature_can_act?(c[:id]) rescue true)
+        end_all_channels(c) + stop_all_casts(c)
       end
       persist! unless ended.empty?
       ended
@@ -2479,9 +2481,25 @@ module Encounter
       entry.dup
     end
 
-    def commit_to_long_cast(combatant_id, spell_name)
+    # Why the Combatant cannot give this turn to its Long Cast, nil when it
+    # can (encounter_design.md → Long Cast → Maintaining).
+    def maintain_refusal(combatant_id, spell_name)
+      c = combatant_for(combatant_id) or return 'unknown combatant'
+      entry = c[:casting].find { |e| e[:spell_name].to_s == spell_name.to_s } or return "not casting #{spell_name}"
+      return 'not its turn' unless combat_active? && @acting_combatant_id == c[:id]
+      return 'maintained this turn' if entry[:committed_this_turn]
+      return 'needs both Main Actions' if c[:main_actions_remaining].to_i < MAIN_ACTIONS_PER_TURN
+      nil
+    end
+
+    # The caster gives its turn to a Long Cast (author, 2026-12-08): every
+    # Main Action of a full turn. Returns the entry, nil when it is refused.
+    def maintain_long_cast(combatant_id, spell_name)
+      return nil if maintain_refusal(combatant_id, spell_name)
       c = find!(combatant_id)
-      entry = c[:casting].find { |e| e[:spell_name] == spell_name } or return nil
+      entry = c[:casting].find { |e| e[:spell_name].to_s == spell_name.to_s }
+      c[:main_actions_remaining] = 0
+      c[:weapon_attacks_only] = false
       entry[:committed_this_turn] = true
       persist!
       entry.dup
@@ -2527,15 +2545,16 @@ module Encounter
         end
       end
 
-      # End-of-turn cast check. A cast counted in turns comes a turn closer;
-      # one whose time is up waits for its caster to finish it.
+      # End-of-turn cast check. A cast its caster did not give this turn to
+      # ends, on the clock or ready as any other; one counted in turns comes
+      # a turn closer.
       round = current_abs_round
       c[:casting].reject! do |e|
-        next false if e[:ends_on_round] || cast_ready?(e, round)
         unless e[:committed_this_turn]
           notes << { kind: :cast_cancelled, source: e[:source], spell_name: e[:spell_name], reason: 'incomplete_commit' }
           next true
         end
+        next false if e[:ends_on_round] || cast_ready?(e, round)
         e[:turns_remaining] -= 1
         notes << { kind: :cast_ready, source: e[:source], spell_name: e[:spell_name] } if e[:turns_remaining] <= 0
         false
@@ -2560,6 +2579,19 @@ module Encounter
       end
       c[:concentration].clear
       ended
+    end
+
+    # Stop every Long Cast +c+ is in the middle of. Does not persist the
+    # Combat State.
+    def stop_all_casts(c)
+      stopped = c[:casting].map do |e|
+        { combatant_id: c[:id], spell_name: e[:spell_name], source: e[:source], kind: :casting }
+      end
+      return stopped if stopped.empty?
+      c[:casting].clear
+      sync_casting_condition(c[:creature_id])
+      (Conditions.store.persist! rescue nil) unless @conditions_for
+      stopped
     end
 
     # One Concentration Save per Concentration + Casting entry. Penalty

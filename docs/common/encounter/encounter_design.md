@@ -20,7 +20,7 @@ Sibling domains:
 | `name` | string | Display name. |
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) automatically when the Combatant's turn begins (*Begin Turn*), **not** at end of turn. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
-| `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration). The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. |
+| `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
@@ -51,7 +51,7 @@ One entry per cast of a Channeled spell a Combatant currently holds. A Spell cha
 
 ### Casting Entry
 
-One entry per Long Cast a Combatant is currently performing (*Long Cast*, under Operations). Tracked separately from Concentration Entries (which are for Channeled spells already in effect). An entry is counted in the caster's own turns (`turns_remaining`) or on the clock (`ends_on_round`), never both. Once its time is up the entry is **ready**, and stays until its caster finishes the cast or stops it.
+One entry per Long Cast a Combatant is currently performing (*Long Cast*, under Operations). Tracked separately from Concentration Entries (which are for Channeled spells already in effect). An entry is counted in the caster's own turns (`turns_remaining`) or on the clock (`ends_on_round`), never both. Once its time is up the entry is **ready**. Ready or not, it lasts only while its caster keeps the cast up (*Long Cast → Maintaining*).
 
 | Field | Type | Description |
 |---|---|---|
@@ -62,7 +62,7 @@ One entry per Long Cast a Combatant is currently performing (*Long Cast*, under 
 | `turns_remaining` | integer | A cast counted in turns: how many of the caster's turns, the one it is in among them, still have to end before the cast is ready. At 0 it is ready. |
 | `ends_on_round` | integer | A cast on the clock: the absolute Round (`day_index × Rounds Per Day + round_of_day`) from which it is ready. |
 | `time` | map | The casting time as it was settled at the cast: `unit` (`turns` / `minutes`), `amount`, and for a random time its `dice` and the values `rolled`. For the panels; Combat counts by the two fields above. |
-| `committed_this_turn` | boolean | True while the Combatant's turn is given to the cast. *Begin Turn* sets it (a cast holds its caster — *Long Cast → While casting*); per-turn cleanup clears it. End-of-turn check cancels a cast counted in turns, and not yet ready, if this is false. |
+| `committed_this_turn` | boolean | True once the Combatant's turn is given to the cast: *Begin Long Cast* sets it for the turn the cast is begun in, *Maintain Long Cast* for a turn after it. *Begin Turn* and per-turn cleanup clear it. The End-of-turn cast check cancels a cast for which it is false. |
 
 ### Granted Action
 
@@ -359,9 +359,9 @@ Behavior: Add the Source ID to the entry's `zones`. Called as a committed cast p
 
 Behavior: End every Concentration Entry whose `expires_on_round` the clock has reached, as *End Concentration* does. In a fight the End-of-turn channel check does this on the caster's own turn; this is for the clock moving outside one (`../conditions/conditions_design.md` → *Pass Time*). Returns the entries ended.
 
-### End Channels Of Those Who Cannot Act
+### End Channels And Casts Of Those Who Cannot Act
 
-Behavior: End every Concentration Entry of every Combatant for which *Creature Can Act?* is false, as *End Concentration* does (*Concentration enforcement → Cannot act*). Returns the entries ended.
+Behavior: For every Combatant for which *Creature Can Act?* is false, end every Concentration Entry it holds, as *End Concentration* does, and drop every Casting Entry it holds, lifting the `casting` they laid (*Concentration enforcement → Cannot act*). Returns what ended: the Concentration Entries, then the Casting Entries.
 
 ### Begin Long Cast
 
@@ -377,11 +377,19 @@ Inputs: Combat ID, spell name.
 
 Behavior: Only for a Casting Entry that is ready (*Long Cast → Ready*; *Long Cast Ready?* answers for a Combatant and a Spell): remove it and return it. The caller resolves the Spell through *Cast*. Persist. An entry that is not ready is left alone, and nothing is returned.
 
-### Commit to Long Cast
+### Maintain Long Cast
 
 Inputs: Combat ID, spell name.
 
-Behavior: Validate that the Combatant holds a Casting Entry by that name. Set `committed_this_turn = true`. Combat does not debit `combat_pool_spent` — the caller is expected to coordinate the two Main Actions through *Spend Combat Pool*.
+Behavior: The caster gives its turn to the cast (*Long Cast → Maintaining*). Set the Combatant's `main_actions_remaining` to 0, end its full round attack and set the entry's `committed_this_turn = true`. No Combat Pool dice are spent. Persist. Refused, with nothing changed, when *Maintain Refusal* gives a reason.
+
+### Maintain Refusal
+
+Inputs: Combat ID, spell name.
+
+Returns: why the Combatant cannot maintain that cast now, null when it can. In this order: the Combatant holds no Casting Entry by that name; Combat is not active, or it is not the Combatant's turn; the entry's `committed_this_turn` is already true; the Combatant has fewer than `MAIN_ACTIONS_PER_TURN` Main Actions left.
+
+A read: nothing changes.
 
 ### Cancel Long Cast
 
@@ -393,7 +401,7 @@ Behavior: Remove the Casting Entry. Notify the source domain that the cast was c
 
 Inputs: none.
 
-Behavior: For each Creature in the roster, lay the `casting` Condition (Source ID `long_cast`) if one of its Combatants holds a Casting Entry, and lift what was laid under that Source ID otherwise. A `casting` laid by hand is left alone. Called when the Combat State is loaded; *Begin Long Cast*, *Finish Long Cast*, *Cancel Long Cast*, the end-of-turn cast check and *Remove Combatant* do the same for the one Creature they touch (*Long Cast → While casting*).
+Behavior: For each Creature in the roster, lay the `casting` Condition (Source ID `long_cast`) if one of its Combatants holds a Casting Entry, and lift what was laid under that Source ID otherwise. A `casting` laid by hand is left alone. Called when the Combat State is loaded; *Begin Long Cast*, *Finish Long Cast*, *Cancel Long Cast*, the end-of-turn cast check, *End Channels And Casts Of Those Who Cannot Act* and *Remove Combatant* do the same for the one Creature they touch (*Long Cast → While casting*).
 
 ### Handle Movement Notification
 
@@ -550,11 +558,12 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **An Item's action.** A Potion is always a Main Action. A Scroll is never less than one, and takes its Spell's casting time when that is longer (*Long Cast → From a Scroll*). Either way its dice start at the Main Action Minimum, {{Main Action Minimum}}, whatever action its Spell is cast with — a Bonus-action or a Reaction Spell is a Main Action from a Potion or a Scroll.
 
-**A Reaction Spell.** A Spell whose `activation_time` is `reaction` (Glamour, Grasp, Timely Inspiration) is cast as a Reaction (`encounter_glossary.md` → *Reaction*): on any Combatant's turn, the caster's own or another's.
+**A Reaction Spell.** A Spell whose `activation_time` is `reaction` (Glamour, Grasp, Timely Inspiration) is cast as a Reaction (`encounter_glossary.md` → *Reaction*): in answer to something — an attack on an ally, a failed climb, a stranger at the door — on any Combatant's turn, the caster's own or another's.
 
 - **Who.** A Combatant that knows the Spell, or has it from an equipped Item, and for whom *Creature Can React?* is true. A cast sent on another Combatant's turn for a caster who cannot react is refused, and nothing is spent.
 - **Cost.** Its Mana, and its dice from the caster's own Combat Pool as that turn finds it (a Combat Pool refills on its owner's turn only). The dice follow *A Spell's action*. It spends no Main Action: not the caster's, and not the Acting Combatant's.
-- **On the caster's own turn.** It is cast from the caster's own list of Spells, where it is marked as a Reaction, at the same cost.
+- **Never in the caster's own action** (author, 2026-12-08). A Reaction answers nothing its caster set off: not the caster's own Main Action, and not a Reaction another Combatant makes to that Main Action. The caster's own turn is not closed to it — only the chain of Reactions its own Main Action starts.
+- **On the caster's own turn.** It is cast from the caster's own list of Spells, where it is marked as a Reaction, at the same cost. Nobody is expected to want to (author, 2026-12-08: a Reaction Spell is made to answer something, and Timely Inspiration does nothing cast otherwise), so nothing more is made of it, and that list is not checked against the rule above. A Reaction that is offered inside an action (*Timely Inspiration*, under *Defensive Actions*) is never offered to the Combatant whose action it is.
 - **Left to the Game Master.** What the Spell reacts to, and the one Reaction a Combatant has in each Main Action: Combat checks neither.
 - **Its own trigger.** A Reaction Spell that names a `reaction_trigger` (Healing Word) is offered where that trigger is resolved — *Healing Word answers a hit after its damage is rolled* — and not among these.
 - **From a Potion or a Scroll.** Used as an Item: a Main Action on its user's own turn.
@@ -799,11 +808,11 @@ Four enforcement points.
 
 **End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*. Each entry is checked on its own: of two casts of one Spell, the one channeled goes on and the other ends. An aimed cone is channeled by aiming it (*An aimed cone*).
 
-**End-of-turn cast check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Casting Entries counted in turns and not yet ready, if `committed_this_turn` is false, cancel the Long Cast — remove the entry and notify the source domain via *Cancel Long Cast* with `reason: incomplete_commit`. Otherwise decrement `turns_remaining` by 1; at 0 the cast is ready, and the source domain is told so (`cast_ready`). A ready entry and an entry on the clock are left alone: a ready cast waits for its caster (*Long Cast → Ready*).
+**End-of-turn cast check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Casting Entries, if `committed_this_turn` is false, cancel the Long Cast — remove the entry and notify the source domain via *Cancel Long Cast* with `reason: incomplete_commit` — whether it is counted in turns or on the clock, ready or not (*Long Cast → Maintaining*). Otherwise, for an entry counted in turns and not yet ready, decrement `turns_remaining` by 1; at 0 the cast is ready, and the source domain is told so (`cast_ready`).
 
 **Concentration Damage Save** (during *Apply Damage*): for each Concentration or Casting Entry on the defender, build a check Roll keyed by the entry's `cast_skill` and add a `Circumstance` Penalty of magnitude `spell_tier + damage_dealt` to `bonus_penalty_list`. Resolve through Dice / Check Resolution; TN clamping and outcome are theirs to compute. On failure: for Concentration Entries, end the Concentration as above (the Reservoir is lost with it); for Casting Entries, *Cancel Long Cast* with `reason: damage`. The penalty is unstacked within the entry — Combat appends a single Penalty entry; Roll Resolution's same-type stacking handles interaction with any other Circumstance Penalties already on the Roll.
 
-**Cannot act** (author, 2026-12-08): a Combatant for whom *Creature Can Act?* is false channels nothing. Every Concentration Entry it holds ends at once — whatever its mode, an `auto` strike and a timed channel included — each as *End Concentration* ends it, with what its cast laid. It is enforced after every change to the game, whatever made it — damage, a Condition, an attribute at zero — and at the start and the end of *Advance Turn*; outside Combat as in it. A Combatant that can act again gets nothing back. A Condition that leaves the Combatant its turn (stunned, distracted, pinned) ends nothing here: the end-of-turn channel check is what ends a channel it could not keep up. Casting Entries are left alone: a Long Cast whose caster drops is stopped by the Game Master (*Long Cast*).
+**Cannot act** (author, 2026-12-08): a Combatant for whom *Creature Can Act?* is false channels nothing and casts nothing. Every Concentration Entry it holds ends at once — whatever its mode, an `auto` strike and a timed channel included — each as *End Concentration* ends it, with what its cast laid. Every Casting Entry it holds is dropped with them, ready or not, and the `casting` they laid is lifted: nothing is resolved and nothing is given back, as when a cast is stopped. It is enforced after every change to the game, whatever made it — damage, a Condition, an attribute at zero — and at the start and the end of *Advance Turn*; outside Combat as in it. A Combatant that can act again gets nothing back. A Condition that leaves the Combatant its turn (stunned, distracted, pinned) ends nothing here: the end-of-turn channel check is what ends a channel it could not keep up, and the end-of-turn cast check a cast it could not maintain. A `casting` laid by hand is the Game Master's to take off.
 
 ### Long Cast
 
@@ -811,22 +820,31 @@ A Spell whose casting time is longer than the turn it is cast in is a **Long Cas
 
 **Beginning.** A Long Cast is cast in two steps. *Cast* first **begins** it, as the caster's Main Action: the Spell's Mana is paid, its casting time is settled — a random time is rolled then, each die from 1 to its size, summed; a preview rolls nothing and names the dice — and *Begin Long Cast* holds the caster for it. Nothing else happens yet: no check is rolled, no Combat Pool dice are spent, no target is chosen, no Effect is applied and no Area is placed.
 
-- **Minutes** run on the clock. The cast is ready that many minutes of Rounds after the current Round (Timekeeping's Round Length says how many Rounds a minute is; rounded down), in Combat and out of it, and it goes on through *Start Combat* and *End Combat*.
-- **Turns** are the caster's own: the turn the cast is begun in and the turns after it, the last of which is the turn it is finished on. A cast of two turns is begun on one turn and finished on the caster's next. A cast the end of the fight finds unfinished is ready at once.
+- **Minutes** run on the clock. The cast is ready that many minutes of Rounds after the current Round (Timekeeping's Round Length says how many Rounds a minute is; rounded down), in Combat and out of it, and it goes on through *Start Combat* and *End Combat* — maintained while a fight lasts (*Maintaining*).
+- **Turns** are the caster's own: the turn the cast is begun in and the turns after it, the last of which is the turn it is finished on. A cast of two turns is begun on one turn and finished on the caster's next; a longer one is maintained on each turn between. A cast the end of the fight finds unfinished is ready at once.
 
 A casting time that cannot be counted holds nobody — turns out of Combat, minutes where there is no clock: that Spell is cast at once, in one step, as any other.
 
-**While casting.** A Combatant with a Casting Entry carries the **`casting`** Condition (`../conditions/conditions_effect_names.yaml`: the flags `cast_only` and `cannot_react`). Combat lays it on the Creature with its first Casting Entry, under the Source ID `long_cast`, and lifts it with its last — the cast finished, stopped, broken by damage or dropped by the end-of-turn cast check, or the Combatant removed. Such a Combatant:
+**While casting.** A Combatant with a Casting Entry carries the **`casting`** Condition (`../conditions/conditions_effect_names.yaml`: the flags `cast_only` and `cannot_react`). Combat lays it on the Creature with its first Casting Entry, under the Source ID `long_cast`, and lifts it with its last — the cast finished, stopped, broken by damage, dropped by the end-of-turn cast check or with a caster that cannot act, or the Combatant removed. Such a Combatant:
 
-- takes **no actions** but the cast's own. Its turn offers *Stop casting* and End Turn — and *Finish*, once the cast is ready — and nothing else (*Cast Only?*). *Begin Turn* gives each of its turns to the cast (`committed_this_turn`).
+- takes **no actions** but the cast's own. Its turn offers to maintain the cast, to stop it and to end the turn — and to finish it, once the cast is ready — and nothing else (*Cast Only?*).
 - has **no Reactions**: *Creature Can React?* is false (*Defensive Actions → No reactions*). A Saving Throw is not a Reaction and is rolled as always.
 - is shown as casting: the Spell, its casting time as it came out, and when it is ready — or that it is.
 
 Conditions are stored apart from the Combat State, so a Combat State that is loaded brings each Creature's `casting` back in step with its Casting Entries (*Sync Casting Conditions*). Where the catalog holds no `casting`, the Casting Entry holds its caster alone.
 
-**`casting` laid by hand.** The Game Master may lay `casting` on any Combatant through *Add Condition*, with or without a count of turns — a ritual, a working no Spell stands for, a casting time the app does not count. It holds the Combatant exactly as a Long Cast does: no Reactions, and a turn that offers *Stop casting* and End Turn alone. *Stop casting* is then *Remove Condition*, the caster's own choice on its turn or the Game Master's at any time; with a count of turns the Condition also ends by itself (*Conditions on a turn → Timed in the Creature's own turns*). Nothing is resolved as it ends: what the casting did is the Game Master's to say. *Remove Condition* with `casting` on a Combatant that does hold Casting Entries stops those casts.
+**Maintaining** (author, 2026-12-08). A Long Cast is kept up turn by turn. On each of its own turns in Combat the caster **maintains** it (*Maintain Long Cast*), which takes every Main Action of a full turn — all `MAIN_ACTIONS_PER_TURN`, none of them spent before — or the cast ends with that turn (*End-of-turn cast check*). A cast that ends so is not resolved and gives nothing back, as when it is stopped.
 
-**Ready.** A cast on the clock is ready once the current Round reaches `ends_on_round`; a cast counted in turns, once `turns_remaining` is 0 (*End-of-turn cast check*). A ready cast still holds its caster and waits: nothing ends it but its caster finishing it or stopping it.
+- **The turn it is begun in** is given to it by beginning it, and is not maintained.
+- **Once it is ready** the caster finishes it, as its Main Action, and that turn needs no maintaining; or maintains it, to keep it ready. Left alone, it ends with the turn like any other.
+- **Fewer Main Actions.** A caster whose turn grants fewer than `MAIN_ACTIONS_PER_TURN` (stunned, distracted — *Conditions on a turn → Main Actions*) cannot maintain, and the cast ends with that turn. One that cannot act at all loses it at once (*Concentration enforcement → Cannot act*).
+- **On the clock.** A cast in minutes is maintained like any other while Combat lasts, from its caster's first turn in a fight it was begun before. Outside Combat there are no turns, and nothing is owed.
+- **One at a time.** Maintaining takes the whole turn, so of two casts a Combatant holds only one is kept.
+- **`casting` laid by hand** is not maintained: it holds its Combatant until it is taken off or its turns run out.
+
+**`casting` laid by hand.** The Game Master may lay `casting` on any Combatant through *Add Condition*, with or without a count of turns — a ritual, a working no Spell stands for, a casting time the app does not count. It holds the Combatant as a Long Cast does — no Reactions, and a turn that offers *Stop casting* and End Turn alone — and is not maintained. *Stop casting* is then *Remove Condition*, the caster's own choice on its turn or the Game Master's at any time; with a count of turns the Condition also ends by itself (*Conditions on a turn → Timed in the Creature's own turns*). Nothing is resolved as it ends: what the casting did is the Game Master's to say. *Remove Condition* with `casting` on a Combatant that does hold Casting Entries stops those casts.
+
+**Ready.** A cast on the clock is ready once the current Round reaches `ends_on_round`; a cast counted in turns, once `turns_remaining` is 0 (*End-of-turn cast check*). A ready cast still holds its caster, and is kept up like any other until it is finished (*Maintaining*).
 
 **Finishing.** The caster finishes a ready cast through *Cast*, as its Main Action. The Spell is then resolved as any Spell is — its check rolled with Combat Pool dice, its targets chosen, their Saves rolled, its Effects applied, its Area placed, its Concentration begun — except that its Mana, paid as the cast began, is not paid again. *Finish Long Cast* drops the entry as the cast is committed. A caster that no longer has the Spell (the Item that granted it put away) still finishes the cast it began.
 
@@ -868,7 +886,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Run the End-of-turn channel check.
 - Run the End-of-turn cast check.
 - Reset `channeled_this_turn` to false on each of the Combatant's Concentration Entries (ready for next turn).
-- Reset `committed_this_turn` to false on each of the Combatant's Casting Entries. *Begin Turn* sets it again for the Combatant's next turn (*Long Cast → While casting*).
+- Reset `committed_this_turn` to false on each of the Combatant's Casting Entries, as *Begin Turn* does again: each turn is the caster's to give (*Long Cast → Maintaining*).
 - Run *Handle End-of-Turn Zone Triggers* for the outgoing Combatant.
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
@@ -904,7 +922,7 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - Attacker Bonus eligibility: Flatfooted, Unaware. Unaware ("has not yet acted") is inferred from the Round and initiative order — a Combatant is Unaware only in Round 1, before its turn comes up (it sits later in the Round's turn order than the Acting Combatant); from Round 2 on everyone has acted. It is not a stored flag. Hidden is resolved per attacker-defender pair and grants the Unaware Bonus on that attack.
 - Set-Value Spend translation to Dice Resolution's Preroll.
 - Concentration: per-Combatant Concentration entries, Reservoir tracking, per-turn channeling enforcement, damage-triggered saves, end-of-spell notification to the source domain.
-- Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
+- Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast maintained with its caster's Main Actions turn by turn and ended when it is not or when its caster cannot act, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
 - Roll Tables of a Spell: one draw per Success as the cast is committed, each table's `roll` chain followed, the draws kept on the caster until cleared.
 - An aimed cone: the Saves rolled against a cast kept on its Concentration Entry, one Save per creature per cast, the cast repeated as the turn's channel for no Mana.
 - Telling a Critical on a cast: a Save that was made, by the saver's Aces and what it was made by; the casting check with nothing rolled against it.

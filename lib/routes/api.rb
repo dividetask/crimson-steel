@@ -320,15 +320,24 @@ helpers do
     end
 
     # A Long Cast holds its caster (encounter_design.md → While casting):
-    # nothing is left but to stop it, which is the player's own call — or,
-    # once its time is up, to finish it.
+    # nothing is left but to maintain it or to stop it, which are the
+    # player's own calls — or, once its time is up, to finish it.
+    held = []
     casting_lines(combatant[:id]).each do |cl|
       out.each { |o| o[:disabled_reason] ||= ['casting', cl[:spell]].compact.join(' ') unless finish_keys.include?(o[:key]) }
+      # Maintaining (encounter_design.md → Long Cast): not offered once the turn is given.
+      if cl[:maintained] == false
+        held << { key: "maintain_cast:#{cl[:spell]}", label: "Maintain: #{cl[:spell]}", name: "Maintain #{cl[:spell]}",
+                  kind: 'maintain_cast', category: 'main', detail: 'Takes both Main Actions.',
+                  dice: [], pool_cost: 0, mana_cost: 0, disabled_reason: cl[:maintain_refusal] }.compact
+        end_turn[:detail] = "#{cl[:spell]} is not maintained: it ends with your turn."
+      end
       label = ['Stop casting', cl[:spell]].compact.join(': ')
       # `condition`: a `casting` laid by hand, which stopping takes off.
-      out << { key: "stop_cast:#{cl[:spell] || cl[:condition]}", label: label, name: label, condition: cl[:condition],
-               kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }.compact
+      held << { key: "stop_cast:#{cl[:spell] || cl[:condition]}", label: label, name: label, condition: cl[:condition],
+                kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }.compact
     end
+    out.concat(held)
 
     out << end_turn
     # Reckless Attacks dice already spent: only weapon attacks are left this turn.
@@ -657,6 +666,17 @@ post '/api/turn/requests' do
     begin_turn_side_effects!(new_id) if new_id
     action_flows.clear_table!
     api_json(ok: true, ended: true, requests: [])
+  end
+  # So is maintaining a Long Cast: it spends the caster's own Main Actions and
+  # nothing else (encounter_design.md → Long Cast → Maintaining).
+  if opt[:kind] == 'maintain_cast'
+    if (open = action_flows.active.find { |f| f.actor_id == mine[:id] })
+      api_error(409, "your action is still in progress (#{open.summary}): the DM finishes or cancels it first")
+    end
+    spell = opt[:key].sub('maintain_cast:', '')
+    es.maintain_long_cast(mine[:id], spell) or api_error(422, es.maintain_refusal(mine[:id], spell) || 'not maintained')
+    api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], PlayerRequests.turn_key(es, mine[:id]))
+                                               .map { |r| api_request_view(r) })
   end
   # So is stopping a Long Cast (encounter_design.md → While casting).
   if opt[:kind] == 'stop_cast'

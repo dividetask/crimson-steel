@@ -307,7 +307,7 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     expect(e[:committed_this_turn]).to be true
   end
 
-  it 'End-of-turn cast check: decrement, cancel-if-uncommitted, ready-at-zero' do
+  it 'End-of-turn cast check: decrement, cancel-if-not-maintained, ready-at-zero' do
     s = build(specs: { '7' => { id: 7 } })
     c = s.add_combatant('7')
     # committed, turns_remaining 2 -> 1
@@ -321,14 +321,26 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     notes = s.apply_per_turn_cleanup(c[:id])
     expect(notes).to include(hash_including(kind: :cast_cancelled, spell_name: 'B', reason: 'incomplete_commit'))
 
-    # ready at zero: it stays, for its caster to finish
+    # ready at zero: it stays while its turns are given to it, for its caster to finish
     s.begin_long_cast(c[:id], spell_name: 'C', source: 'c', spell_tier: 1, cast_skill: 'arcana', turns_required: 2)
     notes2 = s.apply_per_turn_cleanup(c[:id])
     expect(notes2).to include(hash_including(kind: :cast_ready, spell_name: 'C'))
     expect(s.long_cast_ready?(c[:id], 'C')).to be true
+    s.send(:combatant_for, c[:id])[:casting].find { |e| e[:spell_name] == 'C' }[:committed_this_turn] = true
     expect(s.apply_per_turn_cleanup(c[:id])).not_to include(hash_including(spell_name: 'C'))
     expect(s.finish_long_cast(c[:id], 'C')).to include(spell_name: 'C')
     expect(s.casting(c[:id]).map { |e| e[:spell_name] }).not_to include('C')
+
+    # ready, or on the clock: a turn not given to it ends it all the same
+    s.begin_long_cast(c[:id], spell_name: 'D', source: 'd', spell_tier: 1, cast_skill: 'arcana', turns_required: 2)
+    s.begin_long_cast(c[:id], spell_name: 'E', source: 'e', spell_tier: 1, cast_skill: 'arcana', ends_on_round: 9_999_999)
+    s.apply_per_turn_cleanup(c[:id])
+    expect(s.long_cast_ready?(c[:id], 'D')).to be true
+    expect(s.apply_per_turn_cleanup(c[:id])).to include(
+      hash_including(kind: :cast_cancelled, spell_name: 'D', reason: 'incomplete_commit'),
+      hash_including(kind: :cast_cancelled, spell_name: 'E', reason: 'incomplete_commit')
+    )
+    expect(s.casting(c[:id])).to eq([])
   end
 
   it 'Remove Combatant cancels their Long Casts' do

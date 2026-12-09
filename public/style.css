@@ -5295,6 +5295,7 @@ button.spell-school-badge { font-family: inherit; }
   border-left: 3px solid #5e35b1;
   background: #f1ecfa;
 }
+.ta-cast-kept { color: #5e35b1; font-style: italic; }
 .ta-drawn { align-items: flex-start; }
 .ta-drawn-body { flex: 1; min-width: 0; }
 .ta-drawn ol { margin: 4px 0 0; padding-left: 22px; }

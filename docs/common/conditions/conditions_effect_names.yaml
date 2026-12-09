@@ -183,7 +183,7 @@ Effect Names:
         flag: cannot_react
 
   casting:
-    description: "In the middle of a casting time longer than one turn. The caster takes no action but to finish the cast, once its time is up, or to stop it, and has no reactions. Damage forces a Concentration save, and a failed one loses the cast."
+    description: "In the middle of a casting time longer than one turn. The caster takes no action but to maintain the cast, to finish it once its time is up, or to stop it, and has no reactions. A Long Cast is maintained each turn with both Main Actions, or it ends with the turn. Damage forces a Concentration save, and a failed one loses the cast."
     mechanics:
       - kind: flag
         flag: cast_only

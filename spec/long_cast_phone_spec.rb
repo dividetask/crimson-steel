@@ -100,6 +100,51 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     expect(mine.active_effect_names).not_to include('casting')
   end
 
+  # encounter_design.md → Long Cast → Maintaining (author, 2026-12-08).
+  describe 'on the turns after the one it was begun in' do
+    before do
+      es.advance_turn
+      es.advance_turn until es.acting_combatant_id == @mine[:id]
+    end
+
+    it 'offers to maintain the cast, and says what ending the turn would cost' do
+      opts = options
+      expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] })
+        .to contain_exactly('maintain_cast:Faint Hearsay', 'stop_cast:Faint Hearsay', 'end_turn')
+      expect(opts.find { |o| o['key'] == 'maintain_cast:Faint Hearsay' })
+        .to include('label' => 'Maintain: Faint Hearsay', 'name' => 'Maintain Faint Hearsay', 'kind' => 'maintain_cast',
+                    'category' => 'main', 'detail' => 'Takes both Main Actions.')
+      expect(opts.find { |o| o['key'] == 'end_turn' }['detail'])
+        .to eq('Faint Hearsay is not maintained: it ends with your turn.')
+    end
+
+    it 'maintains it at once for both Main Actions, with no approval from the Game Master' do
+      expect(ask('maintain_cast:Faint Hearsay')['ok']).to be true
+      expect(es.main_actions_remaining(@mine[:id])).to eq(0)
+      expect(PlayerRequests.instance.for_turn(@mine[:id], PlayerRequests.turn_key(es, @mine[:id]))).to eq([])
+      opts = options
+      expect(opts.map { |o| o['key'] }).not_to include('maintain_cast:Faint Hearsay')
+      expect(opts.find { |o| o['key'] == 'end_turn' }['detail']).to eq('Finish your turn.')
+      expect(ask('end_turn')['ok']).to be true
+      expect(es.casting?(@mine[:id])).to be true
+    end
+
+    it 'ends the cast with a turn that was not given to it' do
+      expect(ask('end_turn')['ok']).to be true
+      expect(es.casting?(@mine[:id])).to be false
+    end
+
+    it 'cannot maintain it once a Main Action is spent' do
+      es.spend_main_action(@mine[:id])
+      expect(options.find { |o| o['key'] == 'maintain_cast:Faint Hearsay' })
+        .to include('disabled' => true, 'disabled_reason' => 'needs both Main Actions')
+      post '/api/turn/requests', JSON.generate(key: 'maintain_cast:Faint Hearsay'),
+           player_env.merge('CONTENT_TYPE' => 'application/json')
+      expect(last_response.status).to eq(422)
+      expect(JSON.parse(last_response.body)['error']).to eq('needs both Main Actions')
+    end
+  end
+
   describe 'a casting Condition laid by hand' do
     # Laid on its own turn for three turns: the turn it is in is not one of them.
     before do

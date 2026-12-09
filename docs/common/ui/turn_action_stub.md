@@ -50,8 +50,10 @@ with a **Clear** button (Encounter's *Clear Counter* with `drawn`). The cards ar
 While the Combatant is in the middle of a Long Cast (`encounter_design.md` → *Long Cast → While casting*), a line under the header names each one, with a **Stop casting** button (Encounter's *Cancel Long Cast*):
 
 - a cast on the clock: `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 10:17`;
-- a cast counted in turns: `Casting Detect Overt Magic: turn 1 of 2`;
+- a cast counted in turns: `Casting Detect Overt Magic: turn 1 of 10`;
 - a cast whose time is up: `Faint Hearsay: ready to finish`.
+
+In Combat, on the caster's own turn, each Long Cast's line also carries **Maintain** (Encounter's *Maintain Long Cast*; `encounter_design.md` → *Long Cast → Maintaining*), before Stop casting. It takes the turn's Main Actions; the line then reads `maintained` in its place — as it does through the turn the cast is begun in. When the cast cannot be maintained the button is disabled and its tooltip says why (`Needs both Main Actions`). A cast whose line still offers Maintain as the turn ends, ends with it.
 
 A Combatant held by a `casting` Condition with no Long Cast behind it (*`casting` laid by hand*) has one line, `Casting`, or `Casting: 3 turns left` when the Condition is timed; its **Stop casting** takes the Condition off (Encounter's *Remove Condition*).
 

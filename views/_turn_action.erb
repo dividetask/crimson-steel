@@ -62,9 +62,9 @@
   # turn, so it is offered no Main Actions. Cast is offered only when the
   # Combatant knows a spell (has_spells). Out of Combat, Attack and Move are
   # dropped (Combat-only) — only Cast / Active Spells / Item remain.
-  # A Long Cast holds its caster: nothing is left but to stop it, to end the
-  # turn or, once its time is up, to finish it (encounter_design.md → While
-  # casting).
+  # A Long Cast holds its caster: nothing is left but to maintain it, to stop
+  # it, to end the turn or, once its time is up, to finish it
+  # (encounter_design.md → While casting).
   casting_now = incapacitated ? [] : casting_lines(acting[:combatant_id])
   casts_ready = casting_now.select { |cl| cl[:ready] }
   main_generic = if incapacitated
@@ -130,6 +130,13 @@
       <% unless cl[:condition] %><input type="hidden" name="kind" value="casting"><% end %>
       <input type="hidden" name="name" value="<%= Rack::Utils.escape_html(cl[:condition] || cl[:spell]) %>">
       <span><%= Rack::Utils.escape_html(cl[:text]) %></span>
+      <%# Maintaining (encounter_design.md → Long Cast): the turn's Main Actions, or the cast ends with the turn. %>
+      <% if cl[:maintained] %>
+        <span class="ta-cast-kept">maintained</span>
+      <% elsif cl.key?(:maintained) %>
+        <button type="submit" formaction="/encounter/long_cast/maintain" class="ce-btn ce-btn-tight ce-btn-primary"<%= ' disabled' if cl[:maintain_refusal] %>
+                title="<%= Rack::Utils.escape_html(cl[:maintain_refusal] ? cl[:maintain_refusal].sub(/\A./, &:upcase) : 'Takes both Main Actions. A cast not maintained ends with the turn.') %>">Maintain</button>
+      <% end %>
       <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
     </form>
   <% end %>

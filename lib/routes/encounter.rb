@@ -782,15 +782,16 @@ helpers do
 
 end
 
-# A Combatant that cannot act channels nothing (encounter_design.md →
-# Concentration enforcement). Whatever a POST did to it — damage, a
-# Condition, an attribute at zero — what it held ends with that POST.
+# A Combatant that cannot act channels nothing and casts nothing
+# (encounter_design.md → Concentration enforcement). Whatever a POST did to
+# it — damage, a Condition, an attribute at zero — what it held ends with
+# that POST.
 after do
   next unless request.post? && response.status < 400
   begin
-    encounter_state.end_channels_of_those_who_cannot_act
+    encounter_state.end_channels_and_casts_of_those_who_cannot_act
   rescue StandardError => e
-    warn "end_channels_of_those_who_cannot_act: #{e.class}: #{e.message}"
+    warn "end_channels_and_casts_of_those_who_cannot_act: #{e.class}: #{e.message}"
   end
 end
 
@@ -1184,6 +1185,14 @@ post '/encounter/conditions/add' do
     amount: [params[:amount].to_i, 1].max
   )
   Conditions.store.persist!
+  redirect back || '/encounter'
+end
+
+# The caster gives its turn to a Long Cast (encounter_design.md → Long Cast →
+# Maintaining): the Turn Action panel's Maintain.
+post '/encounter/long_cast/maintain' do
+  require_dm!
+  encounter_state.maintain_long_cast(params[:combatant_id].to_i, params[:name].to_s)
   redirect back || '/encounter'
 end
 

@@ -239,14 +239,24 @@ helpers do
   #   "Detect Magic: ready to finish"
   # A `casting` Condition laid by hand has no Spell: its line carries the
   # `condition` that Stop casting takes off.
+  # On its caster's own turn a Long Cast's line also says whether the turn
+  # was given to it (`maintained`) and, if not, what keeps it from being
+  # (`maintain_refusal`; encounter_design.md → Maintaining).
   def casting_lines(combatant_id)
     by_hand = encounter_state.cast_only_conditions(combatant_id).map do |cond|
       turns = cond[:turns_left]
       { condition: cond[:name], text: condition_label(cond[:name]) + (turns ? ": #{turns} #{turns == 1 ? 'turn' : 'turns'} left" : '') }
     end
+    own_turn = encounter_state.combat_active? && encounter_state.acting_combatant_id == combatant_id
     by_hand + encounter_state.casting(combatant_id).map do |e|
       time = e[:time]
-      next { spell: e[:spell_name].to_s, ready: true, text: "#{e[:spell_name]}: ready to finish" } if e[:ready]
+      owed = if own_turn
+               kept = !!e[:committed_this_turn]
+               { maintained: kept, maintain_refusal: (encounter_state.maintain_refusal(combatant_id, e[:spell_name]) unless kept) }
+             else
+               {}
+             end
+      next owed.merge(spell: e[:spell_name].to_s, ready: true, text: "#{e[:spell_name]}: ready to finish") if e[:ready]
       detail =
         if e[:ends_on_round]
           rod = e[:ends_on_round] % Timekeeping.rounds_per_day
@@ -258,7 +268,7 @@ helpers do
         else
           "#{e[:left]} #{e[:left] == 1 ? 'turn' : 'turns'} left"
         end
-      { spell: e[:spell_name].to_s, text: "Casting #{e[:spell_name]}: #{detail}" }
+      owed.merge(spell: e[:spell_name].to_s, text: "Casting #{e[:spell_name]}: #{detail}")
     end
   end
 

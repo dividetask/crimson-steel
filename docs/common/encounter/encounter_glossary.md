@@ -68,7 +68,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*
 
-**Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action.
+**Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action. A Combatant has none in the resolution of its own Main Action: its own turn is open to a Reaction, the chain its own Main Action starts is not.
 
 **Move**: A Main Action where a Combatant moves to another square.
 
@@ -82,9 +82,11 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Ended Concentration**: An maintained Ability that the Combatant stopped maintaining — either by a failed Concentration Save, by skipping the Channel Action on the Combatant's turn, or by direct end-of-ability.
 
-**Long Cast**: A Spell whose casting time is longer than the turn it is cast in. It is begun on one turn and finished once its time is up; its caster is casting in between.
+**Long Cast**: A Spell whose casting time is longer than the turn it is cast in. It is begun on one turn and finished once its time is up; its caster is casting in between, and maintains the cast on each turn.
 
-**Casting**: The Condition of a Combatant in the middle of a cast: it takes no action but to finish the cast or to stop it, and has no Reactions. A Long Cast lays it on its caster; the Game Master may lay it by hand.
+**Maintain**: Giving a turn to a Long Cast: every Main Action of the turn. A Long Cast that is not maintained ends with the turn.
+
+**Casting**: The Condition of a Combatant in the middle of a cast: it takes no action but to maintain the cast, to finish it or to stop it, and has no Reactions. A Long Cast lays it on its caster; the Game Master may lay it by hand.
 
 ## Attacker Bonuses
 

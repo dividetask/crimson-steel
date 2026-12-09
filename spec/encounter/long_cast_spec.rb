@@ -82,6 +82,17 @@ RSpec.describe 'A Long Cast', type: :request do
     es.begin_turn_for(@caster[:id])
   end
 
+  # The caster's next turn; the turn it leaves is given to +maintain+ first.
+  def next_turn(maintain: nil)
+    es.maintain_long_cast(@caster[:id], maintain) if maintain
+    es.advance_turn
+    es.advance_turn until es.acting_combatant_id == @caster[:id]
+  end
+
+  def panel = page[%r{<section class="turn-action".*?</section>}m]
+
+  MAINTAIN = 'formaction="/encounter/long_cast/maintain"'.freeze
+
   def page
     # The page draws the acting Creature's sheet below the panel: not this spec's.
     allow(CreatureSheet).to receive(:build).and_return(nil)
@@ -168,13 +179,12 @@ RSpec.describe 'A Long Cast', type: :request do
       expect(es.creature_can_react?(@other[:id])).to be true
     end
 
-    it 'leaves the turn panel nothing but Stop casting and End Turn' do
+    it 'leaves the turn panel nothing but Stop casting and End Turn, on the turn it is begun in' do
       in_combat
       cast('Faint Hearsay')
-      panel = page[%r{<section class="turn-action".*?</section>}m]
       expect(panel).to include('Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27', 'Stop casting',
-                               'data-ta-action="end_turn"')
-      expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="cast"', 'data-ta-action="move"')
+                               'data-ta-action="end_turn"', 'class="ta-cast-kept">maintained<')
+      expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="cast"', 'data-ta-action="move"', MAINTAIN)
     end
 
     it 'shows on the tracker as a badge whose × stops it' do
@@ -190,8 +200,6 @@ RSpec.describe 'A Long Cast', type: :request do
       @round = 270
       expect(es.casting(@caster[:id]).first).to include(ready: true, left: 0)
       expect(es.creature_can_react?(@caster[:id])).to be false
-      es.begin_turn_for(@caster[:id])
-      es.apply_per_turn_cleanup(@caster[:id])
       expect(lines).to eq(['Faint Hearsay: ready to finish'])
     end
 
@@ -218,6 +226,89 @@ RSpec.describe 'A Long Cast', type: :request do
       expect(es.casting?(@caster[:id])).to be true
       es.end_combat
       expect(es.casting?(@caster[:id])).to be true
+    end
+  end
+
+  # encounter_design.md → Long Cast → Maintaining (author, 2026-12-08).
+  describe 'maintaining the cast' do
+    before do
+      in_combat
+      cast('Faint Hearsay')
+      next_turn
+    end
+
+    def conditions_of(combatant) = Conditions.store.instance_for(combatant[:creature_id]).active_effect_names
+
+    it 'is offered on the turns after the one it was begun in' do
+      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to be_nil
+      expect(panel).to include(MAINTAIN, '>Maintain</button>', 'Stop casting', 'data-ta-action="end_turn"')
+      expect(panel).not_to include('ta-cast-kept', 'data-ta-action="attack"', 'data-ta-action="cast"')
+    end
+
+    it 'takes both Main Actions, and keeps the cast through the end of the turn' do
+      expect(es.main_actions_remaining(@caster[:id])).to eq(2)
+      post '/encounter/long_cast/maintain', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      expect(last_response.status).to eq(302)
+      expect(es.main_actions_remaining(@caster[:id])).to eq(0)
+      expect(es.weapon_attacks_only?(@caster[:id])).to be false
+      expect(panel).to include('class="ta-cast-kept">maintained<')
+      expect(panel).not_to include(MAINTAIN)
+      next_turn
+      expect(es.casting?(@caster[:id])).to be true
+      expect(conditions_of(@caster)).to include('casting')
+    end
+
+    it 'ends with a turn that was not given to it, on the clock as it is' do
+      next_turn
+      expect(es.casting?(@caster[:id])).to be false
+      expect(conditions_of(@caster)).not_to include('casting')
+      expect(es.creature_can_react?(@caster[:id])).to be true
+    end
+
+    it 'is refused once a Main Action is spent, and a second time in a turn' do
+      es.spend_main_action(@caster[:id])
+      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('needs both Main Actions')
+      expect(es.maintain_long_cast(@caster[:id], 'Faint Hearsay')).to be_nil
+      expect(panel).to match(/#{Regexp.escape(MAINTAIN)}[^>]* disabled\s+title="Needs both Main Actions"/)
+      next_turn
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'is given once a turn, by the caster whose turn it is' do
+      expect(es.maintain_long_cast(@caster[:id], 'Faint Hearsay')).to include(spell_name: 'Faint Hearsay')
+      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('maintained this turn')
+      es.advance_turn
+      expect(es.acting_combatant_id).to eq(@other[:id])
+      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('not its turn')
+      expect(es.maintain_refusal(@caster[:id], 'Fire Dart')).to eq('not casting Fire Dart')
+    end
+
+    it 'is what a cast that is ready needs as well, until it is finished' do
+      @round = 270
+      expect(panel).to include('Faint Hearsay: ready to finish', MAINTAIN, 'data-ta-action="cast">Finish Faint Hearsay<')
+      next_turn(maintain: 'Faint Hearsay')
+      expect(es.long_cast_ready?(@caster[:id], 'Faint Hearsay')).to be true
+      next_turn
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'is beyond a caster left no Main Actions: stunned, the cast ends with its turn' do
+      post '/encounter/conditions/add', combatant_id: @caster[:id], name: 'stunned'
+      next_turn(maintain: 'Faint Hearsay')
+      expect(es.casting?(@caster[:id])).to be true
+      expect(es.main_actions_remaining(@caster[:id])).to eq(0)
+      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('needs both Main Actions')
+      next_turn
+      expect(es.casting?(@caster[:id])).to be false
+    end
+
+    it 'is owed from the first turn of a fight by a cast begun before it' do
+      es.end_combat
+      es.start_combat
+      es.set_acting_combatant(@caster[:id])
+      es.begin_turn_for(@caster[:id])
+      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to be_nil
+      expect(panel).to include(MAINTAIN)
     end
   end
 
@@ -274,23 +365,22 @@ RSpec.describe 'A Long Cast', type: :request do
       expect(out).to include('begun' => true)
       expect(out['sustain']['time']).to eq('unit' => 'turns', 'amount' => 10, 'dice' => nil)
       expect(lines).to eq(['Casting Detect Overt Magic: turn 1 of 10'])
-      9.times do
-        es.advance_turn
-        es.advance_turn until es.acting_combatant_id == @caster[:id]
-      end
+      next_turn
+      expect(lines).to eq(['Casting Detect Overt Magic: turn 2 of 10'])
+      8.times { next_turn(maintain: 'Detect Overt Magic') }
       expect(lines).to eq(['Detect Overt Magic: ready to finish'])
       expect(cast('Detect Overt Magic')).to include('finished' => true)
       expect(es.casting?(@caster[:id])).to be false
     end
 
-    it 'waits for its caster, turn after turn, once it is ready' do
+    it 'waits for its caster once it is ready, turn after turn it is maintained in' do
       in_combat
       cast('Detect Overt Magic')
-      12.times do
-        es.advance_turn
-        es.advance_turn until es.acting_combatant_id == @caster[:id]
-      end
+      next_turn
+      11.times { next_turn(maintain: 'Detect Overt Magic') }
       expect(es.long_cast_ready?(@caster[:id], 'Detect Overt Magic')).to be true
+      next_turn
+      expect(es.casting?(@caster[:id])).to be false
     end
 
     it 'is cast at once out of Combat, where no turns are counted' do

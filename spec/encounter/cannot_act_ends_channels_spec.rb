@@ -4,7 +4,7 @@ require 'tmpdir'
 require_relative '../../app'
 
 # encounter_design.md → Concentration enforcement → Cannot act.
-RSpec.describe 'A caster who cannot act channels nothing', type: :request do
+RSpec.describe 'A caster who cannot act channels nothing and casts nothing', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
 
@@ -31,6 +31,14 @@ RSpec.describe 'A caster who cannot act channels nothing', type: :request do
                                         expires_on_round: 5_000)
     conditions(target).apply_named_effect('paralyzed', source_id: 'spells:kali:paralyzed')
   end
+
+  # A Long Cast on the clock, with the `casting` Condition it lays.
+  def begin_cast(caster)
+    es.begin_long_cast(caster[:id], spell_name: 'Faint Hearsay', source: 'spell:Faint Hearsay', spell_tier: 0,
+                                    cast_skill: 'perform_oratory', ends_on_round: 270)
+  end
+
+  def casting?(c) = conditions(c).active_effect_names.include?('casting')
 
   def lay(combatant, name)
     post '/encounter/conditions/add', { combatant_id: combatant[:id], name: name }, dm_env
@@ -93,7 +101,7 @@ RSpec.describe 'A caster who cannot act channels nothing', type: :request do
     it 'ends it for a caster who is Dead' do
       conditions(@caster).apply_hit_point_damage(minor: Creatures.lookup(@caster[:creature_id]).max_hit_points * 3)
       expect(es.creature_dead?(@caster[:id])).to be true
-      expect(es.end_channels_of_those_who_cannot_act.map { |e| e[:spell_name] })
+      expect(es.end_channels_and_casts_of_those_who_cannot_act.map { |e| e[:spell_name] })
         .to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Lesser Phantasm'])
       expect(held(@caster)).to be_empty
     end
@@ -104,12 +112,50 @@ RSpec.describe 'A caster who cannot act channels nothing', type: :request do
       expect(es.creature_can_act?(@caster[:id])).to be true
       expect(held(@caster)).to be_empty
     end
+
+    # encounter_design.md → Long Cast → Stopping (author, 2026-12-08).
+    describe 'a Long Cast' do
+      before do
+        begin_cast(@caster)
+        begin_cast(@other)
+      end
+
+      it 'is stopped with the Condition that takes its caster\'s actions away, and `casting` lifted' do
+        expect(casting?(@caster)).to be true
+        lay(@caster, 'paralyzed')
+        expect(es.casting?(@caster[:id])).to be false
+        expect(casting?(@caster)).to be false
+        expect(es.casting?(@other[:id])).to be true
+        expect(casting?(@other)).to be true
+      end
+
+      it 'goes on for a caster who is stunned, until the turn it cannot maintain it in' do
+        lay(@caster, 'stunned')
+        expect(es.casting?(@caster[:id])).to be true
+      end
+
+      it 'is named with the channels in what ended' do
+        conditions(@caster).apply_hit_point_damage(minor: Creatures.lookup(@caster[:creature_id]).max_hit_points)
+        ended = es.end_channels_and_casts_of_those_who_cannot_act
+        expect(ended.map { |e| e[:spell_name] }).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Lesser Phantasm', 'Faint Hearsay'])
+        expect(ended.last).to include(combatant_id: @caster[:id], kind: :casting)
+      end
+
+      it 'does not come back when its caster can act again' do
+        lay(@caster, 'paralyzed')
+        post '/encounter/conditions/remove', { combatant_id: @caster[:id], name: 'paralyzed' }, dm_env
+        expect(es.casting?(@caster[:id])).to be false
+      end
+    end
   end
 
-  it 'ends it outside a fight as well' do
+  it 'ends it outside a fight as well, a Long Cast on the clock with it' do
     channel_three(@caster, @gnoll)
+    begin_cast(@caster)
     lay(@caster, 'unconscious')
     expect(held(@caster)).to be_empty
     expect(held_by_the_hold?(@gnoll)).to be false
+    expect(es.casting?(@caster[:id])).to be false
+    expect(casting?(@caster)).to be false
   end
 end
