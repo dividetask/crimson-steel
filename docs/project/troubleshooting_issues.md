@@ -166,4 +166,5 @@ Skill pop-up
 ```
 
 - **Roll pop-ups:** the Test Roll and Public Roll pop-ups look alike. Test Roll needs no DM approval and shows "Test" on the pop-up. See T-12 for the result layout.
-- **Unclear, to confirm:** the attribute column is described as the "left column", and the skills and abilities as "two columns" after that. Are the attributes a narrow column beside the skills and abilities (three columns in all), or a block above them?
+- **Layout (author, confirmed):** the attributes are on top, then two columns below them: skills in the left column, abilities in the right.
+- **Placeholder numbers:** the numbers in the pop-up layouts are examples. "4 Ranks" shows the character's actual rank count, and likewise every other figure.
