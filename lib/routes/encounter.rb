@@ -1418,6 +1418,7 @@ post '/encounter/resolve_attack' do
   end
   apply_attack_damage_reactions!(payload) if payload['commit'] != false
   enrich_attack_payload!(payload)
+  down_before = downed_ids
   result = encounter_state.resolve_attack_payload(payload)
   # Hit or miss, it is a hostile action aimed at its target.
   ended = result[:ok] == false ? [] : attacked_conditions([payload['target_id']])
@@ -1453,7 +1454,8 @@ post '/encounter/resolve_attack' do
     # A player-driven attack (lib/action_flow.rb) finished in the pre-filled
     # builder: it is done, so it leaves the Player actions panel and the phones.
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id']))
-      f.done!(attack_outcome(f, result), round: encounter_state.round_label)
+      f.done!(attack_outcome(f, result, downed: down_line(down_before)),
+              round: encounter_state.round_label)
     end
     # An Active Spells strike remembers the target it just struck, so a weapon
     # that had no target set (a fresh / seeded one) stops re-asking on later
@@ -1576,6 +1578,7 @@ post '/encounter/resolve_cast' do
   end
   apply_cast_damage_reactions!(payload) if payload['commit'] != false
   enrich_cast_payload!(payload)
+  down_before = downed_ids
   result = encounter_state.resolve_cast_payload(payload)
   if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
     offer_damage_reactions!(flow, cast_damaged_targets(result, payload), caster_id)
@@ -1622,7 +1625,7 @@ post '/encounter/resolve_cast' do
       encounter_state.end_weapon_attacks_only(caster_id)
     end
     if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # a cast / item in a flow
-      f.done!(cast_outcome(f, result), round: encounter_state.round_label)
+      f.done!([cast_outcome(f, result), down_line(down_before)].compact.join(' '), round: encounter_state.round_label)
     end
   end
   encounter_response(result)

@@ -590,7 +590,9 @@ function checkTurn() {
     .then((res) => {
       turnChecking = false;
       if (!res || res.ok === false || res.turn === stamp.dataset.turn) return;
-      if (typing()) turnBar(res.acting_name); else window.location.reload();
+      if (res.dm_tablet || !typing()) { window.location.reload(); return; }
+      turnBar(res.acting_name);
+      document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) window.location.reload(); }, 0), { once: true });
     });
 }
 document.addEventListener('live:changed', checkTurn);

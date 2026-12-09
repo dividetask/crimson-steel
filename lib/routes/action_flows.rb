@@ -187,7 +187,23 @@ helpers do
   end
 
   # What a committed action did, in a line for every phone.
-  def attack_outcome(flow, result)
+  # The Combatants taken out by damage now (Dying, Dead, or unable to act).
+  def downed_ids
+    encounter_state.combatants.map { |c| c[:id] }.select { |id| (encounter_state.down_from_damage?(id) rescue false) }
+  end
+
+  # "Half-Orc Soldier collapses from their wounds." for each creature this
+  # action took out (+before+: #downed_ids before it), nil when none.
+  def down_line(before)
+    es = encounter_state
+    lines = (downed_ids - before).filter_map do |id|
+      c = es.combatant(id) or next
+      (es.creature_dead?(id) rescue false) ? "#{tracker_name(c)} is killed." : "#{tracker_name(c)} collapses from their wounds."
+    end
+    lines.empty? ? nil : lines.join(' ')
+  end
+
+  def attack_outcome(flow, result, downed: nil)
     target = flow.target_id ? flow.name_of(flow.target_id) : 'the target'
     weapon = flow.action_name
     dmg = result[:damage].to_i
@@ -203,7 +219,7 @@ helpers do
       "#{o[:label]} #{amt}" if amt.positive?
     end
     line += " (#{extras.join(', ')})" unless extras.empty?
-    "#{line}."
+    ["#{line}.", downed].compact.join(' ')
   end
 
   def break_free_outcome(flow, result)
@@ -649,7 +665,8 @@ end
 get '/encounter/live/turn' do
   halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
   content_type :json
-  JSON.generate(ok: true, **encounter_turn_stamp)
+  # With a DM tablet on, nobody types on this page: it follows the turn at once.
+  JSON.generate(ok: true, dm_tablet: dm_tablet_present?, **encounter_turn_stamp)
 end
 
 # Where an open builder's action stands (a phone's answer, every Roll), fetched

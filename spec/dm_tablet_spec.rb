@@ -177,6 +177,15 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(es.pending_afflictions(wolf[:id])).to eq([])
   end
 
+  it "tells the DM's page to follow a new turn at once while the tablet is on" do
+    header 'Host', 'localhost'
+    expect(get_json('/encounter/live/turn', host)[1]['dm_tablet']).to be(true)
+    DeviceRegistry.instance.find(TAB_ID)['last_seen'] = (Time.now - 600).iso8601
+    expect(get_json('/encounter/live/turn', host)[1]['dm_tablet']).to be(false)
+  ensure
+    header 'Host', '192.168.1.10:4567'
+  end
+
   it "approves and denies a player's request, with a fudge" do
     es.set_acting_combatant(lira[:id])
     es.begin_turn_for(lira[:id])
