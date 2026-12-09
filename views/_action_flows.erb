@@ -35,7 +35,7 @@
       <% declare = f.stage_tasks('declare').first %>
       <%# Its builder is on this page: the actor's own turn, or a Reaction to it. %>
       <% here = acting_id == f.actor_id || f.category == Encounter::Special::REACTION %>
-      <section class="af-flow" data-flow-id="<%= f.id %>"<% if f.needs_open && here %> data-open-now="1"<% end %>>
+      <section class="af-flow" data-flow-id="<%= f.id %>"<% if f.needs_open && here %> data-open-now="<%= f.open_seq.to_i + 1 %>"<% end %>>
         <header class="af-head">
           <span class="af-what"><strong><%= Rack::Utils.escape_html(f.actor_name) %></strong> <%= verbs[f.kind] %>: <%= Rack::Utils.escape_html(declare ? declare['summary'].to_s : f.summary) %></span>
           <span class="af-stage"><%= f.stage == 'declare' ? 'Request' : (f.live? ? 'In the builder' : 'Approved') %></span>

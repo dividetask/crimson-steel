@@ -311,6 +311,15 @@ class ActionFlow
   # commit } booleans, and +result+: the damage screen's lines), as it last said.
   attr_reader :ui
 
+  # The DM tablet asked for this approved action to open in its builder again
+  # (it never did: the Encounter page was elsewhere, or failed to open it).
+  attr_reader :open_seq
+
+  def reopen!
+    @needs_open = true
+    @open_seq = @open_seq.to_i + 1
+  end
+
   # The DM tablet pressed one of the builder's buttons: the page presses it
   # (public/js/ui/liveSync.js). +action+: confirm or commit.
   COMMANDS = %w[confirm commit].freeze

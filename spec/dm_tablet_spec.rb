@@ -124,6 +124,32 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'explode' }, tab)[0]).to eq(422)
   end
 
+  def dm_action(f) = get_json('/api/initiative', tab)[1]['dm']['actions'].find { |a| a['flow_id'] == f.id }
+
+  it 'shows the buttons of the action open in the builder only' do
+    f = ask_bite
+    laptop_sync(f, 'ui' => { 'confirm' => true })
+    expect(dm_action(f)).to include('live' => true, 'confirm' => true, 'page_outdated' => false)
+    header 'Host', 'localhost'
+    post_json('/encounter/live/left', { flow_ids: [f.id] }, host)
+    header 'Host', '192.168.1.10:4567'
+    expect(dm_action(f)).to include('live' => false, 'confirm' => false)
+    expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, tab)[0]).to eq(409)
+  end
+
+  it "warns when the DM's page runs code that predates the tablet" do
+    f = ask_bite
+    laptop_sync(f)
+    expect(dm_action(f)['page_outdated']).to be(true)
+  end
+
+  it "asks the DM's page to open an action again" do
+    f = ask_bite
+    seq = f.open_seq.to_i
+    expect(post_json("/api/dm/flows/#{f.id}/open", {}, tab)[0]).to eq(200)
+    expect(f.open_seq).to eq(seq + 1)
+  end
+
   it "approves and denies a player's request, with a fudge" do
     es.set_acting_combatant(lira[:id])
     es.begin_turn_for(lira[:id])

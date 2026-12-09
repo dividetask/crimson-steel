@@ -1,4 +1,5 @@
 require 'monitor'
+require 'securerandom'
 
 # "Something changed" notices for the Android app and the DM's Encounter
 # page (docs/project/live_updates.md), so they fetch only when there is
@@ -28,6 +29,10 @@ class ChangeFeed
   end
 
   attr_reader :version
+
+  # This run of the server: a page that hears another one knows the server
+  # restarted and its scripts may be out of date (public/js/ui/dmNotices.js).
+  BOOT = SecureRandom.hex(4)
 
   # Ctrl-C (or TERM) on the server: close every live connection at once, so
   # the web server's graceful stop has nothing left to wait for. Wraps the
@@ -95,7 +100,7 @@ class ChangeFeed
   def stream(out, max: MAX_SECONDS, heartbeat: HEARTBEAT_SECONDS)
     seen = version
     out << "retry: 3000\n"
-    out << "event: changed\ndata: {\"v\":#{seen}}\n\n" # connected: fetch once
+    out << "event: changed\ndata: {\"v\":#{seen},\"boot\":\"#{BOOT}\"}\n\n" # connected: fetch once
     started = Time.now
     while Time.now - started < max && !@closing
       now = wait_past(seen, [heartbeat, max - (Time.now - started)].min)

@@ -102,8 +102,10 @@ helpers do
           # A player's Roll not rolled yet: the DM may fudge it.
           fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil }
       end
-      ui = f.ui || {}
+      ui = (f.live? && f.ui) || {}
       { flow_id: f.id, action_line: f.title_line([]), live: f.live?, waiting_on: bv[:waiting_on], rolls: rolls,
+        # Open, but the page never says what it can do: its scripts are from before the DM tablet.
+        page_outdated: f.live? && f.ui.nil?,
         confirm: !!ui['confirm'], rider_confirm: !!ui['rider_confirm'], commit: !!ui['commit'],
         result: Array(ui['result']).map { |l| { label: l['label'].to_s, value: l['value'].to_s } } }
     end
@@ -172,6 +174,15 @@ post '/api/dm/flows/:id/approve' do
   api_error(409, 'already approved') unless decl
   err = approve_flow!(f, decl['id'], body['fudge'])
   api_error(422, err) if err
+  api_json(ok: true)
+end
+
+# Open an approved action in its builder on the DM's page again (it did not open).
+post '/api/dm/flows/:id/open' do
+  api_dm!
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active? && f.stage == 'builder'
+  action_flows.synchronize { f.reopen! }
   api_json(ok: true)
 end
 

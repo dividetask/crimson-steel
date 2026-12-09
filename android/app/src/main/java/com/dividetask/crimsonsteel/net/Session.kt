@@ -337,6 +337,10 @@ object Session {
     fun dmCommand(flowId: String, action: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/command", JSONObject().put("action", action)); Unit }, done)
 
+    /** Open an approved action in its builder on the DM's page again. */
+    fun dmOpen(flowId: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/open"); Unit }, done)
+
     fun dmFudge(flowId: String, taskId: String, fudge: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/fudge", JSONObject().put("fudge", fudge)); Unit }, done)
 

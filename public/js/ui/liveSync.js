@@ -406,6 +406,9 @@ function syncOne(root, force) {
     return;
   }
   root._lrIdle = false;
+  // The builder was reused for another action: the old one is not on screen.
+  if (root._lrFlow && root._lrFlow !== container.dataset.flowId) post('/encounter/live/left', { flow_ids: [root._lrFlow] });
+  root._lrFlow = container.dataset.flowId;
   const s = state(root, container);
   const sig = JSON.stringify(s);
   if (!force && sig === root._lrSent) return;
@@ -413,6 +416,7 @@ function syncOne(root, force) {
   post('/encounter/live/sync', s).then((res) => {
     root._lrBusy = false;
     if (res && res.ok !== false) root._lrSent = JSON.stringify(Object.assign({}, s, { flow_id: res.flow_id || s.flow_id }));
+    if (res && res.flow_id) root._lrFlow = res.flow_id;
     apply(root, container, res);
   });
 }

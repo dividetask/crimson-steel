@@ -36,8 +36,10 @@ const opened = new Set();
 function openApproved() {
   document.querySelectorAll(PANEL + ' [data-open-now]').forEach((el) => {
     const id = el.dataset.flowId;
-    if (!id || opened.has(id)) return;
-    opened.add(id);
+    // Opened again when the DM tablet asks (data-open-now counts the asks).
+    const key = id + ':' + el.dataset.openNow;
+    if (!id || opened.has(key)) return;
+    opened.add(key);
     lastFail = null;
     openBuilder(id)
       .then((ok) => { if (ok === false) reportFail(id, lastFail || 'no reason given'); })

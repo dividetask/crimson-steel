@@ -66,7 +66,7 @@ RSpec.describe ChangeFeed do
     it 'serves the phones an event stream' do
       get '/api/events', { max: '0.2' }, 'REMOTE_ADDR' => '192.168.1.50'
       expect(last_response.content_type).to start_with('text/event-stream')
-      expect(last_response.body).to include("event: changed\ndata: {\"v\":0}")
+      expect(last_response.body).to include("event: changed\ndata: {\"v\":0,\"boot\":\"#{ChangeFeed::BOOT}\"}")
     end
 
     it 'serves the DM page its own, and no one else' do

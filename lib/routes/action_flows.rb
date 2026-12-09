@@ -624,10 +624,12 @@ end
 
 # The DM is leaving the Encounter page (sent as the page closes): its builders
 # are closed now, so the notice on the other pages shows their actions as in
-# progress at once. Nothing else changes.
+# progress at once. Nothing else changes. With +flow_ids+: only those (the
+# builder moved on to another action), so the DM tablet stops pressing them.
 post '/encounter/live/left' do
   halt 403 unless dm_view?
-  open = action_flows.active.select { |f| f.stage == 'builder' && !f.last_sync.nil? }
+  ids = Array((JSON.parse(request.body.read) rescue {}).to_h['flow_ids']).map(&:to_s)
+  open = action_flows.active.select { |f| f.stage == 'builder' && !f.last_sync.nil? && (ids.empty? || ids.include?(f.id)) }
   action_flows.synchronize { open.each(&:page_left!) }
   JSON.generate(ok: true)
 end

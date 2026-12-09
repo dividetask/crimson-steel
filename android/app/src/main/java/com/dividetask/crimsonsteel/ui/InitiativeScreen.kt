@@ -223,7 +223,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun dmActionCard(a: com.dividetask.crimsonsteel.data.DmAction): View {
         val card = Ui.card(ctx)
         card.addView(Ui.text(ctx, a.actionLine, 16f, Ui.TEXT, bold = true))
-        if (!a.live) card.addView(Ui.text(ctx, "Not open on the DM's page.", 13f, Ui.DIE_FAIL), Ui.matchWidth(Ui.dp(ctx, 4)))
+        if (a.pageOutdated) card.addView(Ui.text(ctx, "Reload the Encounter page on the DM's computer.", 13f, Ui.DIE_FAIL),
+            Ui.matchWidth(Ui.dp(ctx, 4)))
         a.waitingOn?.let { card.addView(Ui.text(ctx, "Waiting on $it.", 13f, Ui.GOLD), Ui.matchWidth(Ui.dp(ctx, 4))) }
         for (r in a.rolls) {
             val state = when {
@@ -258,9 +259,15 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 .setNegativeButton("Keep", null).show()
         }
         val buttons = mutableListOf<Pair<String, () -> Unit>>()
-        if (a.riderConfirm) buttons.add(Pair("Confirm riders") { command("confirm") })
-        else if (a.confirm) buttons.add(Pair("Confirm") { command("confirm") })
-        if (a.commit) buttons.add(Pair("Commit") { command("commit") })
+        if (!a.live) buttons.add(Pair("Open on the DM's page") {
+            busy = true
+            Session.dmOpen(a.flowId) { res -> busy = false; afterChange(res) }
+        })
+        // Approving the rolls shares them (the builder's Confirm); approving the result applies it (Commit).
+        if (a.riderConfirm) buttons.add(Pair("Approve rider rolls") { command("confirm") })
+        else if (a.confirm) buttons.add(Pair("Approve rolls") { command("confirm") })
+        val damage = a.result.any { it.first.startsWith("Damage") }
+        if (a.commit) buttons.add(Pair(if (damage) "Approve damage" else "Approve") { command("commit") })
         buttons.add(Pair("Cancel", cancel))
         card.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
         return card

@@ -42,9 +42,26 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// The server restarted (another run's id): the Encounter page loads again,
+// so its builders run the server's current scripts — the DM tablet presses
+// their buttons. Nothing in progress is lost: a restart cleared it already.
+// While the DM is typing, it waits until they leave the field.
+let boot = null;
+function reloadForRestart() {
+  if (!document.querySelector('.turn-action')) return;
+  const typing = () => document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (!typing()) { window.location.reload(); return; }
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) window.location.reload(); }, 0), { once: true });
+}
+
 if (document.querySelector(SEL) && window.EventSource) {
   const es = new EventSource('/encounter/events');
-  es.addEventListener('changed', () => {
+  es.addEventListener('changed', (e) => {
+    let data = {}; try { data = JSON.parse(e.data); } catch (err) { /* an older server */ }
+    if (data.boot) {
+      if (boot && boot !== data.boot) { reloadForRestart(); return; }
+      boot = data.boot;
+    }
     refresh();
     document.dispatchEvent(new CustomEvent('live:changed'));
   });

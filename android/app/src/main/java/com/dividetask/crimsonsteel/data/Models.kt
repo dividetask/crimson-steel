@@ -612,7 +612,9 @@ data class DmRoll(val taskId: String, val owner: String, val name: String, val s
 /** An action open in the builder on the DM's page, and which of its buttons the tablet may press. */
 data class DmAction(val flowId: String, val actionLine: String, val live: Boolean, val waitingOn: String?,
                     val rolls: List<DmRoll>, val confirm: Boolean, val riderConfirm: Boolean, val commit: Boolean,
-                    val result: List<Pair<String, String>>)
+                    val result: List<Pair<String, String>>,
+                    /** Open on the DM's page, but its scripts are too old to be driven from here: reload it. */
+                    val pageOutdated: Boolean = false)
 
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
 data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
@@ -630,7 +632,8 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
                                 it.optInt("tn"), it.optStringOrNull("fudge"))
                         },
                         a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
-                        a.optJSONArray("result").mapObjects { Pair(it.optString("label"), it.optString("value")) })
+                        a.optJSONArray("result").mapObjects { Pair(it.optString("label"), it.optString("value")) },
+                        a.optBoolean("page_outdated"))
                 },
             )
         }
