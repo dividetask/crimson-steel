@@ -215,6 +215,13 @@ object Session {
         return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
     }
 
+    /** The phone is on the network of the server it last reached (it rejoined the hotspot by itself). */
+    fun onServersNetwork(kinds: Map<String, String>): Boolean {
+        if (!::prefs.isInitialized) return false
+        val host = prefs.getString(KEY_HOST, null) ?: return false
+        return ConnectionText.onServersNetwork(host, ServerLocator.localNetworks(), kinds)
+    }
+
     /** The connection rows of Settings, also written at the top of a shared log. */
     fun connectionRows(): List<Pair<String, String>> =
         ConnectionText.rows(server, lastServer, searching, lastSearch) +

@@ -228,10 +228,13 @@ class MainActivity : Activity() {
         live.stop()   // the connection is held only while the app is on screen
         handler.removeCallbacks(poll)
         handler.removeCallbacks(networkWatch)
+        stopHotspotWait()
+        // joinWatch keeps running: Android's join dialog is what paused this screen.
     }
 
     override fun onDestroy() {
         audioBar?.detach()
+        handler.removeCallbacks(joinWatch)
         HotspotHold.cancel(this)
         // Closing the app gives the phone back to its own Wi-Fi.
         if (isFinishing) HotspotHold.release(this)
@@ -247,6 +250,7 @@ class MainActivity : Activity() {
 
     private fun search() {
         if (searching || joining) return
+        stopHotspotWait()
         searching = true
         playing = false
         handler.removeCallbacks(poll)
@@ -260,7 +264,13 @@ class MainActivity : Activity() {
              .onFailure {
                  val spot = Session.hotspotToJoin(LocalNetwork.interfaceKinds(this))
                  // Android only takes the request from the app on screen.
-                 if (spot != null && !joinTried && resumed) joinHotspot(spot) else showSearchFailed()
+                 when {
+                     spot == null || joinTried || !resumed -> showSearchFailed()
+                     // The hotspot was likely off the air for a moment: give Android the
+                     // chance to rejoin it by itself before its own join dialog finds nothing.
+                     !LocalNetwork.onLocalNetwork(this) -> waitForHotspot(spot)
+                     else -> joinHotspot(spot)
+                 }
              }
         }
     }
@@ -318,10 +328,78 @@ class MainActivity : Activity() {
         showMessage(title, text + why, action = "Join \"${spot.ssid}\"", second = wifi, third = again) { joinHotspot(spot) }
     }
 
+    /** When [waitForHotspot] gives up and asks Android instead; 0 when not waiting. */
+    private var waitUntil = 0L
+    private var waitSpot: HotspotJoin? = null
+
+    private val hotspotWait = object : Runnable {
+        override fun run() {
+            val spot = waitSpot ?: return
+            if (!resumed) return
+            when {
+                Session.onServersNetwork(LocalNetwork.interfaceKinds(this@MainActivity)) -> {
+                    DebugLog.i(TAG, "back on the hotspot by itself: searching again")
+                    stopHotspotWait()
+                    joinTried = true
+                    search()
+                }
+                LocalNetwork.onLocalNetwork(this@MainActivity) -> {
+                    DebugLog.i(TAG, "moved to another Wi-Fi: asking Android to join the hotspot")
+                    joinHotspot(spot)
+                }
+                android.os.SystemClock.elapsedRealtime() >= waitUntil -> {
+                    DebugLog.i(TAG, "still on no Wi-Fi: asking Android to join the hotspot")
+                    joinHotspot(spot)
+                }
+                else -> handler.postDelayed(this, WATCH_STEP_MS)
+            }
+        }
+    }
+
+    private fun waitForHotspot(spot: HotspotJoin) {
+        DebugLog.i(TAG, "on no Wi-Fi: waiting up to ${HOTSPOT_GRACE_MS / 1000}s for Android to rejoin \"${spot.ssid}\" by itself")
+        waitSpot = spot
+        waitUntil = android.os.SystemClock.elapsedRealtime() + HOTSPOT_GRACE_MS
+        showMessage("Waiting for the hotspot\u2026",
+            "This device dropped off \"${spot.ssid}\" and usually rejoins it by itself.",
+            action = "Join now") { joinHotspot(spot) }
+        handler.removeCallbacks(hotspotWait)
+        handler.postDelayed(hotspotWait, WATCH_STEP_MS)
+    }
+
+    private fun stopHotspotWait() {
+        waitSpot = null
+        handler.removeCallbacks(hotspotWait)
+    }
+
+    /** True when a join was given up because the phone got back on the hotspot by itself. */
+    private var rejoinedByItself = false
+    /** Seconds in a row the phone has been on the hotspot while the join had no answer. */
+    private var onHotspotFor = 0
+
+    /** While Android's join dialog is up: the phone may rejoin the hotspot by itself (it is saved), which the dialog does not notice. */
+    private val joinWatch = object : Runnable {
+        override fun run() {
+            if (!joining) return
+            onHotspotFor = if (Session.onServersNetwork(LocalNetwork.interfaceKinds(this@MainActivity))) onHotspotFor + 1 else 0
+            // Android's own join also lands the phone there, a moment before it answers.
+            if (onHotspotFor >= 3) {
+                DebugLog.i(TAG, "back on the hotspot by itself: closing Android's join request")
+                rejoinedByItself = true
+                HotspotHold.cancel(this@MainActivity)
+            } else {
+                handler.postDelayed(this, WATCH_STEP_MS)
+            }
+        }
+    }
+
     private fun joinHotspot(spot: HotspotJoin) {
         if (joining) return
+        stopHotspotWait()
         joining = true
         joinTried = true
+        rejoinedByItself = false
+        onHotspotFor = 0
         handler.removeCallbacks(networkWatch)
         failedOn = null
         showMessage("Joining the hotspot\u2026",
@@ -329,9 +407,11 @@ class MainActivity : Activity() {
             action = "Cancel") { HotspotHold.cancel(this) }
         HotspotHold.join(this, spot) { ok ->
             joining = false
+            handler.removeCallbacks(joinWatch)
             if (isDestroyed) return@join
-            if (ok) search() else showSearchFailed()
+            if (ok || rejoinedByItself) search() else showSearchFailed()
         }
+        if (joining) handler.postDelayed(joinWatch, WATCH_STEP_MS)
     }
 
     /** The phone's addresses, and where its own route led, when the last search failed. */
@@ -590,6 +670,9 @@ class MainActivity : Activity() {
         /** With live updates on: refresh by itself this rarely, just in case. */
         const val FALLBACK_MS = 30_000L
         const val NETWORK_WATCH_MS = 3000L
+        const val WATCH_STEP_MS = 1000L
+        /** The hotspot drops off the air for ~20 s when the computer's Wi-Fi region flips (hotspot.log, 2026-12-09). */
+        const val HOTSPOT_GRACE_MS = 30_000L
         const val TAG = "main"
     }
 }
