@@ -49,12 +49,14 @@ Skills:
     description: Searching for clues and reasoning out what they mean.
   lore_:
     attribute: int
-    description: Knowledge of a particular field of study.
+    description: Knowledge of a particular field of study. Never a casting skill.
     defined:
+      arcana: Knowledge of magical traditions, as Arcana, but it casts no spells.
       dungeoneering: Knowledge of underground hazards, aberrations, and subterranean navigation.
       history: Knowledge of past events, civilizations, and notable figures.
       linguistics: Languages, ciphers, and detecting forgeries.
       local: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements — the local lore Pathfinder calls Knowledge (Local).
+      nature: Knowledge of plants, animals, and the wild, as Nature, but it casts no spells and gives no survival skills — no tracking, foraging, or navigating.
       nobility: Knowledge of heraldry, courtly etiquette, and the politics of ruling houses.
       planes: Knowledge of the outer planes, their inhabitants, and travel between them.
       religion: Knowledge of deities, holy sites, and religious rites.
@@ -100,6 +102,7 @@ Skills:
     description: A particular performance art.
     defined:
       act: Stage acting, mimicry, and playing a part.
+      brass: Brass instruments, such as the horn and the trumpet.
       comedy: Jokes, clowning, and satire.
       dance: Dancing, alone or in company.
       keyboard: Keyboard instruments, such as the harpsichord and the organ.
@@ -107,7 +110,9 @@ Skills:
       percussion: Drums, bells, and other percussion instruments.
       sing: Singing, with or without accompaniment.
       string: String instruments, such as the lute, the harp, and the fiddle.
+      ventriloquism: Throwing the voice, and speaking without moving the lips.
       wind: Wind instruments, such as the flute, the pipes, and the horn.
+      woodwind: Reed and wooden wind instruments, such as the oboe, the clarinet, and the recorder.
   persuasion:
     attribute: cha
     description: Earnest argument, negotiation, and inspiring trust.

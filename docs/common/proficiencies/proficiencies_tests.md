@@ -112,6 +112,8 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_` (which defines none).
 
+**A Lore that shares a Skill's name is its own Skill.** `lore_nature` has attribute `int` and its own description; `nature` has `wis`. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
+
 **A Merged Skill is not in the catalog.** Given `key = "survival"`: returns null. `Merged Skills` maps it to `nature`.
 
 **Unknown key returns null.** Given `key = "homebrew"`: returns null. No prefix in the catalog matches.

@@ -167,9 +167,12 @@ Classes:
       "2": [jack_of_all_trades, better_lucky_than_good, performance_feat]
       "3": [silver_tongue, unsettling_words]
       "4": [versatile_performance]
-    # Survival was unaligned here before it merged into Nature, which was
-    # aligned and stays so (author to confirm, 2026-12-09).
+    # Lore (Arcana) and Lore (Nature) stay aligned: a Bard knows magic,
+    # plants and animals, but neither casts with that nor tracks
+    # (author, 2026-12-09).
     unaligned_proficiencies:
+      - arcana
+      - nature
       - restricted_magic
     spell_selection:
       mode: points

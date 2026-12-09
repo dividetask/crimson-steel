@@ -91,7 +91,7 @@ The API answers only for the assigned Character and uses the same rules as the w
 
 ## Character sheet
 
-Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill, and the character's Abilities.
+Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill (a Lore, a Perform or any other Set Skill only when the character has it), and the character's Abilities.
 
 Rollable entries:
 

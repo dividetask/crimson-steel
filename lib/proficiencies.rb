@@ -51,6 +51,11 @@ module Proficiencies
     skills.keys.flat_map { |k| k.end_with?('_') ? defined_keys(k) : [k] }
   end
 
+  # The Skills that are not Set Skills: every Creature can roll these.
+  def plain_keys
+    skills.keys.reject { |k| k.end_with?('_') }
+  end
+
   def config
     @config ||= YAML.safe_load_file(CONFIG_PATH) || {}
   end

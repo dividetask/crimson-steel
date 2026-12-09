@@ -17,7 +17,9 @@ Rank accumulation across class levels, Class skill lists, and the rule that ever
 
 The catalog lives in `skills.yaml`. A Skill is a Set Skill iff its catalog key ends with `_`; there is no separate flag.
 
-A **Defined Skill** is a Set Instance the catalog names. It differs from any other Set Instance in two ways only: it has its own description, and it is listed wherever the Skills that can be rolled are listed. A Set Skill still takes any other suffix.
+A **Defined Skill** is a Set Instance the catalog names. It differs from any other Set Instance in two ways only: it has its own description, and it is offered wherever a Skill is chosen. A Creature's own list of Skills shows a Set Instance, Defined or not, only when the Creature has it. A Set Skill still takes any other suffix.
+
+A Defined Skill may share its name with another Skill (`lore_arcana`, `lore_nature`): it covers that Skill's knowledge and nothing else the Skill does. No `lore_` Skill is a casting skill.
 
 `skills.yaml` also holds **Merged Skills**: a map of a key that is no longer a Skill → the Skill that took its place. A Creature Record that lists a merged key has its successor instead, once (Creatures applies this as it reads a Record). The merged key is not in the catalog.
 

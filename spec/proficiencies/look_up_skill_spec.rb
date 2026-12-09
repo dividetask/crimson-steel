@@ -23,6 +23,16 @@ RSpec.describe 'Proficiencies.look_up (Prefix Match)', type: :model do
     expect(Proficiencies.defined_keys('craft_')).to eq([])
   end
 
+  it 'no Spell or Class casts with a Lore skill; every Perform skill a Spell names is defined' do
+    spells  = YAML.safe_load_file(File.expand_path('../../docs/common/abilities/spells.yaml', __dir__))
+    casting = spells.values.grep(Hash).flat_map { |sp| Array(sp['skills']) }.uniq
+    classes = YAML.safe_load_file(File.expand_path('../../docs/common/creatures/creatures_advancement.yaml', __dir__))
+    casting += classes.to_s.scan(/"casting_skill"\s*=>\s*"([^"]+)"/).flatten
+    expect(casting.grep(/\Alore_/)).to eq([])
+    expect(casting.grep(/\Aperform_./) - Proficiencies.defined_keys('perform_')).to eq([])
+    expect(Proficiencies.look_up('lore_nature')['description']).to include('no survival skills')
+  end
+
   it 'reads a merged Skill as the Skill it was merged into' do
     expect(Proficiencies.current_keys(%w[survival nature ride religion stealth]))
       .to eq(%w[nature athletics lore_religion stealth])

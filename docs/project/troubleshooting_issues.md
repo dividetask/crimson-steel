@@ -13,6 +13,8 @@ Backlog of unbuilt work: [open_items.md](open_items.md). Device logs: [device_lo
 - **Where:** phone / DM tablet / web page / server
 - **What happened:** what the author saw, in their words.
 - **Expected:** only when the author said.
+- **Wanted:** for a request rather than a fault.
+- **Decided:** the author's ruling, with its date.
 - **Logs:** inline, in a fenced block, with the file it came from.
 ```
 
@@ -41,7 +43,7 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 - **Where:** tablet, character sheet
 - **Wanted:** show the character's portrait and icon on the sheet.
 - **Author's question:** can both a portrait and an icon be saved? If not, allow it for all creatures.
-- **Found while recording:** [creatures_design.md](../common/creatures/creatures_design.md) has no portrait or icon field; `metadata` is free-form and only `metadata.creature_token` is read (for Map Tokens, [atlas_design.md](../common/atlas/atlas_design.md)). So neither is stored as a field today.
+- **Found while recording:** [creatures_design.md](../common/creatures/creatures_design.md) has no portrait or icon field; `metadata` is free-form and only `metadata.creature_token` is read (for Map Tokens, [atlas_design.md](../common/atlas/atlas_design.md)). So there is no portrait or icon field, but every player character and many other creatures already hold one image in `metadata.creature_token` (e.g. `/images/characters/Lysander.png`). What is missing is a second image: say whether the token serves as the portrait, the icon, or neither.
 
 ### T-04 — Items tab layout
 - **Status:** open
@@ -50,10 +52,11 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 
 ### T-05 — Tattoos: Discard button and confirmation
 - **Status:** open
-- **Where:** tablet, Items tab
+- **Where:** tablet, Items tab; the web inventory page too
 - **Wanted:**
   - No Discard button next to tattoos.
   - Discard (wherever it remains) asks for confirmation in a pop-up.
+- **Found while recording:** the web page's Discard (`views/_creature_inventory_stub.erb`) has no confirmation either. The tablet posts to the same route, `/inventory/discard`.
 
 ### T-06 — Item card
 - **Status:** open
@@ -62,7 +65,8 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 
 ### T-07 — Equip rules not enforced
 - **Status:** open
-- **Where:** tablet, Items tab (equip)
+- **Where:** server (`/inventory/equip`); seen on the tablet, and the web page has the same hole
+- **Found while recording:** the tablet equips through the web route, which checks none of this: `set_equipped` in `lib/equipment/instance.rb` only marks the Item. [equipment_design.md](../common/equipment/equipment_design.md) already gives Creatures the one-Item-per-Slot rule at equip time; it was never built. The fix is on the server, then the tablet's question.
 - **Wanted rules:**
   - A two-handed weapon cannot be equipped with another weapon.
   - No more than two one-handed weapons.
@@ -73,7 +77,7 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 - **Status:** open
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
-  - the character's vitals: health, mana, magic saturation, afflictions;
+  - the character's vitals: health, mana, magic toxicity, afflictions;
   - consumable items in the inventory;
   - a button to cast spells or use special abilities;
   - the specified skills, as category buttons (see T-09).
@@ -88,8 +92,8 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
   - **Physical:** martial, animal handling, athletics, acrobatics, disguise, stealth, any perform.
   - **Knowledge:** each knowledge skill, evocation, invocation, linguistics.
 - **Note:** sense motive and animal handling are listed in two categories each; recorded as given.
-- **Decided (author, 2026-12-09):** the knowledge skills are a Set Skill, `lore_`, like `perform_` and `craft_`: Lore (Local), (Religion), (Nobility), (Linguistics), (History), (Dungeoneering) and (Planes). A Set Skill can name Defined Skills with their own descriptions ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md)); Perform's nine are defined too. Built in v0.156. Linguistics is a Lore now, so the Knowledge line names it twice.
-- **Open:** these Skills are in no category, and "shows only the category names" would hide them: larceny, arcana, restricted magic, healing, nature, intimidate, and every craft, game and profession.
+- **Decided (author, 2026-12-09):** the knowledge skills are a Set Skill, `lore_`, like `perform_` and `craft_`: Lore (Local), (Religion), (Nobility), (Linguistics), (History), (Dungeoneering) and (Planes), and since v0.157 (Arcana) and (Nature). A Set Skill can name Defined Skills with their own descriptions ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md)); Perform's are defined too. Built in v0.156. Linguistics is a Lore now, so the Knowledge line names it twice.
+- **Open:** these Skills are in no category, and "shows only the category names" would hide them: larceny, arcana, restricted magic, healing, nature, intimidate, and every craft, game and profession. A sheet lists a Lore or a Perform only when the character has it (v0.157).
 - **Unclear:** the message ended with a stray line, "perception, stealth, sense motive.animal handling, evocation, knowledge,". Not recorded as a rule.
 
 ### T-10 — Survival merged into Nature
@@ -100,7 +104,7 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 - **Done:** the four Skills are gone from the catalog, the Class lists and the example data. `skills.yaml` → `Merged Skills` maps each old key to its Skill, and a Creature that lists an old key is read as having the new one, once — so the campaign's files in `data/` were not edited (they are written with the new keys the next time that file is saved).
 - **What the merge changed for a character:**
   - **Lysander** listed Larceny and Sleight of Hand; he now trains Larceny once, 7 Skills in all.
-  - **Bard:** Survival was unaligned and Nature aligned. Nature stays aligned (Cottonballs keeps his 6 ranks). Say if it should be unaligned.
+  - **Bard** (author, 2026-12-09; v0.157): unaligned with Nature and with Arcana. Two new Lore skills, Lore (Arcana) and Lore (Nature), hold the knowledge of each without the casting, and Lore (Nature) without the survival skills, so a Bard can name a plant but not track. Cottonballs's Nature drops from 6 ranks to 4.
   - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order

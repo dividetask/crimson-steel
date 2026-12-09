@@ -28,6 +28,14 @@ RSpec.describe 'CreatureSheet skill list + roll' do
       expect(names).to include('craft_blacksmith') # trained Set-Skill instance
     end
 
+    it 'lists a Defined Skill only when the Creature has it' do
+      expect(skills.map { |s| s[:key] }).not_to include('lore_history', 'perform_sing')
+      lore = Creatures::Accessor.new(
+        record(classes: { 'fighter' => { level: 4, skills: %w[athletics lore_history] } })
+      )
+      expect(CreatureSheet.all_skills(lore).map { |s| s[:name] }).to include('Lore (History)')
+    end
+
     it 'excludes bare Set-Skill families (keys ending in "_")' do
       expect(skills.map { |s| s[:key] }).not_to include(a_string_ending_with('_'))
     end

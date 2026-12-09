@@ -13,7 +13,8 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
   GLAMOUR_KEY = 'cast:Faint Glamour'.freeze
 
   let(:tmp) { Dir.mktmpdir('reaction-spell-phone') }
-  let(:pc)  { Creatures.player_controlled.first }
+  # A caster trained in the Skill these Spells list (Arcana).
+  let(:pc)  { Creatures.player_controlled.find { |c| c[:name] == 'Lira Duskmoor' } }
   let(:player_env) { { 'REMOTE_ADDR' => '192.168.1.50' } }
   let(:dm_env) { { 'REMOTE_ADDR' => '127.0.0.1' } }
   let(:es) { Encounter.state }
