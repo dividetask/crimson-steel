@@ -2,13 +2,13 @@
   {
     "device_id": "28b44b97aa59f026",
     "character_id": 4,
-    "last_seen": "2026-12-09T10:58:50-08:00",
+    "last_seen": "2026-12-09T10:59:21-08:00",
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 15; TB305FU Build/AP3A.240905.015.A2)"
   },
   {
     "device_id": "d3acda719224d795",
     "character_id": 3,
-    "last_seen": "2026-12-09T10:58:50-08:00",
+    "last_seen": "2026-12-09T10:59:21-08:00",
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 5.1.1; KFAUWI Build/LVY48F)"
   },
   {
@@ -20,13 +20,13 @@
   {
     "device_id": "4a2e6871961f2237",
     "character_id": 2,
-    "last_seen": "2026-12-09T10:58:49-08:00",
+    "last_seen": "2026-12-09T10:59:20-08:00",
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)"
   },
   {
     "device_id": "d1a39f7d168e540f",
     "character_id": null,
-    "last_seen": "2026-12-09T10:58:49-08:00",
+    "last_seen": "2026-12-09T10:59:20-08:00",
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)",
     "dm": true
   },
