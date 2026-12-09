@@ -79,7 +79,7 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
   - the specified skills, as category buttons (see T-09).
 
 ### T-09 — Config entry for specified skills
-- **Status:** open
+- **Status:** open (the Lore skills exist since v0.156; the config entry and the tablet buttons are not built)
 - **Where:** config, then tablet
 - **Wanted:** a config entry that says which skills are "specified" and sorts them into categories. The tablet shows only the category names as buttons; tapping one shows its skills.
 - **Categories, as given:**
@@ -88,13 +88,20 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
   - **Physical:** martial, animal handling, athletics, acrobatics, disguise, stealth, any perform.
   - **Knowledge:** each knowledge skill, evocation, invocation, linguistics.
 - **Note:** sense motive and animal handling are listed in two categories each; recorded as given.
+- **Decided (author, 2026-12-09):** the knowledge skills are a Set Skill, `lore_`, like `perform_` and `craft_`: Lore (Local), (Religion), (Nobility), (Linguistics), (History), (Dungeoneering) and (Planes). A Set Skill can name Defined Skills with their own descriptions ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md)); Perform's nine are defined too. Built in v0.156. Linguistics is a Lore now, so the Knowledge line names it twice.
+- **Open:** these Skills are in no category, and "shows only the category names" would hide them: larceny, arcana, restricted magic, healing, nature, intimidate, and every craft, game and profession.
 - **Unclear:** the message ended with a stray line, "perception, stealth, sense motive.animal handling, evocation, knowledge,". Not recorded as a rule.
 
-### T-10 — Nature still shown on Lysander's sheet; Survival still in skills
-- **Status:** open
+### T-10 — Survival merged into Nature
+- **Status:** fixed (v0.156)
 - **Where:** tablet, Lysander's sheet
-- **What happened:** Survival has been merged into Nature, but the author still sees Nature on Lysander's tablet sheet. As written this is ambiguous (see questions below).
-- **Found while recording:** `survival` is still defined in [skills.yaml](../common/proficiencies/skills.yaml), and appears in `talents.yaml`, `creatures_advancement.yaml` and the example creature data.
+- **What happened:** Survival was merged into Nature, but the sheet still listed Survival: `survival` was still a Skill in [skills.yaml](../common/proficiencies/skills.yaml), and a sheet lists every Skill, trained or not.
+- **Decided (author, 2026-12-09):** there is no Survival; anyone who had it has Nature. Also merged: Escape Artist into Acrobatics, Sleight of Hand into Larceny, Ride into Athletics.
+- **Done:** the four Skills are gone from the catalog, the Class lists and the example data. `skills.yaml` → `Merged Skills` maps each old key to its Skill, and a Creature that lists an old key is read as having the new one, once — so the campaign's files in `data/` were not edited (they are written with the new keys the next time that file is saved).
+- **What the merge changed for a character:**
+  - **Lysander** listed Larceny and Sleight of Hand; he now trains Larceny once, 7 Skills in all.
+  - **Bard:** Survival was unaligned and Nature aligned. Nature stays aligned (Cottonballs keeps his 6 ranks). Say if it should be unaligned.
+  - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order
 - **Status:** open
@@ -122,16 +129,16 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 <buttons>
 ```
 
-### T-13 — Waiting for DM approval: text, and DM modifiers made public circumstance modifiers
-- **Status:** open (the second part needs a decision)
+### T-13 — Waiting for DM approval: text, and the DM's modifier as Circumstance
+- **Status:** open (the Circumstance rule is built, v0.156; the waiting text and showing the modifiers to the player are not)
 - **Reported:** 2026-12-09
 - **Where:** tablet, while a roll waits for the DM's approval
 - **Wanted:**
   - The waiting text says "waiting for DM to calculate modifiers".
   - Whether the DM fudges stays hidden from the player. Any modifiers the DM applies are shown to the player.
   - The DM's modifiers are currently untyped; make them circumstance bonuses/penalties.
-- **Decided (author):** the type is Circumstance, as the DM's social row bonus already is ([encounter_dm_social_stub.md](../common/ui/encounter_dm_social_stub.md)).
-- **Open problem (author):** a roll may already carry circumstance bonuses/penalties, and the DM's would then clash with them. A way to handle that is still to be decided.
+- **Decided (author, 2026-12-09):** the DM's box holds the roll's current Circumstance, Bonuses and Penalties combined. Changing it removes every Circumstance Bonus and Penalty on the roll and puts one in their place, a Bonus for a positive value and a Penalty for a negative one. There is no Untyped Bonus.
+- **Built (v0.156):** on a public check, on any Roll in the builder (the DM's page and the DM tablet) and with a request's Approve ([action_flow.md](action_flow.md) → Fudging). A request is approved before its Roll exists, so its box starts empty.
 
 ### T-14 — Redesign the tablet character sheet
 - **Status:** open

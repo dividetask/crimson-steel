@@ -1,6 +1,7 @@
 require_relative 'advancement'
 require_relative 'config'
 require_relative 'races'
+require_relative '../proficiencies'
 
 module Creatures
   # Validation + normalization for a single Creature Record. The
@@ -206,7 +207,7 @@ module Creatures
           class:        class_key,
           chance:       h['chance'].to_f,
           level:        h.key?('level') ? Integer(h['level']) : 1,
-          skills:       (h['skills'] || []).map(&:to_s),
+          skills:       Proficiencies.current_keys(h['skills']),
           choices:      stringify_keys(h['choices'] || {}),
           domain_picks: normalize_domain_picks(h['domain_picks'])
         }
@@ -215,8 +216,7 @@ module Creatures
 
     def normalize_skill_table(list, cid, source)
       return [] if list.nil?
-      Array(list).map do |s|
-        key = s.to_s
+      Proficiencies.current_keys(list).map do |key|
         if key.end_with?('_')
           raise ArgumentError, "Creature #{cid}: `skill_table` entry #{key.inspect} is a bare " \
                                "Set Skill key (not allowed)#{source ? " (in #{source})" : ''}"
@@ -272,7 +272,8 @@ module Creatures
         if level < 0
           raise ArgumentError, "Creature #{cid}: class #{class_key} has negative level"
         end
-        skills = (entry['skills'] || []).map(&:to_s)
+        # A merged Skill reads as its successor (skills.yaml → Merged Skills).
+        skills = Proficiencies.current_keys(entry['skills'])
         skills.each do |s|
           if s.end_with?('_')
             raise ArgumentError, "Creature #{cid}: class #{class_key} skills entry " \

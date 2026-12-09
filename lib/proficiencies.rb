@@ -18,8 +18,37 @@ module Proficiencies
 
   module_function
 
+  def catalog
+    @catalog ||= YAML.safe_load_file(SKILLS_PATH) || {}
+  end
+
   def skills
-    @skills ||= (YAML.safe_load_file(SKILLS_PATH) || {})['Skills'] || {}
+    catalog['Skills'] || {}
+  end
+
+  # Old Skill key → the Skill it was merged into.
+  def merged
+    catalog['Merged Skills'] || {}
+  end
+
+  # The key a Skill goes by today (a merged Skill's successor).
+  def current_key(key)
+    merged.fetch(key.to_s, key.to_s)
+  end
+
+  def current_keys(keys)
+    Array(keys).map { |k| current_key(k) }.uniq
+  end
+
+  # A Set Skill's Defined Skills, as full keys (`lore_history`).
+  def defined_keys(family)
+    ((skills[family] || {})['defined'] || {}).keys.map { |suffix| "#{family}#{suffix}" }
+  end
+
+  # Every Skill that can be rolled as listed: the plain Skills and each Set
+  # Skill's Defined Skills. A bare Set Skill (`lore_`) cannot.
+  def concrete_keys
+    skills.keys.flat_map { |k| k.end_with?('_') ? defined_keys(k) : [k] }
   end
 
   def config
@@ -28,7 +57,8 @@ module Proficiencies
 
   # Look up a Skill catalog entry by key. Applies Prefix Match: an
   # exact key wins, otherwise the longest Set Skill key (ending `_`)
-  # that prefixes the queried key. Returns nil when nothing matches.
+  # that prefixes the queried key — with the Defined Skill's own
+  # description when the key is one. Returns nil when nothing matches.
   def look_up(key)
     return skills[key] if skills.key?(key)
     best = nil
@@ -37,7 +67,10 @@ module Proficiencies
       next unless key.start_with?(k)
       best = k if best.nil? || k.length > best.length
     end
-    best && skills[best]
+    return nil unless best
+    family = skills[best]
+    own = (family['defined'] || {})[key.delete_prefix(best)]
+    own ? family.merge('description' => own) : family
   end
 
   # Driving attribute (e.g. :str) for a skill key, or nil when the
@@ -48,7 +81,7 @@ module Proficiencies
   end
 
   def reset!
-    @skills = nil
+    @catalog = nil
     @config = nil
   end
 end

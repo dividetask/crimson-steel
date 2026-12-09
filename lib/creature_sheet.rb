@@ -136,14 +136,15 @@ module CreatureSheet
     []
   end
 
-  # Every Skill the Creature could attempt — concrete Catalog Skills plus
-  # the Creature's own trained Set-Skill instances (e.g. craft_blacksmith) —
+  # Every Skill the Creature could attempt — concrete Catalog Skills (a Set
+  # Skill's Defined Skills included) plus the Creature's own trained
+  # Set-Skill instances (e.g. craft_blacksmith) —
   # each with its Dice Cap + Bonus from Proficiencies. Untrained Skills carry
   # the Non-Proficiency Penalty (Proficiencies owns that), so the panel shows
   # what an untrained attempt actually rolls. Bare Set-Skill families (keys
   # ending `_`) are dropped: they can't be rolled without a concrete instance.
   def all_skills(accessor)
-    keys = Proficiencies.skills.keys.reject { |k| k.end_with?('_') }
+    keys = Proficiencies.concrete_keys
     keys |= Array((accessor.trained_skills rescue []))
     keys.filter_map do |key|
       next if key.end_with?('_')

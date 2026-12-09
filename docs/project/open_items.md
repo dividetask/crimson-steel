@@ -4,11 +4,14 @@ Work that other threads own, or that a spell relies on before it is defined.
 
 Where each part of the work stands, the questions the author has not answered, and the state of the other branches: [thread_notes.md](thread_notes.md).
 
+Issues found while testing, with their status: [troubleshooting_issues.md](troubleshooting_issues.md).
+
 The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
 
 ## Data
 
 - **Migrate `PRODUCTION`'s campaign data** for the spell rework when these rules are pushed there: [production_data_todo.md](production_data_todo.md) lists every change. Not done; no `data/` directory has been changed.
+- **Merged Skills** (author, 2026-12-09): Survival, Escape Artist, Sleight of Hand and Ride are gone, and seven Skills became Lore ([skills.yaml](../common/proficiencies/skills.yaml) → `Merged Skills`). Saved data that lists an old key loads with the new one and is written back so on that file's next save; the campaign's files were not edited.
 - **`commoner` is now `serf`.** Saved data that still says `commoner` loads as `serf` and is written back as `serf` on its next save. `PRODUCTION` has one: the Slave enemy template (id 104).
 
 ## Classes pending approval
@@ -32,11 +35,19 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Feats on a Creature** — Creatures has no field yet for chosen Feats, their Choices or Slots, and no code reads `feats.yaml` or `feat_lists.yaml`. Until it does, **Elven Study grants nothing**: the race ability is gone, so a high elf's `race_choices.elven_study` pick is ignored and the spell it named is no longer granted.
 - **Trapped spirit** — Creatures or Conditions has no state for a held spirit (its type, rolled in secret by the DM, and whether it has escaped). The 1d10-day capture and the summoned creature's "prefers the summoner" targeting (Encounter) are not modelled, and Bridled Spirit's opposed Charisma check uses the spirit's Charisma, which has no stat block yet.
 - **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Fleet of Foot, Rock Runner and Quarter Blood are catalogued from the Race lists. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
+- **"Untyped" bonuses** — four Feats give an "untyped" bonus (`feats.yaml`: two damage bonuses, an unarmed deflection, Concentration Checks). There is no Untyped Bonus Type (author, 2026-12-09): each needs a Type before it is coded.
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Skill Feats do.
 - **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
 - **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
+
+## Skills
+
+- **Perform's Defined Skills** are the nine of the Substitution Map (`proficiencies_config.yaml`). Spells also list `perform_woodwind`, `perform_brass` and `perform_ventriloquism`, which are not defined: they work as any other instance, with Perform's description. Whether Wind covers woodwind and brass is the author's.
+- **Bard and Nature:** Survival was unaligned for a Bard and Nature aligned; merged, Nature stays aligned. Not confirmed by the author.
+- **Skill categories for the tablet** are not built ([troubleshooting_issues.md](troubleshooting_issues.md) → T-09).
+- **Equip rules** (two-handed weapons, one Item per Slot) are not enforced anywhere: `/inventory/equip` equips whatever it is given, on the web page and in the app ([troubleshooting_issues.md](troubleshooting_issues.md) → T-07). [equipment_design.md](../common/equipment/equipment_design.md) gives the one-per-Slot rule to Creatures.
 
 ## Engine
 

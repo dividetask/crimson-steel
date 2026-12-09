@@ -167,9 +167,10 @@ Classes:
       "2": [jack_of_all_trades, better_lucky_than_good, performance_feat]
       "3": [silver_tongue, unsettling_words]
       "4": [versatile_performance]
+    # Survival was unaligned here before it merged into Nature, which was
+    # aligned and stays so (author to confirm, 2026-12-09).
     unaligned_proficiencies:
       - restricted_magic
-      - survival
     spell_selection:
       mode: points
       budget: "level * level / 2 + 4"
@@ -198,15 +199,14 @@ Classes:
       - arcana
       - craft_
       - invocation
-      - history
-      - invocation
-      - linguistics
-      - nobility
+      - lore_history
+      - lore_linguistics
+      - lore_nobility
       - persuasion
-      - planes
+      - lore_planes
       - profession_
       - restricted_magic
-      - religion
+      - lore_religion
       - sense_motive
 
   druid:
@@ -227,8 +227,7 @@ Classes:
       - healing
       - nature
       - perception
-      - religion
-      - survival
+      - lore_religion
 
   fighter:
     martial_advancement: aligned
@@ -243,7 +242,7 @@ Classes:
       - acrobatics
       - animal_handling
       - athletics
-      - history
+      - lore_history
       - intimidate
       - nature
       - perception
@@ -260,7 +259,7 @@ Classes:
       - acrobatics
       - animal_handling
       - athletics
-      - history
+      - lore_history
       - intimidate
       - nature
       - perception
@@ -277,7 +276,7 @@ Classes:
       - acrobatics
       - animal_handling
       - athletics
-      - history
+      - lore_history
       - intimidate
       - nature
       - perception
@@ -296,9 +295,8 @@ Classes:
       - arcana
       - healing
       - nature
-      - religion
+      - lore_religion
       - restricted_magic
-      - survival
 
   arcane_trickster:
     parent_class: rogue
@@ -352,11 +350,11 @@ Classes:
       advanced: true
     aligned_proficiencies:
       - arcana
-      - history
+      - lore_history
       - investigation
-      - linguistics
-      - planes
-      - religion
+      - lore_linguistics
+      - lore_planes
+      - lore_religion
 
   sorcerer:
     martial_advancement: opposed
@@ -382,8 +380,8 @@ Classes:
       - evocation
       - intimidate
       - persuasion
-      - planes
-      - religion
+      - lore_planes
+      - lore_religion
 
   serf:
     npc_class: true
@@ -410,14 +408,11 @@ Classes:
     aligned_proficiencies:
       - athletics
       - acrobatics
-      - escape_artist
       - larceny
-      - ride
-      - sleight_of_hand
-      - local_lore
+      - lore_local
       - stealth
       - arcana
-      - history
+      - lore_history
       - investigation
       - healing
       - invocation

@@ -620,7 +620,9 @@ data class MapSnapshot(
 }
 
 /** A player's request waiting on the DM tablet: an action (with a fudge for its roll) or a plain request (a Move). */
-data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean) {
+data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean,
+                     /** A public check: what its roll's Circumstance amounts to (null: not known yet — an action). */
+                     val circumstance: Int? = null) {
     val isAction: Boolean get() = kind == "action"
     /** A public check from a player's sheet: approving lets their phone roll it. */
     val isCheck: Boolean get() = kind == "check"
@@ -631,8 +633,8 @@ data class DmRoll(val taskId: String, val owner: String, val name: String, val s
                   val successes: Int?, val final: List<Int>?, val tn: Int, val fudge: String?,
                   /** The player cannot roll it until the DM approves. */
                   val locked: Boolean = false,
-                  /** The DM's modifier, while it may still be changed (null after). */
-                  val modifier: Int? = null)
+                  /** The Roll's Circumstance, while the DM may still set it (null after). */
+                  val circumstance: Int? = null)
 
 /** A line of the damage screen on the DM's page; [key] is set when the tablet may change its number. */
 data class DmResultLine(val label: String, val value: String, val key: String? = null)
@@ -650,14 +652,15 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
                 requests = d.optJSONArray("requests").mapObjects {
-                    DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"))
+                    DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"),
+                        it.optIntOrNull("circumstance"))
                 },
                 actions = d.optJSONArray("actions").mapObjects { a ->
                     DmAction(a.optString("flow_id"), a.optString("action_line"), a.optBoolean("live"), a.optStringOrNull("waiting_on"),
                         a.optJSONArray("rolls").mapObjects {
                             DmRoll(it.optString("task_id"), it.optString("owner"), it.optString("name"), it.optString("status"),
                                 it.optStringOrNull("by"), it.optIntOrNull("successes"), it.optJSONArray("final")?.ints(),
-                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"), it.optIntOrNull("modifier"))
+                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"), it.optIntOrNull("circumstance"))
                         },
                         a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
                         a.optJSONArray("result").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },

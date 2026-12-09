@@ -100,7 +100,7 @@ module Creatures
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
     key = class_key.to_s
     raise ArgumentError, "Creature does not have class #{key.inspect}" unless rec[:classes].key?(key)
-    skills = skills.map(&:to_s)
+    skills = Proficiencies.current_keys(skills)
     skills.each do |s|
       raise ArgumentError, "bare Set Skill key #{s.inspect} not allowed" if s.end_with?('_')
     end

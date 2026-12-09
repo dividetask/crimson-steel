@@ -96,7 +96,7 @@ characters:
         domain_picks:
           - { count: 2, from: [Artifice, Death, Earth, Greed, Ruin] }
       - { class: rogue,   chance: 0.1666 }
-    skill_table: [athletics, perception, religion, restricted_magic, sense_motive, healing]
+    skill_table: [athletics, perception, lore_religion, restricted_magic, sense_motive, healing]
 
   - id: 356
     name: Slaver Lieutenant
@@ -128,4 +128,4 @@ characters:
           - { count: 2, from: [Artifice, Death, Earth, Greed, Ruin] }
       - { class: rogue,     chance: 0.25, level: 4 }
     tier_advancement_table: { count: 2, from: [str, con, cha, dex] }
-    skill_table: [athletics, perception, religion, restricted_magic, sense_motive, healing]
+    skill_table: [athletics, perception, lore_religion, restricted_magic, sense_motive, healing]

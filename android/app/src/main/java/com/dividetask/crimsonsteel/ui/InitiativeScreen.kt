@@ -59,7 +59,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private var dmMode = false
     /** The fudge picked for each request before it is approved (flow id -> fudge). */
     private val requestFudge = mutableMapOf<String, String>()
-    private val requestModifier = mutableMapOf<String, Int>()
+    private val requestCircumstance = mutableMapOf<String, Int>()
 
     /** History is on screen in place of the live view; [history] is null while it loads. */
     private var historyOpen = false
@@ -206,20 +206,21 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         card.addView(Ui.text(ctx, r.actor, 13f, Ui.TEXT_DIM, bold = true))
         card.addView(Ui.text(ctx, r.text, 16f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
         if (r.fudge) {
-            card.addView(rollControls(requestFudge[r.id] ?: "none", requestModifier[r.id] ?: 0,
-                { requestFudge[r.id] = it; render() }, { requestModifier[r.id] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
+            // A check's roll is known, so the box starts at its Circumstance; an action's is not yet.
+            card.addView(rollControls(requestFudge[r.id] ?: "none", requestCircumstance[r.id] ?: r.circumstance, true,
+                { requestFudge[r.id] = it; render() }, { requestCircumstance[r.id] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
         card.addView(buttonRow(
             "Approve" to {
                 busy = true
                 val fudge = requestFudge[r.id]?.takeIf { it != "none" }
-                val mod = requestModifier[r.id] ?: 0
+                val circ = requestCircumstance[r.id]
                 val done: (Result<Unit>) -> Unit = { res ->
-                    busy = false; requestFudge.remove(r.id); requestModifier.remove(r.id); afterChange(res)
+                    busy = false; requestFudge.remove(r.id); requestCircumstance.remove(r.id); afterChange(res)
                 }
                 when {
-                    r.isCheck -> Session.dmCheck(r.id, true, fudge, done, mod)
-                    r.isAction -> Session.dmApprove(r.id, fudge, done, mod)
+                    r.isCheck -> Session.dmCheck(r.id, true, fudge, done, circ)
+                    r.isAction -> Session.dmApprove(r.id, fudge, done, circ)
                     else -> Session.dmRequest(r.id, true, done)
                 }
                 Unit
@@ -253,12 +254,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 else -> "not rolled"
             }
             card.addView(Ui.text(ctx, "\u2022 ${r.owner} \u2014 ${r.name}: $state", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4)))
-            if (r.fudge != null || r.modifier != null) card.addView(rollControls(r.fudge, r.modifier, { pick ->
+            if (r.fudge != null || r.circumstance != null) card.addView(rollControls(r.fudge, r.circumstance, r.circumstance != null, { pick ->
                 busy = true
                 Session.dmFudge(a.flowId, r.taskId, pick) { res -> busy = false; afterChange(res) }
             }, { n ->
                 busy = true
-                Session.dmModifier(a.flowId, r.taskId, n) { res -> busy = false; afterChange(res) }
+                Session.dmCircumstance(a.flowId, r.taskId, n) { res -> busy = false; afterChange(res) }
             }), Ui.matchWidth(Ui.dp(ctx, 4)))
             if (r.locked) card.addView(buttonRow("Approve ${r.owner}'s roll" to {
                 busy = true
@@ -329,24 +330,32 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     /**
-     * One line per Roll for the DM: the fudge (a player's Roll) and the
-     * modifier, an Untyped Bonus or Penalty on that Roll alone (any Roll).
+     * One line per Roll for the DM: the fudge (a player's Roll) and the Roll's
+     * Circumstance (any Roll). Setting it replaces every Circumstance Bonus
+     * and Penalty the Roll has; [circumstance] is null while it is not known
+     * (an action not opened yet) and left alone.
      */
-    private fun rollControls(fudge: String?, modifier: Int?, onFudge: (String) -> Unit, onModifier: (Int) -> Unit): View {
+    private fun rollControls(fudge: String?, circumstance: Int?, showCircumstance: Boolean,
+                             onFudge: (String) -> Unit, onCircumstance: (Int) -> Unit): View {
         val row = if (fudge != null) fudgeRow(fudge, onFudge) as LinearLayout else Ui.horizontal(ctx)
-        if (modifier != null) {
+        if (showCircumstance) {
+            val value = circumstance ?: 0
             val step = { label: String, delta: Int ->
                 Ui.text(ctx, label, 16f, Ui.GOLD, bold = true).apply {
                     gravity = Gravity.CENTER
                     background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 8f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
-                    contentDescription = if (delta > 0) "Raise the modifier" else "Lower the modifier"
-                    if (!busy) Ui.makeTappable(this, ctx) { onModifier(modifier + delta) }
+                    contentDescription = if (delta > 0) "Raise the Circumstance" else "Lower the Circumstance"
+                    if (!busy) Ui.makeTappable(this, ctx) { onCircumstance(value + delta) }
                 }
             }
-            if (fudge == null) row.addView(Ui.text(ctx, "Modifier", 13f, Ui.TEXT_DIM), Ui.weighted())
+            if (fudge == null) row.addView(Ui.text(ctx, "Circumstance", 13f, Ui.TEXT_DIM), Ui.weighted())
             row.addView(step("\u2212", -1), LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 36)))
-            row.addView(Ui.text(ctx, if (modifier == 0) "\u00B10" else Ui.signed(modifier), 15f,
-                if (modifier == 0) Ui.TEXT_DIM else Ui.TEXT, bold = modifier != 0).apply { gravity = Gravity.CENTER },
+            val shown = when {
+                circumstance == null -> "\u2014"
+                value == 0 -> "\u00B10"
+                else -> Ui.signed(value)
+            }
+            row.addView(Ui.text(ctx, shown, 15f, if (value == 0) Ui.TEXT_DIM else Ui.TEXT, bold = value != 0).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(Ui.dp(ctx, 40), LinearLayout.LayoutParams.WRAP_CONTENT))
             row.addView(step("+", 1), LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 36)))
         }

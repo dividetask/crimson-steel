@@ -120,20 +120,22 @@ test('An explicit Ascendancy entry never crosses sides', () => {
   assert.deepEqual(params.opposing[0].bonusPenaltyList, [['Competency', 1]]);
 });
 
-test('Untyped entries all stack', () => {
+test("The Circumstance the DM set on a Roll replaces every Circumstance it has, crossed ones included", () => {
   const params = CheckResolution.computeParameters({
-    supporting: [{ bonusPenaltyList: [['Untyped', 1], ['Untyped', 1], ['A', 1], ['A', 1]] }],
-    opposing: [],
+    supporting: [{ bonusPenaltyList: [['Circumstance', 1], ['Competency', 1]], setCircumstance: -2 }],
+    opposing: [{ bonusPenaltyList: [['Circumstance', 3]] }],
   });
-  // +1 +1 (Untyped, both) +1 (A, once) = +3; TN 5.
-  assert.equal(params.supporting[0].tn, 5);
+  // Supporting: Competency +1, Circumstance -2 (its own +1 and the crossed -3 are gone) → TN 9.
+  assert.equal(params.supporting[0].tn, 9);
+  // Opposing is untouched: its own +3, and the crossed -1 Circumstance and -1 Competency → TN 7.
+  assert.equal(params.opposing[0].tn, 7);
 });
 
-test("A Roll's ownOnly entries (the DM's modifier) stay on that Roll", () => {
-  const params = CheckResolution.computeParameters({
-    supporting: [{ bonusPenaltyList: [], ownOnly: [['Untyped', 2, 'DM']] }],
-    opposing: [{ bonusPenaltyList: [] }],
+test('A Circumstance set to zero removes them all; one not set leaves them', () => {
+  const rolls = (set) => ({
+    supporting: [{ bonusPenaltyList: [['Circumstance', 2]], ...(set === undefined ? {} : { setCircumstance: set }) }],
+    opposing: [],
   });
-  assert.equal(params.supporting[0].tn, 6);
-  assert.equal(params.opposing[0].tn, 8);
+  assert.equal(CheckResolution.computeParameters(rolls(0)).supporting[0].tn, 8);
+  assert.equal(CheckResolution.computeParameters(rolls(undefined)).supporting[0].tn, 6);
 });

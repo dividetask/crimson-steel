@@ -25,17 +25,17 @@ RSpec.describe 'Creatures ranks_for', type: :model do
     end
 
     it 'inverse form: Birch Bard 4 perform_sing → aligned via inverse default' do
-      # Bard `unaligned_proficiencies: [restricted_magic, survival]`. perform_ not in list.
+      # Bard `unaligned_proficiencies: [restricted_magic]`. perform_ not in list.
       # Inverse default = aligned = floor(5*4/3) = 6.
       a = Creatures::Accessor.new(birch)
       expect(a.ranks_for('perform_sing')).to eq(6)
     end
 
-    it 'inverse form: a Bard trained in survival → unaligned via the listed override' do
+    it 'inverse form: a Bard trained in restricted_magic → unaligned via the listed override' do
       rec = birch
-      rec[:classes]['bard'][:skills] << 'survival'
+      rec[:classes]['bard'][:skills] << 'restricted_magic'
       a = Creatures::Accessor.new(rec)
-      expect(a.ranks_for('survival')).to eq(4)
+      expect(a.ranks_for('restricted_magic')).to eq(4)
     end
 
     it 'Set Skill prefix match: cleric craft_blacksmith via craft_ → aligned' do

@@ -13,7 +13,13 @@ Rank accumulation across class levels, Class skill lists, and the rule that ever
 | `attribute` | one of `str`, `dex`, `con`, `int`, `wis`, `cha` | required | The driving attribute for this Skill. |
 | `description` | string | required | Human-readable description, displayed by UI surfaces. |
 
+| `defined` | map of suffix → description | `{}` | Set Skills only. The Set Skill's **Defined Skills**: `lore_` with `history` defines `lore_history`. |
+
 The catalog lives in `skills.yaml`. A Skill is a Set Skill iff its catalog key ends with `_`; there is no separate flag.
+
+A **Defined Skill** is a Set Instance the catalog names. It differs from any other Set Instance in two ways only: it has its own description, and it is listed wherever the Skills that can be rolled are listed. A Set Skill still takes any other suffix.
+
+`skills.yaml` also holds **Merged Skills**: a map of a key that is no longer a Skill → the Skill that took its place. A Creature Record that lists a merged key has its successor instead, once (Creatures applies this as it reads a Record). The merged key is not in the catalog.
 
 ### Creature accessor
 
@@ -83,13 +89,17 @@ Pure conversion. Resolves a key against the catalog using Prefix Match.
 
 Input: `key` — string. Must not end in `_`.
 
-Returns: a Skill catalog entry, or null when the key matches nothing in the catalog.
+Returns: a Skill catalog entry, or null when the key matches nothing in the catalog. For a Defined Skill the entry carries that Skill's own description in place of its Set Skill's.
 
 Used by callers (e.g., UI sheets) that want a Skill's attribute or description without computing Prowess.
 
 ### List Skills
 
-Returns the catalog as a map of key → entry. Set Skills are included; Set Instances are not (they aren't enumerated).
+Returns the catalog as a map of key → entry. Set Skills are included, each with its Defined Skills; other Set Instances are not (they aren't enumerated).
+
+### List Rollable Skills
+
+Returns the keys of every Skill that can be rolled as listed: each Skill that is not a Set Skill, and each Set Skill's Defined Skills. A bare Set Skill key is never among them.
 
 ## Operations
 

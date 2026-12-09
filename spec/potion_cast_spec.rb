@@ -184,14 +184,14 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
 
     it 'reads a Skill\'s bonus as its roll carries it, and its Prowess' do
       acc = Creatures.lookup(pc[:id])
-      nature = Proficiencies::Compute.breakdown(key: 'nature', creature: acc)
-      expect(nature[:trained]).to be(false)
-      expect(helpers.send(:skill_standing, acc, 'nature'))
-        .to eq([nature[:bonus] + Proficiencies::Config.non_proficiency_penalty, nature[:prowess]])
-      ranks('nature' => 9)
-      trained = Proficiencies::Compute.breakdown(key: 'nature', creature: acc)
-      expect(helpers.send(:skill_standing, acc, 'nature')).to eq([trained[:prowess] / 5, trained[:prowess]])
-      expect(helpers.send(:skill_standing, nil, 'nature')).to eq([0, 0])
+      planes = Proficiencies::Compute.breakdown(key: 'lore_planes', creature: acc)
+      expect(planes[:trained]).to be(false)
+      expect(helpers.send(:skill_standing, acc, 'lore_planes'))
+        .to eq([planes[:bonus] + Proficiencies::Config.non_proficiency_penalty, planes[:prowess]])
+      ranks('lore_planes' => 9)
+      trained = Proficiencies::Compute.breakdown(key: 'lore_planes', creature: acc)
+      expect(helpers.send(:skill_standing, acc, 'lore_planes')).to eq([trained[:prowess] / 5, trained[:prowess]])
+      expect(helpers.send(:skill_standing, nil, 'lore_planes')).to eq([0, 0])
     end
 
     it 'takes a family of Skills as each one its user has trained' do

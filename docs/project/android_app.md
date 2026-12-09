@@ -141,7 +141,7 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 | Sent to the DM's Roll Log | Yes — `POST /dm/roll`, the same fields the web sheet's compact roll sends | Never; not shared with anyone |
 | Can be rolled again from the dialog | No — one roll, like the web sheet's compact roll | Yes |
 
-A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge and a modifier, or neither (a modifier moves the TN the phone rolls at) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
+A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
 
 The public roll's badge reads *sent to DM* once the server confirms it, or *NOT sent* if it could not reach the server.
 

@@ -400,7 +400,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Concentration
 
-**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "religion"`, `mode = "fire"`, `reservoir_reset = "per_turn"`, `initial_reservoir = 0`. After call: Combatant 4's `concentration` has one entry with an `id`, `channeled_this_turn = true` (the cast counts as that turn's channel) and `reservoir = 0`.
+**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "lore_religion"`, `mode = "fire"`, `reservoir_reset = "per_turn"`, `initial_reservoir = 0`. After call: Combatant 4's `concentration` has one entry with an `id`, `channeled_this_turn = true` (the cast counts as that turn's channel) and `reservoir = 0`.
 
 **Each cast is an entry of its own.** A caster casts *Lesser Phantasm* (`maintain`) at Combatant 2, then again at Combatant 3. It holds two entries with different `id`s, the first with `targets = [2]`, the second with `targets = [3]`. A Combat State reloaded from its file has the first under the same `id`, and its `next_cast_id` is above it.
 

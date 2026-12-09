@@ -220,7 +220,7 @@ Precise Poisoner:
 
 Poison Crafter:
   type: talent
-  description: "You may make Nature (Survival) checks to create a simple poison. These poisons last 1 week and may only be used by you. They deal minor Dexterity damage with an affliction frequency of 1/round. Each Nature success gives a single dose. At level 5 you can choose to make Strength poisons instead."
+  description: "You may make Nature checks to create a simple poison. These poisons last 1 week and may only be used by you. They deal minor Dexterity damage with an affliction frequency of 1/round. Each Nature success gives a single dose. At level 5 you can choose to make Strength poisons instead."
 
 Danger Sense:
   type: talent

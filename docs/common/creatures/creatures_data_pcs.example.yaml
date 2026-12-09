@@ -113,7 +113,7 @@ characters:
           skills:
             - arcana
             - perception
-            - history
+            - lore_history
             - investigation
 
   - id: 7
@@ -153,7 +153,7 @@ characters:
             - healing
             - sense_motive
             - invocation
-            - survival
+            - nature
             - intimidate
             - perception
 
@@ -180,7 +180,7 @@ characters:
           level: 4
           skills:
             - athletics
-            - survival
+            - nature
             - sense_motive
             - stealth
 

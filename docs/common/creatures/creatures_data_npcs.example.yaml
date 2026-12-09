@@ -73,7 +73,6 @@ characters:
           skills:
             - stealth
             - larceny
-            - sleight_of_hand
             - perception
             - acrobatics
             - deception
@@ -97,10 +96,9 @@ characters:
         fighter:
           level: 3
           skills:
-            - survival
+            - nature
             - perception
             - stealth
-            - nature
             - animal_handling
 
   - id: 6
@@ -127,7 +125,6 @@ characters:
               - heal_lesser_wounds
           skills:
             - nature
-            - survival
             - perception
             - animal_handling
             - healing
@@ -167,7 +164,6 @@ characters:
             - arcana
             - stealth
             - larceny
-            - sleight_of_hand
             - deception
             - persuasion
             - perception
