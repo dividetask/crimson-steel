@@ -9,7 +9,7 @@ Unless a test specifies otherwise, all tests use the values in `proficiencies_co
 - Restricted Skills: `[restricted_magic]`
 - Floor Ability: `jack_of_all_trades`
 - Substitution Ability: `versatile_performance`
-- Substitution Map: as configured (`perform_act → [deception, disguise]`, `perform_dance → [acrobatics, athletics]`, etc.)
+- Substitution Map: as configured (`perform_act → [deception, disguise]`, `perform_dance → [acrobatics, evocation]`, etc.)
 - Skill catalog: as configured (`athletics: str`, `martial: dex`, `perform_: cha`, `restricted_magic: int`, etc.)
 
 Dice resolution defaults are used for the prowess translation:

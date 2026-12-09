@@ -143,10 +143,13 @@ module CreatureSheet
   # the Non-Proficiency Penalty (Proficiencies owns that), so the panel shows
   # what an untrained attempt actually rolls. Bare Set-Skill families (keys
   # ending `_`) are dropped: they can't be rolled without a concrete instance.
+  UNTRAINED_LORE = 'lore_untrained'.freeze
+
   def all_skills(accessor)
     # A Set Skill's instance (a Defined Skill included) is listed only when
     # the Creature has it (author, 2026-12-09).
-    keys = Proficiencies.plain_keys | Array((accessor.trained_skills rescue []))
+    # Every Lore without ranks rolls alike, so one row stands for them all.
+    keys = Proficiencies.plain_keys | Array((accessor.trained_skills rescue [])) | [UNTRAINED_LORE]
     keys.filter_map do |key|
       next if key.end_with?('_')
       attr = Proficiencies.attribute_for(key)

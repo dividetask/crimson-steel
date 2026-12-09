@@ -111,8 +111,7 @@ Skills:
       sing: Singing, with or without accompaniment.
       string: String instruments, such as the lute, the harp, and the fiddle.
       ventriloquism: Throwing the voice, and speaking without moving the lips.
-      wind: Wind instruments, such as the flute, the pipes, and the horn.
-      woodwind: Reed and wooden wind instruments, such as the oboe, the clarinet, and the recorder.
+      woodwind: Woodwind instruments, such as the flute, the pipes, and the oboe.
   persuasion:
     attribute: cha
     description: Earnest argument, negotiation, and inspiring trust.
@@ -133,3 +132,4 @@ Merged Skills:
   history: lore_history
   dungeoneering: lore_dungeoneering
   planes: lore_planes
+  perform_wind: perform_woodwind

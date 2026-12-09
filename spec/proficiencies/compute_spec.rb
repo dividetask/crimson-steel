@@ -183,11 +183,11 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     end
 
     it 'skipped when no Substitution Map entry targets the key' do
-      # stealth is not a substitution target.
+      # larceny is not a substitution target.
       out = Proficiencies.compute(
-        key: 'stealth',
+        key: 'larceny',
         creature: mock(
-          ranks: { 'stealth' => 0, 'perform_dance' => 8 }, attrs: { dex: 13, cha: 16 },
+          ranks: { 'larceny' => 0, 'perform_dance' => 8 }, attrs: { dex: 13, cha: 16 },
           abilities: { 'versatile_performance' => true }
         )
       )

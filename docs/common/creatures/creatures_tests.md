@@ -508,6 +508,8 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **A class Spell is cast with the Class's Skill, whatever Skills the Spell lists.** A Sorcerer casts every Spell its Class gave it with `evocation`; a Wizard and an Arcane Trickster with `arcana`; a Cleric with `invocation`. Each has that one Skill to cast with, and a cast that names another is cast with the Class's all the same: `arcana` sent for a Sorcerer's Spell is `evocation`, `healing` sent for a Cleric's is `invocation`.
 
+**A Bard casts with the Perform Skill a Spell names.** A Bard who has trained `perform_sing` and `perform_percussion` casts a Spell that lists `perform_` with either, the better first. A Spell that lists `[arcana, perform_woodwind, perform_act]` is cast with `perform_woodwind` or `perform_act`, untrained, and `perform_sing` sent for it is not kept.
+
 **No ranks do not change the Skill.** A Sorcerer with 0 ranks in `evocation` and 6 in `arcana` casts with `evocation`: untrained, at a `rank` of 0.
 
 **A Bard picks among the Perform Skills they have trained.** A Bard trained in `perform_sing` and `perform_percussion` may cast with either, and the pick is kept. With no pick, or a pick of `arcana`, the Spell is cast with the one of the two the Bard is best at: `perform_sing` at a bonus of +2 over `perform_percussion` at +1; `perform_percussion` once it stands at +2 with the higher Prowess.

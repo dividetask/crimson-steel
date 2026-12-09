@@ -141,7 +141,7 @@ RSpec.describe SheetMath do
 
     it 'shows the Floor Ability and the Substitution Ability at work' do
       bard = Creatures::Accessor.new(birch) # Bard 4: Jack of All Trades, Versatile Performance
-      expect(described_class.skill(bard, 'stealth')[:lines]).to include('Jack Of All Trades: at least 2 ranks')
+      expect(described_class.skill(bard, 'larceny')[:lines]).to include('Jack Of All Trades: at least 2 ranks')
       expect(described_class.skill(bard, 'deception')[:lines].first).to eq('Versatile Performance: Perform (Sing) stands in')
     end
 

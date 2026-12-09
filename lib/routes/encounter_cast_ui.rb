@@ -963,16 +963,25 @@ helpers do
   # Spell lists and Evocation.
   def cast_skill_for(acc, variant, spell_name)
     klass = spell_source_classes(acc)[spell_name.to_s]
-    (klass && class_casting_skill(acc, klass)) || best_item_skill(acc, variant || resolve_named_spell(spell_name))
+    (klass && class_casting_skill(acc, klass, spell_name)) || best_item_skill(acc, variant || resolve_named_spell(spell_name))
   end
 
   # The Skills a class's Spell may be cast with, when the class casts with a
-  # family of them: a Bard picks any Perform Skill they have trained (each
-  # may carry its own bonus, e.g. drums for Percussion).
+  # family of them (a Bard's Perform Skills; each may carry its own bonus,
+  # e.g. drums for Percussion).
   def cast_skill_choices(acc, spell_name)
     klass = spell_source_classes(acc)[spell_name.to_s] or return []
     family = Creatures::Advancement.casting_skill(klass).to_s
     return [] unless family.end_with?('_')
+    family_cast_skills(acc, family, spell_name)
+  end
+
+  # A Spell that names Skills of the family (`perform_woodwind`) is cast with
+  # one of those, trained or not; one that lists the bare family, or none of
+  # it, with any its caster has trained (creatures_design.md → Casting Skill).
+  def family_cast_skills(acc, family, spell_name)
+    listed = Array(resolve_named_spell(spell_name)['skills']).map(&:to_s).select { |s| s.start_with?(family) }
+    return listed.uniq.sort unless listed.empty? || listed.include?(family)
     (acc&.trained_skills rescue []).select { |s| s.start_with?(family) }.sort
   end
 
@@ -988,10 +997,10 @@ helpers do
   end
 
   # A family of Skills (`perform_`) is the one of them its caster is best at.
-  def class_casting_skill(acc, class_key)
+  def class_casting_skill(acc, class_key, spell_name = nil)
     skill = Creatures::Advancement.casting_skill(class_key) or return nil
     return skill unless skill.end_with?('_')
-    best_skill_of(acc, (acc&.trained_skills rescue []).select { |s| s.start_with?(skill) }.sort)
+    best_skill_of(acc, family_cast_skills(acc, skill, spell_name))
   end
 
   def combatant_mana_left(creature_id, acc)
