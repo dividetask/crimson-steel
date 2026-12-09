@@ -1,3 +1,4 @@
+require_relative 'data_dir'
 require 'json'
 require 'fileutils'
 
@@ -6,7 +7,7 @@ require 'fileutils'
 #
 # Stored in data/level_grants.json as { "<creature id>" => count }.
 class LevelGrants
-  DATA_PATH = File.expand_path('../data/level_grants.json', __dir__).freeze
+  DATA_PATH = DataDir.path('level_grants.json').freeze
 
   class << self
     attr_writer :instance

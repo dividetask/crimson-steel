@@ -1,3 +1,9 @@
+# The specs never read or write the campaign in data/: every store falls back
+# to the docs/ *.example files (lib/data_dir.rb).
+require 'tmpdir'
+ENV['CRIMSON_DATA_DIR'] = Dir.mktmpdir('crimson-spec-data')
+at_exit { FileUtils.remove_entry(ENV['CRIMSON_DATA_DIR']) if File.directory?(ENV['CRIMSON_DATA_DIR'].to_s) }
+
 $LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 
 require 'conditions'

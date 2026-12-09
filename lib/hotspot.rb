@@ -1,3 +1,4 @@
+require_relative 'data_dir'
 require 'open3'
 require 'json'
 require 'fileutils'
@@ -19,7 +20,7 @@ class Hotspot
   HELPER     = '/usr/local/sbin/crimson-steel-hotspot-if'.freeze
   # What this code needs of the helper; bin/hotspot-setup writes its VERSION.
   HELPER_VERSION = 2
-  DATA_PATH  = File.expand_path('../data/hotspot.json', __dir__).freeze
+  DATA_PATH  = DataDir.path('hotspot.json').freeze
   # The default name and password. Tracked, so every branch and checkout has
   # the same ones; data/hotspot.json, when there is one, takes their place.
   EXAMPLE_PATH = File.expand_path('../docs/project/hotspot.example.json', __dir__).freeze
@@ -28,7 +29,7 @@ class Hotspot
   OWN_FILE      = 'data/hotspot.json'.freeze
   # Whether the DM has the hotspot enabled. Its own file: the server never
   # writes data/hotspot.json.
-  STATE_PATH = File.expand_path('../data/hotspot_state.json', __dir__).freeze
+  STATE_PATH = DataDir.path('hotspot_state.json').freeze
   LOG_PATH   = File.expand_path('../device-logs/hotspot.log', __dir__).freeze
   # Past this many bytes the record is cut back to its newer half.
   LOG_LIMIT  = 400_000

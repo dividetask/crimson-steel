@@ -1,3 +1,4 @@
+require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 require_relative '../damage_feed'
@@ -12,7 +13,7 @@ module Encounter
   # initiative ordering, turn pointer) come alive once *Start Combat*
   # runs. PC exclusions persist across lifecycles.
   class State
-    DATA_PATH    = File.expand_path('../../data/encounter_data.json', __dir__)
+    DATA_PATH    = DataDir.path('encounter_data.json')
     EXAMPLE_PATH = File.expand_path('../../docs/common/encounter/encounter_data.example.json', __dir__)
 
     # The Encounter Phases the DM picks between from the menu dropdown.
