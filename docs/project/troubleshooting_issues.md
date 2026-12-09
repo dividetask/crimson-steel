@@ -18,4 +18,85 @@ Backlog of unbuilt work: [open_items.md](open_items.md). Device logs: [device_lo
 
 ## Issues
 
-None recorded yet.
+Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted. No logs were sent with these.
+
+### T-01 — Scene and Notes tab: NPC names, images, "(NPC)"
+- **Status:** open
+- **Where:** tablet, Scene and Notes tab
+- **Wanted:**
+  - Colour an NPC's name by its Tier.
+  - Show an image for each NPC.
+  - Tapping an image opens it full screen, with pinch-zoom and pan.
+  - Remove the text "character of interest"; put "(NPC)" after the name instead.
+
+### T-02 — Notes: tap to enlarge, show attached images
+- **Status:** open
+- **Where:** tablet, Notes
+- **Wanted:**
+  - Tapping a note makes its text larger, with zoom and pan gestures.
+  - A note that has images associated with it shows them.
+
+### T-03 — Character sheet: portrait and icon
+- **Status:** open
+- **Where:** tablet, character sheet
+- **Wanted:** show the character's portrait and icon on the sheet.
+- **Author's question:** can both a portrait and an icon be saved? If not, allow it for all creatures.
+- **Found while recording:** [creatures_design.md](../common/creatures/creatures_design.md) has no portrait or icon field; `metadata` is free-form and only `metadata.creature_token` is read (for Map Tokens, [atlas_design.md](../common/atlas/atlas_design.md)). So neither is stored as a field today.
+
+### T-04 — Items tab layout
+- **Status:** open
+- **Where:** tablet, Items tab
+- **Wanted:** look like the website's items page: icons, several columns.
+
+### T-05 — Tattoos: Discard button and confirmation
+- **Status:** open
+- **Where:** tablet, Items tab
+- **Wanted:**
+  - No Discard button next to tattoos.
+  - Discard (wherever it remains) asks for confirmation in a pop-up.
+
+### T-06 — Item card
+- **Status:** open
+- **Where:** tablet, Items tab
+- **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
+
+### T-07 — Equip rules not enforced
+- **Status:** open
+- **Where:** tablet, Items tab (equip)
+- **Wanted rules:**
+  - A two-handed weapon cannot be equipped with another weapon.
+  - No more than two one-handed weapons.
+  - An item cannot be equipped into a slot that is already occupied.
+  - An equip that breaks a rule asks whether to unequip the blocking item.
+
+### T-08 — Out-of-combat tablet view
+- **Status:** open
+- **Where:** tablet, when combat has not started
+- **Wanted:** each tablet shows:
+  - the character's vitals: health, mana, magic saturation, afflictions;
+  - consumable items in the inventory;
+  - a button to cast spells or use special abilities;
+  - the specified skills, as category buttons (see T-09).
+
+### T-09 — Config entry for specified skills
+- **Status:** open
+- **Where:** config, then tablet
+- **Wanted:** a config entry that says which skills are "specified" and sorts them into categories. The tablet shows only the category names as buttons; tapping one shows its skills.
+- **Categories, as given:**
+  - **Observation:** perception, investigation, sense motive, each knowledge skill.
+  - **Social:** appraisal, animal handling, persuasion, deception, sense motive.
+  - **Physical:** martial, animal handling, athletics, acrobatics, disguise, stealth, any perform.
+  - **Knowledge:** each knowledge skill, evocation, invocation, linguistics.
+- **Note:** sense motive and animal handling are listed in two categories each; recorded as given.
+- **Unclear:** the message ended with a stray line, "perception, stealth, sense motive.animal handling, evocation, knowledge,". Not recorded as a rule.
+
+### T-10 — Nature still shown on Lysander's sheet; Survival still in skills
+- **Status:** open
+- **Where:** tablet, Lysander's sheet
+- **What happened:** Survival has been merged into Nature, but the author still sees Nature on Lysander's tablet sheet. As written this is ambiguous (see questions below).
+- **Found while recording:** `survival` is still defined in [skills.yaml](../common/proficiencies/skills.yaml), and appears in `talents.yaml`, `creatures_advancement.yaml` and the example creature data.
+
+### T-11 — Skill list order
+- **Status:** open
+- **Where:** tablet, skill list
+- **Wanted:** known skills first, then untrained skills.
