@@ -856,7 +856,7 @@ end
 # server), for what the app can't capture itself. Saved in device-logs/ named
 # after this device (docs/project/device_logs.md).
 #   { "images": [{ "name": "Screenshot_1.png", "data": "<base64>" }],
-#     "note": "...", "app": { "version": ... }, "device": { ... } }
+#     "app": { "version": ... }, "device": { ... } }
 post '/api/screenshots' do
   request.body.rewind
   body = (JSON.parse(request.body.read) rescue nil)
@@ -880,8 +880,7 @@ post '/api/screenshots' do
     'User agent' => request.user_agent.to_s,
     'App version' => app['version'] || '?',
     'Server commit' => DeviceLogs.server_commit,
-    'Original names' => list.map { |i| i['name'].to_s }.join(', '),
-    'Note' => body['note'].to_s.strip.gsub(/\s+/, ' ')[0, 500]
+    'Original names' => list.map { |i| i['name'].to_s }.join(', ')
   }
   dev.each { |k, v| info["Device #{k}"] = v.to_s[0, 200] }
   label = DeviceLogs.device_label(record.merge('user_agent' => record['user_agent'] || request.user_agent),

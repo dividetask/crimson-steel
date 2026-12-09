@@ -5409,5 +5409,3 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .cs-aff-disease { border-left-color: #ca8a04; }
 .cs-aff-curse { border-left-color: #7c3aed; }
 .cs-aff-detail { font-size: 12px; color: #64748b; }
-.screenshot-upload { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 18px; }
-.screenshot-upload input[type=text] { flex: 1 1 200px; }

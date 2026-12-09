@@ -69,33 +69,6 @@ RSpec.describe 'Device logs and the player Status page', type: :request do
     expect(last_response.body).to match(%r{<a[^>]+href="/status"})
   end
 
-  describe 'screenshots uploaded from the Status page' do
-    def upload(bytes, name = 'shot.png', **extra)
-      f = Rack::Test::UploadedFile.new(StringIO.new(bytes), 'image/png', true, original_filename: name)
-      post '/status/screenshots', { 'images' => [f] }.merge(extra), PLAYER
-    end
-
-    it 'saves the image named after the device, with a header .log' do
-      get '/status', {}, PLAYER.merge('HTTP_USER_AGENT' => 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UP1A) Chrome')
-      id = DeviceRegistry.instance.list.first['device_id']
-      upload(PNG, 'Screenshot_1.png', 'note' => 'hotspot settings')
-      expect(last_response.status).to eq(302)
-      files = Dir.children(dir).grep(/\.(log|png)\z/).sort
-      expect(files).to contain_exactly(match(/\A\d{8}-\d{6}-unassigned-#{id[0, 8]}-pixel-7-1\.png\z/),
-                                       match(/\A\d{8}-\d{6}-unassigned-#{id[0, 8]}-pixel-7\.log\z/))
-      log = File.read(File.join(dir, files.grep(/\.log\z/).first), encoding: "UTF-8")
-      expect(log).to match(/^Note +: hotspot settings$/).and match(/^Original names +: Screenshot_1\.png$/)
-      expect(File.binread(File.join(dir, files.grep(/\.png\z/).first))).to eq(PNG.b)
-    end
-
-    it 'refuses something that is not an image' do
-      upload('hello', 'x.png')
-      expect(Dir.children(dir).grep(/\.(log|png)\z/)).to be_empty
-      follow_redirect!
-      expect(last_response.body).to include('Only PNG, JPEG, GIF or WebP')
-    end
-  end
-
   it 'reads the phone model from an Android user agent' do
     expect(DeviceLogs.model_from_ua('Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)')).to eq('X108')
     expect(DeviceLogs.model_from_ua('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit')).to be_nil
@@ -105,7 +78,7 @@ RSpec.describe 'Device logs and the player Status page', type: :request do
     env = PLAYER.merge('CONTENT_TYPE' => 'application/json',
                        'HTTP_USER_AGENT' => 'Dalvik/2.1.0 (Linux; U; Android 15; TB305FU Build/AP3A)')
     post '/api/screenshots', JSON.generate(images: [{ name: 'a.png', data: Base64.strict_encode64(PNG) }] * 2,
-                                           note: 'wifi', app: { version: 'v0.147 a' }), env
+                                           app: { version: 'v0.147 a' }), env
     j = JSON.parse(last_response.body)
     expect(j['saved'].size).to eq(3)
     expect(j['saved'][1]).to match(/-unassigned-\h{8}-tb305fu-1\.png\z/)

@@ -27,11 +27,11 @@ The top of every `.log` is a header written by the server:
 
 Then the app's whole debug log (capped at 2 MB, newest kept).
 
-Uploaded screenshots are named after the device they are about:
+Screenshots sent from Settings are named after the device that sent them:
 `<yyyymmdd-hhmmss>-<who>-<id>-<model>-<n>.<ext>` — `who` is the Character,
 `dm` or `unassigned`; `id` the device's short id; `model` from its user agent
 when it gives one. A `.log` of the same name (without `-<n>`) holds the
-header: the device, who sent it, the note and the images' original names.
+header: the device, the app's build and the images' original names.
 
 ## How the phone sends
 
@@ -48,12 +48,6 @@ header: the device, who sent it, the note and the images' original names.
   older Android): take the screenshot with the phone, then pick one or more
   from the gallery. Route `POST /api/screenshots` (JSON: `images` of `name`
   and base64 `data`, `app.version`, `device`); named after the sending device.
-- **Status page → Upload screenshots** (web) — for what the app can't capture
-  (dialogs, system screens such as the hotspot or Wi-Fi settings, older
-  Android). Take the screenshot with the phone, then upload it from the
-  phone's browser (or any device). **From** picks the device the images are
-  about, this one first: the browser has its own device id, apart from the
-  app's. Several images and a note can go at once.
 
 The route is `POST /api/logs` (JSON: `log`, optional base64 `screenshot`,
 `app.version`, `device`), answered with the saved file names. It works for an

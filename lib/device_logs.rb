@@ -85,7 +85,7 @@ module DeviceLogs
     model unless model.nil? || model.empty? || model == 'K'
   end
 
-  # Screenshots uploaded by hand from the Status page, for what the app can't
+  # Screenshots sent from Settings → Send screenshots to server, for what the app can't
   # capture (docs/project/device_logs.md). +device+ names the files:
   # <time>-<who>-<id>[-<model>]-<n>.<ext>, plus a .log with the header.
   # +images+ is an Array of byte strings. Returns the file names saved.
