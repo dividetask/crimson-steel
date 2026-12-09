@@ -290,9 +290,16 @@ class ActionFlow
           t = choice_tasks.find { |x| x['step'] == key && x['owner_id'] == owner } ||
               new_task('builder', key, owner, 'kind' => 'choice')
           t['options'] = step['luck'] ? luck_options(step['luck']) : normalize_options(step['options'])
-          if step['luck'] && (gambit = gambit_taken(owner))
-            why = "Your reaction on this action went to #{gambit}."
-            t['options'] = t['options'].map { |o| o[:group] == 'none' ? o : o.merge(disabled: true, disabled_reason: why) }
+          spent = gambit_taken(owner) || defense_taken(owner)
+          if spent && (step['luck'] || key.start_with?('inspire:'))
+            why = "Your reaction on this action went to #{spent}."
+            is_none = ->(o) { o[:group] == 'none' || o[:value].to_s == 'none' || o[:value].to_s.end_with?('|none') }
+            t['options'] = t['options'].map { |o| is_none.(o) ? o : o.merge(disabled: true, disabled_reason: why) }
+            # Nothing left to choose: answered for them, so no phone is asked.
+            none = t['options'].find(&is_none)
+            if none && t['status'] == 'waiting'
+              t.merge!('value' => none[:value].to_s, 'summary' => none[:summary], 'status' => 'submitted', 'by' => 'auto')
+            end
           end
           t['luck_amount'] = step.dig('luck', 'source', 'amount')&.to_i
           t['luck_title'] = step.dig('luck', 'source', 'bard') ? "#{step.dig('luck', 'source', 'title')}?" : nil
@@ -389,7 +396,16 @@ class ActionFlow
   # this action uses it too. Both are read from where the action stands now:
   # a Luck pick the builder took back (an earlier step was changed) frees the
   # reaction again.
-  def reaction_used?(cid) = !gambit_taken(cid).nil? || luck_spent?(cid)
+  def reaction_used?(cid) = !gambit_taken(cid).nil? || luck_spent?(cid) || !defense_taken(cid).nil?
+
+  # The Defensive Action (Dodge, Parry, Block) the target took against this
+  # attack, or nil: it spends the target's reaction (encounter_design.md →
+  # Defensive Actions → Cost).
+  def defense_taken(cid)
+    v = @choices['defense'].to_s
+    return nil if cid.nil? || target_id != cid.to_i || v.empty? || v.start_with?('none')
+    v.split(/[|:]/).first.capitalize
+  end
   # A Gambit / Luck / Timely Inspiration / Shield on this action: the damage
   # Reactions are not offered to +cid+ afterwards.
   def reaction_spent_before_damage?(cid)

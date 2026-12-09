@@ -56,7 +56,7 @@ helpers do
   # Steps and Rolls waiting on the DM tablet, each headed by whose it is.
   def dm_prompts
     ids = dm_combatant_ids
-    action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
+    dm_save_prompts + action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
       f.tasks.select do |t|
         next false unless t['owner_id'].nil? || ids.include?(t['owner_id'])
         next false if t['step'].start_with?('reaction:', 'damage:', 'karthak:') && t['status'] == 'approved'
@@ -68,6 +68,30 @@ helpers do
                    headline: view[:headline] && f.headline([]))
       end
     end
+  end
+
+  # The acting creature's saves due at the start of its turn (the laptop's
+  # Start of Turn pane), as roll prompts the tablet rolls like any other.
+  SAVE_ATTRIBUTES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution', 'int' => 'Intelligence',
+                      'wis' => 'Wisdom', 'cha' => 'Charisma' }.freeze
+
+  def dm_save_prompts
+    es = encounter_state
+    return [] unless es.combat_active?
+    c = es.combatant(es.acting_combatant_id) or return []
+    start_of_turn_saves(c).map do |save|
+      calc = affliction_save_roll(save)
+      name = save[:affliction][:name].to_s
+      title = "#{tracker_name(c)}: #{name.split('_').map(&:capitalize).join(' ')} save"
+      { flow_id: "save~#{name}", task_id: "#{c[:id]}~#{name}", kind: 'roll', step: 'roll:save', title: title, body: '',
+        status: 'waiting', summary: nil, action_line: title, headline: title, all_rolls: [],
+        roll: { 'name' => "#{SAVE_ATTRIBUTES[(save[:affliction][:rule]['save'] || 'con').to_s]} save".strip, 'dice_count' => save[:save_dice].to_i,
+                'tn' => calc[:tn], 'starting_value' => calc[:starting_value], 'positive_reroll' => 0,
+                'negative_reroll' => 0, 'failure_modifier' => ROLL_FAILURE_MODIFIER } }
+    end
+  rescue StandardError => e
+    warn "dm_save_prompts: #{e.class}: #{e.message}"
+    []
   end
 
   # The players' requests waiting on the DM: actions (with the fudge for
@@ -239,4 +263,23 @@ post '/api/dm/flows/:id/rolls/:task_id/fudge' do
     api_error(422, e.message)
   end
   api_json(ok: true)
+end
+
+# A start-of-turn save rolled on the tablet (flow_id "save~<affliction>", task_id
+# "<combatant id>~<affliction>"): scored like the laptop's save and resolved at once.
+post '/api/prompts/:flow_id/:task_id' do
+  pass unless params[:flow_id].start_with?('save~') # an action's prompt: lib/routes/action_flows.rb
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  cid, name = params[:task_id].to_s.split('~', 2)
+  p = dm_save_prompts.find { |x| x[:task_id] == params[:task_id] }
+  api_error(404, 'that save is not due') unless p
+  r = p[:roll]
+  final = Array(body.dig('roll', 'final') || body.dig('roll', 'dice')).map(&:to_i)
+  api_error(422, "expected #{r['dice_count']} dice") unless final.length == r['dice_count'] &&
+                                                         final.all? { |d| d.between?(1, ActionFlow.die_size) }
+  dois = ActionFlow.dois(final, r['tn'], r['starting_value'], r['failure_modifier'])
+  api_error(404, 'unknown combatant or affliction') unless encounter_state.resolve_affliction_save(cid.to_i, name, dois)
+  Conditions.store.persist!
+  api_json(ok: true, prompts: dm_prompts)
 end

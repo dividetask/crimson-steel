@@ -80,6 +80,30 @@ helpers do
   ROLL_CRITICAL_MODIFIER = 2
   ROLL_FAILURE_MODIFIER  = -1
   def roll_affliction_save_dois(save)
+    calc = affliction_save_roll(save)
+    die  = save[:die_size].to_i
+    dice = Array.new(save[:save_dice].to_i) { rand(1..die) }
+    calc[:starting_value] + dice.sum do |v|
+      if    v == die then ROLL_CRITICAL_MODIFIER
+      elsif v == 1   then ROLL_FAILURE_MODIFIER
+      elsif v >= calc[:tn] then 1
+      else 0
+      end
+    end
+  end
+
+  # End Turn: every due Affliction save nobody rolled by hand is rolled here.
+  def roll_due_saves!
+    encounter_state.combatants.each do |c|
+      start_of_turn_saves(c).each do |save|
+        encounter_state.resolve_affliction_save(c[:id], save[:affliction][:name], roll_affliction_save_dois(save))
+      end
+    end
+    Conditions.store.persist!
+  end
+
+  # A save's TN and Starting Value (+save+ as from #start_of_turn_saves).
+  def affliction_save_roll(save)
     potency        = save[:affliction][:potency].to_i
     divisor        = save[:potency_divisor].to_i
     creature_tier  = save[:creature][:tier].to_i
@@ -93,16 +117,6 @@ helpers do
     list << ['Competency', -potency_penalty] if potency_penalty.positive?
     list << ['Inherent', -inflicter_tier]
 
-    calc = DiceResolution.compute_target_number(list)
-    tn   = calc[:tn]
-    die  = save[:die_size].to_i
-    dice = Array.new(save[:save_dice].to_i) { rand(1..die) }
-    calc[:starting_value] + dice.sum do |v|
-      if    v == die then ROLL_CRITICAL_MODIFIER
-      elsif v == 1   then ROLL_FAILURE_MODIFIER
-      elsif v >= tn  then 1
-      else 0
-      end
-    end
+    DiceResolution.compute_target_number(list)
   end
 end

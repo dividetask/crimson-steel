@@ -53,6 +53,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private val seenNews = mutableSetOf<String>()
     private var newsPrimed = false
     private var wasMyTurn = false
+    private var lastActing: Int? = null
     private var busy = false
     /** The DM tablet: the same screen, for whichever creature the DM is playing (DmView). */
     private var dmMode = false
@@ -80,8 +81,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             d.news.forEach { seenNews.add(it.flowId) }
             newsPrimed = true
             // A new turn starts with everything closed and nothing selected.
-            if (d.myTurn && !wasMyTurn) { orderOpen = false; openGroup = null; openTier = null; clearSelection() }
+            // On the DM tablet every creature's turn is "mine": a new acting creature is a new turn.
+            val acting = d.order.firstOrNull { it.acting }?.combatantId
+            if ((d.myTurn && !wasMyTurn) || (d.dm != null && acting != lastActing)) {
+                orderOpen = false; openGroup = null; openTier = null; clearSelection()
+            }
             wasMyTurn = d.myTurn
+            lastActing = acting
         }
         done(r)
     }
@@ -887,7 +893,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val picked = all.find { it.combatantId == selectedTarget }
             card.addView(Ui.text(ctx, "Target: " + (picked?.name ?: if (mapOpen) "tap one on the map" else "choose one"),
                 13f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
-            // Tapping a target on the map puts the map away, so the rest of the action is in view.
+            // Picking a target (here or with its button) puts the map away, so the rest of the action is in view.
             if (mapOpen) card.addView(MapTargetView(ctx, map, mapped.associate { it.combatantId to it.enemy }, selectedTarget) { id ->
                 selectedTarget = id; mapOpen = false; render()
             }, Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -915,7 +921,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 background = Ui.rounded(if (on) Ui.CRIMSON else Ui.BG, Ui.dpf(ctx, 8f),
                     if (on) Ui.GOLD else if (t.enemy) Ui.DIE_FAIL else Ui.SURFACE_HI, Ui.dp(ctx, 1))
             }
-            Ui.makeTappable(chip, ctx) { selectedTarget = t.combatantId; render() }
+            Ui.makeTappable(chip, ctx) { selectedTarget = t.combatantId; mapOpen = false; render() }
             row!!.addView(chip, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
         }
         if (targets.size % 2 == 1) row?.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f)) // 1 px: a plain View grows to all the height on offer
@@ -1176,6 +1182,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 conditionText(line) + luckText(line.positiveReroll, line.negativeReroll), 12f, Ui.TEXT_FAINT))
             // Under the action the dice read by result (Success green, Critical blue,
             // a 1 red); the roller's own colour is for dice rolled on the dice table.
+            startingSquares(line.startingValue)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
             val dice = DiceView(ctx).apply { perRow = 8; bodyColor = CARD_BLANK; colorByResult = true }
             card.addView(dice, Ui.matchWidth(Ui.dp(ctx, 4)))
             val result = Ui.text(ctx, "", 13f, Ui.TEXT_DIM)
@@ -1229,6 +1236,21 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }, Ui.matchWidth(Ui.dp(ctx, 10)))
         }
         return card
+    }
+
+    /**
+     * The Roll's Starting Value as small squares before its dice, as on the
+     * DM's page: red for each automatic failure, green for each automatic success.
+     */
+    private fun startingSquares(startingValue: Int): View? {
+        if (startingValue == 0) return null
+        val row = Ui.horizontal(ctx)
+        val color = if (startingValue < 0) Ui.DIE_FAIL else Ui.DIE_SUCCESS
+        repeat(kotlin.math.abs(startingValue)) {
+            row.addView(View(ctx).apply { background = Ui.rounded(color, Ui.dpf(ctx, 3f), color, 0) },
+                LinearLayout.LayoutParams(Ui.dp(ctx, 14), Ui.dp(ctx, 14)).apply { marginEnd = Ui.dp(ctx, 4) })
+        }
+        return row
     }
 
     /**

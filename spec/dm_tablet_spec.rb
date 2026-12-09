@@ -150,6 +150,33 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(f.open_seq).to eq(seq + 1)
   end
 
+  def bleed_wolf
+    Conditions.store.instance_for(wolf[:creature_id])
+              .inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
+  end
+
+  it "rolls the acting creature's start-of-turn saves" do
+    bleed_wolf
+    save = get_json('/api/prompts', tab)[1]['prompts'].find { |p| p['flow_id'] == 'save~bleeding' }
+    expect(save).to include('kind' => 'roll', 'task_id' => "#{wolf[:id]}~bleeding", 'status' => 'waiting')
+    expect(save['title']).to end_with('Bleeding save')
+    n = save['roll']['dice_count']
+    status, body = post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [10] * n, final: [10] * n } }, tab)
+    expect(status).to eq(200)
+    expect(body['prompts'].map { |p| p['flow_id'] }).not_to include('save~bleeding')
+    expect(es.pending_afflictions(wolf[:id])).to eq([])
+    expect(post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [1] * n } }, tab)[0]).to eq(404)
+    expect(post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [1] } }, phone)[0]).to eq(403)
+  end
+
+  it "rolls the saves nobody rolled when the turn ends from the app" do
+    bleed_wolf
+    _, init = get_json('/api/initiative', tab)
+    opt = init['options'].find { |o| o['kind'] == 'end_turn' }
+    expect(post_json('/api/turn/requests', { key: opt['key'] }, tab)[0]).to eq(200)
+    expect(es.pending_afflictions(wolf[:id])).to eq([])
+  end
+
   it "approves and denies a player's request, with a fudge" do
     es.set_acting_combatant(lira[:id])
     es.begin_turn_for(lira[:id])

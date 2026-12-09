@@ -422,6 +422,19 @@ RSpec.describe ActionFlow do
       expect(greyed.map { |o| o[:disabled_reason] }.uniq).to eq(["Your reaction on this action went to Kesser's Gambit."])
     end
 
+    it "is used up by the target's Dodge: its Luck is answered No luck for it" do
+      f = flow
+      f.sync!({ 'choices' => { 'target' => '7', 'defense' => 'dodge|2' }, 'step' => luck }, claimed: claimed)
+      expect(f.reaction_used?(7)).to be(true)
+      expect(f.defense_taken(7)).to eq('Dodge')
+      t = f.choice_tasks.find { |x| x['step'] == 'luck:7' }
+      expect(t).to include('status' => 'submitted', 'value' => '7|none', 'by' => 'auto')
+      expect(f.builder_view[:answer]).to eq(step: 'luck:7', value: '7|none')
+      g = flow
+      g.sync!({ 'choices' => { 'target' => '7', 'defense' => 'none' } }, claimed: claimed)
+      expect(g.reaction_used?(7)).to be(false)
+    end
+
     it 'gives the reaction back when the builder takes the Luck pick back' do
       f = flow
       f.sync!({ 'choices' => { 'target' => '9' }, 'step' => luck }, claimed: claimed)

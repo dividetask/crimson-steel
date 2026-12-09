@@ -1104,13 +1104,7 @@ end
 # instant they are taken, so nothing extra is replayed here.
 post '/encounter/end_turn' do
   require_dm!
-  encounter_state.combatants.each do |c|
-    start_of_turn_saves(c).each do |save|
-      dois = roll_affliction_save_dois(save)
-      encounter_state.resolve_affliction_save(c[:id], save[:affliction][:name], dois)
-    end
-  end
-  Conditions.store.persist!
+  roll_due_saves!
   new_id = encounter_state.combat_active? ? encounter_state.advance_turn : nil
   begin_turn_side_effects!(new_id) if new_id
   action_flows.clear_table!

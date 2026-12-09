@@ -213,9 +213,9 @@ target also has a name button under the map. A target whose token is not on
 the Active Map (never placed, hidden, or under fog) can only be picked by its
 button. Tokens are not placed automatically: the DM places them.
 
-Tapping a target on the map **puts the map away**, so the rest of the action
+Picking a target — its token on the map or its button — **puts the map away**, so the rest of the action
 (the dice, the button) is in view. A **Show map** / **Hide map** button sits
-above the target buttons; the map comes back for the next action.
+above the target buttons; the map comes back for the next action (on the DM tablet, also when the turn moves to another creature).
 
 ### Requests
 
