@@ -157,9 +157,10 @@ class MainActivity : Activity() {
             now.tableClears?.let { com.dividetask.crimsonsteel.ui.RollTable.sync(it) }
             val (prompts, news) = now
             val waiting = prompts.filter { it.waiting }
+            val badge = waiting.size + now.dmWaiting
             tabViews[Tab.INITIATIVE]?.let { tv ->
-                tv.text = if (waiting.isEmpty()) Tab.INITIATIVE.label else "${Tab.INITIATIVE.label} \u25CF${waiting.size}"
-                tv.setTextColor(if (waiting.isEmpty()) (if (current == Tab.INITIATIVE) Ui.TEXT else Ui.TEXT_DIM) else Ui.GOLD)
+                tv.text = if (badge == 0) Tab.INITIATIVE.label else "${Tab.INITIATIVE.label} \u25CF$badge"
+                tv.setTextColor(if (badge == 0) (if (current == Tab.INITIATIVE) Ui.TEXT else Ui.TEXT_DIM) else Ui.GOLD)
             }
             if (current != Tab.INITIATIVE) {
                 val fresh = waiting.filter { announced.add(it.taskId) }

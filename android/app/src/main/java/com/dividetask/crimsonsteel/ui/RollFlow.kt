@@ -20,7 +20,9 @@ import com.dividetask.crimsonsteel.net.Session
  *
  * A public roll is rolled once and cannot be re-rolled from the dialog, the
  * same rule as the web sheet's compact roll (so nobody can fish for a better
- * result). A test roll can be rolled again as often as the player likes.
+ * result). A player's public roll waits for the DM's Approve, so the DM may
+ * fudge it first; the DM tablet's own rolls do not. A test roll can be rolled
+ * again as often as the player likes.
  */
 object RollFlow {
 
@@ -30,7 +32,7 @@ object RollFlow {
             .setTitle("Roll ${request.name}?")
             .setMessage(
                 "$params\n\n" +
-                    "Public roll: sent to the DM's Roll Log.\n" +
+                    "Public roll: the DM approves it, then it is sent to the DM's Roll Log.\n" +
                     "Test roll: only shown on this device.",
             )
             .setPositiveButton(RollVisibility.PUBLIC.label) { _, _ ->
@@ -93,13 +95,15 @@ object RollFlow {
         buttons.addView(close)
         root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 14)))
 
-        fun doRoll() {
-            val result = Roller.roll(request, visibility)
+        var checkId: String? = null
+        fun doRoll(fudge: String? = null) {
+            val result = Roller.roll(request, visibility, fudge = fudge)
             if (visibility == RollVisibility.PUBLIC) {
                 // Rolled once, then logged for the DM (POST /dm/roll), like the web compact roll.
-                Session.sendRoll(result) { r ->
+                Session.sendRoll(result, checkId) { r ->
                     badge.text = if (r.isSuccess) "PUBLIC ROLL — sent to DM" else "PUBLIC ROLL — NOT sent (connection problem)"
                 }
+                checkId = null
             }
             paramsView.text = paramsLine(result.dice.size, result.tn, result.startingValue)
             startingView.text = startingText(result.startingValue)
@@ -123,8 +127,47 @@ object RollFlow {
         )
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
-        doRoll()
+
+        if (visibility == RollVisibility.TEST || Session.sheet?.dmView == true) {
+            doRoll()
+            return
+        }
+        // A player's public roll: the DM approves it (maybe with a fudge), then the phone rolls.
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        paramsView.text = paramsLine(request.diceCount, request.tn, request.startingValue)
+        diceView.showBlank(request.diceCount)
+        badge.text = "PUBLIC ROLL — waiting for the DM"
+        var poll: Runnable? = null
+        poll = Runnable {
+            val id = checkId ?: return@Runnable
+            Session.checkStatus(id) { r ->
+                if (!dialog.isShowing) return@checkStatus
+                val (status, fudge) = r.getOrNull() ?: Pair("waiting", null)
+                when (status) {
+                    "approved" -> doRoll(fudge)
+                    "denied" -> {
+                        checkId = null
+                        badge.text = "PUBLIC ROLL — not approved"
+                        resultView.text = "The DM did not approve this roll."
+                    }
+                    else -> handler.postDelayed(poll!!, POLL_MS)
+                }
+            }
+        }
+        Session.askCheck(request) { r ->
+            r.onSuccess { id ->
+                checkId = id
+                if (dialog.isShowing) handler.postDelayed(poll!!, POLL_MS) else Session.cancelCheck(id)
+            }
+            r.onFailure { badge.text = "PUBLIC ROLL — NOT sent (connection problem)" }
+        }
+        dialog.setOnDismissListener {
+            handler.removeCallbacksAndMessages(null)
+            checkId?.let { Session.cancelCheck(it) }
+        }
     }
+
+    private const val POLL_MS = 1500L
 
     private fun startingText(sv: Int): String = when {
         sv > 0 -> "Starts with $sv free success${if (sv == 1) "" else "es"}"

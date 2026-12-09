@@ -122,7 +122,7 @@ helpers do
             else
               []
             end
-    flows + plain
+    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) }
   end
 
   # The actions open in a builder: every Roll as the DM sees it, what the
@@ -135,7 +135,8 @@ helpers do
         { task_id: r[:task_id], owner: r[:owner], name: r[:name], status: r[:status], by: r[:by],
           successes: r[:successes], final: r[:final], tn: r[:tn], starting_value: r[:starting_value],
           # A player's Roll not rolled yet: the DM may fudge it.
-          fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil }
+          fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil,
+          locked: r[:locked] }
       end
       ui = (f.live? && f.ui) || {}
       { flow_id: f.id, action_line: f.title_line([]), live: f.live?, waiting_on: bv[:waiting_on], rolls: rolls,
@@ -270,6 +271,20 @@ post '/api/dm/flows/:id/rolls/:task_id/fudge' do
   api_error(404, 'unknown action') unless f && f.active?
   begin
     action_flows.synchronize { f.set_fudge(params[:task_id], body['fudge']) }
+  rescue ArgumentError => e
+    api_error(422, e.message)
+  end
+  api_json(ok: true)
+end
+
+# Approve a player's Roll (with its fudge): their phone may roll it. Body: { fudge }.
+post '/api/dm/flows/:id/rolls/:task_id/release' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  f = action_flows.find(params[:id])
+  api_error(404, 'unknown action') unless f && f.active?
+  begin
+    action_flows.synchronize { f.release(params[:task_id], body['fudge']) }
   rescue ArgumentError => e
     api_error(422, e.message)
   end

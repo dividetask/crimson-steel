@@ -47,6 +47,8 @@ helpers do
                                     'condition_reroll', 'condition_reroll_label', 'failure_modifier')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
+      # Not approved by the DM yet: the phone waits to roll.
+      view[:roll]['locked'] = true if flow.locked?(t)
       view[:result] = t['value'] if t['value'] && visible
       # Everyone's roll in this action, so the player sees the whole picture
       # (and each phone can show the others' dice rolling as they arrive).
@@ -497,8 +499,10 @@ get '/api/prompts' do
   if dm_device?
     ids = dm_combatant_ids
     prompts = dm_prompts
+    # What waits on the DM's Approve, for the Initiative tab's badge on any tab.
+    approvals = dm_requests_view.size + dm_actions_view.sum { |a| a[:rolls].count { |r| r[:locked] } }
     api_json(ok: true, count: prompts.count { |p| p[:status] == 'waiting' }, prompts: prompts, news: news_view(ids),
-             damage: damage_view(ids), table_clears: action_flows.clears)
+             damage: damage_view(ids), table_clears: action_flows.clears, dm_waiting: approvals)
   end
   acc = api_character!
   prompts = my_prompts(acc)
@@ -630,7 +634,7 @@ post '/encounter/live/sync' do
                                         names: flow_names, dm_started: true))
   end
   action_flows.synchronize do
-    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) })
+    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) }, player: ->(cid) { claimed_combatant?(cid) })
     offer_reactions!(f) unless s['idle']
   end
   # A builder the DM closed without committing: nothing was spent.
@@ -697,6 +701,18 @@ post '/encounter/live/:id/rolls/:task_id/fudge' do
   f = live_flow!(params[:id])
   begin
     action_flows.synchronize { f.set_fudge(params[:task_id], s['fudge']) }
+  rescue ArgumentError => e
+    halt 422, JSON.generate(ok: false, error: e.message)
+  end
+  JSON.generate(ok: true, **f.builder_view)
+end
+
+# DM approves a phone's Roll (with its fudge): the player may roll it. Body: { fudge }.
+post '/encounter/live/:id/rolls/:task_id/release' do
+  s = live_json!
+  f = live_flow!(params[:id])
+  begin
+    action_flows.synchronize { f.release(params[:task_id], s['fudge']) }
   rescue ArgumentError => e
     halt 422, JSON.generate(ok: false, error: e.message)
   end

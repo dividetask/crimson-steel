@@ -211,14 +211,21 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             "Approve" to {
                 busy = true
                 val done: (Result<Unit>) -> Unit = { res -> busy = false; requestFudge.remove(r.id); afterChange(res) }
-                if (r.isAction) Session.dmApprove(r.id, requestFudge[r.id]?.takeIf { it != "none" }, done)
-                else Session.dmRequest(r.id, true, done)
+                when {
+                    r.isCheck -> Session.dmCheck(r.id, true, requestFudge[r.id]?.takeIf { it != "none" }, done)
+                    r.isAction -> Session.dmApprove(r.id, requestFudge[r.id]?.takeIf { it != "none" }, done)
+                    else -> Session.dmRequest(r.id, true, done)
+                }
                 Unit
             },
             "Deny" to {
                 busy = true
                 val done: (Result<Unit>) -> Unit = { res -> busy = false; afterChange(res) }
-                if (r.isAction) Session.dmCancel(r.id, done) else Session.dmRequest(r.id, false, done)
+                when {
+                    r.isCheck -> Session.dmCheck(r.id, false, null, done)
+                    r.isAction -> Session.dmCancel(r.id, done)
+                    else -> Session.dmRequest(r.id, false, done)
+                }
                 Unit
             },
         ), Ui.matchWidth(Ui.dp(ctx, 8)))
@@ -236,6 +243,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val state = when {
                 r.successes != null -> "${r.successes} ${if (kotlin.math.abs(r.successes) == 1) "success" else "successes"}" +
                     if (r.status != "approved") " (not shared)" else ""
+                r.locked -> "waiting for your approval"
                 else -> "not rolled"
             }
             card.addView(Ui.text(ctx, "\u2022 ${r.owner} \u2014 ${r.name}: $state", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4)))
@@ -245,6 +253,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     Session.dmFudge(a.flowId, r.taskId, pick) { res -> busy = false; afterChange(res) }
                 }, Ui.matchWidth(Ui.dp(ctx, 4)))
             }
+            if (r.locked) card.addView(buttonRow("Approve ${r.owner}'s roll" to {
+                busy = true
+                Session.dmRelease(a.flowId, r.taskId) { res -> busy = false; afterChange(res) }
+            }), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         for ((label, value) in a.result) {
             val row = Ui.horizontal(ctx)
@@ -1172,6 +1184,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // all — an attack and its weapon's extra dice go together.
         val toRoll = mutableListOf<() -> Unit>()
         var rollAt = -1
+        // The DM approves a Roll before it is rolled (and its extra dice go with it).
+        val locked = own.any { it.roll?.locked == true }
         for (line in lines) {
             val mineP = ownById[line.taskId]
             val mine = mineP != null
@@ -1211,10 +1225,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 if (mine && !inFlight) shownRolling -= line.taskId
                 result.text = when {
                     inFlight -> "Rolling\u2026"
+                    mine && locked -> "Waiting for the DM"
                     mine -> ""
                     else -> "waiting to roll"
                 }
-                if (mineP != null && mineP.waiting && !inFlight) {
+                if (mineP != null && mineP.waiting && !inFlight && !locked) {
                     toRoll += { rollMine(mineP, line, dice, result) }
                     rollAt = card.childCount
                 }

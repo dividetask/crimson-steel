@@ -300,6 +300,7 @@ function applyRolls(root, flowId, rolls) {
     if (r.status === 'approved') status = 'Shared with the players.';
     else if (r.status === 'submitted' && r.by === 'player') status = who + ' rolled on their phone. Only you can see it until you confirm.';
     else if (r.status === 'submitted') status = 'You rolled for ' + who + '. Only you can see it until you confirm. ' + who + ' may still roll on their phone instead.';
+    else if (r.locked) status = who + ' rolls once you approve.';
     else status = 'Waiting for ' + who + ' to roll on their phone.';
     if (r.with && r.status !== 'approved') status += ' Rolled with the attack.';
     // One button per Roll: the DM rolls it (again). Confirm is what shares it.
@@ -314,7 +315,10 @@ function applyRolls(root, flowId, rolls) {
         FUDGES.map(([k, label]) => '<option value="' + k + '"' + (r.fudge === k ? ' selected' : '') + '>' + label + '</option>').join('') +
         '</select>'
       : '';
-    lrRow(g).innerHTML = '<span class="lr-phone">📱</span> <span class="lr-status">' + status + '</span> ' + buttons + fudge;
+    const approve = r.locked && r.status === 'waiting'
+      ? ' <button type="button" class="af-btn af-primary lr-release" data-flow-id="' + esc(flowId) + '" data-task-id="' + esc(r.task_id) + '">Approve</button>'
+      : '';
+    lrRow(g).innerHTML = '<span class="lr-phone">📱</span> <span class="lr-status">' + status + '</span> ' + buttons + fudge + approve;
   });
 }
 
@@ -441,6 +445,22 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   b.disabled = true;
   post('/encounter/live/' + encodeURIComponent(b.dataset.flowId) + '/rolls/' + encodeURIComponent(b.dataset.taskId) + '/roll')
+    .then((res) => {
+      const root = b.closest('.action-builder');
+      if (res && res.ok !== false && root) applyRolls(root, res.flow_id, res.rolls);
+      else b.disabled = false;
+    });
+});
+
+// Approve a player's Roll with the fudge chosen beside it: their phone may roll.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.lr-release');
+  if (!b) return;
+  e.preventDefault();
+  b.disabled = true;
+  const s = b.parentNode.querySelector('.lr-fudge');
+  post('/encounter/live/' + encodeURIComponent(b.dataset.flowId) + '/rolls/' + encodeURIComponent(b.dataset.taskId) + '/release',
+       { fudge: s ? s.value : 'none' })
     .then((res) => {
       const root = b.closest('.action-builder');
       if (res && res.ok !== false && root) applyRolls(root, res.flow_id, res.rolls);

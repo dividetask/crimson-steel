@@ -58,8 +58,10 @@ data class RollResult(
 }
 
 object Roller {
-    fun roll(spec: RollSpec, visibility: RollVisibility, random: Random = Random.Default): RollResult {
-        val dice = List(spec.diceCount) { random.nextInt(1, DiceConfig.DIE_SIZE + 1) }
+    /** [fudge]: the DM's, landed before scoring (DiceRules.fudge); never shown. */
+    fun roll(spec: RollSpec, visibility: RollVisibility, random: Random = Random.Default, fudge: String? = null): RollResult {
+        val dice = DiceRules.fudge(List(spec.diceCount) { random.nextInt(1, DiceConfig.DIE_SIZE + 1) },
+            spec.tn, spec.startingValue, fudge, random)
         val dois = DiceRules.dois(dice, spec.tn, spec.startingValue)
         return RollResult(
             spec = spec,

@@ -240,7 +240,7 @@ class ActionFlow
         failure_modifier: r.fetch('failure_modifier', -1),
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
         extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
-        status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'],
+        status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'], locked: locked?(t),
         dice: v['dice'], rerolled: v['rerolled'], final: v['final'], successes: v['successes'] }
     end
   end
@@ -268,7 +268,10 @@ class ActionFlow
   # Mirror the builder's state. +s+ (string keys): choices, target_id,
   # action_label, idle, step { key, options [...], luck {...} }, rolls [...].
   # +claimed+: ->(combatant_id) { true when that Combatant is a player with a phone }.
-  def sync!(s, claimed:)
+  # +player+: ->(combatant_id) { true when a player's phone rolls for them }:
+  # those Rolls wait for the DM's Approve (#release).
+  def sync!(s, claimed:, player: ->(_) { false })
+    @player_check = player
     @last_sync = Time.now.to_f
     @page_left = false
     @needs_open = false
@@ -362,7 +365,7 @@ class ActionFlow
       rolls: roll_tasks.to_h do |t|
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],
-                                 fudge: t['fudge'] || 'none', with: COMPANION[t['roll']['roll_id']],
+                                 fudge: t['fudge'] || 'none', with: COMPANION[t['roll']['roll_id']], locked: locked?(t),
                                  status: t['status'], by: t['by'], dice: v['dice'], rerolled: v['rerolled'],
                                  final: v['final'], successes: v['successes'], crits: v['crits'] }]
       end }
@@ -556,6 +559,7 @@ class ActionFlow
     return answer_reaction(t, value) if t['step'].start_with?('reaction:')
     return answer_damage_reaction(t, value) if t['step'].start_with?('damage:', 'karthak:')
     if t['kind'] == 'roll'
+      raise ArgumentError, 'wait for the DM to approve your roll' if by == 'player' && locked?(t)
       t['value'] = score_roll(t, value, rng)
       t['summary'] = roll_summary(t['value'])
     else
@@ -581,6 +585,20 @@ class ActionFlow
     t
   end
 
+  # A player's Roll waits for the DM's Approve, so the DM always gets the
+  # chance to fudge it first (docs/project/action_flow.md → Fudging).
+  def locked?(t)
+    t['kind'] == 'roll' && !!t['needs_release'] && !t['released'] && t['by'] != 'player'
+  end
+
+  # The DM's Approve of a player's Roll, with its fudge: the phone may roll.
+  def release(task_id, fudge = nil)
+    t = fudge ? set_fudge(task_id, fudge) : task(task_id)
+    raise ArgumentError, 'not a roll' unless t && t['kind'] == 'roll'
+    t['released'] = true
+    t
+  end
+
   # The fudge chosen when the DM approved the request: for the requester's
   # own roll once the builder brings it up.
   def request_fudge=(fudge)
@@ -593,6 +611,7 @@ class ActionFlow
     raise ArgumentError, 'nothing to approve yet' unless t['status'] == 'submitted'
     t['status'] = 'approved'
     if t['kind'] == 'declare'
+      @request_approved = true
       @declare.each { |k, v| @choices[k] = v }
       @stage = 'builder'
       @needs_open = true
@@ -792,6 +811,10 @@ class ActionFlow
              'claimed' => !owner.nil? && claimed.call(owner))
     # The fudge chosen with the request applies to the requester's own roll.
     t['fudge'] ||= @request_fudge if @request_fudge && owner == @actor_id && %w[attacker caster performance break_free].include?(rid)
+    # The weapon's extra dice are rolled with the attack, so only the attack waits.
+    t['needs_release'] = !owner.nil? && !COMPANION.key?(rid) && @player_check&.call(owner) ? true : nil
+    # Approving the request approved the requester's own Rolls.
+    t['released'] ||= true if @request_approved && owner == @actor_id
     t
   end
 

@@ -20,6 +20,7 @@ RSpec.describe 'The DM tablet', type: :request do
     DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
     DiceColors.instance_variable_set(:@instance, DiceColors.new(File.join(tmp, 'dice_colors.json')))
     PlayerRequests.instance = PlayerRequests.new
+    CheckRequests.instance = CheckRequests.new
     ActionFlows.instance = ActionFlows.new
     Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
     Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
@@ -207,6 +208,22 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(PlayerRequests.instance.for_turn(lira[:id], PlayerRequests.turn_key(es, lira[:id]))).to be_empty
   end
 
+  it "holds a player's roll until the tablet approves it, with its fudge" do
+    f = ActionFlow.new(kind: 'attack', actor_id: wolf[:id], actor_name: 'Wolf', blob: nil, dm_started: true,
+                       turn_key: PlayerRequests.turn_key(es, wolf[:id]), names: {})
+    ActionFlows.instance.add(f)
+    _, view = laptop_sync(f, 'target_id' => lira[:id])
+    expect(view['rolls']['attacker']['locked']).to be(false)
+    dodge = view['rolls']['defender']['task_id']
+    _, init = get_json('/api/initiative', tab)
+    roll = init['dm']['actions'].first['rolls'].find { |r| r['task_id'] == dodge }
+    expect(roll).to include('locked' => true, 'fudge' => 'none')
+    expect(post_json("/api/prompts/#{f.id}/#{dodge}", { roll: { dice: [5, 5], final: [5, 5] } }, phone)[0]).to eq(422)
+    expect(post_json("/api/dm/flows/#{f.id}/rolls/#{dodge}/release", { fudge: 'failure' }, tab)[0]).to eq(200)
+    expect(f.task(dodge)['fudge']).to eq('failure')
+    expect(post_json("/api/prompts/#{f.id}/#{dodge}", { roll: { dice: [5, 5], final: [5, 5] } }, phone)[0]).to eq(200)
+  end
+
   it 'refuses the DM routes to a player' do
     f = ask_bite
     expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, phone)[0]).to eq(403)
@@ -253,6 +270,50 @@ RSpec.describe 'The DM tablet', type: :request do
 
     it 'is not for players' do
       expect(get_json('/api/dm/sheets', phone).first).to eq(403)
+    end
+  end
+
+  describe "a public check from a player's sheet" do
+    let(:roll) { { name: 'Arcana', dice_count: 4, tn: 6, starting_value: -1 } }
+
+    def ask = post_json('/api/checks', { roll: roll }, phone)[1]['id']
+
+    it 'waits for the tablet, then gives the phone the fudge' do
+      id = ask
+      expect(get_json("/api/checks/#{id}", phone)[1]).to include('status' => 'waiting', 'fudge' => nil)
+      _, init = get_json('/api/initiative', tab)
+      req = init['dm']['requests'].find { |r| r['kind'] == 'check' }
+      expect(req).to include('id' => id, 'fudge' => true, 'text' => 'Arcana (4 dice @ TN 6)')
+      expect(get_json('/api/prompts', tab)[1]['dm_waiting']).to eq(1)
+      expect(post_json("/api/dm/checks/#{id}/approve", { fudge: 'crit' }, tab)[0]).to eq(200)
+      expect(get_json("/api/checks/#{id}", phone)[1]).to include('status' => 'approved', 'fudge' => 'crit')
+      post_json('/dm/roll', { creature_id: 3, roll_name: 'Arcana', dice: [10, 10, 9, 1], check_id: id }, phone)
+      expect(CheckRequests.instance.find(id)).to be_nil
+    end
+
+    it 'can be denied on the tablet or cancelled on the phone' do
+      id = ask
+      expect(post_json("/api/dm/checks/#{id}/deny", {}, tab)[0]).to eq(200)
+      expect(get_json("/api/checks/#{id}", phone)[1]['status']).to eq('denied')
+      id = ask
+      post_json("/api/checks/#{id}/cancel", {}, phone)
+      expect(CheckRequests.instance.waiting).to be_empty
+    end
+
+    it "is approved on the DM's page too" do
+      id = ask
+      header 'Host', 'localhost'
+      get '/dm/notices', {}, host
+      expect(last_response.body).to include("/dm/checks/#{id}/approve", 'Arcana (4 dice @ TN 6)')
+      post "/dm/checks/#{id}/approve", { fudge: 'fumble' }, host
+      header 'Host', '192.168.1.10:4567'
+      expect(CheckRequests.instance.find(id)).to include('status' => 'approved', 'fudge' => 'fumble')
+    end
+
+    it "keeps one player's check from another and the DM routes from players" do
+      id = ask
+      expect(post_json("/api/dm/checks/#{id}/approve", {}, phone)[0]).to eq(403)
+      expect(get_json("/api/checks/#{id}", tab)[0]).not_to eq(200)
     end
   end
 end

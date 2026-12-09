@@ -394,10 +394,12 @@ data class PromptOption(
 
 /** GET /api/prompts, asked from any tab: the steps waiting on this player and what the DM committed lately. */
 data class PromptsNews(val prompts: List<Prompt>, val news: List<NewsItem>, val tableClears: Int? = null,
-                       val damage: List<DamageItem> = emptyList()) {
+                       val damage: List<DamageItem> = emptyList(),
+                       /** DM tablet: requests and players' Rolls waiting on the DM's Approve. */
+                       val dmWaiting: Int = 0) {
     companion object {
         fun from(j: JSONObject) = PromptsNews(Prompt.list(j.optJSONArray("prompts")), NewsItem.list(j.optJSONArray("news")),
-            j.optIntOrNull("table_clears"), DamageItem.list(j.optJSONArray("damage")))
+            j.optIntOrNull("table_clears"), DamageItem.list(j.optJSONArray("damage")), j.optInt("dm_waiting"))
     }
 }
 
@@ -421,6 +423,8 @@ data class PromptRoll(
     val fudge: String? = null,
     /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
     val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
+    /** The DM has not approved it yet: it cannot be rolled (docs/project/action_flow.md → Fudging). */
+    val locked: Boolean = false,
 )
 
 /** One Roll of an action, for the overview on a roll prompt: who rolls what, how many dice, at what TN. */
@@ -524,7 +528,8 @@ data class Prompt(
                 roll = p.optJSONObject("roll")?.let {
                     PromptRoll(it.optString("name"), it.optInt("dice_count"), it.optInt("tn"), it.optInt("starting_value"),
                         it.optInt("positive_reroll"), it.optInt("negative_reroll"), it.optStringOrNull("fudge"),
-                        it.optStringOrNull("condition_reroll"), it.optStringOrNull("condition_reroll_label"))
+                        it.optStringOrNull("condition_reroll"), it.optStringOrNull("condition_reroll_label"),
+                        it.optBoolean("locked"))
                 },
                 allRolls = p.optJSONArray("all_rolls").mapObjects { rollLine(it) },
                 headline = p.optStringOrNull("headline"),
@@ -617,11 +622,15 @@ data class MapSnapshot(
 /** A player's request waiting on the DM tablet: an action (with a fudge for its roll) or a plain request (a Move). */
 data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean) {
     val isAction: Boolean get() = kind == "action"
+    /** A public check from a player's sheet: approving lets their phone roll it. */
+    val isCheck: Boolean get() = kind == "check"
 }
 
 /** A Roll of an action in progress as the DM sees it; [fudge] is set while a player's Roll may still be fudged. */
 data class DmRoll(val taskId: String, val owner: String, val name: String, val status: String, val by: String?,
-                  val successes: Int?, val final: List<Int>?, val tn: Int, val fudge: String?)
+                  val successes: Int?, val final: List<Int>?, val tn: Int, val fudge: String?,
+                  /** The player cannot roll it until the DM approves. */
+                  val locked: Boolean = false)
 
 /** An action open in the builder on the DM's page, and which of its buttons the tablet may press. */
 data class DmAction(val flowId: String, val actionLine: String, val live: Boolean, val waitingOn: String?,
@@ -643,7 +652,7 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
                         a.optJSONArray("rolls").mapObjects {
                             DmRoll(it.optString("task_id"), it.optString("owner"), it.optString("name"), it.optString("status"),
                                 it.optStringOrNull("by"), it.optIntOrNull("successes"), it.optJSONArray("final")?.ints(),
-                                it.optInt("tn"), it.optStringOrNull("fudge"))
+                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"))
                         },
                         a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
                         a.optJSONArray("result").mapObjects { Pair(it.optString("label"), it.optString("value")) },

@@ -622,7 +622,16 @@ RSpec.describe 'Android app JSON API', type: :request do
       res = dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/fudge", fudge: 'fumble')
       expect(res['rolls']['defender']['fudge']).to eq('fumble')
       expect(as_other_phone { other_get('/api/prompts')['prompts'].first['roll']['fudge'] }).to eq('fumble')
-      as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", roll: { dice: [1, 1], final: [1, 1] }) }
+      # The requester's own Roll was approved with the request; the target's waits for the DM.
+      expect(mine['roll']).not_to have_key('locked')
+      expect(as_other_phone { other_get('/api/prompts')['prompts'].first['roll']['locked'] }).to be(true)
+      expect(res['rolls']['defender']['locked']).to be(true)
+      early = as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", roll: { dice: [1, 1], final: [1, 1] }) }
+      expect(early['error']).to eq('wait for the DM to approve your roll')
+      res = dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/release", fudge: 'fumble')
+      expect(res['rolls']['defender']['locked']).to be(false)
+      rolled = as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", roll: { dice: [1, 1], final: [1, 1] }) }
+      expect(rolled['ok']).to be(true)
       dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/fudge", fudge: 'success')
       expect(last_response.status).to eq(422) # already rolled
     end

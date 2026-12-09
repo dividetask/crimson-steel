@@ -24,6 +24,8 @@ post '/dm/roll' do
     'critical_count'     => payload['critical_count'],
     'at'                 => Time.now.to_i
   )
+  # A public check the DM approved (lib/check_requests.rb) is done once rolled.
+  CheckRequests.instance.remove(payload['check_id']) if payload['check_id']
   { ok: true, id: entry['id'] }.to_json
 end
 

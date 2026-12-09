@@ -350,6 +350,10 @@ object Session {
     fun dmFudge(flowId: String, taskId: String, fudge: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/fudge", JSONObject().put("fudge", fudge)); Unit }, done)
 
+    /** Approve a player's Roll: their phone may roll it (with the fudge already chosen). */
+    fun dmRelease(flowId: String, taskId: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/release", JSONObject()); Unit }, done)
+
     fun withdrawRequest(id: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/turn/requests/$id/delete"); Unit }, done)
 
@@ -368,9 +372,28 @@ object Session {
             it.postForm("/inventory/$action", fields)
         }, done)
 
-    /** Send a public roll to the DM's Roll Log. */
-    fun sendRoll(result: RollResult, done: (Result<Unit>) -> Unit) {
+    /** Send a public roll to the DM's Roll Log; [checkId] is the DM's approval it was rolled under. */
+    fun sendRoll(result: RollResult, checkId: String? = null, done: (Result<Unit>) -> Unit) {
         val s = sheet ?: return done(Result.failure(java.io.IOException("no character")))
-        withApi({ it.postJson("/dm/roll", result.toRollLogJson(s.id, s.name)); Unit }, done)
+        withApi({ it.postJson("/dm/roll", result.toRollLogJson(s.id, s.name).apply { checkId?.let { id -> put("check_id", id) } }); Unit }, done)
     }
+
+    /** Ask the DM to approve a public check (docs/project/android_app.md → Rolling). Gives its id. */
+    fun askCheck(spec: com.dividetask.crimsonsteel.dice.RollSpec, done: (Result<String>) -> Unit) = withApi({
+        it.postJson("/api/checks", JSONObject().put("roll", JSONObject().put("name", spec.name)
+            .put("dice_count", spec.diceCount).put("tn", spec.tn).put("starting_value", spec.startingValue))).getString("id")
+    }, done)
+
+    /** Where an ask stands: "waiting", "approved" (with the DM's fudge) or "denied". */
+    fun checkStatus(id: String, done: (Result<Pair<String, String?>>) -> Unit) = withApi({
+        val j = it.get("/api/checks/$id")
+        Pair(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" })
+    }, done)
+
+    fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }
+
+    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply { fudge?.let { f -> put("fudge", f) } })
+        Unit
+    }, done)
 }
