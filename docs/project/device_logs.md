@@ -43,7 +43,12 @@ header: the device, who sent it, the note and the images' original names.
   system bars are not in the copy. Older Android does not report
   screenshots, so nothing is sent there.
 
-- **Status page → Upload screenshots** — for what the app can't capture
+- **Settings → Send screenshots to server** — for what the app can't
+  capture (dialogs, the phone's own settings such as the hotspot or Wi-Fi,
+  older Android): take the screenshot with the phone, then pick one or more
+  from the gallery. Route `POST /api/screenshots` (JSON: `images` of `name`
+  and base64 `data`, `app.version`, `device`); named after the sending device.
+- **Status page → Upload screenshots** (web) — for what the app can't capture
   (dialogs, system screens such as the hotspot or Wi-Fi settings, older
   Android). Take the screenshot with the phone, then upload it from the
   phone's browser (or any device). **From** picks the device the images are

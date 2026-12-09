@@ -851,3 +851,40 @@ post '/api/logs' do
                            info: info, log: body['log'].to_s, png: png)
   api_json(ok: true, saved: saved)
 end
+
+# Screenshots picked from the phone's gallery (Settings → Send screenshots to
+# server), for what the app can't capture itself. Saved in device-logs/ named
+# after this device (docs/project/device_logs.md).
+#   { "images": [{ "name": "Screenshot_1.png", "data": "<base64>" }],
+#     "note": "...", "app": { "version": ... }, "device": { ... } }
+post '/api/screenshots' do
+  request.body.rewind
+  body = (JSON.parse(request.body.read) rescue nil)
+  api_error(400, 'expected a JSON object') unless body.is_a?(Hash)
+  list = body['images'].is_a?(Array) ? body['images'].select { |i| i.is_a?(Hash) } : []
+  api_error(400, 'no images') if list.empty?
+  images = list.map { |i| (Base64.strict_decode64(i['data'].to_s) rescue Base64.decode64(i['data'].to_s)) }
+  api_error(400, 'only PNG, JPEG, GIF or WebP images') if images.any? { |b| DeviceLogs.image_ext(b).nil? }
+  api_error(413, 'an image is over 12 MB') if images.any? { |b| b.bytesize > DeviceLogs::MAX_PNG_BYTES }
+  record = DeviceRegistry.instance.find(current_device_id) || { 'device_id' => current_device_id }
+  cid = record['character_id']
+  name = cid && (Creatures.get(cid)[:name] rescue nil)
+  dev = body['device'].is_a?(Hash) ? body['device'] : {}
+  app = body['app'].is_a?(Hash) ? body['app'] : {}
+  info = {
+    'Kind' => 'uploaded screenshots',
+    'Received' => Time.now.strftime('%Y-%m-%d %H:%M:%S %z'),
+    'Character' => name || (record['dm'] == true ? 'DM' : '(not assigned)'),
+    'Device id' => current_device_id,
+    'IP' => request.ip,
+    'User agent' => request.user_agent.to_s,
+    'App version' => app['version'] || '?',
+    'Server commit' => DeviceLogs.server_commit,
+    'Original names' => list.map { |i| i['name'].to_s }.join(', '),
+    'Note' => body['note'].to_s.strip.gsub(/\s+/, ' ')[0, 500]
+  }
+  dev.each { |k, v| info["Device #{k}"] = v.to_s[0, 200] }
+  label = DeviceLogs.device_label(record.merge('user_agent' => record['user_agent'] || request.user_agent),
+                                  character_name: name)
+  api_json(ok: true, saved: DeviceLogs.save_uploads!(device: label, info: info, images: images))
+end

@@ -97,6 +97,10 @@ class SettingsActivity : Activity() {
                 (if (android.os.Build.VERSION.SDK_INT >= 34) "." else " (needs Android 14 or newer)."),
             13f, Ui.TEXT_DIM), Ui.matchWidth())
         col.addView(button("Send log to server", primary = true) { sendLog() }, Ui.matchWidth(Ui.dp(this, 8)))
+        col.addView(button("Send screenshots to server") { pickScreenshots() }, Ui.matchWidth(Ui.dp(this, 4)))
+        col.addView(Ui.text(this,
+            "For what the app can't capture itself, such as dialogs or the phone's own settings: take the screenshot, then pick it here.",
+            12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(this, 2)))
         col.addView(button("Save debug log") { saveLog() }, Ui.matchWidth(Ui.dp(this, 4)))
         col.addView(button("Copy log to clipboard") { copyLog() }, Ui.matchWidth(Ui.dp(this, 4)))
         val row = Ui.horizontal(this)
@@ -293,6 +297,29 @@ class SettingsActivity : Activity() {
         }
     }
 
+    private fun pickScreenshots() {
+        if (Session.api == null) return toast("Not connected to the server.")
+        val pick = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(android.content.Intent.createChooser(pick, "Screenshots to send"), REQUEST_SCREENSHOTS)
+    }
+
+    private fun sendScreenshots(data: android.content.Intent?) {
+        val uris = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } }
+            ?: listOfNotNull(data?.data)
+        if (uris.isEmpty()) return
+        toast("Sending ${uris.size} image${if (uris.size == 1) "" else "s"}\u2026")
+        com.dividetask.crimsonsteel.debug.LogUploader.sendImages(this, uris) { r ->
+            r.onSuccess { DebugLog.i("logs", "screenshots saved on the server: $it") }
+            r.onFailure { DebugLog.e("logs", "screenshots not sent", it) }
+            if (!isFinishing) toast(if (r.isSuccess) "Sent to the server" else "Not sent: ${r.exceptionOrNull()?.message}")
+        }
+    }
+
     private fun copyLog() {
         val lines = DebugLog.read().lines()
         var body = lines.takeLast(MAX_COPY_LINES).joinToString("\n")
@@ -305,10 +332,11 @@ class SettingsActivity : Activity() {
         toast("Debug log copied \u2014 paste it into your message")
     }
 
-    @Deprecated("Activity result for the Android 8–9 save picker")
+    @Deprecated("Activity result for the Android 8–9 save picker and the screenshot picker")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SCREENSHOTS && resultCode == RESULT_OK) return sendScreenshots(data)
         if (requestCode != REQUEST_SAVE || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         runCatching { LogSaver.write(this, uri, logHeader()) }
@@ -348,6 +376,7 @@ class SettingsActivity : Activity() {
 
     private companion object {
         const val REQUEST_SAVE = 41
+        const val REQUEST_SCREENSHOTS = 42
         /** What fits comfortably on the clipboard and in a chat message. */
         const val MAX_COPY_LINES = 2000
         const val MAX_COPY_CHARS = 200_000
