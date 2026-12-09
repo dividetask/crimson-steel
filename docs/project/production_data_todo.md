@@ -1,6 +1,6 @@
 # TODO — migrate PRODUCTION's `data/` for the spell rework
 
-**Status: not done.** Nothing in any `data/` directory has been changed. Do this when the spell rework's rules (this branch) are pushed to `PRODUCTION`.
+**Status: done on `claude/nice-tesla-ln9n7a` (2026-12-09).** `PRODUCTION`'s `data/` (at `ecdd9b01`) was brought into that branch with every change below applied, the ids under *Check before applying* corrected, and Cottonballs' renames made (`detect_magic` → `detect_overt_magic` also in Lysander's ritual book). Still open: Lysander's Elven Study stays in `race_choices` until Creatures stores Feats.
 
 The rework renamed and regrouped spells, changed how Clerics, Wizards, Arcane Tricksters and Bards choose them, and added ritual books. The campaign data on `PRODUCTION` still uses the old names and choices. The `claude/wizardly-allen-y2tj56` branch carries a copy of the campaign data with those edits made; this file lists every difference between the two, so the edits can be repeated on `PRODUCTION`.
 

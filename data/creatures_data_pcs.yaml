@@ -1,0 +1,158 @@
+---
+characters:
+- id: 1
+  name: Stumpy
+  metadata:
+    creature_token: /images/characters/Stumpy.png
+  race: hill_dwarf
+  attributes:
+    str: 10
+    dex: 12
+    con: 11
+    int: 12
+    wis: 12
+    cha: 9
+  advancement:
+    tier_attribute_advancement:
+    - wis
+    - con
+    classes:
+      cleric:
+        level: 4
+        skills:
+        - invocation
+        - sense_motive
+        - arcana
+        - healing
+        - intimidate
+        - perception
+        choices:
+          deity: Karthak
+          domains:
+          - Healing
+          - War
+          spellcasting:
+          - Sacred Flame
+          - Spiritual Shield
+          - Spiritual Weapon
+          - Silence
+          - Divine Favor
+          - Healing Word
+          - Ward
+          - Heal
+  player: Jarett
+  tags:
+  - player_character
+- id: 2
+  name: Olga
+  metadata:
+    creature_token: /images/characters/Olga.png
+  race: human
+  attributes:
+    str: 14
+    dex: 14
+    con: 12
+    int: 8
+    wis: 10
+    cha: 7
+  advancement:
+    tier_attribute_advancement:
+    - str
+    - con
+    classes:
+      barbarian:
+        level: 4
+        skills:
+        - athletics
+        - nature
+        - sense_motive
+        - stealth
+  player: Candace
+  tags:
+  - player_character
+- id: 3
+  name: Lysander
+  metadata:
+    creature_token: /images/characters/Lysander.png
+  race: high_elf
+  race_choices:
+    elven_study: Fire Dart
+  attributes:
+    str: 7
+    dex: 13
+    con: 11
+    int: 9
+    wis: 13
+    cha: 11
+  advancement:
+    tier_attribute_advancement:
+    - dex
+    - cha
+    classes:
+      arcane_trickster:
+        level: 4
+        skills:
+        - arcana
+        - stealth
+        - larceny
+        - sleight_of_hand
+        - deception
+        - persuasion
+        - perception
+        - game_chess
+        choices:
+          spellcasting:
+          - Message
+          - Silent Portal
+          - Faint Illusion
+          - Mage Hand
+          - Giggles
+          - Hideous Laughter
+          - Calm Draw
+          - Illusion of Calm
+          - Faint Phantasm
+          - Lesser Phantasm
+  player: Zack
+  tags:
+  - player_character
+- id: 4
+  name: Cottonballs
+  metadata:
+    creature_token: /images/characters/Cottonballs.png
+  race: satyr
+  attributes:
+    str: 9
+    dex: 12
+    con: 12
+    int: 10
+    wis: 11
+    cha: 12
+  advancement:
+    tier_attribute_advancement:
+    - dex
+    - cha
+    classes:
+      bard:
+        level: 4
+        skills:
+        - perform_sing
+        - perform_percussion
+        - animal_handling
+        - persuasion
+        - perception
+        - evocation
+        - nature
+        choices:
+          versatile_performance:
+          - sing
+          spellcasting:
+          - petty_mockery
+          - biting_words
+          - lesser_illusion
+          - lesser_dimensional_painting
+          - modest_hearsay
+          - detect_overt_magic
+          - timely_inspiration
+  player: Dave
+  tags:
+  - player_character
