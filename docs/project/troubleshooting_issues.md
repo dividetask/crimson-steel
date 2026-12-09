@@ -130,4 +130,5 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
   - The waiting text says "waiting for DM to calculate modifiers".
   - Whether the DM fudges stays hidden from the player. Any modifiers the DM applies are shown to the player.
   - The DM's modifiers are currently untyped; make them circumstance bonuses/penalties.
+- **Decided (author):** the type is Circumstance, as the DM's social row bonus already is ([encounter_dm_social_stub.md](../common/ui/encounter_dm_social_stub.md)).
 - **Open problem (author):** a roll may already carry circumstance bonuses/penalties, and the DM's would then clash with them. A way to handle that is still to be decided.
