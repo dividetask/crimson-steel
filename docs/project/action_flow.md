@@ -66,6 +66,11 @@ Channel Divinity) may answer **any attack or spell roll, by anyone**.
   Actions*): it is offered neither the Gambit nor Luck nor Timely Inspiration
   on that attack. A Luck or Inspiration step left with nothing to pick but
   *No luck* is answered that way for them (`by: auto`): no phone is asked.
+- A **Saving Throw** uses no reaction: it is a Free Action
+  ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving
+  Throws*). Whoever rolls one keeps the Gambit, their Luck on the caster's
+  roll and the damage reactions. Their Luck on **their own save** is greyed
+  out (*You cannot react to your own Saving Throw.*).
 - Both are read from where the action stands **now**. A Luck pick the
   builder took back (the DM changed an earlier step, so Luck is asked again)
   frees the reaction: the player may choose again. Luck is never refused

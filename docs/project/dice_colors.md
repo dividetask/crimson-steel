@@ -26,11 +26,11 @@ There are 13 colours: Sky, Lavender, Peach, Butter, Aqua, Orchid, Sand, Periwink
 ## Changing a colour
 
 - **Players:** in the app's **Settings → Dice colour**. Colours other people have are greyed out and show who has them.
-- **The DM:** on the **Status** page, under **Dice colours**: their own colour, and any player Character's (e.g. for a player without the app).
+- **The DM:** on the **Status** page, under **Dice colours**: their own colour, and any player Character's (e.g. for a player without the app). On the DM tablet, the app's **Settings → Dice colour** changes the DM's own.
 
 ## Implementation
 
 - `lib/dice_colors.rb` — the palette and the assignments, kept in `data/dice_colors.json` (`{ "dm": "silver", "<character id>": "sky" }`).
-- `GET /api/dice_colors` (the player's colour and every colour, with who has each, by name) and `POST /api/dice_color` (`{ "color": "<key>" }`; 409 when taken). `/api/hello` carries the player's `dice_color`.
+- `GET /api/dice_colors` (the player's colour and every colour, with who has each, by name) and `POST /api/dice_color` (`{ "color": "<key>" }`; 409 when taken). `/api/hello` carries the player's `dice_color`. From a DM device all three are about the DM's colour.
 - `POST /dice_colors` (DM only) — the Status page's picker.
 - Every Roll on a roll prompt (`all_rolls`) carries its owner's `color` as `#RRGGBB`.

@@ -471,6 +471,9 @@ helpers do
     }
   end
 
+  # Whose dice colour this device sets: the DM's on a DM tablet, else its Character's.
+  def api_dice_roller! = dm_device? ? DiceColors::DM : api_character!.id
+
   def dice_colors_view(character_id)
     mine = DiceColors.instance.key_for(character_id)
     names = ->(who) { who == DiceColors::DM ? 'the DM' : ((Creatures.get(who) || {})[:name] rescue nil) || 'another player' }
@@ -495,9 +498,9 @@ get '/api/hello' do
            campaign: (Chronicle.store.campaign_name rescue nil),
            device: assignment_short_id(current_device_id),
            character: info ? { id: cid, name: info[:name] } : nil,
-           # A DM device: the app shows the website's DM pages instead of a Character.
+           # A DM device: the app is the DM tablet (docs/project/device_assignment.md).
            dm: dm_device?,
-           dice_color: info ? DiceColors.instance.hex_for(cid) : nil,
+           dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
 end
@@ -505,21 +508,20 @@ end
 # The player's dice colour and every colour on offer, with who has each
 # (docs/project/dice_colors.md). Names only, never another device's id.
 get '/api/dice_colors' do
-  acc = api_character!
-  api_json(dice_colors_view(acc.id))
+  api_json(dice_colors_view(api_dice_roller!))
 end
 
 # Body: { "color": "<key>" }. Refused (409) when someone else has it.
 post '/api/dice_color' do
-  acc = api_character!
+  who = api_dice_roller!
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
   begin
-    DiceColors.instance.set(acc.id, body['color'].to_s)
+    DiceColors.instance.set(who, body['color'].to_s)
   rescue ArgumentError => e
     api_error(409, e.message)
   end
-  api_json(dice_colors_view(acc.id))
+  api_json(dice_colors_view(who))
 end
 
 get '/api/sheet' do

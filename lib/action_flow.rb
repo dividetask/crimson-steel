@@ -294,15 +294,24 @@ class ActionFlow
               new_task('builder', key, owner, 'kind' => 'choice')
           t['options'] = step['luck'] ? luck_options(step['luck']) : normalize_options(step['options'])
           spent = gambit_taken(owner) || defense_taken(owner)
+          is_none = ->(o) { o[:group] == 'none' || o[:value].to_s == 'none' || o[:value].to_s.end_with?('|none') }
+          barred = true
           if spent && (step['luck'] || key.start_with?('inspire:'))
             why = "Your reaction on this action went to #{spent}."
-            is_none = ->(o) { o[:group] == 'none' || o[:value].to_s == 'none' || o[:value].to_s.end_with?('|none') }
             t['options'] = t['options'].map { |o| is_none.(o) ? o : o.merge(disabled: true, disabled_reason: why) }
-            # Nothing left to choose: answered for them, so no phone is asked.
-            none = t['options'].find(&is_none)
-            if none && t['status'] == 'waiting'
-              t.merge!('value' => none[:value].to_s, 'summary' => none[:summary], 'status' => 'submitted', 'by' => 'auto')
+          elsif step['luck'] && (own = own_save_roll(owner))
+            # A Saving Throw is its roller's own Free Action: no Reaction of theirs answers it.
+            why = 'You cannot react to your own Saving Throw.'
+            t['options'] = t['options'].map do |o|
+              o[:value].to_s.end_with?("|#{own}") ? o.merge(disabled: true, disabled_reason: why) : o
             end
+          else
+            barred = false
+          end
+          # Nothing left to choose: answered for them, so no phone is asked.
+          none = t['options'].find(&is_none)
+          if barred && none && t['status'] == 'waiting' && t['options'].all? { |o| is_none.(o) || o[:disabled] }
+            t.merge!('value' => none[:value].to_s, 'summary' => none[:summary], 'status' => 'submitted', 'by' => 'auto')
           end
           t['luck_amount'] = step.dig('luck', 'source', 'amount')&.to_i
           t['luck_title'] = step.dig('luck', 'source', 'bard') ? "#{step.dig('luck', 'source', 'title')}?" : nil
@@ -403,12 +412,19 @@ class ActionFlow
 
   # The Defensive Action (Dodge, Parry, Block) the target took against this
   # attack, or nil: it spends the target's reaction (encounter_design.md →
-  # Defensive Actions → Cost).
+  # Defensive Actions → Cost). A Saving Throw spends none: it is a Free Action.
   def defense_taken(cid)
     v = @choices['defense'].to_s
-    return nil if cid.nil? || target_id != cid.to_i || v.empty? || v.start_with?('none')
-    v.split(/[|:]/).first.capitalize
+    return nil if cid.nil? || target_id != cid.to_i || v.empty? || v.start_with?('none', 'save', 'area')
+    kind = v.split(/[|:]/).first
+    kind == 'ringparry' ? 'Ring of Parry' : kind.capitalize
   end
+
+  # The builder Roll that is +cid+'s own Saving Throw against this Spell, or nil.
+  def own_save_roll(cid)
+    'target' if !cid.nil? && target_id == cid.to_i && @choices['defense'].to_s.start_with?('save')
+  end
+
   # A Gambit / Luck / Timely Inspiration / Shield on this action: the damage
   # Reactions are not offered to +cid+ afterwards.
   def reaction_spent_before_damage?(cid)

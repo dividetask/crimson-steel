@@ -562,7 +562,7 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 - **Who.** A Combatant that knows the Spell, or has it from an equipped Item, and for whom *Creature Can React?* is true. A cast sent on another Combatant's turn for a caster who cannot react is refused, and nothing is spent.
 - **Cost.** Its Mana, and its dice from the caster's own Combat Pool as that turn finds it (a Combat Pool refills on its owner's turn only). The dice follow *A Spell's action*. It spends no Main Action: not the caster's, and not the Acting Combatant's.
-- **Never in the caster's own action** (author, 2026-12-08). A Reaction answers nothing its caster set off: not the caster's own Main Action, and not a Reaction another Combatant makes to that Main Action. The caster's own turn is not closed to it — only the chain of Reactions its own Main Action starts.
+- **Never in the caster's own action** (author, 2026-12-08). A Reaction answers nothing its caster set off: not the caster's own Main Action, not a Saving Throw the caster rolls (*Saving Throws*), and not a Reaction another Combatant makes to either. The caster's own turn is not closed to it — only the chain of Reactions its own Main Action starts.
 - **On the caster's own turn.** It is cast from the caster's own list of Spells, where it is marked as a Reaction, at the same cost. Nobody is expected to want to (author, 2026-12-08: a Reaction Spell is made to answer something, and Timely Inspiration does nothing cast otherwise), so nothing more is made of it, and that list is not checked against the rule above. A Reaction that is offered inside an action (*Timely Inspiration*, under *Defensive Actions*) is never offered to the Combatant whose action it is.
 - **Left to the Game Master.** What the Spell reacts to, and the one Reaction a Combatant has in each Main Action: Combat checks neither.
 - **Its own trigger.** A Reaction Spell that names a `reaction_trigger` (Healing Word, Timely Inspiration) is offered where that trigger is resolved — *Healing Word answers a hit after its damage is rolled*, Timely Inspiration joins the defense of an attacked ally (*Defensive Actions*) — and not among these.
@@ -623,7 +623,7 @@ Weapon-specific bonuses (e.g. Weapon Training for a particular weapon family) ap
 
 **Helpless:** A target that **cannot act** — Conditions' *Creature Can Act?* is false (incapacitated, Paralyzed, or Dying) — is **Helpless**. It is offered **no Defensive Action at all** (only *No defense*; `attack_builder_blob` builds no Dodge / Block / Parry branches for it), and attacks against it gain the **Helpless** attacker advantage: a single Circumstance Bonus (`Helpless Bonus`, `encounter_config.yaml`, default 3) that is **more severe than, and supersedes,** Flatfooted (+1) and Unaware (+2) — only the one Helpless advantage applies, not also the lesser two. Combat computes Helpless from `creature_can_act?`, and `Encounter::Attack.attacker_bonuses(helpless: true)` returns that single advantage.
 
-**No reactions:** A target for whom *Creature Can React?* is false is offered **no Defensive Action** — only *No defense* — against weapon attacks and attack-roll Spells alike. Unlike a Helpless target it can still act on its own turn, and the attacker gains no Helpless advantage from this alone. The same Combatant is offered no other Reaction either: no Reaction Ability (Better Lucky Than Good, Danger Sense, Primal Tenacity), no Reaction Spell (Healing Word on a wound, a roll-table Reaction, a Spell cast as a Reaction — *A Reaction Spell*), no Luck from a Reservoir it holds, and no block from a shield Spell it is concentrating on for an ally.
+**No reactions:** A target for whom *Creature Can React?* is false is offered **no Defensive Action** — only *No defense* — against weapon attacks and attack-roll Spells alike. Unlike a Helpless target it can still act on its own turn, and the attacker gains no Helpless advantage from this alone. The same Combatant is offered no other Reaction either: no Reaction Ability (Better Lucky Than Good, Danger Sense, Primal Tenacity), no Reaction Spell (Healing Word on a wound, a roll-table Reaction, a Spell cast as a Reaction — *A Reaction Spell*), no Luck from a Reservoir it holds, and no block from a shield Spell it is concentrating on for an ally. It rolls no Strength or Dexterity Saving Throw either (*Saving Throws*).
 
 **Outcome:** Defensive Actions are Opposing Rolls within the single attack Check. The Check's resolution uses Check Resolution's standard machinery — Supporting Roll successes (attacker, ally Reactions) minus Opposing Roll successes (defender's defense + ally Defensive Reactions) yields net DoIS. The attack succeeds iff net DoIS clears the Default Success Threshold. There is no special damage-reduction step keyed off the defense type.
 
@@ -643,6 +643,12 @@ A Saving Throw is the defender's response to an effect that targets a Save Attri
 4. Resolve through Dice / Check Resolution as a standalone Roll or an Opposing Roll within a larger Check.
 
 **Saving Throws do not cost Combat Pool dice.** This is the standing exception. Filling out a Save's Dice Cap costs nothing; the dice are conjured for the roll. Combat does not call *Spend Combat Pool* for save Rolls.
+
+**A Saving Throw is a Free Action** (author, 2026-12-09). It spends no Reaction: a Combatant that rolled one still has its Reaction in that Main Action. It is its roller's own action, so its roller has no Reaction to it, nor to a Reaction another Combatant makes to it (*A Reaction Spell → Never in the caster's own action*). A Combatant rolling a save against bleeding spends no Luck on that save, and answers nobody who reacts to it.
+
+**No Strength or Dexterity save without Reactions** (author, 2026-12-09). A Combatant for whom *Creature Can React?* is false rolls no Strength or Dexterity Saving Throw: it fails it. Its other Saving Throws are rolled as always — a pinned or paralyzed Combatant does not save against a burst of fire, and does save against bleeding.
+
+**TODO — a Saving Throw in the middle of a Long Cast** (author, 2026-12-09). Rolling one may make the cast fail, or ask a Concentration Save of its caster. Undecided: until then the caster follows the two rules above, and the cast is untouched.
 
 A Save's outcome may also lay a Condition on the one who rolled it — see *Conditions on a turn → Conditions from a Save*.
 
@@ -828,7 +834,7 @@ A casting time that cannot be counted holds nobody — turns out of Combat, minu
 **While casting.** A Combatant with a Casting Entry carries the **`casting`** Condition (`../conditions/conditions_effect_names.yaml`: the flags `cast_only` and `cannot_react`). Combat lays it on the Creature with its first Casting Entry, under the Source ID `long_cast`, and lifts it with its last — the cast finished, stopped, broken by damage, dropped by the end-of-turn cast check or with a caster that cannot act, or the Combatant removed. Such a Combatant:
 
 - takes **no actions** but the cast's own. Its turn offers to maintain the cast, to stop it and to end the turn — and to finish it, once the cast is ready — and nothing else (*Cast Only?*).
-- has **no Reactions**: *Creature Can React?* is false (*Defensive Actions → No reactions*). A Saving Throw is not a Reaction and is rolled as always.
+- has **no Reactions**: *Creature Can React?* is false (*Defensive Actions → No reactions*). A Saving Throw is not a Reaction, but a Strength or Dexterity one is not rolled without Reactions, and what a Saving Throw does to the cast is undecided (*Saving Throws*).
 - is shown as casting: the Spell, its casting time as it came out, and when it is ready — or that it is.
 
 Conditions are stored apart from the Combat State, so a Combat State that is loaded brings each Creature's `casting` back in step with its Casting Entries (*Sync Casting Conditions*). Where the catalog holds no `casting`, the Casting Entry holds its caster alone.

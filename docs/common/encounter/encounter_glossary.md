@@ -68,7 +68,9 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*
 
-**Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action. A Combatant has none in the resolution of its own Main Action: its own turn is open to a Reaction, the chain its own Main Action starts is not.
+**Saving Throw**: A Free Action its roller takes against an effect that targets a Save Attribute. It costs nothing and spends no Reaction.
+
+**Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action. A Combatant has none in the resolution of its own action — its Main Action, or a Saving Throw it rolls: it reacts neither to that action nor to a Reaction another Combatant makes to it. Its own turn is open to a Reaction; the chain its own action starts is not.
 
 **Move**: A Main Action where a Combatant moves to another square.
 

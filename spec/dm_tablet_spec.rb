@@ -240,6 +240,16 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(view['rolls']['defender']['claimed']).to be(true)
   end
 
+  it "sets the DM's dice colour, not a Character's" do
+    status, body = get_json('/api/dice_colors', tab)
+    expect(status).to eq(200)
+    expect(body['color']).to eq('silver')
+    free = body['options'].find { |o| o['taken_by'].nil? && o['key'] != 'silver' }
+    expect(post_json('/api/dice_color', { color: free['key'] }, tab)[1]['color']).to eq(free['key'])
+    expect(DiceColors.instance.key_for(DiceColors::DM)).to eq(free['key'])
+    expect(get_json('/api/hello', tab)[1]['dice_color']).to eq(free['hex'])
+  end
+
   describe 'the Sheet tab' do
     it "follows the acting creature's sheet" do
       status, body = get_json('/api/sheet', tab)

@@ -82,6 +82,9 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - A Scroll of a spell with a longer casting time begins the cast and is used up as it begins; a Potion is always drunk in one Main Action.
   - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
 
+- **No Strength or Dexterity save without Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving Throws*) is not enforced yet: the Cast builder, an area Spell's saves and the start-of-turn saves still roll them for a Combatant that cannot react. Until it is, the DM counts such a save as failed.
+- **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
+
 ## Phone connection and hotspot
 
 - **Nothing of the Wi-Fi-only connection has run on a phone** ([android_app.md](android_app.md) → Wi-Fi only): what to try, and what the debug log should show, is in [thread_notes.md](thread_notes.md) → *Not tested*.

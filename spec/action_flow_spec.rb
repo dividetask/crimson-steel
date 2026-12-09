@@ -435,6 +435,26 @@ RSpec.describe ActionFlow do
       expect(g.reaction_used?(7)).to be(false)
     end
 
+    it 'is not used up by a Saving Throw, and Luck cannot answer its own save' do
+      f = flow
+      save_luck = { 'key' => 'luck:7', 'luck' => { 'source' => { 'id' => 7, 'sid' => '7', 'label' => 'Lira' },
+                                                   'targets' => [{ 'roll_id' => 'caster', 'label' => 'Ash', 'cap' => 1 },
+                                                                 { 'roll_id' => 'target', 'label' => 'Lira', 'cap' => 1 }] } }
+      f.sync!({ 'choices' => { 'target' => '7', 'defense' => 'save:wis|6' }, 'step' => save_luck }, claimed: claimed)
+      expect(f.reaction_used?(7)).to be(false)
+      t = f.choice_tasks.find { |x| x['step'] == 'luck:7' }
+      expect(t['status']).to eq('waiting')
+      on = ->(roll) { t['options'].find { |o| o[:value] == "7|pos|1|#{roll}" } }
+      expect(on.('caster')[:disabled]).to be(false)
+      expect(on.('target')).to include(disabled: true, disabled_reason: 'You cannot react to your own Saving Throw.')
+    end
+
+    it 'names a Ring of Parry as what the reaction went to' do
+      f = flow
+      f.sync!({ 'choices' => { 'target' => '7', 'defense' => 'ringparry:rapier|3' } }, claimed: claimed)
+      expect(f.defense_taken(7)).to eq('Ring of Parry')
+    end
+
     it 'gives the reaction back when the builder takes the Luck pick back' do
       f = flow
       f.sync!({ 'choices' => { 'target' => '9' }, 'step' => luck }, claimed: claimed)
