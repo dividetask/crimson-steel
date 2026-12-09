@@ -15,7 +15,7 @@ RSpec.describe 'A Reaction Spell', type: :request do
 
   REACTION_GLAMOUR = 'Faint Glamour'.freeze
   REACTION_GRASP   = 'Trivial Grasp'.freeze
-  REACTION_KNOWN   = [REACTION_GLAMOUR, REACTION_GRASP, 'Fire Dart', 'Divine Favor', 'Lesser Healing Word'].freeze
+  REACTION_KNOWN   = [REACTION_GLAMOUR, REACTION_GRASP, 'Fire Dart', 'Divine Favor', 'Lesser Healing Word', 'Timely Inspiration'].freeze
 
   def creature(id)
     id = id.to_s
@@ -130,7 +130,7 @@ RSpec.describe 'A Reaction Spell', type: :request do
     it 'has a builder of its own, holding the Reaction Spells alone' do
       blob = builder(reaction: true)
       expect(blob['title']).to eq('Creature c1 reacts')
-      # Healing Word answers a wound where the wound is resolved.
+      # Healing Word answers a wound where the wound is resolved; Timely Inspiration, an attack on an ally.
       expect(spells(blob).map { |o| o['label'] }).to contain_exactly(REACTION_GLAMOUR, REACTION_GRASP)
       expect(dice_counts(blob, REACTION_GLAMOUR).first).to eq(minimum)
     end
