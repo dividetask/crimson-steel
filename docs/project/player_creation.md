@@ -39,8 +39,12 @@ or restarting the tablet loses it.
    the category's description and the Skill's, and tints its Attribute. A Set
    Skill asks for its subject: one of its own (Lore, Perform) or any (Craft).
    Confirm needs every attribute point spent and Remaining at exactly 0.
-5. **Feats.** Not built yet: it waits for Feat Grants in the code
-   ([feats_design.md](../common/feats/feats_design.md)).
+5. **Feats**, when the race, class or Skills give a Feat Slot
+   ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
+   Feats with their descriptions; one whose Prerequisites are not met is greyed
+   out with the reason. A Feat that asks for a choice (a Spell, a Skill, an
+   Attribute…) asks under it once taken. A Slot whose list is empty is left
+   out. Confirm needs every Slot filled and every choice made.
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or a
    deity, its domains (none it forbids) and spell series (Cleric). Confirm
@@ -72,16 +76,15 @@ Only a device marked New character; any other gets `409 not creating`.
 | Route | Does |
 |---|---|
 | `GET /api/creation` | The catalogs: point buy, races, classes (features, skill groups, spell selection, equipment options, starting gear), skills. |
-| `POST /api/creation/preview` | Body `{ "choices": {…} }`: `{ errors: { step: [...] }, sheet }` — what each step still lacks, and the sheet once race and class are chosen. Not a change: live updates are not told. |
+| `POST /api/creation/preview` | Body `{ "choices": {…} }`: `{ errors: { step: [...] }, sheet, feat_slots }` — what each step still lacks, the sheet once race and class are chosen, and the Feat Slots with their options. Not a change: live updates are not told. |
 | `POST /api/creation` | Body `{ "choices": {…} }`: creates the character and assigns the device: `{ id }`, or `422` with the first error. |
 
 `choices`: `player`, `name`, `race`, `class`, `attributes` (base scores),
-`skills`, `spells`, `deity`, `domains`, `equipment`
+`skills`, `feats` (`[{ feat, grant, choice }]`), `spells`, `deity`, `domains`, `equipment`
 (`armor`, `shield`, `melee`, `ranged`, `instrument`).
 
 ## Not built
 
-- **Feats** (above).
 - **The Cleric's deity's favored weapon** is not offered: deities name no
   weapon yet.
 - **A Wizard's spellbook** is not among the starting gear.

@@ -312,6 +312,8 @@ module CharacterCreation
     }
     player = params['player'].to_s.strip
     loose['player'] = player unless player.empty?
+    feats = Array(params['feats'])
+    loose['feats'] = feats unless feats.empty?
 
     record = Creatures::Record.normalize(loose, source: PC_SOURCE)
     record[:source] = PC_SOURCE

@@ -4,6 +4,7 @@ require 'class_list'
 require 'creature_sheet'
 require 'equipment'
 require 'device_registry'
+require 'feats'
 
 # The app's New Character flow (docs/project/player_creation.md): a device the
 # DM marked "New character" builds a level-1, Tier 1 Player Character on the
@@ -228,6 +229,7 @@ module PlayerCreation
       e['skills'] << "Train exactly #{budget} skills (#{skills.uniq.size} trained)." unless skills.uniq.size == budget
     end
 
+    e['feats'].concat(feat_errors(c)) if cls && e['race'].empty?
     e['spells'].concat(spell_errors(c, cls)) if cls
     e['equipment'].concat(equipment_errors(c, cls)) if cls
     e['name'] << 'Enter the character’s name.' if str(c, 'name').empty?
@@ -290,15 +292,70 @@ module PlayerCreation
       'skills' => list(c, 'skills').uniq,
       'spells' => list(c, 'spells').uniq,
       'deity' => str(c, 'deity'),
-      'domains' => list(c, 'domains').uniq
+      'domains' => list(c, 'domains').uniq,
+      'feats' => feat_picks(c)
     }
+  end
+
+  # ---- Feats (docs/common/feats/feats_design.md) ----------------------------
+
+  # [{ 'feat', 'grant', 'choice' }]; a choice of several is a list.
+  def feat_picks(c)
+    Array(c['feats']).filter_map do |f|
+      next unless f.is_a?(Hash) && !f['feat'].to_s.empty? && !f['grant'].to_s.empty?
+      choice = f['choice'].is_a?(Array) ? f['choice'].map(&:to_s).reject(&:empty?) : f['choice'].to_s.strip
+      choice = nil if choice.empty?
+      { 'feat' => f['feat'].to_s, 'grant' => f['grant'].to_s, 'choice' => choice }.compact
+    end
+  end
+
+  # The Feat Slots a level-1 character with these choices has, each with the
+  # Feats on its list: whether it can take each (and why not) and the Choice
+  # it would ask for. Prerequisites are checked against the other Slots' picks.
+  def feat_slots(c)
+    acc = draft(c)
+    return [] unless acc
+    open_slots(acc).map do |slot|
+      other = draft(c, except_grant: slot[:grant])
+      options = Feats.offered(slot[:list]).map do |o|
+        entry = Feats.feat(o[:name]) || {}
+        refused = Feats.refused(other, slot[:grant], o[:name], o[:choice], check_choice: false)
+        question = o[:choice] ? nil : Feats.choice_question(other, o[:name], slot[:grant])
+        { name: o[:name], choice: o[:choice], description: entry['description'].to_s,
+          refused: refused, question: question }
+      end
+      slot.merge(title: "#{Feats.label(slot[:grant])} (#{slot[:from]})", options: options)
+    end
+  end
+
+  # A Slot whose list is empty (Halfling, for now) has nothing to choose.
+  def open_slots(acc) = Feats.slots(acc).reject { |s| Feats.offered(s[:list]).empty? }
+
+  def feat_errors(c)
+    acc = draft(c)
+    return [] unless acc
+    picks = feat_picks(c)
+    out = []
+    open_slots(acc).each do |slot|
+      mine = picks.select { |f| f['grant'] == slot[:grant] }
+      out << "Choose #{slot[:count]} from #{Feats.label(slot[:grant])}." unless mine.size == slot[:count]
+      other = draft(c, except_grant: slot[:grant])
+      mine.each do |f|
+        reason = Feats.refused(other, slot[:grant], f['feat'], f['choice'])
+        out << reason if reason
+      end
+    end
+    stray = picks.map { |f| f['grant'] } - open_slots(acc).map { |s| s[:grant] }
+    out << "No Feat Slot from #{stray.map { |g| Feats.label(g) }.uniq.join(', ')}." if stray.any?
+    out
   end
 
   # An unsaved Creature built from the choices so far (race and class
   # required), for the live numbers and the finished sheet.
-  def draft(c)
+  def draft(c, except_grant: nil)
     p = payload(c)
     return nil unless CharacterCreation.playable_race?(p['race']) && class_entry(c)
+    feats = p['feats'].reject { |f| f['grant'] == except_grant }
     loose = {
       'id' => DRAFT_ID, 'name' => p['name'], 'race' => p['race'],
       'attributes' => p['attributes'], 'tags' => ['player_character'],
@@ -308,6 +365,7 @@ module PlayerCreation
       } } }
     }
     loose['player'] = p['player'] unless p['player'].empty?
+    loose['feats'] = feats unless feats.empty?
     Creatures::Accessor.new(Creatures::Record.normalize(loose, source: CharacterCreation::PC_SOURCE))
   end
 

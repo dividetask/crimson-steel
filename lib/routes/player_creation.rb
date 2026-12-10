@@ -27,7 +27,8 @@ post '/api/creation/preview' do
   creation_device!
   choices = creation_choices
   acc = PlayerCreation.draft(choices)
-  api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: acc && api_sheet(acc))
+  api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: acc && api_sheet(acc),
+           feat_slots: PlayerCreation.feat_slots(choices))
 end
 
 post '/api/creation' do

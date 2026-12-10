@@ -31,7 +31,10 @@ private fun JSONArray?.strs(): List<String> =
 private fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
 
 /** The New Character flow's steps, in order (docs/project/player_creation.md). */
-enum class CreationStep { PLAYER, RACE, CLASS, SKILLS, SPELLS, EQUIPMENT, NAME, REVIEW }
+enum class CreationStep { PLAYER, RACE, CLASS, SKILLS, FEATS, SPELLS, EQUIPMENT, NAME, REVIEW }
+
+/** A Feat taken from a Slot of [grant]; [choice] is what it asks for, if anything. */
+class PickedFeat(val grant: String, val name: String, val choice: MutableList<String> = mutableListOf())
 
 /**
  * Every choice made so far. Held in memory only: it outlives the screen (a
@@ -56,11 +59,15 @@ object CreationState {
     val domains = mutableListOf<String>()
     /** armor, shield, melee, ranged, instrument → item name. */
     val equipment = mutableMapOf<String, String>()
+    val feats = mutableListOf<PickedFeat>()
+    /** The Feat Slots the choices so far give, from the server's last preview. */
+    var featSlots: List<JSONObject> = emptyList()
 
     fun reset() {
         catalog = null; step = CreationStep.PLAYER; player = ""; name = ""; race = null; cls = null
         attrs.clear(); skills.clear(); skillNames.clear(); focusSkill = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
+        feats.clear(); featSlots = emptyList()
     }
 
     fun choices(): JSONObject = JSONObject()
@@ -72,6 +79,10 @@ object CreationState {
         .put("deity", deity ?: "")
         .put("domains", JSONArray(domains))
         .put("equipment", JSONObject(equipment.toMap()))
+        .put("feats", JSONArray(feats.map { f ->
+            JSONObject().put("feat", f.name).put("grant", f.grant)
+                .put("choice", if (f.choice.size > 1) JSONArray(f.choice) else f.choice.firstOrNull() ?: "")
+        }))
 }
 
 /**
@@ -187,7 +198,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun steps(): List<CreationStep> = CreationStep.entries.filter {
-        it != CreationStep.SPELLS || spellMode() != null
+        (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.FEATS || st.featSlots.isNotEmpty())
     }
 
     private fun spellMode(): String? = spellSel()?.optString("mode")?.takeIf { it in SPELL_MODES }
@@ -213,6 +224,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         CreationStep.RACE -> raceObj() != null
         CreationStep.CLASS -> classObj() != null
         CreationStep.SKILLS -> pointsLeft() == 0 && skillsLeft() == 0
+        CreationStep.FEATS -> featsDone()
         CreationStep.SPELLS -> spellsDone()
         CreationStep.EQUIPMENT -> true
         CreationStep.NAME -> st.name.isNotBlank()
@@ -251,7 +263,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         Session.creationPreview(st.choices()) { r ->
             r.onSuccess {
                 preview = it
-                if (st.step == CreationStep.SKILLS || st.step == CreationStep.REVIEW) render()
+                st.featSlots = it.optJSONArray("feat_slots").objs()
+                val grants = st.featSlots.map { s -> s.optString("grant") }
+                st.feats.removeAll { f -> f.grant !in grants }
+                if (st.step in PREVIEWED) render()
             }.onFailure(onError)
         }
     }
@@ -262,9 +277,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         if (st.catalog == null) return
         val same = shownStep == st.step
         val keepY = if (same) scroll.scrollY else 0
-        if (!same) {
-            preview = null
-            if (st.step == CreationStep.SKILLS || st.step == CreationStep.REVIEW) wantPreview()
+        if (!same && st.step in PREVIEWED) {
+            if (st.step != CreationStep.FEATS) preview = null
+            wantPreview()
         }
         shownStep = st.step
         body.removeAllViews()
@@ -278,6 +293,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 CreationStep.RACE -> raceStep(col)
                 CreationStep.CLASS -> classStep(col)
                 CreationStep.SKILLS -> skillsStep(col)
+                CreationStep.FEATS -> featsStep(col)
                 CreationStep.SPELLS -> spellsStep(col)
                 CreationStep.EQUIPMENT -> equipmentStep(col)
                 CreationStep.NAME -> textStep(col, "Character’s name", st.name) { st.name = it }
@@ -592,6 +608,92 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             .show()
     }
 
+    // --- Feats ------------------------------------------------------------------------
+
+    private fun featsDone(): Boolean = st.featSlots.all { slot ->
+        val picks = st.feats.filter { it.grant == slot.optString("grant") }
+        picks.size == slot.optInt("count") && picks.all { f ->
+            val q = featOption(slot, f.name)?.optJSONObject("question")
+            q == null || f.choice.size == q.optInt("count", 1)
+        }
+    }
+
+    private fun featOption(slot: JSONObject, name: String): JSONObject? =
+        slot.optJSONArray("options").objs().find { it.optString("name") == name }
+
+    /** Each Feat Slot with its list; a taken Feat that asks for a choice asks under it. */
+    private fun featsStep(col: LinearLayout) {
+        for (slot in st.featSlots) {
+            val grant = slot.optString("grant")
+            val count = slot.optInt("count")
+            val picks = st.feats.filter { it.grant == grant }
+            col.addView(Ui.sectionHeader(ctx, "${slot.optString("title")} — ${picks.size} of $count"))
+            val card = Ui.card(ctx)
+            for (o in slot.optJSONArray("options").objs()) {
+                val nm = o.optString("name")
+                val fixed = o.optString("choice").takeIf { o.has("choice") && !o.isNull("choice") }
+                val label = if (fixed != null) "$nm (${fixed.replaceFirstChar { it.uppercase() }})" else nm
+                val pick = picks.find { it.name == nm }
+                val refused = o.optString("refused").takeIf { o.has("refused") && !o.isNull("refused") }
+                val detail = listOfNotNull(refused, o.optString("description")).joinToString("\n")
+                card.addView(toggleRow(label, detail, pick != null, enabled = refused == null && picks.size < count) {
+                    if (pick != null) st.feats.remove(pick)
+                    else st.feats.add(PickedFeat(grant, nm, fixed?.let { mutableListOf(it) } ?: mutableListOf()))
+                    render()
+                    wantPreview()
+                })
+                val q = o.optJSONObject("question")
+                if (pick != null && q != null) featQuestion(card, pick, q)
+            }
+            col.addView(card, Ui.matchWidth())
+        }
+    }
+
+    private fun featQuestion(card: LinearLayout, pick: PickedFeat, q: JSONObject) {
+        val box = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 36), 0, 0, Ui.dp(ctx, 8)) }
+        val count = q.optInt("count", 1)
+        box.addView(Ui.text(ctx, "${q.optString("title")} — ${pick.choice.size} of $count", 14f, Ui.GOLD, bold = true))
+        if (q.optString("kind") == "text") {
+            val shown = pick.choice.firstOrNull() ?: "Choose…"
+            val row = Ui.text(ctx, shown, 15f, Ui.TEXT).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 8)) }
+            Ui.makeTappable(row, ctx) {
+                val input = EditText(ctx).apply { setSingleLine(); setText(pick.choice.firstOrNull() ?: "") }
+                AlertDialog.Builder(ctx)
+                    .setTitle(q.optString("title"))
+                    .setView(input)
+                    .setPositiveButton("OK") { _, _ ->
+                        pick.choice.clear()
+                        input.text.toString().trim().takeIf { it.isNotEmpty() }?.let { pick.choice.add(it) }
+                        render()
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+            box.addView(row)
+        } else {
+            var group: String? = null
+            for (opt in q.optJSONArray("options").objs()) {
+                val g = opt.optString("group").takeIf { opt.has("group") && !opt.isNull("group") }
+                if (g != null && g != group) box.addView(Ui.text(ctx, g.uppercase(), 11f, Ui.TEXT_FAINT, bold = true).apply {
+                    setPadding(0, Ui.dp(ctx, 8), 0, 0)
+                })
+                group = g
+                val v = opt.optString("value")
+                val on = v in pick.choice
+                box.addView(toggleRow(opt.optString("label"), "", on, enabled = count == 1 || pick.choice.size < count) {
+                    when {
+                        on -> pick.choice.remove(v)
+                        count == 1 -> { pick.choice.clear(); pick.choice.add(v) }
+                        else -> pick.choice.add(v)
+                    }
+                    render()
+                    wantPreview()
+                })
+            }
+        }
+        card.addView(box, Ui.matchWidth())
+    }
+
     // --- Spells -----------------------------------------------------------------------
 
     private fun spellsDone(): Boolean {
@@ -829,11 +931,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private companion object {
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")
+        /** Steps that show the server's numbers, asked for again on the way in. */
+        val PREVIEWED = setOf(CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)
         val TITLES = mapOf(
             CreationStep.PLAYER to "New Character",
             CreationStep.RACE to "Race",
             CreationStep.CLASS to "Class",
             CreationStep.SKILLS to "Skills",
+            CreationStep.FEATS to "Feats",
             CreationStep.SPELLS to "Spells",
             CreationStep.EQUIPMENT to "Equipment",
             CreationStep.NAME to "Name",

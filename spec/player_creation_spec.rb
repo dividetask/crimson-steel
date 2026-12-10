@@ -17,7 +17,8 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       'player' => 'Sam', 'name' => 'Brenna', 'race' => 'human', 'class' => 'fighter',
       'attributes' => { 'str' => 14, 'dex' => 9, 'con' => 13, 'int' => 9, 'wis' => 9, 'cha' => 9 },
       'skills' => %w[athletics perception intimidate nature],
-      'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' }
+      'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' },
+      'feats' => [{ 'feat' => 'Armor Training', 'grant' => 'bonus_feat' }]
     }
   end
 
@@ -81,6 +82,14 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       items = Equipment.instance.get_inventory("character:#{id}").map(&:item_type)
       expect(items).to include('Chain mail', 'Long sword', 'Longbow', 'Arrow', 'Backpack')
       expect(Creatures.get(id)[:name]).to eq('Brenna')
+      expect(Creatures.lookup(id).record[:feats].map { |f| f[:name] }).to eq(['Armor Training'])
+    end
+
+    it 'offers the race’s Feat Slot and requires it filled' do
+      j = post_json('/api/creation/preview', 'choices' => choices.merge('feats' => []))
+      slot = j['feat_slots'].find { |s| s['grant'] == 'bonus_feat' }
+      expect(slot['options'].map { |o| o['name'] }).to include('Armor Training')
+      expect(j['errors']['feats']).not_to be_empty
     end
 
     it 'refuses an unfinished character' do

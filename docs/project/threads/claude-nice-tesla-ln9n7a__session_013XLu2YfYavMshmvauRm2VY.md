@@ -37,6 +37,10 @@ this branch for it.
 Equipment pick for classes proficient with them. Lore and Perform subjects come
 from their `defined` lists.
 
-**Open:** the Feats step, until Feat Grants are in the code. The Cleric's
+**Later the same day:** Feat Grants landed on the branch (`lib/feats.rb`);
+the Feats step was added: each Slot's list, Prerequisites checked against the
+other picks, a Feat's choice asked under it, empty lists (Halfling) skipped.
+
+**Open:** the Cleric's
 deity's favored weapon (deities name none). A Wizard's spellbook in the
 starting gear.
