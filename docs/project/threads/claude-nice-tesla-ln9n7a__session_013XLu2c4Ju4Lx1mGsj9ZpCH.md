@@ -210,3 +210,12 @@ list their pair beside their other skills.
 no other skill, against the rule above: asked whether each goes back to any
 Perform or gains another skill ([open_items.md](../open_items.md) → *Bard spells
 and their Perform*).
+
+## 21. Timely Inspiration back on its pair (2026-12-10)
+
+**Decided:** disregard "a Spell held to certain performances should never be a
+Bard-only Spell" (entry 20). Timely Inspiration is a specific performance Spell
+again.
+
+**Done:** v0.168. Timely Inspiration lists Brass and Dance. Mockery, Hearsay,
+Jingle and Rending Chord keep their pairs; the question on them is closed.

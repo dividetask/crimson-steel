@@ -887,7 +887,7 @@ Timely Inspiration:
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_]
+  skills: [perform_brass, perform_dance]
   reaction_trigger: "ally within range is attacked"
   description: "When an ally within range is attacked, your casting roll joins its defense as an opposed roll against the attack."
 
