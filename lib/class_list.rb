@@ -285,7 +285,7 @@ module ClassList
   # plain Title Case of the progression key (e.g. a category qualifier, or a
   # renamed feat).
   FEATURE_DISPLAY_NAMES = {
-    'performance_feat'   => 'Magical Performance Feat',
+    'performance_feat'   => 'Performance Feat',
     'bardic_inspiration' => 'Bardic Inspiration (magical performance)',
     'unsettling_words'   => 'Unsettling Words/Notes (magical performance)',
     'jack_of_all_trades' => 'Jack of All Trades',

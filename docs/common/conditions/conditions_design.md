@@ -912,7 +912,7 @@ Returns the `modifier` Mechanics that apply to an attack roll made against the C
 
 Inputs: as *Creature Can Act?*.
 
-True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (unconscious, paralyzed), applied or brought by an attribute at zero.
+True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
 
 ## Responsibilities
 

@@ -225,7 +225,7 @@ module Status
         id: 1,
         label: 'Ash Windmere — Tier 3 Bard with full kit',
         header: { name: 'Ash Windmere', player: 'Sam',
-                  summary: 'Human Bard 3', tier: 3, bab: 4 },
+                  summary: 'Human Bard 3', tier: 3, martial_ranks: 4 },
         attributes: attrs,
         # Belt of Dexterity +2 (Guidance) — shown as a green "+2" beside DEX
         # and folded into the Effective Dexterity the popup's rolls use.
@@ -305,7 +305,7 @@ module Status
         id: 2,
         label: 'Bryn Ironvein — Tier 1 Fighter, pure martial',
         header: { name: 'Bryn Ironvein', player: 'Mira',
-                  summary: 'Dwarf Fighter 3', tier: 1, bab: 5 },
+                  summary: 'Dwarf Fighter 3', tier: 1, martial_ranks: 5 },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -360,7 +360,7 @@ module Status
         id: 9,
         label: 'Veyl Aetheris — Tier 2 Arcane Trickster (Archetype demo)',
         header: { name: 'Veyl Aetheris', player: nil,
-                  summary: 'High Elf Arcane Trickster 4', tier: 2, bab: 4 },
+                  summary: 'High Elf Arcane Trickster 4', tier: 2, martial_ranks: 4 },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -431,7 +431,7 @@ module Status
       simple_demo(
         id: 2001, label: 'Daven Korr — NPC quest-giver',
         roster_group: :npcs,
-        header: { name: 'Daven Korr', player: nil, summary: 'Human Serf 1', tier: 1, bab: 0 },
+        header: { name: 'Daven Korr', player: nil, summary: 'Human Serf 1', tier: 1, martial_ranks: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [{ name: 'Robes' }], consumable: [], ammunition: [], other: [] }
@@ -522,7 +522,7 @@ module Status
       tier    = (accessor.tier rescue 0)
       max_hp  = (accessor.max_hit_points rescue 0)
       max_mana = (accessor.max_mana rescue 0)
-      bab     = (accessor.ranks_for('martial') rescue 0)
+      martial = (accessor.ranks_for('martial') rescue 0)
       init    = (accessor.attribute_value(:wis) rescue 0) / 2
 
       abilities = (accessor.granted_abilities rescue []).map do |g|
@@ -533,7 +533,7 @@ module Status
         id: accessor.id,
         label: accessor.name,
         roster_group: :template,
-        header: { name: accessor.name, player: accessor.player, summary: summary, tier: tier, bab: bab },
+        header: { name: accessor.name, player: accessor.player, summary: summary, tier: tier, martial_ranks: martial },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -576,7 +576,7 @@ module Status
         roster_group: :template,
         category: category,
         header: { name: name, player: nil, summary: summary_parts.join(' '),
-                  tier: tier, bab: 0 },
+                  tier: tier, martial_ranks: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [], consumable: [], ammunition: [], other: [] }

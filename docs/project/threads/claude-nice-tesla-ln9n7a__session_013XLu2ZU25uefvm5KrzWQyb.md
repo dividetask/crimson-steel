@@ -150,3 +150,43 @@ Invocation and Evocation earn no Skill Feat; non-casters earn Magical Skill
 Feats from Arcana, Healing or Restricted Magic ranks; which Feat effects to
 code first (none are computed beyond granted abilities); choosing Feats in the
 app; whether attack-roll Spells should gain the Helpless bonus (they now do).
+
+## 13. Helpless is the ceiling, Feat Skills, all Feat effects, two branches (2026-12-10)
+
+**Asked:** Helpless is the most severe state for attack bonuses: nothing gives
+more. Paralyzed, frozen, pinned and unconscious give no direct bonus, only
+Helpless. A Spell that grants a Saving Throw (Mockery, Fireball) is not a
+ranged attack and takes neither prone nor Helpless; a Spell with an attack roll
+(Fire Bolt) is one. Answers on Feats: (1) Base Attack Bonus is obsolete —
+replace it everywhere with the martial skill and its ranks; (2) Druidic is
+merged into Nature, Magical Performance is what Bards do with Perform, and
+Invocation, Nature and Evocation get the Feats Arcana gets (Invocation and
+Evocation will get their own besides); (3) anyone with 5 ranks in Arcana,
+Restricted Magic, Evocation, Invocation or Nature earns a Magical Skill Feat,
+usable only with the Skill that granted it (a Cleric with Silent Spell from
+Invocation and Still Spell from Arcana); (4) implement all Feat effects, in an
+order of my choosing. Confirm `claude/wizardly-allen-y2tj56` and
+`claude/wizardly-ride-tbxz4c` are merged before the author deletes them.
+
+**Done (conditions):** frozen and pinned carry the `helpless` flag in place of
+their +4; paralyzed and unconscious already gave nothing of their own. The
+save-spell rule was already how the cast builder worked; it is now written in
+[encounter_design.md](../../common/encounter/encounter_design.md) and pinned by
+a spec (Mockery and Fireball against a prone, paralyzed target).
+
+**Done (Feat Skills):** `base_attack_bonus` is `martial` in the catalog, the
+list is *Martial Feats*, the Grant `martial_feat` (a Feat saved under the old
+Grant name is read as the new one). Skill Grants: `martial`, `arcana`,
+`restricted_magic`, `evocation`, `invocation`, `nature`; the Druidic, Healing
+and Magical Performance Grants are gone. A held Feat has a Bound Skill, shown
+on the sheet for a Magical Skill Feat ("Invocation spells only."). The sheet
+header's unused `bab` value is `martial_ranks`.
+
+**Branches:** `claude/wizardly-allen-y2tj56` is fully merged (0 commits
+missing). `claude/wizardly-ride-tbxz4c` was never merged: 154 of its commits
+are not on this branch. Its content was brought over by hand where wanted
+([thread_notes.md](../thread_notes.md): "Nothing more is to be brought from
+it", author, 2026-12-04).
+
+**Open:** Healing and Perform earn no Feats (not on the author's list);
+whether a non-Repeatable Feat may be taken once per Magical Skill.

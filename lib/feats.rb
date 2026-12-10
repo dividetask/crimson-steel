@@ -108,27 +108,10 @@ module Feats
     end
   end
 
-  # The Skill catalog key behind a Skill a Feat Grant names (`Feat Skill Keys`).
-  def skill_key(name)
-    (config['Feat Skill Keys'] || {}).fetch(name.to_s, name.to_s).to_s
-  end
-
-  # The trained Skill of the Creature a Feat Grant's Skill stands for: a Set
-  # Skill (`perform_`) is the instance it has the most ranks in.
-  def trained_skill(accessor, name)
-    key = skill_key(name)
-    return key unless key.end_with?('_')
-    accessor.trained_skills.select { |s| s.start_with?(key) }.max_by { |s| [accessor.ranks_for(s), s] }
-  end
-
-  def skill_ranks(accessor, name)
-    key = trained_skill(accessor, name)
-    key ? accessor.ranks_for(key).to_i : 0
-  end
+  def skill_ranks(accessor, key) = accessor.ranks_for(key.to_s).to_i
 
   def skill_competency(accessor, name)
-    key = trained_skill(accessor, name) or return 0
-    mod = Proficiencies::Compute.roll_inputs(key: key, creature: accessor)[:competency_modifier]
+    mod = Proficiencies::Compute.roll_inputs(key: name.to_s, creature: accessor)[:competency_modifier]
     mod ? mod[1].to_i : 0
   rescue StandardError
     0
@@ -304,6 +287,24 @@ module Feats
       names += Array(f[:choice]).map(&:to_s) if entry['grants_choice']
       names.reject(&:empty?).map { |n| { name: n, source: "feat:#{f[:name]}" } }
     end
+  end
+
+  # The Skill a held Feat works with, or nil when it is not bound to one: a
+  # Feat taken from a Skill's Slot is used only with that Skill.
+  def bound_skill(held_feat)
+    g = grant(held_feat[:grant])
+    g && g['source'].to_s == 'skill' ? g['skill'].to_s : nil
+  end
+
+  # The Magical Skill whose Spells alone a held Feat changes, or nil.
+  def spell_skill(held_feat)
+    (feat(held_feat[:name]) || {})['skill'].to_s == 'magical' ? bound_skill(held_feat) : nil
+  end
+
+  # Whether the held Feat applies to a roll or Spell made with the Skill.
+  def applies_with?(held_feat, skill)
+    bound = bound_skill(held_feat)
+    bound.nil? || skill.nil? || bound == skill.to_s
   end
 
   # ---- Words ----------------------------------------------------------------

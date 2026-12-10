@@ -6,7 +6,7 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Training, which it names. It does not offer Weapon Focus or Spell Focus.
 
-**A Skill list.** `Magical Skill Feats` offers the Feats whose `skill` is `magical` in its two categories. `Base Attack Bonus Feats` offers every Feat whose `skill` is `base_attack_bonus`.
+**A Skill list.** `Magical Skill Feats` offers the Feats whose `skill` is `magical` in its two categories. `Martial Feats` offers every Feat whose `skill` is `martial`.
 
 **A fixed Choice.** `Bard Performance Feats` offers Spell Focus twice, for enchantment and for illusion, and for no other school.
 
@@ -16,7 +16,7 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Class.** Brenna has one Slot from `combat_feat` (Barbarian 2), Birch one from `performance_feat`, Korth one from `casting_feat`. A Barbarian 1 has none.
 
-**Skill.** With `Skill Ranks Per Feat = 5`, Brenna's 6 ranks in `martial` give one Slot from `base_attack_bonus_feat`. A Wizard 1 has none.
+**Skill.** With `Skill Ranks Per Feat = 5`, Brenna's 6 ranks in `martial` give one Slot from `martial_feat`. A Wizard 1 has none. Korth's ranks in `invocation` give Slots from `invocation_feat`; no ranks in `healing` or in a Perform Skill give one.
 
 **An empty list.** A halfling has an open Slot from `bonus_racial_feat_halfling`, and no Feat to spend it on: the Slot is not offered.
 
@@ -46,8 +46,12 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Inactive through another Feat.** A Creature holding Deflect Arrow without Dodge: its unmet Prerequisite is Dodge. Holding both: none.
 
+**Bound Skill.** Silent Spell held from `invocation_feat` is bound to `invocation`: it applies with `invocation` and not with `arcana`. Held from `casting_feat` it is bound to no Skill and applies with both.
+
 ## The record
 
 **Round trip.** `feats: [{feat: Elven Study, grant: bonus_racial_feat_elf, choice: Light}, {feat: Prodigy, grant: bonus_feat, choice: [str, con]}]` reads and writes back unchanged.
 
 **Earlier race pick.** A record with `race_choices: {elven_study: Fire Dart}` reads as holding Elven Study (Fire Dart) from `bonus_racial_feat_elf`, and writes back with `feats` and no `race_choices`.
+
+**Renamed Grant.** A Feat saved with the Grant `base_attack_bonus_feat` reads as held from `martial_feat`.

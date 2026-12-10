@@ -264,7 +264,7 @@ Effect Names:
         flag: cannot_run
 
   frozen:
-    description: "Encased in ice: cannot move or act except to break free with an Athletics check as a Main Action; breaking free leaves it hampered."
+    description: "Encased in ice: cannot move or act except to break free with an Athletics check as a Main Action; breaking free leaves it hampered. Helpless."
     break_free: { leaves: hampered }
     mechanics:
       - kind: set_value
@@ -276,13 +276,11 @@ Effect Names:
         flag: break_free_only
       - kind: flag
         flag: cannot_react
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: 4
-        applies_to: [melee_attacks_against, ranged_attacks_against]
+      - kind: flag
+        flag: helpless
 
   pinned:
-    description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held."
+    description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held. Helpless."
     break_free: { leaves: held }
     mechanics:
       - kind: set_value
@@ -294,10 +292,8 @@ Effect Names:
         flag: break_free_only
       - kind: flag
         flag: cannot_react
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: 4
-        applies_to: [melee_attacks_against, ranged_attacks_against]
+      - kind: flag
+        flag: helpless
 
   believes_illusion:
     description: "The target perceives the illusion as real."

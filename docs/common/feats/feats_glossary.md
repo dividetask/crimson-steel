@@ -20,15 +20,17 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Racial Feat**: A Generic Feat belonging to a Race. A Slot that allows any Generic Feat may take another Race's Racial Feat. A Race's list may also name a Skill Feat, such as Armor Training.
 
-**Skill Feat**: A Feat tied to one Skill. It is only offered by that Skill's threshold, and only affects that Skill.
+**Skill Feat**: A Feat tied to a Skill. A Skill's threshold offers it, and a Feat taken from that Slot is used only with that Skill.
 
 **Rank**: In Feat text, as in Spell text, the Ability Rank: your ranks in the Skill used (see Ability Rank in [abilities_glossary.md](../abilities/abilities_glossary.md)). "Rank minutes" is your rank in minutes.
 
 **Metamagic Feat**: A Skill Feat of a Magical Skill that changes how a Spell is cast, at the price of a concentration check.
 
-**Magical Skill**: A Skill that enables Spellcasting: arcana, druidic, healing, magical performance and restricted magic.
+**Magical Skill**: A Skill that casts Spells and earns Magical Skill Feats: arcana, restricted magic, evocation, invocation and nature.
 
-**Base Attack Bonus Feat**: A Feat offered by Base Attack Bonus ranks. Base Attack Bonus is treated as a Skill.
+**Bound Skill**: The Skill a held Feat is used with: the Skill whose Slot it was taken from. A Feat from a Race or Class Slot has none.
+
+**Martial Feat**: A Feat offered by ranks in the martial skill.
 
 ## Choosing
 
@@ -44,7 +46,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Temporary Feat**: A Feat gained because an effect lets a Creature act as though it had more ranks in a Skill. Its Feat Choice is locked in; the same Choice is made every time the ranks are regained.
 
-**Feat Category**: A grouping inside a Skill's Feat List (for Base Attack Bonus: General, Active Attack, Passive Attack, Active Defense, Passive Defense).
+**Feat Category**: A grouping inside a Skill's Feat List (for the martial skill: General, Active Attack, Passive Attack, Active Defense, Passive Defense).
 
 **Concentration Check**: Defined in Abilities. Metamagic Feats require one.
 

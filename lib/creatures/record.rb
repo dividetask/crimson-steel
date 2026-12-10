@@ -17,6 +17,8 @@ module Creatures
     # Old class keys still found in saved campaign data, read as their new
     # name; the next save writes the new name.
     RENAMED_CLASSES = { 'commoner' => 'serf' }.freeze
+    # Feat Grants renamed since a Feat could be saved with them.
+    RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat', 'druidic_feat' => 'nature_feat' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message
@@ -195,7 +197,7 @@ module Creatures
                                "#{source ? " (in #{source})" : ''}"
         end
         choice = h['choice'].is_a?(Array) ? h['choice'].map(&:to_s) : h['choice']&.to_s
-        { name: h['feat'].to_s, grant: h['grant'].to_s, choice: choice }
+        { name: h['feat'].to_s, grant: RENAMED_GRANTS.fetch(h['grant'].to_s, h['grant'].to_s), choice: choice }
       end
       pick = (stringify_keys(race_choices) || {})['elven_study'].to_s
       unless pick.empty? || feats.any? { |f| f[:name] == 'Elven Study' }

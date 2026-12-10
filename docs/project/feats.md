@@ -30,7 +30,8 @@ Choice. A Slot whose list has no Feat to take (Gnome, Halfling) is not shown.
 
 A Feat is listed among the Abilities as `Feat: <name> (<choice>)` with its
 text; a Spell it teaches is listed with the character's Spells and cast as any
-spell-like ability. A Player Character with a Slot to fill has a
+spell-like ability. A Feat taken with a Magical Skill starts its text with that
+Skill: `Invocation spells only.` A Player Character with a Slot to fill has a
 **Feat to choose** line saying where from. The app shows the same lines on its
 Sheet tab, as it reads the same Abilities.
 
@@ -55,7 +56,5 @@ Sheet tab, as it reads the same Abilities.
 - **Intuitive Caster, Spell Specialization** offer every Spell; their limits
   (the Skill's list and half the Competency bonus; a school with Spell Focus)
   are the DM's to hold.
-- **Druidic and Magical Performance** are not Skills in the catalog, so
-  neither gives a Slot; Invocation and Evocation have no Feat Grant.
 - **Temporary Feats**, and the Skill-bonus check when a Feat is used on a
   Spell.

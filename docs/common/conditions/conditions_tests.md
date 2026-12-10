@@ -314,7 +314,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ## Has Flag? / Adjust Value / Burning Amount
 
-**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
+**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
 
 **The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
 
@@ -391,7 +391,7 @@ All with 600 Rounds in an hour.
 
 **A physical attribute at zero leaves a Creature prone and paralyzed.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Zero Effects*: `str → [prone, paralyzed]`. The Creature cannot act. The same for `dex` and `con`. Config override `Attributes At Zero: { str: [prone] }`: `str → [prone]`, and it can act (prone carries no `cannot_act`).
 
-**Modifiers Against.** A Creature carrying `prone`: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`. Carrying `held`: `[Circumstance, +2, held]` for both. Carrying `frozen` or `pinned`: `[Circumstance, +4]` for both. Carrying `paralyzed` alone: nothing, for either kind. A baseline Creature: nothing.
+**Modifiers Against.** A Creature carrying `prone`: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`. Carrying `held`: `[Circumstance, +2, held]` for both. Carrying `frozen`, `pinned`, `paralyzed` or `unconscious` alone: nothing, for either kind (they are Helpless instead). A baseline Creature: nothing.
 
 **Modifiers Against, attribute at zero.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`, and no Effect applied: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`.
 

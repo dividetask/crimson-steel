@@ -14,8 +14,7 @@ RSpec.describe 'Modifiers on attacks against a Creature' do
     expect(with('prone').modifiers_against('melee')).to eq([['Circumstance', 2, 'prone']])
     expect(with('prone').modifiers_against('ranged')).to eq([['Circumstance', -2, 'prone']])
     expect(with('held').modifiers_against('ranged')).to eq([['Circumstance', 2, 'held']])
-    expect(with('frozen').modifiers_against('melee')).to eq([['Circumstance', 4, 'frozen']])
-    expect(with('paralyzed').modifiers_against('melee')).to eq([])
+    %w[frozen pinned paralyzed unconscious].each { |n| expect(with(n).modifiers_against('melee')).to eq([]) }
     expect(build_instance.modifiers_against('melee')).to eq([])
   end
 
@@ -29,7 +28,7 @@ RSpec.describe 'Modifiers on attacks against a Creature' do
   it 'is helpless when it cannot act or carries a helpless Effect' do
     expect(helpless?(build_instance)).to be(false)
     expect(helpless?(with('paralyzed'))).to be(true)
-    expect(helpless?(with('unconscious'))).to be(true)
+    %w[unconscious frozen pinned].each { |n| expect(helpless?(with(n))).to be(true) }
     %w[prone held stunned].each { |n| expect(helpless?(with(n))).to be(false) }
     zero = build_instance(state: build_state(ability_damage: { moderate: { dex: 4 } }))
     expect(helpless?(zero, dex: 4)).to be(true)

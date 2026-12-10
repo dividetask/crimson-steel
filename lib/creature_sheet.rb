@@ -117,7 +117,7 @@ module CreatureSheet
     { name: accessor.name, player: accessor.player,
       summary: [race, cls].reject(&:empty?).join(' '),
       tier: tier, hide_tier: !!(accessor.record[:hide_tier] rescue false),
-      bab: (accessor.ranks_for('martial') rescue 0) }
+      martial_ranks: (accessor.ranks_for('martial') rescue 0) }
   end
 
   # Trained skills across all the Creature's classes, with Dice Cap +
@@ -490,6 +490,8 @@ module CreatureSheet
       entry = Feats.feat(f[:name]) || {}
       need  = Feats.unmet(accessor, f[:name], f[:choice])
       text  = need ? "Inactive: requires #{need}. #{entry['description']}" : entry['description'].to_s
+      skill = Feats.spell_skill(f)
+      text  = "#{Feats.label(skill)} spells only. #{text}" if skill
       { name: "Feat: #{Feats.held_label(f)}", description: text }
     end
     return lines unless accessor.tags.include?('player_character')

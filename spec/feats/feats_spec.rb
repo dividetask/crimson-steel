@@ -36,7 +36,7 @@ RSpec.describe Feats do
 
     it 'offers a Skill list by Skill and category, and a fixed Choice as the list gives it' do
       expect(described_class.offered('Magical Skill Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
-      expect(described_class.offered('Base Attack Bonus Feats').map { |o| o[:name] }).to include('Agile', 'Shield Focus')
+      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Shield Focus')
       expect(described_class.offered('Bard Performance Feats'))
         .to include({ name: 'Spell Focus', choice: 'enchantment' }, { name: 'Spell Focus', choice: 'illusion' })
     end
@@ -60,12 +60,24 @@ RSpec.describe Feats do
       expect(rows(first)).not_to include(['combat_feat', 'class', 1])
     end
 
-    it 'gives a Skill one Slot per Skill Ranks Per Feat ranks, Base Attack Bonus read as martial' do
+    it 'gives a Skill one Slot per Skill Ranks Per Feat ranks' do
       per = described_class.config['Skill Ranks Per Feat']
       brenna = acc(F.brenna)
-      expect(rows(F.brenna)).to include(['base_attack_bonus_feat', 'skill', brenna.ranks_for('martial') / per])
+      expect(rows(F.brenna)).to include(['martial_feat', 'skill', brenna.ranks_for('martial') / per])
       low = F.record(classes: { wizard: 1 })
-      expect(rows(low).map(&:first)).not_to include('base_attack_bonus_feat')
+      expect(rows(low).map(&:first)).not_to include('martial_feat')
+    end
+
+    it 'gives each Magical Skill its own Slots, and no other casting Skill any' do
+      grants = described_class.grants.select { |_, g| g['source'] == 'skill' }.transform_values { |g| g['skill'] }
+      expect(grants).to eq('martial_feat' => 'martial', 'arcana_feat' => 'arcana',
+                           'restricted_magic_feat' => 'restricted_magic', 'evocation_feat' => 'evocation',
+                           'invocation_feat' => 'invocation', 'nature_feat' => 'nature')
+      per = described_class.config['Skill Ranks Per Feat']
+      korth = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation arcana] })))
+      expect(described_class.slots(korth).map { |s| s.values_at(:grant, :count) })
+        .to include(['invocation_feat', korth.ranks_for('invocation') / per])
+      expect(korth.ranks_for('invocation')).to be >= per
     end
 
     it 'counts a Slot as open until a Feat is taken from its Grant' do
@@ -105,28 +117,28 @@ RSpec.describe Feats do
       min = described_class.config['Default Attribute Prerequisite']
       weak = F.record(race: 'human', attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
                       classes: { fighter: 6 })
-      expect(refused(acc(weak), 'base_attack_bonus_feat', 'Agile')).to eq("Agile requires #{min}+ Dexterity.")
+      expect(refused(acc(weak), 'martial_feat', 'Agile')).to eq("Agile requires #{min}+ Dexterity.")
       strong = weak.merge(attributes: weak[:attributes].merge(dex: min))
-      expect(refused(acc(strong), 'base_attack_bonus_feat', 'Agile')).to be_nil
+      expect(refused(acc(strong), 'martial_feat', 'Agile')).to be_nil
     end
 
     it 'checks a Feat Prerequisite, with the same Choice where the Feat asks for it' do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      expect(refused(acc(fighter), 'base_attack_bonus_feat', 'Weapon Specialization', 'Swords'))
+      expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Swords'))
         .to eq('Weapon Specialization requires Weapon Focus (Swords).')
-      focused = with(fighter, feat('Weapon Focus', 'base_attack_bonus_feat', 'swords'))
-      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Specialization', 'Swords')).to be_nil
-      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Specialization', 'Axes'))
+      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'swords'))
+      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Swords')).to be_nil
+      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Axes'))
         .to eq('Weapon Specialization requires Weapon Focus (Axes).')
     end
 
     it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      dodge = with(fighter, feat('Dodge', 'base_attack_bonus_feat'))
-      expect(refused(dodge, 'base_attack_bonus_feat', 'Dodge')).to match(/has Dodge already/)
-      focused = with(fighter, feat('Weapon Focus', 'base_attack_bonus_feat', 'Swords'))
-      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Focus', 'swords')).to match(/already/)
-      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Focus', 'Axes')).to be_nil
+      dodge = with(fighter, feat('Dodge', 'martial_feat'))
+      expect(refused(dodge, 'martial_feat', 'Dodge')).to match(/has Dodge already/)
+      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Swords'))
+      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'swords')).to match(/already/)
+      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'Axes')).to be_nil
     end
 
     it 'asks for the Choice the Feat names, from its own options' do
@@ -170,14 +182,42 @@ RSpec.describe Feats do
     it 'is inactive while the Feat it requires is' do
       fighter = F.record(race: 'human', classes: { fighter: 12 },
                          attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 })
-      a = with(fighter, feat('Deflect Arrow', 'base_attack_bonus_feat'))
+      a = with(fighter, feat('Deflect Arrow', 'martial_feat'))
       expect(described_class.unmet(a, 'Deflect Arrow')).to eq('Dodge')
-      a = with(fighter, feat('Dodge', 'base_attack_bonus_feat'), feat('Deflect Arrow', 'base_attack_bonus_feat'))
+      a = with(fighter, feat('Dodge', 'martial_feat'), feat('Deflect Arrow', 'martial_feat'))
       expect(described_class.unmet(a, 'Deflect Arrow')).to be_nil
     end
   end
 
+  describe 'the Skill a Feat is bound to' do
+    it 'binds a Feat from a Skill Slot to that Skill, and one from a Class Slot to none' do
+      silent = feat('Silent Spell', 'invocation_feat')
+      expect(described_class.bound_skill(silent)).to eq('invocation')
+      expect(described_class.spell_skill(silent)).to eq('invocation')
+      expect(described_class.applies_with?(silent, 'invocation')).to be(true)
+      expect(described_class.applies_with?(silent, 'arcana')).to be(false)
+      classy = feat('Silent Spell', 'casting_feat')
+      expect(described_class.bound_skill(classy)).to be_nil
+      expect(described_class.applies_with?(classy, 'arcana')).to be(true)
+      expect(described_class.spell_skill(feat('Agile', 'martial_feat'))).to be_nil
+    end
+
+    it 'says on the sheet which Skill a Magical Skill Feat works with' do
+      a = with(F.korth, feat('Silent Spell', 'invocation_feat'), feat('Still Spell', 'casting_feat'))
+      lines = CreatureSheet.feats(a).to_h { |l| [l[:name], l[:description]] }
+      expect(lines['Feat: Silent Spell']).to start_with('Invocation spells only. ')
+      expect(lines['Feat: Still Spell']).to start_with('You can cast')
+    end
+  end
+
   describe 'the Record' do
+    it 'reads a Feat saved with a renamed Grant as held from the new one' do
+      raw = { 'id' => 9103, 'name' => 'X', 'race' => 'human',
+              'attributes' => { 'str' => 9, 'dex' => 14, 'con' => 9, 'int' => 9, 'wis' => 9, 'cha' => 9 },
+              'feats' => [{ 'feat' => 'Agile', 'grant' => 'base_attack_bonus_feat' }] }
+      expect(Creatures::Record.normalize(raw)[:feats]).to eq([{ name: 'Agile', grant: 'martial_feat', choice: nil }])
+    end
+
     it 'reads and writes the Feats a Creature holds' do
       raw = { 'id' => 9100, 'name' => 'Vex', 'race' => 'high_elf',
               'attributes' => { 'str' => 9, 'dex' => 19, 'con' => 13, 'int' => 14, 'wis' => 15, 'cha' => 15 },
