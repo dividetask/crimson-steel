@@ -33,3 +33,8 @@ Done: the paste held no `encounter_data` diff, so read it from the author's comm
 
 Asked: place the author's message into the document rather than implement it. The message asks for sub-second combat changes on the website, editing combat pool, mana and toxicity from the website like initiative, and a DM "start turn" button that replaces the automatic combat pool reset at turn start.
 Done: recorded the message verbatim as issue 3. Nothing implemented. Also created this thread log, as required by the updated `CLAUDE.md`.
+
+## 2026-12-10 — Show the build under test at the top of the issues file
+
+Asked: the issues file must say at the top which app version is being run and which commit built it, so other threads do not get confused.
+Done: added a "Build under test" section above the entry format: app `v0.171 b (3013)` (APK `v0.172.apk`, built from `3013113`) and server `f177023` (`tesla-f177023d`), taken from the headers of the 2026-12-10 device logs and the build commit `2c54bd1`. Left open: the author's branch has moved on (`1142aa3`, `d73fccb`); the section must be updated if a newer build is tested.

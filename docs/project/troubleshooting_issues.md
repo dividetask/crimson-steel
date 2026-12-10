@@ -4,6 +4,13 @@ Betatest notes, recorded as the author reports them. Whoever addresses an issue 
 
 Device logs: [device_logs.md](device_logs.md).
 
+## Build under test
+
+Every entry below was seen on this build, as the device logs report it. If the author tests a different build, this section changes and the old values move into the entries they apply to.
+
+- **App:** `v0.171 b (3013)`, installed from `android/versions/v0.172.apk`, built from commit `3013113` ("Stumpy Log").
+- **Server:** `f177023` (branch `tesla-f177023d`).
+
 ## Entry format
 
 ```
