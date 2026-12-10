@@ -1,0 +1,35 @@
+# Thread log
+
+- **Branch:** `claude/nice-tesla-ln9n7a`
+- **Session:** `session_013XLu2boknLNaPEAWToQo3x`
+- **Purpose:** record betatest issues from the author's branch `tesla-f177023d` in [troubleshooting_issues.md](../troubleshooting_issues.md). No code or other documentation changes.
+
+## 2026-12-10 — Set up the betatest notes
+
+Asked: record every issue the author reports on this branch, migrate the logs and screenshots from `tesla-f177023d` (branched from `f177023d` off `nice-tesla-ln9n7a`), change no code or documentation, edit mainly `docs/project/troubleshooting_issues.md`.
+Done: asked clarifying questions (branch name, which logs, entry format, version bump, push routine). Nothing else changed.
+
+## 2026-12-10 — Branch is on GitHub
+
+Answered: `origin/tesla-f177023d` exists. Fetched it; its tip was `f177023`, 70 commits ahead of this branch.
+Done: copied the 3 files in `device-logs/` that this branch lacked (2 screenshots, 1 stumpy log), committed and pushed. No version bump, since nothing in `android/` changed. Proposed the entry format; the author accepted it.
+
+## 2026-12-10 — Start the issues file fresh
+
+Asked: the file should already exist; delete its current contents and start fresh.
+Done: the file had come in with the merge (313 lines, entries T-01 to T-15). Replaced it with a short intro, the agreed entry format and an empty Issues section. The old text stays in git history.
+
+## 2026-12-10 — Tablet connection errors
+
+Asked: connection error messages pop up on the tablet; check the logs and add it to the document.
+Done: copied 9 new logs and screenshots from `tesla-f177023d` (commit `acb6af2`). Recorded as issue 1: the "No devices found" dialog on Stumpy's tablet at 12:01, the hotspot join that Android did not complete at 12:01:40, and the live-update drops between 11:19 and 11:27. No diagnosis.
+
+## 2026-12-10 — Website very slow
+
+Asked: switching between Gnoll and Gnoll Fang took a minute or more. The author pasted a server access log and mentioned their `encounter_data` changes.
+Done: the paste held no `encounter_data` diff, so read it from the author's commit `1142aa3` on `tesla-f177023d`. Recorded as issue 2 with a summary of that diff and the log lines. Left open: which `creature_id` is Gnoll and which is Gnoll Fang.
+
+## 2026-12-10 — Combat control slow; pool, mana, toxicity editing; Start Turn
+
+Asked: place the author's message into the document rather than implement it. The message asks for sub-second combat changes on the website, editing combat pool, mana and toxicity from the website like initiative, and a DM "start turn" button that replaces the automatic combat pool reset at turn start.
+Done: recorded the message verbatim as issue 3. Nothing implemented. Also created this thread log, as required by the updated `CLAUDE.md`.
