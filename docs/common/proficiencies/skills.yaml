@@ -33,9 +33,25 @@ Skills:
   craft_:
     attribute: int
     description: Producing goods of a particular trade.
+    defined:
+      alchemy: Brewing acids, alchemist's fire, smoke sticks and other non-magical concoctions.
+      armorsmithing: Forging and repairing armor and shields.
+      weaponsmithing: Forging and repairing blades, axes, hammers and other metal weapons.
+      bowyer: Making and repairing bows, crossbows, arrows and bolts.
+      carpentry: Building and mending with wood, from furniture to wagons and walls.
+      leatherworking: Tanning hides and making leather armor, saddles, boots and packs.
+      tailoring: Making and mending clothing, cloaks, tents and other cloth goods.
+      jewelry: Setting gems and working gold and silver into rings, chains and crowns.
   game_:
     attribute: int
     description: Skill at a particular game of strategy or chance.
+    defined:
+      cards: Card games of wagering and bluff, from tavern tables to noble salons.
+      dice: Dice games, and knowing when the dice are loaded.
+      chess: Chess and its many regional variants, a game of pure strategy.
+      draughts: Draughts and other games of jumping and capturing pieces across a board.
+      tafl: Tafl, the old hunt game where a king and his guard break out against a larger army.
+      knucklebones: Knucklebones and other games of tossing and catching bones or stones.
   investigation:
     attribute: int
     description: Searching for clues and reasoning out what they mean.

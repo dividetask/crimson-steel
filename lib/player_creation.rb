@@ -85,11 +85,22 @@ module PlayerCreation
       skill_picks_by_int: (0..40).to_h { |i| [i.to_s, skill_picks(i, c[:bonus_skills])] },
       saves: c[:saves],
       features: ClassList.features(cls),
-      skill_groups: c[:skill_groups].transform_values { |keys| keys.map(&:to_s) - ['martial'] },
+      skill_groups: family_groups(c[:skill_groups]),
       spell_selection: c[:spell_selection],
       equipment: equipment_options(c[:key]),
       starting_gear: starting_gear(c[:key], nil)
     }
+  end
+
+  # One row per Set Skill: its Defined Skills (Lore (History)…) are picked
+  # from the Set Skill's own row, in the group it first appears in.
+  def family_groups(groups)
+    seen = ['martial']
+    groups.to_h do |g, keys|
+      fams = keys.map { |k| skill_family(k.to_s) || k.to_s }.uniq - seen
+      seen += fams
+      [g, fams]
+    end
   end
 
   def skill_picks(int, bonus)

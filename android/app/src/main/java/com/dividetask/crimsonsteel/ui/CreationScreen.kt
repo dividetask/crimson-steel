@@ -664,19 +664,20 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** A Set Skill is trained for one subject: one of its own (Lore: History), or any (Craft: Pottery). */
     private fun askInstance(family: String, label: String) {
         val subjects = skillObj(family)?.optJSONArray("subjects").objs().filter { it.optString("key") !in st.skills }
-        if ((skillObj(family)?.optJSONArray("subjects")?.length() ?: 0) > 0) {
-            if (subjects.isEmpty()) return
-            AlertDialog.Builder(ctx)
-                .setTitle(label)
-                .setItems(subjects.map { it.optString("label") }.toTypedArray()) { _, i ->
-                    val sub = subjects[i]
-                    st.skillNames[sub.optString("key")] = sub.optString("label")
-                    train(sub.optString("key"))
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
-            return
-        }
+        if (subjects.isEmpty()) return askCustom(family, label)
+        val names = subjects.map { it.optString("label") } + "Custom…"
+        AlertDialog.Builder(ctx)
+            .setTitle(label)
+            .setItems(names.toTypedArray()) { _, i ->
+                val sub = subjects.getOrNull(i) ?: return@setItems askCustom(family, label)
+                st.skillNames[sub.optString("key")] = sub.optString("label")
+                train(sub.optString("key"))
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun askCustom(family: String, label: String) {
         val input = EditText(ctx).apply {
             setSingleLine()
             filters = arrayOf<InputFilter>(InputFilter.LengthFilter(30))
@@ -709,10 +710,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun featOption(slot: JSONObject, name: String): JSONObject? =
         slot.optJSONArray("options").objs().find { it.optString("name") == name }
 
-    /** Each Feat Slot with its list; a taken Feat that asks for a choice asks under it. */
     /** " — 1 of 2" when more than one is picked; a single pick needs no count. */
     private fun progress(done: Int, of: Int) = if (of > 1) " — $done of $of" else ""
 
+    /** Each Feat Slot with its list; a taken Feat that asks for a choice asks under it. */
     private fun featsStep(col: LinearLayout) {
         for (slot in st.featSlots) {
             val grant = slot.optString("grant")

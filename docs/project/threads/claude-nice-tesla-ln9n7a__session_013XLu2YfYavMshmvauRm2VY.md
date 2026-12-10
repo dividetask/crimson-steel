@@ -142,3 +142,17 @@ right, so use multiple columns.
 
 **Done:** each Equipment slot's options, and the starting gear, are laid out
 three to a row.
+
+## 13. Defined Craft and Game skills; one row per Set Skill (2026-12-10)
+
+**Asked:** generate at least 5 Craft and 5 Game skills. Tapping a skill
+category lists its defined skills plus a custom option, so the Lore versions
+don't each take a row and common Crafts needn't be typed.
+
+**Done:** `skills.yaml` defines Craft (Alchemy, Armorsmithing,
+Weaponsmithing, Bowyer, Carpentry, Leatherworking, Tailoring, Jewelry) and
+Game (Cards, Dice, Chess, Draughts, Tafl, Knucklebones). The New Character
+Skills list has one row per Set Skill; its toggle lists the Defined Skills not
+yet taken plus **Custom…** (Profession, with none defined, asks for the
+subject straight away). The Defined Craft and Game skills now also appear
+wherever the Defined Skills are listed (DM skill lists, monster creation).

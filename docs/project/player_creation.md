@@ -42,7 +42,9 @@ or restarting the tablet loses it.
    dimmer and smaller. The toggle before a Skill trains it; more may be trained
    than allowed (Remaining goes negative). Tapping a Skill's name shows below
    the category's description and the Skill's, and tints its Attribute. A Set
-   Skill asks for its subject: one of its own (Lore, Perform) or any (Craft).
+   Skill (Craft, Game, Lore, Perform, Profession) has one row; its toggle lists
+   its Defined Skills not yet taken plus **Custom…**, which asks for any
+   subject. A Set Skill with none defined (Profession) asks straight away.
    Next needs every attribute point spent and Remaining at exactly 0.
 5. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
