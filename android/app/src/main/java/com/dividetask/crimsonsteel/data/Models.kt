@@ -135,19 +135,38 @@ data class StatMath(val title: String, val lines: List<String>, val table: MathT
 data class SheetAttribute(
     val key: String, val label: String, val score: Int, val check: RollSpec?, val save: RollSpec?,
     val math: StatMath? = null, val checkMath: StatMath? = null, val saveMath: StatMath? = null,
+    /** Raised / lowered by spells, items or damage (beyond base, racial, inherent and feats). */
+    val up: Boolean = false, val down: Boolean = false,
+    /** "19 base + 2 inherent + 1 Enhancement - 4 damage". */
+    val parts: String = "",
+    /** The Save's Proficiency Category ("Aligned") and ranks. */
+    val saveRate: String? = null, val saveRanks: Int = 0,
 )
 
 data class SheetSkill(
     val key: String, val name: String, val attribute: String, val ranks: Int,
     val trained: Boolean, val dice: Int, val bonus: Int, val roll: RollSpec?,
     val math: StatMath? = null,
+    /** Proficiency Category letter: "A", "U" or "O"; null when untrained. */
+    val rate: String? = null,
+    /** "Prowess 8 (4 Wisdom + 4 ranks)". */
+    val prowess: String? = null,
+    /** "+1 Competency +1 Guidance". */
+    val bonusParts: String = "",
+    /** A spell or item adds to it. */
+    val benefited: Boolean = false,
 )
 
 fun sheetSkillFrom(j: JSONObject) = SheetSkill(
     j.optString("key"), j.optString("name"), j.optString("attribute"),
     j.optInt("ranks"), j.optBoolean("trained"), j.optInt("dice"), j.optInt("bonus"),
     rollSpecFrom(j.optJSONObject("roll")), StatMath.from(j.optJSONObject("math")),
+    j.optStringOrNull("rate"), j.optStringOrNull("prowess"), j.optString("bonus_parts"), j.optBoolean("benefited"),
 )
+
+data class SheetCondition(val name: String, val detail: String)
+
+data class SpellGroup(val tier: Int, val names: List<String>)
 
 data class SkillCategory(val name: String, val skills: List<SheetSkill>)
 
@@ -179,6 +198,16 @@ data class Sheet(
     val dmView: Boolean = false,
     val followingTurn: Boolean = false,
     val initiativeDice: Int? = null,
+    /** "Tier 2, Level 6 Halfling Bard 2/Cleric 4". */
+    val title: String = "",
+    /** Server paths: the map token and the sheet's picture. */
+    val icon: String? = null,
+    val portrait: String? = null,
+    val conditions: List<SheetCondition> = emptyList(),
+    val inventory: Inventory? = null,
+    val spells: List<SpellGroup> = emptyList(),
+    val perceptionDice: Int? = null,
+    val perceptionBonus: Int = 0,
 ) {
     /** Whether the server sent any math: without it there is nothing for "?" to show. */
     val hasMath: Boolean
@@ -204,7 +233,9 @@ data class Sheet(
                     SheetAttribute(it.optString("key"), it.optString("label"), it.optInt("score"),
                         rollSpecFrom(it.optJSONObject("check")), rollSpecFrom(it.optJSONObject("save")),
                         StatMath.from(it.optJSONObject("math")), StatMath.from(it.optJSONObject("check_math")),
-                        StatMath.from(it.optJSONObject("save_math")))
+                        StatMath.from(it.optJSONObject("save_math")),
+                        it.optBoolean("up"), it.optBoolean("down"), it.optString("parts"),
+                        it.optStringOrNull("save_rate"), it.optInt("save_ranks"))
                 },
                 skills = j.optJSONArray("skills").mapObjects { sheetSkillFrom(it) },
                 abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description")) },
@@ -218,6 +249,14 @@ data class Sheet(
                 dmView = j.optBoolean("dm_view"),
                 followingTurn = j.optBoolean("following_turn"),
                 initiativeDice = j.optIntOrNull("initiative_dice"),
+                title = j.optString("title"),
+                icon = j.optStringOrNull("icon"),
+                portrait = j.optStringOrNull("portrait"),
+                conditions = j.optJSONArray("conditions").mapObjects { SheetCondition(it.optString("name"), it.optString("detail")) },
+                inventory = j.optJSONObject("inventory")?.let { Inventory.from(it) },
+                spells = j.optJSONArray("spells").mapObjects { SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList()) },
+                perceptionDice = j.optJSONObject("perception")?.optIntOrNull("dice"),
+                perceptionBonus = j.optJSONObject("perception")?.optInt("bonus") ?: 0,
             )
         }
     }
@@ -269,7 +308,13 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
 data class InventoryRow(
     val index: Int, val name: String, val category: String, val quantity: Int,
     val equipped: Boolean, val equippable: Boolean,
-)
+    /** Server path of the item's picture. */
+    val icon: String? = null,
+    val description: String = "",
+) {
+    /** Tattoos are part of the skin: never discarded. */
+    val discardable: Boolean get() = category != "Tattoo"
+}
 
 data class Inventory(
     val creatureId: Int,
@@ -281,7 +326,8 @@ data class Inventory(
     companion object {
         private fun rows(a: JSONArray?) = a.mapObjects {
             InventoryRow(it.optInt("index"), it.optString("name"), it.optString("category"),
-                it.optInt("quantity", 1), it.optBoolean("equipped"), it.optBoolean("equippable"))
+                it.optInt("quantity", 1), it.optBoolean("equipped"), it.optBoolean("equippable"),
+                it.optStringOrNull("icon"), it.optString("description"))
         }
 
         fun from(j: JSONObject) = Inventory(

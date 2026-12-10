@@ -1,19 +1,34 @@
 package com.dividetask.crimsonsteel.ui
 
+import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.NumberPicker
+import android.widget.ScrollView
 import android.widget.TextView
+import com.dividetask.crimsonsteel.data.Inventory
+import com.dividetask.crimsonsteel.data.InventoryRow
 import com.dividetask.crimsonsteel.data.Sheet
+import com.dividetask.crimsonsteel.data.SheetAttribute
+import com.dividetask.crimsonsteel.data.SheetSkill
 import com.dividetask.crimsonsteel.data.StatMath
 import com.dividetask.crimsonsteel.dice.RollSpec
+import com.dividetask.crimsonsteel.dice.RollVisibility
 import com.dividetask.crimsonsteel.net.Session
 
 /**
- * Character sheet: vitals, Attributes (Check + Save), Skills, Abilities. Tap
- * any roll to roll it. With "?" on, a tap shows the math behind the number
- * instead ([MathDialog]).
+ * Character sheet (docs/project/android_app.md → Sheet): name and Tier, the
+ * vitals, Attributes beside Conditions, Skills beside Abilities, Spells, and
+ * the Items. Tap an Attribute or Skill for its pop-up with Test Roll and
+ * Public Roll; tap an item for its card. With "?" on, vitals and the pop-ups'
+ * numbers show their math ([MathDialog]).
  */
 class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** A character not made yet (New Character's last step): shown, never rolled from. */
@@ -21,30 +36,25 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** Added under a [preview] (its equipment). */
                   private val previewExtra: (() -> View)? = null) : LiveScreen<Sheet>(ctx, onError) {
 
-    private val expandedAbilities = mutableSetOf<String>()
-
     /** "?" is on: taps explain instead of rolling. */
     private var explain = false
+    private var allSkills = false
+    private var busy = false
 
     override fun fetch(done: (Result<Pair<Sheet, String>>) -> Unit) =
         if (preview != null) done(Result.success(Pair(preview, ""))) else Session.sheet(done)
 
-    /** The summary line, and "?" at the top right; pinned so "?" can be turned off from anywhere. */
+    /** Portrait, name in its Tier's colour, the Tier / Level / Race / Class line, and the map token; pinned with "?". */
     override fun buildHeader(d: Sheet): View {
-        val row = Ui.horizontal(ctx).apply {
-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 8), Ui.dp(ctx, 4))
-        }
-        val tier = d.tier?.let { " · Tier $it" } ?: ""
-        if (d.dmView) {
-            val who = Ui.vertical(ctx)
-            who.addView(Ui.text(ctx, d.name, 16f, Ui.TEXT, bold = true))
-            who.addView(Ui.text(ctx, "${d.summary}$tier · Speed ${d.speed}", 13f, Ui.TEXT_DIM))
-            row.addView(who, Ui.weighted())
-            if (!d.followingTurn) row.addView(pill("Current turn") { show(null) }, pillParams())
-            row.addView(pill("Other sheets") { pickSheet() }, pillParams())
-        } else {
-            row.addView(Ui.text(ctx, "${d.summary}$tier · Speed ${d.speed}", 14f, Ui.TEXT_DIM), Ui.weighted())
-        }
+        val col = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 8), Ui.dp(ctx, 6)) }
+        val row = Ui.horizontal(ctx)
+        d.portrait?.let { row.addView(remoteImage(ctx, it), square(56).apply { marginEnd = Ui.dp(ctx, 10) }) }
+        val who = Ui.vertical(ctx)
+        who.addView(Ui.text(ctx, d.name, 22f, d.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = true))
+        val line = d.title.ifBlank { d.summary }
+        if (line.isNotBlank()) who.addView(Ui.text(ctx, line, 15f, Ui.TEXT_DIM))
+        row.addView(who, Ui.weighted())
+        d.icon?.let { row.addView(remoteImage(ctx, it), square(44).apply { marginStart = Ui.dp(ctx, 8) }) }
         if (d.hasMath && preview == null) {
             val help = Ui.text(ctx, "?", 18f, if (explain) Ui.BG else Ui.GOLD, bold = true).apply {
                 gravity = Gravity.CENTER
@@ -55,10 +65,19 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 explain = !explain
                 render()
             }
-            row.addView(help, LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40)))
+            row.addView(help, square(40).apply { marginStart = Ui.dp(ctx, 8) })
         }
-        return row
+        col.addView(row, Ui.matchWidth())
+        if (d.dmView) {
+            val pills = Ui.horizontal(ctx)
+            if (!d.followingTurn) pills.addView(pill("Current turn") { show(null) }, pillParams())
+            pills.addView(pill("Other sheets") { pickSheet() }, pillParams())
+            col.addView(pills, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        return col
     }
+
+    private fun square(sizeDp: Int) = LinearLayout.LayoutParams(Ui.dp(ctx, sizeDp), Ui.dp(ctx, sizeDp))
 
     private fun pill(label: String, onTap: () -> Unit) = Ui.text(ctx, label, 13f, Ui.GOLD, bold = true).apply {
         gravity = Gravity.CENTER
@@ -67,7 +86,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         Ui.makeTappable(this, ctx, onTap)
     }
 
-    private fun pillParams() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(ctx, 40)).apply {
+    private fun pillParams() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(ctx, 36)).apply {
         marginEnd = Ui.dp(ctx, 8)
     }
 
@@ -91,7 +110,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 ids += null
                 for ((id, name) in g.sheets) { labels += "   $name"; ids += id }
             }
-            android.app.AlertDialog.Builder(ctx)
+            AlertDialog.Builder(ctx)
                 .setTitle("Open a sheet")
                 .setItems(labels.toTypedArray()) { _, i -> ids[i]?.let { show(it) } }
                 .setNegativeButton("Cancel", null)
@@ -101,7 +120,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     override fun build(d: Sheet): View {
         val col = Ui.vertical(ctx, 12)
-        val tapFor = if (explain) "tap for the math" else "tap to roll"
 
         if (d.levelsToTake > 0 && preview == null) {
             val more = if (d.levelsToTake > 1) " — ${d.levelsToTake} levels to take" else ""
@@ -114,157 +132,435 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
         }
 
-        // --- Vitals -----------------------------------------------------------
-        val vitals = Ui.horizontal(ctx)
-        val hp = d.hp?.let { "${it.current}/${it.max}" + if (d.tempHp > 0) " +${d.tempHp}" else "" } ?: "—"
-        vitals.addView(stat("HP", hp, d.math["hp"]), statParams())
-        vitals.addView(stat("Mana", d.mana?.let { "${it.current}/${it.max}" } ?: "—", d.math["mana"]), statParams())
-        vitals.addView(stat("Toxicity", d.toxicity?.let { "${it.current}/${it.max}" } ?: "—", d.math["toxicity"]),
-            statParams(last = true))
-        col.addView(vitals, Ui.matchWidth())
-        val defense = Ui.horizontal(ctx)
-        defense.addView(stat("Damage Reduction", "${d.damageReduction}", d.math["damage_reduction"]), statParams())
-        defense.addView(stat("Damage Resilience", "${d.damageResilience}", d.math["damage_resilience"]),
-            statParams(last = d.combatPool == null))
-        d.combatPool?.let { defense.addView(stat("Combat Pool", "$it", d.math["combat_pool"]), statParams(last = true)) }
-        col.addView(defense, Ui.matchWidth(Ui.dp(ctx, 6)))
+        col.addView(vitals(d), Ui.matchWidth())
+        col.addView(Ui.text(ctx, quickLine(d), 14f, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) },
+            Ui.matchWidth(Ui.dp(ctx, 8)))
 
-        // --- Attributes -------------------------------------------------------
-        col.addView(Ui.sectionHeader(ctx, "Attributes — $tapFor"))
-        val attrCard = Ui.card(ctx)
-        for (a in d.attributes) {
-            val row = Ui.horizontal(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
-            // Key and score share one tap target: the score's own math.
-            val score = Ui.horizontal(ctx).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 8)) }
-            score.addView(Ui.text(ctx, a.key.uppercase(), 15f, Ui.TEXT, bold = true),
-                LinearLayout.LayoutParams(Ui.dp(ctx, 48), LinearLayout.LayoutParams.WRAP_CONTENT))
-            score.addView(Ui.text(ctx, a.score.toString(), 15f, Ui.TEXT),
-                LinearLayout.LayoutParams(Ui.dp(ctx, 36), LinearLayout.LayoutParams.WRAP_CONTENT))
-            if (explain) a.math?.let { m -> Ui.makeTappable(score, ctx) { MathDialog.show(ctx, m) } }
-            row.addView(score)
-            row.addView(rollChip("Check", a.check, a.checkMath, d.name), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
-            row.addView(rollChip("Save", a.save, a.saveMath, d.name), Ui.weighted())
-            attrCard.addView(row, Ui.matchWidth())
-        }
-        col.addView(attrCard, Ui.matchWidth())
+        col.addView(columns(
+            section("Attributes", attributes(d)),
+            section("Conditions", conditions(d)),
+        ), Ui.matchWidth())
+        col.addView(columns(
+            section("Skills", skills(d)),
+            section("Abilities", abilities(d)),
+        ), Ui.matchWidth())
 
-        // --- Skills -----------------------------------------------------------
-        col.addView(Ui.sectionHeader(ctx, "Skills — $tapFor"))
-        val skillCard = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
-        val header = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
-        header.addView(Ui.text(ctx, "Skill", 12f, Ui.TEXT_FAINT), Ui.weighted())
-        header.addView(numCell("Ranks", 12f, Ui.TEXT_FAINT))
-        header.addView(numCell("Dice", 12f, Ui.TEXT_FAINT))
-        header.addView(numCell("Bonus", 12f, Ui.TEXT_FAINT))
-        skillCard.addView(header, Ui.matchWidth())
-        for (s in d.skills) {
-            val color = if (s.trained) Ui.TEXT else Ui.TEXT_DIM
-            val row = Ui.horizontal(ctx).apply {
-                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 9), Ui.dp(ctx, 12), Ui.dp(ctx, 9))
-            }
-            val name = Ui.horizontal(ctx)
-            name.addView(Ui.text(ctx, s.name, 15f, color, bold = s.trained))
-            name.addView(Ui.text(ctx, "  ${s.attribute.uppercase()}", 11f, Ui.TEXT_FAINT))
-            row.addView(name, Ui.weighted())
-            row.addView(numCell(s.ranks.toString(), 14f, color))
-            row.addView(numCell("${s.dice}d", 14f, color))
-            row.addView(numCell(Ui.signed(s.bonus), 14f, color))
-            if (explain) {
-                s.math?.let { m -> Ui.makeTappable(row, ctx) { MathDialog.show(ctx, m) } }
-            } else if (preview == null) {
-                s.roll?.let { spec -> Ui.makeTappable(row, ctx) { RollFlow.start(ctx, d.name, spec) } }
-            }
-            skillCard.addView(row, Ui.matchWidth())
-        }
-        col.addView(skillCard, Ui.matchWidth())
-
-        // --- Abilities (descriptive; tap to expand) -----------------------------
-        if (d.abilities.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "Abilities"))
-            val abilityCard = Ui.card(ctx)
-            for (ab in d.abilities) {
-                val open = ab.name in expandedAbilities
-                val item = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 6), 0, Ui.dp(ctx, 6)) }
-                item.addView(Ui.text(ctx, "${if (open) "▾" else "▸"} ${ab.name}", 15f, Ui.TEXT, bold = true))
-                if (open && ab.description.isNotBlank()) {
-                    item.addView(Ui.text(ctx, ab.description, 14f, Ui.TEXT_DIM).apply {
-                        setPadding(Ui.dp(ctx, 16), Ui.dp(ctx, 4), 0, 0)
-                    })
-                }
-                Ui.makeTappable(item, ctx) {
-                    if (!expandedAbilities.add(ab.name)) expandedAbilities.remove(ab.name)
-                    render()
-                }
-                abilityCard.addView(item, Ui.matchWidth())
-            }
-            col.addView(abilityCard, Ui.matchWidth())
-        }
-
-        // --- Afflictions --------------------------------------------------------
-        if (d.afflictions.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "Afflictions"))
-            val card = Ui.card(ctx)
-            for (a in d.afflictions) {
-                val item = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 6), 0, Ui.dp(ctx, 6)) }
-                val head = Ui.horizontal(ctx)
-                head.addView(Ui.text(ctx, a.name, 15f, Ui.TEXT, bold = true), Ui.weighted())
-                a.tier?.let { head.addView(Ui.text(ctx, "Tier $it", 14f, Ui.tierColor(it), bold = true)) }
-                head.addView(Ui.text(ctx, "Potency ${a.potency}", 14f, Ui.AMBER, bold = true).apply {
-                    setPadding(Ui.dp(ctx, 12), 0, 0, 0)
-                })
-                item.addView(head, Ui.matchWidth())
-                val detail = buildString {
-                    append(a.save)
-                    if (a.effect.isNotBlank()) append("; a failed save: ").append(a.effect)
-                    a.nextRound?.let { append(" · next at Round ").append(it) }
-                }
-                item.addView(Ui.text(ctx, detail, 13f, Ui.TEXT_DIM))
-                card.addView(item, Ui.matchWidth())
-            }
-            col.addView(card, Ui.matchWidth())
-        }
+        if (d.spells.isNotEmpty()) col.addView(section("Spells", spells(d)), Ui.matchWidth())
+        if (preview == null) d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
     }
 
-    /** A vital. With "?" on and its math known, it is outlined in gold and opens the math. */
-    private fun stat(label: String, value: String, math: StatMath?): View {
-        val shown = if (explain) math else null
-        val card = Ui.card(ctx).apply {
-            gravity = Gravity.CENTER
-            setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 8), Ui.dp(ctx, 6), Ui.dp(ctx, 8))
-            if (shown != null) background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
-            addView(Ui.text(ctx, value, 18f, Ui.TEXT, bold = true))
-            addView(Ui.text(ctx, label, 11f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER })
+    // --- Vitals ----------------------------------------------------------------
+
+    private fun vitals(d: Sheet): View {
+        val hp = d.hp?.let { "${it.current}/${it.max}" + if (d.tempHp > 0) " +${d.tempHp}" else "" } ?: "—"
+        val grid = Ui.vertical(ctx)
+        fun pair(left: View, right: View, top: Int = 6) {
+            val row = Ui.horizontal(ctx)
+            row.addView(left, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+            row.addView(right, Ui.weighted())
+            grid.addView(row, Ui.matchWidth(Ui.dp(ctx, top)))
         }
-        if (shown != null) Ui.makeTappable(card, ctx) { MathDialog.show(ctx, shown) }
+        pair(vital("HP", hp, d.math["hp"]), vital("Damage Reduction", "${d.damageReduction}", d.math["damage_reduction"]), 0)
+        pair(vital("Mana", d.mana?.let { "${it.current}/${it.max}" } ?: "—", d.math["mana"]),
+            vital("Damage Resilience", "${d.damageResilience}", d.math["damage_resilience"]))
+        pair(vital("Toxicity", d.toxicity?.let { "${it.current}/${it.max}" } ?: "—", d.math["toxicity"]),
+            vital("Combat Pool", d.combatPool?.toString() ?: "—", d.math["combat_pool"]))
+        return grid
+    }
+
+    /** A vital: label left, value right. With "?" on and its math known, outlined in gold and opens the math. */
+    private fun vital(label: String, value: String, math: StatMath?): View {
+        val shown = if (explain) math else null
+        val row = Ui.horizontal(ctx).apply {
+            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+            background = if (shown != null) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                         else Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f))
+        }
+        row.addView(Ui.text(ctx, label, 14f, Ui.TEXT_DIM).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+            Ui.weighted())
+        row.addView(Ui.text(ctx, value, 17f, Ui.TEXT, bold = true))
+        if (shown != null) Ui.makeTappable(row, ctx) { MathDialog.show(ctx, shown) }
+        return row
+    }
+
+    private fun quickLine(d: Sheet) = buildList {
+        add("Speed ${d.speed}")
+        d.initiativeDice?.let { add("Initiative $it dice") }
+        d.perceptionDice?.let { add("Perception ${diceText(it, d.perceptionBonus)}") }
+    }.joinToString("  ·  ")
+
+    // --- Layout ------------------------------------------------------------------
+
+    /** Two columns of equal width, tops aligned. */
+    private fun columns(left: View, right: View): View {
+        val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
+        row.addView(left, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
+        row.addView(right, Ui.weighted())
+        return row
+    }
+
+    private fun section(title: String, body: View): View {
+        val col = Ui.vertical(ctx)
+        col.addView(Ui.sectionHeader(ctx, title))
+        col.addView(body, Ui.matchWidth())
+        return col
+    }
+
+    private fun faint(s: String) = Ui.text(ctx, s, 14f, Ui.TEXT_FAINT)
+
+    private fun listRow(): LinearLayout = Ui.horizontal(ctx).apply {
+        setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7))
+    }
+
+    // --- Attributes ----------------------------------------------------------------
+
+    private fun attributes(d: Sheet): View {
+        val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
+        for (a in d.attributes) {
+            val row = listRow()
+            row.addView(Ui.text(ctx, a.label, 15f, Ui.TEXT).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+                Ui.weighted())
+            row.addView(Ui.text(ctx, a.score.toString(), 16f, Ui.TEXT, bold = true))
+            row.addView(Ui.text(ctx, changeMark(a), 16f, Ui.TEXT, bold = true).apply {
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 16), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            Ui.makeTappable(row, ctx) { attributeDialog(d, a) }
+            card.addView(row, Ui.matchWidth())
+        }
         return card
     }
 
-    /** Full height, so a card whose label wraps (three across on a phone) does not stand taller than its row. */
-    private fun statParams(last: Boolean = false) =
-        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
-            .apply { if (!last) marginEnd = Ui.dp(ctx, 6) }
+    /** A green "*" when spells, items or abilities raise it, a red one when something lowers it. */
+    private fun changeMark(a: SheetAttribute): CharSequence {
+        val out = android.text.SpannableStringBuilder()
+        fun star(color: Int) {
+            val start = out.length
+            out.append("*")
+            out.setSpan(android.text.style.ForegroundColorSpan(color), start, out.length, 0)
+        }
+        if (a.up) star(Ui.DIE_SUCCESS)
+        if (a.down) star(Ui.DIE_FAIL)
+        return out
+    }
 
-    private fun numCell(s: String, size: Float, color: Int): TextView =
-        Ui.text(ctx, s, size, color).apply {
-            gravity = Gravity.END
-            layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 52), LinearLayout.LayoutParams.WRAP_CONTENT)
-        }
+    // --- Conditions ----------------------------------------------------------------
 
-    /** Check / Save chip showing the Dice Count and the TN it rolls against. */
-    private fun rollChip(label: String, spec: RollSpec?, math: StatMath?, characterName: String): View {
-        val chip = Ui.horizontal(ctx).apply {
-            background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f))
-            setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 8), Ui.dp(ctx, 10), Ui.dp(ctx, 8))
+    private fun conditions(d: Sheet): View {
+        val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
+        if (d.conditions.isEmpty()) card.addView(faint("None").apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) })
+        for (c in d.conditions) {
+            val item = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) }
+            val head = Ui.horizontal(ctx)
+            head.addView(Ui.text(ctx, c.name, 15f, Ui.AMBER, bold = true), Ui.weighted())
+            if (c.detail.isNotBlank() && c.detail.all { it.isDigit() }) head.addView(Ui.text(ctx, c.detail, 15f, Ui.TEXT, bold = true))
+            item.addView(head, Ui.matchWidth())
+            if (c.detail.isNotBlank() && !c.detail.all { it.isDigit() }) item.addView(Ui.text(ctx, c.detail, 12f, Ui.TEXT_DIM))
+            d.afflictions.find { it.name == c.name }?.let { a ->
+                Ui.makeTappable(item, ctx) {
+                    val detail = buildString {
+                        append(a.save)
+                        if (a.effect.isNotBlank()) append("\nA failed save: ").append(a.effect)
+                        a.nextRound?.let { append("\nNext at Round ").append(it) }
+                    }
+                    AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("${a.name} — Potency ${a.potency}")
+                        .setMessage(detail)
+                        .setPositiveButton("Close", null)
+                        .show()
+                }
+            }
+            card.addView(item, Ui.matchWidth())
         }
-        chip.addView(Ui.text(ctx, label, 13f, Ui.TEXT_DIM), Ui.weighted())
-        chip.addView(Ui.text(ctx, spec?.let { "${it.diceCount}d · TN ${it.tn}" } ?: "—", 14f, Ui.TEXT, bold = true))
-        if (explain) {
-            if (math != null) Ui.makeTappable(chip, ctx) { MathDialog.show(ctx, math) }
-        } else if (spec != null && preview == null) {
-            Ui.makeTappable(chip, ctx) { RollFlow.start(ctx, characterName, spec) }
+        return card
+    }
+
+    // --- Skills ----------------------------------------------------------------------
+
+    private fun skills(d: Sheet): View {
+        val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
+        val trained = d.skills.filter { it.trained }
+        val shown = if (allSkills) trained + d.skills.filterNot { it.trained } else trained
+        if (shown.isEmpty()) card.addView(faint("No trained skills").apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) })
+        for (s in shown) {
+            val color = if (s.trained) Ui.TEXT else Ui.TEXT_DIM
+            val row = listRow()
+            row.addView(Ui.text(ctx, s.rate ?: "", 12f, Ui.TEXT_FAINT, bold = true).apply {
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 16), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            val name = android.text.SpannableStringBuilder()
+            if (s.benefited) {
+                name.append("*")
+                name.setSpan(android.text.style.ForegroundColorSpan(Ui.DIE_SUCCESS), 0, 1, 0)
+            }
+            name.append(s.name)
+            row.addView(Ui.text(ctx, name, 15f, color).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+                Ui.weighted())
+            row.addView(Ui.text(ctx, s.ranks.toString(), 15f, color, bold = s.trained))
+            Ui.makeTappable(row, ctx) { skillDialog(d, s) }
+            card.addView(row, Ui.matchWidth())
         }
-        return chip
+        if (d.skills.any { !it.trained }) {
+            val toggle = Ui.text(ctx, if (allSkills) "Trained only" else "Show all", 14f, Ui.GOLD, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, Ui.dp(ctx, 10), 0, Ui.dp(ctx, 8))
+            }
+            Ui.makeTappable(toggle, ctx) {
+                allSkills = !allSkills
+                render()
+            }
+            card.addView(toggle, Ui.matchWidth())
+        }
+        return card
+    }
+
+    // --- Abilities and Spells ----------------------------------------------------------
+
+    private fun abilities(d: Sheet): View {
+        val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
+        if (d.abilities.isEmpty()) card.addView(faint("None").apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) })
+        for (ab in d.abilities) {
+            val row = listRow()
+            row.addView(Ui.text(ctx, ab.name, 15f, Ui.TEXT), Ui.weighted())
+            if (ab.description.isNotBlank()) {
+                Ui.makeTappable(row, ctx) {
+                    AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(ab.name)
+                        .setMessage(ab.description)
+                        .setPositiveButton("Close", null)
+                        .show()
+                }
+            }
+            card.addView(row, Ui.matchWidth())
+        }
+        return card
+    }
+
+    private fun spells(d: Sheet): View {
+        val card = Ui.card(ctx)
+        for (g in d.spells) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP; setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+            row.addView(Ui.text(ctx, "Tier ${g.tier}", 14f, Ui.tierColor(g.tier), bold = true).apply {
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 64), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            row.addView(Ui.text(ctx, g.names.joinToString(", "), 15f, Ui.TEXT), Ui.weighted())
+            card.addView(row, Ui.matchWidth())
+        }
+        return card
+    }
+
+    // --- Roll pop-ups ----------------------------------------------------------------------
+
+    private fun diceText(dice: Int, bonus: Int) = "$dice dice, B${if (bonus < 0) "-${-bonus}" else "+$bonus"}"
+
+    private fun bonusOf(spec: RollSpec?) = spec?.bonusPenaltyList?.sumOf { it.second } ?: 0
+
+    private fun popup(fill: (LinearLayout, Dialog) -> Unit) {
+        val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val root = Ui.vertical(ctx, 18).apply {
+            background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
+        }
+        fill(root, dialog)
+        val close = Button(ctx).apply {
+            text = "Close"
+            setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(close, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { gravity = Gravity.END; topMargin = Ui.dp(ctx, 12) })
+        dialog.setContentView(ScrollView(ctx).apply { addView(root) })
+        dialog.setCanceledOnTouchOutside(true)
+        val width = minOf((ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(), Ui.dp(ctx, 520))
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+    }
+
+    private fun h1(s: CharSequence) = Ui.text(ctx, s, 22f, Ui.TEXT, bold = true)
+    private fun h3(s: String) = Ui.text(ctx, s, 15f, Ui.GOLD, bold = true)
+
+    /** A line that, with "?" on and its math known, is gold and opens the math. */
+    private fun mathLine(view: TextView, math: StatMath?): TextView {
+        if (explain && math != null) {
+            view.setTextColor(Ui.GOLD)
+            Ui.makeTappable(view, ctx) { MathDialog.show(ctx, math) }
+        }
+        return view
+    }
+
+    /** Test Roll and Public Roll side by side; none for a preview or a roll the server did not send. */
+    private fun rollButtons(root: LinearLayout, dialog: Dialog, name: String, spec: RollSpec?) {
+        if (spec == null || preview != null) return
+        val row = Ui.horizontal(ctx)
+        for (v in listOf(RollVisibility.TEST, RollVisibility.PUBLIC)) {
+            row.addView(Button(ctx).apply {
+                text = if (v == RollVisibility.TEST) "Test Roll" else "Public Roll"
+                if (v == RollVisibility.PUBLIC) setTextColor(Ui.GOLD)
+                setOnClickListener {
+                    dialog.dismiss()
+                    RollFlow.roll(ctx, name, spec, v)
+                }
+            }, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+        }
+        root.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
+    }
+
+    private fun attributeDialog(d: Sheet, a: SheetAttribute) = popup { root, dialog ->
+        root.addView(mathLine(h1("${a.label} ${a.score}"), a.math))
+        if (a.parts.isNotBlank()) root.addView(Ui.text(ctx, "(${a.parts})", 14f, Ui.TEXT_DIM))
+
+        root.addView(h3("Attribute Check"), Ui.matchWidth(Ui.dp(ctx, 16)))
+        a.check?.let { c ->
+            root.addView(mathLine(Ui.text(ctx, diceText(c.diceCount, bonusOf(c)), 16f, Ui.TEXT), a.checkMath),
+                Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        rollButtons(root, dialog, d.name, a.check)
+
+        root.addView(h3("Saving Throw"), Ui.matchWidth(Ui.dp(ctx, 16)))
+        val rate = a.saveRate?.let { "$it: " } ?: ""
+        root.addView(Ui.text(ctx, "$rate${a.saveRanks} Ranks", 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
+        a.save?.let { s ->
+            root.addView(mathLine(Ui.text(ctx, diceText(s.diceCount, bonusOf(s)), 16f, Ui.TEXT), a.saveMath))
+        }
+        rollButtons(root, dialog, d.name, a.save)
+    }
+
+    private fun skillDialog(d: Sheet, s: SheetSkill) = popup { root, dialog ->
+        root.addView(h1(s.name))
+        s.prowess?.let { root.addView(h3(it), Ui.matchWidth(Ui.dp(ctx, 8))) }
+        val parts = if (s.bonusParts.isNotBlank()) "  (${s.bonusParts})" else ""
+        root.addView(mathLine(Ui.text(ctx, diceText(s.dice, s.bonus) + parts, 16f, Ui.TEXT), s.math),
+            Ui.matchWidth(Ui.dp(ctx, 4)))
+        rollButtons(root, dialog, d.name, s.roll)
+    }
+
+    // --- Items -------------------------------------------------------------------------------
+
+    private fun items(inv: Inventory): View {
+        val col = Ui.vertical(ctx)
+        val groups = listOf(
+            Triple("Equipped", inv.equipped, Shelf.EQUIPPED),
+            Triple("Carried", inv.carried, Shelf.CARRIED),
+            Triple("Sell Pile", inv.sellPile, Shelf.SELL),
+        )
+        if (inv.equipped.isEmpty() && inv.carried.isEmpty()) col.addView(faint("Nothing carried."))
+        for ((title, rows, shelf) in groups) {
+            if (rows.isEmpty()) continue
+            col.addView(Ui.text(ctx, title, 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 8)))
+            col.addView(tileGrid(inv, rows, shelf), Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        return col
+    }
+
+    private enum class Shelf { EQUIPPED, CARRIED, SELL }
+
+    /** Small tiles, as many across as fit (at least four). */
+    private fun tileGrid(inv: Inventory, rows: List<InventoryRow>, shelf: Shelf): View {
+        val widthDp = ctx.resources.displayMetrics.run { widthPixels / density }
+        val across = maxOf(4, (widthDp / 120).toInt())
+        val grid = Ui.vertical(ctx)
+        for (chunk in rows.chunked(across)) {
+            val line = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
+            for (row in chunk) line.addView(tile(inv, row, shelf), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+            repeat(across - chunk.size) { line.addView(View(ctx), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) }) }
+            grid.addView(line, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        return grid
+    }
+
+    private fun tile(inv: Inventory, row: InventoryRow, shelf: Shelf): View {
+        val t = Ui.vertical(ctx, 6).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = if (shelf == Shelf.EQUIPPED) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1))
+                         else Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f))
+        }
+        val pic = android.widget.FrameLayout(ctx)
+        row.icon?.let { pic.addView(remoteImage(ctx, it), android.widget.FrameLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40))) }
+        if (row.quantity > 1) {
+            pic.addView(Ui.text(ctx, "×${row.quantity}", 12f, Ui.GOLD, bold = true).apply {
+                setShadowLayer(3f, 0f, 0f, Ui.BG)
+            }, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END))
+        }
+        t.addView(pic, LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 40)))
+        t.addView(Ui.text(ctx, row.name, 12f, Ui.TEXT).apply {
+            gravity = Gravity.CENTER
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }, Ui.matchWidth(Ui.dp(ctx, 4)))
+        Ui.makeTappable(t, ctx) { itemCard(inv, row, shelf) }
+        return t
+    }
+
+    /** The item's picture, name, category and description, with what can be done to it. */
+    private fun itemCard(inv: Inventory, row: InventoryRow, shelf: Shelf) = popup { root, dialog ->
+        val top = Ui.horizontal(ctx)
+        row.icon?.let { top.addView(remoteImage(ctx, it), square(96).apply { marginEnd = Ui.dp(ctx, 14) }) }
+        val who = Ui.vertical(ctx)
+        who.addView(h1(if (row.quantity > 1) "${row.name} ×${row.quantity}" else row.name))
+        if (row.category.isNotBlank()) who.addView(Ui.text(ctx, row.category, 14f, Ui.TEXT_DIM))
+        top.addView(who, Ui.weighted())
+        root.addView(top, Ui.matchWidth())
+        if (row.description.isNotBlank()) root.addView(Ui.text(ctx, row.description, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 12)))
+
+        if (!inv.manageable || preview != null) return@popup
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        fun action(label: String, go: () -> Unit) { actions += Pair(label, go) }
+        when (shelf) {
+            Shelf.EQUIPPED -> action("Unequip") { act(inv, "unequip", row, null) }
+            Shelf.CARRIED -> {
+                if (row.equippable) action("Equip") { act(inv, "equip", row, null) }
+                if (row.discardable) action("Discard") { confirmMove(row, "Discard") { q -> act(inv, "discard", row, q) } }
+            }
+            Shelf.SELL -> {
+                action("Claim") { confirmMove(row, "Claim", ask = false) { q -> act(inv, "claim", row, q) } }
+                if (row.equippable) action("Equip") { act(inv, "claim_equip", row, null) }
+            }
+        }
+        val buttons = Ui.horizontal(ctx)
+        for ((label, go) in actions) {
+            buttons.addView(Button(ctx).apply {
+                text = label
+                isEnabled = !busy
+                if (label == "Equip") setTextColor(Ui.GOLD)
+                setOnClickListener {
+                    dialog.dismiss()
+                    go()
+                }
+            }, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+        }
+        root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 14)))
+    }
+
+    /**
+     * Discard always asks first; Claim asks only how many. A stack of more
+     * than one asks how many in the same dialog.
+     */
+    private fun confirmMove(row: InventoryRow, verb: String, ask: Boolean = true, then: (Int) -> Unit) {
+        if (row.quantity <= 1 && !ask) return then(1)
+        val b = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        if (row.quantity > 1) {
+            val picker = NumberPicker(ctx).apply {
+                minValue = 1
+                maxValue = row.quantity
+                value = row.quantity
+                wrapSelectorWheel = false
+            }
+            b.setTitle("$verb how many ${row.name}?").setView(picker)
+                .setPositiveButton(verb) { _, _ -> then(picker.value) }
+        } else {
+            b.setTitle("$verb ${row.name}?").setPositiveButton(verb) { _, _ -> then(1) }
+        }
+        b.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?) {
+        busy = true
+        Session.inventoryAction(action, inv.creatureId, row.index, quantity) { r ->
+            busy = false
+            r.onFailure { toast("Could not ${action.replace('_', ' ')}: connection problem") }
+            refresh(force = true)
+        }
     }
 }

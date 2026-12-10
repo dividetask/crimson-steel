@@ -72,6 +72,27 @@ helpers do
     end
   end
 
+  # The Items section of the app's sheet: /api/inventory's shape, plus each
+  # item's description for its card.
+  def api_sheet_inventory(acc)
+    data = inventory_stub_data(acc.id)
+    cat = Equipment.catalog
+    stacks = Equipment.instance.get_inventory("creature:#{acc.id}")
+    party  = Equipment.instance.get_inventory('party')
+    describe = lambda do |rows, list|
+      rows.map do |r|
+        s = list[r[:index]]
+        desc = s && (Equipment::Details.item_details(s, cat)[:description] rescue nil)
+        r.merge(description: desc.to_s)
+      end
+    end
+    { creature_id: acc.id, manageable: manageable_creature?(acc.id.to_s),
+      equipped: describe.call(data[:equipped], stacks), inventory: describe.call(data[:inventory], stacks),
+      sell: describe.call(data[:sell], party) }
+  rescue StandardError
+    nil
+  end
+
   def api_sheet(acc)
     d = CreatureSheet.build(acc)
     h = d[:header]
@@ -80,7 +101,11 @@ helpers do
     # the Tier, so a Creature whose Tier is hidden gets none.
     explain = !h[:hide_tier]
     attributes = Array(d[:attributes_table]).map do |a|
+      parts = SheetLayout.attribute_parts(acc, a[:key], a[:score])
+      save_rate = SheetLayout.rate_letter(acc, "#{a[:key]}_save")
       row = { key: a[:key].to_s, label: a[:attr], score: a[:score],
+              **SheetLayout.attribute_change(parts), parts: SheetLayout.parts_text(parts),
+              save_rate: SheetLayout.rate_name(save_rate), save_ranks: a.dig(:save, :ranks).to_i,
               check: api_roll("#{a[:attr]} check", a.dig(:check, :dice), api_competency(a.dig(:check, :bonus))),
               save:  api_roll("#{a[:attr]} save", a.dig(:save, :dice),
                               api_competency(a.dig(:save, :bonus)) + SheetMath.save_modifiers(a),
@@ -89,12 +114,14 @@ helpers do
       row.merge(math: SheetMath.attribute(a), check_math: SheetMath.check(a), save_math: SheetMath.save(acc, a))
     end
     skills = CreatureSheet.all_skills(acc).map do |s|
-      row = api_skill_row(acc, s)
+      row = api_skill_row(acc, s).merge(rate: SheetLayout.rate_letter(acc, s[:key]), **SheetLayout.skill_detail(acc, s[:key]))
       explain ? row.merge(math: SheetMath.skill(acc, s[:key])) : row
     end
     {
       ok: true,
       id: acc.id, name: h[:name], player: h[:player], summary: h[:summary],
+      title: SheetLayout.header(acc, (h[:hide_tier] ? nil : h[:tier])),
+      icon: acc.creature_token, portrait: acc.portrait,
       levels_to_take: LevelGrants.instance.available(acc.id),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
@@ -108,7 +135,9 @@ helpers do
       abilities: Array(d[:abilities]).map { |a| { name: a[:name], description: a[:description].to_s } },
       spells: Array(d[:spells]).map { |g| { tier: g[:tier], names: Array(g[:names]) } },
       active_effects: Array(d[:active_effects]),
-      afflictions: Array(d[:afflictions])
+      afflictions: Array(d[:afflictions]),
+      conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
+      inventory: api_sheet_inventory(acc)
     }
   end
 

@@ -45,6 +45,10 @@ object RollFlow {
             .show()
     }
 
+    /** Straight to the roll, for a pop-up that has its own Test Roll / Public Roll buttons. */
+    fun roll(ctx: Context, characterName: String, request: RollSpec, visibility: RollVisibility) =
+        showRoll(ctx, characterName, request, visibility)
+
     fun paramsLine(dice: Int, tn: Int, startingValue: Int): String {
         val sv = when {
             startingValue > 0 -> ", R+$startingValue"

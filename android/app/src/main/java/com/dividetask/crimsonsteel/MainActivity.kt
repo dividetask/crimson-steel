@@ -22,7 +22,6 @@ import com.dividetask.crimsonsteel.net.LocalNetwork
 import com.dividetask.crimsonsteel.net.Session
 import com.dividetask.crimsonsteel.ui.CompendiumScreen
 import com.dividetask.crimsonsteel.ui.InitiativeScreen
-import com.dividetask.crimsonsteel.ui.InventoryScreen
 import com.dividetask.crimsonsteel.ui.LiveScreen
 import com.dividetask.crimsonsteel.ui.NotesScreen
 import com.dividetask.crimsonsteel.ui.SceneScreen
@@ -34,7 +33,7 @@ import com.dividetask.crimsonsteel.ui.Ui
  *  1. Searching — looking for the server on the Wi-Fi network (no IP to type).
  *  2. Waiting — connected, but the DM has not assigned this device a Character
  *     yet (Status page on the web). Re-checks every few seconds.
- *  3. Playing — the Character's name at the top and six tabs, each refreshed
+ *  3. Playing — the Character's name at the top and five tabs, each refreshed
  *     from the server while it is on screen.
  */
 class MainActivity : Activity() {
@@ -42,7 +41,6 @@ class MainActivity : Activity() {
     private enum class Tab(val label: String, val pollMs: Long) {
         INITIATIVE("Initiative", 2000),
         SHEET("Sheet", 5000),
-        INVENTORY("Items", 5000),
         NOTES("Notes", 10000),
         SCENE("Scene", 5000),
         COMPENDIUM("Compendium", 60_000),
@@ -704,7 +702,6 @@ class MainActivity : Activity() {
         val s: LiveScreen<*> = when (tab) {
             Tab.SHEET -> SheetScreen(this, onError)
             Tab.INITIATIVE -> InitiativeScreen(this, onError)
-            Tab.INVENTORY -> InventoryScreen(this, onError)
             Tab.NOTES -> NotesScreen(this, onError)
             Tab.SCENE -> SceneScreen(this, onError)
             Tab.COMPENDIUM -> CompendiumScreen(this, onError)

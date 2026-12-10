@@ -1,0 +1,70 @@
+# Thread log
+
+- **Branch:** `claude/nice-tesla-ln9n7a`
+- **Session:** `session_013XLu2aRKtT1UnsxjtYaQHR`
+
+This file was started late, at entry 5; entries 1–4 are summarised from the
+thread's commits.
+
+## 1. DM tablet Sheet tab (2026-12-09)
+
+**Asked:** test the combat flow from the tablet; the DM tablet needs a Sheet
+tab.
+
+**Done:** v0.140 a — the DM tablet's Sheet tab opens any creature's sheet
+(*Current turn*, *Other sheets*).
+
+## 2. Specs never depend on `data/` (2026-12-09)
+
+**Asked:** "Tests should never depend on data".
+
+**Done:** v0.141 a — `lib/data_dir.rb` (`CRIMSON_DATA_DIR`); the specs run on a
+temporary directory and the `docs/*.example` files.
+
+## 3. The DM approves every public roll (2026-12-09)
+
+**Asked:** the DM gets a chance to fudge every public check; test checks need no
+approval. Players are not offered the roll until it is approved.
+
+**Done:** v0.142 a — roll approval on the phones, the laptop and the DM tablet.
+
+## 4. The DM's modifier and damage editing (2026-12-09)
+
+**Asked:** the DM adds a modifier to any roll, on the fudge line; the DM edits
+damage numbers (afflictions included) from the tablet. Answers: shifts the TN,
+does not propagate, any roll, stacks.
+
+**Done:** v0.144 a. Another thread later made the modifier the roll's
+Circumstance (v0.156, T-13).
+
+## 5. Redesign the tablet character sheet (2026-12-10)
+
+**Asked:** the sheet "looks ugly and is difficult to read": name coloured by
+Tier; *Tier 2, Level 6 Halfling Bard 2/Cleric 4*; vitals in two columns;
+Attributes (green / red `*`) | Conditions (Major and Moderate damage, not
+Minor); Skills | Abilities; Items moved onto the sheet, smaller, with icons,
+Discard confirmed. Also: find the overwritten version of
+`troubleshooting_issues.md` and review its other entries.
+
+**Answers:** both the player and the DM tablet; the map token is the icon, add a
+portrait field; the tab after the name was a mistake; keep Speed, Initiative,
+Perception and Spells, and treat the layout as a general idea; add AndroidSVG
+for the item pictures; keep the app in portrait; restore the old entries and
+edit them; the sheet first, then the rest.
+
+**Done:** v0.182 a —
+- Server: `SheetLayout` (header line, Attribute changes and parts, Skill
+  Category letters and dice math, Conditions); `/api/sheet` sends them with
+  `icon`, `portrait` (`metadata.portrait`, new) and the inventory. The server
+  refuses to discard a Tattoo; the web Discard asks first and is gone for
+  Tattoos.
+- App: the new sheet with Attribute and Skill pop-ups (Test Roll / Public
+  Roll) and item tiles with an item card; the Items tab removed; portrait only;
+  AndroidSVG draws the item pictures.
+- [troubleshooting_issues.md](../troubleshooting_issues.md): T-01 to T-15
+  restored from `6d4d8a0`, with T-03, T-04, T-05, T-06, T-11 and T-14 marked
+  fix pushed.
+
+**Left open:** T-12 (roll result layout), T-13's waiting text and showing the
+DM's modifier, T-07 (equip rules), T-01 / T-02 (Scene and Notes), T-08 (the rest
+of the out-of-combat view), issues 4 and 5.

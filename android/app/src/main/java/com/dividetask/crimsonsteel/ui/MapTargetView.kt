@@ -27,9 +27,9 @@ import com.dividetask.crimsonsteel.net.Session
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Map pictures from the server (token icons, terrain textures, map images), kept on disk and in memory. */
+/** Pictures from the server (token icons, terrain, map and item images), kept on disk and in memory. */
 object MapImages {
-    private val memory = LruCache<String, Bitmap>(64)
+    private val memory = LruCache<String, Bitmap>(160)
     private val failed = HashSet<String>()
     private val loading = HashSet<String>()
     private val io = Executors.newFixedThreadPool(2)
@@ -52,7 +52,7 @@ object MapImages {
                     }
                     api.download(encoded, file)
                 }
-                BitmapFactory.decodeFile(file.path)
+                if (path.endsWith(".svg", ignoreCase = true)) svgBitmap(file) else BitmapFactory.decodeFile(file.path)
             }.onFailure { DebugLog.e("map", "image $path", it) }.getOrNull()
             main.post {
                 synchronized(loading) { loading.remove(path); if (bmp == null) failed.add(path) }
@@ -61,6 +61,29 @@ object MapImages {
         }
         return null
     }
+
+    private const val SVG_PX = 192
+
+    /** An SVG drawn into a square bitmap, kept to its aspect ratio. */
+    private fun svgBitmap(file: File): Bitmap {
+        val svg = file.inputStream().use { com.caverock.androidsvg.SVG.getFromInputStream(it) }
+        if (svg.documentViewBox == null && svg.documentWidth > 0 && svg.documentHeight > 0) {
+            svg.setDocumentViewBox(0f, 0f, svg.documentWidth, svg.documentHeight)
+        }
+        svg.setDocumentWidth("100%")
+        svg.setDocumentHeight("100%")
+        val bmp = Bitmap.createBitmap(SVG_PX, SVG_PX, Bitmap.Config.ARGB_8888)
+        svg.renderToCanvas(android.graphics.Canvas(bmp), android.graphics.RectF(0f, 0f, SVG_PX.toFloat(), SVG_PX.toFloat()))
+        return bmp
+    }
+}
+
+/** An image from the server, shown once loaded ([MapImages]); blank until then or if it fails. */
+fun remoteImage(ctx: Context, path: String): android.widget.ImageView {
+    val view = android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
+    fun load() { MapImages.get(ctx, path) { load() }?.let { view.setImageBitmap(it) } }
+    load()
+    return view
 }
 
 /**

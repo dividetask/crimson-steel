@@ -35,6 +35,11 @@ module Creatures
       (@record[:metadata] || {})['creature_token']
     end
 
+    # The sheet's picture; the map token is creature_token.
+    def portrait
+      (@record[:metadata] || {})['portrait']
+    end
+
     # ---- attributes ----
     def base_attribute_value(attr)
       @record[:attributes][attr.to_sym]

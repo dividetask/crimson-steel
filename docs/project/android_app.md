@@ -69,10 +69,9 @@ A request from the app is a player's unless the DM has made that tablet a **DM d
 ## Layout
 
 - A bar at the top of every screen, as in the Sudoku Trainer: the **character name** on the left (or *Crimson Steel* before a Character is assigned), the app version small and grey so screenshots show which build they came from, and a **gear** button that opens Settings.
-- A tab row under it selects one of six screens:
+- A tab row under it selects one of five screens:
   - **Sheet** — the character sheet.
   - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*).
-  - **Items** — the inventory (see *Inventory screen*).
   - **Notes** — the Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it.
   - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
   - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
@@ -81,7 +80,7 @@ Settings has the app version, the player's **Dice colour** ([dice_colors.md](dic
 
 The gear is also on the *Looking for the server*, *No server found*, *Can't reach the server* and *Waiting for the DM* screens, so the debug log can be saved when the app can't connect.
 
-The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Items / Scene every 5, Notes every 10. The Compendium is read when the tab or one of its pages is opened, not on every change. A screen is only rebuilt when the server's answer changed.
+The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Scene every 5, Notes every 10. The Compendium is read when the tab or one of its pages is opened, not on every change. A screen is only rebuilt when the server's answer changed.
 
 ## Player visibility
 
@@ -92,18 +91,53 @@ The API answers only for the assigned Character and uses the same rules as the w
 
 ## Character sheet
 
-Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill (a Lore, a Perform or any other Set Skill only when the character has it, and one Lore (Untrained) row for every Lore it has not), and the character's Abilities.
+The app is held in portrait. From top to bottom:
 
-Rollable entries:
+- **Header** (pinned): the portrait (`metadata.portrait`) on the left; the name in its Tier's colour; under it *Tier 2, Level 6 Halfling Bard 2/Cleric 4* — one Class shows no level (*Tier 2, Level 6 Halfling Bard*), and a hidden Tier is left off; the map token (`metadata.creature_token`) on the right; **?** at the far right.
+- **Vitals**, two columns: HP (current/max, *+X* for temporary HP) | Damage Reduction; Mana | Damage Resilience; Toxicity | Combat Pool. Under them, Speed, Initiative dice and Perception.
+- **Attributes** | **Conditions**. Each Attribute shows its score, with a green `*` when a spell, item or ability raises it and a red `*` when something (damage, a Condition, a spell) lowers it; base, racial, inherent and Feat parts do not count. Conditions lists the active effects, the Afflictions (tap one for its save, what a failed save does at most, and the Round it next resolves), and Major and Moderate damage, to hit points or to an Attribute. Minor damage is left off.
+- **Skills** | **Abilities**. Skills lists the trained ones; **Show all** adds the rest below them, greyed. Each row: the Proficiency Category letter (**A**ligned, **U**naligned, **O**pposed — the best among the Classes that train it), a green `*` when a spell or item adds to it, the name, and the ranks. Each Ability opens its description.
+- **Spells**, by Tier, when the Character knows any.
+- **Items** (see *Items* below).
 
-- Each Attribute has a **Check** and a **Save**, each shown with its Dice Count and TN.
-- Each **Skill**.
+Every Skill is listed (a Lore, a Perform or any other Set Skill only when the character has it, and one Lore (Untrained) row for every Lore it has not).
+
+Tapping an Attribute opens its pop-up:
+
+```
+Strength 18
+(19 base + 2 inherent + 1 Enhancement - 4 damage)
+ATTRIBUTE CHECK
+10 dice, B+0
+[Test Roll] [Public Roll]
+SAVING THROW
+Aligned: 4 Ranks
+9 dice, B+1
+[Test Roll] [Public Roll]
+```
+
+Tapping a Skill opens:
+
+```
+Stealth
+Prowess 8 (4 Dexterity + 4 ranks)
+7 dice, B+2  (+1 Competency +1 Guidance)
+[Test Roll] [Public Roll]
+```
 
 The server computes every Roll's Dice Count, final TN and Starting Value (Proficiencies, Dice Resolution, and the Character's items and active Modifiers), so the app and the web sheet always agree. The app only throws and scores the dice ([dice_resolution_design.md](../common/dice_resolution/dice_resolution_design.md)). The full Dice Cap is always rolled from the sheet; only combat actions let the player commit fewer dice.
 
-Abilities are descriptive only (tap to expand) and are not rollable.
+### Items
 
-At the bottom, **Afflictions** (when there are any): each with its Tier, Potency, its save and how often, what a failed save does at most, and the Round it next resolves — the same as the web sheet ([creatures_minimal_stub.md](../common/ui/creatures_minimal_stub.md)).
+The inventory, in small tiles as many across as fit (at least four), each with the item's picture (the web's item images, SVG), its name and its count; equipped items are outlined in gold. Tiles are grouped as **Equipped**, **Carried** and the **Sell Pile** (shown when it holds anything). Tapping a tile opens the item's card: a larger picture, name, category and description, and what can be done with it, through the web sheet's routes ([equipment_inventory_stub.md](../common/ui/equipment_inventory_stub.md)):
+
+| Group | Actions |
+|---|---|
+| Equipped | **Unequip** (`/inventory/unequip`) |
+| Carried | **Equip** for equippable items (`/inventory/equip`); **Discard** to the Sell Pile (`/inventory/discard`), always confirmed, asking how many when the stack has more than one. A Tattoo has no Discard. |
+| Sell Pile | **Claim**, asking how many (`/inventory/claim`); **Equip** to claim one and equip it (`/inventory/claim_equip`) |
+
+The server refuses to discard a Tattoo, and the web sheet's Discard asks for confirmation too. The Sell Pile's **Delete** stays DM-only, as on the web.
 
 ### Level up
 
@@ -117,7 +151,7 @@ While the DM has granted the Character a level it has not taken ([level_up.md](l
 
 ### The math
 
-The line with the race, class, Tier and Speed is pinned at the top of the sheet, with a **?** button at its right. While **?** is on (gold), a tap opens the math behind a number instead of rolling; tapping **?** again goes back to rolling.
+While **?** is on (gold), a tap on a vital opens the math behind it, and in an Attribute's or Skill's pop-up the score and dice lines turn gold and open theirs; tapping **?** again turns it off.
 
 | Tap | Shows |
 |---|---|
@@ -125,14 +159,14 @@ The line with the race, class, Tier and Speed is pinned at the top of the sheet,
 | Toxicity | The Toxicity Threshold. |
 | Damage Reduction, Damage Resilience | One line per source: the Tier, each piece of armor, each active effect. |
 | Combat Pool | The Budget and the price table of the web sheet's Combat Pool popup ([creatures_minimal_stub.md](../common/ui/creatures_minimal_stub.md)). |
-| An Attribute's name or score | Its base, racial, inherent and item parts. |
-| **Check**, **Save**, a **Skill** | For each Class, the rate the ranks advance at (Aligned, Unaligned or Opposed; for an untrained Skill, the rate it would have) and the ranks that gives; then the Prowess, the bonus and dice it becomes, and the TN. |
+| An Attribute's score (pop-up) | Its base, racial, inherent and item parts. |
+| Its Check's or Save's dice, a Skill's dice (pop-up) | For each Class, the rate the ranks advance at (Aligned, Unaligned or Opposed; for an untrained Skill, the rate it would have) and the ranks that gives; then the Prowess, the bonus and dice it becomes, and the TN. |
 
 The server writes every line (`lib/sheet_math.rb`) from the same code that computes the number, so the math always ends on what the sheet shows; the app only displays it. A Character whose Tier is hidden (`hide_tier`) gets no math and no **?**, because the math names the Tier.
 
 ## Rolling
 
-1. Tapping a rollable entry asks whether this is a **Public roll** or a **Test roll**.
+1. An Attribute's or Skill's pop-up rolls with **Test Roll** or **Public Roll**; elsewhere a rollable entry asks which.
 2. The roll dialog shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
 3. The result line shows the Degree of Individual Success, the Roll Outcome, and the Ace Count.
 
@@ -234,18 +268,6 @@ The server rejects a request when it isn't the player's turn, the option is unkn
 **End Turn** asks *End your turn?* (**End turn** / **Cancel**) and ends the turn at once: no request, no DM approval ([action_flow.md](action_flow.md) → End Turn needs no approval).
 
 **Draw** spends its die at once, with no request either. Until then the weapon's card reads *Speed 2 + 1 to draw + 1 per die* and its dice picker shows the draw as one more **S** die; once drawn it reads *Speed 2 + 1 per die — Arrow ready*, the Draw option is gone, and Status lists *Arrow ready* under Conditions. The Ranged group stays open after a Draw.
-
-## Inventory screen
-
-The same three sections and actions as the web sheet's inventory stub ([equipment_inventory_stub.md](../common/ui/equipment_inventory_stub.md)), through the same web routes:
-
-| Section | Actions |
-|---|---|
-| Equipped | **Unequip** (`/inventory/unequip`) |
-| Carried | **Equip** for equippable items (`/inventory/equip`); **Discard** to the Sell Pile, asking how many when the stack has more than one (`/inventory/discard`) |
-| Sell Pile | **Claim**, asking how many (`/inventory/claim`); **Equip** to claim one and equip it (`/inventory/claim_equip`) |
-
-The Sell Pile's **Delete** stays DM-only, as on the web.
 
 ## Settings
 

@@ -101,11 +101,14 @@
                 <button type="submit" class="ce-btn ce-btn-primary">Equip</button>
               </form>
             <% end %>
-            <form method="post" action="/inventory/discard" class="inv-action">
-              <%= refs.call(row) %>
-              <%= qty_input.call(row) %>
-              <button type="submit" class="ce-btn">Discard</button>
-            </form>
+            <% unless row[:category] == 'Tattoo' %>
+              <form method="post" action="/inventory/discard" class="inv-action" data-name="<%= esc.call(row[:name]) %>"
+                    onsubmit="return confirm('Discard ' + this.dataset.name + '?');">
+                <%= refs.call(row) %>
+                <%= qty_input.call(row) %>
+                <button type="submit" class="ce-btn">Discard</button>
+              </form>
+            <% end %>
           </div>
         </div>
       </div>

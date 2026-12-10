@@ -109,6 +109,37 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(skill['roll']['dice_count']).to eq(skill['dice'])
     end
 
+    # docs/project/android_app.md → Sheet
+    it 'sends the header line, Attribute changes, Skill letters, Conditions and Items' do
+      acc = Creatures.lookup(pc[:id])
+      j = api_get('/api/sheet')
+      expect(j['title']).to eq(SheetLayout.header(acc, acc.tier))
+      expect(j['title']).to start_with("Tier #{acc.tier}, Level #{acc.total_level} ")
+      expect(j).to include('icon' => acc.creature_token, 'portrait' => acc.portrait)
+      strength = j['attributes'].first
+      expect(strength['parts']).to start_with("#{acc.base_attribute_value(:str)} base")
+      expect(strength.keys).to include('up', 'down', 'save_rate', 'save_ranks')
+      trained = j['skills'].find { |s| s['trained'] }
+      expect(%w[A U O]).to include(trained['rate'])
+      expect(trained['prowess']).to match(/\AProwess -?\d+ \(/)
+      expect(j['skills'].reject { |s| s['trained'] }.map { |s| s['rate'] }.uniq).to eq([nil])
+      expect(j['conditions']).to be_an(Array)
+      expect(j['inventory']).to include('creature_id' => pc[:id], 'manageable' => true)
+      expect(j['inventory'].keys).to include('equipped', 'inventory', 'sell')
+    end
+
+    it 'never discards a Tattoo, which is part of its bearer' do
+      owner = "creature:#{pc[:id]}"
+      Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Tattoo of the Fox', tier: 1, guidance_bonus: 1))
+      idx = Equipment.instance.get_inventory(owner).find_index { |st| st.item_type == 'Tattoo of the Fox' }
+      post '/inventory/discard', { creature_id: pc[:id], index: idx }, player_env
+      expect(Equipment.instance.get_inventory(owner).map(&:item_type)).to include('Tattoo of the Fox')
+      row = api_get('/api/sheet')['inventory'].values_at('equipped', 'inventory').flatten.find { |r| r['name'].include?('Fox') }
+      expect(row['category']).to eq('Tattoo')
+    ensure
+      Equipment.instance.remove_item(owner, idx) if idx
+    end
+
     it 'sends the math behind each number, for the "?" on the sheet' do
       j = api_get('/api/sheet')
       vitals = j['vitals']

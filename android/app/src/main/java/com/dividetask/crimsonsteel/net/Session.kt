@@ -7,7 +7,6 @@ import android.os.Looper
 import com.dividetask.crimsonsteel.data.Hello
 import com.dividetask.crimsonsteel.debug.DebugLog
 import com.dividetask.crimsonsteel.data.Initiative
-import com.dividetask.crimsonsteel.data.Inventory
 import com.dividetask.crimsonsteel.data.Notes
 import com.dividetask.crimsonsteel.data.Scene
 import com.dividetask.crimsonsteel.data.Sheet
@@ -304,9 +303,6 @@ object Session {
 
     fun initiative(done: (Result<Pair<Initiative, String>>) -> Unit) =
         withApi({ val j = it.get("/api/initiative"); Pair(Initiative.from(j), j.toString()) }, done)
-
-    fun inventory(done: (Result<Pair<Inventory, String>>) -> Unit) =
-        withApi({ val j = it.get("/api/inventory"); Pair(Inventory.from(j), j.toString()) }, done)
 
     fun notes(done: (Result<Pair<Notes, String>>) -> Unit) =
         withApi({ val j = it.get("/api/notes"); Pair(Notes.from(j), j.toString()) }, done)

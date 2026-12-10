@@ -19,7 +19,7 @@ android {
         // hand; the hash is added at build time because a commit can't contain
         // its own hash. (Rules: CLAUDE.md → Android build versioning.)
         versionCode((int) (System.currentTimeMillis() / 60000))
-        def versionBase = "v0.182 c"
+        def versionBase = "v0.182 d"
         def commitHash = "unknown"
         try {
             def process = ["git", "rev-parse", "--short=4", "HEAD"].execute()
@@ -50,9 +50,11 @@ android {
     }
 }
 
-// The UI and networking use only the Android framework (no AndroidX), so the
-// only runtime dependency is the Kotlin standard library the plugin adds.
+// The UI and networking use only the Android framework (no AndroidX). The
+// one library beyond the Kotlin standard library draws the item pictures,
+// which are SVG files on the server.
 dependencies {
+    implementation "com.caverock:androidsvg-aar:1.4"
     testImplementation "junit:junit:4.13.2"
     // android.jar only stubs org.json; unit tests need the real implementation.
     testImplementation "org.json:json:20240303"

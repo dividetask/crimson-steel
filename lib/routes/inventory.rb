@@ -209,7 +209,8 @@ post '/inventory/discard' do
     owner = "creature:#{cid}"
     idx   = params[:index].to_i
     stack = inst.get_inventory(owner)[idx]
-    if stack
+    # A Tattoo is part of its bearer: never discarded.
+    if stack && Equipment.catalog.category_of(stack.item_type) != 'Tattoo'
       qty = inventory_quantity(params[:quantity], stack.quantity)
       inst.transfer_stack(owner, 'party', idx, quantity: qty)
       inst.cleanup(owner)
