@@ -60,7 +60,8 @@ or restarting the tablet loses it.
    every point or pick spent.
 8. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
-   or none. Below, the starting gear the character also gets.
+   or none, three to a row. Below, the starting gear the character also gets,
+   also three to a row.
 9. **Name.** The character's name, entered the same way.
 10. **Review.** The finished sheet, with its equipment. Confirm creates the
    character, gives it its items, and assigns the device to it; the app then

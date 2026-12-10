@@ -961,14 +961,15 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             if (options.isEmpty()) continue
             col.addView(Ui.sectionHeader(ctx, title))
             val card = Ui.card(ctx)
-            card.addView(toggleRow("None", "", st.equipment[slot] == null) { st.equipment.remove(slot); render() })
+            val rows = mutableListOf(toggleRow("None", "", st.equipment[slot] == null) { st.equipment.remove(slot); render() })
             for (o in options) {
                 val nm = o.optString("name")
-                card.addView(toggleRow(nm, o.optString("detail"), st.equipment[slot] == nm) {
+                rows += toggleRow(nm, o.optString("detail"), st.equipment[slot] == nm) {
                     st.equipment[slot] = nm
                     render()
-                })
+                }
             }
+            grid(card, rows, EQUIPMENT_COLUMNS)
             col.addView(card, Ui.matchWidth())
         }
         col.addView(Ui.sectionHeader(ctx, "Starting gear"))
@@ -977,8 +978,19 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private fun gearCard(): View {
         val card = Ui.card(ctx)
-        for (g in gearLines()) card.addView(Ui.text(ctx, g, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+        grid(card, gearLines().map { Ui.text(ctx, it, 14f, Ui.TEXT_DIM).apply { setPadding(0, Ui.dp(ctx, 2), 0, Ui.dp(ctx, 2)) } },
+            EQUIPMENT_COLUMNS)
         return card
+    }
+
+    /** [cells] in rows of [cols] equal columns, filled left to right. */
+    private fun grid(into: LinearLayout, cells: List<View>, cols: Int) {
+        for (chunk in cells.chunked(cols)) {
+            val row = Ui.horizontal(ctx).apply { isBaselineAligned = false }
+            for (c in chunk) row.addView(c, Ui.weighted())
+            repeat(cols - chunk.size) { row.addView(View(ctx), Ui.weighted()) }
+            into.addView(row, Ui.matchWidth())
+        }
     }
 
     private fun gearLines(): List<String> {
@@ -1032,6 +1044,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private companion object {
+        const val EQUIPMENT_COLUMNS = 3
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")
         /** Steps that show the server's numbers, asked for again on the way in. */
         val PREVIEWED = setOf(CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)

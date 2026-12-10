@@ -134,3 +134,11 @@ not be picked with the deity and domains: give them their own step.
 and shows a **▼ More** tab while more lies below (tapping scrolls on). A new
 **Deity** step (Cleric only) holds the deity and domains; **Spells** follows
 with the series alone.
+
+## 12. Equipment in columns (2026-12-10)
+
+**Asked:** be space efficient; the Equipment choices waste the space to their
+right, so use multiple columns.
+
+**Done:** each Equipment slot's options, and the starting gear, are laid out
+three to a row.
