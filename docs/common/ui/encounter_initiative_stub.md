@@ -12,7 +12,7 @@ Columns, left to right:
 
 1. **Turn control** — a single-cell button.
    - The Acting Combatant row shows a `▶` indicator (read-only; advancing the turn happens via the page-level Advance Turn control).
-   - Every other row shows a `Set` button. Clicking it makes that Combatant the Acting Combatant (i.e. sets `acting_combatant_id` directly). This is the GM override for out-of-band turn changes. The turn it hands over waits to be started, like any other (`encounter_design.md` → *Start Turn*): its Combat Pool is not refilled by `Set`.
+   - Every other row shows a `Set` button. Clicking it makes that Combatant the Acting Combatant (i.e. sets `acting_combatant_id` directly). This is the GM override for out-of-band turn changes. The turn it hands over waits to be started, like any other (`encounter_design.md` → *Start Turn*): its Combat Pool is not refilled by `Set`. Stepping back to a Combatant that has already acted in this Time Tick asks for no Start Turn: its turn goes on as it was left.
 2. **Initiative** — the Combatant's Initiative String. The acting row's value is bolded and tinted to make the current turn obvious.
 3. **Name** — the Combatant's display name. Looked up via `creature_lookup(creature_id)`; falls back to any stored `name` override, then to the Creature ID as a last resort. For the GM the name is bold and in the Creature's Tier Color (per `ui_conventions.md`), with the Tier as its tooltip, so each Combatant's Tier shows at a glance; a Combatant with no Creature keeps the plain color. Players see every name in the plain color.
 4. **HP** — a horizontal HP bar plus a numeric breakdown line.

@@ -271,3 +271,32 @@ commit and notes in that file.
 - Magic toxicity set by hand applies nothing that crossing the threshold does.
 
 **Open:** issues 4 and 5 in the same file are not part of this instruction.
+
+## 23. Saves at the start of the turn; start-of-turn effects once a turn (2026-12-10)
+
+**Decided:**
+
+- Saves are rolled at the start of the turn, not the end. Some saves take an
+  action to make; a Bleeding check is made at the start of the turn.
+- When the DM changes whose turn it is by hand, whether Start Turn is asked
+  depends on whether that creature's start-of-turn effects have already
+  happened: stepping back to Stumpy after he has gone must not do them again.
+  A flag records it.
+
+**Done:** v0.184.
+
+- Start Turn rolls every due save nobody rolled, before anything else. End Turn
+  rolls none; a phone's End Turn no longer rolls the other creatures' saves. A
+  creature that is passed over has its saves rolled as it is passed over.
+- Each Combatant records the Time Tick in which its turn was last started, its
+  upkeep last ran and its turn was last ended. A turn handed to a creature that
+  has already acted in this Time Tick goes on as it was left, with no Start
+  Turn; one that has not acted waits for Start Turn.
+
+**Decided by me, not by the author:** a turn stepped back to is not ended
+twice either (the second End Turn only moves on), since ending it again would
+count its timed Effects down twice and drop a cast or a channel it had kept up.
+
+**Open** ([open_items.md](../open_items.md) → Engine): End Turn on a turn never
+started; creatures that cannot act; a save rolled by the server is not shown
+anywhere; magic toxicity set by hand.

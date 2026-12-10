@@ -92,14 +92,20 @@ helpers do
     end
   end
 
-  # End Turn: every due Affliction save nobody rolled by hand is rolled here.
+  # The peaceful Phases' End Turn: every due Affliction save nobody rolled by
+  # hand is rolled here.
   def roll_due_saves!
-    encounter_state.combatants.each do |c|
-      start_of_turn_saves(c).each do |save|
-        encounter_state.resolve_affliction_save(c[:id], save[:affliction][:name], roll_affliction_save_dois(save))
-      end
-    end
+    encounter_state.combatants.each { |c| roll_due_saves_of!(c[:id]) }
     Conditions.store.persist!
+  end
+
+  # A Combatant's due Affliction saves are rolled as its turn starts: the ones
+  # nobody rolled by hand, here (encounter_design.md → Start Turn).
+  def roll_due_saves_of!(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return
+    start_of_turn_saves(c).each do |save|
+      encounter_state.resolve_affliction_save(c[:id], save[:affliction][:name], roll_affliction_save_dois(save))
+    end
   end
 
   # A save's TN and Starting Value (+save+ as from #start_of_turn_saves).

@@ -36,8 +36,17 @@ RSpec.describe "The DM's Encounter page", type: :request do
     last_response.body[%r{<section class="turn-action".*?</section>}m]
   end
 
-  def bleed_wolf
-    conditions(wolf).inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
+  def bleed(c)
+    conditions(c).inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
+    @due = conditions(c).state.afflictions['bleeding'][:next_resolution_round]
+  end
+
+  def bleed_wolf = bleed(wolf)
+
+  # Cured, or put off to the Round after the one it was due in.
+  def save_rolled?(c)
+    entry = conditions(c).state.afflictions['bleeding']
+    entry.nil? || entry[:next_resolution_round] == @due + 1
   end
 
   describe 'before the turn is started' do
@@ -62,18 +71,43 @@ RSpec.describe "The DM's Encounter page", type: :request do
       expect(panel).not_to include('action="/encounter/start_turn"')
     end
 
-    it 'hides the saves' do
+    it 'rolls the saves nobody rolled, and shows them no more' do
       bleed_wolf
       post '/encounter/start_turn'
+      expect(save_rolled?(wolf)).to be true
       expect(panel).not_to match(/Bleeding/i)
     end
 
-    it 'is asked again when the DM picks another Combatant' do
+    it 'is not asked of a Combatant that has acted, when the DM steps back to it' do
+      post '/encounter/start_turn'
+      post '/encounter/advance_turn'
+      post '/encounter/set_acting', combatant_id: wolf[:id]
+      expect(panel).to include('ta-actions-menu')
+      expect(panel).not_to include('action="/encounter/start_turn"')
+    end
+
+    it 'is asked when the DM picks a Combatant that has not acted' do
       post '/encounter/start_turn'
       post '/encounter/set_acting', combatant_id: lira[:id]
       expect(es.turn_started?(lira[:id])).to be false
       expect(es.combat_pool_remaining(lira[:id])).to eq(0)
       expect(panel).to include('action="/encounter/start_turn"')
+    end
+
+    it 'rolls the saves of a turn that is ended without having been started' do
+      bleed_wolf
+      expect(save_rolled?(wolf)).to be false
+      post '/encounter/advance_turn'
+      expect(save_rolled?(wolf)).to be true
+    end
+
+    it 'rolls the saves of a creature whose turn is passed over' do
+      post '/encounter/start_turn'
+      es.add_condition(lira[:id], 'paralyzed')
+      bleed(lira)
+      post '/encounter/advance_turn'
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      expect(save_rolled?(lira)).to be true
     end
 
     it 'is the DM\'s alone' do
