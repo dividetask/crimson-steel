@@ -40,7 +40,9 @@ object HotspotHold {
     const val BLOCKED = "A VPN or firewall app on this phone (for example NetGuard) keeps Crimson Steel off the " +
         "hotspot. Leave Crimson Steel out of it, or join the hotspot in Wi-Fi settings."
 
-    val supported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    // Off: Android never matched the hotspot (Android 10 and 16, 2026-12-09/10), so every
+    // request only showed its "No devices found" dialog. docs/project/hotspot.md → The hold.
+    val supported: Boolean get() = false && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
     /** The hotspot's name while the phone is held on it. */
     @Volatile var held: String? = null

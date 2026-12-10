@@ -97,6 +97,8 @@ A phone that has another Wi-Fi network in range saved may move to that one by it
 
 ### The hold
 
+**Switched off** (`HotspotHold.supported`, 2026-12-10). Android never once joined the hotspot on request: on Android 10 and Android 16 alike, while the device was already on it, Android's own dialog searched for 45 seconds and showed *No devices found* (troubleshooting issue 1). Why it does not match is not known yet; the access point's address the server sends (`hotspot_bssid`) is the first suspect. Meanwhile the devices rejoin the hotspot by themselves, and the app reconnects once they have. What follows is how it works when switched on.
+
 When a request comes in over the hotspot, `/api/hello` carries `hotspot` (the hotspot's name), `hotspot_password` and `hotspot_bssid` (the access point's own address), and the app remembers them with the server's address. No other device is told: one that is on the hotspot has the password already.
 
 **As soon as the app connects over the hotspot** it asks Android to hold the phone on that one access point (`HotspotHold`, `WifiNetworkSpecifier`). The hotspot has no internet, and Android leaves such a Wi-Fi for one with internet, or drops it, unless an app holds it. The screen stays as it is while Android asks; if the player says no, the app does not ask again until it is restarted.

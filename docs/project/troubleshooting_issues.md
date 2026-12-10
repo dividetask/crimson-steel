@@ -28,6 +28,8 @@ Device logs: [device_logs.md](device_logs.md).
   - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg)
   - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log)
   - Other devices at the same time: [20261210-120157-olga.log](../../device-logs/20261210-120157-olga.log), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png), [20261210-120237-device-d1a39f7d.log](../../device-logs/20261210-120237-device-d1a39f7d.log)
+- **Cause:** the dialog is Android's own, from the app's request to hold the device on the hotspot (`HotspotHold`, made at every connect since v0.159). Android never matched the hotspot: every request on every device (Android 10 and 16, 2026-12-09 and 12-10) ended "Android did not join" after 45 s, while the device was on it.
+- **Fix:** v0.175 a switches the request off ([hotspot.md](hotspot.md) → The hold). Devices rejoin the hotspot by themselves. The 11:19–11:32 gap was the server restarting.
 
 ### 2 — Website extremely slow when switching between Gnoll and Gnoll Fang
 - **Reported:** 2026-12-10
