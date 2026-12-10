@@ -186,3 +186,128 @@ Skill pop-up
 - **Roll pop-ups:** the Test Roll and Public Roll pop-ups look alike. Test Roll needs no DM approval and shows "Test" on the pop-up. See T-12 for the result layout.
 - **Layout (author, confirmed):** the attributes are on top, then two columns below them: skills in the left column, abilities in the right.
 - **Placeholder numbers:** the numbers in the pop-up layouts are examples. "4 Ranks" shows the character's actual rank count, and likewise every other figure.
+
+### T-15 — Still having connection issues: tablet cannot find or stay on the hotspot
+- **Status:** open
+- **Reported:** 2026-12-09 (screenshots and logs in the author's commits `195b8013` and `b40f877f`)
+- **Where:** tablet (Stumpy, Lenovo TB-8505FS, Android 10), connecting to the server's hotspot
+- **What happened (author):** we are still having connection issues.
+- **Screenshots** (app v0.143 a (476e), tablet clock 1:56 PM): Android's own "Device to use with Crimson Steel" dialog with a spinner, and "No devices found. Make sure devices are turned on and available to connect."
+  - [screenshot 1: No devices found](../../device-logs/20261209-111359-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg)
+  - [screenshot 2: Device to use with Crimson Steel](../../device-logs/20261209-111359-stumpy-ab4b26aa-lenovo-tb-8505fs-2.jpg)
+- **What the logs show** (tablet log `20261209-105434-stumpy.log`; the tablet's log times are 3 hours ahead of the server's (the log was received at 10:54 on the server), so the log's 13:5x is the server's 10:5x):
+  - 13:50:02: after a long spell on another Wi-Fi network (10.0.40.164, "On a different Wi-Fi network"), the tablet joined the hotspot (10.42.0.98) and found the server by broadcast at 10.42.0.1. It then updated itself from v0.136 to v0.143.
+  - 13:50:38: v0.143 started and connected (200s on `/api/hello`, `/api/sheet`).
+  - 13:53:37: live updates dropped ("Software caused connection abort"), then "on no Wi-Fi or wired network".
+  - 13:53:45: the app asked Android to join the hotspot "Crimson Steel"; at 13:54:25 the join was "cancelled" (screenshots taken at 13:56). The app then took the phone's own route and showed "playing as Stumpy" with live updates connected.
+  - Server side (`hotspot.log`): the tablet joined at 10:55:38, 10:55:40 and 10:55:53 (DHCP gave it 10.42.0.98); the Wi-Fi card's PCIe link logged 1178 correctable errors in one minute.
+- **Logs, tablet, from the v0.143 start to the end of the file** (`device-logs/20261209-105434-stumpy.log`):
+
+```
+2026-12-09 13:50:38.273 [session] app started: Crimson Steel v0.143 a (476e); Android 10 (API 29); LENOVO Lenovo TB-8505FS
+2026-12-09 13:50:38.376 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 13:50:38.604 [session] searching for the server
+2026-12-09 13:50:38.666 [route] networks: Wi-Fi 10.42.0.98/24, takes this app's connections
+2026-12-09 13:50:38.670 [session] trying last server http://10.42.0.1:4567
+2026-12-09 13:50:38.718 [route] taking the phone's own route
+2026-12-09 13:50:38.910 [http] GET /api/hello -> 200 in 225ms
+2026-12-09 13:50:38.928 [session] connected to http://10.42.0.1:4567; campaign "", device ab4b26aa, character Stumpy
+2026-12-09 13:50:38.937 [main] screen: playing as Stumpy
+2026-12-09 13:50:39.646 [http] GET /api/initiative -> 200 in 579ms
+2026-12-09 13:50:41.197 [http] GET /api/sheet -> 200 in 1513ms
+2026-12-09 13:50:41.337 [live] live updates connected
+2026-12-09 13:50:41.831 [http] GET /api/prompts -> 200 in 17ms
+2026-12-09 13:53:37.837 [live] live updates dropped (SocketException: Software caused connection abort); retrying
+2026-12-09 13:53:38.859 [route] on no Wi-Fi or wired network: nothing is sent
+2026-12-09 13:53:38.864 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 13:53:40.877 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 13:53:44.892 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 13:53:45.681 [main] ERROR lost the server; searching again: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 13:53:45.685 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 13:53:45.724 [session] searching for the server
+2026-12-09 13:53:45.725 [main] ERROR lost the server; searching again: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 13:53:45.728 [route] networks: none
+2026-12-09 13:53:45.730 [session] trying last server http://10.42.0.1:4567
+2026-12-09 13:53:45.744 [session] last server not reachable: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 13:53:45.747 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 13:53:45.768 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-12-09 13:53:45.772 [discovery] no Wi-Fi or wired network to search on
+2026-12-09 13:53:45.776 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 13:53:45.791 [main] screen: Joining the hotspot…
+2026-12-09 13:53:45.856 [hotspot] asking Android to join the hotspot "Crimson Steel"
+2026-12-09 13:54:25.242 [hotspot] joining the hotspot was cancelled
+2026-12-09 13:54:25.374 [route] taking the phone's own route
+2026-12-09 13:54:25.473 [main] screen: playing as Stumpy
+2026-12-09 13:54:26.321 [live] live updates connected
+2026-12-09 13:54:26.987 [main] screen: playing as Stumpy
+2026-12-09 13:54:27.136 [live] live updates connected
+2026-12-09 13:54:31.923 [settings] opened
+2026-12-09 13:54:31.994 [http] GET /api/app/latest -> 200 in 21ms
+2026-12-09 13:54:32.024 [http] GET /api/dice_colors -> 200 in 27ms
+```
+
+- **Logs, tablet, from joining the hotspot to the update** (same file, discovery retries left out):
+
+```
+2026-12-09 13:50:02.492 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 13:50:02.527 [session] searching for the server
+2026-12-09 13:50:02.535 [route] networks: Wi-Fi 10.42.0.98/24, takes this app's connections
+2026-12-09 13:50:02.536 [session] trying last server http://192.168.4.42:4567
+2026-12-09 13:50:06.561 [http] ERROR GET /api/hello to http://192.168.4.42:4567 failed: SocketTimeoutException: failed to connect to /192.168.4.42 (port 4567) from /10.42.0.98 (port 33284) after 4000ms
+2026-12-09 13:50:06.563 [session] last server not reachable: SocketTimeoutException: failed to connect to /192.168.4.42 (port 4567) from /10.42.0.98 (port 33284) after 4000ms
+2026-12-09 13:50:06.565 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 13:50:06.585 [discovery] interface wlan0: 10.42.0.98/24 broadcast 10.42.0.255
+2026-12-09 13:50:06.604 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":""}
+2026-12-09 13:50:06.607 [session] found server at http://10.42.0.1:4567 by broadcast
+2026-12-09 13:50:06.649 [http] GET /api/hello -> 200 in 40ms
+2026-12-09 13:50:06.659 [session] connected to http://10.42.0.1:4567; campaign "", device ab4b26aa, character Stumpy
+2026-12-09 13:50:06.666 [main] screen: Update required
+2026-12-09 13:50:08.816 [live] live updates connected
+2026-12-09 13:50:09.368 [settings] opened
+2026-12-09 13:50:09.449 [http] GET /api/app/latest -> 200 in 19ms
+2026-12-09 13:50:09.470 [http] GET /api/dice_colors -> 200 in 19ms
+2026-12-09 13:50:13.092 [http] POST /api/logs -> 200 in 310ms
+2026-12-09 13:50:13.095 [logs] log saved on the server: 20261209-105012-stumpy.log
+2026-12-09 13:50:18.146 [live] live updates connected
+2026-12-09 13:50:18.944 [update] updating to v0.143
+2026-12-09 13:50:18.947 [update] Downloading v0.143…
+2026-12-09 13:50:19.449 [http] GET /api/app/apk -> 200 (1821153 bytes)
+2026-12-09 13:50:19.451 [update] downloaded v0.143 (1821153 bytes)
+2026-12-09 13:50:19.943 [update] install session 1472039171 committed; answer goes to MainActivity
+2026-12-09 13:50:19.952 [update] installer answered in MainActivity: session 1472039171 status -1 
+2026-12-09 13:50:19.978 [update] showing Android's install confirmation
+2026-12-09 13:50:19.983 [update] Android is installing v0.143. The app closes when it is done: open it again.
+2026-12-09 13:50:21.819 [live] live updates connected
+2026-12-09 13:50:35.449 [live] live updates connected
+```
+
+- **Logs, server, last lines of `device-logs/hotspot.log`:**
+
+```
+Dec 09 10:55:38 tardis wpa_supplicant[1305]: crimson0: AP-STA-DISCONNECTED xx:xx:xx:xx:xx:xx
+Dec 09 10:55:38 tardis wpa_supplicant[1305]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=COUNTRY_IE type=COUNTRY alpha2=US
+Dec 09 10:55:38 tardis wpa_supplicant[1305]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 09 10:55:38 tardis wpa_supplicant[1305]: wlp1s0: CTRL-EVENT-CONNECTED - Connection to xx:xx:xx:xx:xx:xx completed [id=0 id_str=]
+Dec 09 10:55:40 tardis wpa_supplicant[1305]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 09 10:55:40 tardis wpa_supplicant[1305]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 09 10:55:45 tardis wpa_supplicant[1305]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 09 10:55:45 tardis wpa_supplicant[1305]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 09 10:55:45 tardis wpa_supplicant[1305]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 09 10:55:45 tardis wpa_supplicant[1305]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 09 10:55:45 tardis wpa_supplicant[1305]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=USER type=WORLD
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPACK(crimson0) 10.42.0.149 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPOFFER(crimson0) 10.42.0.149 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPOFFER(crimson0) 10.42.0.149 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPOFFER(crimson0) 10.42.0.149 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:48 tardis dnsmasq-dhcp[21248]: DHCPREQUEST(crimson0) 10.42.0.149 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:53 tardis dnsmasq-dhcp[21248]: DHCPACK(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:53 tardis dnsmasq-dhcp[21248]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 09 10:55:53 tardis dnsmasq-dhcp[21248]: DHCPOFFER(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:53 tardis dnsmasq-dhcp[21248]: DHCPREQUEST(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 09 10:55:53 tardis wpa_supplicant[1305]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 1178 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
+```
