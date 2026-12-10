@@ -190,3 +190,16 @@ it", author, 2026-12-04).
 
 **Open:** Healing and Perform earn no Feats (not on the author's list);
 whether a non-Repeatable Feat may be taken once per Magical Skill.
+
+**Done (Feat effects, first part):** a Feat's `effects` in `feats.yaml` are
+computed ([feats_design.md](../../common/feats/feats_design.md) → *Effects*):
+Agile, Toughness, Prodigy, Skilled, Fleet of Foot, Dodge, Improved Initiative,
+Saturation Resistance, Extended Health, Rapid Shot, Spell Focus, Shield Focus;
+Intuitive Caster and Spell Specialization offer only the Spells their text
+allows. Every other Feat, and what it waits on, is listed in
+[feats.md](../feats.md) → *What a Feat does*.
+
+**Open (Feat effects):** the Feats that are an option on an attack, those that
+need attacks of opportunity, reach or range, Metamagic, familiars. Asked of
+the author: weapon groups; whether proficiency costs anything in combat; Blind
+Fight's numbers; Rapid Shot read as "the draw costs no dice".

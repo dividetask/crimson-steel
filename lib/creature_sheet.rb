@@ -123,7 +123,7 @@ module CreatureSheet
   # Trained skills across all the Creature's classes, with Dice Cap +
   # Bonus requested from Proficiencies (never recomputed here).
   def skills(accessor)
-    trained = accessor.record[:classes].values.flat_map { |e| Array(e[:skills]) }.uniq
+    trained = accessor.trained_skills
     trained.filter_map do |key|
       next unless Proficiencies.attribute_for(key)
       ri = Proficiencies::Compute.roll_inputs(key: key, creature: accessor)
@@ -188,7 +188,8 @@ module CreatureSheet
     # effect Modifiers (e.g. Rage's Circumstance bonus), each broken out so
     # a raging Creature reads "3+2" rather than a baked-in "5". Inherent
     # Modifiers stay folded into the base.
-    pieces = equipment_defense_pieces(accessor)
+    pieces = equipment_defense_pieces(accessor) +
+             Feats.total_parts(accessor, 'damage_resilience').map { |p| { name: p[:name], damage_reduction: 0, resilience: p[:amount] } }
     direct = direct_defense_attributes(accessor)
     # Damage Resilience = Tier + Armor Resilience + Resilience Modifiers
     # (Tier 0 contributes 0). Combat mirrors this in
@@ -208,7 +209,7 @@ module CreatureSheet
       temp_hp: (st&.temporary_hit_points ? st.temporary_hit_points[:amount] : 0),
       moderate_damage: (st ? st.hp_damage[:moderate] || 0 : 0),
       major_damage:    (st ? st.hp_damage[:major] || 0 : 0),
-      combat_pool: (Encounter::CombatPool.size_for(accessor) rescue 0),
+      combat_pool: (Encounter::CombatPool.size_for(accessor) rescue 0) + Feats.total(accessor, 'combat_pool'),
       combat_pool_breakdown: combat_pool_breakdown(accessor, tier),
       damage_reduction: dr_break[:total], damage_resilience: res_break[:total],
       defense_breakdown: { damage_reduction: dr_break, damage_resilience: res_break }
@@ -230,7 +231,8 @@ module CreatureSheet
     budget    = Encounter::CombatPool.budget(martial_ranks: martial, attribute: attribute, tier: tier)
     size      = Encounter::CombatPool.buy(budget, step: step)
     cost      = Encounter::CombatPool.cost_to_buy(size, step)
-    { size: size, budget: budget, martial_ranks: martial,
+    feats = Feats.total_parts(accessor, 'combat_pool')
+    { size: size, feats: feats, total: size + feats.sum { |p| p[:amount] }, budget: budget, martial_ranks: martial,
       attribute_key: attr_key, attribute: attribute, turns: turns, step: step,
       # The sum before the Turns Per Round division, so the popup can split
       # the Budget across two short lines instead of one that wraps.
@@ -364,6 +366,7 @@ module CreatureSheet
     if accessor.respond_to?(:damage_resilience)
       totals[:damage_resilience] += accessor.damage_resilience.to_i
     end
+    totals[:damage_resilience] += Feats.total(accessor, 'damage_resilience')
     totals
   rescue StandardError
     { damage_reduction: 0, damage_resilience: 0 }
@@ -395,7 +398,7 @@ module CreatureSheet
         attack_bonus: competency_bonus(ri) + atk_mod, dmg_bonus: weapon_damage(w, accessor),
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }
     end
-    dodge = roll_inputs(accessor, 'dex_save', :dex)
+    dodge = roll_inputs(accessor, Feats.dodge_proficiency(accessor), :dex)
     rows << { name: 'Dodge', speed: 0, roll: "#{dodge[:dice_cap]}d",
               attack_bonus: competency_bonus(dodge), dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
     rows

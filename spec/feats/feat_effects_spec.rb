@@ -1,0 +1,270 @@
+require 'spec_helper'
+require 'tmpdir'
+require 'rack/test'
+require 'json'
+require 'cgi'
+require_relative '../../app'
+require_relative '../creatures/fixtures'
+
+# docs/common/feats/feats_design.md → Effects; feats_tests.md → Effects.
+RSpec.describe 'Feat effects' do
+  FX = CreaturesFixtures
+
+  def acc(record) = Creatures::Accessor.new(record)
+  def with(record, *feats) = acc(record.merge(feats: feats))
+  def feat(name, grant = 'martial_feat', choice = nil) = { name: name, grant: grant, choice: choice }
+
+  let(:brenna) { acc(FX.brenna) }
+
+  describe 'the catalog' do
+    it 'names only targets something reads' do
+      Feats.catalog.each do |name, entry|
+        Array(entry['effects']).each do |e|
+          expect(Feats::EFFECT_TARGETS).to include(e['target']), "#{name}: #{e['target']}"
+        end
+      end
+    end
+
+    it 'gives no Prerequisite to a Feat that raises an Attribute' do
+      Feats.catalog.each do |name, entry|
+        next if Feats.effect_entries(name, 'chosen_attributes').empty?
+        expect(entry['prerequisites']).to be_nil, name
+      end
+    end
+  end
+
+  describe 'totals' do
+    it 'adds Agile to the Combat Pool each time it is held' do
+      expect(Feats.total(brenna, 'combat_pool')).to eq(0)
+      a = with(FX.brenna, feat('Agile'), feat('Agile', 'combat_feat'))
+      expect(Feats.total(a, 'combat_pool')).to eq(4)
+      expect(Feats.total_parts(a, 'combat_pool')).to eq([{ name: 'Agile', amount: 4 }])
+    end
+
+    it 'gives nothing from an inactive Feat' do
+      weak = FX.brenna.merge(attributes: FX.brenna[:attributes].merge(dex: 8))
+      expect(Feats.total(with(weak, feat('Agile')), 'combat_pool')).to eq(0)
+    end
+
+    it 'adds Toughness to Damage Resilience and Saturation Resistance to the toxicity taken off' do
+      expect(Feats.total(with(FX.brenna, feat('Toughness')), 'damage_resilience')).to eq(1)
+      charming = FX.brenna.merge(attributes: FX.brenna[:attributes].merge(cha: 14))
+      a = with(charming, feat('Saturation Resistance'), feat('Saturation Resistance', 'combat_feat'))
+      expect(Feats.toxicity_reduction(a)).to eq(2)
+    end
+  end
+
+  describe 'attributes and skills' do
+    it 'raises the Attributes Prodigy chose, in the score Prerequisites read too' do
+      a = with(FX.brenna, feat('Prodigy', 'bonus_feat', %w[str wis]))
+      expect(a.attribute_value(:str)).to eq(brenna.attribute_value(:str) + 1)
+      expect(a.attribute_value(:wis)).to eq(brenna.attribute_value(:wis) + 1)
+      expect(a.attribute_value(:dex)).to eq(brenna.attribute_value(:dex))
+      expect(a.unmodified_attribute_value(:str)).to eq(brenna.unmodified_attribute_value(:str) + 1)
+      expect(a.attribute_breakdown(:str)).to include({ label: 'feat', amount: 1 })
+    end
+
+    it 'trains the Skill Skilled chose, which then gains ranks' do
+      a = with(FX.brenna, feat('Skilled', 'bonus_feat', 'stealth'))
+      expect(brenna.ranks_for('stealth')).to eq(0)
+      expect(a.trained_skills).to include('stealth')
+      expect(a.ranks_for('stealth')).to be > 0
+      expect(CreatureSheet.skills(a).map { |s| s[:key] || s[:name] }.join(' ').downcase).to include('stealth')
+    end
+  end
+
+  describe 'movement and defense' do
+    it 'sets Fleet of Foot\'s speed, never lowering a faster one' do
+      expect(with(FX.vex, feat('Fleet of Foot', 'bonus_racial_feat_elf')).speed).to eq(35)
+      expect(Feats.speed(brenna, 40)).to eq(40)
+    end
+
+    it 'dodges with martial ranks when the Dodge Feat makes them the better' do
+      expect(Feats.dodge_proficiency(brenna)).to eq('dex_save')
+      a = with(FX.brenna, feat('Dodge'))
+      expect(a.ranks_for('martial')).to be > a.ranks_for('dex_save')
+      expect(Feats.dodge_proficiency(a)).to eq('martial')
+      expect(Feats.dodge_proficiency(nil)).to eq('dex_save')
+    end
+  end
+
+  describe 'Feat Competency' do
+    let(:korth) { with(FX.korth, feat('Spell Focus', 'invocation_feat', 'convergence'), feat('Shield Focus')) }
+
+    it 'gives Spell Focus to its school, with the Skill it is bound to' do
+      expect(Feats.competency(korth, 'spell_check', skill: 'invocation', schools: ['convergence'])).to eq(1)
+      expect(Feats.competency(korth, 'spell_check', skill: 'invocation', schools: %w[resonance illusion])).to eq(0)
+      expect(Feats.competency(korth, 'spell_check', skill: 'arcana', schools: ['convergence'])).to eq(0)
+      bard = with(FX.birch, feat('Spell Focus', 'performance_feat', 'illusion'))
+      expect(Feats.competency(bard, 'spell_check', skill: 'perform_sing', schools: %w[resonance illusion])).to eq(1)
+    end
+
+    it 'raises the roll\'s own Competency, or stands as it when the roll has none' do
+      expect(Feats.raise_competency(['Competency', 2], 1)).to eq(['Competency', 3])
+      expect(Feats.raise_competency(nil, 1)).to eq(['Competency', 1])
+      expect(Feats.raise_competency(['Competency', 2], 0)).to eq(['Competency', 2])
+      expect(Feats.competency(korth, 'block')).to eq(1)
+    end
+  end
+
+  describe 'initiative, temporary hit points, drawing' do
+    it 'raises one die for Improved Initiative, the one that leaves the best roll' do
+      wise = FX.brenna.merge(attributes: FX.brenna[:attributes].merge(wis: 14))
+      once  = with(wise, feat('Improved Initiative'))
+      twice = with(wise, feat('Improved Initiative'), feat('Improved Initiative', 'combat_feat'))
+      expect(Feats.raise_initiative(once, [9, 7, 3], 10)).to eq([10, 7, 3])
+      expect(Feats.raise_initiative(once, [10, 7, 3], 10)).to eq([10, 8, 3])
+      expect(Feats.raise_initiative(twice, [9, 7, 3], 10)).to eq([10, 7, 3])
+      expect(Feats.raise_initiative(twice, [10, 10], 10)).to eq([10, 10])
+      expect(Feats.raise_initiative(brenna, [9, 7, 3], 10)).to eq([9, 7, 3])
+    end
+
+    it 'doubles how long temporary hit points last with Extended Health' do
+      expect(Feats.temp_hp_duration_factor(brenna)).to eq(1)
+      expect(Feats.temp_hp_duration_factor(with(FX.brenna, feat('Extended Health')))).to eq(2)
+      expect(Feats.temp_hp_duration_factor(nil)).to eq(1)
+    end
+
+    it 'draws ammunition for nothing with Rapid Shot, a thrown weapon at the usual cost' do
+      a = with(FX.brenna, feat('Rapid Shot'))
+      expect(Feats.draw_cost(a, { key: 'ammo:Arrow', thrown: false }, 1)).to eq(0)
+      expect(Feats.draw_cost(a, { key: 'thrown:javelin', thrown: true }, 1)).to eq(1)
+      expect(Feats.draw_cost(brenna, { key: 'ammo:Arrow', thrown: false }, 1)).to eq(1)
+    end
+  end
+
+  describe 'Spell choices' do
+    it 'offers Intuitive Caster the Slot Skill\'s Spells up to half its Competency bonus' do
+      korth = acc(FX.korth)
+      max = Feats.skill_competency(korth, 'invocation') / 2
+      names = Feats.choice_question(korth, 'Intuitive Caster', 'invocation_feat')[:options]
+      expect(names).not_to be_empty
+      tiers = names.map { |o| o[:group][/\d+/].to_i }
+      expect(tiers.max).to be <= max
+      invocation = Abilities.list(type: 'spell').select { |sp| Array(sp['skills']).include?('invocation') }
+                            .flat_map { |sp| Creatures::SpellPoints.versions(sp['name']).map { |v| v[:name] } }
+      expect(names.map { |o| o[:value] } - invocation).to eq([])
+    end
+
+    it 'offers Spell Specialization the Spells of a school held with Spell Focus' do
+      a = with(FX.vex, feat('Spell Focus', 'arcana_feat', 'illusion'))
+      names = Feats.choice_question(a, 'Spell Specialization', 'arcana_feat')[:options].map { |o| o[:value] }
+      expect(names).to include('Faint Illusion')
+      expect(names).not_to include('Fire Dart')
+    end
+  end
+
+  describe 'on the sheet' do
+    it 'shows the Feats in the Combat Pool and the Damage Resilience' do
+      a = with(FX.brenna, feat('Agile'), feat('Toughness'))
+      plain = CreatureSheet.build(brenna)[:vitals]
+      v = CreatureSheet.build(a)[:vitals]
+      expect(v[:combat_pool]).to eq(plain[:combat_pool] + 2)
+      expect(v[:combat_pool_breakdown]).to include(feats: [{ name: 'Agile', amount: 2 }], total: plain[:combat_pool] + 2)
+      expect(SheetMath.combat_pool(v[:combat_pool_breakdown])[:note]).to include("+ 2 Agile = #{plain[:combat_pool] + 2} dice")
+      expect(v[:damage_resilience]).to eq(plain[:damage_resilience] + 1)
+      expect(v[:defense_breakdown][:damage_resilience][:components]).to include({ amount: 1, label: 'Toughness', applied: true })
+    end
+  end
+
+  describe 'in combat' do
+    let(:tmp) { Dir.mktmpdir('feat-fx') }
+    after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
+
+    def state(*records)
+      by_id = records.to_h { |r| [r[:id].to_s, acc(r)] }
+      Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c.json'))
+      Encounter::State.new({}, data_path: File.join(tmp, 'e.json'), creature_lookup: ->(id) { by_id[id.to_s] })
+    end
+
+    it 'counts Agile in the Combat Pool and Toughness in the Resilience a hit meets' do
+      tough = FX.brenna.merge(id: 9102, feats: [feat('Agile'), feat('Toughness')])
+      s = state(FX.brenna, tough)
+      a = s.add_combatant('9002')
+      b = s.add_combatant('9102')
+      expect(s.get_combat_pool(b[:id])).to eq(s.get_combat_pool(a[:id]) + 2)
+      expect(s.send(:defender_resilience, b[:id])).to eq(s.send(:defender_resilience, a[:id]) + 1)
+    end
+
+    it 'charges Rapid Shot nothing to draw ammunition' do
+      quick = FX.brenna.merge(id: 9103, feats: [feat('Rapid Shot')])
+      s = state(FX.brenna, quick)
+      a = s.add_combatant('9002')
+      b = s.add_combatant('9103')
+      arrow = { key: 'ammo:Arrow', label: 'Arrow', thrown: false }
+      expect(s.draw_cost_for(a[:id], arrow)).to eq(Encounter::Config.draw_cost)
+      expect(s.draw_cost_for(b[:id], arrow)).to eq(0)
+    end
+
+    it 'rolls Improved Initiative\'s raise into the Initiative String' do
+      wise = FX.brenna.merge(id: 9104, attributes: FX.brenna[:attributes].merge(wis: 14), feats: [feat('Improved Initiative')])
+      s = state(wise)
+      c = s.add_combatant('9104')
+      n = Encounter::Initiative.dice_count_for(acc(wise))
+      s.reroll_initiative(roller: ->(count) { Array.new(count, 5) })
+      expect(s.combatants.find { |x| x[:id] == c[:id] }[:initiative_string]).to eq('6' + ('5' * (n - 1)))
+    end
+
+    it 'adds Shield Focus to the Resilience against a hit the Block did not stop, unless a Condition gives as much' do
+      shield = FX.brenna.merge(id: 9105, feats: [feat('Shield Focus')])
+      s = state(shield)
+      c = s.add_combatant('9105')
+      expect(s.send(:failed_block_resilience, c[:id])).to eq(1)
+      Conditions.store.instance_for('9105').apply_named_effect('rage', source_id: 'spec:rage')
+      rage = Conditions.store.instance_for('9105').get_modifiers('damage_resilience')
+                       .select { |type, amount| type == 'Circumstance' && amount.positive? }.map(&:last).max.to_i
+      expect(s.send(:failed_block_resilience, c[:id])).to eq([1 - rage, 0].max)
+    end
+  end
+end
+
+# The builders read the Feats of real Creatures (example data).
+RSpec.describe 'Feat effects in the builders', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:lira)  { 3 } # Elf Wizard 3
+  let(:brynn) { 2 }
+
+  around(:each) do |ex|
+    Dir.mktmpdir('feat-builders') do |dir|
+      @dir = dir
+      Creatures::Dataset.reset!
+      Creatures::Dataset.data_dir = dir
+      ex.run
+    ensure
+      Creatures::Dataset.reset!
+    end
+  end
+
+  before do
+    Creatures::Dataset.load!
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(@dir, 'c.json'))
+    Encounter.state = Encounter::State.new({}, data_path: File.join(@dir, 'e.json'),
+                                               creature_lookup: ->(id) { Creatures.lookup(id) })
+    @caster = Encounter.state.add_combatant(lira.to_s)
+    @other  = Encounter.state.add_combatant(brynn.to_s)
+    header 'Host', 'localhost'
+  end
+
+  def blob(path)
+    get path
+    JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
+  end
+
+  def caster_competency(spell)
+    steps = blob("/encounter/cast_builder?caster_id=#{@caster[:id]}")['steps']
+    lists = steps.flat_map { |s| (s['options_map'] || {}).select { |k, _| k.split('|').include?(spell) }.values.flatten }
+                 .filter_map { |o| o.dig('patch', 'set_bpl')&.find { |e| e['id'] == 'caster' } }
+    lists.map { |e| e['bonus_penalty_list'].find { |type, _| type == 'Competency' }&.at(1).to_i }.max
+  end
+
+  it 'raises the casting Competency of a Spell of the Spell Focus school' do
+    before_focus = caster_competency('Fire Dart')
+    expect(before_focus).not_to be_nil
+    reason = Creatures.take_feat(lira, grant: 'arcana_feat', feat: 'Spell Focus', choice: 'resonance')
+    expect(Creatures.lookup(lira).feats.map { |f| f[:name] }).to include('Spell Focus'), reason.inspect
+    expect(caster_competency('Fire Dart')).to eq(before_focus + 1)
+  end
+end

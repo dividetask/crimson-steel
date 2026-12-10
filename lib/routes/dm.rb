@@ -260,7 +260,8 @@ helpers do
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     tox =
       if it[:form].to_s == 'potion'
-        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil)) rescue 0)
+        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil),
+                                               saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0)
       else
         0
       end

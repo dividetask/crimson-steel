@@ -22,19 +22,25 @@
 #                  `spell`, `school`, `skill`, `attributes` and `racial_trait`
 #                  are picked from a list; any other is written in.
 #   choice_count   How many are chosen. Default 1.
-#   choice_filter  For `choice: spell`, the Spells offered: `tier`, `skill`
-#                  (a casting Skill the Spell lists) and `names`, all optional.
+#   choice_filter  For `choice: spell`, the Spells offered: `tier`, `max_tier`,
+#                  `skill` (a casting Skill the Spell lists), `school` and
+#                  `names`, all optional. `skill: grant` is the Skill whose
+#                  Slot the Feat is taken from, `max_tier: half_competency`
+#                  half that Skill's Competency bonus, `school: spell_focus`
+#                  the schools held with Spell Focus.
 #   grants         Abilities the Feat gives while it is active.
 #   grants_choice  true if the Choice itself is given as an Ability (a Spell
 #                  as a spell-like ability, a racial trait).
+#   effects        What the Feat does to its Creature's numbers while it is
+#                  active; see feats_design.md, Effects. Each names a
+#                  `target`. A Feat without one is applied by its text.
 #   flavor         One or two sentences of in-world colour, shown before the
 #                  description. Optional.
 #   modifies       Feat whose rules this Feat changes; both apply, and this
 #                  Feat's text overrides where they differ. Optional.
 #   applies_to     Spells the Feat affects, by `school` and `subschool`.
 #                  Optional; without it the Feat's own rules say what it affects.
-#   description    The rule, in the words the player reads. Effects are
-#                  described, not yet expressed as Modifiers.
+#   description    The rule, in the words the player reads.
 #
 # Descriptions use the Spell vocabulary: durations and distances scale with
 # `rank` (Ability Rank), as in "rank minutes".
@@ -47,6 +53,7 @@ Agile:
   category: General
   prerequisites: [{attribute: dex}]
   repeatable: true
+  effects: [{target: combat_pool, add: 2}]
   description: "Increase your Combat Pool by 2."
 
 Armor Training:
@@ -58,11 +65,13 @@ Armor Training:
 Dodge:
   skill: martial
   category: General
+  effects: [{target: dodge, skill: martial}]
   description: "You gain proficiency in dodging attacks. You may use your martial skill ranks to avoid attacks, but this does not change their modifiers like blocking or parrying does."
 
 Extended Health:
   skill: martial
   category: General
+  effects: [{target: temp_hp_duration, multiply: 2}]
   description: "Temporary hit points you gain last twice as long."
 
 Improved Initiative:
@@ -70,6 +79,7 @@ Improved Initiative:
   category: General
   prerequisites: [{attribute: wis}]
   repeatable: true
+  effects: [{target: initiative, raise: 1}]
   description: "You gain a +1 minor Providence bonus to initiative: after rolling you may increase the result of one of your dice by 1. This cannot increase a die above 10. Each additional time you take this feat the die's result increases by an additional point, but all benefits from this feat must be used on the same die. This benefit stacks with spells such as Anticipate Peril."
 
 Saturation Resistance:
@@ -77,6 +87,7 @@ Saturation Resistance:
   category: General
   prerequisites: [{attribute: cha}]
   repeatable: true
+  effects: [{target: toxicity_reduction, add: 1}]
   description: "Magic toxicity inflicted upon you is reduced by 1. This cannot reduce it below its minimum."
 
 Toughness:
@@ -84,6 +95,7 @@ Toughness:
   category: General
   prerequisites: [{attribute: con}]
   repeatable: true
+  effects: [{target: damage_resilience, add: 1}]
   description: "Increase your damage resilience by 1."
 
 Weapon Focus:
@@ -210,6 +222,7 @@ Precise Throw:
 Rapid Shot:
   skill: martial
   category: Passive Attack
+  effects: [{target: draw, pieces: [ammunition], set: 0}]
   description: "You can draw ammunition as a free action."
 
 Reach Mastery:
@@ -261,6 +274,7 @@ Deflect Arrow:
 Shield Focus:
   skill: martial
   category: Passive Defense
+  effects: [{target: block, type: Competency, add: 1}, {target: failed_block_resilience, type: Circumstance, add: 1}]
   description: "Shields under your control gain a +1 Competency bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
 
 # --- Magical Skills -----------------------------------------------------
@@ -276,6 +290,7 @@ Spell Focus:
   category: Magical Skill
   repeatable: true
   choice: school
+  effects: [{target: spell_check, type: Competency, add: 1, school: choice}]
   description: "You gain a +1 Competency bonus when casting spells of the chosen school."
 
 Spirit Trapper:
@@ -303,6 +318,7 @@ Intuitive Caster:
   skill: magical
   category: Magical Skill
   choice: spell
+  choice_filter: {skill: grant, max_tier: half_competency}
   grants_choice: true
   description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your Competency bonus."
 
@@ -327,6 +343,7 @@ Spell Specialization:
   category: Magical Skill
   prerequisites: [{feat: Spell Focus}]
   choice: spell
+  choice_filter: {school: spell_focus}
   description: "When taking this feat you must choose a single spell from a school that you have Spell Focus for. Whenever you cast that spell you can choose one of the following benefits: halve the mana cost, decrease the casting time as though applying Quicken Spell, or temporarily increase your Competency bonus to +2."
 
 Uncanny Concentration:
@@ -402,12 +419,14 @@ Magical Training:
 Skilled:
   race: human
   choice: skill
+  effects: [{target: trained_skill}]
   description: "Gain one additional skill."
 
 Prodigy:
   race: human
   choice: attributes
   choice_count: 2
+  effects: [{target: chosen_attributes, add: 1}]
   description: "Choose any two attributes and increase each by an additional 1 point."
 
 # --- Racial: Dwarf ------------------------------------------------------
@@ -462,4 +481,5 @@ Elven Study:
 
 Fleet of Foot:
   race: elf
+  effects: [{target: speed, set: 35}]
   description: "Your movement speed is 35 feet."

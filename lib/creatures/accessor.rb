@@ -53,7 +53,7 @@ module Creatures
     def unmodified_attribute_value(attr)
       attr = attr.to_sym
       attr = attribute_substitution.fetch(attr, attr)
-      [@record[:attributes][attr].to_i + racial_adjustment(attr) + inherent_bonus(attr), 1].max
+      [@record[:attributes][attr].to_i + racial_adjustment(attr) + inherent_bonus(attr) + Feats.attribute_bonus(self, attr), 1].max
     end
 
     # attribute => the attribute the Race uses in its place (undead: con => cha).
@@ -81,6 +81,8 @@ module Creatures
       parts << { label: 'racial', amount: racial } unless racial.zero?
       inherent = inherent_bonus(attr)
       parts << { label: 'inherent', amount: inherent } unless inherent.zero?
+      feat = Feats.attribute_bonus(self, attr)
+      parts << { label: 'feat', amount: feat } unless feat.zero?
       attribute_modifier_tokens(attr).each do |tok|
         parts << { label: tok[:type], amount: tok[:amount] }
       end
@@ -120,7 +122,7 @@ module Creatures
       base ||= Creatures::Config.data['Default Base Speed'] || 30
 
       bonus = aggregated_modifiers(target: 'speed').sum { |m| m[:amount] }
-      condition_adjusted(:speed, [base + bonus, 0].max)
+      condition_adjusted(:speed, [Feats.speed(self, base) + bonus, 0].max)
     end
 
     def max_hit_points
@@ -161,7 +163,7 @@ module Creatures
     end
 
     def trained_skills
-      @record[:classes].values.flat_map { |e| Array(e[:skills]).map(&:to_s) }.uniq
+      (@record[:classes].values.flat_map { |e| Array(e[:skills]).map(&:to_s) } + Feats.trained_skills(self)).uniq
     end
 
     def skill_modifiers(key)
@@ -360,7 +362,7 @@ module Creatures
     def compute_effective_attributes
       base = @record[:attributes]
       out = Creatures::Config.attribute_keys.each_with_object({}) do |a, h|
-        raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + attribute_modifier(a)
+        raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + Feats.attribute_bonus(self, a) + attribute_modifier(a)
         # Every Effective Attribute floors at 1 — racial penalties (notably
         # beasts' -8 Int) never drop a score below 1 — before Conditions'
         # fatigue / unconscious adjustments (which may set it to 0).
@@ -444,7 +446,8 @@ module Creatures
     def trained?(class_key, skill_key)
       entry = @record[:classes][class_key.to_s]
       return false unless entry
-      entry[:skills].include?(skill_key.to_s)
+      # A Skill a Feat trains (Skilled) advances with every Class.
+      entry[:skills].include?(skill_key.to_s) || Feats.trained_skills(self).include?(skill_key.to_s)
     end
 
     def hp_formula_vars

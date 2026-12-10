@@ -178,7 +178,7 @@ Inputs:
 Behavior: For each Combatant selected by the parameters above:
 1. If the Combat ID is in `prerolled_initiatives`, set `initiative_string` to the supplied value and skip the roll.
 2. Otherwise compute initiative dice count = `floor(Initiative Attribute / Initiative Divisor)` (read through `creature_lookup`).
-3. Call Dice Resolution's *Resolve a Roll without a Target Number* with `dice_count` set; apply this Combatant's Initiative Luck and Initiative Insight from the `luck_insight` map (see Operations); store the resulting Dice Result String as `initiative_string`.
+3. Call Dice Resolution's *Resolve a Roll without a Target Number* with `dice_count` set; apply this Combatant's Initiative Luck and Initiative Insight from the `luck_insight` map (see Operations); store the resulting Dice Result String as `initiative_string`. A Feat's raise (Feats' *Effects*, `initiative`) is applied to the rolled dice before Luck and Insight.
 4. Persist.
 
 Common call patterns:
@@ -245,6 +245,7 @@ A ranged weapon attacks with something in hand: its **ammunition** (an arrow, a 
 
 - **Which weapons draw.** Every weapon of the Ranged Category. One with the `thrown` Tag draws itself; any other draws its ammunition (its `ammo_type`), and weapons that take the same ammunition share it — an arrow drawn suits either bow. Melee weapons (one with the `thrown` Tag included) and natural weapons draw nothing.
 - **With the attack.** An attack with a weapon whose piece is not in hand draws it as part of the attack: the Draw Cost is added to the weapon's Speed, so the attack costs `Speed + Draw Cost + dice`.
+- **A Feat** may lower the Draw Cost of a kind of piece for its Creature (Feats' *Effects*, `draw`); a cost of 0 spends nothing.
 - **In advance.** Draw is also a Free Action, on the Combatant's own turn only, at the same Draw Cost. The piece is then **held ready** and stays so across turns until an attack uses it. Only one piece is held ready: drawing another puts the first away.
 - **A thrown weapon begins in hand.** From *Start Combat* until it is first thrown it needs no Draw. After that each throw needs one.
 - **An attack uses the piece.** A committed attack with a weapon that draws leaves nothing held ready — the piece held ready was used, or the one drawn for the attack replaced it. The one exception is a thrown weapon thrown from the hand it began in: nothing was drawn, so a piece held ready stays.
@@ -616,7 +617,7 @@ Weapon-specific bonuses (e.g. Weapon Training for a particular weapon family) ap
 
 **Cost:** All three Defensive Actions consume one Reaction allowance plus dice from the defender's Combat Pool. The defender chooses the dice count from Reaction Action Minimum up to Combat Pool Remaining (Dice Cap still applies as a per-Roll cap).
 - Parry costs that weapon's Speed + dice; Block and Dodge are Speed 0 + dice.
-- Dodge is **not** a Saving Throw: it merely borrows the `dex_save` proficiency to compute its Dice Cap and Competency Modifier. Mechanically it is a pool-costed Defensive Action like Block, so the defender picks how many dice to spend (it does **not** automatically spend the full Dice Cap, and it is **not** exempt from the Combat Pool cost).
+- Dodge is **not** a Saving Throw: it merely borrows the `dex_save` proficiency to compute its Dice Cap and Competency Modifier — or the Skill a Feat lets the Creature dodge with, when it has more ranks there (Feats' *Effects*, `dodge`). Mechanically it is a pool-costed Defensive Action like Block, so the defender picks how many dice to spend (it does **not** automatically spend the full Dice Cap, and it is **not** exempt from the Combat Pool cost).
 - A Dodge's **Competency does not propagate to the attacker.** It helps the dodger's own defence Roll but is not inverted onto the attacker's Target Number — the attack builder marks the dodger Roll's `Competency` in Check Resolution's `no_propagate` field. (Parry / Block competency still propagates; only Dodge holds its Competency local. The dodger's Tier **Inherent** still crosses, so the Ascendancy still applies.)
 
 **Eligibility:** Combat refuses ineligible Defensive Action declarations up front — e.g., a Parry declared against a ranged attack is rejected before the Reaction allowance or dice are committed. The defender cannot "spend" a Reaction on an ineligible defense.
@@ -706,6 +707,8 @@ budget = floor(((martial_proficiency_ranks * 2) + combat_pool_attribute)
 A Tier beyond the `Turns Per Round` array is an error rather than a clamp.
 
 **Stage 2 — Buy Combat Pool**: Points 1..Step are free (every Combatant therefore guaranteed at least `Combat Pool Step` points); points (k·Step)+1..(k+1)·Step cost `k` each. Combat Pool is the largest count P that fits within the Budget. Closed form: with `T = floor(P / Step)` and `R = P mod Step`, total cost = `Step · T·(T-1)/2 + R · T`.
+
+What the Creature's Feats add to the pool (Feats' *Effects*, `combat_pool`) and its Abilities' `combat_pool` Modifiers are added to P after the Buy; they cost no Budget.
 
 ### Severity Calculation (Runtime Bucketing)
 

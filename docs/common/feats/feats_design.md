@@ -141,19 +141,43 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes` and `racial_trait` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races). Any other value (`weapon_group`) is written in. |
 | `choice_count` | How many are chosen. Default 1. |
-| `choice_filter` | For `choice: spell`, the Spell versions offered: `tier`, `skill` (a casting Skill the Spell lists) and `names`. All optional; without it every Spell is offered. |
+| `choice_filter` | For `choice: spell`, the Spell versions offered: `tier`, `max_tier`, `skill` (a casting Skill the Spell lists), `school` and `names`. All optional; without it every Spell is offered. `skill: grant` is the Skill whose Slot the Feat is taken from; `max_tier: half_competency` is `floor(Competency bonus / 2)` of that Skill, or of the Creature's best Magical Skill when the Slot has no Skill; `school: spell_focus` is the schools and subschools the Creature holds Spell Focus for. |
 | `grants` | Abilities the Feat gives while it is active. |
 | `grants_choice` | True if the Feat Choice itself is given as an Ability: a Spell as a spell-like ability, a racial trait. |
+| `effects` | Optional. What the Feat does to its Creature's numbers while it is active (*Effects*). |
 | `flavor` | Optional in-world text, shown before the description. |
 | `modifies` | Optional. A Feat whose rules this one changes. Both apply; this Feat's text wins where they differ. |
 | `applies_to` | Optional. The Spells the Feat affects, by `school` and `subschool`, so a Feat names its Spells instead of listing them. |
-| `description` | The rule as the player reads it. Effects are not yet expressed as Modifiers. |
+| `description` | The rule as the player reads it. |
 
 `feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill`, `class` or `race`), the Skill for a Skill Grant, and its list. A list may combine explicit `feats` with `any_generic`. Race Grants exist for Human (`bonus_feat`), Dwarf and Elf; Gnome and Halfling have Grants with empty lists. Satyr has none.
 
 Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
 
 The catalogued Feats are the Martial Feats, the Magical Skill Feats, the Metamagic Feats and the Human, Dwarf and Elf Racial Feats.
+
+## Effects
+
+@implementation
+A Feat's `effects` list says what it changes. Each entry names a `target`; only an active Feat counts, and a Feat bound to a Skill counts only for a roll made with that Skill. A Feat without `effects` is applied from its `description`.
+
+| `target` | Fields | What it does |
+|---|---|---|
+| `combat_pool` | `add` | Added to the Combat Pool size, each time the Feat is held (Agile). |
+| `damage_resilience` | `add` | Added to Damage Resilience, each time held (Toughness). |
+| `toxicity_reduction` | `add` | Taken off the magic toxicity an Item Form imposes, never below its minimum (Saturation Resistance). |
+| `initiative` | `raise` | After the Initiative roll, one die is raised by the total of the Creature's `raise`, never above the Die Size. The die is the one that leaves the highest roll, dice compared from the highest down (Improved Initiative). |
+| `speed` | `set` | Speed is at least this (Fleet of Foot). |
+| `chosen_attributes` | `add` | Added to each Attribute of the Feat Choice. It is part of the Creature's own score: Prerequisites read it, and such a Feat has no Prerequisite itself (Prodigy). |
+| `trained_skill` | | The Feat Choice is a trained Skill of the Creature, advancing with every one of its Classes at the rate that Class gives the Skill (Skilled). |
+| `dodge` | `skill` | A Dodge is rolled with this Skill's ranks when they exceed the Creature's Dexterity save ranks. It stays a Dodge: its Competency does not cross to the attacker (Dodge). |
+| `temp_hp_duration` | `multiply` | The time temporary hit points last on the Creature is multiplied (Extended Health). |
+| `draw` | `pieces`, `set` | The Draw Cost of those pieces (`ammunition`, `thrown`) is at most `set` (Rapid Shot). |
+| `spell_check` | `type`, `add`, `school` | A Bonus on the casting roll, and on the Competency the Spell's damage reads, for a Spell of the `school` (a school or subschool; `choice` is the Feat Choice) (Spell Focus). |
+| `block` | `type`, `add` | A Bonus on the Creature's Block roll (Shield Focus). |
+| `failed_block_resilience` | `type`, `add` | Damage Resilience against a hit the Creature's Block did not stop. As a typed Bonus it adds only what it exceeds the same Type the Creature's Conditions already give (Shield Focus). |
+
+An untyped `add` sums over every time the Feat is held. A `type: Competency` effect follows *Feat Competency*: the highest among the Feats that apply is added to the roll's own Competency entry.
 
 ## Granted abilities
 
@@ -170,9 +194,10 @@ A Skill Grant names its Skill by its key in the Skill catalog: `martial`, `arcan
 - **Take a Feat** — refused, with the reason, when the Grant has no open Slot, the Feat is not on its list, the list fixes another Choice, the Feat is held and not Repeatable, a Repeatable Feat is held with the same Choice, the Choice is missing or not among its options, the Skill bonus is short, or a Prerequisite is not met. Otherwise the Feat, its Grant and its Choice are added to the Creature's `feats`.
 - **Unmet Prerequisite** — the first Prerequisite of a held Feat that no longer holds; the Feat is inactive while there is one.
 - **Granted abilities** — what the active Feats give (`grants`, `grants_choice`), read by Creatures' *Get Granted Abilities*.
+- **Effects** — the totals, the Feat Competency of a roll, and the other values of *Effects*, from the Creature's active Feats.
 - **Bound Skill** — the Skill of the Grant a held Feat was taken from, when that Grant is a Skill's; none for a Race or Class Slot.
 
-A Feat's other effects are its `description`: nothing computes them yet. The Skill-bonus Prerequisite is checked for a Slot a Skill gave; a Class Slot has no Skill to check. Temporary Feats are not computed.
+A Feat with no `effects` and no granted ability is its `description`: nothing computes it. The Skill-bonus Prerequisite is checked for a Slot a Skill gave; a Class Slot has no Skill to check. Temporary Feats are not computed.
 
 ## Responsibilities
 

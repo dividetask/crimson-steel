@@ -339,6 +339,12 @@ helpers do
   # Blindspot is Tier 2, not the series' Tier 0). A Variant's own name
   # (Fireball) carries its place on the axis: it resolves to that Variant, not
   # the series' first (abilities_design.md → Variant resolution).
+  # Competency the caster's Feats add to a Spell cast with the Skill (Spell Focus).
+  def spell_feat_competency(acc, skill, definition)
+    return 0 unless acc && definition
+    Feats.competency(acc, 'spell_check', skill: skill, schools: [definition['school'], definition['subschool']].compact)
+  end
+
   def spell_variant_definition(name, tier = nil)
     unless tier.nil?
       axis = Array((Abilities.catalog.ability(name) rescue nil)&.dig('tier')).index(tier.to_i)
@@ -437,7 +443,7 @@ helpers do
     candidate_skills = ['evocation'] if candidate_skills.empty?
     skopts = candidate_skills.uniq.map do |sk|
       r = roll_inputs_for(acc, sk)
-      comp = r[:competency_modifier]
+      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v))
       { skill: sk, label: Encounter::Special.pretty_skill(sk),
         dice_cap: r[:dice_cap].to_i, competency: comp, bonus: (comp ? comp[1].to_i : 0) }
     end
@@ -654,8 +660,9 @@ helpers do
         name: tracker_name(c) + (c[:id] == caster[:id] ? ' (self)' : ''),
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
         tier: (tacc&.tier rescue nil),
-        dodge:   roll_inputs_for(tacc, 'dex_save', attribute_override: :dex),
-        martial: roll_inputs_for(tacc, 'martial',  attribute_override: :str),
+        dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
+        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :str)),
+        block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
         has_shield: equipped_shield?(c[:creature_id]),
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
@@ -886,7 +893,7 @@ helpers do
           unless t[:no_reactions]
             opts.concat(cast_defense_branch('dodge', 'Dodge', t[:dodge], speed: 0, save: false, pool: t[:pool],
                                             extra_bpl: def_inh, caster_bpl: caster_bpl))
-            opts.concat(cast_defense_branch('block', 'Block', t[:martial], speed: 0, save: false, pool: t[:pool],
+            opts.concat(cast_defense_branch('block', 'Block', t[:block], speed: 0, save: false, pool: t[:pool],
                                             extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
           end
         elsif sp[:save]

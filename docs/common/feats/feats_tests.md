@@ -48,6 +48,34 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Bound Skill.** Silent Spell held from `invocation_feat` is bound to `invocation`: it applies with `invocation` and not with `arcana`. Held from `casting_feat` it is bound to no Skill and applies with both.
 
+## Effects
+
+Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
+
+**Combat Pool.** Brenna holding Agile twice: `combat_pool` total 4, her Combat Pool 4 larger. With Dexterity 8 the Feat is inactive: total 0.
+
+**Damage Resilience.** Holding Toughness: Damage Resilience 1 higher.
+
+**Attributes.** Holding Prodigy (str, wis): Strength and Wisdom 1 higher, Dexterity unchanged; the Attribute Prerequisites read the raised scores.
+
+**Trained Skill.** Holding Skilled (stealth): `stealth` is trained and has ranks; without it, 0 ranks.
+
+**Speed.** Vex holding Fleet of Foot: speed 35. A base speed of 40 stays 40.
+
+**Dodge.** Brenna: `dex_save`. Holding Dodge: `martial`, as 6 ranks exceed 2.
+
+**Initiative.** One Improved Initiative on dice `[9, 7, 3]`: `[10, 7, 3]`; on `[10, 7, 3]`: `[10, 8, 3]`. Two on `[9, 7, 3]`: `[10, 7, 3]` (both on one die, capped at 10). Two on `[10, 10]`: unchanged.
+
+**Temporary hit points.** Holding Extended Health: factor 2; temporary hit points due to end in 5 rounds end in 10.
+
+**Draw.** Holding Rapid Shot with `Draw Cost = 1`: ammunition costs 0, a thrown weapon 1.
+
+**Feat Competency.** Korth holding Spell Focus (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding Spell Focus (illusion) from `performance_feat`: +1 for a Spell of subschool illusion cast with any Skill. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
+
+**Failed Block.** Holding Shield Focus: +1 Damage Resilience against a hit a Block did not stop; +0 while a Condition already gives a Circumstance +1 or more to Damage Resilience.
+
+**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only Spells `invocation` casts, of a Tier up to half its Competency bonus. Spell Specialization with Spell Focus (illusion) offers Faint Illusion and not Fire Dart.
+
 ## The record
 
 **Round trip.** `feats: [{feat: Elven Study, grant: bonus_racial_feat_elf, choice: Light}, {feat: Prodigy, grant: bonus_feat, choice: [str, con]}]` reads and writes back unchanged.

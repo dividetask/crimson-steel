@@ -43,18 +43,66 @@ Sheet tab, as it reads the same Abilities.
 | `POST /character-sheets/feat` | The same | Takes the Feat the answers add up to. |
 | `POST /character-sheets/feat/remove` | The DM | `creature_id` and `index`: takes that Feat off. |
 
-## Not built
+## What a Feat does
 
-- **What a Feat does**, beyond the abilities and Spells it grants. A Feat's
-  bonus, extra Combat Pool, speed, Skill or Attribute is its text: the DM and
-  the player apply it. The *Feat Competency* rule waits on that.
-- **Choosing a Feat in the app.** The app shows Feats; they are chosen in a
-  browser.
+A Feat is computed when its entry in [feats.yaml](../common/feats/feats.yaml)
+carries `effects`, `grants` or `grants_choice`
+([feats_design.md](../common/feats/feats_design.md) → *Effects*). Every other
+Feat is its text: the DM and the player apply it.
+
+**Computed** (author, 2026-12-10):
+
+| Feat | Where it shows |
+|---|---|
+| Agile | Combat Pool, on the sheet (with its line in the pool's math) and in combat. |
+| Toughness | Damage Resilience, on the sheet and against every hit. |
+| Prodigy | The two Attributes, everywhere they are read. |
+| Skilled | The Skill is trained: it gains ranks and is listed with the Skills. |
+| Fleet of Foot | Speed 35. |
+| Dodge | The Dodge row of the sheet and the Dodge a target is offered roll with martial ranks when those are the higher. |
+| Improved Initiative | Applied when Initiative is rolled. A typed-in Initiative is left as typed. |
+| Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. Spells impose no toxicity yet. |
+| Extended Health | Temporary hit points from a Spell last twice as long on the holder. |
+| Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
+| Spell Focus | +1 Competency on the casting roll and the Spell's damage, for the school or subschool chosen. |
+| Shield Focus | +1 Competency on a Block; +1 Damage Resilience against a hit the Block did not stop. |
+| Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
+| Spell Specialization | Offers only Spells of a school held with Spell Focus. Its three benefits are still its text. |
+| Quarter Blood, Magical Training, Dwarven Magic, Fey Magic, Arcane Training, Elven Study, Drow Heritage | The trait or Spell they give. |
+
+**Its text only**, with what each waits on:
+
+- **Weapon groups** — Weapon Focus, Weapon Specialization, Weapon Training:
+  weapons carry no group, so the Choice is written in and matches nothing.
+- **Proficiency with armor and weapons** — Armor Training, Weapon Training:
+  nothing in combat checks proficiency, so there is nothing for them to lift.
+- **An option on the attack** — Power Attack, Focused Shot, Charged Strike,
+  Feint, Knock Back, Trip, Sunder, Grab, Cleave, Riposte, Trap Weapon,
+  Defensive Fighting, Parry Allies, Shield Ally, Deflect Arrow, Duel Wielding,
+  Multiattack: each needs its own step in the attack, on the page and in the
+  app.
+- **Attacks of opportunity, reach, 5-foot steps and range** — Follow Up
+  Strike, Mage Slayer, Ranged Mobility, Vicious Stomp, Reach Mastery, Close
+  Quarters Archery, Longshot, Precise Throw: a Move has no distance and
+  nothing provokes.
+- **Blind Fight** — its text halves a −2 flatfooted penalty; here Flatfooted
+  is +1 to the attacker.
+- **Metamagic and the Concentration Check** — Delayed, Enlarge, Elemental,
+  Extend, Selective, Social, Silent, Still and Quicken Spell, Spell
+  Perfection, Uncanny Concentration, Hidden Spell, Spell Bluff: casting has no
+  components, no concentration action and no Concentration Check.
+- **Practiced Caster** — removing a failure from a skill check.
+- **Familiars and spirits** — Familiar, Spirit Trapper, Bridled Spirit.
 - **Envoy** teaches Comprehend Languages, which is not in the spell catalog.
 - **Dwarven Magic** offers every Tier 1 Spell: Spells carry no earth
   descriptor.
-- **Intuitive Caster, Spell Specialization** offer every Spell; their limits
-  (the Skill's list and half the Competency bonus; a school with Spell Focus)
-  are the DM's to hold.
+- **Superior Low Light, Rock Runner** — sight and terrain are the DM's.
+
+## Not built
+
+- **Choosing a Feat in the app.** The app shows Feats; they are chosen in a
+  browser.
 - **Temporary Feats**, and the Skill-bonus check when a Feat is used on a
   Spell.
+- **One Feat, two Skills.** A Feat that is not Repeatable is held once, so
+  Silent Spell cannot be taken for both Invocation and Arcana.

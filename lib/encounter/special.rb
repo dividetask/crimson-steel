@@ -75,8 +75,11 @@ module Encounter
     # (empty when the Creature trains none, or has no class records).
     def check_skills(accessor, raw)
       return [] unless accessor.respond_to?(:record)
-      trained  = (accessor.record[:classes] || {}).values
-                      .flat_map { |e| Array(e[:skills]) }.map(&:to_s).uniq
+      trained  = if accessor.respond_to?(:trained_skills)
+                   accessor.trained_skills
+                 else
+                   (accessor.record[:classes] || {}).values.flat_map { |e| Array(e[:skills]) }.map(&:to_s).uniq
+                 end
       families = Array(raw && raw['skills']).map(&:to_s)
       trained.select { |k| families.any? { |f| f.end_with?('_') ? (k.start_with?(f) && k != f) : k == f } }
              .map do |k|

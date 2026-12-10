@@ -60,7 +60,7 @@ module FeatWizard
 
       picked = step { one('Feat', feat_options(slot)) }
       name, fixed = picked[:value].split(FIXED, 2)
-      choice = fixed || choice_step(name)
+      choice = fixed || choice_step(name, slot[:grant])
       refuse(Feats.refused(@acc, slot[:grant], name, choice))
       @summary << Feats.held_label(name: name, choice: choice)
       { ready: { grant: slot[:grant], feat: name, choice: choice } }
@@ -75,8 +75,8 @@ module FeatWizard
       end
     end
 
-    def choice_step(name)
-      q = Feats.choice_question(@acc, name) or return nil
+    def choice_step(name, grant)
+      q = Feats.choice_question(@acc, name, grant) or return nil
       case q[:kind]
       when 'one'  then one(q[:title], q[:options])[:value]
       when 'many' then many(q[:title], q[:count], q[:options]).map { |o| o[:value] }

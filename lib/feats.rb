@@ -154,14 +154,14 @@ module Feats
 
   # What taking the Feat asks its player to choose: nil, or
   # { kind: 'one' | 'many' | 'text', count:, title:, options: [{ value:, label:, group: }] }.
-  def choice_question(accessor, name)
+  def choice_question(accessor, name, grant_key = nil)
     entry = feat(name) or return nil
     kind  = entry['choice'].to_s
     return nil if kind.empty?
     taken = held(accessor).select { |f| f[:name] == name.to_s }.map { |f| f[:choice] }
     case kind
     when 'spell'
-      one(name, 'Spell', spell_options(entry).reject { |o| taken.include?(o[:value]) })
+      one(name, 'Spell', spell_options(entry, accessor, grant_key).reject { |o| taken.include?(o[:value]) })
     when 'school'
       schools = Abilities.list(type: 'spell').map { |sp| sp['school'].to_s }.reject(&:empty?).uniq.sort
       one(name, 'School', schools.map { |s| { value: s, label: label(s) } }.reject { |o| taken.include?(o[:value]) })
@@ -183,21 +183,48 @@ module Feats
   def one(name, what, options) = { kind: 'one', count: 1, title: "#{name}: #{what}", options: options }
 
   # Spell versions a `choice: spell` Feat picks from, narrowed by its
-  # `choice_filter` ({ tier:, skill:, names: }).
-  def spell_options(entry)
+  # `choice_filter`: { tier:, skill:, names:, max_tier:, school: }.
+  # `skill: grant` is the Skill whose Slot the Feat is taken from,
+  # `max_tier: half_competency` half the Competency bonus of that Skill, and
+  # `school: spell_focus` the schools the Creature holds Spell Focus for.
+  def spell_options(entry, accessor = nil, grant_key = nil)
     filter = entry['choice_filter'] || {}
     names  = Array(filter['names']).map(&:to_s)
+    skill  = filter['skill'].to_s == 'grant' ? slot_skill(grant_key) : filter['skill']
+    max    = filter['max_tier'].to_s == 'half_competency' ? casting_competency(accessor, slot_skill(grant_key)) / 2 : filter['max_tier']
+    focus  = filter['school'].to_s == 'spell_focus' ? focus_schools(accessor) : nil
     Abilities.list(type: 'spell').flat_map do |sp|
       next [] if sp['status'].to_s == 'draft'
       skills = Array(sp['skills']).map(&:to_s)
       skills = ['arcana'] if skills.empty?
-      next [] if filter['skill'] && skills.none? { |s| s.start_with?(filter['skill'].to_s) }
+      next [] if skill && skills.none? { |s| s.start_with?(skill.to_s) }
+      next [] if focus && ([sp['school'], sp['subschool']].map { |x| normal(x) } & focus).empty?
       Creatures::SpellPoints.versions(sp['name']).filter_map do |v|
         next if filter.key?('tier') && v[:tier] != filter['tier'].to_i
+        next if max && v[:tier] > max.to_i
         next unless names.empty? || names.include?(v[:name])
         { value: v[:name], label: v[:name], group: "Tier #{v[:tier]}", tier: v[:tier] }
       end
     end.uniq { |o| o[:value] }.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o.except(:tier) }
+  end
+
+  # The Skill of a Skill Grant, nil for any other Grant.
+  def slot_skill(grant_key)
+    g = grant(grant_key)
+    g && g['source'].to_s == 'skill' ? g['skill'].to_s : nil
+  end
+
+  # The Competency bonus a Spell choice is measured against: the Slot's Skill,
+  # or the best of the Creature's Magical Skills when the Slot has none.
+  def casting_competency(accessor, skill)
+    return 0 unless accessor
+    skills = skill ? [skill] : grants.values.select { |g| g['source'].to_s == 'skill' && g['list'].to_s == 'Magical Skill Feats' }.map { |g| g['skill'] }
+    skills.map { |s| skill_competency(accessor, s) }.max.to_i
+  end
+
+  def focus_schools(accessor)
+    return [] unless accessor
+    held(accessor).select { |f| f[:name] == 'Spell Focus' }.flat_map { |f| Array(f[:choice]).map { |c| normal(c) } }
   end
 
   # The abilities of the other playable Races, for Quarter Blood.
@@ -214,8 +241,8 @@ module Feats
   end
 
   # Why the Choice does not stand for the Feat, or nil.
-  def choice_refused(accessor, name, choice)
-    q = choice_question(accessor, name)
+  def choice_refused(accessor, name, choice, grant_key = nil)
+    q = choice_question(accessor, name, grant_key)
     values = Array(choice).map { |c| c.to_s.strip }.reject(&:empty?)
     return (values.empty? ? nil : "#{name} asks for no choice.") unless q
     return "#{q[:title]}: choose #{q[:count]}." unless values.length == q[:count] && values.uniq.length == q[:count]
@@ -264,7 +291,7 @@ module Feats
     return "#{accessor.name} has #{name} already." if have.any? && !entry['repeatable']
     if check_choice
       return "#{accessor.name} has #{name} (#{choice_label(choice)}) already." if entry['choice'] && have.any? { |f| same_choice?(f[:choice], choice) }
-      reason = choice_refused(accessor, name, choice) and return reason
+      reason = choice_refused(accessor, name, choice, grant_key) and return reason
     end
 
     min = entry['minimum_skill_bonus']
@@ -291,10 +318,7 @@ module Feats
 
   # The Skill a held Feat works with, or nil when it is not bound to one: a
   # Feat taken from a Skill's Slot is used only with that Skill.
-  def bound_skill(held_feat)
-    g = grant(held_feat[:grant])
-    g && g['source'].to_s == 'skill' ? g['skill'].to_s : nil
-  end
+  def bound_skill(held_feat) = slot_skill(held_feat[:grant])
 
   # The Magical Skill whose Spells alone a held Feat changes, or nil.
   def spell_skill(held_feat)
@@ -320,3 +344,4 @@ module Feats
     f[:choice].nil? || Array(f[:choice]).empty? ? f[:name].to_s : "#{f[:name]} (#{choice_label(f[:choice])})"
   end
 end
+require_relative 'feats_effects'

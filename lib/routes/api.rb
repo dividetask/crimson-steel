@@ -235,7 +235,8 @@ helpers do
                        end) }
       # Magic toxicity it adds to the user: a potion (or oil) item.
       if kind == 'item' && sp[:item] && %w[potion oil].include?(sp[:item][:form].to_s)
-        tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil)) rescue 0).to_i
+        tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil),
+                                                    saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0).to_i
         opt[:toxicity] = tox if tox.positive?
       end
       # A Bard picks which Perform Skill casts it; the first is the default.
