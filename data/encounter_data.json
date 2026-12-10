@@ -12,7 +12,12 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     },
     {
       "id": 2,
@@ -26,7 +31,12 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": 2
+      "drawn": [],
+      "main_actions_remaining": 2,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     },
     {
       "id": 4,
@@ -40,7 +50,12 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     },
     {
       "id": 1,
@@ -61,7 +76,8 @@
           "mode": "reservoir",
           "reservoir": 6,
           "reservoir_reset": "persistent",
-          "channeled_this_turn": false
+          "channeled_this_turn": false,
+          "id": 1
         },
         {
           "spell_name": "Spiritual Weapon",
@@ -71,11 +87,17 @@
           "mode": "auto",
           "reservoir": 4,
           "reservoir_reset": "persistent",
-          "channeled_this_turn": false
+          "channeled_this_turn": false,
+          "id": 2
         }
       ],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     },
     {
       "id": 40,
@@ -89,7 +111,12 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     },
     {
       "id": 56,
@@ -104,7 +131,12 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     },
     {
       "id": 63,
@@ -116,10 +148,50 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
+    },
+    {
+      "id": 64,
+      "creature_id": "2037",
+      "name": "",
+      "initiative_string": "",
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
+    },
+    {
+      "id": 65,
+      "creature_id": "2038",
+      "name": "",
+      "initiative_string": "",
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": []
     }
   ],
-  "next_combatant_id": 64,
+  "next_combatant_id": 66,
+  "next_cast_id": 3,
   "excluded_pcs": [],
   "time_ticks_per_round": null,
   "time_tick": null,
@@ -128,5 +200,5 @@
   "acting_combatant_id": null,
   "granted_actions": [],
   "dm_luck_points": 0,
-  "phase": "downtime"
+  "phase": "combat"
 }
