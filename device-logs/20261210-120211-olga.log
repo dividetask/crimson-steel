@@ -1,0 +1,540 @@
+============================================================
+Kind                   : log
+Received               : 2026-12-10 12:02:11 -0800
+Character              : Olga
+Device id              : 4a2e6871961f2237
+IP                     : 10.42.0.56
+User agent             : Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)
+App version            : v0.171 b (3013)
+Server commit          : f177023 (tesla-f177023d)
+Device manufacturer    : URAO
+Device model           : X108
+Device android         : 16 (API 36)
+Device screen          : 800x1280 @ 160dpi
+Device server          : http://10.42.0.1:4567
+Device cookie id       : 4a2e6871
+Device character (app) : Olga
+Device vpn             : off
+============================================================
+2026-12-09 10:33:17.021 [session] app started: Crimson Steel v0.143 a (476e); Android 16 (API 36); URAO X108
+2026-12-09 10:33:17.302 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 10:33:17.461 [session] searching for the server
+2026-12-09 10:33:17.523 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 10:33:17.533 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 10:33:17.606 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 10:33:17.630 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 10:33:17.639 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 10:33:17.726 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":""}
+2026-12-09 10:33:17.733 [session] found server at http://10.42.0.1:4567 by broadcast
+2026-12-09 10:33:17.752 [route] taking the phone's own route
+2026-12-09 10:33:17.948 [http] GET /api/hello -> 200 in 207ms
+2026-12-09 10:33:17.992 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character (not assigned)
+2026-12-09 10:33:18.014 [main] screen: Connected to Crimson Steel
+2026-12-09 10:33:19.635 [live] live updates connected
+2026-12-09 10:35:48.050 [live] live updates connected
+2026-12-09 10:35:56.953 [main] screen: playing as Olga
+2026-12-09 10:35:57.333 [http] GET /api/initiative -> 200 in 341ms
+2026-12-09 10:35:57.442 [http] GET /api/sheet -> 200 in 90ms
+2026-12-09 10:36:27.378 [http] GET /api/prompts -> 200 in 33ms
+2026-12-09 10:37:56.417 [live] live updates connected
+2026-12-09 10:47:43.080 [live] live updates connected
+2026-12-09 10:57:44.155 [live] live updates connected
+2026-12-09 10:58:43.208 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 10:58:44.903 [http] ERROR GET /api/initiative to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.909 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.914 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 10:58:44.929 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.951 [http] ERROR GET /api/prompts to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.954 [session] searching for the server
+2026-12-09 10:58:44.959 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.961 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 10:58:44.964 [session] trying last server http://10.42.0.1:4567
+2026-12-09 10:58:44.979 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.981 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 10:58:44.983 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 10:58:45.001 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 10:58:45.006 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 10:58:45.008 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 10:58:45.236 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 10:58:46.268 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 10:58:46.273 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 10:58:46.277 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 10:58:47.538 [discovery] attempt 2: no reply within 1200ms
+2026-12-09 10:58:47.543 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-09 10:58:47.548 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-09 10:58:48.810 [discovery] attempt 3: no reply within 1200ms
+2026-12-09 10:58:48.816 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 10:58:48.888 [main] screen: No server found
+2026-12-09 10:58:49.512 [live] live updates connected
+2026-12-09 10:58:49.634 [main] screen: playing as Olga
+2026-12-09 11:00:11.934 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:00:13.964 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:00:17.996 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:00:20.872 [http] ERROR GET /api/initiative to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.877 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.881 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:00:20.901 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.927 [http] ERROR GET /api/prompts to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.930 [session] searching for the server
+2026-12-09 11:00:20.933 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.939 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:00:20.941 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:00:20.956 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.958 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:00:20.961 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 11:00:20.975 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 11:00:20.979 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 11:00:20.981 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 11:00:22.240 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 11:00:22.245 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 11:00:22.249 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 11:00:23.511 [discovery] attempt 2: no reply within 1200ms
+2026-12-09 11:00:23.517 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-09 11:00:23.523 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-09 11:00:24.784 [discovery] attempt 3: no reply within 1200ms
+2026-12-09 11:00:24.789 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 11:00:24.828 [main] screen: No server found
+2026-12-09 11:00:26.030 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:00:41.062 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:00:56.147 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:01:11.179 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:01:26.212 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:01:41.244 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:01:56.274 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:02:11.360 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:02:26.391 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:02:41.424 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:02:56.513 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:03:11.544 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:03:26.575 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:03:41.659 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:03:56.689 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:04:11.775 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:04:26.808 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:04:41.895 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:04:56.927 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:05:12.011 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:05:27.042 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:05:42.127 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:05:57.158 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:06:12.243 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:06:27.277 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:06:42.363 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:06:57.632 [live] live updates connected
+2026-12-09 11:06:57.690 [main] screen: Update required
+2026-12-09 11:11:10.176 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:11:12.205 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:11:16.483 [live] live updates connected
+2026-12-09 11:12:16.822 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:12:16.826 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:12:16.829 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:12:16.854 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:12:16.857 [session] searching for the server
+2026-12-09 11:12:16.866 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:12:16.869 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:12:16.887 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:12:16.889 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:12:16.892 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 11:12:16.907 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 11:12:16.911 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 11:12:16.914 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 11:12:18.173 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 11:12:18.176 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 11:12:18.180 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 11:12:19.113 [live] live updates connected
+2026-12-09 11:12:19.441 [discovery] attempt 2: no reply within 1200ms
+2026-12-09 11:12:19.445 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-09 11:12:19.451 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-09 11:12:19.457 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":""}
+2026-12-09 11:12:19.464 [session] found server at http://10.42.0.1:4567 by broadcast
+2026-12-09 11:12:19.507 [http] GET /api/hello -> 200 in 37ms
+2026-12-09 11:12:19.514 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-09 11:12:19.521 [main] screen: Update required
+2026-12-09 11:13:18.643 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:13:19.733 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:13:19.738 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:13:19.743 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:13:19.765 [session] searching for the server
+2026-12-09 11:13:19.777 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:13:19.781 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:13:19.808 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:13:19.810 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:13:19.813 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 11:13:19.829 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 11:13:19.833 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 11:13:19.836 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 11:13:20.669 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:13:21.094 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 11:13:21.099 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 11:13:21.104 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 11:13:21.114 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":""}
+2026-12-09 11:13:21.120 [session] found server at http://10.42.0.1:4567 by broadcast
+2026-12-09 11:13:21.151 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:13:21.155 [session] ERROR search failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:13:21.209 [main] the server answered the search, but the connection failed
+2026-12-09 11:13:21.213 [main] screen: Can't reach the server
+2026-12-09 11:13:24.926 [live] live updates connected
+2026-12-09 11:13:24.981 [main] screen: Update required
+2026-12-09 11:14:41.642 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:14:43.671 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:14:47.702 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:14:55.735 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:15:00.545 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:15:00.551 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:15:00.556 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:15:00.572 [session] searching for the server
+2026-12-09 11:15:00.584 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:15:00.587 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:15:00.611 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:15:00.615 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:15:00.617 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 11:15:00.635 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 11:15:00.640 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 11:15:00.643 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 11:15:01.902 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 11:15:01.906 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 11:15:01.910 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 11:15:03.170 [discovery] attempt 2: no reply within 1200ms
+2026-12-09 11:15:03.175 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-09 11:15:03.181 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-09 11:15:04.443 [discovery] attempt 3: no reply within 1200ms
+2026-12-09 11:15:04.450 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 11:15:04.520 [main] screen: No server found
+2026-12-09 11:15:10.766 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:15:25.851 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:15:40.882 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:15:55.928 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:16:11.072 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:16:26.101 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:16:41.131 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:16:56.216 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:17:11.254 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:17:26.283 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:17:41.313 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:20:56.247 [main] screen: Update required
+2026-12-09 11:20:56.430 [live] live updates connected
+2026-12-09 11:21:01.156 [live] live updates connected
+2026-12-09 11:21:06.765 [update] updating to v0.148
+2026-12-09 11:21:06.767 [update] Downloading v0.148…
+2026-12-09 11:21:07.095 [http] GET /api/app/apk -> 200 (1829828 bytes)
+2026-12-09 11:21:07.097 [update] downloaded v0.148 (1829828 bytes)
+2026-12-09 11:21:07.219 [update] install session 495109078 committed; answer goes to MainActivity
+2026-12-09 11:21:07.223 [update] Android is installing v0.148. The app closes when it is done: open it again.
+2026-12-09 11:21:07.286 [update] installer answered in MainActivity: session 495109078 status -1 
+2026-12-09 11:21:07.322 [update] showing Android's install confirmation
+2026-12-09 11:21:09.028 [live] live updates connected
+2026-12-09 11:21:15.197 [live] live updates connected
+2026-12-09 11:21:18.569 [session] app started: Crimson Steel v0.147 b (b40f); Android 16 (API 36); URAO X108
+2026-12-09 11:21:18.722 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:21:18.827 [session] searching for the server
+2026-12-09 11:21:18.850 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:21:18.858 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:21:18.882 [route] taking the phone's own route
+2026-12-09 11:21:18.962 [http] GET /api/hello -> 200 in 95ms
+2026-12-09 11:21:19.080 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-09 11:21:19.088 [main] screen: playing as Olga
+2026-12-09 11:21:19.485 [http] GET /api/initiative -> 200 in 326ms
+2026-12-09 11:21:19.683 [http] GET /api/sheet -> 200 in 171ms
+2026-12-09 11:21:20.966 [live] live updates connected
+2026-12-09 11:21:21.452 [http] GET /api/prompts -> 200 in 42ms
+2026-12-09 11:28:36.329 [main] screen: playing as Olga
+2026-12-09 11:28:36.499 [live] live updates connected
+2026-12-09 11:32:08.208 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:32:09.564 [http] ERROR GET /api/initiative to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.570 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.573 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:32:09.592 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.617 [http] ERROR GET /api/prompts to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.621 [session] searching for the server
+2026-12-09 11:32:09.624 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.631 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:32:09.634 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:32:09.650 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.652 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:32:09.654 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 11:32:09.673 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 11:32:09.678 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 11:32:09.681 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 11:32:10.237 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:32:10.942 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 11:32:10.946 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 11:32:10.949 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 11:32:10.954 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":""}
+2026-12-09 11:32:10.959 [session] found server at http://10.42.0.1:4567 by broadcast
+2026-12-09 11:32:11.063 [http] GET /api/hello -> 200 in 101ms
+2026-12-09 11:32:11.068 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-09 11:32:11.074 [main] screen: Update required
+2026-12-09 11:32:14.487 [live] live updates connected
+2026-12-09 11:33:44.792 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 11:33:44.808 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:33:44.813 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:33:44.816 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:33:44.839 [session] searching for the server
+2026-12-09 11:33:44.853 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:33:44.857 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:33:44.889 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:33:44.891 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 11:33:44.894 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 11:33:44.912 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-09 11:33:44.920 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-09 11:33:44.923 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-09 11:33:46.182 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 11:33:46.188 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-09 11:33:46.193 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-09 11:33:47.062 [live] live updates connected
+2026-12-09 11:33:47.454 [discovery] attempt 2: no reply within 1200ms
+2026-12-09 11:33:47.460 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-09 11:33:47.466 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-09 11:33:47.471 [discovery] reply from 10.42.0.1: {"service":"crimson-steel","version":1,"http_port":4567,"name":""}
+2026-12-09 11:33:47.476 [session] found server at http://10.42.0.1:4567 by broadcast
+2026-12-09 11:33:47.516 [http] GET /api/hello -> 200 in 36ms
+2026-12-09 11:33:47.522 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-09 11:33:47.527 [main] screen: Update required
+2026-12-09 11:33:52.733 [update] updating to v0.149
+2026-12-09 11:33:52.736 [update] Downloading v0.149…
+2026-12-09 11:33:53.051 [http] GET /api/app/apk -> 200 (1831602 bytes)
+2026-12-09 11:33:53.053 [update] downloaded v0.149 (1831602 bytes)
+2026-12-09 11:33:53.136 [update] install session 1319159819 committed; answer goes to MainActivity
+2026-12-09 11:33:53.139 [update] Android is installing v0.149. The app closes when it is done: open it again.
+2026-12-09 11:33:53.192 [update] installer answered in MainActivity: session 1319159819 status -1 
+2026-12-09 11:33:53.225 [update] showing Android's install confirmation
+2026-12-09 11:33:55.444 [live] live updates connected
+2026-12-09 11:33:59.796 [live] live updates connected
+2026-12-09 11:34:02.159 [session] app started: Crimson Steel v0.149 a (a4bc); Android 16 (API 36); URAO X108
+2026-12-09 11:34:02.312 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 11:34:02.409 [session] searching for the server
+2026-12-09 11:34:02.432 [route] networks: Wi-Fi 10.42.0.56/24, takes this app's connections
+2026-12-09 11:34:02.440 [session] trying last server http://10.42.0.1:4567
+2026-12-09 11:34:02.462 [route] taking the phone's own route
+2026-12-09 11:34:02.521 [http] GET /api/hello -> 200 in 72ms
+2026-12-09 11:34:02.614 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-09 11:34:02.623 [main] screen: playing as Olga
+2026-12-09 11:34:03.083 [http] GET /api/initiative -> 200 in 387ms
+2026-12-09 11:34:03.316 [http] GET /api/sheet -> 200 in 195ms
+2026-12-09 11:34:04.550 [live] live updates connected
+2026-12-09 11:34:04.958 [http] GET /api/prompts -> 200 in 32ms
+2026-12-09 11:35:30.401 [http] GET /api/scene -> 200 in 25ms
+2026-12-09 11:44:05.638 [live] live updates connected
+2026-12-09 11:54:06.648 [live] live updates connected
+2026-12-09 12:04:07.671 [live] live updates connected
+2026-12-09 15:44:43.249 [route] on no Wi-Fi or wired network: nothing is sent
+2026-12-09 15:44:43.257 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:44:43.361 [main] ERROR lost the server; searching again: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 15:44:43.369 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 15:44:43.390 [session] searching for the server
+2026-12-09 15:44:43.396 [route] networks: none
+2026-12-09 15:44:43.399 [session] trying last server http://10.42.0.1:4567
+2026-12-09 15:44:43.416 [session] last server not reachable: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 15:44:43.420 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 15:44:43.438 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-12-09 15:44:43.444 [discovery] no Wi-Fi or wired network to search on
+2026-12-09 15:44:43.449 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 15:44:43.461 [main] on no Wi-Fi: waiting up to 30s for Android to rejoin "Crimson Steel" by itself
+2026-12-09 15:44:43.465 [main] screen: Waiting for the hotspot…
+2026-12-09 15:44:44.272 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:44:46.286 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:44:50.297 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:44:58.312 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:45:13.328 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:45:13.894 [main] still on no Wi-Fi: asking Android to join the hotspot
+2026-12-09 15:45:13.899 [main] screen: Joining the hotspot…
+2026-12-09 15:45:13.938 [hotspot] asking Android to join the hotspot "Crimson Steel"
+2026-12-09 15:45:53.632 [main] back on the hotspot by itself: closing Android's join request
+2026-12-09 15:45:53.637 [hotspot] joining the hotspot was cancelled
+2026-12-09 15:45:53.647 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 15:45:53.668 [session] searching for the server
+2026-12-09 15:45:53.678 [route] networks: Wi-Fi 10.42.0.56/24, no internet, takes this app's connections
+2026-12-09 15:45:53.682 [session] trying last server http://10.42.0.1:4567
+2026-12-09 15:45:53.694 [route] taking the phone's own route
+2026-12-09 15:45:53.874 [http] GET /api/hello -> 200 in 189ms
+2026-12-09 15:45:53.883 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-09 15:45:53.891 [main] screen: Update required
+2026-12-09 15:46:07.261 [live] live updates connected
+2026-12-09 15:46:34.116 [live] live updates dropped (SocketException: Software caused connection abort); retrying
+2026-12-09 15:46:35.130 [route] on no Wi-Fi or wired network: nothing is sent
+2026-12-09 15:46:35.133 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:46:37.145 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:46:37.361 [main] ERROR lost the server; searching again: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 15:46:37.366 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 15:46:37.388 [session] searching for the server
+2026-12-09 15:46:37.396 [route] networks: none
+2026-12-09 15:46:37.401 [session] trying last server http://10.42.0.1:4567
+2026-12-09 15:46:37.419 [session] last server not reachable: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 15:46:37.431 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 15:46:37.451 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-12-09 15:46:37.457 [discovery] no Wi-Fi or wired network to search on
+2026-12-09 15:46:37.460 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 15:46:37.472 [main] on no Wi-Fi: waiting up to 30s for Android to rejoin "Crimson Steel" by itself
+2026-12-09 15:46:37.475 [main] screen: Waiting for the hotspot…
+2026-12-09 15:46:41.164 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:46:49.191 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:47:04.210 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:47:07.941 [main] still on no Wi-Fi: asking Android to join the hotspot
+2026-12-09 15:47:07.946 [main] screen: Joining the hotspot…
+2026-12-09 15:47:07.975 [hotspot] asking Android to join the hotspot "Crimson Steel"
+2026-12-09 15:47:52.999 [hotspot] Android did not join "Crimson Steel"
+2026-12-09 15:47:53.022 [main] not on Wi-Fi
+2026-12-09 15:47:53.039 [main] screen: Not on Wi-Fi
+2026-12-09 15:49:38.938 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:49:38.942 [main] ERROR lost the server; searching again: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 15:49:38.944 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 15:49:38.958 [session] searching for the server
+2026-12-09 15:49:38.960 [route] networks: none
+2026-12-09 15:49:38.962 [session] trying last server http://10.42.0.1:4567
+2026-12-09 15:49:38.969 [session] last server not reachable: NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data
+2026-12-09 15:49:38.970 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 15:49:38.977 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-12-09 15:49:38.978 [discovery] no Wi-Fi or wired network to search on
+2026-12-09 15:49:38.980 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 15:49:38.991 [main] not on Wi-Fi
+2026-12-09 15:49:38.997 [main] screen: Not on Wi-Fi
+2026-12-09 15:49:39.948 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:49:41.963 [live] live updates dropped (NotOnWifiException: this phone is on no Wi-Fi or wired network, and the app does not use mobile data); retrying
+2026-12-09 15:50:02.673 [route] taking the phone's own route
+2026-12-09 15:50:02.769 [main] screen: Update required
+2026-12-09 15:50:02.920 [live] live updates connected
+2026-12-09 16:00:03.948 [live] live updates connected
+2026-12-09 16:00:39.349 [live] live updates dropped (SocketException: Software caused connection abort); retrying
+2026-12-09 16:00:39.357 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 16:00:39.360 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 16:00:39.362 [main] screen: Looking for the Crimson Steel server…
+2026-12-09 16:00:39.381 [session] searching for the server
+2026-12-09 16:00:39.400 [route] networks: Wi-Fi 10.42.0.56/24, no internet, takes this app's connections; Wi-Fi 10.42.0.56/24, no internet
+2026-12-09 16:00:39.403 [session] trying last server http://10.42.0.1:4567
+2026-12-09 16:00:39.423 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 16:00:39.425 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-09 16:00:39.426 [session] broadcasting a discovery probe on UDP 47567
+2026-12-09 16:00:39.455 [discovery] no active IPv4 network interface (is Wi-Fi on?)
+2026-12-09 16:00:39.460 [discovery] ERROR attempt 1: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-12-09 16:00:40.376 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 16:00:40.721 [discovery] attempt 1: no reply within 1200ms
+2026-12-09 16:00:40.725 [discovery] ERROR attempt 2: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-12-09 16:00:41.985 [discovery] attempt 2: no reply within 1200ms
+2026-12-09 16:00:41.989 [discovery] ERROR attempt 3: probe to 255.255.255.255:47567 failed: IOException: sendto failed: ENETUNREACH (Network is unreachable)
+2026-12-09 16:00:42.403 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-09 16:00:43.251 [discovery] attempt 3: no reply within 1200ms
+2026-12-09 16:00:43.259 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-09 16:00:43.283 [main] screen: Joining the hotspot…
+2026-12-09 16:00:43.305 [hotspot] asking Android to join the hotspot "Crimson Steel"
+2026-12-09 16:01:28.379 [hotspot] Android did not join "Crimson Steel"
+2026-12-09 16:01:28.396 [main] not on Wi-Fi
+2026-12-09 16:01:28.409 [main] screen: Not on Wi-Fi
+2026-12-10 11:45:10.698 [main] screen: Update required
+2026-12-10 11:45:10.845 [live] live updates connected
+2026-12-10 11:45:57.878 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:45:59.903 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:46:03.934 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:46:11.056 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-10 11:46:11.062 [main] ERROR lost the server; searching again: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-10 11:46:11.066 [main] screen: Looking for the Crimson Steel server…
+2026-12-10 11:46:11.090 [session] searching for the server
+2026-12-10 11:46:11.107 [route] networks: Wi-Fi 10.42.0.56/24, no internet, takes this app's connections
+2026-12-10 11:46:11.111 [session] trying last server http://10.42.0.1:4567
+2026-12-10 11:46:11.143 [http] ERROR GET /api/hello to http://10.42.0.1:4567 failed: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-10 11:46:11.147 [session] last server not reachable: ConnectException: Failed to connect to /10.42.0.1:4567
+2026-12-10 11:46:11.149 [session] broadcasting a discovery probe on UDP 47567
+2026-12-10 11:46:11.161 [discovery] interface wlan0: 10.42.0.56/24 broadcast 10.42.0.255
+2026-12-10 11:46:11.166 [discovery] attempt 1: probe sent to 10.42.0.255:47567
+2026-12-10 11:46:11.169 [discovery] attempt 1: probe sent to 255.255.255.255:47567
+2026-12-10 11:46:11.966 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:46:12.427 [discovery] attempt 1: no reply within 1200ms
+2026-12-10 11:46:12.433 [discovery] attempt 2: probe sent to 10.42.0.255:47567
+2026-12-10 11:46:12.438 [discovery] attempt 2: probe sent to 255.255.255.255:47567
+2026-12-10 11:46:13.700 [discovery] attempt 2: no reply within 1200ms
+2026-12-10 11:46:13.706 [discovery] attempt 3: probe sent to 10.42.0.255:47567
+2026-12-10 11:46:13.711 [discovery] attempt 3: probe sent to 255.255.255.255:47567
+2026-12-10 11:46:14.973 [discovery] attempt 3: no reply within 1200ms
+2026-12-10 11:46:14.979 [session] ERROR search failed: IOException: No reply to the discovery broadcast
+2026-12-10 11:46:15.058 [main] screen: No server found
+2026-12-10 11:46:27.052 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:46:42.082 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:46:57.168 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:47:12.200 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:47:27.284 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:47:42.314 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:47:57.400 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:48:12.431 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:48:27.506 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:48:42.534 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:48:57.620 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:49:12.657 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:49:27.740 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:49:42.771 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:49:57.801 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:50:12.836 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:50:27.866 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:50:42.952 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:50:57.983 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:51:13.015 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:51:28.046 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:51:43.132 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:51:58.163 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:52:13.196 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:52:28.226 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:52:43.312 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:52:58.342 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:53:13.375 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:53:28.423 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:53:43.508 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:53:58.539 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:54:13.569 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:54:28.600 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:54:43.684 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:54:58.716 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:55:13.737 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:55:28.764 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:55:43.848 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:55:58.878 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:56:13.910 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:56:28.944 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:56:43.973 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:56:59.064 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:57:14.098 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:57:29.131 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:57:44.216 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:57:59.245 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:58:14.282 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:58:29.368 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:58:44.398 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:58:59.549 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:59:14.638 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:59:29.667 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:59:44.697 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 11:59:59.780 [live] live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567); retrying
+2026-12-10 12:00:15.038 [live] live updates connected
+2026-12-10 12:00:15.087 [main] screen: Update required
+2026-12-10 12:00:51.399 [update] updating to v0.172
+2026-12-10 12:00:51.402 [update] Downloading v0.172…
+2026-12-10 12:00:52.070 [http] GET /api/app/apk -> 200 (1926655 bytes)
+2026-12-10 12:00:52.073 [update] downloaded v0.172 (1926655 bytes)
+2026-12-10 12:00:52.172 [update] install session 500467773 committed; answer goes to MainActivity
+2026-12-10 12:00:52.175 [update] Android is installing v0.172. The app closes when it is done: open it again.
+2026-12-10 12:00:52.241 [update] installer answered in MainActivity: session 500467773 status -1 
+2026-12-10 12:00:52.282 [update] showing Android's install confirmation
+2026-12-10 12:00:54.524 [live] live updates connected
+2026-12-10 12:01:00.558 [session] app started: Crimson Steel v0.171 b (3013); Android 16 (API 36); URAO X108
+2026-12-10 12:01:00.709 [main] screen: Looking for the Crimson Steel server…
+2026-12-10 12:01:00.805 [session] searching for the server
+2026-12-10 12:01:00.828 [route] networks: Wi-Fi 10.42.0.56/24, no internet, takes this app's connections
+2026-12-10 12:01:00.835 [session] trying last server http://10.42.0.1:4567
+2026-12-10 12:01:00.856 [route] taking the phone's own route
+2026-12-10 12:01:01.507 [http] GET /api/hello -> 200 in 664ms
+2026-12-10 12:01:01.518 [session] connected to http://10.42.0.1:4567; campaign "", device 4a2e6871, character Olga
+2026-12-10 12:01:01.526 [main] screen: playing as Olga
+2026-12-10 12:01:01.587 [main] connected over the hotspot: asking Android to hold it
+2026-12-10 12:01:01.597 [hotspot] asking Android to join the hotspot "Crimson Steel"
+2026-12-10 12:01:02.668 [http] GET /api/initiative -> 200 in 1081ms
+2026-12-10 12:01:03.148 [http] GET /api/sheet -> 200 in 431ms
+2026-12-10 12:01:24.235 [logs] screenshot taken in MainActivity: sending a copy to the server
+2026-12-10 12:01:24.760 [http] POST /api/logs -> 200 in 132ms
+2026-12-10 12:01:24.764 [logs] screenshot saved on the server: 20261210-120123-olga.log, 20261210-120123-olga.png
+2026-12-10 12:01:46.620 [hotspot] Android did not join "Crimson Steel"
+2026-12-10 12:01:46.624 [main] the hotspot is not held: Android did not join it: it is out of range, switched off, or the request was not allowed.
+2026-12-10 12:01:58.105 [logs] screenshot taken in MainActivity: sending a copy to the server
+2026-12-10 12:01:58.495 [http] POST /api/logs -> 200 in 100ms
+2026-12-10 12:01:58.498 [logs] screenshot saved on the server: 20261210-120157-olga.log, 20261210-120157-olga.png
+2026-12-10 12:02:00.170 [live] live updates connected
+2026-12-10 12:02:00.548 [http] GET /api/prompts -> 200 in 21ms
+2026-12-10 12:02:10.877 [settings] opened
+2026-12-10 12:02:10.932 [http] GET /api/app/latest -> 200 in 19ms
+2026-12-10 12:02:10.954 [http] GET /api/dice_colors -> 200 in 18ms
