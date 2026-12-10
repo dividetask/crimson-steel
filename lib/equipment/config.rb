@@ -125,6 +125,9 @@ module Equipment
     def ammunition_block ; @data['Ammunition'] || {}          ; end
     def weapon_categories ; @data['Weapon Categories'] || {}  ; end
     def weapon_tags   ; @data['Weapon Tags'] || {}            ; end
+    def weapon_groups ; @data['Weapon Groups'] || {}          ; end
+    def non_proficient_armor_penalty  = Integer(@data['Non-Proficient Armor Penalty'] || -2)
+    def non_proficient_weapon_penalty = Integer(@data['Non-Proficient Weapon Penalty'] || -2)
     def damage_type_defaults ; @data['Damage Type Defaults'] || {} ; end
     def armor_category_defaults ; @data['Armor Category Defaults'] || {} ; end
     def materials     ; @data['Materials'] || {}              ; end

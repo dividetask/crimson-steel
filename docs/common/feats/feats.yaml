@@ -4,8 +4,9 @@
 # feat_lists.yaml.
 #
 # Fields:
-#   skill          Skill whose ranks offer it (`martial`, or `magical` for
-#                  the Magical Skills). Omitted for a Generic Feat.
+#   skill          Skill whose ranks offer it: `martial`, `magical` (a Magical
+#                  Feat, for the Magical Skills) or `ritual` (a Ritual Magic
+#                  Feat). Omitted for a Generic Feat.
 #                  A Race's list may still name a Skill Feat (Armor Training).
 #   race           Race it is a Racial Feat of. Omitted otherwise.
 #   category       Grouping inside its Skill's list.
@@ -19,8 +20,9 @@
 #                  Skill the Spell is cast with).
 #   repeatable     true if it may be taken more than once. Default false.
 #   choice         What the player chooses when taking it. Omitted if none.
-#                  `spell`, `school`, `skill`, `attributes` and `racial_trait`
-#                  are picked from a list; any other is written in.
+#                  `spell`, `school`, `skill`, `attributes`, `racial_trait`,
+#                  `weapon_group` and `weapon_group_or_weapon` are picked
+#                  from a list; any other is written in.
 #   choice_count   How many are chosen. Default 1.
 #   choice_filter  For `choice: spell`, the Spells offered: `tier`, `max_tier`,
 #                  `skill` (a casting Skill the Spell lists), `school` and
@@ -60,6 +62,7 @@ Armor Training:
   skill: martial
   category: General
   repeatable: true
+  effects: [{target: armor_proficiency, add: 1}]
   description: "Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor training. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency."
 
 Dodge:
@@ -103,6 +106,7 @@ Weapon Focus:
   category: General
   repeatable: true
   choice: weapon_group
+  effects: [{target: weapon_damage, type: Competency, add: 1, weapon_group: choice}]
   description: "Choose one weapon group and gain a +1 Competency bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat."
 
 Weapon Specialization:
@@ -111,13 +115,15 @@ Weapon Specialization:
   prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
   choice: weapon_group
+  effects: [{target: weapon_attack, type: Competency, add: 1, weapon_group: choice}]
   description: "The +1 Competency bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group."
 
 Weapon Training:
   skill: martial
   category: General
   repeatable: true
-  choice: weapon_group_or_race
+  choice: weapon_group_or_weapon
+  effects: [{target: weapon_proficiency}]
   description: "Gain proficiency with all martial weapons from a specific weapon group or weapons from a specific race. If you already have proficiency with all martial weapons, or have taken this feat before, then gain proficiency with a single exotic weapon."
 
 # --- Martial: Active Attack -----------------------------------
@@ -192,6 +198,13 @@ Vicious Stomp:
 
 # --- Martial: Passive Attack ----------------------------------
 
+Blind Fight:
+  skill: martial
+  category: Passive Attack
+  prerequisites: [{attribute: wis}]
+  effects: [{target: attack_reroll, condition: blind, scope: criticals}]
+  description: "While you are blind, creatures have only partial concealment against your attacks instead of full concealment: each Ace of your attack roll is rerolled, not each Success."
+
 Cleave:
   skill: martial
   category: Passive Attack
@@ -259,12 +272,6 @@ Shield Ally:
 
 # --- Martial: Passive Defense ---------------------------------
 
-Blind Fight:
-  skill: martial
-  category: Passive Defense
-  prerequisites: [{attribute: wis}]
-  description: "You can attempt to dodge attacks from invisible attackers or when you are blind. This reduces your penalty from being flatfooted from -2 to -1. You are still considered flatfooted."
-
 Deflect Arrow:
   skill: martial
   category: Passive Defense
@@ -277,17 +284,17 @@ Shield Focus:
   effects: [{target: block, type: Competency, add: 1}, {target: failed_block_resilience, type: Circumstance, add: 1}]
   description: "Shields under your control gain a +1 Competency bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
 
-# --- Magical Skills -----------------------------------------------------
+# --- Magical -------------------------------------------------------------
 
 Familiar:
   skill: magical
-  category: Magical Skill
+  category: Magical
   repeatable: true
   description: "You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you (minimum 1). You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always cantrips, use your mana, and cost twice the typical mana cost."
 
 Spell Focus:
   skill: magical
-  category: Magical Skill
+  category: Magical
   repeatable: true
   choice: school
   effects: [{target: spell_check, type: Competency, add: 1, school: choice}]
@@ -295,14 +302,14 @@ Spell Focus:
 
 Spirit Trapper:
   skill: magical
-  category: Magical Skill
+  category: Magical
   applies_to: {school: convergence, subschool: calling}
   flavor: "You have learned to trap a spirit and keep it ready. A trapped spirit can inhabit a summoned creature, so the summoning is answered at once instead of waiting for a wild spirit to appear."
   description: "Capturing a spirit takes 1d10 days. You can search for one while travelling, and no skill check is needed. The DM randomly determines what type of spirit you capture and keeps that secret. You can only trap Tier 0 spirits, and a trapped spirit is hostile towards you. Spirits can occasionally escape, and then you must trap a new one. The spirit limits the mental attributes of a creature it inhabits to 1 or 2. When you cast a Convergence (Calling) spell that has a variable casting time, it takes a full turn instead. Spells that call spirits for information, such as Hearsay, are not affected. The summoned creature prefers to attack you over other creatures when both are the same distance from it."
 
 Bridled Spirit:
   skill: magical
-  category: Magical Skill
+  category: Magical
   prerequisites: [{feat: Spirit Trapper}]
   modifies: Spirit Trapper
   applies_to: {school: convergence, subschool: calling}
@@ -311,12 +318,12 @@ Bridled Spirit:
 
 Hidden Spell:
   skill: magical
-  category: Magical Skill
+  category: Magical
   description: "You can hide the aura of a spell as though the spell had the hidden descriptor. This allows a free skill check opposed by the observer's Perception check to notice the magical aura."
 
 Intuitive Caster:
   skill: magical
-  category: Magical Skill
+  category: Magical
   choice: spell
   choice_filter: {skill: grant, max_tier: half_competency}
   grants_choice: true
@@ -324,23 +331,23 @@ Intuitive Caster:
 
 Practiced Caster:
   skill: magical
-  category: Magical Skill
+  category: Magical
   description: "You can remove a single failure whenever you make a skill check."
 
 Spell Bluff:
   skill: magical
-  category: Magical Skill
+  category: Magical
   description: "You can attempt to disguise your spell casting as though you were casting a different spell. You can disguise the spell as any spell you can cast, even if you can only cast it as a ritual."
 
 Spell Perfection:
   skill: magical
-  category: Magical Skill
+  category: Magical
   choice: spell
   description: "Choose a single spell when taking this feat. Whenever you cast that spell you can apply any Metamagic Feat you possess without requiring a concentration action. If the Metamagic Feat increases the casting cost, that additional cost is reduced by your Competency bonus (minimum 0)."
 
 Spell Specialization:
   skill: magical
-  category: Magical Skill
+  category: Magical
   prerequisites: [{feat: Spell Focus}]
   choice: spell
   choice_filter: {school: spell_focus}
@@ -348,7 +355,7 @@ Spell Specialization:
 
 Uncanny Concentration:
   skill: magical
-  category: Magical Skill
+  category: Magical
   description: "You gain a +2 Competency bonus to Concentration Checks. This feat can only be taken once."
 
 # --- Metamagic ----------------------------------------------------------

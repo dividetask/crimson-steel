@@ -12,7 +12,7 @@ module FeatWizard
 
   # Where these answers lead:
   #   { answers:, summary:, question: { title:, kind:, count:, options: }, error: }
-  # or, once nothing is left to ask, `ready: { grant:, feat:, choice: }` — the
+  # or, once nothing is left to ask, `ready: { grant:, feat:, choice:, skill: }` — the
   # arguments of Creatures.take_feat — in place of the question. With no Slot
   # to fill there is neither.
   def walk(record, answers)
@@ -53,17 +53,25 @@ module FeatWizard
 
       slot = slots.first
       if slots.length > 1
-        picked = one('Which Feat Slot?', slots.map { |s| { value: s[:grant], label: "#{s[:from]} — #{s[:list]}" } })
-        slot = slots.find { |s| s[:grant] == picked[:value] }
+        picked = one('Which Feat Slot?', slots.map { |s| { value: s[:key], label: slot_label(s) } })
+        slot = slots.find { |s| s[:key] == picked[:value] }
       end
-      @summary << "#{slot[:from]} — #{slot[:list]}"
+      @summary << slot_label(slot)
 
       picked = step { one('Feat', feat_options(slot)) }
       name, fixed = picked[:value].split(FIXED, 2)
-      choice = fixed || choice_step(name, slot[:grant])
-      refuse(Feats.refused(@acc, slot[:grant], name, choice))
+      choice = fixed || choice_step(name, slot[:key])
+      refuse(Feats.refused(@acc, slot[:key], name, choice))
       @summary << Feats.held_label(name: name, choice: choice)
-      { ready: { grant: slot[:grant], feat: name, choice: choice } }
+      ready = { grant: slot[:grant], feat: name, choice: choice }
+      ready[:skill] = slot[:skill] if slot[:source] == 'class' && slot[:skill]
+      { ready: ready }
+    end
+
+    # "Wizard — Magical Feats (Arcana)": a Class Slot names the Skill it binds to.
+    def slot_label(slot)
+      bound = slot[:source] == 'class' && slot[:skill] ? " (#{Feats.label(slot[:skill])})" : ''
+      "#{slot[:from]} — #{slot[:list]}#{bound}"
     end
 
     def feat_options(slot)

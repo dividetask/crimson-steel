@@ -47,8 +47,8 @@ helpers do
 
     walk  = FeatWizard.walk(accessor.record, feat_answers)
     slots = Feats.slots(accessor)
-    held  = accessor.feats.each_with_index.map do |f, i|
-      from = slots.find { |s| s[:grant] == f[:grant] }
+    held  = Feats.held(accessor).each_with_index.map do |f, i|
+      from = slots.find { |s| s[:grant] == f[:grant] && s[:skill] == f[:skill] } || slots.find { |s| s[:grant] == f[:grant] }
       { index: i, label: Feats.held_label(f), from: from ? from[:from] : Feats.label(f[:grant]),
         inactive: Feats.unmet(accessor, f[:name], f[:choice]) }
     end

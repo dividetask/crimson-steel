@@ -200,7 +200,7 @@ module SheetMath
                "Prowess: #{ranks(b[:ranks])} #{signed_term(b[:attribute_contribution])} (#{share}) = #{number(b[:prowess])}"
              end
     lines.concat(translation_lines(b[:prowess]))
-    lines << "Untrained: #{signed(b[:penalty])}, so #{signed(b[:bonus] + b[:penalty])}" unless b[:penalty].zero?
+    lines << "#{b[:penalty_source] || 'Untrained'}: #{signed(b[:penalty])}, so #{signed(b[:bonus] + b[:penalty])}" unless b[:penalty].zero?
     modifiers.each { |type, amount| lines << "#{type}: #{signed(amount.to_i)}" }
     lines.concat(target_number_lines(competency(b[:bonus] + b[:penalty]) + modifiers))
   end

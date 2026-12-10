@@ -5,8 +5,8 @@ module Proficiencies
   module Compute
     module_function
 
-    def roll_inputs(key:, creature:, attribute_override: nil)
-      b = breakdown(key: key, creature: creature, attribute_override: attribute_override)
+    def roll_inputs(key:, creature:, attribute_override: nil, extra_penalty: nil)
+      b = breakdown(key: key, creature: creature, attribute_override: attribute_override, extra_penalty: extra_penalty)
       bonus_penalty = b[:bonus] + b[:penalty]
       modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
       out = { dice_cap: b[:dice_cap], competency_modifier: modifier }
@@ -19,8 +19,11 @@ module Proficiencies
     # source's ranks and attribute, then the translation into dice and bonus.
     # `source_key` differs from `key` when the Substitution Ability's source
     # won. `penalty` (the Non-Proficiency Penalty, or 0) is kept apart from
-    # `bonus`; roll_inputs' Competency Modifier is their sum.
-    def breakdown(key:, creature:, attribute_override: nil)
+    # `bonus`; roll_inputs' Competency Modifier is their sum. It is the worst of
+    # the Competency penalties on the roll, named by `penalty_source`: untrained,
+    # Armor worn without proficiency (Saving Throws too), and `extra_penalty`
+    # ([amount, source] — a weapon wielded without proficiency).
+    def breakdown(key:, creature:, attribute_override: nil, extra_penalty: nil)
       key = key.to_s
       raise ArgumentError, "bare Set Skill key #{key.inspect}" if key.end_with?('_')
 
@@ -35,8 +38,17 @@ module Proficiencies
       used = substituted && substituted[:prowess] > direct[:prowess] ? substituted : direct
 
       dice_cap, bonus = DiceResolution.translate_prowess(used[:prowess])
-      penalty = !used[:trained] && !key.end_with?('_save') ? Config.non_proficiency_penalty : 0
-      used.merge(key: key, dice_cap: dice_cap, bonus: bonus, penalty: penalty)
+      penalties = [[armor_penalty(creature), 'Armor without proficiency']]
+      penalties << [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
+      penalties << extra_penalty if extra_penalty
+      penalty, source = penalties.select { |amount, _| amount.to_i.negative? }.min_by { |amount, _| amount.to_i }
+      used.merge(key: key, dice_cap: dice_cap, bonus: bonus, penalty: penalty.to_i, penalty_source: source)
+    end
+
+    def armor_penalty(creature)
+      creature.respond_to?(:armor_penalty) ? creature.armor_penalty.to_i : 0
+    rescue StandardError
+      0
     end
 
     def skill_modifiers_for(creature, key)
@@ -58,7 +70,7 @@ module Proficiencies
       prowess = effective_ranks + attribute_contribution(creature.attribute_value(attribute))
 
       dice_cap, bonus_penalty = DiceResolution.translate_prowess(prowess)
-      bonus_penalty += Config.non_proficiency_penalty if effective_ranks.zero?
+      bonus_penalty += [effective_ranks.zero? ? Config.non_proficiency_penalty : 0, armor_penalty(creature)].min
       modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
       { dice_cap: dice_cap, competency_modifier: modifier }
     end

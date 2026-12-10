@@ -118,7 +118,7 @@ module Creatures
       }
       unless Array(rec[:feats]).empty?
         out['feats'] = rec[:feats].map do |f|
-          { 'feat' => f[:name], 'grant' => f[:grant], 'choice' => f[:choice] }.compact
+          { 'feat' => f[:name], 'grant' => f[:grant], 'choice' => f[:choice], 'skill' => f[:skill] }.compact
         end
       end
       out['player']       = rec[:player]                       unless rec[:player].nil?
@@ -197,7 +197,9 @@ module Creatures
                                "#{source ? " (in #{source})" : ''}"
         end
         choice = h['choice'].is_a?(Array) ? h['choice'].map(&:to_s) : h['choice']&.to_s
-        { name: h['feat'].to_s, grant: RENAMED_GRANTS.fetch(h['grant'].to_s, h['grant'].to_s), choice: choice }
+        held = { name: h['feat'].to_s, grant: RENAMED_GRANTS.fetch(h['grant'].to_s, h['grant'].to_s), choice: choice }
+        held[:skill] = h['skill'].to_s unless h['skill'].to_s.empty?
+        held
       end
       pick = (stringify_keys(race_choices) || {})['elven_study'].to_s
       unless pick.empty? || feats.any? { |f| f[:name] == 'Elven Study' }

@@ -123,6 +123,38 @@ Weapon Categories:
     base_damage: "str / 2"
     speed: 3
 
+# Competency penalty on every check and Saving Throw of a Creature wearing
+# Armor or a shield it is not proficient with, and on attacks made with a
+# weapon it is not proficient with (equipment_design.md → Armor and Weapon
+# Proficiency).
+Non-Proficient Armor Penalty: -2
+Non-Proficient Weapon Penalty: -2
+
+# Weapon groups, for the Feats that name one (Weapon Focus, Weapon
+# Specialization, Weapon Training). A weapon belongs to every group that
+# names it in `weapons`, whose `tag` it carries, or — `natural: true` — when
+# it is a natural weapon.
+# PROPOSED (2026-12-10): the group names are the author's; which weapon is in
+# which group is a first assignment awaiting the author's check. Mace,
+# Warhammer, Club, Quarterstaff, Spear, Whip and Sling are in no group yet.
+Weapon Groups:
+  Short Blades:
+    weapons: [Dagger, Short sword]
+  Long Blades:
+    weapons: [Long sword, Rapier]
+  Heavy Blades:
+    weapons: [Great sword, Falchion]
+  Axes:
+    weapons: [Hand axe, Battleaxe, Great axe, Greataxe]
+  Bows:
+    weapons: [Longbow, Short bow, Shortbow]
+  Crossbows:
+    weapons: [Crossbow, Hand crossbow]
+  Thrown:
+    tag: thrown
+  Natural:
+    natural: true
+
 Weapon Tags:
   thrown:
     damage_formula: "str / 4 - 2"

@@ -5,7 +5,8 @@ require_relative 'proficiencies'
 # Feats (docs/common/feats/feats_design.md): the Slots a Creature has earned,
 # the Feats each Slot may choose from, and whether a Feat may be taken. The
 # Feats a Creature holds are its Record's `feats` list:
-# [{ name:, grant:, choice: }].
+# [{ name:, grant:, choice:, skill: }] (`skill` only where the Slot does not
+# settle it: a Class Slot's).
 module Feats
   DIR = File.expand_path('../docs/common/feats', __dir__)
   ATTRIBUTE_NAMES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
@@ -51,24 +52,52 @@ module Feats
     out.uniq
   end
 
+  # A Grant may name several lists (a Magical Skill: Magical Feats and Ritual
+  # Magic Feats); its Slots choose from all of them.
+  def grant_lists(grant_entry) = Array(grant_entry['list']).map(&:to_s)
+  def grant_offered(grant_entry) = grant_lists(grant_entry).flat_map { |l| offered(l) }.uniq
+
+  # The Grant's lists in words, leaving out one that has no Feat yet.
+  def list_label(grant_entry)
+    names = grant_lists(grant_entry)
+    live  = names.reject { |l| offered(l).empty? }
+    (live.empty? ? names : live).join(' and ')
+  end
+
   # ---- Slots ----------------------------------------------------------------
 
-  # The Feat Slots the Creature has earned, a row for each Feat Grant it has:
-  # [{ grant:, source: 'race' | 'class' | 'skill', from:, list:, count: }].
+  # The Feat Slots the Creature has earned, a row for each Feat Grant it has
+  # (a Class Grant: for each Skill its Classes bind it to):
+  # [{ key:, grant:, source: 'race' | 'class' | 'skill', from:, skill:, list:, count: }].
+  # `skill` is the Skill a Feat taken from the Slot is bound to; `key` names
+  # the row, the Grant alone unless two rows share it.
   def slots(accessor)
-    race_slots(accessor) + class_slots(accessor) + skill_slots(accessor)
+    rows = race_slots(accessor) + class_slots(accessor) + skill_slots(accessor)
+    shared = rows.group_by { |r| r[:grant] }.select { |_, list| list.length > 1 }.keys
+    rows.map { |r| r.merge(key: shared.include?(r[:grant]) ? "#{r[:grant]}@#{r[:skill]}" : r[:grant]) }
   end
 
   # The same rows with `open`: the Slots not spent yet.
   def open_slots(accessor)
     held = held(accessor)
     slots(accessor).filter_map do |s|
-      open = s[:count] - held.count { |f| f[:grant] == s[:grant] }
+      open = s[:count] - held.count { |f| f[:grant] == s[:grant] && f[:skill] == s[:skill] }
       s.merge(open: open) if open.positive?
     end
   end
 
-  def held(accessor) = Array(accessor.record[:feats])
+  # The open Slot a Feat would be taken from: by row key, or by Grant and the
+  # Skill it binds to (the first open row of the Grant when no Skill is given).
+  def open_slot(accessor, grant_key, skill = nil)
+    rows = open_slots(accessor)
+    rows.find { |s| s[:key] == grant_key.to_s } ||
+      rows.find { |s| s[:grant] == grant_key.to_s && (skill.nil? || s[:skill] == skill.to_s) }
+  end
+
+  # The Feats the Creature holds, each with the Skill it is bound to (`skill`).
+  def held(accessor)
+    Array(accessor.record[:feats]).map { |f| f.merge(skill: bound_skill(f, accessor)) }
+  end
 
   def grant_count(entry) = Integer(entry['count'] || config.fetch('Default Feat Grant Count', 1))
 
@@ -77,26 +106,29 @@ module Feats
     Array(race[:abilities]).filter_map do |ab|
       g = grant(ab[:name])
       next unless g && g['source'].to_s == 'race' && ab[:min_level].to_i <= accessor.tier
-      { grant: ab[:name].to_s, source: 'race', from: label(accessor.race), list: g['list'].to_s, count: grant_count(g) }
+      { grant: ab[:name].to_s, source: 'race', from: label(accessor.race), skill: nil, list: list_label(g), count: grant_count(g) }
     end
   end
 
+  # A Class Grant binds its Feats to a Skill of the Class that gives it: the
+  # one the Grant names, or with `skill: casting` the Class's casting Skill.
   def class_slots(accessor)
-    counts = Hash.new(0)
-    from   = {}
+    rows = {}
     accessor.record[:classes].each do |key, entry|
-      progression = (Creatures::Advancement.look_up_class(key) || {})['ability_progression'] || {}
-      progression.each do |level, names|
+      cls = Creatures::Advancement.look_up_class(key) || {}
+      (cls['ability_progression'] || {}).each do |level, names|
         next if Integer(level) > entry[:level]
         Array(names).each do |name|
           g = grant(name)
           next unless g && g['source'].to_s == 'class'
-          counts[name.to_s] += grant_count(g)
-          from[name.to_s] ||= label(key)
+          skill = g['skill'].to_s == 'casting' ? cls['casting_skill'] : g['skill']
+          row = (rows[[name.to_s, skill]] ||= { grant: name.to_s, source: 'class', from: label(key), skill: skill&.to_s,
+                                                list: list_label(g), count: 0 })
+          row[:count] += grant_count(g)
         end
       end
     end
-    counts.map { |name, n| { grant: name, source: 'class', from: from[name], list: grant(name)['list'].to_s, count: n } }
+    rows.values
   end
 
   def skill_slots(accessor)
@@ -104,17 +136,36 @@ module Feats
     grants.filter_map do |key, g|
       next unless g['source'].to_s == 'skill'
       n = skill_ranks(accessor, g['skill']) / per
-      { grant: key, source: 'skill', from: label(g['skill']), list: g['list'].to_s, count: n * grant_count(g) } if n.positive?
+      next unless n.positive?
+      { grant: key, source: 'skill', from: label(g['skill']), skill: g['skill'].to_s, list: list_label(g), count: n * grant_count(g) }
     end
   end
 
-  def skill_ranks(accessor, key) = accessor.ranks_for(key.to_s).to_i
+  # The Creature's trained Skill a Grant's Skill stands for: a Set Skill
+  # (`perform_`) is the instance it has the most ranks in.
+  def trained_skill(accessor, key)
+    key = key.to_s
+    return key unless key.end_with?('_')
+    accessor.trained_skills.select { |s| s.start_with?(key) }.max_by { |s| [accessor.ranks_for(s), s] }
+  end
+
+  def skill_ranks(accessor, key)
+    skill = trained_skill(accessor, key)
+    skill ? accessor.ranks_for(skill).to_i : 0
+  end
 
   def skill_competency(accessor, name)
-    mod = Proficiencies::Compute.roll_inputs(key: name.to_s, creature: accessor)[:competency_modifier]
+    skill = trained_skill(accessor, name) or return 0
+    mod = Proficiencies::Compute.roll_inputs(key: skill, creature: accessor)[:competency_modifier]
     mod ? mod[1].to_i : 0
   rescue StandardError
     0
+  end
+
+  # Whether a roll made with `skill` is one made with the Skill `bound` names
+  # (a Set Skill names every instance of it).
+  def skill_match?(bound, skill)
+    bound.to_s.end_with?('_') ? skill.to_s.start_with?(bound.to_s) : bound.to_s == skill.to_s
   end
 
   # ---- Prerequisites --------------------------------------------------------
@@ -158,7 +209,8 @@ module Feats
     entry = feat(name) or return nil
     kind  = entry['choice'].to_s
     return nil if kind.empty?
-    taken = held(accessor).select { |f| f[:name] == name.to_s }.map { |f| f[:choice] }
+    bound = slot_skill(grant_key, accessor)
+    taken = held(accessor).select { |f| f[:name] == name.to_s && f[:skill] == bound }.map { |f| f[:choice] }
     case kind
     when 'spell'
       one(name, 'Spell', spell_options(entry, accessor, grant_key).reject { |o| taken.include?(o[:value]) })
@@ -175,6 +227,10 @@ module Feats
       one(name, 'Skill', skills.map { |k| { value: k, label: label(k) } })
     when 'racial_trait'
       one(name, 'Racial trait', racial_trait_options(accessor).reject { |o| taken.include?(o[:value]) })
+    when 'weapon_group'
+      one(name, 'Weapon group', weapon_group_options.reject { |o| taken.include?(o[:value]) })
+    when 'weapon_group_or_weapon'
+      one(name, 'Weapon group or weapon', (weapon_group_options + weapon_options).reject { |o| taken.include?(o[:value]) })
     else
       { kind: 'text', count: 1, title: "#{name}: #{label(kind).downcase}", options: [] }
     end
@@ -190,8 +246,9 @@ module Feats
   def spell_options(entry, accessor = nil, grant_key = nil)
     filter = entry['choice_filter'] || {}
     names  = Array(filter['names']).map(&:to_s)
-    skill  = filter['skill'].to_s == 'grant' ? slot_skill(grant_key) : filter['skill']
-    max    = filter['max_tier'].to_s == 'half_competency' ? casting_competency(accessor, slot_skill(grant_key)) / 2 : filter['max_tier']
+    bound  = slot_skill(grant_key, accessor)
+    skill  = filter['skill'].to_s == 'grant' ? bound : filter['skill']
+    max    = filter['max_tier'].to_s == 'half_competency' ? casting_competency(accessor, bound) / 2 : filter['max_tier']
     focus  = filter['school'].to_s == 'spell_focus' ? focus_schools(accessor) : nil
     Abilities.list(type: 'spell').flat_map do |sp|
       next [] if sp['status'].to_s == 'draft'
@@ -208,23 +265,36 @@ module Feats
     end.uniq { |o| o[:value] }.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o.except(:tier) }
   end
 
-  # The Skill of a Skill Grant, nil for any other Grant.
-  def slot_skill(grant_key)
-    g = grant(grant_key)
-    g && g['source'].to_s == 'skill' ? g['skill'].to_s : nil
+  # The Skill a Slot binds its Feats to: `grant_key` is a Slot row's key or a
+  # Grant. Nil for a Race Grant.
+  def slot_skill(grant_key, accessor = nil)
+    key, skill = grant_key.to_s.split('@', 2)
+    skill || bound_skill({ grant: key }, accessor)
+  end
+
+  # The Skills that earn Magical Feats.
+  def magical_skills
+    grants.values.select { |g| g['source'].to_s == 'skill' && grant_lists(g).include?('Magical Feats') }.map { |g| g['skill'].to_s }
   end
 
   # The Competency bonus a Spell choice is measured against: the Slot's Skill,
   # or the best of the Creature's Magical Skills when the Slot has none.
   def casting_competency(accessor, skill)
     return 0 unless accessor
-    skills = skill ? [skill] : grants.values.select { |g| g['source'].to_s == 'skill' && g['list'].to_s == 'Magical Skill Feats' }.map { |g| g['skill'] }
-    skills.map { |s| skill_competency(accessor, s) }.max.to_i
+    (skill ? [skill] : magical_skills).map { |s| skill_competency(accessor, s) }.max.to_i
   end
 
   def focus_schools(accessor)
     return [] unless accessor
     held(accessor).select { |f| f[:name] == 'Spell Focus' }.flat_map { |f| Array(f[:choice]).map { |c| normal(c) } }
+  end
+
+  def weapon_group_options
+    EquipmentTraining.group_names.map { |g| { value: g, label: g, group: 'Weapon groups' } }
+  end
+
+  def weapon_options
+    Equipment.catalog.weapons.reject { |_, e| e['natural'] }.keys.sort.map { |w| { value: w, label: w, group: 'Single weapons' } }
   end
 
   # The abilities of the other playable Races, for Quarter Blood.
@@ -258,45 +328,52 @@ module Feats
   # ---- Taking a Feat --------------------------------------------------------
 
   # The Feats a Slot of the Grant may take now: on its list, their
-  # Prerequisites met, not held already unless Repeatable.
-  def selectable(accessor, grant_key)
-    g = grant(grant_key) or return []
-    offered(g['list']).select { |o| refused(accessor, grant_key, o[:name], o[:choice], check_choice: !o[:choice].nil?).nil? }
+  # Prerequisites met, not held already for its Skill unless Repeatable.
+  def selectable(accessor, grant_key, skill = nil)
+    g = grant(grant_key.to_s.split('@').first) or return []
+    grant_offered(g).select do |o|
+      refused(accessor, grant_key, o[:name], o[:choice], skill: skill, check_choice: !o[:choice].nil?).nil?
+    end
   end
 
   # The open Slots that have a Feat the Creature could take now, each with
   # those Feats: open_slots rows plus `feats: [{ name:, choice: }]`.
   def pickable_slots(accessor)
     open_slots(accessor).filter_map do |s|
-      feats = selectable(accessor, s[:grant])
+      feats = selectable(accessor, s[:key])
       s.merge(feats: feats) unless feats.empty?
     end
   end
 
   # Why the Creature cannot take the Feat from a Slot of the Grant, or nil.
-  def refused(accessor, grant_key, name, choice = nil, check_choice: true)
-    g = grant(grant_key) or return "#{grant_key} is not a Feat Grant."
+  # `grant_key` is a Grant or a Slot row's key; `skill` picks the row of a
+  # Class Grant several of the Creature's Classes give.
+  def refused(accessor, grant_key, name, choice = nil, skill: nil, check_choice: true)
+    g = grant(grant_key.to_s.split('@').first) or return "#{grant_key} is not a Feat Grant."
     entry = feat(name) or return "#{name} is not a Feat."
-    slot = open_slots(accessor).find { |s| s[:grant] == grant_key.to_s }
-    return "#{accessor.name} has no open Feat Slot from #{label(grant_key)}." unless slot
+    slot = open_slot(accessor, grant_key, skill)
+    return "#{accessor.name} has no open Feat Slot from #{label(grant_key.to_s.split('@').first)}." unless slot
 
-    on_list = offered(g['list']).select { |o| o[:name] == name.to_s }
-    return "#{name} is not on the #{g['list']} list." if on_list.empty?
+    on_list = grant_offered(g).select { |o| o[:name] == name.to_s }
+    return "#{name} is not on the #{list_label(g)} list." if on_list.empty?
     fixed = on_list.map { |o| o[:choice] }
     if check_choice && !fixed.include?(nil) && fixed.none? { |c| same_choice?(c, choice) }
-      return "#{g['list']} offers #{name} only for #{fixed.join(' or ')}."
+      return "#{list_label(g)} offers #{name} only for #{fixed.join(' or ')}."
     end
 
-    have = held(accessor).select { |f| f[:name] == name.to_s }
-    return "#{accessor.name} has #{name} already." if have.any? && !entry['repeatable']
+    # Held once for each Skill it can be bound to (feats_design.md → Repeatable
+    # Feats and Choices).
+    have = held(accessor).select { |f| f[:name] == name.to_s && f[:skill] == slot[:skill] }
+    with = slot[:skill] && %w[magical ritual].include?(entry['skill'].to_s) ? " for #{label(slot[:skill])}" : ''
+    return "#{accessor.name} has #{name}#{with} already." if have.any? && !entry['repeatable']
     if check_choice
-      return "#{accessor.name} has #{name} (#{choice_label(choice)}) already." if entry['choice'] && have.any? { |f| same_choice?(f[:choice], choice) }
-      reason = choice_refused(accessor, name, choice, grant_key) and return reason
+      return "#{accessor.name} has #{name} (#{choice_label(choice)})#{with} already." if entry['choice'] && have.any? { |f| same_choice?(f[:choice], choice) }
+      reason = choice_refused(accessor, name, choice, slot[:key]) and return reason
     end
 
     min = entry['minimum_skill_bonus']
-    if min && g['source'].to_s == 'skill' && skill_competency(accessor, g['skill']) < min.to_i
-      return "#{name} requires a +#{min} Competency bonus in #{label(g['skill'])}."
+    if min && slot[:skill] && skill_competency(accessor, slot[:skill]) < min.to_i
+      return "#{name} requires a +#{min} Competency bonus in #{label(slot[:skill])}."
     end
     need = unmet(accessor, name, check_choice ? choice : nil)
     need ? "#{name} requires #{need}." : nil
@@ -316,19 +393,29 @@ module Feats
     end
   end
 
-  # The Skill a held Feat works with, or nil when it is not bound to one: a
-  # Feat taken from a Skill's Slot is used only with that Skill.
-  def bound_skill(held_feat) = slot_skill(held_feat[:grant])
+  # The Skill a held Feat works with, or nil when it is bound to none: the
+  # Skill of the Slot it was taken from. A Class Slot's is recorded with the
+  # Feat; one saved without it reads as the first Skill its Grant binds to.
+  def bound_skill(held_feat, accessor = nil)
+    return held_feat[:skill] if held_feat[:skill]
+    g = grant(held_feat[:grant]) or return nil
+    case g['source'].to_s
+    when 'skill' then g['skill'].to_s
+    when 'class'
+      return g['skill'].to_s if g['skill'] && g['skill'].to_s != 'casting'
+      accessor && class_slots(accessor).find { |r| r[:grant] == held_feat[:grant].to_s }&.dig(:skill)
+    end
+  end
 
-  # The Magical Skill whose Spells alone a held Feat changes, or nil.
-  def spell_skill(held_feat)
-    (feat(held_feat[:name]) || {})['skill'].to_s == 'magical' ? bound_skill(held_feat) : nil
+  # The Skill whose Spells or Rituals alone a held Feat changes, or nil.
+  def spell_skill(held_feat, accessor = nil)
+    %w[magical ritual].include?((feat(held_feat[:name]) || {})['skill'].to_s) ? bound_skill(held_feat, accessor) : nil
   end
 
   # Whether the held Feat applies to a roll or Spell made with the Skill.
-  def applies_with?(held_feat, skill)
-    bound = bound_skill(held_feat)
-    bound.nil? || skill.nil? || bound == skill.to_s
+  def applies_with?(held_feat, skill, accessor = nil)
+    bound = bound_skill(held_feat, accessor)
+    bound.nil? || skill.nil? || skill_match?(bound, skill)
   end
 
   # ---- Words ----------------------------------------------------------------
@@ -345,3 +432,4 @@ module Feats
   end
 end
 require_relative 'feats_effects'
+require_relative 'equipment_training'

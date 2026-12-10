@@ -489,12 +489,12 @@ module CreatureSheet
   # The Feats the Creature holds, as Abilities on its sheet, and — for a
   # Player Character — a line for the Slots it has still to spend.
   def feats(accessor)
-    lines = accessor.feats.map do |f|
+    lines = Feats.held(accessor).map do |f|
       entry = Feats.feat(f[:name]) || {}
       need  = Feats.unmet(accessor, f[:name], f[:choice])
       text  = need ? "Inactive: requires #{need}. #{entry['description']}" : entry['description'].to_s
       skill = Feats.spell_skill(f)
-      text  = "#{Feats.label(skill)} spells only. #{text}" if skill
+      text  = "#{Feats.label(skill)} #{entry['skill'] == 'ritual' ? 'rituals' : 'spells'} only. #{text}" if skill
       { name: "Feat: #{Feats.held_label(f)}", description: text }
     end
     return lines unless accessor.tags.include?('player_character')

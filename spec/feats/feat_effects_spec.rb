@@ -218,6 +218,28 @@ RSpec.describe 'Feat effects' do
   end
 end
 
+RSpec.describe 'Blind Fight' do
+  def fighter(wis, *feats)
+    Creatures::Accessor.new(CreaturesFixtures.record(classes: { fighter: 6 }, feats: feats,
+                                                     attributes: { str: 14, dex: 12, con: 12, int: 10, wis: wis, cha: 10 }))
+  end
+
+  let(:held)  { { name: 'Blind Fight', grant: 'martial_feat', choice: nil } }
+  let(:blind) { [{ name: 'blind', scope: 'successes' }] }
+
+  it 'makes the blind attacker\'s reroll the lesser one, each Ace' do
+    expect(Feats.ease_rerolls(fighter(14, held), blind)).to eq([{ name: 'blind', scope: 'criticals' }])
+  end
+
+  it 'changes nothing without the Feat, with the Feat inactive, or for another reroll' do
+    expect(Feats.ease_rerolls(fighter(14), blind)).to eq(blind)
+    expect(Feats.ease_rerolls(fighter(10, held), blind)).to eq(blind)
+    other = [{ name: 'full_concealment', scope: 'successes' }]
+    expect(Feats.ease_rerolls(fighter(14, held), other)).to eq(other)
+    expect(Feats.ease_rerolls(nil, blind)).to eq(blind)
+  end
+end
+
 # The builders read the Feats of real Creatures (example data).
 RSpec.describe 'Feat effects in the builders', type: :request do
   include Rack::Test::Methods
@@ -258,6 +280,31 @@ RSpec.describe 'Feat effects in the builders', type: :request do
     lists = steps.flat_map { |s| (s['options_map'] || {}).select { |k, _| k.split('|').include?(spell) }.values.flatten }
                  .filter_map { |o| o.dig('patch', 'set_bpl')&.find { |e| e['id'] == 'caster' } }
     lists.map { |e| e['bonus_penalty_list'].find { |type, _| type == 'Competency' }&.at(1).to_i }.max
+  end
+
+  it 'rerolls each Ace, not each Success, of a blind attacker with Blind Fight' do
+    reroll = lambda do
+      get "/encounter/attack_builder?attacker_id=#{@other[:id]}"
+      JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-roll-id="attacker"[^>]*data-config='([^']*)'/)[1]))['condition_reroll']
+    end
+    Conditions.store.instance_for(brynn.to_s).apply_named_effect('blind', source_id: 'test:blind')
+    expect(reroll.call).to eq('scope' => 'successes', 'label' => 'Blind')
+    Creatures::Dataset.get(brynn)[:feats] = [{ name: 'Blind Fight', grant: 'martial_feat', choice: nil }]
+    allow(Feats).to receive(:active?).and_return(true)
+    expect(reroll.call).to eq('scope' => 'criticals', 'label' => 'Blind')
+  end
+
+  it 'takes the weapon penalty on the martial roll an attack is built from' do
+    helper = Sinatra::Application.new!
+    wizard = Creatures.lookup(lira)
+    sword  = { item_type: 'Long sword', ranged: false, groups: ['Long Blades'] }
+    dagger = { item_type: 'Dagger', ranged: false, groups: ['Short Blades'] }
+    comp   = ->(w) { helper.send(:weapon_roll_inputs, wizard, w)[:competency_modifier].to_a[1].to_i }
+    expect(EquipmentTraining.weapon_penalty(wizard, 'Long sword')).to eq(-2)
+    plain = Proficiencies::Compute.breakdown(key: 'martial', creature: wizard, attribute_override: :str)
+    worst = [plain[:penalty], -2].min
+    expect(comp.call(sword)).to eq(plain[:bonus] + worst)
+    expect(comp.call(dagger)).to eq(plain[:bonus] + plain[:penalty])
   end
 
   it 'raises the casting Competency of a Spell of the Spell Focus school' do

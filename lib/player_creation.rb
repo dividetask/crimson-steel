@@ -317,7 +317,7 @@ module PlayerCreation
     return [] unless acc
     open_slots(acc).map do |slot|
       other = draft(c, except_grant: slot[:grant])
-      options = Feats.offered(slot[:list]).map do |o|
+      options = Feats.grant_offered(Feats.grant(slot[:grant])).map do |o|
         entry = Feats.feat(o[:name]) || {}
         refused = Feats.refused(other, slot[:grant], o[:name], o[:choice], check_choice: false)
         question = o[:choice] ? nil : Feats.choice_question(other, o[:name], slot[:grant])
@@ -329,7 +329,7 @@ module PlayerCreation
   end
 
   # A Slot whose list is empty (Halfling, for now) has nothing to choose.
-  def open_slots(acc) = Feats.slots(acc).reject { |s| Feats.offered(s[:list]).empty? }
+  def open_slots(acc) = Feats.slots(acc).reject { |s| Feats.grant_offered(Feats.grant(s[:grant])).empty? }
 
   def feat_errors(c)
     acc = draft(c)

@@ -160,11 +160,19 @@ helpers do
     favor = weapon_blessing(attacker[:creature_id])
     equipped_weapons(attacker[:creature_id]).map do |w|
       w = bless_weapon(w, favor) if favor && !w[:natural]
-      attr = w[:ranged] ? :dex : :str
-      ri   = roll_inputs_for(acc, 'martial', attribute_override: attr)
-      w.merge(dice_cap: ri[:dice_cap].to_i, competency: ri[:competency_modifier],
-              guidance: w[:enhancement].to_i)
+      ri = weapon_roll_inputs(acc, w)
+      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i,
+              competency: Feats.raise_competency(ri[:competency_modifier],
+                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups])))
     end
+  end
+
+  # Martial with this weapon: Dexterity drives a ranged weapon, Strength a
+  # melee one, and one wielded without proficiency takes its penalty.
+  def weapon_roll_inputs(acc, w)
+    penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:item_type]) : 0
+    roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str),
+                                    extra_penalty: penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
   end
 
   # Weapon blessings a spell puts on the wielder (spells.yaml): Divine Favor's
@@ -729,12 +737,13 @@ helpers do
     # applies to both the attack Roll and the damage. It is kept apart from
     # the base damage because a typed weapon converts it to its enchantment's
     # damage (equipment_design.md → Enhancement and Enchantment).
-    mcomp = acc ? roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str))[:competency_modifier] : nil
+    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
+    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc),
-                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + w[:enhancement].to_i,
+                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           'enchantment' => w[:enchantment] }
   end
 
