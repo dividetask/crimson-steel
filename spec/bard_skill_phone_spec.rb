@@ -4,7 +4,7 @@ require 'tmpdir'
 require 'json'
 require_relative '../app'
 
-# A Bard picks which trained Perform Skill casts a Spell (encounter_design.md → A Bard's casting Skill).
+# A Bard picks which Perform Skill casts a Spell (encounter_design.md → A Bard's casting Skill).
 RSpec.describe 'A Bard picks the Perform Skill on the phone', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -63,15 +63,15 @@ RSpec.describe 'A Bard picks the Perform Skill on the phone', type: :request do
     ActionFlows.instance.find(out['flow']['flow_id']).prefill[:choices].to_h['dice']
   end
 
-  it 'offers each trained Perform Skill' do
-    expect(option['skills'].map { |s| s['key'] }).to contain_exactly('perform_dance', 'perform_percussion')
+  it 'offers the Perform Skills the Spell names' do
+    expect(option['skills'].map { |s| s['key'] }).to contain_exactly('perform_comedy', 'perform_sing')
   end
 
   it 'casts with the Skill the player picks' do
-    expect(declared_dice(ask(skill: 'perform_percussion'))).to eq('Biting Words|perform_percussion|4')
+    expect(declared_dice(ask(skill: 'perform_sing'))).to eq('Biting Words|perform_sing|4')
   end
 
   it 'refuses a Skill that is not offered' do
-    expect(ask(skill: 'perform_sing')).to include('error' => 'unknown skill')
+    expect(ask(skill: 'perform_percussion')).to include('error' => 'unknown skill')
   end
 end

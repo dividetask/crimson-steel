@@ -23,9 +23,7 @@
         <% heard = hotspot[:heard] || {} %>
         <tr><th>Heard from them</th><td><%= heard[:searches].to_i %> searches, <%= heard[:requests].to_i %> requests<%= " (last #{heard[:last].strftime('%H:%M:%S')})" if heard[:last] %></td></tr>
       </table>
-      <% if hotspot[:internet] == false %>
-        <p class="af-note">NetworkManager finds no internet on this computer, so the hotspot has none. If a phone then cannot reach the server: turn its mobile data off, or choose to stay connected when Android says this Wi-Fi has no internet.</p>
-      <% end %>
+      <p class="af-note">The hotspot has no internet. A device using the browser instead of the app: turn its mobile data off, or choose to stay connected when Android says this Wi-Fi has no internet.</p>
     <% else %>
       <% if hotspot[:error] %><p class="af-error"><%= h hotspot[:error] %></p><% end %>
       <% if hotspot[:enabled] %><p class="af-note"><%= hotspot[:error] ? 'The server tries again every minute.' : 'The server is starting it.' %></p><% end %>

@@ -292,9 +292,10 @@ helpers do
   # The DM approves a request (from the panel or the DM tablet): it opens in
   # its builder on the Encounter page, or — an Ability with no builder — is
   # used at once. Returns the refusal, or nil.
-  def approve_flow!(f, task_id, fudge = nil, modifier = nil)
+  def approve_flow!(f, task_id, fudge = nil, circumstance: nil, modifier: nil)
     action_flows.synchronize do
       f.request_fudge = fudge if fudge
+      f.request_circumstance = circumstance if circumstance
       f.request_modifier = modifier if modifier
       f.approve(task_id)
     end
@@ -570,7 +571,7 @@ post '/encounter/flows/:id/tasks/:task_id/approve' do
   halt 403 unless dm_view?
   f = action_flows.find(params[:id])
   halt 404 unless f
-  err = approve_flow!(f, params[:task_id], params[:fudge], params[:modifier])
+  err = approve_flow!(f, params[:task_id], params[:fudge], circumstance: params[:circumstance])
   session[:flow_error] = err if err
   redirect(params[:go] == 'encounter' && f.active? ? '/encounter' : (request.referer || '/encounter'))
 end
@@ -713,19 +714,19 @@ post '/encounter/live/:id/rolls/:task_id/release' do
   s = live_json!
   f = live_flow!(params[:id])
   begin
-    action_flows.synchronize { f.release(params[:task_id], s['fudge'], s['modifier']) }
+    action_flows.synchronize { f.release(params[:task_id], s['fudge'], circumstance: s['circumstance']) }
   rescue ArgumentError => e
     halt 422, JSON.generate(ok: false, error: e.message)
   end
   JSON.generate(ok: true, **f.builder_view)
 end
 
-# DM's modifier on any Roll not rolled yet. Body: { modifier }.
-post '/encounter/live/:id/rolls/:task_id/modifier' do
+# The DM sets the Circumstance of any Roll not rolled yet. Body: { circumstance }.
+post '/encounter/live/:id/rolls/:task_id/circumstance' do
   s = live_json!
   f = live_flow!(params[:id])
   begin
-    action_flows.synchronize { f.set_modifier(params[:task_id], s['modifier']) }
+    action_flows.synchronize { f.set_circumstance(params[:task_id], s['circumstance']) }
   rescue ArgumentError => e
     halt 422, JSON.generate(ok: false, error: e.message)
   end

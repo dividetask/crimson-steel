@@ -146,10 +146,10 @@ object RollFlow {
                 val st = r.getOrNull() ?: Session.CheckStatus("waiting")
                 when (st.status) {
                     "approved" -> {
-                        // The DM's modifier: an Untyped Bonus or Penalty, already in the TN the server sent.
-                        if (st.modifier != 0) spec = request.copy(tn = st.tn ?: request.tn,
+                        // The DM may have set the roll's Circumstance: roll at what the server sent.
+                        if (st.tn != null) spec = request.copy(tn = st.tn,
                             startingValue = st.startingValue ?: request.startingValue,
-                            bonusPenaltyList = request.bonusPenaltyList + ("Untyped" to st.modifier))
+                            bonusPenaltyList = st.bonusPenaltyList ?: request.bonusPenaltyList)
                         doRoll(st.fudge)
                     }
                     "denied" -> {

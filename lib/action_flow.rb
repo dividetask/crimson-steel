@@ -241,7 +241,7 @@ class ActionFlow
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
         extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
         status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'], locked: locked?(t),
-        modifier: t['modifier'].to_i,
+        **circumstance_view(t),
         dice: v['dice'], rerolled: v['rerolled'], final: v['final'], successes: v['successes'] }
     end
   end
@@ -388,7 +388,7 @@ class ActionFlow
         v = t['value'] || {}
         [t['roll']['roll_id'], { task_id: t['id'], claimed: !!t['claimed'], owner: t['owner_name'],
                                  fudge: t['fudge'] || 'none', with: COMPANION[t['roll']['roll_id']], locked: locked?(t),
-                                 modifier: t['modifier'].to_i,
+                                 **circumstance_view(t),
                                  status: t['status'], by: t['by'], dice: v['dice'], rerolled: v['rerolled'],
                                  final: v['final'], successes: v['successes'], crits: v['crits'] }]
       end }
@@ -615,15 +615,38 @@ class ActionFlow
     t
   end
 
-  # The DM's modifier on any Roll not rolled yet: an Untyped Bonus (or
-  # Penalty) on that Roll alone. The builder folds it into the TN.
-  def set_modifier(task_id, amount)
+  # The DM sets the Circumstance of any Roll not rolled yet: +amount+ replaces
+  # every Circumstance Bonus and Penalty the Roll has (blank, or what it
+  # already amounts to, leaves them). The builder folds it into the TN
+  # (docs/project/action_flow.md → Fudging).
+  def set_circumstance(task_id, amount)
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'not a roll' unless t['kind'] == 'roll'
     raise ArgumentError, 'already rolled' if t['by'] == 'player' || t['status'] == 'approved'
-    n = Integer(amount.to_s.strip.empty? ? 0 : amount, exception: false) or raise ArgumentError, 'not a number'
-    t['modifier'] = n.zero? ? nil : n
+    blank = amount.to_s.strip.empty?
+    n = blank ? nil : (Integer(amount.to_s.strip, exception: false) or raise ArgumentError, 'not a number')
+    t['circumstance'] = n == natural_circumstance(t) ? nil : n
     t
+  end
+
+  # An app from before v0.156 sends an amount to add to the Roll instead.
+  def set_modifier(task_id, amount)
+    t = task(task_id) or raise ArgumentError, 'unknown task'
+    n = Integer(amount.to_s.strip.empty? ? 0 : amount.to_s.strip, exception: false) or raise ArgumentError, 'not a number'
+    set_circumstance(task_id, natural_circumstance(t) + n)
+  end
+
+  # What the Roll's Circumstance amounts to before the DM sets it, as the
+  # builder reports it.
+  def natural_circumstance(t) = t['roll'].to_h['circumstance'].to_i
+
+  # +circumstance+: what the DM's box shows; +circumstance_set+: the value
+  # the DM set (nil: untouched); +modifier+: how far that moved it, for an
+  # app from before v0.156.
+  def circumstance_view(t)
+    natural = natural_circumstance(t)
+    set = t['circumstance']
+    { circumstance: set || natural, circumstance_set: set, modifier: set ? set - natural : 0 }
   end
 
   # A player's Roll waits for the DM's Approve, so the DM always gets the
@@ -632,9 +655,11 @@ class ActionFlow
     t['kind'] == 'roll' && !!t['needs_release'] && !t['released'] && t['by'] != 'player'
   end
 
-  # The DM's Approve of a player's Roll, with its fudge: the phone may roll.
-  def release(task_id, fudge = nil, modifier = nil)
-    set_modifier(task_id, modifier) unless modifier.nil?
+  # The DM's Approve of a player's Roll, with its fudge and the Circumstance
+  # the DM set (+modifier+: from an app before v0.156): the phone may roll.
+  def release(task_id, fudge = nil, circumstance: nil, modifier: nil)
+    set_circumstance(task_id, circumstance) unless circumstance.nil?
+    set_modifier(task_id, modifier) if circumstance.nil? && !modifier.nil?
     t = fudge ? set_fudge(task_id, fudge) : task(task_id)
     raise ArgumentError, 'not a roll' unless t && t['kind'] == 'roll'
     t['released'] = true
@@ -647,7 +672,12 @@ class ActionFlow
     @request_fudge = FUDGES.include?(fudge.to_s) && fudge.to_s != 'none' ? fudge.to_s : nil
   end
 
-  # The modifier chosen with the request, for the same Roll.
+  # The Circumstance set with the request, for the same Roll (blank: none).
+  def request_circumstance=(amount)
+    @request_circumstance = Integer(amount.to_s.strip, exception: false)
+  end
+
+  # From an app before v0.156: an amount to add to that Roll.
   def request_modifier=(amount)
     n = Integer(amount.to_s, exception: false).to_i
     @request_modifier = n.zero? ? nil : n
@@ -849,6 +879,7 @@ class ActionFlow
              # For the roll prompt: what is rolled in words and its own bonus,
              # e.g. "Arcana" +3, "Dodging" +2, "Wisdom save" +1.
              'what' => roll_what(r), 'bonus' => competency_of(r['bonus_penalty_list']),
+             'circumstance' => r['circumstance'].to_i,
              'failure_modifier' => r.key?('failure_modifier') && !r['failure_modifier'].nil? ? r['failure_modifier'].to_i : -1 }
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
         new_task('builder', "roll:#{rid}", owner, 'kind' => 'roll', 'roll' => spec)
@@ -860,7 +891,9 @@ class ActionFlow
     # The fudge chosen with the request applies to the requester's own roll.
     own = owner == @actor_id && %w[attacker caster performance break_free].include?(rid)
     t['fudge'] ||= @request_fudge if @request_fudge && own
-    t['modifier'] ||= @request_modifier if @request_modifier && own
+    if own && !t.key?('circumstance')
+      t['circumstance'] = @request_circumstance || (@request_modifier && natural_circumstance(t) + @request_modifier)
+    end
     # The weapon's extra dice are rolled with the attack, so only the attack waits.
     t['needs_release'] = !owner.nil? && !COMPANION.key?(rid) && @player_check&.call(owner) ? true : nil
     # Approving the request approved the requester's own Rolls.

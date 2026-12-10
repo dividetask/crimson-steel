@@ -331,10 +331,12 @@ module ClassList
   # ---- labels ---------------------------------------------------------
 
   # A Skill key rendered for display. A Set Skill (trailing `_`) shows with an
-  # empty instance slot, e.g. craft_ → "Craft ()"; others Title Case.
+  # empty instance slot, e.g. craft_ → "Craft ()"; one of its Skills names the
+  # instance, lore_history → "Lore (History)"; others Title Case.
   def skill_label(key)
     k = key.to_s
-    k.end_with?('_') ? "#{titleize(k.chomp('_'))} ()" : titleize(k)
+    return "#{titleize(k.chomp('_'))} ()" if k.end_with?('_')
+    Proficiencies.pretty_name(k)
   end
 
   def titleize(key)

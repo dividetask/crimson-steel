@@ -62,11 +62,28 @@ RSpec.describe 'The Skill a class casts with', type: :request do
     it 'has a Bard pick among the Perform Skills they have trained, the one they are best at first' do
       standing = { 'perform_sing' => [2, 10], 'perform_percussion' => [1, 9] }
       allow_any_instance_of(Sinatra::Application).to receive(:skill_standing) { |_app, _acc, skill| standing.fetch(skill.to_s, [0, 0]) }
-      rolled = cast_list('Pippin Hoofstride').select { |sp| sp[:requires_roll] }
+      any = ->(sp) { Array(helpers.send(:resolve_named_spell, sp[:name])['skills']).then { |l| l.include?('perform_') || l.grep(/\Aperform_/).empty? } }
+      list = -> { cast_list('Pippin Hoofstride').select(&any) }
+      rolled = list.call.select { |sp| sp[:requires_roll] }
       expect(rolled.map { |sp| sp[:skill_options].map { |o| o[:skill] } }.uniq).to eq([%w[perform_sing perform_percussion]])
-      expect(cast_list('Pippin Hoofstride').map { |sp| sp[:skill] }.uniq).to eq(%w[perform_sing])
+      expect(list.call.map { |sp| sp[:skill] }.uniq).to eq(%w[perform_sing])
       standing['perform_percussion'] = [2, 11]
-      expect(cast_list('Pippin Hoofstride').map { |sp| sp[:skill] }.uniq).to eq(%w[perform_percussion])
+      expect(list.call.map { |sp| sp[:skill] }.uniq).to eq(%w[perform_percussion])
+    end
+
+    it 'has a Bard cast a Spell that names its Perform Skills with one of those, trained or not' do
+      acc = accessor('Pippin Hoofstride')
+      expect(acc.trained_skills.grep(/\Aperform_/)).to match_array(%w[perform_sing perform_percussion])
+      named = cast_list('Pippin Hoofstride').reject do |sp|
+        l = Array(helpers.send(:resolve_named_spell, sp[:name])['skills'])
+        l.include?('perform_') || l.grep(/\Aperform_/).empty?
+      end
+      expect(named).not_to be_empty
+      named.each do |sp|
+        listed = helpers.send(:resolve_named_spell, sp[:name])['skills'].grep(/\Aperform_/).sort
+        expect(listed).to include(sp[:skill])
+        expect(helpers.send(:cast_skill_choices, acc, sp[:name])).to eq(listed)
+      end
     end
   end
 

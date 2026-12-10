@@ -307,6 +307,11 @@ module Creatures
       granted_abilities.any? { |g| g[:name] == name }
     end
 
+    def ability_choices(name)
+      (@record[:classes] || {}).values.flat_map { |entry| Array((entry[:choices] || {})[name.to_s]) }
+                               .map(&:to_s).reject(&:empty?)
+    end
+
     def level_for_ability(name)
       g = granted_abilities.find { |x| x[:name] == name }
       return 0 unless g

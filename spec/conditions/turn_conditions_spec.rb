@@ -60,12 +60,12 @@ RSpec.describe 'Conditions a turn reads' do
       flags = lambda do |name|
         inst = build_instance
         inst.apply_named_effect(name, source_id: 'x')
-        %w[cannot_act cannot_react cast_only no_main_actions single_main_action].select { |f| inst.flag?(f) }
+        %w[cannot_act cannot_react cast_only helpless no_main_actions single_main_action].select { |f| inst.flag?(f) }
       end
       expect(flags.call('distracted')).to eq(%w[cannot_react single_main_action])
       expect(flags.call('casting')).to eq(%w[cannot_react cast_only])
       expect(flags.call('stunned')).to eq(%w[no_main_actions])
-      expect(flags.call('paralyzed')).to eq(%w[cannot_act])
+      expect(flags.call('paralyzed')).to eq(%w[cannot_act helpless])
       expect(build_instance.flag?('cannot_act')).to be(false)
     end
   end

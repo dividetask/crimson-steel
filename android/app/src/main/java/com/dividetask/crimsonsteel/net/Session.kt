@@ -215,6 +215,24 @@ object Session {
         return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
     }
 
+    /**
+     * The hotspot to hold while connected over it (docs/project/hotspot.md, "The hold"):
+     * it has no internet, and Android leaves such a Wi-Fi unless the app holds it.
+     */
+    fun hotspotToHold(): HotspotJoin? {
+        if (!::prefs.isInitialized || !HotspotHold.supported || HotspotHold.held != null) return null
+        val ssid = prefs.getString(KEY_HOTSPOT, null) ?: return null
+        val password = prefs.getString(KEY_HOTSPOT_PASSWORD, null) ?: return null
+        return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
+    }
+
+    /** The phone is on the network of the server it last reached (it rejoined the hotspot by itself). */
+    fun onServersNetwork(kinds: Map<String, String>): Boolean {
+        if (!::prefs.isInitialized) return false
+        val host = prefs.getString(KEY_HOST, null) ?: return false
+        return ConnectionText.onServersNetwork(host, ServerLocator.localNetworks(), kinds)
+    }
+
     /** The connection rows of Settings, also written at the top of a shared log. */
     fun connectionRows(): List<Pair<String, String>> =
         ConnectionText.rows(server, lastServer, searching, lastSearch) +
@@ -335,11 +353,14 @@ object Session {
 
     // --- DM tablet (lib/routes/dm_tablet.rb) ---
 
-    /** Approve a player's action; [fudge] lands their own roll in that band. */
-    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, modifier: Int = 0) = withApi({
+    /**
+     * Approve a player's action; [fudge] lands their own roll in that band and
+     * [circumstance], when set, replaces every Circumstance on that roll.
+     */
+    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
         it.postJson("/api/dm/flows/$flowId/approve", JSONObject().apply {
             if (fudge != null) put("fudge", fudge)
-            if (modifier != 0) put("modifier", modifier)
+            if (circumstance != null) put("circumstance", circumstance)
         }); Unit
     }, done)
 
@@ -347,9 +368,9 @@ object Session {
     fun dmField(flowId: String, key: String, value: Int, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/field", JSONObject().put("key", key).put("value", value)); Unit }, done)
 
-    /** The DM's modifier on a Roll not rolled yet: an Untyped Bonus (+) or Penalty (−) on that Roll alone. */
-    fun dmModifier(flowId: String, taskId: String, modifier: Int, done: (Result<Unit>) -> Unit) =
-        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/modifier", JSONObject().put("modifier", modifier)); Unit }, done)
+    /** Set the Circumstance of a Roll not rolled yet: it replaces every Circumstance Bonus and Penalty the Roll has. */
+    fun dmCircumstance(flowId: String, taskId: String, circumstance: Int, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/circumstance", JSONObject().put("circumstance", circumstance)); Unit }, done)
 
     /** Deny a player's action, or cancel one in progress. */
     fun dmCancel(flowId: String, done: (Result<Unit>) -> Unit) =
@@ -409,23 +430,30 @@ object Session {
             }))).getString("id")
     }, done)
 
-    /** Where an ask stands: "waiting", "approved" (with the DM's fudge, modifier and the TN to roll at) or "denied". */
-    data class CheckStatus(val status: String, val fudge: String? = null, val modifier: Int = 0,
-                           val tn: Int? = null, val startingValue: Int? = null)
+    /**
+     * Where an ask stands: "waiting", "approved" (with the DM's fudge and what
+     * to roll at — the DM may have set the roll's Circumstance) or "denied".
+     */
+    data class CheckStatus(val status: String, val fudge: String? = null,
+                           val tn: Int? = null, val startingValue: Int? = null,
+                           val bonusPenaltyList: List<Pair<String, Int>>? = null)
 
     fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
+        val list = j.optJSONArray("bonus_penalty_list")?.let { a ->
+            (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.let { e -> Pair(e.optString(0), e.optInt(1)) } }
+        }
         CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
-            j.optInt("modifier"), if (j.isNull("tn")) null else j.optInt("tn"),
-            if (j.isNull("starting_value")) null else j.optInt("starting_value"))
+            if (j.isNull("tn")) null else j.optInt("tn"),
+            if (j.isNull("starting_value")) null else j.optInt("starting_value"), list)
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }
 
-    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, modifier: Int = 0) = withApi({
+    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
         it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply {
             fudge?.let { f -> put("fudge", f) }
-            if (modifier != 0) put("modifier", modifier)
+            if (circumstance != null) put("circumstance", circumstance)
         })
         Unit
     }, done)

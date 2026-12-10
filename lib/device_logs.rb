@@ -66,4 +66,50 @@ module DeviceLogs
   end
 
   def png?(bytes) = bytes.to_s.b.start_with?(PNG_MAGIC)
+
+  # The image type from its first bytes (not the uploaded name), or nil.
+  def image_ext(bytes)
+    b = bytes.to_s.b
+    return 'png' if b.start_with?(PNG_MAGIC)
+    return 'jpg' if b.start_with?("\xFF\xD8\xFF".b)
+    return 'gif' if b.start_with?('GIF8')
+    return 'webp' if b[0, 4] == 'RIFF' && b[8, 4] == 'WEBP'
+    nil
+  end
+
+  # The phone model in an Android user agent ("…Android 16; X108 Build/…"),
+  # or nil. Chrome reports "K" in place of the model, which says nothing.
+  def model_from_ua(ua)
+    m = ua.to_s.match(/Android [^;)]*;\s*(?:[a-z]{2}[-_][A-Za-z]{2};\s*)?([^;)]+?)(?:\s+Build\/|\))/)
+    model = m && m[1].strip
+    model unless model.nil? || model.empty? || model == 'K'
+  end
+
+  # Screenshots sent from Settings → Send screenshots to server, for what the app can't
+  # capture (docs/project/device_logs.md). +device+ names the files:
+  # <time>-<who>-<id>[-<model>]-<n>.<ext>, plus a .log with the header.
+  # +images+ is an Array of byte strings. Returns the file names saved.
+  def save_uploads!(device:, info:, images:, now: Time.now)
+    FileUtils.mkdir_p(DIR)
+    base = "#{now.strftime('%Y%m%d-%H%M%S')}-#{device}"
+    base += "-#{rand(1000)}" while File.exist?(File.join(DIR, "#{base}.log"))
+    names = images.each_with_index.map do |bytes, i|
+      name = "#{base}-#{i + 1}.#{image_ext(bytes)}"
+      File.binwrite(File.join(DIR, name), bytes)
+      name
+    end
+    File.write(File.join(DIR, "#{base}.log"), header(info.merge('Images' => names.join(', '))))
+    ["#{base}.log", *names]
+  end
+
+  # The name part for a device: its Character (or "dm" / "unassigned"),
+  # its short id, and the phone model when the user agent gives one.
+  def device_label(record, character_name: nil)
+    who = if record['dm'] == true then 'dm'
+          elsif character_name then slug(character_name)
+          else 'unassigned'
+          end
+    [who, record['device_id'].to_s[0, 8], model_from_ua(record['user_agent'])].compact
+      .map { |w| slug(w) }.join('-')
+  end
 end

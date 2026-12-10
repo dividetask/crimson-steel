@@ -249,6 +249,14 @@ helpers do
       label: found.select { |r| r[:scope] == scope }.map { |r| condition_label(r[:name]) }.uniq.join(', ') }
   end
 
+  # The Bonuses and Penalties a target's Conditions lay on an attack roll made
+  # against it (+kind+: melee or ranged), each named after its Condition.
+  def attacks_against_modifiers(combatant_id, kind)
+    (encounter_state.modifiers_against(combatant_id, kind) rescue []).map do |type, amount, name|
+      [type, amount, condition_label(name).downcase]
+    end
+  end
+
   def condition_reroll_patch(roll_id, attacker_creature_id, target_creature_id = nil)
     rr = attack_condition_reroll(attacker_creature_id, target_creature_id)
     rr ? rr.merge(id: roll_id) : { id: roll_id, clear: true }

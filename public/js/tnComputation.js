@@ -13,7 +13,7 @@ import { Ascendancy } from './ascendancy.js';
 //
 // Per-Type stacking: for each Bonus/Penalty Type only the highest
 // positive and the lowest negative entry contribute; the rest are
-// ignored — except Untyped, whose every entry contributes. Contributing entries sum into the TN Net Modifier. The TN
+// ignored. Contributing entries sum into the TN Net Modifier. The TN
 // clamps to [Minimum, Maximum]; whatever overflow the clamp discarded
 // becomes Starting Value (Bonuses below Minimum → Starting Successes,
 // Penalties above Maximum → Starting Failures).
@@ -55,25 +55,23 @@ export class TnComputation {
     const highestPositive = new Map();
     const lowestNegative = new Map();
 
-    TnComputation.withAscendancy(list).forEach(([type, value, source], i) => {
-      // Untyped entries always stack: each counts on its own.
-      const key = type === 'Untyped' ? 'Untyped#' + i : type;
+    for (const [type, value, source] of TnComputation.withAscendancy(list)) {
       if (value > 0) {
-        if (!highestPositive.has(key) || value > highestPositive.get(key).value) {
-          highestPositive.set(key, { type, value, source });
+        if (!highestPositive.has(type) || value > highestPositive.get(type).value) {
+          highestPositive.set(type, { value, source });
         }
       } else if (value < 0) {
-        if (!lowestNegative.has(key) || value < lowestNegative.get(key).value) {
-          lowestNegative.set(key, { type, value, source });
+        if (!lowestNegative.has(type) || value < lowestNegative.get(type).value) {
+          lowestNegative.set(type, { value, source });
         }
       }
-    });
+    }
 
     // `source` (optional 3rd element of each entry) is a display label the
     // TN-breakdown tooltip shows in parentheses; it does not affect stacking.
     const out = [];
-    for (const e of highestPositive.values()) out.push({ type: e.type, value: e.value, influence: -e.value, source: e.source });
-    for (const e of lowestNegative.values()) out.push({ type: e.type, value: e.value, influence: -e.value, source: e.source });
+    for (const [type, e] of highestPositive) out.push({ type, value: e.value, influence: -e.value, source: e.source });
+    for (const [type, e] of lowestNegative) out.push({ type, value: e.value, influence: -e.value, source: e.source });
     return out;
   }
 

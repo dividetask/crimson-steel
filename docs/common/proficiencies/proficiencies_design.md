@@ -13,7 +13,15 @@ Rank accumulation across class levels, Class skill lists, and the rule that ever
 | `attribute` | one of `str`, `dex`, `con`, `int`, `wis`, `cha` | required | The driving attribute for this Skill. |
 | `description` | string | required | Human-readable description, displayed by UI surfaces. |
 
+| `defined` | map of suffix → description, or suffix → `{ description, instrument, label }` | `{}` | Set Skills only. The Set Skill's **Defined Skills**: `lore_` with `history` defines `lore_history`. `instrument` marks a Perform Skill as an instrument (`true`) or a performance (`false`). `label` replaces the suffix in the Skill's displayed name (`perform_brass` reads "Perform (Brass/Drone)"). |
+
 The catalog lives in `skills.yaml`. A Skill is a Set Skill iff its catalog key ends with `_`; there is no separate flag.
+
+A **Defined Skill** is a Set Instance the catalog names. It differs from any other Set Instance in two ways only: it has its own description, and it is offered wherever a Skill is chosen. A Creature's own list of Skills shows a Set Instance, Defined or not, only when the Creature has it. A Set Skill still takes any other suffix.
+
+A Defined Skill may share its name with another Skill (`lore_arcana`, `lore_nature`): it covers that Skill's knowledge and nothing else the Skill does. No `lore_` Skill is a casting skill.
+
+`skills.yaml` also holds **Merged Skills**: a map of a key that is no longer a Skill → the Skill that took its place. A Creature Record that lists a merged key has its successor instead, once (Creatures applies this as it reads a Record). The merged key is not in the catalog.
 
 ### Creature accessor
 
@@ -25,6 +33,7 @@ The interface the caller supplies so Proficiencies can read per-Creature data. M
 | `attribute_value(attr)` | integer | The Creature's value for the given attribute key. |
 | `has_ability(ability_name)` | boolean | Whether the Creature has the named ability. The names Proficiencies passes are the configured Floor Ability and Substitution Ability values. |
 | `level_for_ability(ability_name)` | integer | The Creature's level in the Class (or other source) that granted the named ability. Used by the Floor Ability; not the Creature's total level. |
+| `ability_choices(ability_name)` | list of string | What the Creature chose for the named ability, when the ability asks for a choice. Optional: an accessor without it has chosen nothing. Used by the Substitution Ability. |
 
 Proficiencies never mutates the accessor and never caches values across calls.
 
@@ -83,13 +92,25 @@ Pure conversion. Resolves a key against the catalog using Prefix Match.
 
 Input: `key` — string. Must not end in `_`.
 
-Returns: a Skill catalog entry, or null when the key matches nothing in the catalog.
+Returns: a Skill catalog entry, or null when the key matches nothing in the catalog. For a Defined Skill the entry carries that Skill's own description in place of its Set Skill's.
 
 Used by callers (e.g., UI sheets) that want a Skill's attribute or description without computing Prowess.
 
 ### List Skills
 
-Returns the catalog as a map of key → entry. Set Skills are included; Set Instances are not (they aren't enumerated).
+Returns the catalog as a map of key → entry. Set Skills are included, each with its Defined Skills; other Set Instances are not (they aren't enumerated).
+
+### Effective ranks
+
+Returns the ranks a Creature acts with in a Skill: `max(creature.ranks_for(key), floor_ranks)`, as in **Direct Prowess**. Callers that count ranks outside a roll — the `rank` of a cast — read this, so the Floor Ability counts there too.
+
+### List Skill Categories
+
+Returns the `Skill Categories` config: an ordered map of category name → Skill keys, the Skills a Creature is offered to roll outside an Encounter. A Set Skill key stands for each Skill of the set the Creature has; which of those a Creature has is the caller's to resolve. A Skill may be in several categories.
+
+### List Rollable Skills
+
+Returns the keys of every Skill that can be rolled as listed: each Skill that is not a Set Skill, and each Set Skill's Defined Skills. A bare Set Skill key is never among them.
 
 ## Operations
 
@@ -123,8 +144,9 @@ Reads the queried key, the Substitution Map, the Creature accessor, and the cata
 
 - Skipped entirely (no Substituted Prowess produced) when **either** of these holds:
   - `creature.has_ability(Substitution Ability)` is false.
-  - No entry of the Substitution Map lists the queried key as a target.
-- Otherwise, for each source key in the map whose target list contains the queried key:
+  - None of the Creature's **Substitution Sources** lists the queried key as a target.
+- The Creature's Substitution Sources are the map's source keys it chose for the ability (`creature.ability_choices(Substitution Ability)`; a pick is a source key, or the suffix of a Set Instance source — `sing` for `perform_sing`). With no pick recorded it has one: the source key it has the most ranks in, the first listed of equals; none when it has ranks in no source.
+- Otherwise, for each Substitution Source whose target list contains the queried key:
   - `source_ranks = creature.ranks_for(source_key)`.
   - `source_attribute = the catalog attribute of source_key`. Source keys must resolve to a catalog entry (exact match or via Prefix Match for Set Instances). A source key with no catalog match is a configuration error.
   - `source_prowess = source_ranks + floor((creature.attribute_value(source_attribute) − Attribute Baseline) / Attribute Contribution Divisor)`. As with Direct Prowess, no penalty is folded in; the source is **trained** when `source_ranks > 0`.

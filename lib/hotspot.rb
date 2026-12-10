@@ -19,7 +19,7 @@ class Hotspot
   CONNECTION = 'Crimson Steel hotspot'.freeze
   HELPER     = '/usr/local/sbin/crimson-steel-hotspot-if'.freeze
   # What this code needs of the helper; bin/hotspot-setup writes its VERSION.
-  HELPER_VERSION = 2
+  HELPER_VERSION = 3
   DATA_PATH  = DataDir.path('hotspot.json').freeze
   # The default name and password. Tracked, so every branch and checkout has
   # the same ones; data/hotspot.json, when there is one, takes their place.

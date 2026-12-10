@@ -228,7 +228,7 @@ RSpec.describe 'Encounter::State combat mode' do
       s = state
       c = s.add_combatant('101')
       s.begin_concentration(c[:id], spell_name: 'Bless', source: 'spells:bless',
-                            spell_tier: 1, cast_skill: 'religion', mode: 'fire',
+                            spell_tier: 1, cast_skill: 'lore_religion', mode: 'fire',
                             reservoir_reset: 'per_turn')
       out = s.apply_damage(c[:id], 4, 'fire', save_resolver: ->(_) { false })
       expect(out[:concentration_notifications]).to include(hash_including(kind: :concentration_ended, spell_name: 'Bless'))

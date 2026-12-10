@@ -26,7 +26,7 @@ If both fail the app shows *No server found* with **Search again** (and, when th
 
 **Wi-Fi only.** The app never uses mobile data (the DM's decision, 2026-12-04). The server is on the local network, so a connection that leaves over mobile data cannot arrive, and it is not sent.
 
-Android gives an app's connections to one network: the one it has found to reach the internet. A Wi-Fi with no internet — the DM's hotspot while the DM's computer is offline ([hotspot.md](hotspot.md) → Without internet) — is not that network on a phone with mobile data on. The phone stays joined to it and would send every connection over mobile data, where the server is not. Seen on 2026-12-04: the search found the server, and every connection after it timed out.
+Android gives an app's connections to one network: the one it has found to reach the internet. A Wi-Fi with no internet — the DM's hotspot ([hotspot.md](hotspot.md) → No internet) — is not that network on a phone with mobile data on. The phone stays joined to it and would send every connection over mobile data, where the server is not. Seen on 2026-12-04: the search found the server, and every connection after it timed out.
 
 So the app decides for each connection where it is opened (`LanRoute`); nothing has to be undone when the phone's networks change.
 
@@ -91,7 +91,7 @@ The API answers only for the assigned Character and uses the same rules as the w
 
 ## Character sheet
 
-Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill, and the character's Abilities.
+Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill (a Lore, a Perform or any other Set Skill only when the character has it, and one Lore (Untrained) row for every Lore it has not), and the character's Abilities.
 
 Rollable entries:
 
@@ -141,7 +141,7 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 | Sent to the DM's Roll Log | Yes — `POST /dm/roll`, the same fields the web sheet's compact roll sends | Never; not shared with anyone |
 | Can be rolled again from the dialog | No — one roll, like the web sheet's compact roll | Yes |
 
-A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge and a modifier, or neither (a modifier moves the TN the phone rolls at) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
+A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
 
 The public roll's badge reads *sent to DM* once the server confirms it, or *NOT sent* if it could not reach the server.
 
@@ -158,7 +158,7 @@ Anything waiting on the player (a defense, Luck, a roll — [action_flow.md](act
    **How many dice?** — the dice picker under a chosen action: one plain die for each die below the action's minimum (always included), then one numbered die per count. A weapon's **Speed** adds one amber die marked **S** on the far left per point of Speed; they light up with the count, so 5 dice at Speed 1 lights 6 dice while the count still reads 5. Tapping a die that cannot be picked — a Speed die, one below the minimum, or a count the player cannot afford — flashes it red and does nothing else (the action stays open).
 3. **Actions** — picking an action (or opening a group) scrolls it to the top of the screen. On the player's turn, everything below; on anyone else's turn, **Free actions** (e.g. Rage) and the spells cast as a **Reaction** (below) only, and nothing while a die roll waits on the player ([action_flow.md](action_flow.md)). — **Melee**, **Ranged**, **Spell**, **Item**, **Move**, **Special** and **End Turn**; a group with nothing in it is not shown. Tapping a group opens its options (one option opens straight onto it); tapping again closes it. Melee and Ranged split the weapon attacks by whether the weapon is ranged; Melee also holds a conjured weapon's strike (*Attack: Standard Spiritual Weapon*); Ranged also holds **Draw**; Special holds the Abilities and active Spells.
 
-"The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so.
+"The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so, and offers the character's Skills to roll: one button per Skill Category (`Skill Categories` in `docs/common/proficiencies/proficiencies_config.yaml`), three to a row. A tap on a category lists its Skills with their dice and bonus; a tap on a Skill rolls it as the Sheet does (*Rolling*). A category holds the Lore, Perform, Craft, Game and Profession skills the character has, and Knowledge and Observation one Lore (Untrained) besides. `GET /api/initiative` answers them as `skill_categories` — none in combat, and none on the DM tablet.
 
 The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick:
 

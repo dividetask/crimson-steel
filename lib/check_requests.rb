@@ -2,7 +2,7 @@ require 'securerandom'
 
 # Public checks a player asked to roll from their sheet in the app
 # (docs/project/android_app.md → Rolling). Each waits for the DM's Approve,
-# which may carry a fudge; the phone then rolls it. Test rolls never come
+# which may carry a fudge and set the roll's Circumstance; the phone then rolls it. Test rolls never come
 # here. Kept in memory: a restart drops the waiting ones, and the phone asks
 # again.
 class CheckRequests
@@ -33,20 +33,24 @@ class CheckRequests
 
   def waiting = @mutex.synchronize { @entries.select { |e| e['status'] == 'waiting' }.map(&:dup) }
 
-  # The DM's Approve, with a fudge and a modifier (an Untyped Bonus or
-  # Penalty on this roll alone, folded into its TN). Returns the entry, or
-  # nil when it is gone.
-  def approve(id, fudge, modifier = 0)
+  # The DM's Approve, with a fudge and — when the DM changed it — the Roll's
+  # Circumstance: +circumstance+ replaces every Circumstance Bonus and Penalty
+  # on the roll (docs/project/action_flow.md → Fudging). +modifier+ is what
+  # an app from before v0.156 sends: an amount added to it. Returns the entry,
+  # or nil when it is gone.
+  def approve(id, fudge, circumstance: nil, modifier: nil)
     @mutex.synchronize do
       e = @entries.find { |x| x['id'] == id.to_s && x['status'] == 'waiting' } or return nil
       e['status'] = 'approved'
       e['fudge'] = ActionFlow::FUDGES.include?(fudge.to_s) && fudge.to_s != 'none' ? fudge.to_s : nil
-      mod = Integer(modifier.to_s, exception: false).to_i
-      e['modifier'] = mod
-      unless mod.zero?
-        list = Array(e['roll']['bonus_penalty_list']) + [[DiceResolution::UNTYPED, mod]]
+      list = Array(e['roll']['bonus_penalty_list'])
+      natural = DiceResolution.circumstance_of(list)
+      set = Integer(circumstance.to_s, exception: false) || (natural + Integer(modifier.to_s, exception: false).to_i)
+      e['modifier'] = set - natural
+      if set != natural
+        list = DiceResolution.with_circumstance(list, set)
         tn = DiceResolution.compute_target_number(list)
-        e['roll'] = e['roll'].merge('tn' => tn[:tn], 'starting_value' => tn[:starting_value])
+        e['roll'] = e['roll'].merge('tn' => tn[:tn], 'starting_value' => tn[:starting_value], 'bonus_penalty_list' => list)
       end
       e.dup
     end

@@ -186,7 +186,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 - Effective Aligned-rate Skills = rogue's `aligned_proficiencies` list with `arcana` *added* (the Archetype's `aligned_proficiencies` entry is an additive adjustment, not a replacement).
 - `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
 
-**Archetype `unaligned_proficiencies` adjusts categorization toward Unaligned.** A hypothetical Archetype of Bard that declares `unaligned_proficiencies: [perception]`: the merged effective categorization is Bard's (`unaligned_proficiencies = [restricted_magic, survival]` + Archetype's `[perception]`). A Creature in that Archetype who trains `perception` advances at the `unaligned` rate, not `aligned`.
+**Archetype `unaligned_proficiencies` adjusts categorization toward Unaligned.** A hypothetical Archetype of Bard that declares `unaligned_proficiencies: [perception]`: the merged effective categorization is Bard's (`unaligned_proficiencies = [restricted_magic]` + Archetype's `[perception]`). A Creature in that Archetype who trains `perception` advances at the `unaligned` rate, not `aligned`.
 
 **Unknown Class key returns null.** *Look up Class* with `class_key = "homebrew_class"` returns null.
 
@@ -212,9 +212,11 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **An untrained Skill returns zero ranks.** Korth does not train `stealth`. *Get ranks* returns 0, regardless of how cleric categorizes the Skill.
 
-**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [restricted_magic, survival]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
+**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, nature, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
 
-**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `survival`: Bard's `unaligned_proficiencies` includes `survival`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`.
+**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `nature` is unaligned and its `lore_nature` aligned: the list names `nature`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned and its `nature` is not.
+
+**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, nature, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 
@@ -505,6 +507,10 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 **A Sorcerer trains its casting Skill at the Aligned rate.** `sorcerer` lists `evocation` among its `aligned_proficiencies`: a Sorcerer 4 who advances it has `floor(5 × 4 / 3) = 6` ranks, not the Unaligned 4.
 
 **A class Spell is cast with the Class's Skill, whatever Skills the Spell lists.** A Sorcerer casts every Spell its Class gave it with `evocation`; a Wizard and an Arcane Trickster with `arcana`; a Cleric with `invocation`. Each has that one Skill to cast with, and a cast that names another is cast with the Class's all the same: `arcana` sent for a Sorcerer's Spell is `evocation`, `healing` sent for a Cleric's is `invocation`.
+
+**A Bard casts with the Perform Skill a Spell names.** A Bard who has trained `perform_sing` and `perform_percussion` casts a Spell that lists `perform_` with either, the better first. A Spell that lists `[arcana, perform_woodwind, perform_act]` is cast with `perform_woodwind` or `perform_act`, untrained, and `perform_sing` sent for it is not kept.
+
+**A Bard's untrained Perform casts at half its level.** A Bard 4 with Jack of All Trades and no ranks in `perform_act` casts a Spell that names it at a `rank` of 2, without the Non-Proficiency Penalty.
 
 **No ranks do not change the Skill.** A Sorcerer with 0 ranks in `evocation` and 6 in `arcana` casts with `evocation`: untrained, at a `rank` of 0.
 

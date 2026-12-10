@@ -136,15 +136,31 @@ module CreatureSheet
     []
   end
 
-  # Every Skill the Creature could attempt — concrete Catalog Skills plus
-  # the Creature's own trained Set-Skill instances (e.g. craft_blacksmith) —
+  # Every Skill the Creature could attempt — the plain Catalog Skills plus
+  # the Creature's own trained Set-Skill instances (craft_blacksmith,
+  # lore_history) —
   # each with its Dice Cap + Bonus from Proficiencies. Untrained Skills carry
   # the Non-Proficiency Penalty (Proficiencies owns that), so the panel shows
   # what an untrained attempt actually rolls. Bare Set-Skill families (keys
   # ending `_`) are dropped: they can't be rolled without a concrete instance.
+  UNTRAINED_LORE = 'lore_untrained'.freeze
+
+  # proficiencies_design.md → List Skill Categories
+  def skill_categories(accessor)
+    trained = Array((accessor.trained_skills rescue [])).map(&:to_s)
+    Proficiencies::Config.skill_categories.filter_map do |name, keys|
+      list = Array(keys).map(&:to_s).flat_map do |k|
+        next [k] unless k.end_with?('_')
+        own = trained.select { |t| t.start_with?(k) }.sort
+        k == 'lore_' ? own + [UNTRAINED_LORE] : own
+      end.uniq
+      { name: name.to_s, keys: list } unless list.empty?
+    end
+  end
+
   def all_skills(accessor)
-    keys = Proficiencies.skills.keys.reject { |k| k.end_with?('_') }
-    keys |= Array((accessor.trained_skills rescue []))
+    # Every Lore without ranks rolls alike, so one row stands for them all.
+    keys = Proficiencies.plain_keys | Array((accessor.trained_skills rescue [])) | [UNTRAINED_LORE]
     keys.filter_map do |key|
       next if key.end_with?('_')
       attr = Proficiencies.attribute_for(key)
@@ -809,10 +825,6 @@ module CreatureSheet
   end
 
   def pretty_skill_name(key)
-    if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
-      family, *rest = key.split('_')
-      return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-    end
-    key.split('_').map(&:capitalize).join(' ')
+    Proficiencies.pretty_name(key)
   end
 end

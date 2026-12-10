@@ -379,7 +379,7 @@ helpers do
         { 'type' => 'target', 'creature_id' => combatant[:creature_id] }
       end
     cacc  = (Creatures.lookup(combatant_for_id_creature(caster['id'])) rescue nil)
-    rank  = [(cacc&.ranks_for(spell['cast_skill']) rescue 0).to_i, spell['min_rank'].to_i].max
+    rank  = [(Proficiencies.effective_ranks(spell['cast_skill'], cacc) rescue 0).to_i, spell['min_rank'].to_i].max
     # Resolve a per-rank Area `size` Formula to a concrete square count
     # before the footprint reaches Atlas (which requires an integer size).
     size  = (Abilities.resolver.resolve_area_size(area['size'], rank: rank) rescue nil) || area['size']

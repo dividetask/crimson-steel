@@ -2,6 +2,7 @@ require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 require_relative '../damage_feed'
+require_relative '../proficiencies'
 
 module Encounter
   # In-memory state for the active Encounter, persisted to
@@ -2110,6 +2111,25 @@ module Encounter
                     toxicity_threshold: tox_threshold(inst, creature))
     end
 
+    # Helpless (encounter_design.md → Helpless): cannot act, or carries an
+    # Effect flagged `helpless`.
+    def creature_helpless?(combatant_id)
+      creature = combatant_creature(combatant_id)
+      return false unless creature
+      inst = conditions_for(combatant_for(combatant_id)[:creature_id])
+      inst.helpless?(max_hit_points: (creature.max_hit_points rescue 0),
+                     attribute_scores: attr_scores(creature),
+                     toxicity_threshold: tox_threshold(inst, creature))
+    end
+
+    # What the Combatant's Conditions do to an attack roll made against it
+    # (+kind+: melee or ranged): [[bonus_type, amount, effect_name], …].
+    def modifiers_against(combatant_id, kind)
+      creature = combatant_creature(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).modifiers_against(kind, attribute_scores: creature ? attr_scores(creature) : {})
+    end
+
     # Reactions — the Defensive Actions among them — are closed to a
     # Combatant that cannot act, and to one whose Condition takes them away
     # (distracted: the `cannot_react` flag).
@@ -2934,12 +2954,11 @@ module Encounter
       TierMismatch.effective_tier(tier.to_i)
     end
 
-    # The caster's ranks in the casting Skill: what `rank` means in a Spell
-    # (abilities_glossary.md → Ability Rank). Never below the cast's own
-    # `min_rank` (a Potion's: equipment_design.md → Item Forms → Rank).
+    # abilities_glossary.md → Ability Rank; `min_rank` is a Potion's
+    # (equipment_design.md → Item Forms → Rank).
     def cast_rank(caster_creature, spell)
       skill = (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s
-      [(caster_creature&.ranks_for(skill) rescue 0).to_i, spell[:min_rank].to_i].max
+      [(Proficiencies.effective_ranks(skill, caster_creature) rescue 0).to_i, spell[:min_rank].to_i].max
     end
 
     # +turns+ of the target's own turns, counted from now: a turn it is in the

@@ -152,20 +152,28 @@ module CharacterCreation
   # Unaligned / Opposed groups (Proficiencies' Skill Rate Resolution).
   def skill_groups(class_key)
     groups = { aligned: [], unaligned: [], opposed: [] }
-    Proficiencies.skills.each_key do |skill_key|
+    pickable_skill_keys.each do |skill_key|
       cat = Proficiencies::Ranks.skill_rate(class_key, skill_key, trained: true)
       groups[cat] << skill_key if cat && groups.key?(cat)
     end
     groups
   end
 
-  # Display metadata for every Skill key, keyed by the catalog key.
+  # Every Skill a Class Entry can pick: each plain Skill, each Set Skill's
+  # Defined Skills, and the Set Skill itself for an instance typed by hand.
+  def pickable_skill_keys
+    Proficiencies.skills.keys.flat_map { |k| Proficiencies.defined_keys(k) + [k] }
+  end
+
+  # Display metadata for every pickable Skill key.
   def skill_catalog
-    Proficiencies.skills.each_with_object({}) do |(key, entry), h|
+    pickable_skill_keys.each_with_object({}) do |key, h|
+      entry  = Proficiencies.look_up(key)
+      family = Proficiencies.skills.key?(key) ? nil : Proficiencies.skills.keys.find { |k| k.end_with?('_') && key.start_with?(k) }
       h[key] = {
-        label:       humanize(key.to_s.chomp('_')),
+        label:       family ? "#{humanize(family.chomp('_'))} (#{humanize(key.delete_prefix(family))})" : humanize(key.chomp('_')),
         attribute:   entry['attribute'],
-        set:         key.to_s.end_with?('_'),
+        set:         key.end_with?('_'),
         description: entry['description']
       }
     end
@@ -281,7 +289,7 @@ module CharacterCreation
       raise ArgumentError, "unknown class #{class_key.inspect}"
     end
 
-    skills = Array(params['skills']).map(&:to_s).reject(&:empty?)
+    skills = Array(params['skills']).map(&:to_s).reject(&:empty?).uniq
     skills.each do |s|
       raise ArgumentError, "incomplete Set Skill #{s.inspect}" if s.end_with?('_')
     end

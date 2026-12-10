@@ -14,8 +14,12 @@ Sibling concepts:
 @player
 A Feat is a permanent choice that makes your character better at something. You take a Feat once, when you earn the chance to, and keep it for good. A Feat is worth about one benefit from raising an Attribute by {{Feat Power Attribute Equivalent}}, or a single benefit of a +{{Feat Power Item Equivalent}} Item. It is meant to be a meaningful choice, not a large one.
 
+A Competency bonus from a Feat raises the Competency bonus you already have on that roll instead of competing with it. If several of your Feats give a Competency bonus to the same roll, only the highest of them raises it. Every other bonus a Feat gives names its type and stacks as that type does. A Feat never gives a bonus without a type: one that adds damage for dice you give up, or changes what an attack does, says so in plain words.
+
 @implementation
 A Feat is a Catalog entry with a name, a description, an optional Prerequisite list, a Repeatable flag, an optional Feat Choice, and the Modifiers, Talents or Spells it grants. The power guideline is a review aid for authors; the engine never evaluates it.
+
+**Feat Competency.** Before a roll's Bonus/Penalty list goes to Dice Resolution, the highest Competency Bonus among the Feats that apply to the roll is added to the roll's own Competency Bonus, and the sum is given as one Competency entry. A roll with no Competency of its own (damage) carries the Feat's as its Competency entry. No Feat Modifier has a type outside the Bonus Types List.
 
 ## Earning Feats
 

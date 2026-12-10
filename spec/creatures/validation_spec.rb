@@ -17,6 +17,17 @@ RSpec.describe 'Creatures::Record validation', type: :model do
     }.to raise_error(ArgumentError, /attributes/)
   end
 
+  # skills.yaml → Merged Skills: campaign data written before a merge still loads.
+  it 'gives a Creature that lists a merged Skill the Skill it was merged into, once' do
+    rec = Creatures::Record.normalize({
+      'id' => 1, 'name' => 'X', 'race' => 'human', 'attributes' => ATTRS,
+      'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand survival history] } } },
+      'skill_table' => %w[religion escape_artist acrobatics]
+    })
+    expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny nature lore_history])
+    expect(rec[:skill_table]).to eq(%w[lore_religion acrobatics])
+  end
+
   it 'rejects unknown race' do
     expect {
       Creatures::Record.normalize({ 'id' => 1, 'name' => 'X', 'race' => 'merfolk',

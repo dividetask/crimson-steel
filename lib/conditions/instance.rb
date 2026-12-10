@@ -883,6 +883,39 @@ module Conditions
       end
     end
 
+    # ===== Modifiers on attacks against =====
+    # The `modifier` Mechanics aimed at attack rolls made against the Creature:
+    # scoped `attacks_against` (any attack) or `<kind>_attacks_against` (kind:
+    # melee or ranged). The Effects an attribute at zero brings count as if
+    # applied. → [[bonus_type, amount, effect_name], …], unstacked: the Roll's
+    # own per-Type stacking picks the ones that count.
+    def modifiers_against(kind, attribute_scores: {}, current_round: nil)
+      tags = ['attacks_against', "#{kind}_attacks_against"]
+      out = @state.effects.filter_map do |e|
+        next unless tags.any? { |t| effect_targets?(e[:target_key], t) }
+        next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
+        next unless e[:amount].is_a?(Integer) && !e[:amount].zero?
+        [e[:bonus_type].to_s, e[:amount], modifier_source_label(e)]
+      end
+      zero_effect_names(attribute_scores).each do |name|
+        next unless @catalog.effect_name?(name)
+        Array(@catalog.effect_name(name)['mechanics']).each do |m|
+          next unless m['kind'].to_s == 'modifier' && m['amount'].is_a?(Integer) && !m['amount'].zero?
+          next unless (Array(m['applies_to']).map(&:to_s) & tags).any?
+          out << [m['modifier_type'].to_s, m['amount'], name]
+        end
+      end
+      out.uniq
+    end
+
+    # ===== Helpless? =====
+    # Cannot act, or carries an Effect flagged `helpless`.
+    def helpless?(max_hit_points:, attribute_scores: {}, toxicity_threshold: 0)
+      return true unless can_act?(max_hit_points: max_hit_points, attribute_scores: attribute_scores,
+                                  toxicity_threshold: toxicity_threshold)
+      flag?('helpless') || zero_effect_names(attribute_scores).any? { |n| @catalog.effect_flags(n).include?('helpless') }
+    end
+
     # ===== Break Free Conditions =====
     # The Effect Names on the Creature that it can break free of (catalog
     # `break_free:`): [{ name:, leaves:, turns_left: }], the ones that leave

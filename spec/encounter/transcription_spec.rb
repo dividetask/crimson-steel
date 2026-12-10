@@ -244,7 +244,7 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '4' => { id: 4 } })
     c = s.add_combatant('4')
     s.begin_concentration(c[:id], spell_name: 'Sacred Flame', source: 'spells:sacred_flame',
-                          spell_tier: 0, cast_skill: 'religion', mode: 'fire', reservoir_reset: 'per_turn')
+                          spell_tier: 0, cast_skill: 'lore_religion', mode: 'fire', reservoir_reset: 'per_turn')
     e = s.combatant(c[:id])[:concentration].first
     expect(e[:channeled_this_turn]).to be true
     expect(e[:reservoir]).to eq(0)
@@ -254,11 +254,11 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '5' => { id: 5 } })
     c = s.add_combatant('5')
     s.begin_concentration(c[:id], spell_name: 'Shield of Faith', source: 'x', spell_tier: 1,
-                          cast_skill: 'religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 5)
+                          cast_skill: 'lore_religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 5)
     expect(s.discharge_reservoir(c[:id], 'Shield of Faith', 3)[:reservoir]).to eq(2)
     expect(s.discharge_reservoir(c[:id], 'Shield of Faith', 6)).to be_nil
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'y', spell_tier: 2,
-                          cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
     expect(s.discharge_reservoir(c[:id], 'Spiritual Weapon', 1)).to be_nil
   end
 
@@ -266,9 +266,9 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '5' => { id: 5 } })
     c = s.add_combatant('5')
     s.begin_concentration(c[:id], spell_name: 'Shield of Faith', source: 'x', spell_tier: 1,
-                          cast_skill: 'religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 4)
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'y', spell_tier: 2,
-                          cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
     s.apply_per_turn_setup(c[:id])
     by_name = s.combatant(c[:id])[:concentration].each_with_object({}) { |e, h| h[e[:spell_name]] = e[:reservoir] }
     expect(by_name['Shield of Faith']).to eq(0)
@@ -279,11 +279,11 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '4' => { id: 4 } })
     c = s.add_combatant('4')
     s.begin_concentration(c[:id], spell_name: 'Sacred Flame', source: 'sf', spell_tier: 0,
-                          cast_skill: 'religion', mode: 'fire', reservoir_reset: 'per_turn')
+                          cast_skill: 'lore_religion', mode: 'fire', reservoir_reset: 'per_turn')
     s.begin_concentration(c[:id], spell_name: 'Petty Mockery', source: 'vm', spell_tier: 0,
                           cast_skill: 'arcana', mode: 'fire', reservoir_reset: 'per_turn')
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'sw', spell_tier: 2,
-                          cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
     # Sacred Flame stays channeled; Petty Mockery is not re-channeled.
     s.combatant(c[:id]) # touch
     state_c = s.send(:combatant_for, c[:id])

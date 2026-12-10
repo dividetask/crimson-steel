@@ -23,6 +23,14 @@ Restricted Skills:
 # needed.
 Floor Ability: jack_of_all_trades
 
+# A Set Skill key stands for each Skill of that set the Creature has.
+Skill Categories:
+  Observation: [perception, investigation, sense_motive, nature, lore_]
+  Social:      [persuasion, deception, intimidate, sense_motive, appraisal, perform_]
+  Physical:    [martial, athletics, acrobatics, stealth, larceny, disguise, nature, perform_]
+  Knowledge:   [lore_, arcana, evocation, invocation, healing, restricted_magic]
+  Trade:       [craft_, game_, profession_]
+
 # Name of the ability that, when present on a Creature, lets the
 # Prowess of a source key substitute for the Prowess of the target
 # keys listed in the Substitution Map. Default value matches the
@@ -39,12 +47,13 @@ Substitution Ability: versatile_performance
 # candidate alongside the queried key's Direct Prowess. The higher
 # Prowess wins.
 Substitution Map:
-  perform_act:        [deception, disguise]
-  perform_comedy:     [deception, intimidate]
-  perform_dance:      [acrobatics, athletics]
-  perform_keyboard:   [persuasion, intimidate]
-  perform_oratory:    [persuasion, sense_motive]
-  perform_percussion: [animal_handling, intimidate]
-  perform_sing:       [deception, sense_motive]
-  perform_string:     [deception, persuasion]
-  perform_wind:       [persuasion, animal_handling]
+  perform_act:           [disguise, stealth]
+  perform_brass:         [intimidate, athletics]
+  perform_comedy:        [deception, larceny]
+  perform_dance:         [acrobatics, evocation]
+  perform_oratory:       [persuasion, sense_motive]
+  perform_percussion:    [nature, intimidate]
+  perform_sing:          [deception, sense_motive]
+  perform_string:        [persuasion, perception]
+  perform_ventriloquism: [deception, stealth]
+  perform_woodwind:      [persuasion, nature]

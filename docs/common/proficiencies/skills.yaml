@@ -7,27 +7,18 @@ Skills:
   # Strength
   athletics:
     attribute: str
-    description: Climbing, jumping, swimming, and other feats of raw physical exertion. Each check to climb moves you a quarter of your speed.
+    description: Climbing, jumping, swimming, riding a mount, and other feats of raw physical exertion. Each check to climb moves you a quarter of your speed.
 
   # Dexterity
   acrobatics:
     attribute: dex
-    description: Balancing, tumbling, and moving through difficult terrain without losing footing.
-  escape_artist:
-    attribute: dex
-    description: Slipping bonds, grapples, and tight enclosures.
+    description: Balancing, tumbling, moving through difficult terrain without losing footing, and slipping bonds, grapples, and tight enclosures.
   larceny:
     attribute: dex
-    description: Picking pockets, opening locks, and disabling traps.
+    description: Picking pockets, opening locks, disabling traps, and subtle hand-work — palming objects, planting items, and similar trickery.
   martial:
     attribute: dex
     description: General combat training.
-  ride:
-    attribute: dex
-    description: Controlling a mount, especially under stress or in combat.
-  sleight_of_hand:
-    attribute: dex
-    description: Subtle hand-work — palming objects, planting items, and similar trickery.
   stealth:
     attribute: dex
     description: Moving and hiding without being noticed.
@@ -42,36 +33,28 @@ Skills:
   craft_:
     attribute: int
     description: Producing goods of a particular trade.
-  dungeoneering:
-    attribute: int
-    description: Knowledge of underground hazards, aberrations, and subterranean navigation.
   game_:
     attribute: int
     description: Skill at a particular game of strategy or chance.
-  history:
-    attribute: int
-    description: Knowledge of past events, civilizations, and notable figures.
   investigation:
     attribute: int
     description: Searching for clues and reasoning out what they mean.
-  linguistics:
+  lore_:
     attribute: int
-    description: Languages, ciphers, and detecting forgeries.
-  nobility:
-    attribute: int
-    description: Knowledge of heraldry, courtly etiquette, and the politics of ruling houses.
-  planes:
-    attribute: int
-    description: Knowledge of the outer planes, their inhabitants, and travel between them.
+    description: Knowledge of a particular field of study. Never a casting skill.
+    defined:
+      arcana: Knowledge of magical traditions, as Arcana, but it casts no spells.
+      dungeoneering: Knowledge of underground hazards, aberrations, and subterranean navigation.
+      history: Knowledge of past events, civilizations, and notable figures.
+      linguistics: Languages, ciphers, and detecting forgeries.
+      local: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements — the local lore Pathfinder calls Knowledge (Local).
+      nature: Knowledge of plants, animals, and the wild, as Nature, but it casts no spells and gives no survival skills — no tracking, foraging, or navigating.
+      nobility: Knowledge of heraldry, courtly etiquette, and the politics of ruling houses.
+      planes: Knowledge of the outer planes, their inhabitants, and travel between them.
+      religion: Knowledge of deities, holy sites, and religious rites.
   restricted_magic:
     attribute: int
     description: The casting skill for restricted magical traditions.
-  religion:
-    attribute: int
-    description: Knowledge of deities, holy sites, and religious rites.
-  local_lore:
-    attribute: int
-    description: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements — the local lore Pathfinder calls Knowledge (Local).
 
   # Wisdom
   healing:
@@ -82,7 +65,7 @@ Skills:
     description: Divine casting — channeling spells through a deity. The casting skill clerics use.
   nature:
     attribute: wis
-    description: Wilderness lore, animal husbandry, and survival in the outdoors.
+    description: Wilderness lore, survival in the outdoors — tracking, foraging, and navigating the wild — and calming, training, and directing animals.
   perception:
     attribute: wis
     description: Noticing fine details with any of the senses, including hidden creatures and auras.
@@ -92,14 +75,8 @@ Skills:
   sense_motive:
     attribute: wis
     description: Reading intent, spotting deception, and gauging mood.
-  survival:
-    attribute: wis
-    description: Tracking, foraging, and navigating the wild.
 
   # Charisma
-  animal_handling:
-    attribute: cha
-    description: Calming, training, and directing animals.
   deception:
     attribute: cha
     description: Lying convincingly, bluffing, and otherwise misleading on purpose.
@@ -112,9 +89,35 @@ Skills:
   perform_:
     attribute: cha
     description: A particular performance art.
+    defined:
+      sing:          { instrument: true,  description: "Singing, from ballads to chants." }
+      string:        { instrument: true,  description: "Lutes, lyres, harps, fiddles and other stringed instruments." }
+      woodwind:      { instrument: true,  description: "Flutes, recorders, panpipes, shawms and other woodwinds." }
+      percussion:    { instrument: true,  description: "Drums, bells, cymbals and other struck instruments." }
+      brass:         { instrument: true,  label: Brass/Drone, description: "Horns, trumpets and war horns, and drones such as bagpipes and hurdy-gurdies." }
+      act:           { instrument: false, description: "Acting and mime; casting a spell through acting typically means miming it." }
+      comedy:        { instrument: false, description: "Jokes, satire, slapstick and mockery." }
+      dance:         { instrument: false, description: "Dance in every form, from courtly to wild." }
+      oratory:       { instrument: false, description: "Speeches, storytelling and debate." }
+      ventriloquism: { instrument: false, description: "Throwing your voice and mimicking other voices and sounds." }
   persuasion:
     attribute: cha
     description: Earnest argument, negotiation, and inspiring trust.
   evocation:
     attribute: cha
     description: Innate magical casting and skill in activating magical devices.
+
+Merged Skills:
+  survival: nature
+  escape_artist: acrobatics
+  sleight_of_hand: larceny
+  ride: athletics
+  animal_handling: nature
+  local_lore: lore_local
+  religion: lore_religion
+  nobility: lore_nobility
+  linguistics: lore_linguistics
+  history: lore_history
+  dungeoneering: lore_dungeoneering
+  planes: lore_planes
+  perform_wind: perform_woodwind

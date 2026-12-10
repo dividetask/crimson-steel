@@ -136,8 +136,13 @@ helpers do
           successes: r[:successes], final: r[:final], tn: r[:tn], starting_value: r[:starting_value],
           # A player's Roll not rolled yet: the DM may fudge it.
           fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil,
-          # The DM's modifier: settable until the Roll is in.
-          modifier: r[:by] != 'player' && r[:status] != 'approved' && !r[:rider] && !r[:extra] ? r[:modifier] : nil,
+          # The Roll's Circumstance, which the DM may set until the Roll is in
+          # (`modifier`: for an app from before v0.156).
+          **(if r[:by] != 'player' && r[:status] != 'approved' && !r[:rider] && !r[:extra]
+               { circumstance: r[:circumstance], modifier: r[:modifier] }
+             else
+               { circumstance: nil, modifier: nil }
+             end),
           locked: r[:locked] }
       end
       ui = (f.live? && f.ui) || {}
@@ -213,7 +218,7 @@ post '/api/dm/flows/:id/approve' do
   api_error(404, 'unknown action') unless f && f.active?
   decl = f.stage == 'declare' && f.stage_tasks('declare').first
   api_error(409, 'already approved') unless decl
-  err = approve_flow!(f, decl['id'], body['fudge'], body['modifier'])
+  err = approve_flow!(f, decl['id'], body['fudge'], circumstance: body['circumstance'], modifier: body['modifier'])
   api_error(422, err) if err
   api_json(ok: true)
 end
@@ -282,18 +287,24 @@ post '/api/dm/flows/:id/rolls/:task_id/fudge' do
   api_json(ok: true)
 end
 
-# The DM's modifier on any Roll not rolled yet. Body: { modifier }.
-post '/api/dm/flows/:id/rolls/:task_id/modifier' do
-  api_dm!
-  body = (JSON.parse(request.body.read) rescue nil) || {}
-  f = action_flows.find(params[:id])
-  api_error(404, 'unknown action') unless f && f.active?
-  begin
-    action_flows.synchronize { f.set_modifier(params[:task_id], body['modifier']) }
-  rescue ArgumentError => e
-    api_error(422, e.message)
+# The DM sets the Circumstance of any Roll not rolled yet. Body:
+# { circumstance }. `/modifier` with { modifier } is an app from before
+# v0.156: an amount to add.
+%w[circumstance modifier].each do |what|
+  post "/api/dm/flows/:id/rolls/:task_id/#{what}" do
+    api_dm!
+    body = (JSON.parse(request.body.read) rescue nil) || {}
+    f = action_flows.find(params[:id])
+    api_error(404, 'unknown action') unless f && f.active?
+    begin
+      action_flows.synchronize do
+        what == 'modifier' ? f.set_modifier(params[:task_id], body['modifier']) : f.set_circumstance(params[:task_id], body['circumstance'])
+      end
+    rescue ArgumentError => e
+      api_error(422, e.message)
+    end
+    api_json(ok: true)
   end
-  api_json(ok: true)
 end
 
 # Change a number on the damage screen on the DM's page. Body: { key, value }.
@@ -319,7 +330,7 @@ post '/api/dm/flows/:id/rolls/:task_id/release' do
   f = action_flows.find(params[:id])
   api_error(404, 'unknown action') unless f && f.active?
   begin
-    action_flows.synchronize { f.release(params[:task_id], body['fudge'], body['modifier']) }
+    action_flows.synchronize { f.release(params[:task_id], body['fudge'], circumstance: body['circumstance'], modifier: body['modifier']) }
   rescue ArgumentError => e
     api_error(422, e.message)
   end

@@ -55,11 +55,11 @@ module MonsterCreation
     Creatures::Advancement.classes.key?(key.to_s)
   end
 
-  # Concrete (non-Set) Skill keys, humanized and sorted, for the trained
-  # Skill picker. Bare Set Skills (keys ending in `_`) are excluded because
-  # a Creature must carry the resolved family member, not the family key.
+  # Concrete Skill keys (Defined Skills included), humanized and sorted, for
+  # the trained Skill picker. Bare Set Skills (keys ending in `_`) are excluded
+  # because a Creature must carry the resolved family member, not the family key.
   def skills
-    Proficiencies.skills.keys.map(&:to_s).reject { |k| k.end_with?('_') }.sort
+    Proficiencies.concrete_keys.sort
                  .map { |key| { key: key, label: humanize(key) } }
   end
 

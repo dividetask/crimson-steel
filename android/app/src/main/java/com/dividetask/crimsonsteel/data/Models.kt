@@ -143,6 +143,14 @@ data class SheetSkill(
     val math: StatMath? = null,
 )
 
+fun sheetSkillFrom(j: JSONObject) = SheetSkill(
+    j.optString("key"), j.optString("name"), j.optString("attribute"),
+    j.optInt("ranks"), j.optBoolean("trained"), j.optInt("dice"), j.optInt("bonus"),
+    rollSpecFrom(j.optJSONObject("roll")), StatMath.from(j.optJSONObject("math")),
+)
+
+data class SkillCategory(val name: String, val skills: List<SheetSkill>)
+
 data class Ability(val name: String, val description: String)
 
 data class Sheet(
@@ -198,11 +206,7 @@ data class Sheet(
                         StatMath.from(it.optJSONObject("math")), StatMath.from(it.optJSONObject("check_math")),
                         StatMath.from(it.optJSONObject("save_math")))
                 },
-                skills = j.optJSONArray("skills").mapObjects {
-                    SheetSkill(it.optString("key"), it.optString("name"), it.optString("attribute"),
-                        it.optInt("ranks"), it.optBoolean("trained"), it.optInt("dice"), it.optInt("bonus"),
-                        rollSpecFrom(it.optJSONObject("roll")), StatMath.from(it.optJSONObject("math")))
-                },
+                skills = j.optJSONArray("skills").mapObjects { sheetSkillFrom(it) },
                 abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description")) },
                 combatPool = v.optIntOrNull("combat_pool"),
                 math = StatMath.mapFrom(v.optJSONObject("math")),
@@ -625,7 +629,9 @@ data class MapSnapshot(
 }
 
 /** A player's request waiting on the DM tablet: an action (with a fudge for its roll) or a plain request (a Move). */
-data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean) {
+data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean,
+                     /** A public check: what its roll's Circumstance amounts to (null: not known yet — an action). */
+                     val circumstance: Int? = null) {
     val isAction: Boolean get() = kind == "action"
     /** A public check from a player's sheet: approving lets their phone roll it. */
     val isCheck: Boolean get() = kind == "check"
@@ -636,8 +642,8 @@ data class DmRoll(val taskId: String, val owner: String, val name: String, val s
                   val successes: Int?, val final: List<Int>?, val tn: Int, val fudge: String?,
                   /** The player cannot roll it until the DM approves. */
                   val locked: Boolean = false,
-                  /** The DM's modifier, while it may still be changed (null after). */
-                  val modifier: Int? = null)
+                  /** The Roll's Circumstance, while the DM may still set it (null after). */
+                  val circumstance: Int? = null)
 
 /** A line of the damage screen on the DM's page; [key] is set when the tablet may change its number. */
 data class DmResultLine(val label: String, val value: String, val key: String? = null)
@@ -655,14 +661,15 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
                 requests = d.optJSONArray("requests").mapObjects {
-                    DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"))
+                    DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"),
+                        it.optIntOrNull("circumstance"))
                 },
                 actions = d.optJSONArray("actions").mapObjects { a ->
                     DmAction(a.optString("flow_id"), a.optString("action_line"), a.optBoolean("live"), a.optStringOrNull("waiting_on"),
                         a.optJSONArray("rolls").mapObjects {
                             DmRoll(it.optString("task_id"), it.optString("owner"), it.optString("name"), it.optString("status"),
                                 it.optStringOrNull("by"), it.optIntOrNull("successes"), it.optJSONArray("final")?.ints(),
-                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"), it.optIntOrNull("modifier"))
+                                it.optInt("tn"), it.optStringOrNull("fudge"), it.optBoolean("locked"), it.optIntOrNull("circumstance"))
                         },
                         a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
                         a.optJSONArray("result").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },
@@ -706,6 +713,8 @@ data class Initiative(
     val creaturesBefore: Int? = null,
     /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
     val tableClears: Int? = null,
+    val characterName: String = "",
+    val skillCategories: List<SkillCategory> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -768,6 +777,10 @@ data class Initiative(
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
                 tableClears = j.optIntOrNull("table_clears"),
+                characterName = j.optString("character_name"),
+                skillCategories = j.optJSONArray("skill_categories").mapObjects { c ->
+                    SkillCategory(c.optString("name"), c.optJSONArray("skills").mapObjects { sheetSkillFrom(it) })
+                },
                 news = NewsItem.list(j.optJSONArray("news")),
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),

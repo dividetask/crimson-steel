@@ -177,7 +177,7 @@ RSpec.describe 'Level Up', type: :model do
       expect(draft(rec, 'fighter').skills_owed).to eq('fighter' => 5) # floor(13 / 4) + 2
       expect(draft(rec, 'rogue').skills_owed).to eq('rogue' => 7)     # floor(13 / 4) + 4
       expect(level_up.apply(rec, 'fighter')).to eq('Choose 5 Skills for Fighter to train.')
-      skills = %w[athletics intimidate survival stealth craft_arms]
+      skills = %w[athletics intimidate nature stealth craft_arms]
       expect(level_up.apply(rec, 'fighter', skills: { 'fighter' => skills })).to be_nil
       expect(rec[:classes].keys).to eq(%w[bard fighter])
       expect(rec[:classes]['fighter']).to include(level: 1, skills: skills, choices: {})
@@ -194,14 +194,14 @@ RSpec.describe 'Level Up', type: :model do
     it 'lets a Spontaneous Caster buy with its first level' do
       rec = record(name: 'Dunn', tags: ['player_character'], classes: { fighter: 2 })
       owed = draft(rec, 'sorcerer').skills_owed.fetch('sorcerer')
-      skills = %w[arcana athletics intimidate survival stealth acrobatics].first(owed)
+      skills = %w[arcana athletics intimidate nature stealth acrobatics].first(owed)
       expect(level_up.apply(rec, 'sorcerer', skills: { 'sorcerer' => skills }, purchases: [{ learn: 'Light' }])).to be_nil
       expect(rec[:classes]['sorcerer']).to include(level: 1, choices: { 'spellcasting' => ['light'] })
     end
 
     it 'lets a Prepared Caster buy its first spells, each needing the versions below it' do
       rec = record(name: 'Dunn', tags: ['player_character'], classes: { fighter: 2 })
-      skills = { 'wizard' => %w[arcana athletics intimidate survival stealth acrobatics].first(draft(rec, 'wizard').skills_owed['wizard']) }
+      skills = { 'wizard' => %w[arcana athletics intimidate nature stealth acrobatics].first(draft(rec, 'wizard').skills_owed['wizard']) }
       expect(level_up.apply(rec, 'wizard', skills: skills, purchases: [{ learn: 'Lesser Illusion' }]))
         .to eq('Lesser Illusion needs Faint Illusion.')
       expect(level_up.apply(rec, 'wizard', skills: skills, purchases: [{ learn: 'Faint Illusion' }, { learn: 'Light' }])).to be_nil
@@ -215,7 +215,7 @@ RSpec.describe 'Level Up', type: :model do
       deity   = d.deity_options.first
       domains = d.domain_options(deity).first(d.domain_count(deity))
       series  = d.series_options(domains).first(d.series_count(domains))
-      skills  = { 'cleric' => %w[invocation athletics intimidate survival stealth acrobatics].first(d.skills_owed['cleric']) }
+      skills  = { 'cleric' => %w[invocation athletics intimidate nature stealth acrobatics].first(d.skills_owed['cleric']) }
       expect(level_up.apply(rec, 'cleric', skills: skills)).to eq('Choose a deity.')
       expect(level_up.apply(rec, 'cleric', skills: skills, deity: deity, domains: domains.first(1), spells: series))
         .to eq("Choose #{domains.length} domains open to #{deity}.")
@@ -233,7 +233,7 @@ RSpec.describe 'Level Up', type: :model do
       d = draft(rec, 'cleric')
       expect(d.domain_options(deity)).not_to include(*entry['anathema'])
       domains = [entry['anathema'].first] + d.domain_options(deity).first(d.domain_count(deity) - 1)
-      skills  = { 'cleric' => %w[invocation athletics intimidate survival stealth acrobatics].first(d.skills_owed['cleric']) }
+      skills  = { 'cleric' => %w[invocation athletics intimidate nature stealth acrobatics].first(d.skills_owed['cleric']) }
       expect(level_up.apply(rec, 'cleric', skills: skills, deity: deity, domains: domains, spells: []))
         .to eq("Choose #{domains.length} domains open to #{deity}.")
     end

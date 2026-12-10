@@ -117,6 +117,7 @@ function rollsState(root) {
       condition_reroll: c.condition_reroll ? c.condition_reroll.scope : null,
       condition_reroll_label: c.condition_reroll ? c.condition_reroll.label : null,
       bonus_penalty_list: c.bonus_penalty_list || [],
+      circumstance: c.circumstance || 0,
       failure_modifier: c.failure_modifier != null ? c.failure_modifier : null,
     };
   });
@@ -276,17 +277,17 @@ function fillDice(g, r) {
 }
 
 function modInput(flowId, r) {
-  return ' <input type="number" step="1" class="lr-mod" value="' + (r.modifier || 0) + '" data-flow-id="' + esc(flowId) +
-    '" data-task-id="' + esc(r.task_id) + '" title="Modifier: an Untyped Bonus (+) or Penalty (−) on this roll alone">';
+  return ' <input type="number" step="1" class="lr-mod" value="' + (r.circumstance || 0) + '" data-flow-id="' + esc(flowId) +
+    '" data-task-id="' + esc(r.task_id) + '" title="Circumstance: this roll\'s Bonus (+) or Penalty (−). A new value replaces every Circumstance the roll has.">';
 }
 
-// The DM's own Roll: only the modifier, on a line of its own.
+// The DM's own Roll: only its Circumstance, on a line of its own.
 function modRow(g, flowId, r) {
   let row = g.querySelector('tr.lr-modrow');
   // A Damage Rider's TN is its own builder's: not moved from here.
   const want = r && r.status !== 'approved' && !r.with && !g.dataset.rollId.startsWith('rider-');
   if (!want) { if (row) row.remove(); return; }
-  const sig = String(r.modifier || 0) + '|' + r.task_id;
+  const sig = String(r.circumstance || 0) + '|' + r.task_id;
   if (row && row.dataset.sig === sig) return;
   if (!row) {
     row = document.createElement('tr');
@@ -298,15 +299,15 @@ function modRow(g, flowId, r) {
     g.appendChild(row);
   }
   row.dataset.sig = sig;
-  row.querySelector('.lr-cell').innerHTML = 'Modifier' + modInput(flowId, r);
+  row.querySelector('.lr-cell').innerHTML = 'Circumstance' + modInput(flowId, r);
 }
 
 function applyRolls(root, flowId, rolls) {
-  // The DM's modifiers (set here or on the DM tablet) move the TNs.
-  const mods = {};
-  Object.keys(rolls || {}).forEach((id) => { if (rolls[id].modifier) mods[id] = rolls[id].modifier; });
-  if (JSON.stringify(mods) !== JSON.stringify(root._lrMods || {})) {
-    root._lrMods = mods;
+  // The Circumstance the DM set on a Roll (here or on the DM tablet) moves its TN.
+  const set = {};
+  Object.keys(rolls || {}).forEach((id) => { if (rolls[id].circumstance_set != null) set[id] = rolls[id].circumstance_set; });
+  if (JSON.stringify(set) !== JSON.stringify(root._lrCirc || {})) {
+    root._lrCirc = set;
     ActionBuilder._previewTns(root);
   }
   allGroups(root).forEach((g) => {
@@ -522,8 +523,8 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   const m = e.target.closest && e.target.closest('.lr-mod');
   if (!m) return;
-  post('/encounter/live/' + encodeURIComponent(m.dataset.flowId) + '/rolls/' + encodeURIComponent(m.dataset.taskId) + '/modifier',
-       { modifier: parseInt(m.value, 10) || 0 })
+  post('/encounter/live/' + encodeURIComponent(m.dataset.flowId) + '/rolls/' + encodeURIComponent(m.dataset.taskId) + '/circumstance',
+       { circumstance: m.value })
     .then((res) => {
       const root = m.closest('.action-builder');
       if (res && res.ok !== false && root) applyRolls(root, res.flow_id, res.rolls);
