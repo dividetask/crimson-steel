@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Editable
 import android.text.InputFilter
+import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
@@ -325,6 +326,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         col.addView(Ui.text(ctx, label, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 16)))
         val input = EditText(ctx).apply {
             setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME or
+                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             filters = arrayOf<InputFilter>(InputFilter.LengthFilter(40))
             setTextColor(Ui.TEXT)
             textSize = 18f

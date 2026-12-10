@@ -90,3 +90,12 @@ score shown includes the bonuses.
 
 **Done:** the steps after Race show the race under the title, and those after
 Class the race and class.
+
+## 7. Name fields: Shift on the first letter, trailing spaces trimmed (2026-12-10)
+
+**Asked:** the player's and character's name fields should start with Shift
+pressed, and a trailing space should be trimmed.
+
+**Done:** both fields open the keyboard as a person's name with Shift on for
+the first letter. The names were already trimmed when stored (app and server);
+that stays.

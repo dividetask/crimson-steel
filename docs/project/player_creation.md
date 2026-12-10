@@ -22,7 +22,8 @@ hides what scrolls under it. Back is greyed out on the first step. Every choice
 is kept when going back, in the app's memory only: closing the app's process
 or restarting the tablet loses it.
 
-1. **Player.** The player's name.
+1. **Player.** The player's name. The keyboard starts with Shift on, and
+   spaces at either end are dropped.
 2. **Race.** The Attributes on the left, one line each: the score with every
    bonus in it, then the bonuses, *DEX 11 (+1 Tier +1 Race)*, a bonus in green
    and a penalty in red; the points remaining above them. They cannot be
@@ -56,7 +57,7 @@ or restarting the tablet loses it.
 7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
    or none. Below, the starting gear the character also gets.
-8. **Name.** The character's name.
+8. **Name.** The character's name, entered the same way.
 9. **Review.** The finished sheet, with its equipment. Confirm creates the
    character, gives it its items, and assigns the device to it; the app then
    opens on its tabs.
