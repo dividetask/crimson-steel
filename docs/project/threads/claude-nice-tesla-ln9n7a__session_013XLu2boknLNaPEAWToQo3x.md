@@ -43,3 +43,8 @@ Done: added a "Build under test" section above the entry format: app `v0.171 b (
 
 Asked (no instruction to place it, treated as another betatest note): rolls are already approved before they are made, so they should not be approved a second time. A public roll is shared with all devices automatically, and the combat builder moves to the next step once everyone who needs to roll has.
 Done: recorded verbatim as issue 4. Nothing implemented.
+
+## 2026-12-10 — Cottonballs performs with sing instead of percussion
+
+Asked: Cottonballs has +1 drums, so Perform (percussion) is better than Perform (sing), yet sing was used for his magical performance. The author calls it a bug.
+Done: recorded as issue 5, in the author's words. No logs were sent, and no device or time was given. Nothing investigated or fixed.

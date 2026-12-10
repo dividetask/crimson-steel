@@ -85,3 +85,9 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **What happened:** the author's message, as sent (a request, not recorded as implemented):
   > Since we are already approving the rolls before they are made, we don't need to approve them a second time. Once a player makes a public roll it is automatically shared with all devices, and the combat builder can move to the next step (assuming everyone that needs to roll has)
 - **Logs:** none sent.
+
+### 5 — Cottonballs: magical performance used Perform (sing) instead of his better Perform (percussion)
+- **Reported:** 2026-12-10
+- **Device / version:** not stated; build under test as above
+- **What happened:** "Cottonballs has +1 drums. His perform percussion is superior to perform sing. Despite that sing was used for his magical performance. That is a bug"
+- **Logs:** none sent.
