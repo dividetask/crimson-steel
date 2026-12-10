@@ -83,7 +83,6 @@ characters:
     - item: Potion of Ablative Barrier
       tier: 2
     - item: Ritual book
-      name: Adept Healing Manual
       inscribed_spells:
       - trivial_surgery
       - lesser_surgery
@@ -100,6 +99,7 @@ characters:
       - trivial_diagnose
       - lesser_diagnose
       - standard_diagnose
+      name: Adept Healing Manual
   2:
     inventory:
     - item: Leather armor
@@ -511,8 +511,6 @@ characters:
       description: Counterfeit credentials presenting Caelian as a landless noble
         of House Soliastres.
     - item: Ritual book
-      name: Caelian's Spellbook
-      description: A slim, well-kept spellbook leaning heavily on divinations.
       inscribed_spells:
       - petty_scry
       - lesser_scry
@@ -581,6 +579,8 @@ characters:
       - fireball
       - flash
       - blinding_flash
+      name: Caelian's Spellbook
+      description: A slim, well-kept spellbook leaning heavily on divinations.
     - item: Potion of Heal
       quantity: 2
       tier: 1
@@ -648,6 +648,16 @@ characters:
       equipped: true
     - item: Trinket
       name: Bone-and-feather charm
+  2041:
+    inventory:
+    - item: Great axe
+      equipped: true
+    - item: Whip
+      equipped: true
+    - item: Net
+      quantity: 3
+    - item: Copper
+      quantity: 16
 party:
   inventory:
   - item: Falchion
