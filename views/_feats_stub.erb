@@ -1,0 +1,98 @@
+<%#
+  Feats Stub — docs/project/feats.md
+  The Feats of the Creature on the sheet above, and a Feat for each Slot it
+  has not spent, asked for one question at a time (FeatWizard).
+
+  Locals:
+    creature_id — the Creature.
+    name        — its name, for the confirm.
+    held        — its Feats: [{ index:, label:, from:, inactive: }].
+    open        — Slots left to spend.
+    answers     — the answers given so far.
+    summary     — what the pick is so far, a line each.
+    question    — the next question, or nil.
+    ready       — the answers add up to a Feat that can be taken.
+    error       — why the last answer or the Feat was refused, or nil.
+    dm          — the viewer is the DM.
+%>
+<%
+  page = lambda do |given|
+    "/character-sheets?#{Rack::Utils.build_nested_query('creature_id' => creature_id.to_s, 'ft' => given)}#feats"
+  end
+  shown = !answers.empty? || error || !dm
+%>
+<details class="inv level-up feats" id="feats"<%= ' open' if shown %>>
+  <summary><h2 class="inv-title">Feats<%= " — #{open} to choose" if open.positive? %></h2></summary>
+  <% if error %><div class="store-flash store-flash-error"><%= h error %></div><% end %>
+  <% unless held.empty? %>
+    <ul class="level-up-summary">
+      <% held.each do |f| %>
+        <li>
+          <%= h f[:label] %> <span class="feat-from">(<%= h f[:from] %>)</span>
+          <% if f[:inactive] %><span class="feat-inactive">inactive: requires <%= h f[:inactive] %></span><% end %>
+          <% if dm %>
+            <form method="post" action="/character-sheets/feat/remove" class="feat-remove">
+              <input type="hidden" name="creature_id" value="<%= creature_id %>">
+              <input type="hidden" name="index" value="<%= f[:index] %>">
+              <button type="submit" class="ce-btn" data-confirm="Remove <%= h f[:label] %> from <%= h name %>?">Remove</button>
+            </form>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% unless summary.empty? %>
+    <ul class="level-up-summary"><% summary.each do |line| %><li><%= h line %></li><% end %></ul>
+  <% end %>
+  <% if question %>
+    <form method="get" action="/character-sheets#feats" class="level-up-form">
+      <input type="hidden" name="creature_id" value="<%= creature_id %>">
+      <% answers.each do |a| %><input type="hidden" name="ft[]" value="<%= h a %>"><% end %>
+      <h3 class="inv-section-title"><%= h question[:title] %></h3>
+      <% groups = question[:options].group_by { |o| o[:group] } %>
+      <% if question[:kind] == 'one' %>
+        <div class="level-up-row">
+          <select name="ft[]" required aria-label="<%= h question[:title] %>">
+            <option value="">Choose…</option>
+            <% groups.each do |group, options| %>
+              <% if group %><optgroup label="<%= h group %>"><% end %>
+              <% options.each do |o| %><option value="<%= h o[:value] %>"><%= h o[:label] %></option><% end %>
+              <% if group %></optgroup><% end %>
+            <% end %>
+          </select>
+        </div>
+      <% elsif question[:kind] == 'many' %>
+        <input type="hidden" name="ftmany" value="1">
+        <div class="level-up-many" data-count="<%= question[:count] %>">
+          <% question[:options].each do |o| %>
+            <label class="level-up-pick"><input type="checkbox" name="ftpick[]" value="<%= h o[:value] %>"> <%= h o[:label] %></label>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="level-up-row">
+          <input type="text" name="ft[]" required maxlength="<%= WizardAsking::NAME_LENGTH %>" aria-label="<%= h question[:title] %>">
+        </div>
+      <% end %>
+      <div class="level-up-row">
+        <button type="submit" class="ce-btn">Next</button>
+        <% if question[:kind] == 'many' %><span class="level-up-count"></span><% end %>
+        <% unless answers.empty? %><a href="<%= h page.call(answers[0...-1]) %>">Back</a><% end %>
+      </div>
+      <% detailed = question[:options].select { |o| o[:detail] } %>
+      <% unless detailed.empty? %>
+        <dl class="feat-details">
+          <% detailed.each do |o| %><dt><%= h o[:label] %></dt><dd><%= h o[:detail] %></dd><% end %>
+        </dl>
+      <% end %>
+    </form>
+  <% elsif ready %>
+    <form method="post" action="/character-sheets/feat" class="level-up-form">
+      <input type="hidden" name="creature_id" value="<%= creature_id %>">
+      <% answers.each do |a| %><input type="hidden" name="ft[]" value="<%= h a %>"><% end %>
+      <div class="level-up-row">
+        <button type="submit" class="ce-btn">Take this Feat</button>
+        <a href="<%= h page.call(answers[0...-1]) %>">Back</a>
+      </div>
+    </form>
+  <% end %>
+</details>

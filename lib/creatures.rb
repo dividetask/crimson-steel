@@ -147,6 +147,31 @@ module Creatures
     nil
   end
 
+  # Spend one of the Creature's open Feat Slots (feats_design.md): the Feat,
+  # from a Slot of the Feat Grant, with its Choice. Returns nil once taken and
+  # persisted, or the reason it was refused.
+  def take_feat(id, grant:, feat:, choice: nil)
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    choice = nil if Array(choice).join.strip.empty?
+    reason = Feats.refused(Accessor.new(rec), grant, feat, choice)
+    return reason if reason
+    rec[:feats] = Array(rec[:feats]) + [{ name: feat.to_s, grant: grant.to_s, choice: choice }]
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
+  # Take a held Feat off the Creature, opening its Slot again: the one at
+  # `index` of its `feats` list. Returns nil, or the reason it was refused.
+  def drop_feat(id, index)
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    feats = Array(rec[:feats])
+    i = Integer(index, exception: false)
+    return 'No such Feat.' unless i && i >= 0 && i < feats.length
+    rec[:feats] = feats[0...i] + feats[(i + 1)..]
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
   # Promote a generated/spawned Creature to a named NPC: optionally rename it
   # and set its group to `npc`, then persist its source file. An NPC is kept
   # (grouped as an ally) through post-combat cleanup rather than deleted with

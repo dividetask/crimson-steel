@@ -38,6 +38,8 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Skill Bonus Prerequisite**: A Feat's minimum Competency bonus in a Skill, needed to take the Feat and to use it on a Spell.
 
+**Inactive Feat**: A held Feat whose Prerequisites are no longer met. It keeps its Slot and gives nothing until they are met again.
+
 **Feat Choice**: A selection made when taking a Feat (a weapon group, a spell, a school). Recorded with the Feat.
 
 **Temporary Feat**: A Feat gained because an effect lets a Creature act as though it had more ranks in a Skill. Its Feat Choice is locked in; the same Choice is made every time the ranks are regained.

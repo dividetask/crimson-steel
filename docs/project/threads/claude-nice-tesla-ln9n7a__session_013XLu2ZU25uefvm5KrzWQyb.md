@@ -134,3 +134,19 @@ target's `attacks_against`, `melee_attacks_against` and
 against a Condition*). Paralyzed carries the `helpless` flag in place of its
 +2. An attack-roll Spell now gains the Helpless bonus too; a Touch Spell counts
 as melee, any other as ranged.
+
+**Done (Feats):** v0.167. A creature holds Feats (`feats` on its record); Slots
+come from its Race, its Class levels and its Skill ranks; a Feat is taken from
+the **Feats** section below the sheet, by the DM or by the player of the
+character, with its Prerequisites and Choice checked
+([feats.md](../feats.md)). A Feat's granted abilities and Spells are given
+(Elven Study, Magical Training, Drow Heritage); the saved `race_choices` pick
+of Elven Study is read as the Feat. Human, Dwarf, Elf, Gnome and Halfling name
+their Feat Grant in `creatures_race.yaml`; the placeholder abilities are gone.
+
+**Open, asked of the author** ([open_items.md](../open_items.md) → Feats):
+Base Attack Bonus read as `martial` ranks; Druidic, Magical Performance,
+Invocation and Evocation earn no Skill Feat; non-casters earn Magical Skill
+Feats from Arcana, Healing or Restricted Magic ranks; which Feat effects to
+code first (none are computed beyond granted abilities); choosing Feats in the
+app; whether attack-roll Spells should gain the Helpless bonus (they now do).

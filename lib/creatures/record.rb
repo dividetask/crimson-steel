@@ -40,8 +40,7 @@ module Creatures
                              "#{source ? " (in #{source})" : ''}"
       end
 
-      # Picks a racial ability offers (high elf Elven Study: one spell).
-      out[:race_choices] = stringify_keys(r['race_choices'] || {})
+      out[:feats] = normalize_feats(r['feats'], r['race_choices'], out[:id], source)
       out[:attributes]  = normalize_attributes(r['attributes'], out[:id], source)
       out[:tier]        = normalize_tier(r['tier'], out[:id], source)
       # Display flag: when true the Creature's Tier is withheld from the
@@ -115,7 +114,11 @@ module Creatures
         'attributes' => rec[:attributes].transform_keys(&:to_s),
         'advancement' => adv
       }
-      out['race_choices'] = rec[:race_choices]                 unless (rec[:race_choices] || {}).empty?
+      unless Array(rec[:feats]).empty?
+        out['feats'] = rec[:feats].map do |f|
+          { 'feat' => f[:name], 'grant' => f[:grant], 'choice' => f[:choice] }.compact
+        end
+      end
       out['player']       = rec[:player]                       unless rec[:player].nil?
       out['group']        = rec[:group]                        unless rec[:group].to_s.empty?
       # An absent `tags` reads back as [player_character], so an empty list is written.
@@ -179,6 +182,26 @@ module Creatures
         out[k] = Integer(a[k.to_s])
       end
       out
+    end
+
+    # The Feats the Creature holds (feats_design.md): each with the Feat
+    # Grant whose Slot it spent and its Choice, if it has one. A pick saved
+    # under the old `race_choices.elven_study` is read as the Elven Study Feat.
+    def normalize_feats(list, race_choices, cid, source)
+      feats = Array(list).map do |e|
+        h = stringify_keys(e)
+        unless h.is_a?(Hash) && !h['feat'].to_s.empty? && !h['grant'].to_s.empty?
+          raise ArgumentError, "Creature #{cid}: each of `feats` needs `feat` and `grant`" \
+                               "#{source ? " (in #{source})" : ''}"
+        end
+        choice = h['choice'].is_a?(Array) ? h['choice'].map(&:to_s) : h['choice']&.to_s
+        { name: h['feat'].to_s, grant: h['grant'].to_s, choice: choice }
+      end
+      pick = (stringify_keys(race_choices) || {})['elven_study'].to_s
+      unless pick.empty? || feats.any? { |f| f[:name] == 'Elven Study' }
+        feats << { name: 'Elven Study', grant: 'bonus_racial_feat_elf', choice: pick }
+      end
+      feats
     end
 
     def normalize_race_table(list, cid, source)

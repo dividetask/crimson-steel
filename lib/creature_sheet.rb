@@ -474,11 +474,32 @@ module CreatureSheet
   # Granted Abilities a Creature has, minus its known Spells — those are
   # listed separately (see #spells). A spell-typed Catalog entry resolves
   # through #spell_info, so anything it recognizes is dropped here.
+  # A Feat Grant is shown as the Feats taken from it, not as an Ability.
   def abilities(accessor)
-    (accessor.granted_abilities rescue []).filter_map do |g|
-      next if spell_info(g[:name])
+    granted = (accessor.granted_abilities rescue []).filter_map do |g|
+      next if spell_info(g[:name]) || Feats.grant?(g[:name])
       { name: titleize_ability(g[:name]), description: ability_description(g[:name]) }
     end
+    granted + feats(accessor)
+  end
+
+  # The Feats the Creature holds, as Abilities on its sheet, and — for a
+  # Player Character — a line for the Slots it has still to spend.
+  def feats(accessor)
+    lines = accessor.feats.map do |f|
+      entry = Feats.feat(f[:name]) || {}
+      need  = Feats.unmet(accessor, f[:name], f[:choice])
+      text  = need ? "Inactive: requires #{need}. #{entry['description']}" : entry['description'].to_s
+      { name: "Feat: #{Feats.held_label(f)}", description: text }
+    end
+    return lines unless accessor.tags.include?('player_character')
+
+    open = Feats.pickable_slots(accessor)
+    return lines if open.empty?
+    from = open.map { |s| "#{s[:open]} from #{s[:from]} (#{s[:list]})" }.join(', ')
+    lines + [{ name: 'Feat to choose', description: from }]
+  rescue StandardError
+    []
   end
 
   # Resolve a granted Ability's description across the Ability catalogs.

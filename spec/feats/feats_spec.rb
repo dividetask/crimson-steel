@@ -1,0 +1,259 @@
+require 'spec_helper'
+require 'creatures'
+require 'character_creation'
+require 'feat_wizard'
+require_relative '../creatures/fixtures'
+
+# docs/common/feats/feats_design.md and feats_tests.md.
+RSpec.describe Feats do
+  F = CreaturesFixtures
+
+  def acc(record) = Creatures::Accessor.new(record)
+  def with(record, *feats) = acc(record.merge(feats: feats))
+  def feat(name, grant, choice = nil) = { name: name, grant: grant, choice: choice }
+
+  describe 'the catalog' do
+    it 'lists only Feats that exist, and Grants only lists that exist' do
+      described_class.lists.each_key do |list|
+        described_class.offered(list).each { |o| expect(described_class.feat(o[:name])).not_to be_nil, "#{list}: #{o[:name]}" }
+      end
+      described_class.grants.each { |key, g| expect(described_class.lists).to have_key(g['list']), key }
+    end
+
+    it 'names only Feats that exist as Prerequisites' do
+      described_class.catalog.each do |name, entry|
+        Array(entry['prerequisites']).each do |p|
+          expect(described_class.feat(p['feat'])).not_to be_nil, name if p['feat']
+        end
+      end
+    end
+
+    it 'offers every Generic Feat, and the Feats it names, on a list with any_generic' do
+      names = described_class.offered('Human Bonus Feats').map { |o| o[:name] }
+      expect(names).to include('Armor Training', 'Prodigy', 'Dwarven Magic', 'Elven Study')
+      expect(names).not_to include('Weapon Focus', 'Spell Focus')
+    end
+
+    it 'offers a Skill list by Skill and category, and a fixed Choice as the list gives it' do
+      expect(described_class.offered('Magical Skill Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
+      expect(described_class.offered('Base Attack Bonus Feats').map { |o| o[:name] }).to include('Agile', 'Shield Focus')
+      expect(described_class.offered('Bard Performance Feats'))
+        .to include({ name: 'Spell Focus', choice: 'enchantment' }, { name: 'Spell Focus', choice: 'illusion' })
+    end
+  end
+
+  describe 'Slots' do
+    def rows(record) = described_class.slots(acc(record)).map { |s| s.values_at(:grant, :source, :count) }
+
+    it 'gives a Race its Slot, and a Race without a Feat Grant none' do
+      expect(rows(F.brenna)).to include(['bonus_feat', 'race', 1])
+      expect(rows(F.korth)).to include(['bonus_racial_feat_dwarf', 'race', 1])
+      expect(rows(F.vex)).to include(['bonus_racial_feat_elf', 'race', 1])
+      expect(rows(F.birch).map { |r| r[1] }).not_to include('race')
+    end
+
+    it 'gives a Class the Slots its levels list' do
+      expect(rows(F.brenna)).to include(['combat_feat', 'class', 1])
+      expect(rows(F.birch)).to include(['performance_feat', 'class', 1])
+      expect(rows(F.korth)).to include(['casting_feat', 'class', 1])
+      first = F.record(race: 'human', classes: { barbarian: 1 })
+      expect(rows(first)).not_to include(['combat_feat', 'class', 1])
+    end
+
+    it 'gives a Skill one Slot per Skill Ranks Per Feat ranks, Base Attack Bonus read as martial' do
+      per = described_class.config['Skill Ranks Per Feat']
+      brenna = acc(F.brenna)
+      expect(rows(F.brenna)).to include(['base_attack_bonus_feat', 'skill', brenna.ranks_for('martial') / per])
+      low = F.record(classes: { wizard: 1 })
+      expect(rows(low).map(&:first)).not_to include('base_attack_bonus_feat')
+    end
+
+    it 'counts a Slot as open until a Feat is taken from its Grant' do
+      open = ->(a) { described_class.open_slots(a).map { |s| s[:grant] } }
+      expect(open.call(acc(F.vex))).to include('bonus_racial_feat_elf')
+      expect(open.call(with(F.vex, feat('Envoy', 'bonus_racial_feat_elf')))).not_to include('bonus_racial_feat_elf')
+    end
+
+    it 'leaves out of the pickable Slots one whose list is empty' do
+      halfling = F.record(race: 'halfling', tags: ['player_character'])
+      expect(described_class.open_slots(acc(halfling)).map { |s| s[:grant] }).to eq(['bonus_racial_feat_halfling'])
+      expect(described_class.pickable_slots(acc(halfling))).to eq([])
+    end
+  end
+
+  describe 'taking a Feat' do
+    def refused(a, grant, name, choice = nil) = described_class.refused(a, grant, name, choice)
+
+    it 'takes a Feat on the list of an open Slot' do
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Envoy')).to be_nil
+    end
+
+    it 'refuses a Feat that is not on the list, and a Grant with no open Slot' do
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Rock Runner')).to match(/not on the Elven Feats list/)
+      expect(refused(acc(F.birch), 'bonus_feat', 'Prodigy')).to match(/no open Feat Slot/)
+      taken = with(F.vex, feat('Envoy', 'bonus_racial_feat_elf'))
+      expect(refused(taken, 'bonus_racial_feat_elf', 'Drow Heritage')).to match(/no open Feat Slot/)
+    end
+
+    it 'checks a Race Prerequisite against the Race and its parents' do
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Light')).to be_nil
+      wood = acc(F.vex.merge(race: 'wood_elf'))
+      expect(refused(wood, 'bonus_racial_feat_elf', 'Elven Study', 'Light')).to eq('Elven Study requires the High Elf race.')
+    end
+
+    it 'checks an Attribute Prerequisite against the default minimum, without items or Conditions' do
+      min = described_class.config['Default Attribute Prerequisite']
+      weak = F.record(race: 'human', attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+                      classes: { fighter: 6 })
+      expect(refused(acc(weak), 'base_attack_bonus_feat', 'Agile')).to eq("Agile requires #{min}+ Dexterity.")
+      strong = weak.merge(attributes: weak[:attributes].merge(dex: min))
+      expect(refused(acc(strong), 'base_attack_bonus_feat', 'Agile')).to be_nil
+    end
+
+    it 'checks a Feat Prerequisite, with the same Choice where the Feat asks for it' do
+      fighter = F.record(race: 'human', classes: { fighter: 12 })
+      expect(refused(acc(fighter), 'base_attack_bonus_feat', 'Weapon Specialization', 'Swords'))
+        .to eq('Weapon Specialization requires Weapon Focus (Swords).')
+      focused = with(fighter, feat('Weapon Focus', 'base_attack_bonus_feat', 'swords'))
+      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Specialization', 'Swords')).to be_nil
+      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Specialization', 'Axes'))
+        .to eq('Weapon Specialization requires Weapon Focus (Axes).')
+    end
+
+    it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
+      fighter = F.record(race: 'human', classes: { fighter: 12 })
+      dodge = with(fighter, feat('Dodge', 'base_attack_bonus_feat'))
+      expect(refused(dodge, 'base_attack_bonus_feat', 'Dodge')).to match(/has Dodge already/)
+      focused = with(fighter, feat('Weapon Focus', 'base_attack_bonus_feat', 'Swords'))
+      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Focus', 'swords')).to match(/already/)
+      expect(refused(focused, 'base_attack_bonus_feat', 'Weapon Focus', 'Axes')).to be_nil
+    end
+
+    it 'asks for the Choice the Feat names, from its own options' do
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study')).to match(/choose 1/)
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Fireball')).to eq('Elven Study cannot take Fireball.')
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Envoy', 'Light')).to eq('Envoy asks for no choice.')
+      expect(refused(acc(F.brenna), 'bonus_feat', 'Prodigy', %w[str])).to match(/choose 2/)
+      expect(refused(acc(F.brenna), 'bonus_feat', 'Prodigy', %w[str con])).to be_nil
+    end
+
+    it 'holds a list to the Choice it fixes' do
+      expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'enchantment')).to be_nil
+      expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'resonance')).to match(/only for enchantment or illusion/)
+    end
+
+    it 'narrows a spell Choice by the Feat\'s filter' do
+      values = ->(name) { described_class.choice_question(acc(F.brenna), name)[:options].map { |o| o[:value] } }
+      expect(values.call('Elven Study')).to contain_exactly('Detect Overt Magic', 'Fire Dart', 'Light', 'Mage Hand', 'Message')
+      expect(values.call('Magical Training')).to include('Light', 'Fire Dart')
+      expect(values.call('Magical Training')).not_to include('Fire Bolt')
+      expect(values.call('Dwarven Magic')).to include('Fire Bolt')
+      expect(values.call('Dwarven Magic')).not_to include('Fire Dart')
+    end
+  end
+
+  describe 'a held Feat' do
+    it 'grants the Spell it chose as a spell-like ability, and the abilities it names' do
+      study = with(F.vex, feat('Elven Study', 'bonus_racial_feat_elf', 'Light'))
+      expect(study.granted_abilities).to include({ name: 'Light', source: 'feat:Elven Study' })
+      drow = with(F.vex, feat('Drow Heritage', 'bonus_racial_feat_elf'))
+      expect(drow.granted_abilities).to include({ name: 'low_light_vision', source: 'feat:Drow Heritage' })
+    end
+
+    it 'is inactive, and grants nothing, while a Prerequisite is not met' do
+      wood = with(F.vex.merge(race: 'wood_elf'), feat('Elven Study', 'bonus_racial_feat_elf', 'Light'))
+      expect(described_class.active?(wood, wood.feats.first)).to be(false)
+      expect(wood.granted_abilities.map { |g| g[:name] }).not_to include('Light')
+      expect(described_class.open_slots(wood).map { |s| s[:grant] }).not_to include('bonus_racial_feat_elf')
+    end
+
+    it 'is inactive while the Feat it requires is' do
+      fighter = F.record(race: 'human', classes: { fighter: 12 },
+                         attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 })
+      a = with(fighter, feat('Deflect Arrow', 'base_attack_bonus_feat'))
+      expect(described_class.unmet(a, 'Deflect Arrow')).to eq('Dodge')
+      a = with(fighter, feat('Dodge', 'base_attack_bonus_feat'), feat('Deflect Arrow', 'base_attack_bonus_feat'))
+      expect(described_class.unmet(a, 'Deflect Arrow')).to be_nil
+    end
+  end
+
+  describe 'the Record' do
+    it 'reads and writes the Feats a Creature holds' do
+      raw = { 'id' => 9100, 'name' => 'Vex', 'race' => 'high_elf',
+              'attributes' => { 'str' => 9, 'dex' => 19, 'con' => 13, 'int' => 14, 'wis' => 15, 'cha' => 15 },
+              'advancement' => { 'classes' => { 'wizard' => 1 } },
+              'feats' => [{ 'feat' => 'Elven Study', 'grant' => 'bonus_racial_feat_elf', 'choice' => 'Light' },
+                          { 'feat' => 'Prodigy', 'grant' => 'bonus_feat', 'choice' => %w[str con] }] }
+      rec = Creatures::Record.normalize(raw)
+      expect(rec[:feats]).to eq([{ name: 'Elven Study', grant: 'bonus_racial_feat_elf', choice: 'Light' },
+                                 { name: 'Prodigy', grant: 'bonus_feat', choice: %w[str con] }])
+      expect(Creatures::Record.serialize(rec)['feats']).to eq(raw['feats'])
+    end
+
+    it 'reads an old race_choices Elven Study pick as the Feat' do
+      raw = { 'id' => 9101, 'name' => 'Lys', 'race' => 'high_elf', 'race_choices' => { 'elven_study' => 'Fire Dart' },
+              'attributes' => { 'str' => 9, 'dex' => 19, 'con' => 13, 'int' => 14, 'wis' => 15, 'cha' => 15 },
+              'advancement' => { 'classes' => { 'wizard' => 1 } } }
+      rec = Creatures::Record.normalize(raw)
+      expect(rec[:feats]).to eq([{ name: 'Elven Study', grant: 'bonus_racial_feat_elf', choice: 'Fire Dart' }])
+      out = Creatures::Record.serialize(rec)
+      expect(out).not_to have_key('race_choices')
+      expect(Creatures::Accessor.new(rec).granted_abilities).to include({ name: 'Fire Dart', source: 'feat:Elven Study' })
+    end
+
+    it 'refuses a Feat written without its Grant' do
+      raw = { 'id' => 9102, 'name' => 'X', 'race' => 'human',
+              'attributes' => { 'str' => 9, 'dex' => 9, 'con' => 9, 'int' => 9, 'wis' => 9, 'cha' => 9 },
+              'feats' => [{ 'feat' => 'Prodigy' }] }
+      expect { Creatures::Record.normalize(raw) }.to raise_error(ArgumentError, /`feat` and `grant`/)
+    end
+  end
+
+  describe FeatWizard do
+    def walk(record, *answers) = described_class.walk(record, answers)
+
+    it 'asks for the Slot when several are open, then the Feat, then its Choice' do
+      rec = F.vex
+      expect(walk(rec)[:question]).to include(title: 'Which Feat Slot?', kind: 'one')
+      feats = walk(rec, 'bonus_racial_feat_elf')
+      expect(feats[:summary]).to eq(['High Elf — Elven Feats'])
+      expect(feats[:question][:options].map { |o| o[:value] }).to include('Elven Study', 'Envoy')
+      expect(feats[:question][:options].first).to include(:detail, group: 'Elf Feats')
+      choice = walk(rec, 'bonus_racial_feat_elf', 'Elven Study')
+      expect(choice[:question]).to include(title: 'Elven Study: Spell', kind: 'one')
+      done = walk(rec, 'bonus_racial_feat_elf', 'Elven Study', 'Light')
+      expect(done[:ready]).to eq(grant: 'bonus_racial_feat_elf', feat: 'Elven Study', choice: 'Light')
+      expect(done[:summary].last).to eq('Elven Study (Light)')
+    end
+
+    it 'skips the Slot question with one Slot, and the Choice a list fixes' do
+      rec = F.birch.merge(classes: F.normalize_classes(bard: { level: 2, skills: %w[perform_sing] }))
+      first = walk(rec)
+      expect(first[:question][:title]).to eq('Feat')
+      expect(first[:question][:options].map { |o| o[:label] }).to include('Spell Focus (Enchantment)')
+      done = walk(rec, 'Spell Focus|enchantment')
+      expect(done[:ready]).to eq(grant: 'performance_feat', feat: 'Spell Focus', choice: 'enchantment')
+    end
+
+    it 'takes several picks as one answer, and a written Choice as typed' do
+      rec = F.record(race: 'human')
+      done = walk(rec, 'Prodigy', 'str;con')
+      expect(done[:ready]).to eq(grant: 'bonus_feat', feat: 'Prodigy', choice: %w[str con])
+      fighter = F.record(race: 'humanoid', classes: { fighter: 6 })
+      typed = walk(fighter, 'Weapon Focus', '  Long   Swords ')
+      expect(typed[:ready][:choice]).to eq('Long Swords')
+    end
+
+    it 'has nothing to ask a Creature with no Slot to fill' do
+      out = walk(F.record(race: 'satyr'))
+      expect(out[:question]).to be_nil
+      expect(out[:ready]).to be_nil
+    end
+
+    it 'asks again when an answer does not stand' do
+      out = walk(F.vex, 'bonus_racial_feat_elf', 'Rock Runner')
+      expect(out[:error]).to eq('Choose one of these.')
+      expect(out[:answers]).to eq(['bonus_racial_feat_elf'])
+    end
+  end
+end

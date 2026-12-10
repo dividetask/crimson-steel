@@ -19,6 +19,14 @@
 #                  Skill the Spell is cast with).
 #   repeatable     true if it may be taken more than once. Default false.
 #   choice         What the player chooses when taking it. Omitted if none.
+#                  `spell`, `school`, `skill`, `attributes` and `racial_trait`
+#                  are picked from a list; any other is written in.
+#   choice_count   How many are chosen. Default 1.
+#   choice_filter  For `choice: spell`, the Spells offered: `tier`, `skill`
+#                  (a casting Skill the Spell lists) and `names`, all optional.
+#   grants         Abilities the Feat gives while it is active.
+#   grants_choice  true if the Choice itself is given as an Ability (a Spell
+#                  as a spell-like ability, a racial trait).
 #   flavor         One or two sentences of in-world colour, shown before the
 #                  description. Optional.
 #   modifies       Feat whose rules this Feat changes; both apply, and this
@@ -88,7 +96,7 @@ Weapon Focus:
 Weapon Specialization:
   skill: base_attack_bonus
   category: General
-  prerequisites: [{feat: Weapon Focus}]
+  prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
   choice: weapon_group
   description: "The +1 Competency bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group."
@@ -295,6 +303,7 @@ Intuitive Caster:
   skill: magical
   category: Magical Skill
   choice: spell
+  grants_choice: true
   description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your Competency bonus."
 
 Practiced Caster:
@@ -380,11 +389,14 @@ Quicken Spell:
 Quarter Blood:
   race: human
   choice: racial_trait
+  grants_choice: true
   description: "You share ancestry with another common race. Choose any other racial trait and gain it."
 
 Magical Training:
   race: human
   choice: spell
+  choice_filter: {tier: 0}
+  grants_choice: true
   description: "Choose any Tier 0 spell and learn it as a spell-like ability."
 
 Skilled:
@@ -395,6 +407,7 @@ Skilled:
 Prodigy:
   race: human
   choice: attributes
+  choice_count: 2
   description: "Choose any two attributes and increase each by an additional 1 point."
 
 # --- Racial: Dwarf ------------------------------------------------------
@@ -402,6 +415,8 @@ Prodigy:
 Dwarven Magic:
   race: dwarf
   choice: spell
+  choice_filter: {tier: 1}
+  grants_choice: true
   description: "Learn any Tier 1 spell with the earth descriptor as a spell-like ability."
 
 Superior Low Light:
@@ -417,11 +432,15 @@ Rock Runner:
 Fey Magic:
   race: elf
   choice: spell
+  choice_filter: {tier: 0, skill: nature}
+  grants_choice: true
   description: "Learn any Tier 0 spell from the druid list as a spell-like ability."
 
 Arcane Training:
   race: elf
   choice: spell
+  choice_filter: {tier: 0, skill: arcana}
+  grants_choice: true
   description: "Learn any Tier 0 spell from the wizard list as a spell-like ability."
 
 Envoy:
@@ -430,12 +449,15 @@ Envoy:
 
 Drow Heritage:
   race: elf
+  grants: [low_light_vision]
   description: "You gain low light vision."
 
 Elven Study:
   race: elf
   prerequisites: [{race: high_elf}]
   choice: spell
+  choice_filter: {names: [Fire Dart, Light, Message, Mage Hand, Detect Overt Magic]}
+  grants_choice: true
   description: "Choose one Tier 0 spell from Fire Dart, Light, Message, Mage Hand or Detect Magic. You know it without spending Arcane Study points."
 
 Fleet of Foot:

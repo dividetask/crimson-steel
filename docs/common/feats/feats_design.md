@@ -131,7 +131,11 @@ The five groups are labels used by the Feat List of the Base Attack Bonus Skill.
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace). |
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
-| `choice` | What is chosen when taking it, if anything. |
+| `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes` and `racial_trait` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races). Any other value (`weapon_group`) is written in. |
+| `choice_count` | How many are chosen. Default 1. |
+| `choice_filter` | For `choice: spell`, the Spell versions offered: `tier`, `skill` (a casting Skill the Spell lists) and `names`. All optional; without it every Spell is offered. |
+| `grants` | Abilities the Feat gives while it is active. |
+| `grants_choice` | True if the Feat Choice itself is given as an Ability: a Spell as a spell-like ability, a racial trait. |
 | `flavor` | Optional in-world text, shown before the description. |
 | `modifies` | Optional. A Feat whose rules this one changes. Both apply; this Feat's text wins where they differ. |
 | `applies_to` | Optional. The Spells the Feat affects, by `school` and `subschool`, so a Feat names its Spells instead of listing them. |
@@ -146,7 +150,20 @@ The catalogued Feats are the Base Attack Bonus Feats, the Magical Skill Feats, t
 ## Granted abilities
 
 @implementation
-The Modifier entries named `bonus_feat`, `bonus_racial_feat_halfling`, `bonus_racial_feat_gnome`, `performance_feat` and `combat_feat` in `modifier_abilities.yaml` are the earlier placeholders for Feat Grants. This concept replaces them. `feat_lists.yaml` defines them all, and adds `bonus_racial_feat_dwarf` and `bonus_racial_feat_elf`. The placeholders stay until the code reads Feat Grants.
+A Feat Grant is named as an ability in a Race's `abilities` or at a level of a Class's `ability_progression`; `feat_lists.yaml` defines every one. Each time a Class's progression names a Grant up to the Creature's level in that Class, the Grant gives its Slots again.
+
+A Skill Grant names its Skill as Feats does. `Feat Skill Keys` gives the Skill catalog key behind a name where the two differ (Base Attack Bonus is `martial`); a Skill the catalog does not hold gives no Slot.
+
+## What is computed
+
+@implementation
+- **Slots** — for a Creature, one row for each Feat Grant it has: the Grant, its Source, what gave it, its list and how many Slots it gives. A Slot is open while fewer Feats are held from its Grant than it gives.
+- **Selectable Feats** — the Feats of a Grant's list the Creature could take now: Prerequisites met, and not held already unless Repeatable.
+- **Take a Feat** — refused, with the reason, when the Grant has no open Slot, the Feat is not on its list, the list fixes another Choice, the Feat is held and not Repeatable, a Repeatable Feat is held with the same Choice, the Choice is missing or not among its options, the Skill bonus is short, or a Prerequisite is not met. Otherwise the Feat, its Grant and its Choice are added to the Creature's `feats`.
+- **Unmet Prerequisite** — the first Prerequisite of a held Feat that no longer holds; the Feat is inactive while there is one.
+- **Granted abilities** — what the active Feats give (`grants`, `grants_choice`), read by Creatures' *Get Granted Abilities*.
+
+A Feat's other effects are its `description`: nothing computes them yet. The Skill-bonus Prerequisite is checked for a Slot a Skill gave; a Class Slot has no Skill to check. Temporary Feats are not computed.
 
 ## Responsibilities
 

@@ -220,19 +220,3 @@ versatile_performance:
 armor_proficiency_light:
   description: "Gain proficiency with light armor."
 
-# --- Feat slot grants (modifiers-pending) -------------------------------
-
-bonus_feat:
-  description: "Choose any 1st-level feat."
-
-bonus_racial_feat_halfling:
-  description: "Choose any halfling feat."
-
-bonus_racial_feat_gnome:
-  description: "Choose any gnome feat."
-
-performance_feat:
-  description: "Choose a single feat from the Magical Performance Feat list."
-
-combat_feat:
-  description: "Gain a combat feat as a bonus."

@@ -2,17 +2,17 @@ require_relative 'creatures'
 require_relative 'character_creation'
 require_relative 'class_list'
 require_relative 'creature_sheet'
+require_relative 'wizard_asking'
 
 # The questions a level-up asks, one at a time
 # (docs/common/ui/creatures_level_up_stub.md). The answers so far decide the
 # next question, so neither the page nor the phone holds a rule of its own.
 module LevelUpWizard
-  # Between the values of a "many" answer, and between a purchase and the
-  # version it replaces. No option value holds either.
-  SEPARATOR = ';'.freeze
+  # Between a purchase and the version it replaces. No option value holds it.
+  SEPARATOR = WizardAsking::SEPARATOR
   REPLACES  = '|'.freeze
   NONE = 'none'.freeze # no Archetype yet; nothing (more) to buy
-  NAME_LENGTH = 40     # of a Set Skill's instance, as typed
+  NAME_LENGTH = WizardAsking::NAME_LENGTH
 
   module_function
 
@@ -40,6 +40,8 @@ module LevelUpWizard
   end
 
   class Walk
+    include WizardAsking
+
     LU = Creatures::LevelUp
 
     def initialize(record, answers)
@@ -202,55 +204,6 @@ module LevelUpWizard
       bought = buys.map { |b| b[:replace] ? "#{b[:learn]} in place of #{b[:replace]}" : b[:learn] }
       @summary << "Buys #{bought.join(', ')}" unless buys.empty?
       buys
-    end
-
-    # --- Asking ---------------------------------------------------------------
-
-    # The answers a step takes are dropped together when the rules refuse it.
-    def step
-      @mark = @taken.length
-      yield
-    end
-
-    def refuse(reason)
-      return unless reason
-
-      @taken = @taken.first(@mark)
-      throw :stop, { error: reason }
-    end
-
-    def one(title, options)
-      ask(title, 'one', 1, options) { |answer| options.find { |o| o[:value] == answer } }
-    end
-
-    def many(title, count, options)
-      ask(title, 'many', count, options) do |answer|
-        values = answer.split(SEPARATOR)
-        picked = values.map { |v| options.find { |o| o[:value] == v } }
-        picked if values.length == count && values.uniq.length == count && !picked.include?(nil)
-      end
-    end
-
-    # A Set Skill's instance, in key form (perform_ + dance).
-    def text(title)
-      ask(title, 'text', 1, []) do |answer|
-        slug = answer.downcase.strip.gsub(/[^a-z0-9]+/, '_').gsub(/\A_+|_+\z/, '')
-        slug unless slug.empty? || answer.length > NAME_LENGTH
-      end
-    end
-
-    def ask(title, kind, count, options)
-      question = { title: title, kind: kind, count: count, options: options }
-      throw :stop, { question: question } if @given.empty?
-
-      answer = @given.shift
-      result = yield(answer)
-      if result.nil?
-        wanted = { 'one' => 'Choose one of these.', 'many' => "Choose #{count}.", 'text' => 'Give it a name.' }
-        throw :stop, { question: question, error: wanted[kind] }
-      end
-      @taken << answer
-      result
     end
 
     def attribute_name(key) = ClassList::ATTR_NAMES[key.to_s] || key.to_s.capitalize

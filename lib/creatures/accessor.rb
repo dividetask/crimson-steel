@@ -5,6 +5,7 @@ require_relative 'deities'
 require_relative 'formula'
 require_relative 'dataset'
 require_relative '../proficiencies/ranks'
+require_relative '../feats'
 
 module Creatures
   # Read-only accessor over a single Creature Record. Reads fresh
@@ -203,8 +204,6 @@ module Creatures
       (race && race[:abilities] || []).each do |ab|
         next unless ab[:min_level] <= tier
         push.call(ab[:name], 'race')
-        pick = (@record[:race_choices] || {})[ab[:name].to_s]
-        push.call(pick, 'race') if pick && Array(ab[:spell_choice]).include?(pick)
       end
 
       # Class progression + granted_spells + choices (deity/domain + spellcasting).
@@ -250,8 +249,14 @@ module Creatures
         end
       end
 
+      # What the Feats it holds grant (feats_design.md → Spells from Feats).
+      Feats.granted_abilities(self).each { |g| push.call(g[:name], g[:source]) }
+
       filter_by_source(list, source)
     end
+
+    # The Feats the Creature holds: [{ name:, grant:, choice: }].
+    def feats = Array(@record[:feats])
 
     # Budget and spend for each Class buying spell versions with points
     # (Arcane Study, or the Sorcerer's and Bard's Spell Points):
@@ -315,7 +320,7 @@ module Creatures
     def level_for_ability(name)
       g = granted_abilities.find { |x| x[:name] == name }
       return 0 unless g
-      if g[:source] == 'race'
+      if g[:source] == 'race' || g[:source].start_with?('feat:')
         tier
       elsif g[:source].start_with?('class:')
         class_key = g[:source].sub(/\Aclass:/, '')
