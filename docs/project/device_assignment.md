@@ -23,6 +23,7 @@ The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and p
 | `device_id`    | The UUID from the cookie (the primary key).                       |
 | `character_id` | The assigned player Character's id, or `null` when unassigned.    |
 | `dm`           | `true` on a DM device; absent otherwise.                          |
+| `new_character` | `true` while the device builds a new Character ([player_creation.md](player_creation.md)); absent otherwise. |
 | `last_seen`    | ISO-8601 timestamp of the device's most recent request.           |
 | `user_agent`   | The browser User-Agent string from the device's most recent request, or `null` if none was sent. A diagnostic aid for device-specific display problems. |
 
@@ -38,7 +39,7 @@ The Status page's default landing pane ([menu_layout.md](menu_layout.md), Status
 - **Assigned Character** — the bound Character's name, **DM** for a DM device, or *unassigned*.
 - **Change** — a per-row form (a Character dropdown plus a Save button) that posts to `/devices/assign`.
 
-The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*).
+The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*). **New character** has the device's player build a new Character in the app; once it is made, the device is assigned to it ([player_creation.md](player_creation.md)). The row then reads *new character*.
 
 `POST /devices/assign` answers the DM only: a player device cannot reassign itself or anyone else. It takes a `device_id` and a `character_id` (empty = unassign, `dm` = make it a DM device), writes through the registry, and redirects back.
 

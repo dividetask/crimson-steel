@@ -457,15 +457,17 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun skillsStep(col: LinearLayout) {
         col.addView(vitals(), Ui.matchWidth(Ui.dp(ctx, 10)))
         val focus = st.focusSkill
-        val focusAttr = focus?.let { skillObj(it)?.optString("attribute") }
+        val focusAttr = focus?.let { skillObj(family(it))?.optString("attribute") }
         withAttributes(col, editable = true, highlight = setOfNotNull(focusAttr), right = skillList())
         if (focus != null) {
-            val s = skillObj(focus) ?: return
+            val s = skillObj(family(focus)) ?: return
+            val subject = s.optJSONArray("subjects").objs().find { it.optString("key") == focus }
             val card = detailCard(col)
-            val cat3 = category(focus)
+            val cat3 = category(family(focus))
             para(card, cat.optJSONObject("skill_category_text")?.optString(cat3) ?: "", 13f, SKILL_COLORS.getValue(cat3), top = 0)
-            para(card, s.optString("label"), 17f, Ui.TEXT, bold = true, top = 10)
+            para(card, subject?.optString("label") ?: st.skillNames[focus] ?: s.optString("label"), 17f, Ui.TEXT, bold = true, top = 10)
             para(card, s.optString("description"), 14f, Ui.TEXT_DIM, top = 4)
+            subject?.let { para(card, it.optString("description"), 14f, Ui.TEXT_DIM, top = 4) }
         }
     }
 
@@ -512,7 +514,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 if (s.optBoolean("set")) {
                     list.addView(skillRow(key, s.optString("label") + " (…)", g, trained = false) { askInstance(key, s.optString("label")) })
                     for (inst in st.skills.filter { family(it) == key && it != key }) {
-                        list.addView(skillRow(key, st.skillNames[inst] ?: inst, g, trained = true) { untrain(inst) })
+                        list.addView(skillRow(inst, st.skillNames[inst] ?: inst, g, trained = true) { untrain(inst) })
                     }
                 } else {
                     val on = key in st.skills
@@ -545,7 +547,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private fun train(key: String) {
         st.skills.add(key)
-        st.focusSkill = family(key)
+        st.focusSkill = key
         changed()
     }
 
@@ -555,8 +557,22 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         changed()
     }
 
-    /** A Set Skill is trained for one subject (Craft: Pottery). */
+    /** A Set Skill is trained for one subject: one of its own (Lore: History), or any (Craft: Pottery). */
     private fun askInstance(family: String, label: String) {
+        val subjects = skillObj(family)?.optJSONArray("subjects").objs().filter { it.optString("key") !in st.skills }
+        if ((skillObj(family)?.optJSONArray("subjects")?.length() ?: 0) > 0) {
+            if (subjects.isEmpty()) return
+            AlertDialog.Builder(ctx)
+                .setTitle(label)
+                .setItems(subjects.map { it.optString("label") }.toTypedArray()) { _, i ->
+                    val sub = subjects[i]
+                    st.skillNames[sub.optString("key")] = sub.optString("label")
+                    train(sub.optString("key"))
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+            return
+        }
         val input = EditText(ctx).apply {
             setSingleLine()
             filters = arrayOf<InputFilter>(InputFilter.LengthFilter(30))

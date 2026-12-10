@@ -1,0 +1,42 @@
+# Thread log
+
+- **Branch:** `claude/nice-tesla-ln9n7a`
+- **Session:** `session_013XLu2YfYavMshmvauRm2VY`
+
+## 1. Character creation in the app (2026-12-10)
+
+**Asked:** a **New character** option on the Status page's device table. The
+device then shows a character creation flow instead of the sheet: the
+player's name; race (Attributes shown at 9 with +1 Tier and the race's
++/−X, not yet adjustable, with the race's description); class (Attributes now
+adjustable, good saves bolded and tinted, the class's description and every
+ability by level); skills (HP, Mana, Initiative, Combat Dice, Magic Toxicity
+shown; *5 Remaining (3 Class + 2 Intelligence)*; aligned/unaligned/opposed in
+three close shades, aligned bold, opposed smaller; a toggle per Skill; may go
+over; Confirm only with every point and pick spent); feats if any; spells if
+any; equipment (armor, melee, ranged, an instrument for Bards; proficient and
+non-magical only) and starting gear; the character's name; the finished sheet.
+Back and Confirm float at the bottom left in a box, keep every earlier choice,
+and stay until the last Confirm, which creates the character and assigns the
+device to it.
+
+**Decided:** a new flow, separate from the DM's wizard (it may replace it
+later). New Player Characters are level 1, Tier 1. Point buy: start 9, 15
+points, 7–16, cost table shifted down one. One YAML of starting gear for
+level-1 characters, not by level. Class armor and weapon proficiencies become
+lists the code reads. Race descriptions drafted by Claude. Built in the app
+only, plus the one Status page option. Choices are kept in the app's memory
+only. No DM approval. Versatile Performance is not a level-1 choice; the
+Cleric's deity and domains are. Racial feat data is in the docs but not yet in
+the code (another thread is building it): build the rest first, then check
+this branch for it.
+
+**Done:** `lib/player_creation.rb`, `/api/creation` routes, the device's
+`new_character` mark and the Status page option, `CreationScreen` in the app,
+[player_creation.md](../player_creation.md). Shields were added as an
+Equipment pick for classes proficient with them. Lore and Perform subjects come
+from their `defined` lists.
+
+**Open:** the Feats step, until Feat Grants are in the code. The Cleric's
+deity's favored weapon (deities name none). A Wizard's spellbook in the
+starting gear.

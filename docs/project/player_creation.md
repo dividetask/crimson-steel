@@ -1,0 +1,87 @@
+# New Character (app)
+
+A player builds their own level-1 Player Character on the app. The DM's
+browser wizard ([character_creation_stub.md](../common/ui/character_creation_stub.md))
+is separate and unchanged.
+
+## Starting it
+
+On the Status page's device table the DM picks **New character** for a device
+([device_assignment.md](device_assignment.md)). The device's record carries
+`new_character: true` and no Character; `/api/hello` answers
+`new_character: true`, and the app shows the New Character screen in place of
+its tabs. Picking anything else for the device ends it.
+
+## The screen
+
+**Back** and **Confirm** float at the bottom left of every step, in a box that
+hides what scrolls under it. Back is greyed out on the first step. Every choice
+is kept when going back, in the app's memory only: closing the app's process
+or restarting the tablet loses it.
+
+1. **Player.** The player's name.
+2. **Race.** The Attributes on the left, each at the point-buy starting value
+   with **+1 Tier** after it, and the points remaining above them; they cannot
+   be changed yet. The playable races on the right. Picking a race adds its
+   **+/−X Race** to the Attributes it changes and shows its description, size,
+   speed and abilities below.
+3. **Class.** The Attributes can now be changed (− / +, within the point buy).
+   The classes on the right. Picking a class bolds and tints the Attributes of
+   its good saves, and shows below it its summary, good saves, armor and
+   weapons, and every ability by level, each with its description. Confirm
+   confirms the class.
+4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
+   worked out by the server from the choices so far. Above the Skills:
+   *5 Remaining (3 Class + 2 Intelligence)*. Each Skill's shade shows its
+   category for the class: Aligned a little brighter and bold, Opposed a little
+   dimmer and smaller. The toggle before a Skill trains it; more may be trained
+   than allowed (Remaining goes negative). Tapping a Skill's name shows below
+   the category's description and the Skill's, and tints its Attribute. A Set
+   Skill asks for its subject: one of its own (Lore, Perform) or any (Craft).
+   Confirm needs every attribute point spent and Remaining at exactly 0.
+5. **Feats.** Not built yet: it waits for Feat Grants in the code
+   ([feats_design.md](../common/feats/feats_design.md)).
+6. **Spells**, for a class that picks them at level 1: spell points (Bard,
+   Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or a
+   deity, its domains (none it forbids) and spell series (Cleric). Confirm
+   needs every point or pick spent.
+7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
+   instrument for a Bard: only non-magical items the class is proficient with,
+   or none. Below, the starting gear the character also gets.
+8. **Name.** The character's name.
+9. **Review.** The finished sheet, with its equipment. Confirm creates the
+   character, gives it its items, and assigns the device to it; the app then
+   opens on its tabs.
+
+## Configuration
+
+| File | Provides |
+|---|---|
+| `creatures/character_creation.yaml` | `Player Attribute Allocation` (starts at 9, 15 points, 7–16), `Skill Category Descriptions`, `Starting Gear`, `Instruments`. |
+| `creatures/race_descriptions.yaml` | Each playable race's description. |
+| `creatures/class_descriptions.yaml` | `armor_proficiencies`, `weapon_proficiencies`. |
+| `equipment/equipment_config.yaml` | Each weapon's `proficiency` (simple or martial). |
+
+A new Player Character is Tier 1 at level 1 (the `player_character` Tier
+Breakpoints), so every Attribute gets the Tier 1 inherent bonus.
+
+## Routes
+
+Only a device marked New character; any other gets `409 not creating`.
+
+| Route | Does |
+|---|---|
+| `GET /api/creation` | The catalogs: point buy, races, classes (features, skill groups, spell selection, equipment options, starting gear), skills. |
+| `POST /api/creation/preview` | Body `{ "choices": {…} }`: `{ errors: { step: [...] }, sheet }` — what each step still lacks, and the sheet once race and class are chosen. Not a change: live updates are not told. |
+| `POST /api/creation` | Body `{ "choices": {…} }`: creates the character and assigns the device: `{ id }`, or `422` with the first error. |
+
+`choices`: `player`, `name`, `race`, `class`, `attributes` (base scores),
+`skills`, `spells`, `deity`, `domains`, `equipment`
+(`armor`, `shield`, `melee`, `ranged`, `instrument`).
+
+## Not built
+
+- **Feats** (above).
+- **The Cleric's deity's favored weapon** is not offered: deities name no
+  weapon yet.
+- **A Wizard's spellbook** is not among the starting gear.

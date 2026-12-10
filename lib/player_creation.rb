@@ -95,9 +95,18 @@ module PlayerCreation
     Integer(Creatures::Formula.eval(Creatures::Config.data['Skill Pick Formula'], int: int, bonus_skills: bonus))
   end
 
+  # Every Skill but Martial (it comes from the Class). A Set Skill with
+  # `defined` subjects offers those; the others take any subject.
   def skill_view
-    CharacterCreation.skill_catalog.reject { |k, _| k.to_s == 'martial' }
-                     .transform_keys(&:to_s)
+    CharacterCreation.skill_catalog.reject { |k, _| k.to_s == 'martial' }.to_h do |key, view|
+      defined = (Proficiencies.skills[key] || {})['defined'] || {}
+      subjects = defined.map do |sub, d|
+        text = d.is_a?(Hash) ? d['description'] : d
+        label = (d.is_a?(Hash) && d['label']) || CharacterCreation.humanize(sub)
+        { key: "#{key}#{sub}", label: "#{view[:label]} (#{label})", description: text.to_s }
+      end
+      [key.to_s, view.merge(subjects: subjects)]
+    end
   end
 
   # ---- Equipment --------------------------------------------------------

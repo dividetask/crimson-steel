@@ -16,7 +16,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
     {
       'player' => 'Sam', 'name' => 'Brenna', 'race' => 'human', 'class' => 'fighter',
       'attributes' => { 'str' => 14, 'dex' => 9, 'con' => 13, 'int' => 9, 'wis' => 9, 'cha' => 9 },
-      'skills' => %w[athletics perception intimidate history],
+      'skills' => %w[athletics perception intimidate nature],
       'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' }
     }
   end
@@ -73,7 +73,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
 
     it 'creates the character, gives it its gear and assigns the device' do
       j = post_json('/api/creation', 'choices' => choices)
-      expect(j['ok']).to be(true)
+      expect(j).to include('ok' => true)
       id = j['id']
       rec = DeviceRegistry.instance.find(phone_id)
       expect(rec['character_id']).to eq(id)
