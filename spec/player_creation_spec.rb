@@ -89,6 +89,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       j = post_json('/api/creation/preview', 'choices' => choices.merge('feats' => []))
       slot = j['feat_slots'].find { |s| s['grant'] == 'bonus_feat' }
       expect(slot['options'].map { |o| o['name'] }).to include('Armor Training')
+      expect(slot['title']).to eq('Human Bonus Feat')
       expect(j['errors']['feats']).not_to be_empty
     end
 

@@ -61,3 +61,11 @@ the new score, e.g. *Dex 11 (+1 tier +1 race)*.
 
 **Done:** each Attribute shows its score with every bonus in it, then the
 bonuses in brackets, coloured.
+
+## 4. Feat Slot names (2026-12-10)
+
+**Asked:** call the Slots *Halfling Bonus Feat*, not *Bonus Feat Halfling*;
+every Slot in that form.
+
+**Done:** each Slot on the Feats step is named for what gave it, then
+*Bonus Feat* (*Human Bonus Feat*, *Fighter Bonus Feat*).

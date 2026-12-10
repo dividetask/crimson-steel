@@ -324,9 +324,12 @@ module PlayerCreation
         { name: o[:name], choice: o[:choice], description: entry['description'].to_s,
           refused: refused, question: question }
       end
-      slot.merge(title: "#{Feats.label(slot[:grant])} (#{slot[:from]})", options: options)
+      slot.merge(title: slot_title(slot), options: options)
     end
   end
+
+  # What gave the Slot, then "Bonus Feat": Halfling Bonus Feat, Fighter Bonus Feat.
+  def slot_title(slot) = "#{slot[:from]} Bonus Feat"
 
   # A Slot whose list is empty (Halfling, for now) has nothing to choose.
   def open_slots(acc) = Feats.slots(acc).reject { |s| Feats.grant_offered(Feats.grant(s[:grant])).empty? }
@@ -338,7 +341,7 @@ module PlayerCreation
     out = []
     open_slots(acc).each do |slot|
       mine = picks.select { |f| f['grant'] == slot[:grant] }
-      out << "Choose #{slot[:count]} from #{Feats.label(slot[:grant])}." unless mine.size == slot[:count]
+      out << "Choose #{slot[:count]} #{slot_title(slot)}." unless mine.size == slot[:count]
       other = draft(c, except_grant: slot[:grant])
       mine.each do |f|
         reason = Feats.refused(other, slot[:grant], f['feat'], f['choice'])
