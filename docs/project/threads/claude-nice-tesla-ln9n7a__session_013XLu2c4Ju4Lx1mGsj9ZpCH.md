@@ -1,0 +1,171 @@
+# Thread log
+
+- **Branch:** `claude/nice-tesla-ln9n7a`
+- **Session:** `session_013XLu2c4Ju4Lx1mGsj9ZpCH`
+
+Entries 1–17 were written on 2026-12-10, when the log rule was added, from the
+thread's own record; their dates are the UTC dates of the commits they caused.
+
+## 1. Review the other threads' work (2026-12-07)
+
+**Asked:** several threads work on this branch; review what they push and offer
+to fix what is wrong. The branch must be a working app before it is merged to
+`main`. Priorities: combat first, then sheet tables and how values are
+calculated, notes, a reliable wifi hotspot. New commits come first.
+
+**Done:** reviews of each batch of commits, reported in chat; an hourly review
+was scheduled (stopped by entry 9).
+
+## 2. Darkvision tests, store spec, merge a branch (2026-12-07)
+
+**Asked:** delete the Darkvision potion tests and the store recipient and sell
+delete spec; pull and merge `claude/keen-dijkstra-cgxzmn`, whose documentation
+changes then need coding.
+
+**Done:** v0.111 (both deletions, the merge). **Standing:** no Darkvision potion
+tests are added again.
+
+## 3. Five rulings on potions, casts and channels (2026-12-08)
+
+**Decided:** a cast is always a cast, never a channel; each cast of a held Spell
+gets its own channel; a Potion's rank is at least its Tier + 1; timed Effects
+end outside combat too; Potions and Scrolls use the best Skill.
+
+**Done:** v0.115.
+
+## 4. Best Skill, Spiritual Weapon, Resistance, Guidance, casting Skills (2026-12-08)
+
+**Decided:** the best Skill is the one with the highest bonus, then the highest
+Prowess; Wands and Rings use it and do not ask the DM; Spiritual Weapon's
+strikes are melee and can be parried; Trivial Resistance gives +1 for a shorter
+time; Grace, Vigor, Wit, Insight and Presence lay a Guidance bonus; each class
+casts with its own casting Skill; Regeneration is caught up by a wait and by a
+night's rest.
+
+**Done:** v0.118, with the branch's v0.116 and v0.117 merged in.
+
+## 5. Sorcerer, Bard Luck, inspiring anyone (2026-12-08)
+
+**Asked (to start at 2 pm Pacific):** Evocation aligned for Sorcerers; a Bard's
+Luck is cleared at their next turn whatever their condition; Inspire and
+Unsettling Words work on any creature; review the other commits as usual.
+
+**Done:** v0.127.
+
+## 6. Three answers on reactions and channels (2026-12-08)
+
+**Decided:** nobody reacts to their own action; Vessa swaps Arcana for
+Evocation; a caster who cannot act loses every Spell and Effect it channels.
+
+**Done:** v0.128.
+
+## 7. Reaction Spells and Long Casts (2026-12-09)
+
+**Decided:** a Long Cast takes both Main Actions each turn to maintain, with a
+Maintain button, and ends when its caster cannot act.
+
+**Done:** v0.131. **Open:** Reaction Spells on a caster's own turn list.
+
+## 8. Review at 5:45 pm (2026-12-09)
+
+**Asked:** review the recent commits at 5:45 pm Pacific. **Done:** reviewed the
+native DM tablet commits; findings in chat.
+
+## 9. Stop scheduled work (2026-12-09)
+
+**Asked:** stop all scheduled work and wait to be asked. **Done:** the hourly
+review is paused. **Standing:** nothing is scheduled unless asked.
+
+## 10. Saving throws, dice colours, the reloading page (2026-12-09)
+
+**Asked:** whether saving throws count as reactions (to be made clear in the
+docs); explanations of two review findings: the tablet's dice colours and the
+encounter page reloading while the DM types.
+
+**Done:** explained in chat; settled by entry 11.
+
+## 11. Saves are Free Actions (2026-12-09)
+
+**Decided:** a Saving Throw is a Free Action; nobody reacts to their own action
+nor to a reaction to it; a creature that cannot react makes no Strength or
+Dexterity save; saves during a Long Cast are a to-do. The combat builder is too
+buggy on a tablet and needs another approach; fix the dice colours as seen fit.
+
+**Done:** v0.143 (the rule in the docs, the DM tablet sets the DM's dice
+colour). **Open:** enforcing the Strength and Dexterity save rule in code; the
+tablet combat builder (five questions asked, not answered).
+
+## 12. Review the troubleshooting log (2026-12-09)
+
+**Asked:** review the newest commits, above all
+[troubleshooting_issues.md](../troubleshooting_issues.md). **Done:** reviewed;
+findings in chat.
+
+## 13. Circumstance box, merged skills, Lore (2026-12-09)
+
+**Decided:** the DM's box shows the roll's current Circumstance (bonuses and
+penalties combined); a typed value replaces them all; no Untyped bonus is left.
+There is no Survival skill: it is part of Nature. Escape Artist merges into
+Acrobatics, Sleight of Hand into Larceny, Ride into Athletics. A Set Skill
+`lore_` takes Local Lore, Religion, Nobility, Linguistics, History,
+Dungeoneering and Planes. This thread may edit `open_items.md` and
+`thread_notes.md`.
+
+**Done:** v0.156. Old keys are mapped when a creature is read; `data/` is not
+edited.
+
+## 14. Bard skills, Lore (Arcana), Lore (Nature) (2026-12-09)
+
+**Decided:** Arcana and Nature are unaligned for a Bard; Lore (Arcana) and Lore
+(Nature) are added: what Arcana and Nature know, without casting and without
+survival skills. A sheet lists a Set Skill's instances only where the creature
+has ranks. Perform's skills are defined. No bonus is untyped: list the feats
+that give one.
+
+**Done:** v0.157; the feats listed in chat.
+
+## 15. Lore aligned, feat bonus types, knowledge checks, Perform (2026-12-09)
+
+**Asked:** Lore aligned for Wizards and Bards; suggest bonus types for the
+feats; buttons to roll knowledge (Lore) checks; suggest fixes to the Perform
+skills and Versatile Performance.
+
+**Done:** v0.158 (Wizard: every Lore aligned); suggestions in chat.
+
+## 16. Feats, Perform, wording for the manual (2026-12-09)
+
+**Decided:** in chat, describe a log entry in plain words, never by its number.
+A sheet lists the Lores a creature has ranks in, plus one row for untrained
+Lore. A Feat's Competency bonus raises the roll's own. Wind is removed; Use
+Magic Device is Evocation; Handle Animal is Nature. Rules text is written for
+the tabletop manual: nothing is removed because the app does not do it yet
+(retraining for free stays, as a to-do for Level Up). A Bard must cast with the
+Perform a Spell names.
+
+**Done:** v0.159.
+
+## 17. Jack of All Trades, Animal Handling, skill categories (2026-12-10)
+
+**Decided:** Jack of All Trades (half the Bard's level as ranks in untrained
+skills) applies to Perform checks; Animal Handling merges into Nature;
+Versatile Performance is one chosen Perform, not all of them; build the skill
+category buttons for the out-of-combat view.
+
+**Done:** v0.160. **Open:** the rest of the out-of-combat view; Level Up does
+not ask for the Versatile Performance pick.
+
+## 18. Fewer comments, Keyboard, Mockery (2026-12-10)
+
+**Asked:** stop adding unnecessary comments to YAML and code (three cited in
+`creatures_advancement.yaml`); remove Keyboard; no two Versatile Performance
+skills may offer the same two skills; advice on balancing them; Mockery was
+meant to be under Comedy and Sing, perhaps documented in a notes file.
+
+**Done:** v0.162. The cited comments and those this thread added that restated
+YAML or code are removed. Perform (Keyboard) is gone; the ten remaining pairs
+differ and a spec guards that. Mockery lists Sing and Comedy, as
+[spells_review_notes.md](../spell_review/spells_review_notes.md) §8 has it.
+Balancing advice given in chat; no pair changed.
+
+**Open:** the other Bard spells that still list bare Perform
+([open_items.md](../open_items.md) → *Bard spells still on bare Perform*).

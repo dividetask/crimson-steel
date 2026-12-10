@@ -57,15 +57,13 @@ helpers do
     bonus.to_i.zero? ? [] : [['Competency', bonus.to_i]]
   end
 
-  # A Skill of CreatureSheet.all_skills with the Roll the app throws for it.
   def api_skill_row(acc, s)
     r = CreatureSheet.skill_roll(acc, s[:key])
     s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
                          base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks] })
   end
 
-  # The Skills the app offers outside combat, as category buttons
-  # (docs/project/android_app.md → Initiative).
+  # docs/project/android_app.md → Initiative
   def api_skill_categories(acc)
     rows = CreatureSheet.all_skills(acc).to_h { |s| [s[:key], s] }
     CreatureSheet.skill_categories(acc).filter_map do |c|
@@ -599,7 +597,6 @@ get '/api/initiative' do
   api_json(
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
-    # Outside combat the app offers the character's Skills by category.
     character_name: acc.name.to_s,
     skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
     order: rows.map do |r|

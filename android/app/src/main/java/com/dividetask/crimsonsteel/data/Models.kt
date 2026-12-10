@@ -146,7 +146,6 @@ fun sheetSkillFrom(j: JSONObject) = SheetSkill(
     rollSpecFrom(j.optJSONObject("roll")), StatMath.from(j.optJSONObject("math")),
 )
 
-/** Skills offered outside combat behind one button (the server's Skill Categories). */
 data class SkillCategory(val name: String, val skills: List<SheetSkill>)
 
 data class Ability(val name: String, val description: String)
@@ -710,7 +709,6 @@ data class Initiative(
     /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
     val tableClears: Int? = null,
     val characterName: String = "",
-    /** Outside combat only: the character's Skills to roll, by category. */
     val skillCategories: List<SkillCategory> = emptyList(),
 ) {
     companion object {

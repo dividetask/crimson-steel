@@ -976,9 +976,7 @@ helpers do
     family_cast_skills(acc, family, spell_name)
   end
 
-  # A Spell that names Skills of the family (`perform_woodwind`) is cast with
-  # one of those, trained or not; one that lists the bare family, or none of
-  # it, with any its caster has trained (creatures_design.md → Casting Skill).
+  # creatures_design.md → Casting Skill
   def family_cast_skills(acc, family, spell_name)
     listed = Array(resolve_named_spell(spell_name)['skills']).map(&:to_s).select { |s| s.start_with?(family) }
     return listed.uniq.sort unless listed.empty? || listed.include?(family)

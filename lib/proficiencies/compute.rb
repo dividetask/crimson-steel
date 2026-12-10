@@ -113,10 +113,7 @@ module Proficiencies
       end.max_by { |p| p[:prowess] }
     end
 
-    # The sources the Creature's Substitution Ability works through: the ones
-    # it chose — a full key or a Set Instance's suffix (`sing`) — or, with no
-    # choice recorded, the one source it has the most ranks in, the first
-    # listed of equals. None without ranks in any.
+    # proficiencies_design.md → Substituted Prowess
     def substitution_sources(ability, creature)
       map = Config.substitution_map
       picks = creature.respond_to?(:ability_choices) ? Array(creature.ability_choices(ability)).map(&:to_s) : []

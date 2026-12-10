@@ -307,8 +307,6 @@ module Creatures
       granted_abilities.any? { |g| g[:name] == name }
     end
 
-    # What the Creature chose for an ability that asks for a choice: every
-    # Class Entry's `choices.<ability>`, one pick or a list.
     def ability_choices(name)
       (@record[:classes] || {}).values.flat_map { |entry| Array((entry[:choices] || {})[name.to_s]) }
                                .map(&:to_s).reject(&:empty?)

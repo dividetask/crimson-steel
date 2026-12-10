@@ -45,7 +45,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** The Status row opened (combatant id), the whole initiative order shown, the action group opened. */
     private var statusOpen: Int? = null
     private var orderOpen = false
-    /** Outside combat: the Skill category whose Skills are listed. */
     private var openCategory: String? = null
     private var openGroup: String? = null
     /** Spell: the Tier picked before its spells are listed. */
@@ -168,7 +167,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         return col
     }
 
-    /** Outside combat: one button per Skill category; the open one lists its Skills, and a tap on one rolls it. */
     private fun skillCategorySection(col: LinearLayout, categories: List<SkillCategory>, characterName: String) {
         col.addView(Ui.sectionHeader(ctx, "Skill checks"))
         // Three to a row, so a phone fits the names.

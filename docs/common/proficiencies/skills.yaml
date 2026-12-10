@@ -2,14 +2,6 @@
 # key ending with `_` is a Set Skill: concrete instances are formed
 # by the consuming project by appending a free-form suffix and
 # inherit the family's attribute and description.
-#
-# A Set Skill may list **Defined Skills** under `defined:` — suffix →
-# description. A Defined Skill (`lore_history`) is a concrete Skill like
-# any other, with its own description; other suffixes stay free-form.
-#
-# `Merged Skills` (below the catalog) maps a Skill that no longer exists
-# to the Skill that took its place. A Creature that lists the old key has
-# the new one.
 
 Skills:
   # Strength
@@ -102,7 +94,6 @@ Skills:
       brass: Brass instruments, such as the horn and the trumpet.
       comedy: Jokes, clowning, and satire.
       dance: Dancing, alone or in company.
-      keyboard: Keyboard instruments, such as the harpsichord and the organ.
       oratory: Recitation, storytelling, and speeches.
       percussion: Drums, bells, and other percussion instruments.
       sing: Singing, with or without accompaniment.
@@ -116,7 +107,6 @@ Skills:
     attribute: cha
     description: Innate magical casting and skill in activating magical devices.
 
-# Old key → the Skill it was merged into (author, 2026-12-09).
 Merged Skills:
   survival: nature
   escape_artist: acrobatics

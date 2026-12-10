@@ -26,12 +26,10 @@ module Proficiencies
     catalog['Skills'] || {}
   end
 
-  # Old Skill key → the Skill it was merged into.
   def merged
     catalog['Merged Skills'] || {}
   end
 
-  # The key a Skill goes by today (a merged Skill's successor).
   def current_key(key)
     merged.fetch(key.to_s, key.to_s)
   end
@@ -40,25 +38,20 @@ module Proficiencies
     Array(keys).map { |k| current_key(k) }.uniq
   end
 
-  # A Set Skill's Defined Skills, as full keys (`lore_history`).
   def defined_keys(family)
     ((skills[family] || {})['defined'] || {}).keys.map { |suffix| "#{family}#{suffix}" }
   end
 
-  # Every Skill that can be rolled as listed: the plain Skills and each Set
-  # Skill's Defined Skills. A bare Set Skill (`lore_`) cannot.
   def concrete_keys
     skills.keys.flat_map { |k| k.end_with?('_') ? defined_keys(k) : [k] }
   end
 
-  # The ranks a Creature acts with in a Skill: its own, or the Floor
-  # Ability's when that is higher (proficiencies_design.md → Direct Prowess).
+  # proficiencies_design.md → Effective ranks
   def effective_ranks(key, creature)
     base = creature.ranks_for(key).to_i
     [base, (Compute.floor_lift(key.to_s, look_up(key.to_s), creature) rescue 0).to_i].max
   end
 
-  # The Skills that are not Set Skills: every Creature can roll these.
   def plain_keys
     skills.keys.reject { |k| k.end_with?('_') }
   end

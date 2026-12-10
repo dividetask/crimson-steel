@@ -77,7 +77,7 @@ Mockery:
   target: "1"
   properties: [language_dependent]
   damage_type: emotional
-  skills: [perform_]
+  skills: [perform_sing, perform_comedy]
   save:
     - attribute: wis
       fail: flustered

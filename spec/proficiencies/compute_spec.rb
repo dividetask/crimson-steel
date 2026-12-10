@@ -202,6 +202,11 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       expect(Proficiencies::Compute.breakdown(key: 'acrobatics', creature: none)[:source_key]).to eq('acrobatics')
     end
 
+    it 'gives no two sources the same pair of targets' do
+      pairs = Proficiencies::Config.substitution_map.values.map { |targets| Array(targets).sort }
+      expect(pairs.uniq).to eq(pairs)
+    end
+
     it 'skipped when no Substitution Map entry targets the key' do
       # larceny is not a substitution target.
       out = Proficiencies.compute(

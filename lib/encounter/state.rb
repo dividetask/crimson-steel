@@ -2935,10 +2935,8 @@ module Encounter
       TierMismatch.effective_tier(tier.to_i)
     end
 
-    # The ranks the caster acts with in the casting Skill — the Floor Ability
-    # counted — which is what `rank` means in a Spell (abilities_glossary.md →
-    # Ability Rank). Never below the cast's own `min_rank` (a Potion's:
-    # equipment_design.md → Item Forms → Rank).
+    # abilities_glossary.md → Ability Rank; `min_rank` is a Potion's
+    # (equipment_design.md → Item Forms → Rank).
     def cast_rank(caster_creature, spell)
       skill = (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s
       [(Proficiencies.effective_ranks(skill, caster_creature) rescue 0).to_i, spell[:min_rank].to_i].max

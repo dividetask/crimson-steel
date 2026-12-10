@@ -23,11 +23,7 @@ Restricted Skills:
 # needed.
 Floor Ability: jack_of_all_trades
 
-# The Skills a Creature is offered to roll outside combat, by category
-# (author, 2026-12-10). A Set Skill key stands for each Skill of the set
-# the Creature has; `lore_` also for one untrained Lore, which rolls as any
-# Lore without ranks. A Skill may be in more than one category; a category
-# with nothing in it is not offered.
+# A Set Skill key stands for each Skill of that set the Creature has.
 Skill Categories:
   Observation: [perception, investigation, sense_motive, nature, lore_]
   Social:      [persuasion, deception, intimidate, sense_motive, appraisal, perform_]
@@ -55,7 +51,6 @@ Substitution Map:
   perform_brass:         [intimidate, persuasion]
   perform_comedy:        [deception, intimidate]
   perform_dance:         [acrobatics, evocation]
-  perform_keyboard:      [persuasion, intimidate]
   perform_oratory:       [persuasion, sense_motive]
   perform_percussion:    [nature, intimidate]
   perform_sing:          [deception, sense_motive]
