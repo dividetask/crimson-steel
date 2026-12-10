@@ -56,7 +56,7 @@ RSpec.describe CharacterCreation, type: :model do
     it 'categorizes every Skill into aligned / unaligned / opposed for a class' do
       groups = by_key['fighter'][:skill_groups]
       total = groups[:aligned].length + groups[:unaligned].length + groups[:opposed].length
-      expect(total).to eq(Proficiencies.skills.length)
+      expect(total).to eq(CharacterCreation.pickable_skill_keys.length)
       expect(groups[:aligned]).to include('athletics')
     end
 

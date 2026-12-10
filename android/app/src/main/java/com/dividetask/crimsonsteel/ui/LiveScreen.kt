@@ -60,7 +60,7 @@ abstract class LiveScreen<T>(protected val ctx: Context, protected val onError: 
         }
     }
 
-    fun refresh(force: Boolean = false) {
+    open fun refresh(force: Boolean = false) {
         fetch { r ->
             r.onSuccess { (d, json) ->
                 if (force || json != lastJson) {
@@ -73,9 +73,15 @@ abstract class LiveScreen<T>(protected val ctx: Context, protected val onError: 
     }
 
     /** Rebuild from the current data (e.g. after a local UI state change). */
+    private var fromTop = false
+
+    /** The next render starts at the top (a new page) instead of where the reader was. */
+    protected fun startAtTop() { fromTop = true }
+
     protected fun render() {
         val d = data ?: return
-        val keepY = scroll.scrollY
+        val keepY = if (fromTop) 0 else scroll.scrollY
+        fromTop = false
         scroll.removeAllViews()
         scroll.addView(build(d))
         header.removeAllViews()

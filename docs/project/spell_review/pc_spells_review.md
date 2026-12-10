@@ -141,7 +141,7 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 - 6 targets for 4 turns (1-A). Wrong channel mode: should be `maintain`. "you may change it slightly each turn" repeats the channel text.
 
 ### Talents
-- **Elven Study:** now a Feat, and no code reads Feats yet: it grants nothing ([open_items.md](../open_items.md) → Feats).
+- **Elven Study:** now a Feat, and granted as one since v0.167 ([feats.md](../feats.md)).
 - **Combat Trickery, the points text doesn't match the formula.** The formula `int / 4 + 2 × level + 2` gives 13. The text ("Quarter Intelligence plus 4, then 2 more each level") gives 9 at level 4. **Fix ❓:** text "At 3rd level you gain Quarter Intelligence plus 8 Arcane Study Points, and 2 more each level after", or formula `… − 2` if 9 was meant.
 - **Mage Hand Legerdemain:** text only, no engine support. "unwilling creature's square" is missing "an". Entering a creature's square goes beyond the ruling. ❓ At T0 the hand does no fine work; does Legerdemain give it fine work? Suggested: "When you cast any Mage Hand spell, the hand can be invisible and can enter an unwilling creature's square. It can do fine work using your Dexterity and your skill ranks, with a −1 Circumstance penalty, in place of its own."
 
@@ -218,7 +218,7 @@ Ride's last commit is 2026-12-02, and it was never merged here as history. Compa
   - Search: here Sift and Detect Traps; the merge waits on your approval.
   - Pit: here Create Pit and Create Spiked Pit.
   - Harvest: here only Call of Kali Ma.
-  - Jingle, Rending Chord, Petition, Portent, Sending, Spirit Sight, Errand, Warded Walls, Glory, Challenge, Last Stand, Arcane Shield, Sit With the Fire, Sunder Enchantment, Condense Essence, Reap Essence.
+  - Petition, Portent, Sending, Spirit Sight, Errand, Warded Walls, Glory, Challenge, Last Stand, Arcane Shield, Sit With the Fire, Sunder Enchantment, Condense Essence, Reap Essence.
 - **Drafts on ride that are already in this branch's not-approved file:** Bless, Hex, Frenzy, Battle Cry, Doom, Covet, Golden Touch, Dread Drums.
 - **In both, with different text (47):** mostly spells allen reworked afterwards (the Cleric spells, Mockery, Hearsay, Mage Hand…). Allen's versions are newer.
 - **Ride's review files (v8)** put the duplicated drafts side by side, e.g. "Mage Hand (A, ride) / (B, allen)". The not-approved file here holds only one of each.

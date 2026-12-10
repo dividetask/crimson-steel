@@ -150,13 +150,14 @@ helpers do
   # Opposed Skills: only these ask for a target (each maps to the Skill the
   # target rolls). A Skill that is not listed here is unopposed — the Skill
   # action rolls it with no target (Heal, Nature, Athletics, …). The social /
-  # stealth contests are symmetric; Sleight of Hand is opposed by Perception.
+  # stealth contests are symmetric; Larceny (a picked pocket, a palmed object)
+  # is opposed by Perception — the target step may be left empty (a lock).
   OPPOSED_SKILLS = {
     'deception'       => 'sense_motive',
     'sense_motive'    => 'deception',
     'stealth'         => 'perception',
     'perception'      => 'stealth',
-    'sleight_of_hand' => 'perception'
+    'larceny'         => 'perception'
   }.freeze
 
   def opposed_skill?(skill)
@@ -176,7 +177,7 @@ helpers do
 
   # Every concrete (rollable) Skill, humanized, for the group Skill picker.
   def dm_all_skill_options
-    Proficiencies.skills.keys.map(&:to_s).reject { |k| k.end_with?('_') }.sort.map do |key|
+    Proficiencies.concrete_keys.sort.map do |key|
       { key: key, name: CreatureSheet.pretty_skill_name(key) }
     end
   end
@@ -259,7 +260,8 @@ helpers do
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     tox =
       if it[:form].to_s == 'potion'
-        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil)) rescue 0)
+        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil),
+                                               saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0)
       else
         0
       end

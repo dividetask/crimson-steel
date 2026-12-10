@@ -51,4 +51,4 @@ characters:
       classes:
         barbarian:
           level: 3
-          skills: [athletics, intimidate, survival]
+          skills: [athletics, intimidate, nature]

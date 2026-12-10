@@ -117,13 +117,13 @@ module CreatureSheet
     { name: accessor.name, player: accessor.player,
       summary: [race, cls].reject(&:empty?).join(' '),
       tier: tier, hide_tier: !!(accessor.record[:hide_tier] rescue false),
-      bab: (accessor.ranks_for('martial') rescue 0) }
+      martial_ranks: (accessor.ranks_for('martial') rescue 0) }
   end
 
   # Trained skills across all the Creature's classes, with Dice Cap +
   # Bonus requested from Proficiencies (never recomputed here).
   def skills(accessor)
-    trained = accessor.record[:classes].values.flat_map { |e| Array(e[:skills]) }.uniq
+    trained = accessor.trained_skills
     trained.filter_map do |key|
       next unless Proficiencies.attribute_for(key)
       ri = Proficiencies::Compute.roll_inputs(key: key, creature: accessor)
@@ -136,15 +136,31 @@ module CreatureSheet
     []
   end
 
-  # Every Skill the Creature could attempt — concrete Catalog Skills plus
-  # the Creature's own trained Set-Skill instances (e.g. craft_blacksmith) —
+  # Every Skill the Creature could attempt — the plain Catalog Skills plus
+  # the Creature's own trained Set-Skill instances (craft_blacksmith,
+  # lore_history) —
   # each with its Dice Cap + Bonus from Proficiencies. Untrained Skills carry
   # the Non-Proficiency Penalty (Proficiencies owns that), so the panel shows
   # what an untrained attempt actually rolls. Bare Set-Skill families (keys
   # ending `_`) are dropped: they can't be rolled without a concrete instance.
+  UNTRAINED_LORE = 'lore_untrained'.freeze
+
+  # proficiencies_design.md → List Skill Categories
+  def skill_categories(accessor)
+    trained = Array((accessor.trained_skills rescue [])).map(&:to_s)
+    Proficiencies::Config.skill_categories.filter_map do |name, keys|
+      list = Array(keys).map(&:to_s).flat_map do |k|
+        next [k] unless k.end_with?('_')
+        own = trained.select { |t| t.start_with?(k) }.sort
+        k == 'lore_' ? own + [UNTRAINED_LORE] : own
+      end.uniq
+      { name: name.to_s, keys: list } unless list.empty?
+    end
+  end
+
   def all_skills(accessor)
-    keys = Proficiencies.skills.keys.reject { |k| k.end_with?('_') }
-    keys |= Array((accessor.trained_skills rescue []))
+    # Every Lore without ranks rolls alike, so one row stands for them all.
+    keys = Proficiencies.plain_keys | Array((accessor.trained_skills rescue [])) | [UNTRAINED_LORE]
     keys.filter_map do |key|
       next if key.end_with?('_')
       attr = Proficiencies.attribute_for(key)
@@ -172,7 +188,8 @@ module CreatureSheet
     # effect Modifiers (e.g. Rage's Circumstance bonus), each broken out so
     # a raging Creature reads "3+2" rather than a baked-in "5". Inherent
     # Modifiers stay folded into the base.
-    pieces = equipment_defense_pieces(accessor)
+    pieces = equipment_defense_pieces(accessor) +
+             Feats.total_parts(accessor, 'damage_resilience').map { |p| { name: p[:name], damage_reduction: 0, resilience: p[:amount] } }
     direct = direct_defense_attributes(accessor)
     # Damage Resilience = Tier + Armor Resilience + Resilience Modifiers
     # (Tier 0 contributes 0). Combat mirrors this in
@@ -192,7 +209,7 @@ module CreatureSheet
       temp_hp: (st&.temporary_hit_points ? st.temporary_hit_points[:amount] : 0),
       moderate_damage: (st ? st.hp_damage[:moderate] || 0 : 0),
       major_damage:    (st ? st.hp_damage[:major] || 0 : 0),
-      combat_pool: (Encounter::CombatPool.size_for(accessor) rescue 0),
+      combat_pool: (Encounter::CombatPool.size_for(accessor) rescue 0) + Feats.total(accessor, 'combat_pool'),
       combat_pool_breakdown: combat_pool_breakdown(accessor, tier),
       damage_reduction: dr_break[:total], damage_resilience: res_break[:total],
       defense_breakdown: { damage_reduction: dr_break, damage_resilience: res_break }
@@ -214,7 +231,8 @@ module CreatureSheet
     budget    = Encounter::CombatPool.budget(martial_ranks: martial, attribute: attribute, tier: tier)
     size      = Encounter::CombatPool.buy(budget, step: step)
     cost      = Encounter::CombatPool.cost_to_buy(size, step)
-    { size: size, budget: budget, martial_ranks: martial,
+    feats = Feats.total_parts(accessor, 'combat_pool')
+    { size: size, feats: feats, total: size + feats.sum { |p| p[:amount] }, budget: budget, martial_ranks: martial,
       attribute_key: attr_key, attribute: attribute, turns: turns, step: step,
       # The sum before the Turns Per Round division, so the popup can split
       # the Budget across two short lines instead of one that wraps.
@@ -348,6 +366,7 @@ module CreatureSheet
     if accessor.respond_to?(:damage_resilience)
       totals[:damage_resilience] += accessor.damage_resilience.to_i
     end
+    totals[:damage_resilience] += Feats.total(accessor, 'damage_resilience')
     totals
   rescue StandardError
     { damage_reduction: 0, damage_resilience: 0 }
@@ -379,7 +398,7 @@ module CreatureSheet
         attack_bonus: competency_bonus(ri) + atk_mod, dmg_bonus: weapon_damage(w, accessor),
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }
     end
-    dodge = roll_inputs(accessor, 'dex_save', :dex)
+    dodge = roll_inputs(accessor, Feats.dodge_proficiency(accessor), :dex)
     rows << { name: 'Dodge', speed: 0, roll: "#{dodge[:dice_cap]}d",
               attack_bonus: competency_bonus(dodge), dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
     rows
@@ -458,11 +477,34 @@ module CreatureSheet
   # Granted Abilities a Creature has, minus its known Spells — those are
   # listed separately (see #spells). A spell-typed Catalog entry resolves
   # through #spell_info, so anything it recognizes is dropped here.
+  # A Feat Grant is shown as the Feats taken from it, not as an Ability.
   def abilities(accessor)
-    (accessor.granted_abilities rescue []).filter_map do |g|
-      next if spell_info(g[:name])
+    granted = (accessor.granted_abilities rescue []).filter_map do |g|
+      next if spell_info(g[:name]) || Feats.grant?(g[:name])
       { name: titleize_ability(g[:name]), description: ability_description(g[:name]) }
     end
+    granted + feats(accessor)
+  end
+
+  # The Feats the Creature holds, as Abilities on its sheet, and — for a
+  # Player Character — a line for the Slots it has still to spend.
+  def feats(accessor)
+    lines = Feats.held(accessor).map do |f|
+      entry = Feats.feat(f[:name]) || {}
+      need  = Feats.unmet(accessor, f[:name], f[:choice])
+      text  = need ? "Inactive: requires #{need}. #{entry['description']}" : entry['description'].to_s
+      skill = Feats.spell_skill(f)
+      text  = "#{Feats.label(skill)} #{entry['skill'] == 'ritual' ? 'rituals' : 'spells'} only. #{text}" if skill
+      { name: "Feat: #{Feats.held_label(f)}", description: text }
+    end
+    return lines unless accessor.tags.include?('player_character')
+
+    open = Feats.pickable_slots(accessor)
+    return lines if open.empty?
+    from = open.map { |s| "#{s[:open]} from #{s[:from]} (#{s[:list]})" }.join(', ')
+    lines + [{ name: 'Feat to choose', description: from }]
+  rescue StandardError
+    []
   end
 
   # Resolve a granted Ability's description across the Ability catalogs.
@@ -809,10 +851,6 @@ module CreatureSheet
   end
 
   def pretty_skill_name(key)
-    if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
-      family, *rest = key.split('_')
-      return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-    end
-    key.split('_').map(&:capitalize).join(' ')
+    Proficiencies.pretty_name(key)
   end
 end

@@ -10,6 +10,12 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Set Skill Prefix**: The first words shared by all Skills in a Set Skill.
 
+**Skill Category**: A named group of Skills a character is offered to roll outside combat, such as Observation or Knowledge.
+
+**Defined Skill**: A Skill of a Set Skill that the catalog names and describes, such as Lore (History). A Set Skill may hold others that it does not name.
+
+**Merged Skill**: A former Skill that is now part of another. Whoever trained it has the other Skill instead.
+
 ## Ranks and Prowess
 
 **Attribute Baseline**: The attribute value that adds nothing to Prowess. An attribute's contribution is counted from it: above it adds, below it takes away. *(configurable, default 10)*

@@ -1,7 +1,6 @@
 # Feats Configuration
 
-# Ranks in a Skill (Base Attack Bonus counts as a Skill) needed for each Feat
-# the Skill grants. Feats earned = floor(Ranks / Skill Ranks Per Feat).
+# Ranks in a Skill needed for each Feat the Skill grants. Feats earned = floor(Ranks / Skill Ranks Per Feat).
 Skill Ranks Per Feat: 5
 
 # Power guideline for authors: a Feat should be worth about one benefit from

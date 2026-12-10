@@ -36,7 +36,7 @@ The left nav shows, in order:
 
 The DM additionally sees a **Common Rules (DM)** group and a **Website Design (DM)** group below the player entries. Every group renders from the same markup, so a chapter number reads identically wherever it appears; the Common Rules group and the Coverage table follow the same ordering rule as the player list.
 
-When a sub-view contains a Mermaid diagram, the Mermaid renderer is loaded from a CDN. Pages without Mermaid blocks do not include the script.
+When a sub-view contains a Mermaid diagram, the page loads the Mermaid renderer from `public/vendor/mermaid.min.js` — a copy kept in the repo, so diagrams draw on the hotspot with no internet. Pages without Mermaid blocks do not include the script.
 
 ### Chapter numbering and duplicates
 
@@ -88,6 +88,28 @@ A concept missing its design document renders an explicit gap rather than an emp
 
 Config keys default to player-visible — the values are the game's tunable rules and players need nearly all of them. A key marked `@dm` appears only on the DM page, badged.
 
+## The tablet's Compendium tab
+
+The Android app has a **Compendium** tab, on a player's tablet and on the DM tablet. It shows what this page shows, drawn natively — no web view ([android_app.md](android_app.md)). It reads the same files through the same code, so the two cannot drift:
+
+- **Access** is this page's: `dm_view?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key falls back to the Glossary.
+- **Nav.** `Compendium.nav_groups` (`lib/compendium.rb`) builds the nav for both. On the tablet it is the **☰** button at the top, which names the page on screen; picking an entry opens it. **‹ Back** returns to the page before, after a link or a pick.
+- **Text views** (Glossary, chapters, Common Rules, Coverage, Website Design) are the page's own HTML — `views/_compendium_doc.erb` — turned into blocks by `DocBlocks` (`lib/doc_blocks.rb`): headings, paragraphs, lists, tables, code, definition lists and the player-facing boxes. A link to another Compendium view opens it on the tablet. A Mermaid diagram shows as its text: the tablet has no renderer.
+- **Spells** is the same rows as the page's list, with the School / Tier / Skill filters and **Clear**. A spell's name opens its popup; its School opens the School's.
+- **Classes** is the same cards. A class opens its popup — Proficiencies, Skills, the level table, Class Features and Archetypes, each archetype opening its own.
+- **Popups** say what the web modals say: `SpellDetail` (`lib/spell_detail.rb`) and `ClassList` feed both.
+
+The tab reads the server when it or one of its pages is opened — a doc edit shows on the next open, as a reload does on the page.
+
+| Route | Answers |
+|---|---|
+| `GET /api/compendium?view=<key>` | the view shown (after the fallback), `dm`, the nav, and the page: `doc` blocks, the `spells` rows and filter choices, or the `classes` cards |
+| `GET /api/compendium/spell?name=` | a spell's popup, or `spell: null` |
+| `GET /api/compendium/school?name=` | a School's title and description |
+| `GET /api/compendium/class?name=` | a class's popup, its level table already formatted, or `class: null` |
+
+`spec/compendium/api_spec.rb` checks that every text view's blocks hold the same words, in the same order, as the web page.
+
 ## DM-only Website Design pages
 
 Alongside the Common Rules, the Compendium surfaces reference pages drawn from `docs/website_design/`. These document *how the site implements the rules* — how a stub is defined, what it relies on, and the dummy data that drives it — so the DM can inspect and fix a feature while playing. They are **not** player content.
@@ -107,8 +129,13 @@ These pages support the same `@function` and ` ```test ` stripping as the Common
 | `lib/doc_markdown.rb` | Shared kramdown + Mermaid rendering for every documentation surface. |
 | `lib/glossary_docs.rb` | The merged Glossary. |
 | `lib/design_docs.rb` | The hand-curated website-design pages. |
-| `lib/routes/compendium.rb` | View-key resolution and access control. |
+| `lib/compendium.rb` | View-key resolution, access and the nav groups, for the page and the app. |
+| `lib/routes/compendium.rb` | The page; loads a view's content for it and the API. |
+| `lib/routes/compendium_api.rb` | `/api/compendium` for the app's tab. |
+| `lib/doc_blocks.rb` | The page's HTML → the app's blocks. |
+| `lib/spell_detail.rb` | What a spell's popup says. |
 | `views/compendium.erb` | Nav groups and the content pane. |
+| `views/_compendium_doc.erb` | The text views' content, shared with the API. |
 
 ## Authoring checklist
 

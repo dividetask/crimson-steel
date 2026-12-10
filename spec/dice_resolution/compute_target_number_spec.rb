@@ -22,9 +22,12 @@ RSpec.describe 'DiceResolution.compute_target_number' do
     expect(DiceResolution.compute_target_number(list)).to eq(tn: 5, starting_value: 0)
   end
 
-  it 'lets every Untyped entry count (they always stack)' do
-    list = [['Untyped', 1], ['Untyped', 1], ['Untyped', -1], ['Circumstance', 1]]
-    expect(DiceResolution.compute_target_number(list)).to eq(tn: 6, starting_value: 0)
+  it 'reads what a Roll\'s Circumstance amounts to, and replaces it' do
+    list = [['Competency', 1], ['Circumstance', 1], ['Circumstance', 2], ['Circumstance', -3], ['Circumstance', -1]]
+    expect(DiceResolution.circumstance_of(list)).to eq(-1) # +2 and -3
+    expect(DiceResolution.circumstance_of([['Competency', 1]])).to eq(0)
+    expect(DiceResolution.with_circumstance(list, 4)).to eq([['Competency', 1], ['Circumstance', 4]])
+    expect(DiceResolution.with_circumstance(list, 0)).to eq([['Competency', 1]])
   end
 
   it 'sums across distinct Types' do

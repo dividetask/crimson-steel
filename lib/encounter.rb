@@ -1,3 +1,4 @@
+require_relative 'feats'
 require_relative 'encounter/config'
 require_relative 'encounter/duration'
 require_relative 'encounter/combat_pool'

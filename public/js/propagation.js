@@ -56,7 +56,11 @@ export class Propagation {
         base.push(src === undefined ? [type, -value] : [type, -value, src]);
       }
     }
-    // Entries that stay on this Roll alone (the DM's modifier) join after crossing.
-    return { ...roll, bonusPenaltyList: base.concat(roll.ownOnly || []) };
+    // The DM set this Roll's Circumstance: it replaces every Circumstance
+    // entry the Roll has, its own and those that crossed to it.
+    if (roll.setCircumstance == null) return { ...roll, bonusPenaltyList: base };
+    const rest = base.filter(([type]) => type !== 'Circumstance');
+    if (roll.setCircumstance) rest.push(['Circumstance', roll.setCircumstance, 'DM']);
+    return { ...roll, bonusPenaltyList: rest };
   }
 }

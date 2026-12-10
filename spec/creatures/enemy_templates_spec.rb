@@ -203,7 +203,7 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
     end
 
     it 'Slaver spawns get random trained skills sized by class + Effective Intelligence' do
-      pool = %w[athletics perception religion restricted_magic sense_motive healing]
+      pool = %w[athletics perception lore_religion restricted_magic sense_motive healing]
       20.times do |seed|
         a = Creatures.lookup(Creatures.spawn_from_template(355, rng: Random.new(seed)))
         cls_key, = a.class_summary.first
@@ -223,7 +223,7 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
       expect(a.record[:class_table].map { |e| e[:class] }).to eq(%w[barbarian fighter cleric rogue])
       expect(a.record[:tier_advancement_table]).to eq(count: 2, from: %i[str con cha dex])
 
-      pool = %w[athletics perception religion restricted_magic sense_motive healing]
+      pool = %w[athletics perception lore_religion restricted_magic sense_motive healing]
       10.times do |seed|
         s = Creatures.lookup(Creatures.spawn_from_template(356, rng: Random.new(seed)))
         cls_key, level = s.class_summary.first

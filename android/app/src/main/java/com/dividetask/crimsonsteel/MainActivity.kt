@@ -20,6 +20,7 @@ import com.dividetask.crimsonsteel.net.LanRoute
 import com.dividetask.crimsonsteel.net.LiveEvents
 import com.dividetask.crimsonsteel.net.LocalNetwork
 import com.dividetask.crimsonsteel.net.Session
+import com.dividetask.crimsonsteel.ui.CompendiumScreen
 import com.dividetask.crimsonsteel.ui.InitiativeScreen
 import com.dividetask.crimsonsteel.ui.InventoryScreen
 import com.dividetask.crimsonsteel.ui.LiveScreen
@@ -33,7 +34,7 @@ import com.dividetask.crimsonsteel.ui.Ui
  *  1. Searching — looking for the server on the Wi-Fi network (no IP to type).
  *  2. Waiting — connected, but the DM has not assigned this device a Character
  *     yet (Status page on the web). Re-checks every few seconds.
- *  3. Playing — the Character's name at the top and five tabs, each refreshed
+ *  3. Playing — the Character's name at the top and six tabs, each refreshed
  *     from the server while it is on screen.
  */
 class MainActivity : Activity() {
@@ -44,6 +45,7 @@ class MainActivity : Activity() {
         INVENTORY("Items", 5000),
         NOTES("Notes", 10000),
         SCENE("Scene", 5000),
+        COMPENDIUM("Compendium", 60_000),
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -228,10 +230,13 @@ class MainActivity : Activity() {
         live.stop()   // the connection is held only while the app is on screen
         handler.removeCallbacks(poll)
         handler.removeCallbacks(networkWatch)
+        stopHotspotWait()
+        // joinWatch keeps running: Android's join dialog is what paused this screen.
     }
 
     override fun onDestroy() {
         audioBar?.detach()
+        handler.removeCallbacks(joinWatch)
         HotspotHold.cancel(this)
         // Closing the app gives the phone back to its own Wi-Fi.
         if (isFinishing) HotspotHold.release(this)
@@ -247,6 +252,7 @@ class MainActivity : Activity() {
 
     private fun search() {
         if (searching || joining) return
+        stopHotspotWait()
         searching = true
         playing = false
         handler.removeCallbacks(poll)
@@ -260,7 +266,13 @@ class MainActivity : Activity() {
              .onFailure {
                  val spot = Session.hotspotToJoin(LocalNetwork.interfaceKinds(this))
                  // Android only takes the request from the app on screen.
-                 if (spot != null && !joinTried && resumed) joinHotspot(spot) else showSearchFailed()
+                 when {
+                     spot == null || joinTried || !resumed -> showSearchFailed()
+                     // The hotspot was likely off the air for a moment: give Android the
+                     // chance to rejoin it by itself before its own join dialog finds nothing.
+                     !LocalNetwork.onLocalNetwork(this) -> waitForHotspot(spot)
+                     else -> joinHotspot(spot)
+                 }
              }
         }
     }
@@ -318,10 +330,78 @@ class MainActivity : Activity() {
         showMessage(title, text + why, action = "Join \"${spot.ssid}\"", second = wifi, third = again) { joinHotspot(spot) }
     }
 
+    /** When [waitForHotspot] gives up and asks Android instead; 0 when not waiting. */
+    private var waitUntil = 0L
+    private var waitSpot: HotspotJoin? = null
+
+    private val hotspotWait = object : Runnable {
+        override fun run() {
+            val spot = waitSpot ?: return
+            if (!resumed) return
+            when {
+                Session.onServersNetwork(LocalNetwork.interfaceKinds(this@MainActivity)) -> {
+                    DebugLog.i(TAG, "back on the hotspot by itself: searching again")
+                    stopHotspotWait()
+                    joinTried = true
+                    search()
+                }
+                LocalNetwork.onLocalNetwork(this@MainActivity) -> {
+                    DebugLog.i(TAG, "moved to another Wi-Fi: asking Android to join the hotspot")
+                    joinHotspot(spot)
+                }
+                android.os.SystemClock.elapsedRealtime() >= waitUntil -> {
+                    DebugLog.i(TAG, "still on no Wi-Fi: asking Android to join the hotspot")
+                    joinHotspot(spot)
+                }
+                else -> handler.postDelayed(this, WATCH_STEP_MS)
+            }
+        }
+    }
+
+    private fun waitForHotspot(spot: HotspotJoin) {
+        DebugLog.i(TAG, "on no Wi-Fi: waiting up to ${HOTSPOT_GRACE_MS / 1000}s for Android to rejoin \"${spot.ssid}\" by itself")
+        waitSpot = spot
+        waitUntil = android.os.SystemClock.elapsedRealtime() + HOTSPOT_GRACE_MS
+        showMessage("Waiting for the hotspot\u2026",
+            "This device dropped off \"${spot.ssid}\" and usually rejoins it by itself.",
+            action = "Join now") { joinHotspot(spot) }
+        handler.removeCallbacks(hotspotWait)
+        handler.postDelayed(hotspotWait, WATCH_STEP_MS)
+    }
+
+    private fun stopHotspotWait() {
+        waitSpot = null
+        handler.removeCallbacks(hotspotWait)
+    }
+
+    /** True when a join was given up because the phone got back on the hotspot by itself. */
+    private var rejoinedByItself = false
+    /** Seconds in a row the phone has been on the hotspot while the join had no answer. */
+    private var onHotspotFor = 0
+
+    /** While Android's join dialog is up: the phone may rejoin the hotspot by itself (it is saved), which the dialog does not notice. */
+    private val joinWatch = object : Runnable {
+        override fun run() {
+            if (!joining) return
+            onHotspotFor = if (Session.onServersNetwork(LocalNetwork.interfaceKinds(this@MainActivity))) onHotspotFor + 1 else 0
+            // Android's own join also lands the phone there, a moment before it answers.
+            if (onHotspotFor >= 3) {
+                DebugLog.i(TAG, "back on the hotspot by itself: closing Android's join request")
+                rejoinedByItself = true
+                HotspotHold.cancel(this@MainActivity)
+            } else {
+                handler.postDelayed(this, WATCH_STEP_MS)
+            }
+        }
+    }
+
     private fun joinHotspot(spot: HotspotJoin) {
         if (joining) return
+        stopHotspotWait()
         joining = true
         joinTried = true
+        rejoinedByItself = false
+        onHotspotFor = 0
         handler.removeCallbacks(networkWatch)
         failedOn = null
         showMessage("Joining the hotspot\u2026",
@@ -329,9 +409,11 @@ class MainActivity : Activity() {
             action = "Cancel") { HotspotHold.cancel(this) }
         HotspotHold.join(this, spot) { ok ->
             joining = false
+            handler.removeCallbacks(joinWatch)
             if (isDestroyed) return@join
-            if (ok) search() else showSearchFailed()
+            if (ok || rejoinedByItself) search() else showSearchFailed()
         }
+        if (joining) handler.postDelayed(joinWatch, WATCH_STEP_MS)
     }
 
     /** The phone's addresses, and where its own route led, when the last search failed. */
@@ -423,6 +505,12 @@ class MainActivity : Activity() {
         }
         updateStatus = null
         val c = h.character
+        if (!h.dm && h.newCharacter) {
+            if (creation == null) showCreation()
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
         if (h.dm) {
             if (!playing || !playingDm) { playingId = null; showPlaying("DM", dm = true) }
         } else if (c == null) {
@@ -447,6 +535,32 @@ class MainActivity : Activity() {
         }
         handler.removeCallbacks(poll)
         handler.postDelayed(poll, pollDelay())
+        if (h.hotspot != null && !holdDeclined && resumed) Session.hotspotToHold()?.let { holdHotspot(it) }
+    }
+
+    /** The player said no to Android's question, or Android could not hold it: not asked again until the app restarts. */
+    private var holdDeclined = false
+
+    /**
+     * Connected over the hotspot: have Android hold the phone on it, so it does
+     * not leave it for having no internet. Android asks the player the first
+     * time; meanwhile the screen stays as it is.
+     */
+    private fun holdHotspot(spot: HotspotJoin) {
+        if (joining) return
+        joining = true
+        DebugLog.i(TAG, "connected over the hotspot: asking Android to hold it")
+        HotspotHold.join(this, spot) { ok ->
+            joining = false
+            if (isDestroyed) return@join
+            if (ok) {
+                search()
+            } else {
+                holdDeclined = true
+                DebugLog.i(TAG, "the hotspot is not held: ${HotspotHold.failure ?: "declined"}")
+                if (!playing) search()
+            }
+        }
     }
 
     /** A screen's request failed: lost the server, or the device was unassigned. */
@@ -454,6 +568,7 @@ class MainActivity : Activity() {
         if (!resumed) return
         when {
             e is ApiException && e.error == "unassigned" -> { DebugLog.i(TAG, "device is no longer assigned"); checkAssignment() }
+            e is ApiException && e.error == "not creating" -> { DebugLog.i(TAG, "device is no longer making a character"); checkAssignment() }
             e is ApiException -> android.widget.Toast.makeText(this, "Server error: ${e.error}", android.widget.Toast.LENGTH_SHORT).show()
             else -> { DebugLog.e(TAG, "lost the server; searching again", e); search() }   // network gone: find the server again
         }
@@ -465,6 +580,7 @@ class MainActivity : Activity() {
                             onAction: (() -> Unit)? = null) {
         playing = false
         screen = null
+        creation = null
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -510,13 +626,36 @@ class MainActivity : Activity() {
         content = null
     }
 
+    // --- New Character (docs/project/player_creation.md) ---------------------------------
+
+    /** The New Character flow on screen; its choices live in CreationState. */
+    private var creation: com.dividetask.crimsonsteel.ui.CreationScreen? = null
+
+    private fun showCreation() {
+        playing = false
+        screen = null
+        DebugLog.i(TAG, "screen: new character")
+        lastMessage = null
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(Ui.topBar(this, "New Character", ::openSettings).first, Ui.matchWidth())
+        val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { checkAssignment() }, onError = { onApiError(it) })
+        page.addView(c.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        tabViews.clear()
+        headerName = null
+        content = null
+        creation = c
+    }
+
     // --- Playing -------------------------------------------------------------------------
 
-    /** The DM tablet plays as the DM: Initiative, and any creature's Sheet (docs/project/device_assignment.md → DM devices). */
+    /** The DM tablet plays as the DM: Initiative, any creature's Sheet, and the Compendium (docs/project/device_assignment.md → DM devices). */
     private var playingDm = false
 
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
+        creation = null
         // The DM's Sheet tab views other creatures' sheets, and rolls are sent as Session.sheet.
         if (playingDm != dm) Session.sheet = null
         playingDm = dm
@@ -568,6 +707,7 @@ class MainActivity : Activity() {
             Tab.INVENTORY -> InventoryScreen(this, onError)
             Tab.NOTES -> NotesScreen(this, onError)
             Tab.SCENE -> SceneScreen(this, onError)
+            Tab.COMPENDIUM -> CompendiumScreen(this, onError)
         }
         screen = s
         content?.removeAllViews()
@@ -585,11 +725,14 @@ class MainActivity : Activity() {
 
     private companion object {
         const val KEY_TAB = "tab"
-        val DM_TABS = listOf(Tab.INITIATIVE, Tab.SHEET)
+        val DM_TABS = listOf(Tab.INITIATIVE, Tab.SHEET, Tab.COMPENDIUM)
         const val ASSIGNMENT_CHECK_MS = 4000L
         /** With live updates on: refresh by itself this rarely, just in case. */
         const val FALLBACK_MS = 30_000L
         const val NETWORK_WATCH_MS = 3000L
+        const val WATCH_STEP_MS = 1000L
+        /** The hotspot drops off the air for ~20 s when the computer's Wi-Fi region flips (hotspot.log, 2026-12-09). */
+        const val HOTSPOT_GRACE_MS = 30_000L
         const val TAG = "main"
     }
 }

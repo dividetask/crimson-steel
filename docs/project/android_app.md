@@ -26,7 +26,7 @@ If both fail the app shows *No server found* with **Search again** (and, when th
 
 **Wi-Fi only.** The app never uses mobile data (the DM's decision, 2026-12-04). The server is on the local network, so a connection that leaves over mobile data cannot arrive, and it is not sent.
 
-Android gives an app's connections to one network: the one it has found to reach the internet. A Wi-Fi with no internet — the DM's hotspot while the DM's computer is offline ([hotspot.md](hotspot.md) → Without internet) — is not that network on a phone with mobile data on. The phone stays joined to it and would send every connection over mobile data, where the server is not. Seen on 2026-12-04: the search found the server, and every connection after it timed out.
+Android gives an app's connections to one network: the one it has found to reach the internet. A Wi-Fi with no internet — the DM's hotspot ([hotspot.md](hotspot.md) → No internet) — is not that network on a phone with mobile data on. The phone stays joined to it and would send every connection over mobile data, where the server is not. Seen on 2026-12-04: the search found the server, and every connection after it timed out.
 
 So the app decides for each connection where it is opened (`LanRoute`); nothing has to be undone when the phone's networks change.
 
@@ -62,25 +62,26 @@ The server and the phone must be on the same network. Guest networks with "clien
 
 ## Which Character the app shows
 
-The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
+The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. A device the DM marked **New character** shows the New Character screen instead ([player_creation.md](player_creation.md)). While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
-A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, and a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet). Taking the role away brings back the waiting or player screens at the next check.
+A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet), and the Compendium with its DM pages. Taking the role away brings back the waiting or player screens at the next check.
 
 ## Layout
 
 - A bar at the top of every screen, as in the Sudoku Trainer: the **character name** on the left (or *Crimson Steel* before a Character is assigned), the app version small and grey so screenshots show which build they came from, and a **gear** button that opens Settings.
-- A tab row under it selects one of five screens:
+- A tab row under it selects one of six screens:
   - **Sheet** — the character sheet.
   - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*).
   - **Items** — the inventory (see *Inventory screen*).
   - **Notes** — the Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it.
   - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
+  - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
 
 Settings has the app version, the player's **Dice colour** ([dice_colors.md](dice_colors.md)), the connection, and the debug log: **Save debug log** (a file in Downloads) and **Copy log to clipboard** (to paste into a message; a very long log keeps its newest 2,000 lines).
 
 The gear is also on the *Looking for the server*, *No server found*, *Can't reach the server* and *Waiting for the DM* screens, so the debug log can be saved when the app can't connect.
 
-The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Items / Scene every 5, Notes every 10. A screen is only rebuilt when the server's answer changed.
+The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Items / Scene every 5, Notes every 10. The Compendium is read when the tab or one of its pages is opened, not on every change. A screen is only rebuilt when the server's answer changed.
 
 ## Player visibility
 
@@ -91,7 +92,7 @@ The API answers only for the assigned Character and uses the same rules as the w
 
 ## Character sheet
 
-Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill, and the character's Abilities.
+Shows vitals (HP, Mana, magic toxicity, Damage Reduction, Damage Resilience, Combat Pool), the six Attributes, every Skill (a Lore, a Perform or any other Set Skill only when the character has it, and one Lore (Untrained) row for every Lore it has not), and the character's Abilities.
 
 Rollable entries:
 
@@ -141,7 +142,7 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 | Sent to the DM's Roll Log | Yes — `POST /dm/roll`, the same fields the web sheet's compact roll sends | Never; not shared with anyone |
 | Can be rolled again from the dialog | No — one roll, like the web sheet's compact roll | Yes |
 
-A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge and a modifier, or neither (a modifier moves the TN the phone rolls at) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
+A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
 
 The public roll's badge reads *sent to DM* once the server confirms it, or *NOT sent* if it could not reach the server.
 
@@ -158,7 +159,7 @@ Anything waiting on the player (a defense, Luck, a roll — [action_flow.md](act
    **How many dice?** — the dice picker under a chosen action: one plain die for each die below the action's minimum (always included), then one numbered die per count. A weapon's **Speed** adds one amber die marked **S** on the far left per point of Speed; they light up with the count, so 5 dice at Speed 1 lights 6 dice while the count still reads 5. Tapping a die that cannot be picked — a Speed die, one below the minimum, or a count the player cannot afford — flashes it red and does nothing else (the action stays open).
 3. **Actions** — picking an action (or opening a group) scrolls it to the top of the screen. On the player's turn, everything below; on anyone else's turn, **Free actions** (e.g. Rage) and the spells cast as a **Reaction** (below) only, and nothing while a die roll waits on the player ([action_flow.md](action_flow.md)). — **Melee**, **Ranged**, **Spell**, **Item**, **Move**, **Special** and **End Turn**; a group with nothing in it is not shown. Tapping a group opens its options (one option opens straight onto it); tapping again closes it. Melee and Ranged split the weapon attacks by whether the weapon is ranged; Melee also holds a conjured weapon's strike (*Attack: Standard Spiritual Weapon*); Ranged also holds **Draw**; Special holds the Abilities and active Spells.
 
-"The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so.
+"The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so, and offers the character's Skills to roll: one button per Skill Category (`Skill Categories` in `docs/common/proficiencies/proficiencies_config.yaml`), three to a row. A tap on a category lists its Skills with their dice and bonus; a tap on a Skill rolls it as the Sheet does (*Rolling*). A category holds the Lore, Perform, Craft, Game and Profession skills the character has, and Knowledge and Observation one Lore (Untrained) besides. `GET /api/initiative` answers them as `skill_categories` — none in combat, and none on the DM tablet.
 
 The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick:
 

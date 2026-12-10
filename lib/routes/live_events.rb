@@ -3,9 +3,10 @@
 # when told something changed (lib/change_feed.rb).
 
 # The web app changes the game only through POSTs: each one that succeeds
-# is a change every listener should know about.
+# is a change every listener should know about. A POST that only reads
+# (it sets @reads_only) is not.
 after do
-  ChangeFeed.instance.bump! if request.post? && response.status < 400
+  ChangeFeed.instance.bump! if request.post? && response.status < 400 && !@reads_only
 end
 
 helpers do

@@ -12,6 +12,9 @@
 # entries until the next context entry. Context entries are
 # flattened at config-load time.
 #
+# An ability that is a Feat Grant (`../feats/feat_lists.yaml`: `bonus_feat`,
+# `bonus_racial_feat_<race>`) gives the Race its starting Feat Slot.
+#
 # `attribute_substitution` maps an attribute the Race has no score in to
 # the attribute used everywhere in its place.
 
@@ -33,13 +36,17 @@ human:
   parent: humanoid
   attribute_adjustments:
     all: 1
-  abilities: []
+  abilities:
+    - name: bonus_feat
+      min_level: 0
 
 dwarf:
   parent: humanoid
   speed: 20
   abilities:
     - name: poison_resistance
+      min_level: 0
+    - name: bonus_racial_feat_dwarf
       min_level: 0
 
 hill_dwarf:
@@ -60,6 +67,8 @@ elf:
   parent: humanoid
   abilities:
     - name: enchantment_resistance
+      min_level: 0
+    - name: bonus_racial_feat_elf
       min_level: 0
 
 high_elf:
@@ -87,7 +96,9 @@ gnome:
   parent: humanoid
   size: small
   speed: 25
-  abilities: []
+  abilities:
+    - name: bonus_racial_feat_gnome
+      min_level: 0
 
 forest_gnome:
   parent: gnome
@@ -126,7 +137,9 @@ halfling:
   attribute_adjustments:
     cha: 2
     dex: 2
-  abilities: []
+  abilities:
+    - name: bonus_racial_feat_halfling
+      min_level: 0
 
 satyr:
   parent: humanoid

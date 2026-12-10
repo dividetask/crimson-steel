@@ -42,8 +42,8 @@ confirm() {
 }
 
 # The firewall rules, added ("allow") or taken away (anything else): phones on
-# the hotspot get an address (67), look up names (53), reach the server and
-# its discovery, and use the internet through this computer (route).
+# the hotspot get an address (67), look up names (53), and reach the server and
+# its discovery. Nothing on it reaches the internet (the helper's "offline").
 firewall() {
   for rule in 'to any port 67 proto udp' 'to any port 53' 'to any port 4567 proto tcp' 'to any port 47567 proto udp'; do
     # $rule is left unquoted so it splits into ufw's words.
@@ -54,11 +54,8 @@ firewall() {
       ufw delete allow in on "$IFACE" $rule
     fi
   done
-  if [ "$1" = allow ]; then
-    ufw route allow in on "$IFACE" comment "$NOTE"
-  else
-    ufw route delete allow in on "$IFACE"
-  fi
+  # Earlier setups let the hotspot use the internet: taken away either way.
+  ufw route delete allow in on "$IFACE" >/dev/null 2>&1 || true
 }
 
 install_helper() {
@@ -68,13 +65,45 @@ install_helper() {
 # Installed by Crimson Steel's bin/hotspot-setup (docs/project/hotspot.md).
 # The game server runs this as root, without a password, to add or remove the
 # one Wi-Fi interface its hotspot uses, and to set the Wi-Fi region to
-# "world". It does nothing else, and it trusts nothing it is given.
+# "world", and to keep the hotspot off the internet. It does nothing else, and
+# it trusts nothing it is given.
 set -eu
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 IFACE=crimson0
 # Read by the server (lib/hotspot.rb, HELPER_VERSION): raise both together.
 # shellcheck disable=SC2034
-VERSION=2
+VERSION=3
+TABLE=crimson_steel_hotspot
+
+# Nothing passes between the hotspot and any other network: the phones reach
+# this computer (the game server) and nothing else (docs/project/hotspot.md,
+# "No internet"). NetworkManager's sharing would pass it on otherwise. A
+# refusal, not a silent drop, so a phone finds out at once.
+offline() {
+  if command -v nft >/dev/null 2>&1; then
+    nft delete table inet "$TABLE" 2>/dev/null || true
+    nft -f - <<NFT
+table inet $TABLE {
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "$IFACE" reject
+    oifname "$IFACE" reject
+  }
+}
+NFT
+  else
+    iptables -C FORWARD -i "$IFACE" -j REJECT 2>/dev/null || iptables -I FORWARD -i "$IFACE" -j REJECT
+    iptables -C FORWARD -o "$IFACE" -j REJECT 2>/dev/null || iptables -I FORWARD -o "$IFACE" -j REJECT
+  fi
+}
+
+online_again() {
+  if command -v nft >/dev/null 2>&1; then nft delete table inet "$TABLE" 2>/dev/null || true; fi
+  if command -v iptables >/dev/null 2>&1; then
+    while iptables -D FORWARD -i "$IFACE" -j REJECT 2>/dev/null; do :; done
+    while iptables -D FORWARD -o "$IFACE" -j REJECT 2>/dev/null; do :; done
+  fi
+}
 
 case "${1:-}" in
   check)
@@ -92,10 +121,12 @@ case "${1:-}" in
     first=${mac%%:*}; rest=${mac#*:}; middle=${rest%:*}; last=${mac##*:}
     addr=$(printf '%02x:%s:%02x' $(( 0x$first | 2 )) "$middle" $(( 0x$last ^ 1 )))
     [ -e "/sys/class/net/$IFACE" ] || iw dev "$parent" interface add "$IFACE" type managed addr "$addr"
+    offline
     echo "$addr"
     ;;
   del)
     [ ! -e "/sys/class/net/$IFACE/phy80211" ] || iw dev "$IFACE" del
+    online_again
     ;;
   world)
     # Linux's most cautious Wi-Fi region. It lasts until the computer's Wi-Fi
@@ -135,6 +166,7 @@ if [ "$action" = remove ]; then
   if have nmcli; then nmcli connection delete id "$CONNECTION" >/dev/null 2>&1 || true; fi
   if [ -e "/sys/class/net/$IFACE/phy80211" ] && have iw; then iw dev "$IFACE" del || true; fi
   if have ufw; then firewall delete >/dev/null 2>&1 || true; fi
+  [ ! -x "$HELPER" ] || "$HELPER" del >/dev/null 2>&1 || true
   rm -f "$SUDOERS" "$HELPER"
   if [ -e "$MARK" ]; then
     apt-get remove -y iw || say "Could not remove iw; remove it yourself if you want it gone."
@@ -155,13 +187,13 @@ else
   say "  - install the 'iw' Wi-Fi tool (apt-get install iw)"
 fi
 say "  - install $HELPER, a small program that can only"
-say "    add or remove the Wi-Fi interface \"$IFACE\" and set the Wi-Fi region to \"world\""
+say "    add or remove the Wi-Fi interface \"$IFACE\", set the Wi-Fi region to \"world\","
+say "    and keep devices on the hotspot off the internet"
 say "  - let \"$user\" run that one program as root without a password"
 say "    ($SUDOERS)"
 if have ufw; then
   say "  - tell the firewall (ufw) to let phones on \"$IFACE\" get an address, look up"
-  say "    names, reach the game server (ports 4567 and 47567) and use the internet"
-  say "    through this computer"
+  say "    names and reach the game server (ports 4567 and 47567), and nothing more"
 else
   say "  - add no firewall rules (ufw is not installed)"
 fi

@@ -255,7 +255,7 @@ RSpec.describe 'Level Up stub', type: :request do
       expect(last_response.status).to eq(302)
       expect(level(ash, 'bard')).to eq(4)
       expect(LevelGrants.instance.available(ash)).to eq(0)
-      expect(sheet(ash)).not_to include('level-up')
+      expect(sheet(ash)).not_to include('id="level-up"') # the Feats stub borrows its styles
       post '/character-sheets/level-up', creature_id: ash, lu: %w[bard]
       expect(last_response.status).to eq(403)
     end

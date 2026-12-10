@@ -111,10 +111,15 @@ module SheetMath
         dice = b[:from] == b[:to] ? b[:from].to_s : "#{b[:from]}–#{b[:to]}"
         [dice, b[:cost_each].zero? ? 'free' : b[:cost_each].to_s, b[:spent].to_s, b[:left].to_s]
       end
+      feats = Array(breakdown[:feats])
+      note  = "Next die costs #{breakdown[:next_die_cost]}"
+      unless feats.empty?
+        note = "#{breakdown[:size]} " + feats.map { |p| "+ #{p[:amount]} #{p[:name]}" }.join(' ') + " = #{breakdown[:total]} dice. #{note}"
+      end
       explanation('Combat Pool', lines,
                   table: { head: %w[Dice Each Cost Left], rows: rows,
                            foot: ["#{breakdown[:size]} dice", '', breakdown[:cost].to_s, breakdown[:remaining].to_s] },
-                  note: "Next die costs #{breakdown[:next_die_cost]}")
+                  note: note)
     end
   end
 
@@ -195,7 +200,7 @@ module SheetMath
                "Prowess: #{ranks(b[:ranks])} #{signed_term(b[:attribute_contribution])} (#{share}) = #{number(b[:prowess])}"
              end
     lines.concat(translation_lines(b[:prowess]))
-    lines << "Untrained: #{signed(b[:penalty])}, so #{signed(b[:bonus] + b[:penalty])}" unless b[:penalty].zero?
+    lines << "#{b[:penalty_source] || 'Untrained'}: #{signed(b[:penalty])}, so #{signed(b[:bonus] + b[:penalty])}" unless b[:penalty].zero?
     modifiers.each { |type, amount| lines << "#{type}: #{signed(amount.to_i)}" }
     lines.concat(target_number_lines(competency(b[:bonus] + b[:penalty]) + modifiers))
   end

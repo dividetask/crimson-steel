@@ -58,6 +58,7 @@ require_relative 'lib/sheet_math'
 require_relative 'lib/roll_log'
 require_relative 'lib/scene_round'
 require_relative 'lib/spell_list'
+require_relative 'lib/spell_detail'
 require_relative 'lib/class_list'
 require_relative 'lib/live_roster'
 require_relative 'lib/test_docs'
@@ -66,6 +67,8 @@ require_relative 'lib/doc_markdown'
 require_relative 'lib/config_tables'
 require_relative 'lib/common_docs'
 require_relative 'lib/design_docs'
+require_relative 'lib/doc_blocks'
+require_relative 'lib/compendium'
 require_relative 'lib/device_registry'
 require_relative 'lib/helpers'
 require_relative 'lib/lan_discovery'
@@ -76,13 +79,14 @@ require_relative 'lib/action_flow'
 require_relative 'lib/dice_colors'
 require_relative 'lib/level_grants'
 require_relative 'lib/level_up_wizard'
+require_relative 'lib/feat_wizard'
 require_relative 'lib/change_feed'
 require_relative 'lib/action_sounds'
 require_relative 'lib/data_migrations'
 require_relative 'lib/app_release'
 require_relative 'lib/device_logs'
 
-%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_reactions encounter_special encounter_attack_ui encounter_damage_reactions dm_tablet encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api check_requests action_flows live_events hotspot].each do |name|
+%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_reactions encounter_special encounter_attack_ui encounter_damage_reactions dm_tablet encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api compendium_api player_creation check_requests action_flows live_events hotspot].each do |name|
   require_relative "lib/routes/#{name}"
 end
 

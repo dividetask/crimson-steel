@@ -1,0 +1,394 @@
+require 'yaml'
+require 'character_creation'
+require 'class_list'
+require 'creature_sheet'
+require 'equipment'
+require 'device_registry'
+require 'feats'
+
+# The app's New Character flow (docs/project/player_creation.md): a device the
+# DM marked "New character" builds a level-1, Tier 1 Player Character on the
+# tablet. The app holds every choice; the server serves the catalogs, scores a
+# draft (`preview`) and creates the Creature (`create!`).
+module PlayerCreation
+  RACE_TEXT_PATH = File.expand_path('../docs/common/creatures/race_descriptions.yaml', __dir__)
+  DRAFT_ID = -1
+  module_function
+
+  def config = CharacterCreation.config
+
+  def reset!
+    @race_text = nil
+  end
+
+  def allocation
+    a = config['Player Attribute Allocation'] || {}
+    {
+      starting: Integer(a['starting_value'] || 9),
+      pool:     Integer(a['point_buy'] || 0),
+      min:      Integer(a['minimum'] || 7),
+      max:      Integer(a['maximum'] || 16),
+      cost:     (a['cost'] || {}).to_h { |k, v| [Integer(k), Integer(v)] }
+    }
+  end
+
+  def inherent_bonus = CharacterCreation.inherent_bonus
+  def tier = CharacterCreation.creation_tier
+
+  # ---- Catalog ----------------------------------------------------------
+
+  def catalog
+    {
+      ok: true,
+      tier: tier,
+      inherent_bonus: inherent_bonus,
+      allocation: allocation.merge(cost: allocation[:cost].transform_keys(&:to_s)),
+      attributes: CharacterCreation.attribute_keys.map { |k| { key: k, label: attribute_label(k) } },
+      races: CharacterCreation.playable_race_keys.map { |k| race_view(k) },
+      classes: CharacterCreation.classes.map { |c| class_view(c) },
+      skills: skill_view,
+      skill_category_text: config['Skill Category Descriptions'] || {}
+    }
+  end
+
+  def attribute_label(key)
+    { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
+      'int' => 'Intelligence', 'wis' => 'Wisdom', 'cha' => 'Charisma' }[key] || key.upcase
+  end
+
+  def race_text
+    @race_text ||= (YAML.safe_load_file(RACE_TEXT_PATH) || {})
+  rescue StandardError
+    {}
+  end
+
+  def race_view(key)
+    r = CharacterCreation.race_entry(key)
+    abilities = Array((Creatures::Races.look_up(key) || {})[:abilities]).map do |a|
+      { name: ClassList.feature_name(a[:name]), description: ClassList.ability_description(a[:name]) }
+    end
+    {
+      key: key, label: r[:label], size: r[:size], speed: r[:speed],
+      description: race_text.dig(key, 'description').to_s.strip,
+      adjustments: r[:adjustments].reject { |_, v| v.to_i.zero? },
+      abilities: abilities
+    }
+  end
+
+  def class_view(c)
+    cls = Creatures::Advancement.look_up_class(c[:key]) || {}
+    text = ClassList.content[c[:key]] || {}
+    {
+      key: c[:key], label: c[:label],
+      summary: text['summary'].to_s, armor: text['armor'].to_s, weapons: text['weapons'].to_s,
+      bonus_skills: c[:bonus_skills],
+      skill_picks_by_int: (0..40).to_h { |i| [i.to_s, skill_picks(i, c[:bonus_skills])] },
+      saves: c[:saves],
+      features: ClassList.features(cls),
+      skill_groups: c[:skill_groups].transform_values { |keys| keys.map(&:to_s) - ['martial'] },
+      spell_selection: c[:spell_selection],
+      equipment: equipment_options(c[:key]),
+      starting_gear: starting_gear(c[:key], nil)
+    }
+  end
+
+  def skill_picks(int, bonus)
+    Integer(Creatures::Formula.eval(Creatures::Config.data['Skill Pick Formula'], int: int, bonus_skills: bonus))
+  end
+
+  # Every Skill but Martial (it comes from the Class). A Set Skill with
+  # `defined` subjects offers those; the others take any subject.
+  def skill_view
+    CharacterCreation.skill_catalog.reject { |k, _| k.to_s == 'martial' }.to_h do |key, view|
+      defined = (Proficiencies.skills[key] || {})['defined'] || {}
+      subjects = defined.map do |sub, d|
+        text = d.is_a?(Hash) ? d['description'] : d
+        label = (d.is_a?(Hash) && d['label']) || CharacterCreation.humanize(sub)
+        { key: "#{key}#{sub}", label: "#{view[:label]} (#{label})", description: text.to_s }
+      end
+      [key.to_s, view.merge(subjects: subjects)]
+    end
+  end
+
+  # ---- Equipment --------------------------------------------------------
+
+  def equipment_catalog = Equipment.catalog
+
+  def class_text(class_key) = ClassList.content[class_key.to_s] || {}
+
+  # What a Class may pick on the Equipment screen: non-magical items it is
+  # proficient with. Clothing is open to everyone.
+  def equipment_options(class_key)
+    text = class_text(class_key)
+    armor_rules = Array(text['armor_proficiencies']).map do |r|
+      r.is_a?(Hash) ? { category: r['category'].to_s, metal: r['metal'] } : { category: r.to_s, metal: nil }
+    end
+    weapon_rules = Array(text['weapon_proficiencies']).map(&:to_s)
+    armor_ok = lambda do |entry|
+      cat = entry['category'].to_s
+      next true if cat == 'Clothing'
+      armor_rules.any? { |r| r[:category] == cat && (r[:metal].nil? || r[:metal] == !!entry['metal']) }
+    end
+    armor = equipment_catalog.armor.select { |_, e| armor_ok.(e) }
+    weapons = equipment_catalog.weapons.reject { |_, e| e['natural'] }
+                                       .select { |n, e| weapon_rules.include?(e['proficiency'].to_s) || weapon_rules.include?(n) }
+    instruments = config.dig('Instruments', 'classes').to_a.include?(class_key.to_s) ? Array(config.dig('Instruments', 'items')) : []
+    {
+      armor:      armor.reject { |_, e| e['category'] == 'Shield' }.map { |n, e| armor_option(n, e) },
+      shield:     armor.select { |_, e| e['category'] == 'Shield' }.map { |n, e| armor_option(n, e) },
+      melee:      weapons.reject { |_, e| e['category'] == 'Ranged' }.map { |n, e| weapon_option(n, e) },
+      ranged:     weapons.select { |_, e| e['category'] == 'Ranged' }.map { |n, e| weapon_option(n, e) },
+      instrument: instruments.map { |n| { name: n, detail: '' } }
+    }
+  end
+
+  def armor_option(name, e)
+    dr = equipment_catalog.armor_category_defaults.dig(e['category'], 'damage_reduction')
+    detail = [e['category'], e['material'], (dr ? "DR #{dr}" : nil)].compact.join(' · ')
+    { name: name, detail: detail }
+  end
+
+  def weapon_option(name, e)
+    tags = Array(e['tags']).map { |t| t.tr('_', ' ') }
+    detail = [e['category'], *Array(e['damage_type']), *tags].compact.join(' · ')
+    ammo = e['ammo_type'] && (config.dig('Starting Gear', 'ammunition').to_i.positive? ? e['ammo_type'] : nil)
+    { name: name, detail: detail, ammo: ammo, ammo_quantity: ammo && config.dig('Starting Gear', 'ammunition').to_i }
+  end
+
+  # Starting Gear for a level-1 Player Character, with ammunition for the
+  # chosen ranged weapon.
+  def starting_gear(class_key, ranged)
+    gear = config['Starting Gear'] || {}
+    stacks = Array(gear['everyone']) + Array(gear.dig('by_class', class_key.to_s))
+    ammo = ranged && equipment_catalog.weapons.dig(ranged, 'ammo_type')
+    stacks += [{ 'item' => ammo, 'quantity' => Integer(gear['ammunition'] || 0) }] if ammo && gear['ammunition'].to_i.positive?
+    stacks.map { |s| { 'item' => s['item'].to_s, 'quantity' => Integer(s['quantity'] || 1) } }
+  end
+
+  # ---- Choices ------------------------------------------------------------
+  #
+  # The app sends every choice so far as one object:
+  #   player, name, race, class, attributes {key => base},
+  #   skills [key], spells [name], deity, domains [name],
+  #   equipment {armor, shield, melee, ranged, instrument}
+
+  def str(c, k) = c[k].to_s.strip
+  def list(c, k) = Array(c[k]).map { |v| v.to_s.strip }.reject(&:empty?)
+
+  def base_attributes(c)
+    raw = c['attributes'].is_a?(Hash) ? c['attributes'] : {}
+    start = allocation[:starting]
+    CharacterCreation.attribute_keys.to_h { |k| [k, Integer(raw[k] || start, exception: false) || start] }
+  end
+
+  def points_spent(attrs)
+    cost = allocation[:cost]
+    attrs.values.sum { |v| cost.fetch(v, 0) }
+  end
+
+  def effective(c, attr)
+    race = CharacterCreation.playable_race?(str(c, 'race')) ? CharacterCreation.race_entry(str(c, 'race')) : nil
+    base_attributes(c)[attr] + (race ? race[:adjustments][attr].to_i : 0) + inherent_bonus
+  end
+
+  def class_entry(c) = CharacterCreation.classes.find { |x| x[:key] == str(c, 'class') }
+
+  def skill_budget(c)
+    cls = class_entry(c)
+    cls ? skill_picks(effective(c, 'int'), cls[:bonus_skills]) : 0
+  end
+
+  # The catalog key a picked Skill stands for: itself, or the Set Skill
+  # family (`craft_`) of an instance (`craft_pottery`).
+  def skill_family(key)
+    catalog = Proficiencies.skills
+    return key if catalog.key?(key)
+    catalog.keys.map(&:to_s).find { |k| k.end_with?('_') && key.start_with?(k) && key.length > k.length }
+  end
+
+  # Errors by step, in flow order. A step with none is complete.
+  def errors(c)
+    e = Hash.new { |h, k| h[k] = [] }
+    e['player'] << 'Enter the player’s name.' if str(c, 'player').empty?
+    e['race'] << 'Choose a race.' unless CharacterCreation.playable_race?(str(c, 'race'))
+    cls = class_entry(c)
+    e['class'] << 'Choose a class.' unless cls
+
+    a = allocation
+    attrs = base_attributes(c)
+    if attrs.values.any? { |v| v < a[:min] || v > a[:max] }
+      e['skills'] << "Attributes must be between #{a[:min]} and #{a[:max]}."
+    end
+    left = a[:pool] - points_spent(attrs)
+    e['skills'] << "Spend every attribute point (#{left} left)." unless left.zero?
+    skills = list(c, 'skills')
+    unknown = skills.reject { |s| skill_family(s) && s != 'martial' }
+    e['skills'] << "Unknown skills: #{unknown.join(', ')}." if unknown.any?
+    if cls
+      budget = skill_budget(c)
+      e['skills'] << "Train exactly #{budget} skills (#{skills.uniq.size} trained)." unless skills.uniq.size == budget
+    end
+
+    e['feats'].concat(feat_errors(c)) if cls && e['race'].empty?
+    e['spells'].concat(spell_errors(c, cls)) if cls
+    e['equipment'].concat(equipment_errors(c, cls)) if cls
+    e['name'] << 'Enter the character’s name.' if str(c, 'name').empty?
+    e.reject { |_, v| v.empty? }
+  end
+
+  def spell_errors(c, cls)
+    sel = cls[:spell_selection]
+    return [] unless sel
+    spells = list(c, 'spells')
+    case sel[:mode]
+    when 'points', 'arcane_study'
+      costs = sel[:series].flat_map { |s| s[:versions] }.to_h { |v| [v[:name], v[:cost]] }
+      bad = spells.reject { |s| costs.key?(s) }
+      return ["Not on offer: #{bad.join(', ')}."] if bad.any?
+      budget = sel[:budget_by_int][[[effective(c, 'int'), 0].max, 40].min]
+      spent = spells.uniq.sum { |s| costs[s] }
+      spent == budget ? [] : ["Spend every spell point (#{budget - spent} left)."]
+    when 'domain'
+      out = []
+      deity = sel[:deities].find { |d| d[:name] == str(c, 'deity') }
+      out << 'Choose a deity.' unless deity
+      domains = list(c, 'domains').uniq
+      out << "Choose #{sel[:max_domains]} domains." unless domains.size == sel[:max_domains]
+      if deity && (domains & deity[:anathema]).any?
+        out << "#{deity[:name]} forbids #{(domains & deity[:anathema]).join(', ')}."
+      end
+      offered = sel[:class_candidates] + sel[:domains].select { |d| domains.include?(d[:name]) }.flat_map { |d| d[:spells] }
+      bad = spells - offered
+      out << "Not on offer: #{bad.join(', ')}." if bad.any?
+      out << "Choose #{sel[:series_picks]} spells." unless spells.uniq.size == [sel[:series_picks], offered.uniq.size].min
+      out
+    when 'count'
+      pool = sel[:spells].map { |s| s[:key] }
+      spells.uniq.size == sel[:budget] && (spells - pool).empty? ? [] : ["Choose #{sel[:budget]} spells."]
+    else
+      []
+    end
+  end
+
+  def equipment_errors(c, cls)
+    eq = c['equipment'].is_a?(Hash) ? c['equipment'] : {}
+    opts = cls[:equipment] || equipment_options(cls[:key])
+    opts.filter_map do |slot, choices|
+      pick = eq[slot.to_s].to_s
+      next if pick.empty? || choices.any? { |o| o[:name] == pick }
+      "#{pick} is not on offer."
+    end
+  end
+
+  # ---- Draft and creation -----------------------------------------------
+
+  def payload(c)
+    {
+      'name' => str(c, 'name').empty? ? 'New Character' : str(c, 'name'),
+      'player' => str(c, 'player'),
+      'race' => str(c, 'race'),
+      'class' => str(c, 'class'),
+      'attributes' => base_attributes(c),
+      'skills' => list(c, 'skills').uniq,
+      'spells' => list(c, 'spells').uniq,
+      'deity' => str(c, 'deity'),
+      'domains' => list(c, 'domains').uniq,
+      'feats' => feat_picks(c)
+    }
+  end
+
+  # ---- Feats (docs/common/feats/feats_design.md) ----------------------------
+
+  # [{ 'feat', 'grant', 'choice' }]; a choice of several is a list.
+  def feat_picks(c)
+    Array(c['feats']).filter_map do |f|
+      next unless f.is_a?(Hash) && !f['feat'].to_s.empty? && !f['grant'].to_s.empty?
+      choice = f['choice'].is_a?(Array) ? f['choice'].map(&:to_s).reject(&:empty?) : f['choice'].to_s.strip
+      choice = nil if choice.empty?
+      { 'feat' => f['feat'].to_s, 'grant' => f['grant'].to_s, 'choice' => choice }.compact
+    end
+  end
+
+  # The Feat Slots a level-1 character with these choices has, each with the
+  # Feats on its list: whether it can take each (and why not) and the Choice
+  # it would ask for. Prerequisites are checked against the other Slots' picks.
+  def feat_slots(c)
+    acc = draft(c)
+    return [] unless acc
+    open_slots(acc).map do |slot|
+      other = draft(c, except_grant: slot[:grant])
+      options = Feats.grant_offered(Feats.grant(slot[:grant])).map do |o|
+        entry = Feats.feat(o[:name]) || {}
+        refused = Feats.refused(other, slot[:grant], o[:name], o[:choice], check_choice: false)
+        question = o[:choice] ? nil : Feats.choice_question(other, o[:name], slot[:grant])
+        { name: o[:name], choice: o[:choice], description: entry['description'].to_s,
+          refused: refused, question: question }
+      end
+      slot.merge(title: "#{Feats.label(slot[:grant])} (#{slot[:from]})", options: options)
+    end
+  end
+
+  # A Slot whose list is empty (Halfling, for now) has nothing to choose.
+  def open_slots(acc) = Feats.slots(acc).reject { |s| Feats.grant_offered(Feats.grant(s[:grant])).empty? }
+
+  def feat_errors(c)
+    acc = draft(c)
+    return [] unless acc
+    picks = feat_picks(c)
+    out = []
+    open_slots(acc).each do |slot|
+      mine = picks.select { |f| f['grant'] == slot[:grant] }
+      out << "Choose #{slot[:count]} from #{Feats.label(slot[:grant])}." unless mine.size == slot[:count]
+      other = draft(c, except_grant: slot[:grant])
+      mine.each do |f|
+        reason = Feats.refused(other, slot[:grant], f['feat'], f['choice'])
+        out << reason if reason
+      end
+    end
+    stray = picks.map { |f| f['grant'] } - open_slots(acc).map { |s| s[:grant] }
+    out << "No Feat Slot from #{stray.map { |g| Feats.label(g) }.uniq.join(', ')}." if stray.any?
+    out
+  end
+
+  # An unsaved Creature built from the choices so far (race and class
+  # required), for the live numbers and the finished sheet.
+  def draft(c, except_grant: nil)
+    p = payload(c)
+    return nil unless CharacterCreation.playable_race?(p['race']) && class_entry(c)
+    feats = p['feats'].reject { |f| f['grant'] == except_grant }
+    loose = {
+      'id' => DRAFT_ID, 'name' => p['name'], 'race' => p['race'],
+      'attributes' => p['attributes'], 'tags' => ['player_character'],
+      'advancement' => { 'classes' => { p['class'] => {
+        'level' => CharacterCreation::CREATION_LEVEL, 'skills' => p['skills'],
+        'choices' => CharacterCreation.build_choices(p['class'], p)
+      } } }
+    }
+    loose['player'] = p['player'] unless p['player'].empty?
+    loose['feats'] = feats unless feats.empty?
+    Creatures::Accessor.new(Creatures::Record.normalize(loose, source: CharacterCreation::PC_SOURCE))
+  end
+
+  # The items the character is created with: its picks, then Starting Gear.
+  def items(c)
+    eq = c['equipment'].is_a?(Hash) ? c['equipment'] : {}
+    picks = %w[armor shield melee ranged].filter_map do |slot|
+      name = eq[slot].to_s
+      { 'item' => name, 'quantity' => 1, 'equipped' => true } unless name.empty?
+    end
+    instrument = eq['instrument'].to_s
+    picks << { 'item' => instrument, 'quantity' => 1 } unless instrument.empty?
+    picks + starting_gear(str(c, 'class'), eq['ranged'].to_s.empty? ? nil : eq['ranged'].to_s)
+  end
+
+  # Create the Player Character and give [device_id] to it. Raises
+  # ArgumentError with the first error when a step is incomplete.
+  def create!(c, device_id)
+    errs = errors(c)
+    raise ArgumentError, errs.values.flatten.first if errs.any?
+    id = CharacterCreation.create!(payload(c))
+    items(c).each { |s| Equipment.instance.add_item("character:#{id}", s) }
+    DeviceRegistry.instance.assign_character(device_id, id)
+    id
+  end
+end

@@ -97,7 +97,7 @@ Files: `spells_approved.yaml` (56) · `spells_not_approved.yaml` (Mage Hand firs
 | dazzled | The target suffers a minor penalty to sight-based checks. |
 | deafened | reroll -1 initiative; modifier -2 verbal_spell_checks |
 | stunned | The target loses its next turn. |
-| paralyzed | flag cannot_act ; modifier 2 attacks_against |
+| paralyzed | flag cannot_act ; flag helpless |
 | prone | modifier -2 ranged_attacks_against; modifier 2 melee_attacks_against |
 | shaken | The target is shaken, suffering a -1 Morale penalty on all checks. |
 | frightened | The target is frightened, suffering a -2 Morale penalty on all checks and must flee from the source of the effect. |

@@ -57,6 +57,21 @@ helpers do
     bonus.to_i.zero? ? [] : [['Competency', bonus.to_i]]
   end
 
+  def api_skill_row(acc, s)
+    r = CreatureSheet.skill_roll(acc, s[:key])
+    s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
+                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks] })
+  end
+
+  # docs/project/android_app.md → Initiative
+  def api_skill_categories(acc)
+    rows = CreatureSheet.all_skills(acc).to_h { |s| [s[:key], s] }
+    CreatureSheet.skill_categories(acc).filter_map do |c|
+      skills = c[:keys].filter_map { |k| rows[k] && api_skill_row(acc, rows[k]) }
+      { name: c[:name], skills: skills } unless skills.empty?
+    end
+  end
+
   def api_sheet(acc)
     d = CreatureSheet.build(acc)
     h = d[:header]
@@ -74,10 +89,7 @@ helpers do
       row.merge(math: SheetMath.attribute(a), check_math: SheetMath.check(a), save_math: SheetMath.save(acc, a))
     end
     skills = CreatureSheet.all_skills(acc).map do |s|
-      r = CreatureSheet.skill_roll(acc, s[:key])
-      roll = r ? { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
-                   base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks] } : nil
-      row = s.merge(roll: roll)
+      row = api_skill_row(acc, s)
       explain ? row.merge(math: SheetMath.skill(acc, s[:key])) : row
     end
     {
@@ -223,7 +235,8 @@ helpers do
                        end) }
       # Magic toxicity it adds to the user: a potion (or oil) item.
       if kind == 'item' && sp[:item] && %w[potion oil].include?(sp[:item][:form].to_s)
-        tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil)) rescue 0).to_i
+        tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil),
+                                                    saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0).to_i
         opt[:toxicity] = tox if tox.positive?
       end
       # A Bard picks which Perform Skill casts it; the first is the default.
@@ -500,6 +513,8 @@ get '/api/hello' do
            character: info ? { id: cid, name: info[:name] } : nil,
            # A DM device: the app is the DM tablet (docs/project/device_assignment.md).
            dm: dm_device?,
+           # Building a new Character in the app (docs/project/player_creation.md).
+           new_character: DeviceRegistry.instance.new_character?(current_device_id),
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
@@ -585,6 +600,8 @@ get '/api/initiative' do
   api_json(
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
+    character_name: acc.name.to_s,
+    skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
         is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative] }.merge(api_status_view(r, es))
@@ -850,4 +867,40 @@ post '/api/logs' do
   saved = DeviceLogs.save!(who: name || "device-#{assignment_short_id(current_device_id)}",
                            info: info, log: body['log'].to_s, png: png)
   api_json(ok: true, saved: saved)
+end
+
+# Screenshots picked from the phone's gallery (Settings → Send screenshots to
+# server), for what the app can't capture itself. Saved in device-logs/ named
+# after this device (docs/project/device_logs.md).
+#   { "images": [{ "name": "Screenshot_1.png", "data": "<base64>" }],
+#     "app": { "version": ... }, "device": { ... } }
+post '/api/screenshots' do
+  request.body.rewind
+  body = (JSON.parse(request.body.read) rescue nil)
+  api_error(400, 'expected a JSON object') unless body.is_a?(Hash)
+  list = body['images'].is_a?(Array) ? body['images'].select { |i| i.is_a?(Hash) } : []
+  api_error(400, 'no images') if list.empty?
+  images = list.map { |i| (Base64.strict_decode64(i['data'].to_s) rescue Base64.decode64(i['data'].to_s)) }
+  api_error(400, 'only PNG, JPEG, GIF or WebP images') if images.any? { |b| DeviceLogs.image_ext(b).nil? }
+  api_error(413, 'an image is over 12 MB') if images.any? { |b| b.bytesize > DeviceLogs::MAX_PNG_BYTES }
+  record = DeviceRegistry.instance.find(current_device_id) || { 'device_id' => current_device_id }
+  cid = record['character_id']
+  name = cid && (Creatures.get(cid)[:name] rescue nil)
+  dev = body['device'].is_a?(Hash) ? body['device'] : {}
+  app = body['app'].is_a?(Hash) ? body['app'] : {}
+  info = {
+    'Kind' => 'uploaded screenshots',
+    'Received' => Time.now.strftime('%Y-%m-%d %H:%M:%S %z'),
+    'Character' => name || (record['dm'] == true ? 'DM' : '(not assigned)'),
+    'Device id' => current_device_id,
+    'IP' => request.ip,
+    'User agent' => request.user_agent.to_s,
+    'App version' => app['version'] || '?',
+    'Server commit' => DeviceLogs.server_commit,
+    'Original names' => list.map { |i| i['name'].to_s }.join(', ')
+  }
+  dev.each { |k, v| info["Device #{k}"] = v.to_s[0, 200] }
+  label = DeviceLogs.device_label(record.merge('user_agent' => record['user_agent'] || request.user_agent),
+                                  character_name: name)
+  api_json(ok: true, saved: DeviceLogs.save_uploads!(device: label, info: info, images: images))
 end

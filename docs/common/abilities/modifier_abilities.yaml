@@ -215,24 +215,8 @@ jack_of_all_trades:
   description: "You are considered trained with all skills and can act as though you have a number of ranks equal to half your level on skill checks without ranks except for restricted skills."
 
 versatile_performance:
-  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Deception, Disguise), Comedy (Deception, Intimidate), Dance (Acrobatics, Use Magic Device), Keyboard Instruments (Persuasion, Intimidate), Oratory (Persuasion, Sense Motive), Percussion (Handle Animal, Intimidate), Sing (Deception, Sense Motive), String (Deception, Persuasion), and Wind (Persuasion, Handle Animal)."
+  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), and Woodwind (Persuasion, Nature)."
 
 armor_proficiency_light:
   description: "Gain proficiency with light armor."
 
-# --- Feat slot grants (modifiers-pending) -------------------------------
-
-bonus_feat:
-  description: "Choose any 1st-level feat."
-
-bonus_racial_feat_halfling:
-  description: "Choose any halfling feat."
-
-bonus_racial_feat_gnome:
-  description: "Choose any gnome feat."
-
-performance_feat:
-  description: "Choose a single feat from the Magical Performance Feat list."
-
-combat_feat:
-  description: "Gain a combat feat as a bonus."

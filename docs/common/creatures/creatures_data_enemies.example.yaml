@@ -157,5 +157,5 @@ characters:
       classes:
         fighter:
           level: 3
-          skills: [animal_handling, intimidate]
+          skills: [nature, intimidate]
     equipment_table: slaver_loadout

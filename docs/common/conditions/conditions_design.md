@@ -900,7 +900,19 @@ An attribute is at zero once `sum(ability_damage[severity][attribute] for severi
 
 The caller passes only the attributes the Creature has a score in: an Undead's Constitution is Charisma (`../creatures/creatures_design.md` → *Attribute substitution*), so its `con` is left out and checked neither here nor on the Ability death track.
 
-*Creature Can Act?* is false while any of those Effects carries `flag: cannot_act` (unconscious and paralyzed both do), as it is for a Creature that is Dead or Dying. The Effects are shown, and stop the Creature acting, but their other Mechanics (prone's and paralyzed's modifiers to attacks against it, unconscious's attribute values) are not applied. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
+*Creature Can Act?* is false while any of those Effects carries `flag: cannot_act` (unconscious and paralyzed both do), as it is for a Creature that is Dead or Dying. The Effects are shown, and stop the Creature acting. Their `helpless` flag and their modifiers to attacks made against the Creature count as if the Effects were applied (*Helpless?*, *Modifiers Against*); unconscious's attribute values are not applied. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
+
+### Modifiers Against
+
+Inputs: an attack kind (`melee` or `ranged`), the attribute scores.
+
+Returns the `modifier` Mechanics that apply to an attack roll made against the Creature: those scoped `attacks_against` (any attack) and those scoped `melee_attacks_against` or `ranged_attacks_against` for the kind asked, each as `[Bonus Type, amount, Effect Name]`. The Effects an attribute at zero brings are read from the catalog as if applied. The list is not stacked: the attacker's Roll takes it into its own Bonus/Penalty list, where per-Type stacking picks the entries that count.
+
+### Helpless?
+
+Inputs: as *Creature Can Act?*.
+
+True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
 
 ## Responsibilities
 

@@ -49,3 +49,58 @@ Playable Races:
   - rock_gnome
   - halfling
   - satyr
+
+# ---------------------------------------------------------------------
+# Player Character Creation (the app's New Character flow,
+# docs/project/player_creation.md). Separate from the DM's wizard above.
+# ---------------------------------------------------------------------
+
+# Point Buy for the app's flow. Same shape as Attribute Allocation; a new
+# Player Character is Tier 1, so its Tier inherent bonus is added on top.
+Player Attribute Allocation:
+  starting_value: 9
+  point_buy: 15
+  minimum: 7
+  maximum: 16
+  cost:
+    7: -2
+    8: -1
+    9: 0
+    10: 1
+    11: 2
+    12: 4
+    13: 6
+    14: 9
+    15: 12
+    16: 16
+
+# Shown above a Skill's description on the Skills screen, by its
+# category for the chosen Class.
+Skill Category Descriptions:
+  aligned: "An Aligned Skill: your Class trains it quickly. It gains ranks at the fastest rate as you level."
+  unaligned: "An Unaligned Skill: your Class trains it at the normal rate. It gains one rank per level."
+  opposed: "An Opposed Skill: your Class works against it. It gains ranks at the slowest rate as you level."
+
+# Gear every new level-1 Player Character starts with, on top of the armor
+# and weapons picked on the Equipment screen. `by_class` adds to `everyone`.
+# A ranged weapon that uses ammunition comes with `ammunition` of it.
+Starting Gear:
+  everyone:
+    - { item: Backpack }
+    - { item: Pouch }
+    - { item: Bedroll }
+    - { item: Rations, quantity: 5 }
+    - { item: Gold, quantity: 10 }
+  by_class:
+    rogue:
+      - { item: "Thieves' tools" }
+    fighter:
+      - { item: Whetstone }
+    barbarian:
+      - { item: Whetstone }
+  ammunition: 20
+
+# Classes offered an instrument on the Equipment screen, and which.
+Instruments:
+  classes: [bard]
+  items: [Lute, Drums, Flute, Harp]

@@ -9,13 +9,23 @@
 #   categories: with `skill`, only these categories
 #   any_generic: every Generic Feat, other races' Racial Feats included
 #   A list may combine `feats` with `any_generic`; it then offers both.
+#
+# Grant forms:
+#   list:   one list, or several; the Slot chooses from all of them
+#   skill:  source skill — the Skill whose ranks earn the Slot, and the Skill
+#           its Feats are bound to. A Set Skill (`perform_`) is the instance
+#           the Creature has the most ranks in, and binds to every instance.
+#           source class — the Skill its Feats are bound to; `casting` is the
+#           casting Skill of the Class that gives the Slot.
 
 Feat Lists:
-  Base Attack Bonus Feats:
-    skill: base_attack_bonus
-  Magical Skill Feats:
+  Martial Feats:
+    skill: martial
+  Magical Feats:
     skill: magical
-    categories: [Magical Skill, Metamagic]
+  # None written yet (author, 2026-12-10): a Feat with `skill: ritual` joins it.
+  Ritual Magic Feats:
+    skill: ritual
   Human Bonus Feats:
     any_generic: true
     feats: [Armor Training]
@@ -36,30 +46,43 @@ Feat Lists:
 
 Feat Grants:
   # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.
-  base_attack_bonus_feat:
+  martial_feat:
     source: skill
-    skill: base_attack_bonus
-    list: Base Attack Bonus Feats
+    skill: martial
+    list: Martial Feats
+  # The Magical Skills earn Magical Feats and Ritual Magic Feats. A Feat taken
+  # from one of these Slots works only on Spells and Rituals cast with that
+  # Skill. Invocation and Evocation are to get Feats of their own besides
+  # (author, 2026-12-10).
   arcana_feat:
     source: skill
     skill: arcana
-    list: Magical Skill Feats
-  druidic_feat:
-    source: skill
-    skill: druidic
-    list: Magical Skill Feats
-  healing_feat:
-    source: skill
-    skill: healing
-    list: Magical Skill Feats
-  magical_performance_feat:
-    source: skill
-    skill: magical_performance
-    list: Magical Skill Feats
+    list: [Magical Feats, Ritual Magic Feats]
   restricted_magic_feat:
     source: skill
     skill: restricted_magic
-    list: Magical Skill Feats
+    list: [Magical Feats, Ritual Magic Feats]
+  evocation_feat:
+    source: skill
+    skill: evocation
+    list: [Magical Feats, Ritual Magic Feats]
+  invocation_feat:
+    source: skill
+    skill: invocation
+    list: [Magical Feats, Ritual Magic Feats]
+  nature_feat:
+    source: skill
+    skill: nature
+    list: [Magical Feats, Ritual Magic Feats]
+  perform_feat:
+    source: skill
+    skill: perform_
+    list: [Magical Feats, Ritual Magic Feats]
+  # No Class casts Spells with Healing, but it casts Rituals (Surgery, Heal).
+  healing_feat:
+    source: skill
+    skill: healing
+    list: Ritual Magic Feats
 
   # Race grants, taken at character creation. A Race with no Grant (Satyr)
   # gets no starting Feat.
@@ -80,13 +103,17 @@ Feat Grants:
     list: Halfling Feats
 
   # Class grants. Replace the placeholders of the same name in
-  # modifier_abilities.yaml.
+  # modifier_abilities.yaml. A Feat from a Class Slot is bound to the
+  # Class's Skill, as one from a Skill Slot is to that Skill.
   combat_feat:
     source: class
-    list: Base Attack Bonus Feats
+    skill: martial
+    list: Martial Feats
   performance_feat:
     source: class
+    skill: casting
     list: Bard Performance Feats
   casting_feat:
     source: class
-    list: Magical Skill Feats
+    skill: casting
+    list: Magical Feats

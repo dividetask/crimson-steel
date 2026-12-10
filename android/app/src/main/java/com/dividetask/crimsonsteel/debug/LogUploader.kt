@@ -57,6 +57,31 @@ object LogUploader {
     }
 
     /**
+     * Send images picked from the gallery (Settings → Send screenshots to
+     * server): for what the app can't copy itself, such as dialogs and system
+     * screens. The server names them after this device. [done] runs on the main thread.
+     */
+    fun sendImages(ctx: Context, uris: List<android.net.Uri>, done: (Result<String>) -> Unit) {
+        val body = JSONObject()
+            .put("app", JSONObject().put("version", appVersion()))
+            .put("device", deviceInfo(ctx))
+        val resolver = ctx.contentResolver
+        Session.withApiPublic({ api ->
+            val images = org.json.JSONArray()
+            for (uri in uris) {
+                val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw java.io.IOException("cannot read $uri")
+                images.put(JSONObject().put("name", uri.lastPathSegment ?: "image")
+                    .put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
+            }
+            body.put("images", images)
+            val r = api.postJson("/api/screenshots", body)
+            val saved = r.optJSONArray("saved")
+            (0 until (saved?.length() ?: 0)).joinToString(", ") { saved!!.optString(it) }
+        }, done)
+    }
+
+    /**
      * The player took a screenshot: copy this activity's window (what the app
      * shows) and send it with the log. Done in the background; a short toast
      * says it went to the server.

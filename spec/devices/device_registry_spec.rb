@@ -62,6 +62,19 @@ RSpec.describe DeviceRegistry do
       expect(r.list.map { |d| d['device_id'] }.count('abc')).to eq(1)
       expect(r.find('abc')['last_seen']).not_to eq(first)
     end
+
+    # data/devices.json is committed: a request must not change it.
+    it 'keeps last_seen out of the file, and leaves the file alone on a returning request' do
+      r = registry
+      r.touch('abc', 'UA')
+      saved = File.read(data_path)
+      expect(saved).not_to include('last_seen')
+      allow(Time).to receive(:now).and_return(Time.now + 60)
+      r.touch('abc', 'UA')
+      expect(File.read(data_path)).to eq(saved)
+      r.touch('abc', 'UA 2')
+      expect(File.read(data_path)).to include('UA 2')
+    end
   end
 
   describe '#assign_character / #unassign_character' do

@@ -15,14 +15,19 @@ import com.dividetask.crimsonsteel.net.Session
  * any roll to roll it. With "?" on, a tap shows the math behind the number
  * instead ([MathDialog]).
  */
-class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet>(ctx, onError) {
+class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
+                  /** A character not made yet (New Character's last step): shown, never rolled from. */
+                  private val preview: Sheet? = null,
+                  /** Added under a [preview] (its equipment). */
+                  private val previewExtra: (() -> View)? = null) : LiveScreen<Sheet>(ctx, onError) {
 
     private val expandedAbilities = mutableSetOf<String>()
 
     /** "?" is on: taps explain instead of rolling. */
     private var explain = false
 
-    override fun fetch(done: (Result<Pair<Sheet, String>>) -> Unit) = Session.sheet(done)
+    override fun fetch(done: (Result<Pair<Sheet, String>>) -> Unit) =
+        if (preview != null) done(Result.success(Pair(preview, ""))) else Session.sheet(done)
 
     /** The summary line, and "?" at the top right; pinned so "?" can be turned off from anywhere. */
     override fun buildHeader(d: Sheet): View {
@@ -40,7 +45,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
         } else {
             row.addView(Ui.text(ctx, "${d.summary}$tier · Speed ${d.speed}", 14f, Ui.TEXT_DIM), Ui.weighted())
         }
-        if (d.hasMath) {
+        if (d.hasMath && preview == null) {
             val help = Ui.text(ctx, "?", 18f, if (explain) Ui.BG else Ui.GOLD, bold = true).apply {
                 gravity = Gravity.CENTER
                 contentDescription = "Show the math"
@@ -98,7 +103,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
         val col = Ui.vertical(ctx, 12)
         val tapFor = if (explain) "tap for the math" else "tap to roll"
 
-        if (d.levelsToTake > 0) {
+        if (d.levelsToTake > 0 && preview == null) {
             val more = if (d.levelsToTake > 1) " — ${d.levelsToTake} levels to take" else ""
             val levelUp = Ui.text(ctx, "Level up$more", 16f, Ui.BG, bold = true).apply {
                 gravity = Gravity.CENTER
@@ -166,7 +171,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
             row.addView(numCell(Ui.signed(s.bonus), 14f, color))
             if (explain) {
                 s.math?.let { m -> Ui.makeTappable(row, ctx) { MathDialog.show(ctx, m) } }
-            } else {
+            } else if (preview == null) {
                 s.roll?.let { spec -> Ui.makeTappable(row, ctx) { RollFlow.start(ctx, d.name, spec) } }
             }
             skillCard.addView(row, Ui.matchWidth())
@@ -218,6 +223,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
             }
             col.addView(card, Ui.matchWidth())
         }
+        previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
     }
 
@@ -256,7 +262,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Sheet
         chip.addView(Ui.text(ctx, spec?.let { "${it.diceCount}d · TN ${it.tn}" } ?: "—", 14f, Ui.TEXT, bold = true))
         if (explain) {
             if (math != null) Ui.makeTappable(chip, ctx) { MathDialog.show(ctx, math) }
-        } else if (spec != null) {
+        } else if (spec != null && preview == null) {
             Ui.makeTappable(chip, ctx) { RollFlow.start(ctx, characterName, spec) }
         }
         return chip

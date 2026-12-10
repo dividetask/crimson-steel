@@ -79,11 +79,12 @@ module GlossaryDocs
   # **bold**, *italic*, and `code` so the glossary copy keeps the
   # emphasis the source docs use (e.g. *(configurable)*, `code`).
   def render_inline(text)
-    s = escape(text)
-    s = s.gsub(/`([^`]+)`/) { %(<code>#{Regexp.last_match(1)}</code>) }
+    # Code spans are set aside first: a `*` inside one (`a * b`) is not emphasis.
+    codes = []
+    s = escape(text).gsub(/`([^`]+)`/) { codes << Regexp.last_match(1); "\u0000#{codes.size - 1}\u0000" }
     s = s.gsub(/\*\*([^*]+)\*\*/) { %(<strong>#{Regexp.last_match(1)}</strong>) }
     s = s.gsub(/(?<![*])\*([^*]+)\*(?![*])/) { %(<em>#{Regexp.last_match(1)}</em>) }
-    s
+    s.gsub(/\u0000(\d+)\u0000/) { %(<code>#{codes[Regexp.last_match(1).to_i]}</code>) }
   end
 
   def escape(s)

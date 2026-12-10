@@ -564,6 +564,27 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 
 `flavor`, `weapon_modifiers`, and `damage_resistance` are not posted to Conditions as Active Effects — they are consumed by Combat at attack / damage time. Equipment's role is to surface them through *Get Item Details*; Combat reads the relevant Property entries when building the attacker's Roll or resolving incoming damage.
 
+### Armor and Weapon Proficiency
+
+A Creature is **proficient** with the Armor categories and the weapons its Classes list ([class_descriptions.yaml](../creatures/class_descriptions.yaml): `armor_proficiencies`, `weapon_proficiencies`; an archetype without an entry reads its parent Class's). The lists of all of its Classes count together.
+
+- **Armor.** An entry is an Armor category (`Light`, `Medium`, `Heavy`, `Shield`), or `{category, metal: false}` for that category's non-metal Armor only. Clothing needs no proficiency.
+- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency.
+- **No list.** A Creature with no Class, or with a Class that has no entry (a monster's Class, an NPC Class), is proficient with everything.
+
+Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): each `armor_proficiency` step adds the next of Light, Medium, Heavy after the last category the Classes give in full; a `weapon_proficiency` Feat adds the weapons of its Choice, a weapon group or one weapon.
+
+**Without proficiency** (author, 2026-12-10):
+
+- A Creature wearing Armor or a shield it is not proficient with takes the `{{Non-Proficient Armor Penalty}}` as a Competency penalty on **every check and every Saving Throw**, the Dodge included, for as long as it wears it.
+- An attack made with a weapon the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Competency penalty. The weapon's bonus damage is the attack's Competency, so it falls with it.
+
+Both are Competency penalties, as Proficiencies' Non-Proficiency Penalty is: of the Competency penalties on one roll only the worst counts, and it is summed with the roll's Competency bonus into the one Competency Modifier ([proficiencies_design.md](../proficiencies/proficiencies_design.md) → *Non-Proficiency Penalty*). Unlike that penalty, the Armor penalty also falls on Saving Throws.
+
+### Weapon groups
+
+`Weapon Groups` in `equipment_config.yaml` names the groups the Feats choose from. A weapon belongs to every group that lists it in `weapons`, whose `tag` it carries, or — for a `natural: true` group — when it is a natural weapon. A weapon may be in several groups, or in none.
+
 ### Stable Stack Key
 
 Computed at *Reconcile Loadout* time:

@@ -113,7 +113,6 @@ Classes:
       "1": [rage, fast_movement]
       "2": [uncanny_dodge, primal_tenacity, combat_feat]
     aligned_proficiencies:
-      - animal_handling
       - athletics
       - craft_
       - healing
@@ -168,8 +167,9 @@ Classes:
       "3": [silver_tongue, unsettling_words]
       "4": [versatile_performance]
     unaligned_proficiencies:
+      - arcana
+      - nature
       - restricted_magic
-      - survival
     spell_selection:
       mode: points
       budget: "level * level / 2 + 4"
@@ -198,15 +198,14 @@ Classes:
       - arcana
       - craft_
       - invocation
-      - history
-      - invocation
-      - linguistics
-      - nobility
+      - lore_history
+      - lore_linguistics
+      - lore_nobility
       - persuasion
-      - planes
+      - lore_planes
       - profession_
       - restricted_magic
-      - religion
+      - lore_religion
       - sense_motive
 
   druid:
@@ -223,12 +222,10 @@ Classes:
       mode: auto
       filter: nature
     aligned_proficiencies:
-      - animal_handling
       - healing
       - nature
       - perception
-      - religion
-      - survival
+      - lore_religion
 
   fighter:
     martial_advancement: aligned
@@ -241,9 +238,8 @@ Classes:
       "1": [weapon_training, armor_training]
     aligned_proficiencies:
       - acrobatics
-      - animal_handling
       - athletics
-      - history
+      - lore_history
       - intimidate
       - nature
       - perception
@@ -258,9 +254,8 @@ Classes:
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
-      - animal_handling
       - athletics
-      - history
+      - lore_history
       - intimidate
       - nature
       - perception
@@ -275,9 +270,8 @@ Classes:
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
-      - animal_handling
       - athletics
-      - history
+      - lore_history
       - intimidate
       - nature
       - perception
@@ -296,9 +290,8 @@ Classes:
       - arcana
       - healing
       - nature
-      - religion
+      - lore_religion
       - restricted_magic
-      - survival
 
   arcane_trickster:
     parent_class: rogue
@@ -317,10 +310,7 @@ Classes:
       skill: arcana
       schools: [enchantment]
       subschools: [illusion]
-      # Roguish spells outside those schools.
       extra_spells: [Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
-      # No spell is excluded individually. Spells marked `advanced: true`
-      # cannot be studied (only Wizards and Sorcerers learn them).
       tier_limit: { max_tier: 1, below_level: 6 }
 
   poisoner:
@@ -352,11 +342,8 @@ Classes:
       advanced: true
     aligned_proficiencies:
       - arcana
-      - history
       - investigation
-      - linguistics
-      - planes
-      - religion
+      - lore_
 
   sorcerer:
     martial_advancement: opposed
@@ -382,8 +369,8 @@ Classes:
       - evocation
       - intimidate
       - persuasion
-      - planes
-      - religion
+      - lore_planes
+      - lore_religion
 
   serf:
     npc_class: true
@@ -410,14 +397,11 @@ Classes:
     aligned_proficiencies:
       - athletics
       - acrobatics
-      - escape_artist
       - larceny
-      - ride
-      - sleight_of_hand
-      - local_lore
+      - lore_local
       - stealth
       - arcana
-      - history
+      - lore_history
       - investigation
       - healing
       - invocation

@@ -68,4 +68,22 @@ RSpec.describe 'Device logs and the player Status page', type: :request do
     get '/status', {}, PLAYER
     expect(last_response.body).to match(%r{<a[^>]+href="/status"})
   end
+
+  it 'reads the phone model from an Android user agent' do
+    expect(DeviceLogs.model_from_ua('Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)')).to eq('X108')
+    expect(DeviceLogs.model_from_ua('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit')).to be_nil
+  end
+
+  it 'saves screenshots the app sends, named after its device' do
+    env = PLAYER.merge('CONTENT_TYPE' => 'application/json',
+                       'HTTP_USER_AGENT' => 'Dalvik/2.1.0 (Linux; U; Android 15; TB305FU Build/AP3A)')
+    post '/api/screenshots', JSON.generate(images: [{ name: 'a.png', data: Base64.strict_encode64(PNG) }] * 2,
+                                           app: { version: 'v0.147 a' }), env
+    j = JSON.parse(last_response.body)
+    expect(j['saved'].size).to eq(3)
+    expect(j['saved'][1]).to match(/-unassigned-\h{8}-tb305fu-1\.png\z/)
+    expect(File.read(File.join(dir, j['saved'][0]), encoding: 'UTF-8')).to match(/^App version +: v0\.147 a$/)
+    post '/api/screenshots', JSON.generate(images: [{ name: 'x', data: Base64.strict_encode64('nope') }]), env
+    expect(last_response.status).to eq(400)
+  end
 end

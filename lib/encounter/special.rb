@@ -75,8 +75,11 @@ module Encounter
     # (empty when the Creature trains none, or has no class records).
     def check_skills(accessor, raw)
       return [] unless accessor.respond_to?(:record)
-      trained  = (accessor.record[:classes] || {}).values
-                      .flat_map { |e| Array(e[:skills]) }.map(&:to_s).uniq
+      trained  = if accessor.respond_to?(:trained_skills)
+                   accessor.trained_skills
+                 else
+                   (accessor.record[:classes] || {}).values.flat_map { |e| Array(e[:skills]) }.map(&:to_s).uniq
+                 end
       families = Array(raw && raw['skills']).map(&:to_s)
       trained.select { |k| families.any? { |f| f.end_with?('_') ? (k.start_with?(f) && k != f) : k == f } }
              .map do |k|
@@ -91,15 +94,8 @@ module Encounter
       []
     end
 
-    # Render a skill key for display: a Set-Skill (`perform_dance`) reads
-    # `Perform (Dance)`; a plain key (`sleight_of_hand`) Title-Cases.
     def pretty_skill(key)
-      k = key.to_s
-      if k.include?('_') && (Proficiencies.skills.key?("#{k.split('_').first}_") rescue false)
-        family, *rest = k.split('_')
-        return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-      end
-      k.split('_').map(&:capitalize).join(' ')
+      Proficiencies.pretty_name(key)
     end
 
     # The Ability's unconditional named Effects (Conditions Effect Names),

@@ -5,6 +5,15 @@
 #              detail page carries no prose, matching the design doc).
 #   armor    — Armor Proficiency line for the detail page.
 #   weapons  — Weapon Proficiency line for the detail page.
+#   armor_proficiencies  — what the Class may wear without penalty
+#                          (equipment_design.md → Armor and Weapon
+#                          Proficiency), and what the New Character
+#                          Equipment screen offers: Armor categories
+#                          (Light, Medium, Heavy, Shield), each optionally
+#                          `{category: X, metal: false}` for non-metal only.
+#   weapon_proficiencies — weapon proficiencies (`simple`, `martial`, from each
+#                          weapon's `proficiency` in equipment_config.yaml)
+#                          and named weapons.
 #
 # Everything else on the detail page — Saving Throws, the Skills count, Class
 # Skills, All Skills, the level progression table, and the Class Features —
@@ -20,38 +29,54 @@ barbarian:
   summary: "A furious frontline warrior who channels rage into raw damage and staying power."
   armor: "Light armor, medium armor, shields"
   weapons: "Simple weapons, martial weapons"
+  armor_proficiencies: [Light, Medium, Shield]
+  weapon_proficiencies: [simple, martial]
 
 bard:
   summary: "A versatile performer whose songs inspire allies and whose magic sways the crowd."
   armor: "Light armor"
   weapons: "Simple weapons, hand crossbows, longswords, rapiers, shortswords"
+  armor_proficiencies: [Light]
+  weapon_proficiencies: [simple, Hand crossbow, Long sword, Rapier, Short sword]
 
 cleric:
   summary: "A divine healer and warrior-priest who channels a deity's domains in battle."
   armor: "Light armor, medium armor, shields"
   weapons: "All simple weapons and the favored weapon of their deity"
+  armor_proficiencies: [Light, Medium, Shield]
+  weapon_proficiencies: [simple]
 
 druid:
   summary: "A guardian of the wild who wields the full breadth of Nature magic."
   armor: "Light armor, medium armor (nonmetal), wooden shields"
   weapons: "Simple weapons"
+  armor_proficiencies: [Light, {category: Medium, metal: false}, {category: Shield, metal: false}]
+  weapon_proficiencies: [simple]
 
 fighter:
   summary: "A disciplined master of arms who excels with any weapon and armor."
   armor: "All armor, shields"
   weapons: "Simple weapons, martial weapons"
+  armor_proficiencies: [Light, Medium, Heavy, Shield]
+  weapon_proficiencies: [simple, martial]
 
 rogue:
   summary: "A skilled infiltrator who strikes from the shadows and slips every trap."
   armor: "Light armor"
   weapons: "Simple weapons, hand crossbows, longswords, rapiers, shortswords"
+  armor_proficiencies: [Light]
+  weapon_proficiencies: [simple, Hand crossbow, Long sword, Rapier, Short sword]
 
 wizard:
   summary: "A scholarly arcanist commanding the widest spellbook through relentless study."
   armor: "None"
   weapons: "Simple weapons"
+  armor_proficiencies: []
+  weapon_proficiencies: [simple]
 
 sorcerer:
   summary: "An innate arcane caster whose power flows from bloodline, not books."
   armor: "None"
   weapons: "Simple weapons"
+  armor_proficiencies: []
+  weapon_proficiencies: [simple]

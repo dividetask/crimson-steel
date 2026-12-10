@@ -38,10 +38,6 @@ module DiceResolution
   # (Bonuses below the Minimum become Starting Successes, Penalties above the
   # Maximum become Starting Failures). `list` is an Array of `[type, amount]`
   # pairs. Returns `{ tn:, starting_value: }`.
-  # The Bonus Type that stacks with everything, itself included (the DM's
-  # modifier on a Roll — docs/project/action_flow.md → Fudging).
-  UNTYPED = 'Untyped'.freeze
-
   def compute_target_number(list, cfg = config)
     candidate = cfg.base_target_number - net_modifier(with_ascendancy(list))
     min = cfg.minimum_target_number
@@ -61,13 +57,28 @@ module DiceResolution
       degree_of_success.to_i >= cfg.critical_success_threshold
   end
 
+  CIRCUMSTANCE = 'Circumstance'.freeze
+
+  # What a Roll's Circumstance amounts to: its highest Bonus and its worst
+  # Penalty, combined (the DM's box shows it —
+  # docs/project/action_flow.md → Fudging).
+  def circumstance_of(list)
+    amounts = Array(list).select { |type, _| type == CIRCUMSTANCE }.map { |_, amount| amount.to_i }
+    [amounts.select(&:positive?).max, amounts.select(&:negative?).min].compact.sum
+  end
+
+  # +list+ with every Circumstance entry replaced by one of +amount+ (none
+  # when zero): the DM set the Roll's Circumstance.
+  def with_circumstance(list, amount)
+    rest = Array(list).reject { |type, _| type == CIRCUMSTANCE }
+    amount.to_i.zero? ? rest : rest + [[CIRCUMSTANCE, amount.to_i]]
+  end
+
   def net_modifier(list)
     highest = {}
     lowest  = {}
-    Array(list).each_with_index do |(type, amount), i|
+    Array(list).each do |type, amount|
       next if amount.nil? || amount.zero?
-      # Untyped entries always stack: each counts on its own.
-      type = "#{UNTYPED}##{i}" if type == UNTYPED
       if amount.positive?
         highest[type] = amount if !highest.key?(type) || amount > highest[type]
       else

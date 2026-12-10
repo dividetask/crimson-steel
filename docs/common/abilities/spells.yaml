@@ -77,7 +77,7 @@ Mockery:
   target: "1"
   properties: [language_dependent]
   damage_type: emotional
-  skills: [perform_]
+  skills: [perform_sing, perform_comedy]
   save:
     - attribute: wis
       fail: flustered
@@ -97,6 +97,74 @@ Mockery:
       damage_mod: half
       description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
   description: "Words that wound."
+
+Jingle:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Steady, Grand, Dire, Legendary]
+  school: enchantment
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: jingled
+      success: "0"
+  duration: rank turns
+  skills: [perform_sing, perform_oratory]
+  variant_overrides:
+    - description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -1 Circumstance penalty to every reaction and Perception check."
+    - duration: rank minutes
+      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction and Perception check."
+    - duration: rank hours
+      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction, Perception check and Intelligence save."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 6, anchor: target }
+      duration: rank hours
+      description: "A tune sticks in the head of every foe in a 30-foot radius within range: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+    - range: Medium
+      target: all
+      duration: rank hours
+      description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -4 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+    - range: Medium
+      target: all
+      duration: rank days
+      description: "A tune sticks in the head of every foe within range: each that fails a Wisdom save takes a -5 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check, and must succeed on a concentration check to cast any spell."
+
+Rending Chord:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Faint, Lesser, Steady, Grand, Dire, Legendary]
+  school: resonance
+  range: Close
+  target: "1"
+  attack_roll: true
+  damage_type: slashing
+  skills: [perform_string, perform_dance]
+  channel:
+    mode: fire
+    apply_on_cast: true
+    description: "Repeat the spell against the same target."
+  variant_overrides:
+    - channel: null
+      description: "A struck chord sends cutting sound at one foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - description: "Concentrate on striking chords at one foe within range; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - range: Medium
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
+      description: "Concentrate on striking chords at a foe within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - range: Medium
+      target: "2"
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any two foes within range." }
+      description: "Concentrate on striking chords at two foes within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 6, anchor: target }
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
+      description: "Concentrate on striking chords at every foe in a 30-foot radius within range; you may move the area each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +8, and the target's armor takes half of the damage dealt as Durability Damage."
+    - range: Medium
+      target: all
+      channel: { mode: fire, apply_on_cast: true, description: "Repeat the spell against every foe within range." }
+      description: "Concentrate on striking chords at every foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +12, and the target's armor takes all of the damage dealt as Durability Damage."
 
 Ward:
   type: spell
@@ -190,7 +258,7 @@ Resistance:
   range: Touch
   target: "1"
   duration: rank minutes
-  skills: [perform_, arcana, healing, nature]
+  skills: [perform_brass, perform_comedy, arcana, healing, nature]
   effect_hash:
     bonus: "tier * 2"
   modifiers:
@@ -819,7 +887,7 @@ Timely Inspiration:
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_]
+  skills: [perform_brass, perform_dance]
   reaction_trigger: "ally within range is attacked"
   description: "When an ally within range is attacked, your casting roll joins its defense as an opposed roll against the attack."
 
@@ -970,7 +1038,7 @@ Grease:
       fail: prone
       success: "0"
   duration: "rank turns"
-  skills: [arcana, perform_]
+  skills: [arcana, perform_percussion, perform_comedy]
   items: [oil]
   description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
 
@@ -1178,6 +1246,7 @@ Blur:
   tier: 2
   school: resonance
   subschool: illusion
+  skills: [arcana, perform_sing, perform_dance]
   range: Touch
   target: "1"
   requires_willing: true

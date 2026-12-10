@@ -242,6 +242,30 @@ commit) and the server's commit.
 - To read a log the user mentions: `git pull`, then look in `device-logs/`
   (newest file name first; names start with the date and time).
 
+### Thread log (`docs/project/threads/`)
+
+Every thread keeps its own log file, so the work can be traced back to the
+instructions that caused it.
+
+- **Name:** `docs/project/threads/<branch>__<session-id>.md`. `<branch>` is the
+  thread's branch with `/` replaced by `-` (`claude-nice-tesla-ln9n7a`);
+  `<session-id>` is the session id from the attribution lines
+  (`session_013XLu…`). The name is unique to the thread: never reuse or share
+  another thread's file.
+- **Header:** the full branch name and the full session id.
+- **Body:** one entry per instruction the author gave, in order, each with its
+  date and a full summary: what was asked, the decisions and answers the author
+  gave, what was done, and what was left open or recorded elsewhere (for example
+  an issue number in
+  [troubleshooting_issues.md](docs/project/troubleshooting_issues.md)). Corrections
+  the author makes to earlier instructions are new entries, not edits of old
+  ones.
+- **When:** create the file at the thread's first instruction, and add each
+  instruction's entry in the same commit as the work it caused (or in its own
+  commit when nothing else changed).
+- **Merging:** keep your own thread's file; never delete or edit another
+  thread's.
+
 ### Configuration file architecture
 
 | File | Purpose | Scope |

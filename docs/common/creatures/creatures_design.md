@@ -24,7 +24,7 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 | `group` | string | `""` | Group classification (`pc`, `npc`, `enemy`, etc.). |
 | `tags` | list of string | `[]` | Free-form tags. Tags drive Tier auto-computation via `Tier Breakpoints` and may be referenced by other domains. |
 | `race` | string | required | Key into `creatures_race.yaml`. Names a single Race entry. Multi-level inheritance is expressed through that entry's `parent:` chain — there is no separate `race_aspect` field. |
-| `race_choices` | dict | `{}` | Picks a racial ability offers, keyed by the ability. The pick must be in that ability's `spell_choice` list in `creatures_race.yaml`; it is granted as a race ability. No Race offers one now. |
+| `feats` | list of `{feat, grant, choice}` | `[]` | The Feats the Creature holds ([feats_design.md](../feats/feats_design.md)): the Feat, the Feat Grant whose Slot it spent, and its Feat Choice where it has one (a list where it chose several). A pick saved under the earlier `race_choices.elven_study` is read as the Elven Study Feat, and written back as one. |
 | `attributes` | map of attribute key → integer | required | The six raw scores (`str`, `dex`, `con`, `int`, `wis`, `cha`). Every key is required; default zero is *not* assumed. |
 | `tier` | integer or null | null | Tier Override. When non-null, *Get Tier* returns this verbatim and Tier Breakpoints are ignored. When null, Tier is auto-computed from Total Class Level against the breakpoint list selected by the Creature's `tags`. |
 | `hide_tier` | boolean | false | Display-only flag. When true, the Creature's Tier is withheld from the rendered sheet (the real Tier is still stored and still drives HP/Mana/Toxicity and every other formula). For Creatures whose power level is meant to be hidden from players. |
@@ -59,8 +59,8 @@ The value under a key in `advancement.classes`.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `level` | integer | required | Class Level (≥ 0). |
-| `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. |
-| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — up to three domains; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
+| `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. A Merged Skill's key (Proficiencies) is read as the Skill it was merged into, listed once; the same holds for a `class_table` entry's `skills` and for `skill_table`. |
+| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `versatile_performance: [<Perform suffix or key>, ...]` (the Perform Skill a Bard chose for Versatile Performance: `[sing]`), `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — up to three domains; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
 
 A bare integer in place of a Class Entry is shorthand: `fighter: 1` is equivalent to `fighter: { level: 1 }`.
 
@@ -83,7 +83,6 @@ The schema for entries in `creatures_race.yaml`. Looked up by the `race` key. Ra
 |---|---|---|---|
 | `name` | string | required (unless context entry) | Ability name. |
 | `min_level` | integer | rolling default | Minimum Tier at which the ability becomes active. |
-| `spell_choice` | list of spell names | — | The ability lets the Creature pick one of these spells (`race_choices.<name>` on the Creature). |
 
 A bare `{ min_level: N }` (no `name`) entry inside `abilities` is a **context entry** — it becomes the rolling default `min_level` for following ability entries until the next context entry. Context entries are flattened at config-load time; the runtime catalog contains only resolved ability entries with explicit `min_level`.
 
@@ -255,9 +254,13 @@ Behavior: Concatenate:
 - For each Class Entry, every entry in `choices.spellcasting` (the spells the player picked for the Class's Spellcasting-type ability). Only counted when the Class's progression actually granted a Spellcasting-type ability at or before the Creature's Class Level.
 - For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: each chosen domain's bonus spells; the Channel Divinity Talent of each chosen domain that is one of the deity's own domains; and, at Cleric Level ≥ 4, the deity's own Channel Divinity Talent. (The legacy single `choices.domain` is treated as a one-element domain list.)
 
+- What the Creature's active Feats grant: a Feat's `grants`, and its Feat Choice where the Feat has `grants_choice` (a Spell as a spell-like ability). An inactive Feat grants nothing.
+
 Deduplicate while preserving first-encounter order. Filter by `source` when supplied.
 
-Returns: a list of `{ name, source }` records. `source` is one of `race` or `class:<class_key>`. The Class source carries the Class key so consumers (e.g. Floor Ability's `level_for_ability`) can recover the granting Class. Spells contributed via `choices.spellcasting` (and via deity/domain) report the granting Class as their source.
+A Race or Class ability that is a Feat Grant stays in the list under its own name; Feats reads the Slots from them.
+
+Returns: a list of `{ name, source }` records. `source` is one of `race`, `class:<class_key>` or `feat:<Feat name>`. The Class source carries the Class key so consumers (e.g. Floor Ability's `level_for_ability`) can recover the granting Class. Spells contributed via `choices.spellcasting` (and via deity/domain) report the granting Class as their source.
 
 #### Kesser — Reversal Table (d10)
 
@@ -525,7 +528,7 @@ The Class Entry on the Creature always carries the resolved key — whether top-
 
 The Skill a Creature casts a Spell with is decided by where it has the Spell from, not by the Skills the Spell lists alone:
 
-1. **A Spell a Class gave it** (*Get Granted Abilities*, source `class:<key>`) is cast with that Class's `casting_skill`. Where that is a bare Set Skill key, the caster picks at each cast any Skill of the set it has trained; with none picked, the one of them it is best at. A pick outside those Skills is not kept.
+1. **A Spell a Class gave it** (*Get Granted Abilities*, source `class:<key>`) is cast with that Class's `casting_skill`. Where that is a bare Set Skill key, the Spell decides which Skills of the set serve. A Spell that names Skills of the set (`perform_woodwind`) is cast with one of those, trained or not. A Spell that lists the bare Set Skill key, or no Skill of the set, is cast with any Skill of the set its caster has trained. Among the Skills that serve, the caster picks at each cast; with none picked, the one of them it is best at. A pick outside those Skills is not kept.
 2. **Any other Spell** — one an Item grants, a spell-like ability of a Race ([abilities_design.md](../abilities/abilities_design.md) → *Spell-like abilities*) — is cast with the one it is best at of the Skills the Spell lists and the Universal Spell Casting Skills ([equipment_design.md](../equipment/equipment_design.md) → *Item Forms → Casting skill*). So is a Spell of a Class that names no `casting_skill`, and of a caster that has trained no Skill of its Class's set.
 
 Best is the highest bonus, then the highest Prowess, as that section has it. A Spell two of a Creature's Classes give it is cast as the first of them, in the order of its Class Entries; one its Race gives it as well is its Race's.

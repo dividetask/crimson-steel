@@ -13,7 +13,8 @@ RSpec.describe 'An aimed cone on the phone', type: :request do
   THOUGHTS_KEY = 'cast:Trivial Surface Thoughts'.freeze
 
   let(:tmp) { Dir.mktmpdir('aimed-cone-phone') }
-  let(:pc)  { Creatures.player_controlled.first }
+  # A caster trained in the Skill these Spells list (Arcana).
+  let(:pc)  { Creatures.player_controlled.find { |c| c[:name] == 'Lira Duskmoor' } }
   let(:player_env) { { 'REMOTE_ADDR' => '192.168.1.50' } }
   let(:es) { Encounter.state }
 

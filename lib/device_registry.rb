@@ -15,6 +15,9 @@ require 'monitor'
 #   { "device_id" => "<uuid>", "character_id" => <int|nil>,
 #     "last_seen" => "<iso8601>" }
 #
+# last_seen is kept in memory only (since the server started): saving it
+# rewrote data/devices.json on every request, and the file is committed.
+#
 # A device the DM has made a DM device also carries "dm" => true: its
 # requests are the DM's (docs/project/device_assignment.md → DM devices).
 # The server's own machine needs no such mark — a loopback request is
@@ -68,8 +71,10 @@ class DeviceRegistry
     @lock.synchronize do
       rec = find(device_id) || create(device_id)
       rec['last_seen'] = Time.now.iso8601
-      rec['user_agent'] = user_agent unless user_agent.nil? || user_agent.to_s.empty?
-      persist!
+      unless user_agent.nil? || user_agent.to_s.empty? || rec['user_agent'] == user_agent
+        rec['user_agent'] = user_agent
+        persist!
+      end
       rec
     end
   end
@@ -97,6 +102,7 @@ class DeviceRegistry
       rec = find(device_id) || create(device_id)
       rec['character_id'] = normalize_character_id(character_id)
       rec.delete('dm')
+      rec.delete('new_character')
       persist!
       rec
     end
@@ -108,9 +114,28 @@ class DeviceRegistry
       rec = find(device_id) || create(device_id)
       rec['character_id'] = nil
       rec['dm'] = true
+      rec.delete('new_character')
       persist!
       rec
     end
+  end
+
+  # The device builds a new Player Character in the app
+  # (docs/project/player_creation.md); it plays none until it is made.
+  def assign_new_character(device_id)
+    @lock.synchronize do
+      rec = find(device_id) || create(device_id)
+      rec['character_id'] = nil
+      rec.delete('dm')
+      rec['new_character'] = true
+      persist!
+      rec
+    end
+  end
+
+  def new_character?(device_id)
+    rec = find(device_id)
+    !!(rec && rec['new_character'] == true)
   end
 
   def dm?(device_id)
@@ -157,7 +182,7 @@ class DeviceRegistry
   def remove_unassigned(keep: nil)
     @lock.synchronize do
       before = @records.length
-      @records.reject! { |r| r['character_id'].nil? && r['dm'] != true && r['device_id'] != keep }
+      @records.reject! { |r| r['character_id'].nil? && r['dm'] != true && r['new_character'] != true && r['device_id'] != keep }
       persist! if @records.length != before
       before - @records.length
     end
@@ -177,7 +202,7 @@ class DeviceRegistry
 
   def read_records
     raw = JSON.parse(File.read(@data_path))
-    raw.is_a?(Array) ? raw : []
+    raw.is_a?(Array) ? raw.each { |r| r.delete('last_seen') if r.is_a?(Hash) } : []
   rescue JSON::ParserError
     []
   end
@@ -185,7 +210,7 @@ class DeviceRegistry
   def persist!
     FileUtils.mkdir_p(File.dirname(@data_path))
     tmp = "#{@data_path}.#{Process.pid}.#{Thread.current.object_id}.tmp"
-    File.write(tmp, JSON.pretty_generate(@records))
+    File.write(tmp, JSON.pretty_generate(@records.map { |r| r.except('last_seen') }))
     File.rename(tmp, @data_path)
   end
 end

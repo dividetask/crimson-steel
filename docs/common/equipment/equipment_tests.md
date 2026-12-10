@@ -429,3 +429,27 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 **Runtime-created Owners go to the base file.** A Ground Pile created at runtime via *Collect Combat Loot* writes to `loot.yaml`.
 
 **Adding a Loot Table writes to the base.** *Add Loot Table* persists to `loot_tables.yaml`.
+
+---
+
+## Armor and Weapon Proficiency
+
+With `Non-Proficient Armor Penalty = -2` and `Non-Proficient Weapon Penalty = -2`.
+
+**Armor the Classes do not list.** A Wizard wearing Leather armor and Robes is not proficient with the Leather armor: Armor penalty −2. In Robes alone: 0. With a Light wooden shield: −2. A Fighter in Plate mail with a Tower shield: 0.
+
+**Non-metal only.** A Druid in Hide armor: 0. In Chain mail: −2.
+
+**No list.** A Creature with no Class in Plate mail: 0, and no penalty with a Great axe.
+
+**Armor Training.** A Wizard with one Armor Training: Leather armor 0, Chain mail −2. With two: Chain mail 0, Plate mail −2.
+
+**Every check and Saving Throw.** A Wizard trained in `arcana`, in Chain mail: the Competency Modifier of `arcana` and of `dex_save` are each 2 lower than in Robes; the breakdown names the penalty's source as Armor without proficiency.
+
+**The worst Competency penalty.** The same Wizard's untrained `stealth` takes −2, not −4.
+
+**Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
+
+**Weapon Training.** A Wizard holding Weapon Training (Long Blades): Long sword 0, Great axe −2. Holding Weapon Training (Whip): Whip 0.
+
+**Weapon groups.** Hand axe is in Axes and Thrown, Claw in Natural, Long sword in Long Blades. Every weapon a group names is in the weapon catalog.

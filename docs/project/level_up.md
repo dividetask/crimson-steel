@@ -53,5 +53,10 @@ and survive a restart.
 - **An Archetype without a level.** A character already at the Archetype
   Level is asked at its next level in that Class.
 - **Class picks no question covers**: the Bard's Versatile Performance
-  subject, the feat a level grants.
+  subject. The Feat a level grants is chosen in the Feats section
+  ([feats.md](feats.md)).
+- **Retraining for free with Versatile Performance** (author, 2026-12-09).
+  A Bard who has trained a Skill the chosen Perform now stands in for may
+  swap it for another Skill at no cost, at the level that gives the ability.
+  Level Up asks for it once the subject is asked for.
 - Taking a level back.

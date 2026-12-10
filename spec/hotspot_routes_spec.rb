@@ -49,11 +49,9 @@ RSpec.describe 'Hotspot switch', type: :request do
     expect(body).to match(/name="enabled" value="1" checked/)
   end
 
-  it 'says what a hotspot without internet means for phones with mobile data, only when it has none' do
+  it 'says the hotspot has no internet, and what that means for a browser on a phone with mobile data' do
     running = { state: :on, enabled: true, ssid: 'Crimson Steel', password: 'abcde-fghjk', address: '10.42.0.1', phones: 1, heard: {} }
-    expect(status_page(running.merge(internet: false))).to include('so the hotspot has none', 'turn its mobile data off',
-                                                                    'choose to stay connected')
-    [true, nil].each { |internet| expect(status_page(running.merge(internet: internet))).not_to include('so the hotspot has none') }
+    expect(status_page(running)).to include('The hotspot has no internet', 'turn its mobile data off', 'choose to stay connected')
   end
 
   it 'tells the DM to run the setup once' do

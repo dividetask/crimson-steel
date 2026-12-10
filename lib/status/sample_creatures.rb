@@ -225,7 +225,7 @@ module Status
         id: 1,
         label: 'Ash Windmere — Tier 3 Bard with full kit',
         header: { name: 'Ash Windmere', player: 'Sam',
-                  summary: 'Human Bard 3', tier: 3, bab: 4 },
+                  summary: 'Human Bard 3', tier: 3, martial_ranks: 4 },
         attributes: attrs,
         # Belt of Dexterity +2 (Guidance) — shown as a green "+2" beside DEX
         # and folded into the Effective Dexterity the popup's rolls use.
@@ -305,7 +305,7 @@ module Status
         id: 2,
         label: 'Bryn Ironvein — Tier 1 Fighter, pure martial',
         header: { name: 'Bryn Ironvein', player: 'Mira',
-                  summary: 'Dwarf Fighter 3', tier: 1, bab: 5 },
+                  summary: 'Dwarf Fighter 3', tier: 1, martial_ranks: 5 },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -355,12 +355,12 @@ module Status
     def veyl_aetheris
       attrs = { str: 7, dex: 17, con: 11, int: 17, wis: 11, cha: 13 }
       classes = [{ key: 'arcane_trickster', level: 4,
-                   trained_skills: %w[arcana stealth larceny sleight_of_hand deception persuasion perception game_chess] }]
+                   trained_skills: %w[arcana stealth larceny deception persuasion perception game_chess] }]
       base_data(
         id: 9,
         label: 'Veyl Aetheris — Tier 2 Arcane Trickster (Archetype demo)',
         header: { name: 'Veyl Aetheris', player: nil,
-                  summary: 'High Elf Arcane Trickster 4', tier: 2, bab: 4 },
+                  summary: 'High Elf Arcane Trickster 4', tier: 2, martial_ranks: 4 },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -431,7 +431,7 @@ module Status
       simple_demo(
         id: 2001, label: 'Daven Korr — NPC quest-giver',
         roster_group: :npcs,
-        header: { name: 'Daven Korr', player: nil, summary: 'Human Serf 1', tier: 1, bab: 0 },
+        header: { name: 'Daven Korr', player: nil, summary: 'Human Serf 1', tier: 1, martial_ranks: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [{ name: 'Robes' }], consumable: [], ammunition: [], other: [] }
@@ -465,11 +465,11 @@ module Status
                        category: 'general_red_tier'),
         template_demo(id: 304, name: 'Cultist', race: 'human', tier: 0,
                        attrs: { str: 10, dex: 11, con: 12, int: 11, wis: 13, cha: 12 },
-                       classes: [{ key: 'cleric', level: 1, trained_skills: %w[religion intimidate] }],
+                       classes: [{ key: 'cleric', level: 1, trained_skills: %w[lore_religion intimidate] }],
                        category: 'general_red_tier'),
         template_demo(id: 305, name: 'Cult Fanatic', race: 'human', tier: 0,
                        attrs: { str: 10, dex: 12, con: 13, int: 12, wis: 14, cha: 14 },
-                       classes: [{ key: 'cleric', level: 2, trained_skills: %w[religion intimidate persuasion] }],
+                       classes: [{ key: 'cleric', level: 2, trained_skills: %w[lore_religion intimidate persuasion] }],
                        category: 'general_red_tier')
       ]
     end
@@ -490,7 +490,7 @@ module Status
                        category: 'rise_of_the_slavelords'),
         template_demo(id: 353, name: 'Orc Interpreter', race: 'half_orc', tier: 1,
                        attrs: { str: 12, dex: 12, con: 12, int: 12, wis: 10, cha: 10 },
-                       classes: [{ key: 'rogue', level: 1, trained_skills: %w[linguistics persuasion] }],
+                       classes: [{ key: 'rogue', level: 1, trained_skills: %w[lore_linguistics persuasion] }],
                        category: 'rise_of_the_slavelords'),
         template_demo(id: 354, name: 'Stockade Guard', race: 'human', tier: 1,
                        attrs: { str: 14, dex: 12, con: 14, int: 10, wis: 12, cha: 10 },
@@ -522,7 +522,7 @@ module Status
       tier    = (accessor.tier rescue 0)
       max_hp  = (accessor.max_hit_points rescue 0)
       max_mana = (accessor.max_mana rescue 0)
-      bab     = (accessor.ranks_for('martial') rescue 0)
+      martial = (accessor.ranks_for('martial') rescue 0)
       init    = (accessor.attribute_value(:wis) rescue 0) / 2
 
       abilities = (accessor.granted_abilities rescue []).map do |g|
@@ -533,7 +533,7 @@ module Status
         id: accessor.id,
         label: accessor.name,
         roster_group: :template,
-        header: { name: accessor.name, player: accessor.player, summary: summary, tier: tier, bab: bab },
+        header: { name: accessor.name, player: accessor.player, summary: summary, tier: tier, martial_ranks: martial },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -576,7 +576,7 @@ module Status
         roster_group: :template,
         category: category,
         header: { name: name, player: nil, summary: summary_parts.join(' '),
-                  tier: tier, bab: 0 },
+                  tier: tier, martial_ranks: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [], consumable: [], ammunition: [], other: [] }
@@ -683,14 +683,8 @@ module Status
       def level_for_ability(_name) = 0
     end
 
-    # Render `perform_dance` as `Perform (Dance)`, `sleight_of_hand`
-    # as `Sleight Of Hand`, `game_chess` as `Game (Chess)`, etc.
     def pretty_skill_name(key)
-      if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
-        family, *rest = key.split('_')
-        return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-      end
-      key.split('_').map(&:capitalize).join(' ')
+      Proficiencies.pretty_name(key)
     end
   end
 end

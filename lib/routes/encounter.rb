@@ -240,6 +240,7 @@ helpers do
   # → { scope: 'successes' | 'criticals', label: } or nil.
   def attack_condition_reroll(attacker_creature_id, target_creature_id = nil)
     found = (Conditions.store.instance_for(attacker_creature_id).rerolls('attack_checks') rescue [])
+    found = Feats.ease_rerolls((Creatures.lookup(attacker_creature_id) rescue nil), found)
     if target_creature_id
       found += (Conditions.store.instance_for(target_creature_id).rerolls('attacks_against') rescue [])
     end
@@ -247,6 +248,14 @@ helpers do
     scope = found.any? { |r| r[:scope] == 'successes' } ? 'successes' : 'criticals'
     { scope: scope,
       label: found.select { |r| r[:scope] == scope }.map { |r| condition_label(r[:name]) }.uniq.join(', ') }
+  end
+
+  # The Bonuses and Penalties a target's Conditions lay on an attack roll made
+  # against it (+kind+: melee or ranged), each named after its Condition.
+  def attacks_against_modifiers(combatant_id, kind)
+    (encounter_state.modifiers_against(combatant_id, kind) rescue []).map do |type, amount, name|
+      [type, amount, condition_label(name).downcase]
+    end
   end
 
   def condition_reroll_patch(roll_id, attacker_creature_id, target_creature_id = nil)
@@ -721,6 +730,7 @@ helpers do
     ranged = (wd[:definition] && wd[:definition]['category'] == 'Ranged')
     natural = !!(wd[:definition] && wd[:definition]['natural'])
     { item_type: item_type, display_name: wd[:display_name], ranged: ranged, natural: natural,
+      groups: EquipmentTraining.weapon_groups(item_type, wd[:definition] || {}),
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
       affliction_potency: wd[:affliction_potency],
@@ -773,9 +783,10 @@ helpers do
     [(Abilities::Formula.evaluate(formula, binds).to_i rescue 0), 0].max
   end
 
-  def roll_inputs_for(accessor, key, attribute_override: nil)
+  def roll_inputs_for(accessor, key, attribute_override: nil, extra_penalty: nil)
     return { dice_cap: 0, competency_modifier: nil } unless accessor
-    Proficiencies::Compute.roll_inputs(key: key, creature: accessor, attribute_override: attribute_override)
+    Proficiencies::Compute.roll_inputs(key: key, creature: accessor, attribute_override: attribute_override,
+                                       extra_penalty: extra_penalty)
   rescue StandardError
     { dice_cap: 0, competency_modifier: nil }
   end

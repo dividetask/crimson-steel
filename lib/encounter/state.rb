@@ -2,6 +2,7 @@ require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 require_relative '../damage_feed'
+require_relative '../proficiencies'
 
 module Encounter
   # In-memory state for the active Encounter, persisted to
@@ -450,7 +451,13 @@ module Encounter
 
     # Combat Pool dice the draw adds to an attack's Speed.
     def draw_cost_for(combatant_id, piece)
-      drawn?(combatant_id, piece) ? 0 : Config.draw_cost
+      drawn?(combatant_id, piece) ? 0 : draw_price(combatant_id, piece)
+    end
+
+    # The Draw Cost, less what a Feat takes off it (Rapid Shot).
+    def draw_price(combatant_id, piece)
+      c = combatant_for(combatant_id)
+      Feats.draw_cost(c && (lookup!(c[:creature_id]) rescue nil), piece, Config.draw_cost)
     end
 
     # The key of the piece a Combatant holds ready, or nil.
@@ -465,11 +472,12 @@ module Encounter
       c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
       return { ok: false, error: 'nothing to draw' } unless piece
       return { ok: false, error: "#{piece[:label]} is already in hand" } if drawn?(combatant_id, piece)
-      remaining = spend_combat_pool(combatant_id, Config.draw_cost)
+      cost = draw_price(combatant_id, piece)
+      remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
       c[:ready_draw] = piece[:key].to_s
       persist!
-      { ok: true, pool_spent: Config.draw_cost, pool_remaining: remaining }
+      { ok: true, pool_spent: cost, pool_remaining: remaining }
     end
 
     # An attack was made with this weapon. The piece it used is gone: the one
@@ -606,7 +614,7 @@ module Encounter
         next unless creature
         count = Initiative.dice_count_for(creature)
         luck, insight = luck_insight[c[:id]] || [0, 0]
-        dice = roller.call(count)
+        dice = Feats.raise_initiative(creature, roller.call(count), Initiative.die_size)
         c[:initiative_string] = Initiative.resolve(dice, luck: luck, insight: insight, roller: roller)
       end
       persist!
@@ -1015,6 +1023,7 @@ module Encounter
       # Danger Sense's one-shot Damage Resilience adds to the bucketing for this
       # attack only (it is not a lingering Condition).
       resil = defender_resilience(p[:target_id]) + extra_resil
+      resil += failed_block_resilience(p[:target_id]) if declared && choice == 'block'
       dtype = (Array(weapon[:damage_types]).first || weapon[:damage_type] || 'physical').to_s
       # Affliction the weapon injects on a hit (e.g. a spider's venom). Drives
       # the poison input the attack resolution shows beside damage / bleed.
@@ -1373,6 +1382,21 @@ module Encounter
     def defender_resilience(combatant_id)
       c = combatant_for(combatant_id) or return 0
       defender_damage_resilience(lookup!(c[:creature_id])) + condition_resilience(c[:creature_id])
+    rescue StandardError
+      0
+    end
+
+    # Damage Resilience a Feat gives against a hit the Creature's Block did not
+    # stop (Shield Focus). A Circumstance bonus: it adds only what it exceeds
+    # the Circumstance Resilience the Creature's Conditions already give.
+    def failed_block_resilience(combatant_id)
+      c = combatant_for(combatant_id) or return 0
+      feat = Feats.effects((lookup!(c[:creature_id]) rescue nil), 'failed_block_resilience').map { |_, e| e['add'].to_i }.max.to_i
+      return 0 unless feat.positive?
+      have = conditions_for(c[:creature_id]).get_modifiers('damage_resilience')
+                                          .select { |type, amount| type.to_s == 'Circumstance' && amount.to_i.positive? }
+                                          .map { |_, amount| amount.to_i }.max.to_i
+      [feat - have, 0].max
     rescue StandardError
       0
     end
@@ -2110,6 +2134,25 @@ module Encounter
                     toxicity_threshold: tox_threshold(inst, creature))
     end
 
+    # Helpless (encounter_design.md → Helpless): cannot act, or carries an
+    # Effect flagged `helpless`.
+    def creature_helpless?(combatant_id)
+      creature = combatant_creature(combatant_id)
+      return false unless creature
+      inst = conditions_for(combatant_for(combatant_id)[:creature_id])
+      inst.helpless?(max_hit_points: (creature.max_hit_points rescue 0),
+                     attribute_scores: attr_scores(creature),
+                     toxicity_threshold: tox_threshold(inst, creature))
+    end
+
+    # What the Combatant's Conditions do to an attack roll made against it
+    # (+kind+: melee or ranged): [[bonus_type, amount, effect_name], …].
+    def modifiers_against(combatant_id, kind)
+      creature = combatant_creature(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).modifiers_against(kind, attribute_scores: creature ? attr_scores(creature) : {})
+    end
+
     # Reactions — the Defensive Actions among them — are closed to a
     # Combatant that cannot act, and to one whose Condition takes them away
     # (distracted: the `cannot_react` flag).
@@ -2732,8 +2775,11 @@ module Encounter
                  defender_pool: defender_pool, net_dos: net }
       end
 
-      { id: t[:id], outcome: 'hit', effects: cast_attack_effects(t, spell, net, casting_stat),
-        defender_pool: defender_pool, net_dos: net }
+      effects = cast_attack_effects(t, spell, net, casting_stat)
+      if declared && choice == 'block' && (extra = failed_block_resilience(t[:id])).positive?
+        effects = effects.map { |e| e[:kind].to_s == 'damage' ? e.merge(extra_resilience: e[:extra_resilience].to_i + extra) : e }
+      end
+      { id: t[:id], outcome: 'hit', effects: effects, defender_pool: defender_pool, net_dos: net }
     end
 
     # What an attack-roll Spell does to a target with that many Successes
@@ -2854,6 +2900,7 @@ module Encounter
         restored = inst.restore_mana(eff[:amount].to_i)
         { kind: 'mana', restored: restored }
       when 'temp_hp'
+        eff = eff.merge(ends_on_round: temp_hp_ends_on_round(target_id, eff[:ends_on_round]))
         inst.apply_temporary_hit_points(amount: eff[:amount].to_i, source_id: cast_source_id(spell),
                                         ends_on_round: eff[:ends_on_round])
         # Ward (and any temp-HP Spell that marks one) shows a matching condition
@@ -2917,6 +2964,16 @@ module Encounter
 
     # The absolute Round a buff expires on; nil for an instant or open-ended
     # duration, which the DM clears.
+    # When temporary hit points end on this Creature: a Feat may stretch the
+    # time they last (Extended Health).
+    def temp_hp_ends_on_round(target_id, ends_on_round)
+      now = current_abs_round
+      return ends_on_round unless ends_on_round && now
+      c = combatant_for(target_id)
+      factor = Feats.temp_hp_duration_factor(c && (lookup!(c[:creature_id]) rescue nil))
+      now + ((ends_on_round - now) * factor)
+    end
+
     def modifier_ends_on_round(duration, binds)
       turns = duration_turns(duration, binds)
       turns ? current_abs_round + turns : nil
@@ -2934,12 +2991,11 @@ module Encounter
       TierMismatch.effective_tier(tier.to_i)
     end
 
-    # The caster's ranks in the casting Skill: what `rank` means in a Spell
-    # (abilities_glossary.md → Ability Rank). Never below the cast's own
-    # `min_rank` (a Potion's: equipment_design.md → Item Forms → Rank).
+    # abilities_glossary.md → Ability Rank; `min_rank` is a Potion's
+    # (equipment_design.md → Item Forms → Rank).
     def cast_rank(caster_creature, spell)
       skill = (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s
-      [(caster_creature&.ranks_for(skill) rescue 0).to_i, spell[:min_rank].to_i].max
+      [(Proficiencies.effective_ranks(skill, caster_creature) rescue 0).to_i, spell[:min_rank].to_i].max
     end
 
     # +turns+ of the target's own turns, counted from now: a turn it is in the
@@ -3145,8 +3201,9 @@ module Encounter
     # +full_round+: whether a full round attack is under way (an ability with
     # `requires_weapon_attacks_only`, Reckless Attacks, adds its dice only then).
     def combat_pool_ability_bonus(creature, creature_id, full_round: nil)
+      feats = Feats.total(creature, 'combat_pool')
       abilities = (creature.granted_abilities rescue [])
-      return 0 if abilities.empty?
+      return feats if abilities.empty?
       active = active_condition_names(creature_id)
       if full_round.nil?
         c = @combatants.find { |x| x[:creature_id].to_s == creature_id.to_s }
@@ -3163,7 +3220,7 @@ module Encounter
         Array(defn['modifiers'])
           .select { |m| m['target'].to_s == 'combat_pool' }
           .sum { |m| eval_modifier_amount(m['add'], binds) || 0 }
-      end
+      end + feats
     rescue StandardError
       0
     end
@@ -3486,6 +3543,7 @@ module Encounter
       if creature.respond_to?(:damage_resilience)
         totals[:damage_resilience] += creature.damage_resilience.to_i
       end
+      totals[:damage_resilience] += Feats.total(creature, 'damage_resilience')
       if creature.respond_to?(:id)
         stacks = Equipment.instance.get_inventory("creature:#{creature.id}")
         armor  = Equipment::Details.defensive_totals(stacks, Equipment.catalog)

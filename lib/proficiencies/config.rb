@@ -40,6 +40,10 @@ module Proficiencies
       data['Substitution Map'] || {}
     end
 
+    def skill_categories
+      data['Skill Categories'] || {}
+    end
+
     def reset!
       @data = nil
     end

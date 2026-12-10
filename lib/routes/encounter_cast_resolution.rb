@@ -112,7 +112,8 @@ helpers do
       spell['min_rank'] = rank if rank.positive?
       if item['form'].to_s == 'potion'
         spell['toxicity'] = (Equipment.instance.item_form_toxicity(
-          item_tier: item['tier'].to_i, target_tier: (cacc&.tier rescue nil)) rescue 0)
+          item_tier: item['tier'].to_i, target_tier: (cacc&.tier rescue nil),
+          saturation_reducer: Feats.toxicity_reduction(cacc)) rescue 0)
       end
     end
 
@@ -164,7 +165,8 @@ helpers do
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
       comp  = cacc ? roll_inputs_for(cacc, spell['cast_skill'])[:competency_modifier] : nil
-      spell['cast_competency'] = comp ? comp[1].to_i : 0
+      spell['cast_competency'] = (comp ? comp[1].to_i : 0) +
+                                 spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
   end
@@ -379,7 +381,7 @@ helpers do
         { 'type' => 'target', 'creature_id' => combatant[:creature_id] }
       end
     cacc  = (Creatures.lookup(combatant_for_id_creature(caster['id'])) rescue nil)
-    rank  = [(cacc&.ranks_for(spell['cast_skill']) rescue 0).to_i, spell['min_rank'].to_i].max
+    rank  = [(Proficiencies.effective_ranks(spell['cast_skill'], cacc) rescue 0).to_i, spell['min_rank'].to_i].max
     # Resolve a per-rank Area `size` Formula to a concrete square count
     # before the footprint reaches Atlas (which requires an integer size).
     size  = (Abilities.resolver.resolve_area_size(area['size'], rank: rank) rescue nil) || area['size']

@@ -34,7 +34,10 @@ Daemon will be stopped at the end of the build
 > Task :app:writeDebugSigningConfigVersions UP-TO-DATE
 > Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
+
 > Task :app:compileDebugKotlin
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:447:25 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+
 > Task :app:compileDebugJavaWithJavac
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics UP-TO-DATE

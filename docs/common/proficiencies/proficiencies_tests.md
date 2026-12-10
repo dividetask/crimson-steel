@@ -9,7 +9,7 @@ Unless a test specifies otherwise, all tests use the values in `proficiencies_co
 - Restricted Skills: `[restricted_magic]`
 - Floor Ability: `jack_of_all_trades`
 - Substitution Ability: `versatile_performance`
-- Substitution Map: as configured (`perform_act → [deception, disguise]`, `perform_dance → [acrobatics, athletics]`, etc.)
+- Substitution Map: as configured (`perform_act → [disguise, stealth]`, `perform_dance → [acrobatics, evocation]`, etc.)
 - Skill catalog: as configured (`athletics: str`, `martial: dex`, `perform_: cha`, `restricted_magic: int`, etc.)
 
 Dice resolution defaults are used for the prowess translation:
@@ -62,9 +62,9 @@ The floor is toward negative infinity, so 9 and 8 both contribute −1.
 
 The Floor Ability provides a minimum ranks of `floor(level_for_ability / 2)` on every non-Restricted catalog Skill. The Creature's actual ranks are used when they exceed the floor. The Floor Ability never changes the driving attribute.
 
-**Floor lifts ranks above zero.** Given `key = "history"`, `ranks_for("history") = 0`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 5`, `attribute_value("int") = 12`. Floor lift = 2; max(0, 2) = 2. Direct Prowess = `2 + 1 + 0 = 3`.
+**Floor lifts ranks above zero.** Given `key = "lore_history"`, `ranks_for("lore_history") = 0`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 5`, `attribute_value("int") = 12`. Floor lift = 2; max(0, 2) = 2. Direct Prowess = `2 + 1 + 0 = 3`.
 
-**Floor lifts low actual ranks up to its minimum.** Given `key = "history"`, `ranks_for("history") = 1`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 8`. Floor lift = 4; max(1, 4) = 4. The minimum applies regardless of whether the Creature already has ranks.
+**Floor lifts low actual ranks up to its minimum.** Given `key = "lore_history"`, `ranks_for("lore_history") = 1`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 8`. Floor lift = 4; max(1, 4) = 4. The minimum applies regardless of whether the Creature already has ranks.
 
 **Actual ranks above Floor's minimum stay.** Given `key = "athletics"`, `ranks_for("athletics") = 6`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 8`. Floor lift = 4; max(6, 4) = 6.
 
@@ -78,7 +78,7 @@ The Floor Ability provides a minimum ranks of `floor(level_for_ability / 2)` on 
 
 The Substituted Prowess competes with the Direct Prowess. Each is computed from its own ranks and attribute; the higher Prowess wins. The Floor Ability never lifts a substitution source's ranks.
 
-**Substitution wins when its Prowess exceeds Direct Prowess.** Given `key = "deception"`, `ranks_for("deception") = 0`, `ranks_for("perform_act") = 4`, the creature has `versatile_performance`, `attribute_value("cha") = 16`. Direct Prowess = `0 + 3 = 3` (untrained). Substituted Prowess from `perform_act`: `4 + 3 = 7` (trained). Substitution wins; Proficiency Prowess = 7, and because the winning source is trained no Non-Proficiency Penalty applies.
+**Substitution wins when its Prowess exceeds Direct Prowess.** Given `key = "disguise"`, `ranks_for("disguise") = 0`, `ranks_for("perform_act") = 4`, the creature has `versatile_performance`, `attribute_value("cha") = 16`. Direct Prowess = `0 + 3 = 3` (untrained). Substituted Prowess from `perform_act`: `4 + 3 = 7` (trained). Substitution wins; Proficiency Prowess = 7, and because the winning source is trained no Non-Proficiency Penalty applies.
 
 **Substitution attribute can differ from the queried key's.** Given `key = "acrobatics"` (target attribute `dex`), `ranks_for("acrobatics") = 0`, `ranks_for("perform_dance") = 4`, the creature has `versatile_performance`, `attribute_value("dex") = 10`, `attribute_value("cha") = 16`. Direct Prowess = `0 + 0 = 0` (untrained). Substituted Prowess: `4 + 3 = 7` (trained). Substitution wins.
 
@@ -90,13 +90,13 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **Substitution skips when the ability is absent.** Given the creature has perform ranks but `has_ability("versatile_performance") = false`: no Substituted Prowess is produced.
 
-**Multiple matching sources pick the highest Prowess.** Given `key = "deception"` (targeted by `perform_act`, `perform_comedy`, `perform_sing`, `perform_string` in the default map). The creature has `versatile_performance`, `ranks_for("perform_act") = 1`, `ranks_for("perform_sing") = 4`, others 0, `attribute_value("cha") = 14`. Each source Prowess is computed; `perform_sing` produces the highest (`4 + 2 = 6`). Substituted Prowess = 6.
+**Multiple matching sources pick the highest Prowess.** Given `key = "deception"` (targeted by `perform_comedy`, `perform_sing`, `perform_ventriloquism` in the default map). The creature has `versatile_performance`, `ranks_for("perform_comedy") = 1`, `ranks_for("perform_sing") = 4`, others 0, `attribute_value("cha") = 14`. Each source Prowess is computed; `perform_sing` produces the highest (`4 + 2 = 6`). Substituted Prowess = 6.
 
 **Source key may be a non-Set-Instance Skill.** With a homebrew config adding `cooking: [persuasion]` to the Substitution Map and `cooking` to the Skill catalog (attribute `wis`): given `key = "persuasion"`, `ranks_for("cooking") = 5`, `attribute_value("wis") = 14`, the creature has `versatile_performance`. Substituted Prowess from `cooking`: `5 + 2 = 7`. The mechanism does not require the source to be a Set Instance.
 
 ### Floor Ability and Substitution together
 
-**Floor cannot lift a substitution source's ranks.** Given `key = "deception"`, `ranks_for("deception") = 0`, `ranks_for("perform_act") = 1`, the creature has both `jack_of_all_trades` and `versatile_performance`, `level_for_ability("jack_of_all_trades") = 10`, `attribute_value("cha") = 16`. Direct Prowess: floor lift = 5, ranks = 5, Prowess = `5 + 3 = 8`. Substituted Prowess from `perform_act`: ranks = 1 (no floor lift on the source), Prowess = `1 + 3 = 4`. Direct Prowess wins; Proficiency Prowess = 8.
+**Floor cannot lift a substitution source's ranks.** Given `key = "disguise"`, `ranks_for("disguise") = 0`, `ranks_for("perform_act") = 1`, the creature has both `jack_of_all_trades` and `versatile_performance`, `level_for_ability("jack_of_all_trades") = 10`, `attribute_value("cha") = 16`. Direct Prowess: floor lift = 5, ranks = 5, Prowess = `5 + 3 = 8`. Substituted Prowess from `perform_act`: ranks = 1 (no floor lift on the source), Prowess = `1 + 3 = 4`. Direct Prowess wins; Proficiency Prowess = 8.
 
 **Substitution can still beat a Floor-lifted Direct Prowess when the source has high ranks.** Given `key = "acrobatics"`, `ranks_for("acrobatics") = 0`, `ranks_for("perform_dance") = 8`, the creature has both abilities, `level_for_ability("jack_of_all_trades") = 4`, `attribute_value("dex") = 12`, `attribute_value("cha") = 16`. Direct Prowess: floor lift = 2, ranks = 2, Prowess = `2 + 1 = 3`. Substituted Prowess: `8 + 3 = 11`. Substitution wins; Proficiency Prowess = 11.
 
@@ -106,7 +106,19 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **Exact match returns the entry.** Given `key = "athletics"`: returns `{attribute: str, description: ...}`.
 
-**Set Instance returns the family entry.** Given `key = "perform_dance"`: returns the `perform_` catalog entry (attribute `cha`, the family description).
+**Set Instance returns the family entry.** Given `key = "perform_juggling"`: returns the `perform_` catalog entry (attribute `cha`, the family description).
+
+**A Defined Skill returns its own description.** Given `key = "lore_history"`: returns attribute `int` (from `lore_`) and the description `lore_` gives `history`.
+
+**List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_` (which defines none).
+
+**Only a chosen source substitutes.** A Creature with `versatile_performance`, `ranks_for("perform_dance") = 8`, `ranks_for("perform_sing") = 6` and `ability_choices = ["sing"]`: `deception` is rolled through `perform_sing`; `acrobatics` is not substituted. With no choice recorded, `perform_dance` (the most ranks) is its one source: `acrobatics` is substituted and `deception` is not. With ranks in no source, nothing is substituted.
+
+**Effective ranks count the Floor Ability.** A Creature with `jack_of_all_trades` at level 4 and no ranks in `perform_act` has 2; one with 6 ranks has 6; without the ability, 0.
+
+**A Lore that shares a Skill's name is its own Skill.** `lore_nature` has attribute `int` and its own description; `nature` has `wis`. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
+
+**A Merged Skill is not in the catalog.** Given `key = "survival"`: returns null. `Merged Skills` maps it to `nature`.
 
 **Unknown key returns null.** Given `key = "homebrew"`: returns null. No prefix in the catalog matches.
 

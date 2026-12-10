@@ -1,0 +1,53 @@
+require 'abilities'
+
+# What a Spell's detail popup says (docs/common/ui/abilities_spell_detail_stub.md),
+# for both the web modal (views/_spell_detail.erb) and the app's Compendium
+# (/api/compendium/spell). Read-only: it describes the Spell, it never rolls.
+module SpellDetail
+  module_function
+
+  # `spell` is a resolved Variant Hash (Abilities.lookup).
+  def view(spell)
+    tiers = Array(spell['tier']).compact
+    saves = Array(spell['save']).filter_map do |s|
+      next unless s.is_a?(Hash) && s['attribute']
+      s['attribute'].to_s.upcase
+    end
+    # The Universal Spell Casting Skills (Evocation) are appended to every
+    # Spell's `skills` at lookup time, but no Skill actually carries Evocation
+    # as a Casting Skill — it is the innate / item-granted path (scrolls,
+    # potions, wands, and some classes allow it) rather than a Skill on the
+    # list. So it is dropped from the Casting Skills shown here.
+    universal = Array((Abilities.catalog.config.universal_casting_skills rescue [])).map(&:to_s)
+    range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
+    school = spell['school'] && spell['school'].to_s.capitalize
+    school += " (#{spell['subschool']})" if school && !spell['subschool'].to_s.empty?
+    # Default Spell damage (encounter_design.md): only Spells that state no
+    # damage of their own, so the mod is not in any description.
+    default_damage = spell['damage_mod'] || (spell['attack_roll'] && Array(spell['damage_type']).compact.any?)
+    channel = spell['channel'].is_a?(Hash) ? spell['channel']['description'] : nil
+    {
+      name:        spell['name'].to_s,
+      school:      school,
+      tier:        if tiers.length > 1 then "#{tiers.min}–#{tiers.max}"
+                   elsif tiers.length == 1 then tiers.first.to_s
+                   end,
+      tier_min:    tiers.map(&:to_i).min,
+      advanced:    !!spell['advanced'],
+      range:       range.empty? ? '—' : range,
+      duration:    spell['duration'].to_s.empty? ? '—' : spell['duration'].to_s,
+      activation:  case spell['activation_time'].to_s
+                   when '', 'main' then 'Main Action'
+                   else titleize(spell['activation_time'])
+                   end,
+      save:        saves.empty? ? '—' : saves.uniq.join(' / '),
+      damage:      default_damage && "Successes + #{spell['damage_mod'].to_s == 'half' ? 'Half' : 'Quarter'} Mod + Tier + Competency",
+      skills:      Array(spell['skills']).reject { |s| universal.include?(s.to_s) }.map { |s| titleize(s) },
+      description: spell['description'].to_s.strip.empty? ? nil : spell['description'].to_s,
+      channel:     channel.to_s.empty? ? nil : channel.to_s,
+      items:       Array(spell['items']).map { |s| titleize(s) }
+    }
+  end
+
+  def titleize(key) = key.to_s.tr('_', ' ').split.map(&:capitalize).join(' ')
+end

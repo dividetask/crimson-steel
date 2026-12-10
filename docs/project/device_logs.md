@@ -27,6 +27,12 @@ The top of every `.log` is a header written by the server:
 
 Then the app's whole debug log (capped at 2 MB, newest kept).
 
+Screenshots sent from Settings are named after the device that sent them:
+`<yyyymmdd-hhmmss>-<who>-<id>-<model>-<n>.<ext>` — `who` is the Character,
+`dm` or `unassigned`; `id` the device's short id; `model` from its user agent
+when it gives one. A `.log` of the same name (without `-<n>`) holds the
+header: the device, the app's build and the images' original names.
+
 ## How the phone sends
 
 - **Settings → Send log to server** — the log.
@@ -36,6 +42,12 @@ Then the app's whole debug log (capped at 2 MB, newest kept).
   log; a toast says it was sent. Dialogs drawn in their own window and the
   system bars are not in the copy. Older Android does not report
   screenshots, so nothing is sent there.
+
+- **Settings → Send screenshots to server** — for what the app can't
+  capture (dialogs, the phone's own settings such as the hotspot or Wi-Fi,
+  older Android): take the screenshot with the phone, then pick one or more
+  from the gallery. Route `POST /api/screenshots` (JSON: `images` of `name`
+  and base64 `data`, `app.version`, `device`); named after the sending device.
 
 The route is `POST /api/logs` (JSON: `log`, optional base64 `screenshot`,
 `app.version`, `device`), answered with the saved file names. It works for an

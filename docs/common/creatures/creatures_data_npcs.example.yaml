@@ -73,7 +73,6 @@ characters:
           skills:
             - stealth
             - larceny
-            - sleight_of_hand
             - perception
             - acrobatics
             - deception
@@ -97,11 +96,9 @@ characters:
         fighter:
           level: 3
           skills:
-            - survival
+            - nature
             - perception
             - stealth
-            - nature
-            - animal_handling
 
   - id: 6
     name: Ember Blackoak
@@ -127,9 +124,7 @@ characters:
               - heal_lesser_wounds
           skills:
             - nature
-            - survival
             - perception
-            - animal_handling
             - healing
 
   - id: 9
@@ -167,7 +162,6 @@ characters:
             - arcana
             - stealth
             - larceny
-            - sleight_of_hand
             - deception
             - persuasion
             - perception
@@ -211,7 +205,7 @@ characters:
           skills:
             - perform_sing
             - perform_percussion
-            - animal_handling
+            - nature
             - persuasion
             - evocation
             - perception

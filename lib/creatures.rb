@@ -100,7 +100,7 @@ module Creatures
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
     key = class_key.to_s
     raise ArgumentError, "Creature does not have class #{key.inspect}" unless rec[:classes].key?(key)
-    skills = skills.map(&:to_s)
+    skills = Proficiencies.current_keys(skills)
     skills.each do |s|
       raise ArgumentError, "bare Set Skill key #{s.inspect} not allowed" if s.end_with?('_')
     end
@@ -143,6 +143,37 @@ module Creatures
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
     reason = LevelUp.apply(rec, class_key, **picks)
     return reason if reason
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
+  # Spend one of the Creature's open Feat Slots (feats_design.md): the Feat,
+  # from a Slot of the Feat Grant, with its Choice. Returns nil once taken and
+  # persisted, or the reason it was refused.
+  # `grant` may be a Slot row's key; `skill` picks the Slot of a Class Grant
+  # that binds to that Skill.
+  def take_feat(id, grant:, feat:, choice: nil, skill: nil)
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    choice = nil if Array(choice).join.strip.empty?
+    acc = Accessor.new(rec)
+    reason = Feats.refused(acc, grant, feat, choice, skill: skill)
+    return reason if reason
+    slot = Feats.open_slot(acc, grant, skill)
+    held = { name: feat.to_s, grant: slot[:grant], choice: choice }
+    held[:skill] = slot[:skill] if slot[:source] == 'class' && slot[:skill]
+    rec[:feats] = Array(rec[:feats]) + [held]
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
+  # Take a held Feat off the Creature, opening its Slot again: the one at
+  # `index` of its `feats` list. Returns nil, or the reason it was refused.
+  def drop_feat(id, index)
+    rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    feats = Array(rec[:feats])
+    i = Integer(index, exception: false)
+    return 'No such Feat.' unless i && i >= 0 && i < feats.length
+    rec[:feats] = feats[0...i] + feats[(i + 1)..]
     Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
   end

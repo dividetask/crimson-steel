@@ -111,6 +111,11 @@
     # Why the Buy stopped. The Left column already carries what remains, so
     # this only has to name the price the remainder could not meet.
     stop = %(Next die costs #{brk[:next_die_cost]})
+    feats = Array(brk[:feats])
+    unless feats.empty?
+      stop = %(#{brk[:size]} ) + feats.map { |p| %(+ #{p[:amount]} #{Rack::Utils.escape_html(p[:name])}) }.join(' ') +
+             %( = <strong>#{brk[:total]}</strong> dice. ) + stop
+    end
 
     %(<div class="cs-attr-pop cs-def-pop cs-pool-pop" role="tooltip">) +
       %(<div class="cs-attr-pop-title">Combat Pool</div>) +
@@ -235,7 +240,7 @@
     # (encounter_glossary.md). Static demos carry only the scalar total in
     # vitals, so the breakdown popup is omitted when no breakdown is supplied.
     pool_brk  = v[:combat_pool_breakdown]
-    pool_size = pool_brk ? pool_brk[:size] : v[:combat_pool].to_i
+    pool_size = pool_brk ? (pool_brk[:total] || pool_brk[:size]) : v[:combat_pool].to_i
   %>
   <section class="cs-ips-row">
     <div class="cs-ips-cell"><strong>Initiative</strong> <%= demo[:initiative][:dice_count] %></div>

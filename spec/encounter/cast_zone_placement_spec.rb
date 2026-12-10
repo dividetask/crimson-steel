@@ -45,7 +45,8 @@ RSpec.describe 'POST /encounter/resolve_cast — area Spell Zone placement', typ
       {}, data_path: File.join(tmp, 'encounter.json'),
       creature_lookup: ->(_id) { creature }, conditions_for: ->(_id) { cond }
     )
-    @caster = Encounter.state.add_combatant('1')
+    # Creature 3 is the example Wizard: the cast's rank is its Arcana's.
+    @caster = Encounter.state.add_combatant('3')
   end
 
   it 'places a persistent Zone at the dropped footprint on commit' do

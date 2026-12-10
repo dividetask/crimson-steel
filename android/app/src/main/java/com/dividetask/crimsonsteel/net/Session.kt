@@ -215,6 +215,24 @@ object Session {
         return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
     }
 
+    /**
+     * The hotspot to hold while connected over it (docs/project/hotspot.md, "The hold"):
+     * it has no internet, and Android leaves such a Wi-Fi unless the app holds it.
+     */
+    fun hotspotToHold(): HotspotJoin? {
+        if (!::prefs.isInitialized || !HotspotHold.supported || HotspotHold.held != null) return null
+        val ssid = prefs.getString(KEY_HOTSPOT, null) ?: return null
+        val password = prefs.getString(KEY_HOTSPOT_PASSWORD, null) ?: return null
+        return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
+    }
+
+    /** The phone is on the network of the server it last reached (it rejoined the hotspot by itself). */
+    fun onServersNetwork(kinds: Map<String, String>): Boolean {
+        if (!::prefs.isInitialized) return false
+        val host = prefs.getString(KEY_HOST, null) ?: return false
+        return ConnectionText.onServersNetwork(host, ServerLocator.localNetworks(), kinds)
+    }
+
     /** The connection rows of Settings, also written at the top of a shared log. */
     fun connectionRows(): List<Pair<String, String>> =
         ConnectionText.rows(server, lastServer, searching, lastSearch) +
@@ -262,6 +280,17 @@ object Session {
         Pair(Sheet.from(j), j.toString())
     }, { r -> r.onSuccess { sheet = it.first }; done(r) })
 
+    /** The New Character catalogs (docs/project/player_creation.md). */
+    fun creationCatalog(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation") }, done)
+
+    /** What the choices so far still lack, by step, and the sheet they make. */
+    fun creationPreview(choices: JSONObject, done: (Result<JSONObject>) -> Unit) =
+        withApi({ it.postJson("/api/creation/preview", JSONObject().put("choices", choices)) }, done)
+
+    /** Create the character; the server gives this device to it. */
+    fun createCharacter(choices: JSONObject, done: (Result<Int>) -> Unit) =
+        withApi({ it.postJson("/api/creation", JSONObject().put("choices", choices)).optInt("id") }, done)
+
     /** Level up, one question at a time: where [answers] lead (docs/project/level_up.md). */
     fun levelUpStep(answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) = withApi({
         com.dividetask.crimsonsteel.data.LevelUpStep.from(
@@ -284,6 +313,24 @@ object Session {
 
     fun scene(done: (Result<Pair<Scene, String>>) -> Unit) =
         withApi({ val j = it.get("/api/scene"); Pair(Scene.from(j), j.toString()) }, done)
+
+    // The Compendium tab (docs/project/compendium.md → The tablet's Compendium tab).
+    private fun q(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+
+    fun compendium(view: String, done: (Result<Pair<com.dividetask.crimsonsteel.data.Compendium, String>>) -> Unit) =
+        withApi({ val j = it.get("/api/compendium?view=" + q(view)); Pair(com.dividetask.crimsonsteel.data.Compendium.from(j), j.toString()) }, done)
+
+    fun compendiumSpell(name: String, done: (Result<com.dividetask.crimsonsteel.data.SpellInfo?>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.SpellInfo.from(it.get("/api/compendium/spell?name=" + q(name))) }, done)
+
+    /** A School's popup: its title and description (null when none is on file). */
+    fun compendiumSchool(key: String, done: (Result<Pair<String, String?>>) -> Unit) = withApi({
+        val j = it.get("/api/compendium/school?name=" + q(key))
+        Pair(j.optString("title"), if (j.isNull("description")) null else j.optString("description"))
+    }, done)
+
+    fun compendiumClass(key: String, done: (Result<com.dividetask.crimsonsteel.data.ClassInfo?>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.ClassInfo.from(it.get("/api/compendium/class?name=" + q(key))) }, done)
 
     /** Ask the DM for an action this turn. An attack also names its target and starts a step-by-step attack. */
     fun requestAction(key: String, dice: Int?, targetId: Int? = null, skill: String? = null, done: (Result<Unit>) -> Unit) = withApi({
@@ -324,11 +371,14 @@ object Session {
 
     // --- DM tablet (lib/routes/dm_tablet.rb) ---
 
-    /** Approve a player's action; [fudge] lands their own roll in that band. */
-    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, modifier: Int = 0) = withApi({
+    /**
+     * Approve a player's action; [fudge] lands their own roll in that band and
+     * [circumstance], when set, replaces every Circumstance on that roll.
+     */
+    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
         it.postJson("/api/dm/flows/$flowId/approve", JSONObject().apply {
             if (fudge != null) put("fudge", fudge)
-            if (modifier != 0) put("modifier", modifier)
+            if (circumstance != null) put("circumstance", circumstance)
         }); Unit
     }, done)
 
@@ -336,9 +386,9 @@ object Session {
     fun dmField(flowId: String, key: String, value: Int, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/field", JSONObject().put("key", key).put("value", value)); Unit }, done)
 
-    /** The DM's modifier on a Roll not rolled yet: an Untyped Bonus (+) or Penalty (−) on that Roll alone. */
-    fun dmModifier(flowId: String, taskId: String, modifier: Int, done: (Result<Unit>) -> Unit) =
-        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/modifier", JSONObject().put("modifier", modifier)); Unit }, done)
+    /** Set the Circumstance of a Roll not rolled yet: it replaces every Circumstance Bonus and Penalty the Roll has. */
+    fun dmCircumstance(flowId: String, taskId: String, circumstance: Int, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/flows/$flowId/rolls/$taskId/circumstance", JSONObject().put("circumstance", circumstance)); Unit }, done)
 
     /** Deny a player's action, or cancel one in progress. */
     fun dmCancel(flowId: String, done: (Result<Unit>) -> Unit) =
@@ -398,23 +448,30 @@ object Session {
             }))).getString("id")
     }, done)
 
-    /** Where an ask stands: "waiting", "approved" (with the DM's fudge, modifier and the TN to roll at) or "denied". */
-    data class CheckStatus(val status: String, val fudge: String? = null, val modifier: Int = 0,
-                           val tn: Int? = null, val startingValue: Int? = null)
+    /**
+     * Where an ask stands: "waiting", "approved" (with the DM's fudge and what
+     * to roll at — the DM may have set the roll's Circumstance) or "denied".
+     */
+    data class CheckStatus(val status: String, val fudge: String? = null,
+                           val tn: Int? = null, val startingValue: Int? = null,
+                           val bonusPenaltyList: List<Pair<String, Int>>? = null)
 
     fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
+        val list = j.optJSONArray("bonus_penalty_list")?.let { a ->
+            (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.let { e -> Pair(e.optString(0), e.optInt(1)) } }
+        }
         CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
-            j.optInt("modifier"), if (j.isNull("tn")) null else j.optInt("tn"),
-            if (j.isNull("starting_value")) null else j.optInt("starting_value"))
+            if (j.isNull("tn")) null else j.optInt("tn"),
+            if (j.isNull("starting_value")) null else j.optInt("starting_value"), list)
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }
 
-    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, modifier: Int = 0) = withApi({
+    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
         it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply {
             fudge?.let { f -> put("fudge", f) }
-            if (modifier != 0) put("modifier", modifier)
+            if (circumstance != null) put("circumstance", circumstance)
         })
         Unit
     }, done)

@@ -150,15 +150,29 @@ helpers do
   # with its Martial Dice Cap and Competency — Dexterity drives a ranged
   # weapon's Martial, Strength a melee one. Shared by the DM's Attack builder
   # and the Android app's turn options (lib/routes/api.rb).
+  # Roll inputs with their Competency raised by a Feat's (Feat Competency).
+  def feat_competency_inputs(inputs, bonus)
+    return inputs if bonus.to_i.zero?
+    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus))
+  end
+
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
     favor = weapon_blessing(attacker[:creature_id])
     equipped_weapons(attacker[:creature_id]).map do |w|
       w = bless_weapon(w, favor) if favor && !w[:natural]
-      attr = w[:ranged] ? :dex : :str
-      ri   = roll_inputs_for(acc, 'martial', attribute_override: attr)
-      w.merge(dice_cap: ri[:dice_cap].to_i, competency: ri[:competency_modifier],
-              guidance: w[:enhancement].to_i)
+      ri = weapon_roll_inputs(acc, w)
+      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i,
+              competency: Feats.raise_competency(ri[:competency_modifier],
+                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups])))
     end
+  end
+
+  # Martial with this weapon: Dexterity drives a ranged weapon, Strength a
+  # melee one, and one wielded without proficiency takes its penalty.
+  def weapon_roll_inputs(acc, w)
+    penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:item_type]) : 0
+    roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str),
+                                    extra_penalty: penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
   end
 
   # Weapon blessings a spell puts on the wielder (spells.yaml): Divine Favor's
@@ -299,7 +313,8 @@ helpers do
         display_name: tname + target_status_suffix(c[:id], c[:creature_id]),
         unaware: encounter_state.unaware?(c[:id]),
         flatfooted_immune: flatfooted_immune?(tacc),
-        helpless: !(encounter_state.creature_can_act?(c[:id]) rescue true),
+        helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         # No Reaction — so no Defensive Action — while helpless or distracted.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         dying: (encounter_state.creature_dying?(c[:id]) rescue false),
@@ -307,8 +322,9 @@ helpers do
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
         tier: (tacc&.tier rescue 0) || 0,
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
-        martial: roll_inputs_for(tacc, 'martial',   attribute_override: :str),
-        dodge:   roll_inputs_for(tacc, 'dex_save', attribute_override: :dex),
+        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :str)),
+        block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
+        dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         parry_weapons: equipped_melee_weapons(c[:creature_id]),
         has_shield:    equipped_shield?(c[:creature_id]),
         ring_parry:    ring_parry_available?(c[:creature_id]),
@@ -433,7 +449,10 @@ helpers do
           attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: false
         )
-        atk_none_bpl     = comp + atk_tier_none + Encounter::Attack.attacker_bonuses(
+        # What the target's Conditions do to an attack of this kind (prone,
+        # held, frozen, pinned): encounter_design.md → Attacks against a Condition.
+        against = t[:against][w[:ranged] ? 'ranged' : 'melee']
+        atk_none_bpl     = comp + atk_tier_none + against + Encounter::Attack.attacker_bonuses(
           flatfooted: !t[:flatfooted_immune], unaware: t[:unaware] && !t[:flatfooted_immune], helpless: t[:helpless])
         # A target that could act but may not react (distracted) is told why it has no defense.
         none_label = t[:no_reactions] && !t[:helpless] ? 'No defense (no reactions)' : 'No defense'
@@ -447,7 +466,7 @@ helpers do
         unless t[:no_reactions]
           branches << { key: 'dodge', group: 'dodge', name: 'Dodge', inputs: t[:dodge], speed: 0 }
           if t[:has_shield]
-            branches << { key: 'block', group: 'block', name: 'Block', inputs: t[:martial], speed: 0 }
+            branches << { key: 'block', group: 'block', name: 'Block', inputs: t[:block], speed: 0 }
           end
           unless w[:ranged]
             t[:parry_weapons].each do |pw|
@@ -474,7 +493,7 @@ helpers do
           # Parry) removes Flatfooted (encounter_design.md → Flatfooted
           # interaction), so no branch carries the Flatfooted advantage — it
           # applies only to the No-defense option (atk_none_bpl above).
-          atk_branch_bpl = comp + atk_tier_def + Encounter::Attack.attacker_bonuses(
+          atk_branch_bpl = comp + atk_tier_def + against + Encounter::Attack.attacker_bonuses(
             flatfooted: false, unaware: false, helpless: t[:helpless])
           def_no_prop = b[:key] == 'dodge' ? ['Competency'] : []
           mk = lambda do |dice, label, disabled|
@@ -718,12 +737,13 @@ helpers do
     # applies to both the attack Roll and the damage. It is kept apart from
     # the base damage because a typed weapon converts it to its enchantment's
     # damage (equipment_design.md → Enhancement and Enchantment).
-    mcomp = acc ? roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str))[:competency_modifier] : nil
+    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
+    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc),
-                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + w[:enhancement].to_i,
+                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           'enchantment' => w[:enchantment] }
   end
 

@@ -178,6 +178,23 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(j['order'].map { |r| r['acted'] }).to all(be(true).or(be(false)))
     end
 
+    it 'offers the Skills by category outside combat, and none of that in combat' do
+      j = api_get('/api/initiative')
+      expect(j['combat_active']).to be false
+      expect(j['character_name']).to eq(pc[:name])
+      cats = j['skill_categories'].to_h { |c| [c['name'], c['skills']] }
+      expect(cats.keys).to include('Observation', 'Social', 'Physical', 'Knowledge')
+      # Knowledge checks: the Lore skills the character has, and one untrained Lore.
+      lore = cats['Knowledge'].map { |sk| sk['key'] }.grep(/\Alore_/)
+      expect(lore).to include('lore_untrained')
+      expect(lore - ['lore_untrained']).to match_array(Creatures.lookup(pc[:id]).trained_skills.grep(/\Alore_/))
+      perception = cats['Observation'].find { |sk| sk['key'] == 'perception' }
+      expect(perception['roll']).to include('name' => 'Perception check', 'dice_count' => a_value > 0)
+      cats.each_value { |skills| expect(skills.map { |sk| sk['key'] }).not_to include(a_string_ending_with('_')) }
+      start_combat_on_my_turn!
+      expect(api_get('/api/initiative')['skill_categories']).to eq([])
+    end
+
     it "lists the player's turn options from the DM's turn-menu code on their turn" do
       start_combat_on_my_turn!
       j = api_get('/api/initiative')

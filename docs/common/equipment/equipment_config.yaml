@@ -123,6 +123,38 @@ Weapon Categories:
     base_damage: "str / 2"
     speed: 3
 
+# Competency penalty on every check and Saving Throw of a Creature wearing
+# Armor or a shield it is not proficient with, and on attacks made with a
+# weapon it is not proficient with (equipment_design.md → Armor and Weapon
+# Proficiency).
+Non-Proficient Armor Penalty: -2
+Non-Proficient Weapon Penalty: -2
+
+# Weapon groups, for the Feats that name one (Weapon Focus, Weapon
+# Specialization, Weapon Training). A weapon belongs to every group that
+# names it in `weapons`, whose `tag` it carries, or — `natural: true` — when
+# it is a natural weapon.
+# PROPOSED (2026-12-10): the group names are the author's; which weapon is in
+# which group is a first assignment awaiting the author's check. Mace,
+# Warhammer, Club, Quarterstaff, Spear, Whip and Sling are in no group yet.
+Weapon Groups:
+  Short Blades:
+    weapons: [Dagger, Short sword]
+  Long Blades:
+    weapons: [Long sword, Rapier]
+  Heavy Blades:
+    weapons: [Great sword, Falchion]
+  Axes:
+    weapons: [Hand axe, Battleaxe, Great axe, Greataxe]
+  Bows:
+    weapons: [Longbow, Short bow, Shortbow]
+  Crossbows:
+    weapons: [Crossbow, Hand crossbow]
+  Thrown:
+    tag: thrown
+  Natural:
+    natural: true
+
 Weapon Tags:
   thrown:
     damage_formula: "str / 4 - 2"
@@ -153,6 +185,8 @@ Damage Type Defaults:
     bleed: 3
     threshold: 4
 
+# `proficiency`: simple or martial — the weapon group a Class's
+# `weapon_proficiencies` (class_descriptions.yaml) names. Natural weapons have none.
 Weapons:
   Unarmed:
     category: One Handed
@@ -210,31 +244,37 @@ Weapons:
     natural: true
     base_price: 0
   Longbow:
+    proficiency: martial
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
     base_price: 50
   Short bow:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
     base_price: 50
   Crossbow:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     ammo_type: Bolt
     base_price: 35
   Sling:
+    proficiency: simple
     category: Ranged
     damage_type: Bludgeoning
     ammo_type: Stone
     base_price: 1
   Javelin:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     tags: [thrown]
     base_price: 4
   Net:
+    proficiency: martial
     category: Ranged
     damage_type: Bludgeoning
     base_damage: 0
@@ -242,38 +282,46 @@ Weapons:
     tags: [thrown]
     base_price: 1
   Mace:
+    proficiency: simple
     category: One Handed
     damage_type: Bludgeoning
     base_price: 10
   Warhammer:
+    proficiency: martial
     category: One Handed
     damage_type: Bludgeoning
     base_price: 15
   Long sword:
+    proficiency: martial
     category: One Handed
     damage_type: [Slashing, Piercing]
     base_price: 35
   Short sword:
+    proficiency: martial
     category: One Handed
     damage_type: [Slashing, Piercing]
     tags: [light]
     base_price: 8
   Rapier:
+    proficiency: martial
     category: One Handed
     damage_type: Piercing
     base_price: 25
   Dagger:
+    proficiency: simple
     category: One Handed
     damage_type: [Slashing, Piercing]
     tags: [light]
     base_price: 2
   Hand crossbow:
+    proficiency: martial
     category: Ranged
     damage_type: Piercing
     ammo_type: Bolt
     tags: [light]
     base_price: 25
   Whip:
+    proficiency: martial
     category: One Handed
     damage_type: Slashing
     base_damage: 0
@@ -281,55 +329,66 @@ Weapons:
     threshold: null
     base_price: 4
   Spear:
+    proficiency: simple
     category: Two Handed
     damage_type: Piercing
     base_price: 5
   Great sword:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     tags: [heavy]
     base_price: 60
   Great axe:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     tags: [heavy]
     base_price: 50
   Quarterstaff:
+    proficiency: simple
     category: Two Handed
     damage_type: Bludgeoning
     tags: [double_weapon]
     base_price: 2
   Battleaxe:
+    proficiency: martial
     category: One Handed
     damage_type: Slashing
     base_price: 10
   # Primitive one-handed bludgeon — a wildmen / commoner sidearm.
   Club:
+    proficiency: simple
     category: One Handed
     damage_type: Bludgeoning
     tags: [light]
     base_price: 1
   # A light hatchet, balanced to throw as well as hack.
   Hand axe:
+    proficiency: simple
     category: One Handed
     damage_type: Slashing
     tags: [light, thrown]
     base_price: 6
   Greataxe:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     tags: [heavy]
     base_price: 20
   Falchion:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     base_price: 75
   Shortbow:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
     base_price: 25
   Bola:
+    proficiency: martial
     category: Ranged
     damage_type: Bludgeoning
     base_damage: 0
