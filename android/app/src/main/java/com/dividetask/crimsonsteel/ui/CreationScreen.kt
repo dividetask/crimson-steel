@@ -109,6 +109,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private var skillScroll: ScrollView? = null
     private var skillListY = 0
     private var skillListHeight = Ui.dp(ctx, 360)
+    /** The Skills step's "points remaining" and "Remaining" lines, flashed red by a tap on a greyed Next. */
+    private var pointsLine: TextView? = null
+    private var skillsLine: TextView? = null
     // Before init: the first render may ask for a preview.
     private val fetchPreview = Runnable { runPreview() }
 
@@ -224,7 +227,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun goNext() {
-        if (!canConfirm() || busy) return
+        if (busy) return
+        if (!canConfirm()) return flashMissing()
         if (st.step == CreationStep.REVIEW) return create()
         val list = steps()
         val i = list.indexOf(st.step)
@@ -244,9 +248,22 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         CreationStep.REVIEW -> preview?.optJSONObject("errors")?.length() == 0
     }
 
+    private fun flashMissing() {
+        if (st.step != CreationStep.SKILLS) return
+        val lines = listOfNotNull(pointsLine.takeIf { pointsLeft() != 0 }, skillsLine.takeIf { skillsLeft() != 0 })
+        for (line in lines) {
+            val was = line.currentTextColor
+            line.setTextColor(PENALTY)
+            line.postDelayed({ line.setTextColor(was) }, 700)
+        }
+    }
+
     private fun updateButtons() {
         back.isEnabled = !busy && steps().indexOf(st.step) > 0
-        confirm.isEnabled = !busy && canConfirm()
+        // On Skills a greyed Next still takes a tap, to flash what is left to do.
+        val ready = canConfirm()
+        confirm.isEnabled = !busy && (ready || st.step == CreationStep.SKILLS)
+        confirm.alpha = if (busy || ready) 1f else 0.4f
         confirm.text = if (st.step == CreationStep.REVIEW) "Confirm" else "Next"
     }
 
@@ -371,7 +388,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun attributePanel(editable: Boolean, highlight: Set<String>): View {
         val panel = Ui.card(ctx)
         val left = pointsLeft()
-        panel.addView(Ui.text(ctx, "$left points remaining", 14f, if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true))
+        panel.addView(Ui.text(ctx, "$left points remaining", 14f, if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true)
+            .also { pointsLine = it })
         val inherent = cat.optInt("inherent_bonus")
         for (a in attrDefs) {
             val key = a.optString("key")
@@ -622,6 +640,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             setPadding(Ui.dp(ctx, 12), 0, Ui.dp(ctx, 12), Ui.dp(ctx, 6))
         }
         pane.addView(header)
+        skillsLine = header
         for (key in st.skills.toList()) {
             list.addView(skillRow(key, skillLabel(key), category(setFamily(key)), trained = true) { untrain(key) })
         }

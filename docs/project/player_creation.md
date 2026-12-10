@@ -53,7 +53,8 @@ or restarting the tablet loses it.
    subject. One Craft, Game or Profession Skill is free (character creation
    config → *Optional Skill*): once one is trained the line reads *0 Remaining
    (3 Class + 2 Intelligence +1 optional)*. Next needs every attribute point
-   spent and Remaining at exactly 0.
+   spent and Remaining at exactly 0; tapping it while greyed flashes red
+   whichever of *points remaining* and *Remaining* is not yet 0.
 5. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
    Feats with their descriptions; one whose Prerequisites are not met is greyed

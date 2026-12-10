@@ -183,3 +183,11 @@ trained Skills (toggle untrains). Below, every Skill the class can train in
 three columns, Aligned first; then the description card, with the Attribute
 under the Skill's name. A Defined Skill (Lore (History)) now takes its Set
 Skill's category shade.
+
+## 16. Greyed Next on Skills flashes what is left (2026-12-10)
+
+**Asked:** tapping the greyed-out Next on the Skills step should briefly turn
+the "points remaining" or "Remaining" text red, showing which is left to do.
+
+**Done:** on Skills a greyed Next (dimmed) still takes a tap; each of the two
+lines not yet at 0 turns red for 0.7 s.
