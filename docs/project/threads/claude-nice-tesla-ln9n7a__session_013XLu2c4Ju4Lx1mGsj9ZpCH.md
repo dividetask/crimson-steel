@@ -169,3 +169,21 @@ Balancing advice given in chat; no pair changed.
 
 **Open:** the other Bard spells that still list bare Perform
 ([open_items.md](../open_items.md) → *Bard spells still on bare Perform*).
+
+## 19. Where the Versatile Performance pairs came from (2026-12-10)
+
+**Asked:** look at `claude/wizardly-ride-tbxz4c` and
+`claude/wizardly-allen-y2tj56`: the Versatile Performance pairs should have come
+from there.
+
+**Found:** `wizardly-allen` is fully merged here. `wizardly-ride` (the old spell
+thread) has 154 commits that never reached this branch. Its pairs match this
+branch's except two: Dance is Acrobatics and Athletics there (Evocation here),
+and Ventriloquism has Sing's pair there (Deception and Stealth here). Its
+ability text still lists the nine original types. It also gives Grease, Timely
+Inspiration, Resistance and Blur an instrument and a performance, has the Jingle
+and Rending Chord series, and describes each Perform as an instrument or a
+performance ("Brass/Drone").
+
+**Done:** nothing changed. **Open:** the author's answers on Dance,
+Ventriloquism, the four spells' pairs and that branch's Perform descriptions.
