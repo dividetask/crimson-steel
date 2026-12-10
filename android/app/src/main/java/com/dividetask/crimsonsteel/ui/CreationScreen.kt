@@ -333,8 +333,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** Attributes on the left with the points left above them, and [right] beside them. */
     private fun withAttributes(col: LinearLayout, editable: Boolean, highlight: Set<String>, right: View) {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        // As wide as one line per Attribute needs; the list beside it takes what is left.
         row.addView(attributePanel(editable, highlight),
-            LinearLayout.LayoutParams(Ui.dp(ctx, 172), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(ctx, 10) })
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(ctx, 10) })
         row.addView(right, Ui.weighted())
         col.addView(row, Ui.matchWidth(Ui.dp(ctx, 10)))
     }
@@ -359,18 +360,22 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 val canRaise = base < alloc.optInt("max") && cost(base + 1) - cost(base) <= left
                 line.addView(stepper("+", canRaise) { st.attrs[key] = base + 1; changed() })
             }
-            panel.addView(line, Ui.matchWidth())
-            val parts = mutableListOf<String>()
-            if (inherent != 0) parts += "${Ui.signed(inherent)} Tier"
             val r = racial(key)
-            if (r != 0) parts += "${Ui.signed(r)} Race"
-            parts += "= ${effective(key)}"
-            panel.addView(Ui.text(ctx, parts.joinToString("  "), 12f, Ui.TEXT_FAINT).apply {
-                setPadding(Ui.dp(ctx, 44), 0, 0, 0)
-            })
+            // Fixed cells, so every row lines up whether or not the race changes it.
+            line.addView(cell(if (inherent != 0) "${Ui.signed(inherent)} Tier" else "", 62))
+            line.addView(cell(if (r != 0) "${Ui.signed(r)} Race" else "", 66))
+            line.addView(cell("= ${effective(key)}", 44, Ui.TEXT_DIM))
+            panel.addView(line)
         }
         return panel
     }
+
+    private fun cell(s: String, widthDp: Int, color: Int = Ui.TEXT_FAINT): TextView =
+        Ui.text(ctx, s, 13f, color).apply {
+            setSingleLine()
+            setPadding(Ui.dp(ctx, 6), 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, widthDp), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
 
     private fun stepper(label: String, enabled: Boolean, onTap: () -> Unit): View =
         Ui.text(ctx, label, 18f, if (enabled) Ui.TEXT else Ui.TEXT_FAINT, bold = true).apply {

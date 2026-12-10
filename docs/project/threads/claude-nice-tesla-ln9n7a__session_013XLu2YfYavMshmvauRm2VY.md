@@ -44,3 +44,12 @@ other picks, a Feat's choice asked under it, empty lists (Halfling) skipped.
 **Open:** the Cleric's
 deity's favored weapon (deities name none). A Wizard's spellbook in the
 starting gear.
+
+## 2. Narrower race column, one line per Attribute (2026-12-10)
+
+**Asked:** widen the Attributes column and narrow the race list beside it, so
+no Attribute wraps onto a second line when the race changes.
+
+**Done:** each Attribute is one line in fixed cells (− / score / + /
+*+1 Tier* / *+X Race* / *= total*); the Attributes column is as wide as that
+line needs and the race or class list takes the rest.
