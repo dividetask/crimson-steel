@@ -527,6 +527,32 @@ class MainActivity : Activity() {
         }
         handler.removeCallbacks(poll)
         handler.postDelayed(poll, pollDelay())
+        if (h.hotspot != null && !holdDeclined && resumed) Session.hotspotToHold()?.let { holdHotspot(it) }
+    }
+
+    /** The player said no to Android's question, or Android could not hold it: not asked again until the app restarts. */
+    private var holdDeclined = false
+
+    /**
+     * Connected over the hotspot: have Android hold the phone on it, so it does
+     * not leave it for having no internet. Android asks the player the first
+     * time; meanwhile the screen stays as it is.
+     */
+    private fun holdHotspot(spot: HotspotJoin) {
+        if (joining) return
+        joining = true
+        DebugLog.i(TAG, "connected over the hotspot: asking Android to hold it")
+        HotspotHold.join(this, spot) { ok ->
+            joining = false
+            if (isDestroyed) return@join
+            if (ok) {
+                search()
+            } else {
+                holdDeclined = true
+                DebugLog.i(TAG, "the hotspot is not held: ${HotspotHold.failure ?: "declined"}")
+                if (!playing) search()
+            }
+        }
     }
 
     /** A screen's request failed: lost the server, or the device was unassigned. */

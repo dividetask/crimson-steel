@@ -26,7 +26,7 @@ If both fail the app shows *No server found* with **Search again** (and, when th
 
 **Wi-Fi only.** The app never uses mobile data (the DM's decision, 2026-12-04). The server is on the local network, so a connection that leaves over mobile data cannot arrive, and it is not sent.
 
-Android gives an app's connections to one network: the one it has found to reach the internet. A Wi-Fi with no internet — the DM's hotspot while the DM's computer is offline ([hotspot.md](hotspot.md) → Without internet) — is not that network on a phone with mobile data on. The phone stays joined to it and would send every connection over mobile data, where the server is not. Seen on 2026-12-04: the search found the server, and every connection after it timed out.
+Android gives an app's connections to one network: the one it has found to reach the internet. A Wi-Fi with no internet — the DM's hotspot ([hotspot.md](hotspot.md) → No internet) — is not that network on a phone with mobile data on. The phone stays joined to it and would send every connection over mobile data, where the server is not. Seen on 2026-12-04: the search found the server, and every connection after it timed out.
 
 So the app decides for each connection where it is opened (`LanRoute`); nothing has to be undone when the phone's networks change.
 

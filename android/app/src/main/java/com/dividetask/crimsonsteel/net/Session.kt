@@ -215,6 +215,17 @@ object Session {
         return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
     }
 
+    /**
+     * The hotspot to hold while connected over it (docs/project/hotspot.md, "The hold"):
+     * it has no internet, and Android leaves such a Wi-Fi unless the app holds it.
+     */
+    fun hotspotToHold(): HotspotJoin? {
+        if (!::prefs.isInitialized || !HotspotHold.supported || HotspotHold.held != null) return null
+        val ssid = prefs.getString(KEY_HOTSPOT, null) ?: return null
+        val password = prefs.getString(KEY_HOTSPOT_PASSWORD, null) ?: return null
+        return HotspotJoin(ssid, password, prefs.getString(KEY_HOTSPOT_BSSID, null))
+    }
+
     /** The phone is on the network of the server it last reached (it rejoined the hotspot by itself). */
     fun onServersNetwork(kinds: Map<String, String>): Boolean {
         if (!::prefs.isInitialized) return false
