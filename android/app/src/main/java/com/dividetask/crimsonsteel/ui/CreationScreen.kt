@@ -683,12 +683,15 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         slot.optJSONArray("options").objs().find { it.optString("name") == name }
 
     /** Each Feat Slot with its list; a taken Feat that asks for a choice asks under it. */
+    /** " — 1 of 2" when more than one is picked; a single pick needs no count. */
+    private fun progress(done: Int, of: Int) = if (of > 1) " — $done of $of" else ""
+
     private fun featsStep(col: LinearLayout) {
         for (slot in st.featSlots) {
             val grant = slot.optString("grant")
             val count = slot.optInt("count")
             val picks = st.feats.filter { it.grant == grant }
-            col.addView(Ui.sectionHeader(ctx, "${slot.optString("title")} — ${picks.size} of $count"))
+            col.addView(Ui.sectionHeader(ctx, slot.optString("title") + progress(picks.size, count)))
             val card = Ui.card(ctx)
             for (o in slot.optJSONArray("options").objs()) {
                 val nm = o.optString("name")
@@ -713,7 +716,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun featQuestion(card: LinearLayout, pick: PickedFeat, q: JSONObject) {
         val box = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 36), 0, 0, Ui.dp(ctx, 8)) }
         val count = q.optInt("count", 1)
-        box.addView(Ui.text(ctx, "${q.optString("title")} — ${pick.choice.size} of $count", 14f, Ui.GOLD, bold = true))
+        box.addView(Ui.text(ctx, q.optString("title") + progress(pick.choice.size, count), 14f, Ui.GOLD, bold = true))
         if (q.optString("kind") == "text") {
             val shown = pick.choice.firstOrNull() ?: "Choose…"
             val row = Ui.text(ctx, shown, 15f, Ui.TEXT).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 8)) }
@@ -844,7 +847,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** The Cleric: a deity, its domains (none it forbids), then spell series. */
     private fun domainSpells(col: LinearLayout, sel: JSONObject) {
         val deities = sel.optJSONArray("deities").objs()
-        col.addView(Ui.sectionHeader(ctx, "Deity"))
+        // Deity and Domains side by side, half the width each.
+        val pair = Ui.horizontal(ctx)
+        val left = Ui.vertical(ctx)
+        val right = Ui.vertical(ctx)
+        pair.addView(left, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 5) })
+        pair.addView(right, Ui.weighted().apply { marginStart = Ui.dp(ctx, 5) })
+        col.addView(pair, Ui.matchWidth())
+        left.addView(Ui.sectionHeader(ctx, "Deity"))
         val deityCard = Ui.card(ctx)
         for (d in deities) {
             val nm = d.optString("name")
@@ -858,13 +868,13 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 render()
             })
         }
-        col.addView(deityCard, Ui.matchWidth())
-        val deity = deities.find { it.optString("name") == st.deity } ?: return
+        left.addView(deityCard, Ui.matchWidth())
+        val deity = deities.find { it.optString("name") == st.deity }
 
         val max = sel.optInt("max_domains")
-        val forbidden = deity.optJSONArray("anathema").strs().toSet()
-        val favored = deity.optJSONArray("favored").strs().toSet()
-        col.addView(Ui.sectionHeader(ctx, "Domains — ${st.domains.size} of $max"))
+        val forbidden = deity?.optJSONArray("anathema").strs().toSet()
+        val favored = deity?.optJSONArray("favored").strs().toSet()
+        right.addView(Ui.sectionHeader(ctx, "Domains" + progress(st.domains.size, max)))
         val domCard = Ui.card(ctx)
         for (dom in sel.optJSONArray("domains").objs()) {
             val nm = dom.optString("name")
@@ -881,10 +891,11 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 render()
             })
         }
-        col.addView(domCard, Ui.matchWidth())
+        right.addView(domCard, Ui.matchWidth())
+        if (deity == null) return
 
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
-        col.addView(Ui.sectionHeader(ctx, "Spells — ${st.spells.size} of $picks"))
+        col.addView(Ui.sectionHeader(ctx, "Spells" + progress(st.spells.size, picks)))
         val spellCard = Ui.card(ctx)
         for (nm in domainCandidates(sel)) {
             val on = nm in st.spells

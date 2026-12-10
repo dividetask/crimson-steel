@@ -105,3 +105,22 @@ that stays.
 **Asked:** the Confirm button should say Next on every step but the last.
 
 **Done:** it reads Next until Review, where it reads Confirm.
+
+## 9. Sheet-like builder (asked, open) (2026-12-10)
+
+**Asked:** the builder should look more like the character sheet with every
+choice; the race, then the class, shown on each later step.
+
+**Open:** asked whether v0.184's race/class line under the title was seen,
+whether to pin the sheet's header instead, and whether to build up sheet
+sections step by step. No answer yet.
+
+## 10. No "1 of 1" on single picks; Deity and Domains side by side (2026-12-10)
+
+**Asked:** "Wood Elf Bonus Feat", not "Wood Elf Bonus Feat — 1 of 1"; Deity
+and Domains seen together, each half the width.
+
+**Done:** feat Slot, feat choice, Domains and Spells headers show "N of M"
+only when more than one is picked. Deity and Domains sit side by side, half
+the width each; Domains show before a deity is chosen, and choosing one drops
+the Domains it forbids. Spells follow below the pair.

@@ -49,10 +49,13 @@ or restarting the tablet loses it.
    Feats with their descriptions; one whose Prerequisites are not met is greyed
    out with the reason. A Feat that asks for a choice (a Spell, a Skill, an
    Attribute…) asks under it once taken. A Slot whose list is empty is left
-   out. Next needs every Slot filled and every choice made.
+   out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
+   follows only when it takes more than one. Next needs every Slot filled and
+   every choice made.
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or a
-   deity, its domains (none it forbids) and spell series (Cleric). Next
+   deity and its domains side by side, half the width each (none it forbids),
+   then spell series (Cleric). Next
    needs every point or pick spent.
 7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
