@@ -78,3 +78,10 @@ Every entry below was seen on this build, as the device logs report it. If the a
   >
   > When I change the active player in initiative it does not reset their combat pool. For now on, a creatures combat pool is not reset at the start of their turn. Instead before a creature can act the DM must (from the website or tablet) click the 'start turn' button. The combat builder will not show any action buttons for the player, only the start turn button, until the start turn button is pushed. The combat builder should still show any remaining conditions that need to be rolled in addition to the start turn button. It is expected the conditions will be handled before pushing the start of turn button, and all condition saving throws will be hidden after hitting that button. All start of turn effects, including bards having their luck reset, will not activate until the start of turn button is shown. The players tablet will indicate it is waiting for the DM for the tablet held by the player whose turn it is
 - **Logs:** none sent. Related: issue 2 (website slow).
+
+### 4 — Rolls are approved twice; public rolls should share automatically
+- **Reported:** 2026-12-10
+- **Device / version:** website (DM) and tablets; build under test as above
+- **What happened:** the author's message, as sent (a request, not recorded as implemented):
+  > Since we are already approving the rolls before they are made, we don't need to approve them a second time. Once a player makes a public roll it is automatically shared with all devices, and the combat builder can move to the next step (assuming everyone that needs to roll has)
+- **Logs:** none sent.

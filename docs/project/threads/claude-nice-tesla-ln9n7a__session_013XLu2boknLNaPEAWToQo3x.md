@@ -38,3 +38,8 @@ Done: recorded the message verbatim as issue 3. Nothing implemented. Also create
 
 Asked: the issues file must say at the top which app version is being run and which commit built it, so other threads do not get confused.
 Done: added a "Build under test" section above the entry format: app `v0.171 b (3013)` (APK `v0.172.apk`, built from `3013113`) and server `f177023` (`tesla-f177023d`), taken from the headers of the 2026-12-10 device logs and the build commit `2c54bd1`. Left open: the author's branch has moved on (`1142aa3`, `d73fccb`); the section must be updated if a newer build is tested.
+
+## 2026-12-10 — Roll approval requested only once
+
+Asked (no instruction to place it, treated as another betatest note): rolls are already approved before they are made, so they should not be approved a second time. A public roll is shared with all devices automatically, and the combat builder moves to the next step once everyone who needs to roll has.
+Done: recorded verbatim as issue 4. Nothing implemented.
