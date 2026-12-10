@@ -170,3 +170,16 @@ Merchant, Innkeeper, Miner, Sailor, Scribe. `character_creation.yaml` →
 server adds it to the skill budget and the app to Remaining, with
 "+1 optional" in the line. Applies to New Character only; Level Up and the
 DM's wizard are unchanged.
+
+## 15. Trained Skills beside the Attributes; every Skill below in columns (2026-12-10)
+
+**Asked:** the box beside the Attributes should show only the Skills chosen,
+looking as before; the full list goes below in several columns, all shown
+without scrolling, with the description under it. The description shows the
+Skill's Attribute under its name.
+
+**Done:** the box beside the Attributes keeps the Remaining line and lists the
+trained Skills (toggle untrains). Below, every Skill the class can train in
+three columns, Aligned first; then the description card, with the Attribute
+under the Skill's name. A Defined Skill (Lore (History)) now takes its Set
+Skill's category shade.

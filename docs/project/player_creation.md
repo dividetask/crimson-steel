@@ -36,12 +36,18 @@ or restarting the tablet loses it.
    weapons, and every ability by level, each with its description. Next
    confirms the class.
 4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
-   worked out by the server from the choices so far. Above the Skills:
-   *5 Remaining (3 Class + 2 Intelligence)*, pinned; the Skills scroll under it in a box as tall as the Attributes, so the description below stays in view. While more Skills lie below, the box's bottom edge fades, its scroll bar stays shown and a **▼ More** tab sits on it (tapping it scrolls on). Each Skill's shade shows its
+   worked out by the server from the choices so far. Beside the Attributes, in
+   a box as tall as they are: *5 Remaining (3 Class + 2 Intelligence)* and,
+   under it, the Skills trained so far (its toggle untrains one; while more lie
+   below than fit, the box scrolls, its bottom edge fades and a **▼ More** tab
+   sits on it). Below, every Skill the class can train in three columns read
+   top to bottom, Aligned first, with no scrolling; then the description. Each
+   Skill's shade shows its
    category for the class: Aligned a little brighter and bold, Opposed a little
    dimmer and smaller. The toggle before a Skill trains it; more may be trained
    than allowed (Remaining goes negative). Tapping a Skill's name shows below
-   the category's description and the Skill's, and tints its Attribute. A Set
+   the category's description, the Skill's name with its Attribute under it,
+   and the Skill's description, and tints its Attribute. A Set
    Skill (Craft, Game, Lore, Perform, Profession) has one row; its toggle lists
    its Defined Skills not yet taken plus **Custom…**, which asks for any
    subject. One Craft, Game or Profession Skill is free (character creation

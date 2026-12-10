@@ -530,13 +530,16 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             }
             skillScroll?.scrollTo(0, skillListY)
         }
+        col.addView(allSkills(), Ui.matchWidth(Ui.dp(ctx, 10)))
         if (focus != null) {
-            val s = skillObj(family(focus)) ?: return
+            val s = skillObj(setFamily(focus)) ?: return
             val subject = s.optJSONArray("subjects").objs().find { it.optString("key") == focus }
             val card = detailCard(col)
-            val cat3 = category(family(focus))
+            val cat3 = category(setFamily(focus))
             para(card, cat.optJSONObject("skill_category_text")?.optString(cat3) ?: "", 13f, SKILL_COLORS.getValue(cat3), top = 0)
             para(card, subject?.optString("label") ?: st.skillNames[focus] ?: s.optString("label"), 17f, Ui.TEXT, bold = true, top = 10)
+            val attr = s.optString("attribute")
+            attrDefs.find { it.optString("key") == attr }?.let { para(card, it.optString("label"), 14f, HIGHLIGHT, bold = true, top = 2) }
             para(card, s.optString("description"), 14f, Ui.TEXT_DIM, top = 4)
             subject?.let { para(card, it.optString("description"), 14f, Ui.TEXT_DIM, top = 4) }
         }
@@ -567,7 +570,45 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return row
     }
 
-    /** The Skills box: (the box, its pinned Remaining line, the scrolling list). */
+    /** A trained Skill's name: "Lore (History)", or the plain Skill's label. */
+    private fun skillLabel(key: String): String = st.skillNames[key]
+        ?: skillObj(setFamily(key))?.optJSONArray("subjects").objs().find { it.optString("key") == key }?.optString("label")
+        ?: skillObj(key)?.optString("label") ?: key
+
+    /** The Set Skill (`lore_`) a Defined or custom instance belongs to, or the key itself. */
+    private fun setFamily(key: String): String =
+        cat.optJSONObject("skills").keyList().find { it.endsWith("_") && key.startsWith(it) && key.length > it.length } ?: key
+
+    /** Every Skill the Class can train, in [SKILL_COLUMNS] columns read top to bottom: Aligned first. */
+    private fun allSkills(): View {
+        val groups = classObj()?.optJSONObject("skill_groups")
+        val cells = mutableListOf<View>()
+        for (g in listOf("aligned", "unaligned", "opposed")) {
+            val keys = groups?.optJSONArray(g).strs().sortedBy { skillObj(it)?.optString("label") ?: it }
+            for (key in keys) {
+                val s = skillObj(key) ?: continue
+                cells += if (s.optBoolean("set")) {
+                    val taken = st.skills.any { setFamily(it) == key }
+                    skillRow(key, s.optString("label") + " (…)", g, taken) { askInstance(key, s.optString("label")) }
+                } else {
+                    val on = key in st.skills
+                    skillRow(key, s.optString("label"), g, on) { if (on) untrain(key) else train(key) }
+                }
+            }
+        }
+        val card = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 6), 0, Ui.dp(ctx, 6)) }
+        val row = Ui.horizontal(ctx).apply { isBaselineAligned = false }
+        val per = (cells.size + SKILL_COLUMNS - 1) / SKILL_COLUMNS
+        for (chunk in cells.chunked(maxOf(per, 1))) {
+            val column = Ui.vertical(ctx)
+            chunk.forEach { column.addView(it, Ui.matchWidth()) }
+            row.addView(column, Ui.weighted())
+        }
+        card.addView(row, Ui.matchWidth())
+        return card
+    }
+
+    /** The Skills box: (the box, its pinned Remaining line, the scrolling list of trained Skills). */
     private fun skillList(): Triple<LinearLayout, View, View> {
         val c = classObj()
         val pane = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 4)) }
@@ -581,21 +622,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             setPadding(Ui.dp(ctx, 12), 0, Ui.dp(ctx, 12), Ui.dp(ctx, 6))
         }
         pane.addView(header)
-        val groups = c?.optJSONObject("skill_groups")
-        for (g in listOf("aligned", "unaligned", "opposed")) {
-            val keys = groups?.optJSONArray(g).strs().sortedBy { skillObj(it)?.optString("label") ?: it }
-            for (key in keys) {
-                val s = skillObj(key) ?: continue
-                if (s.optBoolean("set")) {
-                    list.addView(skillRow(key, s.optString("label") + " (…)", g, trained = false) { askInstance(key, s.optString("label")) })
-                    for (inst in st.skills.filter { family(it) == key && it != key }) {
-                        list.addView(skillRow(inst, st.skillNames[inst] ?: inst, g, trained = true) { untrain(inst) })
-                    }
-                } else {
-                    val on = key in st.skills
-                    list.addView(skillRow(key, s.optString("label"), g, on) { if (on) untrain(key) else train(key) })
-                }
-            }
+        for (key in st.skills.toList()) {
+            list.addView(skillRow(key, skillLabel(key), category(setFamily(key)), trained = true) { untrain(key) })
         }
         // "More" sits on the list's bottom edge while there is more below; tapping it scrolls on.
         val more = Ui.text(ctx, "▼ More", 13f, Ui.BG, bold = true).apply {
@@ -1054,6 +1082,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private companion object {
         const val EQUIPMENT_COLUMNS = 3
+        const val SKILL_COLUMNS = 3
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")
         /** Steps that show the server's numbers, asked for again on the way in. */
         val PREVIEWED = setOf(CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)
