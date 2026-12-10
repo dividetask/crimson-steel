@@ -33,13 +33,16 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  /** The server's own hotspot, by name, when this phone reached it over that hotspot. */
                  val hotspot: String? = null,
                  /** With [hotspot]: what rejoins it (net/HotspotHold). */
-                 val hotspotPassword: String? = null, val hotspotBssid: String? = null) {
+                 val hotspotPassword: String? = null, val hotspotBssid: String? = null,
+                 /** The DM marked this device "New character": the app builds one (docs/project/player_creation.md). */
+                 val newCharacter: Boolean = false) {
     companion object {
         fun from(j: JSONObject) = Hello(
             campaign = j.optString("campaign"),
             device = j.optString("device"),
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             dm = j.optBoolean("dm", false),
+            newCharacter = j.optBoolean("new_character", false),
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
             hotspot = j.optStringOrNull("hotspot"),
             hotspotPassword = j.optStringOrNull("hotspot_password"),
@@ -167,6 +170,7 @@ data class Sheet(
     /** Opened on the DM tablet: any creature's sheet ([followingTurn]: the acting creature's, by default). */
     val dmView: Boolean = false,
     val followingTurn: Boolean = false,
+    val initiativeDice: Int? = null,
 ) {
     /** Whether the server sent any math: without it there is nothing for "?" to show. */
     val hasMath: Boolean
@@ -209,6 +213,7 @@ data class Sheet(
                 },
                 dmView = j.optBoolean("dm_view"),
                 followingTurn = j.optBoolean("following_turn"),
+                initiativeDice = j.optIntOrNull("initiative_dice"),
             )
         }
     }

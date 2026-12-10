@@ -97,6 +97,7 @@ class DeviceRegistry
       rec = find(device_id) || create(device_id)
       rec['character_id'] = normalize_character_id(character_id)
       rec.delete('dm')
+      rec.delete('new_character')
       persist!
       rec
     end
@@ -108,9 +109,28 @@ class DeviceRegistry
       rec = find(device_id) || create(device_id)
       rec['character_id'] = nil
       rec['dm'] = true
+      rec.delete('new_character')
       persist!
       rec
     end
+  end
+
+  # The device builds a new Player Character in the app
+  # (docs/project/player_creation.md); it plays none until it is made.
+  def assign_new_character(device_id)
+    @lock.synchronize do
+      rec = find(device_id) || create(device_id)
+      rec['character_id'] = nil
+      rec.delete('dm')
+      rec['new_character'] = true
+      persist!
+      rec
+    end
+  end
+
+  def new_character?(device_id)
+    rec = find(device_id)
+    !!(rec && rec['new_character'] == true)
   end
 
   def dm?(device_id)
@@ -157,7 +177,7 @@ class DeviceRegistry
   def remove_unassigned(keep: nil)
     @lock.synchronize do
       before = @records.length
-      @records.reject! { |r| r['character_id'].nil? && r['dm'] != true && r['device_id'] != keep }
+      @records.reject! { |r| r['character_id'].nil? && r['dm'] != true && r['new_character'] != true && r['device_id'] != keep }
       persist! if @records.length != before
       before - @records.length
     end

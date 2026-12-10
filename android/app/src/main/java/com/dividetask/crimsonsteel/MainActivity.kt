@@ -423,6 +423,12 @@ class MainActivity : Activity() {
         }
         updateStatus = null
         val c = h.character
+        if (!h.dm && h.newCharacter) {
+            if (creation == null) showCreation()
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
         if (h.dm) {
             if (!playing || !playingDm) { playingId = null; showPlaying("DM", dm = true) }
         } else if (c == null) {
@@ -454,6 +460,7 @@ class MainActivity : Activity() {
         if (!resumed) return
         when {
             e is ApiException && e.error == "unassigned" -> { DebugLog.i(TAG, "device is no longer assigned"); checkAssignment() }
+            e is ApiException && e.error == "not creating" -> { DebugLog.i(TAG, "device is no longer making a character"); checkAssignment() }
             e is ApiException -> android.widget.Toast.makeText(this, "Server error: ${e.error}", android.widget.Toast.LENGTH_SHORT).show()
             else -> { DebugLog.e(TAG, "lost the server; searching again", e); search() }   // network gone: find the server again
         }
@@ -465,6 +472,7 @@ class MainActivity : Activity() {
                             onAction: (() -> Unit)? = null) {
         playing = false
         screen = null
+        creation = null
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -510,6 +518,28 @@ class MainActivity : Activity() {
         content = null
     }
 
+    // --- New Character (docs/project/player_creation.md) ---------------------------------
+
+    /** The New Character flow on screen; its choices live in CreationState. */
+    private var creation: com.dividetask.crimsonsteel.ui.CreationScreen? = null
+
+    private fun showCreation() {
+        playing = false
+        screen = null
+        DebugLog.i(TAG, "screen: new character")
+        lastMessage = null
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(Ui.topBar(this, "New Character", ::openSettings).first, Ui.matchWidth())
+        val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { checkAssignment() }, onError = { onApiError(it) })
+        page.addView(c.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        tabViews.clear()
+        headerName = null
+        content = null
+        creation = c
+    }
+
     // --- Playing -------------------------------------------------------------------------
 
     /** The DM tablet plays as the DM: Initiative, and any creature's Sheet (docs/project/device_assignment.md → DM devices). */
@@ -517,6 +547,7 @@ class MainActivity : Activity() {
 
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
+        creation = null
         // The DM's Sheet tab views other creatures' sheets, and rolls are sent as Session.sheet.
         if (playingDm != dm) Session.sheet = null
         playingDm = dm

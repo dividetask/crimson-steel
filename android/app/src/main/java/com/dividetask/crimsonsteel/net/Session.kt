@@ -262,6 +262,17 @@ object Session {
         Pair(Sheet.from(j), j.toString())
     }, { r -> r.onSuccess { sheet = it.first }; done(r) })
 
+    /** The New Character catalogs (docs/project/player_creation.md). */
+    fun creationCatalog(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation") }, done)
+
+    /** What the choices so far still lack, by step, and the sheet they make. */
+    fun creationPreview(choices: JSONObject, done: (Result<JSONObject>) -> Unit) =
+        withApi({ it.postJson("/api/creation/preview", JSONObject().put("choices", choices)) }, done)
+
+    /** Create the character; the server gives this device to it. */
+    fun createCharacter(choices: JSONObject, done: (Result<Int>) -> Unit) =
+        withApi({ it.postJson("/api/creation", JSONObject().put("choices", choices)).optInt("id") }, done)
+
     /** Level up, one question at a time: where [answers] lead (docs/project/level_up.md). */
     fun levelUpStep(answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) = withApi({
         com.dividetask.crimsonsteel.data.LevelUpStep.from(

@@ -500,6 +500,8 @@ get '/api/hello' do
            character: info ? { id: cid, name: info[:name] } : nil,
            # A DM device: the app is the DM tablet (docs/project/device_assignment.md).
            dm: dm_device?,
+           # Building a new Character in the app (docs/project/player_creation.md).
+           new_character: DeviceRegistry.instance.new_character?(current_device_id),
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)

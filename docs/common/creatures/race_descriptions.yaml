@@ -1,0 +1,60 @@
+# Race descriptions — shown when a race is picked on the app's New Character
+# screen (docs/project/player_creation.md). Keyed by the playable race keys
+# in character_creation.yaml. Stat changes, size, speed and abilities come
+# from creatures_race.yaml, not from here.
+
+human:
+  description: >-
+    Humans are the most numerous people of the realm, found in every city,
+    farmstead and caravan. Short-lived and restless, they make up for it with
+    ambition and adaptability, and are good at a little of everything.
+
+hill_dwarf:
+  description: >-
+    Hill dwarves live in the foothills, among terraced farms and walled
+    holdfasts. Tough and patient, they trust old friends, old roads and their
+    own judgement. Like all dwarves they are slow on their feet and hard to
+    poison.
+
+mountain_dwarf:
+  description: >-
+    Mountain dwarves carve their halls deep under the peaks and are known for
+    their smiths and soldiers. Broad and strong, they take a long time to make
+    up their minds and longer to change them. Like all dwarves they are slow on
+    their feet and hard to poison.
+
+high_elf:
+  description: >-
+    High elves keep the old cities and libraries of their people. Graceful and
+    sharp-minded, many spend a century or more studying a single art. Elven
+    minds are hard to bend with enchantment.
+
+wood_elf:
+  description: >-
+    Wood elves live under the forest canopy, moving quickly and quietly through
+    country no road reaches. Watchful and quick, they trust instinct over
+    scholarship. Elven minds are hard to bend with enchantment.
+
+forest_gnome:
+  description: >-
+    Forest gnomes live hidden in deep woods, friends to small animals and fond
+    of illusion and trickery. Small and nimble, they are curious about
+    everything and wary of strangers.
+
+rock_gnome:
+  description: >-
+    Rock gnomes are tinkerers and inventors who live in burrows full of
+    workshops. Small but hardy, they love clever devices, puzzles and anyone
+    who will listen to them explain one.
+
+halfling:
+  description: >-
+    Halflings are small, cheerful folk who live in tight-knit villages and
+    travel with caravans. Quick on their feet and easy to like, they are
+    braver than their size suggests.
+
+satyr:
+  description: >-
+    Satyrs are fey revellers with the legs of goats, drawn to music, wine and
+    the wild places. Fast and charming, they shrug off enchantments and rarely
+    take anything too seriously.

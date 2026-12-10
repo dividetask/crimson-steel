@@ -1,0 +1,91 @@
+require 'spec_helper'
+require 'rack/test'
+require 'tmpdir'
+require 'json'
+require_relative '../app'
+
+# The app's New Character flow (docs/project/player_creation.md).
+RSpec.describe 'Player Character creation from the app', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('creation-spec') }
+  let(:phone_id) { '0123456789abcdef' }
+  let(:phone) { { 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_COOKIE' => "crimson_device_id=#{phone_id}" } }
+  let(:choices) do
+    {
+      'player' => 'Sam', 'name' => 'Brenna', 'race' => 'human', 'class' => 'fighter',
+      'attributes' => { 'str' => 14, 'dex' => 9, 'con' => 13, 'int' => 9, 'wis' => 9, 'cha' => 9 },
+      'skills' => %w[athletics perception intimidate history],
+      'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' }
+    }
+  end
+
+  before do
+    header 'Host', '192.168.1.10:4567'
+    DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
+    DeviceRegistry.instance.create(phone_id)
+  end
+
+  after do
+    DeviceRegistry.reset!
+    FileUtils.remove_entry(tmp)
+  end
+
+  def post_json(path, body)
+    post path, JSON.generate(body), phone.merge('CONTENT_TYPE' => 'application/json')
+    JSON.parse(last_response.body)
+  end
+
+  it 'refuses a device the DM has not marked for a new character' do
+    get '/api/creation', {}, phone
+    expect(last_response.status).to eq(409)
+  end
+
+  context 'on a device marked New character' do
+    before { DeviceRegistry.instance.assign_new_character(phone_id) }
+
+    it 'says so in hello' do
+      get '/api/hello', {}, phone
+      expect(JSON.parse(last_response.body)['new_character']).to be(true)
+    end
+
+    it 'serves the point buy at 9 with a Tier 1 bonus, and each class’s equipment' do
+      get '/api/creation', {}, phone
+      j = JSON.parse(last_response.body)
+      expect(j['allocation']['starting']).to eq(9)
+      expect(j['allocation']['cost']['9']).to eq(0)
+      expect(j['tier']).to eq(1)
+      expect(j['inherent_bonus']).to eq(1)
+      wizard = j['classes'].find { |c| c['key'] == 'wizard' }
+      expect(wizard['equipment']['armor'].map { |o| o['name'] }).to eq(['Robes'])
+      bard = j['classes'].find { |c| c['key'] == 'bard' }
+      expect(bard['equipment']['instrument'].map { |o| o['name'] }).to include('Lute')
+      expect(bard['equipment']['melee'].map { |o| o['name'] }).not_to include('Great sword')
+      expect(j['races'].first['description']).not_to be_empty
+    end
+
+    it 'previews the sheet and what is still missing' do
+      j = post_json('/api/creation/preview', 'choices' => choices.merge('skills' => ['athletics'], 'name' => ''))
+      expect(j['errors'].keys).to contain_exactly('skills', 'name')
+      expect(j['sheet']['vitals']['hp']['max']).to be > 0
+    end
+
+    it 'creates the character, gives it its gear and assigns the device' do
+      j = post_json('/api/creation', 'choices' => choices)
+      expect(j['ok']).to be(true)
+      id = j['id']
+      rec = DeviceRegistry.instance.find(phone_id)
+      expect(rec['character_id']).to eq(id)
+      expect(rec['new_character']).to be_nil
+      items = Equipment.instance.get_inventory("character:#{id}").map(&:item_type)
+      expect(items).to include('Chain mail', 'Long sword', 'Longbow', 'Arrow', 'Backpack')
+      expect(Creatures.get(id)[:name]).to eq('Brenna')
+    end
+
+    it 'refuses an unfinished character' do
+      post_json('/api/creation', 'choices' => choices.merge('skills' => %w[athletics]))
+      expect(last_response.status).to eq(422)
+    end
+  end
+end

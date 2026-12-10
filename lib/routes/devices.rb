@@ -29,6 +29,8 @@ post '/devices/assign' do
   if character_id == 'dm'
     halt 403 unless dm_host?
     DeviceRegistry.instance.assign_dm(device_id)
+  elsif character_id == 'new'
+    DeviceRegistry.instance.assign_new_character(device_id)
   elsif character_id.empty?
     DeviceRegistry.instance.unassign_character(device_id)
   else
