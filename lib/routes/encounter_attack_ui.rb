@@ -299,7 +299,8 @@ helpers do
         display_name: tname + target_status_suffix(c[:id], c[:creature_id]),
         unaware: encounter_state.unaware?(c[:id]),
         flatfooted_immune: flatfooted_immune?(tacc),
-        helpless: !(encounter_state.creature_can_act?(c[:id]) rescue true),
+        helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         # No Reaction — so no Defensive Action — while helpless or distracted.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         dying: (encounter_state.creature_dying?(c[:id]) rescue false),
@@ -433,7 +434,10 @@ helpers do
           attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: false
         )
-        atk_none_bpl     = comp + atk_tier_none + Encounter::Attack.attacker_bonuses(
+        # What the target's Conditions do to an attack of this kind (prone,
+        # held, frozen, pinned): encounter_design.md → Attacks against a Condition.
+        against = t[:against][w[:ranged] ? 'ranged' : 'melee']
+        atk_none_bpl     = comp + atk_tier_none + against + Encounter::Attack.attacker_bonuses(
           flatfooted: !t[:flatfooted_immune], unaware: t[:unaware] && !t[:flatfooted_immune], helpless: t[:helpless])
         # A target that could act but may not react (distracted) is told why it has no defense.
         none_label = t[:no_reactions] && !t[:helpless] ? 'No defense (no reactions)' : 'No defense'
@@ -474,7 +478,7 @@ helpers do
           # Parry) removes Flatfooted (encounter_design.md → Flatfooted
           # interaction), so no branch carries the Flatfooted advantage — it
           # applies only to the No-defense option (atk_none_bpl above).
-          atk_branch_bpl = comp + atk_tier_def + Encounter::Attack.attacker_bonuses(
+          atk_branch_bpl = comp + atk_tier_def + against + Encounter::Attack.attacker_bonuses(
             flatfooted: false, unaware: false, helpless: t[:helpless])
           def_no_prop = b[:key] == 'dodge' ? ['Competency'] : []
           mk = lambda do |dice, label, disabled|

@@ -473,6 +473,8 @@ helpers do
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
       attack_roll: (fills_reservoir ? false : !!v['attack_roll']), save: (fills_reservoir ? nil : Array(v['save']).first),
+      # A Touch Spell's attack roll is a melee attack; any other is ranged.
+      touch: Array(v['range']).first.to_s.casecmp?('touch'),
       area: area,
       # A burst (abilities_design.md → Elemental Ladder): an attack roll at one
       # creature that also catches the creatures around it.
@@ -657,6 +659,8 @@ helpers do
         has_shield: equipped_shield?(c[:creature_id]),
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
+        helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
     end
 
@@ -869,6 +873,10 @@ helpers do
         caster_bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
         caster_bpl.concat(cond_mods.call(sp))
         if sp[:attack_roll]
+          # The target's own state on an attack roll made against it:
+          # encounter_design.md → Helpless, Attacks against a Condition.
+          caster_bpl += t[:against][sp[:touch] ? 'melee' : 'ranged'] +
+                        Encounter::Attack.attacker_bonuses(flatfooted: false, unaware: false, helpless: t[:helpless])
           # No defense: the target does not roll, so nothing propagates
           none_bpl = caster_bpl + def_inh.map { |type, amt| [type, -amt] }
           opts << { value: 'none', group: 'none', summary: 'No defense',

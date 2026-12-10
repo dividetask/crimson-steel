@@ -61,6 +61,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Providence** bonuses have no engine behavior yet.
 - **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
 
+- **Attacks against a Condition** (author, 2026-12-10): prone, held, frozen and pinned now change the attack rolls made against their creature, and paralyzed is Helpless ([encounter_design.md](../common/encounter/encounter_design.md) → *Attacks against a Condition*). An attack-roll Spell reads them too, and gains the Helpless bonus; it still gains nothing from Flatfooted or Unaware.
 - **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
 - **Rerolls from Conditions** (concealment, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
 - **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.

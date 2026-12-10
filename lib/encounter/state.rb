@@ -2111,6 +2111,25 @@ module Encounter
                     toxicity_threshold: tox_threshold(inst, creature))
     end
 
+    # Helpless (encounter_design.md → Helpless): cannot act, or carries an
+    # Effect flagged `helpless`.
+    def creature_helpless?(combatant_id)
+      creature = combatant_creature(combatant_id)
+      return false unless creature
+      inst = conditions_for(combatant_for(combatant_id)[:creature_id])
+      inst.helpless?(max_hit_points: (creature.max_hit_points rescue 0),
+                     attribute_scores: attr_scores(creature),
+                     toxicity_threshold: tox_threshold(inst, creature))
+    end
+
+    # What the Combatant's Conditions do to an attack roll made against it
+    # (+kind+: melee or ranged): [[bonus_type, amount, effect_name], …].
+    def modifiers_against(combatant_id, kind)
+      creature = combatant_creature(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).modifiers_against(kind, attribute_scores: creature ? attr_scores(creature) : {})
+    end
+
     # Reactions — the Defensive Actions among them — are closed to a
     # Combatant that cannot act, and to one whose Condition takes them away
     # (distracted: the `cannot_react` flag).
