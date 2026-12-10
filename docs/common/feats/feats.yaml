@@ -62,7 +62,7 @@ Improved Initiative:
   category: General
   prerequisites: [{attribute: wis}]
   repeatable: true
-  description: "After rolling initiative you may increase the result of one of your dice by 1. This cannot increase a die above 10. Each additional time you take this feat the die's result increases by an additional point, but all benefits from this feat must be used on the same die. This benefit stacks with spells such as Anticipate Peril."
+  description: "You gain a +1 minor Providence bonus to initiative: after rolling you may increase the result of one of your dice by 1. This cannot increase a die above 10. Each additional time you take this feat the die's result increases by an additional point, but all benefits from this feat must be used on the same die. This benefit stacks with spells such as Anticipate Peril."
 
 Saturation Resistance:
   skill: base_attack_bonus
@@ -105,7 +105,7 @@ Weapon Training:
 Charged Strike:
   skill: base_attack_bonus
   category: Active Attack
-  description: "As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, the target's magical damage reduction (including from being a higher tier) is reduced by 3."
+  description: "As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, it ignores 3 points of the target's magical damage reduction (including from being a higher tier)."
 
 Grab:
   skill: base_attack_bonus
@@ -121,7 +121,7 @@ Focused Shot:
   skill: base_attack_bonus
   category: Active Attack
   prerequisites: [{attribute: wis}]
-  description: "You can spend dice to gain a temporary Competency bonus on your next ranged weapon attack. Each die spent grants a cumulative untyped bonus damage of 1, up to a maximum of your quarter Wisdom modifier. Dice must be spent before making the attack roll."
+  description: "You can spend dice to add damage to your next ranged weapon attack. Each die spent adds 1 damage, up to a maximum of your quarter Wisdom modifier. Dice must be spent before making the attack roll."
 
 Follow Up Strike:
   skill: base_attack_bonus
@@ -147,7 +147,7 @@ Power Attack:
   skill: base_attack_bonus
   category: Active Attack
   prerequisites: [{attribute: str}]
-  description: "When making a melee attack you can choose to increase the damage dealt by reducing the number of dice you roll. Each die spent that you opt not to roll grants a cumulative untyped damage bonus of 2."
+  description: "When making a melee attack you can choose to increase the damage dealt by reducing the number of dice you roll. Each die that you opt not to roll adds 2 damage."
 
 Ranged Mobility:
   skill: base_attack_bonus
@@ -158,7 +158,7 @@ Sunder:
   skill: base_attack_bonus
   category: Active Attack
   prerequisites: [{attribute: str}]
-  description: "You can attempt to sunder a creature's armor even if that armor is natural, such as a shell or tough hide. Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do temporarily reduces their armor by 1. This penalty, when applied to natural armor, is reduced by 1 for every point of moderate healing the creature receives."
+  description: "You can attempt to sunder a creature's armor even if that armor is natural, such as a shell or tough hide. Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do deals 1 point of durability damage to their armor, reducing it by 1. Durability damage to natural armor is healed by 1 for every point of moderate healing the creature receives."
 
 Trip:
   skill: base_attack_bonus
@@ -229,12 +229,12 @@ Defensive Fighting:
 Parry Allies:
   skill: base_attack_bonus
   category: Active Defense
-  description: "You can use your reaction to parry attacks made against your allies, but your attack bonus is reduced by 1 when doing so."
+  description: "You can use your reaction to parry attacks made against your allies, but you take a -1 Circumstance penalty when doing so."
 
 Shield Ally:
   skill: base_attack_bonus
   category: Active Defense
-  description: "You can spend two dice to jump in the way of an attack against an adjacent ally. This can be any type of attack including an area of effect. This does not count as a reaction, so you may attempt to block the attack as normal, but not parry or dodge it. If the attack hits then the damage is increased by 2. Area of effect attacks will still hit your ally but do two points less damage to them."
+  description: "You can spend two dice to jump in the way of an attack against an adjacent ally. This can be any type of attack including an area of effect. This does not count as a reaction, so you may attempt to block the attack as normal, but not parry or dodge it. If the attack hits then you take 2 more damage. Area of effect attacks will still hit your ally but do two points less damage to them."
 
 # --- Base Attack Bonus: Passive Defense ---------------------------------
 
@@ -248,7 +248,7 @@ Deflect Arrow:
   skill: base_attack_bonus
   category: Passive Defense
   prerequisites: [{feat: Dodge}]
-  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 untyped bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
+  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Competency bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
 
 Shield Focus:
   skill: base_attack_bonus
@@ -323,7 +323,7 @@ Spell Specialization:
 Uncanny Concentration:
   skill: magical
   category: Magical Skill
-  description: "You gain a +2 untyped bonus to Concentration Checks. This feat can only be taken once."
+  description: "You gain a +2 Competency bonus to Concentration Checks. This feat can only be taken once."
 
 # --- Metamagic ----------------------------------------------------------
 # Taking more than one in a cast requires a Concentration Check; see
@@ -410,7 +410,7 @@ Superior Low Light:
 
 Rock Runner:
   race: dwarf
-  description: "You ignore difficult terrain from rocks, and gain +1 to checks involving rock hazards."
+  description: "You ignore difficult terrain from rocks, and gain a +1 Racial bonus to checks involving rock hazards."
 
 # --- Racial: Elf --------------------------------------------------------
 

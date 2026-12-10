@@ -13,7 +13,8 @@ RSpec.describe 'Channeling a held Spell on the phone', type: :request do
   HEAL = 'Heal Petty Wounds'.freeze
 
   let(:tmp) { Dir.mktmpdir('channel-phone') }
-  let(:pc)  { Creatures.player_controlled.first }
+  # A caster trained in the Skill these Spells list (Arcana).
+  let(:pc)  { Creatures.player_controlled.find { |c| c[:name] == 'Lira Duskmoor' } }
   let(:player_env) { { 'REMOTE_ADDR' => '192.168.1.50' } }
   let(:dm_env) { { 'REMOTE_ADDR' => '127.0.0.1', 'CONTENT_TYPE' => 'application/json' } }
   let(:es) { Encounter.state }

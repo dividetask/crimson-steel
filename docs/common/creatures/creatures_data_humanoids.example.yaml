@@ -38,7 +38,7 @@ characters:
       classes:
         rogue:
           level: 2
-          skills: [athletics, perception, stealth, survival]
+          skills: [athletics, perception, stealth, nature]
 
   - id: 702
     name: Gnoll Pack Lord
@@ -53,7 +53,7 @@ characters:
       classes:
         fighter:
           level: 3
-          skills: [athletics, intimidate, perception, survival]
+          skills: [athletics, intimidate, perception, nature]
 
   - id: 703
     name: Gnoll Fang
@@ -68,7 +68,7 @@ characters:
       classes:
         barbarian:
           level: 5
-          skills: [athletics, intimidate, perception, survival]
+          skills: [athletics, intimidate, perception, nature]
 
   - id: 704
     name: Hyena
@@ -96,7 +96,7 @@ characters:
       classes:
         barbarian:
           level: 2
-          skills: [athletics, intimidate, survival]
+          skills: [athletics, intimidate, nature]
 
   - id: 711
     name: Raider Scout
@@ -111,7 +111,7 @@ characters:
       classes:
         rogue:
           level: 2
-          skills: [acrobatics, perception, sleight_of_hand, stealth, survival]
+          skills: [acrobatics, perception, larceny, stealth, nature]
 
   - id: 712
     name: Raider Tracker
@@ -126,7 +126,7 @@ characters:
       classes:
         ranger:
           level: 3
-          skills: [athletics, perception, stealth, survival]
+          skills: [athletics, perception, stealth, nature]
 
   - id: 713
     name: Raider Chieftain
@@ -141,7 +141,7 @@ characters:
       classes:
         barbarian:
           level: 5
-          skills: [athletics, intimidate, perception, survival]
+          skills: [athletics, intimidate, perception, nature]
 
   - id: 714
     name: Raider Shaman
@@ -156,7 +156,7 @@ characters:
       classes:
         cleric:
           level: 3
-          skills: [healing, nature, perception, survival]
+          skills: [healing, nature, perception]
           choices:
             domains: [Healing, War]
             spellcasting: [Heal, Restoration, Spiritual Weapon, Divine Favor, Ward, Healing Word, Sacred Flame, Spiritual Shield]

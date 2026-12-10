@@ -54,4 +54,8 @@ and survive a restart.
   Level is asked at its next level in that Class.
 - **Class picks no question covers**: the Bard's Versatile Performance
   subject, the feat a level grants.
+- **Retraining for free with Versatile Performance** (author, 2026-12-09).
+  A Bard who has trained a Skill the chosen Perform now stands in for may
+  swap it for another Skill at no cost, at the level that gives the ability.
+  Level Up asks for it once the subject is asked for.
 - Taking a level back.

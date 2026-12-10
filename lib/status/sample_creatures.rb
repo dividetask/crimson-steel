@@ -355,7 +355,7 @@ module Status
     def veyl_aetheris
       attrs = { str: 7, dex: 17, con: 11, int: 17, wis: 11, cha: 13 }
       classes = [{ key: 'arcane_trickster', level: 4,
-                   trained_skills: %w[arcana stealth larceny sleight_of_hand deception persuasion perception game_chess] }]
+                   trained_skills: %w[arcana stealth larceny deception persuasion perception game_chess] }]
       base_data(
         id: 9,
         label: 'Veyl Aetheris — Tier 2 Arcane Trickster (Archetype demo)',
@@ -465,11 +465,11 @@ module Status
                        category: 'general_red_tier'),
         template_demo(id: 304, name: 'Cultist', race: 'human', tier: 0,
                        attrs: { str: 10, dex: 11, con: 12, int: 11, wis: 13, cha: 12 },
-                       classes: [{ key: 'cleric', level: 1, trained_skills: %w[religion intimidate] }],
+                       classes: [{ key: 'cleric', level: 1, trained_skills: %w[lore_religion intimidate] }],
                        category: 'general_red_tier'),
         template_demo(id: 305, name: 'Cult Fanatic', race: 'human', tier: 0,
                        attrs: { str: 10, dex: 12, con: 13, int: 12, wis: 14, cha: 14 },
-                       classes: [{ key: 'cleric', level: 2, trained_skills: %w[religion intimidate persuasion] }],
+                       classes: [{ key: 'cleric', level: 2, trained_skills: %w[lore_religion intimidate persuasion] }],
                        category: 'general_red_tier')
       ]
     end
@@ -490,7 +490,7 @@ module Status
                        category: 'rise_of_the_slavelords'),
         template_demo(id: 353, name: 'Orc Interpreter', race: 'half_orc', tier: 1,
                        attrs: { str: 12, dex: 12, con: 12, int: 12, wis: 10, cha: 10 },
-                       classes: [{ key: 'rogue', level: 1, trained_skills: %w[linguistics persuasion] }],
+                       classes: [{ key: 'rogue', level: 1, trained_skills: %w[lore_linguistics persuasion] }],
                        category: 'rise_of_the_slavelords'),
         template_demo(id: 354, name: 'Stockade Guard', race: 'human', tier: 1,
                        attrs: { str: 14, dex: 12, con: 14, int: 10, wis: 12, cha: 10 },
@@ -683,8 +683,8 @@ module Status
       def level_for_ability(_name) = 0
     end
 
-    # Render `perform_dance` as `Perform (Dance)`, `sleight_of_hand`
-    # as `Sleight Of Hand`, `game_chess` as `Game (Chess)`, etc.
+    # Render `perform_dance` as `Perform (Dance)`, `sense_motive`
+    # as `Sense Motive`, `game_chess` as `Game (Chess)`, etc.
     def pretty_skill_name(key)
       if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
         family, *rest = key.split('_')

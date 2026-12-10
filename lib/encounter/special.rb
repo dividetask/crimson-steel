@@ -92,7 +92,7 @@ module Encounter
     end
 
     # Render a skill key for display: a Set-Skill (`perform_dance`) reads
-    # `Perform (Dance)`; a plain key (`sleight_of_hand`) Title-Cases.
+    # `Perform (Dance)`; a plain key (`sense_motive`) Title-Cases.
     def pretty_skill(key)
       k = key.to_s
       if k.include?('_') && (Proficiencies.skills.key?("#{k.split('_').first}_") rescue false)

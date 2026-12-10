@@ -655,15 +655,14 @@ export class ActionBuilder {
   static _previewTns(root) {
     const groups = Array.from(root.querySelectorAll('.roll-group'))
       .filter((g) => !g.classList.contains('roll-group-excluded'));
-    // The DM's modifier on a Roll (liveSync.js keeps them on the root, so a
-    // rebuilt row keeps it): Untyped, on that Roll alone.
-    const mods = root._lrMods || {};
+    // The Circumstance the DM set on a Roll (liveSync.js keeps them on the
+    // root, so a rebuilt row keeps it): it replaces what the Roll has.
+    const set = root._lrCirc || {};
     const rollFor = (g) => {
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return null; }
-      const mod = mods[g.dataset.rollId] || 0;
       return { _g: g, side: g.dataset.side, baseTn: c.base_tn, extraDice: !!c.extra_dice,
                bonusPenaltyList: c.bonus_penalty_list || [], noPropagate: c.no_propagate || [],
-               ownOnly: mod ? [['Untyped', mod, 'DM']] : [], startingContribution: 0 };
+               startingContribution: 0 };
     };
     const supporting = groups.filter((g) => g.dataset.side === 'supporting').map(rollFor);
     const opposing   = groups.filter((g) => g.dataset.side === 'opposing').map(rollFor);
@@ -671,7 +670,21 @@ export class ActionBuilder {
     // rolls all share the configured Base TN, so previewParameters is correct.
     // An area cast is a Spread Check (caster vs each independent Opposer).
     const spread = !!(root._cb && root._cb.spread);
-    const preview = CheckResolution.previewParameters({ supporting, opposing, spread });
+    // What each Roll's Circumstance amounts to before the DM touches it: the
+    // DM's box starts there (liveSync.js reports it).
+    const natural = CheckResolution.previewParameters({ supporting, opposing, spread });
+    const noteCircumstance = (roll, res) => {
+      if (!roll || !res) return;
+      ActionBuilder._mutate(root, roll._g.dataset.rollId, (c) => {
+        c.circumstance = (res.contributions || []).filter((e) => e.type === 'Circumstance').reduce((n, e) => n + e.value, 0);
+      });
+    };
+    supporting.forEach((r, i) => noteCircumstance(r, natural.supporting[i]));
+    opposing.forEach((r, i) => noteCircumstance(r, natural.opposing[i]));
+    const withSet = (r) => (r && set[r._g.dataset.rollId] != null ? { ...r, setCircumstance: set[r._g.dataset.rollId] } : r);
+    const preview = Object.keys(set).length
+      ? CheckResolution.previewParameters({ supporting: supporting.map(withSet), opposing: opposing.map(withSet), spread })
+      : natural;
     const applyOne = (roll, res) => {
       if (!roll || !res) return;
       // Extra dice (a weapon's +X dice) share the TN but not the Starting

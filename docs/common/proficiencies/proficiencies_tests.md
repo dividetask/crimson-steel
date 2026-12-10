@@ -9,7 +9,7 @@ Unless a test specifies otherwise, all tests use the values in `proficiencies_co
 - Restricted Skills: `[restricted_magic]`
 - Floor Ability: `jack_of_all_trades`
 - Substitution Ability: `versatile_performance`
-- Substitution Map: as configured (`perform_act → [deception, disguise]`, `perform_dance → [acrobatics, athletics]`, etc.)
+- Substitution Map: as configured (`perform_act → [deception, disguise]`, `perform_dance → [acrobatics, evocation]`, etc.)
 - Skill catalog: as configured (`athletics: str`, `martial: dex`, `perform_: cha`, `restricted_magic: int`, etc.)
 
 Dice resolution defaults are used for the prowess translation:
@@ -62,9 +62,9 @@ The floor is toward negative infinity, so 9 and 8 both contribute −1.
 
 The Floor Ability provides a minimum ranks of `floor(level_for_ability / 2)` on every non-Restricted catalog Skill. The Creature's actual ranks are used when they exceed the floor. The Floor Ability never changes the driving attribute.
 
-**Floor lifts ranks above zero.** Given `key = "history"`, `ranks_for("history") = 0`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 5`, `attribute_value("int") = 12`. Floor lift = 2; max(0, 2) = 2. Direct Prowess = `2 + 1 + 0 = 3`.
+**Floor lifts ranks above zero.** Given `key = "lore_history"`, `ranks_for("lore_history") = 0`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 5`, `attribute_value("int") = 12`. Floor lift = 2; max(0, 2) = 2. Direct Prowess = `2 + 1 + 0 = 3`.
 
-**Floor lifts low actual ranks up to its minimum.** Given `key = "history"`, `ranks_for("history") = 1`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 8`. Floor lift = 4; max(1, 4) = 4. The minimum applies regardless of whether the Creature already has ranks.
+**Floor lifts low actual ranks up to its minimum.** Given `key = "lore_history"`, `ranks_for("lore_history") = 1`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 8`. Floor lift = 4; max(1, 4) = 4. The minimum applies regardless of whether the Creature already has ranks.
 
 **Actual ranks above Floor's minimum stay.** Given `key = "athletics"`, `ranks_for("athletics") = 6`, the creature has `jack_of_all_trades`, `level_for_ability("jack_of_all_trades") = 8`. Floor lift = 4; max(6, 4) = 6.
 
@@ -106,7 +106,15 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **Exact match returns the entry.** Given `key = "athletics"`: returns `{attribute: str, description: ...}`.
 
-**Set Instance returns the family entry.** Given `key = "perform_dance"`: returns the `perform_` catalog entry (attribute `cha`, the family description).
+**Set Instance returns the family entry.** Given `key = "perform_juggling"`: returns the `perform_` catalog entry (attribute `cha`, the family description).
+
+**A Defined Skill returns its own description.** Given `key = "lore_history"`: returns attribute `int` (from `lore_`) and the description `lore_` gives `history`.
+
+**List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_` (which defines none).
+
+**A Lore that shares a Skill's name is its own Skill.** `lore_nature` has attribute `int` and its own description; `nature` has `wis`. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
+
+**A Merged Skill is not in the catalog.** Given `key = "survival"`: returns null. `Merged Skills` maps it to `nature`.
 
 **Unknown key returns null.** Given `key = "homebrew"`: returns null. No prefix in the catalog matches.
 

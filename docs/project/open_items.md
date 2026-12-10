@@ -4,11 +4,14 @@ Work that other threads own, or that a spell relies on before it is defined.
 
 Where each part of the work stands, the questions the author has not answered, and the state of the other branches: [thread_notes.md](thread_notes.md).
 
+Issues found while testing, with their status: [troubleshooting_issues.md](troubleshooting_issues.md).
+
 The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
 
 ## Data
 
 - **Migrate `PRODUCTION`'s campaign data** for the spell rework when these rules are pushed there: [production_data_todo.md](production_data_todo.md) lists every change. Not done; no `data/` directory has been changed.
+- **Merged Skills** (author, 2026-12-09): Survival, Escape Artist, Sleight of Hand and Ride are gone, and seven Skills became Lore ([skills.yaml](../common/proficiencies/skills.yaml) → `Merged Skills`). Saved data that lists an old key loads with the new one and is written back so on that file's next save; the campaign's files were not edited.
 - **`commoner` is now `serf`.** Saved data that still says `commoner` loads as `serf` and is written back as `serf` on its next save. `PRODUCTION` has one: the Slave enemy template (id 104).
 
 ## Classes pending approval
@@ -32,11 +35,20 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Feats on a Creature** — Creatures has no field yet for chosen Feats, their Choices or Slots, and no code reads `feats.yaml` or `feat_lists.yaml`. Until it does, **Elven Study grants nothing**: the race ability is gone, so a high elf's `race_choices.elven_study` pick is ignored and the spell it named is no longer granted.
 - **Trapped spirit** — Creatures or Conditions has no state for a held spirit (its type, rolled in secret by the DM, and whether it has escaped). The 1d10-day capture and the summoned creature's "prefers the summoner" targeting (Encounter) are not modelled, and Bridled Spirit's opposed Charisma check uses the spirit's Charisma, which has no stat block yet.
 - **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Fleet of Foot, Rock Runner and Quarter Blood are catalogued from the Race lists. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
+- **Feat bonuses are typed** (author, 2026-12-09; v0.159): no Feat gives an untyped bonus, and a Feat's Competency bonus raises the roll's own instead of competing with it ([feats_design.md](../common/feats/feats_design.md) → *What a Feat is*). Nine Feats were reworded for it. Nothing reads Feats yet, so the *Feat Competency* rule is still to code with them. Sunder now deals durability damage, which Equipment stores but nothing applies to armor.
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Skill Feats do.
 - **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
 - **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
+
+## Skills
+
+- **Versatile Performance** (author, 2026-12-09; v0.159): Wind is merged into Woodwind, and the pairs are Brass (Intimidate, Persuasion), Dance (Acrobatics, Evocation), Percussion (Nature, Intimidate), Ventriloquism (Deception, Stealth) and Woodwind (Persuasion, Nature) beside the unchanged ones. Still open: the text says "choose one type", but until Level Up stores that pick every Perform a Bard trains substitutes; a Bard unaligned with Nature rolls it — tracking included — with Percussion or Woodwind; Evocation is the Skill any Item's Spell may be cast with, so Dance stands in for it there, at a `rank` of 0 without Evocation ranks. A Perform the Bard has no ranks in substitutes too, with its attribute alone ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md) → *Substituted Prowess*), so a Bard with the ability rolls untrained Stealth, Nature and Evocation with Charisma. Animal Handling is still a Skill of its own; the author's "Handle Animal is now Nature" may mean it should merge.
+- **Lore (Arcana) and Lore (Nature)** (author, 2026-12-09) hold what Arcana and Nature know, without the casting and without Nature's survival skills. Every Lore is aligned for a Wizard and a Bard; every other Class has only the Lore skills its list names. The limits are text: nothing in the app stops a tracking check made with Lore (Nature).
+- **A Bard casts with the Perform a Spell names** (author, 2026-12-09; v0.159), trained or not. Cottonballs trains Sing and Percussion: Lesser Illusion and Lesser Dimensional Painting (Act) and Modest Hearsay (Oratory) are now cast untrained, at a `rank` of 0. Learning a Spell does not ask for its Perform.
+- **Skill category buttons for the tablet's out-of-combat view** are not built ([troubleshooting_issues.md](troubleshooting_issues.md) → *Config entry for specified skills*). Knowledge checks are Lore rolls: the Lore skills the character has ranks in, and one "untrained" roll for all the others. A sheet has that row, Lore (Untrained), since v0.159.
+- **Equip rules** (two-handed weapons, one Item per Slot) are not enforced anywhere: `/inventory/equip` equips whatever it is given, on the web page and in the app ([troubleshooting_issues.md](troubleshooting_issues.md) → T-07). [equipment_design.md](../common/equipment/equipment_design.md) gives the one-per-Slot rule to Creatures.
 
 ## Engine
 
@@ -57,7 +69,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Level up** ([level_up.md](level_up.md)): the DM levels any character, and a player their own once the DM has granted a level — in a new Class too, with its Archetype, attributes, Skills, deity and spells. Not built, and still changed in the Creature's data file:
   - a new Skill from an **Intelligence item** worn for a week — nothing records how long an item has been worn;
   - an **Archetype without a level**, for a character already at the Archetype Level;
-  - **Class picks**: the Bard's Versatile Performance subject, the feat a level grants;
+  - **Class picks**: the Bard's Versatile Performance subject and the free retraining that goes with it, the feat a level grants;
   - a **Tier set by hand** (`tier:`), which a level leaves as it is;
   - taking a level back.
 - **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).

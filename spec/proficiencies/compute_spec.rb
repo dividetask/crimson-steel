@@ -80,12 +80,12 @@ RSpec.describe 'Proficiencies.compute', type: :model do
 
   describe 'Floor Ability (jack_of_all_trades)' do
     it 'lifts untrained ranks to floor(level/2)' do
-      # history (int). ranks 0, int 12, jack_of_all_trades level 5.
+      # lore_history (int). ranks 0, int 12, jack_of_all_trades level 5.
       # Floor = floor(5/2) = 2. Effective ranks 2. Prowess = 2 + 1 + 0 = 3.
       out = Proficiencies.compute(
-        key: 'history',
+        key: 'lore_history',
         creature: mock(
-          ranks: { 'history' => 0 }, attrs: { int: 12 },
+          ranks: { 'lore_history' => 0 }, attrs: { int: 12 },
           abilities: { 'jack_of_all_trades' => true },
           levels: { 'jack_of_all_trades' => 5 }
         )
@@ -183,11 +183,11 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     end
 
     it 'skipped when no Substitution Map entry targets the key' do
-      # stealth is not a substitution target.
+      # larceny is not a substitution target.
       out = Proficiencies.compute(
-        key: 'stealth',
+        key: 'larceny',
         creature: mock(
-          ranks: { 'stealth' => 0, 'perform_dance' => 8 }, attrs: { dex: 13, cha: 16 },
+          ranks: { 'larceny' => 0, 'perform_dance' => 8 }, attrs: { dex: 13, cha: 16 },
           abilities: { 'versatile_performance' => true }
         )
       )

@@ -28,6 +28,22 @@ RSpec.describe 'CreatureSheet skill list + roll' do
       expect(names).to include('craft_blacksmith') # trained Set-Skill instance
     end
 
+    it 'lists a Defined Skill only when the Creature has it' do
+      expect(skills.map { |s| s[:key] }).not_to include('lore_history', 'perform_sing')
+      lore = Creatures::Accessor.new(
+        record(classes: { 'fighter' => { level: 4, skills: %w[athletics lore_history] } })
+      )
+      expect(CreatureSheet.all_skills(lore).map { |s| s[:name] }).to include('Lore (History)')
+    end
+
+    it 'lists one untrained Lore, which rolls as any Lore without ranks' do
+      row = skills.find { |s| s[:key] == 'lore_untrained' }
+      expect(row).to include(name: 'Lore (Untrained)', attribute: 'int', ranks: 0, trained: false)
+      roll = CreatureSheet.skill_roll(accessor, 'lore_untrained')
+      expect(roll[:roll_name]).to eq('Lore (Untrained) check')
+      expect(roll.except(:roll_name)).to eq(CreatureSheet.skill_roll(accessor, 'lore_planes').except(:roll_name))
+    end
+
     it 'excludes bare Set-Skill families (keys ending in "_")' do
       expect(skills.map { |s| s[:key] }).not_to include(a_string_ending_with('_'))
     end
