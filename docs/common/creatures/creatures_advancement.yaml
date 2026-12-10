@@ -113,7 +113,6 @@ Classes:
       "1": [rage, fast_movement]
       "2": [uncanny_dodge, primal_tenacity, combat_feat]
     aligned_proficiencies:
-      - animal_handling
       - athletics
       - craft_
       - healing
@@ -226,7 +225,6 @@ Classes:
       mode: auto
       filter: nature
     aligned_proficiencies:
-      - animal_handling
       - healing
       - nature
       - perception
@@ -243,7 +241,6 @@ Classes:
       "1": [weapon_training, armor_training]
     aligned_proficiencies:
       - acrobatics
-      - animal_handling
       - athletics
       - lore_history
       - intimidate
@@ -260,7 +257,6 @@ Classes:
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
-      - animal_handling
       - athletics
       - lore_history
       - intimidate
@@ -277,7 +273,6 @@ Classes:
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
-      - animal_handling
       - athletics
       - lore_history
       - intimidate

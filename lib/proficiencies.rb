@@ -51,6 +51,13 @@ module Proficiencies
     skills.keys.flat_map { |k| k.end_with?('_') ? defined_keys(k) : [k] }
   end
 
+  # The ranks a Creature acts with in a Skill: its own, or the Floor
+  # Ability's when that is higher (proficiencies_design.md → Direct Prowess).
+  def effective_ranks(key, creature)
+    base = creature.ranks_for(key).to_i
+    [base, (Compute.floor_lift(key.to_s, look_up(key.to_s), creature) rescue 0).to_i].max
+  end
+
   # The Skills that are not Set Skills: every Creature can roll these.
   def plain_keys
     skills.keys.reject { |k| k.end_with?('_') }

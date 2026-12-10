@@ -2,6 +2,7 @@ require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 require_relative '../damage_feed'
+require_relative '../proficiencies'
 
 module Encounter
   # In-memory state for the active Encounter, persisted to
@@ -2934,12 +2935,13 @@ module Encounter
       TierMismatch.effective_tier(tier.to_i)
     end
 
-    # The caster's ranks in the casting Skill: what `rank` means in a Spell
-    # (abilities_glossary.md → Ability Rank). Never below the cast's own
-    # `min_rank` (a Potion's: equipment_design.md → Item Forms → Rank).
+    # The ranks the caster acts with in the casting Skill — the Floor Ability
+    # counted — which is what `rank` means in a Spell (abilities_glossary.md →
+    # Ability Rank). Never below the cast's own `min_rank` (a Potion's:
+    # equipment_design.md → Item Forms → Rank).
     def cast_rank(caster_creature, spell)
       skill = (spell[:cast_skill] || Cast::DEFAULT_CAST_SKILL).to_s
-      [(caster_creature&.ranks_for(skill) rescue 0).to_i, spell[:min_rank].to_i].max
+      [(Proficiencies.effective_ranks(skill, caster_creature) rescue 0).to_i, spell[:min_rank].to_i].max
     end
 
     # +turns+ of the target's own turns, counted from now: a turn it is in the

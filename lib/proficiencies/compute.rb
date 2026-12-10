@@ -97,9 +97,9 @@ module Proficiencies
       return nil unless ability
       return nil unless creature.has_ability(ability)
 
-      sources = Config.substitution_map.select do |_src, targets|
-        Array(targets).include?(key)
-      end.keys
+      sources = substitution_sources(ability, creature).select do |src|
+        Array(Config.substitution_map[src]).include?(key)
+      end
       return nil if sources.empty?
 
       sources.map do |source_key|
@@ -111,6 +111,22 @@ module Proficiencies
         prowess_parts(source_key, source_entry['attribute'].to_sym, creature,
                       ranks: source_ranks, base_ranks: source_ranks, floor_ranks: 0)
       end.max_by { |p| p[:prowess] }
+    end
+
+    # The sources the Creature's Substitution Ability works through: the ones
+    # it chose — a full key or a Set Instance's suffix (`sing`) — or, with no
+    # choice recorded, the one source it has the most ranks in, the first
+    # listed of equals. None without ranks in any.
+    def substitution_sources(ability, creature)
+      map = Config.substitution_map
+      picks = creature.respond_to?(:ability_choices) ? Array(creature.ability_choices(ability)).map(&:to_s) : []
+      chosen = picks.filter_map { |p| map.key?(p) ? p : map.keys.find { |k| k.end_with?("_#{p}") } }
+      return chosen.uniq unless chosen.empty?
+
+      best = map.keys.each_with_index
+                .map { |src, i| [creature.ranks_for(src).to_i, -i, src] }
+                .select { |ranks, _, _| ranks.positive? }.max
+      best ? [best.last] : []
     end
   end
 

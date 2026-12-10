@@ -112,6 +112,10 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_` (which defines none).
 
+**Only a chosen source substitutes.** A Creature with `versatile_performance`, `ranks_for("perform_dance") = 8`, `ranks_for("perform_sing") = 6` and `ability_choices = ["sing"]`: `deception` is rolled through `perform_sing`; `acrobatics` is not substituted. With no choice recorded, `perform_dance` (the most ranks) is its one source: `acrobatics` is substituted and `deception` is not. With ranks in no source, nothing is substituted.
+
+**Effective ranks count the Floor Ability.** A Creature with `jack_of_all_trades` at level 4 and no ranks in `perform_act` has 2; one with 6 ranks has 6; without the ability, 0.
+
 **A Lore that shares a Skill's name is its own Skill.** `lore_nature` has attribute `int` and its own description; `nature` has `wis`. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
 
 **A Merged Skill is not in the catalog.** Given `key = "survival"`: returns null. `Merged Skills` maps it to `nature`.

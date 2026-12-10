@@ -145,6 +145,20 @@ module CreatureSheet
   # ending `_`) are dropped: they can't be rolled without a concrete instance.
   UNTRAINED_LORE = 'lore_untrained'.freeze
 
+  # The Skills a Creature is offered to roll outside combat, by category
+  # (proficiencies_config.yaml → Skill Categories): [{ name:, keys: }].
+  def skill_categories(accessor)
+    trained = Array((accessor.trained_skills rescue [])).map(&:to_s)
+    Proficiencies::Config.skill_categories.filter_map do |name, keys|
+      list = Array(keys).map(&:to_s).flat_map do |k|
+        next [k] unless k.end_with?('_')
+        own = trained.select { |t| t.start_with?(k) }.sort
+        k == 'lore_' ? own + [UNTRAINED_LORE] : own
+      end.uniq
+      { name: name.to_s, keys: list } unless list.empty?
+    end
+  end
+
   def all_skills(accessor)
     # A Set Skill's instance (a Defined Skill included) is listed only when
     # the Creature has it (author, 2026-12-09).

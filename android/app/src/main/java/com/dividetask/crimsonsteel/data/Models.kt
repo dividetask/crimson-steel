@@ -140,6 +140,15 @@ data class SheetSkill(
     val math: StatMath? = null,
 )
 
+fun sheetSkillFrom(j: JSONObject) = SheetSkill(
+    j.optString("key"), j.optString("name"), j.optString("attribute"),
+    j.optInt("ranks"), j.optBoolean("trained"), j.optInt("dice"), j.optInt("bonus"),
+    rollSpecFrom(j.optJSONObject("roll")), StatMath.from(j.optJSONObject("math")),
+)
+
+/** Skills offered outside combat behind one button (the server's Skill Categories). */
+data class SkillCategory(val name: String, val skills: List<SheetSkill>)
+
 data class Ability(val name: String, val description: String)
 
 data class Sheet(
@@ -194,11 +203,7 @@ data class Sheet(
                         StatMath.from(it.optJSONObject("math")), StatMath.from(it.optJSONObject("check_math")),
                         StatMath.from(it.optJSONObject("save_math")))
                 },
-                skills = j.optJSONArray("skills").mapObjects {
-                    SheetSkill(it.optString("key"), it.optString("name"), it.optString("attribute"),
-                        it.optInt("ranks"), it.optBoolean("trained"), it.optInt("dice"), it.optInt("bonus"),
-                        rollSpecFrom(it.optJSONObject("roll")), StatMath.from(it.optJSONObject("math")))
-                },
+                skills = j.optJSONArray("skills").mapObjects { sheetSkillFrom(it) },
                 abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description")) },
                 combatPool = v.optIntOrNull("combat_pool"),
                 math = StatMath.mapFrom(v.optJSONObject("math")),
@@ -704,6 +709,9 @@ data class Initiative(
     val creaturesBefore: Int? = null,
     /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
     val tableClears: Int? = null,
+    val characterName: String = "",
+    /** Outside combat only: the character's Skills to roll, by category. */
+    val skillCategories: List<SkillCategory> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -766,6 +774,10 @@ data class Initiative(
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
                 tableClears = j.optIntOrNull("table_clears"),
+                characterName = j.optString("character_name"),
+                skillCategories = j.optJSONArray("skill_categories").mapObjects { c ->
+                    SkillCategory(c.optString("name"), c.optJSONArray("skills").mapObjects { sheetSkillFrom(it) })
+                },
                 news = NewsItem.list(j.optJSONArray("news")),
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),

@@ -182,6 +182,26 @@ RSpec.describe 'Proficiencies.compute', type: :model do
       expect(out[:dice_cap]).to eq(9)
     end
 
+    it 'counts the Floor Ability in the ranks a Creature acts with (a cast\'s rank)' do
+      bard = mock(ranks: { 'perform_sing' => 6 }, attrs: { cha: 16 },
+                  abilities: { 'jack_of_all_trades' => true }, levels: { 'jack_of_all_trades' => 4 })
+      expect(Proficiencies.effective_ranks('perform_act', bard)).to eq(2)
+      expect(Proficiencies.effective_ranks('perform_sing', bard)).to eq(6)
+      expect(Proficiencies.effective_ranks('restricted_magic', bard)).to eq(0)
+      expect(Proficiencies.effective_ranks('perform_act', mock(ranks: {}, attrs: { cha: 16 }))).to eq(0)
+    end
+
+    it 'works through one source: the one with the most ranks when none is chosen, and none without ranks' do
+      abilities = { 'versatile_performance' => true }
+      # Dance (Acrobatics) has more ranks than Sing (Deception): only Dance stands in.
+      both = mock(ranks: { 'perform_dance' => 8, 'perform_sing' => 6 }, attrs: { dex: 10, cha: 16 }, abilities: abilities)
+      expect(Proficiencies::Compute.breakdown(key: 'acrobatics', creature: both)[:source_key]).to eq('perform_dance')
+      expect(Proficiencies::Compute.breakdown(key: 'deception', creature: both)[:source_key]).to eq('deception')
+      # No Perform trained: Charisma alone does not stand in for Dexterity.
+      none = mock(ranks: {}, attrs: { dex: 10, cha: 18 }, abilities: abilities)
+      expect(Proficiencies::Compute.breakdown(key: 'acrobatics', creature: none)[:source_key]).to eq('acrobatics')
+    end
+
     it 'skipped when no Substitution Map entry targets the key' do
       # larceny is not a substitution target.
       out = Proficiencies.compute(

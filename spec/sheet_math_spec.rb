@@ -140,9 +140,13 @@ RSpec.describe SheetMath do
     end
 
     it 'shows the Floor Ability and the Substitution Ability at work' do
-      bard = Creatures::Accessor.new(birch) # Bard 4: Jack of All Trades, Versatile Performance
+      rec = birch # Bard 4: Jack of All Trades, Versatile Performance; trains Sing and Dance
+      rec[:classes]['bard'][:choices] = { 'versatile_performance' => ['sing'] }
+      bard = Creatures::Accessor.new(rec)
       expect(described_class.skill(bard, 'larceny')[:lines]).to include('Jack Of All Trades: at least 2 ranks')
       expect(described_class.skill(bard, 'deception')[:lines].first).to eq('Versatile Performance: Perform (Sing) stands in')
+      # Only the chosen Perform stands in: Dance does not, for Acrobatics.
+      expect(described_class.skill(bard, 'acrobatics')[:lines].first).not_to start_with('Versatile Performance')
     end
 
     it 'ends every Skill on the dice and the TN its Roll uses' do

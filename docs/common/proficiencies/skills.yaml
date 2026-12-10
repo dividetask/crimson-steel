@@ -73,7 +73,7 @@ Skills:
     description: Divine casting — channeling spells through a deity. The casting skill clerics use.
   nature:
     attribute: wis
-    description: Wilderness lore, animal husbandry, and survival in the outdoors — tracking, foraging, and navigating the wild.
+    description: Wilderness lore, survival in the outdoors — tracking, foraging, and navigating the wild — and calming, training, and directing animals.
   perception:
     attribute: wis
     description: Noticing fine details with any of the senses, including hidden creatures and auras.
@@ -85,9 +85,6 @@ Skills:
     description: Reading intent, spotting deception, and gauging mood.
 
   # Charisma
-  animal_handling:
-    attribute: cha
-    description: Calming, training, and directing animals.
   deception:
     attribute: cha
     description: Lying convincingly, bluffing, and otherwise misleading on purpose.
@@ -125,6 +122,7 @@ Merged Skills:
   escape_artist: acrobatics
   sleight_of_hand: larceny
   ride: athletics
+  animal_handling: nature
   local_lore: lore_local
   religion: lore_religion
   nobility: lore_nobility

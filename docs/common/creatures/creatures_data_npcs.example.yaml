@@ -99,7 +99,6 @@ characters:
             - nature
             - perception
             - stealth
-            - animal_handling
 
   - id: 6
     name: Ember Blackoak
@@ -126,7 +125,6 @@ characters:
           skills:
             - nature
             - perception
-            - animal_handling
             - healing
 
   - id: 9
@@ -207,7 +205,7 @@ characters:
           skills:
             - perform_sing
             - perform_percussion
-            - animal_handling
+            - nature
             - persuasion
             - evocation
             - perception

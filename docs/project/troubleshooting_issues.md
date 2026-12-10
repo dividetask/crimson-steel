@@ -80,10 +80,10 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
   - the character's vitals: health, mana, magic toxicity, afflictions;
   - consumable items in the inventory;
   - a button to cast spells or use special abilities;
-  - the specified skills, as category buttons (see T-09).
+  - the specified skills, as category buttons (see T-09). **Built in v0.160**, on the Initiative tab when there is no combat; the three lines above are not.
 
 ### T-09 — Config entry for specified skills
-- **Status:** open (the Lore skills exist since v0.156; the config entry and the tablet buttons are not built)
+- **Status:** fixed (v0.160) — the config entry and the buttons; the rest of the out-of-combat view (T-08) is open
 - **Where:** config, then tablet
 - **Wanted:** a config entry that says which skills are "specified" and sorts them into categories. The tablet shows only the category names as buttons; tapping one shows its skills.
 - **Categories, as given:**
@@ -94,7 +94,13 @@ Reported 2026-12-09, all on the DM/player **tablet** (Android app) unless noted.
 - **Note:** sense motive and animal handling are listed in two categories each; recorded as given.
 - **Decided (author, 2026-12-09):** the knowledge skills are a Set Skill, `lore_`, like `perform_` and `craft_`: Lore (Local), (Religion), (Nobility), (Linguistics), (History), (Dungeoneering) and (Planes), and since v0.157 (Arcana) and (Nature). A Set Skill can name Defined Skills with their own descriptions ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md)); Perform's are defined too. Built in v0.156. Linguistics is a Lore now, so the Knowledge line names it twice.
 - **Decided (author, 2026-12-09):** "each knowledge skill" is each Lore skill, and the point of the entry is buttons that roll them: a knowledge check is a Lore roll made from these buttons. Not built. The buttons list the Lore skills the character has ranks in, plus one "untrained" button: without ranks the roll is the same whichever Lore is asked. A sheet lists the same since v0.159 (a row named Lore (Untrained)).
-- **Open:** these Skills are in no category, and "shows only the category names" would hide them: larceny, arcana, restricted magic, healing, nature, intimidate, and every craft, game and profession. A sheet lists a Lore or a Perform only when the character has it (v0.157).
+- **Built (v0.160; author, 2026-12-10: "adjust the categories as you see best"):** `Skill Categories` in [proficiencies_config.yaml](../common/proficiencies/proficiencies_config.yaml). Animal Handling is merged into Nature, and every Skill now has a category:
+  - **Observation:** perception, investigation, sense motive, nature, each Lore.
+  - **Social:** persuasion, deception, intimidate, sense motive, appraisal, each Perform.
+  - **Physical:** martial, athletics, acrobatics, stealth, larceny, disguise, nature, each Perform.
+  - **Knowledge:** each Lore, arcana, evocation, invocation, healing, restricted magic.
+  - **Trade:** each Craft, Game and Profession; shown only when the character has one.
+- **Was open before v0.160:** these Skills were in no category, and "shows only the category names" would hide them: larceny, arcana, restricted magic, healing, nature, intimidate, and every craft, game and profession. A sheet lists a Lore or a Perform only when the character has it (v0.157).
 - **Unclear:** the message ended with a stray line, "perception, stealth, sense motive.animal handling, evocation, knowledge,". Not recorded as a rule.
 
 ### T-10 — Survival merged into Nature

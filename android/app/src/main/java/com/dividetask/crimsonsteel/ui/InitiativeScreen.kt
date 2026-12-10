@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import com.dividetask.crimsonsteel.data.ActionCategory
 import com.dividetask.crimsonsteel.data.DiceChoice
 import com.dividetask.crimsonsteel.data.Initiative
+import com.dividetask.crimsonsteel.data.SkillCategory
 import com.dividetask.crimsonsteel.data.SkillChoice
 import com.dividetask.crimsonsteel.data.InitiativeEntry
 import com.dividetask.crimsonsteel.data.Stat
@@ -44,6 +45,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** The Status row opened (combatant id), the whole initiative order shown, the action group opened. */
     private var statusOpen: Int? = null
     private var orderOpen = false
+    /** Outside combat: the Skill category whose Skills are listed. */
+    private var openCategory: String? = null
     private var openGroup: String? = null
     /** Spell: the Tier picked before its spells are listed. */
     private var openTier: Int? = null
@@ -137,8 +140,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         if (!d.combatActive) {
             col.addView(Ui.text(ctx, "No combat right now.", 18f, Ui.TEXT, bold = true))
-            col.addView(Ui.text(ctx, "This screen fills in when the DM starts combat.", 14f, Ui.TEXT_DIM),
-                Ui.matchWidth(Ui.dp(ctx, 6)))
+            if (d.skillCategories.isEmpty()) {
+                col.addView(Ui.text(ctx, "This screen fills in when the DM starts combat.", 14f, Ui.TEXT_DIM),
+                    Ui.matchWidth(Ui.dp(ctx, 6)))
+            } else {
+                skillCategorySection(col, d.skillCategories, d.characterName)
+            }
             col.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(ctx, 14) })
             return col
@@ -159,6 +166,42 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // Everything on the player's turn; on anyone else's, their Free actions (Rage…) and Reaction Spells.
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
+    }
+
+    /** Outside combat: one button per Skill category; the open one lists its Skills, and a tap on one rolls it. */
+    private fun skillCategorySection(col: LinearLayout, categories: List<SkillCategory>, characterName: String) {
+        col.addView(Ui.sectionHeader(ctx, "Skill checks"))
+        // Three to a row, so a phone fits the names.
+        for (group in categories.chunked(3)) {
+            val buttons = Ui.horizontal(ctx)
+            for ((i, c) in group.withIndex()) {
+                val on = c.name == openCategory
+                val b = Ui.text(ctx, c.name, 14f, if (on) Ui.BG else Ui.GOLD, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = Ui.rounded(if (on) Ui.GOLD else Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                    setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
+                }
+                Ui.makeTappable(b, ctx) {
+                    openCategory = if (on) null else c.name
+                    render()
+                }
+                buttons.addView(b, Ui.weighted().apply { if (i < group.size - 1) marginEnd = Ui.dp(ctx, 6) })
+            }
+            col.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        val open = categories.find { it.name == openCategory } ?: return
+        val card = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        for (s in open.skills) {
+            val color = if (s.trained) Ui.TEXT else Ui.TEXT_DIM
+            val row = Ui.horizontal(ctx).apply {
+                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11))
+            }
+            row.addView(Ui.text(ctx, s.name, 15f, color, bold = s.trained), Ui.weighted())
+            row.addView(Ui.text(ctx, "${s.dice}d  ${Ui.signed(s.bonus)}", 14f, color))
+            s.roll?.let { spec -> Ui.makeTappable(row, ctx) { RollFlow.start(ctx, characterName, spec) } }
+            card.addView(row, Ui.matchWidth())
+        }
+        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
     }
 
     /** [content] with a close button to its right: a finished card the player may put away. */
