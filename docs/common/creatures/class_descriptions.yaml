@@ -5,11 +5,13 @@
 #              detail page carries no prose, matching the design doc).
 #   armor    — Armor Proficiency line for the detail page.
 #   weapons  — Weapon Proficiency line for the detail page.
-#   armor_proficiencies  — what the Class may wear, for the app's New
-#                          Character Equipment screen: Armor categories
+#   armor_proficiencies  — what the Class may wear without penalty
+#                          (equipment_design.md → Armor and Weapon
+#                          Proficiency), and what the New Character
+#                          Equipment screen offers: Armor categories
 #                          (Light, Medium, Heavy, Shield), each optionally
 #                          `{category: X, metal: false}` for non-metal only.
-#   weapon_proficiencies — weapon groups (`simple`, `martial`, from each
+#   weapon_proficiencies — weapon proficiencies (`simple`, `martial`, from each
 #                          weapon's `proficiency` in equipment_config.yaml)
 #                          and named weapons.
 #

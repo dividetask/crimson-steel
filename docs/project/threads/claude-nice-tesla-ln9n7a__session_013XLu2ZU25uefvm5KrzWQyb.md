@@ -203,3 +203,59 @@ allows. Every other Feat, and what it waits on, is listed in
 need attacks of opportunity, reach or range, Metamagic, familiars. Asked of
 the author: weapon groups; whether proficiency costs anything in combat; Blind
 Fight's numbers; Rapid Shot read as "the draw costs no dice".
+
+## 14. Magical and Ritual Magic Feats, Class Feats bound to the Class's Skill, proficiency penalties, Blind Fight (2026-12-10)
+
+**Asked / decided by the author:**
+
+- Healing casts no Class's Spells but casts some as Rituals (Surgery, Heal),
+  so it earns **Ritual Magic Feats**. Perform was left out by mistake: it
+  earns Magical Feats like Arcana, Restricted Magic, Evocation, Invocation and
+  Nature. Those six also offer Ritual Magic Feats. The list is to be called
+  **Magical Feats**, as Classes grant them too. No Ritual Magic Feat exists
+  yet; lay the groundwork.
+- A Feat granted by a Class is restricted to that Class's Skill, as a Skill's
+  Feat is to its Skill.
+- 1. Weapon groups should already be defined (short, long and heavy blades,
+  axes, bows, crossbows, thrown, natural): look for them.
+- 2. −2 Competency for a weapon without proficiency. Armor without
+  proficiency: −2 Competency on every save, the Dodge included, and on any
+  check made while wearing it.
+- 3. Blind Fight: attacking blind is total concealment; the Feat makes it the
+  lesser concealment.
+- 4. Rapid Shot: yes, drawing ammunition costs 0 dice instead of 1.
+- 5. Power Attack: the author assumes the dice held back still cost Combat
+  Pool, and asked for the Feat's wording to check.
+- 6. Yes: Silent Spell can be taken once per Skill.
+
+**Done:**
+
+- Lists: `Magical Feats` (was Magical Skill Feats; the catalog category is
+  `Magical`), `Ritual Magic Feats` (`skill: ritual`, empty). Grants:
+  `perform_feat` (Set Skill `perform_`), `healing_feat`; a Grant may name
+  several lists.
+- Every held Feat has a Bound Skill: a Skill Slot's Skill, a Class Slot's
+  (`martial` for a combat Feat, the Class's casting Skill for a casting or
+  performance Feat), none for a Race Slot. A Feat is held once per Bound
+  Skill; the sheet says "Invocation spells only." for a Class's Magical Feat
+  too.
+- Blind Fight rewritten and computed (`attack_reroll`).
+- Proficiency: [equipment_design.md](../../common/equipment/equipment_design.md)
+  → *Armor and Weapon Proficiency*; `lib/equipment_training.rb`. Armor
+  Training and Weapon Training lift the penalties.
+- Weapon groups: searched the working tree, every remote branch and the whole
+  history — no definition exists. Added `Weapon Groups` to
+  `equipment_config.yaml` with the author's group names and a first
+  assignment; Weapon Focus (+1 Competency damage) and Weapon Specialization
+  (+1 Competency attack) are computed from it.
+
+**Agent's readings, to confirm:** Perform is one Skill for Feats (Slots from
+the performance art with the most ranks; the Feat works with all of them). A
+Creature whose Class lists no proficiencies (monsters, NPC Classes) is
+proficient with everything. The weapon penalty lowers that weapon's bonus
+damage too. The penalties do not add to the untrained −2.
+
+**Open:** which weapon belongs to which group (seven weapons are in none);
+Weapon Training's race weapons and exotic weapons; Power Attack (wording
+quoted to the author); the attack-option Feats and those waiting on unbuilt
+engine parts ([feats.md](../feats.md)).

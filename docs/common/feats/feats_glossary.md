@@ -24,11 +24,15 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Rank**: In Feat text, as in Spell text, the Ability Rank: your ranks in the Skill used (see Ability Rank in [abilities_glossary.md](../abilities/abilities_glossary.md)). "Rank minutes" is your rank in minutes.
 
-**Metamagic Feat**: A Skill Feat of a Magical Skill that changes how a Spell is cast, at the price of a concentration check.
+**Magical Feat**: A Feat that changes Spells. A Magical Skill offers it, and so does a Class that gives a casting Feat.
 
-**Magical Skill**: A Skill that casts Spells and earns Magical Skill Feats: arcana, restricted magic, evocation, invocation and nature.
+**Metamagic Feat**: A Magical Feat that changes how a Spell is cast, at the price of a concentration check.
 
-**Bound Skill**: The Skill a held Feat is used with: the Skill whose Slot it was taken from. A Feat from a Race or Class Slot has none.
+**Ritual Magic Feat**: A Feat that changes Spells cast as Rituals. The Magical Skills and healing offer them. None is written yet.
+
+**Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, nature and perform.
+
+**Bound Skill**: The Skill a held Feat is used with: the Skill whose Slot it was taken from, or the Skill of the Class that gave the Slot. A Feat from a Race Slot has none.
 
 **Martial Feat**: A Feat offered by ranks in the martial skill.
 
@@ -36,7 +40,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Prerequisite**: A condition a Creature must meet to take a Feat: an Attribute minimum, or another Feat. Checked when the Feat is taken. *(configurable: Default Attribute Prerequisite)*
 
-**Repeatable Feat**: A Feat that may be taken more than once. Some require a different Choice each time.
+**Repeatable Feat**: A Feat that may be taken more than once for the same Bound Skill. Some require a different Choice each time.
 
 **Skill Bonus Prerequisite**: A Feat's minimum Competency bonus in a Skill, needed to take the Feat and to use it on a Spell.
 

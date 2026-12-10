@@ -88,7 +88,7 @@ Effect Names:
       - kind: reroll
         scope: successes_and_criticals
         applies_to: [attack_checks]
-        notes: "Full concealment against whatever it attacks, attack rolls made with spells included. Sight-based Perception fails outright: the DM's call."
+        notes: "Full concealment against whatever it attacks, attack rolls made with spells included. Blind Fight makes it partial concealment. Sight-based Perception fails outright: the DM's call."
 
   dazzled:
     description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."

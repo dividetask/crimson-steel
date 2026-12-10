@@ -6,7 +6,9 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Training, which it names. It does not offer Weapon Focus or Spell Focus.
 
-**A Skill list.** `Magical Skill Feats` offers the Feats whose `skill` is `magical` in its two categories. `Martial Feats` offers every Feat whose `skill` is `martial`.
+**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers none yet.
+
+**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `nature_feat`, `perform_feat`) names `Magical Feats` and `Ritual Magic Feats`; `healing_feat` names `Ritual Magic Feats` alone.
 
 **A fixed Choice.** `Bard Performance Feats` offers Spell Focus twice, for enchantment and for illusion, and for no other school.
 
@@ -16,7 +18,13 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Class.** Brenna has one Slot from `combat_feat` (Barbarian 2), Birch one from `performance_feat`, Korth one from `casting_feat`. A Barbarian 1 has none.
 
-**Skill.** With `Skill Ranks Per Feat = 5`, Brenna's 6 ranks in `martial` give one Slot from `martial_feat`. A Wizard 1 has none. Korth's ranks in `invocation` give Slots from `invocation_feat`; no ranks in `healing` or in a Perform Skill give one.
+**Skill.** With `Skill Ranks Per Feat = 5`, Brenna's 6 ranks in `martial` give one Slot from `martial_feat`. A Wizard 1 has none. Korth's ranks in `invocation` give Slots from `invocation_feat`.
+
+**A Set Skill.** A Bard 6 trained in `perform_sing` and `perform_dance` has Slots from `perform_feat` for the ranks of one of them, bound to `perform_`: a Feat taken from one applies with `perform_dance` and not with `arcana`.
+
+**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` with nothing to choose: it is not offered.
+
+**A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to `perform_`. Brenna's `bonus_feat` Slot is bound to none.
 
 **An empty list.** A halfling has an open Slot from `bonus_racial_feat_halfling`, and no Feat to spend it on: the Slot is not offered.
 
@@ -30,9 +38,13 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Attribute Prerequisite.** With `Default Attribute Prerequisite = 14`, a Fighter 6 with Dexterity 10 is refused Agile ("requires 14+ Dexterity"); with Dexterity 14 it takes it.
 
-**Feat Prerequisite, same Choice.** A Fighter 12 is refused Weapon Specialization (Swords) without Weapon Focus (Swords). Holding Weapon Focus (swords) it takes it, and is refused Weapon Specialization (Axes).
+**Feat Prerequisite, same Choice.** A Fighter 12 is refused Weapon Specialization (Long Blades) without Weapon Focus (Long Blades). Holding Weapon Focus (long blades) it takes it, and is refused Weapon Specialization (Axes).
 
-**Repeatable.** Dodge is held once. Weapon Focus (Swords) is refused a second time and taken for Axes.
+**Repeatable.** Dodge is held once. Weapon Focus (Long Blades) is refused a second time and taken for Axes.
+
+**Once for each Bound Skill.** A Cleric 6 trained in `invocation` and `arcana`, holding Silent Spell from `invocation_feat`, takes it again from `arcana_feat` and is refused it from `casting_feat`: "has Silent Spell for Invocation already." Holding Spell Focus (enchantment) from `invocation_feat` it takes Spell Focus (enchantment) from `arcana_feat`.
+
+**A weapon group.** Weapon Focus offers the weapon groups; Weapon Training the weapon groups and every weapon that is not natural.
 
 **Choice.** Elven Study without a spell is refused; with Fireball it is refused; with Light it is taken. Envoy with a Choice is refused. Prodigy takes exactly two attributes.
 
@@ -46,7 +58,7 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Inactive through another Feat.** A Creature holding Deflect Arrow without Dodge: its unmet Prerequisite is Dodge. Holding both: none.
 
-**Bound Skill.** Silent Spell held from `invocation_feat` is bound to `invocation`: it applies with `invocation` and not with `arcana`. Held from `casting_feat` it is bound to no Skill and applies with both.
+**Bound Skill.** Silent Spell held from `invocation_feat` is bound to `invocation`: it applies with `invocation` and not with `arcana`. Held by Korth from `casting_feat` it is bound to `invocation` as well. Dodge from `combat_feat` is bound to `martial`; Prodigy from `bonus_feat` to none.
 
 ## Effects
 
@@ -65,6 +77,10 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 **Dodge.** Brenna: `dex_save`. Holding Dodge: `martial`, as 6 ranks exceed 2.
 
 **Initiative.** One Improved Initiative on dice `[9, 7, 3]`: `[10, 7, 3]`; on `[10, 7, 3]`: `[10, 8, 3]`. Two on `[9, 7, 3]`: `[10, 7, 3]` (both on one die, capped at 10). Two on `[10, 10]`: unchanged.
+
+**Blind Fight.** A Fighter with Wisdom 14 holding Blind Fight: its own `blind` reroll of every Success becomes a reroll of every Ace. Without the Feat, with Wisdom 10 (the Feat inactive), or for `full_concealment` on its target, the reroll is unchanged.
+
+**Weapon groups.** A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown, `weapon_attack` Competency 1 for one of Axes; 0 for Long Blades.
 
 **Temporary hit points.** Holding Extended Health: factor 2; temporary hit points due to end in 5 rounds end in 10.
 

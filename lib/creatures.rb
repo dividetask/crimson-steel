@@ -150,12 +150,18 @@ module Creatures
   # Spend one of the Creature's open Feat Slots (feats_design.md): the Feat,
   # from a Slot of the Feat Grant, with its Choice. Returns nil once taken and
   # persisted, or the reason it was refused.
-  def take_feat(id, grant:, feat:, choice: nil)
+  # `grant` may be a Slot row's key; `skill` picks the Slot of a Class Grant
+  # that binds to that Skill.
+  def take_feat(id, grant:, feat:, choice: nil, skill: nil)
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
     choice = nil if Array(choice).join.strip.empty?
-    reason = Feats.refused(Accessor.new(rec), grant, feat, choice)
+    acc = Accessor.new(rec)
+    reason = Feats.refused(acc, grant, feat, choice, skill: skill)
     return reason if reason
-    rec[:feats] = Array(rec[:feats]) + [{ name: feat.to_s, grant: grant.to_s, choice: choice }]
+    slot = Feats.open_slot(acc, grant, skill)
+    held = { name: feat.to_s, grant: slot[:grant], choice: choice }
+    held[:skill] = slot[:skill] if slot[:source] == 'class' && slot[:skill]
+    rec[:feats] = Array(rec[:feats]) + [held]
     Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
   end

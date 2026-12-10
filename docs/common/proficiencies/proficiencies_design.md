@@ -84,7 +84,8 @@ Returns:
 | `prowess` | integer | `ranks + attribute_contribution`. |
 | `trained` | boolean | `ranks > 0`. |
 | `dice_cap`, `bonus` | integer | The Prowess translated through dice resolution. |
-| `penalty` | integer | The Non-Proficiency Penalty when it applies (pipeline step 7), otherwise zero. The Competency Modifier's value is `bonus + penalty`. |
+| `penalty` | integer | The worst Competency penalty on the roll (pipeline step 7, *Non-Proficiency Penalty*), otherwise zero. The Competency Modifier's value is `bonus + penalty`. |
+| `penalty_source` | string | What that penalty is for: untrained, Armor without proficiency, or the caller's own. Absent when `penalty` is zero. |
 
 ### Look up a Skill
 
@@ -167,6 +168,7 @@ The Proficiency Prowess is fed to dice resolution's translator. *Compute Roll in
 A flat penalty (default `-2`) for acting **untrained** — using a Skill in which the winning Prowess source has zero effective ranks. Two rules govern it:
 
 - **It adjusts the Target Number, never the dice.** The penalty is added to the translated `bonus_penalty` (the Competency Modifier), *after* Prowess has set the dice count. Dice come only from ranks + attribute, so being untrained costs you accuracy, not dice. (This is the general rule for every bonus and penalty: only ranks and attribute move dice. A bonus *to an attribute* — a Belt of Strength, say — does change dice because it raises the attribute; a bonus *to the roll* never does.)
+- **It does not add to another Competency penalty.** Equipment's penalties for Armor worn, or a weapon wielded, without proficiency ([equipment_design.md](../equipment/equipment_design.md) → *Armor and Weapon Proficiency*) are Competency penalties too. The Creature accessor gives the Armor penalty (`armor_penalty`, zero when it has none); the caller of *Compute Roll inputs* may pass one more (`extra_penalty`: the amount and what it is for). Only the worst of them is added to `bonus_penalty`. The Armor penalty falls on Saving Throws as well, and on a pure Attribute Check.
 - **Saving Throws never take it.** A Saving Throw key (`*_save`) is exempt regardless of ranks: an untrained Save rolls its full ranks-plus-attribute Prowess with no Competency penalty. The penalty applies only to untrained Skill checks (including the Floor Ability's *untrained Skill* row).
 
 ## Cross-domain interactions

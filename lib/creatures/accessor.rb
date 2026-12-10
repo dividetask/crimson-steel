@@ -260,6 +260,9 @@ module Creatures
     # The Feats the Creature holds: [{ name:, grant:, choice: }].
     def feats = Array(@record[:feats])
 
+    # The Competency penalty of Armor worn without proficiency, or 0.
+    def armor_penalty = EquipmentTraining.armor_penalty(self)
+
     # Budget and spend for each Class buying spell versions with points
     # (Arcane Study, or the Sorcerer's and Bard's Spell Points):
     # [{ class_key:, mode:, budget:, spent:, missing:, not_allowed:, over_tier:, max_tier: }].

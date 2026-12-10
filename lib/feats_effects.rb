@@ -6,7 +6,8 @@ module Feats
   EFFECT_TARGETS = %w[
     combat_pool damage_resilience toxicity_reduction initiative speed
     chosen_attributes trained_skill dodge temp_hp_duration draw
-    spell_check block failed_block_resilience
+    spell_check block failed_block_resilience attack_reroll
+    weapon_attack weapon_damage weapon_proficiency armor_proficiency
   ].freeze
 
   module_function
@@ -112,6 +113,16 @@ module Feats
     return dice if n.zero? || dice.empty?
     (0...dice.length).map { |i| dice.each_with_index.map { |d, j| j == i ? [d + n, [d, cap].max].min : d } }
                      .max_by { |roll| roll.sort.reverse }
+  end
+
+  # ---- Rerolls ----------------------------------------------------------------
+
+  # The rerolls the attacker's own Conditions lay on its attack roll
+  # ([{ name:, scope: }]), as its Feats ease them: Blind Fight turns blind's
+  # every-Success reroll into every Ace.
+  def ease_rerolls(accessor, rerolls)
+    eased = effects(accessor, 'attack_reroll').to_h { |_, e| [e['condition'].to_s, e['scope'].to_s] }
+    rerolls.map { |r| eased[r[:name].to_s] == 'criticals' ? r.merge(scope: 'criticals') : r }
   end
 
   # ---- Other ------------------------------------------------------------------
