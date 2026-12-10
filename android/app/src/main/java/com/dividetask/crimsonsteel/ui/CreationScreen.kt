@@ -294,6 +294,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         } else {
             val col = Ui.vertical(ctx, 12)
             col.addView(Ui.text(ctx, TITLES.getValue(st.step), 20f, Ui.GOLD, bold = true), Ui.matchWidth())
+            // What was picked on the steps before this one: "Forest Gnome Sorcerer".
+            val picked = listOfNotNull(
+                raceObj()?.optString("label")?.takeIf { st.step > CreationStep.RACE },
+                classObj()?.optString("label")?.takeIf { st.step > CreationStep.CLASS },
+            ).joinToString(" ")
+            if (picked.isNotEmpty()) col.addView(Ui.text(ctx, picked, 15f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
             when (st.step) {
                 CreationStep.PLAYER -> textStep(col, "Player’s name", st.player) { st.player = it }
                 CreationStep.RACE -> raceStep(col)

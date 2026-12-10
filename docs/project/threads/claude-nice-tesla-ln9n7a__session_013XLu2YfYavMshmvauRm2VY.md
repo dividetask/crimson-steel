@@ -77,3 +77,16 @@ on its own, with the Remaining line pinned, so the Skill description below can
 always be seen.
 
 **Done:** as asked; the list keeps its scroll position as Skills are toggled.
+
+## 6. Skill count at 13 Intelligence; race and class on later steps (2026-12-10)
+
+**Asked:** why Intelligence 13 raised the Skill count, not 12 (`int / 4`).
+Screenshots in commit `db359b5`, app v0.181 b, Forest Gnome Sorcerer. Also:
+show the chosen race and class on the steps after them.
+
+**Answered:** v0.181 showed the base point-buy score; 13 base + 1 Tier + 2
+Race = 16, and floor(16 / 4) = 4, so the count was right. From v0.182 the
+score shown includes the bonuses.
+
+**Done:** the steps after Race show the race under the title, and those after
+Class the race and class.

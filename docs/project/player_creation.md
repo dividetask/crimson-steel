@@ -14,6 +14,9 @@ its tabs. Picking anything else for the device ends it.
 
 ## The screen
 
+Every step after Race names the race under its title, and every step after
+Class the race and class (*Forest Gnome Sorcerer*).
+
 **Back** and **Confirm** float at the bottom left of every step, in a box that
 hides what scrolls under it. Back is greyed out on the first step. Every choice
 is kept when going back, in the app's memory only: closing the app's process
