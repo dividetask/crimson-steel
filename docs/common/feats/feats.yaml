@@ -36,6 +36,8 @@
 #   effects        What the Feat does to its Creature's numbers while it is
 #                  active; see feats_design.md, Effects. Each names a
 #                  `target`. A Feat without one is applied by its text.
+#   status         `pending`: written, not yet in play. No Slot offers it and
+#                  one held does nothing.
 #   flavor         One or two sentences of in-world colour, shown before the
 #                  description. Optional.
 #   modifies       Feat whose rules this Feat changes; both apply, and this
@@ -104,6 +106,7 @@ Toughness:
 Weapon Focus:
   skill: martial
   category: General
+  status: pending   # waits on the weapon groups (author, 2026-12-10)
   repeatable: true
   choice: weapon_group
   effects: [{target: weapon_damage, type: Competency, add: 1, weapon_group: choice}]
@@ -112,6 +115,7 @@ Weapon Focus:
 Weapon Specialization:
   skill: martial
   category: General
+  status: pending   # waits on the weapon groups (author, 2026-12-10)
   prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
   choice: weapon_group
@@ -121,6 +125,7 @@ Weapon Specialization:
 Weapon Training:
   skill: martial
   category: General
+  status: pending   # waits on the weapon groups (author, 2026-12-10)
   repeatable: true
   choice: weapon_group_or_weapon
   effects: [{target: weapon_proficiency}]
@@ -173,7 +178,8 @@ Power Attack:
   skill: martial
   category: Active Attack
   prerequisites: [{attribute: str}]
-  description: "When making a melee attack you can choose to increase the damage dealt by reducing the number of dice you roll. Each die that you opt not to roll adds 2 damage."
+  effects: [{target: power_attack, damage_per_die: 2}]
+  description: "When making a melee attack you can choose to increase the damage dealt by reducing the number of dice you roll. Each die that you opt not to roll adds 2 damage. The dice you do not roll are still spent from your Combat Pool."
 
 Ranged Mobility:
   skill: martial

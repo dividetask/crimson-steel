@@ -12,6 +12,17 @@ RSpec.describe Feats do
   def with(record, *feats) = acc(record.merge(feats: feats))
   def feat(name, grant, choice = nil) = { name: name, grant: grant, choice: choice }
 
+  # The weapon-group Feats are pending and no group is defined (author,
+  # 2026-12-10); their rules are tested with groups of the spec's own.
+  FEAT_WEAPON_GROUPS = { 'Long Blades' => { 'weapons' => ['Long sword', 'Rapier'] },
+                    'Axes' => { 'weapons' => ['Hand axe', 'Great axe'] },
+                    'Thrown' => { 'tag' => 'thrown' }, 'Natural' => { 'natural' => true } }.freeze
+
+  def with_weapon_groups
+    allow(Feats).to receive(:pending?).and_return(false)
+    allow(Equipment.catalog).to receive(:weapon_groups).and_return(FEAT_WEAPON_GROUPS)
+  end
+
   describe 'the catalog' do
     it 'lists only Feats that exist, and Grants only lists that exist' do
       described_class.lists.each_key do |list|
@@ -92,14 +103,36 @@ RSpec.describe Feats do
       expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats')
     end
 
-    it 'earns Perform Slots from the Perform skill with the most ranks, bound to every Perform skill' do
-      bard = acc(F.birch.merge(classes: F.normalize_classes(bard: { level: 6, skills: %w[perform_sing perform_dance] })))
+    it 'earns each Perform skill its own Slots, bound to that Perform skill alone' do
+      record = F.birch.merge(classes: F.normalize_classes(bard: { level: 6, skills: %w[perform_sing perform_dance] }))
+      bard = acc(record)
       per  = described_class.config['Skill Ranks Per Feat']
-      row  = described_class.slots(bard).find { |s| s[:grant] == 'perform_feat' }
-      expect(row).to include(skill: 'perform_', count: bard.ranks_for('perform_sing') / per, list: 'Magical Feats')
-      held = feat('Silent Spell', 'perform_feat')
-      expect(described_class.applies_with?(held, 'perform_dance')).to be(true)
-      expect(described_class.applies_with?(held, 'arcana')).to be(false)
+      rows = described_class.slots(bard).select { |s| s[:grant] == 'perform_feat' }
+      expect(rows.map { |s| s.values_at(:key, :skill, :from, :count) })
+        .to eq([['perform_feat@perform_dance', 'perform_dance', 'Perform (Dance)', bard.ranks_for('perform_dance') / per],
+                ['perform_feat@perform_sing', 'perform_sing', 'Perform (Sing)', bard.ranks_for('perform_sing') / per]])
+      sung = with(record, feat('Silent Spell', 'perform_feat').merge(skill: 'perform_sing'))
+      held = described_class.held(sung).first
+      expect(described_class.applies_with?(held, 'perform_sing')).to be(true)
+      expect(described_class.applies_with?(held, 'perform_dance')).to be(false)
+      expect(described_class.refused(sung, 'perform_feat@perform_sing', 'Silent Spell')).to match(/for Perform \(Sing\) already/)
+      expect(described_class.refused(sung, 'perform_feat@perform_dance', 'Silent Spell')).to be_nil
+    end
+
+    it 'lets a Bard use its Class Feat with every Perform skill' do
+      classy = described_class.held(with(F.birch, feat('Silent Spell', 'performance_feat'))).first
+      expect(classy[:skill]).to eq('perform_')
+      expect(described_class.applies_with?(classy, 'perform_sing')).to be(true)
+      expect(described_class.applies_with?(classy, 'perform_dance')).to be(true)
+      expect(described_class.applies_with?(classy, 'arcana')).to be(false)
+    end
+
+    it 'does not offer a pending Feat, and gives nothing for one held' do
+      names = described_class.offered('Martial Feats').map { |o| o[:name] }
+      expect(names).not_to include('Weapon Focus', 'Weapon Specialization', 'Weapon Training')
+      fighter = F.record(race: 'human', classes: { fighter: 12 })
+      expect(described_class.refused(acc(fighter), 'martial_feat', 'Weapon Focus', 'Axes')).to match(/not on the Martial Feats list/)
+      expect(described_class.active?(acc(fighter), feat('Weapon Focus', 'martial_feat', 'Axes'))).to be(false)
     end
 
     it 'keeps a Healing Slot open, with nothing to pick until a Ritual Magic Feat exists' do
@@ -159,6 +192,7 @@ RSpec.describe Feats do
     end
 
     it 'checks a Feat Prerequisite, with the same Choice where the Feat asks for it' do
+      with_weapon_groups
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Long Blades'))
         .to eq('Weapon Specialization requires Weapon Focus (Long Blades).')
@@ -169,6 +203,7 @@ RSpec.describe Feats do
     end
 
     it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
+      with_weapon_groups
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       dodge = with(fighter, feat('Dodge', 'martial_feat'))
       expect(refused(dodge, 'martial_feat', 'Dodge')).to match(/has Dodge already/)
@@ -326,6 +361,7 @@ RSpec.describe Feats do
     end
 
     it 'takes several picks as one answer, and a weapon group from the groups there are' do
+      with_weapon_groups
       rec = F.record(race: 'human')
       done = walk(rec, 'Prodigy', 'str;con')
       expect(done[:ready]).to eq(grant: 'bonus_feat', feat: 'Prodigy', choice: %w[str con])

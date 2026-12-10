@@ -62,7 +62,7 @@ RSpec.describe 'Feats stub', type: :request do
       html = stub_html(ash)
       expect(html).to start_with('<details class="inv level-up feats" id="feats">')
       expect(html).to include('Feats — 3 to choose', 'Which Feat Slot?', 'Human — Human Bonus Feats',
-                              'Bard — Bard Performance Feats (Perform)', 'Perform — Magical Feats')
+                              'Bard — Bard Performance Feats (Perform)', 'Perform (Dance) — Magical Feats')
     end
 
     it 'asks for the Feat, with what each one does, then for its Choice' do

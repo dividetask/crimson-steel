@@ -259,3 +259,45 @@ damage too. The penalties do not add to the untrained −2.
 Weapon Training's race weapons and exotic weapons; Power Attack (wording
 quoted to the author); the attack-option Feats and those waiting on unbuilt
 engine parts ([feats.md](../feats.md)).
+
+## 15. gallant-heisenberg merge; weapon-group Feats pending; Power Attack; Perform skills (2026-12-10)
+
+**Asked / decided by the author:**
+
+- Pull and merge `claude/gallant-heisenberg-w7id8c`, and say when it is safe
+  to delete.
+- The Feats that need weapon groups are pending (not yet implemented); they
+  come back once the author finds the weapon groups.
+- Power Attack: choose a number of dice not to roll; they are still spent
+  from the Combat Pool. Speed 3 and 8 dice: 11 dice spent; rolling 6 instead
+  of 8 gives +4 damage and still costs 11.
+- Perform is a skill category, not a Skill. Each Perform skill (sing, dance,
+  comedy) earns its own Feats, used only with that skill. Feats the Bard
+  Class grants work with any Perform skill.
+- Monsters and NPC Classes proficient with everything: fine for now, to be
+  fixed later. The other readings of entry 14 are fine.
+
+**Done:**
+
+- Weapon Focus, Weapon Specialization and Weapon Training carry
+  `status: pending`: no list offers them, one held is inactive. The proposed
+  `Weapon Groups` assignment is removed (the key is empty); the code that
+  reads groups stays for when the list is found.
+- Power Attack: a step in the DM's Attack builder after the weapon and dice;
+  dice held back ride the attack's Speed, so the cost is unchanged, and add
+  2 damage each to the weapon's base damage. Melee only.
+- Each trained Perform skill has its own row of `perform_feat` Slots, bound
+  to that skill and saved with the Feat. A Bard's Class Feat stays bound to
+  `perform_` (every Perform skill).
+
+**Not done — the merge.** `gallant-heisenberg` ends at v0.114 (2026-11-30)
+and has 130 commits this branch lacks. Every one of them is also on
+`claude/wizardly-ride-tbxz4c`, about which the author ruled on 2026-12-04
+"Nothing more is to be brought from it"
+([thread_notes.md](../thread_notes.md)) and which is already deleted. A merge
+conflicts in 102 files: 56 APKs, 9 `data/` files, and 37 files of rules, code
+and specs (29 places in `spells.yaml` alone), where its side is the older
+text of rules this branch has since rewritten. The merge was tried and
+aborted; nothing of it is on this branch. Asked the author how to proceed.
+
+**Open:** the merge question; Power Attack in the app; the weapon groups.

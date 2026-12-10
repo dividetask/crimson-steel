@@ -20,7 +20,11 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Skill.** With `Skill Ranks Per Feat = 5`, Brenna's 6 ranks in `martial` give one Slot from `martial_feat`. A Wizard 1 has none. Korth's ranks in `invocation` give Slots from `invocation_feat`.
 
-**A Set Skill.** A Bard 6 trained in `perform_sing` and `perform_dance` has Slots from `perform_feat` for the ranks of one of them, bound to `perform_`: a Feat taken from one applies with `perform_dance` and not with `arcana`.
+**A Set Skill.** A Bard 6 trained in `perform_sing` and `perform_dance` has two rows of Slots from `perform_feat`, one for each, counted from that Skill's ranks and bound to it. Silent Spell taken from the `perform_sing` row applies with `perform_sing` and not with `perform_dance`; it is refused a second time for `perform_sing` and taken for `perform_dance`.
+
+**A Bard's Class Feat.** Birch's `performance_feat` Feat is bound to `perform_`: it applies with `perform_sing` and `perform_dance`, not with `arcana`.
+
+**Pending.** `Martial Feats` does not offer Weapon Focus, Weapon Specialization or Weapon Training; a held Weapon Focus is inactive.
 
 **Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` with nothing to choose: it is not offered.
 
@@ -37,6 +41,8 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 **Race Prerequisite.** Vex (high elf) takes Elven Study. The same Creature as a wood elf is refused: "Elven Study requires the High Elf race."
 
 **Attribute Prerequisite.** With `Default Attribute Prerequisite = 14`, a Fighter 6 with Dexterity 10 is refused Agile ("requires 14+ Dexterity"); with Dexterity 14 it takes it.
+
+The next three cases put the pending weapon-group Feats in play, with groups Long Blades (Long sword, Rapier), Axes (Hand axe, Great axe), Thrown (tag `thrown`) and Natural.
 
 **Feat Prerequisite, same Choice.** A Fighter 12 is refused Weapon Specialization (Long Blades) without Weapon Focus (Long Blades). Holding Weapon Focus (long blades) it takes it, and is refused Weapon Specialization (Axes).
 
@@ -80,7 +86,9 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Blind Fight.** A Fighter with Wisdom 14 holding Blind Fight: its own `blind` reroll of every Success becomes a reroll of every Ace. Without the Feat, with Wisdom 10 (the Feat inactive), or for `full_concealment` on its target, the reroll is unchanged.
 
-**Weapon groups.** A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown, `weapon_attack` Competency 1 for one of Axes; 0 for Long Blades.
+**Power Attack.** Without the Feat, dice held back change nothing. Holding it, an Unarmed attack of 4 dice offers holding back 0 to 3; holding back 2 rolls 2 dice at Speed + 2, deals 4 more damage and costs 2 more Combat Pool dice than the same 2 dice rolled alone.
+
+**Weapon groups** (with the groups above). A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown, `weapon_attack` Competency 1 for one of Axes; 0 for Long Blades.
 
 **Temporary hit points.** Holding Extended Health: factor 2; temporary hit points due to end in 5 rounds end in 10.
 

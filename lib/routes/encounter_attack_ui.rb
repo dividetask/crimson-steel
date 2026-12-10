@@ -402,6 +402,8 @@ helpers do
 
     action_opts = []
     action_quick = []
+    power_map = {}
+    power_per_die = acc && !active_spells ? Feats.power_attack_damage(acc) : 0
     weapons.each do |w|
       cap   = w[:dice_cap]
       # A weapon whose ammunition (or itself, thrown) is not in hand draws it
@@ -432,8 +434,21 @@ helpers do
                            names: light_heavy_names(min_dice, cap))
       action_opts.concat(g[:body])
       action_quick << g[:header]
+      # Power Attack: dice paid for and not rolled. They ride the Roll's Speed,
+      # so the attack costs what it would have (encounter_design.md → Power Attack).
+      next unless power_per_die.positive? && !w[:ranged]
+      ([min_dice, 2].max..cap).each do |n|
+        power_map["#{w[:item_type]}|#{n}"] = (0...n).map do |k|
+          { value: "power|#{k}", group: 'power',
+            label: k.zero? ? "Roll all #{n} dice" : "Hold back #{k}: roll #{n - k}, +#{k * power_per_die} damage",
+            summary: k.zero? ? 'No Power Attack' : "Power Attack — #{k} dice held back, +#{k * power_per_die} damage",
+            patch: { set_dice: [{ id: 'attacker', count: n - k }], set_speed: [{ id: 'attacker', speed: speed + k }] } }
+        end
+      end
     end
     action_step = { key: 'action', label: 'Weapon & dice', options: action_opts, header_options: action_quick }
+    power_step  = { key: 'power', label: 'Power Attack', options_by: %w[action], options_by_value: true,
+                    options_map: power_map }
 
     defense_map = {}
     defense_header_map = {}
@@ -585,7 +600,7 @@ helpers do
                           options_by: %w[target], options_map: ally_defense_map,
                           header_options_by: %w[target], header_options_map: ally_defense_header_map }
 
-    steps = [target_step, action_step, defense_step, ally_defense_step]
+    steps = [target_step, action_step, (power_step unless power_map.empty?), defense_step, ally_defense_step].compact
 
     # Timely Inspiration: a Bard's casting Roll joins the defense of an ally
     # under attack, one step and one Opposing Roll per Bard.
@@ -729,7 +744,8 @@ helpers do
     w = bless_weapon(w, favor) if favor && !w[:natural]
     acc = Creatures.lookup(combatant[:creature_id]) rescue nil
     payload['attack_kind'] ||= w[:ranged] ? 'ranged' : 'melee'
-    atk['speed'] = w[:speed].to_i + encounter_state.draw_cost_for(combatant[:id], w[:draw])
+    held, power = power_attack(acc, w, payload['power_attack'], atk['dice'])
+    atk['speed'] = w[:speed].to_i + encounter_state.draw_cost_for(combatant[:id], w[:draw]) + held
     # The commit uses the piece up (Encounter::State#use_draw).
     w[:draw] ? atk['draw'] = w[:draw].transform_keys(&:to_s) : atk.delete('draw')
     payload['attacker'] = atk
@@ -742,9 +758,18 @@ helpers do
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
-                          'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc),
+                          'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           'enchantment' => w[:enchantment] }
+  end
+
+  # Power Attack on a melee attack: [dice held back, damage they add]. Dice
+  # held back and dice rolled together stay within the weapon's Dice Cap.
+  def power_attack(acc, w, asked, rolled)
+    per = acc ? Feats.power_attack_damage(acc) : 0
+    return [0, 0] if per.zero? || w[:ranged]
+    held = [[asked.to_i, weapon_roll_inputs(acc, w)[:dice_cap].to_i - rolled.to_i].min, 0].max
+    [held, held * per]
   end
 
   # Base damage for a Spiritual Weapon strike: a +N one-handed weapon (N = the

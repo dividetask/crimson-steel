@@ -26,7 +26,8 @@ at a time: which Slot (when several are open), which Feat — only the Feats the
 character could take now, each with its text below the list — and the Feat's
 Choice. A Slot whose list has no Feat to take (Gnome, Halfling; healing, until a
 Ritual Magic Feat is written) is not shown. A Class Slot names the Skill its
-Feat will work with: `Cleric — Magical Feats (Invocation)`.
+Feat will work with: `Cleric — Magical Feats (Invocation)`. Each Perform
+skill with the ranks has its own Slot: `Perform (Sing) — Magical Feats`.
 
 ## On the sheet
 
@@ -73,14 +74,17 @@ Feat is its text: the DM and the player apply it.
 | Spell Specialization | Offers only Spells of a school held with Spell Focus. Its three benefits are still its text. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
 | Armor Training | One more Armor category worn without the −2 (below). |
-| Weapon Training | The weapons of the group, or the one weapon, wielded without the −2. |
-| Weapon Focus | +1 Competency on the damage of a weapon of the group. |
-| Weapon Specialization | +1 Competency on the attack roll with a weapon of the group. |
+| Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
 | Quarter Blood, Magical Training, Dwarven Magic, Fey Magic, Arcane Training, Elven Study, Drow Heritage | The trait or Spell they give. |
+
+**Pending** (author, 2026-12-10) — Weapon Focus, Weapon Specialization and
+Weapon Training wait on the weapon groups. No Slot offers them. What they
+will do is built: +1 Competency on damage, +1 on the attack, and proficiency
+with a group or one weapon.
 
 **Its text only**, with what each waits on:
 
-- **An option on the attack** — Power Attack, Focused Shot, Charged Strike,
+- **An option on the attack** — Focused Shot, Charged Strike,
   Feint, Knock Back, Trip, Sunder, Grab, Cleave, Riposte, Trap Weapon,
   Defensive Fighting, Parry Allies, Shield Ally, Deflect Arrow, Duel Wielding,
   Multiattack: each needs its own step in the attack, on the page and in the
@@ -117,11 +121,10 @@ The rule is [equipment_design.md](../common/equipment/equipment_design.md) →
   Creature with no Class, or with a Class that lists nothing (a monster, an
   NPC Class), is proficient with everything.
 
-**Weapon groups** are in
+**Weapon groups** are not defined: the author is looking for the list
+(2026-12-10). They go in
 [equipment_config.yaml](../common/equipment/equipment_config.yaml) → `Weapon
-Groups`. The names are the author's; which weapon is in which group is a
-first assignment the author has still to check, and Mace, Warhammer, Club,
-Quarterstaff, Spear, Whip and Sling are in no group yet.
+Groups`.
 
 ## Not built
 
@@ -131,9 +134,10 @@ Quarterstaff, Spear, Whip and Sling are in no group yet.
   Spell.
 - **Ritual Magic Feats.** The list, the healing Slot and `skill: ritual`
   are there; no such Feat is written.
+- **Power Attack in the app.** A player says how many dice to hold back; the
+  DM picks it in the Attack builder.
 - **Weapon Training's other choices.** Its text also offers the weapons of a
-  Race and a single exotic weapon; neither is defined, so it offers weapon
-  groups and single weapons.
+  Race and a single exotic weapon; neither is defined.
 - **A Skill's Feat applied to its Spells.** A Magical Feat that is computed
   (Spell Focus) counts only for Spells cast with its Skill. The Feats that
   are their text are the DM's to hold to their Skill.

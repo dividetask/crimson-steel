@@ -116,6 +116,8 @@ export class TurnAttack {
       attacker: { id: parseInt(container._attackerId, 10), dice: atk.dice_count, speed: atk.speed, successes: atk.successes,
                   faces: atk.dice || null }
     };
+    // Power Attack: dice paid for and held back ("power|<n>").
+    if (choices.power) base.power_attack = parseInt(String(choices.power).split('|')[1], 10) || 0;
     // The weapon's +X extra dice (plain or flavored), rolled with the attack.
     const ench = rolls.find((r) => r.id === 'enchant');
     if (ench) base.enchant = { dice: ench.dice_count, successes: ench.successes, tn: ench.tn, faces: ench.dice || null };

@@ -25,6 +25,7 @@ import { RollRows } from './rollRows.js';
 //                options?: [opt],                 // static (server-rendered)
 //                options_by?: [stepKey,...],      // choice-dependent
 //                options_map?: { "k1|k2": [opt] } // keyed by prior choices' `key`
+//                options_by_value?: true            // …by their `value` instead
 //              } ] }
 //   opt = { value, label, key?, group?, summary?, disabled?, title?, patch }
 //   patch = { set_dice:[{id,count}], set_tn:[{id,tn,starting_value}],
@@ -74,7 +75,8 @@ export class ActionBuilder {
     if (step.dynamic === 'luck') return []; // luck steps render their own table
     if (step.options) return step.options;
     if (step.options_by && step.options_map) {
-      const k = step.options_by.map((s) => (root._cb.choices[s] ? root._cb.choices[s].key : '')).join('|');
+      const part = step.options_by_value ? 'value' : 'key';
+      const k = step.options_by.map((s) => (root._cb.choices[s] ? root._cb.choices[s][part] : '')).join('|');
       return step.options_map[k] || [];
     }
     return [];

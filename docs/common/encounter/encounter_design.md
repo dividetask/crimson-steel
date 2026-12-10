@@ -245,6 +245,7 @@ A ranged weapon attacks with something in hand: its **ammunition** (an arrow, a 
 
 - **Which weapons draw.** Every weapon of the Ranged Category. One with the `thrown` Tag draws itself; any other draws its ammunition (its `ammo_type`), and weapons that take the same ammunition share it — an arrow drawn suits either bow. Melee weapons (one with the `thrown` Tag included) and natural weapons draw nothing.
 - **With the attack.** An attack with a weapon whose piece is not in hand draws it as part of the attack: the Draw Cost is added to the weapon's Speed, so the attack costs `Speed + Draw Cost + dice`.
+- **Dice held back.** A Feat may let a melee attack hold dice back for damage (Feats' *Effects*, `power_attack`). They are added to the attack's Speed, so the attack costs what it would have with every die rolled: `Speed + dice held back + dice rolled`.
 - **A Feat** may lower the Draw Cost of a kind of piece for its Creature (Feats' *Effects*, `draw`); a cost of 0 spends nothing.
 - **In advance.** Draw is also a Free Action, on the Combatant's own turn only, at the same Draw Cost. The piece is then **held ready** and stays so across turns until an attack uses it. Only one piece is held ready: drawing another puts the first away.
 - **A thrown weapon begins in hand.** From *Start Combat* until it is first thrown it needs no Draw. After that each throw needs one.

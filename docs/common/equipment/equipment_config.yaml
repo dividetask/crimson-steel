@@ -133,27 +133,9 @@ Non-Proficient Weapon Penalty: -2
 # Weapon groups, for the Feats that name one (Weapon Focus, Weapon
 # Specialization, Weapon Training). A weapon belongs to every group that
 # names it in `weapons`, whose `tag` it carries, or — `natural: true` — when
-# it is a natural weapon.
-# PROPOSED (2026-12-10): the group names are the author's; which weapon is in
-# which group is a first assignment awaiting the author's check. Mace,
-# Warhammer, Club, Quarterstaff, Spear, Whip and Sling are in no group yet.
-Weapon Groups:
-  Short Blades:
-    weapons: [Dagger, Short sword]
-  Long Blades:
-    weapons: [Long sword, Rapier]
-  Heavy Blades:
-    weapons: [Great sword, Falchion]
-  Axes:
-    weapons: [Hand axe, Battleaxe, Great axe, Greataxe]
-  Bows:
-    weapons: [Longbow, Short bow, Shortbow]
-  Crossbows:
-    weapons: [Crossbow, Hand crossbow]
-  Thrown:
-    tag: thrown
-  Natural:
-    natural: true
+# it is a natural weapon. None is defined yet: the author is looking for the
+# list (2026-12-10), and those Feats are pending until it is here.
+Weapon Groups: {}
 
 Weapon Tags:
   thrown:

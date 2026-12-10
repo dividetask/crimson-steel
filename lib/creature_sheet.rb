@@ -494,7 +494,7 @@ module CreatureSheet
       need  = Feats.unmet(accessor, f[:name], f[:choice])
       text  = need ? "Inactive: requires #{need}. #{entry['description']}" : entry['description'].to_s
       skill = Feats.spell_skill(f)
-      text  = "#{Feats.label(skill)} #{entry['skill'] == 'ritual' ? 'rituals' : 'spells'} only. #{text}" if skill
+      text  = "#{Feats.skill_label(skill)} #{entry['skill'] == 'ritual' ? 'rituals' : 'spells'} only. #{text}" if skill
       { name: "Feat: #{Feats.held_label(f)}", description: text }
     end
     return lines unless accessor.tags.include?('player_character')

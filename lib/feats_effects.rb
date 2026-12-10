@@ -8,6 +8,7 @@ module Feats
     chosen_attributes trained_skill dodge temp_hp_duration draw
     spell_check block failed_block_resilience attack_reroll
     weapon_attack weapon_damage weapon_proficiency armor_proficiency
+    power_attack
   ].freeze
 
   module_function
@@ -113,6 +114,11 @@ module Feats
     return dice if n.zero? || dice.empty?
     (0...dice.length).map { |i| dice.each_with_index.map { |d, j| j == i ? [d + n, [d, cap].max].min : d } }
                      .max_by { |roll| roll.sort.reverse }
+  end
+
+  # Damage each die held back from a melee attack adds (Power Attack), or 0.
+  def power_attack_damage(accessor)
+    effects(accessor, 'power_attack').map { |_, e| e['damage_per_die'].to_i }.max.to_i
   end
 
   # ---- Rerolls ----------------------------------------------------------------

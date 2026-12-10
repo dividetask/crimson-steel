@@ -450,6 +450,8 @@ With `Non-Proficient Armor Penalty = -2` and `Non-Proficient Weapon Penalty = -2
 
 **Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
 
+The next two cases use groups of their own, Long Blades (Long sword, Rapier), Axes (Hand axe, Great axe), Thrown (tag `thrown`) and Natural, with the pending Feats in play.
+
 **Weapon Training.** A Wizard holding Weapon Training (Long Blades): Long sword 0, Great axe −2. Holding Weapon Training (Whip): Whip 0.
 
-**Weapon groups.** Hand axe is in Axes and Thrown, Claw in Natural, Long sword in Long Blades. Every weapon a group names is in the weapon catalog.
+**Weapon groups.** Hand axe is in Axes and Thrown, Claw in Natural, Long sword in Long Blades.

@@ -307,6 +307,43 @@ RSpec.describe 'Feat effects in the builders', type: :request do
     expect(comp.call(dagger)).to eq(plain[:bonus] + plain[:penalty])
   end
 
+  describe 'Power Attack' do
+    def preview(extra = {})
+      post '/encounter/resolve_attack', JSON.generate({
+        'commit' => false, 'target_id' => @caster[:id], 'weapon_type' => 'Unarmed', 'defense' => { 'choice' => 'none' },
+        'attacker' => { 'id' => @other[:id], 'dice' => 2, 'successes' => 2 }
+      }.merge(extra)), 'CONTENT_TYPE' => 'application/json'
+      JSON.parse(last_response.body)
+    end
+
+    def power_step
+      blob("/encounter/attack_builder?attacker_id=#{@other[:id]}")['steps'].find { |s| s['key'] == 'power' }
+    end
+
+    it 'is not offered without the Feat, and holding dice back then changes nothing' do
+      expect(power_step).to be_nil
+      expect(preview('power_attack' => 2)).to eq(preview)
+    end
+
+    it 'holds dice back for 2 damage each, at the price of the dice it would have rolled' do
+      plain = preview
+      Creatures::Dataset.get(brynn)[:feats] = [{ name: 'Power Attack', grant: 'martial_feat', choice: nil }]
+      allow(Feats).to receive(:active?).and_return(true)
+      step = power_step
+      expect(step).to include('options_by' => ['action'], 'options_by_value' => true)
+      four = step['options_map']['Unarmed|4']
+      expect(four.map { |o| o['value'] }).to eq(%w[power|0 power|1 power|2 power|3])
+      expect(four[2]).to include('label' => 'Hold back 2: roll 2, +4 damage')
+      speed = four[0]['patch']['set_speed'][0]['speed']
+      expect(four[2]['patch']).to eq('set_dice' => [{ 'id' => 'attacker', 'count' => 2 }],
+                                    'set_speed' => [{ 'id' => 'attacker', 'speed' => speed + 2 }])
+      held = preview('power_attack' => 2)
+      expect(held['damage']).to eq(plain['damage'] + 4)
+      spend = ->(out) { out['pool_spends'].find { |s| s['id'] == @other[:id] }['amount'] }
+      expect(spend.call(held)).to eq(spend.call(plain) + 2)
+    end
+  end
+
   it 'raises the casting Competency of a Spell of the Spell Focus school' do
     before_focus = caster_competency('Fire Dart')
     expect(before_focus).not_to be_nil

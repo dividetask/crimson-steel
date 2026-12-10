@@ -28,6 +28,10 @@ module Feats
   end
 
   def feat(name)  = catalog[name.to_s]
+
+  # A Feat that is written but not yet in play: no Slot offers it, and one
+  # held does nothing.
+  def pending?(name) = (feat(name) || {})['status'].to_s == 'pending'
   def grant(key)  = grants[key.to_s]
   def grant?(key) = grants.key?(key.to_s)
 
@@ -49,7 +53,7 @@ module Feats
       end
     end
     catalog.each { |name, e| out << { name: name, choice: nil } unless e['skill'] } if list['any_generic']
-    out.uniq
+    out.uniq.reject { |o| pending?(o[:name]) }
   end
 
   # A Grant may name several lists (a Magical Skill: Magical Feats and Ritual
@@ -133,25 +137,36 @@ module Feats
 
   def skill_slots(accessor)
     per = Integer(config.fetch('Skill Ranks Per Feat', 5))
-    grants.filter_map do |key, g|
-      next unless g['source'].to_s == 'skill'
-      n = skill_ranks(accessor, g['skill']) / per
-      next unless n.positive?
-      { grant: key, source: 'skill', from: label(g['skill']), skill: g['skill'].to_s, list: list_label(g), count: n * grant_count(g) }
+    grants.flat_map do |key, g|
+      next [] unless g['source'].to_s == 'skill'
+      skill_instances(accessor, g['skill']).filter_map do |skill|
+        n = accessor.ranks_for(skill).to_i / per
+        next unless n.positive?
+        { grant: key, source: 'skill', from: skill_label(skill), skill: skill, list: list_label(g), count: n * grant_count(g) }
+      end
     end
   end
 
-  # The Creature's trained Skill a Grant's Skill stands for: a Set Skill
-  # (`perform_`) is the instance it has the most ranks in.
+  # The Creature's Skills a Skill Grant counts ranks in. A Set Skill
+  # (`perform_`) is a category: each instance the Creature has trained is a
+  # Skill of its own, earning its own Slots.
+  def skill_instances(accessor, key)
+    key = key.to_s
+    return [key] unless key.end_with?('_')
+    accessor.trained_skills.select { |s| s.start_with?(key) }.sort
+  end
+
+  # The Skill a Slot's Feat is saved with: nil when the Grant alone says it.
+  def recorded_skill(slot)
+    slot[:skill] unless slot[:skill].nil? || slot[:skill] == (grant(slot[:grant]) || {})['skill'].to_s
+  end
+
+  # The instance of a Set Skill the Creature has the most ranks in (a Bard's
+  # Class Feat, bound to `perform_`, is measured with its best Perform skill).
   def trained_skill(accessor, key)
     key = key.to_s
     return key unless key.end_with?('_')
     accessor.trained_skills.select { |s| s.start_with?(key) }.max_by { |s| [accessor.ranks_for(s), s] }
-  end
-
-  def skill_ranks(accessor, key)
-    skill = trained_skill(accessor, key)
-    skill ? accessor.ranks_for(skill).to_i : 0
   end
 
   def skill_competency(accessor, name)
@@ -198,7 +213,7 @@ module Feats
 
   # A held Feat whose Prerequisites are no longer met grants nothing.
   def active?(accessor, held_feat)
-    unmet(accessor, held_feat[:name], held_feat[:choice]).nil?
+    !pending?(held_feat[:name]) && unmet(accessor, held_feat[:name], held_feat[:choice]).nil?
   end
 
   # ---- Choices --------------------------------------------------------------
@@ -254,7 +269,7 @@ module Feats
       next [] if sp['status'].to_s == 'draft'
       skills = Array(sp['skills']).map(&:to_s)
       skills = ['arcana'] if skills.empty?
-      next [] if skill && skills.none? { |s| s.start_with?(skill.to_s) }
+      next [] if skill && skills.none? { |s| skill_match?(s, skill) || skill_match?(skill, s) }
       next [] if focus && ([sp['school'], sp['subschool']].map { |x| normal(x) } & focus).empty?
       Creatures::SpellPoints.versions(sp['name']).filter_map do |v|
         next if filter.key?('tier') && v[:tier] != filter['tier'].to_i
@@ -364,7 +379,7 @@ module Feats
     # Held once for each Skill it can be bound to (feats_design.md → Repeatable
     # Feats and Choices).
     have = held(accessor).select { |f| f[:name] == name.to_s && f[:skill] == slot[:skill] }
-    with = slot[:skill] && %w[magical ritual].include?(entry['skill'].to_s) ? " for #{label(slot[:skill])}" : ''
+    with = slot[:skill] && %w[magical ritual].include?(entry['skill'].to_s) ? " for #{skill_label(slot[:skill])}" : ''
     return "#{accessor.name} has #{name}#{with} already." if have.any? && !entry['repeatable']
     if check_choice
       return "#{accessor.name} has #{name} (#{choice_label(choice)})#{with} already." if entry['choice'] && have.any? { |f| same_choice?(f[:choice], choice) }
@@ -373,7 +388,7 @@ module Feats
 
     min = entry['minimum_skill_bonus']
     if min && slot[:skill] && skill_competency(accessor, slot[:skill]) < min.to_i
-      return "#{name} requires a +#{min} Competency bonus in #{label(slot[:skill])}."
+      return "#{name} requires a +#{min} Competency bonus in #{skill_label(slot[:skill])}."
     end
     need = unmet(accessor, name, check_choice ? choice : nil)
     need ? "#{name} requires #{need}." : nil
@@ -421,6 +436,12 @@ module Feats
   # ---- Words ----------------------------------------------------------------
 
   def label(key) = key.to_s.split(/[_\s]+/).reject(&:empty?).map(&:capitalize).join(' ')
+
+  # "Perform (Sing)" for an instance of a Set Skill.
+  def skill_label(key)
+    family, rest = key.to_s.split('_', 2)
+    Proficiencies.skills.key?("#{family}_") && !rest.to_s.empty? ? "#{label(family)} (#{label(rest)})" : label(key)
+  end
 
   def choice_label(choice)
     Array(choice).map { |c| ATTRIBUTE_NAMES[c.to_s] || (c.to_s.match?(/\A[a-z0-9_]+\z/) ? label(c) : c.to_s) }.join(', ')

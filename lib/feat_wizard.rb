@@ -64,13 +64,13 @@ module FeatWizard
       refuse(Feats.refused(@acc, slot[:key], name, choice))
       @summary << Feats.held_label(name: name, choice: choice)
       ready = { grant: slot[:grant], feat: name, choice: choice }
-      ready[:skill] = slot[:skill] if slot[:source] == 'class' && slot[:skill]
+      ready[:skill] = Feats.recorded_skill(slot) if Feats.recorded_skill(slot)
       { ready: ready }
     end
 
     # "Wizard — Magical Feats (Arcana)": a Class Slot names the Skill it binds to.
     def slot_label(slot)
-      bound = slot[:source] == 'class' && slot[:skill] ? " (#{Feats.label(slot[:skill])})" : ''
+      bound = slot[:source] == 'class' && slot[:skill] ? " (#{Feats.skill_label(slot[:skill])})" : ''
       "#{slot[:from]} — #{slot[:list]}#{bound}"
     end
 

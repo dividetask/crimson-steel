@@ -30,9 +30,11 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Ritual Magic Feat**: A Feat that changes Spells cast as Rituals. The Magical Skills and healing offer them. None is written yet.
 
-**Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, nature and perform.
+**Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, nature and each perform skill.
 
 **Bound Skill**: The Skill a held Feat is used with: the Skill whose Slot it was taken from, or the Skill of the Class that gave the Slot. A Feat from a Race Slot has none.
+
+**Pending Feat**: A Feat that is written but not yet in play. No Slot offers it.
 
 **Martial Feat**: A Feat offered by ranks in the martial skill.
 

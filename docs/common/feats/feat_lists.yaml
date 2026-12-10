@@ -13,10 +13,12 @@
 # Grant forms:
 #   list:   one list, or several; the Slot chooses from all of them
 #   skill:  source skill — the Skill whose ranks earn the Slot, and the Skill
-#           its Feats are bound to. A Set Skill (`perform_`) is the instance
-#           the Creature has the most ranks in, and binds to every instance.
+#           its Feats are bound to. A Set Skill (`perform_`) is a category: each
+#           instance the Creature has trained earns its own Slots and
+#           binds to itself.
 #           source class — the Skill its Feats are bound to; `casting` is the
-#           casting Skill of the Class that gives the Slot.
+#           casting Skill of the Class that gives the Slot (a Bard's is
+#           `perform_`: every Perform skill).
 
 Feat Lists:
   Martial Feats:

@@ -160,7 +160,7 @@ module Creatures
     return reason if reason
     slot = Feats.open_slot(acc, grant, skill)
     held = { name: feat.to_s, grant: slot[:grant], choice: choice }
-    held[:skill] = slot[:skill] if slot[:source] == 'class' && slot[:skill]
+    held[:skill] = Feats.recorded_skill(slot) if Feats.recorded_skill(slot)
     rec[:feats] = Array(rec[:feats]) + [held]
     Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
