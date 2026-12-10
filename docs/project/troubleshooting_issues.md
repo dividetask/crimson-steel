@@ -136,7 +136,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - A note that has images associated with it shows them.
 
 ### T-03 — Character sheet: portrait and icon
-- **Status:** fix pushed, awaiting test (v0.182 a)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182)
 - **Where:** tablet, character sheet
 - **Wanted:** show the character's portrait and icon on the sheet.
 - **Author's question:** can both a portrait and an icon be saved? If not, allow it for all creatures.
@@ -144,12 +144,12 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Decided (author, 2026-12-10):** the map token is the icon; add a second field. Built: `metadata.portrait` ([creatures_design.md](../common/creatures/creatures_design.md)), shown at the sheet's top left, the token at its right. No creature has a portrait yet; set it in the creature's data.
 
 ### T-04 — Items tab layout
-- **Status:** fix pushed, awaiting test (v0.182 a) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([android_app.md](android_app.md) → Items)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([android_app.md](android_app.md) → Items)
 - **Where:** tablet, Items tab
 - **Wanted:** look like the website's items page: icons, several columns.
 
 ### T-05 — Tattoos: Discard button and confirmation
-- **Status:** fix pushed, awaiting test (v0.182 a) — no Discard on a Tattoo (tablet and web; the server refuses it too), and Discard is confirmed on both
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — no Discard on a Tattoo (tablet and web; the server refuses it too), and Discard is confirmed on both
 - **Where:** tablet, Items tab; the web inventory page too
 - **Wanted:**
   - No Discard button next to tattoos.
@@ -157,7 +157,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Found while recording:** the web page's Discard (`views/_creature_inventory_stub.erb`) has no confirmation either. The tablet posts to the same route, `/inventory/discard`.
 
 ### T-06 — Item card
-- **Status:** fix pushed, awaiting test (v0.182 a)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182)
 - **Where:** tablet, Items tab
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
@@ -213,7 +213,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order
-- **Status:** fix pushed, awaiting test (v0.182 a) — the sheet lists trained Skills; **Show all** adds the rest below them
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the sheet lists trained Skills; **Show all** adds the rest below them
 - **Where:** tablet, skill list
 - **Wanted:** known skills first, then untrained skills.
 
@@ -250,7 +250,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Built (v0.156):** on a public check, on any Roll in the builder (the DM's page and the DM tablet) and with a request's Approve ([action_flow.md](action_flow.md) → Fudging). A request is approved before its Roll exists, so its box starts empty.
 
 ### T-14 — Redesign the tablet character sheet
-- **Status:** fix pushed, awaiting test (v0.182 a) — on the player and the DM tablet; the roll result layout (T-12) is still open
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — on the player and the DM tablet; the roll result layout (T-12) is still open
 - **Reported:** 2026-12-09
 - **Where:** tablet, character sheet
 - **What happened:** the sheet is ugly and hard to read. Hide most of the information until something is tapped.
