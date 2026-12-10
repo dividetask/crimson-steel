@@ -47,7 +47,8 @@ module PlayerCreation
       races: CharacterCreation.playable_race_keys.map { |k| race_view(k) },
       classes: CharacterCreation.classes.map { |c| class_view(c) },
       skills: skill_view,
-      skill_category_text: config['Skill Category Descriptions'] || {}
+      skill_category_text: config['Skill Category Descriptions'] || {},
+      optional_skill: optional_skill
     }
   end
 
@@ -206,7 +207,19 @@ module PlayerCreation
 
   def skill_budget(c)
     cls = class_entry(c)
-    cls ? skill_picks(effective(c, 'int'), cls[:bonus_skills]) : 0
+    cls ? skill_picks(effective(c, 'int'), cls[:bonus_skills]) + optional_used(c) : 0
+  end
+
+  # Character creation config → Optional Skill.
+  def optional_skill
+    o = config['Optional Skill'] || {}
+    { families: Array(o['families']).map(&:to_s), count: o['count'].to_i }
+  end
+
+  # The free Skills taken: trained Craft / Game / Profession, up to the count.
+  def optional_used(c)
+    o = optional_skill
+    [list(c, 'skills').uniq.count { |s| o[:families].include?(skill_family(s)) }, o[:count]].min
   end
 
   # The catalog key a picked Skill stands for: itself, or the Set Skill

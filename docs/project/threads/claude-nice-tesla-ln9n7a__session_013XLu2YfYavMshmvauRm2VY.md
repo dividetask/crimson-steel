@@ -156,3 +156,17 @@ Skills list has one row per Set Skill; its toggle lists the Defined Skills not
 yet taken plus **Custom…** (Profession, with none defined, asks for the
 subject straight away). The Defined Craft and Game skills now also appear
 wherever the Defined Skills are listed (DM skill lists, monster creation).
+
+## 14. Smithing; Professions; one optional free skill (2026-12-10)
+
+**Asked:** merge Armorsmithing and Weaponsmithing into Smithing; add at least
+5 Professions. Each character may take one Game, Craft or Profession skill
+that does not count against the total; taking one adds "+1 optional" to the
+Remaining line.
+
+**Done:** Craft (Smithing) replaces the two; Professions Farmer, Fisher,
+Merchant, Innkeeper, Miner, Sailor, Scribe. `character_creation.yaml` →
+`Optional Skill` (`families: [craft_, game_, profession_]`, `count: 1`); the
+server adds it to the skill budget and the app to Remaining, with
+"+1 optional" in the line. Applies to New Character only; Level Up and the
+DM's wizard are unchanged.

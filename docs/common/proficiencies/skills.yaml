@@ -35,8 +35,7 @@ Skills:
     description: Producing goods of a particular trade.
     defined:
       alchemy: Brewing acids, alchemist's fire, smoke sticks and other non-magical concoctions.
-      armorsmithing: Forging and repairing armor and shields.
-      weaponsmithing: Forging and repairing blades, axes, hammers and other metal weapons.
+      smithing: Forging and repairing metal armor, shields, weapons and tools.
       bowyer: Making and repairing bows, crossbows, arrows and bolts.
       carpentry: Building and mending with wood, from furniture to wagons and walls.
       leatherworking: Tanning hides and making leather armor, saddles, boots and packs.
@@ -88,6 +87,14 @@ Skills:
   profession_:
     attribute: wis
     description: Earning a living from a particular trade.
+    defined:
+      farmer: Raising crops and livestock, and reading the seasons and the weather.
+      fisher: Netting, angling and trapping fish, and mending boats and nets.
+      merchant: Buying, selling and haggling, and knowing what goods are worth where.
+      innkeeper: Running an inn or tavern, brewing ale, and keeping a house in order.
+      miner: Digging, shoring up tunnels, and finding and judging ore.
+      sailor: "Crewing a ship: rigging, knots, steering and reading the sea."
+      scribe: Fair copying, bookkeeping, and drafting letters and contracts.
   sense_motive:
     attribute: wis
     description: Reading intent, spotting deception, and gauging mood.

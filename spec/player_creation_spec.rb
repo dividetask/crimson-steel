@@ -72,6 +72,13 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(j['sheet']['vitals']['hp']['max']).to be > 0
     end
 
+    it 'lets one Craft, Game or Profession skill be taken free' do
+      free = post_json('/api/creation/preview', 'choices' => choices.merge('skills' => choices['skills'] + ['craft_smithing']))
+      expect(free['errors']).not_to have_key('skills')
+      two = post_json('/api/creation/preview', 'choices' => choices.merge('skills' => choices['skills'] + %w[craft_smithing game_dice]))
+      expect(two['errors']).to have_key('skills')
+    end
+
     it 'creates the character, gives it its gear and assigns the device' do
       j = post_json('/api/creation', 'choices' => choices)
       expect(j).to include('ok' => true)

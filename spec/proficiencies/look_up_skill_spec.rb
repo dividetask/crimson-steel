@@ -21,7 +21,7 @@ RSpec.describe 'Proficiencies.look_up (Prefix Match)', type: :model do
     expect(keys).to include('athletics', 'lore_history', 'lore_local', 'perform_sing')
     expect(keys).not_to include('lore_', 'perform_', 'craft_')
     expect(Proficiencies.defined_keys('craft_')).to include('craft_alchemy', 'craft_carpentry')
-    expect(Proficiencies.defined_keys('profession_')).to eq([])
+    expect(Proficiencies.defined_keys('profession_')).to include('profession_merchant')
   end
 
   it 'no Spell or Class casts with a Lore skill; every Perform skill a Spell names is defined' do

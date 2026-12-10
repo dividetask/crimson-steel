@@ -74,6 +74,12 @@ Player Attribute Allocation:
     15: 12
     16: 16
 
+# A new Player Character may train one Skill of these Set Skills on top of
+# its Skill Picks: `count` of them are free, the rest count as usual.
+Optional Skill:
+  families: [craft_, game_, profession_]
+  count: 1
+
 # Shown above a Skill's description on the Skills screen, by its
 # category for the chosen Class.
 Skill Category Descriptions:

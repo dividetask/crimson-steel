@@ -178,7 +178,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return c.optJSONObject("skill_picks_by_int")?.optInt(int.toString(), 0) ?: 0
     }
 
-    private fun skillsLeft(): Int = skillPicks() - st.skills.size
+    /** Free Craft / Game / Profession Skills taken, up to the Optional Skill count. */
+    private fun optionalUsed(): Int {
+        val o = cat.optJSONObject("optional_skill") ?: return 0
+        val families = o.optJSONArray("families").strs().toSet()
+        return minOf(st.skills.count { k -> families.any { k.startsWith(it) && k.length > it.length } }, o.optInt("count"))
+    }
+
+    private fun skillsLeft(): Int = skillPicks() + optionalUsed() - st.skills.size
 
     /** The catalog key a picked Skill belongs to (a Set Skill instance → its family). */
     private fun family(key: String): String {
@@ -567,8 +574,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val list = Ui.vertical(ctx)
         val picks = skillPicks()
         val fromClass = c?.optInt("bonus_skills") ?: 0
-        val left = picks - st.skills.size
-        val header = Ui.text(ctx, "$left Remaining ($fromClass Class + ${picks - fromClass} Intelligence)", 14f,
+        val left = skillsLeft()
+        val optional = optionalUsed().takeIf { it > 0 }?.let { " +$it optional" } ?: ""
+        val header = Ui.text(ctx, "$left Remaining ($fromClass Class + ${picks - fromClass} Intelligence$optional)", 14f,
             if (left < 0) Ui.AMBER else if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true).apply {
             setPadding(Ui.dp(ctx, 12), 0, Ui.dp(ctx, 12), Ui.dp(ctx, 6))
         }
