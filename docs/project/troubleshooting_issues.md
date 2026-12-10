@@ -104,3 +104,10 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** not stated; build under test as above
 - **What happened:** "Cottonballs has +1 drums. His perform percussion is superior to perform sing. Despite that sing was used for his magical performance. That is a bug"
 - **Logs:** none sent.
+
+### 6 — Out-of-combat skill check buttons differ in width
+- **Reported:** 2026-12-10
+- **Device / version:** tablet; build under test as above
+- **What happened:** "The skill check buttons for out of combat should all be the same width"
+  - In the Stumpy and Olga screenshots of the Initiative tab (issue 1), Observation, Social and Physical share one row and Knowledge fills the row below it.
+- **Logs:** [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png)

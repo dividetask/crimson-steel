@@ -48,3 +48,8 @@ Done: recorded verbatim as issue 4. Nothing implemented.
 
 Asked: Cottonballs has +1 drums, so Perform (percussion) is better than Perform (sing), yet sing was used for his magical performance. The author calls it a bug.
 Done: recorded as issue 5, in the author's words. No logs were sent, and no device or time was given. Nothing investigated or fixed.
+
+## 2026-12-10 — Skill check buttons out of combat should be the same width
+
+Asked: the out-of-combat skill check buttons should all be the same width.
+Done: recorded as issue 6 in the author's words, with the existing Initiative-tab screenshots from issue 1 as the visible example (Knowledge fills its own row). Nothing changed in code.
