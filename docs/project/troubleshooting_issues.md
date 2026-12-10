@@ -1,6 +1,6 @@
 # Troubleshooting Issues
 
-Betatest notes, recorded as the author reports them. No diagnosis or fixes here.
+Betatest notes, recorded as the author reports them. Whoever addresses an issue adds its status, cause and fix, with the commit that holds the fix.
 
 Device logs: [device_logs.md](device_logs.md).
 
@@ -12,6 +12,9 @@ Device logs: [device_logs.md](device_logs.md).
 - **Device / version:** device and app version
 - **What happened:** what the author saw, in their words.
 - **Logs:** links to files in `device-logs/`.
+- **Status:** open / fix pushed, awaiting test / fixed / won't fix.
+- **Cause:** what the logs and code show.
+- **Fix:** what was changed, the version and commit hash, and what the author does to get it.
 ```
 
 ## Issues
@@ -28,8 +31,11 @@ Device logs: [device_logs.md](device_logs.md).
   - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg)
   - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log)
   - Other devices at the same time: [20261210-120157-olga.log](../../device-logs/20261210-120157-olga.log), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png), [20261210-120237-device-d1a39f7d.log](../../device-logs/20261210-120237-device-d1a39f7d.log)
-- **Cause:** the dialog is Android's own, from the app's request to hold the device on the hotspot (`HotspotHold`, made at every connect since v0.159). Android never matched the hotspot: every request on every device (Android 10 and 16, 2026-12-09 and 12-10) ended "Android did not join" after 45 s, while the device was on it.
-- **Fix:** v0.175 a switches the request off ([hotspot.md](hotspot.md) → The hold). Devices rejoin the hotspot by themselves. The 11:19–11:32 gap was the server restarting.
+- **Status:** fix pushed, awaiting test (APK v0.175).
+- **Cause:** the dialog is Android's own. It comes from the app's request to hold the device on the hotspot (`HotspotHold`, `WifiNetworkSpecifier`), made at every connect since v0.159 (commit `5bddf52`). Android never matched the hotspot: every request on every device ended "Android did not join" after 45 s while the device was already on the hotspot — Stumpy (Android 10) at 11:16 and 12:00, Olga and device d1a39f7d (Android 16) at 12:01, and both again on 2026-12-09. Why it does not match is not known; first suspect: the access point's address the server sends (`hotspot_bssid`). The devices did not need the hold: Stumpy stayed on the hotspot, without internet, the whole session.
+- **Not this issue:** 11:19–11:32 was the server being restarted (connections refused, no broadcast reply); the tablet reconnected by itself.
+- **Fix:** v0.175 a, commit `7dbb08e`: the request is switched off (`HotspotHold.supported`; [hotspot.md](hotspot.md) → The hold). No Android dialog is shown; a device that drops off rejoins the hotspot by itself and the app reconnects. To get it: APK only — install v0.175.
+- **Still open:** why Android does not match the hotspot; the hotspot dropping for a few seconds when the laptop's Wi-Fi region flips (laptop on a 5 GHz network).
 
 ### 2 — Website extremely slow when switching between Gnoll and Gnoll Fang
 - **Reported:** 2026-12-10

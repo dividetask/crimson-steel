@@ -105,3 +105,11 @@ app's hold request; it never matched the hotspot on any device (Android 10 and
 **Done:** the request is switched off (`HotspotHold.supported`), v0.175 a.
 **Open:** why Android does not match the hotspot (first suspect: the access
 point's address the server sends); the 2.4 GHz / adapter choice from 8.
+
+## 12. Keep the troubleshooting document up to date (2026-12-10)
+
+**Asked:** update `troubleshooting_issues.md` whenever an issue in it is
+addressed; add notes and the commit hash to issue 1.
+
+**Done:** the document's header and entry format now take Status, Cause and
+Fix (with commit hash); issue 1 updated with fix commit `7dbb08e` (v0.175 a).
