@@ -155,6 +155,7 @@ data class SheetSkill(
     val bonusParts: String = "",
     /** A spell or item adds to it. */
     val benefited: Boolean = false,
+    val prowessValue: Int? = null,
 )
 
 fun sheetSkillFrom(j: JSONObject) = SheetSkill(
@@ -162,11 +163,17 @@ fun sheetSkillFrom(j: JSONObject) = SheetSkill(
     j.optInt("ranks"), j.optBoolean("trained"), j.optInt("dice"), j.optInt("bonus"),
     rollSpecFrom(j.optJSONObject("roll")), StatMath.from(j.optJSONObject("math")),
     j.optStringOrNull("rate"), j.optStringOrNull("prowess"), j.optString("bonus_parts"), j.optBoolean("benefited"),
+    j.optIntOrNull("prowess_value"),
 )
 
 data class SheetCondition(val name: String, val detail: String)
 
 data class SpellGroup(val tier: Int, val names: List<String>)
+
+/** A carried Ritual book and the spells inscribed in it. */
+data class Spellbook(val name: String, val groups: List<SpellGroup>)
+
+private fun spellGroups(a: JSONArray?) = a.mapObjects { SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList()) }
 
 data class SkillCategory(val name: String, val skills: List<SheetSkill>)
 
@@ -208,6 +215,8 @@ data class Sheet(
     val spells: List<SpellGroup> = emptyList(),
     val perceptionDice: Int? = null,
     val perceptionBonus: Int = 0,
+    val perceptionProwess: Int? = null,
+    val spellbooks: List<Spellbook> = emptyList(),
 ) {
     /** Whether the server sent any math: without it there is nothing for "?" to show. */
     val hasMath: Boolean
@@ -254,7 +263,9 @@ data class Sheet(
                 portrait = j.optStringOrNull("portrait"),
                 conditions = j.optJSONArray("conditions").mapObjects { SheetCondition(it.optString("name"), it.optString("detail")) },
                 inventory = j.optJSONObject("inventory")?.let { Inventory.from(it) },
-                spells = j.optJSONArray("spells").mapObjects { SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList()) },
+                spells = spellGroups(j.optJSONArray("spells")),
+                spellbooks = j.optJSONArray("spellbooks").mapObjects { Spellbook(it.optString("name"), spellGroups(it.optJSONArray("groups"))) },
+                perceptionProwess = j.optIntOrNull("perception_prowess"),
                 perceptionDice = j.optJSONObject("perception")?.optIntOrNull("dice"),
                 perceptionBonus = j.optJSONObject("perception")?.optInt("bonus") ?: 0,
             )

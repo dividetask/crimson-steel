@@ -93,11 +93,12 @@ The API answers only for the assigned Character and uses the same rules as the w
 
 The app is held in portrait. From top to bottom:
 
-- **Header** (pinned): the portrait (`metadata.portrait`) on the left; the name in its Tier's colour; under it *Tier 2, Level 6 Halfling Bard 2/Cleric 4* — one Class shows no level (*Tier 2, Level 6 Halfling Bard*), and a hidden Tier is left off; the map token (`metadata.creature_token`) on the right; **?** at the far right.
-- **Vitals**, two columns: HP (current/max, *+X* for temporary HP) | Damage Reduction; Mana | Damage Resilience; Toxicity | Combat Pool. Under them, Speed, Initiative dice and Perception.
+- **Header** (pinned): the portrait (`metadata.portrait`; each Player Character's starts as a copy of its token picture, in `public/images/portraits/`) on the left; the name in its Tier's colour; under it *Tier 2, Level 6 Halfling Bard 2/Cleric 4* — one Class shows no level (*Tier 2, Level 6 Halfling Bard*), and a hidden Tier is left off; the map token (`metadata.creature_token`) on the right; **?** at the far right.
+- **Speed**, **Initiative** (its dice) and **Perception** (its Prowess) in one row, in large type.
+- **Vitals**, two columns: HP (current/max, *+X* for temporary HP) | Damage Reduction; Mana | Damage Resilience; Toxicity | Combat Pool.
 - **Attributes** | **Conditions**. Each Attribute shows its score, with a green `*` when a spell, item or ability raises it and a red `*` when something (damage, a Condition, a spell) lowers it; base, racial, inherent and Feat parts do not count. Conditions lists the active effects, the Afflictions (tap one for its save, what a failed save does at most, and the Round it next resolves), and Major and Moderate damage, to hit points or to an Attribute. Minor damage is left off.
-- **Skills** | **Abilities**. Skills lists the trained ones; **Show all** adds the rest below them, greyed. Each row: the Proficiency Category letter (**A**ligned, **U**naligned, **O**pposed — the best among the Classes that train it), a green `*` when a spell or item adds to it, the name, and the ranks. Each Ability opens its description.
-- **Spells**, by Tier, when the Character knows any.
+- **Skills** | **Abilities**. Skills lists the trained ones; **Show all** adds the rest below them, greyed. Each row: the Proficiency Category letter (**A**ligned, **U**naligned, **O**pposed — the best among the Classes that train it), a green `*` when a spell or item adds to it, the name, and its Prowess. Each Ability opens its description.
+- **Spells**, by Tier. With one or more Ritual books carried, the list is narrower and a spellbook picture stands beside it (*×N* for several); tapping it lists every book's spells by Tier, each book under its own name.
 - **Items** (see *Items* below).
 
 Every Skill is listed (a Lore, a Perform or any other Set Skill only when the character has it, and one Lore (Untrained) row for every Lore it has not).

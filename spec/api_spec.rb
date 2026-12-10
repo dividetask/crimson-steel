@@ -128,6 +128,22 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(j['inventory'].keys).to include('equipped', 'inventory', 'sell')
     end
 
+    it 'sends each Skill\'s Prowess, Perception\'s as one number, and each Ritual book on its own' do
+      owner = "creature:#{pc[:id]}"
+      Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Ritual book', name: 'Healing Manual',
+                                                                     inscribed_spells: %w[ward]))
+      j = api_get('/api/sheet')
+      acc = Creatures.lookup(pc[:id])
+      perception = Proficiencies::Compute.breakdown(key: 'perception', creature: acc)[:prowess]
+      expect(j['perception_prowess']).to eq(perception)
+      j['skills'].each { |sk| expect(sk['prowess_value']).to be_a(Integer), sk['key'] }
+      book = j['spellbooks'].find { |b| b['name'].include?('Healing Manual') }
+      expect(book['groups']).to be_an(Array)
+    ensure
+      idx = Equipment.instance.get_inventory(owner).find_index { |st| st.item_type == 'Ritual book' }
+      Equipment.instance.remove_item(owner, idx) if idx
+    end
+
     it 'never discards a Tattoo, which is part of its bearer' do
       owner = "creature:#{pc[:id]}"
       Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Tattoo of the Fox', tier: 1, guidance_bonus: 1))

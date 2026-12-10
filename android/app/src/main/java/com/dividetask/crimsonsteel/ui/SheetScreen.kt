@@ -18,6 +18,7 @@ import com.dividetask.crimsonsteel.data.InventoryRow
 import com.dividetask.crimsonsteel.data.Sheet
 import com.dividetask.crimsonsteel.data.SheetAttribute
 import com.dividetask.crimsonsteel.data.SheetSkill
+import com.dividetask.crimsonsteel.data.SpellGroup
 import com.dividetask.crimsonsteel.data.StatMath
 import com.dividetask.crimsonsteel.dice.RollSpec
 import com.dividetask.crimsonsteel.dice.RollVisibility
@@ -35,6 +36,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   private val preview: Sheet? = null,
                   /** Added under a [preview] (its equipment). */
                   private val previewExtra: (() -> View)? = null) : LiveScreen<Sheet>(ctx, onError) {
+
+    private companion object {
+        const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
+    }
 
     /** "?" is on: taps explain instead of rolling. */
     private var explain = false
@@ -132,9 +137,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
         }
 
-        col.addView(vitals(d), Ui.matchWidth())
-        col.addView(Ui.text(ctx, quickLine(d), 14f, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) },
-            Ui.matchWidth(Ui.dp(ctx, 8)))
+        col.addView(quickStats(d), Ui.matchWidth())
+        col.addView(vitals(d), Ui.matchWidth(Ui.dp(ctx, 6)))
 
         col.addView(columns(
             section("Attributes", attributes(d)),
@@ -145,7 +149,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             section("Abilities", abilities(d)),
         ), Ui.matchWidth())
 
-        if (d.spells.isNotEmpty()) col.addView(section("Spells", spells(d)), Ui.matchWidth())
+        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty()) col.addView(section("Spells", spellsRow(d)), Ui.matchWidth())
         if (preview == null) d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
@@ -185,11 +189,26 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return row
     }
 
-    private fun quickLine(d: Sheet) = buildList {
-        add("Speed ${d.speed}")
-        d.initiativeDice?.let { add("Initiative $it dice") }
-        d.perceptionDice?.let { add("Perception ${diceText(it, d.perceptionBonus)}") }
-    }.joinToString("  ·  ")
+    /** Speed, Initiative and Perception (its Prowess), above the vitals. */
+    private fun quickStats(d: Sheet): View {
+        val row = Ui.horizontal(ctx)
+        val cells = listOf(
+            "Speed" to "${d.speed}",
+            "Initiative" to (d.initiativeDice?.let { "$it dice" } ?: "—"),
+            "Perception" to (d.perceptionProwess?.toString() ?: "—"),
+        )
+        cells.forEachIndexed { i, (label, value) ->
+            val cell = Ui.horizontal(ctx).apply {
+                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+                background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f))
+            }
+            cell.addView(Ui.text(ctx, label, 16f, Ui.TEXT_DIM).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+                Ui.weighted())
+            cell.addView(Ui.text(ctx, value, 19f, Ui.TEXT, bold = true))
+            row.addView(cell, Ui.weighted().apply { if (i < cells.size - 1) marginEnd = Ui.dp(ctx, 6) })
+        }
+        return row
+    }
 
     // --- Layout ------------------------------------------------------------------
 
@@ -297,7 +316,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             name.append(s.name)
             row.addView(Ui.text(ctx, name, 15f, color).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
                 Ui.weighted())
-            row.addView(Ui.text(ctx, s.ranks.toString(), 15f, color, bold = s.trained))
+            row.addView(Ui.text(ctx, (s.prowessValue ?: s.ranks).toString(), 15f, color, bold = s.trained))
             Ui.makeTappable(row, ctx) { skillDialog(d, s) }
             card.addView(row, Ui.matchWidth())
         }
@@ -337,9 +356,39 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return card
     }
 
-    private fun spells(d: Sheet): View {
+    /** The known Spells; with any Ritual books, narrower, beside a book that opens them. */
+    private fun spellsRow(d: Sheet): View {
+        if (d.spellbooks.isEmpty()) return spells(d.spells)
+        val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
+        row.addView(if (d.spells.isEmpty()) faint("None") else spells(d.spells), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
+        val book = Ui.vertical(ctx, 8).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+            contentDescription = "Spellbooks"
+        }
+        book.addView(remoteImage(ctx, SPELLBOOK_ICON), square(72))
+        if (d.spellbooks.size > 1) book.addView(Ui.text(ctx, "×${d.spellbooks.size}", 13f, Ui.GOLD, bold = true))
+        Ui.makeTappable(book, ctx) { spellbooksDialog(d) }
+        row.addView(book, LinearLayout.LayoutParams(Ui.dp(ctx, 100), LinearLayout.LayoutParams.WRAP_CONTENT))
+        return row
+    }
+
+    /** Every Ritual book, each under its own name. */
+    private fun spellbooksDialog(d: Sheet) = popup { root, _ ->
+        d.spellbooks.forEachIndexed { i, b ->
+            if (i > 0) root.addView(View(ctx).apply { setBackgroundColor(Ui.SURFACE_HI) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(ctx, 1)).apply {
+                    topMargin = Ui.dp(ctx, 14); bottomMargin = Ui.dp(ctx, 10)
+                })
+            root.addView(h1(b.name))
+            if (b.groups.isEmpty()) root.addView(faint("Empty"), Ui.matchWidth(Ui.dp(ctx, 4)))
+            else root.addView(spells(b.groups), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+    }
+
+    private fun spells(groups: List<SpellGroup>): View {
         val card = Ui.card(ctx)
-        for (g in d.spells) {
+        for (g in groups) {
             val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP; setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
             row.addView(Ui.text(ctx, "Tier ${g.tier}", 14f, Ui.tierColor(g.tier), bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 64), LinearLayout.LayoutParams.WRAP_CONTENT)

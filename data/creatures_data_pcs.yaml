@@ -4,6 +4,7 @@ characters:
   name: Stumpy
   metadata:
     creature_token: /images/characters/Stumpy.png
+    portrait: /images/portraits/Stumpy.png
   race: hill_dwarf
   attributes:
     str: 10
@@ -47,6 +48,7 @@ characters:
   name: Olga
   metadata:
     creature_token: /images/characters/Olga.png
+    portrait: /images/portraits/Olga.png
   race: human
   attributes:
     str: 14
@@ -74,6 +76,7 @@ characters:
   name: Lysander
   metadata:
     creature_token: /images/characters/Lysander.png
+    portrait: /images/portraits/Lysander.png
   race: high_elf
   race_choices:
     elven_study: Fire Dart
@@ -119,6 +122,7 @@ characters:
   name: Cottonballs
   metadata:
     creature_token: /images/characters/Cottonballs.png
+    portrait: /images/portraits/Cottonballs.png
   race: satyr
   attributes:
     str: 9

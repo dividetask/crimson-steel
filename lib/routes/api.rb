@@ -137,6 +137,8 @@ helpers do
       active_effects: Array(d[:active_effects]),
       afflictions: Array(d[:afflictions]),
       conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
+      spellbooks: SheetLayout.spellbooks(acc),
+      perception_prowess: skills.find { |s| s[:key] == 'perception' }&.dig(:prowess_value),
       inventory: api_sheet_inventory(acc)
     }
   end

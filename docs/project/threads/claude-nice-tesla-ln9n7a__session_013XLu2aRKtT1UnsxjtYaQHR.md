@@ -68,3 +68,21 @@ edit them; the sheet first, then the rest.
 **Left open:** T-12 (roll result layout), T-13's waiting text and showing the
 DM's modifier, T-07 (equip rules), T-01 / T-02 (Scene and Notes), T-08 (the rest
 of the out-of-combat view), issues 4 and 5.
+
+## 6. Sheet follow-ups (2026-12-10)
+
+**Asked:** the header letter spacing looks strange (screenshot
+`device-logs/20261210-134438-cottonballs-…-1.png`); copy each Player
+Character's current picture for the portrait; move Speed, Initiative and
+Perception above HP, larger, with Perception as one number, its Prowess; show
+each Skill's Prowess instead of its ranks; with one or more spellbooks, make
+Spells narrower beside a spellbook picture that opens every book, separated.
+
+**Done:** v0.186 a — section headers lose their letter spacing (every screen);
+`public/images/portraits/` holds copies of the four PC pictures, named in
+`metadata.portrait` in `data/creatures_data_pcs.yaml`; a Speed / Initiative /
+Perception row above the vitals; Skills show Prowess; `/api/sheet` sends
+`perception_prowess`, each Skill's `prowess_value` and `spellbooks` (each
+carried Ritual book with its spells by Tier), and the app's spellbook pop-up
+lists each book under its own name. Spellbooks are taken to be Ritual books
+(the `inscribable` items).

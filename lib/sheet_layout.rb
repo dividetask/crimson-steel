@@ -72,10 +72,21 @@ module SheetLayout
     mods << [b[:penalty], b[:penalty_source] || 'penalty'] unless b[:penalty].to_i.zero?
     guidance = Array(acc.skill_modifiers(key)).map { |type, amt| [amt.to_i, titleize(type)] }
     mods.concat(guidance)
-    { prowess: prowess, bonus_parts: mods.map { |amt, what| "#{amt.negative? ? '-' : '+'}#{amt.abs} #{what}" }.join(' '),
+    { prowess: prowess, prowess_value: b[:prowess].to_i, bonus_parts: mods.map { |amt, what| "#{amt.negative? ? '-' : '+'}#{amt.abs} #{what}" }.join(' '),
       benefited: guidance.any? { |amt, _| amt.positive? } }
   rescue StandardError
-    { prowess: nil, bonus_parts: '', benefited: false }
+    { prowess: nil, prowess_value: nil, bonus_parts: '', benefited: false }
+  end
+
+  # Each carried Ritual book on its own: its name and its spells by Tier.
+  def spellbooks(acc)
+    cat = Equipment.catalog
+    CreatureSheet.inventory(acc).select { |st| CreatureSheet.inscribable?(st, cat) }.map do |st|
+      { name: (CreatureSheet.item_display_name(st, cat) rescue st.item_type.to_s),
+        groups: CreatureSheet.spell_groups(Array(st.inscribed_spells)).map { |g| { tier: g[:tier], names: Array(g[:names]) } } }
+    end
+  rescue StandardError
+    []
   end
 
   # Active Effects, Afflictions, and Major / Moderate damage (Minor heals on

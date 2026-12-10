@@ -112,8 +112,7 @@ object Ui {
     }
 
     fun sectionHeader(ctx: Context, s: String): TextView =
-        text(ctx, s.uppercase(), 13f, GOLD, bold = true).apply {
-            letterSpacing = 0.08f
+        text(ctx, s.uppercase(), 14f, GOLD, bold = true).apply {
             setPadding(dp(ctx, 4), dp(ctx, 18), 0, dp(ctx, 6))
         }
 
