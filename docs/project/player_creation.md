@@ -33,7 +33,7 @@ or restarting the tablet loses it.
    confirms the class.
 4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
    worked out by the server from the choices so far. Above the Skills:
-   *5 Remaining (3 Class + 2 Intelligence)*. Each Skill's shade shows its
+   *5 Remaining (3 Class + 2 Intelligence)*, pinned; the Skills scroll under it in a box as tall as the Attributes, so the description below stays in view. Each Skill's shade shows its
    category for the class: Aligned a little brighter and bold, Opposed a little
    dimmer and smaller. The toggle before a Skill trains it; more may be trained
    than allowed (Remaining goes negative). Tapping a Skill's name shows below

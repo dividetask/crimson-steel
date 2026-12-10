@@ -104,6 +104,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private var busy = false
     /** The server's last word on the choices: { errors, sheet }. */
     private var preview: JSONObject? = null
+    /** The Skills list's own scroll, kept across redraws, and its height once measured. */
+    private var skillScroll: ScrollView? = null
+    private var skillListY = 0
+    private var skillListHeight = Ui.dp(ctx, 360)
     // Before init: the first render may ask for a preview.
     private val fetchPreview = Runnable { runPreview() }
 
@@ -277,6 +281,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         if (st.catalog == null) return
         val same = shownStep == st.step
         val keepY = if (same) scroll.scrollY else 0
+        skillListY = if (same) skillScroll?.scrollY ?: 0 else 0
+        skillScroll = null
         if (!same && st.step in PREVIEWED) {
             if (st.step != CreationStep.FEATS) preview = null
             wantPreview()
@@ -331,13 +337,16 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** Attributes on the left with the points left above them, and [right] beside them. */
-    private fun withAttributes(col: LinearLayout, editable: Boolean, highlight: Set<String>, right: View) {
+    /** Returns the Attributes panel, for a list that matches its height. */
+    private fun withAttributes(col: LinearLayout, editable: Boolean, highlight: Set<String>, right: View): View {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        val panel = attributePanel(editable, highlight)
         // As wide as one line per Attribute needs; the list beside it takes what is left.
-        row.addView(attributePanel(editable, highlight),
+        row.addView(panel,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(ctx, 10) })
         row.addView(right, Ui.weighted())
         col.addView(row, Ui.matchWidth(Ui.dp(ctx, 10)))
+        return panel
     }
 
     private fun attributePanel(editable: Boolean, highlight: Set<String>): View {
@@ -490,7 +499,18 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         col.addView(vitals(), Ui.matchWidth(Ui.dp(ctx, 10)))
         val focus = st.focusSkill
         val focusAttr = focus?.let { skillObj(family(it))?.optString("attribute") }
-        withAttributes(col, editable = true, highlight = setOfNotNull(focusAttr), right = skillList())
+        val (pane, header, list) = skillList()
+        val panel = withAttributes(col, editable = true, highlight = setOfNotNull(focusAttr), right = pane)
+        // The Skills scroll inside a box as tall as the Attributes, under their pinned
+        // Remaining line, so the description below stays in view.
+        panel.post {
+            val h = panel.height - header.height - pane.paddingTop - pane.paddingBottom
+            if (h > 0 && h != list.layoutParams.height) {
+                skillListHeight = h
+                list.layoutParams = list.layoutParams.apply { height = h }
+            }
+            list.scrollTo(0, skillListY)
+        }
         if (focus != null) {
             val s = skillObj(family(focus)) ?: return
             val subject = s.optJSONArray("subjects").objs().find { it.optString("key") == focus }
@@ -528,16 +548,19 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return row
     }
 
-    private fun skillList(): View {
+    /** The Skills box: (the box, its pinned Remaining line, the scrolling list). */
+    private fun skillList(): Triple<LinearLayout, View, ScrollView> {
         val c = classObj()
-        val list = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 4)) }
+        val pane = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 4)) }
+        val list = Ui.vertical(ctx)
         val picks = skillPicks()
         val fromClass = c?.optInt("bonus_skills") ?: 0
         val left = picks - st.skills.size
-        list.addView(Ui.text(ctx, "$left Remaining ($fromClass Class + ${picks - fromClass} Intelligence)", 14f,
+        val header = Ui.text(ctx, "$left Remaining ($fromClass Class + ${picks - fromClass} Intelligence)", 14f,
             if (left < 0) Ui.AMBER else if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true).apply {
             setPadding(Ui.dp(ctx, 12), 0, Ui.dp(ctx, 12), Ui.dp(ctx, 6))
-        })
+        }
+        pane.addView(header)
         val groups = c?.optJSONObject("skill_groups")
         for (g in listOf("aligned", "unaligned", "opposed")) {
             val keys = groups?.optJSONArray(g).strs().sortedBy { skillObj(it)?.optString("label") ?: it }
@@ -554,7 +577,19 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 }
             }
         }
-        return list
+        val box = ScrollView(ctx).apply {
+            addView(list)
+            // Inside the page's own scroll: keep the drag for this list while a finger is on it.
+            setOnTouchListener { v, e ->
+                val holding = e.actionMasked != android.view.MotionEvent.ACTION_UP &&
+                    e.actionMasked != android.view.MotionEvent.ACTION_CANCEL
+                v.parent.requestDisallowInterceptTouchEvent(holding)
+                false
+            }
+        }
+        skillScroll = box
+        pane.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, skillListHeight))
+        return Triple(pane, header, box)
     }
 
     /** A Skill: the toggle trains it, the name shows its description. */

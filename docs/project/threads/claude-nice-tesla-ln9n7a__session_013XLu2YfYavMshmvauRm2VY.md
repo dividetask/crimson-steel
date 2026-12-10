@@ -69,3 +69,11 @@ every Slot in that form.
 
 **Done:** each Slot on the Feats step is named for what gave it, then
 *Bonus Feat* (*Human Bonus Feat*, *Fighter Bonus Feat*).
+
+## 5. Skills in a box as tall as the Attributes (2026-12-10)
+
+**Asked:** the Skill list a fixed size, as tall as the Attributes, scrolling
+on its own, with the Remaining line pinned, so the Skill description below can
+always be seen.
+
+**Done:** as asked; the list keeps its scroll position as Skills are toggled.
