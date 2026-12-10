@@ -64,23 +64,24 @@ The server and the phone must be on the same network. Guest networks with "clien
 
 The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. A device the DM marked **New character** shows the New Character screen instead ([player_creation.md](player_creation.md)). While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
-A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, and a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet). Taking the role away brings back the waiting or player screens at the next check.
+A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet), and the Compendium with its DM pages. Taking the role away brings back the waiting or player screens at the next check.
 
 ## Layout
 
 - A bar at the top of every screen, as in the Sudoku Trainer: the **character name** on the left (or *Crimson Steel* before a Character is assigned), the app version small and grey so screenshots show which build they came from, and a **gear** button that opens Settings.
-- A tab row under it selects one of five screens:
+- A tab row under it selects one of six screens:
   - **Sheet** — the character sheet.
   - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*).
   - **Items** — the inventory (see *Inventory screen*).
   - **Notes** — the Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it.
   - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
+  - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
 
 Settings has the app version, the player's **Dice colour** ([dice_colors.md](dice_colors.md)), the connection, and the debug log: **Save debug log** (a file in Downloads) and **Copy log to clipboard** (to paste into a message; a very long log keeps its newest 2,000 lines).
 
 The gear is also on the *Looking for the server*, *No server found*, *Can't reach the server* and *Waiting for the DM* screens, so the debug log can be saved when the app can't connect.
 
-The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Items / Scene every 5, Notes every 10. A screen is only rebuilt when the server's answer changed.
+The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Items / Scene every 5, Notes every 10. The Compendium is read when the tab or one of its pages is opened, not on every change. A screen is only rebuilt when the server's answer changed.
 
 ## Player visibility
 

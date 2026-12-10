@@ -9,6 +9,8 @@ require 'abilities'
 module SpellList
   module_function
 
+  LEAD = 'Every spell in the catalog. Click a spell to see its full description. Use the filters to narrow the list.'.freeze
+
   def rows
     universal = Array((Abilities.catalog.config.universal_casting_skills rescue [])).map(&:to_s)
     (Abilities.list(type: 'spell') rescue []).flat_map do |e|

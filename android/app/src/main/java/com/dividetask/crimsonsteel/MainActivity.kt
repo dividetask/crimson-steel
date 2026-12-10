@@ -20,6 +20,7 @@ import com.dividetask.crimsonsteel.net.LanRoute
 import com.dividetask.crimsonsteel.net.LiveEvents
 import com.dividetask.crimsonsteel.net.LocalNetwork
 import com.dividetask.crimsonsteel.net.Session
+import com.dividetask.crimsonsteel.ui.CompendiumScreen
 import com.dividetask.crimsonsteel.ui.InitiativeScreen
 import com.dividetask.crimsonsteel.ui.InventoryScreen
 import com.dividetask.crimsonsteel.ui.LiveScreen
@@ -33,7 +34,7 @@ import com.dividetask.crimsonsteel.ui.Ui
  *  1. Searching — looking for the server on the Wi-Fi network (no IP to type).
  *  2. Waiting — connected, but the DM has not assigned this device a Character
  *     yet (Status page on the web). Re-checks every few seconds.
- *  3. Playing — the Character's name at the top and five tabs, each refreshed
+ *  3. Playing — the Character's name at the top and six tabs, each refreshed
  *     from the server while it is on screen.
  */
 class MainActivity : Activity() {
@@ -44,6 +45,7 @@ class MainActivity : Activity() {
         INVENTORY("Items", 5000),
         NOTES("Notes", 10000),
         SCENE("Scene", 5000),
+        COMPENDIUM("Compendium", 60_000),
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -648,7 +650,7 @@ class MainActivity : Activity() {
 
     // --- Playing -------------------------------------------------------------------------
 
-    /** The DM tablet plays as the DM: Initiative, and any creature's Sheet (docs/project/device_assignment.md → DM devices). */
+    /** The DM tablet plays as the DM: Initiative, any creature's Sheet, and the Compendium (docs/project/device_assignment.md → DM devices). */
     private var playingDm = false
 
     private fun showPlaying(characterName: String, dm: Boolean = false) {
@@ -705,6 +707,7 @@ class MainActivity : Activity() {
             Tab.INVENTORY -> InventoryScreen(this, onError)
             Tab.NOTES -> NotesScreen(this, onError)
             Tab.SCENE -> SceneScreen(this, onError)
+            Tab.COMPENDIUM -> CompendiumScreen(this, onError)
         }
         screen = s
         content?.removeAllViews()
@@ -722,7 +725,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val KEY_TAB = "tab"
-        val DM_TABS = listOf(Tab.INITIATIVE, Tab.SHEET)
+        val DM_TABS = listOf(Tab.INITIATIVE, Tab.SHEET, Tab.COMPENDIUM)
         const val ASSIGNMENT_CHECK_MS = 4000L
         /** With live updates on: refresh by itself this rarely, just in case. */
         const val FALLBACK_MS = 30_000L

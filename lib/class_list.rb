@@ -19,6 +19,8 @@ require 'abilities'
 module ClassList
   module_function
 
+  LEAD = 'The playable classes of Crimson Steel. Click a class to read its full description.'.freeze
+
   CONTENT_PATH = File.expand_path(
     '../docs/common/creatures/class_descriptions.yaml', __dir__
   )
@@ -338,6 +340,17 @@ module ClassList
     return "#{titleize(k.chomp('_'))} ()" if k.end_with?('_')
     Proficiencies.pretty_name(k)
   end
+
+  # "1st", "2nd", … for the progression table (web modal and app alike).
+  def ordinal(n)
+    n = n.to_i
+    suffix = (11..13).cover?(n % 100) ? 'th' : { 1 => 'st', 2 => 'nd', 3 => 'rd' }.fetch(n % 10, 'th')
+    "#{n}#{suffix}"
+  end
+
+  def archetypes_lead(name) = "On reaching level 3, a #{name} must choose one of these archetypes:"
+
+  def signed(n) = n.to_i >= 0 ? "+#{n.to_i}" : n.to_i.to_s
 
   def titleize(key)
     key.to_s.tr('_', ' ').split.map { |w| w.empty? ? w : (w[0].upcase + w[1..]) }.join(' ')

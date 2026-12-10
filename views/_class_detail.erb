@@ -11,12 +11,8 @@
 %>
 <%
   esc = ->(s) { Rack::Utils.escape_html(s.to_s) }
-  ord = ->(n) {
-    n = n.to_i
-    suffix = (11..13).cover?(n % 100) ? 'th' : { 1 => 'st', 2 => 'nd', 3 => 'rd' }.fetch(n % 10, 'th')
-    "#{n}#{suffix}"
-  }
-  sign = ->(n) { n.to_i >= 0 ? "+#{n.to_i}" : n.to_i.to_s }
+  ord  = ClassList.method(:ordinal)
+  sign = ClassList.method(:signed)
 %>
 <% if detail.nil? %>
   <article class="cs-class-detail">
@@ -118,7 +114,7 @@
     <% unless Array(detail[:archetypes]).empty? %>
       <section class="cs-class-archetypes">
         <h3>Archetypes</h3>
-        <p class="cs-class-archetypes-lead">On reaching level 3, a <%= esc.call(detail[:name]) %> must choose one of these archetypes:</p>
+        <p class="cs-class-archetypes-lead"><%= esc.call(ClassList.archetypes_lead(detail[:name])) %></p>
         <div class="cs-class-archetype-list">
           <% detail[:archetypes].each do |arc| %>
             <button type="button" class="cs-class-link cs-class-archetype" data-class-key="<%= esc.call(arc[:key]) %>"><%= esc.call(arc[:name]) %></button>

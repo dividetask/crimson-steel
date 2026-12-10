@@ -15,51 +15,18 @@
     <p>No reference is on file for this spell.</p>
   </div>
 <% else %>
-  <%
-    tiers = Array(spell['tier']).compact
-    tier_label =
-      if tiers.length > 1 then "#{tiers.min}–#{tiers.max}"
-      elsif tiers.length == 1 then tiers.first.to_s
-      else nil
-      end
-    saves = Array(spell['save']).filter_map do |s|
-      next unless s.is_a?(Hash) && s['attribute']
-      s['attribute'].to_s.upcase
-    end
-    save_label = saves.empty? ? '—' : saves.uniq.join(' / ')
-    # The Universal Spell Casting Skills (Evocation) are appended to every
-    # Spell's `skills` at lookup time, but no Skill actually carries Evocation
-    # as a Casting Skill — it is the innate / item-granted path (scrolls,
-    # potions, wands, and some classes allow it) rather than a Skill on the
-    # list. So it is dropped from the Casting Skills shown here.
-    universal = Array((Abilities.catalog.config.universal_casting_skills rescue [])).map(&:to_s)
-    skills = Array(spell['skills']).reject { |s| universal.include?(s.to_s) }
-                                   .map { |s| s.to_s.tr('_', ' ').split.map(&:capitalize).join(' ') }
-    items  = Array(spell['items']).map { |s| s.to_s.tr('_', ' ').split.map(&:capitalize).join(' ') }
-    act =
-      case spell['activation_time'].to_s
-      when '', 'main' then 'Main Action'
-      else spell['activation_time'].to_s.tr('_', ' ').split.map(&:capitalize).join(' ')
-      end
-    range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
-    school = spell['school'].to_s.capitalize
-    school += " (#{spell['subschool']})" unless spell['subschool'].to_s.empty?
-    # Default Spell damage (encounter_design.md): only Spells that state no
-    # damage of their own, so the mod is not in any description.
-    default_damage = spell['damage_mod'] || (spell['attack_roll'] && Array(spell['damage_type']).compact.any?)
-    damage = default_damage && "Successes + #{spell['damage_mod'].to_s == 'half' ? 'Half' : 'Quarter'} Mod + Tier + Competency"
-  %>
+  <% d = SpellDetail.view(spell) %>
   <article class="cs-spell-detail">
     <header class="cs-spell-detail-head">
-      <h2 class="cs-spell-detail-name"><%= spell['name'] %></h2>
+      <h2 class="cs-spell-detail-name"><%= d[:name] %></h2>
       <div class="cs-spell-detail-tags">
-        <% if spell['school'] %>
-          <span class="cs-spell-badge"><%= school %></span>
+        <% if d[:school] %>
+          <span class="cs-spell-badge"><%= d[:school] %></span>
         <% end %>
-        <% if tier_label %>
-          <span class="cs-spell-badge cs-spell-tier-badge">Tier <%= tier_label %></span>
+        <% if d[:tier] %>
+          <span class="cs-spell-badge cs-spell-tier-badge">Tier <%= d[:tier] %></span>
         <% end %>
-        <% if spell['advanced'] %>
+        <% if d[:advanced] %>
           <span class="cs-spell-badge">Advanced</span>
         <% end %>
       </div>
@@ -67,30 +34,30 @@
 
     <table class="cs-spell-stats">
       <tbody>
-        <tr><th>Range</th><td><%= range.empty? ? '—' : range %></td></tr>
-        <tr><th>Duration</th><td><%= spell['duration'].to_s.empty? ? '—' : spell['duration'] %></td></tr>
-        <tr><th>Activation</th><td><%= act %></td></tr>
-        <tr><th>Save</th><td><%= save_label %></td></tr>
-        <% if damage %><tr><th>Damage</th><td><%= damage %></td></tr><% end %>
+        <tr><th>Range</th><td><%= d[:range] %></td></tr>
+        <tr><th>Duration</th><td><%= d[:duration] %></td></tr>
+        <tr><th>Activation</th><td><%= d[:activation] %></td></tr>
+        <tr><th>Save</th><td><%= d[:save] %></td></tr>
+        <% if d[:damage] %><tr><th>Damage</th><td><%= d[:damage] %></td></tr><% end %>
       </tbody>
     </table>
 
-    <% if skills.any? %>
-      <div class="cs-spell-detail-line"><strong>Casting Skills:</strong> <%= skills.join(', ') %></div>
+    <% if d[:skills].any? %>
+      <div class="cs-spell-detail-line"><strong>Casting Skills:</strong> <%= d[:skills].join(', ') %></div>
     <% end %>
 
-    <% if spell['description'] && !spell['description'].to_s.strip.empty? %>
-      <div class="cs-spell-detail-desc"><%= spell['description'] %></div>
+    <% if d[:description] %>
+      <div class="cs-spell-detail-desc"><%= d[:description] %></div>
     <% end %>
 
-    <% if spell['channel'].is_a?(Hash) && spell['channel']['description'] %>
+    <% if d[:channel] %>
       <div class="cs-spell-detail-channel">
-        <strong>Channeled:</strong> <%= spell['channel']['description'] %>
+        <strong>Channeled:</strong> <%= d[:channel] %>
       </div>
     <% end %>
 
-    <% if items.any? %>
-      <div class="cs-spell-detail-line"><strong>Available as:</strong> <%= items.join(', ') %></div>
+    <% if d[:items].any? %>
+      <div class="cs-spell-detail-line"><strong>Available as:</strong> <%= d[:items].join(', ') %></div>
     <% end %>
   </article>
 <% end %>

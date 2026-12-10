@@ -314,6 +314,24 @@ object Session {
     fun scene(done: (Result<Pair<Scene, String>>) -> Unit) =
         withApi({ val j = it.get("/api/scene"); Pair(Scene.from(j), j.toString()) }, done)
 
+    // The Compendium tab (docs/project/compendium.md → The tablet's Compendium tab).
+    private fun q(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+
+    fun compendium(view: String, done: (Result<Pair<com.dividetask.crimsonsteel.data.Compendium, String>>) -> Unit) =
+        withApi({ val j = it.get("/api/compendium?view=" + q(view)); Pair(com.dividetask.crimsonsteel.data.Compendium.from(j), j.toString()) }, done)
+
+    fun compendiumSpell(name: String, done: (Result<com.dividetask.crimsonsteel.data.SpellInfo?>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.SpellInfo.from(it.get("/api/compendium/spell?name=" + q(name))) }, done)
+
+    /** A School's popup: its title and description (null when none is on file). */
+    fun compendiumSchool(key: String, done: (Result<Pair<String, String?>>) -> Unit) = withApi({
+        val j = it.get("/api/compendium/school?name=" + q(key))
+        Pair(j.optString("title"), if (j.isNull("description")) null else j.optString("description"))
+    }, done)
+
+    fun compendiumClass(key: String, done: (Result<com.dividetask.crimsonsteel.data.ClassInfo?>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.ClassInfo.from(it.get("/api/compendium/class?name=" + q(key))) }, done)
+
     /** Ask the DM for an action this turn. An attack also names its target and starts a step-by-step attack. */
     fun requestAction(key: String, dice: Int?, targetId: Int? = null, skill: String? = null, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/turn/requests", JSONObject().put("key", key).apply {

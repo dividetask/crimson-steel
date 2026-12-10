@@ -1,0 +1,69 @@
+<%#
+  The Compendium's text views: Glossary, Coverage, a concept page, a
+  website-design page. Shared by the page and /api/compendium, which turns
+  this HTML into the tablet's blocks (lib/doc_blocks.rb).
+%>
+<% dupes = CommonDocs.duplicate_chapters %>
+    <% if @view == 'glossary' %>
+      <h1>Glossary</h1>
+      <p class="lead">Vocabulary used throughout the Crimson Steel rules. Common terms take precedence over per-domain definitions.</p>
+      <%= @glossary_html %>
+
+    <% elsif @view == 'common' %>
+      <h1>Common Rules — Coverage</h1>
+      <p class="lead">Every concept folder under <code>docs/common/</code> and the files it does or does not carry. A missing file is a gap in the rules, not a gap in the site.</p>
+      <table class="coverage-table">
+        <thead>
+          <tr><th>Concept</th><th>Chapter</th><th>Design</th><th>Config</th><th>Glossary</th><th>Tests</th></tr>
+        </thead>
+        <tbody>
+          <% @coverage.each do |c| %>
+            <tr>
+              <th scope="row"><a href="/compendium?view=common:<%= c.key %>"><%= c.title %></a></th>
+              <td><%= c.chapter ? c.chapter : '—' %><%= ' !' if c.chapter && dupes.include?(c.chapter) %></td>
+              <td class="<%= c.design?   ? 'have' : 'missing' %>"><%= c.design?   ? 'yes' : 'missing' %></td>
+              <td class="<%= c.config?   ? 'have' : 'missing' %>"><%= c.config?   ? 'yes' : 'missing' %></td>
+              <td class="<%= c.glossary? ? 'have' : 'missing' %>"><%= c.glossary? ? 'yes' : 'missing' %></td>
+              <td class="<%= c.tests?    ? 'have' : 'missing' %>"><%= c.tests?    ? 'yes' : 'missing' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+    <% elsif @concept %>
+      <article class="explainer">
+        <% if @audience == :dm %>
+          <p class="doc-crosslink">
+            Common Rules (DM)
+            <% if @concept.chapter? %>
+              &middot; <a href="/compendium?view=<%= @concept.key %>">Read chapter <%= @concept.chapter %> as a player &rarr;</a>
+            <% else %>
+              &middot; <em>not in the player's manual — no <code>@chapter</code> directive</em>
+            <% end %>
+          </p>
+        <% end %>
+
+        <% if @doc_html.to_s.empty? %>
+          <p class="doc-gap">No <code><%= @concept.key %>_design.md</code> in this concept folder yet.</p>
+        <% else %>
+          <%= @doc_html %>
+        <% end %>
+
+        <% unless @config_html.to_s.empty? %>
+          <h2 class="doc-section-h">Configuration</h2>
+          <p class="doc-section-note">Tunable values, read live from <code><%= File.basename(@concept.config_path) %></code>. These are playtest knobs — expect them to move.</p>
+          <%= @config_html %>
+        <% end %>
+
+        <% unless @tests_html.to_s.empty? %>
+          <h2 class="doc-section-h">Tests</h2>
+          <p class="doc-section-note">The canonical cases from <code><%= File.basename(@concept.tests_path) %></code>. DM-only.</p>
+          <div class="doc-tests"><%= @tests_html %></div>
+        <% end %>
+      </article>
+
+    <% elsif @explainer_html %>
+      <article class="explainer">
+        <%= @explainer_html %>
+      </article>
+    <% end %>
