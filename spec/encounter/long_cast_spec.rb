@@ -87,6 +87,7 @@ RSpec.describe 'A Long Cast', type: :request do
     es.maintain_long_cast(@caster[:id], maintain) if maintain
     es.advance_turn
     es.advance_turn until es.acting_combatant_id == @caster[:id]
+    es.start_turn(@caster[:id])
   end
 
   def panel = page[%r{<section class="turn-action".*?</section>}m]
@@ -516,6 +517,7 @@ RSpec.describe 'A Long Cast', type: :request do
         next_turn = lambda do
           es.advance_turn
           es.advance_turn until es.acting_combatant_id == @caster[:id]
+          es.start_turn(@caster[:id])
         end
         2.times do
           next_turn.call

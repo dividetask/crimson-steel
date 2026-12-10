@@ -4,6 +4,11 @@ require 'tmpdir'
 
 # encounter_design.md → Conditions on a turn (cases in encounter_tests.md).
 RSpec.describe 'Conditions on a turn' do
+  # End Turn, then the DM's Start Turn for whoever is next.
+  def next_turn(state)
+    state.advance_turn.tap { |id| state.start_turn(id) if id }
+  end
+
   let(:tmpdir) { Dir.mktmpdir('enc-cond-turn') }
   let(:data_path) { File.join(tmpdir, 'encounter_data.json') }
   let(:conditions) { Hash.new { |h, k| h[k] = build_instance } }
@@ -46,7 +51,7 @@ RSpec.describe 'Conditions on a turn' do
   describe 'the Main Actions a turn grants' do
     it 'is two, with a full round attack, for a Combatant under no Condition' do
       s, _a, b, = three
-      s.advance_turn
+      next_turn(s)
       expect(s.acting_combatant_id).to eq(b)
       expect(s.main_actions_remaining(b)).to eq(2)
       expect(s.combatant(b)[:weapon_attacks_only]).to be(true)
@@ -55,7 +60,7 @@ RSpec.describe 'Conditions on a turn' do
     it 'is one, with no full round attack, while distracted' do
       s, _a, b, = three
       s.add_condition(b, 'distracted')
-      s.advance_turn
+      next_turn(s)
       expect(s.main_actions_remaining(b)).to eq(1)
       expect(s.combatant(b)[:weapon_attacks_only]).to be(false)
     end
@@ -65,7 +70,7 @@ RSpec.describe 'Conditions on a turn' do
       full = s.get_combat_pool(b)
       s.add_condition(b, 'stunned')
       expect(full).to be_positive
-      expect(s.advance_turn).to eq(b) # not passed over
+      expect(next_turn(s)).to eq(b) # not passed over
       expect(s.main_actions_remaining(b)).to eq(0)
       expect(s.combatant(b)[:weapon_attacks_only]).to be(false)
       expect(s.get_combat_pool(b)).to eq(0)
@@ -76,12 +81,12 @@ RSpec.describe 'Conditions on a turn' do
     it 'costs a one-turn stun exactly one turn' do
       s, a, b, c = three
       s.add_condition(b, 'stunned', turns: 1)
-      s.advance_turn
+      next_turn(s)
       expect(s.main_actions_remaining(b)).to eq(0)
-      expect(s.advance_turn).to eq(c)
+      expect(next_turn(s)).to eq(c)
       expect(conditions['2'].active_effect_names).to eq([])
-      expect(s.advance_turn).to eq(a)
-      expect(s.advance_turn).to eq(b)
+      expect(next_turn(s)).to eq(a)
+      expect(next_turn(s)).to eq(b)
       expect(s.main_actions_remaining(b)).to eq(2)
     end
 
@@ -89,14 +94,14 @@ RSpec.describe 'Conditions on a turn' do
       s, a, = three
       s.add_condition(a, 'stunned', turns: 1)
       expect(conditions['1'].active_conditions).to eq([{ name: 'stunned', turns_left: 2 }])
-      s.advance_turn # a's current turn ends: one left
+      next_turn(s) # a's current turn ends: one left
       expect(conditions['1'].active_conditions).to eq([{ name: 'stunned', turns_left: 1 }])
     end
 
     it 'leaves a Condition laid without a turn count until it is removed' do
       s, _a, b, = three
       s.add_condition(b, 'prone')
-      6.times { s.advance_turn }
+      6.times { next_turn(s) }
       expect(conditions['2'].active_effect_names).to eq(['prone'])
       s.remove_condition(b, 'prone')
       expect(conditions['2'].active_effect_names).to eq([])
@@ -107,11 +112,11 @@ RSpec.describe 'Conditions on a turn' do
     it 'deals exactly N fire damage at the start of the turn' do
       s, _a, b, = three
       s.add_condition(b, 'burning', amount: 3)
-      s.advance_turn
+      next_turn(s)
       expect(conditions['2'].state.hp_damage).to eq(moderate: 3) # no +1 per hit
-      s.advance_turn
-      s.advance_turn
-      s.advance_turn # b again
+      next_turn(s)
+      next_turn(s)
+      next_turn(s) # b again
       expect(conditions['2'].state.hp_damage).to eq(moderate: 6)
     end
 
@@ -120,7 +125,7 @@ RSpec.describe 'Conditions on a turn' do
       s, _a, b, = three
       conditions['2'].state.hp_damage = { minor: 5 }
       s.add_condition(b, 'burning', amount: 3)
-      s.advance_turn
+      next_turn(s)
       expect(conditions['2'].state.hp_damage).to eq(minor: 5, moderate: 3)
     end
   end
@@ -130,7 +135,7 @@ RSpec.describe 'Conditions on a turn' do
       creatures['2'] = creature(tier: 0, abilities: %w[regeneration])
       s, _a, b, = three
       conditions['2'].state.hp_damage = { minor: 5 }
-      s.advance_turn
+      next_turn(s)
       expect(s.acting_combatant_id).to eq(b)
       expect(conditions['2'].state.hp_damage).to eq(minor: 4)
     end
@@ -149,10 +154,10 @@ RSpec.describe 'Conditions on a turn' do
     it 'still counts for the Condition holding the Creature' do
       s, a, b, c = three
       s.add_condition(b, 'paralyzed', turns: 1)
-      expect(s.advance_turn).to eq(c)
+      expect(next_turn(s)).to eq(c)
       expect(conditions['2'].active_effect_names).to eq([])
-      expect(s.advance_turn).to eq(a)
-      expect(s.advance_turn).to eq(b)
+      expect(next_turn(s)).to eq(a)
+      expect(next_turn(s)).to eq(b)
     end
 
     it 'is the Creature\'s own after all when the upkeep frees it, and the upkeep runs once' do
@@ -160,7 +165,7 @@ RSpec.describe 'Conditions on a turn' do
       s, _a, b, = three
       conditions['2'].state.hp_damage = { minor: 20 } # Dying: at its 20 Hit Points
       expect(s.creature_can_act?(b)).to be(false)
-      expect(s.advance_turn).to eq(b)
+      expect(next_turn(s)).to eq(b)
       expect(conditions['2'].state.hp_damage).to eq(minor: 19)
       expect(s.main_actions_remaining(b)).to eq(2)
     end
@@ -173,7 +178,7 @@ RSpec.describe 'Conditions on a turn' do
       expect(s.creature_can_act?(b)).to be(false)
       expect(s.creature_can_react?(b)).to be(false)
       expect(s.creature_dead?(b)).to be(false)
-      expect(s.advance_turn).to eq(c)
+      expect(next_turn(s)).to eq(c)
 
       conditions['2'].state.ability_damage = { major: { cha: 9 } }
       expect(s.creature_zero_effects(b)).to eq([])
@@ -194,7 +199,7 @@ RSpec.describe 'Conditions on a turn' do
       conditions['2'].state.hp_damage = { major: 40 }
       s.add_condition(b, 'burning', amount: 3)
       expect(s.creature_dead?(b)).to be(true)
-      expect(s.advance_turn).to eq(c)
+      expect(next_turn(s)).to eq(c)
       expect(conditions['2'].state.hp_damage).to eq(major: 40)
     end
   end

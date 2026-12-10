@@ -127,15 +127,17 @@
               <% end %>
             </td>
 
-            <td class="initiative-col-mana">
+            <%# Double-click sets what is left (app.js). %>
+            <% num_edit = ->(field, value) { editable ? %( initiative-num-editable" data-combatant-id="#{row[:combatant_id]}" data-field="#{field}" data-value="#{value}" title="Double-click to set) : '' } %>
+            <td class="initiative-col-mana<%= num_edit.call('mana', row[:mana][:remaining]) if row[:mana] %>">
               <% if row[:mana] %><%= row[:mana][:remaining] %>/<%= row[:mana][:max] %><% else %><span class="initiative-dash"><%= dash %></span><% end %>
             </td>
 
-            <td class="initiative-col-tox">
+            <td class="initiative-col-tox<%= num_edit.call('toxicity', row[:toxicity][:value]) if row[:toxicity] %>">
               <% if row[:toxicity] %><%= row[:toxicity][:value] %>/<%= row[:toxicity][:threshold] %><% else %><span class="initiative-dash"><%= dash %></span><% end %>
             </td>
 
-            <td class="initiative-col-pool">
+            <td class="initiative-col-pool<%= num_edit.call('pool', row[:combat_pool][:remaining]) if row[:combat_pool] %>">
               <% if row[:combat_pool] %><%= row[:combat_pool][:remaining] %>/<%= row[:combat_pool][:max] %><% else %><span class="initiative-dash"><%= dash %></span><% end %>
             </td>
 

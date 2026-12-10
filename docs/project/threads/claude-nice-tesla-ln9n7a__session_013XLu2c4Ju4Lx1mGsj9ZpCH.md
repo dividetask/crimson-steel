@@ -219,3 +219,55 @@ again.
 
 **Done:** v0.168. Timely Inspiration lists Brass and Dance. Mockery, Hearsay,
 Jingle and Rending Chord keep their pairs; the question on them is closed.
+
+## 22. Troubleshooting issues 2 and 3 (2026-12-10)
+
+**Asked:** look at [troubleshooting_issues.md](../troubleshooting_issues.md),
+address issue 2 (the website took a minute or more to load a sheet) and issue 3
+(combat control from the website is slow; set what is left of a creature's
+Combat Pool, Mana and magic toxicity from the website as initiative is set; a
+Start Turn button replaces the automatic start of a turn), then record the
+commit and notes in that file.
+
+**Found:**
+
+- Issue 2. Every DM page held one live-update connection, and a browser opens
+  six connections to a server at most. Measured on the author's server state
+  (commit `1142aa3`): a sheet loads in 0.1–0.2 s in a clean browser and with two
+  other DM tabs open; with five other DM tabs open it did not load in 120 s.
+- Issue 3, slowness. After Set, Start Turn or End Turn the Encounter page loaded
+  twice: the notice of its own change arrived while the new page was loading,
+  the page loaded itself again, and the first load was thrown away. Measured:
+  1.4–1.5 s from click to page; 0.5 s once fixed. The initiative editor also
+  rendered the page once on the server before loading it.
+
+**Done:** v0.181.
+
+- One tab of a DM browser holds the live-update connection and passes each
+  notice to the others; the next tab takes over when it closes.
+- The Encounter page no longer loads itself again for its own click; the
+  tracker's editors no longer follow the server's redirect.
+- A double-click on a creature's Mana, Tox or Pool cell in the Combat Tracker
+  sets what is left (magic toxicity: the counter itself).
+- Start Turn: a turn handed over by Start Combat, End Turn or Set waits. The
+  builder shows the saves that are due and a Start Turn button, and nothing
+  else; the button fills the Combat Pool, ends the Luck, runs the upkeep and
+  grants the Main Actions, and the saves are then hidden. The DM tablet has the
+  same button on anyone's turn; the phone of the player whose turn it is reads
+  *Waiting for the DM to start your turn.* and offers nothing.
+
+**Decided by me, not by the author** (each is asked in the reply):
+
+- "Until the start of turn button is shown" is read as "pushed".
+- Set on the creature that is already acting changes nothing; Set on another
+  always hands over an unstarted turn.
+- A creature that cannot act is still passed over by End Turn, with its upkeep
+  and the end of its Luck, without a Start Turn.
+- End Turn on a turn that was never started starts it first, so its upkeep and
+  Effect durations are not lost.
+- A save nobody rolled before Start Turn is hidden, and rolled by the server at
+  End Turn, as before.
+- A fight saved before this change counts its current turn as started.
+- Magic toxicity set by hand applies nothing that crossing the threshold does.
+
+**Open:** issues 4 and 5 in the same file are not part of this instruction.

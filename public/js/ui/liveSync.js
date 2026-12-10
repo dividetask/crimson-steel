@@ -649,6 +649,12 @@ window.addEventListener('pagehide', () => {
 // for, so it loads again — by itself, unless the DM is typing somewhere, when
 // a bar offers it instead.
 let turnChecking = false;
+// A click that is loading the page again already (Set, Start Turn, End Turn)
+// brings the new turn with it: a second load here would throw that one away
+// and start over (troubleshooting_issues.md → 3).
+const LEAVING_MS = 5000;
+let leavingAt = 0;
+window.addEventListener('beforeunload', () => { leavingAt = Date.now(); });
 function typing() {
   const a = document.activeElement;
   return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !a.closest('.action-builder');
@@ -667,6 +673,7 @@ function turnBar(name) {
 function checkTurn() {
   const stamp = document.getElementById('encounter-turn');
   if (!stamp || turnChecking) return;
+  if (Date.now() - leavingAt < LEAVING_MS) { setTimeout(checkTurn, LEAVING_MS); return; }
   turnChecking = true;
   fetch('/encounter/live/turn', { headers: { Accept: 'application/json' } })
     .then((r) => r.json()).catch(() => null)

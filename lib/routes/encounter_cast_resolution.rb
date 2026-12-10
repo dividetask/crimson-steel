@@ -460,6 +460,24 @@ helpers do
     Conditions.store.persist!
   end
 
+  # The DM starts the Acting Combatant's turn. False when there is none to start.
+  def start_turn!
+    id = encounter_state.acting_combatant_id
+    return false unless id && encounter_state.start_turn(id)
+    begin_turn_side_effects!(id)
+    true
+  end
+
+  # A turn ended before it was started is started first (Encounter::State#advance_turn).
+  def end_turn!
+    id = encounter_state.acting_combatant_id
+    unstarted = id && !encounter_state.turn_started?(id)
+    new_id = encounter_state.advance_turn
+    begin_turn_side_effects!(id) if unstarted
+    Conditions.store.persist!
+    new_id
+  end
+
   def grant_defend_reaction!(payload)
     spell = payload['spell'] || {}
     v = resolve_named_spell(spell['name'])

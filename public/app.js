@@ -551,7 +551,9 @@ document.addEventListener('mouseover', function (e) {
   function postForm(url, body) {
     var fd = new FormData();
     Object.keys(body).forEach(function (k) { fd.append(k, body[k]); });
-    return fetch(url, { method: 'POST', body: fd })
+    // A route that answers with a redirect is not followed: the caller loads
+    // the page again itself, and following would render it twice.
+    return fetch(url, { method: 'POST', body: fd, redirect: 'manual' })
       .then(function (r) { return r.json().catch(function () { return {}; }); });
   }
 
@@ -895,6 +897,42 @@ document.addEventListener('mouseover', function (e) {
       postForm('/encounter/set_initiative', { combatant_id: combatantId, value: input.value })
         .then(function () { window.location.reload(); })
         .catch(restore);
+    }
+    cancel.addEventListener('click', restore);
+    set.addEventListener('click', commit);
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); restore(); }
+    });
+  });
+
+  // What is left of a Combatant's Mana, magic toxicity or Combat Pool is
+  // set the same way.
+  document.addEventListener('dblclick', function (e) {
+    var cell = e.target.closest && e.target.closest('.initiative-num-editable');
+    if (!cell || cell.querySelector('input')) return;
+    var original = cell.innerHTML;
+
+    cell.innerHTML = '';
+    var input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.className = 'initiative-init-input';
+    input.value = cell.getAttribute('data-value') || '0';
+    var set = document.createElement('button');
+    set.type = 'button'; set.className = 'ce-btn ce-btn-tight'; set.textContent = 'Set';
+    var cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'ce-btn ce-btn-tight'; cancel.textContent = 'Cancel';
+    cell.appendChild(input); cell.appendChild(set); cell.appendChild(cancel);
+    input.focus(); input.select();
+
+    function restore() { cell.innerHTML = original; }
+    function commit() {
+      postForm('/encounter/set_resource', {
+        combatant_id: cell.getAttribute('data-combatant-id'),
+        field: cell.getAttribute('data-field'),
+        value: input.value
+      }).then(function () { window.location.reload(); }).catch(restore);
     }
     cancel.addEventListener('click', restore);
     set.addEventListener('click', commit);

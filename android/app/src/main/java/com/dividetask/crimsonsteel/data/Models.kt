@@ -686,6 +686,8 @@ data class Initiative(
     val combatActive: Boolean,
     val roundLabel: String,
     val myTurn: Boolean,
+    /** The turn has not begun: the DM starts it (a player's own turn; on the DM tablet, anyone's). */
+    val awaitingStart: Boolean = false,
     val pool: Meter?,
     val mainActionsRemaining: Int?,
     /** Full round attack: only weapon attacks so far this turn, so they need no Main Action left. */
@@ -725,6 +727,7 @@ data class Initiative(
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),
+                awaitingStart = j.optBoolean("awaiting_start"),
                 pool = pool,
                 mainActionsRemaining = me?.optIntOrNull("main_actions_remaining"),
                 weaponAttacksOnly = me?.optBoolean("weapon_attacks_only") ?: false,

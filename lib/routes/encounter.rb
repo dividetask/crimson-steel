@@ -908,16 +908,12 @@ post '/encounter/start_combat' do
   reconcile_player_combatants!
   encounter_state.start_combat
   encounter_state.reroll_initiative # roll initiative for everyone on start
-  # Point the turn at the top of the initiative order so the Combat
-  # Tracker shows the ▶ marker on the acting Combatant immediately, and
-  # begin that first Combatant's turn (refill its Combat Pool, grant its
-  # Main Actions, clear expired Effects / Zones) — the same turn-start the
-  # next Combatant gets on End Turn.
+  # The turn points at the top of the initiative order and waits there for
+  # Start Turn, as every turn does.
   first = encounter_state.acting_combatants.first
   if first
     encounter_state.set_acting_combatant(first[:id])
-    encounter_state.begin_turn_for(first[:id])
-    begin_turn_side_effects!(first[:id])
+    encounter_state.await_turn_start(first[:id])
   end
   redirect back || '/encounter'
 end
@@ -1079,6 +1075,30 @@ post '/encounter/set_initiative' do
   redirect back || '/encounter'
 end
 
+# The DM sets what a Combatant has left by hand (encounter_initiative_stub.md
+# → Editing): field is pool, mana (what remains of each) or toxicity.
+post '/encounter/set_resource' do
+  require_dm!
+  c = encounter_state.combatant(params[:combatant_id].to_i)
+  value = Integer(params[:value].to_s.strip, 10, exception: false)
+  halt 422, 'unknown combatant or value' unless c && value
+  inst = Conditions.store.instance_for(c[:creature_id])
+  case params[:field]
+  when 'pool'
+    encounter_state.set_combat_pool_remaining(c[:id], value)
+  when 'mana'
+    max = Creatures.lookup(c[:creature_id]).max_mana.to_i
+    inst.set_mana_spent(amount: max - value, mana_max: max)
+    Conditions.store.persist!
+  when 'toxicity'
+    inst.set_magic_toxicity(value)
+    Conditions.store.persist!
+  else
+    halt 422, 'unknown field'
+  end
+  redirect back || '/encounter'
+end
+
 # Set the Acting Combatant directly (the per-row "Set" button — the
 # GM override for whose turn it is).
 post '/encounter/set_acting' do
@@ -1088,18 +1108,21 @@ post '/encounter/set_acting' do
   redirect back || '/encounter'
 end
 
+# Start Turn (turn_action_stub.md → Start Turn): the Acting Combatant's turn
+# begins — Combat Pool, Main Actions, Per-Turn Setup, upkeep, timed Zones.
+post '/encounter/start_turn' do
+  require_dm!
+  start_turn!
+  redirect back || '/encounter'
+end
+
 # End Turn (turn_action_stub.md → End Turn): advance to the next Acting
 # Combatant. Encounter's Advance Turn runs Per-Turn Cleanup on the
 # outgoing Combatant, skips Combatants who cannot act, and advances the
 # Time Tick / Round on wrap.
 post '/encounter/advance_turn' do
   require_dm!
-  # advance_turn begins the incoming Combatant's turn server-side (Combat
-  # Pool refill, Main Actions, expired-Effect clear); the route adds the
-  # turn-start side effects (expire the new Combatant's timed Zones) and
-  # persists Conditions.
-  new_id = encounter_state.advance_turn
-  begin_turn_side_effects!(new_id) if new_id
+  end_turn!
   # The turn is over: its dice leave every phone.
   action_flows.clear_table!
   redirect back || '/encounter'
@@ -1116,8 +1139,7 @@ end
 post '/encounter/end_turn' do
   require_dm!
   roll_due_saves!
-  new_id = encounter_state.combat_active? ? encounter_state.advance_turn : nil
-  begin_turn_side_effects!(new_id) if new_id
+  end_turn! if encounter_state.combat_active?
   action_flows.clear_table!
   redirect back || '/encounter'
 end

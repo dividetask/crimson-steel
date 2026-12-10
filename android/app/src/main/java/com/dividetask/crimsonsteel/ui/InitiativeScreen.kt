@@ -150,6 +150,26 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             return col
         }
         initiativeSection(col, d)
+        if (d.awaitingStart) {
+            if (d.dm != null) {
+                val b = Ui.text(ctx, "Start Turn", 18f, Ui.BG, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                    setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 14), Ui.dp(ctx, 6), Ui.dp(ctx, 14))
+                }
+                Ui.makeTappable(b, ctx) {
+                    if (!busy) {
+                        busy = true
+                        Session.dmStartTurn { r -> busy = false; afterChange(r) }
+                    }
+                }
+                col.addView(b, Ui.matchWidth(Ui.dp(ctx, 14)))
+            } else {
+                col.addView(Ui.text(ctx, "Waiting for the DM to start your turn.", 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
+                    Ui.matchWidth(Ui.dp(ctx, 14)))
+            }
+            return col
+        }
         if (!d.myTurn) {
             // Large: no mistaking that it is not this player's turn.
             val acting = d.order.find { it.acting }

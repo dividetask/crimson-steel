@@ -105,6 +105,7 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     before do
       es.advance_turn
       es.advance_turn until es.acting_combatant_id == @mine[:id]
+      es.start_turn(@mine[:id])
     end
 
     it 'offers to maintain the cast, and says what ending the turn would cost' do

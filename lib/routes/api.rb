@@ -600,6 +600,7 @@ get '/api/initiative' do
   api_json(
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
+    awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     character_name: acc.name.to_s,
     skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
     order: rows.map do |r|
@@ -649,6 +650,7 @@ post '/api/turn/requests' do
   if (busy = blocking_flow(mine))
     api_error(409, "roll your dice first (#{busy.summary})")
   end
+  api_error(409, 'the DM has not started this turn') if my_turn && !es.turn_started?(mine[:id])
   opt = api_turn_options(mine).find { |o| o[:key] == body['key'].to_s }
   api_error(422, 'unknown option') unless opt
   # Off their turn, only a Free action (Rage…).
@@ -695,8 +697,7 @@ post '/api/turn/requests' do
       api_error(409, "your action is still in progress (#{open.summary}): the DM finishes or cancels it first")
     end
     roll_due_saves! # as the DM page's End Turn does
-    new_id = es.advance_turn
-    begin_turn_side_effects!(new_id) if new_id
+    end_turn!
     action_flows.clear_table!
     api_json(ok: true, ended: true, requests: [])
   end

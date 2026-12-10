@@ -584,6 +584,12 @@ module Conditions
       @state.mana_spent = [[amount, 0].max, mana_max].min
     end
 
+    # ===== Set Magic Toxicity =====
+    # Set by hand: none of what crossing the threshold does is applied.
+    def set_magic_toxicity(amount)
+      @state.magic_toxicity = [amount.to_i, 0].max
+    end
+
     # ===== Apply Natural Recovery =====
     def apply_natural_recovery(recovery_ticks:, mode:, character_tier:, mana_max:, magic_toxicity_attribute_score:)
       mode = mode.to_sym

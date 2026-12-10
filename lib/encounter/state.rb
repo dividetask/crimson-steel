@@ -336,6 +336,15 @@ module Encounter
       pool - c[:combat_pool_spent]
     end
 
+    # The DM sets what is left of a Combat Pool by hand. Returns what is left.
+    def set_combat_pool_remaining(combatant_id, remaining)
+      c = find!(combatant_id)
+      pool = get_combat_pool(combatant_id)
+      c[:combat_pool_spent] = pool - remaining.to_i.clamp(0, pool)
+      persist!
+      pool - c[:combat_pool_spent]
+    end
+
     def reset_combat_pool(combatant_id)
       find!(combatant_id)[:combat_pool_spent] = 0
       persist!
@@ -646,9 +655,36 @@ module Encounter
 
     def set_acting_combatant(combatant_id)
       return nil unless @combatants.any? { |c| c[:id] == combatant_id }
+      await_turn_start(combatant_id) unless @acting_combatant_id == combatant_id
       @acting_combatant_id = combatant_id
       persist!
       combatant_id
+    end
+
+    # A turn does not begin by itself: the DM starts it (start_turn), and
+    # until then its Combatant acts on nothing (encounter_design.md →
+    # Start Turn).
+    def await_turn_start(combatant_id, upkeep_done: false)
+      c = combatant_for(combatant_id) or return
+      c[:turn_started] = false
+      c[:upkeep_done]  = upkeep_done
+    end
+
+    def turn_started?(combatant_id)
+      c = combatant_for(combatant_id)
+      c ? c[:turn_started] != false : true
+    end
+
+    # The DM starts the Acting Combatant's turn. Returns the upkeep, nil
+    # when it is not that Combatant's turn or the turn has begun already.
+    def start_turn(combatant_id)
+      return nil unless @acting_combatant_id == combatant_id && !turn_started?(combatant_id)
+      c = combatant_for(combatant_id)
+      upkeep = begin_turn_for(combatant_id, upkeep: c[:upkeep_done] ? {} : nil)
+      # The upkeep can drop the Combatant whose turn it is (Burning).
+      end_channels_and_casts_of_those_who_cannot_act
+      persist!
+      upkeep
     end
 
     # Advance to the next Combatant who can act, applying Per-Turn
@@ -660,6 +696,8 @@ module Encounter
       # the End Turn button showing in the Combat phase before Start Combat —
       # must no-op rather than crash on nil Time-Tick arithmetic.
       return nil unless combat_active?
+      # A turn ended before it was started still happens to its Creature.
+      start_turn(@acting_combatant_id) if @acting_combatant_id
       end_channels_and_casts_of_those_who_cannot_act
       apply_per_turn_cleanup(@acting_combatant_id) if @acting_combatant_id
       guard = 0
@@ -692,11 +730,9 @@ module Encounter
         upkeep = nil
         end_turn_for_conditions(nxt)
       end
-      # Begin the incoming Combatant's turn: refill its Combat Pool, grant its
-      # Main Actions, run Per-Turn Setup, and clear its expired Effects.
-      begin_turn_for(@acting_combatant_id, upkeep: upkeep) if @acting_combatant_id
-      # The upkeep can drop the Combatant whose turn it is (Burning).
-      end_channels_and_casts_of_those_who_cannot_act
+      # The incoming Combatant's turn waits for the DM to start it; the upkeep
+      # of a Combatant that was about to be passed over has run already.
+      await_turn_start(@acting_combatant_id, upkeep_done: !upkeep.nil?) if @acting_combatant_id
       persist!
       @acting_combatant_id
     end
@@ -1704,23 +1740,15 @@ module Encounter
                               current_round: current_abs_round, creature_tier: tier)
     end
 
-    # Start of Turn finalize (turn_action_stub.md): refill the Combatant's
-    # Combat Pool (Combat starts empty; the pool refills at the start of the
-    # turn) and clear the Active Effects that expire this Round via
-    # Conditions' *Clear Expired Effects*. Afflictions are resolved
-    # separately — one per Conditions Save Resolution Stub via
-    # *resolve_affliction_save*. Returns { cleared: [...] }, or nil when the
-    # Combatant is unknown.
-    # Begin a Combatant's turn (turn_action_stub.md). Refills the Combat Pool
-    # (Combat begins empty; the refill is at the start of each turn, never at
-    # the end), applies Per-Turn Setup, runs the start-of-turn upkeep, and
-    # grants the turn's Main Actions. Called automatically as the turn passes
-    # to a Combatant — for the first Combatant at Start Combat, and for each
-    # Combatant the turn advances to (advance_turn, which hands over the
-    # upkeep it already ran for a Combatant it expected to pass over).
-    # Returns the upkeep so the caller can persist Conditions.
+    # Begin a Combatant's turn (turn_action_stub.md): refill the Combat Pool,
+    # apply Per-Turn Setup, run the start-of-turn upkeep (unless advance_turn
+    # ran it for a Combatant it expected to pass over) and grant the turn's
+    # Main Actions. The DM's Start Turn calls it (start_turn). Returns the
+    # upkeep.
     def begin_turn_for(combatant_id, upkeep: nil)
       c = combatant_for(combatant_id) or return nil
+      c[:turn_started] = true
+      c[:upkeep_done]  = false
       c[:combat_pool_spent] = 0
       apply_per_turn_setup(combatant_id)
       # A Long Cast is not kept up by itself: its caster gives it this turn
@@ -3642,7 +3670,10 @@ module Encounter
         # Draw: the piece held ready, and the thrown weapons out of hand.
         ready_draw:          (c['ready_draw'].to_s.empty? ? nil : c['ready_draw'].to_s),
         thrown:              Array(c['thrown']).map(&:to_s),
-        turn_start:          Array(c['turn_start']).map { |e| symbolize(e) }
+        turn_start:          Array(c['turn_start']).map { |e| symbolize(e) },
+        # Absent in data saved before Start Turn: that turn had begun.
+        turn_started:        c['turn_started'] != false,
+        upkeep_done:         c['upkeep_done'] == true
       }
     end
 
@@ -3657,7 +3688,8 @@ module Encounter
         'main_actions_remaining' => c[:main_actions_remaining],
         'weapon_attacks_only' => !!c[:weapon_attacks_only],
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
-        'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) }
+        'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
+        'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true
       }
     end
 

@@ -44,6 +44,7 @@ RSpec.describe "A Bard's Luck pool", type: :request do
     @bard = combatant('Ash Windmere')
     @lira = combatant('Lira Duskmoor')
     40.times { break if es.acting_combatant_id == @bard[:id]; es.advance_turn }
+    es.start_turn(@bard[:id])
     es.grant_luck(@bard[:id], 3)
   end
 
@@ -56,10 +57,12 @@ RSpec.describe "A Bard's Luck pool", type: :request do
       (es.turns_before(@bard[:id]).length - 1).times { es.advance_turn }
     end
 
-    it 'is still there on every other turn of the round, and gone as the turn begins' do
+    it 'is still there on every other turn of the round, and gone when the turn is started' do
       to_the_eve_of_the_bards_turn
       expect(luck(@bard)).to eq(3)
       expect(es.advance_turn).to eq(@bard[:id])
+      expect(luck(@bard)).to eq(3)
+      es.start_turn(@bard[:id])
       expect(luck(@bard)).to eq(0)
     end
 

@@ -450,6 +450,8 @@ helpers do
   # they cast as a Reaction (encounter_design.md → A Reaction Spell).
   def api_available_options(mine, my_turn)
     return [] unless mine && api_in_combat?
+    # Nothing is offered on a turn the DM has not started.
+    return [] if my_turn && !encounter_state.turn_started?(mine[:id])
     opts = api_turn_options(mine)
     return opts if my_turn
     reacts = (encounter_state.creature_can_react?(mine[:id]) rescue false)
@@ -600,7 +602,10 @@ helpers do
     es = encounter_state
     acting = es.combat_active? ? es.acting_combatant_id : nil
     c = acting && es.combatant(acting)
-    { turn: [acting, es.round_label, es.time_tick].join('|'), acting_name: c ? tracker_name(c) : nil }
+    # Started or not is part of the stamp: Start Turn pressed on the DM tablet
+    # brings the builder's actions onto the DM's page.
+    started = acting && es.turn_started?(acting) ? 'started' : 'waiting'
+    { turn: [acting, es.round_label, es.time_tick, started].join('|'), acting_name: c ? tracker_name(c) : nil }
   end
 
   def live_json!

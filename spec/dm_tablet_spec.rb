@@ -156,8 +156,10 @@ RSpec.describe 'The DM tablet', type: :request do
               .inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
   end
 
-  it "rolls the acting creature's start-of-turn saves" do
+  it "rolls the acting creature's start-of-turn saves, before its turn is started" do
     bleed_wolf
+    expect(get_json('/api/prompts', tab)[1]['prompts']).to be_empty
+    es.await_turn_start(wolf[:id])
     save = get_json('/api/prompts', tab)[1]['prompts'].find { |p| p['flow_id'] == 'save~bleeding' }
     expect(save).to include('kind' => 'roll', 'task_id' => "#{wolf[:id]}~bleeding", 'status' => 'waiting')
     expect(save['title']).to end_with('Bleeding save')
@@ -168,6 +170,31 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(es.pending_afflictions(wolf[:id])).to eq([])
     expect(post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [1] * n } }, tab)[0]).to eq(404)
     expect(post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [1] } }, phone)[0]).to eq(403)
+  end
+
+  it 'starts a turn: nothing to play before, the options after' do
+    es.await_turn_start(wolf[:id])
+    _, init = get_json('/api/initiative', tab)
+    expect(init).to include('awaiting_start' => true, 'my_turn' => true, 'options' => [])
+    expect(post_json('/api/dm/start_turn', {}, phone)[0]).to eq(403)
+    expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(200)
+    _, init = get_json('/api/initiative', tab)
+    expect(init['awaiting_start']).to be(false)
+    expect(init['options'].map { |o| o['kind'] }).to include('attack', 'end_turn')
+    expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(409)
+  end
+
+  it "starts a player's turn, whose phone waits until then" do
+    es.set_acting_combatant(lira[:id])
+    _, mine = get_json('/api/initiative', phone)
+    expect(mine).to include('awaiting_start' => true, 'my_turn' => true, 'options' => [])
+    expect(post_json('/api/turn/requests', { key: 'end_turn' }, phone)[0]).to eq(409)
+    expect(get_json('/api/initiative', tab)[1]).to include('awaiting_start' => true, 'my_turn' => false)
+    expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(200)
+    _, mine = get_json('/api/initiative', phone)
+    expect(mine['awaiting_start']).to be(false)
+    expect(mine['options'].map { |o| o['kind'] }).to include('end_turn')
+    expect(es.combat_pool_remaining(lira[:id])).to eq(es.get_combat_pool(lira[:id]))
   end
 
   it "rolls the saves nobody rolled when the turn ends from the app" do

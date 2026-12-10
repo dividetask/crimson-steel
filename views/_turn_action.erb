@@ -16,10 +16,10 @@
     special_options — usable non-Spell, non-Reaction Abilities, each carrying
                       its action `activation` (free/bonus/main). Defaults to [].
 
-  Layout (the refactored stub): the turn opens with any Afflictions due this
-  Round (one Save Resolution Stub each). The Combat Pool and Main Actions
-  refill automatically when the turn begins (server-side), so there is no
-  manual Start-of-Turn step. Below the afflictions the actions are grouped
+  Layout: until the DM starts the turn (turn_action_stub.md → Start Turn) the
+  panel holds the Afflictions due this Round (one Save Resolution Stub each)
+  and the Start Turn button, nothing else. Once started the saves are gone
+  and the actions are grouped
   under Main / Bonus / Free Action headers (styled like the Cast builder's
   Tier headers): the generic actions (Attack, Move, Cast, Item, End Turn) plus
   one button per usable Special Ability under its own category. A generic
@@ -107,7 +107,8 @@
     ['reaction', 'Reaction',  react_generic, []]
   ]
 
-  ma_label = main_actions.to_i.negative? ? dash : main_actions.to_i.to_s
+  awaiting_start = !out_of_combat && !encounter_state.turn_started?(acting[:combatant_id])
+  ma_label = (awaiting_start || main_actions.to_i.negative?) ? dash : main_actions.to_i.to_s
 %>
 <section class="turn-action" data-combatant-id="<%= acting[:combatant_id] %>">
   <header class="ta-header">
@@ -124,6 +125,19 @@
       <% end %>
     </div>
   </header>
+  <% if awaiting_start %>
+    <% if saves.any? %>
+      <div class="ta-sot-section ta-afflictions">
+        <h5 class="ta-sot-h">Afflictions due this Round</h5>
+        <% saves.each do |s| %>
+          <%= erb :_conditions_save_resolution, locals: { save: s } %>
+        <% end %>
+      </div>
+    <% end %>
+    <form method="post" action="/encounter/start_turn" class="ta-start-turn">
+      <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
+    </form>
+  <% else %>
   <% casting_now.each do |cl| %>
     <form method="post" action="/encounter/conditions/remove" class="ta-casting">
       <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
@@ -173,10 +187,8 @@
     </div>
   <% end %>
 
-  <%# Afflictions due this Round: one Conditions Save Resolution Stub each. The
-      DM rolls + Confirms each (POSTs to /encounter/resolve_affliction). The
-      Combat Pool was already refilled automatically when the turn began. %>
-  <% if saves.any? %>
+  <%# Out of Combat there is no Start Turn: the saves due stay with the actions. %>
+  <% if saves.any? && out_of_combat %>
     <div class="ta-sot-section ta-afflictions">
       <h5 class="ta-sot-h">Afflictions due this Round</h5>
       <% saves.each do |s| %>
@@ -395,4 +407,5 @@
       </div>
     <% end %>
   </div>
+  <% end %>
 </section>

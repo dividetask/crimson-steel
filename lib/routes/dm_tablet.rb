@@ -90,6 +90,8 @@ helpers do
     es = encounter_state
     return [] unless es.combat_active?
     c = es.combatant(es.acting_combatant_id) or return []
+    # Rolled before Start Turn; gone once the turn has begun.
+    return [] if es.turn_started?(c[:id])
     start_of_turn_saves(c).map do |save|
       calc = affliction_save_roll(save)
       name = save[:affliction][:name].to_s
@@ -183,6 +185,8 @@ helpers do
       ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view },
       combat_active: api_in_combat?, round_label: es.round_label,
       acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
+      # Any Combatant's turn, a player's too: the DM starts it.
+      awaiting_start: !!(api_in_combat? && acting && !es.turn_started?(acting)),
       order: rows.map do |r|
         { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
           # The bar at the bottom follows the Acting Combatant.
@@ -208,6 +212,12 @@ helpers do
     err = decl && approve_flow!(flow, decl['id'])
     api_error(422, err) if err
   end
+end
+
+post '/api/dm/start_turn' do
+  api_dm!
+  api_error(409, 'no turn to start') unless start_turn!
+  api_json(ok: true)
 end
 
 # Approve a player's request. Body: { fudge } for an action's own roll.

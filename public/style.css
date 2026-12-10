@@ -2154,7 +2154,7 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 }
 
 .initiative-col-init { width: 56px; }
-.initiative-init-editable { cursor: pointer; }
+.initiative-init-editable, .initiative-num-editable { cursor: pointer; }
 .initiative-init-input { width: 44px; font-family: inherit; }
 
 .initiative-row-acting {

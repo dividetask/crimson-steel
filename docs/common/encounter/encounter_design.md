@@ -19,7 +19,9 @@ Sibling domains:
 | `creature_id` | string | Identity passed to `creature_lookup`. |
 | `name` | string | Display name. |
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
-| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) automatically when the Combatant's turn begins (*Begin Turn*), **not** at end of turn. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
+| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
+| `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
+| `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started (*Conditions on a turn* → a passed-over turn). *Start Turn* then does not run it again. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
@@ -62,7 +64,7 @@ One entry per Long Cast a Combatant is currently performing (*Long Cast*, under 
 | `turns_remaining` | integer | A cast counted in turns: how many of the caster's turns, the one it is in among them, still have to end before the cast is ready. At 0 it is ready. |
 | `ends_on_round` | integer | A cast on the clock: the absolute Round (`day_index × Rounds Per Day + round_of_day`) from which it is ready. |
 | `time` | map | The casting time as it was settled at the cast: `unit` (`turns` / `minutes`), `amount`, and for a random time its `dice` and the values `rolled`. For the panels; Combat counts by the two fields above. |
-| `committed_this_turn` | boolean | True once the Combatant's turn is given to the cast: *Begin Long Cast* sets it for the turn the cast is begun in, *Maintain Long Cast* for a turn after it. *Begin Turn* and per-turn cleanup clear it. The End-of-turn cast check cancels a cast for which it is false. |
+| `committed_this_turn` | boolean | True once the Combatant's turn is given to the cast: *Begin Long Cast* sets it for the turn the cast is begun in, *Maintain Long Cast* for a turn after it. *Start Turn* and per-turn cleanup clear it. The End-of-turn cast check cancels a cast for which it is false. |
 
 ### Granted Action
 
@@ -104,7 +106,7 @@ Behavior:
 2. Allocate Combat IDs and create one Combatant per input. Each Combatant starts with empty `initiative_string`.
 3. Compute Time Ticks Per Round = `max(Turns Per Round[tier])` across the Combatants (read each Tier through `creature_lookup`).
 4. Compute each Combatant's Time Tick Schedule.
-5. Reset `time_tick` to 1; `elapsed_time_ticks` to 0; `acting_combatant_id` to null; `dm_luck_points` to 0; per-Combatant `luck_points` to 0, `concentration` to empty. `casting` is left as it is: a Long Cast goes on into the fight. Each Combatant's Combat Pool starts **empty** (`combat_pool_spent` is set to the full pool size); the pool refills at the start of the Combatant's turn.
+5. Reset `time_tick` to 1; `elapsed_time_ticks` to 0; `acting_combatant_id` to null; `dm_luck_points` to 0; per-Combatant `luck_points` to 0, `concentration` to empty. `casting` is left as it is: a Long Cast goes on into the fight. Each Combatant's Combat Pool starts **empty** (`combat_pool_spent` is set to the full pool size); the pool refills when the Combatant's turn is started (*Start Turn*).
 6. Persist.
 
 #### Player Characters always belong in active Combat
@@ -191,13 +193,34 @@ Common call patterns:
 Inputs: none.
 
 Behavior:
-1. Apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended).
+1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended).
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick, sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
 4. **Skip Combatants who cannot act.** Before settling on a new `acting_combatant_id`, query *Creature Can Act?*. If it returns false, repeat steps 2–3 to find the next Combatant. Combatants whose turn is skipped remain in the Combat's roster so the Game Master can see them and intervene on their behalf. A turn that is passed over still happens to the Creature — see *Conditions on a turn* — and *Apply Per-Turn Setup* runs for it, the Dead included, so what lasts until the start of a Combatant's next turn (its Luck Points) ends there whether or not the turn is taken.
-5. Persist.
+5. The new Acting Combatant's turn is **not** begun: it waits for *Start Turn* (`turn_started = false`).
+6. Persist.
 
 Acting Combatants is an internal computation, not a public entry point — callers don't need to enumerate the list; they query the Acting Combatant directly via `acting_combatant_id`.
+
+### Start Turn
+
+Inputs: a Combat ID.
+
+A turn does not begin by itself. From the moment it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — the Combatant waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it. The Game Master starts the turn. Naming the Combatant that is already acting changes nothing.
+
+Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
+1. Set `turn_started = true`.
+2. Refill the Combat Pool (`combat_pool_spent = 0`).
+3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
+4. Reset `committed_this_turn` on its Casting Entries.
+5. Run the turn upkeep (*Conditions on a turn*), unless it has run already for this turn (`upkeep_done`).
+6. Grant the Main Actions.
+7. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
+8. Persist.
+
+**Before the turn is started** the Affliction Saves the Combatant owes this Round are rolled (*Affliction scheduling*). Once the turn has started they are no longer asked for; one nobody rolled is rolled when the turn ends.
+
+**Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
 
 ### Turns Before
 
@@ -237,7 +260,13 @@ Returns: the new remaining value, or an error sentinel.
 
 Input: Combat ID.
 
-Behavior: Set the Combatant's `combat_pool_spent` to 0 — refilling the pool. Invoked automatically when a Combatant's turn begins (*Begin Turn*); also exposed for explicit calls. Implementations that need to report the resulting "remaining" value compute it as *Get Combat Pool*.
+Behavior: Set the Combatant's `combat_pool_spent` to 0 — refilling the pool. Invoked when a Combatant's turn is started (*Start Turn*); also exposed for explicit calls. Implementations that need to report the resulting "remaining" value compute it as *Get Combat Pool*.
+
+### Set Combat Pool Remaining
+
+Inputs: a Combat ID, the dice that are left.
+
+Behavior: The Game Master sets what is left of a Combat Pool by hand. The value is held between 0 and *Get Combat Pool*; `combat_pool_spent` becomes the pool less that value. Persist.
 
 ### Draw
 
@@ -500,7 +529,7 @@ Inputs: actor Combat ID, target spec, the action data (weapon, spell name, item,
 
 Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to Combat as a *resolved payload* that Combat applies. **Attack** is implemented via `resolve_attack_payload`; **Cast** via `resolve_cast_payload` (with the pure helpers in `Encounter::Cast`) — it spends Combat Pool (`Speed + dice`), debits Mana, applies Magic Toxicity (gated over threshold), nets the casting check against each target's Save, routes the resolved Effects (damage through *Apply Damage*; heal / mana / Temporary HP / named Active Effect through Conditions; and a buff Spell's `modifiers:` — Magic Weapon, Magic Vestments, Expeditious Retreat, Resistance, Protection from Poison — evaluated against the caster and applied as timed modifier Active Effects via Conditions' *Apply Effect*, a turns-based `duration` setting expiry), and registers a Concentration / Long Cast Entry for a sustained spell. A Spell whose casting time is longer than its turn is only begun here — its Mana paid and its time settled — and comes back through *Cast* to be finished when the time is up: *Long Cast*, under Operations. The spell's Effects are produced by the Abilities domain (`Abilities.resolve_spell`); Combat never reads spell data, it only routes the resolved Effects, exactly as the Attack flow routes an already-evaluated weapon. **Use Item** is still future work (it needs the Equipment-consumable wiring).
 
-**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run by the `start_combat` and `advance_turn` routes) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. Resolving the Zone's on-enter / on-end-of-turn Saves during movement is still future work.
+**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run when the turn is started — *Start Turn*) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. Resolving the Zone's on-enter / on-end-of-turn Saves during movement is still future work.
 
 **A cast uses its own Tier's Variant.** The cast builder, the roll for an Area's Saves and the route that feeds `resolve_cast_payload` all read the Variant of the Tier the Spell is cast at (`../abilities/abilities_design.md` → *Variant resolution* → *A cast is its own Variant*): its casting skill, the Save or attack roll it calls for, its Area, and who it is aimed at. The first row that fits decides the aim:
 
@@ -759,7 +788,7 @@ Combat owns this timing decision (it is a function of turn order, which Conditio
 
 Conditions stores a Creature's Conditions and says what each one carries (`conditions_effect_names.yaml`). Combat decides what that does to a turn.
 
-**Turn upkeep.** At the start of a Combatant's turn, in this order:
+**Turn upkeep.** When a Combatant's turn is started (*Start Turn*), in this order:
 
 1. *Clear Expired Effects* for the current Round.
 2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
@@ -770,7 +799,7 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 **Outside a fight** nobody takes a turn, so nothing above runs: a timed Effect ends as the clock passes it instead (`../conditions/conditions_design.md` → *Pass Time*), and Regeneration mends its Major for each hour the clock passes (*Regeneration* there). While a fight is on that reaches only the Creatures that are not in it, and when the fight ends, everyone.
 
-**A passed-over turn is still a turn.** When *Advance Turn* passes over a Combatant that cannot act, the upkeep above still runs for it, and its Effects timed in turns still count the turn off. A Dead Creature gets neither. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own after all, and the upkeep is not run a second time.
+**A passed-over turn is still a turn.** When *Advance Turn* passes over a Combatant that cannot act, the upkeep above still runs for it, and its Effects timed in turns still count the turn off. A Dead Creature gets neither. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own after all: it waits for *Start Turn* like any other, and the upkeep is not run a second time (`upkeep_done`).
 
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + Tier + the casting skill's Competency — with the Spell's Damage Type and its caster's Tier.
 
@@ -903,15 +932,15 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 
 **Apply Per-Turn Cleanup** (called as part of *Advance Turn* on the outgoing Combatant):
 - `luck_points` is **not** cleared here: a Luck pool is spent on the turns that follow, and ends in *Apply Per-Turn Setup*.
-- The Combat Pool is **not** refilled here. It refills automatically at the *start* of a Combatant's turn (*Begin Turn*), so a spent pool stays spent until then. (Combat itself starts every Combatant's pool empty — see *Start Combat*.)
+- The Combat Pool is **not** refilled here. It refills when the Combatant's next turn is started (*Start Turn*), so a spent pool stays spent until then. (Combat itself starts every Combatant's pool empty — see *Start Combat*.)
 - Run the End-of-turn channel check.
 - Run the End-of-turn cast check.
 - Reset `channeled_this_turn` to false on each of the Combatant's Concentration Entries (ready for next turn).
-- Reset `committed_this_turn` to false on each of the Combatant's Casting Entries, as *Begin Turn* does again: each turn is the caster's to give (*Long Cast → Maintaining*).
+- Reset `committed_this_turn` to false on each of the Combatant's Casting Entries, as *Start Turn* does again: each turn is the caster's to give (*Long Cast → Maintaining*).
 - Run *Handle End-of-Turn Zone Triggers* for the outgoing Combatant.
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
-**Apply Per-Turn Setup** (called as part of *Advance Turn* on the incoming Combatant, before that Combatant's turn begins, and on every Combatant *Advance Turn* passes over on the way):
+**Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Combatant it passes over on the way):
 - For each of the Combatant's Concentration Entries with `reservoir_reset = per_turn`, reset `reservoir` to 0.
 - Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other.
 
