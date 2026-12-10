@@ -187,3 +187,26 @@ performance ("Brass/Drone").
 
 **Done:** nothing changed. **Open:** the author's answers on Dance,
 Ventriloquism, the four spells' pairs and that branch's Perform descriptions.
+
+## 20. Answers on the pairs, the Perform spells and the old branch (2026-12-10)
+
+**Decided:** Evocation does not let a Bard cast any Spell: it lets anyone use any
+Scroll, as Use Magic Device does, and only a Sorcerer casts with it; a Bard's
+own Spells are cast with Perform. Dance keeps Acrobatics and Evocation;
+Ventriloquism keeps Deception and Stealth. New pairs: Act (Disguise, Stealth),
+Comedy (Deception, Larceny), String (Persuasion, Perception), Brass (Intimidate,
+Athletics). Timely Inspiration stays a general Bard Spell; a Spell held to
+certain performances should never be a Bard-only Spell. Bring over the old
+branch's Perform descriptions and instrument marking. Move Jingle and Rending
+Chord.
+
+**Done:** v0.164. The four pairs, in the config and the ability's text. Perform's
+Skills carry the old branch's descriptions, the instrument or performance mark
+and the "Brass/Drone" name, shown wherever a Skill is named. Jingle and Rending
+Chord are in the catalog as the old branch had them. Grease, Resistance and Blur
+list their pair beside their other skills.
+
+**Open:** Mockery, Hearsay, Jingle and Rending Chord are held to a pair and list
+no other skill, against the rule above: asked whether each goes back to any
+Perform or gains another skill ([open_items.md](../open_items.md) → *Bard spells
+and their Perform*).

@@ -683,14 +683,8 @@ module Status
       def level_for_ability(_name) = 0
     end
 
-    # Render `perform_dance` as `Perform (Dance)`, `sense_motive`
-    # as `Sense Motive`, `game_chess` as `Game (Chess)`, etc.
     def pretty_skill_name(key)
-      if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
-        family, *rest = key.split('_')
-        return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-      end
-      key.split('_').map(&:capitalize).join(' ')
+      Proficiencies.pretty_name(key)
     end
   end
 end

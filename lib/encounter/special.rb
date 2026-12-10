@@ -91,15 +91,8 @@ module Encounter
       []
     end
 
-    # Render a skill key for display: a Set-Skill (`perform_dance`) reads
-    # `Perform (Dance)`; a plain key (`sense_motive`) Title-Cases.
     def pretty_skill(key)
-      k = key.to_s
-      if k.include?('_') && (Proficiencies.skills.key?("#{k.split('_').first}_") rescue false)
-        family, *rest = k.split('_')
-        return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-      end
-      k.split('_').map(&:capitalize).join(' ')
+      Proficiencies.pretty_name(key)
     end
 
     # The Ability's unconditional named Effects (Conditions Effect Names),

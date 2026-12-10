@@ -215,7 +215,7 @@ jack_of_all_trades:
   description: "You are considered trained with all skills and can act as though you have a number of ranks equal to half your level on skill checks without ranks except for restricted skills."
 
 versatile_performance:
-  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Deception, Disguise), Brass (Intimidate, Persuasion), Comedy (Deception, Intimidate), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Deception, Persuasion), Ventriloquism (Deception, Stealth), and Woodwind (Persuasion, Nature)."
+  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), and Woodwind (Persuasion, Nature)."
 
 armor_proficiency_light:
   description: "Gain proficiency with light armor."

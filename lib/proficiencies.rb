@@ -38,8 +38,23 @@ module Proficiencies
     Array(keys).map { |k| current_key(k) }.uniq
   end
 
+  # suffix → { 'description' =>, 'instrument' =>, 'label' => }; a bare
+  # string in skills.yaml is the description.
+  def defined(family)
+    ((skills[family] || {})['defined'] || {}).transform_values { |v| v.is_a?(Hash) ? v : { 'description' => v } }
+  end
+
   def defined_keys(family)
-    ((skills[family] || {})['defined'] || {}).keys.map { |suffix| "#{family}#{suffix}" }
+    defined(family).keys.map { |suffix| "#{family}#{suffix}" }
+  end
+
+  def pretty_name(key)
+    k = key.to_s
+    family = skills.keys.find { |f| f.end_with?('_') && k.start_with?(f) }
+    return k.split('_').map(&:capitalize).join(' ') unless family
+    suffix = k.delete_prefix(family)
+    label = defined(family).dig(suffix, 'label') || suffix.split('_').map(&:capitalize).join(' ')
+    "#{family.chomp('_').split('_').map(&:capitalize).join(' ')} (#{label})"
   end
 
   def concrete_keys
@@ -74,8 +89,8 @@ module Proficiencies
     end
     return nil unless best
     family = skills[best]
-    own = (family['defined'] || {})[key.delete_prefix(best)]
-    own ? family.merge('description' => own) : family
+    own = defined(best)[key.delete_prefix(best)]
+    own ? family.merge('description' => own['description']) : family
   end
 
   # Driving attribute (e.g. :str) for a skill key, or nil when the

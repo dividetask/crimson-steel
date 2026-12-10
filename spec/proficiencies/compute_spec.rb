@@ -141,12 +141,12 @@ RSpec.describe 'Proficiencies.compute', type: :model do
 
   describe 'Substituted Prowess (versatile_performance)' do
     it 'beats Direct when source Prowess is higher' do
-      # deception: ranks 0, cha 16, penalty -2 → Direct = 1.
+      # disguise: ranks 0, cha 16, penalty -2 → Direct = 1.
       # perform_act ranks 4 cha 16 → Sub = 4 + 3 = 7. Sub wins.
       out = Proficiencies.compute(
-        key: 'deception',
+        key: 'disguise',
         creature: mock(
-          ranks: { 'deception' => 0, 'perform_act' => 4 },
+          ranks: { 'disguise' => 0, 'perform_act' => 4 },
           attrs: { cha: 16 },
           abilities: { 'versatile_performance' => true }
         )
@@ -208,11 +208,11 @@ RSpec.describe 'Proficiencies.compute', type: :model do
     end
 
     it 'skipped when no Substitution Map entry targets the key' do
-      # larceny is not a substitution target.
+      # appraisal is not a substitution target.
       out = Proficiencies.compute(
-        key: 'larceny',
+        key: 'appraisal',
         creature: mock(
-          ranks: { 'larceny' => 0, 'perform_dance' => 8 }, attrs: { dex: 13, cha: 16 },
+          ranks: { 'appraisal' => 0, 'perform_dance' => 8 }, attrs: { int: 13, cha: 16 },
           abilities: { 'versatile_performance' => true }
         )
       )

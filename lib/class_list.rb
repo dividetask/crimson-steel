@@ -336,8 +336,7 @@ module ClassList
   def skill_label(key)
     k = key.to_s
     return "#{titleize(k.chomp('_'))} ()" if k.end_with?('_')
-    family = Proficiencies.skills.keys.find { |f| f.end_with?('_') && k.start_with?(f) }
-    family ? "#{titleize(family.chomp('_'))} (#{titleize(k.delete_prefix(family))})" : titleize(k)
+    Proficiencies.pretty_name(k)
   end
 
   def titleize(key)

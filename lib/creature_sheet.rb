@@ -825,10 +825,6 @@ module CreatureSheet
   end
 
   def pretty_skill_name(key)
-    if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
-      family, *rest = key.split('_')
-      return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-    end
-    key.split('_').map(&:capitalize).join(' ')
+    Proficiencies.pretty_name(key)
   end
 end

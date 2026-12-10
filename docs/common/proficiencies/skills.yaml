@@ -90,16 +90,16 @@ Skills:
     attribute: cha
     description: A particular performance art.
     defined:
-      act: Stage acting, mimicry, and playing a part.
-      brass: Brass instruments, such as the horn and the trumpet.
-      comedy: Jokes, clowning, and satire.
-      dance: Dancing, alone or in company.
-      oratory: Recitation, storytelling, and speeches.
-      percussion: Drums, bells, and other percussion instruments.
-      sing: Singing, with or without accompaniment.
-      string: String instruments, such as the lute, the harp, and the fiddle.
-      ventriloquism: Throwing the voice, and speaking without moving the lips.
-      woodwind: Woodwind instruments, such as the flute, the pipes, and the oboe.
+      sing:          { instrument: true,  description: "Singing, from ballads to chants." }
+      string:        { instrument: true,  description: "Lutes, lyres, harps, fiddles and other stringed instruments." }
+      woodwind:      { instrument: true,  description: "Flutes, recorders, panpipes, shawms and other woodwinds." }
+      percussion:    { instrument: true,  description: "Drums, bells, cymbals and other struck instruments." }
+      brass:         { instrument: true,  label: Brass/Drone, description: "Horns, trumpets and war horns, and drones such as bagpipes and hurdy-gurdies." }
+      act:           { instrument: false, description: "Acting and mime; casting a spell through acting typically means miming it." }
+      comedy:        { instrument: false, description: "Jokes, satire, slapstick and mockery." }
+      dance:         { instrument: false, description: "Dance in every form, from courtly to wild." }
+      oratory:       { instrument: false, description: "Speeches, storytelling and debate." }
+      ventriloquism: { instrument: false, description: "Throwing your voice and mimicking other voices and sounds." }
   persuasion:
     attribute: cha
     description: Earnest argument, negotiation, and inspiring trust.
