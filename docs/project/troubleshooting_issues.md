@@ -90,7 +90,10 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - *Slow.* The page no longer loads itself again for its own click, and the tracker's editors no longer follow the server's redirect. Measured after: Set 0.5 s, Start Turn 0.5–0.75 s, a value set by hand 0.75–0.85 s.
   - *Editing.* Double-click a creature's **Mana**, **Tox** or **Pool** cell in the Combat Tracker, type what is left, **Set** (Enter) or **Cancel** (Esc), as for initiative. Mana and Combat Pool are held between 0 and the maximum. Magic toxicity is the counter itself and is set as written: nothing that crossing the threshold does is applied ([encounter_initiative_stub.md](../common/ui/encounter_initiative_stub.md) → Editing).
   - *Start Turn.* A turn handed over by Start Combat, End Turn or **Set** waits ([encounter_design.md](../common/encounter/encounter_design.md) → Start Turn). The builder shows the saves that are due and a **Start Turn** button, and no actions. Start Turn fills the Combat Pool, ends the Luck, runs the upkeep (expired Effects, Burning, lingering Areas, Regeneration), grants the Main Actions and hides the saves. The DM tablet shows **Start Turn** on anyone's turn; the phone of the player whose turn it is reads *Waiting for the DM to start your turn.* and offers no actions.
-- **Decided without the author, to confirm** ([open_items.md](open_items.md) → Engine): End Turn on a turn never started starts it first, so its upkeep is not lost; a creature that cannot act is passed over without a Start Turn (its upkeep runs, its Luck ends); a save nobody rolled before Start Turn is hidden and rolled by the server at End Turn; Set on the creature already acting does not ask for Start Turn again; a fight saved before the update counts its current turn as started.
+- **Changed by the author's answers, 2026-12-10** (v0.184 a, commit `0fd5ec7`; server update only, APK v0.181 still works):
+  - Saves are rolled at the start of the turn: Start Turn rolls every due save nobody rolled, before anything else. None is left for End Turn, and a phone's End Turn no longer rolls the other creatures' saves.
+  - Start-of-turn effects happen once a turn. **Set** on a creature that has already acted this turn of the order asks for no Start Turn: its Combat Pool and actions are as it left them. **Set** on one that has not acted yet asks for Start Turn.
+- **Decided without the author, to confirm** ([open_items.md](open_items.md) → Engine): End Turn on a turn never started starts it first, so its upkeep is not lost; a creature that cannot act is passed over without a Start Turn (its saves are rolled, its upkeep runs, its Luck ends); a turn stepped back to is not ended twice; a fight saved before the update counts its current turn as started.
 
 ### 4 — Rolls are approved twice; public rolls should share automatically
 - **Reported:** 2026-12-10
@@ -133,7 +136,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - A note that has images associated with it shows them.
 
 ### T-03 — Character sheet: portrait and icon
-- **Status:** fix pushed, awaiting test (v0.182 a)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182)
 - **Where:** tablet, character sheet
 - **Wanted:** show the character's portrait and icon on the sheet.
 - **Author's question:** can both a portrait and an icon be saved? If not, allow it for all creatures.
@@ -141,12 +144,12 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Decided (author, 2026-12-10):** the map token is the icon; add a second field. Built: `metadata.portrait` ([creatures_design.md](../common/creatures/creatures_design.md)), shown at the sheet's top left, the token at its right. No creature has a portrait yet; set it in the creature's data.
 
 ### T-04 — Items tab layout
-- **Status:** fix pushed, awaiting test (v0.182 a) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([android_app.md](android_app.md) → Items)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([android_app.md](android_app.md) → Items)
 - **Where:** tablet, Items tab
 - **Wanted:** look like the website's items page: icons, several columns.
 
 ### T-05 — Tattoos: Discard button and confirmation
-- **Status:** fix pushed, awaiting test (v0.182 a) — no Discard on a Tattoo (tablet and web; the server refuses it too), and Discard is confirmed on both
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — no Discard on a Tattoo (tablet and web; the server refuses it too), and Discard is confirmed on both
 - **Where:** tablet, Items tab; the web inventory page too
 - **Wanted:**
   - No Discard button next to tattoos.
@@ -154,7 +157,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Found while recording:** the web page's Discard (`views/_creature_inventory_stub.erb`) has no confirmation either. The tablet posts to the same route, `/inventory/discard`.
 
 ### T-06 — Item card
-- **Status:** fix pushed, awaiting test (v0.182 a)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182)
 - **Where:** tablet, Items tab
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
@@ -210,7 +213,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order
-- **Status:** fix pushed, awaiting test (v0.182 a) — the sheet lists trained Skills; **Show all** adds the rest below them
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the sheet lists trained Skills; **Show all** adds the rest below them
 - **Where:** tablet, skill list
 - **Wanted:** known skills first, then untrained skills.
 
@@ -247,7 +250,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Built (v0.156):** on a public check, on any Roll in the builder (the DM's page and the DM tablet) and with a request's Approve ([action_flow.md](action_flow.md) → Fudging). A request is approved before its Roll exists, so its box starts empty.
 
 ### T-14 — Redesign the tablet character sheet
-- **Status:** fix pushed, awaiting test (v0.182 a) — on the player and the DM tablet; the roll result layout (T-12) is still open
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — on the player and the DM tablet; the roll result layout (T-12) is still open
 - **Reported:** 2026-12-09
 - **Where:** tablet, character sheet
 - **What happened:** the sheet is ugly and hard to read. Hide most of the information until something is tapped.

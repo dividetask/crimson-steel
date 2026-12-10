@@ -71,16 +71,70 @@ RSpec.describe 'Encounter::State Start Turn' do
 
   it 'keeps a started turn started when the DM picks the same Combatant again' do
     s = state
-    a, b = two(s)
+    a, = two(s)
     s.set_acting_combatant(a[:id])
     s.start_turn(a[:id])
     s.spend_combat_pool(a[:id], 1)
     s.set_acting_combatant(a[:id])
     expect(s.turn_started?(a[:id])).to be true
-    s.set_acting_combatant(b[:id])
-    s.set_acting_combatant(a[:id])
-    expect(s.turn_started?(a[:id])).to be false
-    expect(s.combatant(a[:id])[:combat_pool_spent]).to eq(1)
+  end
+
+  describe 'stepping back to a Combatant that has acted' do
+    it 'asks for no Start Turn and leaves its Combat Pool as it was' do
+      s = state
+      a, b = two(s)
+      s.set_acting_combatant(a[:id])
+      s.start_turn(a[:id])
+      s.spend_combat_pool(a[:id], 1)
+      expect(s.advance_turn).to eq(b[:id])
+      s.set_acting_combatant(a[:id])
+      expect(s.turn_started?(a[:id])).to be true
+      expect(s.start_turn(a[:id])).to be_nil
+      expect(s.combatant(a[:id])[:combat_pool_spent]).to eq(1)
+    end
+
+    it 'ends that turn once: the second End Turn only moves on' do
+      s = state
+      a, b = two(s)
+      allow(s).to receive(:apply_per_turn_cleanup).and_call_original
+      s.set_acting_combatant(a[:id])
+      s.start_turn(a[:id])
+      s.advance_turn
+      s.set_acting_combatant(a[:id])
+      expect(s.advance_turn).to eq(b[:id])
+      expect(s).to have_received(:apply_per_turn_cleanup).with(a[:id]).once
+      expect(s.turn_started?(b[:id])).to be false
+    end
+
+    it 'asks for Start Turn again on its next turn' do
+      s = state
+      a, b = two(s)
+      s.set_acting_combatant(a[:id])
+      s.start_turn(a[:id])
+      s.advance_turn
+      s.start_turn(b[:id])
+      expect(s.advance_turn).to eq(a[:id])
+      expect(s.turn_started?(a[:id])).to be false
+    end
+
+    it 'asks for Start Turn on a Combatant that has not acted yet' do
+      s = state
+      a, b = two(s)
+      s.set_acting_combatant(a[:id])
+      s.start_turn(a[:id])
+      s.set_acting_combatant(b[:id])
+      expect(s.turn_started?(b[:id])).to be false
+    end
+
+    it 'forgets it all when a new fight starts' do
+      s = state
+      a, = two(s)
+      s.set_acting_combatant(a[:id])
+      s.start_turn(a[:id])
+      s.start_combat
+      s.set_acting_combatant(a[:id])
+      expect(s.turn_started?(a[:id])).to be false
+    end
   end
 
   it 'starts a turn that is ended before it was started, then hands the next one over unstarted' do

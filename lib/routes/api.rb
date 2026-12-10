@@ -725,7 +725,6 @@ post '/api/turn/requests' do
     if (open = action_flows.active.find { |f| f.actor_id == mine[:id] })
       api_error(409, "your action is still in progress (#{open.summary}): the DM finishes or cancels it first")
     end
-    roll_due_saves! # as the DM page's End Turn does
     end_turn!
     action_flows.clear_table!
     api_json(ok: true, ended: true, requests: [])

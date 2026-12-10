@@ -197,12 +197,20 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(es.combat_pool_remaining(lira[:id])).to eq(es.get_combat_pool(lira[:id]))
   end
 
-  it "rolls the saves nobody rolled when the turn ends from the app" do
+  it 'rolls the saves nobody rolled when the turn is started' do
     bleed_wolf
+    es.await_turn_start(wolf[:id])
+    expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(200)
+    expect(es.pending_afflictions(wolf[:id])).to eq([])
+  end
+
+  it "leaves another creature's save for its own turn when a turn ends from the app" do
+    Conditions.store.instance_for(lira[:creature_id])
+              .inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
     _, init = get_json('/api/initiative', tab)
     opt = init['options'].find { |o| o['kind'] == 'end_turn' }
     expect(post_json('/api/turn/requests', { key: opt['key'] }, tab)[0]).to eq(200)
-    expect(es.pending_afflictions(wolf[:id])).to eq([])
+    expect(es.pending_afflictions(lira[:id])).to eq(['bleeding'])
   end
 
   it "tells the DM's page to follow a new turn at once while the tablet is on" do

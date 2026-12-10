@@ -913,7 +913,6 @@ post '/encounter/start_combat' do
   first = encounter_state.acting_combatants.first
   if first
     encounter_state.set_acting_combatant(first[:id])
-    encounter_state.await_turn_start(first[:id])
   end
   redirect back || '/encounter'
 end

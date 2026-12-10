@@ -277,6 +277,7 @@ module Encounter
         c[:ready_draw]          = nil
         c[:thrown]              = []
         c[:turn_start]          = []
+        c[:started_tick] = c[:upkeep_tick] = c[:ended_tick] = nil
       end
       recompute_schedules!
       persist!
@@ -655,7 +656,7 @@ module Encounter
 
     def set_acting_combatant(combatant_id)
       return nil unless @combatants.any? { |c| c[:id] == combatant_id }
-      await_turn_start(combatant_id) unless @acting_combatant_id == combatant_id
+      hand_turn_to(combatant_id) unless @acting_combatant_id == combatant_id
       @acting_combatant_id = combatant_id
       persist!
       combatant_id
@@ -669,6 +670,22 @@ module Encounter
       c[:turn_started] = false
       c[:upkeep_done]  = upkeep_done
     end
+
+    # The turn passes to a Combatant. What the start and the end of a turn
+    # do happens once a Time Tick: a turn already started in this one — the
+    # DM stepping back to a Combatant that has acted — goes on as it was
+    # left, and asks for no Start Turn.
+    def hand_turn_to(combatant_id)
+      c = combatant_for(combatant_id) or return
+      if c[:started_tick] == @elapsed_time_ticks
+        c[:turn_started] = true
+      else
+        await_turn_start(combatant_id, upkeep_done: c[:upkeep_tick] == @elapsed_time_ticks)
+      end
+    end
+
+    # The Combatants the last advance_turn passed over, the Dead left out.
+    def passed_over = Array(@passed_over)
 
     def turn_started?(combatant_id)
       c = combatant_for(combatant_id)
@@ -699,9 +716,14 @@ module Encounter
       # A turn ended before it was started still happens to its Creature.
       start_turn(@acting_combatant_id) if @acting_combatant_id
       end_channels_and_casts_of_those_who_cannot_act
-      apply_per_turn_cleanup(@acting_combatant_id) if @acting_combatant_id
+      out = @acting_combatant_id && combatant_for(@acting_combatant_id)
+      # A turn the DM stepped back to has been ended once already.
+      if out && out[:ended_tick] != @elapsed_time_ticks
+        apply_per_turn_cleanup(out[:id])
+        out[:ended_tick] = @elapsed_time_ticks
+      end
+      @passed_over = []
       guard = 0
-      upkeep = nil
       loop do
         guard += 1
         break if guard > (@combatants.length + 1) * (@time_ticks_per_round || 1) + 2
@@ -718,6 +740,8 @@ module Encounter
         end
         @acting_combatant_id = nxt[:id]
         break if creature_can_act?(nxt[:id])
+        # Passed over. What its turn does to it happens once a Time Tick.
+        next if nxt[:upkeep_tick] == @elapsed_time_ticks
         # Its turn has come round, whatever keeps it from taking it: what
         # lasts until the start of its next turn (its Luck) ends here.
         apply_per_turn_setup(nxt[:id])
@@ -725,14 +749,14 @@ module Encounter
         # Effects run out, it burns, it regenerates. If that frees it, the
         # turn is its own after all.
         next if creature_dead?(nxt[:id])
-        upkeep = turn_start_upkeep(nxt)
+        @passed_over << nxt[:id]
+        turn_start_upkeep(nxt)
+        nxt[:upkeep_tick] = @elapsed_time_ticks
         break if creature_can_act?(nxt[:id])
-        upkeep = nil
         end_turn_for_conditions(nxt)
+        nxt[:ended_tick] = @elapsed_time_ticks
       end
-      # The incoming Combatant's turn waits for the DM to start it; the upkeep
-      # of a Combatant that was about to be passed over has run already.
-      await_turn_start(@acting_combatant_id, upkeep_done: !upkeep.nil?) if @acting_combatant_id
+      hand_turn_to(@acting_combatant_id) if @acting_combatant_id
       persist!
       @acting_combatant_id
     end
@@ -1749,6 +1773,7 @@ module Encounter
       c = combatant_for(combatant_id) or return nil
       c[:turn_started] = true
       c[:upkeep_done]  = false
+      c[:started_tick] = c[:upkeep_tick] = @elapsed_time_ticks
       c[:combat_pool_spent] = 0
       apply_per_turn_setup(combatant_id)
       # A Long Cast is not kept up by itself: its caster gives it this turn
@@ -3673,7 +3698,8 @@ module Encounter
         turn_start:          Array(c['turn_start']).map { |e| symbolize(e) },
         # Absent in data saved before Start Turn: that turn had begun.
         turn_started:        c['turn_started'] != false,
-        upkeep_done:         c['upkeep_done'] == true
+        upkeep_done:         c['upkeep_done'] == true,
+        started_tick:        c['started_tick'], upkeep_tick: c['upkeep_tick'], ended_tick: c['ended_tick']
       }
     end
 
@@ -3689,7 +3715,8 @@ module Encounter
         'weapon_attacks_only' => !!c[:weapon_attacks_only],
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
         'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
-        'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true
+        'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true,
+        'started_tick' => c[:started_tick], 'upkeep_tick' => c[:upkeep_tick], 'ended_tick' => c[:ended_tick]
       }
     end
 

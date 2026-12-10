@@ -52,7 +52,7 @@ Perception and Spells, and treat the layout as a general idea; add AndroidSVG
 for the item pictures; keep the app in portrait; restore the old entries and
 edit them; the sheet first, then the rest.
 
-**Done:** v0.182 a —
+**Done:** v0.182 d (built as APK v0.182) —
 - Server: `SheetLayout` (header line, Attribute changes and parts, Skill
   Category letters and dice math, Conditions); `/api/sheet` sends them with
   `icon`, `portrait` (`metadata.portrait`, new) and the inventory. The server

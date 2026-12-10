@@ -22,6 +22,7 @@ Sibling domains:
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started (*Conditions on a turn* → a passed-over turn). *Start Turn* then does not run it again. |
+| `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
@@ -193,11 +194,11 @@ Common call patterns:
 Inputs: none.
 
 Behavior:
-1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended).
+1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice.
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick, sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
-4. **Skip Combatants who cannot act.** Before settling on a new `acting_combatant_id`, query *Creature Can Act?*. If it returns false, repeat steps 2–3 to find the next Combatant. Combatants whose turn is skipped remain in the Combat's roster so the Game Master can see them and intervene on their behalf. A turn that is passed over still happens to the Creature — see *Conditions on a turn* — and *Apply Per-Turn Setup* runs for it, the Dead included, so what lasts until the start of a Combatant's next turn (its Luck Points) ends there whether or not the turn is taken.
-5. The new Acting Combatant's turn is **not** begun: it waits for *Start Turn* (`turn_started = false`).
+4. **Skip Combatants who cannot act.** Before settling on a new `acting_combatant_id`, query *Creature Can Act?*. If it returns false, repeat steps 2–3 to find the next Combatant. Combatants whose turn is skipped remain in the Combat's roster so the Game Master can see them and intervene on their behalf. A turn that is passed over still happens to the Creature — see *Conditions on a turn* — and *Apply Per-Turn Setup* runs for it, the Dead included, so what lasts until the start of a Combatant's next turn (its Luck Points) ends there whether or not the turn is taken. All of that happens to a passed-over Combatant once a Time Tick (`upkeep_tick`), and the Affliction Saves it owes are rolled as it is passed over.
+5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: it waits for *Start Turn* unless it was started already in this Time Tick.
 6. Persist.
 
 Acting Combatants is an internal computation, not a public entry point — callers don't need to enumerate the list; they query the Acting Combatant directly via `acting_combatant_id`.
@@ -208,8 +209,10 @@ Inputs: a Combat ID.
 
 A turn does not begin by itself. From the moment it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — the Combatant waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it. The Game Master starts the turn. Naming the Combatant that is already acting changes nothing.
 
+**Once a turn.** What the start of a turn does happens once for each turn. When the Game Master steps back to a Combatant that has already acted in this Time Tick (`started_tick`), its turn goes on as it was left — its Combat Pool and Main Actions as they stood — and nothing asks for *Start Turn*. A Combatant that has not acted yet in this Time Tick waits for *Start Turn*, however the turn reached it. One that was passed over in this Time Tick and is then given the turn waits too, but its upkeep is not run again (`upkeep_tick`). The same holds for the end of a turn (*Advance Turn*, step 1).
+
 Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
-1. Set `turn_started = true`.
+1. Roll each Affliction Save the Combatant owes this Round that nobody has rolled (below). Set `turn_started = true` and `started_tick`.
 2. Refill the Combat Pool (`combat_pool_spent = 0`).
 3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
 4. Reset `committed_this_turn` on its Casting Entries.
@@ -218,7 +221,7 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 7. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 8. Persist.
 
-**Before the turn is started** the Affliction Saves the Combatant owes this Round are rolled (*Affliction scheduling*). Once the turn has started they are no longer asked for; one nobody rolled is rolled when the turn ends.
+**Saves are rolled at the start of the turn** (author, 2026-12-10). The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are asked for while the turn waits to be started. *Start Turn* rolls the ones nobody rolled, before anything else, and they are not asked for after it. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
 

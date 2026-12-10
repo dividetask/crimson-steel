@@ -463,7 +463,9 @@ helpers do
   # The DM starts the Acting Combatant's turn. False when there is none to start.
   def start_turn!
     id = encounter_state.acting_combatant_id
-    return false unless id && encounter_state.start_turn(id)
+    return false unless id && !encounter_state.turn_started?(id)
+    roll_due_saves_of!(id)
+    encounter_state.start_turn(id)
     begin_turn_side_effects!(id)
     true
   end
@@ -472,8 +474,12 @@ helpers do
   def end_turn!
     id = encounter_state.acting_combatant_id
     unstarted = id && !encounter_state.turn_started?(id)
+    roll_due_saves_of!(id) if unstarted
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(id) if unstarted
+    # A turn that is passed over still starts for its Creature. One the
+    # upkeep freed is the new turn: its saves wait for Start Turn.
+    (encounter_state.passed_over - [new_id]).each { |passed| roll_due_saves_of!(passed) }
     Conditions.store.persist!
     new_id
   end
