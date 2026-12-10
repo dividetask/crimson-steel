@@ -239,6 +239,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun updateButtons() {
         back.isEnabled = !busy && steps().indexOf(st.step) > 0
         confirm.isEnabled = !busy && canConfirm()
+        confirm.text = if (st.step == CreationStep.REVIEW) "Confirm" else "Next"
     }
 
     private fun create() {

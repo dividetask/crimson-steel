@@ -99,3 +99,9 @@ pressed, and a trailing space should be trimmed.
 **Done:** both fields open the keyboard as a person's name with Shift on for
 the first letter. The names were already trimmed when stored (app and server);
 that stays.
+
+## 8. "Next" instead of "Confirm" before the last step (2026-12-10)
+
+**Asked:** the Confirm button should say Next on every step but the last.
+
+**Done:** it reads Next until Review, where it reads Confirm.

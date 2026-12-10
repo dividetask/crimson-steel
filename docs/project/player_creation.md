@@ -17,7 +17,7 @@ its tabs. Picking anything else for the device ends it.
 Every step after Race names the race under its title, and every step after
 Class the race and class (*Forest Gnome Sorcerer*).
 
-**Back** and **Confirm** float at the bottom left of every step, in a box that
+**Back** and **Next** (**Confirm** on Review) float at the bottom left of every step, in a box that
 hides what scrolls under it. Back is greyed out on the first step. Every choice
 is kept when going back, in the app's memory only: closing the app's process
 or restarting the tablet loses it.
@@ -33,7 +33,7 @@ or restarting the tablet loses it.
 3. **Class.** The Attributes can now be changed (− / +, within the point buy).
    The classes on the right. Picking a class bolds and tints the Attributes of
    its good saves, and shows below it its summary, good saves, armor and
-   weapons, and every ability by level, each with its description. Confirm
+   weapons, and every ability by level, each with its description. Next
    confirms the class.
 4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
    worked out by the server from the choices so far. Above the Skills:
@@ -43,16 +43,16 @@ or restarting the tablet loses it.
    than allowed (Remaining goes negative). Tapping a Skill's name shows below
    the category's description and the Skill's, and tints its Attribute. A Set
    Skill asks for its subject: one of its own (Lore, Perform) or any (Craft).
-   Confirm needs every attribute point spent and Remaining at exactly 0.
+   Next needs every attribute point spent and Remaining at exactly 0.
 5. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
    Feats with their descriptions; one whose Prerequisites are not met is greyed
    out with the reason. A Feat that asks for a choice (a Spell, a Skill, an
    Attribute…) asks under it once taken. A Slot whose list is empty is left
-   out. Confirm needs every Slot filled and every choice made.
+   out. Next needs every Slot filled and every choice made.
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or a
-   deity, its domains (none it forbids) and spell series (Cleric). Confirm
+   deity, its domains (none it forbids) and spell series (Cleric). Next
    needs every point or pick spent.
 7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
