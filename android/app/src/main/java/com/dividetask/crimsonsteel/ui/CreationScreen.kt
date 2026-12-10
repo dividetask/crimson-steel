@@ -354,23 +354,34 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             line.addView(Ui.text(ctx, key.uppercase(), 15f, color, bold = lit),
                 LinearLayout.LayoutParams(Ui.dp(ctx, 44), ViewGroup.LayoutParams.WRAP_CONTENT))
             if (editable) line.addView(stepper("−", base > alloc.optInt("min")) { st.attrs[key] = base - 1; changed() })
-            line.addView(Ui.text(ctx, base.toString(), 16f, color, bold = true).apply { gravity = Gravity.CENTER },
+            line.addView(Ui.text(ctx, effective(key).toString(), 16f, color, bold = true).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(Ui.dp(ctx, 30), ViewGroup.LayoutParams.WRAP_CONTENT))
             if (editable) {
                 val canRaise = base < alloc.optInt("max") && cost(base + 1) - cost(base) <= left
                 line.addView(stepper("+", canRaise) { st.attrs[key] = base + 1; changed() })
             }
-            val r = racial(key)
-            // Fixed cells, so every row lines up whether or not the race changes it.
-            line.addView(cell(if (inherent != 0) "${Ui.signed(inherent)} Tier" else "", 62))
-            line.addView(cell(if (r != 0) "${Ui.signed(r)} Race" else "", 66))
-            line.addView(cell("= ${effective(key)}", 44, Ui.TEXT_DIM))
+            // A fixed cell, so every row lines up whether or not the race changes it.
+            line.addView(cell(bonuses(listOf(inherent to "Tier", racial(key) to "Race")), 132))
             panel.addView(line)
         }
         return panel
     }
 
-    private fun cell(s: String, widthDp: Int, color: Int = Ui.TEXT_FAINT): TextView =
+    /** "(+1 Tier +2 Race)": each bonus green, each penalty red; zeros left out. */
+    private fun bonuses(parts: List<Pair<Int, String>>): CharSequence {
+        val shown = parts.filter { it.first != 0 }
+        if (shown.isEmpty()) return ""
+        val out = android.text.SpannableStringBuilder("(")
+        shown.forEachIndexed { i, (n, what) ->
+            if (i > 0) out.append(" ")
+            val start = out.length
+            out.append("${Ui.signed(n)} $what")
+            out.setSpan(android.text.style.ForegroundColorSpan(if (n > 0) BONUS else PENALTY), start, out.length, 0)
+        }
+        return out.append(")")
+    }
+
+    private fun cell(s: CharSequence, widthDp: Int, color: Int = Ui.TEXT_FAINT): TextView =
         Ui.text(ctx, s, 13f, color).apply {
             setSingleLine()
             setPadding(Ui.dp(ctx, 6), 0, 0, 0)
@@ -955,6 +966,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         )
         /** A Class's good saves, and the Attribute of the Skill in view. */
         const val HIGHLIGHT = 0xFFF3D9A4.toInt()
+        const val BONUS = 0xFF4ADE80.toInt()
+        const val PENALTY = 0xFFF87171.toInt()
         /** One colour in three close shades: Aligned a touch warmer and brighter, Opposed a touch dimmer. */
         val SKILL_COLORS = mapOf(
             "aligned" to 0xFFF4EDE0.toInt(),

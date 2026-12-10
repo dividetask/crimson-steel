@@ -20,9 +20,10 @@ is kept when going back, in the app's memory only: closing the app's process
 or restarting the tablet loses it.
 
 1. **Player.** The player's name.
-2. **Race.** The Attributes on the left, each at the point-buy starting value
-   with **+1 Tier** after it, and the points remaining above them; they cannot
-   be changed yet. The playable races on the right. Picking a race adds its
+2. **Race.** The Attributes on the left, one line each: the score with every
+   bonus in it, then the bonuses, *DEX 11 (+1 Tier +1 Race)*, a bonus in green
+   and a penalty in red; the points remaining above them. They cannot be
+   changed yet. The playable races on the right. Picking a race adds its
    **+/−X Race** to the Attributes it changes and shows its description, size,
    speed and abilities below.
 3. **Class.** The Attributes can now be changed (− / +, within the point buy).

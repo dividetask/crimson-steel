@@ -53,3 +53,11 @@ no Attribute wraps onto a second line when the race changes.
 **Done:** each Attribute is one line in fixed cells (− / score / + /
 *+1 Tier* / *+X Race* / *= total*); the Attributes column is as wide as that
 line needs and the race or class list takes the rest.
+
+## 3. Bonus colours, the score with its bonuses (2026-12-10)
+
+**Asked:** Tier and racial bonuses green, penalties red; no equals sign: show
+the new score, e.g. *Dex 11 (+1 tier +1 race)*.
+
+**Done:** each Attribute shows its score with every bonus in it, then the
+bonuses in brackets, coloured.
