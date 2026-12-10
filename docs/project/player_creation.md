@@ -37,7 +37,7 @@ or restarting the tablet loses it.
    confirms the class.
 4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
    worked out by the server from the choices so far. Above the Skills:
-   *5 Remaining (3 Class + 2 Intelligence)*, pinned; the Skills scroll under it in a box as tall as the Attributes, so the description below stays in view. Each Skill's shade shows its
+   *5 Remaining (3 Class + 2 Intelligence)*, pinned; the Skills scroll under it in a box as tall as the Attributes, so the description below stays in view. While more Skills lie below, the box's bottom edge fades, its scroll bar stays shown and a **▼ More** tab sits on it (tapping it scrolls on). Each Skill's shade shows its
    category for the class: Aligned a little brighter and bold, Opposed a little
    dimmer and smaller. The toggle before a Skill trains it; more may be trained
    than allowed (Remaining goes negative). Tapping a Skill's name shows below
@@ -52,16 +52,17 @@ or restarting the tablet loses it.
    out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
    follows only when it takes more than one. Next needs every Slot filled and
    every choice made.
-6. **Spells**, for a class that picks them at level 1: spell points (Bard,
-   Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or a
-   deity and its domains side by side, half the width each (none it forbids),
-   then spell series (Cleric). Next
-   needs every point or pick spent.
-7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
+6. **Deity**, for the Cleric: the deity and its domains side by side, half the
+   width each (none it forbids). Next needs a deity and every domain.
+7. **Spells**, for a class that picks them at level 1: spell points (Bard,
+   Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
+   spell series from the class and the chosen domains (Cleric). Next needs
+   every point or pick spent.
+8. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
    or none. Below, the starting gear the character also gets.
-8. **Name.** The character's name, entered the same way.
-9. **Review.** The finished sheet, with its equipment. Confirm creates the
+9. **Name.** The character's name, entered the same way.
+10. **Review.** The finished sheet, with its equipment. Confirm creates the
    character, gives it its items, and assigns the device to it; the app then
    opens on its tabs.
 

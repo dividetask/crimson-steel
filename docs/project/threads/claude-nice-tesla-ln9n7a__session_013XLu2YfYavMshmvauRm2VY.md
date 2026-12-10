@@ -124,3 +124,13 @@ and Domains seen together, each half the width.
 only when more than one is picked. Deity and Domains sit side by side, half
 the width each; Domains show before a deity is chosen, and choosing one drops
 the Domains it forbids. Spells follow below the pair.
+
+## 11. Skill list scroll cue; Deity gets its own step (2026-12-10)
+
+**Asked:** it isn't obvious the Skill list scrolls; show it. Spells should
+not be picked with the deity and domains: give them their own step.
+
+**Done:** the Skill list keeps its scroll bar shown, fades at its bottom edge,
+and shows a **▼ More** tab while more lies below (tapping scrolls on). A new
+**Deity** step (Cleric only) holds the deity and domains; **Spells** follows
+with the series alone.

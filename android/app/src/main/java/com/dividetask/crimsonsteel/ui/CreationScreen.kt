@@ -32,7 +32,7 @@ private fun JSONArray?.strs(): List<String> =
 private fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
 
 /** The New Character flow's steps, in order (docs/project/player_creation.md). */
-enum class CreationStep { PLAYER, RACE, CLASS, SKILLS, FEATS, SPELLS, EQUIPMENT, NAME, REVIEW }
+enum class CreationStep { PLAYER, RACE, CLASS, SKILLS, FEATS, DEITY, SPELLS, EQUIPMENT, NAME, REVIEW }
 
 /** A Feat taken from a Slot of [grant]; [choice] is what it asks for, if anything. */
 class PickedFeat(val grant: String, val name: String, val choice: MutableList<String> = mutableListOf())
@@ -203,7 +203,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun steps(): List<CreationStep> = CreationStep.entries.filter {
-        (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.FEATS || st.featSlots.isNotEmpty())
+        (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "domain") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty())
     }
 
     private fun spellMode(): String? = spellSel()?.optString("mode")?.takeIf { it in SPELL_MODES }
@@ -230,6 +230,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         CreationStep.CLASS -> classObj() != null
         CreationStep.SKILLS -> pointsLeft() == 0 && skillsLeft() == 0
         CreationStep.FEATS -> featsDone()
+        CreationStep.DEITY -> deityDone()
         CreationStep.SPELLS -> spellsDone()
         CreationStep.EQUIPMENT -> true
         CreationStep.NAME -> st.name.isNotBlank()
@@ -308,6 +309,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 CreationStep.CLASS -> classStep(col)
                 CreationStep.SKILLS -> skillsStep(col)
                 CreationStep.FEATS -> featsStep(col)
+                CreationStep.DEITY -> spellSel()?.let { deityStep(col, it) }
                 CreationStep.SPELLS -> spellsStep(col)
                 CreationStep.EQUIPMENT -> equipmentStep(col)
                 CreationStep.NAME -> textStep(col, "Character’s name", st.name) { st.name = it }
@@ -519,7 +521,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 skillListHeight = h
                 list.layoutParams = list.layoutParams.apply { height = h }
             }
-            list.scrollTo(0, skillListY)
+            skillScroll?.scrollTo(0, skillListY)
         }
         if (focus != null) {
             val s = skillObj(family(focus)) ?: return
@@ -559,7 +561,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** The Skills box: (the box, its pinned Remaining line, the scrolling list). */
-    private fun skillList(): Triple<LinearLayout, View, ScrollView> {
+    private fun skillList(): Triple<LinearLayout, View, View> {
         val c = classObj()
         val pane = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 8), 0, Ui.dp(ctx, 4)) }
         val list = Ui.vertical(ctx)
@@ -587,8 +589,29 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 }
             }
         }
-        val box = ScrollView(ctx).apply {
+        // "More" sits on the list's bottom edge while there is more below; tapping it scrolls on.
+        val more = Ui.text(ctx, "▼ More", 13f, Ui.BG, bold = true).apply {
+            gravity = Gravity.CENTER
+            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4))
+            background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 14f))
+            visibility = View.GONE
+        }
+        val box = object : ScrollView(ctx) {
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                super.onScrollChanged(l, t, oldl, oldt)
+                more.visibility = if (canScrollVertically(1)) View.VISIBLE else View.GONE
+            }
+            override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+                super.onLayout(changed, l, t, r, b)
+                more.visibility = if (canScrollVertically(1)) View.VISIBLE else View.GONE
+            }
+        }
+        Ui.makeTappable(more, ctx) { box.smoothScrollBy(0, box.height * 2 / 3) }
+        box.apply {
             addView(list)
+            isScrollbarFadingEnabled = false
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(Ui.dp(ctx, 40))
             // Inside the page's own scroll: keep the drag for this list while a finger is on it.
             setOnTouchListener { v, e ->
                 val holding = e.actionMasked != android.view.MotionEvent.ACTION_UP &&
@@ -598,8 +621,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             }
         }
         skillScroll = box
-        pane.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, skillListHeight))
-        return Triple(pane, header, box)
+        val frame = FrameLayout(ctx)
+        frame.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frame.addView(more, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dp(ctx, 6) })
+        pane.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, skillListHeight))
+        return Triple(pane, header, frame)
     }
 
     /** A Skill: the toggle trains it, the name shows its description. */
@@ -764,8 +791,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val sel = spellSel() ?: return true
         return when (spellMode()) {
             "points", "arcane_study" -> spellPointsLeft(sel) == 0
-            "domain" -> st.deity != null && st.domains.size == sel.optInt("max_domains") &&
-                st.spells.size == minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
+            "domain" -> st.spells.size == minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
             "count" -> st.spells.size == sel.optInt("budget")
             else -> true
         }
@@ -782,6 +808,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val costs = spellCosts(sel)
         return spellBudget(sel) - st.spells.sumOf { costs[it] ?: 0 }
     }
+
+    private fun deityDone(): Boolean =
+        st.deity != null && st.domains.size == (spellSel()?.optInt("max_domains") ?: 0)
 
     private fun spellsStep(col: LinearLayout) {
         val sel = spellSel() ?: return
@@ -844,8 +873,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return (sel.optJSONArray("class_candidates").strs() + fromDomains).distinct()
     }
 
-    /** The Cleric: a deity, its domains (none it forbids), then spell series. */
-    private fun domainSpells(col: LinearLayout, sel: JSONObject) {
+    /** The Cleric: a deity and its domains (none it forbids); the spell series come on the next step. */
+    private fun deityStep(col: LinearLayout, sel: JSONObject) {
         val deities = sel.optJSONArray("deities").objs()
         // Deity and Domains side by side, half the width each.
         val pair = Ui.horizontal(ctx)
@@ -892,8 +921,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             })
         }
         right.addView(domCard, Ui.matchWidth())
-        if (deity == null) return
+    }
 
+    private fun domainSpells(col: LinearLayout, sel: JSONObject) {
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
         col.addView(Ui.sectionHeader(ctx, "Spells" + progress(st.spells.size, picks)))
         val spellCard = Ui.card(ctx)
@@ -1011,6 +1041,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             CreationStep.CLASS to "Class",
             CreationStep.SKILLS to "Skills",
             CreationStep.FEATS to "Feats",
+            CreationStep.DEITY to "Deity",
             CreationStep.SPELLS to "Spells",
             CreationStep.EQUIPMENT to "Equipment",
             CreationStep.NAME to "Name",
