@@ -15,6 +15,9 @@ require 'monitor'
 #   { "device_id" => "<uuid>", "character_id" => <int|nil>,
 #     "last_seen" => "<iso8601>" }
 #
+# last_seen is kept in memory only (since the server started): saving it
+# rewrote data/devices.json on every request, and the file is committed.
+#
 # A device the DM has made a DM device also carries "dm" => true: its
 # requests are the DM's (docs/project/device_assignment.md → DM devices).
 # The server's own machine needs no such mark — a loopback request is
@@ -68,8 +71,10 @@ class DeviceRegistry
     @lock.synchronize do
       rec = find(device_id) || create(device_id)
       rec['last_seen'] = Time.now.iso8601
-      rec['user_agent'] = user_agent unless user_agent.nil? || user_agent.to_s.empty?
-      persist!
+      unless user_agent.nil? || user_agent.to_s.empty? || rec['user_agent'] == user_agent
+        rec['user_agent'] = user_agent
+        persist!
+      end
       rec
     end
   end
@@ -197,7 +202,7 @@ class DeviceRegistry
 
   def read_records
     raw = JSON.parse(File.read(@data_path))
-    raw.is_a?(Array) ? raw : []
+    raw.is_a?(Array) ? raw.each { |r| r.delete('last_seen') if r.is_a?(Hash) } : []
   rescue JSON::ParserError
     []
   end
@@ -205,7 +210,7 @@ class DeviceRegistry
   def persist!
     FileUtils.mkdir_p(File.dirname(@data_path))
     tmp = "#{@data_path}.#{Process.pid}.#{Thread.current.object_id}.tmp"
-    File.write(tmp, JSON.pretty_generate(@records))
+    File.write(tmp, JSON.pretty_generate(@records.map { |r| r.except('last_seen') }))
     File.rename(tmp, @data_path)
   end
 end

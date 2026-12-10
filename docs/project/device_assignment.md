@@ -24,7 +24,7 @@ The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and p
 | `character_id` | The assigned player Character's id, or `null` when unassigned.    |
 | `dm`           | `true` on a DM device; absent otherwise.                          |
 | `new_character` | `true` while the device builds a new Character ([player_creation.md](player_creation.md)); absent otherwise. |
-| `last_seen`    | ISO-8601 timestamp of the device's most recent request.           |
+| `last_seen`    | ISO-8601 timestamp of the device's most recent request. Kept in memory only, since the server started: not saved, so the committed `data/devices.json` does not change on every request. |
 | `user_agent`   | The browser User-Agent string from the device's most recent request, or `null` if none was sent. A diagnostic aid for device-specific display problems. |
 
 The registry starts empty and contains only devices that have genuinely connected — the DM's own machine appears on first load, and each player device is added on its first request. The stub shortens device ids to eight characters for display.
