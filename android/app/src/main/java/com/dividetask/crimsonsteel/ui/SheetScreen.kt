@@ -42,7 +42,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         val RATE_ORDER = listOf("A", "U", "O")
     }
 
-    private val expandedAbilities = mutableSetOf<String>()
 
     /** "?" is on: taps explain instead of rolling. */
     private var explain = false
@@ -381,21 +380,18 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
         if (d.abilities.isEmpty()) card.addView(faint("None").apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) })
         for (ab in d.abilities) {
-            // Tapping the name shows or hides the description under it.
-            val open = ab.name in expandedAbilities
-            val item = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) }
-            val color = if (ab.pending) Ui.DIE_FAIL else Ui.TEXT
-            item.addView(Ui.text(ctx, ab.name, 15f, color, bold = ab.pending))
-            if (open && ab.description.isNotBlank()) {
-                item.addView(Ui.text(ctx, ab.description, 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
-            }
+            val row = listRow()
+            row.addView(Ui.text(ctx, ab.name, 15f, if (ab.pending) Ui.DIE_FAIL else Ui.TEXT, bold = ab.pending), Ui.weighted())
             if (ab.description.isNotBlank()) {
-                Ui.makeTappable(item, ctx) {
-                    if (!expandedAbilities.add(ab.name)) expandedAbilities.remove(ab.name)
-                    render()
+                Ui.makeTappable(row, ctx) {
+                    AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(ab.name)
+                        .setMessage(ab.description)
+                        .setPositiveButton("Close", null)
+                        .show()
                 }
             }
-            card.addView(item, Ui.matchWidth())
+            card.addView(row, Ui.matchWidth())
         }
         return card
     }
@@ -511,10 +507,16 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         rollButtons(root, dialog, d.name, a.check)
 
         root.addView(h3("Saving Throw"), Ui.matchWidth(Ui.dp(ctx, 16)))
-        val rate = a.saveRate?.let { "$it: " } ?: ""
-        root.addView(Ui.text(ctx, "$rate${a.saveRanks} Ranks", 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
         a.save?.let { s ->
-            root.addView(mathLine(Ui.text(ctx, diceText(s.diceCount, bonusOf(s)), 16f, Ui.TEXT), a.saveMath))
+            // A Save is good unless its Class lists it as Opposed (ClassList.good_saves).
+            val good = a.saveRate != "Opposed"
+            val line = android.text.SpannableStringBuilder()
+            val tag = if (good) "Good Save" else "Bad Save"
+            line.append(tag)
+            line.setSpan(android.text.style.ForegroundColorSpan(if (good) Ui.DIE_SUCCESS else Ui.YELLOW), 0, tag.length, 0)
+            line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, tag.length, 0)
+            line.append("  ").append(diceText(s.diceCount, bonusOf(s)))
+            root.addView(mathLine(Ui.text(ctx, line, 16f, Ui.TEXT), a.saveMath), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         rollButtons(root, dialog, d.name, a.save)
     }

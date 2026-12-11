@@ -131,3 +131,17 @@ portrait and token full screen on a tap; Speed in feet, Initiative a number).
 The server names the line *N Remaining Feats* (web too) and marks it
 `pending`; the app shows it in red. Skills sorted and coloured A green,
 U amber, O red, with dice and bonus. Abilities expand in place.
+
+## 10. Save line, roll dialog text, ability pop-ups back (2026-12-11)
+
+**Asked:** in the Attribute pop-up, drop "Aligned/Opposed" and the ranks from
+the Saving Throw; put a green "Good Save" or a yellow "Bad Save" before the
+dice. In the roll dialog: no "Dice 10 10 7 3 2" line; "Success (5 successes)"
+with Success larger; "Wisdom Check (TN 6)" instead of the name and a
+"7 dice @ TN 6" line; no character name. Abilities back to a pop-up.
+
+**Done:** v0.205 a — a Save is Good unless every Class lists it as Opposed
+(the code's own `good_saves`). The roll dialog's title carries the TN (it
+follows a DM's change to it); the result reads the outcome large, then the
+count; the crit count stays when there is one. Abilities open a pop-up again;
+the Remaining Feats line stays red.

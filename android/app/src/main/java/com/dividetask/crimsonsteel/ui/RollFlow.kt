@@ -76,10 +76,8 @@ object RollFlow {
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
         ))
 
-        root.addView(Ui.text(ctx, characterName, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 12)))
-        root.addView(Ui.text(ctx, request.name, 22f, Ui.TEXT, bold = true))
-        val paramsView = Ui.text(ctx, "", 14f, Ui.TEXT_DIM)
-        root.addView(paramsView)
+        val titleView = Ui.text(ctx, "", 22f, Ui.TEXT, bold = true)
+        root.addView(titleView, Ui.matchWidth(Ui.dp(ctx, 12)))
 
         val diceView = DiceView(ctx).apply { bodyColor = com.dividetask.crimsonsteel.net.Session.diceColor }
         root.addView(diceView, Ui.matchWidth(Ui.dp(ctx, 12)))
@@ -87,7 +85,7 @@ object RollFlow {
         val startingView = Ui.text(ctx, "", 13f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER }
         root.addView(startingView, Ui.matchWidth())
 
-        val resultView = Ui.text(ctx, " ", 24f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER }
+        val resultView = Ui.text(ctx, " ", 18f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER }
         root.addView(resultView, Ui.matchWidth(Ui.dp(ctx, 6)))
         val detailView = Ui.text(ctx, " ", 14f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER }
         root.addView(detailView, Ui.matchWidth())
@@ -110,7 +108,7 @@ object RollFlow {
                 }
                 checkId = null
             }
-            paramsView.text = paramsLine(result.dice.size, result.tn, result.startingValue)
+            titleView.text = title(request.name, result.tn)
             startingView.text = startingText(result.startingValue)
             resultView.text = " "
             detailView.text = " "
@@ -139,7 +137,7 @@ object RollFlow {
         }
         // A player's public roll: the DM approves it (maybe with a fudge), then the phone rolls.
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        paramsView.text = paramsLine(request.diceCount, request.tn, request.startingValue)
+        titleView.text = title(request.name, request.tn)
         diceView.showBlank(request.diceCount)
         badge.text = "PUBLIC ROLL — waiting for the DM"
         var poll: Runnable? = null
@@ -180,6 +178,10 @@ object RollFlow {
 
     private const val POLL_MS = 1500L
 
+    /** "Wisdom Check (TN 6)". */
+    private fun title(name: String, tn: Int): String =
+        name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } } + " (TN $tn)"
+
     private fun startingText(sv: Int): String = when {
         sv > 0 -> "Starts with $sv free success${if (sv == 1) "" else "es"}"
         sv < 0 -> "Starts with ${-sv} failure${if (sv == -1) "" else "s"}"
@@ -188,7 +190,11 @@ object RollFlow {
 
     private fun showResult(r: RollResult, resultView: android.widget.TextView, detailView: android.widget.TextView) {
         val noun = if (kotlin.math.abs(r.dois) == 1) "success" else "successes"
-        resultView.text = "${r.dois} $noun — ${r.outcome.label}"
+        // "Success (5 successes)", the outcome larger.
+        val label = r.outcome.label
+        resultView.text = android.text.SpannableString("$label (${r.dois} $noun)").apply {
+            setSpan(android.text.style.RelativeSizeSpan(1.6f), 0, label.length, 0)
+        }
         resultView.setTextColor(
             when (r.outcome) {
                 com.dividetask.crimsonsteel.dice.Outcome.SUCCESS -> Ui.DIE_SUCCESS
@@ -197,6 +203,6 @@ object RollFlow {
             },
         )
         val crits = if (r.criticalCount > 0) " · ${r.criticalCount} crit${if (r.criticalCount == 1) "" else "s"}" else ""
-        detailView.text = "Dice: ${r.dice.sortedDescending().joinToString(" ")}$crits"
+        detailView.text = crits.removePrefix(" · ").ifEmpty { " " }
     }
 }
