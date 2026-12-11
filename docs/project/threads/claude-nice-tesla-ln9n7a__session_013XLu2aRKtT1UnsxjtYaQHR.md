@@ -109,3 +109,8 @@ height (screenshot `device-logs/20261210-202008-cottonballs-…-1.png`).
 
 **Done:** v0.197 a — entry 7 (v0.196 a) reverted, code and android_app.md; its
 thread entry stays. Item tiles in a row take the row's height.
+
+Found in the same screenshot: many item tiles had no picture although the
+server names one. Pictures are shared (every potion is `potion.svg`), and the
+image loader told only the first tile waiting for a picture that it had
+arrived. v0.197 b: every waiting tile is told.

@@ -31,7 +31,8 @@ import java.util.concurrent.Executors
 object MapImages {
     private val memory = LruCache<String, Bitmap>(160)
     private val failed = HashSet<String>()
-    private val loading = HashSet<String>()
+    /** Each picture being fetched, with everyone waiting for it: several item tiles can share one. */
+    private val loading = HashMap<String, MutableList<() -> Unit>>()
     private val io = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
 
@@ -39,7 +40,9 @@ object MapImages {
     fun get(ctx: Context, path: String, ready: () -> Unit): Bitmap? {
         memory.get(path)?.let { return it }
         synchronized(loading) {
-            if (path in failed || !loading.add(path)) return null
+            if (path in failed) return null
+            loading[path]?.let { it += ready; return null }
+            loading[path] = mutableListOf(ready)
         }
         val dir = File(ctx.cacheDir, "map-images").apply { mkdirs() }
         io.execute {
@@ -55,8 +58,11 @@ object MapImages {
                 if (path.endsWith(".svg", ignoreCase = true)) svgBitmap(file) else BitmapFactory.decodeFile(file.path)
             }.onFailure { DebugLog.e("map", "image $path", it) }.getOrNull()
             main.post {
-                synchronized(loading) { loading.remove(path); if (bmp == null) failed.add(path) }
-                if (bmp != null) { memory.put(path, bmp); ready() }
+                val waiting = synchronized(loading) {
+                    if (bmp == null) failed.add(path)
+                    loading.remove(path).orEmpty()
+                }
+                if (bmp != null) { memory.put(path, bmp); waiting.forEach { it() } }
             }
         }
         return null
