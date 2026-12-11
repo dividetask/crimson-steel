@@ -586,11 +586,17 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             val subject = s.optJSONArray("subjects").objs().find { it.optString("key") == focus }
             val card = detailCard(col)
             val cat3 = category(setFamily(focus))
-            para(card, cat.optJSONObject("skill_category_text")?.optString(cat3) ?: "", 13f, SKILL_COLORS.getValue(cat3), top = 0)
-            para(card, subject?.optString("label") ?: st.skillNames[focus] ?: s.optString("label"), 17f, Ui.TEXT, bold = true, top = 10)
+            para(card, subject?.optString("label") ?: st.skillNames[focus] ?: s.optString("label"), 20f, Ui.TEXT, bold = true, top = 0)
             val attr = s.optString("attribute")
-            attrDefs.find { it.optString("key") == attr }?.let { para(card, it.optString("label"), 14f, HIGHLIGHT, bold = true, top = 2) }
-            para(card, s.optString("description"), 14f, Ui.TEXT_DIM, top = 4)
+            attrDefs.find { it.optString("key") == attr }?.let { para(card, it.optString("label"), 16f, HIGHLIGHT, bold = true, top = 2) }
+            // "Aligned Skill" as a heading, then the category's text on the same line.
+            val kind = android.text.SpannableStringBuilder("${cat3.replaceFirstChar { it.uppercase() }} Skill")
+            kind.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, kind.length, 0)
+            kind.setSpan(android.text.style.AbsoluteSizeSpan(16, true), 0, kind.length, 0)
+            kind.setSpan(android.text.style.ForegroundColorSpan(SKILL_COLORS.getValue(cat3)), 0, kind.length, 0)
+            kind.append("\t").append(cat.optJSONObject("skill_category_text")?.optString(cat3) ?: "")
+            card.addView(Ui.text(ctx, kind, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+            para(card, s.optString("description"), 14f, Ui.TEXT_DIM, top = 8)
             subject?.let { para(card, it.optString("description"), 14f, Ui.TEXT_DIM, top = 4) }
         }
     }

@@ -77,7 +77,7 @@ Skills:
     description: Tending wounds and casting divine healing magic.
   invocation:
     attribute: wis
-    description: Divine casting — channeling spells through a deity. The casting skill clerics use.
+    description: "Channel your god's power through you, allowing Clerics to cast divine spells or pray for divine intervention."
   nature:
     attribute: wis
     description: Wilderness lore, survival in the outdoors — tracking, foraging, and navigating the wild — and calming, training, and directing animals.

@@ -243,3 +243,15 @@ removed; with one it can't.
 Set Skill (counted in Remaining; Next stays greyed until filled), and locks
 the last Perform. Changing Class drops the Skills the old Class added.
 Decided myself: required Skills count against the Skill Picks.
+
+## 21. Skill description layout; Invocation text (2026-12-11)
+
+**Asked:** the Skill description reads: H1 Skill name; H2 Attribute; H2
+"Aligned / Unaligned / Opposed Skill" with the category text after a tab
+(new wording given); then the description. Invocation's description becomes
+"Channel your gods power through you allowing Clerics to cast divine spells,
+or pray for divine intervention."
+
+**Done:** as asked; the category texts in `character_creation.yaml` →
+`Skill Category Descriptions` and Invocation's in `skills.yaml` (written
+"god's power", with the comma moved after "through you").

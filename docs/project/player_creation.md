@@ -48,8 +48,10 @@ or restarting the tablet loses it.
    category for the class: Aligned a little brighter and bold, Opposed a little
    dimmer and smaller. The toggle before a Skill trains it; more may be trained
    than allowed (Remaining goes negative). Tapping a Skill's name shows below
-   the category's description, the Skill's name with its Attribute under it,
-   and the Skill's description, and tints its Attribute. A Set
+   the Skill's name as a heading, its Attribute, its category as a smaller
+   heading with the category's text beside it (*Aligned Skill — Aligned skills
+   synergize with your class…*), then the Skill's description; and tints its
+   Attribute. A Set
    Skill (Craft, Game, Lore, Perform, Profession) has one row; its toggle lists
    its Defined Skills not yet taken plus **Custom…**, which asks for any
    subject. A Class's required Skills (character creation config → *Required

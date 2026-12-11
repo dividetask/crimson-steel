@@ -93,9 +93,9 @@ Optional Skill:
 # Shown above a Skill's description on the Skills screen, by its
 # category for the chosen Class.
 Skill Category Descriptions:
-  aligned: "An Aligned Skill: your Class trains it quickly. It gains ranks at the fastest rate as you level."
-  unaligned: "An Unaligned Skill: your Class trains it at the normal rate. It gains one rank per level."
-  opposed: "An Opposed Skill: your Class works against it. It gains ranks at the slowest rate as you level."
+  aligned: "Aligned skills synergize with your class and advance at the fastest rate."
+  unaligned: "Unaligned skills advance at an average rate."
+  opposed: "Opposed skills do not synergize well with your class and advance at the slowest rate."
 
 # Gear every new level-1 Player Character starts with, on top of the armor
 # and weapons picked on the Equipment screen. `by_class` adds to `everyone`.
