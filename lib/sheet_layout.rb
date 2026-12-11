@@ -1,3 +1,5 @@
+require_relative 'common_docs'
+
 # The extra fields the app's character sheet lays out
 # (docs/project/android_app.md → Sheet): the header line, which Attributes
 # spells, items or damage have changed, each Skill's Proficiency Category
@@ -108,5 +110,19 @@ module SheetLayout
       end
     end
     out
+  end
+
+  # What an Attribute is, from the player's manual (magical_tier_design.md →
+  # Attributes): "**Strength**: Raw physical power. …". nil when not found.
+  def attribute_description(label)
+    @attribute_descriptions ||= begin
+      path = CommonDocs.find('magical_tier')&.design_path
+      path ? File.readlines(path, chomp: true, encoding: 'UTF-8').each_with_object({}) do |l, h|
+        h[Regexp.last_match(1)] = Regexp.last_match(2).gsub(/\*\*|`/, '').strip if l =~ /\A\*\*(\w+)\*\*:\s*(.+)/
+      end : {}
+    end
+    @attribute_descriptions[label.to_s]
+  rescue StandardError
+    nil
   end
 end

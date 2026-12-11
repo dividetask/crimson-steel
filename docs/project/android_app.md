@@ -95,7 +95,7 @@ The app is held in portrait. From top to bottom:
 
 - **Top:** the portrait (`metadata.portrait`; each Player Character's starts as a copy of its token picture, in `public/images/portraits/`) over the left third. To its right: the map token (`metadata.creature_token`), the name in its Tier's colour with *Tier 2, Level 6 Halfling Bard 2/Cleric 4* under it (one Class shows no level, a hidden Tier is left off); under those, **Speed** (*35 feet*), **Initiative** (its dice count) and **Perception** (its Prowess) in one row, then the vitals in two columns: HP (current/max, *+X* for temporary HP) | Damage Reduction; Mana | Damage Resilience; Toxicity | Combat Pool. Tapping the portrait or the token shows it full screen; a tap closes it. On the DM tablet, *Current turn* and *Other sheets* are pinned above the sheet.
 - **Attributes** | **Conditions**. Each Attribute shows its score, with a green `*` when a spell, item or ability raises it and a red `*` when something (damage, a Condition, a spell) lowers it; base, racial, inherent and Feat parts do not count. Conditions lists the active effects, the Afflictions (tap one for its save, what a failed save does at most, and the Round it next resolves), and Major and Moderate damage, to hit points or to an Attribute. Minor damage is left off.
-- **Skills** | **Abilities**. Skills lists the trained ones, Aligned first, then Unaligned, then Opposed, each alphabetical; **Show all** adds the rest below them, greyed. Each row: the Proficiency Category letter (**A** green, **U** amber, **O** red — the best among the Classes that train it), the name, and the dice and bonus it rolls (*8d  B+2*), with a green `*` before them when a spell or item adds to it. Tapping an Ability opens its description. A Player Character's Feats still to choose read *N Remaining Feats*, in red.
+- **Skills** | **Abilities**. Skills lists the trained ones, Aligned first, then Unaligned, then Opposed, each alphabetical; **Show all** adds the rest below them, greyed. Each row: the Proficiency Category letter (**A** green, **U** amber, **O** red — the best among the Classes that train it), a little space, its ranks in a lighter shade of the letter's colour, the name, and the dice and bonus it rolls (*8d  B+2*), with a green `*` before them when a spell or item adds to it. Tapping an Ability opens its description. A Player Character's Feats still to choose read *N Remaining Feats*, in red.
 - **Spells**, by Tier; tapping them opens every known Spell, by Tier, each with *Range · Duration · Activation · Save* and its full description (it scrolls). With one or more Ritual books carried, the list is narrower and a spellbook picture stands beside it (*×N* for several); tapping it lists every book's spells by Tier, each book under its own name.
 - **Items** (see *Items* below).
 
@@ -106,15 +106,16 @@ Tapping an Attribute opens its pop-up:
 ```
 Strength 18
 (19 base + 2 inherent + 1 Enhancement - 4 damage)
+Raw physical power. Defines attack damage, … (the player's manual)
 ATTRIBUTE CHECK
-10 dice, B+0
+10 dice, Bonus +0
 [Test Roll] [Public Roll]
 SAVING THROW
-Good Save  9 dice, B+1
+Good Save  9 dice, Bonus +1
 [Test Roll] [Public Roll]
 ```
 
-A Save is a **Good Save** (green) unless every Class lists its Attribute as Opposed, which makes it a **Bad Save** (yellow).
+The pop-ups write *Bonus*; the sheet's own rows keep *B*. A Save is a **Good Save** (green) unless every Class lists its Attribute as Opposed, which makes it a **Bad Save** (yellow).
 
 Tapping a Skill opens:
 
@@ -122,7 +123,7 @@ Tapping a Skill opens:
 Stealth
 Aligned Skill (fast progression)
 Prowess 8 (4 Dexterity + 4 ranks)
-7 dice, B+2  (+1 Competency +1 Guidance)
+7 dice, Bonus +2  (+1 Competency +1 Guidance)
 [Test Roll] [Public Roll]
 ```
 

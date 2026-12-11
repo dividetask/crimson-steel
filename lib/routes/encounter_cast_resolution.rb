@@ -110,10 +110,12 @@ helpers do
       spell['cast_skill'] = best_item_skill(cacc, spell_variant_definition(spell['name'], spell['tier']))
       rank = item_minimum_rank(item['form'], item['tier'])
       spell['min_rank'] = rank if rank.positive?
-      if item['form'].to_s == 'potion'
-        spell['toxicity'] = (Equipment.instance.item_form_toxicity(
-          item_tier: item['tier'].to_i, target_tier: (cacc&.tier rescue nil),
-          saturation_reducer: Feats.toxicity_reduction(cacc)) rescue 0)
+      if %w[potion oil].include?(item['form'].to_s)
+        # The drinker's own reducer (Saturation Resistance) is taken off on
+        # them, with the Spell's own toxicity (Encounter::State).
+        args = { item_tier: item['tier'].to_i, target_tier: (cacc&.tier rescue nil) }
+        item_toxicity = [(Equipment.instance.item_form_toxicity(**args) rescue 0).to_i,
+                         (Equipment.instance.item_form_toxicity(**args, saturation_reducer: 10**6) rescue 0).to_i]
       end
     end
 
@@ -140,6 +142,7 @@ helpers do
     end
     spell['mana_cost'] ||= mana_cost_for_tier(spell['tier']) unless spell['tier'].nil?
 
+
     if spell['bleed_reduction'].nil? && base_name
       raw_v   = (Abilities.catalog.ability(base_name) rescue nil) || {}
       formula = raw_v.dig('channel', 'effect_hash', 'bleed_reduction')
@@ -157,6 +160,7 @@ helpers do
       apply_resolved_spell!(payload, resolved) if resolved
     end
     spell['cast_skill'] ||= Encounter::Cast::DEFAULT_CAST_SKILL
+    set_cast_toxicity!(payload, item_toxicity) if spell['name'] && !payload['channel_id']
 
     # Casting-skill Competency also feeds the default Spell-damage formula
     # (Quarter or Half Mod + Tier + Competency + Successes): Competency applies to
@@ -169,6 +173,40 @@ helpers do
                                  spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
+  end
+
+  # The Magic Toxicity each target of the cast takes (conditions_design.md →
+  # Magic Toxicity): the Spell's own `saturation` (floored, never below its
+  # `minimum_saturation`), plus a Potion's or Oil's own (`item_toxicity`,
+  # [amount, minimum]). A caster with Improved Healing takes Tier × 2 (Tier 0
+  # counts as ½) off a beneficial Spell they cast, never below 1; a Potion is
+  # not theirs, so it is not reduced. The target's own reducer is taken off in
+  # Encounter::State, which also lands it on the targets, never the caster.
+  def set_cast_toxicity!(payload, item_toxicity)
+    spell   = payload['spell']
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    hash    = variant['effect_hash'] || {}
+    amount  = hash['saturation'].to_f.floor
+    minimum = [hash['minimum_saturation'].to_f.floor, amount].min
+    if item_toxicity.nil? && amount.positive? && (spell['polarity'] || variant['polarity']).to_s != 'forced' &&
+       improved_healing?(payload)
+      tier = spell['tier'].to_i
+      cut  = tier.zero? ? 1 : tier * 2
+      amount = [amount - cut, 1].max
+      minimum = [minimum, amount].min
+    end
+    if item_toxicity
+      amount  += item_toxicity[0]
+      minimum += item_toxicity[1]
+    end
+    spell['toxicity'] = amount
+    spell['toxicity_minimum'] = minimum
+  end
+
+  def improved_healing?(payload)
+    ccomb = (encounter_state.combatant(payload.dig('caster', 'id').to_i) rescue nil)
+    cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
+    Array(cacc && (cacc.granted_abilities rescue [])).any? { |g| g[:name].to_s.tr('_', ' ').casecmp?('improved healing') }
   end
 
   # The casting Skill's bonuses beyond Competency (an Item's, like magic drums).

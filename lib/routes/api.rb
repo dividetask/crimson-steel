@@ -103,7 +103,7 @@ helpers do
     attributes = Array(d[:attributes_table]).map do |a|
       parts = SheetLayout.attribute_parts(acc, a[:key], a[:score])
       save_rate = SheetLayout.rate_letter(acc, "#{a[:key]}_save")
-      row = { key: a[:key].to_s, label: a[:attr], score: a[:score],
+      row = { key: a[:key].to_s, label: a[:attr], score: a[:score], description: SheetLayout.attribute_description(a[:attr]),
               **SheetLayout.attribute_change(parts), parts: SheetLayout.parts_text(parts),
               save_rate: SheetLayout.rate_name(save_rate), save_ranks: a.dig(:save, :ranks).to_i,
               check: api_roll("#{a[:attr]} check", a.dig(:check, :dice), api_competency(a.dig(:check, :bonus))),

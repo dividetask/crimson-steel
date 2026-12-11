@@ -1268,6 +1268,7 @@ module Encounter
       mana_cost = over.key?(:mana) ? over[:mana].to_i : spell[:mana_cost].to_i
       mana_max  = (caster_creature&.max_mana rescue 0).to_i
       toxicity  = over.key?(:toxicity) ? over[:toxicity].to_i : spell[:toxicity].to_i
+      tox_floor = over.key?(:toxicity) ? toxicity : spell[:toxicity_minimum].to_i
       cha       = (caster_creature&.attribute_value(:cha) rescue 0).to_i
       tier      = (caster_creature&.tier rescue 0)
       polarity  = (spell[:polarity] || 'positive').to_s
@@ -1407,8 +1408,11 @@ module Encounter
         pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) }
         apply_luck_spends(p[:luck])
         mana_spent = mana_cost.positive? ? caster_inst.apply_mana_cost(amount: mana_cost, mana_max: mana_max) : 0
-        tox = apply_cast_toxicity(caster_inst, toxicity, polarity, cha, tier)
-        applied = resolved.map { |t| apply_cast_target(t, spell) }
+        tox = cast_toxicity(resolved, toxicity, tox_floor, polarity, commit: true)
+        applied = resolved.map do |t|
+          next apply_cast_target(t, spell) unless tox[:blocked].include?(t[:id])
+          cast_target_result(t, []).merge(toxicity_blocked: true)
+        end
         apply_bleed_reduction!(applied, spell[:bleed_reduction].to_i, commit: true)
         finish_long_cast(caster[:id], spell[:name]) if p[:finishing]
         unless tables.empty?
@@ -1427,9 +1431,11 @@ module Encounter
       else
         available  = [mana_max - (caster_inst.state.mana_spent rescue 0), 0].max
         mana_spent = mana_cost.positive? ? [mana_cost, available].min : 0
-        tox = preview_cast_toxicity(caster_inst, toxicity, polarity, cha, tier)
+        tox = cast_toxicity(resolved, toxicity, tox_floor, polarity, commit: false)
         resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: false)
-        previews = resolved.map { |t| preview_cast_target(t) }
+        previews = resolved.map do |t|
+          tox[:blocked].include?(t[:id]) ? cast_target_result(t, []).merge(toxicity_blocked: true) : preview_cast_target(t)
+        end
         apply_bleed_reduction!(previews, spell[:bleed_reduction].to_i, commit: false)
         sus      = p[:sustain] && deep_symbolize(p[:sustain])
         sustain  = sus ? { kind: sus[:kind].to_s, spell_name: spell[:name], time: sus[:time] }.compact : nil
@@ -2742,6 +2748,33 @@ module Encounter
 
     def cast_error(msg)
       { ok: false, error: msg, committed: false, pool_spends: [], targets: [], sustain: nil }
+    end
+
+    # The cast's Magic Toxicity lands on each target, never the caster
+    # (conditions_design.md → Magic Toxicity), less the target's own reducer
+    # (Saturation Resistance) but not below `floor`. Returns the totals, each
+    # target's own (`targets`), and the ids a positive Spell was refused on
+    # (`blocked`): those take none of its Effects.
+    def cast_toxicity(targets, amount, floor, polarity, commit:)
+      rows = amount.to_i.positive? ? targets.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, polarity, commit) } : []
+      { requested: rows.sum { |r| r[:requested].to_i },
+        accepted: rows.all? { |r| r[:accepted] },
+        charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
+        targets: rows,
+        blocked: rows.reject { |r| r[:accepted] }.map { |r| r[:id] } }
+    end
+
+    def target_toxicity(id, amount, floor, polarity, commit)
+      comb = combatant_for(id)
+      creature = comb && (lookup!(comb[:creature_id]) rescue nil)
+      inst = target_conditions(id)
+      return { id: id, requested: amount, accepted: true, charisma_damage: 0 } unless inst
+      reducer = defined?(Feats) && creature ? (Feats.toxicity_reduction(creature) rescue 0).to_i : 0
+      amount = [amount - reducer, [floor, amount].min].max if reducer.positive?
+      cha  = (creature&.attribute_value(:cha) rescue 0).to_i
+      tier = (creature&.tier rescue 0)
+      out = commit ? apply_cast_toxicity(inst, amount, polarity, cha, tier) : preview_cast_toxicity(inst, amount, polarity, cha, tier)
+      out.merge(id: id)
     end
 
     # Impose the cast's Magic Toxicity through Conditions, which gates a

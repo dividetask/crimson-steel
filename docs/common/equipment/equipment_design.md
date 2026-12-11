@@ -667,15 +667,16 @@ When `name_override` is null:
 
 ### Item-Form Toxicity
 
-Imposed at step 4 of *Consume Item*. Only **Potions** and **Oils** route through this step; Scrolls and Wands impose no Equipment-side saturation (Wands channel Mana from themselves; Scrolls do not load saturation at all — both are the Abilities domain's concern).
+Imposed at step 4 of *Consume Item*. Only **Potions** and **Oils** route through this step. A Scroll or a Wand is cast, so its Spell's own toxicity lands on its targets as for any cast (Encounter → the cast's Magic Toxicity).
 
 For Potions and Oils, given the item's Tier `T`, the target Creature's Tier `target_tier`, and the caller-supplied `saturation_reducer`:
 
 1. Read `base = Consumable Saturation.Base[T]` and `minimum = Consumable Saturation.Minimum[T]`.
 2. When `target_tier < T`, multiply both `base` and `minimum` by *Lower Tier Multiplier*.
-3. `saturation_cost = max(base − saturation_reducer, minimum)`.
+3. Add the Spell's own toxicity: its `effect_hash.saturation` to `base` and its `effect_hash.minimum_saturation` to `minimum` (both floored; none when the Spell has none). A healing Potion so imposes the Potion's toxicity and the healing Spell's, added.
+4. `saturation_cost = max(base − saturation_reducer, minimum)`.
 
-The saturation is keyed entirely off the *item's* Tier; the spell's own `effect_saturation` (if any) is not consulted at this step. The `saturation_reducer` argument exists so caller abilities (e.g. a "tolerance" trait on the consumer) can lower the imposed cost without bypassing the per-Tier floor.
+The `saturation_reducer` argument is the drinker's own (Saturation Resistance): it lowers the cost without going under the floor. A caster's reductions (Improved Healing) do not apply to a Potion.
 
 Equipment calls Conditions' *Apply Magic Toxicity* with the computed `saturation_cost` and `Toxicity Source Kind = positive` for cure / buff effects and `Toxicity Source Kind = forced` for damage effects. The classification follows the spell's polarity, read from the Abilities catalog.
 

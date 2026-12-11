@@ -375,7 +375,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             val color = if (s.trained) Ui.TEXT else Ui.TEXT_DIM
             val row = listRow()
             row.addView(Ui.text(ctx, s.rate ?: "", 13f, rateColor(s.rate), bold = true).apply {
-                layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 18), LinearLayout.LayoutParams.WRAP_CONTENT)
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 14), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            // The Skill's ranks, in a lighter shade of its letter's colour.
+            row.addView(Ui.text(ctx, if (s.ranks > 0) "${s.ranks}" else "", 13f, lighter(rateColor(s.rate)), bold = true).apply {
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 26), LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { marginStart = Ui.dp(ctx, 10) }
             })
             row.addView(Ui.text(ctx, s.name, 15f, color).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
                 Ui.weighted())
@@ -411,6 +416,13 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     }
 
     /** Aligned green, Unaligned amber, Opposed red: the faster a Skill advances, the greener. */
+    /** Part way to white: the ranks beside a Skill's letter. */
+    private fun lighter(color: Int): Int {
+        fun mix(c: Int) = c + ((255 - c) * 0.45f).toInt()
+        return android.graphics.Color.argb(android.graphics.Color.alpha(color), mix(android.graphics.Color.red(color)),
+            mix(android.graphics.Color.green(color)), mix(android.graphics.Color.blue(color)))
+    }
+
     private fun rateColor(rate: String?) = when (rate) {
         "A" -> Ui.DIE_SUCCESS
         "U" -> Ui.AMBER
@@ -501,7 +513,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     // --- Roll pop-ups ----------------------------------------------------------------------
 
-    private fun diceText(dice: Int, bonus: Int) = "$dice dice, B${if (bonus < 0) "-${-bonus}" else "+$bonus"}"
+    /** A pop-up's dice line: "8 dice, Bonus +1" (the sheet's own rows say "B+1"). */
+    private fun diceText(dice: Int, bonus: Int) = "$dice dice, Bonus ${if (bonus < 0) "-${-bonus}" else "+$bonus"}"
 
     private fun bonusOf(spec: RollSpec?) = spec?.bonusPenaltyList?.sumOf { it.second } ?: 0
 
@@ -558,6 +571,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private fun attributeDialog(d: Sheet, a: SheetAttribute) = popup { root, dialog ->
         root.addView(mathLine(h1("${a.label} ${a.score}"), a.math))
         if (a.parts.isNotBlank()) root.addView(Ui.text(ctx, "(${a.parts})", 14f, Ui.TEXT_DIM))
+        a.description?.let { root.addView(Ui.text(ctx, it, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 8))) }
 
         root.addView(h3("Attribute Check"), Ui.matchWidth(Ui.dp(ctx, 16)))
         a.check?.let { c ->

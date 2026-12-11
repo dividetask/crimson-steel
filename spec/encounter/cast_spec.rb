@@ -267,13 +267,13 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     expect(cond.state.temporary_hit_points[:amount]).to eq(5)
   end
 
-  it 'applies Magic Toxicity, gating a positive contribution over threshold' do
+  it 'lands Magic Toxicity on the target, gating a positive contribution over threshold' do
     cond = build_instance
     s = state(cond, creature(cha: 10, tier: 0)) # threshold = floor(10 × 0.5) = 5
     caster = s.add_combatant('1')
     accepted = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
-      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: []
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: [{ id: caster[:id] }]
     )
     expect(accepted[:toxicity][:accepted]).to be true
     expect(cond.state.magic_toxicity).to eq(3)
@@ -281,10 +281,30 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     cond.state.magic_toxicity = 9 # now over the threshold of 5
     blocked = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
-      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: []
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 },
+      targets: [{ id: caster[:id], effects: [{ kind: 'heal', severity_map: { minor: 1 } }] }]
     )
     expect(blocked[:toxicity][:accepted]).to be false
+    expect(blocked[:targets].first).to include(toxicity_blocked: true, applied: [])
     expect(cond.state.magic_toxicity).to eq(9) # unchanged
+  end
+
+  it 'puts no Magic Toxicity on a caster that is not a target' do
+    caster_cond = build_instance
+    target_cond = build_instance
+    s = Encounter::State.new({}, data_path: data_path,
+                             creature_lookup: ->(_id) { creature(cha: 10, tier: 2) },
+                             conditions_for: ->(id) { id.to_s == '1' ? caster_cond : target_cond },
+                             current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
+                             rounds_per_day: 10_000)
+    caster = s.add_combatant('1'); tgt = s.add_combatant('2')
+    out = s.resolve_cast_payload(
+      caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 4 }, targets: [{ id: tgt[:id] }]
+    )
+    expect(out[:toxicity][:targets]).to eq([{ id: tgt[:id], requested: 4, accepted: true, charisma_damage: 0 }])
+    expect(target_cond.state.magic_toxicity).to eq(4)
+    expect(caster_cond.state.magic_toxicity).to eq(0)
   end
 
   it 'nets the caster Successes against a target Save (save-for-half / negates)' do

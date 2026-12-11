@@ -172,6 +172,8 @@ data class SheetAttribute(
     val parts: String = "",
     /** The Save's Proficiency Category ("Aligned") and ranks. */
     val saveRate: String? = null, val saveRanks: Int = 0,
+    /** What the Attribute is, from the player's manual. */
+    val description: String? = null,
 )
 
 data class SheetSkill(
@@ -280,7 +282,7 @@ data class Sheet(
                         StatMath.from(it.optJSONObject("math")), StatMath.from(it.optJSONObject("check_math")),
                         StatMath.from(it.optJSONObject("save_math")),
                         it.optBoolean("up"), it.optBoolean("down"), it.optString("parts"),
-                        it.optStringOrNull("save_rate"), it.optInt("save_ranks"))
+                        it.optStringOrNull("save_rate"), it.optInt("save_ranks"), it.optStringOrNull("description"))
                 },
                 skills = j.optJSONArray("skills").mapObjects { sheetSkillFrom(it) },
                 abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description"), it.optBoolean("pending")) },
