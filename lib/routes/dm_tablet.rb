@@ -220,6 +220,12 @@ post '/api/dm/start_turn' do
   api_json(ok: true)
 end
 
+post '/api/dm/automate_turn' do
+  api_dm!
+  api_error(409, 'no turn to automate') unless automate_turn!
+  api_json(ok: true)
+end
+
 # Approve a player's request. Body: { fudge } for an action's own roll.
 post '/api/dm/flows/:id/approve' do
   api_dm!

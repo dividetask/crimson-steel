@@ -3818,6 +3818,7 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 /* Next Turn control — page chrome between the Combat Tracker and the
    Turn Action stub (encounter_initiative_stub.md). */
 .encounter-next-turn { margin: 10px 0; display: flex; justify-content: flex-end; }
+.ta-start-turn { display: flex; gap: 10px; align-items: center; }
 .encounter-next-turn-btn { font-weight: 600; }
 
 /* Afflictions due this Round (turn_action_stub.md). Inset from the panel

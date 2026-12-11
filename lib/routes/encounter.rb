@@ -1092,6 +1092,8 @@ post '/encounter/set_resource' do
   when 'toxicity'
     inst.set_magic_toxicity(value)
     Conditions.store.persist!
+    # Enough to kill is the one thing a typed value does by itself.
+    encounter_state.end_channels_and_casts_of_those_who_cannot_act
   else
     halt 422, 'unknown field'
   end
@@ -1115,12 +1117,21 @@ post '/encounter/start_turn' do
   redirect back || '/encounter'
 end
 
+post '/encounter/automate_turn' do
+  require_dm!
+  automate_turn!
+  redirect back || '/encounter'
+end
+
 # End Turn (turn_action_stub.md → End Turn): advance to the next Acting
 # Combatant. Encounter's Advance Turn runs Per-Turn Cleanup on the
 # outgoing Combatant, skips Combatants who cannot act, and advances the
 # Time Tick / Round on wrap.
 post '/encounter/advance_turn' do
   require_dm!
+  # End Turn is not offered before Start Turn: a page from before then asks for nothing.
+  acting = encounter_state.acting_combatant_id
+  redirect(back || '/encounter') if acting && !encounter_state.turn_started?(acting)
   end_turn!
   # The turn is over: its dice leave every phone.
   action_flows.clear_table!

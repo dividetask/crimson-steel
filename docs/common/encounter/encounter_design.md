@@ -225,6 +225,14 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
 
+### Automate Turn
+
+Inputs: none.
+
+For a Combatant that does nothing with its turn — one that is incapacitated, most often. In one step the Acting Combatant's turn, not yet started, is started as *Start Turn* does (its Saves rolled, its upkeep run) and ended as *Advance Turn* does. Nothing is rolled in the open. A turn that has been started is not automated: it is ended.
+
+**Ending a turn.** A turn is ended only once it has been started: until then the Game Master is offered *Start Turn* and *Automate Turn*, and no way to end the turn.
+
 ### Turns Before
 
 Input: Combat ID.

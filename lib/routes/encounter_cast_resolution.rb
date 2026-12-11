@@ -508,6 +508,16 @@ helpers do
     true
   end
 
+  # Automate Turn (encounter_design.md → Automate Turn): a turn nobody has
+  # started starts by itself and ends at once. False when there is none.
+  def automate_turn!
+    id = encounter_state.acting_combatant_id
+    return false unless id && !encounter_state.turn_started?(id)
+    end_turn!
+    action_flows.clear_table!
+    true
+  end
+
   # A turn ended before it was started is started first (Encounter::State#advance_turn).
   def end_turn!
     id = encounter_state.acting_combatant_id

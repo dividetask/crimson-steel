@@ -402,6 +402,9 @@ object Session {
     fun dmStartTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/start_turn"); Unit }, done)
 
+    fun dmAutomateTurn(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/automate_turn"); Unit }, done)
+
     fun dmRequest(id: String, approve: Boolean, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/requests/$id/${if (approve) "approve" else "deny"}"); Unit }, done)
 

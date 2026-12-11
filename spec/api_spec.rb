@@ -629,6 +629,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       mine = start_combat_on_my_turn!
       enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
       Encounter.state.set_acting_combatant(enemy[:id])
+      Encounter.state.start_turn(enemy[:id])
       rolls = [{ id: 'attacker', side: 'supporting', creature_name: 'x', roll_name: 'Attack', dice_count: 2, tn: 7 }]
       res = dm_sync(kind: 'attack', actor_id: enemy[:id], choices: { target: mine[:id].to_s, action: 'Claws|2' },
                     target_id: mine[:id], rolls: rolls)

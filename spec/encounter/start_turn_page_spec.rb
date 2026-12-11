@@ -50,9 +50,17 @@ RSpec.describe "The DM's Encounter page", type: :request do
   end
 
   describe 'before the turn is started' do
-    it 'shows Start Turn and none of the actions' do
-      expect(panel).to include('action="/encounter/start_turn"')
+    it 'shows Start Turn and Automate Turn, and none of the actions' do
+      expect(panel).to include('action="/encounter/start_turn"', 'formaction="/encounter/automate_turn"')
       expect(panel).not_to include('ta-actions-menu')
+    end
+
+    it 'offers no End Turn: not in the panel, not under the tracker, not by its route' do
+      expect(panel).not_to include('/encounter/advance_turn')
+      expect(last_response.body).not_to include('encounter-next-turn')
+      post '/encounter/advance_turn'
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      expect(es.turn_started?(wolf[:id])).to be false
     end
 
     it 'still shows the saves that are due' do
@@ -94,13 +102,6 @@ RSpec.describe "The DM's Encounter page", type: :request do
       expect(panel).to include('action="/encounter/start_turn"')
     end
 
-    it 'rolls the saves of a turn that is ended without having been started' do
-      bleed_wolf
-      expect(save_rolled?(wolf)).to be false
-      post '/encounter/advance_turn'
-      expect(save_rolled?(wolf)).to be true
-    end
-
     it 'rolls the saves of a creature whose turn is passed over' do
       post '/encounter/start_turn'
       es.add_condition(lira[:id], 'paralyzed')
@@ -113,6 +114,28 @@ RSpec.describe "The DM's Encounter page", type: :request do
     it 'is the DM\'s alone' do
       post '/encounter/start_turn', {}, 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_HOST' => '192.168.1.10:4567'
       expect(es.turn_started?(wolf[:id])).to be false
+    end
+  end
+
+  describe 'Automate Turn' do
+    it 'starts the turn by itself — its saves rolled, its Combat Pool filled — and ends it' do
+      bleed_wolf
+      post '/encounter/automate_turn'
+      expect(save_rolled?(wolf)).to be true
+      expect(es.combat_pool_remaining(wolf[:id])).to eq(es.get_combat_pool(wolf[:id]))
+      expect(es.acting_combatant_id).to eq(lira[:id])
+      expect(es.turn_started?(lira[:id])).to be false
+    end
+
+    it 'does nothing to a turn that has been started' do
+      post '/encounter/start_turn'
+      post '/encounter/automate_turn'
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+    end
+
+    it 'is the DM\'s alone' do
+      post '/encounter/automate_turn', {}, 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_HOST' => '192.168.1.10:4567'
+      expect(es.acting_combatant_id).to eq(wolf[:id])
     end
   end
 
@@ -144,6 +167,11 @@ RSpec.describe "The DM's Encounter page", type: :request do
       expect(conditions(lira).state.magic_toxicity).to eq(4)
       set('toxicity', -2)
       expect(conditions(lira).state.magic_toxicity).to eq(0)
+    end
+
+    it 'kills with a magic toxicity that is enough to kill' do
+      set('toxicity', 100_000)
+      expect(es.creature_dead?(lira[:id])).to be true
     end
 
     it 'refuses anything else, and a player' do

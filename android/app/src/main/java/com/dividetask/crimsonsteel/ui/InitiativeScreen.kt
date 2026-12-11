@@ -164,6 +164,19 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     }
                 }
                 col.addView(b, Ui.matchWidth(Ui.dp(ctx, 14)))
+                // Saves, start of turn and End Turn in one tap, for a creature that does nothing.
+                val auto = Ui.text(ctx, "Automate Turn", 16f, Ui.GOLD, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                    setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
+                }
+                Ui.makeTappable(auto, ctx) {
+                    if (!busy) {
+                        busy = true
+                        Session.dmAutomateTurn { r -> busy = false; afterChange(r) }
+                    }
+                }
+                col.addView(auto, Ui.matchWidth(Ui.dp(ctx, 10)))
             } else {
                 col.addView(Ui.text(ctx, "Waiting for the DM to start your turn.", 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
                     Ui.matchWidth(Ui.dp(ctx, 14)))
