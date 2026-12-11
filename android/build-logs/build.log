@@ -36,9 +36,9 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugResources
 
 > Task :app:compileDebugKotlin
-w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:551:25 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
-w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:723:74 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
-w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:726:36 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:548:25 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:720:74 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:723:36 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
 
 > Task :app:compileDebugJavaWithJavac
 > Task :app:dexBuilderDebug
