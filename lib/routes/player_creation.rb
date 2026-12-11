@@ -8,6 +8,20 @@ helpers do
     api_error(409, 'not creating') unless DeviceRegistry.instance.new_character?(current_device_id)
   end
 
+  # The draft's Items section, in api_sheet_inventory's shape: the picked
+  # equipment equipped, the starting gear carried. Nothing can be done to it.
+  def creation_inventory(choices)
+    cat = Equipment.catalog
+    stacks = PlayerCreation.items(choices).map { |h| Equipment::Stack.normalize(h) }
+    rows = stacks.each_with_index.map do |s, i|
+      desc = (Equipment::Details.item_details(s, cat)[:description] rescue nil)
+      inventory_row(s, i, cat).merge(description: desc.to_s)
+    end
+    worn = ->(r) { r[:equipped] && r[:equippable] }
+    { creature_id: PlayerCreation::DRAFT_ID, manageable: false,
+      equipped: rows.select(&worn), inventory: rows.reject(&worn), sell: [] }
+  end
+
   def creation_choices
     body = (JSON.parse(request.body.read) rescue nil)
     api_error(400, 'invalid payload') unless body.is_a?(Hash) && body['choices'].is_a?(Hash)
@@ -27,7 +41,8 @@ post '/api/creation/preview' do
   creation_device!
   choices = creation_choices
   acc = PlayerCreation.draft(choices)
-  api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: acc && api_sheet(acc),
+  sheet = acc && api_sheet(acc).merge(inventory: creation_inventory(choices))
+  api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: sheet,
            feat_slots: PlayerCreation.feat_slots(choices))
 end
 

@@ -203,3 +203,17 @@ both, the description of whichever was tapped last.
 domain's description from `deities.yaml` (`domains_blob` / `deities_blob`).
 The description card shows a deity's favored / forbidden domains and lore, or
 a domain's definition, spells and (if favored) its Channel Divinity.
+
+## 18. Columns; spell descriptions; Review as the sheet (2026-12-11)
+
+**Asked:** "three rows" meant three columns (already so in v0.192). Spells
+should show the spell's description in the description area while picking.
+Review should look exactly like the character sheet, item icons included.
+
+**Done:** tapping a spell (also one that can't be taken now) shows its Tier,
+school, range, duration, action, save and text below the list, fetched from
+the Compendium's spell popup. The preview's sheet now carries an Items section
+built from the picks (equipment equipped, starting gear carried, with icons
+and descriptions, not manageable); the app's sheet draws Items on a preview
+too. Review drops its own name line and equipment card, leaving the sheet
+and any missing-step messages.

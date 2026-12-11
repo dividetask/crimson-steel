@@ -150,7 +150,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         ), Ui.matchWidth())
 
         if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty()) col.addView(section("Spells", spellsRow(d)), Ui.matchWidth())
-        if (preview == null) d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
+        d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
     }

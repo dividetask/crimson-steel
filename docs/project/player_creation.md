@@ -73,13 +73,19 @@ or restarting the tablet loses it.
 7. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
    spell series from the class and the chosen domains (Cleric). Next needs
-   every point or pick spent.
+   every point or pick spent. Tapping a spell (even one that
+   can't be taken now) shows its description below the list: its Tier,
+   school, range, duration, action and save, and its text (the Compendium's
+   spell popup).
 8. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
    or none, three to a row. Below, the starting gear the character also gets,
    also three to a row.
 9. **Name.** The character's name, entered the same way.
-10. **Review.** The finished sheet, with its equipment. Confirm creates the
+10. **Review.** The finished sheet exactly as the character sheet draws it,
+   its Items section included (the picked equipment equipped, the starting
+   gear carried, each with its icon; tapping one shows its card, with no
+   actions), then anything still missing. Confirm creates the
    character, gives it its items, and assigns the device to it; the app then
    opens on its tabs.
 

@@ -18,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.dividetask.crimsonsteel.data.Sheet
+import com.dividetask.crimsonsteel.data.SpellInfo
 import com.dividetask.crimsonsteel.net.ApiException
 import com.dividetask.crimsonsteel.net.Session
 import org.json.JSONArray
@@ -57,6 +58,8 @@ object CreationState {
     var focusSkill: String? = null
     /** The deity or domain whose description shows on the Deity step. */
     var deityFocus: String? = null
+    /** The spell whose description shows on the Spells step. */
+    var spellFocus: String? = null
     val spells = mutableListOf<String>()
     var deity: String? = null
     val domains = mutableListOf<String>()
@@ -68,7 +71,7 @@ object CreationState {
 
     fun reset() {
         catalog = null; step = CreationStep.PLAYER; player = ""; name = ""; race = null; cls = null
-        attrs.clear(); skills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null
+        attrs.clear(); skills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null; spellFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
         feats.clear(); featSlots = emptyList()
     }
@@ -883,6 +886,33 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             "domain" -> domainSpells(col, sel)
             "count" -> countSpells(col, sel)
         }
+        spellDetail(col)
+    }
+
+    /** Fetched once per spell, from the Compendium's spell popup. */
+    private val spellInfo = mutableMapOf<String, SpellInfo?>()
+
+    private fun focusSpell(name: String) {
+        st.spellFocus = name
+        if (spellInfo.containsKey(name)) return
+        Session.compendiumSpell(name) { r ->
+            spellInfo[name] = r.getOrNull()
+            if (st.spellFocus == name && st.step == CreationStep.SPELLS) render()
+        }
+    }
+
+    private fun spellDetail(col: LinearLayout) {
+        val name = st.spellFocus ?: return
+        val card = detailCard(col)
+        para(card, name, 17f, Ui.TEXT, bold = true, top = 0)
+        if (!spellInfo.containsKey(name)) return para(card, "Loading…", 14f, Ui.TEXT_FAINT, top = 4)
+        val info = spellInfo[name] ?: return
+        val facts = listOfNotNull(info.tier?.let { "Tier $it" }, info.school, "Range ${info.range}",
+            "Duration ${info.duration}", info.activation, info.save.takeIf { it != "—" }?.let { "Save $it" })
+        para(card, facts.joinToString(" · "), 13f, HIGHLIGHT, top = 4)
+        info.description?.let { para(card, it, 14f, Ui.TEXT_DIM, top = 8) }
+        info.damage?.let { para(card, "Damage: $it", 13f, Ui.TEXT_DIM, top = 6) }
+        info.channel?.let { para(card, it, 13f, Ui.TEXT_DIM, top = 6) }
     }
 
     private fun counter(col: LinearLayout, text: String, left: Int) {
@@ -890,7 +920,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             Ui.matchWidth(Ui.dp(ctx, 10)))
     }
 
-    private fun toggleRow(label: String, detail: String, on: Boolean, enabled: Boolean = true, onTap: () -> Unit): View {
+    private fun toggleRow(label: String, detail: String, on: Boolean, enabled: Boolean = true,
+                          onInspect: (() -> Unit)? = null, onTap: () -> Unit): View {
         val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 4), Ui.dp(ctx, 8), Ui.dp(ctx, 4)) }
         row.addView(Ui.text(ctx, if (on) "◉" else "○", 20f, if (on) Ui.GOLD else Ui.TEXT_FAINT).apply {
             gravity = Gravity.CENTER
@@ -899,7 +930,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         text.addView(Ui.text(ctx, label, 15f, if (enabled || on) Ui.TEXT else Ui.TEXT_FAINT, bold = on))
         if (detail.isNotBlank()) text.addView(Ui.text(ctx, detail, 12f, Ui.TEXT_FAINT))
         row.addView(text, Ui.weighted())
-        if (enabled || on) Ui.makeTappable(row, ctx, onTap)
+        if (enabled || on) Ui.makeTappable(row, ctx, onTap) else onInspect?.let { Ui.makeTappable(row, ctx, it) }
         return row
     }
 
@@ -916,6 +947,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 val on = nm in st.spells
                 card.addView(toggleRow(nm, "Tier ${v.optInt("tier")} · ${v.optInt("cost")} point" +
                     if (v.optInt("cost") == 1) "" else "s", on) {
+                    focusSpell(nm)
                     val names = versions.map { it.optString("name") }
                     if (on) {
                         st.spells.remove(nm)
@@ -1018,7 +1050,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val spellCard = Ui.card(ctx)
         for (nm in domainCandidates(sel)) {
             val on = nm in st.spells
-            spellCard.addView(toggleRow(nm, "", on, enabled = st.spells.size < picks) {
+            spellCard.addView(toggleRow(nm, "", on, enabled = st.spells.size < picks, onInspect = { focusSpell(nm); render() }) {
+                focusSpell(nm)
                 if (on) st.spells.remove(nm) else st.spells.add(nm)
                 render()
             })
@@ -1033,7 +1066,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         for (s in sel.optJSONArray("spells").objs()) {
             val key = s.optString("key")
             val on = key in st.spells
-            card.addView(toggleRow(s.optString("label"), "Tier ${s.optInt("tier")}", on, enabled = st.spells.size < budget) {
+            val label = s.optString("label")
+            card.addView(toggleRow(label, "Tier ${s.optInt("tier")}", on, enabled = st.spells.size < budget,
+                onInspect = { focusSpell(label); render() }) {
+                focusSpell(label)
                 if (on) st.spells.remove(key) else st.spells.add(key)
                 render()
             })
@@ -1108,13 +1144,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val errors = p.optJSONObject("errors")
         val screen = SheetScreen(ctx, onError, Sheet.from(sheetJson)) {
             val col = Ui.vertical(ctx)
-            col.addView(Ui.sectionHeader(ctx, "Equipment"))
-            val card = Ui.card(ctx)
-            for ((slot, title) in EQUIPMENT_SLOTS) {
-                st.equipment[slot]?.let { card.addView(Ui.text(ctx, "$title: $it", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2))) }
-            }
-            for (g in gearLines()) card.addView(Ui.text(ctx, g, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
-            col.addView(card, Ui.matchWidth())
             for (step in errors.keyList()) {
                 for (e in errors!!.optJSONArray(step).strs()) {
                     col.addView(Ui.text(ctx, e, 14f, Ui.AMBER, bold = true), Ui.matchWidth(Ui.dp(ctx, 8)))
@@ -1125,9 +1154,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         }
         screen.refresh(force = true)
         val col = Ui.vertical(ctx)
-        col.addView(Ui.text(ctx, "${st.name} · played by ${st.player}", 18f, Ui.GOLD, bold = true).apply {
-            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), 0)
-        })
         col.addView(screen.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return col
     }

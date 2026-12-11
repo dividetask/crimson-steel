@@ -70,6 +70,11 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       j = post_json('/api/creation/preview', 'choices' => choices.merge('skills' => ['athletics'], 'name' => ''))
       expect(j['errors'].keys).to contain_exactly('skills', 'name')
       expect(j['sheet']['vitals']['hp']['max']).to be > 0
+      inv = j['sheet']['inventory']
+      expect(inv['manageable']).to be(false)
+      expect(inv['equipped'].map { |r| r['name'] }).to include('Chain mail', 'Long sword')
+      expect(inv['inventory'].map { |r| r['name'] }).to include('Backpack')
+      expect(inv['equipped'].first['icon']).to be_a(String)
     end
 
     it 'lets one Craft, Game or Profession skill be taken free' do
