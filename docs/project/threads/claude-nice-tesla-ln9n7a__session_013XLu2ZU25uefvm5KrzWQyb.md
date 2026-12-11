@@ -334,3 +334,33 @@ catalog data only) applied onto this branch:
 
 **Open:** no code reads the loot economy yet (work list in
 `loot_economy.md`); Arcane Shield waits on the author.
+
+## 17. Review clever-ptolemy before merging (2026-12-11)
+
+**Asked:** "Yes pull ptolemy and review it for merging. Tell me what will
+change before doing the merge."
+
+**Done:** `claude/clever-ptolemy-4ok6x0` (3 commits of 2026-11-26, tip
+`def894c0`) merged on trial, reviewed and the trial undone. Nothing of it is
+on this branch.
+
+- **What it brings:** eight player chapters written into the design
+  documents (Characters, Skills, Equipment, Combat, Magic and Abilities, Time
+  and the Calendar, The Map, The Chronicle), `docs/rulebook_index.md`, the
+  `{{table: …}}` directive and `>` paths (`lib/catalog_tables.rb`,
+  `lib/common_docs.rb`), and three Combat config keys written out at the
+  values the code already used.
+- **Conflicts:** `encounter_config.yaml` (keep both sides), the Compendium
+  spec's chapter list, `build.gradle` and the APKs (keep ours). Its chapters
+  5–12 become 7–14 behind Combat Maneuvers (5) and Feats (6).
+- **On trial:** every chapter rendered with no unknown key or table; the
+  Compendium specs passed (85 examples).
+- **Stale text:** Characters, Skills, Equipment, Combat and Magic describe
+  rules as they stood on 2026-11-26 (deities and domains, creation steps,
+  Prowess, Competency penalties, enchantments, proficiency, Luck, Glory,
+  Reservoirs, Long Casts, casting Skill; Feats are absent). Time, The Map and
+  The Chronicle need small fixes only. The index's "Rules to settle" list is
+  of the same date.
+
+**Open:** asked the author whether to bring the five stale chapters up to
+date as part of the merge, and what to do with the "Rules to settle" list.
