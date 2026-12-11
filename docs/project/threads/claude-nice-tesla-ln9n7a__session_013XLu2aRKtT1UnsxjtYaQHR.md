@@ -100,3 +100,12 @@ Initiative, Perception, Damage Reduction, Damage Resilience, Combat Pool (the
 third column is my placement of the rest). Tapping portrait or token shows it
 full screen. The header is no longer pinned, except the DM tablet's sheet
 picker.
+
+## 8. Undo the top block for now; even item tiles (2026-12-11)
+
+**Asked:** the new screen doesn't look good: undo the latest UI changes for now,
+to compare with what it was. Item boxes in a row should all have the same
+height (screenshot `device-logs/20261210-202008-cottonballs-…-1.png`).
+
+**Done:** v0.197 a — entry 7 (v0.196 a) reverted, code and android_app.md; its
+thread entry stays. Item tiles in a row take the row's height.

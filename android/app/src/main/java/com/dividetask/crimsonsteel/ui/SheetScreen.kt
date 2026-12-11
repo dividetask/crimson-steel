@@ -49,41 +49,17 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     override fun fetch(done: (Result<Pair<Sheet, String>>) -> Unit) =
         if (preview != null) done(Result.success(Pair(preview, ""))) else Session.sheet(done)
 
-    /** DM tablet: which sheet is open, pinned so another can be picked from anywhere. */
-    override fun buildHeader(d: Sheet): View? {
-        if (!d.dmView) return null
-        val pills = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 8), Ui.dp(ctx, 6)) }
-        if (!d.followingTurn) pills.addView(pill("Current turn") { show(null) }, pillParams())
-        pills.addView(pill("Other sheets") { pickSheet() }, pillParams())
-        return pills
-    }
-
-    /**
-     * The portrait over the first third; beside it the token, the name in its
-     * Tier's colour, the Tier / Level / Race / Class line and "?", and under
-     * those two columns: Speed, HP, Mana, Toxicity | Initiative, Perception,
-     * Damage Reduction, Damage Resilience, Combat Pool. Portrait and token
-     * open full screen.
-     */
-    private fun top(d: Sheet): View {
-        val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-        d.portrait?.let { path ->
-            val pic = remoteImage(ctx, path).apply { adjustViewBounds = true }
-            Ui.makeTappable(pic, ctx) { fullScreen(path) }
-            row.addView(pic, Ui.weighted(1f).apply { marginEnd = Ui.dp(ctx, 8) })
-        }
-        val right = Ui.vertical(ctx)
-        val nameRow = Ui.horizontal(ctx)
-        d.icon?.let { path ->
-            val token = remoteImage(ctx, path)
-            Ui.makeTappable(token, ctx) { fullScreen(path) }
-            nameRow.addView(token, square(48).apply { marginEnd = Ui.dp(ctx, 10) })
-        }
+    /** Portrait, name in its Tier's colour, the Tier / Level / Race / Class line, and the map token; pinned with "?". */
+    override fun buildHeader(d: Sheet): View {
+        val col = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 8), Ui.dp(ctx, 6)) }
+        val row = Ui.horizontal(ctx)
+        d.portrait?.let { row.addView(remoteImage(ctx, it), square(56).apply { marginEnd = Ui.dp(ctx, 10) }) }
         val who = Ui.vertical(ctx)
         who.addView(Ui.text(ctx, d.name, 22f, d.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = true))
         val line = d.title.ifBlank { d.summary }
         if (line.isNotBlank()) who.addView(Ui.text(ctx, line, 15f, Ui.TEXT_DIM))
-        nameRow.addView(who, Ui.weighted())
+        row.addView(who, Ui.weighted())
+        d.icon?.let { row.addView(remoteImage(ctx, it), square(44).apply { marginStart = Ui.dp(ctx, 8) }) }
         if (d.hasMath && preview == null) {
             val help = Ui.text(ctx, "?", 18f, if (explain) Ui.BG else Ui.GOLD, bold = true).apply {
                 gravity = Gravity.CENTER
@@ -94,21 +70,16 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 explain = !explain
                 render()
             }
-            nameRow.addView(help, square(40).apply { marginStart = Ui.dp(ctx, 8) })
+            row.addView(help, square(40).apply { marginStart = Ui.dp(ctx, 8) })
         }
-        right.addView(nameRow, Ui.matchWidth())
-        right.addView(vitals(d), Ui.matchWidth(Ui.dp(ctx, 8)))
-        row.addView(right, Ui.weighted(if (d.portrait != null) 2f else 1f))
-        return row
-    }
-
-    /** A picture filling the screen; a tap closes it. */
-    private fun fullScreen(path: String) {
-        val dialog = Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val pic = remoteImage(ctx, path)
-        pic.setOnClickListener { dialog.dismiss() }
-        dialog.setContentView(pic)
-        dialog.show()
+        col.addView(row, Ui.matchWidth())
+        if (d.dmView) {
+            val pills = Ui.horizontal(ctx)
+            if (!d.followingTurn) pills.addView(pill("Current turn") { show(null) }, pillParams())
+            pills.addView(pill("Other sheets") { pickSheet() }, pillParams())
+            col.addView(pills, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        return col
     }
 
     private fun square(sizeDp: Int) = LinearLayout.LayoutParams(Ui.dp(ctx, sizeDp), Ui.dp(ctx, sizeDp))
@@ -166,7 +137,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
         }
 
-        col.addView(top(d), Ui.matchWidth())
+        col.addView(quickStats(d), Ui.matchWidth())
+        col.addView(vitals(d), Ui.matchWidth(Ui.dp(ctx, 6)))
 
         col.addView(columns(
             section("Attributes", attributes(d)),
@@ -187,23 +159,19 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private fun vitals(d: Sheet): View {
         val hp = d.hp?.let { "${it.current}/${it.max}" + if (d.tempHp > 0) " +${d.tempHp}" else "" } ?: "—"
-        val left = listOf(
-            vital("Speed", "${d.speed} feet", null),
-            vital("HP", hp, d.math["hp"]),
-            vital("Mana", d.mana?.let { "${it.current}/${it.max}" } ?: "—", d.math["mana"]),
-            vital("Toxicity", d.toxicity?.let { "${it.current}/${it.max}" } ?: "—", d.math["toxicity"]),
-        )
-        val right = listOf(
-            vital("Initiative", d.initiativeDice?.toString() ?: "—", null),
-            vital("Perception", d.perceptionProwess?.toString() ?: "—", null),
-            vital("Damage Reduction", "${d.damageReduction}", d.math["damage_reduction"]),
-            vital("Damage Resilience", "${d.damageResilience}", d.math["damage_resilience"]),
-            vital("Combat Pool", d.combatPool?.toString() ?: "—", d.math["combat_pool"]),
-        )
-        fun stack(cells: List<View>) = Ui.vertical(ctx).apply {
-            cells.forEachIndexed { i, c -> addView(c, Ui.matchWidth(if (i == 0) 0 else Ui.dp(ctx, 6))) }
+        val grid = Ui.vertical(ctx)
+        fun pair(left: View, right: View, top: Int = 6) {
+            val row = Ui.horizontal(ctx)
+            row.addView(left, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+            row.addView(right, Ui.weighted())
+            grid.addView(row, Ui.matchWidth(Ui.dp(ctx, top)))
         }
-        return columns(stack(left), stack(right))
+        pair(vital("HP", hp, d.math["hp"]), vital("Damage Reduction", "${d.damageReduction}", d.math["damage_reduction"]), 0)
+        pair(vital("Mana", d.mana?.let { "${it.current}/${it.max}" } ?: "—", d.math["mana"]),
+            vital("Damage Resilience", "${d.damageResilience}", d.math["damage_resilience"]))
+        pair(vital("Toxicity", d.toxicity?.let { "${it.current}/${it.max}" } ?: "—", d.math["toxicity"]),
+            vital("Combat Pool", d.combatPool?.toString() ?: "—", d.math["combat_pool"]))
+        return grid
     }
 
     /** A vital: label left, value right. With "?" on and its math known, outlined in gold and opens the math. */
@@ -218,6 +186,27 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             Ui.weighted())
         row.addView(Ui.text(ctx, value, 17f, Ui.TEXT, bold = true))
         if (shown != null) Ui.makeTappable(row, ctx) { MathDialog.show(ctx, shown) }
+        return row
+    }
+
+    /** Speed, Initiative and Perception (its Prowess), above the vitals. */
+    private fun quickStats(d: Sheet): View {
+        val row = Ui.horizontal(ctx)
+        val cells = listOf(
+            "Speed" to "${d.speed}",
+            "Initiative" to (d.initiativeDice?.let { "$it dice" } ?: "—"),
+            "Perception" to (d.perceptionProwess?.toString() ?: "—"),
+        )
+        cells.forEachIndexed { i, (label, value) ->
+            val cell = Ui.horizontal(ctx).apply {
+                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+                background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f))
+            }
+            cell.addView(Ui.text(ctx, label, 16f, Ui.TEXT_DIM).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+                Ui.weighted())
+            cell.addView(Ui.text(ctx, value, 19f, Ui.TEXT, bold = true))
+            row.addView(cell, Ui.weighted().apply { if (i < cells.size - 1) marginEnd = Ui.dp(ctx, 6) })
+        }
         return row
     }
 
@@ -522,7 +511,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         val grid = Ui.vertical(ctx)
         for (chunk in rows.chunked(across)) {
             val line = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-            for (row in chunk) line.addView(tile(inv, row, shelf), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
+            // Full row height, so every tile in a row is as tall as the tallest.
+            for (row in chunk) line.addView(tile(inv, row, shelf), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                .apply { marginEnd = Ui.dp(ctx, 6) })
             repeat(across - chunk.size) { line.addView(View(ctx), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) }) }
             grid.addView(line, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
