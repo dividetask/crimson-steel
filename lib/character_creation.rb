@@ -238,9 +238,10 @@ module CharacterCreation
   # the chosen deity's anathema), with its candidate Spell series and whether it
   # carries a Channel Divinity ability (granted only for favored domains).
   def domains_blob
-    Creatures::Deities.domains.keys.map do |dom|
+    Creatures::Deities.domains.map do |dom, d|
       {
         name:    dom,
+        description: (d || {})['description'].to_s.strip,
         spells:  Creatures::Deities.domain_candidates(dom),
         channel: Creatures::Deities.domain_channel_divinity(dom)
       }
@@ -255,7 +256,8 @@ module CharacterCreation
       {
         name:     dname,
         favored:  Array(d['domains']),
-        anathema: Array(d['anathema'])
+        anathema: Array(d['anathema']),
+        description: d['description'].to_s.strip
       }
     end
   end

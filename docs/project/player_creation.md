@@ -63,8 +63,13 @@ or restarting the tablet loses it.
    out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
    follows only when it takes more than one. Next needs every Slot filled and
    every choice made.
-6. **Deity**, for the Cleric: the deity and its domains side by side, half the
-   width each (none it forbids). Next needs a deity and every domain.
+6. **Deity**, for the Cleric: the deities, then the domains below them, each
+   in three columns. The chosen deity's favored domains come first in bold,
+   then the rest, then the forbidden ones in red (shown, never picked). Below
+   both, the description of whichever deity or domain was tapped last: a
+   deity's favored and forbidden domains and its lore; a domain's definition,
+   its spells, and the Channel Divinity a favored one grants. Next needs a
+   deity and every domain.
 7. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
    spell series from the class and the chosen domains (Cleric). Next needs

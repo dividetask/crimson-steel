@@ -191,3 +191,15 @@ the "points remaining" or "Remaining" text red, showing which is left to do.
 
 **Done:** on Skills a greyed Next (dimmed) still takes a tap; each of the two
 lines not yet at 0 turns red for 0.7 s.
+
+## 17. Deity step: deities above domains, columns, descriptions (2026-12-11)
+
+**Asked (screenshot in `da0d1c8`):** deities above domains, not beside them;
+both in columns like the Skills. Domains favored by the deity first and bold,
+then the unaligned, then the opposed in red (not pickable, but shown). Below
+both, the description of whichever was tapped last.
+
+**Done:** as asked, three columns each. The server now sends each deity's and
+domain's description from `deities.yaml` (`domains_blob` / `deities_blob`).
+The description card shows a deity's favored / forbidden domains and lore, or
+a domain's definition, spells and (if favored) its Channel Divinity.
