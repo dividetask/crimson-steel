@@ -33,7 +33,7 @@ private fun JSONArray?.strs(): List<String> =
 private fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
 
 /** The New Character flow's steps, in order (docs/project/player_creation.md). */
-enum class CreationStep { PLAYER, RACE, CLASS, SKILLS, FEATS, DEITY, SPELLS, EQUIPMENT, NAME, REVIEW }
+enum class CreationStep { RACE, CLASS, SKILLS, FEATS, DEITY, SPELLS, EQUIPMENT, NAME, REVIEW }
 
 /** A Feat taken from a Slot of [grant]; [choice] is what it asks for, if anything. */
 class PickedFeat(val grant: String, val name: String, val choice: MutableList<String> = mutableListOf())
@@ -44,8 +44,7 @@ class PickedFeat(val grant: String, val name: String, val choice: MutableList<St
  */
 object CreationState {
     var catalog: JSONObject? = null
-    var step = CreationStep.PLAYER
-    var player = ""
+    var step = CreationStep.RACE
     var name = ""
     var race: String? = null
     var cls: String? = null
@@ -76,7 +75,7 @@ object CreationState {
     var featSlots: List<JSONObject> = emptyList()
 
     fun reset() {
-        catalog = null; step = CreationStep.PLAYER; player = ""; name = ""; race = null; cls = null
+        catalog = null; step = CreationStep.RACE; name = ""; race = null; cls = null
         attrs.clear(); skills.clear(); autoSkills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null; spellFocus = null
         archetypeFocus = null; featFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
@@ -84,7 +83,7 @@ object CreationState {
     }
 
     fun choices(): JSONObject = JSONObject()
-        .put("player", player).put("name", name)
+        .put("name", name)
         .put("race", race ?: "").put("class", cls ?: "")
         .put("attributes", JSONObject(attrs.toMap()))
         .put("skills", JSONArray(skills))
@@ -271,7 +270,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun canConfirm(): Boolean = when (st.step) {
-        CreationStep.PLAYER -> st.player.isNotBlank()
         CreationStep.RACE -> raceObj() != null
         CreationStep.CLASS -> classObj() != null
         CreationStep.SKILLS -> pointsLeft() == 0 && skillsLeft() == 0 && unmetFamilies().isEmpty()
@@ -363,7 +361,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             ).joinToString(" ")
             if (picked.isNotEmpty()) col.addView(Ui.text(ctx, picked, 15f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
             when (st.step) {
-                CreationStep.PLAYER -> textStep(col, "Player’s name", st.player) { st.player = it }
                 CreationStep.RACE -> raceStep(col)
                 CreationStep.CLASS -> classStep(col)
                 CreationStep.SKILLS -> skillsStep(col)
@@ -1389,7 +1386,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         /** Steps that show the server's numbers, asked for again on the way in. */
         val PREVIEWED = setOf(CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)
         val TITLES = mapOf(
-            CreationStep.PLAYER to "New Character",
             CreationStep.RACE to "Race",
             CreationStep.CLASS to "Class",
             CreationStep.SKILLS to "Skills",

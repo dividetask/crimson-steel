@@ -605,7 +605,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             // Full row height, so every tile in a row is as tall as the tallest.
             for (row in chunk) line.addView(tile(inv, row, shelf), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 .apply { marginEnd = Ui.dp(ctx, 6) })
-            repeat(across - chunk.size) { line.addView(View(ctx), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) }) }
+            // Fillers match the row height too: one wrap-content child among match-parent ones collapses the row to 0.
+            repeat(across - chunk.size) { line.addView(View(ctx), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                .apply { marginEnd = Ui.dp(ctx, 6) }) }
             grid.addView(line, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         return grid

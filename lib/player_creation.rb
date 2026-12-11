@@ -208,7 +208,7 @@ end
   # ---- Choices ------------------------------------------------------------
   #
   # The app sends every choice so far as one object:
-  #   player, name, race, class, attributes {key => base},
+  #   name, race, class, attributes {key => base}, and (older apps) player,
   #   skills [key], spells [name], deity, domains [name],
   #   equipment {armor, shield, melee, ranged, instrument}
 
@@ -271,7 +271,6 @@ end
   # Errors by step, in flow order. A step with none is complete.
   def errors(c)
     e = Hash.new { |h, k| h[k] = [] }
-    e['player'] << 'Enter the player’s name.' if str(c, 'player').empty?
     e['race'] << 'Choose a race.' unless CharacterCreation.playable_race?(str(c, 'race'))
     cls = class_entry(c)
     e['class'] << 'Choose a class.' unless cls

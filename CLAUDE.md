@@ -241,6 +241,11 @@ commit) and the server's commit.
   target branch's `device-logs/` as it is.
 - To read a log the user mentions: `git pull`, then look in `device-logs/`
   (newest file name first; names start with the date and time).
+- Delete a log or screenshot once it is no longer needed: when the problem it
+  shows is fixed, or the question it answers is settled. Delete it in the
+  commit that makes it unneeded, and say so. Leave one another thread is still
+  using, and ask about any whose owner is unclear. Git history keeps them, so
+  the repo needn't.
 
 ### Thread log (`docs/project/threads/`)
 

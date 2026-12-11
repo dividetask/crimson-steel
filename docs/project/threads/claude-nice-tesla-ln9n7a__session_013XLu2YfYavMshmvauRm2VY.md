@@ -368,3 +368,22 @@ uses the same stand-in as the token (my call). Warrior and Feral (the NPC
 copies of the Fighter, a spec keeps them equal) got the same Handle Animal
 swap. `open_items.md` notes
 Cottonballs gets Handle Animal back.
+
+## 28. No player name; Review items; logs rule; sheet-shaped builder asked (2026-12-11)
+
+**Asked:** Skip the player's name (players would enter their character's
+name; the DM is to add it later). Items don't show on the Review page (commit
+2c8f14d, screenshot). Note in CLAUDE.md to delete logs and screenshots once
+no longer needed. Then: make the Race, Class and Skills steps look like the
+top and middle of the character sheet (details in the next entry once
+answered).
+
+**Done:** The Player step is gone from the app and the server no longer
+requires a player's name (an older app's is still stored). Items: the sheet's
+item grid gave a part-filled row zero height (its filler cells were
+wrap-content among match-parent tiles), so a row with fewer items than fit
+across vanished, on the regular sheet too; fillers now match the row height.
+CLAUDE.md → Device logs: delete a log once unneeded. Deleted the Review
+screenshot and log, and the sheet screenshot of entry 20 (79a8c12).
+
+**Open:** The sheet-shaped builder waits on my questions.

@@ -20,18 +20,18 @@ Class the race and class (*Forest Gnome Sorcerer*).
 **Back** and **Next** (**Confirm** on Review) float at the bottom left of every step, in a box that
 hides what scrolls under it. Back is greyed out on the first step. Every choice
 is kept when going back, in the app's memory only: closing the app's process
-or restarting the tablet loses it.
+or restarting the tablet loses it. The player's name is not asked for (author,
+2026-12-11: players would enter their character's name); the DM is to add it
+later, which is not built yet.
 
-1. **Player.** The player's name. The keyboard starts with Shift on, and
-   spaces at either end are dropped.
-2. **Race.** The Attributes on the left, one line each: the score with every
+1. **Race.** The Attributes on the left, one line each: the score with every
    bonus in it, then what it is made of, *DEX 11 (9 Base +1 Tier +1 Race)*: the
    base plain, a bonus in green and a penalty in red; the points remaining above them. They cannot be
    changed yet. The playable races on the right. Picking a race adds its
    **+/−X Race** to the Attributes it changes and shows its description, size,
    speed and abilities below. An ability that gives a Feat Slot lists the
    Feats it offers by name, separated by commas.
-3. **Class.** The Attributes can now be changed (− / +, within the point buy).
+2. **Class.** The Attributes can now be changed (− / +, within the point buy).
    The classes on the right. Picking a class bolds and tints the Attributes of
    its good saves, and shows below it its summary, good saves, armor and
    weapons, and every ability by level, each with its description; one that
@@ -39,7 +39,7 @@ or restarting the tablet loses it.
    one column each with its summary (`class_descriptions.yaml`); tapping one
    shows the abilities it adds by level. None can be chosen yet: an Archetype
    comes at level 3. Next confirms the class.
-4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
+3. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
    worked out by the server from the choices so far. Beside the Attributes, in
    a box as tall as they are: *5 Remaining (3 Class + 2 Intelligence)* and,
    under it, the Skills trained so far, each followed by its Prowess with its
@@ -76,7 +76,7 @@ or restarting the tablet loses it.
    (3 Class + 2 Intelligence +1 optional)*. Next needs every attribute point
    spent and Remaining at exactly 0; tapping it while greyed flashes red
    whichever of *points remaining* and *Remaining* is not yet 0.
-5. **Feats**, when the race, class or Skills give a Feat Slot
+4. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
    Feats on the left half of the screen; one whose Prerequisites are not met is
    greyed out with the reason. A Feat that asks for a choice (a Spell, a Skill,
@@ -86,7 +86,7 @@ or restarting the tablet loses it.
    empty is left out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
    follows only when it takes more than one. Next needs every Slot filled and
    every choice made.
-6. **Deity**, for the Cleric: the deities, then the domains below them, each
+5. **Deity**, for the Cleric: the deities, then the domains below them, each
    in four columns. The chosen deity's favored domains come first in bold,
    then the rest, then the forbidden ones in red (shown, never picked). Under
    each domain, its ability (its Channel Divinity), struck through unless the
@@ -96,7 +96,7 @@ or restarting the tablet loses it.
    lore; a domain's description starts with the chosen deity's lines, then the
    domain's ability (struck through the same way), definition and spells. Next needs a
    deity and every domain.
-7. **Spells**, for a class that picks them at level 1: spell points (Bard,
+6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
    spell series from the class and the chosen domains (Cleric). Next needs
    every point or pick spent. Tapping a spell (even one that
@@ -107,12 +107,13 @@ or restarting the tablet loses it.
    When every version takes minutes or hours to cast, an amber warning says
    the series is not an ideal choice: it can be cast as a Ritual without
    picking it.
-8. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
+7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
    or none, three to a row. Below, the starting gear the character also gets,
    also three to a row.
-9. **Name.** The character's name, entered the same way.
-10. **Review.** The finished sheet exactly as the character sheet draws it
+8. **Name.** The character's name. The keyboard starts with Shift on, and
+   spaces at either end are dropped.
+9. **Review.** The finished sheet exactly as the character sheet draws it
    (the sheet always keeps the portrait's third and the token's square; with no
    picture each holds what the map draws for a token without one, a grey disc
    with the name's first letter),
