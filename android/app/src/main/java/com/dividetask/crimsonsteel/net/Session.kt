@@ -287,6 +287,15 @@ object Session {
         withApi({ it.postJson("/api/creation/preview", JSONObject().put("choices", choices)) }, done)
 
     /** Create the character; the server gives this device to it. */
+    /** Every version of a spell series, lowest Tier first (a Cleric knows each). */
+    fun creationSpellVersions(name: String, done: (Result<List<com.dividetask.crimsonsteel.data.SpellInfo>>) -> Unit) =
+        withApi({ api ->
+            val a = api.get("/api/creation/spell_versions?name=" + q(name)).optJSONArray("versions")
+            (0 until (a?.length() ?: 0)).mapNotNull { i ->
+                com.dividetask.crimsonsteel.data.SpellInfo.from(JSONObject().put("spell", a!!.getJSONObject(i)))
+            }
+        }, done)
+
     fun createCharacter(choices: JSONObject, done: (Result<Int>) -> Unit) =
         withApi({ it.postJson("/api/creation", JSONObject().put("choices", choices)).optInt("id") }, done)
 

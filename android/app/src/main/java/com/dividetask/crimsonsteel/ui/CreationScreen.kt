@@ -942,8 +942,19 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val spellInfo = mutableMapOf<String, SpellInfo?>()
 
+    /** A Cleric's series, every version: it knows each (deities.yaml → Cleric domain rules). */
+    private val spellVersions = mutableMapOf<String, List<SpellInfo>>()
+
     private fun focusSpell(name: String) {
         st.spellFocus = name
+        if (spellMode() == "domain") {
+            if (spellVersions.containsKey(name)) return
+            Session.creationSpellVersions(name) { r ->
+                spellVersions[name] = r.getOrNull().orEmpty()
+                if (st.spellFocus == name && st.step == CreationStep.SPELLS) render()
+            }
+            return
+        }
         if (spellInfo.containsKey(name)) return
         Session.compendiumSpell(name) { r ->
             spellInfo[name] = r.getOrNull()
@@ -951,15 +962,32 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         }
     }
 
+    private fun spellFacts(info: SpellInfo, withTier: Boolean): String = listOfNotNull(
+        info.tier?.takeIf { withTier }?.let { "Tier $it" }, info.school, "Range ${info.range}",
+        "Duration ${info.duration}", info.activation, info.save.takeIf { it != "—" }?.let { "Save $it" },
+    ).joinToString(" · ")
+
     private fun spellDetail(col: LinearLayout) {
         val name = st.spellFocus ?: return
         val card = detailCard(col)
         para(card, name, 17f, Ui.TEXT, bold = true, top = 0)
+        if (spellMode() == "domain") {
+            val versions = spellVersions[name] ?: return para(card, "Loading…", 14f, Ui.TEXT_FAINT, top = 4)
+            // Minutes or hours to cast at every version: as quick to draw as a Ritual, so a wasted pick.
+            if (versions.isNotEmpty() && versions.all { LONG_CAST.containsMatchIn(it.activation) }) {
+                para(card, "These spells take a long time to cast and are not ideal choices: " +
+                    "they can be cast as a Ritual without picking them.", 14f, Ui.AMBER, bold = true, top = 6)
+            }
+            for (v in versions) {
+                para(card, "Tier ${v.tier ?: "?"} — ${v.name}", 15f, Ui.TEXT, bold = true, top = 12)
+                para(card, spellFacts(v, withTier = false), 13f, HIGHLIGHT, top = 2)
+                v.description?.let { para(card, it, 14f, Ui.TEXT_DIM, top = 4) }
+            }
+            return
+        }
         if (!spellInfo.containsKey(name)) return para(card, "Loading…", 14f, Ui.TEXT_FAINT, top = 4)
         val info = spellInfo[name] ?: return
-        val facts = listOfNotNull(info.tier?.let { "Tier $it" }, info.school, "Range ${info.range}",
-            "Duration ${info.duration}", info.activation, info.save.takeIf { it != "—" }?.let { "Save $it" })
-        para(card, facts.joinToString(" · "), 13f, HIGHLIGHT, top = 4)
+        para(card, spellFacts(info, withTier = true), 13f, HIGHLIGHT, top = 4)
         info.description?.let { para(card, it, 14f, Ui.TEXT_DIM, top = 8) }
         info.damage?.let { para(card, "Damage: $it", 13f, Ui.TEXT_DIM, top = 6) }
         info.channel?.let { para(card, it, 13f, Ui.TEXT_DIM, top = 6) }
@@ -1212,6 +1240,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         const val EQUIPMENT_COLUMNS = 3
         const val SKILL_COLUMNS = 3
         const val DEITY_COLUMNS = 4
+        val LONG_CAST = Regex("(?i)minute|hour")
         val DOMAIN_FAVORED = 0xFFF4EDE0.toInt()
         val DOMAIN_UNALIGNED = 0xFFDCDFE4.toInt()
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")

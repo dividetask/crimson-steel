@@ -271,3 +271,27 @@ with Invocation that lists no domain") offers them to every Cleric: change the
 rule or give the spells domains? Review already draws the live Sheet tab's
 own code (SheetScreen) from the same server data (`api_sheet`), so it follows
 sheet changes; asked for a screenshot of what differs.
+
+## 23. Cleric spells: Surgery, Prayer, rituals, every version (2026-12-11)
+
+**Answered:** the rule offering every Invocation series with no domain to
+every Cleric stays; the author was mistaken.
+
+**Asked:** remove Invocation from Surgery. A new Invocation spell, Prayer:
+5-minute casting time, gives the effects of any one Healing spell of the same
+Tier. A new Cleric ability: draw Rituals with Invocation without a Ritual
+book, only for spells castable with Invocation. A Cleric choosing spells sees
+the description of every version, since it gets each.
+
+**Done:** Surgery is cast with Healing only (spec updated: it is no longer a
+Cleric candidate). New `GET /api/creation/spell_versions`; a Cleric's spell
+description lists every version with its facts and text.
+
+**Open (asked):** Prayer's Tiers, names, school, range and Mana; the ritual
+ability's name, level, and whether it covers spells the Cleric doesn't know.
+The example campaign's Clerics still list Surgery in their picks.
+
+**Later (same instruction thread):** long spells' descriptions warn that they
+are not ideal choices and can be cast as a Ritual without picking them. Done
+for the Cleric's series: shown when every version's casting time is in minutes
+or hours (my threshold).

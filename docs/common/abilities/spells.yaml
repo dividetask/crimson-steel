@@ -1462,7 +1462,7 @@ Surgery:
   range: Touch
   target: "1"
   duration: instant
-  skills: [healing, invocation]
+  skills: [healing]
   effect_hash:
     saturation_per_major_cured: 10
     minimum_saturation_per_major_cured: 5

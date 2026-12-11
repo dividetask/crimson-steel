@@ -87,7 +87,11 @@ or restarting the tablet loses it.
    every point or pick spent. Tapping a spell (even one that
    can't be taken now) shows its description below the list: its Tier,
    school, range, duration, action and save, and its text (the Compendium's
-   spell popup).
+   spell popup). A Cleric's series shows every version, lowest Tier first,
+   since a Cleric knows each (`GET /api/creation/spell_versions?name=`).
+   When every version takes minutes or hours to cast, an amber warning says
+   the series is not an ideal choice: it can be cast as a Ritual without
+   picking it.
 8. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
    or none, three to a row. Below, the starting gear the character also gets,

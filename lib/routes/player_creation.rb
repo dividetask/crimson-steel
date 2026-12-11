@@ -46,6 +46,20 @@ post '/api/creation/preview' do
            feat_slots: PlayerCreation.feat_slots(choices))
 end
 
+# Every version of a spell series, lowest Tier first: a Cleric knows each
+# version of a series it picks (docs/common/creatures/deities.yaml).
+get '/api/creation/spell_versions' do
+  creation_device!
+  info  = CreatureSheet.spell_info(params[:name].to_s)
+  entry = info && Abilities.catalog.ability(info[:base])
+  count = entry ? Array(entry['tier']).size : 0
+  versions = (0...count).filter_map do |i|
+    v = (Abilities.lookup(info[:base], axis_index: i) rescue nil)
+    v && SpellDetail.view(v)
+  end
+  api_json(ok: true, name: params[:name].to_s, versions: versions)
+end
+
 post '/api/creation' do
   creation_device!
   begin

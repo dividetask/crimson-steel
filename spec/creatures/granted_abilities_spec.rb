@@ -35,9 +35,10 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
   it "cleric candidates are the class list plus each chosen domain's series" do
     cls = Creatures::Advancement.look_up_class('cleric')
     list = Creatures::Deities.candidate_series(cls, %w[War Healing])
-    expect(list).to include('Sacred Flame', 'Spiritual Shield', 'Ward', 'Heal', 'Surgery',
+    expect(list).to include('Sacred Flame', 'Spiritual Shield', 'Ward', 'Heal',
                             'Divine Favor', 'Spiritual Weapon', 'Silence', 'Restoration', 'Cleanse')
-    expect(list).not_to include('Hold Person', 'Might')
+    # Surgery is cast with Healing only (author, 2026-12-11).
+    expect(list).not_to include('Hold Person', 'Might', 'Surgery')
     expect(Creatures::Deities.domain_candidates('Strength')).to eq(['Might'])
   end
 

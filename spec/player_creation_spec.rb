@@ -87,6 +87,13 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(JSON.parse(last_response.body)['classes'].find { |c| c['key'] == 'wizard' }['required_skills']).to eq(['arcana'])
     end
 
+    it 'describes every version of a spell series' do
+      get '/api/creation/spell_versions', { 'name' => 'Healing Word' }, phone
+      v = JSON.parse(last_response.body)['versions']
+      expect(v.map { |x| x['name'] }).to eq(['Trivial Healing Word', 'Lesser Healing Word', 'Standard Healing Word',
+                                            'Improved Healing Word', 'Advanced Healing Word', 'Superior Healing Word'])
+    end
+
     it 'lets one Craft, Game or Profession skill be taken free' do
       free = post_json('/api/creation/preview', 'choices' => choices.merge('skills' => choices['skills'] + ['craft_smithing']))
       expect(free['errors']).not_to have_key('skills')
