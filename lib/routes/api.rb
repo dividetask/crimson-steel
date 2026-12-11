@@ -83,7 +83,8 @@ helpers do
       rows.map do |r|
         s = list[r[:index]]
         desc = s && (Equipment::Details.item_details(s, cat)[:description] rescue nil)
-        r.merge(description: desc.to_s)
+        mech = s && ItemMechanics.for(s, cat)
+        r.merge(description: desc.to_s, kind: mech && mech[:kind], mechanics: mech ? mech[:lines] : [])
       end
     end
     { creature_id: acc.id, manageable: manageable_creature?(acc.id.to_s),
@@ -138,7 +139,9 @@ helpers do
       active_effects: Array(d[:active_effects]),
       afflictions: Array(d[:afflictions]),
       conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
-      spellbooks: SheetLayout.spellbooks(acc),
+      spellbooks: SheetLayout.spellbooks(acc).map do |b|
+        b.merge(groups: b[:groups].map { |g| g.merge(details: Array(g[:names]).map { |n| api_spell_card(n) }) })
+      end,
       perception_prowess: skills.find { |s| s[:key] == 'perception' }&.dig(:prowess_value),
       inventory: api_sheet_inventory(acc)
     }
@@ -455,13 +458,14 @@ helpers do
   # Duration / Activation / Save, and its description.
   def api_spell_card(name)
     v = resolve_named_spell(name)
-    return { name: name.to_s, meta: '', description: api_spell_description(name).to_s } if v.empty?
+    return { name: name.to_s, meta: '', school: nil, skills: '', description: api_spell_description(name).to_s } if v.empty?
     sd = SpellDetail.view(v)
     meta = [["Range", sd[:range]], ["Duration", sd[:duration]], [nil, sd[:activation]], ["Save", sd[:save]]]
            .reject { |_, val| val.to_s.empty? || val == '—' }
            .map { |label, val| label ? "#{label} #{val}" : val }.join(' · ')
     desc = sd[:description] || api_spell_description(name).to_s
-    { name: name.to_s, meta: meta, description: [desc, sd[:channel]].compact.reject(&:empty?).join("\n\n") }
+    { name: name.to_s, meta: meta, school: sd[:school], skills: Array(sd[:skills]).join(', '),
+      description: [desc, sd[:channel]].compact.reject(&:empty?).join("\n\n") }
   rescue StandardError
     { name: name.to_s, meta: '', description: '' }
   end

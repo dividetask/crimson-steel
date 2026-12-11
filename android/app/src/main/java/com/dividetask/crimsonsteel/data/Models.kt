@@ -202,7 +202,8 @@ fun sheetSkillFrom(j: JSONObject) = SheetSkill(
 data class SheetCondition(val name: String, val detail: String)
 
 /** A known Spell as its pop-up shows it: Range / Duration / Activation / Save, then the description. */
-data class SpellCard(val name: String, val meta: String, val description: String)
+data class SpellCard(val name: String, val meta: String, val description: String,
+                     val school: String? = null, val skills: String = "")
 
 data class SpellGroup(val tier: Int, val names: List<String>, val details: List<SpellCard> = emptyList())
 
@@ -211,7 +212,8 @@ data class Spellbook(val name: String, val groups: List<SpellGroup>)
 
 private fun spellGroups(a: JSONArray?) = a.mapObjects {
     SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList(),
-        it.optJSONArray("details").mapObjects { c -> SpellCard(c.optString("name"), c.optString("meta"), c.optString("description")) })
+        it.optJSONArray("details").mapObjects { c -> SpellCard(c.optString("name"), c.optString("meta"), c.optString("description"),
+            c.optStringOrNull("school"), c.optString("skills")) })
 }
 
 data class SkillCategory(val name: String, val skills: List<SheetSkill>)
@@ -361,6 +363,10 @@ data class InventoryRow(
     /** Server path of the item's picture. */
     val icon: String? = null,
     val description: String = "",
+    /** "+1 Wrathful Longbow" for an Item with a name of its own; null otherwise. */
+    val kind: String? = null,
+    /** What it does by the rules: a magic weapon's +X and enchantment, an Armor's reduction ([ItemMechanics]). */
+    val mechanics: List<String> = emptyList(),
 ) {
     /** Tattoos are part of the skin: never discarded. */
     val discardable: Boolean get() = category != "Tattoo"
@@ -377,7 +383,8 @@ data class Inventory(
         private fun rows(a: JSONArray?) = a.mapObjects {
             InventoryRow(it.optInt("index"), it.optString("name"), it.optString("category"),
                 it.optInt("quantity", 1), it.optBoolean("equipped"), it.optBoolean("equippable"),
-                it.optStringOrNull("icon"), it.optString("description"))
+                it.optStringOrNull("icon"), it.optString("description"), it.optStringOrNull("kind"),
+                it.optJSONArray("mechanics").stringList())
         }
 
         fun from(j: JSONObject) = Inventory(

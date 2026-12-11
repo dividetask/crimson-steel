@@ -202,7 +202,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             section("Abilities", abilities(d)),
         ), Ui.matchWidth())
 
-        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty()) col.addView(section("Spells", spellsRow(d)), Ui.matchWidth())
+        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty()) col.addView(spellsRow(d), Ui.matchWidth())
         d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
@@ -483,9 +483,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         val known = if (d.spells.isEmpty()) faint("None") else spells(d.spells).also { v ->
             if (d.spells.any { it.details.isNotEmpty() }) Ui.makeTappable(v, ctx) { spellsDialog(d.spells) }
         }
-        if (d.spellbooks.isEmpty()) return known
+        if (d.spellbooks.isEmpty()) return section("Spells", known)
         val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-        row.addView(known, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
+        row.addView(section("Spells", known), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
         val book = Ui.vertical(ctx, 8).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
@@ -494,19 +494,27 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         book.addView(remoteImage(ctx, SPELLBOOK_ICON), square(72))
         if (d.spellbooks.size > 1) book.addView(Ui.text(ctx, "×${d.spellbooks.size}", 13f, Ui.GOLD, bold = true))
         Ui.makeTappable(book, ctx) { spellbooksDialog(d) }
-        row.addView(book, LinearLayout.LayoutParams(Ui.dp(ctx, 100), LinearLayout.LayoutParams.WRAP_CONTENT))
+        row.addView(section(if (d.spellbooks.size > 1) "Ritual Books" else "Ritual Book", book),
+            LinearLayout.LayoutParams(Ui.dp(ctx, 110), LinearLayout.LayoutParams.WRAP_CONTENT))
         return row
     }
 
-    /** Every known Spell by Tier, each with its Range / Duration line and full description. */
+    /** Every known Spell by Tier, each as [spellCards] shows it. */
     private fun spellsDialog(groups: List<SpellGroup>) = popup { root, _ ->
         root.addView(h1("Spells"))
+        spellCards(root, groups)
+    }
+
+    /** Each Spell: its name in its Tier's colour, school, Range / Duration line, casting Skills, description. */
+    private fun spellCards(root: LinearLayout, groups: List<SpellGroup>) {
         for (g in groups) {
-            root.addView(Ui.text(ctx, "Tier ${g.tier}", 15f, Ui.tierColor(g.tier), bold = true), Ui.matchWidth(Ui.dp(ctx, 14)))
+            root.addView(Ui.text(ctx, "Tier ${g.tier}", 15f, Ui.tierColor(g.tier), bold = true), Ui.matchWidth(Ui.dp(ctx, 16)))
             for (c in g.details) {
-                root.addView(Ui.text(ctx, c.name, 17f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
+                root.addView(Ui.text(ctx, c.name, 17f, Ui.tierColor(g.tier), bold = true), Ui.matchWidth(Ui.dp(ctx, 16)))
+                c.school?.let { root.addView(Ui.text(ctx, it, 14f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 2))) }
                 if (c.meta.isNotBlank()) root.addView(Ui.text(ctx, c.meta, 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
-                if (c.description.isNotBlank()) root.addView(Ui.text(ctx, c.description, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4)))
+                if (c.skills.isNotBlank()) root.addView(Ui.text(ctx, "Cast with ${c.skills}", 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+                if (c.description.isNotBlank()) root.addView(Ui.text(ctx, c.description, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 6)))
             }
         }
     }
@@ -520,7 +528,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 })
             root.addView(h1(b.name))
             if (b.groups.isEmpty()) root.addView(faint("Empty"), Ui.matchWidth(Ui.dp(ctx, 4)))
-            else root.addView(spells(b.groups), Ui.matchWidth(Ui.dp(ctx, 6)))
+            else spellCards(root, b.groups)
         }
     }
 
@@ -699,10 +707,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         row.icon?.let { top.addView(remoteImage(ctx, it), square(96).apply { marginEnd = Ui.dp(ctx, 14) }) }
         val who = Ui.vertical(ctx)
         who.addView(h1(if (row.quantity > 1) "${row.name} ×${row.quantity}" else row.name))
+        row.kind?.let { who.addView(Ui.text(ctx, it, 15f, Ui.GOLD, bold = true)) }
         if (row.category.isNotBlank()) who.addView(Ui.text(ctx, row.category, 14f, Ui.TEXT_DIM))
         top.addView(who, Ui.weighted())
         root.addView(top, Ui.matchWidth())
         if (row.description.isNotBlank()) root.addView(Ui.text(ctx, row.description, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 12)))
+        row.mechanics.forEach { root.addView(Ui.text(ctx, it, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 8))) }
 
         if (!inv.manageable || preview != null) return@popup
         val actions = mutableListOf<Pair<String, () -> Unit>>()

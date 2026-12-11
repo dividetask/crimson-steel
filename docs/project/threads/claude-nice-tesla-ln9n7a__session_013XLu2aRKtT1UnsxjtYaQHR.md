@@ -244,3 +244,22 @@ updated.
 
 **Open:** Raise Dead's per-point toxicity (`saturation_per_major_cured`) is
 not applied by the engine; the DM sets it.
+
+## 16. Spell cards, Ritual Book heading, magic Item mechanics (2026-12-11)
+
+**Asked:** more space between spells in the Spells pop-up, names in their
+Tier's colour, each with its school and casting Skills; "Ritual Book" above
+the book picture like "Spells" above the spells; the Ritual book pop-up laid
+out the same as the Spells pop-up. Magic weapons and armor need their rules
+explained (armor's Damage Reduction and Resilience from its type and
+enchantment); the Wyrd Bow of Myrth is a +1 emotional weapon and that must
+show even with no description.
+
+**Done:** v0.216 a — spell cards (name in Tier colour, school, Range line,
+"Cast with" Skills, description; more space), shared by both pop-ups;
+"Ritual Book(s)" heading. `lib/item_mechanics.rb` words an Item's rules for
+its card: a named Item's kind (*+1 Wrathful Longbow*), a weapon's +X and its
+enchantment with its Damage Type's rules, an Armor's Damage Reduction and
+Resilience and their source, an Item's Guidance.
+
+**Open:** a Shield's own bonus is not described yet.

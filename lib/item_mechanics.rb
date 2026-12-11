@@ -1,0 +1,110 @@
+require 'equipment'
+require 'encounter/config'
+
+# What an equipped-type Item does, worded for its card on the sheet
+# (docs/project/android_app.md → Items): a magic weapon's +X and enchantment
+# (equipment_design.md → Enhancement and Enchantment), an Armor's Damage
+# Reduction and Resilience, an Item's Guidance. Written from the rules, so an
+# Item with no description of its own still says what it does.
+module ItemMechanics
+  module_function
+
+  # { kind: "+1 Wrathful Longbow", lines: [String] }; nil when there is nothing to say.
+  def for(stack, catalog)
+    lines = case catalog.category_of(stack.item_type)
+            when 'Weapon' then weapon(Equipment::Details.weapon_details(stack, catalog))
+            when 'Armor'  then armor(Equipment::Details.armor_details(stack, catalog))
+            else []
+            end
+    lines += guidance(stack, catalog)
+    kind = kind_name(stack, catalog)
+    return nil if lines.empty? && kind.nil?
+    { kind: kind, lines: lines }
+  rescue StandardError
+    nil
+  end
+
+  # The Item as the rules name it ("+1 Wrathful Longbow"), shown when the
+  # Stack carries a name of its own; nil otherwise.
+  def kind_name(stack, catalog)
+    category = catalog.category_of(stack.item_type)
+    return nil if stack.name_override.to_s.empty? || !%w[Weapon Armor].include?(category)
+    word = category == 'Weapon' ? Equipment::Details.weapon_details(stack, catalog).dig(:enchantment, :label) : nil
+    plus = stack.tier.to_i.positive? ? "+#{stack.tier} " : ''
+    "#{plus}#{[word, stack.item_type].compact.join(' ')}"
+  end
+
+  def weapon(w)
+    x = w[:enhancement].to_i
+    lines = []
+    if x.positive?
+      lines << "+#{x}: +#{x} Guidance on the attack, +#{x} bonus damage, and #{x} extra #{x == 1 ? 'die' : 'dice'} " \
+               'rolled free (no Combat Pool, beyond the Dice Cap).'
+    end
+    if (e = w[:enchantment])
+      lines << enchantment_line(e, x)
+    end
+    lines
+  end
+
+  def enchantment_line(e, x)
+    name = e[:label] || e[:property]
+    if e[:effect]
+      return "#{name}: the bonus damage becomes #{e[:amount]} #{e[:effect].to_s.tr('_', ' ').capitalize} per point."
+    end
+    type  = e[:damage_type].to_s.downcase
+    info  = damage_type(type)
+    crit  = info[:critical] || 2
+    each  = e[:multiplier].to_i > 1 ? "#{e[:multiplier]} #{type} damage" : "1 #{type} damage"
+    text  = "#{name} (#{type}): the bonus damage becomes #{type}"
+    if x.positive?
+      text += "; on a hit, each extra die that rolls a Success deals #{each} (#{crit * [e[:multiplier].to_i, 1].max} on a Critical)"
+      text += ', rolled only against a higher-Tier target' if e[:only_vs_higher_tier]
+    end
+    text += ". #{type.capitalize} damage is #{e[:severity] || info[:severity]} damage" if e[:severity] || info[:severity]
+    text += info[:notes].map { |n| ", #{n}" }.join
+    text += '.' unless text.end_with?('.')
+    if (sd = e[:self_damage_per_one])
+      text += " The wielder takes #{sd[:amount]} #{sd[:severity]} damage for every 1 rolled."
+    end
+    text
+  end
+
+  # A Damage Type's Severity, critical value and mechanics (encounter_config.yaml → Damage Types).
+  def damage_type(type)
+    d = (Encounter::Config.damage_types[type] || {})
+    notes = []
+    crit = nil
+    Array(d['mechanics']).each do |m|
+      case m['kind']
+      when 'critical_value' then crit = m['amount'].to_i
+      when 'damage_per_hit' then notes << "+#{m['amount']} damage per hit"
+      when 'inflict' then notes << "inflicting #{m['effect'].to_s.tr('_', ' ').capitalize} equal to the damage"
+      when 'apply_acid_counter' then notes << 'leaving an Acid Counter'
+      when 'bonus_successes_from' then notes << 'with extra Successes against metal armor equal to its Damage Reduction'
+      when 'upgrade_severity' then notes << "#{m['to']} against #{m['when'].to_s.split(':').last}"
+      end
+    end
+    { severity: d['severity'], critical: crit, notes: notes }
+  end
+
+  def armor(a)
+    cat = a.dig(:definition, 'category').to_s
+    lines = []
+    dr = a[:damage_reduction]
+    lines << "Damage Reduction #{dr}: every hit's damage is reduced by #{dr} (#{cat} armor)." unless dr.nil?
+    inc = a[:resilience_increment]
+    if inc && a[:resilience].to_i.positive?
+      lines << "Damage Resilience #{a[:resilience]}: Tier #{a[:tier]} × #{inc} for #{cat} armor — more damage is needed to raise a wound's Severity."
+    end
+    lines
+  end
+
+  def guidance(stack, catalog)
+    bonus = stack.guidance_bonus.to_i
+    return [] unless bonus.positive?
+    what = (stack.guidance_attribute || (catalog.definition_of(stack.item_type) || {})['guidance_attribute']).to_s
+    what = what.empty? ? '' : " to #{what.tr('_', ' ').split.map(&:capitalize).join(' ')}"
+    ["+#{bonus} Guidance#{what}."]
+  end
+end
