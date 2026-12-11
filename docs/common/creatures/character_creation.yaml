@@ -74,6 +74,16 @@ Player Attribute Allocation:
     15: 12
     16: 16
 
+# Skills a new Player Character of a Class must train, by Class key. A
+# Set Skill (`perform_`) needs at least one of its Skills. They count
+# against the Skill Picks like any other.
+Required Skills:
+  wizard: [arcana]
+  sorcerer: [evocation]
+  bard: [perform_]
+  druid: [nature]
+  cleric: [invocation]
+
 # A new Player Character may train one Skill of these Set Skills on top of
 # its Skill Picks: `count` of them are free, the rest count as usual.
 Optional Skill:

@@ -52,6 +52,8 @@ object CreationState {
     val attrs = mutableMapOf<String, Int>()
     /** Trained Skills by key; a Set Skill's instance is its family plus a slug (craft_pottery). */
     val skills = mutableListOf<String>()
+    /** Skills added because the Class requires them; dropped if the Class changes. */
+    val autoSkills = mutableSetOf<String>()
     /** A Set Skill instance's shown name ("Craft (Pottery)"), by key. */
     val skillNames = mutableMapOf<String, String>()
     /** The Skill whose description shows: a catalog key. */
@@ -71,7 +73,7 @@ object CreationState {
 
     fun reset() {
         catalog = null; step = CreationStep.PLAYER; player = ""; name = ""; race = null; cls = null
-        attrs.clear(); skills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null; spellFocus = null
+        attrs.clear(); skills.clear(); autoSkills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null; spellFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
         feats.clear(); featSlots = emptyList()
     }
@@ -193,7 +195,30 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return minOf(st.skills.count { k -> families.any { k.startsWith(it) && k.length > it.length } }, o.optInt("count"))
     }
 
-    private fun skillsLeft(): Int = skillPicks() + optionalUsed() - st.skills.size
+    private fun skillsLeft(): Int = skillPicks() + optionalUsed() - st.skills.size - unmetFamilies().size
+
+    /** The Class's required Skills (character creation config → Required Skills). */
+    private fun requiredSkills(): List<String> = classObj()?.optJSONArray("required_skills").strs()
+
+    /** Required Set Skills (`perform_`) with none of theirs trained yet: each holds a "choose one" place. */
+    private fun unmetFamilies(): List<String> =
+        requiredSkills().filter { it.endsWith("_") && st.skills.none { s -> setFamily(s) == it } }
+
+    /** A required Skill, or the last one trained of a required Set Skill, can't be untrained. */
+    private fun locked(key: String): Boolean {
+        val req = requiredSkills()
+        if (key in req) return true
+        val fam = setFamily(key)
+        return fam != key && fam in req && st.skills.count { setFamily(it) == fam } == 1
+    }
+
+    /** Trains the Class's required plain Skills; drops those an earlier Class required. */
+    private fun ensureRequired() {
+        val req = requiredSkills().filter { !it.endsWith("_") }
+        st.skills.removeAll { it in st.autoSkills && it !in req }
+        st.autoSkills.retainAll(req.toSet())
+        for (k in req) if (k !in st.skills) { st.skills.add(0, k); st.autoSkills.add(k) }
+    }
 
     /** The catalog key a picked Skill belongs to (a Set Skill instance → its family). */
     private fun family(key: String): String {
@@ -244,7 +269,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         CreationStep.PLAYER -> st.player.isNotBlank()
         CreationStep.RACE -> raceObj() != null
         CreationStep.CLASS -> classObj() != null
-        CreationStep.SKILLS -> pointsLeft() == 0 && skillsLeft() == 0
+        CreationStep.SKILLS -> pointsLeft() == 0 && skillsLeft() == 0 && unmetFamilies().isEmpty()
         CreationStep.FEATS -> featsDone()
         CreationStep.DEITY -> deityDone()
         CreationStep.SPELLS -> spellsDone()
@@ -255,7 +280,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private fun flashMissing() {
         if (st.step != CreationStep.SKILLS) return
-        val lines = listOfNotNull(pointsLine.takeIf { pointsLeft() != 0 }, skillsLine.takeIf { skillsLeft() != 0 })
+        val lines = listOfNotNull(pointsLine.takeIf { pointsLeft() != 0 }, skillsLine.takeIf { skillsLeft() != 0 || unmetFamilies().isNotEmpty() })
         for (line in lines) {
             val was = line.currentTextColor
             line.setTextColor(PENALTY)
@@ -507,6 +532,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         withAttributes(col, editable = true, highlight = goodSaves(), right = pickList(classes, st.cls) {
             if (it != st.cls) {
                 st.cls = it
+                st.skills.removeAll(st.autoSkills); st.autoSkills.clear()
                 st.spells.clear(); st.deity = null; st.domains.clear()
                 val eq = classObj()?.optJSONObject("equipment")
                 st.equipment.keys.toList().forEach { slot ->
@@ -538,6 +564,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     // --- Skills -----------------------------------------------------------------------
 
     private fun skillsStep(col: LinearLayout) {
+        ensureRequired()
         col.addView(vitals(), Ui.matchWidth(Ui.dp(ctx, 10)))
         val focus = st.focusSkill
         val focusAttr = focus?.let { skillObj(family(it))?.optString("attribute") }
@@ -615,7 +642,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                     skillRow(key, s.optString("label") + " (…)", g, taken) { askInstance(key, s.optString("label")) }
                 } else {
                     val on = key in st.skills
-                    skillRow(key, s.optString("label"), g, on) { if (on) untrain(key) else train(key) }
+                    skillRow(key, s.optString("label"), g, on, locked = on && locked(key)) { if (on) untrain(key) else train(key) }
                 }
             }
         }
@@ -663,7 +690,11 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 label.append("  $prowess ($ranks + ${prowess - ranks})")
                 label.setSpan(android.text.style.ForegroundColorSpan(Ui.GOLD), start, label.length, 0)
             }
-            list.addView(skillRow(key, label, category(setFamily(key)), trained = true) { untrain(key) })
+            list.addView(skillRow(key, label, category(setFamily(key)), trained = true, locked = locked(key)) { untrain(key) })
+        }
+        for (fam in unmetFamilies()) {
+            val famLabel = skillObj(fam)?.optString("label") ?: fam
+            list.addView(skillRow(fam, "$famLabel (choose one)", category(fam), trained = false) { askInstance(fam, famLabel) })
         }
         // "More" sits on the list's bottom edge while there is more below; tapping it scrolls on.
         val more = Ui.text(ctx, "▼ More", 13f, Ui.BG, bold = true).apply {
@@ -706,13 +737,15 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** A Skill: the toggle trains it, the name shows its description. */
-    private fun skillRow(key: String, label: CharSequence, group: String, trained: Boolean, onToggle: () -> Unit): View {
+    private fun skillRow(key: String, label: CharSequence, group: String, trained: Boolean, locked: Boolean = false,
+                         onToggle: () -> Unit): View {
         val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 6), 0, Ui.dp(ctx, 8), 0) }
-        val box = Ui.text(ctx, if (trained) "◉" else "○", 20f, if (trained) Ui.GOLD else Ui.TEXT_FAINT).apply {
+        val box = Ui.text(ctx, if (trained) "◉" else "○", 20f,
+            if (locked) Ui.TEXT_DIM else if (trained) Ui.GOLD else Ui.TEXT_FAINT).apply {
             gravity = Gravity.CENTER
-            contentDescription = if (trained) "Trained" else "Untrained"
+            contentDescription = if (locked) "Required" else if (trained) "Trained" else "Untrained"
         }
-        Ui.makeTappable(box, ctx, onToggle)
+        if (!locked) Ui.makeTappable(box, ctx, onToggle)
         row.addView(box, LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40)))
         val focused = st.focusSkill == key
         val name = Ui.text(ctx, label, if (group == "opposed") 13.5f else 15f, SKILL_COLORS.getValue(group),
@@ -732,6 +765,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun untrain(key: String) {
+        if (locked(key)) return
         st.skills.remove(key)
         st.skillNames.remove(key)
         changed()

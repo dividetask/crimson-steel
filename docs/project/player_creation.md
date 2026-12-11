@@ -52,7 +52,14 @@ or restarting the tablet loses it.
    and the Skill's description, and tints its Attribute. A Set
    Skill (Craft, Game, Lore, Perform, Profession) has one row; its toggle lists
    its Defined Skills not yet taken plus **Custom…**, which asks for any
-   subject. One Craft, Game or Profession Skill is free (character creation
+   subject. A Class's required Skills (character creation config → *Required
+   Skills*: Wizard Arcana, Sorcerer Evocation, Druid Nature, Cleric Invocation,
+   Bard any Perform) are trained on arrival and can't be untrained (their
+   toggle is greyed). A required Set Skill holds a *Perform (choose one)* place
+   in the trained list until one is picked from it; the last Perform left
+   can't be untrained, but with two either may go. They count against the
+   Skill Picks. Changing Class drops the Skills the old one added. One Craft,
+   Game or Profession Skill is free (character creation
    config → *Optional Skill*): once one is trained the line reads *0 Remaining
    (3 Class + 2 Intelligence +1 optional)*. Next needs every attribute point
    spent and Remaining at exactly 0; tapping it while greyed flashes red

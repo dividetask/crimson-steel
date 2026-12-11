@@ -82,6 +82,7 @@ module PlayerCreation
     {
       key: c[:key], label: c[:label],
       summary: text['summary'].to_s, armor: text['armor'].to_s, weapons: text['weapons'].to_s,
+      required_skills: required_skills(c[:key]),
       bonus_skills: c[:bonus_skills],
       skill_picks_by_int: (0..40).to_h { |i| [i.to_s, skill_picks(i, c[:bonus_skills])] },
       saves: c[:saves],
@@ -210,6 +211,11 @@ module PlayerCreation
     cls ? skill_picks(effective(c, 'int'), cls[:bonus_skills]) + optional_used(c) : 0
   end
 
+  # Character creation config → Required Skills.
+  def required_skills(class_key)
+    Array((config['Required Skills'] || {})[class_key.to_s]).map(&:to_s)
+  end
+
   # Character creation config → Optional Skill.
   def optional_skill
     o = config['Optional Skill'] || {}
@@ -251,6 +257,10 @@ module PlayerCreation
     if cls
       budget = skill_budget(c)
       e['skills'] << "Train exactly #{budget} skills (#{skills.uniq.size} trained)." unless skills.uniq.size == budget
+      required_skills(str(c, 'class')).each do |req|
+        met = req.end_with?('_') ? skills.any? { |s| skill_family(s) == req } : skills.include?(req)
+        e['skills'] << "#{Proficiencies.pretty_name(req.chomp('_'))} is required." unless met
+      end
     end
 
     e['feats'].concat(feat_errors(c)) if cls && e['race'].empty?

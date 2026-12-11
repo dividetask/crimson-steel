@@ -227,3 +227,19 @@ between.
 **Done:** the chosen Skills read *Athletics 4 (1 + 3)* — Prowess, then ranks
 + Attribute modifier — in gold, taken from the preview sheet's `prowess_value`
 and `ranks` (modifier = Prowess − ranks).
+
+## 20. Required Skills by Class (2026-12-11)
+
+**Asked:** Wizards require Arcana, Sorcerers Evocation, Bards at least one
+Perform, Druids Nature, Clerics Invocation. Select them automatically and
+don't let the player remove them. A Bard's Perform shows in the added list as
+"Perform (choose one)"; tapping it picks one. With two Performs either can be
+removed; with one it can't.
+
+**Done:** `character_creation.yaml` → `Required Skills`; the catalog sends
+`required_skills` per class and the server refuses a character missing one
+("Perform is required."). The app trains the plain ones on reaching Skills
+(greyed toggle, can't untrain), shows the "choose one" place for a required
+Set Skill (counted in Remaining; Next stays greyed until filled), and locks
+the last Perform. Changing Class drops the Skills the old Class added.
+Decided myself: required Skills count against the Skill Picks.
