@@ -123,6 +123,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Items
 
+- **Loot Economy** (Oathbound, Death Shatter, Mana-Bound, Provenance Marks, Semi-Sentient weapons, Charge Tattoos, Essence Shards): designed in [equipment_design.md](../common/equipment/equipment_design.md) → *Loot Economy*, with its config, glossary and tests; no code reads any of it yet. The work list is in [loot_economy.md](loot_economy.md).
 - **Orb** item form (thrown, +1 physical damage on a hit, thrown-weapon rules): the catalog and generated items exist; the store does not sell Orbs yet and the attack flow does not throw them yet.
 - **Oil** takes 1 minute to apply: written into the item form; the engine does not enforce the time yet.
 - **Wands and Rings** have no minimum rank: a Potion alone has one, its Tier + 1. Every Item's Spell — a Potion's, a Scroll's, a Wand's, a Ring's — is cast with the Skill its user is best at, highest bonus then highest Prowess, and nobody is asked (author, 2026-12-08: [equipment_design.md](../common/equipment/equipment_design.md) → *Item Forms*).

@@ -301,3 +301,36 @@ text of rules this branch has since rewritten. The merge was tried and
 aborted; nothing of it is on this branch. Asked the author how to proceed.
 
 **Open:** the merge question; Power Attack in the app; the weapon groups.
+
+## 16. Port the loot economy from gallant-heisenberg (2026-12-11)
+
+**Asked:** the author answered the merge question of entry 15 with "2":
+bring over only the loot-economy pieces and the few other items found only on
+`claude/gallant-heisenberg-w7id8c`, then delete the branch.
+
+**Done:** its two loot-economy commits (`f1f5b1f4`, `668a2cfc`, docs and
+catalog data only) applied onto this branch:
+
+- `equipment_config.yaml`: the Loot Economy keys, `Secondary Properties`
+  (Oathbound, Death Shatter), the `Essence shard` Item and the two Charge
+  Tattoos (Ember Brand, Ironhide Glyph).
+- `equipment_design.md`: the *Loot Economy* section, Charge Tattoos, the new
+  Stack fields, Unit Price rows and *Generate Magical Item* steps.
+- `equipment_tests.md`: the *Loot Economy* tests.
+- [loot_economy.md](../loot_economy.md): the lore and the code work list.
+- The glossary entries were already here.
+
+**Not brought, and why:**
+
+- The three spells (Sunder Enchantment, Condense Essence, Reap Essence) and
+  the Detect Magic change stay out of `spells.yaml`: they are already drafts
+  awaiting approval in `spell_review/spells_not_approved.yaml` (Unravel,
+  Distill, Reap). `loot_economy.md` says so.
+- Arcane Shield: neither the spell nor its Reaction code is on this branch,
+  so its spec cannot run here. The spell is saved as a draft in
+  `spells_not_approved.yaml`.
+- The "Windfall" glossary line: the term was replaced by Critical.
+- `data/devices.json`, the APKs and the build logs.
+
+**Open:** no code reads the loot economy yet (work list in
+`loot_economy.md`); Arcane Shield waits on the author.

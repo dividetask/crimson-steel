@@ -28,6 +28,14 @@ Sibling domains:
 | `gem_name` | string or null | null | Optional Gem name (e.g. `"ruby"`). Identity field for Gems. |
 | `guidance_bonus` | integer or null | null | Per-Stack Guidance Bonus. Required when the Item Type lists `guidance_bonus`. Identity field for guidance Items. |
 | `restock_target` | integer or null | null | When non-null, the Quantity the Restock Operation brings the Stack to. |
+| `sworn_to` | string or null | null | Oathbound only: the Creature ID the item is sworn to. See *Oathbound*. |
+| `oath_holder` | string or null | null | Oathbound only: free-text name of who may re-swear the item (the lord or company that commissioned it). |
+| `mana_upkeep` | boolean | false | The item is Mana-Bound. Identity field. See *Mana-Bound Items*. |
+| `upkeep_paid_day` | integer or null | null | Mana-Bound only: the Game Day the upkeep was last paid. |
+| `provenance` | string or null | null | Free-text name of the rightful owner. Non-null means the item carries a Provenance Mark. Identity field. |
+| `trusted_by` | list of string | `[]` | Semi-Sentient only: Creature IDs the item trusts. Set by the DM. |
+| `charges_used` | integer | 0 | Charge Tattoos only: charges spent so far. |
+| `remnant_at` | timestamp or null | null | Set when a magic Weapon or Armor is destroyed: the Stack is a remnant. See *Essence Shards*. Identity field. |
 
 ### Item Type catalog entry
 
@@ -96,6 +104,8 @@ The dict passed to *Generate Magical Item* and embedded in Inline Magical Rows:
 | `tier` | list of integer | required | Allowed Tiers. |
 | `tier_weights` | map of integer → number | uniform | Optional per-Tier weight. |
 | `properties_weighted` | map of name → number | required | Property→weight. The reserved name `none` yields a tiered but propertyless item. |
+| `secondary_weighted` | map of name → number | `{none: 1}` | Optional. Secondary Property→weight, rolled after the primary Property. `none` yields no Secondary Property. |
+| `mana_upkeep_chance` | number | 0 | Optional. Chance in `[0, 1)` that the generated item is Mana-Bound. |
 | `items_weighted` | map of Item Type → number | uniform | Optional per-Item-Type weight inside the chosen Category. |
 
 ### Loot Roll Row
@@ -353,7 +363,9 @@ Behavior:
 2. Pick an Item Type from the catalog matching `category`, weighted by `items_weighted` (uniform default).
 3. Pick a Property from `properties_weighted` filtered by `min_tier ≤ picked_tier` AND `applies_to includes category`. The reserved name `none` always passes the filter and yields a propertyless item.
 4. If the Property has `has_subtype: true`, pick a Subtype uniformly from the Property's `subtypes`.
-5. Build the Stack: Quantity 1, Tier as picked, Properties = `[picked]` (or empty if `none`), `equipped` per the constraint (default false).
+5. Pick a Secondary Property from `secondary_weighted`, filtered the same way. `none` adds nothing.
+6. Draw `u ∈ [0, 1)`; the item is Mana-Bound when `u < mana_upkeep_chance`.
+7. Build the Stack: Quantity 1, Tier as picked, Properties = `[picked]` (or empty if `none`) followed by the Secondary Property if any, `mana_upkeep` per step 6, `equipped` per the constraint (default false).
 
 Returns: the generated Item Stack.
 
@@ -496,7 +508,9 @@ Two Stacks match for *Stack Merge* iff **every** identity field is equal under t
 
 | Category | Formula |
 |---|---|
-| Weapon, Armor | `Base Price + Tier Surcharge[tier] + sum(Property.cost)` |
+| Weapon, Armor | `Base Price + Magic Portion + sum(Secondary Property.cost)`, where `Magic Portion = Tier Surcharge[tier] + primary Property.cost`. When `mana_upkeep` is true, `Magic Portion = floor(Magic Portion × Mana Upkeep Price Fraction)`. |
+| Essence Shard | `Essence Shard Value[tier]` |
+| Charge Tattoo | `Base Price` |
 | Guidance Item | `Default Tier Surcharge[tier] + Default Bonus Surcharge[guidance_bonus]` (no Base Price; per-Item `tier_surcharge` not used for guidance Items) |
 | Ammunition | `(Base Price / bundle_size) + (Tier Surcharge[tier] + sum(Property.cost)) / Magical Ammunition Divisor` |
 | Non-ammo Consumable | `Base Price + (Tier Surcharge[tier] + sum(Property.cost)) / Consumable Surcharge Divisor` |
@@ -609,7 +623,34 @@ Abilities in its `grants` list. Tattoos differ from worn Items in three ways:
   Abilities are always active.
 - **Permanent.** A Tattoo cannot be removed or unequipped. *Equip Stack* and
   *Unequip Stack* are errors on a Tattoo; it is conferred (and its Abilities
-  granted) for as long as the Creature carries it.
+  granted) for as long as the Creature carries it. The one exception is a
+  spent Charge Tattoo (below), which fades.
+
+#### Charge Tattoos
+
+@player
+A **Charge Tattoo** holds a few charges of magic instead of a permanent power.
+Activating one is a **Free action**, so it costs you nothing in the action
+economy. Its effect — setting your weapon alight, hardening your skin, casting a
+spell — lasts {{Charge Tattoo Duration}} turns. When the last charge is spent the
+ink fades and the skin is bare again, ready for a new tattoo. Like every tattoo,
+it can't be stolen off your body.
+
+@implementation
+Catalog `subtype: Charged` with `charges` (integer ≥ 1) and
+`activation_time: free`. The effect is one of:
+
+- `effects` — Active Effects posted to Conditions for {{Charge Tattoo Duration}}
+  turns, `source_id = equipment:<owner_id>:<stable_stack_key>:charge:<n>`.
+- `grants_property` — `{name, subtype}` of a Weapon Property added to the
+  bearer's currently held weapon for the duration. It does not count against
+  that weapon's Property limit.
+- `spell` — the named spell, cast at the Tattoo's Tier with no Mana cost.
+
+Activating increments `charges_used`. When `charges_used = charges`, the Tattoo
+Stack is removed after the effect is posted; the effect still runs its full
+duration. Activating a Tattoo whose effect is already running on the bearer is
+allowed and stacks per Conditions' normal Bonus Type rules.
 
 ### Generated Display Name
 
@@ -622,6 +663,7 @@ When `name_override` is null:
 - `tier_prefix`: substituted from *Tier Prefix Format* with `{tier}`. Omitted for Tier 0 and for Item Types whose Category appears in *Tier Hidden For*.
 - `property_prefixes` / `property_suffixes`: each Property's Display block declares a `word` and an optional `position` (`prefix` or `suffix`; default = *Default Property Position*). For subtyped Properties, the Display block is keyed by Subtype.
 - Properties apply in `properties` order. Prefix Properties stack left-to-right ahead of the Item Type; Suffix Properties stack right-to-left after it.
+- A Mana-Bound Stack puts *Mana Upkeep Display Word* first, ahead of the `tier_prefix`.
 
 ### Item-Form Toxicity
 
@@ -674,6 +716,173 @@ Creature Owners write through the Creature accessor's `source_file_for` reply.
 
 Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by reading every matching `loot*.yaml`. Writes go back to whichever file the Owner came from.
 
+## Loot Economy
+
+@player
+Magic gear is worth a fortune on paper, but the people who own it take steps to
+keep it from being stolen and sold. Looted magic is almost always worth far more
+in your hands than at a merchant's counter.
+
+@implementation
+The rules below are what make that true. Each surfaces through *Get Item
+Details* as two extra fields: `dormant` (boolean — the item's magic does not
+work for this bearer right now) and `dormant_reasons` (list of `oathbound`,
+`upkeep_unpaid`). A dormant item works as a mundane item of its type: no Tier
+bonuses, no Property effects, riders or resistances.
+
+### Property limit
+
+@player
+A weapon or piece of armor carries **one** enchantment. A few special
+enchantments — **Secondary Properties** such as Oathbound and Death Shatter —
+can sit alongside it, but never more than {{Max Secondary Properties}}.
+
+@implementation
+A Weapon or Armor Stack holds at most one primary Property (any entry of
+`Weapon Properties` / `Armor Properties`) plus at most {{Max Secondary
+Properties}} entries of `Secondary Properties`. *Add Item* and every Property
+mutation reject a Stack that breaks either limit. Secondary Property cost is
+flat — never scaled by Tier — and is never reduced by Mana-Bound pricing.
+Charge Tattoo `grants_property` effects are temporary and ignore the limit.
+
+### Oathbound
+
+@player
+An **Oathbound** item is sworn to one bearer. In anyone else's hands it is
+dormant — a plain sword, a plain breastplate. Lords and mercenary companies swear
+their soldiers' gear so that a dead or deserting guard leaves nothing worth
+stealing. Only the oath's holder (the lord or company that commissioned it) can
+swear the item to someone new. Otherwise the only use a thief has for it is to
+break it down into Essence Shards.
+
+@implementation
+Secondary Property `Oathbound`. The Stack records `sworn_to` (Creature ID) and
+`oath_holder`. When the Stack's owner is not `creature:<sworn_to>`, the item is
+dormant with reason `oathbound`. Re-swearing sets `sworn_to`; it is a DM action
+in the tooling, never something a player does alone. *Unit Price* is unchanged
+by dormancy — the price is what the item costs to commission.
+
+### Death Shatter
+
+@player
+A **Vengeful** item carries a Death Shatter enchantment. If its bearer dies
+while wielding or carrying it, the item bursts. Whoever landed the killing blow
+takes force damage if they were within {{Death Shatter Range}} feet. The item
+is destroyed. Archers and spellcasters at a distance are safe; the soldier who
+cut the bearer down is not.
+
+@implementation
+Secondary Property `Death Shatter`. Trigger: the bearer becomes Dead while the
+Stack is in their Inventory (equipped or not). Combat resolves it:
+
+1. Identify the Creature that dealt the killing blow. If none, or it is farther
+   than {{Death Shatter Range}} feet from the bearer, skip to step 4.
+2. Roll `Death Shatter Dice[tier]` dice. Each Success is 1 Major force damage.
+3. The killer makes a one-sided Dexterity save carrying the item's Tier as its
+   Inherent Penalty, the way an Affliction save carries the inflicter's. On a
+   success, the damage is `floor(damage / 2)`.
+4. Remove the Stack. It never reaches *Collect Combat Loot*.
+
+### Mana-Bound Items
+
+@player
+A **Mana-Bound** item is a cheap enchantment: it costs a fraction of the normal
+price, but it is magical only on days its bearer feeds it Mana — a hefty
+amount that grows with its Tier (*Mana Upkeep Per Tier*). Skip a day and it is a mundane
+item until you pay again. Guards who never cast spells barely notice the cost;
+an adventurer who needs that Mana for a fight usually can't afford it.
+
+@implementation
+Stack field `mana_upkeep: true`. Paying the upkeep spends `Mana Upkeep Per
+Tier[tier]` Mana through Conditions and sets `upkeep_paid_day` to the current
+Game Day. The item is dormant with reason `upkeep_unpaid` whenever
+`upkeep_paid_day` is not the current Game Day. Paying a second time on the same
+Game Day is rejected. Pricing per *Unit Price formula by Category*.
+
+### Provenance Marks
+
+@player
+Registered gear carries a **Provenance Mark** — a sigil in its aura naming its
+rightful owner. Every merchant spots one at a glance, and even the weakest Detect
+Magic reveals it. Honest merchants won't buy marked goods and may report you for
+trying. Returning the item to its owner earns a reward — a
+small share (*Provenance Return Reward*) of its value, far less than it is worth, but
+legal. Carrying or using marked gear openly risks being caught with stolen
+property.
+
+@implementation
+Stack field `provenance` (the rightful owner's name). Shops refuse to buy a
+Stack with non-null `provenance`; the store UI shows the mark to the DM.
+Return reward = `floor(Unit Price × Provenance Return Reward)`, paid by the DM.
+Detect Magic Tier 0 reveals the mark on a held item. Getting caught is DM
+judgment; no mechanic rolls for it.
+
+### Semi-Sentient Weapons
+
+@player
+At Tier {{Sentience Tier}} and above, a weapon's magic is dense enough to give it
+a will of its own. It chooses whom it serves. In the hands of someone it doesn't
+trust, every bonus it would give becomes a penalty of the same size. Earning its
+trust is up to you and the DM — and good luck selling a blade that fights its
+buyer.
+
+@implementation
+Applies to every Weapon Stack with `tier ≥ Sentience Tier`. The bearer is
+trusted when their Creature ID is in `trusted_by` (DM-edited). For an untrusted
+bearer, every bonus the weapon contributes — Tier-derived bonuses and every
+`effects` amount — is applied with its sign flipped; `damage_rider`,
+`tier_advantage` and `weapon_modifiers` do not apply. A weapon that is also
+dormant gives neither bonus nor penalty.
+
+### Essence Shards
+
+@player
+**Essence Shards** are splinters of condensed magic, a crafting component for
+enchanting. Each has a Tier. You get them three ways:
+
+- **Sunder Enchantment** breaks a magic item down. The item becomes mundane, and
+  you recover shards worth only a small share (*Salvage Ratio*) of its
+  enchantment's value.
+  This works even on Oathbound and dormant gear, and on the remnants of a magic
+  weapon or armor destroyed in the last {{Lingering Essence Window}} minutes —
+  so breaking an enemy's sword in the fight doesn't waste it.
+- **Condense Essence** draws them from the world, but only at a Place of Power
+  during its Confluence, over hours of channeling, and it eats reagents worth
+  more than the shards.
+- **Reap Essence** tears them out of a slain sentient creature. From Tier
+  {{Reaping Corpse Minimum Tier}} it also works on the corpse of one that died in
+  the last {{Lingering Essence Window}} minutes. It is forbidden magic: a crime
+  everywhere, it stains the caster's aura, and its shards carry a taint any good
+  diviner can see.
+
+@implementation
+Item Type `Essence shard` (catalog `essence_shard: true`, `tier: [1..5]`).
+Unit Price = `Essence Shard Value[tier]`.
+
+*Sunder Enchantment* yield, for an item of Tier `T`:
+`shards = floor((Tier Surcharge[T] + sum(every Property.cost)) × Salvage Ratio / Essence Shard Value[T])`,
+added as `Essence shard` Tier `T`. The source Stack's Tier becomes 0 and its
+Properties, `mana_upkeep` and `sworn_to` are cleared. `provenance` stays — the
+steel is still stolen.
+
+**Remnants.** When a magic Weapon or Armor Stack is destroyed by anything other
+than Death Shatter or Sunder Enchantment, it is not deleted: it becomes a
+remnant (`remnant_at` set to the Timekeeping time of destruction). A remnant has
+no use and no price except as a *Sunder Enchantment* target, which yields as
+above while `now − remnant_at ≤ Lingering Essence Window` minutes. Sundering a
+remnant removes it. A remnant past the window is removed at the next *Cleanup*.
+
+*Reap Essence* yield: shards of the victim's Tier (minimum 1), quantity
+`floor(victim Intelligence / 2)`. The victim must have Intelligence ≥
+{{Reaping Minimum Intelligence}}. From spell Tier
+{{Reaping Corpse Minimum Tier}}, the target may instead be a corpse whose death was within Lingering
+Essence Window minutes; the yield is the same. Reaped shards carry `provenance: "reaped"`,
+which makes them Stack-distinct from clean shards and unsellable to honest
+Shops.
+
+*Condense Essence* yield: DM-set. The Place of Power and its Confluence are
+campaign data, not Equipment rules.
+
 ## Cross-domain interactions
 
 - **Conditions.** Equipment posts Active Effects via Conditions' *Apply Effect* and clears them via *Remove Effects by Prefix*. The `equipment:` Source ID Namespace is Equipment-exclusive — no other domain writes into it. Equipment never reads Effects back; *Reconcile Loadout* is the sole reconciliation primitive.
@@ -706,6 +915,7 @@ Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by 
 - Item Consumption: spell lookup, Effect routing, per-form Magic Toxicity, Saturation Gate, Quantity decrement.
 - Inscribed Spells: storage, add/remove on books, identity matching.
 - Metal Armor classification (per-Item-Type `metal: true`; consumed by Combat via *Get Armor Details*).
+- Loot Economy state: Property limit, Oathbound, Mana-Bound upkeep, Provenance Marks, Semi-Sentient trust, Charge Tattoo charges, Essence Shard pricing and Sunder yield. Combat owns resolving Death Shatter.
 
 ### Not owned
 
@@ -727,3 +937,7 @@ Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by 
 - **Cross-config validation** (`tier_hidden_for` Categories real, Material names declared, etc.).
 - **Migration if a future Property is named `none`.** The reserved key in `properties_weighted` collides.
 - **Combat-driven Durability Damage.** The counter is stored; nothing currently writes it.
+- **Removing a Provenance Mark.** Not designed.
+- **Crafting.** Essence Shards are priced but the rules that spend them are not designed.
+- **Tattoo removal.** A spell is planned; it will have its own drawbacks.
+- **Selling price.** Shops buy at DM judgment; there is no sell-price formula.

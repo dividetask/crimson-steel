@@ -155,6 +155,32 @@ Reap:
   skills: [restricted]
   description: "A forbidden rite. Bind a sentient creature of this spell's Tier or lower, which must stay held or helpless for the whole rite, then slay it; its essence condenses into Essence Shards of its Tier. From Standard, the rite also works on the corpse of a sentient creature that died recently, while its essence still lingers. It cannot be cast in the middle of a fight. Casting it stains your aura, and its shards carry a reaped taint; Detect Magic Signatures or higher reveals both."
 
+Arcane Shield:
+  type: spell
+  status: draft # approved on wizardly-ride, never in this catalog; its 1-Mana Reaction is not built on this branch
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: resonance
+  activation_time: bonus
+  range: Self
+  target: self
+  duration: rank minutes
+  # The reduction rides as an `arcane_shield` modifier on the caster; the
+  # Arcane Shield Reaction reads it when an attack hits and no other defense
+  # was chosen, and cuts the damage by it for 1 Mana.
+  modifiers:
+    - { target: arcane_shield, type: Guidance, add: 2 }
+  variant_overrides:
+    - null
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 4 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 8 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 16 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 32 }] }
+    - { modifiers: [{ target: arcane_shield, type: Guidance, add: 64 }] }
+  effect_hash:
+    reduction: [2, 4, 8, 16, 32, 64]
+  description: "Wraps the caster in a shield of arcane force. While it lasts, when an attack hits the caster they may spend 1 mana as a reaction to reduce the damage taken by {reduction}. No more than 1 mana may be spent per reaction. Lasts rank minutes."
+
 # Earlier drafts still pending
 
 Pyre:
