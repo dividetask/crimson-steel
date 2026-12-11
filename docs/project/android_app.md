@@ -93,7 +93,7 @@ The API answers only for the assigned Character and uses the same rules as the w
 
 The app is held in portrait. From top to bottom:
 
-- **Top:** the portrait (`metadata.portrait`; each Player Character's starts as a copy of its token picture, in `public/images/portraits/`) over the left third. To its right: the map token (`metadata.creature_token`), the name in its Tier's colour with *Tier 2, Level 6 Halfling Bard 2/Cleric 4* under it (one Class shows no level, a hidden Tier is left off), and **?**; under those, **Speed** (*35 feet*), **Initiative** (its dice count) and **Perception** (its Prowess) in one row, then the vitals in two columns: HP (current/max, *+X* for temporary HP) | Damage Reduction; Mana | Damage Resilience; Toxicity | Combat Pool. Tapping the portrait or the token shows it full screen; a tap closes it. On the DM tablet, *Current turn* and *Other sheets* are pinned above the sheet.
+- **Top:** the portrait (`metadata.portrait`; each Player Character's starts as a copy of its token picture, in `public/images/portraits/`) over the left third. To its right: the map token (`metadata.creature_token`), the name in its Tier's colour with *Tier 2, Level 6 Halfling Bard 2/Cleric 4* under it (one Class shows no level, a hidden Tier is left off); under those, **Speed** (*35 feet*), **Initiative** (its dice count) and **Perception** (its Prowess) in one row, then the vitals in two columns: HP (current/max, *+X* for temporary HP) | Damage Reduction; Mana | Damage Resilience; Toxicity | Combat Pool. Tapping the portrait or the token shows it full screen; a tap closes it. On the DM tablet, *Current turn* and *Other sheets* are pinned above the sheet.
 - **Attributes** | **Conditions**. Each Attribute shows its score, with a green `*` when a spell, item or ability raises it and a red `*` when something (damage, a Condition, a spell) lowers it; base, racial, inherent and Feat parts do not count. Conditions lists the active effects, the Afflictions (tap one for its save, what a failed save does at most, and the Round it next resolves), and Major and Moderate damage, to hit points or to an Attribute. Minor damage is left off.
 - **Skills** | **Abilities**. Skills lists the trained ones, Aligned first, then Unaligned, then Opposed, each alphabetical; **Show all** adds the rest below them, greyed. Each row: the Proficiency Category letter (**A** green, **U** amber, **O** red — the best among the Classes that train it), the name, and the dice and bonus it rolls (*8d  B+2*), with a green `*` before them when a spell or item adds to it. Tapping an Ability opens its description. A Player Character's Feats still to choose read *N Remaining Feats*, in red.
 - **Spells**, by Tier. With one or more Ritual books carried, the list is narrower and a spellbook picture stands beside it (*×N* for several); tapping it lists every book's spells by Tier, each book under its own name.
@@ -154,7 +154,15 @@ While the DM has granted the Character a level it has not taken ([level_up.md](l
 
 ### The math
 
-While **?** is on (gold), a tap on a vital opens the math behind it, and in an Attribute's or Skill's pop-up the score and dice lines turn gold and open theirs; tapping **?** again turns it off.
+**Vitals.** Tapping a vital opens its pop-up (`vitals.cards` in `GET /api/sheet`, worded by `lib/sheet_cards.rb`): for each section a heading, a line saying what it is, then the figures — the main one yellow, the working small:
+
+- **Hit Points** — *34 maximum hp (17 Con × 2 [Tier 2])*; **Death Threshold** — *68 (34 maximum hp × 2)* (the Death Multiplier, [conditions_design.md](../common/conditions/conditions_design.md) → *Death Threshold*); **Wounds** — *18 Remaining Hit Points*, then the damage held at each Severity: Minor pink, Moderate orange, Major red.
+- **Mana** — *15 maximum mana (11 Int [Tier 2] + 4 Berserker)*; **Remaining** — *15 Remaining Mana*, and what is spent.
+- **Magic Toxicity** — the Toxicity held, *Threshold 20 (10 Cha × Tier 2)*, and how far over it; **Death Threshold** — the Threshold × the Death Multiplier.
+- **Damage Reduction** / **Damage Resilience** — *2 Points of Damage Reduction (+1 Armor + 1 Rage)*: each source, equipped Armor named *Armor*.
+- **Combat Pool** — *16 Dice*; *Budget 25 (6 martial prowess × 2 + 13 Wisdom)*; *16 dice = 4 (free) + 4 (costs 4) + 4 (costs 8) + 4 (costs 12)*; *1 Remaining with the next die costing 4*.
+
+A **?** at the pop-up's top right opens the passage of the player's manual it rests on: a section's paragraph (Hit Points and Damage Severity, Mana, Magic Toxicity in Conditions) or a Glossary entry (Damage Reduction, Damage Resilience, Combat Pool). A Creature whose Tier is hidden gets no pop-ups. In an Attribute's or Skill's pop-up, the score and dice lines are gold and open the math behind them.
 
 | Tap | Shows |
 |---|---|

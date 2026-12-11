@@ -20,6 +20,8 @@ import com.dividetask.crimsonsteel.data.SheetAttribute
 import com.dividetask.crimsonsteel.data.SheetSkill
 import com.dividetask.crimsonsteel.data.SpellGroup
 import com.dividetask.crimsonsteel.data.StatMath
+import com.dividetask.crimsonsteel.data.ManualText
+import com.dividetask.crimsonsteel.data.VitalCard
 import com.dividetask.crimsonsteel.dice.RollSpec
 import com.dividetask.crimsonsteel.dice.RollVisibility
 import com.dividetask.crimsonsteel.net.Session
@@ -28,8 +30,9 @@ import com.dividetask.crimsonsteel.net.Session
  * Character sheet (docs/project/android_app.md → Sheet): name and Tier, the
  * vitals, Attributes beside Conditions, Skills beside Abilities, Spells, and
  * the Items. Tap an Attribute or Skill for its pop-up with Test Roll and
- * Public Roll; tap an item for its card. With "?" on, vitals and the pop-ups'
- * numbers show their math ([MathDialog]).
+ * Public Roll; tap a vital for its pop-up ([VitalCard]), whose "?" shows the
+ * manual; tap an item for its card. Gold numbers in a pop-up open their math
+ * ([MathDialog]).
  */
 class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** A character not made yet (New Character's last step): shown, never rolled from. */
@@ -40,11 +43,14 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private companion object {
         const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
         val RATE_ORDER = listOf("A", "U", "O")
+        val CARD_COLORS = mapOf(
+            "highlight" to Ui.YELLOW,
+            "minor" to 0xFFF9A8D4.toInt(),
+            "moderate" to 0xFFFB923C.toInt(),
+            "major" to 0xFFEF4444.toInt(),
+        )
     }
 
-
-    /** "?" is on: taps explain instead of rolling. */
-    private var explain = false
     private var allSkills = false
     private var busy = false
 
@@ -85,18 +91,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         val line = d.title.ifBlank { d.summary }
         if (line.isNotBlank()) who.addView(Ui.text(ctx, line, 15f, Ui.TEXT_DIM))
         nameRow.addView(who, Ui.weighted())
-        if (d.hasMath && preview == null) {
-            val help = Ui.text(ctx, "?", 18f, if (explain) Ui.BG else Ui.GOLD, bold = true).apply {
-                gravity = Gravity.CENTER
-                contentDescription = "Show the math"
-                background = Ui.rounded(if (explain) Ui.GOLD else Ui.SURFACE_HI, Ui.dpf(ctx, 20f), Ui.GOLD, Ui.dp(ctx, 1))
-            }
-            Ui.makeTappable(help, ctx) {
-                explain = !explain
-                render()
-            }
-            nameRow.addView(help, square(40).apply { marginStart = Ui.dp(ctx, 8) })
-        }
         right.addView(nameRow, Ui.matchWidth())
         right.addView(quickStats(d), Ui.matchWidth(Ui.dp(ctx, 8)))
         right.addView(vitals(d), Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -196,27 +190,67 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             row.addView(right, Ui.weighted())
             grid.addView(row, Ui.matchWidth(Ui.dp(ctx, top)))
         }
-        pair(vital("HP", hp, d.math["hp"]), vital("Damage Reduction", "${d.damageReduction}", d.math["damage_reduction"]), 0)
-        pair(vital("Mana", d.mana?.let { "${it.current}/${it.max}" } ?: "—", d.math["mana"]),
-            vital("Damage Resilience", "${d.damageResilience}", d.math["damage_resilience"]))
-        pair(vital("Toxicity", d.toxicity?.let { "${it.current}/${it.max}" } ?: "—", d.math["toxicity"]),
-            vital("Combat Pool", d.combatPool?.toString() ?: "—", d.math["combat_pool"]))
+        pair(vital(d, "hp", "HP", hp), vital(d, "damage_reduction", "Damage Reduction", "${d.damageReduction}"), 0)
+        pair(vital(d, "mana", "Mana", d.mana?.let { "${it.current}/${it.max}" } ?: "—"),
+            vital(d, "damage_resilience", "Damage Resilience", "${d.damageResilience}"))
+        pair(vital(d, "toxicity", "Toxicity", d.toxicity?.let { "${it.current}/${it.max}" } ?: "—"),
+            vital(d, "combat_pool", "Combat Pool", d.combatPool?.toString() ?: "—"))
         return grid
     }
 
-    /** A vital: label left, value right. With "?" on and its math known, outlined in gold and opens the math. */
-    private fun vital(label: String, value: String, math: StatMath?): View {
-        val shown = if (explain) math else null
+    /** A vital: label left, value right; opens its pop-up, or its math from a server without pop-ups. */
+    private fun vital(d: Sheet, key: String, label: String, value: String): View {
+        val card = d.cards[key]
+        val math = d.math[key]
         val row = Ui.horizontal(ctx).apply {
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
-            background = if (shown != null) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
-                         else Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f))
+            background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f))
         }
         row.addView(Ui.text(ctx, label, 14f, Ui.TEXT_DIM).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             Ui.weighted())
         row.addView(Ui.text(ctx, value, 17f, Ui.TEXT, bold = true))
-        if (shown != null) Ui.makeTappable(row, ctx) { MathDialog.show(ctx, shown) }
+        when {
+            card != null -> Ui.makeTappable(row, ctx) { vitalDialog(card) }
+            math != null -> Ui.makeTappable(row, ctx) { MathDialog.show(ctx, math) }
+        }
         return row
+    }
+
+    /** Each section: its heading, the blurb, then the lines in their colours; "?" top right opens the manual. */
+    private fun vitalDialog(card: VitalCard) = popup { root, _ ->
+        card.sections.forEachIndexed { i, s ->
+            val title = h1(s.title)
+            if (i == 0 && card.manual != null) {
+                val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+                head.addView(title, Ui.weighted())
+                head.addView(helpButton { manualDialog(card.manual) }, square(36).apply { marginStart = Ui.dp(ctx, 8) })
+                root.addView(head, Ui.matchWidth())
+            } else {
+                root.addView(title, Ui.matchWidth(Ui.dp(ctx, if (i == 0) 0 else 16)))
+            }
+            s.blurb?.let { root.addView(Ui.text(ctx, it, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4))) }
+            s.lines.forEach { l ->
+                val small = l.style == "small"
+                val color = CARD_COLORS[l.style] ?: Ui.TEXT_DIM
+                root.addView(Ui.text(ctx, l.text, if (small) 14f else 17f, color, bold = !small),
+                    Ui.matchWidth(Ui.dp(ctx, if (small) 2 else 6)))
+            }
+        }
+    }
+
+    private fun manualDialog(m: ManualText) = popup { root, _ ->
+        root.addView(h1(m.heading))
+        root.addView(Ui.text(ctx, m.text, 16f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 8)))
+    }
+
+    private fun helpButton(onTap: () -> Unit): View {
+        val help = Ui.text(ctx, "?", 18f, Ui.GOLD, bold = true).apply {
+            gravity = Gravity.CENTER
+            contentDescription = "From the manual"
+            background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 18f), Ui.GOLD, Ui.dp(ctx, 1))
+        }
+        Ui.makeTappable(help, ctx) { onTap() }
+        return help
     }
 
     /** Speed, Initiative (dice) and Perception (its Prowess), above the vitals. */
@@ -476,9 +510,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private fun h1(s: CharSequence) = Ui.text(ctx, s, 22f, Ui.TEXT, bold = true)
     private fun h3(s: String) = Ui.text(ctx, s, 15f, Ui.GOLD, bold = true)
 
-    /** A line that, with "?" on and its math known, is gold and opens the math. */
+    /** A line whose math is known is gold and opens the math. */
     private fun mathLine(view: TextView, math: StatMath?): TextView {
-        if (explain && math != null) {
+        if (math != null) {
             view.setTextColor(Ui.GOLD)
             Ui.makeTappable(view, ctx) { MathDialog.show(ctx, math) }
         }

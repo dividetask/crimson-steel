@@ -132,6 +132,35 @@ data class StatMath(val title: String, val lines: List<String>, val table: MathT
     }
 }
 
+/** One line of a [VitalCard]; style is highlight, small, minor, moderate or major. */
+data class CardLine(val text: String, val style: String)
+
+data class CardSection(val title: String, val blurb: String?, val lines: List<CardLine>)
+
+/** A heading and its text from the player's manual, behind a pop-up's "?". */
+data class ManualText(val heading: String, val text: String)
+
+/** The pop-up behind a vital on the sheet; the server words it all (lib/sheet_cards.rb). */
+data class VitalCard(val sections: List<CardSection>, val manual: ManualText?) {
+    companion object {
+        fun mapFrom(j: JSONObject?): Map<String, VitalCard> {
+            if (j == null) return emptyMap()
+            val out = mutableMapOf<String, VitalCard>()
+            for (key in j.keys()) {
+                val c = j.optJSONObject(key) ?: continue
+                out[key] = VitalCard(
+                    sections = c.optJSONArray("sections").mapObjects { s ->
+                        CardSection(s.optString("title"), s.optStringOrNull("blurb"),
+                            s.optJSONArray("lines").mapObjects { CardLine(it.optString("text"), it.optString("style")) })
+                    },
+                    manual = c.optJSONObject("manual")?.let { ManualText(it.optString("heading"), it.optString("text")) },
+                )
+            }
+            return out
+        }
+    }
+}
+
 data class SheetAttribute(
     val key: String, val label: String, val score: Int, val check: RollSpec?, val save: RollSpec?,
     val math: StatMath? = null, val checkMath: StatMath? = null, val saveMath: StatMath? = null,
@@ -199,6 +228,8 @@ data class Sheet(
     val combatPool: Int? = null,
     /** The math behind each vital, by the server's key ("hp", "mana", "combat_pool"…). */
     val math: Map<String, StatMath> = emptyMap(),
+    /** The pop-up behind each vital, keyed as [math]. */
+    val cards: Map<String, VitalCard> = emptyMap(),
     /** Levels the DM has granted that this player has yet to take ([LevelUpStep]). */
     val levelsToTake: Int = 0,
     val afflictions: List<SheetAffliction> = emptyList(),
@@ -219,10 +250,6 @@ data class Sheet(
     val perceptionProwess: Int? = null,
     val spellbooks: List<Spellbook> = emptyList(),
 ) {
-    /** Whether the server sent any math: without it there is nothing for "?" to show. */
-    val hasMath: Boolean
-        get() = math.isNotEmpty() || attributes.any { it.math != null } || skills.any { it.math != null }
-
     companion object {
         fun from(j: JSONObject): Sheet {
             val v = j.optJSONObject("vitals") ?: JSONObject()
@@ -251,6 +278,7 @@ data class Sheet(
                 abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description"), it.optBoolean("pending")) },
                 combatPool = v.optIntOrNull("combat_pool"),
                 math = StatMath.mapFrom(v.optJSONObject("math")),
+                cards = VitalCard.mapFrom(v.optJSONObject("cards")),
                 levelsToTake = j.optInt("levels_to_take"),
                 afflictions = j.optJSONArray("afflictions").mapObjects {
                     SheetAffliction(it.optString("name"), it.optString("category"), it.optIntOrNull("tier"),

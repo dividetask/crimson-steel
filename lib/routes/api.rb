@@ -128,7 +128,8 @@ helpers do
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
         damage_reduction: v[:damage_reduction].to_i, damage_resilience: v[:damage_resilience].to_i,
         combat_pool: v[:combat_pool].to_i,
-        math: (explain ? SheetMath.vitals(acc, v) : {})
+        math: (explain ? SheetMath.vitals(acc, v) : {}),
+        cards: (explain ? SheetCards.build(acc, v) : {})
       },
       speed: d[:speed], initiative_dice: d.dig(:initiative, :dice_count), perception: d[:perception],
       attributes: attributes, skills: skills,

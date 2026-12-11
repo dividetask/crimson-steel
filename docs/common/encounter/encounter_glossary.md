@@ -154,6 +154,8 @@ Modifiers granted to the attacker based on the defender's state. Despite the def
 
 **Bleed Value**: A weapon property that drives bleed effects on physical damage.
 
+**Damage Reduction**: A flat amount taken off every hit's damage before its Severity is worked out. It comes from the Creature's equipped Armor and any active Damage Reduction Modifiers (Rage, for one); unlike Damage Resilience it does not include the Tier.
+
 **Damage Resilience**: A Creature property added to Threshold during Runtime Bucketing. It is the sum of the Creature's **Tier** (Tier 0 contributes 0), the Damage Resilience of its equipped Armor (`tier × increment`, so mundane Tier-0 Armor adds 0), and any active Damage Resilience Modifiers. (Distinct from **Damage Reduction**, which is a flat per-Armor value subtracted from incoming damage and does *not* include the Tier.)
 
 **Metal Armor**: A classification used by certain Damage Type Mechanics (notably Electricity). *(configurable)*

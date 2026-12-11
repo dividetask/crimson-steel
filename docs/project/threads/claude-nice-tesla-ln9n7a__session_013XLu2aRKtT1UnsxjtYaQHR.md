@@ -154,3 +154,27 @@ progression), in the colour of its letter.
 
 **Done:** v0.205 b — shown for a trained Skill; an untrained one has no
 category, so none.
+
+## 12. Vital pop-ups with the manual behind "?" (2026-12-11)
+
+**Asked:** tapping a vital opens a pop-up. Damage Reduction: heading, "All
+damage taken is reduced by this amount", yellow "2 Points of Damage Reduction
+(+1 Armor + 1 Rage)" (the word Armor, not the item). Damage Resilience the
+same, "Increases the amount of damage required to upgrade the severity of
+wounds." Combat Pool: "16 Dice", then small lines for the Budget, the dice
+blocks and what is left. Hit Points: maximum with its formula, Death Threshold
+(2 × max), Wounds with remaining HP and Minor pink / Moderate orange / Major
+red. The same pattern for Mana and Toxicity. The sheet's top-right "?" goes;
+each pop-up gets a "?" opening the manual's most relevant heading and
+paragraph. Olga shows no equipped items though her leather armor counts.
+
+**Done:** v0.208 a — `lib/sheet_cards.rb` builds the cards (`vitals.cards`);
+the app shows them, with "?" opening the manual passage (a player-manual
+paragraph or a Glossary entry). Added a Damage Reduction Glossary entry (the
+manual had none). The Death Threshold uses the Death Multiplier (2). Mana:
+maximum with its parts, then remaining and spent; Toxicity: amount, threshold
+with its formula, how far over, and its Death Threshold. Attribute and Skill
+pop-ups keep their math, now always gold and tappable.
+
+**Open:** Olga's equipped items come through from the server with the repo's
+data (+1 Leather armor, Gary Axe, …); asked where they were missing.
