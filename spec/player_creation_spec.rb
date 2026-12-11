@@ -135,4 +135,27 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(last_response.status).to eq(422)
     end
   end
+
+  describe 'the catalog' do
+    let(:cat) { PlayerCreation.catalog }
+    let(:barbarian) { cat[:classes].find { |c| c[:key] == 'barbarian' } }
+
+    it 'names the Feats a racial and a class Feat Slot offer' do
+      elf = cat[:races].find { |r| r[:key] == 'wood_elf' }
+      expect(elf[:abilities].flat_map { |a| a[:feats].to_a }).to include('Fey Magic', 'Envoy')
+      combat = barbarian[:features].flat_map { |l| l[:abilities] }.find { |a| a[:key] == 'combat_feat' }
+      expect(combat[:feats]).to include('Armor Training')
+    end
+
+    it 'shows a Class’s Archetypes with their summaries and own abilities' do
+      berserker = barbarian[:archetypes].find { |a| a[:key] == 'berserker' }
+      expect(berserker[:summary]).not_to be_empty
+      expect(berserker[:features].flat_map { |l| l[:abilities].map { |a| a[:key] } }).to eq(%w[reckless_attacks mindless_rage])
+    end
+
+    it 'gives each Class its recommended Skills, and the Rogue requires Perception' do
+      expect(barbarian[:recommended_skills]).to include('handle_animal')
+      expect(cat[:classes].find { |c| c[:key] == 'rogue' }[:required_skills]).to eq(['perception'])
+    end
+  end
 end

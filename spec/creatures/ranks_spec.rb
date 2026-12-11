@@ -51,7 +51,7 @@ RSpec.describe 'Creatures ranks_for', type: :model do
         expect(Proficiencies::Ranks.skill_rate('wizard', lore, trained: true)).to eq(:aligned)
         expect(Proficiencies::Ranks.skill_rate('bard', lore, trained: true)).to eq(:aligned)
       end
-      expect(Proficiencies::Ranks.skill_rate('wizard', 'nature', trained: true)).to eq(:unaligned)
+      expect(Proficiencies::Ranks.skill_rate('wizard', 'stealth', trained: true)).to eq(:unaligned)
     end
 
     it 'Set Skill prefix match: cleric craft_blacksmith via craft_ → aligned' do

@@ -85,6 +85,30 @@ object MapImages {
 }
 
 /** An image from the server, shown once loaded ([MapImages]); blank until then or if it fails. */
+/**
+ * What the map draws for a creature with no token picture: a grey disc with the
+ * first letter of its name. Always square, as wide as it is laid out.
+ */
+class TokenStandIn(ctx: Context, private val name: String) : View(ctx) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(w, w)
+    }
+
+    override fun onDraw(c: Canvas) {
+        val r = RectF(0f, 0f, width.toFloat(), height.toFloat())
+        paint.style = Paint.Style.FILL
+        paint.color = Color.rgb(80, 80, 90)
+        c.drawOval(r, paint)
+        paint.color = Color.WHITE
+        paint.textAlign = Paint.Align.CENTER
+        paint.textSize = r.height() * 0.5f
+        c.drawText(name.take(1), r.centerX(), r.centerY() + paint.textSize / 3, paint)
+    }
+}
+
 fun remoteImage(ctx: Context, path: String): android.widget.ImageView {
     val view = android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
     fun load() { MapImages.get(ctx, path) { load() }?.let { view.setImageBitmap(it) } }

@@ -7,7 +7,7 @@ Skills:
   # Strength
   athletics:
     attribute: str
-    description: Climbing, jumping, swimming, riding a mount, and other feats of raw physical exertion. Each check to climb moves you a quarter of your speed.
+    description: Climbing, jumping, swimming, and other feats of raw physical exertion. Each check to climb moves you a quarter of your speed.
 
   # Dexterity
   acrobatics:
@@ -80,7 +80,7 @@ Skills:
     description: "Channel your god's power through you, allowing Clerics to cast divine spells or pray for divine intervention."
   nature:
     attribute: wis
-    description: Wilderness lore, survival in the outdoors — tracking, foraging, and navigating the wild — and calming, training, and directing animals.
+    description: Wilderness lore, survival in the outdoors — tracking, foraging, and navigating the wild.
   perception:
     attribute: wis
     description: Noticing fine details with any of the senses, including hidden creatures and auras.
@@ -126,6 +126,9 @@ Skills:
   persuasion:
     attribute: cha
     description: Earnest argument, negotiation, and inspiring trust.
+  handle_animal:
+    attribute: cha
+    description: Calming, training, and directing animals, and riding a mount.
   evocation:
     attribute: cha
     description: Innate magical casting and skill in activating magical devices.
@@ -134,8 +137,8 @@ Merged Skills:
   survival: nature
   escape_artist: acrobatics
   sleight_of_hand: larceny
-  ride: athletics
-  animal_handling: nature
+  ride: handle_animal
+  animal_handling: handle_animal
   local_lore: lore_local
   religion: lore_religion
   nobility: lore_nobility

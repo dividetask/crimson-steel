@@ -62,6 +62,10 @@ object CreationState {
     var deityFocus: String? = null
     /** The spell whose description shows on the Spells step. */
     var spellFocus: String? = null
+    /** The Archetype whose Abilities show on the Class step (looked at, never chosen). */
+    var archetypeFocus: String? = null
+    /** The Feats step's description: "feat:Name" or "spell:Name". */
+    var featFocus: String? = null
     val spells = mutableListOf<String>()
     var deity: String? = null
     val domains = mutableListOf<String>()
@@ -74,6 +78,7 @@ object CreationState {
     fun reset() {
         catalog = null; step = CreationStep.PLAYER; player = ""; name = ""; race = null; cls = null
         attrs.clear(); skills.clear(); autoSkills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null; spellFocus = null
+        archetypeFocus = null; featFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
         feats.clear(); featSlots = emptyList()
     }
@@ -437,19 +442,17 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 line.addView(stepper("+", canRaise) { st.attrs[key] = base + 1; changed() })
             }
             // A fixed cell, so every row lines up whether or not the race changes it.
-            line.addView(cell(bonuses(listOf(inherent to "Tier", racial(key) to "Race")), 132))
+            line.addView(cell(bonuses(base, listOf(inherent to "Tier", racial(key) to "Race")), 190))
             panel.addView(line)
         }
         return panel
     }
 
-    /** "(+1 Tier +2 Race)": each bonus green, each penalty red; zeros left out. */
-    private fun bonuses(parts: List<Pair<Int, String>>): CharSequence {
-        val shown = parts.filter { it.first != 0 }
-        if (shown.isEmpty()) return ""
-        val out = android.text.SpannableStringBuilder("(")
-        shown.forEachIndexed { i, (n, what) ->
-            if (i > 0) out.append(" ")
+    /** "(9 Base +1 Tier +2 Race)": the base plain, each bonus green, each penalty red; zeros left out. */
+    private fun bonuses(base: Int, parts: List<Pair<Int, String>>): CharSequence {
+        val out = android.text.SpannableStringBuilder("($base Base")
+        for ((n, what) in parts.filter { it.first != 0 }) {
+            out.append(" ")
             val start = out.length
             out.append("${Ui.signed(n)} $what")
             out.setSpan(android.text.style.ForegroundColorSpan(if (n > 0) BONUS else PENALTY), start, out.length, 0)
@@ -522,7 +525,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         for (a in r.optJSONArray("abilities").objs()) {
             para(card, a.optString("name"), 15f, Ui.TEXT, bold = true, top = 12)
             para(card, a.optString("description"), 14f, Ui.TEXT_DIM, top = 2)
+            featNames(card, a)
         }
+    }
+
+    /** The Feats an Ability's Feat Slots choose from, as one line. */
+    private fun featNames(card: LinearLayout, ability: JSONObject) {
+        val feats = ability.optJSONArray("feats").strs()
+        if (feats.isNotEmpty()) para(card, "Feats: " + feats.joinToString(", "), 13f, HIGHLIGHT, top = 4)
     }
 
     // --- Class ------------------------------------------------------------------------
@@ -532,6 +542,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         withAttributes(col, editable = true, highlight = goodSaves(), right = pickList(classes, st.cls) {
             if (it != st.cls) {
                 st.cls = it
+                st.archetypeFocus = null
                 st.skills.removeAll(st.autoSkills); st.autoSkills.clear()
                 st.spells.clear(); st.deity = null; st.domains.clear()
                 val eq = classObj()?.optJSONObject("equipment")
@@ -550,6 +561,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         para(card, "Good saves: $saves", 13f, HIGHLIGHT)
         para(card, "Armor: ${c.optString("armor")}", 13f, Ui.TEXT_DIM)
         para(card, "Weapons: ${c.optString("weapons")}", 13f, Ui.TEXT_DIM, top = 2)
+        features(card, c)
+        archetypes(col, c)
+    }
+
+    /** Class Features by level, with the Feats of any that give Feat Slots. */
+    private fun features(card: LinearLayout, c: JSONObject) {
         for (lvl in c.optJSONArray("features").objs()) {
             val abilities = lvl.optJSONArray("abilities").objs()
             if (abilities.isEmpty()) continue
@@ -557,8 +574,34 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             for (a in abilities) {
                 para(card, a.optString("name"), 15f, Ui.TEXT, bold = true, top = 4)
                 para(card, a.optString("description"), 14f, Ui.TEXT_DIM, top = 2)
+                featNames(card, a)
             }
         }
+    }
+
+    /** The Class's Archetypes, a column each; a tap shows its Abilities below. None is chosen at level 1. */
+    private fun archetypes(col: LinearLayout, c: JSONObject) {
+        val list = c.optJSONArray("archetypes").objs()
+        if (list.isEmpty()) return
+        col.addView(Ui.sectionHeader(ctx, "Archetypes"))
+        val row = Ui.horizontal(ctx).apply { isBaselineAligned = false; gravity = Gravity.TOP }
+        list.forEachIndexed { i, a ->
+            val key = a.optString("key")
+            val on = st.archetypeFocus == key
+            val cell = Ui.card(ctx).apply {
+                if (on) background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+            }
+            cell.addView(Ui.text(ctx, a.optString("label"), 16f, if (on) Ui.GOLD else Ui.TEXT, bold = true))
+            para(cell, a.optString("summary"), 13f, Ui.TEXT_DIM, top = 4)
+            Ui.makeTappable(cell, ctx) { st.archetypeFocus = key; render() }
+            row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                .apply { if (i < list.size - 1) marginEnd = Ui.dp(ctx, 8) })
+        }
+        col.addView(row, Ui.matchWidth())
+        val a = list.find { it.optString("key") == st.archetypeFocus } ?: return
+        val card = detailCard(col)
+        para(card, a.optString("label"), 18f, Ui.TEXT, bold = true, top = 0)
+        features(card, a)
     }
 
     // --- Skills -----------------------------------------------------------------------
@@ -580,7 +623,13 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             }
             skillScroll?.scrollTo(0, skillListY)
         }
-        col.addView(allSkills(), Ui.matchWidth(Ui.dp(ctx, 10)))
+        val recommended = recommendedSkills()
+        if (recommended.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Recommended Skills"))
+            col.addView(columns(recommended.map { recommendedRow(it) }, SKILL_COLUMNS), Ui.matchWidth())
+            col.addView(Ui.sectionHeader(ctx, "All Skills"))
+        }
+        col.addView(allSkills(), Ui.matchWidth(Ui.dp(ctx, if (recommended.isEmpty()) 10 else 0)))
         if (focus != null) {
             val s = skillObj(setFamily(focus)) ?: return
             val subject = s.optJSONArray("subjects").objs().find { it.optString("key") == focus }
@@ -653,6 +702,47 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             }
         }
         return columns(cells, SKILL_COLUMNS)
+    }
+
+    /**
+     * The Class's recommended Skills and its required ones, plus every Skill of the
+     * highest Attribute, less any recommended Skill of the lowest that isn't required
+     * (character creation config → Recommended Skills). Ties count; with every
+     * Attribute equal there is no highest or lowest.
+     */
+    private fun recommendedSkills(): List<String> {
+        val c = classObj() ?: return emptyList()
+        val req = requiredSkills()
+        val values = attrDefs.map { it.optString("key") }.associateWith { effective(it) }
+        val hi = values.values.maxOrNull()
+        val lo = values.values.minOrNull()
+        val even = hi == lo
+        val high = if (even) emptySet() else values.filterValues { it == hi }.keys
+        val low = if (even) emptySet() else values.filterValues { it == lo }.keys
+        fun attr(k: String) = skillObj(setFamily(k))?.optString("attribute")
+        val byAttribute = cat.optJSONObject("skills").keyList().filter { attr(it) in high }
+            .sortedBy { skillObj(it)?.optString("label") ?: it }
+        return (c.optJSONArray("recommended_skills").strs() + req + byAttribute).distinct()
+            .filter { it in req || attr(it) !in low }
+    }
+
+    /** A recommended Skill: a Set Skill opens its list ("Lore (any)"), the rest train like any other. */
+    private fun recommendedRow(key: String): View {
+        val required = key in requiredSkills()
+        val group = category(setFamily(key))
+        if (key.endsWith("_")) {
+            val label = skillObj(key)?.optString("label") ?: key
+            val taken = st.skills.any { setFamily(it) == key }
+            return skillRow(key, "$label (${if (required) "required" else "any"})", group, taken) { askInstance(key, label) }
+        }
+        val on = key in st.skills
+        val label = skillLabel(key) + if (required) " (required)" else ""
+        return skillRow(key, label, group, on, locked = on && locked(key)) {
+            if (on) untrain(key) else {
+                if (key != setFamily(key)) st.skillNames[key] = skillLabel(key)
+                train(key)
+            }
+        }
     }
 
     /** A card of [cells] in [n] columns, read top to bottom. */
@@ -829,36 +919,62 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** " — 1 of 2" when more than one is picked; a single pick needs no count. */
     private fun progress(done: Int, of: Int) = if (of > 1) " — $done of $of" else ""
 
-    /** Each Feat Slot with its list; a taken Feat that asks for a choice asks under it. */
+    /**
+     * Each Feat Slot: its Feats on the left half, what a taken Feat asks for on the
+     * right, and the description of the last Feat or Spell tapped at the bottom.
+     * A Slot of one swaps its Feat for the one tapped.
+     */
     private fun featsStep(col: LinearLayout) {
         for (slot in st.featSlots) {
             val grant = slot.optString("grant")
             val count = slot.optInt("count")
             val picks = st.feats.filter { it.grant == grant }
             col.addView(Ui.sectionHeader(ctx, slot.optString("title") + progress(picks.size, count)))
+            val row = Ui.horizontal(ctx).apply { isBaselineAligned = false; gravity = Gravity.TOP }
             val card = Ui.card(ctx)
+            val asks = Ui.vertical(ctx)
             for (o in slot.optJSONArray("options").objs()) {
                 val nm = o.optString("name")
                 val fixed = o.optString("choice").takeIf { o.has("choice") && !o.isNull("choice") }
                 val label = if (fixed != null) "$nm (${fixed.replaceFirstChar { it.uppercase() }})" else nm
                 val pick = picks.find { it.name == nm }
                 val refused = o.optString("refused").takeIf { o.has("refused") && !o.isNull("refused") }
-                val detail = listOfNotNull(refused, o.optString("description")).joinToString("\n")
-                card.addView(toggleRow(label, detail, pick != null, enabled = refused == null && picks.size < count) {
+                val inspect = { st.featFocus = "feat:$nm"; render() }
+                card.addView(toggleRow(label, refused ?: "", pick != null, enabled = refused == null && (picks.size < count || count == 1),
+                    onInspect = inspect) {
+                    st.featFocus = "feat:$nm"
                     if (pick != null) st.feats.remove(pick)
-                    else st.feats.add(PickedFeat(grant, nm, fixed?.let { mutableListOf(it) } ?: mutableListOf()))
+                    else {
+                        if (count == 1) st.feats.removeAll { it.grant == grant }
+                        st.feats.add(PickedFeat(grant, nm, fixed?.let { mutableListOf(it) } ?: mutableListOf()))
+                    }
                     render()
                     wantPreview()
                 })
                 val q = o.optJSONObject("question")
-                if (pick != null && q != null) featQuestion(card, pick, q)
+                if (pick != null && q != null) featQuestion(asks, pick, q)
             }
-            col.addView(card, Ui.matchWidth())
+            row.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(ctx, 8) })
+            row.addView(asks, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            col.addView(row, Ui.matchWidth())
         }
+        featDetail(col)
     }
 
-    private fun featQuestion(card: LinearLayout, pick: PickedFeat, q: JSONObject) {
-        val box = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 36), 0, 0, Ui.dp(ctx, 8)) }
+    private fun featDetail(col: LinearLayout) {
+        val focus = st.featFocus ?: return
+        val (kind, nm) = focus.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+        if (kind == "spell") return spellCard(col, nm, allVersions = false)
+        val o = st.featSlots.flatMap { it.optJSONArray("options").objs() }.find { it.optString("name") == nm } ?: return
+        val card = detailCard(col)
+        para(card, nm, 17f, Ui.TEXT, bold = true, top = 0)
+        para(card, o.optString("description"), 14f, Ui.TEXT_DIM, top = 6)
+    }
+
+    private fun featQuestion(into: LinearLayout, pick: PickedFeat, q: JSONObject) {
+        val card = Ui.card(ctx)
+        into.addView(card, Ui.matchWidth(if (into.childCount > 0) Ui.dp(ctx, 8) else 0))
+        val box = Ui.vertical(ctx)
         val count = q.optInt("count", 1)
         box.addView(Ui.text(ctx, q.optString("title") + progress(pick.choice.size, count), 14f, Ui.GOLD, bold = true))
         if (q.optString("kind") == "text") {
@@ -888,7 +1004,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 group = g
                 val v = opt.optString("value")
                 val on = v in pick.choice
+                val spell = q.optBoolean("spells")
                 box.addView(toggleRow(opt.optString("label"), "", on, enabled = count == 1 || pick.choice.size < count) {
+                    if (spell) { st.featFocus = "spell:$v"; focusSpell(v) }
                     when {
                         on -> pick.choice.remove(v)
                         count == 1 -> { pick.choice.clear(); pick.choice.add(v) }
@@ -936,7 +1054,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             "domain" -> domainSpells(col, sel)
             "count" -> countSpells(col, sel)
         }
-        spellDetail(col)
+        st.spellFocus?.let { spellCard(col, it, allVersions = spellMode() == "domain") }
     }
 
     /** Fetched once per spell, from the Compendium's spell popup. */
@@ -945,20 +1063,22 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** A Cleric's series, every version: it knows each (deities.yaml → Cleric domain rules). */
     private val spellVersions = mutableMapOf<String, List<SpellInfo>>()
 
+    /** Fetches what the description of [name] needs; a Feat's Spell choice is one version. */
     private fun focusSpell(name: String) {
-        st.spellFocus = name
-        if (spellMode() == "domain") {
+        val shown = st.step
+        if (shown == CreationStep.SPELLS) st.spellFocus = name
+        if (shown == CreationStep.SPELLS && spellMode() == "domain") {
             if (spellVersions.containsKey(name)) return
             Session.creationSpellVersions(name) { r ->
                 spellVersions[name] = r.getOrNull().orEmpty()
-                if (st.spellFocus == name && st.step == CreationStep.SPELLS) render()
+                if (st.step == shown) render()
             }
             return
         }
         if (spellInfo.containsKey(name)) return
         Session.compendiumSpell(name) { r ->
             spellInfo[name] = r.getOrNull()
-            if (st.spellFocus == name && st.step == CreationStep.SPELLS) render()
+            if (st.step == shown) render()
         }
     }
 
@@ -967,11 +1087,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         "Duration ${info.duration}", info.activation, info.save.takeIf { it != "—" }?.let { "Save $it" },
     ).joinToString(" · ")
 
-    private fun spellDetail(col: LinearLayout) {
-        val name = st.spellFocus ?: return
+    private fun spellCard(col: LinearLayout, name: String, allVersions: Boolean) {
         val card = detailCard(col)
         para(card, name, 17f, Ui.TEXT, bold = true, top = 0)
-        if (spellMode() == "domain") {
+        if (allVersions) {
             val versions = spellVersions[name] ?: return para(card, "Loading…", 14f, Ui.TEXT_FAINT, top = 4)
             // Minutes or hours to cast at every version: as quick to draw as a Ritual, so a wasted pick.
             if (versions.isNotEmpty() && versions.all { LONG_CAST.containsMatchIn(it.activation) }) {
@@ -1074,7 +1193,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             val nm = dom.optString("name")
             val on = nm in st.domains
             val color = when (nm) { in favored -> DOMAIN_FAVORED; in forbidden -> PENALTY; else -> DOMAIN_UNALIGNED }
-            choiceRow(nm, on, color, bold = nm in favored, mark = nm !in forbidden) {
+            choiceRow(nm, on, color, bold = nm in favored, mark = nm !in forbidden, sub = domainAbility(dom, nm in favored)) {
                 st.deityFocus = "domain:$nm"
                 if (nm !in forbidden) {
                     if (on) st.domains.remove(nm) else if (st.domains.size < max) st.domains.add(nm)
@@ -1089,27 +1208,47 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val (kind, nm) = focus.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
         if (kind == "deity") {
             val d = deities.find { it.optString("name") == nm } ?: return
-            para(card, nm, 17f, Ui.TEXT, bold = true, top = 0)
-            para(card, "Favored: " + d.optJSONArray("favored").strs().joinToString(", "), 14f, DOMAIN_FAVORED, top = 4)
-            para(card, "Forbidden: " + d.optJSONArray("anathema").strs().joinToString(", "), 14f, PENALTY, top = 2)
+            deityLines(card, d)
             para(card, d.optString("description"), 14f, Ui.TEXT_DIM, top = 8)
         } else {
             val dom = domains.find { it.optString("name") == nm } ?: return
+            // The chosen deity first, so its favored and forbidden domains are in view.
+            deity?.let { deityLines(card, it); card.addView(View(ctx), LinearLayout.LayoutParams(1, Ui.dp(ctx, 10))) }
             para(card, nm, 17f, Ui.TEXT, bold = true, top = 0)
             when (nm) {
                 in favored -> para(card, "Favored by ${st.deity}", 14f, DOMAIN_FAVORED, top = 2)
                 in forbidden -> para(card, "Forbidden by ${st.deity}", 14f, PENALTY, top = 2)
             }
+            domainAbility(dom, nm in favored)?.let {
+                card.addView(Ui.text(ctx, android.text.SpannableStringBuilder("Domain ability: ").append(it), 14f, Ui.TEXT_DIM),
+                    Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
             para(card, dom.optString("description"), 14f, Ui.TEXT_DIM, top = 6)
             dom.optJSONArray("spells").strs().takeIf { it.isNotEmpty() }
                 ?.let { para(card, "Spells: " + it.joinToString(", "), 14f, Ui.TEXT_DIM, top = 6) }
-            dom.optString("channel").takeIf { nm in favored && it.isNotBlank() && it != "null" }
-                ?.let { para(card, "Grants $it", 14f, Ui.TEXT_DIM, top = 4) }
         }
     }
 
-    /** A compact pick: a mark and a name; [onTap] for the whole row. No mark when it can't be picked. */
-    private fun choiceRow(label: String, on: Boolean, color: Int, bold: Boolean, mark: Boolean = true, onTap: () -> Unit): View {
+    /** A deity's name, favored and forbidden domains, and its own Channel Divinity. */
+    private fun deityLines(card: LinearLayout, d: JSONObject) {
+        para(card, d.optString("name"), 17f, Ui.TEXT, bold = true, top = 0)
+        para(card, "Favored: " + d.optJSONArray("favored").strs().joinToString(", "), 14f, DOMAIN_FAVORED, top = 4)
+        para(card, "Forbidden: " + d.optJSONArray("anathema").strs().joinToString(", "), 14f, PENALTY, top = 2)
+        d.optString("channel").takeIf { it.isNotBlank() && it != "null" }
+            ?.let { para(card, "Unique ability (level 4): $it", 14f, HIGHLIGHT, top = 2) }
+    }
+
+    /** A domain's Channel Divinity, struck through unless the chosen deity favors the domain. */
+    private fun domainAbility(dom: JSONObject, granted: Boolean): CharSequence? {
+        val name = dom.optString("channel").takeIf { it.isNotBlank() && it != "null" } ?: return null
+        val out = android.text.SpannableString(name)
+        if (!granted) out.setSpan(android.text.style.StrikethroughSpan(), 0, name.length, 0)
+        return out
+    }
+
+    /** A compact pick: a mark and a name, with [sub] under it; [onTap] for the whole row. No mark when it can't be picked. */
+    private fun choiceRow(label: String, on: Boolean, color: Int, bold: Boolean, mark: Boolean = true,
+                          sub: CharSequence? = null, onTap: () -> Unit): View {
         val row = Ui.horizontal(ctx).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 2))
@@ -1117,7 +1256,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         row.addView(Ui.text(ctx, if (!mark) "" else if (on) "◉" else "○", 18f, if (on) Ui.GOLD else Ui.TEXT_FAINT).apply {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(Ui.dp(ctx, 30), Ui.dp(ctx, 36)))
-        row.addView(Ui.text(ctx, label, 15f, color, bold = bold || on), Ui.weighted())
+        val text = Ui.vertical(ctx)
+        text.addView(Ui.text(ctx, label, 15f, color, bold = bold || on))
+        sub?.let { text.addView(Ui.text(ctx, it, 12f, Ui.TEXT_FAINT)) }
+        row.addView(text, Ui.weighted())
         Ui.makeTappable(row, ctx, onTap)
         return row
     }
@@ -1125,16 +1267,16 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun domainSpells(col: LinearLayout, sel: JSONObject) {
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
         col.addView(Ui.sectionHeader(ctx, "Spells" + progress(st.spells.size, picks)))
-        val spellCard = Ui.card(ctx)
+        val list = Ui.card(ctx)
         for (nm in domainCandidates(sel)) {
             val on = nm in st.spells
-            spellCard.addView(toggleRow(nm, "", on, enabled = st.spells.size < picks, onInspect = { focusSpell(nm); render() }) {
+            list.addView(toggleRow(nm, "", on, enabled = st.spells.size < picks, onInspect = { focusSpell(nm); render() }) {
                 focusSpell(nm)
                 if (on) st.spells.remove(nm) else st.spells.add(nm)
                 render()
             })
         }
-        col.addView(spellCard, Ui.matchWidth())
+        col.addView(list, Ui.matchWidth())
     }
 
     private fun countSpells(col: LinearLayout, sel: JSONObject) {

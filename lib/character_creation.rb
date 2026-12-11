@@ -257,6 +257,7 @@ module CharacterCreation
         name:     dname,
         favored:  Array(d['domains']),
         anathema: Array(d['anathema']),
+        channel:  d['channel_divinity'],
         description: d['description'].to_s.strip
       }
     end

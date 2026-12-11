@@ -25,16 +25,20 @@ or restarting the tablet loses it.
 1. **Player.** The player's name. The keyboard starts with Shift on, and
    spaces at either end are dropped.
 2. **Race.** The Attributes on the left, one line each: the score with every
-   bonus in it, then the bonuses, *DEX 11 (+1 Tier +1 Race)*, a bonus in green
-   and a penalty in red; the points remaining above them. They cannot be
+   bonus in it, then what it is made of, *DEX 11 (9 Base +1 Tier +1 Race)*: the
+   base plain, a bonus in green and a penalty in red; the points remaining above them. They cannot be
    changed yet. The playable races on the right. Picking a race adds its
    **+/−X Race** to the Attributes it changes and shows its description, size,
-   speed and abilities below.
+   speed and abilities below. An ability that gives a Feat Slot lists the
+   Feats it offers by name, separated by commas.
 3. **Class.** The Attributes can now be changed (− / +, within the point buy).
    The classes on the right. Picking a class bolds and tints the Attributes of
    its good saves, and shows below it its summary, good saves, armor and
-   weapons, and every ability by level, each with its description. Next
-   confirms the class.
+   weapons, and every ability by level, each with its description; one that
+   gives a Feat Slot lists its Feats by name. Below, the class's Archetypes,
+   one column each with its summary (`class_descriptions.yaml`); tapping one
+   shows the abilities it adds by level. None can be chosen yet: an Archetype
+   comes at level 3. Next confirms the class.
 4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
    worked out by the server from the choices so far. Beside the Attributes, in
    a box as tall as they are: *5 Remaining (3 Class + 2 Intelligence)* and,
@@ -42,7 +46,13 @@ or restarting the tablet loses it.
    ranks and Attribute modifier, *Athletics 4 (1 + 3)*, from the server's
    preview (its toggle untrains one; while more lie
    below than fit, the box scrolls, its bottom edge fades and a **▼ More** tab
-   sits on it). Below, every Skill the class can train in three columns read
+   sits on it). Below, **Recommended Skills** in three columns: the class's
+   list (character creation config → *Recommended Skills*) and its required
+   Skills, marked *(required)*, plus every Skill of the character's highest
+   Attribute, less any recommended Skill of the lowest that isn't required
+   (ties count; with every Attribute equal, neither applies). The list follows
+   the Attributes as they change. A Set Skill there reads *Lore (any)* and
+   opens its list; the others train like any other. Then **All Skills**: every Skill the class can train in three columns read
    top to bottom, Aligned first, with no scrolling; then the description. Each
    Skill's shade shows its
    category for the class: Aligned a little brighter and bold, Opposed a little
@@ -56,7 +66,7 @@ or restarting the tablet loses it.
    its Defined Skills not yet taken plus **Custom…**, which asks for any
    subject. A Class's required Skills (character creation config → *Required
    Skills*: Wizard Arcana, Sorcerer Evocation, Druid Nature, Cleric Invocation,
-   Bard any Perform) are trained on arrival and can't be untrained (their
+   Bard any Perform, Rogue Perception) are trained on arrival and can't be untrained (their
    toggle is greyed). A required Set Skill holds a *Perform (choose one)* place
    in the trained list until one is picked from it; the last Perform left
    can't be untrained, but with two either may go. They count against the
@@ -68,18 +78,23 @@ or restarting the tablet loses it.
    whichever of *points remaining* and *Remaining* is not yet 0.
 5. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
-   Feats with their descriptions; one whose Prerequisites are not met is greyed
-   out with the reason. A Feat that asks for a choice (a Spell, a Skill, an
-   Attribute…) asks under it once taken. A Slot whose list is empty is left
-   out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
+   Feats on the left half of the screen; one whose Prerequisites are not met is
+   greyed out with the reason. A Feat that asks for a choice (a Spell, a Skill,
+   an Attribute…) asks on the right half once taken. In a Slot of one, tapping
+   another Feat swaps it for the one taken. Below, the description of the last
+   Feat tapped, or of the last Spell tapped in a choice. A Slot whose list is
+   empty is left out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
    follows only when it takes more than one. Next needs every Slot filled and
    every choice made.
 6. **Deity**, for the Cleric: the deities, then the domains below them, each
    in four columns. The chosen deity's favored domains come first in bold,
-   then the rest, then the forbidden ones in red (shown, never picked). Below
-   both, the description of whichever deity or domain was tapped last: a
-   deity's favored and forbidden domains and its lore; a domain's definition,
-   its spells, and the Channel Divinity a favored one grants. Next needs a
+   then the rest, then the forbidden ones in red (shown, never picked). Under
+   each domain, its ability (its Channel Divinity), struck through unless the
+   chosen deity favors the domain. Below both, the description of whichever
+   deity or domain was tapped last: a deity's favored and forbidden domains,
+   its unique ability (its level-4 Channel Divinity, when it has one) and its
+   lore; a domain's description starts with the chosen deity's lines, then the
+   domain's ability (struck through the same way), definition and spells. Next needs a
    deity and every domain.
 7. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
@@ -97,7 +112,10 @@ or restarting the tablet loses it.
    or none, three to a row. Below, the starting gear the character also gets,
    also three to a row.
 9. **Name.** The character's name, entered the same way.
-10. **Review.** The finished sheet exactly as the character sheet draws it,
+10. **Review.** The finished sheet exactly as the character sheet draws it
+   (the sheet always keeps the portrait's third and the token's square; with no
+   picture each holds what the map draws for a token without one, a grey disc
+   with the name's first letter),
    its Items section included (the picked equipment equipped, the starting
    gear carried, each with its icon; tapping one shows its card, with no
    actions), then anything still missing. Confirm creates the
@@ -108,9 +126,9 @@ or restarting the tablet loses it.
 
 | File | Provides |
 |---|---|
-| `creatures/character_creation.yaml` | `Player Attribute Allocation` (starts at 9, 15 points, 7–16), `Skill Category Descriptions`, `Starting Gear`, `Instruments`. |
+| `creatures/character_creation.yaml` | `Player Attribute Allocation` (starts at 9, 15 points, 7–16), `Required Skills`, `Recommended Skills`, `Optional Skill`, `Skill Category Descriptions`, `Starting Gear`, `Instruments`. |
 | `creatures/race_descriptions.yaml` | Each playable race's description. |
-| `creatures/class_descriptions.yaml` | `armor_proficiencies`, `weapon_proficiencies`. |
+| `creatures/class_descriptions.yaml` | `armor_proficiencies`, `weapon_proficiencies`; an Archetype's `summary`. |
 | `equipment/equipment_config.yaml` | Each weapon's `proficiency` (simple or martial). |
 
 A new Player Character is Tier 1 at level 1 (the `player_character` Tier

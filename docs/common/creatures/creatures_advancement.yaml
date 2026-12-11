@@ -115,6 +115,7 @@ Classes:
     aligned_proficiencies:
       - athletics
       - craft_
+      - handle_animal
       - healing
       - intimidate
       - nature
@@ -168,6 +169,7 @@ Classes:
       "4": [versatile_performance]
     unaligned_proficiencies:
       - arcana
+      - healing
       - nature
       - restricted_magic
     spell_selection:
@@ -197,6 +199,7 @@ Classes:
       - appraisal
       - arcana
       - craft_
+      - healing
       - invocation
       - lore_history
       - lore_linguistics
@@ -239,9 +242,9 @@ Classes:
     aligned_proficiencies:
       - acrobatics
       - athletics
+      - handle_animal
       - lore_history
       - intimidate
-      - nature
       - perception
 
   warrior:
@@ -255,9 +258,9 @@ Classes:
     aligned_proficiencies:
       - acrobatics
       - athletics
+      - handle_animal
       - lore_history
       - intimidate
-      - nature
       - perception
 
   feral:
@@ -271,9 +274,9 @@ Classes:
     aligned_proficiencies:
       - acrobatics
       - athletics
+      - handle_animal
       - lore_history
       - intimidate
-      - nature
       - perception
 
   rogue:
@@ -341,9 +344,15 @@ Classes:
       schools: [any]
       advanced: true
     aligned_proficiencies:
+      - appraisal
       - arcana
+      - craft_
+      - evocation
+      - healing
       - investigation
       - lore_
+      - nature
+      - restricted_magic
 
   sorcerer:
     martial_advancement: opposed
@@ -371,6 +380,7 @@ Classes:
       - persuasion
       - lore_planes
       - lore_religion
+      - sense_motive
 
   serf:
     npc_class: true

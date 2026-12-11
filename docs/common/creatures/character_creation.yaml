@@ -83,6 +83,22 @@ Required Skills:
   bard: [perform_]
   druid: [nature]
   cleric: [invocation]
+  rogue: [perception]
+
+# Shown above the Skills list for a new Player Character of a Class, by
+# Class key. A Set Skill (`lore_`) is any of its Skills. The flow also adds
+# every Skill of the character's highest Attribute and drops each
+# recommended Skill of its lowest, unless the Class requires it (ties count
+# for both).
+Recommended Skills:
+  barbarian: [athletics, intimidate, perception, nature, handle_animal]
+  bard: [perform_, persuasion, stealth, perception, evocation, sense_motive, deception, lore_]
+  cleric: [invocation, healing, lore_religion, sense_motive, persuasion]
+  druid: [nature, perception, healing, handle_animal]
+  fighter: [athletics, acrobatics, intimidate, perception, handle_animal]
+  rogue: [perception, larceny, acrobatics, appraisal, deception, disguise, evocation, investigation, stealth, persuasion]
+  wizard: [arcana, lore_, craft_, investigation, evocation]
+  sorcerer: [evocation, deception, persuasion, sense_motive]
 
 # A new Player Character may train one Skill of these Set Skills on top of
 # its Skill Picks: `count` of them are free, the rest count as usual.

@@ -66,7 +66,8 @@ module PlayerCreation
   def race_view(key)
     r = CharacterCreation.race_entry(key)
     abilities = Array((Creatures::Races.look_up(key) || {})[:abilities]).map do |a|
-      { name: ClassList.feature_name(a[:name]), description: ClassList.ability_description(a[:name]) }
+      { name: ClassList.feature_name(a[:name]), description: ClassList.ability_description(a[:name]),
+        feats: granted_feats(a[:name]) }.compact
     end
     {
       key: key, label: r[:label], size: r[:size], speed: r[:speed],
@@ -83,16 +84,42 @@ module PlayerCreation
       key: c[:key], label: c[:label],
       summary: text['summary'].to_s, armor: text['armor'].to_s, weapons: text['weapons'].to_s,
       required_skills: required_skills(c[:key]),
+      recommended_skills: recommended_skills(c[:key]),
       bonus_skills: c[:bonus_skills],
       skill_picks_by_int: (0..40).to_h { |i| [i.to_s, skill_picks(i, c[:bonus_skills])] },
       saves: c[:saves],
-      features: ClassList.features(cls),
+      features: features(cls),
+      archetypes: archetypes(c[:key]),
       skill_groups: family_groups(c[:skill_groups]),
       spell_selection: c[:spell_selection],
       equipment: equipment_options(c[:key]),
       starting_gear: starting_gear(c[:key], nil)
     }
   end
+
+# Class Features by level; an Ability that gives Feat Slots names the Feats.
+def features(cls)
+  ClassList.features(cls).map do |lvl|
+    lvl.merge(abilities: lvl[:abilities].map { |a| a.merge(feats: granted_feats(a[:key])).compact })
+  end
+end
+
+# The Feats a Feat Grant's Slots choose from, by name; nil for any other Ability.
+def granted_feats(key)
+  g = Feats.grant(key.to_s)
+  return nil unless g
+  Feats.grant_offered(g).map { |o| o[:choice] ? "#{o[:name]} (#{Feats.label(o[:choice])})" : o[:name] }.uniq
+end
+
+# A Class's Archetypes, shown but not chosen at level 1: each with only the
+# Abilities it adds.
+def archetypes(class_key)
+  ClassList.archetypes_of(class_key).map do |a|
+    raw = Creatures::Advancement.classes[a[:key]] || {}
+    { key: a[:key], label: a[:name], summary: ClassList.content[a[:key]].to_h['summary'].to_s,
+      features: features(raw) }
+  end
+end
 
   # One row per Set Skill: its Defined Skills (Lore (History)…) are picked
   # from the Set Skill's own row, in the group it first appears in.
@@ -215,6 +242,11 @@ module PlayerCreation
   def required_skills(class_key)
     Array((config['Required Skills'] || {})[class_key.to_s]).map(&:to_s)
   end
+
+# Character creation config → Recommended Skills.
+def recommended_skills(class_key)
+  Array((config['Recommended Skills'] || {})[class_key.to_s]).map(&:to_s)
+end
 
   # Character creation config → Optional Skill.
   def optional_skill
@@ -355,6 +387,7 @@ module PlayerCreation
         entry = Feats.feat(o[:name]) || {}
         refused = Feats.refused(other, slot[:grant], o[:name], o[:choice], check_choice: false)
         question = o[:choice] ? nil : Feats.choice_question(other, o[:name], slot[:grant])
+        question = question.merge(spells: true) if question && entry['choice'].to_s == 'spell'
         { name: o[:name], choice: o[:choice], description: entry['description'].to_s,
           refused: refused, question: question }
       end

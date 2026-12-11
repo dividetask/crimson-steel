@@ -328,3 +328,43 @@ not Pneumancy — the god's agent heals, the Cleric only calls on it.
 
 **Done:** Listed the schools from `abilities_config.yaml`. `spells.yaml` →
 Prayer's school is `augury`.
+
+## 27. Builder: base, feats, archetypes, recommended skills, skill changes (2026-12-11)
+
+**Asked:** "9 Base" before "+1 Tier" on the Attributes, neutral colour, wider
+column. Race step lists the Feats a racial Feat Slot offers; the Class step
+lists them under any ability that gives Feats, and shows the Archetypes (a
+column each, a simple description; a tap shows their abilities, nothing is
+chosen). A Recommended Skills area above the Skills: per-class lists in YAML
+(given), plus the highest Attribute's Skills, less the lowest's. Alignment
+changes: Cleric Healing aligned; Bard Healing no longer aligned; Fighter
+Handle Animal aligned, Nature not; Wizard Evocation, Appraisal, Craft, Healing,
+Nature, Restricted Magic aligned; Sorcerer Sense Motive aligned. Rogue requires
+Perception. A Slot of one swaps Feats on a tap; Feats on the left half, the
+choice on the right, the description (a Feat's, or a tapped Spell's) at the
+bottom. Domains show their ability, struck through if not granted; the domain
+description starts with the chosen deity's name, domains, forbidden domains
+and unique ability. The Review sheet still differs: reserve the portrait and
+token areas, showing what the map uses when there is no token.
+
+**Answered:** Handle Animal is its own Skill again (Charisma), taking the
+animal part from Nature and riding from Athletics; Barbarians get it as
+recommended and aligned. My attribute rule is fine (add every Skill of the
+highest Attribute, drop recommended Skills of the lowest unless required;
+ties count). Tapping a recommended Skill trains it. Every required Skill is
+marked "(required)". The regular sheet reserves the areas too.
+
+**Done:** `skills.yaml` (Handle Animal; `ride` and `animal_handling` merge
+into it), `creatures_advancement.yaml` (the alignments, Barbarian Handle
+Animal), `character_creation.yaml` (Recommended Skills, Rogue Perception),
+`class_descriptions.yaml` (Archetype summaries, mine; `ClassList.content_for`
+now layers an Archetype's own entry over its parent's). Server: catalog races'
+and classes' abilities carry `feats`, classes carry `archetypes` and
+`recommended_skills`, deities their `channel`, a Spell Feat question
+`spells: true`. App: all of the above; the sheet draws `TokenStandIn` (the
+map's grey disc and letter) for a missing portrait or token. With every
+Attribute equal there is no highest or lowest (my call). The portrait slot
+uses the same stand-in as the token (my call). Warrior and Feral (the NPC
+copies of the Fighter, a spec keeps them equal) got the same Handle Animal
+swap. `open_items.md` notes
+Cottonballs gets Handle Animal back.

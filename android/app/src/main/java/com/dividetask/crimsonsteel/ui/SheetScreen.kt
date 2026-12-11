@@ -74,18 +74,21 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
      */
     private fun top(d: Sheet): View {
         val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-        d.portrait?.let { path ->
-            val pic = remoteImage(ctx, path).apply { adjustViewBounds = true }
-            Ui.makeTappable(pic, ctx) { fullScreen(path) }
-            row.addView(pic, Ui.weighted(1f).apply { marginEnd = Ui.dp(ctx, 8) })
-        }
+        // The portrait's third and the token's square are always there; without a
+        // picture they hold what the map draws in its place.
+        val pic: View = d.portrait?.let { path ->
+            remoteImage(ctx, path).apply {
+                adjustViewBounds = true
+                Ui.makeTappable(this, ctx) { fullScreen(path) }
+            }
+        } ?: TokenStandIn(ctx, d.name)
+        row.addView(pic, Ui.weighted(1f).apply { marginEnd = Ui.dp(ctx, 8) })
         val right = Ui.vertical(ctx)
         val nameRow = Ui.horizontal(ctx)
-        d.icon?.let { path ->
-            val token = remoteImage(ctx, path)
-            Ui.makeTappable(token, ctx) { fullScreen(path) }
-            nameRow.addView(token, square(48).apply { marginEnd = Ui.dp(ctx, 10) })
-        }
+        val token: View = d.icon?.let { path ->
+            remoteImage(ctx, path).apply { Ui.makeTappable(this, ctx) { fullScreen(path) } }
+        } ?: TokenStandIn(ctx, d.name)
+        nameRow.addView(token, square(48).apply { marginEnd = Ui.dp(ctx, 10) })
         val who = Ui.vertical(ctx)
         who.addView(Ui.text(ctx, d.name, 22f, d.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = true))
         val line = d.title.ifBlank { d.summary }
@@ -94,7 +97,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         right.addView(nameRow, Ui.matchWidth())
         right.addView(quickStats(d), Ui.matchWidth(Ui.dp(ctx, 8)))
         right.addView(vitals(d), Ui.matchWidth(Ui.dp(ctx, 6)))
-        row.addView(right, Ui.weighted(if (d.portrait != null) 2f else 1f))
+        row.addView(right, Ui.weighted(2f))
         return row
     }
 

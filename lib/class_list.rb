@@ -107,10 +107,10 @@ module ClassList
     entry && entry['parent_class']
   end
 
-  # Per-Class Compendium content (armor / weapons / summary). An archetype with
-  # no entry of its own inherits its parent's.
+  # Per-Class Compendium content (armor / weapons / summary). An archetype takes
+  # its parent's, under its own fields (its summary).
   def content_for(key)
-    content[key.to_s] || content[parent_key(key).to_s] || {}
+    (content[parent_key(key).to_s] || {}).merge(content[key.to_s] || {})
   end
 
   # The playable archetypes of a base Class, each { key, name }, sorted by

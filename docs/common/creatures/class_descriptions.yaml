@@ -20,8 +20,9 @@
 # is derived live from creatures_advancement.yaml, the Skill catalog, and the
 # Abilities catalog.
 #
-# Only base playable Classes appear (archetypes such as Ranger and Arcane
-# Trickster, and npc_class Classes, are never listed, so they need no entry).
+# Only base playable Classes appear in the Classes list (npc_class Classes
+# never do). An archetype's entry holds only its `summary`, shown on the New
+# Character Class step beside its parent; everything else it inherits.
 # The Armor/Weapon lines for Barbarian, Bard, Cleric, and Rogue are taken
 # from the Classes design document; the rest follow the same conventions.
 
@@ -80,3 +81,17 @@ sorcerer:
   weapons: "Simple weapons"
   armor_proficiencies: []
   weapon_proficiencies: [simple]
+
+# Archetypes: summary only.
+berserker:
+  summary: "Gives up caution for fury: reckless attacks and a rage that shrugs off the mind's weaknesses."
+weretouched_barbarian:
+  summary: "Carries a beast's blood: a lycanthropic rage and the hide to match."
+bloodrager:
+  summary: "Rage awakens innate magic: casts arcane spells with Evocation."
+arcane_trickster:
+  summary: "A rogue who studies illusion and enchantment and plies magic for sleight of hand."
+poisoner:
+  summary: "Brews poisons and lands them where a sneak attack does the most harm."
+ranger:
+  summary: "A druid of the hunt: the druid's magic, with a fighter's martial training."
