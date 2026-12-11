@@ -320,3 +320,11 @@ spell to be picked, so saying it implies they do.
 
 **Done:** `talents.yaml` → Sacred Rites reads "…without needing a Ritual
 book." No rule change.
+
+## 26. Spell schools; Prayer to Augury (2026-12-11)
+
+**Asked:** List the schools and their descriptions. Then: Prayer is Augury,
+not Pneumancy — the god's agent heals, the Cleric only calls on it.
+
+**Done:** Listed the schools from `abilities_config.yaml`. `spells.yaml` →
+Prayer's school is `augury`.

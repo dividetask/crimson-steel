@@ -1946,7 +1946,7 @@ Prayer:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Whispered, Humble, Devout, Fervent, Exalted, Miraculous]
-  school: pneumancy
+  school: augury
   activation_time: "5 minutes"
   range: Touch
   target: "1"
