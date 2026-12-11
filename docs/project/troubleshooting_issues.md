@@ -97,7 +97,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - End Turn is not offered before Start Turn: not in the builder, not under the Combat Tracker (**Next Turn**), not on a phone.
   - **Automate Turn**, beside Start Turn on the website and under it on the DM tablet: rolls the creature's saves, applies its start of turn and ends the turn, with no public roll. For a creature that does nothing, an incapacitated one most often.
   - Magic toxicity typed into the Combat Tracker sets the number and does nothing else, except that a number high enough to kill kills.
-- **Changed by the author's answers, 2026-12-11** (v0.217 a, commit `COMMIT_HASH`; server update and APK v0.217):
+- **Changed by the author's answers, 2026-12-11** (v0.217 a, commit `a707f6e`; server update and APK v0.217):
   - Before a turn starts, the builder and the DM tablet list the saves that are due, each with **Roll**, then **Roll** (all) in Start Turn's place and **Automate Turn**. Rolling shows no dice and applies nothing: each save shows what it will do — its damage and the Potency left — in numbers the DM may change. **Start Turn** takes Roll's place once every save is rolled, and applies them.
   - A player's own saves go to their phone, rolled like any check: the DM approves each (fudge, Circumstance), the dice show on every phone. **Automate saves** on the phone, or **Roll for \<name\>** by the DM, rolls them without dice.
   - A creature that cannot act keeps its turn: End Turn stops on it, for Start Turn or Automate Turn. Only the dead are passed over.
