@@ -1938,3 +1938,25 @@ Diagnose:
     - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
     - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a knowledge check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
   description: "Read the conditions affecting a creature."
+
+# Prayer (author, 2026-12-11): any Cleric may pick it (Invocation, no domain).
+# It copies one Spell of its own Tier that lists Healing as a Casting Skill,
+# known or not; that Spell's effects apply, with Prayer's range and casting time.
+Prayer:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Whispered, Humble, Devout, Fervent, Exalted, Miraculous]
+  school: pneumancy
+  activation_time: "5 minutes"
+  range: Touch
+  target: "1"
+  duration: instant
+  skills: [invocation]
+  variant_overrides:
+    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 0 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 1 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 2 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 3 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 4 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 5 spell that lists Healing as a casting skill, whether or not you know it."
+  description: "Divine intervention: the effects of any one Healing spell of the same Tier."

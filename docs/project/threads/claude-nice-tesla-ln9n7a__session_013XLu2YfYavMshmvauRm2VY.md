@@ -295,3 +295,20 @@ The example campaign's Clerics still list Surgery in their picks.
 are not ideal choices and can be cast as a Ritual without picking them. Done
 for the Cleric's series: shown when every version's casting time is in minutes
 or hours (my threshold).
+
+## 24. Prayer and Sacred Rites (2026-12-11)
+
+**Answered:** Prayer is Tier 0–5, names my choice on a divine theme; Mana by
+Tier as usual; range Touch; it copies any spell listing Healing as a casting
+skill at that Tier, known or not. The ritual ability comes at Cleric level 1,
+covers every spell castable with Invocation at or below the Cleric's Tier
+(picked or not), and otherwise follows the normal Ritual rules, minus the book.
+
+**Done:** `spells.yaml` → Prayer (Whispered, Humble, Devout, Fervent, Exalted,
+Miraculous Prayer; pneumancy; 5 minutes; Touch; Invocation; no domain, so any
+Cleric may pick it). `talents.yaml` → Sacred Rites (name mine), on the Cleric
+at level 1 (`creatures_advancement.yaml`); `abilities_design.md` → Rituals
+names it. The sheet's Rituals list adds those spells for a creature with
+Sacred Rites (`CreatureSheet.sacred_rites_keys`). "Castable with Invocation"
+reads a series' `skills`; domain series that don't list Invocation are not
+included. School pneumancy is my choice.

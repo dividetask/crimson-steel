@@ -87,6 +87,14 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(JSON.parse(last_response.body)['classes'].find { |c| c['key'] == 'wizard' }['required_skills']).to eq(['arcana'])
     end
 
+    it 'gives a Cleric Sacred Rites: Rituals of every Invocation spell up to its Tier' do
+      cleric = choices.merge('class' => 'cleric', 'skills' => %w[invocation], 'deity' => 'Thraxun',
+                             'domains' => %w[Wisdom Protection], 'equipment' => {})
+      rituals = CreatureSheet.rituals(PlayerCreation.draft(cleric)).flat_map { |g| g[:names] }
+      expect(rituals).to include('Whispered Prayer', 'Humble Prayer', 'Lesser Healing Word')
+      expect(rituals).not_to include('Devout Prayer', 'Surgery')
+    end
+
     it 'describes every version of a spell series' do
       get '/api/creation/spell_versions', { 'name' => 'Healing Word' }, phone
       v = JSON.parse(last_response.body)['versions']

@@ -62,6 +62,10 @@ Improved Healing:
   type: talent
   description: "Your healing spells or rituals impose less magical saturation. Decrease the magical saturation of your spells by spell level times 2. Red spells (Cantrips) count as ½ level. Cannot reduce saturation below 1."
 
+Sacred Rites:
+  type: talent
+  description: "You can draw a Ritual for any spell that can be cast with Invocation and whose Tier is no higher than your own, without a Ritual book holding it and whether or not you picked it. Drawing it takes the usual Ritual time and gold, and you cast it with Invocation."
+
 Domain:
   type: talent
   description: "Choose 2 domains from your god. These domains cannot be anathema to your god. Your class and each chosen domain offer a list of candidate spell series; pick 8 series from them. You know every Tier of each picked series up to your own Tier, (Tier + 1) x 8 spells. Choosing a domain in your deity's portfolio grants additional abilities. All your cleric spells must be cast using Invocation."

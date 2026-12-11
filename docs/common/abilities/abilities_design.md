@@ -445,7 +445,7 @@ The Skill each is cast with is Creatures' ([creatures_design.md](../creatures/cr
 
 ### Rituals
 
-A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). Any Creature may draw one for a Spell of a Ritual book it carries, whatever its Classes, so long as the Spell's Tier is no higher than its own.
+A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). Any Creature may draw one for a Spell of a Ritual book it carries, whatever its Classes, so long as the Spell's Tier is no higher than its own. A Cleric's **Sacred Rites** (level 1) adds every Spell that can be cast with Invocation, no book needed, at or below its Tier.
 
 - **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
 - **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.

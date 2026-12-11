@@ -186,7 +186,7 @@ Classes:
       aligned: []
       opposed: [str, dex, con, int]
     ability_progression:
-      "1": [see_injury, improved_healing, domain]
+      "1": [see_injury, improved_healing, domain, sacred_rites]
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
     spell_selection:

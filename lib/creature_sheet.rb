@@ -548,10 +548,24 @@ module CreatureSheet
     cat = Equipment.catalog
     inventory(accessor).select { |s| inscribable?(s, cat) }
                        .flat_map { |s| Array(s.inscribed_spells) }
-                       .then { |keys| spell_groups(keys) }
+                       .then { |keys| spell_groups(keys + sacred_rites_keys(accessor)) }
                        .map { |g| g.merge(cost: ritual_cost(g[:tier])) }
   rescue StandardError
     []
+  end
+
+  # A Cleric's Sacred Rites: every Spell version castable with Invocation at
+  # or below its Tier, book or not (abilities_design.md → Rituals).
+  def sacred_rites_keys(accessor)
+    names = (accessor.granted_abilities rescue []).map { |g| g[:name].to_s }
+    return [] unless names.include?('sacred_rites')
+    cap = (accessor.tier rescue 0).to_i
+    (Abilities.catalog.catalog rescue {}).flat_map do |ckey, e|
+      next [] unless e.is_a?(Hash) && e['type'] == 'spell' && e['status'].to_s != 'draft'
+      next [] unless Array(e['skills']).map(&:to_s).include?('invocation')
+      # Without the bare catalog key spell_variants appends last.
+      spell_variants(ckey, e)[0...-1].filter_map { |tier, vname, *| vname if tier.to_i <= cap }
+    end
   end
 
   # What drawing a Ritual of a Tier takes, as the sheet words it:
