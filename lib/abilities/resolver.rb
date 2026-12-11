@@ -141,7 +141,10 @@ module Abilities
       raw = @catalog.ability(name)
       return nil unless raw
       resolved = resolve(name, axis_index: tier_axis_index(raw, tier))
-      { effects: consumption_effects(resolved), polarity: spell_polarity(resolved) }
+      hash = resolved['effect_hash'] || {}
+      # The Magic Toxicity the Spell leaves on its target (conditions_design.md → Magic Toxicity).
+      { effects: consumption_effects(resolved), polarity: spell_polarity(resolved),
+        saturation: hash['saturation'].to_f.floor, minimum_saturation: hash['minimum_saturation'].to_f.floor }
     end
 
     # The Spell's polarity: an explicit `polarity:` field when present,

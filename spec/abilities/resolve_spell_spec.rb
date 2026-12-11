@@ -63,7 +63,7 @@ RSpec.describe 'Abilities#resolve_spell' do
 
     it 'returns an empty effects list but a polarity for a pure attack Spell' do
       r = resolver_for('type' => 'spell', 'attack_roll' => true)
-      expect(r.resolve_spell('Test')).to eq(effects: [], polarity: :forced)
+      expect(r.resolve_spell('Test')).to eq(effects: [], polarity: :forced, saturation: 0, minimum_saturation: 0)
     end
 
     it 'returns nil for an unknown name' do
@@ -133,11 +133,11 @@ RSpec.describe 'Abilities#resolve_spell' do
     it 'resolves Harm to damage at the selected tier, polarity forced' do
       result = Abilities.resolve_spell('Harm', tier: 1)
       expect(result).to eq(effects: [{ 'minor_damage' => 4, 'moderate_damage' => 2 }],
-                           polarity: :forced)
+                           polarity: :forced, saturation: 5, minimum_saturation: 0)
     end
 
     it 'resolves a pure attack Spell to empty effects' do
-      expect(Abilities.resolve_spell('Sacred Flame', tier: 0)).to eq(effects: [], polarity: :forced)
+      expect(Abilities.resolve_spell('Sacred Flame', tier: 0)).to eq(effects: [], polarity: :forced, saturation: 0, minimum_saturation: 0)
     end
 
     it 'returns nil for an unknown spell' do

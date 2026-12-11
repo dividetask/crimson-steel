@@ -53,7 +53,7 @@ Toxicity Damage Severity: major
 # A higher multiplier = harder to kill; a lower one = more lethal.
 # Fractional values are permitted (e.g. 1.5 tunes lethality between
 # the canonical 1× and 2× thresholds).
-Death Multiplier: 2.0
+Death Multiplier: 2
 
 # ---- Attributes at zero ----
 #

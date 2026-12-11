@@ -144,6 +144,13 @@ RSpec.describe 'Android app JSON API', type: :request do
       Equipment.instance.remove_item(owner, idx) if idx
     end
 
+    it 'describes a known Spell for the Spells pop-up' do
+      card = Sinatra::Application.new!.send(:api_spell_card, 'Ward')
+      expect(card[:name]).to eq('Ward')
+      expect(card[:meta]).to include('Range')
+      expect(card[:description]).not_to be_empty
+    end
+
     it 'never discards a Tattoo, which is part of its bearer' do
       owner = "creature:#{pc[:id]}"
       Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Tattoo of the Fox', tier: 1, guidance_bonus: 1))
@@ -622,6 +629,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       mine = start_combat_on_my_turn!
       enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
       Encounter.state.set_acting_combatant(enemy[:id])
+      Encounter.state.start_turn(enemy[:id])
       rolls = [{ id: 'attacker', side: 'supporting', creature_name: 'x', roll_name: 'Attack', dice_count: 2, tn: 7 }]
       res = dm_sync(kind: 'attack', actor_id: enemy[:id], choices: { target: mine[:id].to_s, action: 'Claws|2' },
                     target_id: mine[:id], rolls: rolls)

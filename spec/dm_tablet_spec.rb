@@ -184,6 +184,16 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(409)
   end
 
+  it 'automates a turn nobody has started' do
+    es.await_turn_start(wolf[:id])
+    expect(post_json('/api/dm/automate_turn', {}, phone)[0]).to eq(403)
+    expect(post_json('/api/dm/automate_turn', {}, tab)[0]).to eq(200)
+    expect(es.acting_combatant_id).not_to eq(wolf[:id])
+    expect(es.combat_pool_remaining(wolf[:id])).to eq(es.get_combat_pool(wolf[:id]))
+    es.set_acting_combatant(wolf[:id])
+    expect(post_json('/api/dm/automate_turn', {}, tab)[0]).to eq(409)
+  end
+
   it "starts a player's turn, whose phone waits until then" do
     es.set_acting_combatant(lira[:id])
     _, mine = get_json('/api/initiative', phone)

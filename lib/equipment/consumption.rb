@@ -31,7 +31,9 @@ module Equipment
       gated = saturation_gated?(toxicity_threshold)
       outcomes = effects.flat_map { |e| route_effect(e.transform_keys(&:to_s), spell, target_creature_id, gated) }.compact
 
-      toxicity_cost = impose_toxicity(stack, defn, polarity, target_tier, saturation_reducer)
+      spell_tox = [(resolved[:saturation] || resolved['saturation']).to_i,
+                   (resolved[:minimum_saturation] || resolved['minimum_saturation']).to_i]
+      toxicity_cost = impose_toxicity(stack, defn, polarity, target_tier, saturation_reducer, spell_tox)
 
       remove_item(owner_id, idx, quantity: 1) if category == 'Consumable'
       cleanup(owner_id)
@@ -108,11 +110,18 @@ module Equipment
       @conditions.magic_toxicity >= threshold
     end
 
-    def impose_toxicity(stack, defn, polarity, target_tier, reducer)
+    # A Potion's or Oil's own toxicity plus its Spell's (a healing Potion
+    # carries both); the drinker's reducer comes off the sum, never below the
+    # two minimums. A Scroll or Wand imposes none here: it is cast, and the
+    # cast lands its Spell's toxicity (Encounter::State).
+    def impose_toxicity(stack, defn, polarity, target_tier, reducer, spell_tox = [0, 0])
       form = item_form(stack.item_type, defn)
       return 0 unless TOXIC_FORMS.include?(form)
 
-      cost = item_form_toxicity(item_tier: stack.tier, target_tier: target_tier, saturation_reducer: reducer)
+      args = { item_tier: stack.tier, target_tier: target_tier }
+      full = item_form_toxicity(**args) + spell_tox[0]
+      floor = item_form_toxicity(**args, saturation_reducer: 10**6) + [spell_tox[1], spell_tox[0]].min
+      cost = [full - reducer.to_i, floor].max
       kind = polarity == :forced ? :forced : :positive
       @conditions&.apply_magic_toxicity(amount: cost, kind: kind)
       cost

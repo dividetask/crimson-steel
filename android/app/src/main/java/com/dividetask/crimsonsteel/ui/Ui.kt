@@ -25,7 +25,7 @@ object Ui {
 
     /** Combat Pool dice the selected action would spend. */
     const val POOL_SELECTED = 0xFFFACC15.toInt()
-    const val YELLOW = 0xFFFACC15.toInt()
+    const val YELLOW = 0xFFFDE68A.toInt()
 
     /** Tier Colors (docs/common/ui/ui_conventions.md): red, orange, yellow, green, blue, purple — shades for a dark background. */
     private val TIER_COLORS = intArrayOf(

@@ -178,3 +178,69 @@ pop-ups keep their math, now always gold and tappable.
 
 **Open:** Olga's equipped items come through from the server with the repo's
 data (+1 Leather armor, Gary Axe, …); asked where they were missing.
+
+## 13. Spells pop-up; Toxicity thresholds; the Toxicity manual text (2026-12-11)
+
+**Asked:** tapping the spell list opens every spell with its full description
+(scrolling). The Toxicity pop-up: Magic Toxicity (description kept, yellow
+amount), then H2 Magic Toxicity Threshold in orange ("36 Threshold (18 Cha x 2
+Tier)") and H2 Death Threshold in red ("72 Threshold (18 Cha x 2 Tier x 2)").
+The manual's Toxicity text is wrong: beneficial buff spells add no toxicity;
+potions do; healing spells do, potion or not; no environmental exposure. Asked
+what the Toxicity Threshold Minimum is, suspecting it confuses a spell's
+minimum with creatures.
+
+**Done:** v0.211 a — Spells pop-up (Range / Duration / Activation / Save and
+the description per spell, from `api_spell_card`); Toxicity card as laid out,
+smaller headings for its second and third sections. The manual's opening
+Toxicity paragraph rewritten from the corrections, without the Minimum.
+
+**Open:** asked whether to drop the Minimum rule itself, whether the rest of
+the Toxicity section (Toxicity Block, Toxicity Damage, positive / forced
+kinds) is right, and that casting a spell adds toxicity to the caster in the
+code today.
+
+## 14. Spacing, softer yellow, the Toxicity rules rewritten (2026-12-11)
+
+**Asked:** "(+2 Tier + 1 Armor)" needs a space after every sign. A softer
+yellow for the sheet's descriptions. The Toxicity Threshold Minimum of 1 is
+fine, but say "never below 1" instead of the term. Only healing spells (and a
+few exceptions) give Magic Toxicity, always to the target, never the caster;
+potions give it to the drinker, more for healing potions; scrolls count as
+casting. Rewrite the whole description accurately and succinctly.
+
+**Done:** v0.212 a — "(+ 2 Tier + 1 Armor)"; `Ui.YELLOW` is now a soft
+yellow. The Magic Toxicity section of conditions_design.md rewritten: a short
+player half (sources, the threshold never below 1, what happens over it, death)
+with the positive / forced bookkeeping moved to the implementation half; the
+pop-up's "?" shows the whole player half, and its blurb was rewritten to match.
+`Death Multiplier` is written 2, not 2.0, so the manual reads "2 ×".
+
+**Open:** the casting engine adds a spell's toxicity to whoever casts it, and
+only potions (and the DM's override) carry an amount today, so a potion fed to
+an ally lands on the feeder and healing spells add none on their own. Asked
+how much toxicity healing spells give before changing it.
+
+## 15. Skill ranks, Attribute descriptions, "Bonus"; toxicity lands on the target (2026-12-11)
+
+**Asked:** each Skill's ranks right before its name, in a lighter shade of its
+letter's colour, a few spaces after the letter. An Attribute's pop-up shows a
+description under its name and value math. Pop-ups say "Bonus +1"; the sheet
+keeps "B". Answers on toxicity: a healing spell's amount is already in its
+YAML; Harm (and maybe Recharge) give it too, as their YAML entries say; a
+healing potion imposes the potion's toxicity plus the healing spell's, added;
+a Cleric's ability reduces the toxicity of spells they cast, not potions.
+
+**Done:** v0.213 a — the sheet changes (Attribute descriptions from the
+manual's Attributes section). Casting now lands the Spell's own
+`effect_hash.saturation` (never below `minimum_saturation`) on each target,
+never the caster; a Potion or Oil adds its own on top, in combat and out;
+Improved Healing takes Tier × 2 (Tier 0 as ½, never below 1) off a beneficial
+Spell its holder casts, not off a Potion; the target's Saturation Resistance
+comes off without going under the minimum; a positive Spell refused on a target
+over its threshold lands none of its Effects there. Scrolls and Wands are
+casts, so their Spell's toxicity applies. Encounter and Equipment design docs
+updated.
+
+**Open:** Raise Dead's per-point toxicity (`saturation_per_major_cured`) is
+not applied by the engine; the DM sets it.

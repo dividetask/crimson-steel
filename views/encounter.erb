@@ -122,7 +122,9 @@
     DM-only, shown during Combat. Sits at the bottom of the Combat Tracker,
     above the Turn Action stub. Advances to the next Combatant in initiative
     order, rolling over the Round when the last Combatant ends their turn. %>
-<% if @viewer == :dm && phase == :combat && @combat_active %>
+<%# Not before Start Turn: the turn panel's Start Turn and Automate Turn come first. %>
+<% next_turn_from = encounter_state.acting_combatant_id %>
+<% if @viewer == :dm && phase == :combat && @combat_active && (next_turn_from.nil? || encounter_state.turn_started?(next_turn_from)) %>
   <form method="post" action="/encounter/advance_turn" class="encounter-next-turn">
     <button type="submit" class="ce-btn encounter-next-turn-btn">Next Turn ▶</button>
   </form>

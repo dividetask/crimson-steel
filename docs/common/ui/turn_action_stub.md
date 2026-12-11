@@ -28,12 +28,14 @@ Top to bottom:
 
 ## Turn start
 
-A turn waits to be started (`encounter_design.md` → *Start Turn*). When the turn passes to a Combatant — the first Combatant at *Start Combat*, each Combatant the turn advances to on *End Turn*, and one the DM picks with **Set**, unless that Combatant has already acted in this Time Tick — the stub shows, under the header, the Affliction saves that are due (*Afflictions due this Round*) and one button, **Start Turn**. It shows no action menu, no Spell draws and no cast line, and the header's Main Actions read `—`. **Start Turn** begins the turn (`Encounter::State#start_turn`):
+A turn waits to be started (`encounter_design.md` → *Start Turn*). When the turn passes to a Combatant — the first Combatant at *Start Combat*, each Combatant the turn advances to on *End Turn*, and one the DM picks with **Set**, unless that Combatant has already acted in this Time Tick — the stub shows, under the header, the Affliction saves that are due (*Afflictions due this Round*) and two buttons, **Start Turn** and **Automate Turn**. It shows no action menu, no Spell draws and no cast line, and the header's Main Actions read `—`. **Start Turn** begins the turn (`Encounter::State#start_turn`):
 
 - **Refill the Combat Pool.** Combat begins with every Combatant's pool empty (see *Start Combat* in `encounter_design.md`); the pool refills to full at the start of each turn (it is **not** refilled at end of turn).
 - **Grant Main Actions.** The Combatant is granted its turn's **two** Main Actions (`MAIN_ACTIONS_PER_TURN`) — one while it is distracted, none while it is stunned (`encounter_design.md` → *Conditions on a turn*). Spending `Attack`, `Move`, `Cast`, or `Item` decrements the counter. The cap is **not enforced** (the counter may go negative) — it is tracked so the DM can see how many a Combatant has used. The counter is `-1` before a Combatant's first turn.
 - **Clear expired Active Effects** for the current Round (Conditions' *Clear Expired Effects*) and **expire** the Combatant's timed spell **Zones**, with any Zone a Round past its end.
 - **Burn, linger and regenerate.** A burning Combatant takes its fire damage, one whose Token stands in a lingering Area takes that Area's damage, and a regenerating one mends (`encounter_design.md` → *Conditions on a turn*, *Lingering Areas*). This happens before the Main Actions are granted. Each lingering Area's damage is named under the header for that turn: `Started the turn in <Spell>: <amount> <damage type> damage`.
+
+**Automate Turn** (`POST /encounter/automate_turn`, `encounter_design.md` → *Automate Turn*) starts the turn the same way and ends it at once, for a Combatant that does nothing with it. End Turn is not offered until the turn has started.
 
 Once the turn has started the stub shows its actions and no longer shows the Affliction saves; a save nobody rolled is rolled by **Start Turn** itself, before the turn begins. Out of Combat there is no turn to start: the stub shows its actions and the saves as before.
 

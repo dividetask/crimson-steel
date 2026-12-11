@@ -136,6 +136,7 @@
     <% end %>
     <form method="post" action="/encounter/start_turn" class="ta-start-turn">
       <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
+      <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn">Automate Turn</button>
     </form>
   <% else %>
   <% casting_now.each do |cl| %>

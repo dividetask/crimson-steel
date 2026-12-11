@@ -8,10 +8,10 @@ RSpec.describe SheetCards do
   it 'names equipped Armor "Armor" and sums the rest' do
     breakdown = { total: 2, components: [{ amount: 1, label: '+1 Leather armor' }, { amount: 1, label: 'rage' }] }
     card = described_class.defense_card('Damage Reduction', 'x', 'Points of Damage Reduction', breakdown, ['+1 Leather armor'])
-    expect(texts(card)).to eq(['2 Points of Damage Reduction (+1 Armor + 1 Rage)'])
+    expect(texts(card)).to eq(['2 Points of Damage Reduction (+ 1 Armor + 1 Rage)'])
     one = described_class.defense_card('Damage Reduction', 'x', 'Points of Damage Reduction',
                                        { total: 1, components: [{ amount: 1, label: 'Toughness' }] }, [])
-    expect(texts(one)).to eq(['1 Point of Damage Reduction (+1 Toughness)'])
+    expect(texts(one)).to eq(['1 Point of Damage Reduction (+ 1 Toughness)'])
   end
 
   it 'words the Combat Pool budget, its blocks and what is left' do

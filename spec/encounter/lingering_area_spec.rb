@@ -168,7 +168,7 @@ RSpec.describe 'A lingering Area', type: :request do
       Encounter.state.start_combat
       Encounter.state.set_acting_combatant(@inside[:id])
       @round = 14
-      post '/encounter/advance_turn'
+      post '/encounter/start_turn'
       expect(Conditions.store.list_zone_effects).to be_empty
       expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
     end

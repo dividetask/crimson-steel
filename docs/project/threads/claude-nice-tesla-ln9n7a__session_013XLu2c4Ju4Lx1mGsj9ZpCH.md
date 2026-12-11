@@ -300,3 +300,33 @@ count its timed Effects down twice and drop a cast or a channel it had kept up.
 **Open** ([open_items.md](../open_items.md) → Engine): End Turn on a turn never
 started; creatures that cannot act; a save rolled by the server is not shown
 anywhere; magic toxicity set by hand.
+
+## 24. Automate Turn; no End Turn before Start Turn; typed toxicity; NPC saves (2026-12-11)
+
+**Asked** (my two open choices explained, then answered):
+
+1. End Turn is not shown until Start Turn has been pressed. A button that
+   automates a turn moves through it quickly without public rolls: it does the
+   automatic start of turn and also ends the turn. Typically for an
+   incapacitated creature, which does nothing but roll saves and take damage.
+2. Typing a toxicity value sets the value and does nothing else, unless the
+   number is enough to kill the creature.
+3. An NPC's saves for bleeding and other afflictions are not shared with the
+   players. The DM needs no graphics for them either: showing their effects,
+   with the option to change the effects, is sufficient.
+
+**Done:** v0.214.
+
+- End Turn is offered nowhere before Start Turn: the Next Turn control under the
+  Combat Tracker is hidden and its route does nothing until the turn has
+  started.
+- Automate Turn, beside Start Turn on the website and under it on the DM
+  tablet.
+- A typed toxicity that is enough to kill kills (it already read as dead; what
+  the creature was channelling or casting now ends at once too).
+
+**Not built, asked:** point 3. Nothing is shared with players today, and the
+server's rolls show no dice. How the DM changes a save's effects, and whether a
+Player Character's saves stay rolls, are not settled. Also asked: whether a
+creature that cannot act should stop for Automate Turn instead of being passed
+over.

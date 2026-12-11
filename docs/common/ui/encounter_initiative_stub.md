@@ -42,7 +42,7 @@ A row whose Combatant returns false from *Creature Can Act?* is rendered with a 
 For the GM, a double-click on a row's **Initiative**, **Mana**, **Combat Pool** or **Magic Toxicity** cell swaps it for an input with **Set** / **Cancel** (Enter and Esc do the same). Initiative takes a Dice Result String (`POST /encounter/set_initiative`). The other three take a whole number (`POST /encounter/set_resource`, `field` = `mana`, `pool` or `toxicity`):
 
 - **Mana** and **Combat Pool** — what is left; held between 0 and the maximum.
-- **Magic Toxicity** — the counter itself; never below 0. It is set as written: nothing that crossing the Toxicity Threshold does is applied.
+- **Magic Toxicity** — the counter itself; never below 0. It is set as written: nothing that crossing the Toxicity Threshold does is applied. The one exception is a value high enough to kill: the Creature is then dead of it, as it would be of any toxicity that high.
 
 Not offered to players or on the static demo.
 
@@ -54,7 +54,7 @@ A second table titled **Killed Combatants** renders directly beneath the main tr
 
 The page that hosts this stub places these controls below the table (they are page chrome, not part of the stub):
 
-- **Next Turn** — POSTs to `/encounter/advance_turn` (Combat's *Advance Turn*). Shown to the GM during Combat, rendered at the bottom of the Combat Tracker, directly above the turn-action panel. Advances to the next Combatant in turn order, rolling the Round over when the last (bottom-row) Combatant ends their turn.
+- **Next Turn** — POSTs to `/encounter/advance_turn` (Combat's *Advance Turn*). Shown to the GM during Combat once the Acting Combatant's turn has been started (before that the turn-action panel offers Start Turn and Automate Turn, and the route does nothing), rendered at the bottom of the Combat Tracker, directly above the turn-action panel. Advances to the next Combatant in turn order, rolling the Round over when the last (bottom-row) Combatant ends their turn.
 - **Reroll Initiative** — POSTs to `/encounter/reroll_initiative`.
 - **Start Combat** — POSTs to `/encounter/start_combat`. Shown only when Combat is not active.
 - **End Combat** — POSTs to `/encounter/end_combat`. Shown only when Combat is active.
