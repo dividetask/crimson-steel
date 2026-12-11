@@ -28,7 +28,7 @@ Top to bottom:
 
 ## Turn start
 
-A turn waits to be started (`encounter_design.md` → *Start Turn*). When the turn passes to a Combatant — the first Combatant at *Start Combat*, each Combatant the turn advances to on *End Turn*, and one the DM picks with **Set**, unless that Combatant has already acted in this Time Tick — the stub shows, under the header, the Affliction saves that are due (*Afflictions due this Round*) and two buttons, **Start Turn** and **Automate Turn**. It shows no action menu, no Spell draws and no cast line, and the header's Main Actions read `—`. **Start Turn** begins the turn (`Encounter::State#start_turn`):
+A turn waits to be started (`encounter_design.md` → *Start Turn*). When the turn passes to a Combatant — the first Combatant at *Start Combat*, each Combatant the turn advances to on *End Turn*, and one the DM picks with **Set**, unless that Combatant has already acted in this Time Tick — the stub shows, under the header, the Affliction saves that are due (*Afflictions due*) and two buttons: **Roll** while a save is still to be rolled, **Start Turn** once none is; and **Automate Turn**. It shows no action menu, no Spell draws and no cast line, and the header's Main Actions read `—`. **Start Turn** begins the turn (`Encounter::State#start_turn`):
 
 - **Refill the Combat Pool.** Combat begins with every Combatant's pool empty (see *Start Combat* in `encounter_design.md`); the pool refills to full at the start of each turn (it is **not** refilled at end of turn).
 - **Grant Main Actions.** The Combatant is granted its turn's **two** Main Actions (`MAIN_ACTIONS_PER_TURN`) — one while it is distracted, none while it is stunned (`encounter_design.md` → *Conditions on a turn*). Spending `Attack`, `Move`, `Cast`, or `Item` decrements the counter. The cap is **not enforced** (the counter may go negative) — it is tracked so the DM can see how many a Combatant has used. The counter is `-1` before a Combatant's first turn.
@@ -37,7 +37,7 @@ A turn waits to be started (`encounter_design.md` → *Start Turn*). When the tu
 
 **Automate Turn** (`POST /encounter/automate_turn`, `encounter_design.md` → *Automate Turn*) starts the turn the same way and ends it at once, for a Combatant that does nothing with it. End Turn is not offered until the turn has started.
 
-Once the turn has started the stub shows its actions and no longer shows the Affliction saves; a save nobody rolled is rolled by **Start Turn** itself, before the turn begins. Out of Combat there is no turn to start: the stub shows its actions and the saves as before.
+Once the turn has started the stub shows its actions and no longer shows the Affliction saves. Out of Combat there is no turn to start: the stub shows its actions.
 
 ## Spell draws
 
@@ -61,9 +61,22 @@ A Combatant held by a `casting` Condition with no Long Cast behind it (*`casting
 
 The menu then offers End Turn alone: no Main Action, no Draw and no special action — but for a cast that is ready, whose **Finish `<Spell>`** is the one Main Action: it opens the Cast pane on that Spell (*Cast → Long Casts*). Out of Combat, where the stub has no End Turn, the line, its button and Finish are all there is.
 
-## Afflictions due this Round
+## Afflictions due
 
-Before **Start Turn** is pressed, the stub shows one **Conditions Save Resolution Stub** (`conditions_save_resolution_stub.md`) per Affliction due this Round — the same way the Attack pane mounts the Action Builder; the stub owns none of the save machinery. "Due" means the Affliction's Next Resolution Round has arrived **or** the Affliction is active but has no schedule yet (`next_resolution_round` null — e.g. seeded data or an Affliction inflicted without a clock); the latter is resolved and stamped with a real schedule so a Round-frequency Affliction like `bleeding` then recurs every Round. An Affliction resolves on the afflicted Creature's **next turn**: a Round-frequency Affliction inflicted during combat first ticks this Round when the victim still has a turn coming, or next Round when the victim has already acted (see *Affliction scheduling* in `encounter_design.md`). Each stub is built from a `save` blob (`start_of_turn_saves`) carrying the Creature, the Affliction rule + Potency, the save's Dice Cap and Target Number (the Competency Modifier and the Potency Save Penalty fold into the TN as in *Resolve Affliction*), and a `resolve` reference. The DM rolls the save inside the stub and presses Confirm, which POSTs the net DoIS to `/encounter/resolve_affliction`; the server applies it through Conditions' *Resolve Affliction* (consequence + decay / reschedule) and persists. The saves are meant to be settled before **Start Turn**, which fills the Combat Pool and grants the Main Actions (see *Turn start*).
+Before the turn starts, the stub lists each Affliction save its Combatant owes this Round (`encounter_design.md` → *Saves at the start of a turn*), one row each. "Due" means the Affliction's Next Resolution Round has arrived **or** the Affliction is active but has no schedule yet (`next_resolution_round` null — e.g. seeded data or an Affliction inflicted without a clock); the latter is resolved and stamped with a real schedule so a Round-frequency Affliction like `bleeding` then recurs every Round. An Affliction resolves on the afflicted Creature's **next turn** (see *Affliction scheduling* in `encounter_design.md`).
+
+A row not rolled yet reads `<Affliction>` — `<Attribute> save · N dice @ TN T · Potency P` — with its own **Roll**. No dice are shown: the save is rolled by the server.
+
+A row for a Player Character with a phone carries, until the DM approves the player's Roll, a fudge dropdown, a **Circumstance** box and **Approve `<name>`'s roll**; after that it reads *Waiting for `<name>` to roll*. Its **Roll for `<name>`** rolls it without dice instead.
+
+A rolled row shows what the save will do, in two number boxes the DM may change: the effect (`3 minor damage`, `2 minor Dexterity damage`, `1 Paralyzed (0: none)`) and `Potency P → Q`. Nothing has been applied yet.
+
+Under the rows:
+
+- **Roll** — rolls every save not rolled yet. It stands where **Start Turn** will: once every save is rolled (or when none is due) the button is **Start Turn**, which applies the saves as the rows show them and begins the turn.
+- **Automate Turn** — rolls what is left, applies everything, starts the turn and ends it, with no more input.
+
+Every button carries the numbers typed in the rows, and Enter in a box keeps them.
 
 ## Per-action panes
 
@@ -195,7 +208,7 @@ One button per piece the Acting Combatant's ranged weapons draw that is not in h
 
 ### End Turn
 
-A single confirm-and-submit button (under **Free Action**) that invokes Encounter's *Advance Turn*, which skips Combatants who cannot act and applies *Apply Per-Turn Cleanup* to the outgoing Combatant — clearing per-Combatant `luck_points`. The outgoing Combatant's Combat Pool is **not** refilled. The incoming Combatant's turn then waits for **Start Turn** (see *Turn start*). A turn that is ended without having been started is started first, so its upkeep is not lost. A Round wrap additionally triggers *Apply Per-Round Cleanup* and Chronicle's *Advance current Timestamp*.
+A single confirm-and-submit button (under **Free Action**) that invokes Encounter's *Advance Turn*, which passes over the Dead and applies *Apply Per-Turn Cleanup* to the outgoing Combatant — clearing per-Combatant `luck_points`. The outgoing Combatant's Combat Pool is **not** refilled. The incoming Combatant's turn then waits for **Start Turn** (see *Turn start*). A turn that is ended without having been started is started first, so its upkeep is not lost. A Round wrap additionally triggers *Apply Per-Round Cleanup* and Chronicle's *Advance current Timestamp*.
 
 ## Parameters
 
@@ -228,7 +241,7 @@ The full layout above is the target. It grows as the owning domains and routes l
 
 - **Implemented:** the panel (`views/_turn_action.erb`, rendered by `views/encounter.erb`; the grouped action menu + pane switching in `public/app.js`, the Attack flow in `public/js/ui/turnAttack.js`).
   - **Turn start (Start Turn)** — `POST /encounter/start_turn` → `Encounter::State#start_turn`, which refills the Combat Pool, grants the Combatant's two Main Actions (`MAIN_ACTIONS_PER_TURN`; tracked on the Combatant as `main_actions_remaining`, default `-1`, decremented by a committed Attack / Move / Cast), runs Per-Turn Setup and the turn upkeep; the route also expires that Combatant's timed spell Zones (`begin_turn_side_effects!`). `start_combat`, `advance_turn` and `set_acting` leave the turn waiting (`Encounter::State#await_turn_start`).
-  - **Afflictions due this Round** — mounts one **Conditions Save Resolution Stub** (`views/_conditions_save_resolution.erb`) per Affliction due (`start_of_turn_saves` → `Encounter::State#pending_afflictions`, which counts an Affliction as due when its Next Resolution Round has arrived **or** when it is active but unscheduled — `next_resolution_round` null, e.g. seeded data). Each `save` blob carries a `resolve` reference, so the stub's Confirm (`public/js/ui/savePreview.js`) POSTs the rolled DoIS to `POST /encounter/resolve_affliction` (`Encounter::State#resolve_affliction_save` → Conditions' *Resolve Affliction*, persisted); without that reference — the Status demo — Confirm stays display-only.
+  - **Afflictions due** — `turn_save_rows` (`lib/routes/encounter_turn_saves.rb`), from `start_of_turn_saves` → `Encounter::State#pending_afflictions`, with what was rolled or approved so far (`Encounter::State#turn_saves`). `POST /encounter/turn_saves/roll` (`affliction`: one save; none: all) rolls on the server and keeps the outcome (`Conditions::Instance#affliction_outcome`); `POST /encounter/turn_saves/approve` (`affliction`, `fudge[<name>]`, `circumstance[<name>]`) lets the player's phone roll; `POST /encounter/turn_saves/set` keeps the typed numbers (`amount[<name>]`, `potency[<name>]`), which `POST /encounter/start_turn` and `/encounter/automate_turn` take too. The turn stamp (`encounter_turn_stamp`) carries the saves, so the page follows a player's roll. Start Turn lands them (`roll_due_saves_of!` → `Encounter::State#resolve_affliction_save` with `amount` and `potency`).
   - **Move** — a Confirm button (under Main Action) that POSTs to `/encounter/move` → `Encounter::State#apply_move`, spending the **Move Cost** in Combat Pool dice and one Main Action.
   - **Break Free** — `GET /encounter/break_free_builder` renders the Action Builder (`break_free_builder_blob`: the Roll from `break_free_roll` — `CreatureSheet.skill_roll` for Athletics plus the Creature's Condition modifiers on Strength checks — the dice from `break_free_dice`, then `luck_steps`); `public/js/ui/turnBreakFree.js` hosts it and POSTs `/encounter/break_free` (the dice, the Successes, the Combat Pool figure, the Luck) → `Encounter::State#break_free`. The menu's lock is `Encounter::State#break_free_only?`; `Move` is dropped by `#can_move?`.
   - **End Turn** — `POST /encounter/advance_turn` (Encounter's *Advance Turn*); the incoming Combatant's turn waits for Start Turn.

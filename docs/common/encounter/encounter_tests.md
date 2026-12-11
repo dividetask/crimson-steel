@@ -567,7 +567,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Per-Combatant Luck clears at start of that Combatant's turn.** Bard Combatant has `luck_points = 5`. After Apply Per-Turn Cleanup at the end of their turn: still `5`. When their next turn begins: `luck_points = 0`.
 
-**A turn that is passed over clears it too.** The Bard has `luck_points = 3` and is paralyzed. Through the rest of the Round it stays `3`; once *Advance Turn* has passed over the Bard's turn it is `0`, and the Bard, freed afterwards, is offered no Luck step on the next Combatant's roll. The same for a Bard who is Dying, and for one who is Dead.
+**A turn the Bard cannot take clears it too.** The Bard has `luck_points = 3` and is paralyzed. Through the rest of the Round it stays `3`; once the Bard's turn has been started (or automated) it is `0`, and the Bard, freed afterwards, is offered no Luck step on the next Combatant's roll. The same for a Bard who is Dying. A Dead Bard's is cleared as *Advance Turn* passes over it.
 
 **It is spent on any other creature's roll.** The Bard, a Player Character with `luck_points = 3` who knows *Unsettling Words*, is offered a Luck step — amount `3`, to inspire or to unsettle — on an enemy's attack, on another Player Character's and on a Non-Player Character's, each with the attacker's roll and the defender's among its Rolls; on a cast, with the caster's roll and the target's. A Bard who is a Non-Player Character is offered the same on a Player Character's attack and on an enemy's.
 
@@ -595,9 +595,9 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
 
-**A passed-over turn still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A passes B over and lands on C; B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
+**The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A lands on B, which cannot act; once B's turn is started and ended, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 
-**A passed-over turn that frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A runs B's upkeep; when the mending leaves B no longer Dying, B is the Acting Combatant and the upkeep is not run again (it mended once).
+**A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
 
@@ -606,7 +606,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 - A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 fire damage, and its `turn_start` names Fireball with 7. Beginning a second turn there: 14 in all.
 - A Token at (13, 13) is inside the radius's bounding square and outside the circle (its centre is 4.9 squares away): nothing.
 - A Tier 5 Creature inside: `7 - 5 = 2` (Tier Mismatch).
-- A `stunned` Creature inside, passed over by *Advance Turn*: 7.
+- A `paralyzed` Creature inside: nothing when *Advance Turn* lands on it, 7 once its turn is started.
 - A Creature that has moved its Token out: nothing.
 - In Round 13 a Creature inside still takes 7; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
 - Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.

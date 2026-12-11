@@ -126,17 +126,45 @@
     </div>
   </header>
   <% if awaiting_start %>
-    <% if saves.any? %>
-      <div class="ta-sot-section ta-afflictions">
-        <h5 class="ta-sot-h">Afflictions due this Round</h5>
-        <% saves.each do |s| %>
-          <%= erb :_conditions_save_resolution, locals: { save: s } %>
+    <%# One form: every button carries the numbers typed beside the rolled saves. %>
+    <% save_rows = turn_save_rows(encounter_state.combatant(acting[:combatant_id])) %>
+    <form method="post" action="/encounter/start_turn" class="ta-turn-start">
+      <%# Enter in a number box keeps the numbers; it does not start the turn. %>
+      <button type="submit" formaction="/encounter/turn_saves/set" hidden></button>
+      <% if save_rows.any? %>
+        <div class="ta-sot-section ta-saves">
+          <h5 class="ta-sot-h">Afflictions due</h5>
+          <% save_rows.each do |r| %>
+            <div class="ta-save-row" data-affliction="<%= h r[:name] %>">
+              <span class="ta-save-name"><%= h r[:label] %></span>
+              <% if r[:rolled] %>
+                <label class="ta-save-field"><input type="number" min="0" name="amount[<%= h r[:name] %>]" value="<%= r[:amount] %>"> <%= h r[:amount_label] %></label>
+                <label class="ta-save-field">Potency <%= r[:potency] %> &rarr; <input type="number" min="0" name="potency[<%= h r[:name] %>]" value="<%= r[:new_potency] %>"></label>
+              <% else %>
+                <span class="ta-save-roll"><%= h turn_save_roll_text(r) %></span>
+                <% if r[:phone] && !r[:approved] %>
+                  <select name="fudge[<%= h r[:name] %>]" aria-label="Fudge">
+                    <% ActionFlow::FUDGE_LABELS.each do |value, label| %><option value="<%= value %>"><%= h label %></option><% end %>
+                  </select>
+                  <label class="ta-save-field">Circumstance <input type="number" name="circumstance[<%= h r[:name] %>]" value="<%= r[:circumstance] %>"></label>
+                  <button type="submit" formaction="/encounter/turn_saves/approve" name="affliction" value="<%= h r[:name] %>" class="ce-btn">Approve <%= h r[:owner] %>&rsquo;s roll</button>
+                <% elsif r[:phone] %>
+                  <span class="ta-save-wait">Waiting for <%= h r[:owner] %> to roll</span>
+                <% end %>
+                <button type="submit" formaction="/encounter/turn_saves/roll" name="affliction" value="<%= h r[:name] %>" class="ce-btn"><%= r[:phone] ? "Roll for #{h r[:owner]}" : 'Roll' %></button>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="ta-start-turn">
+        <% if save_rows.any? { |r| !r[:rolled] } %>
+          <button type="submit" formaction="/encounter/turn_saves/roll" class="ce-btn ce-btn-primary ta-confirm ta-roll-saves">Roll</button>
+        <% else %>
+          <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
         <% end %>
+        <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn">Automate Turn</button>
       </div>
-    <% end %>
-    <form method="post" action="/encounter/start_turn" class="ta-start-turn">
-      <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
-      <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn">Automate Turn</button>
     </form>
   <% else %>
   <% casting_now.each do |cl| %>

@@ -61,10 +61,10 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Engine
 
-- **Start Turn — still to settle** ([encounter_design.md](../common/encounter/encounter_design.md) → *Start Turn*, *Automate Turn*):
-  - **Saves rolled without dice** (author, 2026-12-11): an NPC's Affliction saves are not shared with the players and need no dice on the DM's screen; showing what each did, with a way for the DM to change it, is enough. Not built: asked how the DM changes the effects, and whether a Player Character's saves stay rolls.
-  - A creature that cannot act is passed over without a Start Turn; its saves are rolled by the server, its upkeep runs and its Luck ends as its turn comes round. Asked whether the turn should stop there for Automate Turn instead.
-  - A turn the DM stepped back to is not ended twice: the second End Turn only moves on. Not confirmed.
+- **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
+  - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
+  - A player's save takes no Luck: nobody is offered a reroll on it.
+  - The app's parts (the tablet's save list, the phone's **Automate saves**) were compiled by the build and not run on a device.
 - **Future goal: run the Action Builder on the server** (author, 2026-12-09). Today an action's steps, Rolls, Confirm and Commit run in the DM's web page ([action_flow.md](action_flow.md)); the DM tablet drives that page, which must stay open on the laptop ([device_assignment.md](device_assignment.md)). Moving the builder to the server would let the tablet run combat with no web page open, and make the laptop page a viewer.
 - **Only spells up to Tier 3 are coded** (author, 2026-12-04). Tier 4 and 5 versions load and can be cast, but what is special about them is the DM's: the Elemental Ladder's Tier 4 re-roll each turn and Tier 5 re-attack every round, and Inferno's reach (below).
 - **Combat Maneuvers** (Bull Rush, Steal — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are not built; not yet (author, 2026-12-04).

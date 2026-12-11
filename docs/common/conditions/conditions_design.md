@@ -669,7 +669,7 @@ Returns: the list of removed entries.
 
 ### End Turn (`END_TURN`)
 
-Inputs: none. Called by the consuming domain when one of the Creature's own turns ends, whether the Creature took it or was passed over.
+Inputs: none. Called by the consuming domain when one of the Creature's own turns ends, whether or not the Creature could act in it.
 
 Behavior: Subtract one from `turns_left` on every Active Effect and Named Effect Mechanic that carries it, and remove those that reach zero. Entries without `turns_left` are untouched.
 

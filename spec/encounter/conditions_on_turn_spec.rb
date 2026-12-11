@@ -150,10 +150,12 @@ RSpec.describe 'Conditions on a turn' do
     end
   end
 
-  describe 'a turn that is passed over' do
-    it 'still counts for the Condition holding the Creature' do
+  describe 'the turn of a Creature that cannot act' do
+    it 'is still its turn, and counts for the Condition holding it' do
       s, a, b, c = three
       s.add_condition(b, 'paralyzed', turns: 1)
+      expect(next_turn(s)).to eq(b)
+      expect(s.creature_can_act?(b)).to be(false)
       expect(next_turn(s)).to eq(c)
       expect(conditions['2'].active_effect_names).to eq([])
       expect(next_turn(s)).to eq(a)
@@ -171,14 +173,14 @@ RSpec.describe 'Conditions on a turn' do
     end
 
     # conditions_design.md → Attributes at zero. The stub Creature's Charisma is 10.
-    it 'passes over a Combatant whose Charisma is at zero: unconscious, not dead' do
-      s, _a, b, c = three
+    it 'comes to a Combatant whose Charisma is at zero: unconscious, not dead' do
+      s, _a, b, = three
       conditions['2'].state.ability_damage = { major: { cha: 10 } }
       expect(s.creature_zero_effects(b)).to eq([{ attribute: :cha, effects: ['unconscious'] }])
       expect(s.creature_can_act?(b)).to be(false)
       expect(s.creature_can_react?(b)).to be(false)
       expect(s.creature_dead?(b)).to be(false)
-      expect(next_turn(s)).to eq(c)
+      expect(next_turn(s)).to eq(b)
 
       conditions['2'].state.ability_damage = { major: { cha: 9 } }
       expect(s.creature_zero_effects(b)).to eq([])

@@ -102,11 +102,15 @@ RSpec.describe "The DM's Encounter page", type: :request do
       expect(panel).to include('action="/encounter/start_turn"')
     end
 
-    it 'rolls the saves of a creature whose turn is passed over' do
+    it 'stops on a creature that cannot act: its saves wait for its turn to be started or automated' do
       post '/encounter/start_turn'
       es.add_condition(lira[:id], 'paralyzed')
       bleed(lira)
       post '/encounter/advance_turn'
+      expect(es.acting_combatant_id).to eq(lira[:id])
+      expect(es.turn_started?(lira[:id])).to be false
+      expect(save_rolled?(lira)).to be false
+      post '/encounter/automate_turn'
       expect(es.acting_combatant_id).to eq(wolf[:id])
       expect(save_rolled?(lira)).to be true
     end

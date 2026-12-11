@@ -669,6 +669,7 @@ module Encounter
       c = combatant_for(combatant_id) or return
       c[:turn_started] = false
       c[:upkeep_done]  = upkeep_done
+      c[:turn_saves]   = {}
     end
 
     # The turn passes to a Combatant. What the start and the end of a turn
@@ -683,9 +684,6 @@ module Encounter
         await_turn_start(combatant_id, upkeep_done: c[:upkeep_tick] == @elapsed_time_ticks)
       end
     end
-
-    # The Combatants the last advance_turn passed over, the Dead left out.
-    def passed_over = Array(@passed_over)
 
     def turn_started?(combatant_id)
       c = combatant_for(combatant_id)
@@ -704,9 +702,10 @@ module Encounter
       upkeep
     end
 
-    # Advance to the next Combatant who can act, applying Per-Turn
-    # Cleanup to the outgoing Combatant and crossing Time Ticks /
-    # Rounds as needed.
+    # Advance to the next Combatant, applying Per-Turn Cleanup to the
+    # outgoing one and crossing Time Ticks / Rounds as needed. Only the Dead
+    # are passed over: a Creature that cannot act still has its turn, which
+    # the DM starts or automates (encounter_design.md → Automate Turn).
     def advance_turn
       # Turns only advance once Combat has started (initiative rolled, Time
       # Ticks seeded). Before that @time_tick is nil, so advancing a turn — e.g.
@@ -722,7 +721,6 @@ module Encounter
         apply_per_turn_cleanup(out[:id])
         out[:ended_tick] = @elapsed_time_ticks
       end
-      @passed_over = []
       guard = 0
       loop do
         guard += 1
@@ -739,22 +737,10 @@ module Encounter
           break
         end
         @acting_combatant_id = nxt[:id]
-        break if creature_can_act?(nxt[:id])
-        # Passed over. What its turn does to it happens once a Time Tick.
-        next if nxt[:upkeep_tick] == @elapsed_time_ticks
-        # Its turn has come round, whatever keeps it from taking it: what
-        # lasts until the start of its next turn (its Luck) ends here.
+        break unless creature_dead?(nxt[:id])
+        # Its turn has come round all the same: what lasts until the start
+        # of its next turn (its Luck) ends here.
         apply_per_turn_setup(nxt[:id])
-        # A turn that is passed over still happens to the Creature: its
-        # Effects run out, it burns, it regenerates. If that frees it, the
-        # turn is its own after all.
-        next if creature_dead?(nxt[:id])
-        @passed_over << nxt[:id]
-        turn_start_upkeep(nxt)
-        nxt[:upkeep_tick] = @elapsed_time_ticks
-        break if creature_can_act?(nxt[:id])
-        end_turn_for_conditions(nxt)
-        nxt[:ended_tick] = @elapsed_time_ticks
       end
       hand_turn_to(@acting_combatant_id) if @acting_combatant_id
       persist!
@@ -764,8 +750,8 @@ module Encounter
     # The Combatants whose turns come before this Combatant's next one, in
     # order, starting with the Acting Combatant (encounter_design.md → Turns
     # Before). Walks the order advance_turn steps through — the rest of this
-    # Time Tick, then each Tick after it — leaving out Combatants that cannot
-    # act, which advance_turn skips. One entry per turn. Empty on the
+    # Time Tick, then each Tick after it — leaving out the Dead, which
+    # advance_turn passes over. One entry per turn. Empty on the
     # Combatant's own turn; nil when nobody is acting or it has no turn coming.
     def turns_before(combatant_id)
       return nil unless combat_active? && @acting_combatant_id
@@ -778,7 +764,7 @@ module Encounter
       (@time_ticks_per_round + 1).times do
         queue.each do |c|
           return ahead if c[:id] == combatant_id
-          ahead << c[:id] if (creature_can_act?(c[:id]) rescue true)
+          ahead << c[:id] unless (creature_dead?(c[:id]) rescue false)
         end
         tick  = tick >= @time_ticks_per_round ? 1 : tick + 1
         queue = acting_combatants(tick)
@@ -1760,14 +1746,46 @@ module Encounter
     # Driven by the per-Affliction Conditions Save Resolution Stub's Confirm
     # in the Start of Turn pane. Returns the *Resolve Affliction* result, or
     # nil when the Combatant or Affliction is unknown.
-    def resolve_affliction_save(combatant_id, affliction_name, dois)
+    def resolve_affliction_save(combatant_id, affliction_name, dois, amount: nil, potency: nil)
       c = combatant_for(combatant_id) or return nil
       inst = conditions_for(c[:creature_id])
       return nil unless inst.state.afflictions.key?(affliction_name.to_s)
       creature = lookup!(c[:creature_id])
       tier = (creature&.tier rescue 0) || 0
-      inst.resolve_affliction(affliction_name.to_s, {}, dois: dois.to_i,
+      inst.resolve_affliction(affliction_name.to_s, {}, dois: dois.to_i, amount: amount, potency: potency,
                               current_round: current_abs_round, creature_tier: tier)
+    end
+
+    # What a save of +dois+ would do to a Combatant's Affliction, nothing
+    # applied (Conditions::Instance#affliction_outcome). Nil when unknown.
+    def affliction_save_outcome(combatant_id, affliction_name, dois)
+      c = combatant_for(combatant_id) or return nil
+      inst = conditions_for(c[:creature_id])
+      return nil unless inst.state.afflictions.key?(affliction_name.to_s)
+      tier = (lookup!(c[:creature_id])&.tier rescue 0) || 0
+      inst.affliction_outcome(affliction_name.to_s, dois: dois.to_i, creature_tier: tier)
+    end
+
+    # The saves rolled, and the player's Rolls the DM approved, for a turn
+    # not started yet (encounter_design.md → Saves at the start of a turn):
+    # { Affliction name => { approved, fudge, circumstance, dois, amount,
+    # potency, by, dice } }. They land when the turn starts.
+    def turn_saves(combatant_id)
+      c = combatant_for(combatant_id) or return {}
+      c[:turn_saves] ||= {}
+    end
+
+    def note_turn_save(combatant_id, affliction_name, **attrs)
+      c = combatant_for(combatant_id) or return nil
+      rec = ((c[:turn_saves] ||= {})[affliction_name.to_s] ||= {})
+      rec.merge!(attrs)
+      persist!
+      rec
+    end
+
+    def clear_turn_saves(combatant_id)
+      c = combatant_for(combatant_id) or return
+      c[:turn_saves] = {}
     end
 
     # Begin a Combatant's turn (turn_action_stub.md): refill the Combat Pool,
@@ -1779,6 +1797,7 @@ module Encounter
       c = combatant_for(combatant_id) or return nil
       c[:turn_started] = true
       c[:upkeep_done]  = false
+      c[:turn_saves]   = {}
       c[:started_tick] = c[:upkeep_tick] = @elapsed_time_ticks
       c[:combat_pool_spent] = 0
       apply_per_turn_setup(combatant_id)
@@ -3732,7 +3751,8 @@ module Encounter
         # Absent in data saved before Start Turn: that turn had begun.
         turn_started:        c['turn_started'] != false,
         upkeep_done:         c['upkeep_done'] == true,
-        started_tick:        c['started_tick'], upkeep_tick: c['upkeep_tick'], ended_tick: c['ended_tick']
+        started_tick:        c['started_tick'], upkeep_tick: c['upkeep_tick'], ended_tick: c['ended_tick'],
+        turn_saves:          (c['turn_saves'] || {}).to_h { |name, rec| [name.to_s, deep_symbolize(rec)] }
       }
     end
 
@@ -3749,7 +3769,8 @@ module Encounter
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
         'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
         'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true,
-        'started_tick' => c[:started_tick], 'upkeep_tick' => c[:upkeep_tick], 'ended_tick' => c[:ended_tick]
+        'started_tick' => c[:started_tick], 'upkeep_tick' => c[:upkeep_tick], 'ended_tick' => c[:ended_tick],
+        'turn_saves' => (c[:turn_saves] || {}).transform_values { |rec| stringify(rec) }
       }
     end
 

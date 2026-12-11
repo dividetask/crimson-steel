@@ -235,7 +235,10 @@ module Conditions
     # rolled DoIS in via `dois:`. The Potency Save Penalty is appended
     # to `save_input[:modifiers]` and surfaced on the result as
     # `:modified_input` so callers can confirm the value used.
-    def resolve_affliction(name, save_input, dois:, current_round: nil, creature_tier: 0)
+    # +amount+ and +potency+: the DM's own numbers for what the save does and
+    # the Potency it leaves, in place of what the save works out to
+    # (encounter_design.md → Saves at the start of a turn).
+    def resolve_affliction(name, save_input, dois:, current_round: nil, creature_tier: 0, amount: nil, potency: nil)
       name = name.to_s
       rule = @catalog.affliction(name)
       entry = @state.afflictions[name] or raise ArgumentError, "no active affliction: #{name}"
@@ -248,12 +251,13 @@ module Conditions
       modifiers << ['Competency', -(potency_before / divisor)]
       modified_input = save_input.merge(modifiers: modifiers)
 
-      successes = [0, dois].max
-      failures = [0, -dois].max
+      outcome = affliction_outcome(name, dois: dois, creature_tier: creature_tier)
+      successes = outcome[:successes]
+      failures = outcome[:failures]
 
       # 3. Magnitude.
-      magnitude = 1 + (potency_before / divisor)
-      net_magnitude = [0, magnitude - successes].max
+      magnitude = outcome[:magnitude]
+      net_magnitude = amount.nil? ? outcome[:net_magnitude] : [0, amount.to_i].max
 
       # 4. Apply effect.
       applied = nil
@@ -262,16 +266,7 @@ module Conditions
       end
 
       # 5. Evolve Potency.
-      per_success_raw = rule['potency_per_success'] || @catalog.default_potency_per_success
-      per_failure_raw = rule['potency_per_failure'] || @catalog.default_potency_per_failure
-      decay_raw       = rule['potency_decay']       || @catalog.default_potency_decay
-
-      per_success = tier_substitute(per_success_raw, creature_tier)
-      per_failure = tier_substitute(per_failure_raw, creature_tier)
-      decay       = tier_substitute(decay_raw,       creature_tier)
-
-      delta = -(decay.floor) - (successes * per_success).floor + (failures * per_failure).floor
-      new_potency = [0, potency_before + delta].max
+      new_potency = potency.nil? ? outcome[:new_potency] : [0, potency.to_i].max
 
       next_round = nil
       if new_potency.zero?
@@ -304,6 +299,27 @@ module Conditions
         next_resolution_round: next_round,
         modified_input: modified_input
       }
+    end
+
+    # What a save of +dois+ would do to an Affliction, nothing applied: the
+    # Magnitude its effect lands with and the Potency it is left at.
+    def affliction_outcome(name, dois:, creature_tier: 0)
+      name = name.to_s
+      rule = @catalog.affliction(name)
+      entry = @state.afflictions[name] or raise ArgumentError, "no active affliction: #{name}"
+      potency_before = entry[:potency]
+      successes = [0, dois].max
+      failures = [0, -dois].max
+      magnitude = 1 + (potency_before / @catalog.potency_divisor)
+
+      per_success = tier_substitute(rule['potency_per_success'] || @catalog.default_potency_per_success, creature_tier)
+      per_failure = tier_substitute(rule['potency_per_failure'] || @catalog.default_potency_per_failure, creature_tier)
+      decay       = tier_substitute(rule['potency_decay']       || @catalog.default_potency_decay,       creature_tier)
+      delta = -(decay.floor) - (successes * per_success).floor + (failures * per_failure).floor
+
+      { successes: successes, failures: failures, magnitude: magnitude,
+        net_magnitude: [0, magnitude - successes].max,
+        new_potency: [0, potency_before + delta].max }
     end
 
     # ===== List Pending Afflictions =====

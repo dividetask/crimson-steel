@@ -525,9 +525,6 @@ helpers do
     roll_due_saves_of!(id) if unstarted
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(id) if unstarted
-    # A turn that is passed over still starts for its Creature. One the
-    # upkeep freed is the new turn: its saves wait for Start Turn.
-    (encounter_state.passed_over - [new_id]).each { |passed| roll_due_saves_of!(passed) }
     Conditions.store.persist!
     new_id
   end

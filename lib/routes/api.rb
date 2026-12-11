@@ -652,6 +652,9 @@ get '/api/initiative' do
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
+    # Their own saves due before the turn starts: rolled on the phone
+    # (prompts), or without dice (POST /api/turn/saves/automate).
+    turn_saves: (my_turn ? turn_saves_view(turn_save_combatant, dm: false) : []),
     character_name: acc.name.to_s,
     skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
     order: rows.map do |r|

@@ -79,8 +79,8 @@ helpers do
 
   ROLL_CRITICAL_MODIFIER = 2
   ROLL_FAILURE_MODIFIER  = -1
-  def roll_affliction_save_dois(save)
-    calc = affliction_save_roll(save)
+  def roll_affliction_save_dois(save, circumstance: nil)
+    calc = affliction_save_roll(save, circumstance: circumstance)
     die  = save[:die_size].to_i
     dice = Array.new(save[:save_dice].to_i) { rand(1..die) }
     calc[:starting_value] + dice.sum do |v|
@@ -99,17 +99,31 @@ helpers do
     Conditions.store.persist!
   end
 
-  # A Combatant's due Affliction saves are rolled as its turn starts: the ones
-  # nobody rolled by hand, here (encounter_design.md → Start Turn).
+  # A Combatant's due Affliction saves land as its turn starts
+  # (encounter_design.md → Saves at the start of a turn): the ones rolled
+  # beforehand with the numbers the DM left them at, the rest rolled here.
   def roll_due_saves_of!(combatant_id)
     c = encounter_state.combatant(combatant_id) or return
+    recs = encounter_state.turn_saves(c[:id])
     start_of_turn_saves(c).each do |save|
-      encounter_state.resolve_affliction_save(c[:id], save[:affliction][:name], roll_affliction_save_dois(save))
+      name = save[:affliction][:name].to_s
+      rec  = recs[name] || {}
+      dois = rec[:dois] || roll_affliction_save_dois(save, circumstance: rec[:circumstance])
+      encounter_state.resolve_affliction_save(c[:id], name, dois, amount: rec[:amount], potency: rec[:potency])
     end
+    encounter_state.clear_turn_saves(c[:id])
   end
 
   # A save's TN and Starting Value (+save+ as from #start_of_turn_saves).
-  def affliction_save_roll(save)
+  # +circumstance+: the DM's, in place of the Roll's own.
+  def affliction_save_roll(save, circumstance: nil)
+    list = affliction_save_modifiers(save)
+    list = DiceResolution.with_circumstance(list, circumstance) unless circumstance.nil?
+    DiceResolution.compute_target_number(list)
+  end
+
+  # A save's Bonus/Penalty list.
+  def affliction_save_modifiers(save)
     potency        = save[:affliction][:potency].to_i
     divisor        = save[:potency_divisor].to_i
     creature_tier  = save[:creature][:tier].to_i
@@ -122,7 +136,6 @@ helpers do
     list << ['Inherent', creature_tier] if creature_tier.positive?
     list << ['Competency', -potency_penalty] if potency_penalty.positive?
     list << ['Inherent', -inflicter_tier]
-
-    DiceResolution.compute_target_number(list)
+    list
   end
 end

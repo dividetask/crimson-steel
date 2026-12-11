@@ -140,10 +140,13 @@ helpers do
 
   def my_prompts(acc)
     mine = my_combatant_ids(acc)
+    # A player's own saves before their turn starts come first; the DM
+    # tablet's (+acc+ its Combatant ids) are rolled without dice.
+    saves = acc.is_a?(Array) ? [] : turn_save_prompts(acc)
     # A prompt stays until the builder moves on, closes, or the action ends —
     # however long the player takes (a DM page in a background tab syncs
     # less often, but its prompts stay).
-    action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
+    saves + action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
       tasks = f.tasks.select do |t|
         next false unless mine.include?(t['owner_id'])
         next false if t['step'].start_with?('reaction:', 'damage:', 'karthak:') && t['status'] == 'approved' # answered
@@ -273,7 +276,7 @@ helpers do
       next if rolls.empty?
       # done: committed — nothing more happens in it, so the phone lets its card be closed.
       { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls, done: f.status == 'done' }
-    end
+    end + shared_turn_saves.map { |s| s.except(:version) }
   end
 
   # Actions whose Rolls the DM shared (Confirm) in the last minutes: every
@@ -286,7 +289,7 @@ helpers do
       end
       next if rolls.empty?
       { flow_id: f.id, version: f.shared_version, action_line: f.title_line(mine), rolls: rolls }
-    end
+    end + shared_turn_saves.map { |s| s.except(:headline, :done) }
   end
 
   # The DM approves a request (from the panel or the DM tablet): it opens in
@@ -605,7 +608,7 @@ helpers do
     # Started or not is part of the stamp: Start Turn pressed on the DM tablet
     # brings the builder's actions onto the DM's page.
     started = acting && es.turn_started?(acting) ? 'started' : 'waiting'
-    { turn: [acting, es.round_label, es.time_tick, started].join('|'), acting_name: c ? tracker_name(c) : nil }
+    { turn: [acting, es.round_label, es.time_tick, started, turn_save_stamp].join('|'), acting_name: c ? tracker_name(c) : nil }
   end
 
   def live_json!

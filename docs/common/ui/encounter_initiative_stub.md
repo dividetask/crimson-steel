@@ -81,7 +81,7 @@ Optional:
 
 ## Cannot-act highlight
 
-A Combatant whose turn has been skipped by *Advance Turn* — i.e., one for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) — is shown with a red row background. The row is still listed in initiative order; the highlight signals to the GM that the Combatant's turn was skipped automatically and that they may need to act on the Combatant's behalf.
+A Combatant for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) is shown with a red row background. The row is still listed in initiative order. Its turn still comes up, to be started or automated by the GM (`turn_action_stub.md` → *Turn start*); only the Dead are passed over by *Advance Turn*.
 
 The stub queries *Creature Can Act?* for each Combatant when rendering. The result is presentation-only — the stub does not call *Advance Turn* or otherwise mutate Combat state.
 

@@ -156,20 +156,14 @@ RSpec.describe 'The DM tablet', type: :request do
               .inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
   end
 
-  it "rolls the acting creature's start-of-turn saves, before its turn is started" do
+  # The rest: spec/encounter/turn_saves_spec.rb.
+  it "lists the acting creature's saves before its turn is started, with no dice to roll" do
     bleed_wolf
-    expect(get_json('/api/prompts', tab)[1]['prompts']).to be_empty
+    expect(get_json('/api/initiative', tab)[1]['turn_saves']).to eq([])
     es.await_turn_start(wolf[:id])
-    save = get_json('/api/prompts', tab)[1]['prompts'].find { |p| p['flow_id'] == 'save~bleeding' }
-    expect(save).to include('kind' => 'roll', 'task_id' => "#{wolf[:id]}~bleeding", 'status' => 'waiting')
-    expect(save['title']).to end_with('Bleeding save')
-    n = save['roll']['dice_count']
-    status, body = post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [10] * n, final: [10] * n } }, tab)
-    expect(status).to eq(200)
-    expect(body['prompts'].map { |p| p['flow_id'] }).not_to include('save~bleeding')
-    expect(es.pending_afflictions(wolf[:id])).to eq([])
-    expect(post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [1] * n } }, tab)[0]).to eq(404)
-    expect(post_json("/api/prompts/save~bleeding/#{wolf[:id]}~bleeding", { roll: { dice: [1] } }, phone)[0]).to eq(403)
+    _, init = get_json('/api/initiative', tab)
+    expect(init['turn_saves'].map { |s| s['name'] }).to eq(['bleeding'])
+    expect(init['prompts']).to eq([])
   end
 
   it 'starts a turn: nothing to play before, the options after' do

@@ -152,7 +152,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         initiativeSection(col, d)
         if (d.awaitingStart) {
             if (d.dm != null) {
-                val b = Ui.text(ctx, "Start Turn", 18f, Ui.BG, bold = true).apply {
+                dmTurnSaves(col, d.turnSaves)
+                // Roll takes Start Turn's place until every save is rolled.
+                val toRoll = d.turnSaves.any { !it.rolled }
+                val b = Ui.text(ctx, if (toRoll) "Roll" else "Start Turn", 18f, Ui.BG, bold = true).apply {
                     gravity = Gravity.CENTER
                     background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
                     setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 14), Ui.dp(ctx, 6), Ui.dp(ctx, 14))
@@ -160,7 +163,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 Ui.makeTappable(b, ctx) {
                     if (!busy) {
                         busy = true
-                        Session.dmStartTurn { r -> busy = false; afterChange(r) }
+                        if (toRoll) Session.dmRollSaves(null) { r -> busy = false; afterChange(r) }
+                        else Session.dmStartTurn { r -> busy = false; afterChange(r) }
                     }
                 }
                 col.addView(b, Ui.matchWidth(Ui.dp(ctx, 14)))
@@ -178,6 +182,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 }
                 col.addView(auto, Ui.matchWidth(Ui.dp(ctx, 10)))
             } else {
+                playerTurnSaves(col, d.turnSaves)
                 col.addView(Ui.text(ctx, "Waiting for the DM to start your turn.", 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
                     Ui.matchWidth(Ui.dp(ctx, 14)))
             }
@@ -272,6 +277,101 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (dm.actions.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Being resolved"))
             for (a in dm.actions) col.addView(dmActionCard(a), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+    }
+
+    /** The fudge and the Circumstance picked for a player's save before it is approved (Affliction -> value). */
+    private val saveFudge = mutableMapOf<String, String>()
+    private val saveCircumstance = mutableMapOf<String, Int>()
+
+    /**
+     * The saves due before the turn starts (docs/project/device_assignment.md → The DM tablet):
+     * each with its own Roll — a player's with its fudge, its Circumstance and Approve — and,
+     * once rolled, what it will do, which Change edits.
+     */
+    private fun dmTurnSaves(col: LinearLayout, saves: List<com.dividetask.crimsonsteel.data.TurnSave>) {
+        if (saves.isEmpty()) return
+        col.addView(Ui.sectionHeader(ctx, "Afflictions due"))
+        for (s in saves) {
+            val card = Ui.card(ctx)
+            card.addView(Ui.text(ctx, s.label, 16f, Ui.TEXT, bold = true))
+            card.addView(Ui.text(ctx, s.text, 14f, if (s.rolled) Ui.GOLD else Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+            val buttons = mutableListOf<Pair<String, () -> Unit>>()
+            if (s.rolled) {
+                val change: () -> Unit = { editSave(s) }
+                buttons.add(Pair("Change", change))
+            } else {
+                if (s.phone && !s.approved) {
+                    card.addView(rollControls(saveFudge[s.name] ?: "none", saveCircumstance[s.name] ?: s.circumstance, true,
+                        { saveFudge[s.name] = it; render() }, { saveCircumstance[s.name] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
+                    val approve: () -> Unit = {
+                        busy = true
+                        val fudge = saveFudge[s.name]?.takeIf { it != "none" }
+                        Session.dmApproveSave(s.name, fudge, saveCircumstance[s.name]) { res ->
+                            busy = false; saveFudge.remove(s.name); saveCircumstance.remove(s.name); afterChange(res)
+                        }
+                    }
+                    buttons.add(Pair("Approve", approve))
+                } else if (s.phone) {
+                    card.addView(Ui.text(ctx, "Waiting for ${s.owner} to roll.", 13f, Ui.GOLD), Ui.matchWidth(Ui.dp(ctx, 4)))
+                }
+                val roll: () -> Unit = {
+                    busy = true
+                    Session.dmRollSaves(s.name) { res -> busy = false; afterChange(res) }
+                }
+                buttons.add(Pair(if (s.phone) "Roll for ${s.owner}" else "Roll", roll))
+            }
+            card.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
+            col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+    }
+
+    /** Change what a rolled save does and the Potency it leaves: they land when the turn starts. */
+    private fun editSave(s: com.dividetask.crimsonsteel.data.TurnSave) {
+        val amount = numberField(s.amount)
+        val potency = numberField(s.potency)
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 20), 0)
+        }
+        box.addView(android.widget.TextView(ctx).apply { text = s.amountLabel })
+        box.addView(amount)
+        box.addView(android.widget.TextView(ctx).apply { text = "Potency" })
+        box.addView(potency)
+        AlertDialog.Builder(ctx).setTitle(s.label).setView(box)
+            .setPositiveButton("Set") { _, _ ->
+                val a = amount.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
+                val p = potency.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
+                busy = true
+                Session.dmSetSave(s.name, a, p) { res -> busy = false; afterChange(res) }
+            }
+            .setNegativeButton("Cancel", null).show()
+        amount.requestFocus()
+    }
+
+    private fun numberField(value: Int?) = android.widget.EditText(ctx).apply {
+        inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        setText((value ?: 0).toString())
+        selectAll()
+    }
+
+    /**
+     * The player's own saves before their turn starts: what each will do once rolled, and one
+     * button that rolls the rest without dice (the others are rolled from "Your move", above).
+     */
+    private fun playerTurnSaves(col: LinearLayout, saves: List<com.dividetask.crimsonsteel.data.TurnSave>) {
+        val rolled = saves.filter { it.rolled }
+        if (rolled.isNotEmpty()) {
+            val card = Ui.card(ctx)
+            for (s in rolled) card.addView(Ui.text(ctx, "${s.label}: ${s.text}", 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 3)))
+            col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        if (saves.any { !it.rolled }) {
+            val automate: () -> Unit = {
+                busy = true
+                Session.automateSaves { res -> busy = false; afterChange(res) }
+            }
+            col.addView(buttonRow(Pair("Automate saves", automate)), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
     }
 

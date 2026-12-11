@@ -1113,12 +1113,14 @@ end
 # begins — Combat Pool, Main Actions, Per-Turn Setup, upkeep, timed Zones.
 post '/encounter/start_turn' do
   require_dm!
+  take_turn_save_edits!
   start_turn!
   redirect back || '/encounter'
 end
 
 post '/encounter/automate_turn' do
   require_dm!
+  take_turn_save_edits!
   automate_turn!
   redirect back || '/encounter'
 end

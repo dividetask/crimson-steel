@@ -59,9 +59,17 @@ RSpec.describe 'Encounter::State#turns_before' do
     expect(s.turns_before(b)).to eq([c, d, a])
   end
 
-  it 'leaves out a Combatant that cannot act: its turn is skipped' do
-    s, a, _b, c, d = four
+  it 'counts a Combatant that cannot act: its turn still comes' do
+    s, a, b, c, d = four
     conditions['2'].state.hp_damage = { major: 25 } # dying: past its 20 Hit Points
+    s.set_acting_combatant(a)
+    expect(s.turns_before(d)).to eq([a, b, c])
+  end
+
+  it 'leaves out the Dead: their turn is passed over' do
+    s, a, b, c, d = four
+    conditions['2'].state.hp_damage = { major: 40 }
+    expect(s.creature_dead?(b)).to be(true)
     s.set_acting_combatant(a)
     expect(s.turns_before(d)).to eq([a, c])
   end

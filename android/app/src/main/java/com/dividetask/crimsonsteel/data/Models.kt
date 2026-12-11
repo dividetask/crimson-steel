@@ -783,6 +783,29 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
     }
 }
 
+/**
+ * A save due before a turn starts (docs/project/android_app.md → Saves before a turn):
+ * [text] says what is rolled or, once rolled, what it will do. The rest is the DM tablet's.
+ */
+data class TurnSave(
+    val name: String, val label: String, val rolled: Boolean, val text: String,
+    val owner: String = "",
+    /** A player's phone rolls it, once the DM approves the Roll. */
+    val phone: Boolean = false, val approved: Boolean = false,
+    val fudge: String = "none", val circumstance: Int? = null,
+    /** Once rolled: what the save does ([amount] of [amountLabel]) and the Potency it leaves. */
+    val amount: Int? = null, val amountLabel: String = "", val potency: Int? = null,
+) {
+    companion object {
+        fun list(a: JSONArray?) = a.mapObjects {
+            TurnSave(it.optString("name"), it.optString("label"), it.optBoolean("rolled"), it.optString("text"),
+                it.optString("owner"), it.optBoolean("phone"), it.optBoolean("approved"),
+                it.optStringOrNull("fudge") ?: "none", it.optIntOrNull("circumstance"),
+                it.optIntOrNull("amount"), it.optString("amount_label"), it.optIntOrNull("potency"))
+        }
+    }
+}
+
 data class Initiative(
     /** Set on the DM tablet only: the requests to approve and the actions in progress. */
     val dm: DmView? = null,
@@ -791,6 +814,8 @@ data class Initiative(
     val myTurn: Boolean,
     /** The turn has not begun: the DM starts it (a player's own turn; on the DM tablet, anyone's). */
     val awaitingStart: Boolean = false,
+    /** The saves due before that turn starts: the player's own, or — on the DM tablet — the acting creature's. */
+    val turnSaves: List<TurnSave> = emptyList(),
     val pool: Meter?,
     val mainActionsRemaining: Int?,
     /** Full round attack: only weapon attacks so far this turn, so they need no Main Action left. */
@@ -831,6 +856,7 @@ data class Initiative(
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),
                 awaitingStart = j.optBoolean("awaiting_start"),
+                turnSaves = TurnSave.list(j.optJSONArray("turn_saves")),
                 pool = pool,
                 mainActionsRemaining = me?.optIntOrNull("main_actions_remaining"),
                 weaponAttacksOnly = me?.optBoolean("weapon_attacks_only") ?: false,

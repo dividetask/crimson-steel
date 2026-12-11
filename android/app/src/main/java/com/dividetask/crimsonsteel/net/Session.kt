@@ -405,6 +405,32 @@ object Session {
     fun dmAutomateTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/automate_turn"); Unit }, done)
 
+    /** Roll, without dice, the saves due before the turn starts: the one named, or all of them. */
+    fun dmRollSaves(affliction: String?, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/turn_saves/roll", JSONObject().apply { if (affliction != null) put("affliction", affliction) })
+        Unit
+    }, done)
+
+    /** Change what a rolled save does and the Potency it leaves. */
+    fun dmSetSave(affliction: String, amount: Int, potency: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/turn_saves/set", JSONObject().put("affliction", affliction).put("amount", amount).put("potency", potency))
+        Unit
+    }, done)
+
+    /** Approve a player's save Roll, with its fudge and the Circumstance set for it. */
+    fun dmApproveSave(affliction: String, fudge: String?, circumstance: Int?, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/turn_saves/approve", JSONObject().apply {
+            put("affliction", affliction)
+            if (fudge != null) put("fudge", fudge)
+            if (circumstance != null) put("circumstance", circumstance)
+        })
+        Unit
+    }, done)
+
+    /** The player's own saves before their turn starts, rolled without dice. */
+    fun automateSaves(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/turn/saves/automate"); Unit }, done)
+
     fun dmRequest(id: String, approve: Boolean, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/requests/$id/${if (approve) "approve" else "deny"}"); Unit }, done)
 

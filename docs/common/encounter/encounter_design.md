@@ -21,14 +21,15 @@ Sibling domains:
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
-| `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started (*Conditions on a turn* → a passed-over turn). *Start Turn* then does not run it again. |
+| `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
+| `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else. |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
 | `thrown` | list of string | The thrown weapons that have left the Combatant's hand in this Combat (*Draw*). Emptied at *Start Combat*. |
-| `luck_points` | integer | Per-Combatant Luck Points. Cleared when this Combatant's next turn comes round, taken or passed over (*Apply Per-Turn Setup*). |
+| `luck_points` | integer | Per-Combatant Luck Points. Cleared when this Combatant's next turn starts — or comes round, for the Dead, whose turn is passed over (*Apply Per-Turn Setup*). |
 | `concentration` | list of Concentration Entry | Channeled spells the Combatant is currently holding. |
 | `casting` | list of Casting Entry | Long Casts the Combatant is currently performing. |
 | `drawn` | list of `{ spell_name, lines, critical }` | What the Combatant's Spells drew on their Roll Tables, one entry per Spell, each line one draw as it reads (*Roll Tables of a Spell*); `critical` is true when the casting check was a Critical (*A Critical*), and absent otherwise. Kept until the Game Master clears it. |
@@ -197,7 +198,7 @@ Behavior:
 1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice.
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick, sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
-4. **Skip Combatants who cannot act.** Before settling on a new `acting_combatant_id`, query *Creature Can Act?*. If it returns false, repeat steps 2–3 to find the next Combatant. Combatants whose turn is skipped remain in the Combat's roster so the Game Master can see them and intervene on their behalf. A turn that is passed over still happens to the Creature — see *Conditions on a turn* — and *Apply Per-Turn Setup* runs for it, the Dead included, so what lasts until the start of a Combatant's next turn (its Luck Points) ends there whether or not the turn is taken. All of that happens to a passed-over Combatant once a Time Tick (`upkeep_tick`), and the Affliction Saves it owes are rolled as it is passed over.
+4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
 5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: it waits for *Start Turn* unless it was started already in this Time Tick.
 6. Persist.
 
@@ -212,7 +213,7 @@ A turn does not begin by itself. From the moment it passes to a Combatant — at
 **Once a turn.** What the start of a turn does happens once for each turn. When the Game Master steps back to a Combatant that has already acted in this Time Tick (`started_tick`), its turn goes on as it was left — its Combat Pool and Main Actions as they stood — and nothing asks for *Start Turn*. A Combatant that has not acted yet in this Time Tick waits for *Start Turn*, however the turn reached it. One that was passed over in this Time Tick and is then given the turn waits too, but its upkeep is not run again (`upkeep_tick`). The same holds for the end of a turn (*Advance Turn*, step 1).
 
 Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
-1. Roll each Affliction Save the Combatant owes this Round that nobody has rolled (below). Set `turn_started = true` and `started_tick`.
+1. Land each Affliction Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
 2. Refill the Combat Pool (`combat_pool_spent = 0`).
 3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
 4. Reset `committed_this_turn` on its Casting Entries.
@@ -221,7 +222,17 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 7. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 8. Persist.
 
-**Saves are rolled at the start of the turn** (author, 2026-12-10). The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are asked for while the turn waits to be started. *Start Turn* rolls the ones nobody rolled, before anything else, and they are not asked for after it. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
+**Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
+
+### Saves at the start of a turn
+
+While a turn waits to be started, the Game Master is shown each Affliction Save its Combatant owes this Round: the Affliction, the Save, its dice and Target Number, and the Affliction's Potency.
+
+- **Each Save is rolled by its own Creature.** The Game Master rolls a Non-Player Character's Saves, and those of a Player Character with no phone, one at a time or all at once. These are rolled without dice on anyone's screen and are never shown to the players.
+- **A player rolls their own.** A Player Character's Saves go to that player's phone. They are rolled like any other check: the Game Master approves each Roll first, with a fudge and the Roll's Circumstance if they want either, and the dice are thrown for every player to see. The player may instead have all of them rolled without dice, for nobody to watch; so may the Game Master, for them.
+- **A rolled Save lands when the turn starts.** Rolling works out what the Save does — the Magnitude of the Affliction's effect (its damage) and the Potency the Affliction is left at — and keeps it on the Combatant (`turn_saves`). The Game Master may change either number until the turn starts. *Start Turn* then applies each Save with the numbers as they stand, through Conditions' *Resolve Affliction*: an effect of 0 does nothing, a Potency of 0 ends the Affliction. A Save nobody rolled is rolled then.
+- **Once every Save is rolled the turn can be started.** Until then the Game Master is offered to roll them, or to automate the turn (*Automate Turn*), which needs nothing more from anyone.
+- A roll is forgotten when the turn passes to another Combatant before it was started.
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
 
@@ -229,7 +240,7 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 
 Inputs: none.
 
-For a Combatant that does nothing with its turn — one that is incapacitated, most often. In one step the Acting Combatant's turn, not yet started, is started as *Start Turn* does (its Saves rolled, its upkeep run) and ended as *Advance Turn* does. Nothing is rolled in the open. A turn that has been started is not automated: it is ended.
+For a Combatant that does nothing with its turn — one that is incapacitated, most often. In one step the Acting Combatant's turn, not yet started, is started as *Start Turn* does (its Saves rolled, or landed as they were left; its upkeep run) and ended as *Advance Turn* does. Nothing is rolled in the open, and nothing more is asked of the Game Master. *Advance Turn* stops on a Combatant that cannot act, so this is how its turn is passed. A turn that has been started is not automated: it is ended.
 
 **Ending a turn.** A turn is ended only once it has been started: until then the Game Master is offered *Start Turn* and *Automate Turn*, and no way to end the turn.
 
@@ -237,7 +248,7 @@ For a Combatant that does nothing with its turn — one that is incapacitated, m
 
 Input: Combat ID.
 
-Returns: the Combat IDs whose turns come before that Combatant's next one, in order, starting with the Acting Combatant. These are the turns *Advance Turn* would step through: the rest of the current Time Tick's Acting Combatants, then each following Time Tick's, on into the next Round. Combatants for which *Creature Can Act?* is false are left out, as *Advance Turn* skips them. A Combatant with more than one turn in that stretch appears once per turn. Empty on the Combatant's own turn. Null when there is no Acting Combatant, or the Combatant has no turn scheduled.
+Returns: the Combat IDs whose turns come before that Combatant's next one, in order, starting with the Acting Combatant. These are the turns *Advance Turn* would step through: the rest of the current Time Tick's Acting Combatants, then each following Time Tick's, on into the next Round. The Dead are left out, as *Advance Turn* passes over them. A Combatant with more than one turn in that stretch appears once per turn. Empty on the Combatant's own turn. Null when there is no Acting Combatant, or the Combatant has no turn scheduled.
 
 A read: nothing changes.
 
@@ -810,7 +821,7 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 **Outside a fight** nobody takes a turn, so nothing above runs: a timed Effect ends as the clock passes it instead (`../conditions/conditions_design.md` → *Pass Time*), and Regeneration mends its Major for each hour the clock passes (*Regeneration* there). While a fight is on that reaches only the Creatures that are not in it, and when the fight ends, everyone.
 
-**A passed-over turn is still a turn.** When *Advance Turn* passes over a Combatant that cannot act, the upkeep above still runs for it, and its Effects timed in turns still count the turn off. A Dead Creature gets neither. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own after all: it waits for *Start Turn* like any other, and the upkeep is not run a second time (`upkeep_done`).
+**A Creature that cannot act still has its turn.** *Advance Turn* stops on it like on any other Combatant. When its turn is started or automated the upkeep above runs for it, and its Effects timed in turns count the turn off when it ends. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own to take. A Dead Creature is passed over and gets neither.
 
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + Tier + the casting skill's Competency — with the Spell's Damage Type and its caster's Tier.
 
@@ -847,7 +858,7 @@ Everything else stays open to it — a Move, a Defensive Action, Break Free, a S
 
 **Ended by a hostile action.** A Condition that carries `ends_when_attacked` (lulled) ends when a hostile action is aimed at its Creature or at one of its allies. A hostile action is an attack or an aggressive Spell, as above, once it is committed — hit or miss, Save made or failed, whoever makes it. It is aimed at the attack's target, or at every target of the Spell, the creatures its Area catches among them. A Creature's allies are the Combatants on its side: the Player Characters are one side and every other Combatant the other. The preview already names what the commit will end (`ends_conditions`). Damage that nobody aims — Burning, a Lingering Area — ends nothing.
 
-**Timed in the Creature's own turns.** A Condition laid for a number of turns lasts that many of the affected Creature's **own** turns. Conditions' *End Turn* counts one off at the end of each of that Creature's turns, taken or passed over, and removes the Condition when none are left. A turn the Creature is in the middle of when the Condition lands is not one of them. Counting the Creature's own turns rather than Rounds is what makes a one-turn stun cost exactly one turn, wherever the one who laid it sits in the order.
+**Timed in the Creature's own turns.** A Condition laid for a number of turns lasts that many of the affected Creature's **own** turns. Conditions' *End Turn* counts one off at the end of each of that Creature's turns, whether or not it could act in it, and removes the Condition when none are left. A turn the Creature is in the middle of when the Condition lands is not one of them. Counting the Creature's own turns rather than Rounds is what makes a one-turn stun cost exactly one turn, wherever the one who laid it sits in the order.
 
 **Conditions from a Save.** When the targets of a Cast roll its Save (`save_target` is `target` or `area_creatures`), every Effect Name in the Save's `fail` outcome is laid on a target that fails, and every Effect Name in its `success` outcome on a target that saves — besides whatever the outcome does to the Spell's damage. An outcome may list several names; an entry that is not an Effect Name (a damage rule such as `halved`) is not a Condition and is left to the damage. The Condition lasts the Spell's `duration` when that is in turns, minutes or hours, counted in Rounds ({{Round Length}} seconds each); `rank` in a duration is the caster's ranks in the casting Skill. Any other duration (instant, concentration) leaves it until it is removed. A Save rolled by `observers` or by the `caster` lays nothing on the one who rolls: the Condition it names belongs to someone else.
 
@@ -951,7 +962,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Run *Handle End-of-Turn Zone Triggers* for the outgoing Combatant.
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
-**Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Combatant it passes over on the way):
+**Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Dead Combatant it passes over on the way):
 - For each of the Combatant's Concentration Entries with `reservoir_reset = per_turn`, reset `reservoir` to 0.
 - Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other.
 

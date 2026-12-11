@@ -121,11 +121,13 @@ RSpec.describe 'A lingering Area', type: :request do
       expect(damage_on('l4')).to eq(2)
     end
 
-    it 'reaches a creature whose turn is passed over' do
+    it 'reaches a creature that cannot act, once its turn is started' do
       Encounter.state.start_combat
       Encounter.state.set_acting_combatant(@caster[:id])
       Encounter.state.add_condition(@inside[:id], 'paralyzed')
-      expect(Encounter.state.advance_turn).to eq(@outside[:id])
+      expect(Encounter.state.advance_turn).to eq(@inside[:id])
+      expect(damage_on('l2')).to eq(0)
+      Encounter.state.start_turn(@inside[:id])
       expect(damage_on('l2')).to eq(7)
     end
 

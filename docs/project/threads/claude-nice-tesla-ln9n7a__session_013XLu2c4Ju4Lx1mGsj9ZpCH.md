@@ -330,3 +330,47 @@ server's rolls show no dice. How the DM changes a save's effects, and whether a
 Player Character's saves stay rolls, are not settled. Also asked: whether a
 creature that cannot act should stop for Automate Turn instead of being passed
 over.
+
+## 25. Saves before a turn: listed, rolled, editable; players roll their own (2026-12-11)
+
+**Asked** (answers to my four questions):
+
+1. Each creature rolls its own save. The DM sees a list of the saves to roll,
+   each with a button, and under it Roll and Automate Turn. Roll rolls every
+   affliction and puts, in place of the list, the damage dealt and the new
+   Potency numbers, editable; Roll itself becomes Start Turn. With no
+   affliction there is no Roll, only Start Turn. Automate handles everything
+   and ends the turn with no more input. Roughly the same on the DM tablet and
+   the website. On a player's own turn the phone shows the afflictions for them
+   to roll, with *waiting for DM*; the DM may fudge and set the Circumstance,
+   and approves as usual.
+2. A player's affliction saves are public by default and rolled as any other
+   check; an automate button, the player's or the DM's, rolls all of them
+   silently, for the player and for the others.
+3. Yes: a creature that cannot act stops and waits for Automate Turn.
+4. Yes: a turn stepped back to is not ended twice.
+
+**Done:** v0.217.
+
+- Website and DM tablet: the list, a Roll per save, Roll in Start Turn's place
+  until every save is rolled, Automate Turn. No dice anywhere on the DM's side.
+- A player's saves are roll prompts on their phone, locked until the DM
+  approves each (fudge, Circumstance), then thrown on every phone. *Automate
+  saves* on the phone and *Roll for <name>* on the DM's side roll them without
+  dice.
+- End Turn stops on a creature that cannot act; only the dead are passed over.
+
+**Decided by me, not by the author:**
+
+- A rolled save applies nothing until Start Turn: the numbers shown are what
+  it will do, so changing them needs no undo. A roll is forgotten if the turn
+  goes to someone else before it starts.
+- A player's dice are shown to the other players as soon as they are rolled,
+  with no second Confirm: the DM approved the Roll beforehand.
+- The phone's *Automate saves* rolls the saves and does not end the turn; the
+  DM's *Automate Turn* does both.
+- The dead are still passed over.
+
+**Open** ([open_items.md](../open_items.md) → Engine): no damage card for a
+save's damage; no Luck on a player's save; the app's new screens are compiled,
+not run on a device.

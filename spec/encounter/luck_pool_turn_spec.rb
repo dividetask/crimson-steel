@@ -66,12 +66,13 @@ RSpec.describe "A Bard's Luck pool", type: :request do
       expect(luck(@bard)).to eq(0)
     end
 
-    it 'is gone when the turn is passed over: a Bard who cannot act' do
+    it 'is gone once the turn of a Bard who cannot act is started' do
       conditions(@bard).apply_named_effect('paralyzed', source_id: 'test:held', ends_on_round: 100_000)
       to_the_eve_of_the_bards_turn
       expect(luck(@bard)).to eq(3)
       expect(luck_step_on_attack(@bard, @gnoll)).to be_nil # it cannot react
-      expect(es.advance_turn).not_to eq(@bard[:id])
+      expect(es.advance_turn).to eq(@bard[:id])
+      es.start_turn(@bard[:id])
       expect(luck(@bard)).to eq(0)
       # Freed afterwards, it has none of the old Luck to spend.
       conditions(@bard).remove_effects_by_prefix('test:')
@@ -84,13 +85,14 @@ RSpec.describe "A Bard's Luck pool", type: :request do
       conditions(@bard).apply_hit_point_damage(minor: max)
       expect(es.creature_dying?(@bard[:id])).to be true
       to_the_eve_of_the_bards_turn
-      es.advance_turn
+      expect(es.advance_turn).to eq(@bard[:id])
+      es.start_turn(@bard[:id])
       expect(luck(@bard)).to eq(0)
 
       es.grant_luck(@bard[:id], 2)
       conditions(@bard).apply_hit_point_damage(minor: max * 2)
       expect(es.creature_dead?(@bard[:id])).to be true
-      es.turns_before(@bard[:id]).length.times { es.advance_turn } # past its place in the order
+      es.combatants.length.times { es.advance_turn } # once round the order: past its place in it
       expect(luck(@bard)).to eq(0)
     end
   end
