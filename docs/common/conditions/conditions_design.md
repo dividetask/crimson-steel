@@ -103,28 +103,36 @@ Mana doesn't have Severities. It doesn't cascade. It's just a number that goes u
 
 @player
 
-Potions, healing magic (a healing spell as much as a healing potion) and harmful magic leave a residue called **Magic Toxicity**; a spell that casts a beneficial buff does not. Each Creature has a **Toxicity Threshold**: their Charisma × their Tier (`floor(charisma × tier)`, Tier 0 treated as 0.5). Toxicity above that threshold starts hurting the Creature.
+**Magic Toxicity** is the residue some magic leaves in a body. It comes from:
 
-Every call to apply Toxicity comes tagged as one of two kinds:
+- **Healing spells**, and the few other spells that say so, on the creature they target — never the caster. A spell that casts a buff adds none.
+- **Potions**, on whoever drinks one; a healing potion adds more.
+- **Scrolls**, which count as casting the spell.
 
-- **`positive`** — a beneficial source. Magical healing, voluntary attunement, buffs you wanted.
-- **`forced`** — anything else. Harmful magic, environmental exposure, side effects of effects you didn't choose.
+Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier 0 counts as 0.5). It is never below 1.
 
-The two interact with the threshold differently:
+- **Over the threshold**, magical healing and potions no longer work on the Creature.
+- **Every point that lands past the threshold** is {{Toxicity Damage Severity}} Charisma damage.
+- **At {{Death Multiplier}} × the threshold**, the Creature dies.
 
-**Toxicity Block.** If the call is `positive` *and* the Creature's current Magic Toxicity is **strictly above** the threshold, the call is rejected outright. Magic Toxicity doesn't increase, the beneficial effect doesn't happen, and the caller has to decide what to do about it. This is the rule that says "a Creature who has been buffed past their tolerance can't *accept* another buff — their body is already saturated."
+@implementation
 
-**Toxicity Damage.** When a Toxicity application is *accepted*, the portion of the increase that lands *above* the threshold turns into Charisma Ability Damage at the configured Severity (Major by default). The bookkeeping is:
+Every call to apply Toxicity is tagged with a kind:
+
+- **`positive`** — a beneficial source the Creature accepts: magical healing, a potion.
+- **`forced`** — anything else, such as a harmful spell that says it inflicts Magic Toxicity.
+
+**Toxicity Block.** A `positive` call against a Creature whose Magic Toxicity is **strictly above** the threshold is rejected outright: Magic Toxicity does not increase, the effect does not happen, and the caller decides what to do about it.
+
+**Toxicity Damage.** An accepted call turns the part of the increase above the threshold into Charisma Ability Damage at the `Toxicity Damage Severity`:
 
 > `damage = max(0, magic_toxicity_after − threshold) − max(0, magic_toxicity_before − threshold)`
 
-Three patterns fall out cleanly:
-
 - Started below the threshold, stayed below → zero damage.
-- Started below, ended above → damage equal to the overshoot past threshold.
-- Started above → damage equal to the full increase (every point landed above the threshold).
+- Started below, ended above → damage equal to the overshoot.
+- Started above → damage equal to the full increase.
 
-`forced` calls are never blocked, but they still incur Toxicity Damage on the portion past the threshold — environmental magic doesn't care about your tolerance, but it still poisons you. `positive` calls that *aren't* blocked also incur Toxicity Damage on the portion past the threshold; the block rule and the damage rule are independent.
+`forced` calls are never blocked but still incur Toxicity Damage; `positive` calls that are not blocked incur it too. The block rule and the damage rule are independent.
 
 ## Afflictions
 

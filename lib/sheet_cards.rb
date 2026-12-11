@@ -13,11 +13,12 @@ module SheetCards
   module_function
 
   # Where each card's "?" reads from: a section of a concept's player manual
-  # (its paragraph `index`, :last for the last) or a Glossary term.
+  # (its paragraph `index`, :last for the last, :all for the whole) or a
+  # Glossary term.
   MANUAL = {
     hp:                { concept: 'conditions', heading: 'Hit Points and Damage Severity' },
     mana:              { concept: 'conditions', heading: 'Mana', index: :last },
-    toxicity:          { concept: 'conditions', heading: 'Magic Toxicity' },
+    toxicity:          { concept: 'conditions', heading: 'Magic Toxicity', index: :all },
     damage_reduction:  { glossary: 'encounter', term: 'Damage Reduction' },
     damage_resilience: { glossary: 'encounter', term: 'Damage Resilience' },
     combat_pool:       { glossary: 'encounter', term: 'Combat Pool' }
@@ -96,7 +97,7 @@ module SheetCards
       mult = cat.death_multiplier
       { sections: [
         section('Magic Toxicity',
-                'Builds up from every magical effect. Above the threshold, magical healing and potions are refused and more toxicity damages Charisma.',
+                'Left behind by healing magic and potions. Over the threshold, magical healing and potions stop working, and every point past it damages Charisma.',
                 [line("#{tox[:current].to_i} Magic Toxicity")]),
         section('Magic Toxicity Threshold', nil, [line("#{threshold} Threshold (#{rule})", 'moderate')], level: 2),
         section('Death Threshold', 'The Magic Toxicity that kills you.',
@@ -112,11 +113,11 @@ module SheetCards
       next nil unless breakdown
       parts = Array(breakdown[:components]).select { |c| c[:applied] != false }.map do |c|
         amount = c[:amount].to_i
-        "#{amount.negative? ? SheetMath::MINUS : '+'}#{amount.abs} #{armor.include?(c[:label].to_s) ? 'Armor' : titleize(c[:label])}"
+        "#{amount.negative? ? SheetMath::MINUS : '+'} #{amount.abs} #{armor.include?(c[:label].to_s) ? 'Armor' : titleize(c[:label])}"
       end
       total = breakdown[:total].to_i
       text = "#{total} #{total == 1 ? noun.sub('Points', 'Point') : noun}"
-      text += " (#{parts.join(' ').gsub(/ ([+#{SheetMath::MINUS}])(\d)/, ' \1 \2')})" unless parts.empty?
+      text += " (#{parts.join(' ')})" unless parts.empty?
       { sections: [section(title, blurb, [line(text)])] }
     end
   end
@@ -184,7 +185,11 @@ module SheetCards
     paras = paras.each_with_object([]) do |p, out|
       p.first.start_with?('- ') && out.any? ? out.last.concat(p) : out << p.dup
     end
-    para = spec[:index] == :last ? paras.last : paras[spec[:index] || 0]
+    para = case spec[:index]
+           when :last then paras.last
+           when :all  then paras.each_with_index.flat_map { |p, i| i.zero? ? p : [''] + p }
+           else paras[spec[:index] || 0]
+           end
     para && plain(CommonDocs.substitute(para.join("\n"), CommonDocs.substitution_values(concept)))
   end
 

@@ -199,3 +199,24 @@ Toxicity paragraph rewritten from the corrections, without the Minimum.
 the Toxicity section (Toxicity Block, Toxicity Damage, positive / forced
 kinds) is right, and that casting a spell adds toxicity to the caster in the
 code today.
+
+## 14. Spacing, softer yellow, the Toxicity rules rewritten (2026-12-11)
+
+**Asked:** "(+2 Tier + 1 Armor)" needs a space after every sign. A softer
+yellow for the sheet's descriptions. The Toxicity Threshold Minimum of 1 is
+fine, but say "never below 1" instead of the term. Only healing spells (and a
+few exceptions) give Magic Toxicity, always to the target, never the caster;
+potions give it to the drinker, more for healing potions; scrolls count as
+casting. Rewrite the whole description accurately and succinctly.
+
+**Done:** v0.212 a — "(+ 2 Tier + 1 Armor)"; `Ui.YELLOW` is now a soft
+yellow. The Magic Toxicity section of conditions_design.md rewritten: a short
+player half (sources, the threshold never below 1, what happens over it, death)
+with the positive / forced bookkeeping moved to the implementation half; the
+pop-up's "?" shows the whole player half, and its blurb was rewritten to match.
+`Death Multiplier` is written 2, not 2.0, so the manual reads "2 ×".
+
+**Open:** the casting engine adds a spell's toxicity to whoever casts it, and
+only potions (and the DM's override) carry an amount today, so a potion fed to
+an ally lands on the feeder and healing spells add none on their own. Asked
+how much toxicity healing spells give before changing it.

@@ -159,7 +159,7 @@ While the DM has granted the Character a level it has not taken ([level_up.md](l
 - **Hit Points** — *34 maximum hp (17 Con × 2 [Tier 2])*; **Death Threshold** — *68 (34 maximum hp × 2)* (the Death Multiplier, [conditions_design.md](../common/conditions/conditions_design.md) → *Death Threshold*); **Wounds** — *18 Remaining Hit Points*, then the damage held at each Severity: Minor pink, Moderate orange, Major red.
 - **Mana** — *15 maximum mana (11 Int [Tier 2] + 4 Berserker)*; **Remaining** — *15 Remaining Mana*, and what is spent.
 - **Magic Toxicity** — *0 Magic Toxicity*; under smaller headings, **Magic Toxicity Threshold** — *36 Threshold (18 Cha × 2 Tier)* in orange — and **Death Threshold** — *72 Threshold (18 Cha × 2 Tier × 2)* in red.
-- **Damage Reduction** / **Damage Resilience** — *2 Points of Damage Reduction (+1 Armor + 1 Rage)*: each source, equipped Armor named *Armor*.
+- **Damage Reduction** / **Damage Resilience** — *2 Points of Damage Reduction (+ 1 Armor + 1 Rage)*: each source, equipped Armor named *Armor*.
 - **Combat Pool** — *16 Dice*; *Budget 25 (6 martial prowess × 2 + 13 Wisdom)*; *16 dice = 4 (free) + 4 (costs 4) + 4 (costs 8) + 4 (costs 12)*; *1 Remaining with the next die costing 4*.
 
 A **?** at the pop-up's top right opens the passage of the player's manual it rests on: a section's paragraph (Hit Points and Damage Severity, Mana, Magic Toxicity in Conditions) or a Glossary entry (Damage Reduction, Damage Resilience, Combat Pool). A Creature whose Tier is hidden gets no pop-ups. In an Attribute's or Skill's pop-up, the score and dice lines are gold and open the math behind them.
