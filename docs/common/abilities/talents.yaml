@@ -64,7 +64,7 @@ Improved Healing:
 
 Sacred Rites:
   type: talent
-  description: "You can draw a Ritual for any spell that can be cast with Invocation and whose Tier is no higher than your own, without a Ritual book holding it and whether or not you picked it. Drawing it takes the usual Ritual time and gold, and you cast it with Invocation."
+  description: "You can draw a Ritual for any spell that can be cast with Invocation and whose Tier is no higher than your own, without needing a Ritual book. Drawing it takes the usual Ritual time and gold, and you cast it with Invocation."
 
 Domain:
   type: talent

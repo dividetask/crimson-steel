@@ -312,3 +312,11 @@ names it. The sheet's Rituals list adds those spells for a creature with
 Sacred Rites (`CreatureSheet.sacred_rites_keys`). "Castable with Invocation"
 reads a series' `skills`; domain series that don't list Invocation are not
 included. School pneumancy is my choice.
+
+## 25. Sacred Rites wording (2026-12-11)
+
+**Asked:** Drop "picked or not" from Sacred Rites: Rituals never need the
+spell to be picked, so saying it implies they do.
+
+**Done:** `talents.yaml` → Sacred Rites reads "…without needing a Ritual
+book." No rule change.
