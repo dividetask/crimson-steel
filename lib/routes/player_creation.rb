@@ -22,6 +22,25 @@ helpers do
       equipped: rows.select(&worn), inventory: rows.reject(&worn), sell: [] }
   end
 
+# Before a race and class are both chosen: the sheet with each top number at
+# the lowest they could give, and nothing that names the race or class
+# standing in for them (no math or pop-ups, which would).
+def lowest_sheet(choices)
+  acc, n = PlayerCreation.lowest(choices)
+  s = api_sheet(acc)
+  race = CharacterCreation.playable_race?(choices['race'].to_s) ? CharacterCreation.race_entry(choices['race'].to_s)[:label] : nil
+  cls = PlayerCreation.class_entry(choices)&.dig(:label)
+  s.merge(
+    title: ["Tier #{PlayerCreation.tier}, Level #{CharacterCreation::CREATION_LEVEL}", race, cls].compact.join(' '),
+    summary: '', abilities: [], spells: [], skills: [], inventory: nil,
+    vitals: s[:vitals].merge(hp: { current: n[:hp], max: n[:hp] }, mana: { current: n[:mana], max: n[:mana], regen: 0 },
+                             toxicity: { current: 0, threshold: n[:toxicity] },
+                             damage_reduction: n[:damage_reduction], damage_resilience: n[:damage_resilience],
+                             combat_pool: n[:combat_pool], math: {}, cards: {}),
+    speed: n[:speed], initiative_dice: n[:initiative_dice], perception_prowess: n[:perception]
+  )
+end
+
   def creation_choices
     body = (JSON.parse(request.body.read) rescue nil)
     api_error(400, 'invalid payload') unless body.is_a?(Hash) && body['choices'].is_a?(Hash)
@@ -41,7 +60,7 @@ post '/api/creation/preview' do
   creation_device!
   choices = creation_choices
   acc = PlayerCreation.draft(choices)
-  sheet = acc && api_sheet(acc).merge(inventory: creation_inventory(choices))
+  sheet = acc ? api_sheet(acc).merge(inventory: creation_inventory(choices)) : lowest_sheet(choices)
   api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: sheet,
            feat_slots: PlayerCreation.feat_slots(choices))
 end

@@ -24,58 +24,69 @@ or restarting the tablet loses it. The player's name is not asked for (author,
 2026-12-11: players would enter their character's name); the DM is to add it
 later, which is not built yet.
 
-1. **Race.** The Attributes on the left, one line each: the score with every
-   bonus in it, then what it is made of, *DEX 11 (9 Base +1 Tier +1 Race)*: the
-   base plain, a bonus in green and a penalty in red; the points remaining above them. They cannot be
-   changed yet. The playable races on the right. Picking a race adds its
-   **+/−X Race** to the Attributes it changes and shows its description, size,
-   speed and abilities below. An ability that gives a Feat Slot lists the
-   Feats it offers by name, separated by commas.
-2. **Class.** The Attributes can now be changed (− / +, within the point buy).
-   The classes on the right. Picking a class bolds and tints the Attributes of
-   its good saves, and shows below it its summary, good saves, armor and
-   weapons, and every ability by level, each with its description; one that
-   gives a Feat Slot lists its Feats by name. Below, the class's Archetypes,
-   one column each with its summary (`class_descriptions.yaml`); tapping one
-   shows the abilities it adds by level. None can be chosen yet: an Archetype
-   comes at level 3. Next confirms the class.
-3. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
-   worked out by the server from the choices so far. Beside the Attributes, in
-   a box as tall as they are: *5 Remaining (3 Class + 2 Intelligence)* and,
-   under it, the Skills trained so far, each followed by its Prowess with its
-   ranks and Attribute modifier, *Athletics 4 (1 + 3)*, from the server's
-   preview (its toggle untrains one; while more lie
-   below than fit, the box scrolls, its bottom edge fades and a **▼ More** tab
-   sits on it). Below, **Recommended Skills** in three columns: the class's
-   list (character creation config → *Recommended Skills*) and its required
-   Skills, marked *(required)*, plus every Skill of the character's highest
-   Attribute, less any recommended Skill of the lowest that isn't required
-   (ties count; with every Attribute equal, neither applies). The list follows
-   the Attributes as they change. A Set Skill there reads *Lore (any)* and
-   opens its list; the others train like any other. Then **All Skills**: every Skill the class can train in three columns read
-   top to bottom, Aligned first, with no scrolling; then the description. Each
-   Skill's shade shows its
-   category for the class: Aligned a little brighter and bold, Opposed a little
-   dimmer and smaller. The toggle before a Skill trains it; more may be trained
-   than allowed (Remaining goes negative). Tapping a Skill's name shows below
-   the Skill's name as a heading, its Attribute, its category as a smaller
-   heading with the category's text beside it (*Aligned Skill — Aligned skills
-   synergize with your class…*), then the Skill's description; and tints its
-   Attribute. A Set
-   Skill (Craft, Game, Lore, Perform, Profession) has one row; its toggle lists
-   its Defined Skills not yet taken plus **Custom…**, which asks for any
-   subject. A Class's required Skills (character creation config → *Required
-   Skills*: Wizard Arcana, Sorcerer Evocation, Druid Nature, Cleric Invocation,
-   Bard any Perform, Rogue Perception) are trained on arrival and can't be untrained (their
-   toggle is greyed). A required Set Skill holds a *Perform (choose one)* place
-   in the trained list until one is picked from it; the last Perform left
-   can't be untrained, but with two either may go. They count against the
-   Skill Picks. Changing Class drops the Skills the old one added. One Craft,
-   Game or Profession Skill is free (character creation
-   config → *Optional Skill*): once one is trained the line reads *0 Remaining
-   (3 Class + 2 Intelligence +1 optional)*. Next needs every attribute point
-   spent and Remaining at exactly 0; tapping it while greyed flashes red
-   whichever of *points remaining* and *Remaining* is not yet 0.
+**Race, Class and Skills are drawn on the character sheet** (the sheet's own
+code, so they follow it when it changes): its top, with the portrait and token
+stand-ins, the name and the *Tier 1, Level 1 Hill Dwarf Wizard* line, Speed,
+Initiative, Perception and the vitals, worked out by the server from the
+choices so far (`POST /api/creation/preview`). The name reads **Unnamed**
+until given: tapping it asks for it (the Name step shows what was entered).
+Until a race and a class are both chosen, each number is the lowest any race
+or class not chosen yet could give, and its pop-up is off. In the Attributes'
+place, one line each: the short name (STR), − / + within the point buy (from
+the first step on), the score with every bonus in it, then what it is made of,
+*11 (9 Base +1 Tier +1 Race)*: the base plain, a bonus in green, a penalty in
+red; the points remaining above them. In the Conditions' place, the step's
+list. Spells and Items are not shown.
+
+1. **Race.** The playable races beside the Attributes. Below, at full width,
+   the picked race's description, size, speed, adjustments and abilities; an
+   ability that gives a Feat Slot lists the Feats it offers by name, separated
+   by commas.
+2. **Class.** The classes beside the Attributes. Picking one bolds and tints
+   the Attributes of its good saves, and shows below, at full width, its
+   summary, good saves, armor and weapons, and every ability by level, each
+   with its description; one that gives a Feat Slot lists its Feats by name.
+   Below, the class's Archetypes, one column each with its summary
+   (`class_descriptions.yaml`); tapping one shows the abilities it adds by
+   level. None can be chosen yet: an Archetype comes at level 3. Next confirms
+   the class.
+3. **Skills.** Beside the Attributes, **Recommended Skills**: the class's list
+   (character creation config → *Recommended Skills*) and its required Skills,
+   marked *(required)*, plus every Skill of the character's highest Attribute,
+   less any recommended Skill of the lowest that isn't required (ties count;
+   with every Attribute equal, neither applies). The list follows the
+   Attributes as they change. A Set Skill there reads *Lore (any)* and opens
+   its list. Under it, **All Skills**: every Skill the class can train, Aligned
+   first. Each Skill's shade shows its category for the class: Aligned a
+   little brighter and bold, Opposed a little dimmer and smaller. The toggle
+   before a Skill trains it; more may be trained than allowed (Remaining goes
+   negative). In the sheet's Skills place: *5 Remaining (3 Class + 2
+   Intelligence)*, then each trained Skill as the sheet lists it, its A / U / O
+   first, with its Prowess where the sheet has its dice: *Athletics 4 (1 + 3)*,
+   Prowess (ranks + Attribute modifier), from the server's preview; its toggle
+   untrains it. In the Abilities' place, the description of the Skill tapped
+   last (else the first trained): its name as a heading, its Attribute, its
+   category as a smaller heading with the category's text beside it (*Aligned
+   Skill — Aligned skills synergize with your class…*), then the Skill's
+   description; its Attribute is tinted. A Set Skill (Craft, Game, Lore,
+   Perform, Profession) has one row; its toggle lists its Defined Skills not
+   yet taken plus **Custom…**, which asks for any subject. A Class's required
+   Skills (character creation config → *Required Skills*: Wizard Arcana,
+   Sorcerer Evocation, Druid Nature, Cleric Invocation, Bard any Perform, Rogue
+   Perception) are trained on arrival and can't be untrained (their toggle is
+   greyed). A required Set Skill holds a *Perform (choose one)* place among the
+   trained Skills until one is picked from it; the last Perform left can't be
+   untrained, but with two either may go. They count against the Skill Picks.
+   Changing Class drops the Skills the old one added. One Craft, Game or
+   Profession Skill is free (character creation config → *Optional Skill*):
+   once one is trained the line reads *0 Remaining (3 Class + 2 Intelligence +1
+   optional)*. Next needs every attribute point spent and Remaining at exactly
+   0; tapping it while greyed flashes red whichever of *points remaining* and
+   *Remaining* is not yet 0.
+
+From Feats on, the steps are their own pages again, under the step's title and
+the race and class picked (*Forest Gnome Sorcerer*).
+
 4. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
    Feats on the left half of the screen; one whose Prerequisites are not met is
@@ -111,8 +122,8 @@ later, which is not built yet.
    instrument for a Bard: only non-magical items the class is proficient with,
    or none, three to a row. Below, the starting gear the character also gets,
    also three to a row.
-8. **Name.** The character's name. The keyboard starts with Shift on, and
-   spaces at either end are dropped.
+8. **Name.** The character's name, filled in if given on the sheet. The keyboard
+   starts with Shift on, and spaces at either end are dropped.
 9. **Review.** The finished sheet exactly as the character sheet draws it
    (the sheet always keeps the portrait's third and the token's square; with no
    picture each holds what the map draws for a token without one, a grey disc

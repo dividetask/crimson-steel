@@ -136,6 +136,27 @@ RSpec.describe 'Player Character creation from the app', type: :request do
     end
   end
 
+  describe 'the sheet before a race and class are chosen' do
+    before { DeviceRegistry.instance.assign_new_character(phone_id) }
+
+    it 'shows each top number at the lowest a race or class could give' do
+      j = post_json('/api/creation/preview', 'choices' => { 'attributes' => {} })
+      sheet = j['sheet']
+      expect(sheet['name']).to eq('Unnamed')
+      expect(sheet['title']).to eq('Tier 1, Level 1')
+      speeds = CharacterCreation.playable_race_keys.map { |r| CharacterCreation.race_entry(r)[:speed] }
+      expect(sheet['speed']).to eq(speeds.min)
+      fighter = post_json('/api/creation/preview', 'choices' => { 'attributes' => {}, 'race' => 'human', 'class' => 'fighter' })
+      expect(sheet['vitals']['mana']['max']).to be <= fighter['sheet']['vitals']['mana']['max']
+      expect(sheet['vitals']['cards']).to be_empty
+    end
+
+    it 'names the race once it is chosen' do
+      j = post_json('/api/creation/preview', 'choices' => { 'attributes' => {}, 'race' => 'hill_dwarf' })
+      expect(j['sheet']['title']).to eq('Tier 1, Level 1 Hill Dwarf')
+    end
+  end
+
   describe 'the catalog' do
     let(:cat) { PlayerCreation.catalog }
     let(:barbarian) { cat[:classes].find { |c| c[:key] == 'barbarian' } }

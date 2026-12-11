@@ -387,3 +387,34 @@ CLAUDE.md → Device logs: delete a log once unneeded. Deleted the Review
 screenshot and log, and the sheet screenshot of entry 20 (79a8c12).
 
 **Open:** The sheet-shaped builder waits on my questions.
+
+## 29. Race, Class and Skills drawn on the character sheet (2026-12-11)
+
+**Asked (entry 28):** Show the top and middle of an empty sheet from the first
+step: name "Unnamed", tapped to rename (the Name step keeps it filled in);
+HP, Mana, Toxicity, Damage Reduction, Damage Resilience and the rest at the
+lowest values for the attributes; Attributes where the sheet has them, with
+their math, editable at once; the race and class lists where Conditions is;
+the description where Skills and Abilities are. On Skills: the sheet's Skills
+list of the trained (and required) Skills with A / U / O and the Prowess math
+instead of the dice, the Remaining line above them, and the description in
+the Abilities place. From Feats on, the current pages.
+
+**Answered:** The lowest values are the lowest any race or class not chosen
+yet can give. The Recommended and All Skills lists go in the Conditions place,
+and − / + stays. Short attribute names (STR) are fine. Build it from the
+sheet's own code.
+
+**Done:** `SheetScreen` takes `SheetSlots` (Attributes, the Conditions place,
+the Skills and Abilities places or one full-width area, a tap on the name) and
+`showPreview` redraws it in place; with slots, Spells and Items are left out.
+`CreationScreen` draws Race, Class and Skills on it and keeps one per step.
+Server: `POST /api/creation/preview` answers before a race and class are both
+chosen with `lowest_sheet`: each top number the lowest a race or class could
+give (`PlayerCreation.lowest`: per number the worst race with one class and
+the worst class with one race, then those pairs; about a second with neither
+chosen), the title naming only what is chosen, no pop-ups. A blank name
+drafts as "Unnamed". Player step removal and the Items fix are entry 28's.
+
+**Open:** The 14 older screenshots in `device-logs/` (Dec 1–10, likely other
+threads') await the author's word.

@@ -35,10 +35,18 @@ import com.dividetask.crimsonsteel.net.Session
  * ([MathDialog]).
  */
 class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
-                  /** A character not made yet (New Character's last step): shown, never rolled from. */
-                  private val preview: Sheet? = null,
+                  /** A character not made yet (New Character): shown, never rolled from. */
+                  private var preview: Sheet? = null,
                   /** Added under a [preview] (its equipment). */
-                  private val previewExtra: (() -> View)? = null) : LiveScreen<Sheet>(ctx, onError) {
+                  private val previewExtra: (() -> View)? = null,
+                  /** New Character's own content in the sheet's places; the rest of the sheet is left out. */
+                  private val slots: SheetSlots? = null) : LiveScreen<Sheet>(ctx, onError) {
+
+    /** Shows [s] in place of the last preview, keeping the scroll. */
+    fun showPreview(s: Sheet) {
+        preview = s
+        refresh(force = true)
+    }
 
     private companion object {
         const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
@@ -55,7 +63,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private var busy = false
 
     override fun fetch(done: (Result<Pair<Sheet, String>>) -> Unit) =
-        if (preview != null) done(Result.success(Pair(preview, ""))) else Session.sheet(done)
+        preview?.let { p -> done(Result.success(Pair(p, ""))) } ?: Session.sheet(done)
 
     /** DM tablet: which sheet is open, pinned so another can be picked from anywhere. */
     override fun buildHeader(d: Sheet): View? {
@@ -90,7 +98,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         } ?: TokenStandIn(ctx, d.name)
         nameRow.addView(token, square(48).apply { marginEnd = Ui.dp(ctx, 10) })
         val who = Ui.vertical(ctx)
-        who.addView(Ui.text(ctx, d.name, 22f, d.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = true))
+        who.addView(Ui.text(ctx, d.name, 22f, d.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = true).apply {
+            slots?.onName?.let { onName -> Ui.makeTappable(this, ctx, onName) }
+        })
         val line = d.title.ifBlank { d.summary }
         if (line.isNotBlank()) who.addView(Ui.text(ctx, line, 15f, Ui.TEXT_DIM))
         nameRow.addView(who, Ui.weighted())
@@ -167,6 +177,22 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
         col.addView(top(d), Ui.matchWidth())
 
+        if (slots != null) {
+            col.addView(columns(
+                section("Attributes", slots.attributes?.invoke() ?: attributes(d)),
+                slots.side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d)),
+            ), Ui.matchWidth())
+            when {
+                slots.lower != null -> col.addView(slots.lower.invoke(), Ui.matchWidth())
+                slots.skills != null || slots.abilities != null -> col.addView(columns(
+                    slots.skills?.let { (title, body) -> section(title, body()) } ?: section("Skills", skills(d)),
+                    slots.abilities?.let { (title, body) -> section(title, body()) } ?: section("Abilities", abilities(d)),
+                ), Ui.matchWidth())
+            }
+            // Room to scroll the last line clear of New Character's floating buttons.
+            col.addView(View(ctx), LinearLayout.LayoutParams(1, Ui.dp(ctx, 90)))
+            return col
+        }
         col.addView(columns(
             section("Attributes", attributes(d)),
             section("Conditions", conditions(d)),
@@ -708,3 +734,17 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         }
     }
 }
+
+/**
+ * New Character's Race, Class and Skills steps draw on the sheet: these take
+ * the places of its Attributes, Conditions ([side]), Skills and Abilities, or
+ * of both of those last two at full width ([lower]). The name taps to [onName].
+ */
+class SheetSlots(
+    val attributes: (() -> View)? = null,
+    val side: Pair<String, () -> View>? = null,
+    val lower: (() -> View)? = null,
+    val skills: Pair<String, () -> View>? = null,
+    val abilities: Pair<String, () -> View>? = null,
+    val onName: (() -> Unit)? = null,
+)

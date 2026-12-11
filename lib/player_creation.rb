@@ -13,6 +13,9 @@ require 'feats'
 module PlayerCreation
   RACE_TEXT_PATH = File.expand_path('../docs/common/creatures/race_descriptions.yaml', __dir__)
   DRAFT_ID = -1
+  UNNAMED = 'Unnamed'
+  # The sheet's top numbers, each the lowest a race or class not chosen yet can give.
+  TOP_FIELDS = %i[hp mana toxicity damage_reduction damage_resilience combat_pool speed initiative_dice perception].freeze
   module_function
 
   def config = CharacterCreation.config
@@ -349,7 +352,7 @@ end
 
   def payload(c)
     {
-      'name' => str(c, 'name').empty? ? 'New Character' : str(c, 'name'),
+      'name' => str(c, 'name').empty? ? UNNAMED : str(c, 'name'),
       'player' => str(c, 'player'),
       'race' => str(c, 'race'),
       'class' => str(c, 'class'),
@@ -437,6 +440,34 @@ end
     loose['feats'] = feats unless feats.empty?
     Creatures::Accessor.new(Creatures::Record.normalize(loose, source: CharacterCreation::PC_SOURCE))
   end
+
+# The numbers at the top of the sheet.
+def top_numbers(acc)
+  v = CreatureSheet.vitals(acc, acc.tier)
+  { hp: v.dig(:hp, :max).to_i, mana: v.dig(:mana, :max).to_i, toxicity: v.dig(:toxicity, :threshold).to_i,
+    damage_reduction: v[:damage_reduction].to_i, damage_resilience: v[:damage_resilience].to_i,
+    combat_pool: v[:combat_pool].to_i, speed: (acc.speed rescue 0).to_i,
+    initiative_dice: (Encounter::Initiative.dice_count_for(acc) rescue 0).to_i,
+    perception: (Proficiencies::Compute.breakdown(key: 'perception', creature: acc)[:prowess] rescue 0).to_i }
+end
+
+# With a race or class not chosen yet: each top number at the lowest any of
+# them gives (player_creation.md → Race). A race and a class move each number
+# on their own, so the worst race (with one class) and the worst class (with
+# one race) are found per number, and only those pairs are scored together.
+# Returns [an Accessor to draw the rest of the sheet from, the numbers].
+def lowest(c)
+  races = CharacterCreation.playable_race?(str(c, 'race')) ? [str(c, 'race')] : CharacterCreation.playable_race_keys
+  classes = class_entry(c) ? [str(c, 'class')] : CharacterCreation.classes.map { |x| x[:key] }
+  base = c.merge('feats' => [])
+  score = ->(r, k) { top_numbers(draft(base.merge('race' => r, 'class' => k))) }
+  by_race = races.to_h { |r| [r, score.(r, classes.first)] }
+  by_class = classes.to_h { |k| [k, k == classes.first ? by_race[races.first] : score.(races.first, k)] }
+  pairs = TOP_FIELDS.map { |f| [by_race.min_by { |_, n| n[f] }[0], by_class.min_by { |_, n| n[f] }[0]] }.uniq
+  scored = pairs.map { |r, k| (r == races.first && by_class[k]) || (k == classes.first && by_race[r]) || score.(r, k) }
+  [draft(base.merge('race' => races.first, 'class' => classes.first)),
+   TOP_FIELDS.to_h { |f| [f, scored.map { |n| n[f] }.min] }]
+end
 
   # The items the character is created with: its picks, then Starting Gear.
   def items(c)
