@@ -652,8 +652,18 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         }
         pane.addView(header)
         skillsLine = header
+        val rows = preview?.optJSONObject("sheet")?.optJSONArray("skills").objs().associateBy { it.optString("key") }
         for (key in st.skills.toList()) {
-            list.addView(skillRow(key, skillLabel(key), category(setFamily(key)), trained = true) { untrain(key) })
+            val label = android.text.SpannableStringBuilder(skillLabel(key))
+            rows[key]?.let { r ->
+                // Prowess (ranks + Attribute modifier), from the server's preview.
+                val prowess = r.optInt("prowess_value")
+                val ranks = r.optInt("ranks")
+                val start = label.length
+                label.append("  $prowess ($ranks + ${prowess - ranks})")
+                label.setSpan(android.text.style.ForegroundColorSpan(Ui.GOLD), start, label.length, 0)
+            }
+            list.addView(skillRow(key, label, category(setFamily(key)), trained = true) { untrain(key) })
         }
         // "More" sits on the list's bottom edge while there is more below; tapping it scrolls on.
         val more = Ui.text(ctx, "▼ More", 13f, Ui.BG, bold = true).apply {
@@ -696,7 +706,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** A Skill: the toggle trains it, the name shows its description. */
-    private fun skillRow(key: String, label: String, group: String, trained: Boolean, onToggle: () -> Unit): View {
+    private fun skillRow(key: String, label: CharSequence, group: String, trained: Boolean, onToggle: () -> Unit): View {
         val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 6), 0, Ui.dp(ctx, 8), 0) }
         val box = Ui.text(ctx, if (trained) "◉" else "○", 20f, if (trained) Ui.GOLD else Ui.TEXT_FAINT).apply {
             gravity = Gravity.CENTER

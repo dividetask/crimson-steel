@@ -217,3 +217,13 @@ built from the picks (equipment equipped, starting gear carried, with icons
 and descriptions, not manageable); the app's sheet draws Items on a preview
 too. Review drops its own name line and equipment card, leaving the sheet
 and any missing-step messages.
+
+## 19. Prowess beside each chosen Skill (2026-12-11)
+
+**Asked:** on the Skills step, write each added Skill's Prowess next to it,
+followed by its rank total and Attribute modifier in parentheses with a plus
+between.
+
+**Done:** the chosen Skills read *Athletics 4 (1 + 3)* — Prowess, then ranks
++ Attribute modifier — in gold, taken from the preview sheet's `prowess_value`
+and `ranks` (modifier = Prowess − ranks).

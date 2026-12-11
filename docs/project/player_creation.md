@@ -38,7 +38,9 @@ or restarting the tablet loses it.
 4. **Skills.** HP, Mana, Initiative, Combat Dice and Toxicity across the top,
    worked out by the server from the choices so far. Beside the Attributes, in
    a box as tall as they are: *5 Remaining (3 Class + 2 Intelligence)* and,
-   under it, the Skills trained so far (its toggle untrains one; while more lie
+   under it, the Skills trained so far, each followed by its Prowess with its
+   ranks and Attribute modifier, *Athletics 4 (1 + 3)*, from the server's
+   preview (its toggle untrains one; while more lie
    below than fit, the box scrolls, its bottom edge fades and a **▼ More** tab
    sits on it). Below, every Skill the class can train in three columns read
    top to bottom, Aligned first, with no scrolling; then the description. Each
