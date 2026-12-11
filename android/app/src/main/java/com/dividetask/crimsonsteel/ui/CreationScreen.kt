@@ -1211,7 +1211,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private companion object {
         const val EQUIPMENT_COLUMNS = 3
         const val SKILL_COLUMNS = 3
-        const val DEITY_COLUMNS = 3
+        const val DEITY_COLUMNS = 4
         val DOMAIN_FAVORED = 0xFFF4EDE0.toInt()
         val DOMAIN_UNALIGNED = 0xFFDCDFE4.toInt()
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")

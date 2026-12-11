@@ -255,3 +255,19 @@ or pray for divine intervention."
 **Done:** as asked; the category texts in `character_creation.yaml` →
 `Skill Category Descriptions` and Invocation's in `skills.yaml` (written
 "god's power", with the comma moved after "through you").
+
+## 22. Four columns; Cleric spell list; Review as the live sheet (2026-12-11)
+
+**Asked:** gods and domains in 4 columns. The Cleric's spell list offers
+Surgery, Command and Healing Word without a domain granting them. The Review
+step must show the character sheet exactly, in its current format, following
+any later sheet change with no extra code.
+
+**Done:** 4 columns for deities and domains.
+
+**Open (asked):** Surgery, Command and Healing Word list no domain and are cast
+with Invocation, so `deities.yaml`'s rule ("any Cleric may pick a series cast
+with Invocation that lists no domain") offers them to every Cleric: change the
+rule or give the spells domains? Review already draws the live Sheet tab's
+own code (SheetScreen) from the same server data (`api_sheet`), so it follows
+sheet changes; asked for a screenshot of what differs.

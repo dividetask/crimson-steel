@@ -75,7 +75,7 @@ or restarting the tablet loses it.
    follows only when it takes more than one. Next needs every Slot filled and
    every choice made.
 6. **Deity**, for the Cleric: the deities, then the domains below them, each
-   in three columns. The chosen deity's favored domains come first in bold,
+   in four columns. The chosen deity's favored domains come first in bold,
    then the rest, then the forbidden ones in red (shown, never picked). Below
    both, the description of whichever deity or domain was tapped last: a
    deity's favored and forbidden domains and its lore; a domain's definition,
