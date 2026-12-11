@@ -86,3 +86,17 @@ Perception row above the vitals; Skills show Prowess; `/api/sheet` sends
 carried Ritual book with its spells by Tier), and the app's spellbook pop-up
 lists each book under its own name. Spellbooks are taken to be Ritual books
 (the `inscribable` items).
+
+## 7. Bigger portrait; stats beside it (2026-12-11)
+
+**Asked:** the portrait much bigger, a third of the width, with Speed, HP,
+Mana and Toxicity beside it in the second third; portrait and token open full
+screen on a tap; Initiative shows just the number; Speed in feet; the token to
+the right of the portrait, before the name and Tier.
+
+**Done:** v0.196 a — the sheet's top block: portrait (first third), then the
+token, name, Tier line and "?", and under them Speed, HP, Mana, Toxicity |
+Initiative, Perception, Damage Reduction, Damage Resilience, Combat Pool (the
+third column is my placement of the rest). Tapping portrait or token shows it
+full screen. The header is no longer pinned, except the DM tablet's sheet
+picker.
