@@ -263,3 +263,25 @@ enchantment with its Damage Type's rules, an Armor's Damage Reduction and
 Resilience and their source, an Item's Guidance.
 
 **Open:** a Shield's own bonus is not described yet.
+
+## 17. Tattoos, icons, magic glow, Prayers, data fixes (2026-12-11)
+
+**Asked:** a Tattoos section on the sheet's Items, shown only when there are
+tattoos, so tattoos leave Equipped. Icons: Ring of Shooting Stars has none,
+Orin (Key) looks like a gem, a better axe, and a blue glow around magic items.
+Sleeping Death Poison is carried by Lysander. Remove the ritual book from
+Stumpy's inventory. Clerics, Stumpy included, get Prayers where the ritual
+book is, listing the Invocation rituals they can cast; a cleric with a ritual
+book shows both.
+
+**Done:** v0.220 a — Items grouped Equipped / Carried / Tattoos / Sell Pile.
+New battleaxe, key and holy-symbol icons (Lorc, game-icons.net, CC BY 3.0).
+Ring of Shooting Stars → ring.svg; a named Stack can have its own map entry
+("Orin (Key)" → key.svg). Inventory rows carry `magic`
+(`ItemMechanics.magic?`); the app draws a blue aura behind those icons.
+`/api/sheet` sends `prayers` (Sacred Rites spells) and the app shows a Prayers
+box beside the Ritual Book. Data: Sleeping Death moved from the party stash to
+Lysander; the Adept Healing Manual removed from Stumpy.
+
+**Open:** named items with no Tier and no magic in their Type (Narn, Martha,
+Orin, Petey) get no glow.

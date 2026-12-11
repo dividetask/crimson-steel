@@ -24,4 +24,12 @@ RSpec.describe ItemMechanics do
   it 'says nothing of a mundane weapon' do
     expect(described_class.for(stack(item: 'Dagger'), cat)).to be_nil
   end
+
+  it 'marks enhanced, spell-form and granting Items as magic, and plain gear not' do
+    expect(described_class.magic?(stack(item: 'Leather armor', tier: 1), cat)).to be(true)
+    expect(described_class.magic?(stack(item: 'Potion of Heal', tier: 1), cat)).to be(true)
+    expect(described_class.magic?(stack(item: 'Ring of Parry'), cat)).to be(true)
+    expect(described_class.magic?(stack(item: 'Dagger'), cat)).to be(false)
+    expect(described_class.magic?(stack(item: 'Kerosene'), cat)).to be(false)
+  end
 end

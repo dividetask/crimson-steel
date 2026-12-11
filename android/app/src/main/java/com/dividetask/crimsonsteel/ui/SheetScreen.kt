@@ -50,6 +50,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private companion object {
         const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
+        const val PRAYERS_ICON = "/item_images/holy_symbol.svg"
         val RATE_ORDER = listOf("A", "U", "O")
         val CARD_COLORS = mapOf(
             "highlight" to Ui.YELLOW,
@@ -202,7 +203,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             section("Abilities", abilities(d)),
         ), Ui.matchWidth())
 
-        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty()) col.addView(spellsRow(d), Ui.matchWidth())
+        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty() || d.prayers.isNotEmpty()) col.addView(spellsRow(d), Ui.matchWidth())
         d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
@@ -478,25 +479,39 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return card
     }
 
-    /** The known Spells; with any Ritual books, narrower, beside a book that opens them. */
+    /** The known Spells; with a Cleric's Prayers or any Ritual books, narrower, beside an icon for each. */
     private fun spellsRow(d: Sheet): View {
         val known = if (d.spells.isEmpty()) faint("None") else spells(d.spells).also { v ->
             if (d.spells.any { it.details.isNotEmpty() }) Ui.makeTappable(v, ctx) { spellsDialog(d.spells) }
         }
-        if (d.spellbooks.isEmpty()) return section("Spells", known)
+        if (d.spellbooks.isEmpty() && d.prayers.isEmpty()) return section("Spells", known)
         val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
         row.addView(section("Spells", known), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
-        val book = Ui.vertical(ctx, 8).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
-            contentDescription = "Spellbooks"
-        }
-        book.addView(remoteImage(ctx, SPELLBOOK_ICON), square(72))
-        if (d.spellbooks.size > 1) book.addView(Ui.text(ctx, "×${d.spellbooks.size}", 13f, Ui.GOLD, bold = true))
-        Ui.makeTappable(book, ctx) { spellbooksDialog(d) }
-        row.addView(section(if (d.spellbooks.size > 1) "Ritual Books" else "Ritual Book", book),
+        if (d.prayers.isNotEmpty()) row.addView(iconBox("Prayers", PRAYERS_ICON, null) { prayersDialog(d.prayers) },
+            LinearLayout.LayoutParams(Ui.dp(ctx, 110), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(ctx, 8) })
+        if (d.spellbooks.isNotEmpty()) row.addView(
+            iconBox(if (d.spellbooks.size > 1) "Ritual Books" else "Ritual Book", SPELLBOOK_ICON,
+                if (d.spellbooks.size > 1) "×${d.spellbooks.size}" else null) { spellbooksDialog(d) },
             LinearLayout.LayoutParams(Ui.dp(ctx, 110), LinearLayout.LayoutParams.WRAP_CONTENT))
         return row
+    }
+
+    /** A titled, gold-edged icon that opens a pop-up. */
+    private fun iconBox(title: String, icon: String, count: String?, open: () -> Unit): View {
+        val box = Ui.vertical(ctx, 8).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+            contentDescription = title
+        }
+        box.addView(remoteImage(ctx, icon), square(72))
+        count?.let { box.addView(Ui.text(ctx, it, 13f, Ui.GOLD, bold = true)) }
+        Ui.makeTappable(box, ctx, open)
+        return section(title, box)
+    }
+
+    private fun prayersDialog(groups: List<SpellGroup>) = popup { root, _ ->
+        root.addView(h1("Prayers"))
+        spellCards(root, groups)
     }
 
     /** Every known Spell by Tier, each as [spellCards] shows it. */
@@ -643,16 +658,20 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private fun items(inv: Inventory): View {
         val col = Ui.vertical(ctx)
+        fun shelved(rows: List<InventoryRow>, shelf: Shelf) = rows.map { it to shelf }
+        val all = shelved(inv.equipped, Shelf.EQUIPPED) + shelved(inv.carried, Shelf.CARRIED)
+        val (tattoos, gear) = all.partition { it.first.category == "Tattoo" }
         val groups = listOf(
-            Triple("Equipped", inv.equipped, Shelf.EQUIPPED),
-            Triple("Carried", inv.carried, Shelf.CARRIED),
-            Triple("Sell Pile", inv.sellPile, Shelf.SELL),
+            "Equipped" to gear.filter { it.second == Shelf.EQUIPPED },
+            "Carried" to gear.filter { it.second == Shelf.CARRIED },
+            "Tattoos" to tattoos,
+            "Sell Pile" to shelved(inv.sellPile, Shelf.SELL),
         )
-        if (inv.equipped.isEmpty() && inv.carried.isEmpty()) col.addView(faint("Nothing carried."))
-        for ((title, rows, shelf) in groups) {
+        if (all.isEmpty()) col.addView(faint("Nothing carried."))
+        for ((title, rows) in groups) {
             if (rows.isEmpty()) continue
             col.addView(Ui.text(ctx, title, 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 8)))
-            col.addView(tileGrid(inv, rows, shelf), Ui.matchWidth(Ui.dp(ctx, 4)))
+            col.addView(tileGrid(inv, rows), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         return col
     }
@@ -660,14 +679,14 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private enum class Shelf { EQUIPPED, CARRIED, SELL }
 
     /** Small tiles, as many across as fit (at least four). */
-    private fun tileGrid(inv: Inventory, rows: List<InventoryRow>, shelf: Shelf): View {
+    private fun tileGrid(inv: Inventory, rows: List<Pair<InventoryRow, Shelf>>): View {
         val widthDp = ctx.resources.displayMetrics.run { widthPixels / density }
         val across = maxOf(4, (widthDp / 120).toInt())
         val grid = Ui.vertical(ctx)
         for (chunk in rows.chunked(across)) {
             val line = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
             // Full row height, so every tile in a row is as tall as the tallest.
-            for (row in chunk) line.addView(tile(inv, row, shelf), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            for ((row, shelf) in chunk) line.addView(tile(inv, row, shelf), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 .apply { marginEnd = Ui.dp(ctx, 6) })
             // Fillers match the row height too: one wrap-content child among match-parent ones collapses the row to 0.
             repeat(across - chunk.size) { line.addView(View(ctx), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
@@ -684,7 +703,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                          else Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f))
         }
         val pic = android.widget.FrameLayout(ctx)
-        row.icon?.let { pic.addView(remoteImage(ctx, it), android.widget.FrameLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40))) }
+        row.icon?.let { pic.addView(remoteImage(ctx, it).apply { if (row.magic) { background = magicGlow(); val p = Ui.dp(ctx, 3); setPadding(p, p, p, p) } },
+            android.widget.FrameLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40))) }
         if (row.quantity > 1) {
             pic.addView(Ui.text(ctx, "×${row.quantity}", 12f, Ui.GOLD, bold = true).apply {
                 setShadowLayer(3f, 0f, 0f, Ui.BG)
@@ -701,10 +721,23 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return t
     }
 
+    /** A blue aura behind a magic item's icon: it shows through the icon's transparent parts and fades out at the edge. */
+    private fun magicGlow(): android.graphics.drawable.Drawable = object : android.graphics.drawable.GradientDrawable() {
+        override fun onBoundsChange(r: android.graphics.Rect) {
+            setGradientRadius(minOf(r.width(), r.height()) * 0.5f)
+            super.onBoundsChange(r)
+        }
+    }.apply {
+        setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT)
+        setColors(intArrayOf(0xAA60A5FA.toInt(), 0x8860A5FA.toInt(), 0x0060A5FA))
+        setGradientCenter(0.5f, 0.5f)
+    }
+
     /** The item's picture, name, category and description, with what can be done to it. */
     private fun itemCard(inv: Inventory, row: InventoryRow, shelf: Shelf) = popup { root, dialog ->
         val top = Ui.horizontal(ctx)
-        row.icon?.let { top.addView(remoteImage(ctx, it), square(96).apply { marginEnd = Ui.dp(ctx, 14) }) }
+        row.icon?.let { top.addView(remoteImage(ctx, it).apply { if (row.magic) { background = magicGlow(); val p = Ui.dp(ctx, 8); setPadding(p, p, p, p) } },
+            square(96).apply { marginEnd = Ui.dp(ctx, 14) }) }
         val who = Ui.vertical(ctx)
         who.addView(h1(if (row.quantity > 1) "${row.name} ×${row.quantity}" else row.name))
         row.kind?.let { who.addView(Ui.text(ctx, it, 15f, Ui.GOLD, bold = true)) }

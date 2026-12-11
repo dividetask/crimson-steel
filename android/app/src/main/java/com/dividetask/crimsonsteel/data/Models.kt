@@ -261,6 +261,8 @@ data class Sheet(
     val perceptionBonus: Int = 0,
     val perceptionProwess: Int? = null,
     val spellbooks: List<Spellbook> = emptyList(),
+    /** A Cleric's Sacred Rites: the Invocation rituals they can cast without a book. */
+    val prayers: List<SpellGroup> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Sheet {
@@ -306,6 +308,7 @@ data class Sheet(
                 inventory = j.optJSONObject("inventory")?.let { Inventory.from(it) },
                 spells = spellGroups(j.optJSONArray("spells")),
                 spellbooks = j.optJSONArray("spellbooks").mapObjects { Spellbook(it.optString("name"), spellGroups(it.optJSONArray("groups"))) },
+                prayers = spellGroups(j.optJSONArray("prayers")),
                 perceptionProwess = j.optIntOrNull("perception_prowess"),
                 perceptionDice = j.optJSONObject("perception")?.optIntOrNull("dice"),
                 perceptionBonus = j.optJSONObject("perception")?.optInt("bonus") ?: 0,
@@ -367,6 +370,8 @@ data class InventoryRow(
     val kind: String? = null,
     /** What it does by the rules: a magic weapon's +X and enchantment, an Armor's reduction ([ItemMechanics]). */
     val mechanics: List<String> = emptyList(),
+    /** Magic items get a blue glow behind their icon. */
+    val magic: Boolean = false,
 ) {
     /** Tattoos are part of the skin: never discarded. */
     val discardable: Boolean get() = category != "Tattoo"
@@ -384,7 +389,7 @@ data class Inventory(
             InventoryRow(it.optInt("index"), it.optString("name"), it.optString("category"),
                 it.optInt("quantity", 1), it.optBoolean("equipped"), it.optBoolean("equippable"),
                 it.optStringOrNull("icon"), it.optString("description"), it.optStringOrNull("kind"),
-                it.optJSONArray("mechanics").stringList())
+                it.optJSONArray("mechanics").stringList(), it.optBoolean("magic"))
         }
 
         fun from(j: JSONObject) = Inventory(

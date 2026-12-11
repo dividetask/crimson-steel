@@ -16,3 +16,7 @@ Files are named for the Equipment Item Type they illustrate (e.g.
 in `docs/common/equipment/item_icons.yaml`; unmapped items fall back to a
 slug of the item name. Each SVG retains the original author's attribution
 in an embedded comment.
+
+`battleaxe.svg`, `key.svg` and `holy_symbol.svg` are recoloured directly
+from the game-icons.net originals by Lorc (CC BY 3.0):
+https://github.com/game-icons/icons

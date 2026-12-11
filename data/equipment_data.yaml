@@ -82,24 +82,6 @@ characters:
       tier: 2
     - item: Potion of Ablative Barrier
       tier: 2
-    - item: Ritual book
-      name: Adept Healing Manual
-      inscribed_spells:
-      - trivial_surgery
-      - lesser_surgery
-      - standard_surgery
-      - trivial_cleanse
-      - lesser_cleanse
-      - standard_cleanse
-      - trivial_restoration
-      - lesser_restoration
-      - standard_restoration
-      - heal_petty_wounds
-      - heal_lesser_wounds
-      - heal_simple_wounds
-      - trivial_diagnose
-      - lesser_diagnose
-      - standard_diagnose
   2:
     inventory:
     - item: Leather armor
@@ -270,6 +252,10 @@ characters:
       tier: 2
       name: Ring of Shooting Stars
       equipped: true
+    - item: Vial of Sleep Venom
+      name: Sleeping Death (Poison)
+      description: Injestable poison. Causes unconciousness and appearance of death
+        for 8 to 12 hours.
   4:
     inventory:
     - item: Leather armor
@@ -682,7 +668,3 @@ party:
   - item: Oil of Light
   - item: Oil of Goodberry
     tier: 1
-  - item: Vial of Sleep Venom
-    name: Sleeping Death (Poison)
-    description: Injestable poison. Causes unconciousness and appearance of death
-      for 8 to 12 hours.

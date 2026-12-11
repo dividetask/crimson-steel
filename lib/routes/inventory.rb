@@ -147,7 +147,7 @@ helpers do
     {
       index:      index,
       name:       (CreatureSheet.item_display_name(stack, catalog) rescue Equipment::DisplayName.call(stack, catalog)),
-      icon:       item_icon_web_path(stack.item_type),
+      icon:       stack_icon_web_path(stack),
       category:   catalog.category_of(stack.item_type),
       quantity:   stack.quantity,
       equipped:   stack.equipped,

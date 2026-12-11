@@ -144,6 +144,22 @@ RSpec.describe 'Android app JSON API', type: :request do
       Equipment.instance.remove_item(owner, idx) if idx
     end
 
+    it 'sends a Cleric\'s Prayers: the Invocation rituals of their Sacred Rites' do
+      acc = Creatures.lookup(pc[:id])
+      allow(CreatureSheet).to receive(:sacred_rites_keys).and_call_original
+      allow(CreatureSheet).to receive(:sacred_rites_keys).with(satisfy { |a| a.id == acc.id }).and_return(['Ward'])
+      j = api_get('/api/sheet')
+      expect(j['prayers'].first['names']).to eq(['Ward'])
+      expect(j['prayers'].first['details'].first['name']).to eq('Ward')
+    end
+
+    it 'gives a named Stack its own icon ahead of its Type\'s' do
+      app = Sinatra::Application.new!
+      key = Equipment::Stack.normalize(item: 'Trinket', name: 'Orin (Key)')
+      expect(app.send(:stack_icon_web_path, key)).to eq('/item_images/key.svg')
+      expect(app.send(:item_icon_web_path, 'Ring of Shooting Stars')).to eq('/item_images/ring.svg')
+    end
+
     it 'describes a known Spell for the Spells pop-up' do
       card = Sinatra::Application.new!.send(:api_spell_card, 'Ward')
       expect(card[:name]).to eq('Ward')
@@ -159,6 +175,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(Equipment.instance.get_inventory(owner).map(&:item_type)).to include('Tattoo of the Fox')
       row = api_get('/api/sheet')['inventory'].values_at('equipped', 'inventory').flatten.find { |r| r['name'].include?('Fox') }
       expect(row['category']).to eq('Tattoo')
+      expect(row['magic']).to be(true)
     ensure
       Equipment.instance.remove_item(owner, idx) if idx
     end

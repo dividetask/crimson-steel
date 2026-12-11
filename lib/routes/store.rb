@@ -281,6 +281,16 @@ helpers do
     name.to_s.downcase.gsub(/[^a-z0-9]+/, '_').gsub(/\A_+|_+\z/, '')
   end
 
+  # A named stack ("Orin (Key)") can have its own map entry ahead of its Type.
+  def stack_icon_web_path(stack)
+    named = stack.respond_to?(:name_override) && stack.name_override
+    mapped = named && ItemIcons.map[named.to_s]
+    if mapped && File.exist?(File.join(settings.public_folder, 'item_images', mapped))
+      return "/item_images/#{mapped}"
+    end
+    item_icon_web_path(stack.item_type)
+  end
+
   def item_icon_web_path(name, _seen = [])
     return nil if name.nil? || name.to_s.empty?
     key = name.to_s

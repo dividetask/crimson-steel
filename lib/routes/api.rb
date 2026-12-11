@@ -84,7 +84,8 @@ helpers do
         s = list[r[:index]]
         desc = s && (Equipment::Details.item_details(s, cat)[:description] rescue nil)
         mech = s && ItemMechanics.for(s, cat)
-        r.merge(description: desc.to_s, kind: mech && mech[:kind], mechanics: mech ? mech[:lines] : [])
+        r.merge(description: desc.to_s, kind: mech && mech[:kind], mechanics: mech ? mech[:lines] : [],
+                magic: !!(s && ItemMechanics.magic?(s, cat)))
       end
     end
     { creature_id: acc.id, manageable: manageable_creature?(acc.id.to_s),
@@ -141,6 +142,9 @@ helpers do
       conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
       spellbooks: SheetLayout.spellbooks(acc).map do |b|
         b.merge(groups: b[:groups].map { |g| g.merge(details: Array(g[:names]).map { |n| api_spell_card(n) }) })
+      end,
+      prayers: CreatureSheet.spell_groups(CreatureSheet.sacred_rites_keys(acc)).map do |g|
+        { tier: g[:tier], names: Array(g[:names]), details: Array(g[:names]).map { |n| api_spell_card(n) } }
       end,
       perception_prowess: skills.find { |s| s[:key] == 'perception' }&.dig(:prowess_value),
       inventory: api_sheet_inventory(acc)

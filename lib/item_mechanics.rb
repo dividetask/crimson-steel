@@ -24,6 +24,21 @@ module ItemMechanics
     nil
   end
 
+  # Whether the sheet marks the Item as magic (its tile glows): an enhanced or
+  # enchanted Stack, a Tattoo, a spell-form consumable, or a Type that grants
+  # or casts something.
+  MAGIC_KEYS = %w[grants grants_spell grants_parry spell spells guidance_attribute].freeze
+
+  def magic?(stack, catalog)
+    return true if stack.tier.to_i.positive? || Array(stack.properties).any?
+    return true if catalog.category_of(stack.item_type) == 'Tattoo'
+    return true if stack.item_type.to_s.match?(/\A(Wand|Scroll|Potion|Oil) of /)
+    defn = (catalog.definition_of(stack.item_type) rescue nil) || {}
+    stack.guidance_bonus.to_i.positive? || MAGIC_KEYS.any? { |k| defn[k] }
+  rescue StandardError
+    false
+  end
+
   # The Item as the rules name it ("+1 Wrathful Longbow"), shown when the
   # Stack carries a name of its own; nil otherwise.
   def kind_name(stack, catalog)
