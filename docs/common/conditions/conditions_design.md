@@ -103,7 +103,7 @@ Mana doesn't have Severities. It doesn't cascade. It's just a number that goes u
 
 @player
 
-Every magical effect that touches a Creature — beneficial buffs, healing potions, harmful magic, environmental exposure — leaves a residue called **Magic Toxicity**. Each Creature has a **Toxicity Threshold** based on their Charisma and Tier (default formula: `floor(charisma × tier)`, with Tier 0 treated as 0.5, and never less than `Toxicity Threshold.Minimum`). Toxicity above that threshold starts hurting the Creature.
+Potions, healing magic (a healing spell as much as a healing potion) and harmful magic leave a residue called **Magic Toxicity**; a spell that casts a beneficial buff does not. Each Creature has a **Toxicity Threshold**: their Charisma × their Tier (`floor(charisma × tier)`, Tier 0 treated as 0.5). Toxicity above that threshold starts hurting the Creature.
 
 Every call to apply Toxicity comes tagged as one of two kinds:
 

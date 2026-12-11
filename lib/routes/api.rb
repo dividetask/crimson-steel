@@ -134,7 +134,7 @@ helpers do
       speed: d[:speed], initiative_dice: d.dig(:initiative, :dice_count), perception: d[:perception],
       attributes: attributes, skills: skills,
       abilities: Array(d[:abilities]).map { |a| { name: a[:name], description: a[:description].to_s, pending: !!a[:pending] } },
-      spells: Array(d[:spells]).map { |g| { tier: g[:tier], names: Array(g[:names]) } },
+      spells: Array(d[:spells]).map { |g| { tier: g[:tier], names: Array(g[:names]), details: Array(g[:names]).map { |n| api_spell_card(n) } } },
       active_effects: Array(d[:active_effects]),
       afflictions: Array(d[:afflictions]),
       conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
@@ -449,6 +449,21 @@ helpers do
       fog: snap[:fog].map { |f| { shape: f[:shape_kind], points: f[:points] } } }
   rescue StandardError
     nil
+  end
+
+  # A known Spell in the sheet's Spells pop-up: its name, a line of Range /
+  # Duration / Activation / Save, and its description.
+  def api_spell_card(name)
+    v = resolve_named_spell(name)
+    return { name: name.to_s, meta: '', description: api_spell_description(name).to_s } if v.empty?
+    sd = SpellDetail.view(v)
+    meta = [["Range", sd[:range]], ["Duration", sd[:duration]], [nil, sd[:activation]], ["Save", sd[:save]]]
+           .reject { |_, val| val.to_s.empty? || val == '—' }
+           .map { |label, val| label ? "#{label} #{val}" : val }.join(' · ')
+    desc = sd[:description] || api_spell_description(name).to_s
+    { name: name.to_s, meta: meta, description: [desc, sd[:channel]].compact.reject(&:empty?).join("\n\n") }
+  rescue StandardError
+    { name: name.to_s, meta: '', description: '' }
   end
 
   # A Spell's catalog description (a tiered variant such as "Standard Spiritual Shield"

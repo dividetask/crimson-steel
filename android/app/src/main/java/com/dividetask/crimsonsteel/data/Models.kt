@@ -135,7 +135,8 @@ data class StatMath(val title: String, val lines: List<String>, val table: MathT
 /** One line of a [VitalCard]; style is highlight, small, minor, moderate or major. */
 data class CardLine(val text: String, val style: String)
 
-data class CardSection(val title: String, val blurb: String?, val lines: List<CardLine>)
+/** level 2: a smaller heading, under the card's first. */
+data class CardSection(val title: String, val blurb: String?, val lines: List<CardLine>, val level: Int = 1)
 
 /** A heading and its text from the player's manual, behind a pop-up's "?". */
 data class ManualText(val heading: String, val text: String)
@@ -151,7 +152,8 @@ data class VitalCard(val sections: List<CardSection>, val manual: ManualText?) {
                 out[key] = VitalCard(
                     sections = c.optJSONArray("sections").mapObjects { s ->
                         CardSection(s.optString("title"), s.optStringOrNull("blurb"),
-                            s.optJSONArray("lines").mapObjects { CardLine(it.optString("text"), it.optString("style")) })
+                            s.optJSONArray("lines").mapObjects { CardLine(it.optString("text"), it.optString("style")) },
+                            s.optInt("level", 1))
                     },
                     manual = c.optJSONObject("manual")?.let { ManualText(it.optString("heading"), it.optString("text")) },
                 )
@@ -197,12 +199,18 @@ fun sheetSkillFrom(j: JSONObject) = SheetSkill(
 
 data class SheetCondition(val name: String, val detail: String)
 
-data class SpellGroup(val tier: Int, val names: List<String>)
+/** A known Spell as its pop-up shows it: Range / Duration / Activation / Save, then the description. */
+data class SpellCard(val name: String, val meta: String, val description: String)
+
+data class SpellGroup(val tier: Int, val names: List<String>, val details: List<SpellCard> = emptyList())
 
 /** A carried Ritual book and the spells inscribed in it. */
 data class Spellbook(val name: String, val groups: List<SpellGroup>)
 
-private fun spellGroups(a: JSONArray?) = a.mapObjects { SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList()) }
+private fun spellGroups(a: JSONArray?) = a.mapObjects {
+    SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList(),
+        it.optJSONArray("details").mapObjects { c -> SpellCard(c.optString("name"), c.optString("meta"), c.optString("description")) })
+}
 
 data class SkillCategory(val name: String, val skills: List<SheetSkill>)
 

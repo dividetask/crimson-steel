@@ -144,6 +144,13 @@ RSpec.describe 'Android app JSON API', type: :request do
       Equipment.instance.remove_item(owner, idx) if idx
     end
 
+    it 'describes a known Spell for the Spells pop-up' do
+      card = Sinatra::Application.new!.send(:api_spell_card, 'Ward')
+      expect(card[:name]).to eq('Ward')
+      expect(card[:meta]).to include('Range')
+      expect(card[:description]).not_to be_empty
+    end
+
     it 'never discards a Tattoo, which is part of its bearer' do
       owner = "creature:#{pc[:id]}"
       Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Tattoo of the Fox', tier: 1, guidance_bonus: 1))

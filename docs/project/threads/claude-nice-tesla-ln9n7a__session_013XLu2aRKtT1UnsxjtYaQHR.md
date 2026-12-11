@@ -178,3 +178,24 @@ pop-ups keep their math, now always gold and tappable.
 
 **Open:** Olga's equipped items come through from the server with the repo's
 data (+1 Leather armor, Gary Axe, …); asked where they were missing.
+
+## 13. Spells pop-up; Toxicity thresholds; the Toxicity manual text (2026-12-11)
+
+**Asked:** tapping the spell list opens every spell with its full description
+(scrolling). The Toxicity pop-up: Magic Toxicity (description kept, yellow
+amount), then H2 Magic Toxicity Threshold in orange ("36 Threshold (18 Cha x 2
+Tier)") and H2 Death Threshold in red ("72 Threshold (18 Cha x 2 Tier x 2)").
+The manual's Toxicity text is wrong: beneficial buff spells add no toxicity;
+potions do; healing spells do, potion or not; no environmental exposure. Asked
+what the Toxicity Threshold Minimum is, suspecting it confuses a spell's
+minimum with creatures.
+
+**Done:** v0.211 a — Spells pop-up (Range / Duration / Activation / Save and
+the description per spell, from `api_spell_card`); Toxicity card as laid out,
+smaller headings for its second and third sections. The manual's opening
+Toxicity paragraph rewritten from the corrections, without the Minimum.
+
+**Open:** asked whether to drop the Minimum rule itself, whether the rest of
+the Toxicity section (Toxicity Block, Toxicity Damage, positive / forced
+kinds) is right, and that casting a spell adds toxicity to the caster in the
+code today.

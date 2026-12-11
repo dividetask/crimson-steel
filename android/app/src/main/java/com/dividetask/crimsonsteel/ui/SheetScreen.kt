@@ -222,7 +222,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     /** Each section: its heading, the blurb, then the lines in their colours; "?" top right opens the manual. */
     private fun vitalDialog(card: VitalCard) = popup { root, _ ->
         card.sections.forEachIndexed { i, s ->
-            val title = h1(s.title)
+            val title = if (s.level >= 2) Ui.text(ctx, s.title, 18f, Ui.TEXT, bold = true) else h1(s.title)
             if (i == 0 && card.manual != null) {
                 val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
                 head.addView(title, Ui.weighted())
@@ -442,9 +442,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     /** The known Spells; with any Ritual books, narrower, beside a book that opens them. */
     private fun spellsRow(d: Sheet): View {
-        if (d.spellbooks.isEmpty()) return spells(d.spells)
+        val known = if (d.spells.isEmpty()) faint("None") else spells(d.spells).also { v ->
+            if (d.spells.any { it.details.isNotEmpty() }) Ui.makeTappable(v, ctx) { spellsDialog(d.spells) }
+        }
+        if (d.spellbooks.isEmpty()) return known
         val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-        row.addView(if (d.spells.isEmpty()) faint("None") else spells(d.spells), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
+        row.addView(known, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
         val book = Ui.vertical(ctx, 8).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
@@ -455,6 +458,19 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         Ui.makeTappable(book, ctx) { spellbooksDialog(d) }
         row.addView(book, LinearLayout.LayoutParams(Ui.dp(ctx, 100), LinearLayout.LayoutParams.WRAP_CONTENT))
         return row
+    }
+
+    /** Every known Spell by Tier, each with its Range / Duration line and full description. */
+    private fun spellsDialog(groups: List<SpellGroup>) = popup { root, _ ->
+        root.addView(h1("Spells"))
+        for (g in groups) {
+            root.addView(Ui.text(ctx, "Tier ${g.tier}", 15f, Ui.tierColor(g.tier), bold = true), Ui.matchWidth(Ui.dp(ctx, 14)))
+            for (c in g.details) {
+                root.addView(Ui.text(ctx, c.name, 17f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
+                if (c.meta.isNotBlank()) root.addView(Ui.text(ctx, c.meta, 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+                if (c.description.isNotBlank()) root.addView(Ui.text(ctx, c.description, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
+        }
     }
 
     /** Every Ritual book, each under its own name. */

@@ -89,21 +89,18 @@ module SheetCards
       attr = cat.toxicity_threshold_attribute
       score = "#{accessor.attribute_value(attr)} #{attr.to_s.capitalize}"
       rule = if !cat.toxicity_threshold_tier_scaled? then score
-             elsif accessor.tier.zero? then "#{score} × 0.5 [Tier 0]"
-             else "#{score} × Tier #{accessor.tier}"
+             elsif accessor.tier.zero? then "#{score} × 0.5 Tier"
+             else "#{score} × #{accessor.tier} Tier"
              end
       threshold = tox[:threshold].to_i
-      lines = [line("#{tox[:current].to_i} Magic Toxicity"),
-               line("Threshold #{threshold} (#{rule})", 'small')]
-      over = tox[:current].to_i - threshold
-      lines << line("#{over} over the threshold", 'major') if over.positive?
       mult = cat.death_multiplier
       { sections: [
         section('Magic Toxicity',
                 'Builds up from every magical effect. Above the threshold, magical healing and potions are refused and more toxicity damages Charisma.',
-                lines),
+                [line("#{tox[:current].to_i} Magic Toxicity")]),
+        section('Magic Toxicity Threshold', nil, [line("#{threshold} Threshold (#{rule})", 'moderate')], level: 2),
         section('Death Threshold', 'The Magic Toxicity that kills you.',
-                [line("#{(mult * threshold).floor} (#{threshold} threshold × #{number(mult)})")])
+                [line("#{(mult * threshold).floor} Threshold (#{rule} × #{number(mult)})", 'major')], level: 2)
       ] }
     end
   end
@@ -197,7 +194,8 @@ module SheetCards
 
   # ---- wording --------------------------------------------------------------
 
-  def section(title, blurb, lines) = { title: title, blurb: blurb, lines: lines }.compact
+  # level 2: a smaller heading, under the card's first.
+  def section(title, blurb, lines, level: 1) = { title: title, blurb: blurb, lines: lines, level: level }.compact
 
   def line(text, style = 'highlight') = { text: text, style: style }
 
