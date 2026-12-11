@@ -1,6 +1,6 @@
 # Turn Action Stub
 
-A widget that drives the current Combatant's turn on `/encounter`. The turn opens with any Afflictions due this Round, then offers the Combatant's actions as buttons grouped under their action-economy category. The stub renders directly below the Encounter Initiative Stub (the Combat Tracker) on the Encounter page and acts on the Acting Combatant (`acting_combatant_id`). Lives in `views/encounter.erb` (action-panel section).
+A widget that drives the current Combatant's turn on `/encounter`. The turn opens with the Affliction saves due and its Start Turn button, then offers the Combatant's actions as buttons grouped under their action-economy category. The stub renders directly below the Encounter Initiative Stub (the Combat Tracker) on the Encounter page and acts on the Acting Combatant (`acting_combatant_id`). Lives in `views/encounter.erb` (action-panel section).
 
 See `ui_conventions.md` for shared rules, `encounter_design.md` for the Combat domain entry points this stub drives, and `encounter_initiative_stub.md` for the tracker it sits beneath.
 
@@ -9,7 +9,7 @@ See `ui_conventions.md` for shared rules, `encounter_design.md` for the Combat d
 Top to bottom:
 
 1. **Header** — `<Combatant Name>'s Turn` and the Combatant's standing resources (below).
-2. **Afflictions due this Round** — one Conditions Save Resolution Stub per due Affliction, shown only when any are due (below). There is no separate "Start of Turn" action: the Combat Pool and Main Actions refill automatically the moment the turn begins (see *Turn start*), so the only start-of-turn interaction is rolling these saves.
+2. **Afflictions due** — before the turn starts, one row per Affliction save the Combatant owes this Round, with **Roll** or **Start Turn**, and **Automate Turn** (see *Turn start*, *Afflictions due*). Nothing else is shown until the turn has started.
 3. **Action menu** — the Combatant's actions as buttons grouped under **Main Action**, **Bonus Action**, and **Free Action** headers, and the other Combatants' under **Reaction** (the headers reuse the Cast builder's Tier-header font). Each category lists the generic actions that belong to it plus one button per usable **Special Ability** of that category:
    - **Main Action** — `Break Free (<Condition>)` first, when the Combatant has something to break free of (below); `Attack`, `Move` (left out when the Combatant cannot move), `Cast` (also shown to a Combatant that knows no Spell while it holds a cast to channel — the drinker of a Potion of Heal), `Item`, **one button per active persistent Spell** the Combatant channels (labelled `<Spell> (conc)`, e.g. `Spiritual Weapon (conc)`, or as its channel reads, `Heal Petty Wounds (channel)` — see *Active Spells*), and any `main`-activation Special Ability.
    - **Bonus Action** — any `bonus`-activation Special Ability.
