@@ -177,7 +177,8 @@ private fun spellGroups(a: JSONArray?) = a.mapObjects { SpellGroup(it.optInt("ti
 
 data class SkillCategory(val name: String, val skills: List<SheetSkill>)
 
-data class Ability(val name: String, val description: String)
+/** [pending]: something still to do, such as Feats left to choose. */
+data class Ability(val name: String, val description: String, val pending: Boolean = false)
 
 data class Sheet(
     val id: Int,
@@ -247,7 +248,7 @@ data class Sheet(
                         it.optStringOrNull("save_rate"), it.optInt("save_ranks"))
                 },
                 skills = j.optJSONArray("skills").mapObjects { sheetSkillFrom(it) },
-                abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description")) },
+                abilities = j.optJSONArray("abilities").mapObjects { Ability(it.optString("name"), it.optString("description"), it.optBoolean("pending")) },
                 combatPool = v.optIntOrNull("combat_pool"),
                 math = StatMath.mapFrom(v.optJSONObject("math")),
                 levelsToTake = j.optInt("levels_to_take"),

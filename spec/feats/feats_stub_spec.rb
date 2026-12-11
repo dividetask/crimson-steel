@@ -80,7 +80,8 @@ RSpec.describe 'Feats stub', type: :request do
       as_dm
       post '/character-sheets/feat', { creature_id: lira, ft: ['bonus_racial_feat_elf', 'Envoy'] }
       body = sheet(lira)
-      expect(body).to include('Feat: Envoy', 'Feat to choose')
+      expect(body).to include('Feat: Envoy')
+      expect(body).to match(/\d+ Remaining Feats?/)
       html = stub_html(lira)
       expect(html).to include('Envoy <span class="feat-from">(Elf)</span>', 'action="/character-sheets/feat/remove"')
     end

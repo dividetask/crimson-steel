@@ -36,8 +36,9 @@ text; a Spell it teaches is listed with the character's Spells and cast as any
 spell-like ability. A Magical Feat starts its text with the Skill it works
 with — the Skill whose Slot it came from, or its Class's: `Invocation spells
 only.` A Player Character with a Slot to fill has a
-**Feat to choose** line saying where from. The app shows the same lines on its
-Sheet tab, as it reads the same Abilities.
+**N Remaining Feats** line (*1 Remaining Feat*) saying where from. The app shows
+the same lines on its Sheet tab, as it reads the same Abilities, with that one
+in red.
 
 ## Routes
 

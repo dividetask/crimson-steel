@@ -114,3 +114,20 @@ Found in the same screenshot: many item tiles had no picture although the
 server names one. Pictures are shared (every potion is `potion.svg`), and the
 image loader told only the first tile waiting for a picture that it had
 arrived. v0.197 b: every waiting tile is told.
+
+## 9. The top block as sketched; skills and abilities (2026-12-11)
+
+**Asked:** (with a sketch over the v0.196 screenshot) keep the Speed /
+Initiative / Perception row and the two-column vitals as they were, only
+narrower, with the portrait to their left; "Feat to choose" becomes
+"5 Remaining Feats" in red; Skills ordered Aligned, Unaligned, Opposed, then
+alphabetically, the letters coloured to hint which is better; an Ability's
+description shows under its name, toggled by tapping; the skill number becomes
+"8d  B+2" with the green asterisk beside it.
+
+**Done:** v0.202 a — the top block as sketched (portrait left third; token,
+name, Tier line and "?" beside it; the stats row and the vitals under them;
+portrait and token full screen on a tap; Speed in feet, Initiative a number).
+The server names the line *N Remaining Feats* (web too) and marks it
+`pending`; the app shows it in red. Skills sorted and coloured A green,
+U amber, O red, with dice and bonus. Abilities expand in place.

@@ -502,7 +502,8 @@ module CreatureSheet
     open = Feats.pickable_slots(accessor)
     return lines if open.empty?
     from = open.map { |s| "#{s[:open]} from #{s[:from]} (#{s[:list]})" }.join(', ')
-    lines + [{ name: 'Feat to choose', description: from }]
+    count = open.sum { |s| s[:open].to_i }
+    lines + [{ name: "#{count} Remaining #{count == 1 ? 'Feat' : 'Feats'}", description: from, pending: true }]
   rescue StandardError
     []
   end

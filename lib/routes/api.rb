@@ -132,7 +132,7 @@ helpers do
       },
       speed: d[:speed], initiative_dice: d.dig(:initiative, :dice_count), perception: d[:perception],
       attributes: attributes, skills: skills,
-      abilities: Array(d[:abilities]).map { |a| { name: a[:name], description: a[:description].to_s } },
+      abilities: Array(d[:abilities]).map { |a| { name: a[:name], description: a[:description].to_s, pending: !!a[:pending] } },
       spells: Array(d[:spells]).map { |g| { tier: g[:tier], names: Array(g[:names]) } },
       active_effects: Array(d[:active_effects]),
       afflictions: Array(d[:afflictions]),
