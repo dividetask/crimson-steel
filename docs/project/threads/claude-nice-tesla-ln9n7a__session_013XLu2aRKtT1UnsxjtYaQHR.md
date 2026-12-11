@@ -145,3 +145,12 @@ with Success larger; "Wisdom Check (TN 6)" instead of the name and a
 follows a DM's change to it); the result reads the outcome large, then the
 count; the crit count stays when there is one. Abilities open a pop-up again;
 the Remaining Feats line stays red.
+
+## 11. The Skill pop-up names its category (2026-12-11)
+
+**Asked:** under the Skill's name in its pop-up: Aligned Skill (fast
+progression), Unaligned Skill (medium progression) or Opposed Skill (slow
+progression), in the colour of its letter.
+
+**Done:** v0.205 b — shown for a trained Skill; an untrained one has no
+category, so none.

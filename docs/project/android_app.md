@@ -120,10 +120,13 @@ Tapping a Skill opens:
 
 ```
 Stealth
+Aligned Skill (fast progression)
 Prowess 8 (4 Dexterity + 4 ranks)
 7 dice, B+2  (+1 Competency +1 Guidance)
 [Test Roll] [Public Roll]
 ```
+
+The second line names the Skill's Proficiency Category — *Aligned Skill (fast progression)*, *Unaligned Skill (medium progression)* or *Opposed Skill (slow progression)* — in its letter's colour; an untrained Skill has none.
 
 The server computes every Roll's Dice Count, final TN and Starting Value (Proficiencies, Dice Resolution, and the Character's items and active Modifiers), so the app and the web sheet always agree. The app only throws and scores the dice ([dice_resolution_design.md](../common/dice_resolution/dice_resolution_design.md)). The full Dice Cap is always rolled from the sheet; only combat actions let the player commit fewer dice.
 

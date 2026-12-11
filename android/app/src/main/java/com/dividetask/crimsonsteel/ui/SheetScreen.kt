@@ -366,6 +366,13 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return card
     }
 
+    private fun rateText(rate: String?) = when (rate) {
+        "A" -> "Aligned Skill (fast progression)"
+        "U" -> "Unaligned Skill (medium progression)"
+        "O" -> "Opposed Skill (slow progression)"
+        else -> null
+    }
+
     /** Aligned green, Unaligned amber, Opposed red: the faster a Skill advances, the greener. */
     private fun rateColor(rate: String?) = when (rate) {
         "A" -> Ui.DIE_SUCCESS
@@ -523,6 +530,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private fun skillDialog(d: Sheet, s: SheetSkill) = popup { root, dialog ->
         root.addView(h1(s.name))
+        rateText(s.rate)?.let { root.addView(Ui.text(ctx, it, 15f, rateColor(s.rate), bold = true), Ui.matchWidth(Ui.dp(ctx, 2))) }
         s.prowess?.let { root.addView(h3(it), Ui.matchWidth(Ui.dp(ctx, 8))) }
         val parts = if (s.bonusParts.isNotBlank()) "  (${s.bonusParts})" else ""
         root.addView(mathLine(Ui.text(ctx, diceText(s.dice, s.bonus) + parts, 16f, Ui.TEXT), s.math),
