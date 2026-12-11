@@ -93,7 +93,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Changed by the author's answers, 2026-12-10** (v0.184 a, commit `0fd5ec7`; server update only, APK v0.181 still works):
   - Saves are rolled at the start of the turn: Start Turn rolls every due save nobody rolled, before anything else. None is left for End Turn, and a phone's End Turn no longer rolls the other creatures' saves.
   - Start-of-turn effects happen once a turn. **Set** on a creature that has already acted this turn of the order asks for no Start Turn: its Combat Pool and actions are as it left them. **Set** on one that has not acted yet asks for Start Turn.
-- **Changed by the author's answers, 2026-12-11** (v0.214 a, commit `COMMIT_HASH`; server update, then APK v0.214 for the tablet's new button):
+- **Changed by the author's answers, 2026-12-11** (v0.214 a, commit `d8617fb`; server update, then APK v0.214 for the tablet's new button):
   - End Turn is not offered before Start Turn: not in the builder, not under the Combat Tracker (**Next Turn**), not on a phone.
   - **Automate Turn**, beside Start Turn on the website and under it on the DM tablet: rolls the creature's saves, applies its start of turn and ends the turn, with no public roll. For a creature that does nothing, an incapacitated one most often.
   - Magic toxicity typed into the Combat Tracker sets the number and does nothing else, except that a number high enough to kill kills.
