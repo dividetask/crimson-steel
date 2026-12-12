@@ -285,3 +285,53 @@ Lysander; the Adept Healing Manual removed from Stumpy.
 
 **Open:** named items with no Tier and no magic in their Type (Narn, Martha,
 Orin, Petey) get no glow.
+
+## 18. Notes for the DM, Phase on the tablet, Roll Initiative, fudged turn order (2026-12-11)
+
+**Asked:** the DM needs a notes page and to change the Phase; the Initiative
+tab's title follows the Phase (Combat → Initiative, Social Encounter →
+Encounter, Looting → Loot, else the Phase's name). Remove Roll Init from the
+website's Combat Tracker. Start Combat puts a Roll Initiative card on every
+player's tablet and rolls the other creatures silently; a player's roll is not
+shown on the other tablets and puts them in the order. Picking Combat on the DM
+tablet shows the creatures with a place in the turn order to fudge to; all
+rolls are made on the server first, then the fewest dice are changed to reach
+the places, and the players' tablets throw those dice. "Does this make sense?"
+
+**Done:** questions asked, nothing built.
+
+## 19. Answers; Shared tablets; troubleshooting notes; roll cards and the damage card (2026-12-12)
+
+**Answers:** DM notes read only for now. The tab title follows the Phase on the
+DM tablet too, and tapping the title sets the Phase. Picking Combat starts the
+fight once the fudge pop-up is confirmed; picking another Phase ends it, after
+an *are you sure*. The website's Start Combat offers the fudge too. Players
+without a tablet are rolled like NPCs; a new **Shared** device option plays
+every Player Character with no tablet: a second row *Current, Olga, Stumpy*
+(Current follows the turn; the name flashes when it switches), one Roll
+Initiative button rolls them all. The first turn waits for every tablet player;
+the DM has **Roll All**. Creatures added mid-fight join, rolled silently, when
+the Round ends. Only the roll animation is kept off other tablets. No reroll on
+the website. Any place may be picked. Effects on Initiative may apply after the
+fudge. Unfudged creatures may move.
+
+Also asked, for later parts: fix the open items of
+[troubleshooting_issues.md](../troubleshooting_issues.md) (T-08, the
+out-of-combat view, goes to another thread); confirm Automate Turn for a
+player; *No map*; a roll card shown at once with its dice, Roll disabled, TN
+*?* and what it waits on (*Goblin deciding on defence*, *Waiting on Reaction
+Opportunities*); *cannot dodge (flatfooted)* / *(no dice)* with Confirm; the DM
+approves a roll before it is made only, and approves damage from the tablet on
+a small card — *Olga Hits Goblin with Greataxe (13 success)*, a line per damage
+type with its breakdown, a line of Minor / Moderate / Major, the total and the
+threshold (weapon threshold + Damage Resilience) editable, **Confirm**.
+Agreed to push in three parts.
+
+**Done (part 1, v0.222 a):** Phase and tab title, the DM tablet's Phase picker
+with the fudge pop-up and *End combat?*, the website's Start Combat pop-up and
+Roll All (Roll Init removed), held-back Initiative with the Roll Initiative
+card, `Encounter::InitiativeFudge`, joining creatures, Shared tablets, the DM
+tablet's Notes tab.
+
+**Open:** parts 2 and 3. The website's Phase dropdown still only changes the
+view; it neither starts nor ends a fight.

@@ -568,6 +568,10 @@ get '/api/hello' do
            character: info ? { id: cid, name: info[:name] } : nil,
            # A DM device: the app is the DM tablet (docs/project/device_assignment.md).
            dm: dm_device?,
+           tab_title: phase_tab_title(encounter_state.phase),
+           # A Shared tablet: the Characters it plays, for its picker (Current is the default).
+           shared: (shared_device? ? Creatures.player_controlled.select { |c| shared_character_ids.include?(c[:id].to_i) }
+                                                                 .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
@@ -654,6 +658,9 @@ get '/api/initiative' do
   map = api_target_map if api_in_combat?
   api_json(
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
+    phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
+    # Start Combat asks this tablet to roll Initiative (the Roll Initiative card).
+    initiative_roll: initiative_roll_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone
@@ -831,9 +838,11 @@ end
 
 # Chronicle notes visible to this Character (public text only).
 get '/api/notes' do
-  acc = api_character!
+  dm = dm_device?
+  acc = api_character! unless dm
   store = Chronicle.store
-  entries = store.list_entries(visible_to: acc.id)
+  # The DM tablet reads every note, its DM text too (docs/project/android_app.md → Notes).
+  entries = (dm ? store.list_entries : store.list_entries(visible_to: acc.id))
                  .sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }
   chapters = store.list_chapters.to_h { |c| [c[:number], c[:name]] }
   api_json(
@@ -842,7 +851,8 @@ get '/api/notes' do
     notes: entries.map do |e|
       title = e['entry_type'] == 'creature' ? resolve_creature_for(e)[:full_title] : e['title'].to_s
       { id: e['id'], type: e['entry_type'], chapter: e['chapter'], chapter_name: chapters[e['chapter']],
-        title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'] }
+        title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'],
+        dm_body: (dm ? e['dm_description'].to_s : nil) }
     end
   )
 end

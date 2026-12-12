@@ -119,7 +119,7 @@ Player Characters — Creatures whose `tags` include `player_character` — are 
 
 A future variant of *Start Combat* may take this rule directly. Until then, callers either pass PC IDs explicitly or rely on the consuming project's render-time reconciliation.
 
-Rolling Initiative is not part of *Start Combat*. The caller follows up with *Reroll Initiative* (typically with no prerolled values, to roll every Combatant). Splitting the two lets the caller batch-set initiative from a prepared sheet or roll on demand.
+Rolling Initiative is not part of *Start Combat*. The caller follows up with *Seed Initiative* (below), or with *Reroll Initiative* to set the strings at once.
 
 Returns: the resulting Combat State.
 
@@ -148,7 +148,7 @@ Inputs: Creature ID, optional name override.
 
 Behavior: Allocate a Combat ID one past the current maximum, create the Combatant with empty `initiative_string`, recompute Time Ticks Per Round (the new Combatant's Tier may raise it). If Time Ticks Per Round changed, recompute every Combatant's Time Tick Schedule. Persist.
 
-Rolling the newcomer's Initiative is not part of *Add Combatant*. The caller follows up with *Reroll Initiative* in `missing_only` mode (or with a prerolled-initiative override) to fill in the new entry without disturbing existing ones.
+A Combatant added while Combat is active is **joining**: it has no turn (it is left out of the Acting Combatants) until the current Round ends. When the last Combatant of the Round ends their turn (*Advance Time Tick* wraps to Time Tick 1), every joining Combatant rolls Initiative, unseen (*Reroll Initiative* in `missing_only` mode), and takes its place in the order. Outside Combat a new Combatant simply waits for the next fight's roll.
 
 ### Remove Combatant
 
@@ -190,13 +190,32 @@ Common call patterns:
 - After *Add Combatant*: no `prerolled_initiatives`, `missing_only = true` — only the new Combatants (whose `initiative_string` is empty) roll.
 - DM-set initiative: pass `prerolled_initiatives` mapping the relevant Combat IDs to the desired strings.
 
+### Seed Initiative
+
+Inputs: `places` — optional map from Combat ID to a place in the turn order (1 = first), the Game Master's fudge.
+
+Behavior:
+1. Roll every Combatant's Initiative dice as *Reroll Initiative* does (a Feat's raise included), but **hold it back**: store it as `initiative_preroll` and leave `initiative_string` empty.
+2. With `places`, change the rolls first (*Fudged Initiative*, below).
+3. Persist.
+
+While any held-back roll is not shown, Initiative is **pending** and there is no Acting Combatant. *Show Initiative* (for some Combat IDs, or all) copies each one's `initiative_preroll` into `initiative_string` and returns the die values, so a tablet throws exactly those dice. Luck, Insight and anything else that changes Initiative apply after, and may move a fudged Combatant from its place.
+
+#### Rolling Initiative
+
+At Start Combat the consuming project seeds Initiative, then asks each player who plays a Player Character on a tablet to roll (a **Roll Initiative** card). Their own roll is shown on their tablet only. Once every one of them has rolled, the rest are shown at once, unseen, and the first Acting Combatant's turn waits for *Start Turn*. The Game Master may show all the rest at any time (**Roll All**). With no tablet player, everything is shown at Start Combat.
+
+#### Fudged Initiative
+
+The Game Master may pick a place in the turn order for any Combatant before Combat starts. Every Combatant is rolled, fudged ones included. Then the target order is built: each fudged Combatant at its place (two asking for the same place: the second takes the nearest free one), the others in the order they rolled. Each fudged Combatant's dice are changed, fewest dice first (then the smallest change in total), until its Initiative String falls strictly between its neighbours'. The others' rolls are not changed.
+
 ### Advance Turn
 
 Inputs: none.
 
 Behavior:
 1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice.
-2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick, sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
+2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick (a joining Combatant excepted: *Add Combatant*), sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
 4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
 5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: it waits for *Start Turn* unless it was started already in this Time Tick.

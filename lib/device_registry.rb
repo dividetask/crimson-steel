@@ -103,6 +103,7 @@ class DeviceRegistry
       rec['character_id'] = normalize_character_id(character_id)
       rec.delete('dm')
       rec.delete('new_character')
+      rec.delete('shared')
       persist!
       rec
     end
@@ -115,6 +116,7 @@ class DeviceRegistry
       rec['character_id'] = nil
       rec['dm'] = true
       rec.delete('new_character')
+      rec.delete('shared')
       persist!
       rec
     end
@@ -127,9 +129,43 @@ class DeviceRegistry
       rec = find(device_id) || create(device_id)
       rec['character_id'] = nil
       rec.delete('dm')
+      rec.delete('shared')
       rec['new_character'] = true
       persist!
       rec
+    end
+  end
+
+  # A Shared tablet plays every Player Character no device is assigned
+  # (docs/project/device_assignment.md → Shared tablets).
+  def assign_shared(device_id)
+    @lock.synchronize do
+      rec = find(device_id) || create(device_id)
+      rec['character_id'] = nil
+      rec.delete('dm')
+      rec.delete('new_character')
+      rec['shared'] = true
+      persist!
+      rec
+    end
+  end
+
+  def shared?(device_id)
+    rec = find(device_id)
+    !!(rec && rec['shared'] == true)
+  end
+
+  def any_shared?
+    @records.any? { |r| r['shared'] == true }
+  end
+
+  # The Character a Shared tablet showed last, kept while nobody it plays is acting.
+  def remember_shared(device_id, character_id)
+    @lock.synchronize do
+      rec = find(device_id)
+      return unless rec && rec['shared_last'] != character_id
+      rec['shared_last'] = character_id
+      persist!
     end
   end
 
@@ -182,7 +218,9 @@ class DeviceRegistry
   def remove_unassigned(keep: nil)
     @lock.synchronize do
       before = @records.length
-      @records.reject! { |r| r['character_id'].nil? && r['dm'] != true && r['new_character'] != true && r['device_id'] != keep }
+      @records.reject! do |r|
+        r['character_id'].nil? && r['dm'] != true && r['new_character'] != true && r['shared'] != true && r['device_id'] != keep
+      end
       persist! if @records.length != before
       before - @records.length
     end

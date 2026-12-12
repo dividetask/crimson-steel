@@ -39,6 +39,11 @@ class NotesScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Notes
                     setPadding(0, Ui.dp(ctx, 6), 0, 0)
                 })
             }
+            // The DM tablet: the DM's own text, under the players'.
+            if (open && n.dmBody.isNotBlank()) {
+                card.addView(Ui.text(ctx, "DM", 12f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 8)))
+                card.addView(Ui.text(ctx, n.dmBody, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
+            }
             Ui.makeTappable(card, ctx) {
                 if (!expanded.add(n.id)) expanded.remove(n.id)
                 render()

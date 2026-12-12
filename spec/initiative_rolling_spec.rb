@@ -1,0 +1,162 @@
+require 'spec_helper'
+require 'rack/test'
+require 'tmpdir'
+require_relative '../app'
+
+# encounter_design.md → Rolling Initiative / Fudged Initiative;
+# docs/project/android_app.md → Phase, Roll Initiative; device_assignment.md → Shared tablets.
+RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  TABLET = 'fedcba9876543210'.freeze
+  DMTAB  = '0123456789abcdef'.freeze
+  SHARED = 'aaaabbbbccccdddd'.freeze
+  let(:tmp) { Dir.mktmpdir('init-roll') }
+  let(:phone)  { { 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_COOKIE' => "crimson_device_id=#{TABLET}" } }
+  let(:dmtab)  { { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{DMTAB}" } }
+  let(:shared) { { 'REMOTE_ADDR' => '192.168.1.70', 'HTTP_COOKIE' => "crimson_device_id=#{SHARED}" } }
+  let(:host)   { { 'REMOTE_ADDR' => '127.0.0.1' } }
+  let(:es) { Encounter.state }
+  let(:pcs) { Creatures.player_controlled }
+
+  before do
+    header 'Host', '192.168.1.10:4567'
+    DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
+    DiceColors.instance_variable_set(:@instance, DiceColors.new(File.join(tmp, 'dice_colors.json')))
+    PlayerRequests.instance = PlayerRequests.new
+    CheckRequests.instance = CheckRequests.new
+    ActionFlows.instance = ActionFlows.new
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'encounter.json'),
+                                               creature_lookup: ->(id) { Creatures.lookup(id) })
+    es.add_combatant('2003')
+    DeviceRegistry.instance.touch(DMTAB)
+    DeviceRegistry.instance.assign_dm(DMTAB)
+    DeviceRegistry.instance.touch(TABLET)
+    DeviceRegistry.instance.assign_character(TABLET, pcs.first[:id])
+  end
+
+  after do
+    DeviceRegistry.reset!
+    DiceColors.reset!
+    FileUtils.remove_entry(tmp) if File.exist?(tmp)
+  end
+
+  def post_json(path, body, env)
+    post path, JSON.generate(body), env.merge('CONTENT_TYPE' => 'application/json')
+    [last_response.status, JSON.parse(last_response.body)]
+  end
+
+  def get_json(path, env)
+    get path, {}, env
+    [last_response.status, JSON.parse(last_response.body)]
+  end
+
+  def mine = es.combatants.find { |c| c[:creature_id].to_s == pcs.first[:id].to_s }
+  def wolf = es.combatants.find { |c| c[:creature_id].to_s == '2003' }
+
+  it 'holds every roll back until the players with a tablet have rolled, then shows the rest and starts the first turn' do
+    _, j = post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    expect(j['phase']).to eq('combat')
+    expect(es.combat_active?).to be(true)
+    expect(es.combatants.map { |c| c[:initiative_string] }).to all(eq(''))
+    expect(es.acting_combatant_id).to be_nil
+
+    _, init = get_json('/api/initiative', phone)
+    expect(init['tab_title']).to eq('Initiative')
+    expect(init['initiative_roll']['names']).to eq([mine[:name].to_s.empty? ? pcs.first[:name] : mine[:name]])
+    _, dm = get_json('/api/initiative', dmtab)
+    expect(dm['initiative_pending']).to be(true)
+
+    held = mine[:initiative_preroll]
+    _, r = post_json('/api/initiative/roll', {}, phone)
+    expect(r['rolls'].first['dice']).to eq(Encounter::Initiative.decode(held))
+    expect(mine[:initiative_string]).to eq(held)
+    # Only tablet players roll by hand: the wolf and the other PCs are shown now.
+    expect(wolf[:initiative_string]).not_to be_empty
+    expect(es.initiative_pending?).to be(false)
+    expect(es.acting_combatant_id).to eq(es.acting_combatants.first[:id])
+  end
+
+  it 'lets the DM roll everything still held back' do
+    post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    expect(es.initiative_pending?).to be(true)
+    post_json('/api/dm/roll_all_initiative', {}, dmtab)
+    expect(es.initiative_pending?).to be(false)
+    expect(es.acting_combatant_id).not_to be_nil
+  end
+
+  it 'fudges a creature to the place the DM picked' do
+    3.times do
+      post_json('/api/dm/phase', { phase: 'downtime' }, dmtab)
+      post_json('/api/dm/phase', { phase: 'combat', places: { wolf[:id].to_s => 1 } }, dmtab)
+      post_json('/api/dm/roll_all_initiative', {}, dmtab)
+      expect(es.acting_combatants.first[:id]).to eq(wolf[:id])
+    end
+  end
+
+  it 'starts combat from the website with the fudge form' do
+    header 'Host', 'localhost'
+    post '/encounter/start_combat', { "place_#{wolf[:id]}" => "99" }, host
+    post '/encounter/roll_all_initiative', {}, host
+    expect(es.acting_combatants.last[:id]).to eq(wolf[:id])
+  end
+
+  it 'ends the fight when the DM tablet picks another Phase, and names the tab after it' do
+    post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    post_json('/api/dm/phase', { phase: 'social' }, dmtab)
+    expect(es.combat_active?).to be(false)
+    _, h = get_json('/api/hello', phone)
+    expect(h['tab_title']).to eq('Encounter')
+    post_json('/api/dm/phase', { phase: 'looting' }, dmtab)
+    expect(get_json('/api/hello', phone)[1]['tab_title']).to eq('Loot')
+    post_json('/api/dm/phase', { phase: 'traveling' }, dmtab)
+    expect(get_json('/api/hello', phone)[1]['tab_title']).to eq('Traveling')
+  end
+
+  it 'keeps a creature that joins mid-fight out of the order until the Round ends' do
+    post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    post_json('/api/dm/roll_all_initiative', {}, dmtab)
+    late = es.add_combatant('2003')
+    expect(es.acting_combatants.map { |c| c[:id] }).not_to include(late[:id])
+    guard = 0
+    guard += 1 until es.advance_turn.nil? || es.time_tick == 1 && es.elapsed_time_ticks.positive? || guard > 50
+    expect(es.combatant(late[:id])[:initiative_string]).not_to be_empty
+    expect(es.acting_combatants.map { |c| c[:id] }).to include(late[:id])
+  end
+
+  describe 'a Shared tablet' do
+    before do
+      DeviceRegistry.instance.touch(SHARED)
+      DeviceRegistry.instance.assign_shared(SHARED)
+    end
+
+    it 'plays every Player Character no device is assigned, following the turn, and rolls them all at once' do
+      _, h = get_json('/api/hello', shared)
+      others = pcs.drop(1).map { |c| c[:id].to_i }
+      expect(h['shared'].map { |c| c['id'] }).to eq(others)
+
+      post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+      _, init = get_json('/api/initiative', shared)
+      expect(init['initiative_roll']['names'].size).to eq(others.size)
+      _, r = post_json('/api/initiative/roll', {}, shared)
+      expect(r['rolls'].size).to eq(others.size)
+      post_json('/api/initiative/roll', {}, phone)
+      expect(es.initiative_pending?).to be(false)
+
+      them = es.combatants.find { |c| c[:creature_id].to_i == others.last }
+      es.set_acting_combatant(them[:id])
+      expect(get_json('/api/hello', shared)[1]['character']['id']).to eq(others.last)
+      picked = shared.merge('HTTP_X_CRIMSON_AS' => others.first.to_s)
+      expect(get_json('/api/hello', picked)[1]['character']['id']).to eq(others.first)
+    end
+  end
+
+  it 'gives the DM tablet every note with its DM text' do
+    _, j = get_json('/api/notes', dmtab)
+    expect(j['notes']).to be_an(Array)
+    expect(j['notes'].first.keys).to include('dm_body') unless j['notes'].empty?
+  end
+end

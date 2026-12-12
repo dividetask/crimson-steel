@@ -79,7 +79,42 @@ helpers do
   # The Character id this device defaults to on the Character Sheets
   # page, or nil when the device has no assignment.
   def assigned_character_id
+    return shared_perspective_id if shared_device?
     current_device['character_id']
+  end
+
+  # A Shared tablet (docs/project/device_assignment.md → Shared tablets).
+  def shared_device?
+    current_device['shared'] == true
+  end
+
+  # The Player Characters no device is assigned to: a Shared tablet plays them.
+  def shared_character_ids
+    assigned = DeviceRegistry.instance.list.filter_map { |d| d['character_id']&.to_i }
+    Creatures.player_controlled.map { |c| c[:id].to_i }.reject { |id| assigned.include?(id) }
+  rescue StandardError
+    []
+  end
+
+  # Whom the Shared tablet shows: the one picked on it (X-Crimson-As), else
+  # whichever of its Characters is acting, else one a step waits on, else the
+  # one it showed last.
+  def shared_perspective_id
+    return @shared_perspective_id if defined?(@shared_perspective_id)
+    ids = shared_character_ids
+    picked = request.env['HTTP_X_CRIMSON_AS'].to_i
+    return @shared_perspective_id = picked if ids.include?(picked)
+    es = encounter_state
+    acting = es.combat_active? && es.combatant(es.acting_combatant_id)
+    auto = acting && ids.find { |id| id.to_s == acting[:creature_id].to_s }
+    auto ||= ids.find do |id|
+      acc = (Creatures.lookup(id) rescue nil)
+      acc && my_prompts(acc).any? { |p| p[:status] == 'waiting' }
+    end
+    last = current_device['shared_last']
+    auto ||= (ids.include?(last) ? last : ids.first)
+    DeviceRegistry.instance.remember_shared(current_device_id, auto) if auto
+    @shared_perspective_id = auto
   end
 
   # Eight-character preview of a device id for the assignment stub —
@@ -127,6 +162,13 @@ helpers do
      [:traveling, 'Traveling'],
      [:social,    'Social Encounter'],
      [:downtime,  'Downtime']]
+  end
+
+  # The Initiative tab's title in the app, after the Phase (docs/project/android_app.md → Layout).
+  PHASE_TAB_TITLES = { combat: 'Initiative', social: 'Encounter', looting: 'Loot' }.freeze
+
+  def phase_tab_title(phase = current_encounter_phase)
+    PHASE_TAB_TITLES[phase] || encounter_phases.to_h[phase] || phase.to_s.capitalize
   end
 
   # The actual (party) Phase — what players see and what the menu dropdown

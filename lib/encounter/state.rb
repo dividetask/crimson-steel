@@ -154,6 +154,8 @@ module Encounter
       raise ArgumentError, 'creature_id is required' if cid.empty?
 
       entry = blank_combatant(@next_combatant_id, cid, (name_override || '').to_s)
+      # Joining a fight under way: no turn until the Round ends.
+      entry[:joining] = true if combat_active?
       @next_combatant_id += 1
       @combatants << entry
       recompute_schedules! if combat_active?
@@ -296,7 +298,7 @@ module Encounter
       @dm_luck_points = 0
       # Initiative is per-fight — clear every Combatant's roll so the
       # next combat starts fresh (and Roll Init rolls everyone).
-      @combatants.each { |c| c[:initiative_string] = '' }
+      @combatants.each { |c| c[:initiative_string] = c[:initiative_preroll] = ''; c[:joining] = false }
       # No turns are left to count: a cast counted in turns is ready to finish.
       @combatants.each { |c| c[:casting].each { |e| e[:turns_remaining] = 0 unless e[:ends_on_round] } }
       persist!
@@ -631,6 +633,47 @@ module Encounter
       self
     end
 
+    # Roll every Combatant's Initiative at Start Combat, held back until shown
+    # (encounter_design.md → Rolling Initiative). +places+ maps Combat ID → the
+    # place in the order the DM fudged it to (InitiativeFudge).
+    def seed_initiative(places = {}, roller: Initiative.method(:default_roll))
+      rolls = @combatants.each_with_object({}) do |c, h|
+        creature = lookup!(c[:creature_id]) or next
+        h[c[:id]] = Feats.raise_initiative(creature, roller.call(Initiative.dice_count_for(creature)), Initiative.die_size)
+      end
+      rolls = InitiativeFudge.apply(rolls, places.transform_keys(&:to_i))
+      @combatants.each do |c|
+        c[:initiative_string]  = ''
+        c[:initiative_preroll] = rolls[c[:id]] ? DiceResolution.dice_result_string(rolls[c[:id]]) : ''
+      end
+      persist!
+      self
+    end
+
+    # Combat has started and someone's rolled Initiative is still held back.
+    def initiative_pending?
+      combat_active? && @combatants.any? { |c| c[:initiative_string].to_s.empty? && !c[:initiative_preroll].to_s.empty? }
+    end
+
+    def initiative_pending_for?(combatant_id)
+      c = combatant_for(combatant_id)
+      !!(c && combat_active? && c[:initiative_string].to_s.empty? && !c[:initiative_preroll].to_s.empty?)
+    end
+
+    # Show the held-back rolls of +ids+ (every one still held: nil). Returns
+    # { Combat ID => [die values] } for the dice the tablet throws.
+    def reveal_initiative(ids = nil)
+      shown = {}
+      @combatants.each do |c|
+        next unless ids.nil? || ids.include?(c[:id])
+        next unless c[:initiative_string].to_s.empty? && !c[:initiative_preroll].to_s.empty?
+        c[:initiative_string] = c[:initiative_preroll]
+        shown[c[:id]] = Initiative.decode(c[:initiative_string])
+      end
+      persist!
+      shown
+    end
+
     # ---------- Turn order ----------
 
     # Combatants acting at a given Time Tick, sorted by Initiative String
@@ -641,6 +684,8 @@ module Encounter
     def acting_combatants(tick = @time_tick)
       @combatants
         .select { |c| Array(c[:time_tick_schedule]).include?(tick) }
+        # Who joins a fight under way waits for the Round to end (encounter_design.md → Add Combatant).
+        .reject { |c| c[:joining] }
         .sort_by { |c| turn_sort_key(c) }
     end
 
@@ -791,6 +836,10 @@ module Encounter
       if @time_tick > @time_ticks_per_round
         @time_tick = 1
         notify_round_elapsed
+        # Those who joined during the Round roll now, unseen, and take their places.
+        joined = @combatants.select { |c| c[:joining] }
+        joined.each { |c| c[:joining] = false }
+        reroll_initiative(prerolled_initiatives: {}, missing_only: true) unless joined.empty?
       end
       @acting_combatant_id = acting_combatants.first&.dig(:id)
       persist!
@@ -3355,7 +3404,7 @@ module Encounter
 
     def blank_combatant(id, creature_id, name)
       { id: id, creature_id: creature_id, name: name,
-        initiative_string: '', combat_pool_spent: 0, time_tick_schedule: [],
+        initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
         luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
         weapon_attacks_only: false, ready_draw: nil, thrown: [] }
     end
@@ -3734,6 +3783,9 @@ module Encounter
         creature_id:         c['creature_id'].to_s,
         name:                (c['name'] || '').to_s,
         initiative_string:   (c['initiative_string'] || '').to_s,
+        # Rolled at Start Combat, shown when its player rolls (encounter_design.md → Rolling Initiative).
+        initiative_preroll:  (c['initiative_preroll'] || '').to_s,
+        joining:             c['joining'] == true,
         combat_pool_spent:   Integer(c['combat_pool_spent'] || 0),
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
@@ -3759,7 +3811,9 @@ module Encounter
     def stringify_combatant(c)
       {
         'id' => c[:id], 'creature_id' => c[:creature_id], 'name' => c[:name],
-        'initiative_string' => c[:initiative_string], 'combat_pool_spent' => c[:combat_pool_spent],
+        'initiative_string' => c[:initiative_string], 'initiative_preroll' => c[:initiative_preroll].to_s,
+        'joining' => c[:joining] == true,
+        'combat_pool_spent' => c[:combat_pool_spent],
         'time_tick_schedule' => c[:time_tick_schedule], 'luck_points' => c[:luck_points],
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },

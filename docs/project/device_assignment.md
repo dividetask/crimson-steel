@@ -41,6 +41,8 @@ The Status page's default landing pane ([menu_layout.md](menu_layout.md), Status
 
 The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*). **New character** has the device's player build a new Character in the app; once it is made, the device is assigned to it ([player_creation.md](player_creation.md)). The row then reads *new character*.
 
+**Shared** makes the device a Shared tablet (below); the row reads *shared*.
+
 `POST /devices/assign` answers the DM only: a player device cannot reassign itself or anyone else. It takes a `device_id` and a `character_id` (empty = unassign, `dm` = make it a DM device), writes through the registry, and redirects back.
 
 ## DM devices
@@ -67,6 +69,10 @@ The **Android app** can be a DM device too: the **DM tablet**, which runs combat
 The **Hotspot** switch stays on the server's own machine: it changes that computer's Wi-Fi ([hotspot.md](hotspot.md)). A DM device's Status page leaves the card out.
 
 A DM device is recognized by its device cookie alone, sent over the LAN unencrypted like everything else: anyone who copies that cookie is the DM until the server's own machine takes the role away.
+
+## Shared tablets
+
+A device marked **Shared** plays every Player Character no device is assigned, for players who share one tablet. Under the app's top bar a second row reads **Current**, then each of those Characters (*Current, Olga, Stumpy*). Current is the default: the tablet shows whichever of them is acting, else one a step waits on (a defense), else the one it showed last. When it moves to another Character by itself, the name at the top flashes. Tapping a name shows that Character until Current is tapped again (the app sends `X-Crimson-As` with the Character's id; the server answers as them when the id is one the tablet plays). Its Characters' steps and Rolls are asked on it, as a phone is asked for its player's. Start Combat gives it one Roll Initiative card that rolls them all.
 
 ## Character Sheets default
 

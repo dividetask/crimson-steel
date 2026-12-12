@@ -31,6 +31,8 @@ post '/devices/assign' do
     DeviceRegistry.instance.assign_dm(device_id)
   elsif character_id == 'new'
     DeviceRegistry.instance.assign_new_character(device_id)
+  elsif character_id == 'shared'
+    DeviceRegistry.instance.assign_shared(device_id)
   elsif character_id.empty?
     DeviceRegistry.instance.unassign_character(device_id)
   else

@@ -399,6 +399,25 @@ object Session {
     fun dmCancel(flowId: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/flows/$flowId/cancel"); Unit }, done)
 
+    /** The DM tablet sets the Phase; Combat starts a fight with [places] (Combat ID → place) fudged. */
+    fun dmPhase(phase: String, places: Map<Int, Int>, done: (Result<Unit>) -> Unit) = withApi({
+        val p = JSONObject().apply { places.forEach { (id, n) -> put(id.toString(), n) } }
+        it.postJson("/api/dm/phase", JSONObject().put("phase", phase).put("places", p)); Unit
+    }, done)
+
+    fun dmRollAllInitiative(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/roll_all_initiative"); Unit }, done)
+
+    /** Roll this tablet's Initiative: (name, dice) for each Character it rolls for. */
+    fun rollInitiative(done: (Result<List<Pair<String, List<Int>>>>) -> Unit) = withApi({ api ->
+        val a = api.postJson("/api/initiative/roll").optJSONArray("rolls") ?: org.json.JSONArray()
+        (0 until a.length()).map { i ->
+            val r = a.getJSONObject(i)
+            val d = r.optJSONArray("dice") ?: org.json.JSONArray()
+            r.optString("name") to (0 until d.length()).map { d.optInt(it) }
+        }
+    }, done)
+
     fun dmStartTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/start_turn"); Unit }, done)
 

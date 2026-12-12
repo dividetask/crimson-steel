@@ -2115,6 +2115,11 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 
 .initiative-controls { display: flex; gap: 6px; }
 .initiative-controls .initiative-ctl { margin: 0; }
+.initiative-fudge { background: #1f1d1b; color: #e7e5e4; border: 1px solid #57534e; border-radius: 8px; padding: 14px 18px; }
+.initiative-fudge::backdrop { background: rgba(0, 0, 0, 0.6); }
+.initiative-fudge table { margin: 8px 0 12px; }
+.initiative-fudge td { padding: 3px 10px 3px 0; }
+.initiative-fudge-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 
 .initiative-col-turn { width: 40px; }
 .initiative-set-form { margin: 0; }

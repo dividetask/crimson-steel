@@ -64,14 +64,14 @@ The server and the phone must be on the same network. Guest networks with "clien
 
 The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. A device the DM marked **New character** shows the New Character screen instead ([player_creation.md](player_creation.md)). While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
-A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet), and the Compendium with its DM pages. Taking the role away brings back the waiting or player screens at the next check.
+A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet), a **Notes** tab with every note and its DM text (shown when the note is opened; `GET /api/notes` sends `dm_body`, read only), and the Compendium with its DM pages. Taking the role away brings back the waiting or player screens at the next check.
 
 ## Layout
 
 - A bar at the top of every screen, as in the Sudoku Trainer: the **character name** on the left (or *Crimson Steel* before a Character is assigned), the app version small and grey so screenshots show which build they came from, and a **gear** button that opens Settings.
 - A tab row under it selects one of five screens:
   - **Sheet** — the character sheet.
-  - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*).
+  - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*). Its title follows the Phase (`tab_title` in `/api/hello` and `/api/initiative`): **Initiative** in Combat, **Encounter** in a Social Encounter, **Loot** while Looting, otherwise the Phase's name (*Traveling*, *Downtime*).
   - **Notes** — the Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it.
   - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
   - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
@@ -193,6 +193,17 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
 
 The public roll's badge reads *sent to DM* once the server confirms it, or *NOT sent* if it could not reach the server.
+
+## Phase
+
+On the DM tablet, tapping the Initiative tab's title while it is open lists the Phases (`POST /api/dm/phase` `{ phase, places }`):
+
+- **Combat** starts a fight. A pop-up lists every creature with its place in the turn order: **Roll** (the default) or 1st … Nth, to make sure the big bad goes first, or last. **Start Combat** sends the places ([encounter_design.md](../common/encounter/encounter_design.md) → *Fudged Initiative*).
+- Any other Phase during a fight asks *End combat?* first; yes ends the fight and sets the Phase.
+
+## Roll Initiative
+
+Start Combat rolls every creature's Initiative on the server, fudge included, and holds it back ([encounter_design.md](../common/encounter/encounter_design.md) → *Rolling Initiative*). The tablet of each Player Character in the fight shows a **Roll Initiative** card (`initiative_roll` in `GET /api/initiative`); its button (`POST /api/initiative/roll`) throws those dice on that tablet only, and the Character takes its place in the order. A Shared tablet's card rolls all of its Characters at once, each under its name. The first turn waits until every such tablet has rolled; the other creatures are then rolled, unseen. While it waits, the DM tablet shows **Roll All** (`POST /api/dm/roll_all_initiative`), which rolls everything still to roll and hands the first turn over.
 
 ## Initiative screen
 

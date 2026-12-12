@@ -189,6 +189,48 @@ get '/encounter' do
 end
 
 helpers do
+  # Start Combat (encounter_design.md → Rolling Initiative): every Initiative
+  # is rolled now, fudged to the DM's +places+, and held back. Players with a
+  # tablet roll their own; the rest are shown once they all have.
+  def begin_combat!(places = {})
+    reconcile_player_combatants!
+    es = encounter_state
+    es.set_phase(:combat)
+    es.start_combat
+    es.seed_initiative(places)
+    finish_initiative! if tablet_rollers.empty?
+  end
+
+  # { Combat ID => place } from the fudge form's place_<id> fields.
+  def fudge_places(source)
+    source.to_h.each_with_object({}) do |(k, v), h|
+      m = k.to_s.match(/\Aplace_(\d+)\z/) or next
+      h[m[1].to_i] = v.to_i if v.to_i.positive?
+    end
+  end
+
+  # The Combatants whose Initiative a tablet rolls and has not yet.
+  def tablet_rollers
+    es = encounter_state
+    es.combatants.select { |c| es.initiative_pending_for?(c[:id]) && claimed_combatant?(c[:id]) }
+  end
+
+  # Show every held-back Initiative and hand the first turn over.
+  def finish_initiative!
+    es = encounter_state
+    es.reveal_initiative
+    return if es.acting_combatant_id
+    first = es.acting_combatants.first
+    es.set_acting_combatant(first[:id]) if first
+  end
+
+  # A tablet rolled: once no tablet is left to roll, the rest are shown.
+  def initiative_rolled!(ids)
+    shown = encounter_state.reveal_initiative(ids)
+    finish_initiative! if tablet_rollers.empty?
+    shown
+  end
+
   # Whether casting +name+ takes a Main Action (not Bonus / Free / Reaction).
   # A per-Tier name ("Standard Spiritual Shield") falls back to its base Spell.
   def main_action_spell?(name)
@@ -905,15 +947,15 @@ end
 
 post '/encounter/start_combat' do
   require_dm!
-  reconcile_player_combatants!
-  encounter_state.start_combat
-  encounter_state.reroll_initiative # roll initiative for everyone on start
-  # The turn points at the top of the initiative order and waits there for
-  # Start Turn, as every turn does.
-  first = encounter_state.acting_combatants.first
-  if first
-    encounter_state.set_acting_combatant(first[:id])
-  end
+  begin_combat!(fudge_places(params))
+  redirect back || '/encounter'
+end
+
+# The DM rolls every Initiative still held back (encounter_design.md →
+# Rolling Initiative): the players who have not rolled, and everyone else.
+post '/encounter/roll_all_initiative' do
+  require_dm!
+  finish_initiative!
   redirect back || '/encounter'
 end
 

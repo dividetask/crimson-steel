@@ -35,9 +35,15 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  /** With [hotspot]: what rejoins it (net/HotspotHold). */
                  val hotspotPassword: String? = null, val hotspotBssid: String? = null,
                  /** The DM marked this device "New character": the app builds one (docs/project/player_creation.md). */
-                 val newCharacter: Boolean = false) {
+                 val newCharacter: Boolean = false,
+                 /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
+                 val tabTitle: String = "Initiative",
+                 /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
+                 val shared: List<CharacterRef>? = null) {
     companion object {
         fun from(j: JSONObject) = Hello(
+            tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
+            shared = j.optJSONArray("shared")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name")) } },
             campaign = j.optString("campaign"),
             device = j.optString("device"),
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
@@ -850,6 +856,14 @@ data class Initiative(
     val tableClears: Int? = null,
     val characterName: String = "",
     val skillCategories: List<SkillCategory> = emptyList(),
+    val tabTitle: String = "Initiative",
+    val phase: String = "",
+    /** The DM tablet: the Phases it can pick. */
+    val phases: List<Pair<String, String>> = emptyList(),
+    /** The DM tablet: Start Combat waits on the players' tablets (Roll All). */
+    val initiativePending: Boolean = false,
+    /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
+    val initiativeRoll: List<String>? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -857,6 +871,11 @@ data class Initiative(
             val pool = me?.optJSONObject("pool")?.let { Meter(it.optInt("remaining"), it.optInt("max")) }
             return Initiative(
                 dm = DmView.from(j.optJSONObject("dm")),
+                tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
+                phase = j.optString("phase"),
+                phases = j.optJSONArray("phases").mapObjects { it.optString("key") to it.optString("label") },
+                initiativePending = j.optBoolean("initiative_pending"),
+                initiativeRoll = j.optJSONObject("initiative_roll")?.optJSONArray("names")?.stringList(),
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),
@@ -943,7 +962,9 @@ data class Initiative(
 
 // --- Notes and scene ---------------------------------------------------------------
 
-data class Note(val id: Int, val type: String, val chapter: Int?, val chapterName: String?, val title: String, val body: String)
+data class Note(val id: Int, val type: String, val chapter: Int?, val chapterName: String?, val title: String, val body: String,
+                /** The DM tablet's notes carry the DM's own text too. */
+                val dmBody: String = "")
 
 data class Notes(val currentChapter: Int?, val notes: List<Note>) {
     companion object {
@@ -951,7 +972,7 @@ data class Notes(val currentChapter: Int?, val notes: List<Note>) {
             currentChapter = j.optIntOrNull("current_chapter"),
             notes = j.optJSONArray("notes").mapObjects {
                 Note(it.optInt("id"), it.optString("type"), it.optIntOrNull("chapter"),
-                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"))
+                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optString("dm_body"))
             },
         )
     }

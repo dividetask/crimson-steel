@@ -125,6 +125,7 @@ class Api(
         conn.setRequestProperty("Accept", "application/json")
         cookies.deviceCookie?.let { conn.setRequestProperty("Cookie", "$COOKIE=$it") }
         cookies.previousDevice?.let { conn.setRequestProperty(PREVIOUS_HEADER, it) }
+        sharedAs?.let { conn.setRequestProperty(SHARED_AS_HEADER, it.toString()) }
         if (contentType != null) {
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", contentType)
@@ -185,6 +186,9 @@ class Api(
         }
 
         const val COOKIE = "crimson_device_id"
+        const val SHARED_AS_HEADER = "X-Crimson-As"
+        /** A Shared tablet's picked Character; null follows the turn (docs/project/device_assignment.md → Shared tablets). */
+        @Volatile var sharedAs: Int? = null
         /** Sent with the phone's own id until the server has adopted the old one. */
         const val PREVIOUS_HEADER = "X-Crimson-Previous-Device"
         private const val TAG = "http"

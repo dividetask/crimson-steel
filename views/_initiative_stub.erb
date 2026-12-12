@@ -34,24 +34,48 @@
       <div class="initiative-controls">
         <% if static %>
           <%# Inert demo controls (Status page): no forms, no live POSTs. %>
-          <button type="button" class="ce-btn" disabled>Roll Init</button>
           <% if combat_active %>
             <button type="button" class="ce-btn initiative-end-combat" disabled>End Combat</button>
           <% else %>
             <button type="button" class="ce-btn initiative-start-combat" disabled>Start Combat</button>
           <% end %>
         <% else %>
-          <form method="post" action="/encounter/reroll_initiative" class="initiative-ctl">
-            <button type="submit" class="ce-btn">Roll Init</button>
-          </form>
+          <% if combat_active && Encounter.state.initiative_pending? %>
+            <%# The players' tablets are still rolling (encounter_design.md → Rolling Initiative). %>
+            <form method="post" action="/encounter/roll_all_initiative" class="initiative-ctl">
+              <button type="submit" class="ce-btn" title="Roll every Initiative not rolled yet and start the first turn">Roll All</button>
+            </form>
+          <% end %>
           <% if combat_active %>
             <form method="post" action="/encounter/end_combat" class="initiative-ctl">
               <button type="submit" class="ce-btn initiative-end-combat">End Combat</button>
             </form>
           <% else %>
-            <form method="post" action="/encounter/start_combat" class="initiative-ctl">
-              <button type="submit" class="ce-btn initiative-start-combat">Start Combat</button>
-            </form>
+            <button type="button" class="ce-btn initiative-start-combat"
+                    onclick="document.getElementById('initiative-fudge').showModal()">Start Combat</button>
+            <%# The turn-order fudge (encounter_design.md → Fudged Initiative). %>
+            <dialog id="initiative-fudge" class="initiative-fudge">
+              <form method="post" action="/encounter/start_combat">
+                <h3>Start Combat</h3>
+                <table>
+                  <% rows.each do |r| %>
+                    <tr>
+                      <td><%= h r[:name] %></td>
+                      <td>
+                        <select name="place_<%= r[:combatant_id] %>">
+                          <option value="">Roll</option>
+                          <% (1..rows.size).each do |n| %><option value="<%= n %>"><%= ClassList.ordinal(n) %></option><% end %>
+                        </select>
+                      </td>
+                    </tr>
+                  <% end %>
+                </table>
+                <div class="initiative-fudge-buttons">
+                  <button type="button" class="ce-btn" onclick="this.closest('dialog').close()">Cancel</button>
+                  <button type="submit" class="ce-btn initiative-start-combat">Start Combat</button>
+                </div>
+              </form>
+            </dialog>
           <% end %>
         <% end %>
       </div>

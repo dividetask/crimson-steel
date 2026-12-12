@@ -104,7 +104,8 @@ helpers do
   def claimed_combatant?(combatant_id)
     c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i }
     return false unless c && creature_is_pc?(c[:creature_id])
-    DeviceRegistry.instance.list.any? { |d| d['character_id'].to_s == c[:creature_id].to_s }
+    DeviceRegistry.instance.list.any? { |d| d['character_id'].to_s == c[:creature_id].to_s } ||
+      (DeviceRegistry.instance.any_shared? && shared_character_ids.include?(c[:creature_id].to_i))
   end
 
   # Prompts waiting on this device's Character (its turn or not), from the

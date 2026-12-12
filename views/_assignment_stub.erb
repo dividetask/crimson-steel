@@ -54,6 +54,8 @@
                 <strong>DM</strong>
               <% elsif d['new_character'] == true %>
                 <em>new character</em>
+              <% elsif d['shared'] == true %>
+                <em>shared</em>
               <% elsif assigned %>
                 <%= h assigned[:name] %>
               <% else %>
@@ -68,6 +70,7 @@
                   <option value="">(unassign)</option>
                   <% if dm_choice %><option value="dm"<%= ' selected' if is_dm %>>DM</option><% end %>
                   <option value="new"<%= ' selected' if d['new_character'] == true %>>New character</option>
+                  <option value="shared"<%= ' selected' if d['shared'] == true %>>Shared</option>
                   <% characters.each do |c| %>
                     <option value="<%= c[:id] %>" <%= 'selected' if assigned_id == c[:id] %>>
                       <%= h c[:name] %>

@@ -55,8 +55,8 @@ A second table titled **Killed Combatants** renders directly beneath the main tr
 The page that hosts this stub places these controls below the table (they are page chrome, not part of the stub):
 
 - **Next Turn** — POSTs to `/encounter/advance_turn` (Combat's *Advance Turn*). Shown to the GM during Combat once the Acting Combatant's turn has been started (before that the turn-action panel offers Start Turn and Automate Turn, and the route does nothing), rendered at the bottom of the Combat Tracker, directly above the turn-action panel. Advances to the next Combatant in turn order, rolling the Round over when the last (bottom-row) Combatant ends their turn.
-- **Reroll Initiative** — POSTs to `/encounter/reroll_initiative`.
-- **Start Combat** — POSTs to `/encounter/start_combat`. Shown only when Combat is not active.
+- **Start Combat** — opens a pop-up listing every Combatant, each with a place in the turn order (*Roll*, the default, or 1st … Nth: the fudge, [encounter_design.md](../encounter/encounter_design.md) → *Fudged Initiative*). Its **Start Combat** POSTs them to `/encounter/start_combat` (`place_<combat id>`). Shown only when Combat is not active.
+- **Roll All** — POSTs to `/encounter/roll_all_initiative`: shows every Initiative still held back and hands the first turn over (*Rolling Initiative*). Shown while the players' tablets are still rolling.
 - **End Combat** — POSTs to `/encounter/end_combat`. Shown only when Combat is active.
 - **DM Luck Points** — a read-only display of the GM's current Luck Points pool (read from Combat State's `dm_luck_points`). Shown only to the GM. Spent via the Luck stage of the turn action panel; this control surfaces only the running total.
 

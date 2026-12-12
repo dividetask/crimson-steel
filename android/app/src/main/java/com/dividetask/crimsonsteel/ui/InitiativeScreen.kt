@@ -91,6 +91,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             wasMyTurn = d.myTurn
             lastActing = acting
+            d.initiativeRoll?.let { names -> InitiativeRollCard.show(ctx, names) { refresh(force = true) } }
         }
         done(r)
     }
@@ -122,6 +123,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             for (n in news.reversed()) lines.addView(Ui.text(ctx, n.text, 15f, if (n.yours) Ui.GOLD else Ui.TEXT, bold = n.yours),
                 Ui.matchWidth(Ui.dp(ctx, 3)))
             card.addView(withClose(lines) { closedNews += news.map { it.flowId }; render() })
+            col.addView(card, Ui.matchWidth())
+        }
+        if (d.dm != null && d.initiativePending) {
+            // Start Combat waits on the players' tablets; Roll All rolls the rest (encounter_design.md → Rolling Initiative).
+            val card = Ui.card(ctx)
+            card.addView(Ui.text(ctx, "Players rolling Initiative", 16f, Ui.TEXT, bold = true))
+            card.addView(Button(ctx).apply {
+                text = "Roll All"
+                setTextColor(Ui.GOLD)
+                isEnabled = !busy
+                setOnClickListener { busy = true; Session.dmRollAllInitiative { res -> busy = false; afterChange(res) } }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             col.addView(card, Ui.matchWidth())
         }
         d.dm?.let { dmSections(col, it) }

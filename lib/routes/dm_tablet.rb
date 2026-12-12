@@ -160,6 +160,10 @@ helpers do
     key = actor && PlayerRequests.turn_key(es, actor[:id])
     {
       ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view },
+      phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
+      phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
+      # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
+      initiative_pending: es.initiative_pending?,
       combat_active: api_in_combat?, round_label: es.round_label,
       acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
       # Any Combatant's turn, a player's too: the DM starts it.
@@ -350,4 +354,62 @@ get '/api/dm/sheets' do
                   .sort_by { |c| c[:name].to_s }
   groups = [['In this encounter', encounter], ['Player Characters', pcs], ['Everyone else', rest]]
   api_json(ok: true, groups: groups.reject { |_, l| l.empty? }.map { |g, l| { label: g, sheets: l } })
+end
+
+# The DM tablet sets the Phase (docs/project/android_app.md → Phase). Body:
+# { phase, places: { combat_id => place } }. Combat starts a fight, fudged
+# to +places+; any other Phase ends the fight under way.
+post '/api/dm/phase' do
+  api_dm!
+  body = (JSON.parse(request.body.read) rescue nil) || {}
+  phase = body['phase'].to_s
+  api_error(400, 'unknown phase') unless Encounter::State::PHASES.map(&:to_s).include?(phase)
+  es = encounter_state
+  if phase == 'combat'
+    places = (body['places'] || {}).to_h.transform_keys(&:to_i).transform_values(&:to_i)
+    es.combat_active? ? es.set_phase(:combat) : begin_combat!(places.select { |_, v| v.positive? })
+  else
+    if es.combat_active?
+      es.end_combat
+      action_flows.clear_table!
+    end
+    es.set_phase(phase)
+  end
+  api_json(ok: true, phase: es.phase.to_s)
+end
+
+post '/api/dm/roll_all_initiative' do
+  api_dm!
+  finish_initiative!
+  api_json(ok: true)
+end
+
+# A tablet rolls its Initiative, held back since Start Combat: a player's own,
+# or every Character a Shared tablet plays. Answers the dice to throw.
+post '/api/initiative/roll' do
+  ids = initiative_roll_ids
+  api_error(409, 'nothing to roll') if ids.empty?
+  shown = initiative_rolled!(ids)
+  names = flow_names
+  api_json(ok: true, rolls: shown.map { |id, dice| { combatant_id: id, name: names[id].to_s, dice: dice } })
+end
+
+helpers do
+  # The Combatants this device rolls Initiative for and has not yet.
+  def initiative_roll_ids
+    es = encounter_state
+    creatures = if shared_device? then shared_character_ids
+                elsif (cid = assigned_character_id) then [cid.to_i]
+                else []
+                end
+    es.combatants.select { |c| creatures.include?(c[:creature_id].to_i) && es.initiative_pending_for?(c[:id]) }.map { |c| c[:id] }
+  end
+
+  # The Roll Initiative card, while this device has some to roll.
+  def initiative_roll_view
+    ids = initiative_roll_ids
+    return nil if ids.empty?
+    names = flow_names
+    { names: ids.map { |id| names[id].to_s } }
+  end
 end

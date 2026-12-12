@@ -30,6 +30,12 @@ module Encounter
       raw.to_s.upcase.chars.select { |c| allowed.include?(c) }.sort.reverse.join
     end
 
+    # A Dice Result String back to die values ("X52" → [10, 5, 2]).
+    def decode(str)
+      chars = valid_chars
+      str.to_s.chars.filter_map { |ch| (i = chars.index(ch)) && i + 1 }
+    end
+
     # Dice count = floor(Initiative Attribute / Initiative Divisor).
     def dice_count_for(creature)
       attr = creature.attribute_value(Config.initiative_attribute)
