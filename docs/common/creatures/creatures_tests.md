@@ -105,7 +105,7 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 **Tier 0 contributes zero Per-Tier Inherent Bonus.** A hypothetical Tier 0 Creature (e.g. an unclassified NPC matching the lowest-Tier fallback) has `per_tier = Tier Minimum Inherent Bonus[0] = 0` and `chosen = 0` (`Tier Inherent Chosen Bonus Count[0] = 0`). Every Effective Attribute equals Base + chain racial adjustment, with no Per-Tier contribution.
 
-**Duplicate picks within the same Tier-Up double the chosen bonus on that attribute.** A Creature with `tier_attribute_advancement = [str, str]` at Tier 2 gains `2 × 2 = 4` to `str` from Tier 2's Chosen Bonus.
+**A second pick of the same attribute on one Tier-Up gains half.** With `Per-Tier Inherent Chosen Bonus Amount = 2` and `Repeated Chosen Bonus Divisor = 2`, a Creature with `tier_attribute_advancement = [str, str]` at Tier 2 gains `2 + floor(2 / 2) = 3` to `str` from Tier 2's Chosen Bonus. At Tier 3 with `[str, con, str, dex]` it gains `2 + 2 = 4` to `str`: the picks are on different Tiers.
 
 **A short `tier_attribute_advancement` list forgoes trailing picks.** A Creature at Tier 3 with `tier_attribute_advancement = [str, con]` (length 2) only has Tier 2's picks filled — the Tier 3 chunk would need 2 more entries and they aren't there, so Tier 3 grants no Chosen Bonus.
 

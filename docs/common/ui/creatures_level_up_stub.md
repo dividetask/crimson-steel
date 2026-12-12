@@ -32,7 +32,9 @@ settled — then one question:
    Class's Archetypes, after `No Archetype yet` unless one must be taken.
 3. **Attribute +N** — once for each chosen bonus owed
    (`Attribute +2 (1 of 2)`); N is the `Per-Tier Inherent Chosen Bonus
-   Amount`. The same attribute may be given each time.
+   Amount`. The same attribute may be given each time; one given already
+   on this Tier-Up is listed with the smaller gain a second pick brings
+   (`Charisma +1`).
 4. **`<Class>`: N new Skills** — once for each Class Entry owed Skills: every
    Skill the entry does not train, grouped by the rate its Class advances it
    at. A Set Skill is always listed; choosing one is followed by

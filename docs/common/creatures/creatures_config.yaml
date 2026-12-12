@@ -52,11 +52,16 @@ Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]
 # Each creature is allowed to choose stats to gain additional
 # increases to their inherent bonus at certain tiers. This
 # indicates the number of stats they can choose at each tier.
-# They cannot choose the same stat twice at the same tier but
+# They may choose the same stat twice at the same tier, for a
+# smaller second increase (Repeated Chosen Bonus Divisor), and
 # at each tier they can choose a stat that has been selected
 # previously
 Tier Inherent Chosen Bonus Count: [0, 0, 2, 2, 2, 2]
 
-# This is the amount that a stat is increased each time it is
-# chosen
+# This is the amount that a stat is increased the first time it
+# is chosen at a tier
 Per-Tier Inherent Chosen Bonus Amount: 2
+
+# A stat chosen again at the same tier is increased by the amount
+# above divided by this, rounded down.
+Repeated Chosen Bonus Divisor: 2

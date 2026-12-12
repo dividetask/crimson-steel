@@ -397,19 +397,8 @@ module Creatures
     end
 
     def chosen_inherent_bonuses
-      @chosen_inherent_bonuses ||= begin
-        counts = Creatures::Config.tier_inherent_chosen_bonus_count
-        amount = Creatures::Config.per_tier_inherent_chosen_bonus_amount
-        chosen = Hash.new(0)
-        offset = 0
-        (2..tier).each do |t|
-          take = counts[t] || 0
-          slice = @record[:tier_attribute_advancement][offset, take] || []
-          slice.each { |attr| chosen[attr.to_sym] += amount }
-          offset += take
-        end
-        chosen
-      end
+      @chosen_inherent_bonuses ||=
+        Creatures::Config.chosen_bonuses(@record[:tier_attribute_advancement], tier)
     end
 
     def attribute_modifier(attr)

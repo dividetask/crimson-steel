@@ -442,7 +442,7 @@ Reads the Creature Record. For each attribute `a`:
 1. `base = attributes[a]`.
 2. `racial = racial_adjustment_for(race)[a]` — see *Racial Adjustment Resolution*.
 3. `per_tier = Tier Minimum Inherent Bonus[tier]` — read directly from `creatures_config.yaml`'s per-Tier list.
-4. `chosen = Per-Tier Inherent Chosen Bonus Amount × count of attribute key a in the slice of `tier_attribute_advancement` consumed by Tiers 2..tier`. The slice is built by walking the Tiers in order, taking `Tier Inherent Chosen Bonus Count[t]` entries from the head of the list for each Tier `t`. Tier 1 grants only the Per-Tier Inherent Bonus, not the Chosen Bonus — the Chosen Bonus begins at Tier 2.
+4. `chosen` = the sum, over Tiers `2..tier`, of what that Tier's picks of attribute key `a` add: `Per-Tier Inherent Chosen Bonus Amount` for the first pick of `a` at the Tier, and `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)` for each further pick of `a` at the same Tier. A Tier's picks are its slice of `tier_attribute_advancement`: the slice is built by walking the Tiers in order, taking `Tier Inherent Chosen Bonus Count[t]` entries from the head of the list for each Tier `t`. Tier 1 grants only the Per-Tier Inherent Bonus, not the Chosen Bonus — the Chosen Bonus begins at Tier 2.
 5. `effective = max(1, base + racial + per_tier + chosen)` — every Effective Attribute floors at 1, so racial penalties (notably beasts' -8 Int) never drive a score below 1.
 6. An attribute in the Race's `attribute_substitution` takes the effective value of the attribute it maps to (Undead: Constitution = Charisma). Its own `attributes` value is ignored.
 
@@ -512,7 +512,7 @@ When *Set Tier Attribute Advancement* is called with list `L`:
 - Every entry of `L` must be a recognized attribute key.
 - The list length is not strictly bounded — entries beyond the cumulative `Tier Inherent Chosen Bonus Count` summed up to the Creature's current Tier are allowed (they store future picks). Entries past the current Tier's reach simply don't apply yet.
 
-Duplicates within `L` are allowed — picking the same attribute twice doubles the bonus on that Tier-Up.
+Duplicates within `L` are allowed. The same attribute picked again at a later Tier gains the full amount again; picked twice on one Tier-Up, the second pick gains `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)` (author, 2026-12-11).
 
 ### Archetype Resolution
 

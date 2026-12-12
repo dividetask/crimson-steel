@@ -40,12 +40,15 @@ RSpec.describe LevelUpWizard do
     expect(out[:summary]).to eq(['Bard 3 → 4', 'Tier 1 → 2', 'Gains Versatile Performance'])
     expect(out[:question]).to include(title: 'Attribute +2 (1 of 2)', kind: 'one')
     expect(values(out)).to eq(%w[str dex con int wis cha])
-    expect(walk(ash, 'bard', 'cha')[:question][:title]).to eq('Attribute +2 (2 of 2)')
+    second = walk(ash, 'bard', 'cha')[:question]
+    expect(second[:title]).to eq('Attribute +2 (2 of 2)')
+    # creatures_design.md → Effective Attribute: a second pick on one Tier-Up gains half.
+    expect(second[:options].map { |o| o[:label] }).to include('Charisma +1', 'Strength')
   end
 
   it 'asks for the Skills the level trains, a Set Skill by name' do
     out = walk(ash, 'bard', 'cha', 'cha')
-    expect(out[:summary]).to include('Attributes: Charisma +4')
+    expect(out[:summary]).to include('Attributes: Charisma +3')
     expect(out[:question]).to include(title: 'Bard: 1 new Skill', kind: 'many', count: 1)
     perform = out[:question][:options].find { |o| o[:value] == 'perform_' }
     expect(perform).to include(label: 'Perform', group: 'Aligned', set: true)

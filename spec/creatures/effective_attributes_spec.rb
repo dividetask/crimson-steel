@@ -61,14 +61,23 @@ RSpec.describe 'Creatures Get Effective Attributes', type: :model do
     expect(ea[:int]).to eq(13) # 10 + 3 per-tier
   end
 
-  it 'duplicate chosen-bonus picks stack' do
+  it 'a second pick of one attribute at the same Tier gains half' do
     a = Creatures::Accessor.new(record(
       tier: 2,
       attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
       tier_attribute_advancement: %i[str str]
     ))
-    # Tier-2 chunk = [str, str] → +2 +2 = +4 on str.
-    expect(a.effective_attributes[:str]).to eq(16)
+    # Tier-2 chunk = [str, str] → +2 + floor(2 / 2) = +3 on str, with +2 per-tier.
+    expect(a.effective_attributes[:str]).to eq(15)
+  end
+
+  it 'the same attribute picked at two Tiers gains the full amount each time' do
+    a = Creatures::Accessor.new(record(
+      tier: 3,
+      attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      tier_attribute_advancement: %i[str con str dex]
+    ))
+    expect(a.effective_attributes[:str]).to eq(17) # 10 + 3 per-tier + 2 + 2
   end
 
   # creatures_design.md → Attribute substitution.

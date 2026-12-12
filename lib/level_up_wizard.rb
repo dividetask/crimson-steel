@@ -109,13 +109,24 @@ module LevelUpWizard
       owed = draft.attributes_owed
       return [] if owed.zero?
 
-      bonus   = Creatures::Config.per_tier_inherent_chosen_bonus_amount
-      options = Creatures::Config.attribute_keys.map { |a| { value: a.to_s, label: attribute_name(a) } }
+      bonus  = Creatures::Config.per_tier_inherent_chosen_bonus_amount
+      tier   = Creatures::Accessor.new(draft.work).tier
+      held   = draft.work[:tier_attribute_advancement].dup
+      chosen = ->(list) { Creatures::Config.chosen_bonuses(list, tier) }
       picks = step do
-        (1..owed).map { |i| one("Attribute +#{bonus}#{" (#{i} of #{owed})" if owed > 1}", options)[:value] }
+        (1..owed).each_with_object([]) do |i, taken|
+          # An attribute picked already on this Tier-Up gains less: its option says how much.
+          before  = chosen.(held + taken)
+          options = Creatures::Config.attribute_keys.map do |a|
+            gain = chosen.(held + taken + [a])[a] - before[a]
+            { value: a.to_s, label: gain == bonus ? attribute_name(a) : "#{attribute_name(a)} +#{gain}" }
+          end
+          taken << one("Attribute +#{bonus}#{" (#{i} of #{owed})" if owed > 1}", options)[:value].to_sym
+        end.map(&:to_s)
       end
       refuse(draft.raise_attributes(picks))
-      @summary << "Attributes: #{picks.tally.map { |a, n| "#{attribute_name(a)} +#{bonus * n}" }.join(', ')}"
+      before, after = chosen.(held), chosen.(held + picks.map(&:to_sym))
+      @summary << "Attributes: #{picks.uniq.map { |a| "#{attribute_name(a)} +#{after[a.to_sym] - before[a.to_sym]}" }.join(', ')}"
       picks
     end
 

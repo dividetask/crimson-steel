@@ -59,6 +59,24 @@ module Creatures
     def per_tier_inherent_chosen_bonus_amount
       data['Per-Tier Inherent Chosen Bonus Amount'] || 2
     end
+    
+    # The Chosen Bonus each attribute has from a Tier Attribute Advancement
+    # list at a Tier (creatures_design.md → Effective Attribute, step 4). The
+    # list is cut into each Tier's picks; an attribute's first pick at a Tier
+    # adds the full amount, each further pick at that Tier the amount divided
+    # by the Repeated Chosen Bonus Divisor.
+    def chosen_bonuses(list, tier)
+      amount  = per_tier_inherent_chosen_bonus_amount
+      again   = amount / Integer(data['Repeated Chosen Bonus Divisor'] || 2)
+      chosen  = Hash.new(0)
+      offset  = 0
+      (2..tier.to_i).each do |t|
+        take = tier_inherent_chosen_bonus_count[t] || 0
+        (list[offset, take] || []).map(&:to_sym).tally.each { |attr, n| chosen[attr] += amount + (n - 1) * again }
+        offset += take
+      end
+      chosen
+    end
 
     def reset!
       @data = nil

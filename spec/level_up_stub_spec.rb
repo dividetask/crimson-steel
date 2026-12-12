@@ -81,7 +81,7 @@ RSpec.describe 'Level Up stub', type: :request do
       expect(html).to start_with('<details class="inv level-up" id="level-up" open>')
       expect(html).to include('<input type="hidden" name="lu[]" value="bard"><input type="hidden" name="lu[]" value="cha">')
       expect(html).to include('<li>Bard 3 → 4</li><li>Tier 1 → 2</li><li>Gains Versatile Performance</li>')
-      expect(html).to include('Attribute +2 (2 of 2)', '<option value="cha">Charisma</option>')
+      expect(html).to include('Attribute +2 (2 of 2)', '<option value="cha">Charisma +1</option>')
       expect(html).to include(%(<a href="/character-sheets?creature_id=#{ash}&amp;lu%5B%5D=bard#level-up">Back</a>))
     end
 

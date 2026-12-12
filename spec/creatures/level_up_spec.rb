@@ -98,7 +98,7 @@ RSpec.describe 'Level Up', type: :model do
       amount = Creatures::Config.per_tier_inherent_chosen_bonus_amount
       per_tier = Creatures::Config.tier_minimum_inherent_bonus
       expect(after.tier).to eq(2)
-      expect(after.attribute_value(:cha)).to eq(before + (per_tier[2] - per_tier[1]) + 2 * amount)
+      expect(after.attribute_value(:cha)).to eq(before + (per_tier[2] - per_tier[1]) + amount + amount / 2)
     end
 
     it 'refuses an attribute it does not know, and a pick nobody is owed' do

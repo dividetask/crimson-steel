@@ -364,3 +364,27 @@ on this branch.
 
 **Open:** asked the author whether to bring the five stale chapters up to
 date as part of the merge, and what to do with the "Rules to settle" list.
+
+## 18. A second pick of one attribute at a Tier gains half (2026-12-11)
+
+**Asked:** "Please wait until 9pm to run this task. Let's change the rules
+so that the same attribute can be picked twice at the same tier, but the
+second increase is half as much. So if the tier bonus is 2, then you can
+increase two attributes by 2, or one by 3." With it, the answers to the two
+questions of entry 17: rewrite the stale passages to the current rules, and
+re-check all 50 "Rules to settle" against the current engine (entries 19
+and 20).
+
+**Done**, at 9pm Pacific as asked:
+
+- New config key `Repeated Chosen Bonus Divisor: 2`. An attribute's first
+  pick on a Tier-Up adds the `Per-Tier Inherent Chosen Bonus Amount`; each
+  further pick of it on the same Tier-Up adds that amount divided by the
+  divisor, rounded down. Picks at different Tiers stay full.
+- `Creatures::Config.chosen_bonuses` computes it for the sheet and for Level
+  Up, which lists an attribute given already with its smaller gain
+  (`Charisma +1`) and sums the gains the same way.
+- `creatures_design.md` (Effective Attribute step 4, Validation),
+  `creatures_config.yaml`, `creatures_tests.md`, the Level Up stub, specs.
+- No creature in the campaign data has one attribute twice at a Tier, so no
+  score changes.
