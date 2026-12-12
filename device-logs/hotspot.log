@@ -953,3 +953,1003 @@ Dec 11 11:27:37 tardis dnsmasq-dhcp[260579]: DHCPREQUEST(crimson0) 10.42.0.191 x
 
 # the Wi-Fi card's PCIe link logged 169 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
 
+=== 2026-12-11 15:41:48 -0800 start: it is enabled: ok
+
+$ iw phy phy0 info
+[ok, 0.0s]
+Wiphy phy0
+	wiphy index: 0
+	max # scan SSIDs: 4
+	max scan IEs length: 2257 bytes
+	max # sched scan SSIDs: 0
+	max # match sets: 0
+	Retry short limit: 7
+	Retry long limit: 4
+	Coverage class: 0 (up to 0m)
+	Device supports RSN-IBSS.
+	Device supports AP-side u-APSD.
+	Device supports T-DLS.
+	Supported Ciphers:
+		* WEP40 (00-0f-ac:1)
+		* WEP104 (00-0f-ac:5)
+		* TKIP (00-0f-ac:2)
+		* CCMP-128 (00-0f-ac:4)
+		* CCMP-256 (00-0f-ac:10)
+		* GCMP-128 (00-0f-ac:8)
+		* GCMP-256 (00-0f-ac:9)
+		* CMAC (00-0f-ac:6)
+		* CMAC-256 (00-0f-ac:13)
+		* GMAC-128 (00-0f-ac:11)
+		* GMAC-256 (00-0f-ac:12)
+	Available Antennas: TX 0x3 RX 0x3
+	Configured Antennas: TX 0x3 RX 0x3
+	Supported interface modes:
+		 * IBSS
+		 * managed
+		 * AP
+		 * AP/VLAN
+		 * monitor
+		 * mesh point
+		 * P2P-client
+		 * P2P-GO
+		 * outside context of a BSS
+	Band 1:
+		Capabilities: 0x11ef
+			RX LDPC
+			HT20/HT40
+			SM Power Save disabled
+			RX HT20 SGI
+			RX HT40 SGI
+			TX STBC
+			RX STBC 1-stream
+			Max AMSDU length: 3839 bytes
+			DSSS/CCK HT40
+		Maximum RX AMPDU length 65535 bytes (exponent: 0x003)
+		Minimum RX AMPDU time spacing: 8 usec (0x06)
+		HT TX/RX MCS rate indexes supported: 0-15
+		Bitrates (non-HT):
+			* 1.0 Mbps
+			* 2.0 Mbps (short preamble supported)
+			* 5.5 Mbps (short preamble supported)
+			* 11.0 Mbps (short preamble supported)
+			* 6.0 Mbps
+			* 9.0 Mbps
+			* 12.0 Mbps
+			* 18.0 Mbps
+			* 24.0 Mbps
+			* 36.0 Mbps
+			* 48.0 Mbps
+			* 54.0 Mbps
+		Frequencies:
+			* 2412.0 MHz [1] (30.0 dBm)
+			* 2417.0 MHz [2] (30.0 dBm)
+			* 2422.0 MHz [3] (30.0 dBm)
+			* 2427.0 MHz [4] (30.0 dBm)
+			* 2432.0 MHz [5] (30.0 dBm)
+			* 2437.0 MHz [6] (30.0 dBm)
+			* 2442.0 MHz [7] (30.0 dBm)
+			* 2447.0 MHz [8] (30.0 dBm)
+			* 2452.0 MHz [9] (30.0 dBm)
+			* 2457.0 MHz [10] (30.0 dBm)
+			* 2462.0 MHz [11] (30.0 dBm)
+			* 2467.0 MHz [12] (disabled)
+			* 2472.0 MHz [13] (disabled)
+			* 2484.0 MHz [14] (disabled)
+	Band 2:
+		Capabilities: 0x11ef
+			RX LDPC
+			HT20/HT40
+			SM Power Save disabled
+			RX HT20 SGI
+			RX HT40 SGI
+			TX STBC
+			RX STBC 1-stream
+			Max AMSDU length: 3839 bytes
+			DSSS/CCK HT40
+		Maximum RX AMPDU length 65535 bytes (exponent: 0x003)
+		Minimum RX AMPDU time spacing: 8 usec (0x06)
+		HT TX/RX MCS rate indexes supported: 0-15
+		Bitrates (non-HT):
+			* 6.0 Mbps
+			* 9.0 Mbps
+			* 12.0 Mbps
+			* 18.0 Mbps
+			* 24.0 Mbps
+			* 36.0 Mbps
+			* 48.0 Mbps
+			* 54.0 Mbps
+		Frequencies:
+			* 5180.0 MHz [36] (23.0 dBm) (no IR)
+			* 5200.0 MHz [40] (23.0 dBm) (no IR)
+			* 5220.0 MHz [44] (23.0 dBm) (no IR)
+			* 5240.0 MHz [48] (23.0 dBm) (no IR)
+			* 5260.0 MHz [52] (24.0 dBm) (no IR, radar detection)
+			* 5280.0 MHz [56] (24.0 dBm) (no IR, radar detection)
+			* 5300.0 MHz [60] (24.0 dBm) (no IR, radar detection)
+			* 5320.0 MHz [64] (24.0 dBm) (no IR, radar detection)
+			* 5500.0 MHz [100] (24.0 dBm) (no IR, radar detection)
+			* 5520.0 MHz [104] (24.0 dBm) (no IR, radar detection)
+			* 5540.0 MHz [108] (24.0 dBm) (no IR, radar detection)
+			* 5560.0 MHz [112] (24.0 dBm) (no IR, radar detection)
+			* 5580.0 MHz [116] (24.0 dBm) (no IR, radar detection)
+			* 5600.0 MHz [120] (24.0 dBm) (no IR, radar detection)
+			* 5620.0 MHz [124] (24.0 dBm) (no IR, radar detection)
+			* 5640.0 MHz [128] (24.0 dBm) (no IR, radar detection)
+			* 5660.0 MHz [132] (24.0 dBm) (no IR, radar detection)
+			* 5680.0 MHz [136] (24.0 dBm) (no IR, radar detection)
+			* 5700.0 MHz [140] (24.0 dBm) (no IR, radar detection)
+			* 5745.0 MHz [149] (30.0 dBm) (no IR)
+			* 5765.0 MHz [153] (30.0 dBm) (no IR)
+			* 5785.0 MHz [157] (30.0 dBm) (no IR)
+			* 5805.0 MHz [161] (30.0 dBm) (no IR)
+			* 5825.0 MHz [165] (30.0 dBm) (no IR)
+	Supported commands:
+		 * new_interface
+		 * set_interface
+		 * new_key
+		 * start_ap
+		 * new_station
+		 * new_mpath
+		 * set_mesh_config
+		 * set_bss
+		 * authenticate
+		 * associate
+		 * deauthenticate
+		 * disassociate
+		 * join_ibss
+		 * join_mesh
+		 * remain_on_channel
+		 * set_tx_bitrate_mask
+		 * frame
+		 * frame_wait_cancel
+		 * set_wiphy_netns
+		 * set_channel
+		 * tdls_mgmt
+		 * tdls_oper
+		 * probe_client
+		 * set_noack_map
+		 * register_beacons
+		 * start_p2p_device
+		 * set_mcast_rate
+		 * connect
+		 * disconnect
+		 * channel_switch
+		 * set_qos_map
+		 * set_multicast_to_unicast
+	WoWLAN support:
+		 * wake up on disconnect
+		 * wake up on magic packet
+		 * wake up on pattern match, up to 14 patterns of 1-256 bytes,
+		   maximum packet offset 0 bytes
+	software interface modes (can always be added):
+		 * AP/VLAN
+		 * monitor
+	valid interface combinations:
+		 * #{ managed } <= 2048, #{ AP, mesh point } <= 8, #{ P2P-client, P2P-GO } <= 1,
+		   total <= 2048, #channels <= 1, STA/AP BI must match
+	HT Capability overrides:
+		 * MCS: ff ff ff ff ff ff ff ff ff ff
+		 * maximum A-MSDU length
+		 * supported channel width
+		 * short GI for 40 MHz
+		 * max A-MPDU length exponent
+		 * min MPDU start spacing
+	Device supports TX status socket option.
+	Device supports HT-IBSS.
+	Device supports SAE with AUTHENTICATE command
+	Device supports low priority scan.
+	Device supports scan flush.
+	Device supports AP scan.
+	Device supports per-vif TX power setting
+	P2P GO supports CT window setting
+	Driver supports full state transitions for AP/GO clients
+	Driver supports a userspace MPM
+	Device supports active monitor (which will ACK incoming frames)
+	Driver/device bandwidth changes during BSS lifetime (AP/GO mode)
+	Device supports configuring vdev MAC-addr on create.
+	max # scan plans: 1
+	max scan plan interval: -1
+	max scan plan iterations: 0
+	Supported TX frame types:
+		 * IBSS: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * managed: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * AP: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * AP/VLAN: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * mesh point: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-client: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-GO: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-device: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+	Supported RX frame types:
+		 * IBSS: 0x40 0xb0 0xc0 0xd0
+		 * managed: 0x40 0xb0 0xd0
+		 * AP: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * AP/VLAN: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * mesh point: 0xb0 0xc0 0xd0
+		 * P2P-client: 0x40 0xd0
+		 * P2P-GO: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * P2P-device: 0x40 0xd0
+	Supported extended features:
+		* [ RRM ]: RRM
+		* [ FILS_STA ]: STA FILS (Fast Initial Link Setup)
+		* [ CQM_RSSI_LIST ]: multiple CQM_RSSI_THOLD records
+		* [ CONTROL_PORT_OVER_NL80211 ]: control port over nl80211
+		* [ TXQS ]: FQ-CoDel-enabled intermediate TXQs
+		* [ SCAN_RANDOM_SN ]: use random sequence numbers in scans
+		* [ SCAN_MIN_PREQ_CONTENT ]: use probe request with only rate IEs in scans
+		* [ CAN_REPLACE_PTK0 ]: can safely replace PTK 0 when rekeying
+		* [ AIRTIME_FAIRNESS ]: airtime fairness scheduling
+		* [ CONTROL_PORT_NO_PREAUTH ]: disable pre-auth over nl80211 control port support
+		* [ DEL_IBSS_STA ]: deletion of IBSS station support
+		* [ MULTICAST_REGISTRATIONS ]: mgmt frame registration for multicast
+		* [ SCAN_FREQ_KHZ ]: scan on kHz frequency support
+		* [ CONTROL_PORT_OVER_NL80211_TX_STATUS ]: tx status for nl80211 control port support
+		* [ POWERED_ADDR_CHANGE ]: can change MAC address while up
+
+$ iw dev wlp1s0 info
+[ok, 0.0s]
+Interface wlp1s0
+	ifindex 3
+	wdev 0x1
+	addr xx:xx:xx:xx:xx:xx
+	ssid (hidden)
+	type managed
+	wiphy 0
+	channel 44 (5220 MHz), width: 20 MHz, center1: 5220 MHz
+	txpower 16.00 dBm
+	multicast TXQ:
+		qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+		0	0	0	0	0	0	0	0		0
+
+$ iw dev wlp1s0 link
+[ok, 0.0s]
+Connected to xx:xx:xx:xx:xx:xx (on wlp1s0)
+	SSID: (hidden)
+	freq: 5220.0
+	RX: 9784042 bytes (13173 packets)
+	TX: 1785759 bytes (5336 packets)
+	signal: -54 dBm
+	rx bitrate: 58.5 MBit/s MCS 6
+	tx bitrate: 72.2 MBit/s MCS 7 short GI
+	bss flags: short-slot-time
+	dtim period: 3
+	beacon int: 100
+
+$ iw reg get
+[ok, 0.0s]
+global
+country US: DFS-FCC
+	(902 - 904 @ 2), (N/A, 30), (N/A)
+	(904 - 920 @ 16), (N/A, 30), (N/A)
+	(920 - 928 @ 8), (N/A, 30), (N/A)
+	(2400 - 2472 @ 40), (N/A, 30), (N/A)
+	(5150 - 5250 @ 80), (N/A, 23), (N/A), AUTO-BW
+	(5250 - 5350 @ 80), (N/A, 24), (0 ms), DFS, AUTO-BW
+	(5470 - 5730 @ 160), (N/A, 24), (0 ms), DFS
+	(5730 - 5850 @ 80), (N/A, 30), (N/A), AUTO-BW
+	(5850 - 5895 @ 40), (N/A, 27), (N/A), NO-OUTDOOR, AUTO-BW, PASSIVE-SCAN
+	(5925 - 7125 @ 320), (N/A, 12), (N/A), NO-OUTDOOR, PASSIVE-SCAN
+	(57240 - 71000 @ 2160), (N/A, 40), (N/A)
+
+phy#0
+country 99: DFS-UNSET
+	(2402 - 2472 @ 40), (N/A, 20), (N/A)
+	(2457 - 2482 @ 40), (N/A, 20), (N/A), PASSIVE-SCAN
+	(5140 - 5360 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+	(5460 - 5860 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+
+$ sudo -n /usr/local/sbin/crimson-steel-hotspot-if world
+[ok, 0.1s]
+
+
+$ iw reg get
+[ok, 0.0s]
+global
+country 98: DFS-UNSET
+	(902 - 904 @ 2), (N/A, 20), (N/A), PASSIVE-SCAN
+	(904 - 920 @ 2), (N/A, 20), (N/A), PASSIVE-SCAN
+	(920 - 928 @ 2), (N/A, 20), (N/A), PASSIVE-SCAN
+	(2402 - 2472 @ 40), (N/A, 20), (N/A)
+	(2457 - 2472 @ 15), (N/A, 20), (N/A), PASSIVE-SCAN
+	(5170 - 5250 @ 80), (N/A, 20), (N/A), AUTO-BW, PASSIVE-SCAN
+	(5250 - 5330 @ 80), (N/A, 20), (0 ms), DFS, AUTO-BW, PASSIVE-SCAN
+	(5490 - 5730 @ 160), (N/A, 20), (0 ms), DFS, PASSIVE-SCAN
+	(5735 - 5835 @ 80), (N/A, 20), (N/A), PASSIVE-SCAN
+	(57240 - 63720 @ 2160), (N/A, 0), (N/A)
+
+phy#0
+country 99: DFS-UNSET
+	(2402 - 2472 @ 40), (N/A, 20), (N/A)
+	(2457 - 2482 @ 40), (N/A, 20), (N/A), PASSIVE-SCAN
+	(5140 - 5360 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+	(5460 - 5860 @ 80), (N/A, 30), (N/A), PASSIVE-SCAN
+
+# after the region change, channel 44 may be hosted on
+
+$ nmcli -t -f NAME connection show
+[ok, 0.2s]
+(not kept)
+
+$ nmcli connection down id Crimson Steel hotspot
+[FAILED, 0.2s]
+Error: 'Crimson Steel hotspot' is not an active connection.
+Error: no active connection provided.
+
+$ nmcli connection delete id Crimson Steel hotspot
+[ok, 2.0s]
+Connection 'Crimson Steel hotspot' (9ce9c792-ec1b-43ab-8a55-daf42fe3bebe) successfully deleted.
+
+$ nmcli -t -f NAME connection show
+[ok, 0.1s]
+(not kept)
+
+$ sudo -n /usr/local/sbin/crimson-steel-hotspot-if add wlp1s0
+[ok, 0.2s]
+xx:xx:xx:xx:xx:xx
+
+# Wi-Fi card PCIe link: 2029 errors corrected since the computer started (RxErr 2018, BadDLLP 11); power saving: L0s on, L1 on
+
+# NetworkManager has crimson0 as "disconnected" after 0.0s
+
+$ nmcli device set crimson0 autoconnect no
+[ok, 0.1s]
+
+
+$ nmcli connection add type wifi ifname crimson0 con-name Crimson Steel hotspot autoconnect no ssid Crimson Steel 802-11-wireless.mode ap 802-11-wireless.band a 802-11-wireless.channel 44 802-11-wireless.cloned-mac-address xx:xx:xx:xx:xx:xx 802-11-wireless-security.key-mgmt wpa-psk 802-11-wireless-security.proto rsn 802-11-wireless-security.pairwise ccmp 802-11-wireless-security.group ccmp 802-11-wireless-security.psk (hidden) ipv4.method shared ipv6.method disabled
+[ok, 2.0s]
+Connection 'Crimson Steel hotspot' (172da529-6ea1-42c0-a1d8-21190b175dd3) successfully added.
+
+$ nmcli -w 30 connection up id Crimson Steel hotspot ifname crimson0
+[ok, 8.8s]
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/3)
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+=== 2026-12-11 15:42:31 -0800 devices on the hotspot: 0 to 1: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	82 ms
+	rx bytes:	97397
+	rx packets:	958
+	tx bytes:	2243330
+	tx packets:	1501
+	tx retries:	49
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-59 [-71, -59] dBm
+	signal avg:	-57 [-70, -57] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	398527 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	49892 us
+	airtime weight: 256
+	expected throughput:	44.36Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	13 seconds
+	associated at [boottime]:	296.506s
+	associated at:	1797032526577 ms
+	current time:	1797032539196 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 2429 errors corrected since the computer started (RxErr 2417, BadDLLP 12); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 11 15:41:33 tardis wpa_supplicant[1309]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 11 15:41:33 tardis wpa_supplicant[1309]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 11 15:41:33 tardis wpa_supplicant[1309]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 11 15:41:33 tardis wpa_supplicant[1309]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 11 15:41:33 tardis wpa_supplicant[1309]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 11 15:41:33 tardis wpa_supplicant[1309]: wlp1s0: CTRL-EVENT-REGDOM-CHANGE init=USER type=WORLD
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.3948] audit: op="(hidden)" uuid="(hidden)" name="Crimson Steel hotspot" pid=6342 uid=1000 result="(hidden)"
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5076] device (crimson0): driver supports Access Point (AP) mode
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5083] manager: (crimson0): new 802.11 Wi-Fi device (/org/freedesktop/NetworkManager/Devices/5)
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5217] device (crimson0): state change: unmanaged -> unavailable (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5464] device (crimson0): supplicant interface state: internal-starting -> disconnected
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5465] Wi-Fi P2P device controlled by interface crimson0 created
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5469] manager: (p2p-dev-crimson0): new 802.11 Wi-Fi P2P device (/org/freedesktop/NetworkManager/Devices/6)
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5474] device (p2p-dev-crimson0): state change: unmanaged -> unavailable (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5491] device (crimson0): state change: unavailable -> disconnected (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.5502] device (p2p-dev-crimson0): state change: unavailable -> disconnected (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:36 tardis NetworkManager[1308]: <info>  [1797032496.8812] audit: op="(hidden)" interface="(hidden)" ifindex=4 args="(hidden)" pid=6473 uid=1000 result="(hidden)"
+Dec 11 15:41:38 tardis NetworkManager[1308]: <info>  [1797032498.8942] audit: op="(hidden)" uuid="(hidden)" name="Crimson Steel hotspot" pid=6479 uid=1000 result="(hidden)"
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0832] device (crimson0): Activation: starting connection 'Crimson Steel hotspot' (172da529-6ea1-42c0-a1d8-21190b175dd3)
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0834] audit: op="(hidden)" uuid="(hidden)" name="Crimson Steel hotspot" pid=6609 uid=1000 result="(hidden)"
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0836] device (crimson0): state change: disconnected -> prepare (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0847] device (crimson0): state change: prepare -> config (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0852] device (crimson0): Activation: (wifi) access point 'Crimson Steel hotspot' has security, but secrets are required.
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0852] device (crimson0): state change: config -> need-auth (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0873] device (crimson0): state change: need-auth -> prepare (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0903] device (crimson0): state change: prepare -> config (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:39 tardis NetworkManager[1308]: <info>  [1797032499.0910] device (crimson0): Activation: (wifi) connection 'Crimson Steel hotspot' has security, and secrets exist.  No new secrets needed.
+Dec 11 15:41:39 tardis wpa_supplicant[1309]: Note: nl80211 driver interface is not designed to be used with ap_scan=2; this can result in connection failures
+Dec 11 15:41:39 tardis wpa_supplicant[1309]: crimson0: CTRL-EVENT-REGDOM-CHANGE init=BEACON_HINT type=UNKNOWN
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2490] device (crimson0): Activation: (wifi) Stage 2 of 5 (Device Configure) successful. Started Wi-Fi Hotspot "(hidden)"
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2490] device (crimson0): supplicant interface state: disconnected -> completed
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2491] device (p2p-dev-crimson0): supplicant management interface state: disconnected -> completed
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2493] device (crimson0): state change: config -> ip-config (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.6875] dnsmasq-manager: starting dnsmasq...
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7037] device (crimson0): state change: ip-config -> ip-check (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7465] device (crimson0): state change: ip-check -> secondaries (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7469] device (crimson0): state change: secondaries -> activated (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7483] device (crimson0): Activation: successful, device activated.
+Dec 11 15:41:47 tardis dnsmasq-dhcp[6704]: DHCP, IP range 10.42.0.10 -- 10.42.0.254, lease time 1h
+Dec 11 15:41:47 tardis dnsmasq[6704]: chown of PID file /run/nm-dnsmasq-crimson0.pid failed: please add capability CAP_CHOWN
+Dec 11 15:41:47 tardis dnsmasq[6704]: cleared cache
+Dec 11 15:41:47 tardis dnsmasq[6704]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+Dec 11 15:41:47 tardis dnsmasq[6704]: reading /etc/resolv.conf
+Dec 11 15:41:47 tardis dnsmasq[6704]: started, version 2.91 cachesize 150
+Dec 11 15:41:47 tardis dnsmasq[6704]: using nameserver 127.0.0.53#53
+Dec 11 15:41:47 tardis wpa_supplicant[1309]: crimson0: AP-ENABLED
+Dec 11 15:41:47 tardis wpa_supplicant[1309]: crimson0: CTRL-EVENT-CONNECTED - Connection to xx:xx:xx:xx:xx:xx completed [id=0 id_str=]
+Dec 11 15:41:47 tardis wpa_supplicant[1309]: crimson0: interface state UNINITIALIZED->ENABLED
+Dec 11 15:42:06 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 11 15:42:06 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 11 15:42:06 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:06 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:24 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:24 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:25 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+Dec 11 15:42:25 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 571 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
+
+=== 2026-12-11 15:42:47 -0800 devices on the hotspot: 1 to 2: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	513 ms
+	rx bytes:	125813
+	rx packets:	1260
+	tx bytes:	2375776
+	tx packets:	1636
+	tx retries:	94
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-46 [-63, -46] dBm
+	signal avg:	-44 [-67, -44] dBm
+	tx bitrate:	65.0 MBit/s MCS 6 short GI
+	tx duration:	427354 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	69871 us
+	airtime weight: 256
+	expected throughput:	32.134Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	40 seconds
+	associated at [boottime]:	296.506s
+	associated at:	1797032526577 ms
+	current time:	1797032566840 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	76 ms
+	rx bytes:	86026
+	rx packets:	808
+	tx bytes:	2319771
+	tx packets:	1583
+	tx retries:	22
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-50 [-71, -50] dBm
+	signal avg:	-49 [-69, -49] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	302680 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	52818 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		no
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	22 seconds
+	associated at [boottime]:	314.689s
+	associated at:	1797032544760 ms
+	current time:	1797032566840 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 2680 errors corrected since the computer started (RxErr 2668, BadDLLP 12); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2490] device (crimson0): Activation: (wifi) Stage 2 of 5 (Device Configure) successful. Started Wi-Fi Hotspot "(hidden)"
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2490] device (crimson0): supplicant interface state: disconnected -> completed
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2491] device (p2p-dev-crimson0): supplicant management interface state: disconnected -> completed
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.2493] device (crimson0): state change: config -> ip-config (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.6875] dnsmasq-manager: starting dnsmasq...
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7037] device (crimson0): state change: ip-config -> ip-check (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7465] device (crimson0): state change: ip-check -> secondaries (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7469] device (crimson0): state change: secondaries -> activated (reason '(hidden)', sys-iface-state: '(hidden)')
+Dec 11 15:41:47 tardis NetworkManager[1308]: <info>  [1797032507.7483] device (crimson0): Activation: successful, device activated.
+Dec 11 15:41:47 tardis dnsmasq-dhcp[6704]: DHCP, IP range 10.42.0.10 -- 10.42.0.254, lease time 1h
+Dec 11 15:41:47 tardis dnsmasq[6704]: chown of PID file /run/nm-dnsmasq-crimson0.pid failed: please add capability CAP_CHOWN
+Dec 11 15:41:47 tardis dnsmasq[6704]: cleared cache
+Dec 11 15:41:47 tardis dnsmasq[6704]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+Dec 11 15:41:47 tardis dnsmasq[6704]: reading /etc/resolv.conf
+Dec 11 15:41:47 tardis dnsmasq[6704]: started, version 2.91 cachesize 150
+Dec 11 15:41:47 tardis dnsmasq[6704]: using nameserver 127.0.0.53#53
+Dec 11 15:41:47 tardis wpa_supplicant[1309]: crimson0: AP-ENABLED
+Dec 11 15:41:47 tardis wpa_supplicant[1309]: crimson0: CTRL-EVENT-CONNECTED - Connection to xx:xx:xx:xx:xx:xx completed [id=0 id_str=]
+Dec 11 15:41:47 tardis wpa_supplicant[1309]: crimson0: interface state UNINITIALIZED->ENABLED
+Dec 11 15:42:06 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 11 15:42:06 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 11 15:42:06 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:06 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:24 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:24 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:42:25 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+Dec 11 15:42:25 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 576 errors in the last 1 min (severity=Correctable, type=Physical Layer); their lines are left out
+
+=== 2026-12-11 15:44:05 -0800 devices on the hotspot: 2 to 3: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	2874 ms
+	rx bytes:	146937
+	rx packets:	1545
+	tx bytes:	2476160
+	tx packets:	1753
+	tx retries:	99
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-54 [-74, -54] dBm
+	signal avg:	-54 [-74, -54] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	445277 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	88348 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	119 seconds
+	associated at [boottime]:	296.506s
+	associated at:	1797032526576 ms
+	current time:	1797032645085 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	9033 ms
+	rx bytes:	115525
+	rx packets:	1111
+	tx bytes:	2525303
+	tx packets:	1788
+	tx retries:	40
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-48 [-57, -48] dBm
+	signal avg:	-50 [-58, -51] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	334575 us
+	rx bitrate:	58.5 MBit/s MCS 6
+	rx duration:	69813 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		no
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	101 seconds
+	associated at [boottime]:	314.689s
+	associated at:	1797032544760 ms
+	current time:	1797032645086 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	188 ms
+	rx bytes:	112374
+	rx packets:	1075
+	tx bytes:	2243241
+	tx packets:	1500
+	tx retries:	6
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-40 [-59, -40] dBm
+	signal avg:	-39 [-59, -39] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	295213 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	55708 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	12 seconds
+	associated at [boottime]:	403.627s
+	associated at:	1797032633698 ms
+	current time:	1797032645086 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 3546 errors corrected since the computer started (RxErr 3533, BadDLLP 13); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPOFFER(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 674 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
+
+=== 2026-12-11 15:44:37 -0800 devices on the hotspot: 3 to 4: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	283 ms
+	rx bytes:	156467
+	rx packets:	1650
+	tx bytes:	2525585
+	tx packets:	1808
+	tx retries:	102
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-56 [-79, -56] dBm
+	signal avg:	-55 [-77, -55] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	452577 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	94935 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	151 seconds
+	associated at [boottime]:	296.506s
+	associated at:	1797032526577 ms
+	current time:	1797032677265 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	3130 ms
+	rx bytes:	121680
+	rx packets:	1174
+	tx bytes:	2585277
+	tx packets:	1837
+	tx retries:	40
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-52 [-64, -52] dBm
+	signal avg:	-49 [-69, -49] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	342229 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	73519 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		no
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	133 seconds
+	associated at [boottime]:	314.689s
+	associated at:	1797032544760 ms
+	current time:	1797032677265 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	129 ms
+	rx bytes:	282255
+	rx packets:	2622
+	tx bytes:	5305442
+	tx packets:	3564
+	tx retries:	20
+	tx failed:	0
+	rx drop misc:	1
+	signal:  	-39 [-57, -39] dBm
+	signal avg:	-39 [-57, -39] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	686660 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	137574 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	44 seconds
+	associated at [boottime]:	403.627s
+	associated at:	1797032633698 ms
+	current time:	1797032677265 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	635 ms
+	rx bytes:	6091
+	rx packets:	52
+	tx bytes:	6880
+	tx packets:	33
+	tx retries:	0
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-37 [-63, -37] dBm
+	signal avg:	-36 [-62, -36] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	3660 us
+	rx bitrate:	72.2 MBit/s MCS 7 short GI
+	rx duration:	3445 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	5 seconds
+	associated at [boottime]:	442.991s
+	associated at:	1797032673063 ms
+	current time:	1797032677265 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 3850 errors corrected since the computer started (RxErr 3837, BadDLLP 13); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPOFFER(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.98 xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:43:53 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.56 xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.56 xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 618 errors in the last 1 min (severity=Correctable, type=Physical Layer); their lines are left out
+
+=== 2026-12-11 15:45:09 -0800 devices on the hotspot: 4 to 5: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	190 ms
+	rx bytes:	167955
+	rx packets:	1775
+	tx bytes:	2622345
+	tx packets:	1892
+	tx retries:	109
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-59 [-82, -59] dBm
+	signal avg:	-58 [-81, -58] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	467928 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	102486 us
+	airtime weight: 256
+	expected throughput:	32.134Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	182 seconds
+	associated at [boottime]:	296.506s
+	associated at:	1797032526577 ms
+	current time:	1797032708680 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	6666 ms
+	rx bytes:	125977
+	rx packets:	1217
+	tx bytes:	2643355
+	tx packets:	1882
+	tx retries:	40
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-52 [-68, -52] dBm
+	signal avg:	-52 [-63, -52] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	349939 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	76145 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		no
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	164 seconds
+	associated at [boottime]:	314.689s
+	associated at:	1797032544760 ms
+	current time:	1797032708680 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	588 ms
+	rx bytes:	302535
+	rx packets:	2832
+	tx bytes:	5374510
+	tx packets:	3645
+	tx retries:	22
+	tx failed:	0
+	rx drop misc:	2
+	signal:  	-41 [-57, -41] dBm
+	signal avg:	-40 [-58, -40] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	698771 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	151534 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	75 seconds
+	associated at [boottime]:	403.627s
+	associated at:	1797032633698 ms
+	current time:	1797032708680 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	81 ms
+	rx bytes:	33835
+	rx packets:	280
+	tx bytes:	2323924
+	tx packets:	1594
+	tx retries:	7
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-37 [-61, -37] dBm
+	signal avg:	-37 [-61, -37] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	289326 us
+	rx bitrate:	72.2 MBit/s MCS 7 short GI
+	rx duration:	15499 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	36 seconds
+	associated at [boottime]:	442.991s
+	associated at:	1797032673063 ms
+	current time:	1797032708680 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	12 ms
+	rx bytes:	17677
+	rx packets:	152
+	tx bytes:	2241811
+	tx packets:	1492
+	tx retries:	28
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-40 [-63, -40] dBm
+	signal avg:	-40 [-62, -40] dBm
+	tx bitrate:	65.0 MBit/s MCS 7
+	tx duration:	345138 us
+	rx bitrate:	72.2 MBit/s MCS 7 short GI
+	rx duration:	8849 us
+	airtime weight: 256
+	expected throughput:	44.768Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	6 seconds
+	associated at [boottime]:	472.490s
+	associated at:	1797032702561 ms
+	current time:	1797032708680 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 4189 errors corrected since the computer started (RxErr 4176, BadDLLP 13); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 11 15:44:33 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.56 xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.56 xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:44:33 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:45:02 tardis wpa_supplicant[1309]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 11 15:45:02 tardis wpa_supplicant[1309]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 11 15:45:03 tardis dnsmasq-dhcp[6704]: DHCPACK(crimson0) 10.42.0.129 xx:xx:xx:xx:xx:xx
+Dec 11 15:45:03 tardis dnsmasq-dhcp[6704]: DHCPREQUEST(crimson0) 10.42.0.129 xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 615 errors in the last 1 min (severity=Correctable, type=Physical Layer); their lines are left out
+
