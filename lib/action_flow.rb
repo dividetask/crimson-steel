@@ -286,6 +286,7 @@ class ActionFlow
     keep = @tasks.select { |t| t['kind'] == 'declare' || reaction_task?(t) }
     unless s['idle']
       step = s['step']
+      @live_step = step.is_a?(Hash) ? { key: step['key'].to_s, owner: step['key'].to_s.match?(PLAYER_STEPS) ? step_owner(step) : nil } : nil
       if step.is_a?(Hash) && step['key'].to_s.match?(PLAYER_STEPS)
         owner = step_owner(step)
         # nil: the DM's own Luck, asked on the DM tablet when one is on.
@@ -323,6 +324,25 @@ class ActionFlow
     end
     @tasks.replace(keep)
     @ui = s['ui'].is_a?(Hash) ? s['ui'] : nil unless s['idle']
+  end
+
+  # What the actor's roll card waits on before its dice can be rolled
+  # (action_flow.md → Waiting roll card): "Goblin deciding on defence",
+  # "Waiting on Reaction Opportunities", or the DM.
+  def waiting_text
+    t = choice_tasks.find { |x| x['status'] == 'waiting' }
+    key, owner = t ? [t['step'].to_s, t['owner_id']] : [@live_step.to_h[:key].to_s, @live_step.to_h[:owner]]
+    if key == 'defense' then "#{name_of(owner || target_id)} deciding on defence"
+    elsif key.match?(PLAYER_STEPS) || t then 'Waiting on Reaction Opportunities'
+    else 'Waiting on the DM'
+    end
+  end
+
+  # The dice the actor declared ("Great Sword|5"): shown on the roll card
+  # before the builder reaches its Rolls.
+  def declared_dice
+    v = (@declare.to_h['action'] || @declare.to_h['spell']).to_s.split('|').last.to_s
+    v.match?(/\A\d+\z/) ? v.to_i : nil
   end
 
   # --- The DM tablet (docs/project/device_assignment.md → DM devices) ---------------

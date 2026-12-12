@@ -1119,6 +1119,9 @@ module Encounter
       # attack only (it is not a lingering Condition).
       resil = defender_resilience(p[:target_id]) + extra_resil
       resil += failed_block_resilience(p[:target_id]) if declared && choice == 'block'
+      # The DM may set the whole bucket (Threshold + Damage Resilience) on the
+      # damage screen; one-shot Reaction Resilience still adds to it.
+      threshold = over[:threshold].to_i - defender_resilience(p[:target_id]) if over.key?(:threshold)
       dtype = (Array(weapon[:damage_types]).first || weapon[:damage_type] || 'physical').to_s
       # Affliction the weapon injects on a hit (e.g. a spider's venom). Drives
       # the poison input the attack resolution shows beside damage / bleed.
@@ -1170,7 +1173,7 @@ module Encounter
         damage = over.key?(:damage) ? [over[:damage].to_i - extra_reduce, 0].max : computed
         # The DM's damage screen shows how `computed` was reached.
         math = { base: enchantment ? base : base - bonus_dmg, bonus: enchantment ? 0 : bonus_dmg,
-                 successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
+                 base_label: weapon[:base_label], successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
                  reaction_dr: extra_reduce, computed: computed }
         # Healing Word: an ally's reaction after the damage is rolled.
         damage, hw_out = apply_healing_word(p[:healing_word], p[:target_id], damage, commit)
@@ -1555,9 +1558,12 @@ module Encounter
                    faces.sum { |v| v == size ? crit : (v >= tn ? 1 : 0) }
                  else [roll[:successes].to_i, 0].max
                  end
-      flavored *= [ench[:multiplier].to_i, 1].max
+      mult = [ench[:multiplier].to_i, 1].max
+      flavored *= mult
       amount = bonus_dmg.to_i + flavored
-      out = { label: ench[:label] }
+      # The DM tablet's damage card: an Ace's extra over its one Success apart.
+      aces = faces.any? && tn.positive? ? faces.count(size) * (crit - 1) * mult : 0
+      out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces } }
 
       if ench[:effect].to_s == 'shock'
         shock = over.key?(:shock) ? over[:shock].to_i : amount * ench[:amount].to_i

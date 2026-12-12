@@ -163,7 +163,8 @@
         <% else %>
           <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
         <% end %>
-        <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn">Automate Turn</button>
+        <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn"<% if acting[:is_pc] %>
+                onclick="return confirm(<%= h("Automate #{acting[:name]}'s turn? Their saves are rolled and their turn ends.".to_json) %>)"<% end %>>Automate Turn</button>
       </div>
     </form>
   <% else %>

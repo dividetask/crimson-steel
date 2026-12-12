@@ -548,6 +548,8 @@ data class PromptRoll(
     val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
     /** The DM has not approved it yet: it cannot be rolled (docs/project/action_flow.md → Fudging). */
     val locked: Boolean = false,
+    /** Shown before the builder reaches the Rolls: the TN is not known yet ("TN ?"). */
+    val tnUnknown: Boolean = false,
 )
 
 /** One Roll of an action, for the overview on a roll prompt: who rolls what, how many dice, at what TN. */
@@ -634,6 +636,10 @@ data class Prompt(
     val actionLine: String? = null,
     /** Luck prompts: how much Luck the player has. */
     val luckRemaining: Int? = null,
+    /** Roll prompts not rollable yet: what they wait on ("Goblin deciding on defence"). */
+    val waitingFor: String? = null,
+    /** A defense prompt with nothing to pick: "Cannot dodge (flatfooted)" / "(no dice)". */
+    val cannot: String? = null,
 ) {
     val waiting: Boolean get() = status == "waiting"
 
@@ -652,12 +658,14 @@ data class Prompt(
                     PromptRoll(it.optString("name"), it.optInt("dice_count"), it.optInt("tn"), it.optInt("starting_value"),
                         it.optInt("positive_reroll"), it.optInt("negative_reroll"), it.optStringOrNull("fudge"),
                         it.optStringOrNull("condition_reroll"), it.optStringOrNull("condition_reroll_label"),
-                        it.optBoolean("locked"))
+                        it.optBoolean("locked"), it.optBoolean("tn_unknown"))
                 },
                 allRolls = p.optJSONArray("all_rolls").mapObjects { rollLine(it) },
                 headline = p.optStringOrNull("headline"),
                 actionLine = p.optStringOrNull("action_line"),
                 luckRemaining = p.optIntOrNull("luck_remaining"),
+                waitingFor = p.optStringOrNull("waiting_for"),
+                cannot = p.optStringOrNull("cannot"),
             )
         }
     }
@@ -767,7 +775,26 @@ data class DmAction(val flowId: String, val actionLine: String, val live: Boolea
                     val rolls: List<DmRoll>, val confirm: Boolean, val riderConfirm: Boolean, val commit: Boolean,
                     val result: List<DmResultLine>,
                     /** Open on the DM's page, but its scripts are too old to be driven from here: reload it. */
-                    val pageOutdated: Boolean = false)
+                    val pageOutdated: Boolean = false,
+                    val card: DmDamageCard? = null)
+
+/** One damage line of an attack's card: "30 Damage (8 Strength + 4 Bonus + 13 successes)". */
+data class DmDamageLine(val amount: Int, val key: String, val label: String, val math: String, val severity: String)
+
+/** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
+data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
+                        val extras: List<DmResultLine>) {
+    companion object {
+        fun from(j: JSONObject?): DmDamageCard? = j?.let { c ->
+            DmDamageCard(c.optString("title"), c.optString("detail"),
+                c.optJSONArray("lines").mapObjects {
+                    DmDamageLine(it.optInt("amount"), it.optString("key"), it.optString("label"), it.optString("math"), it.optString("severity"))
+                },
+                c.optIntOrNull("threshold"),
+                c.optJSONArray("extras").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) })
+        }
+    }
+}
 
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
 data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
@@ -787,7 +814,8 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
                         },
                         a.optBoolean("confirm"), a.optBoolean("rider_confirm"), a.optBoolean("commit"),
                         a.optJSONArray("result").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },
-                        a.optBoolean("page_outdated"))
+                        a.optBoolean("page_outdated"),
+                        DmDamageCard.from(a.optJSONObject("card")))
                 },
             )
         }

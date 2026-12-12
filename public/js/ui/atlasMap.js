@@ -967,6 +967,7 @@ class AtlasCanvas {
       const opt = e.target.selectedOptions[0];
       const id = e.target.value;
       if (!id) return;
+      if (id === 'none') { this.postReload('/atlas/set_active_map', { map_id: '' }, '/encounter'); return; }
       if (opt && opt.dataset.archived) { window.location = '/encounter?map=' + ENC(id); return; }
       this.postReload('/atlas/set_active_map', { map_id: id }, '/encounter');
     });

@@ -38,7 +38,7 @@
     <% if dm %>
       <div class="atlas-tool-group">
         <select class="atlas-map-picker" aria-label="Active Map" title="Switch map">
-          <% if open_maps.empty? %><option value="">— No maps —</option><% end %>
+          <option value="none"<%= ' selected' unless map %>>No map</option>
           <% unless open_maps.empty? %>
             <optgroup label="Maps">
               <% open_maps.each do |m| %>

@@ -759,8 +759,16 @@ helpers do
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
+                          'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           'enchantment' => w[:enchantment] }
+  end
+
+  # "Strength" for a formula such as "str / 4": the DM tablet's damage card
+  # names the base damage by the attribute it comes from.
+  def damage_formula_label(formula)
+    key = formula.to_s[/\b(str|dex|con|int|wis|cha)\b/]
+    key ? SAVE_ATTRIBUTES[key] : 'Base'
   end
 
   # Power Attack on a melee attack: [dice held back, damage they add]. Dice

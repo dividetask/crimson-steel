@@ -1,6 +1,7 @@
 import { ActionBuilder } from './actionBuilder.js';
 import { DiceRenderer } from './diceRenderer.js';
 import { TurnRollTable } from './turnRollTable.js';
+import { TurnAttack } from './turnAttack.js';
 
 // The DM's builders, live on the players' phones (docs/project/action_flow.md).
 //
@@ -180,7 +181,9 @@ function uiState(root, container) {
     const value = (input ? input.value : (val ? val.textContent : '')) + (suffix && suffix.textContent ? ' ' + suffix.textContent.trim() : '');
     return { label: name, value: value.trim(), key: f.dataset.key || null, editable: !!input };
   });
-  return { confirm: !!confirmBtn(root), rider_confirm: !!riderConfirmBtn(container), commit: !!commitBtn(container), result };
+  const commit = !!commitBtn(container);
+  const card = commit && kindOf(container) === 'attack' ? TurnAttack._card(container) : null;
+  return { confirm: !!confirmBtn(root), rider_confirm: !!riderConfirmBtn(container), commit, result, card };
 }
 
 // Run the tablet's command once (a command older than this page is not run).
@@ -195,6 +198,10 @@ function runCommand(root, container, cmd) {
     return;
   }
   if (cmd.action !== 'confirm') return;
+  pressConfirm(root, container);
+}
+
+function pressConfirm(root, container) {
   const rider = riderConfirmBtn(container);
   if (rider) { rider.click(); return; }
   // Rolls nobody is asked for (no owner) are the page's own: Roll All first,
@@ -209,6 +216,22 @@ function runCommand(root, container, cmd) {
     if (btn) btn.click();
   };
   press();
+}
+
+// The DM approved each player's Roll before it was made, so once every
+// player Roll in play has dice the builder shares them and moves on by
+// itself (troubleshooting_issues.md → 4). Only builders with a player Roll:
+// the DM's own Rolls still wait for Confirm.
+function autoConfirm(root, container) {
+  const rider = riderConfirmBtn(container);
+  const groups = (rider ? riderGroups(root) : rollGroups(root)).filter(inPlay);
+  if (!rider && !confirmBtn(root)) return;
+  const claimed = groups.filter((g) => g.dataset.lrSig);
+  if (!claimed.length || claimed.some((g) => g.dataset.lrStatus === 'waiting')) return;
+  const sig = (rider ? 'r' : 'c') + claimed.map((g) => g.dataset.lrSig).join('|');
+  if (root._autoSig === sig) return;
+  root._autoSig = sig;
+  pressConfirm(root, container);
 }
 
 function post(url, body) {
@@ -334,8 +357,8 @@ function applyRolls(root, flowId, rolls) {
     const who = esc(r.owner);
     let status;
     if (r.status === 'approved') status = 'Shared with the players.';
-    else if (r.status === 'submitted' && r.by === 'player') status = who + ' rolled on their phone. Only you can see it until you confirm.';
-    else if (r.status === 'submitted') status = 'You rolled for ' + who + '. Only you can see it until you confirm. ' + who + ' may still roll on their phone instead.';
+    else if (r.status === 'submitted' && r.by === 'player') status = who + ' rolled on their phone.';
+    else if (r.status === 'submitted') status = 'You rolled for ' + who + '. ' + who + ' may still roll on their phone instead.';
     else if (r.locked) status = who + ' rolls once you approve.';
     else status = 'Waiting for ' + who + ' to roll on their phone.';
     if (r.with && r.status !== 'approved') status += ' Rolled with the attack.';
@@ -383,6 +406,7 @@ function apply(root, container, res) {
   stepNote(root, res);
   applyAnswer(root, res.answer);
   runCommand(root, container, res.command);
+  autoConfirm(root, container);
   applyEdits(container, res.edits);
 }
 

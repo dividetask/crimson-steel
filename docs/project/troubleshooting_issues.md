@@ -110,6 +110,9 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **What happened:** the author's message, as sent (a request, not recorded as implemented):
   > Since we are already approving the rolls before they are made, we don't need to approve them a second time. Once a player makes a public roll it is automatically shared with all devices, and the combat builder can move to the next step (assuming everyone that needs to roll has)
 - **Logs:** none sent.
+- **Status:** fix pushed, awaiting test.
+- **Cause:** the builder's Confirm shared the Rolls, so a player's roll waited for the DM a second time.
+- **Fix:** once every player Roll in play has dice, the builder rolls its own and confirms by itself (`autoConfirm` in `public/js/ui/liveSync.js`; [action_flow.md](action_flow.md) → Rules). The DM approves only the damage, on the tablet's new damage card. v0.223 a; server update and APK v0.223.
 
 ### 5 — Cottonballs: magical performance used Perform (sing) instead of his better Perform (percussion)
 - **Reported:** 2026-12-10

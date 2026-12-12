@@ -188,10 +188,17 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
                 }
                 Ui.makeTappable(auto, ctx) {
-                    if (!busy) {
-                        busy = true
-                        Session.dmAutomateTurn { r -> busy = false; afterChange(r) }
+                    val go = {
+                        if (!busy) {
+                            busy = true
+                            Session.dmAutomateTurn { r -> busy = false; afterChange(r) }
+                        }
                     }
+                    // A player's turn is theirs: never automated by a stray tap.
+                    val pc = d.order.find { it.acting }
+                    if (pc?.isPc == true) AlertDialog.Builder(ctx).setMessage("Automate ${pc.name}'s turn? Their saves are rolled and their turn ends.")
+                        .setPositiveButton("Automate") { _, _ -> go() }.setNegativeButton("Cancel", null).show()
+                    else go()
                 }
                 col.addView(auto, Ui.matchWidth(Ui.dp(ctx, 10)))
             } else {
@@ -428,6 +435,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /** An action in the builder on the DM's page: its Rolls, the damage screen's lines, and the buttons to press there. */
     private fun dmActionCard(a: com.dividetask.crimsonsteel.data.DmAction): View {
+        if (a.card != null && a.commit && a.live) return damageCard(a, a.card)
         val card = Ui.card(ctx)
         card.addView(Ui.text(ctx, a.actionLine, 16f, Ui.TEXT, bold = true))
         if (a.pageOutdated) card.addView(Ui.text(ctx, "Reload the Encounter page on the DM's computer.", 13f, Ui.DIE_FAIL),
@@ -498,7 +506,67 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         return card
     }
 
-    /** The DM's fudge for a player's roll (lib/action_flow.rb FUDGES). */
+    /**
+     * An attack's damage, for the DM to approve: who hit whom, each damage
+     * line with how it was reached and its Minor / Moderate / Major split.
+     * Only each line's total and the Threshold may be changed.
+     */
+    private fun damageCard(a: com.dividetask.crimsonsteel.data.DmAction, d: com.dividetask.crimsonsteel.data.DmDamageCard): View {
+        val card = Ui.card(ctx)
+        val head = android.text.SpannableStringBuilder(d.title)
+        if (d.detail.isNotEmpty()) {
+            val start = head.length
+            head.append("  (${d.detail})")
+            head.setSpan(android.text.style.RelativeSizeSpan(0.7f), start, head.length, 0)
+            head.setSpan(android.text.style.ForegroundColorSpan(Ui.TEXT_DIM), start, head.length, 0)
+        }
+        card.addView(Ui.text(ctx, "", 19f, Ui.TEXT, bold = true).apply { text = head })
+        val chip = { value: String, label: String, key: String ->
+            Ui.text(ctx, value, 16f, Ui.GOLD, bold = true).apply {
+                setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 4), Ui.dp(ctx, 10), Ui.dp(ctx, 4))
+                background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1))
+                contentDescription = "Change $label"
+                Ui.makeTappable(this, ctx) { editField(a.flowId, com.dividetask.crimsonsteel.data.DmResultLine(label, value, key)) }
+            }
+        }
+        val wrap = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        for (l in d.lines) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(chip(l.amount.toString(), l.label, l.key), wrap)
+            row.addView(Ui.text(ctx, "${l.label} (${l.math})", 15f, Ui.TEXT).apply { setPadding(Ui.dp(ctx, 8), 0, 0, 0) }, Ui.weighted())
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
+            if (l.severity.isNotEmpty()) card.addView(Ui.text(ctx, l.severity, 13f, Ui.TEXT_DIM).apply {
+                setPadding(Ui.dp(ctx, 4), 0, 0, 0)
+            }, Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        d.threshold?.let { t ->
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(ctx, "Threshold", 14f, Ui.TEXT_DIM).apply { setPadding(0, 0, Ui.dp(ctx, 8), 0) }, wrap)
+            row.addView(chip(t.toString(), "Threshold", "threshold"), wrap)
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
+        }
+        for (x in d.extras) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(ctx, x.label, 14f, Ui.TEXT_DIM).apply { setPadding(0, 0, Ui.dp(ctx, 8), 0) }, wrap)
+            val key = x.key
+            row.addView(if (key != null) chip(x.value, x.label, key) else Ui.text(ctx, x.value, 14f, Ui.TEXT, bold = true), wrap)
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        val cancel: () -> Unit = {
+            AlertDialog.Builder(ctx).setMessage("Cancel ${a.actionLine}?")
+                .setPositiveButton("Cancel it") { _, _ ->
+                    busy = true
+                    Session.dmCancel(a.flowId) { res -> busy = false; afterChange(res) }
+                }
+                .setNegativeButton("Keep", null).show()
+        }
+        card.addView(buttonRow("Confirm" to {
+            busy = true
+            Session.dmCommand(a.flowId, "commit") { res -> busy = false; afterChange(res) }
+        }, "Cancel" to cancel), Ui.matchWidth(Ui.dp(ctx, 10)))
+        return card
+    }
+
     /** Change a number on the damage screen: typed here, put into the field on the DM's page. */
     private fun editField(flowId: String, line: com.dividetask.crimsonsteel.data.DmResultLine) {
         val input = android.widget.EditText(ctx).apply {
@@ -1294,6 +1362,20 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             return card
         }
 
+        p.cannot?.let { why ->
+            card.addView(Ui.text(ctx, why, 16f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
+            val none = p.options.firstOrNull { it.group == "none" } ?: return card
+            card.addView(Button(ctx).apply {
+                text = "Confirm"
+                isEnabled = !busy
+                setOnClickListener {
+                    busy = true
+                    render()
+                    Session.answerPrompt(p.flowId, p.taskId, none.value) { r -> busy = false; afterChange(r) }
+                }
+            }, Ui.matchWidth(Ui.dp(ctx, 12)))
+            return card
+        }
         // The groups with dice, each under its bold name (Help / Hinder …, Dodge,
         // Parry…), then the plain choices (No luck, No defense) last.
         val picked = promptPick[p.taskId]
@@ -1432,6 +1514,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         val head = Ui.text(ctx, p.headline ?: p.title, 19f, Ui.GOLD, bold = true)
         card.addView(if (onClose != null) withClose(head, onClose) else head)
+        val waitingFor = own.firstNotNullOfOrNull { it.waitingFor }
+        if (!past) waitingFor?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4))) }
+        val tnUnknown = own.any { it.roll?.tnUnknown == true }
         val lines = p.allRolls.ifEmpty {
             val r = p.roll ?: return card // an action with no dice
             listOf(com.dividetask.crimsonsteel.data.RollLine(p.taskId, "", r.name, r.diceCount, r.tn, r.startingValue,
@@ -1450,7 +1535,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val label = (if (mine) "" else "${line.owner} ") + (if (line.extra) "$EXTRA_MARK " else "") +
                 listOf(line.what.ifBlank { line.name }, Ui.signed(line.bonus)).joinToString(" ")
             card.addView(Ui.text(ctx, label, 16f, if (mine) Ui.TEXT else Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
-            card.addView(Ui.text(ctx, RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue) +
+            val params = RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue)
+            card.addView(Ui.text(ctx, (if (mine && tnUnknown) params.replace("TN ${line.tn}", "TN ?") else params) +
                 conditionText(line) + luckText(line.positiveReroll, line.negativeReroll), 12f, Ui.TEXT_FAINT))
             // Under the action the dice read by result (Success green, Critical blue,
             // a 1 red); the roller's own colour is for dice rolled on the dice table.
@@ -1483,21 +1569,21 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 if (mine && !inFlight) shownRolling -= line.taskId
                 result.text = when {
                     inFlight -> "Rolling\u2026"
-                    mine && locked -> "Waiting for the DM"
+                    mine && locked -> ""
                     mine -> ""
                     else -> "waiting to roll"
                 }
                 if (mineP != null && mineP.waiting && !inFlight && !locked) {
                     toRoll += { rollMine(mineP, line, dice, result) }
                     rollAt = card.childCount
-                }
+                } else if (mineP != null && mineP.waiting && !inFlight) rollAt = card.childCount
             }
         }
-        if (toRoll.isNotEmpty()) {
-            // Under the last of the player's dice it throws.
+        if (rollAt >= 0) {
+            // Under the last of the player's dice it throws; greyed out while the action waits (locked).
             card.addView(Button(ctx).apply {
                 text = "Roll"
-                isEnabled = !busy
+                isEnabled = !busy && toRoll.isNotEmpty()
                 setOnClickListener { isEnabled = false; toRoll.forEach { it() } }
             }, rollAt, Ui.matchWidth(Ui.dp(ctx, 6)))
         }

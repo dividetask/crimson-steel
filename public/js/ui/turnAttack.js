@@ -59,7 +59,7 @@ export class TurnAttack {
     });
     // Editing the Damage field re-buckets the Minor/Moderate/Major split live.
     container.addEventListener('input', (e) => {
-      if (e.target.closest && e.target.closest('.ar-input[data-key="damage"]')) TurnAttack._renderSplit(container);
+      if (e.target.closest && e.target.closest('.ar-input[data-key="damage"], .ar-input[data-key="threshold"]')) TurnAttack._renderSplit(container);
     });
     // Toggling a post-roll defender Reaction (Danger Sense / Primal Tenacity)
     // adjusts this attack's damage / severity live.
@@ -183,6 +183,8 @@ export class TurnAttack {
     const f = ActionResult.fields(TurnAttack._screen(container));
     const o = {};
     if ('damage' in f) o.damage = f.damage;
+    const res = container._lastRes || {};
+    if ('threshold' in f && f.threshold !== num(res.threshold) + num(res.damage_resilience)) o.threshold = f.threshold;
     if ('bleed' in f) o.bleed = f.bleed;
     if ('poison' in f) o.poison = f.poison;
     ['enchant_damage', 'shock', 'self_damage'].forEach((k) => { if (k in f) o[k] = f[k]; });
@@ -328,6 +330,8 @@ export class TurnAttack {
     const fields = [];
     fields.push({ key: 'damage', label: 'Damage', value: res.damage, editable: true,
                   suffix: res.damage_type || '', split: true, math: TurnAttack._mathText(res, res.damage) });
+    // Threshold + Damage Resilience: one Severity bucket. Changing it re-splits the damage.
+    fields.push({ key: 'threshold', label: 'Threshold', value: num(res.threshold) + num(res.damage_resilience), editable: true });
     // A typed weapon's enchantment: its converted bonus + flavored-dice damage
     // (or Merciful Shock), and Vicious's damage to the wielder.
     const ench = res.enchantment;
@@ -537,8 +541,9 @@ export class TurnAttack {
     const math = screen && screen.querySelector('.ar-field[data-key="damage"] .ar-math');
     if (math && input) math.textContent = TurnAttack._mathText(res, input.value);
     if (!input || !out) return;
-    const resil = (res.damage_resilience || 0) + TurnAttack._reactionResilience(container);
-    const sev = bucketSeverity(num(input.value), res.threshold || 0, resil);
+    const thr = screen.querySelector('.ar-input[data-key="threshold"]');
+    const bucket = thr ? num(thr.value) : num(res.threshold) + num(res.damage_resilience);
+    const sev = bucketSeverity(num(input.value), bucket, TurnAttack._reactionResilience(container));
     out.textContent = num(input.value) > 0 ? `(${TurnAttack._splitText(sev)})` : '';
   }
 
@@ -593,6 +598,26 @@ export class TurnAttack {
 
   static _reactionsChosen(container) {
     return ActionResult.reactionsChosen(TurnAttack._screen(container));
+  }
+
+  // The DM tablet's damage card (liveSync.js): the numbers on screen now.
+  static _card(container) {
+    const res = container._lastRes;
+    const screen = TurnAttack._screen(container);
+    if (!res || !res.ok || !screen || screen.hidden) return null;
+    const f = ActionResult.fields(screen);
+    const bucket = 'threshold' in f ? f.threshold : num(res.threshold) + num(res.damage_resilience);
+    const damage = 'damage' in f ? f.damage : num(res.damage);
+    const ench = res.enchantment || null;
+    return {
+      hit: num(res.net_dos) > 0, net_dos: num(res.net_dos), damage, damage_type: res.damage_type || '',
+      math: res.damage_math || null, threshold: bucket,
+      severity: bucketSeverity(damage, bucket, TurnAttack._reactionResilience(container)),
+      enchantment: ench && !('shock' in ench)
+        ? { label: ench.label, damage_type: ench.damage_type || '', math: ench.math || null,
+            damage: 'enchant_damage' in f ? f.enchant_damage : num(ench.damage), severity: ench.severity_map || {} }
+        : null,
+    };
   }
 
   static _splitText(sev) {

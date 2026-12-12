@@ -335,3 +335,12 @@ tablet's Notes tab.
 
 **Open:** parts 2 and 3. The website's Phase dropdown still only changes the
 view; it neither starts nor ends a fight.
+
+**Done (part 2, v0.223 a):** a player's Rolls share by themselves once all
+are in (troubleshooting issue 4); the DM tablet's damage card (headline, a line
+per damage with its reckoning and split, the total and Threshold editable,
+**Confirm**) and the page's **Threshold** field; the waiting roll card (dice,
+*TN ?*, Roll greyed out, what it waits on); *Cannot dodge (flatfooted)* /
+*(no dice)* with **Confirm**; *Automate Olga's turn?* on the page and the
+tablet; *No map* in the map picker. The damage-screen screenshot
+(`20261211-161335-device-d1a39f7d`) is deleted.

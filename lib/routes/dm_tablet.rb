@@ -132,9 +132,55 @@ helpers do
         # The damage screen's lines; an editable one (its key) the tablet may change.
         result: Array(ui['result']).map do |l|
           { label: l['label'].to_s, value: l['value'].to_s, key: (l['key'].to_s if l['editable']) }
-        end }
+        end,
+        card: (damage_card_view(f, ui['card'], ui['result']) if ui['card'].is_a?(Hash)) }
     end
   end
+
+  # The attack's damage card on the DM tablet: who hit whom, each damage
+  # line with how it was reached, its Minor / Moderate / Major split, and
+  # the numbers the DM may change (each line's total and the Threshold).
+  CARD_KEYS = %w[damage enchant_damage threshold].freeze
+  def damage_card_view(flow, card, result)
+    net = card['net_dos'].to_i
+    hit = card['hit'] && net.positive?
+    weapon = flow.action_name.to_s
+    title = "#{flow.actor_name} #{hit ? 'Hits' : 'Misses'} #{flow.name_of(flow.target_id)}#{" with #{weapon}" unless weapon.empty?}"
+    out = { title: title, detail: successes_text(net), lines: [], threshold: nil, extras: [] }
+    return out unless hit
+
+    m = card['math'] || {}
+    ench = card['enchantment']
+    terms = [[m['base'], m['base_label'] || 'Base'], [m['bonus'], 'Bonus'], [m['successes'], nil]]
+    reduce = [[m['inherent_dr'], 'tier mismatch'], [m['passive_dr'], 'armor'], [m['reaction_dr'], 'reaction']]
+    out[:lines] << damage_line(card['damage'], ench ? card['damage_type'] : nil, 'damage', terms, reduce,
+                               m['computed'], card['severity'])
+    if ench.is_a?(Hash)
+      em = ench['math'] || {}
+      out[:lines] << damage_line(ench['damage'], ench['damage_type'], 'enchant_damage',
+                                 [[em['bonus'], 'Bonus'], [em['successes'], nil], [em['aces'], 'Ace']], [],
+                                 em['bonus'].to_i + em['successes'].to_i + em['aces'].to_i, ench['severity'])
+    end
+    out[:threshold] = card['threshold'].to_i
+    out[:extras] = Array(result).reject { |l| CARD_KEYS.include?(l['key'].to_s) || l['value'].to_s.to_i.zero? }.map do |l|
+      { label: l['label'].to_s, value: l['value'].to_s, key: (l['key'].to_s if l['editable']) }
+    end
+    out
+  end
+
+  # "30 Damage (8 Strength + 4 Bonus + 13 successes)"; a DM-set total keeps the
+  # reckoning it replaced: "25 Damage (set; was 30: …)".
+  def damage_line(amount, type, key, terms, reduce, computed, severity)
+    parts = terms.reject { |v, _| v.to_i.zero? }.map { |v, l| l ? "#{v.to_i} #{l}" : successes_text(v.to_i) }
+    parts = ['0'] if parts.empty?
+    text = parts.join(' + ') + reduce.reject { |v, _| v.to_i.zero? }.map { |v, l| " \u2212 #{v.to_i} #{l}" }.join
+    text = "set; was #{computed.to_i}: #{text}" if computed && amount.to_i != computed.to_i
+    label = [type.to_s.empty? ? nil : type.to_s.capitalize, 'Damage'].compact.join(' ')
+    { amount: amount.to_i, key: key, label: label, math: text,
+      severity: %w[minor moderate major].filter_map { |k| (n = severity.to_h[k].to_i).positive? ? "#{n} #{k.capitalize}" : nil }.join(', ') }
+  end
+
+  def successes_text(n) = "#{n} #{n.abs == 1 ? 'success' : 'successes'}"
 
   # GET /api/initiative for the DM tablet.
   def dm_initiative_view

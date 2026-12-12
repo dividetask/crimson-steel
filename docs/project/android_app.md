@@ -205,6 +205,10 @@ On the DM tablet, tapping the Initiative tab's title while it is open lists the 
 
 Start Combat rolls every creature's Initiative on the server, fudge included, and holds it back ([encounter_design.md](../common/encounter/encounter_design.md) → *Rolling Initiative*). The tablet of each Player Character in the fight shows a **Roll Initiative** card (`initiative_roll` in `GET /api/initiative`); its button (`POST /api/initiative/roll`) throws those dice on that tablet only, and the Character takes its place in the order. A Shared tablet's card rolls all of its Characters at once, each under its name. The first turn waits until every such tablet has rolled; the other creatures are then rolled, unseen. While it waits, the DM tablet shows **Roll All** (`POST /api/dm/roll_all_initiative`), which rolls everything still to roll and hands the first turn over.
 
+## Damage card
+
+On the DM tablet, an attack whose hit is shown on the DM's page is a small card (`card` in `dm.actions` of `GET /api/initiative`; [action_flow.md](action_flow.md) → Damage card): the headline with its Successes in small print, a line per damage with its total as a gold box and its reckoning, the split under it, **Threshold** as a gold box, then Bleed and the like when not 0, and **Confirm** / **Cancel**. Tapping a gold box changes that number on the DM's page (`POST /api/dm/flows/:id/field`); **Confirm** commits (`POST /api/dm/flows/:id/command` `commit`).
+
 ## Initiative screen
 
 This is the player's half of the web app's Turn Action Stub ([turn_action_stub.md](../common/ui/turn_action_stub.md)): the player picks an action and how many dice to commit. Targets, defenses, rolling and applying the result stay with the DM.

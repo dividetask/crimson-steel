@@ -338,6 +338,61 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(edits).to contain_exactly(include('key' => 'bleed', 'value' => 4))
   end
 
+  # action_flow.md → Damage card.
+  it "shows the attack's damage as a small card: each line's reckoning, its split, the Threshold" do
+    card = { 'hit' => true, 'net_dos' => 13, 'damage' => 30, 'damage_type' => 'physical', 'threshold' => 12,
+             'math' => { 'base' => 8, 'base_label' => 'Strength', 'bonus' => 0, 'successes' => 9, 'passive_dr' => 0, 'computed' => 17 },
+             'severity' => { 'minor' => 12, 'moderate' => 12, 'major' => 6 },
+             'enchantment' => { 'label' => 'Emotional', 'damage_type' => 'emotional', 'damage' => 12,
+                                'math' => { 'bonus' => 5, 'successes' => 1, 'aces' => 6 }, 'severity' => { 'minor' => 12 } } }
+    result = [{ 'label' => 'Damage', 'value' => '30', 'key' => 'damage', 'editable' => true },
+              { 'label' => 'Bleed', 'value' => '3', 'key' => 'bleed', 'editable' => true },
+              { 'label' => 'Poison', 'value' => '0', 'key' => 'poison', 'editable' => true }]
+    wolf_bites_lira('ui' => { 'commit' => true, 'result' => result, 'card' => card })
+    _, init = get_json('/api/initiative', tab)
+    c = init['dm']['actions'].first['card']
+    expect(c['title']).to start_with('Wolf Hits ')
+    expect(c['detail']).to eq('13 successes')
+    expect(c['lines'].first).to include('amount' => 30, 'key' => 'damage', 'label' => 'Physical Damage',
+                                        'math' => 'set; was 17: 8 Strength + 9 successes', 'severity' => '12 Minor, 12 Moderate, 6 Major')
+    expect(c['lines'].last).to include('amount' => 12, 'key' => 'enchant_damage', 'label' => 'Emotional Damage',
+                                       'math' => '5 Bonus + 1 success + 6 Ace')
+    expect(c['threshold']).to eq(12)
+    expect(c['extras']).to eq([{ 'label' => 'Bleed', 'value' => '3', 'key' => 'bleed' }])
+    wolf_bites_lira('ui' => { 'commit' => true, 'result' => [], 'card' => card.merge('hit' => false, 'net_dos' => -1) })
+    _, init = get_json('/api/initiative', tab)
+    expect(init['dm']['actions'].last['card']).to include('title' => start_with('Wolf Misses '), 'lines' => [])
+  end
+
+  # action_flow.md → Waiting roll card.
+  it "puts the player's roll card up at once, its TN unknown, saying what it waits on" do
+    f = ActionFlow.new(kind: 'attack', actor_id: lira[:id], actor_name: 'Lira', blob: nil, action_value: 'rapier|4',
+                       target_id: wolf[:id], turn_key: PlayerRequests.turn_key(es, lira[:id]), names: { wolf[:id] => 'Wolf' })
+    ActionFlows.instance.add(f)
+    laptop_sync(f, 'target_id' => wolf[:id], 'rolls' => nil, 'step' => { 'key' => 'defense', 'options' => [] })
+    _, body = get_json('/api/prompts', phone)
+    early = body['prompts'].find { |p| p['step'] == 'roll:early' }
+    expect(early['roll']).to include('dice_count' => 4, 'locked' => true, 'tn_unknown' => true)
+    expect(early['waiting_for']).to eq('Wolf deciding on defence')
+    laptop_sync(f, 'target_id' => wolf[:id])
+    _, body = get_json('/api/prompts', phone)
+    expect(body['prompts'].map { |p| p['step'] }).not_to include('roll:early')
+  end
+
+  it 'tells a defender with nothing to defend with that it cannot dodge' do
+    none = { 'value' => 'none', 'group' => 'none', 'label' => 'No defense (no reactions)' }
+    f = ActionFlow.new(kind: 'attack', actor_id: wolf[:id], actor_name: 'Wolf', blob: nil, dm_started: true,
+                       turn_key: PlayerRequests.turn_key(es, wolf[:id]), names: {})
+    ActionFlows.instance.add(f)
+    laptop_sync(f, 'target_id' => lira[:id], 'rolls' => nil, 'step' => { 'key' => 'defense', 'options' => [none] })
+    _, body = get_json('/api/prompts', phone)
+    expect(body['prompts'].find { |p| p['step'] == 'defense' }['cannot']).to eq('Cannot dodge (flatfooted)')
+    dodge = { 'value' => 'dodge|2', 'group' => 'dodge', 'label' => 'Dodge — 2 dice', 'disabled' => true }
+    laptop_sync(f, 'target_id' => lira[:id], 'rolls' => nil, 'step' => { 'key' => 'defense', 'options' => [none, dodge] })
+    _, body = get_json('/api/prompts', phone)
+    expect(body['prompts'].find { |p| p['step'] == 'defense' }['cannot']).to eq('Cannot dodge (no dice)')
+  end
+
   it 'refuses the DM routes to a player' do
     f = ask_bite
     expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, phone)[0]).to eq(403)

@@ -48,7 +48,10 @@ helpers do
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       # Not approved by the DM yet: the phone waits to roll.
-      view[:roll]['locked'] = true if flow.locked?(t)
+      if flow.locked?(t)
+        view[:roll]['locked'] = true
+        view[:waiting_for] = 'Waiting on the DM'
+      end
       view[:result] = t['value'] if t['value'] && visible
       # Everyone's roll in this action, so the player sees the whole picture
       # (and each phone can show the others' dice rolling as they arrive).
@@ -59,6 +62,13 @@ helpers do
       view[:headline] = flow.headline(viewer_ids)
     else
       view[:options] = flow.options_for(t)
+      # No defense left to pick: the card says why, and Confirm answers No defense.
+      if t['step'] == 'defense'
+        real = view[:options].reject { |o| (o[:group] || o['group']).to_s == 'none' }
+        view[:cannot] = if real.empty? then 'Cannot dodge (flatfooted)'
+                        elsif real.all? { |o| o[:disabled] || o['disabled'] } then 'Cannot dodge (no dice)'
+                        end
+      end
     end
     view
   end
@@ -153,8 +163,25 @@ helpers do
         next false if t['step'].start_with?('reaction:', 'damage:', 'karthak:') && t['status'] == 'approved' # answered
         t['kind'] == 'choice' || (t['kind'] == 'roll' && t['claimed'])
       end
-      tasks.map { |t| flow_prompt_view(f, t, mine) }
+      views = tasks.map { |t| flow_prompt_view(f, t, mine) }
+      early = !acc.is_a?(Array) && early_roll_view(f, mine)
+      early ? [early] + views : views
     end
+  end
+
+  # The actor's roll card before the builder reaches its Rolls: their dice,
+  # TN unknown, Roll not yet possible, and what it waits on
+  # (action_flow.md → Waiting roll card).
+  def early_roll_view(flow, mine)
+    return nil unless mine.include?(flow.actor_id) && %w[attack cast].include?(flow.kind)
+    return nil if flow.roll_tasks.any? { |t| t['owner_id'] == flow.actor_id }
+    dice = flow.declared_dice or return nil
+    { flow_id: flow.id, task_id: "early:#{flow.id}", kind: 'roll', step: 'roll:early', title: "Roll #{flow.action_name}",
+      body: '', status: 'waiting', summary: nil, action_line: flow.title_line(mine),
+      headline: flow.headline(mine), waiting_for: flow.waiting_text,
+      roll: { 'name' => flow.action_name, 'dice_count' => dice, 'tn' => 0, 'starting_value' => 0,
+              'positive_reroll' => 0, 'negative_reroll' => 0, 'locked' => true, 'tn_unknown' => true },
+      all_rolls: [] }
   end
 
   # What the DM committed lately, for every phone: shown once each.

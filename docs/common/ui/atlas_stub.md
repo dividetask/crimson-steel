@@ -146,6 +146,7 @@ The stub does the filtering itself for performance reasons; the parent does not 
 
 The Map picker dropdown in the toolbar lists Maps from Atlas's *List Maps*:
 
+- **No map** first: picking it clears the Active Map (*Set Active Map* to null), so nobody sees a map. It is selected while there is none.
 - Default section: every Map with `archived = false`. The Active Map is marked.
 - *Archived* section: every Map with `archived = true`. Collapsed by default. Selecting an archived Map opens it in view-only mode — *Set Active Map* is unavailable until the Map is unarchived. (DM-only affordances *Unarchive Map* and *Delete Map* remain.)
 - *New Map* affordance: visible only to the DM. Opens an Add Map dialog.
