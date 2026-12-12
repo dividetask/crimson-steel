@@ -392,4 +392,53 @@ before a turn no longer said it waits on the DM, because the phone now takes
 that line from the server and the save prompts did not send it. They do now
 (`waiting_for`).
 
-**Reported to the author, not changed:** see the reply to this instruction.
+**Reported to the author, not changed** (each still true at `8c2764bb`):
+
+Combat and rules
+
+- The −2 for armour or a weapon a class is not trained in (`d12d428c`) lands
+  on Stumpy (Plate mail; Cleric lists Light, Medium, Shield) on every Roll, and
+  on Lysander with the Longbow. The sheet still shows the weapon without it.
+- A healing Potion adds its Spell's toxicity on top of the item's
+  (`1f06a5e6`); the phone and the DM's potion list still name the item's
+  alone (6 shown, 16 landed for a Tier 2 Potion of Heal).
+- A positive cast refused for toxicity still reduces bleeding and costs its
+  Mana, and no screen says which target was refused.
+- Toxicity lands on a target that made its Save against a forced Spell. Not
+  ruled on. Harm's Save reads `success: half`; the engine knows only
+  `halved`, so a made Save negates it.
+- A Potion's or Oil's toxicity is scaled by the user's Tier, not the
+  target's.
+- A Feat's Damage Resilience after a failed Block (`4ac58433`) is shown on
+  the damage screen and not used when a weapon attack's damage is split.
+- Improved Initiative raises its die before Luck rerolls.
+- Intuitive Caster is offered where no Spell fits it: the picker dead-ends.
+
+Players and the DM's pages
+
+- A New Character's name is stored as typed and shown unescaped on the DM's
+  pages; no length limit on the server.
+- The Skills step shows Aligned for Lore skills the class does not align.
+- A slow preview reply can overwrite a newer one on the New Character sheet.
+- Two New Characters confirmed at the same moment: the second gets an error
+  and must tap again.
+
+Speed
+
+- The app's Glossary takes the server 650–800 ms each time it is opened (the
+  page takes 37 ms); the same tablet's other requests wait behind it.
+- The tablets' logs show first fetches of 1.1–1.5 s; no issue records it.
+
+Records and data
+
+- `data/devices.json` holds two devices with no name, added by a test run
+  (`4ac58433`).
+- Issue 1 links four logs that were deleted; issues 5 and 6 have no status;
+  the issues file still names v0.171 b as the build under test.
+- Two `docs/common` files link into `docs/project`
+  (`character_creation.yaml`, `race_descriptions.yaml`).
+- `spec/feats/feats_spec.rb` fails when run by itself (a missing require).
+- The sheet says "martial prowess" where it means ranks; a classless
+  creature's saves all read Good Save on the DM tablet.
+- Record-keeping commits without a version bump; three doc comments moved
+  onto the wrong method.
