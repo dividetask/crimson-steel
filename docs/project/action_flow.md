@@ -180,7 +180,7 @@ a note names who is still to roll; "Roll for …" rolls it instead.
 - **Damage screen:** the damage, its Minor / Moderate / Major split, and **Threshold** — the target's weapon Threshold plus its Damage Resilience, one Severity bucket. Changing the Threshold re-splits the damage; the commit buckets with it (a one-shot Reaction's Resilience still adds).
 - **Damage card on the DM tablet.** Once the hit is shown, the DM tablet shows the attack as a small card, and the DM approves it there with **Confirm** (the page's Commit):
   - *Olga Hits Goblin with Greataxe (13 successes)* — *Misses* and nothing more on a miss;
-  - a line per damage, its total first: *30 Damage (8 Strength + 4 Bonus + 13 successes)*. A typed weapon's enchantment has a line of its own, and the weapon's line then names its type: *8 Physical Damage (4 Strength + 4 successes)*, *12 Emotional Damage (5 Bonus + 1 success + 6 Ace)* — the base is named for the attribute its formula uses; an Ace counts one Success, and what the Damage Type adds for it is the *Ace* term. Armor and tier mismatch follow as *− 2 armor*;
+  - a line per damage, its total first: *30 Damage (8 Strength + 4 Bonus + 13 successes)*. A typed weapon's enchantment has a line of its own, and the weapon's line then names its type: *8 Physical Damage (4 Strength + 4 successes)*, *12 Emotional Damage (5 Bonus + 1 success + 6 Ace)* — the base is named for the attribute its formula uses; an Ace counts 2 successes, as on any Roll, and what the Damage Type adds beyond that is the *Ace* term. Armor and tier mismatch follow as *− 2 armor*;
   - under each line its split: *12 Minor, 12 Moderate, 6 Major*;
   - **Threshold**, then any Bleed, Poison, Combat Pool or self damage that is not 0.
 

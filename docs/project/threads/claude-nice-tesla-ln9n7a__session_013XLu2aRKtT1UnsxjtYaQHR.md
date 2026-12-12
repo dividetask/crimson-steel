@@ -344,3 +344,11 @@ per damage with its reckoning and split, the total and Threshold editable,
 *(no dice)* with **Confirm**; *Automate Olga's turn?* on the page and the
 tablet; *No map* in the map picker. The damage-screen screenshot
 (`20261211-161335-device-d1a39f7d`) is deleted.
+
+## 20. Aces count 2 successes (2026-12-12)
+
+"Aces are, by default, 2 successes not 1." The damage card counted an Ace as
+one Success, with the rest under *Ace*. Now an Ace counts 2 successes (the
+default `critical_modifier`), and the *Ace* term is only what the Damage Type
+adds beyond that (Emotional damage, for one). Physical damage has no *Ace*
+term. v0.224 a.

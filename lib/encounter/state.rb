@@ -1547,6 +1547,8 @@ module Encounter
     #   * Merciful: 2 Shock per point of that damage instead;
     #   * Vicious: each 1 rolled on any attack die deals 1 minor to the wielder.
     # The DM may override `enchant_damage`, `shock` and `self_damage`.
+    DEFAULT_ACE = 2
+
     def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit)
       dtype = ench[:damage_type].to_s
       tn    = roll[:tn].to_i
@@ -1561,8 +1563,9 @@ module Encounter
       mult = [ench[:multiplier].to_i, 1].max
       flavored *= mult
       amount = bonus_dmg.to_i + flavored
-      # The DM tablet's damage card: an Ace's extra over its one Success apart.
-      aces = faces.any? && tn.positive? ? faces.count(size) * (crit - 1) * mult : 0
+      # The DM tablet's damage card: what the Damage Type adds for an Ace over
+      # an ordinary Ace (critical_modifier 2, dice_resolution_design.md) apart.
+      aces = faces.any? && tn.positive? ? faces.count(size) * [crit - DEFAULT_ACE, 0].max * mult : 0
       out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces } }
 
       if ench[:effect].to_s == 'shock'
