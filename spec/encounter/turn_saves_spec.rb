@@ -206,6 +206,7 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       p = save_prompt
       expect(p).to include('kind' => 'roll', 'status' => 'waiting', 'headline' => 'Your saves')
       expect(p['roll']).to include('locked' => true, 'name' => 'Constitution save')
+      expect(p['waiting_for']).to eq('Waiting on the DM')
       expect(p['all_rolls'].size).to eq(1)
       expect(roll_on_phone([5] * p['roll']['dice_count'])[0]).to eq(422)
       expect(save_prompt(other)).to be_nil
@@ -221,6 +222,7 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       p = save_prompt
       expect(p['roll']).to include('fudge' => 'success')
       expect(p['roll']).not_to include('locked')
+      expect(p['waiting_for']).to be_nil
       expect(p['roll']['tn']).to eq(tn - 2)
       expect(panel).to include('Waiting for')
 

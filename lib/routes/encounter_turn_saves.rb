@@ -172,7 +172,8 @@ helpers do
       roll['locked'] = true unless r[:approved]
       { flow_id: r[:flow_id], task_id: r[:task_id], kind: 'roll', step: 'roll:save', title: "Roll #{r[:roll_name]}",
         body: '', status: r[:rolled] ? 'approved' : 'waiting', summary: nil, action_line: heading,
-        headline: 'Your saves', roll: roll, result: r[:dice_rolled], all_rolls: lines }
+        headline: 'Your saves', roll: roll, result: r[:dice_rolled], all_rolls: lines,
+        waiting_for: ('Waiting on the DM' unless r[:approved]) }
     end
   rescue StandardError => e
     warn "turn_save_prompts: #{e.class}: #{e.message}"

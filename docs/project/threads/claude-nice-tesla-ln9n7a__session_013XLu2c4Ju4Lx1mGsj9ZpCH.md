@@ -374,3 +374,22 @@ over.
 **Open** ([open_items.md](../open_items.md) → Engine): no damage card for a
 save's damage; no Luck on a player's save; the app's new screens are compiled,
 not run on a device.
+
+## 26. Review of the other threads' commits of the last two days (2026-12-11)
+
+**Asked (4:33 pm Pacific):** "Wait until 7pm tonight PST and go through each
+commit made by the other branches in the last couple of days and check them
+for issues or concerns."
+
+**Done at 7 pm:** every commit since 2026-12-09 19:00 Pacific that is not this
+thread's and not a build commit was read (about 90, all on this branch; no
+other `claude/*` branch had a commit in that time). The full test suites were
+run on the tip: 2505 rspec examples and 92 node tests, no failure. No build
+failed in that time.
+
+**Fixed here** (this thread's own code): since v0.223 a player's save card
+before a turn no longer said it waits on the DM, because the phone now takes
+that line from the server and the save prompts did not send it. They do now
+(`waiting_for`).
+
+**Reported to the author, not changed:** see the reply to this instruction.
