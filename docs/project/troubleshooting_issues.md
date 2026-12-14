@@ -134,7 +134,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Logs:** `device-logs/hotspot.log`, 2026-12-14 15:33–15:41 (commits `4612e84`, `cf0e6ce`).
 - **Status:** fix pushed, awaiting test.
 - **Cause:** the card has one channel, so the hotspot must share the laptop's. Channel 56 is kept for radar: no hosting there, and the region "world" does not change that. The venue's other access point, on 48, is listen-only ("no IR"), which the region "world" does lift — the server already does that when the laptop is on such a channel — but the move only looked for channels with no restriction at all, so it refused 48.
-- **Fix:** v0.229 a, commit HASH_PENDING: the move also takes a listen-only channel of the same network (after any unrestricted one), then sets the region to "world" there and starts the hotspot on it. To get it: server update; then press **Move this computer's Wi-Fi…** on the hotspot card. The laptop keeps its internet.
+- **Fix:** v0.229 a, commit `4f6e93a`: the move also takes a listen-only channel of the same network (after any unrestricted one), then sets the region to "world" there and starts the hotspot on it. To get it: server update; then press **Move this computer's Wi-Fi…** on the hotspot card. The laptop keeps its internet.
 
 ## Earlier issues (T-01 to T-15)
 
