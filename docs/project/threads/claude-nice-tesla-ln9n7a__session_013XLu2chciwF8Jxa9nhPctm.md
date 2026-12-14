@@ -127,3 +127,12 @@ the region "world" lifts, but the move refused it.
 **Done:** the move also takes a listen-only channel and sets the region to
 "world" there (troubleshooting issue 7). **Open:** whether to make the move
 automatic when the hotspot starts (asked on 2026-12-14, not answered yet).
+
+## 14. Delete log files once done with them (2026-12-14)
+
+**Asked:** delete the log files after I'm done with them.
+
+**Done:** deleted `device-logs/hotspot.log` (issues 7 and T-15) and the two
+`20261209-111359-stumpy` screenshots (T-15); the troubleshooting entries say
+they are in git history. Kept the issue 1 screenshots: issue 6, not this
+thread's, still links them.
