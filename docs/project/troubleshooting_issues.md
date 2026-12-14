@@ -127,6 +127,15 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - In the Stumpy and Olga screenshots of the Initiative tab (issue 1), Observation, Social and Physical share one row and Knowledge fills the row below it.
 - **Logs:** [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png)
 
+### 7 — Hotspot will not start: laptop's Wi-Fi on channel 56
+- **Reported:** 2026-12-14
+- **Device / version:** server (laptop), branch `claude/nice-tesla-ln9n7a`
+- **What happened:** the hotspot card said "This computer's Wi-Fi is on channel 56 (5 GHz), where its card may not host (no IR, radar detection), and the hotspot has to share that channel." The **Move** button then said "No access point of this network is on a channel the card may host on: here it is on channels 48 and 56 only."
+- **Logs:** `device-logs/hotspot.log`, 2026-12-14 15:33–15:41 (commits `4612e84`, `cf0e6ce`).
+- **Status:** fix pushed, awaiting test.
+- **Cause:** the card has one channel, so the hotspot must share the laptop's. Channel 56 is kept for radar: no hosting there, and the region "world" does not change that. The venue's other access point, on 48, is listen-only ("no IR"), which the region "world" does lift — the server already does that when the laptop is on such a channel — but the move only looked for channels with no restriction at all, so it refused 48.
+- **Fix:** v0.229 a, commit HASH_PENDING: the move also takes a listen-only channel of the same network (after any unrestricted one), then sets the region to "world" there and starts the hotspot on it. To get it: server update; then press **Move this computer's Wi-Fi…** on the hotspot card. The laptop keeps its internet.
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

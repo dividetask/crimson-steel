@@ -499,15 +499,20 @@ class Hotspot
 
   # Reconnect the computer's own Wi-Fi through an access point of the same
   # network on a frequency the card may host on. Nothing saved is changed: the
-  # choice of access point lasts for this connection only.
+  # choice of access point lasts for this connection only. A listen-only
+  # channel counts too, after an allowed one: once on it, the region "world"
+  # lets the card host there (2026-12-14: a venue with access points on 56,
+  # radar, and 48, listen-only).
   def move_connection(card, allowed)
     name = card[:name]
+    liftable = Wifi.frequencies(card[:info]).select { |_, flags| listen_only?(flags) }.keys
     scan = run('nmcli', '-t', '-f', 'IN-USE,BSSID,SSID,FREQ,SIGNAL', 'device', 'wifi', 'list', 'ifname', name, '--rescan', 'yes',
                timeout: 30, private: true)
     rows = Wifi.terse(scan.out).select { |r| r.length == 5 }.map { |r| { now: r[0] == '*', bssid: r[1], ssid: r[2], mhz: r[3].to_i, signal: r[4].to_i } }
     here = rows.find { |r| r[:now] } or raise Failure, 'Could not see which network this computer is on.'
-    target = rows.select { |r| r[:ssid] == here[:ssid] && allowed.include?(r[:mhz]) }.max_by { |r| r[:signal] }
     same = rows.select { |r| r[:ssid] == here[:ssid] }
+    target = same.select { |r| allowed.include?(r[:mhz]) }.max_by { |r| r[:signal] } ||
+             same.select { |r| liftable.include?(r[:mhz]) }.max_by { |r| r[:signal] }
     note("same network seen on: #{same.map { |r| "#{r[:mhz]} MHz (signal #{r[:signal]})" }.join(', ')}")
     unless target
       on = same.map { |r| Wifi.channel(r[:mhz]) }.uniq.sort
@@ -521,6 +526,7 @@ class Hotspot
     moved = run('nmcli', '-w', '40', 'connection', 'up', 'uuid', uuid, 'ifname', name, 'ap', target[:bssid], timeout: 55)
     link = Wifi.link(run('iw', 'dev', name, 'info').out)
     return link[:mhz] if moved.ok && link && allowed.include?(link[:mhz])
+    return link[:mhz] if moved.ok && link && liftable.include?(link[:mhz]) && lift_listen_only(card, link[:mhz])
 
     # Back to wherever NetworkManager would put it by itself.
     back = run('nmcli', '-w', '40', 'connection', 'up', 'uuid', uuid, 'ifname', name, timeout: 55)

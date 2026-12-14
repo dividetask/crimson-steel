@@ -113,3 +113,17 @@ addressed; add notes and the commit hash to issue 1.
 
 **Done:** the document's header and entry format now take Status, Cause and
 Fix (with commit hash); issue 1 updated with fix commit `7dbb08e` (v0.175 a).
+
+## 13. Hotspot will not start on channel 56 (2026-12-14)
+
+**Asked:** the hotspot card says the laptop's Wi-Fi is on channel 56 (no IR,
+radar detection); check the latest commit's logs. Then: the Move button says no
+access point of the network is on a usable channel (only 48 and 56); logs
+pushed again.
+
+**Found:** 56 is a radar channel (no hosting); 48 is only listen-only, which
+the region "world" lifts, but the move refused it.
+
+**Done:** the move also takes a listen-only channel and sets the region to
+"world" there (troubleshooting issue 7). **Open:** whether to make the move
+automatic when the hotspot starts (asked on 2026-12-14, not answered yet).
