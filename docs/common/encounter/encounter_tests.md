@@ -225,7 +225,7 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 
 **Aimed on the Map with one.** With the caster's Token on the active Map, the Target step offers one option, `place`, carrying `{ shape: cone, size: 6, angle: 90, save: true, origin: <the caster's Combat ID> }`.
 
-**Each creature rolls the Save, and it is kept.** Cast with 3 Successes at the Goblin (0 Successes on its Save), the Orc (2) and the Wolf (5): the outcomes are `failed_save`, `failed_save`, `saved_negated`, the cast begins Concentration, and the entry's `saves` are the Goblin with margin 3, the Orc with margin 1 and the Wolf with margin −2. They read `Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 2)`. A Combat State reloaded from its file has the same.
+**Each creature rolls the Save, and it is kept.** Cast with 3 Successes at the Goblin (0 Successes on its Save), the Orc (1) and the Wolf (5): the outcomes are `failed_save`, `failed_save`, `saved_negated`, the cast begins Concentration, and the entry's `saves` are the Goblin with margin 3, the Orc with margin 2 and the Wolf with margin −2. They read `Failed: Goblin (by 3), Orc (by 2) · Saved: Wolf (by 2)`. An Orc that rolls 2 has saved (margin 1, under the Default Success Threshold). A Goblin whose Save comes to −2 is kept with margin 5 and `fumbled`, and reads `Goblin (by 5, fumbled)`. A Combat State reloaded from its file has the same.
 
 **A preview keeps nothing.** The same cast previewed begins no Concentration.
 
@@ -619,11 +619,12 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 
-**A fumbled Save.** Default Fumble Threshold 2; the caster rolled 2 Successes. A Save with `fail: distracted` and `fumble: stunned`:
-- The target rolls 1 Success: `failed_save`, it carries `distracted`.
-- The target rolls 0: `fumbled_save`, it carries `stunned` and not `distracted`.
-- The same Save with no `fumble`, failed by 5: `failed_save`, `distracted`.
-- A Spell whose Save and whose Area's `on_enter` both read `fail: hampered`, `fumble: held`: the target that rolls 0 carries `held` and not `hampered`; the one that rolls 1 carries `hampered`.
+**A fumbled Save.** Default Success Threshold 2, Default Fumble Threshold 2; the caster rolled 2 Successes. A Save with `fail: distracted` and `fumble: stunned`:
+- The target rolls 1 Success: `saved_negated`, it carries nothing.
+- The target rolls 0, or −1: `failed_save`, it carries `distracted`.
+- The target rolls −2: `fumbled_save`, it carries `stunned` and not `distracted`.
+- The same Save with no `fumble`, rolled at −3: `failed_save`, `distracted`.
+- A Spell whose Save and whose Area's `on_enter` both read `fail: hampered`, `fumble: held`: the target that rolls −2 carries `held` and not `hampered`; the one that rolls 0 carries `hampered`.
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 

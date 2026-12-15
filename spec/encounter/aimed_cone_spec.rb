@@ -100,6 +100,16 @@ RSpec.describe 'An aimed cone', type: :request do
                                                            'origin' => @caster[:id] })])
     end
 
+    it 'keeps a fumble with the Save: two net failures on its own Roll' do
+      cast({ @goblin => -2, @orc => 0 })
+      expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
+        [{ id: @goblin[:id], outcome: 'failed_save', margin: 5, fumbled: true },
+         { id: @orc[:id], outcome: 'failed_save', margin: 3 }]
+      )
+      expect(Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS))
+        .to eq('Failed: Creature c2 (by 5, fumbled), Creature c3 (by 3)')
+    end
+
     it 'has each creature it catches roll the Save, and keeps what each rolled' do
       out = cast({ @goblin => 0, @orc => 1, @wolf => 5 })
       expect(out['targets'].map { |t| t['outcome'] }).to eq(%w[failed_save failed_save saved_negated])
@@ -215,7 +225,7 @@ RSpec.describe 'An aimed cone', type: :request do
 
     it 'reads who failed and who saved, and by how much' do
       text = Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS)
-      expect(text).to eq('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)')
+      expect(text).to eq('Failed: Creature c2 (by 3) · Saved: Creature c4 (by 2)')
     end
   end
 
@@ -258,7 +268,7 @@ RSpec.describe 'An aimed cone', type: :request do
     get '/encounter'
     body = last_response.body.force_encoding('UTF-8')
     pane = body[/<div class="ta-conc" data-spell-name="#{THOUGHTS}">.*?<\/form>\s*<\/div>/m]
-    expect(pane).to include('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)',
+    expect(pane).to include('Failed: Creature c2 (by 3) · Saved: Creature c4 (by 2)',
                             %(class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="#{aim_key}"), '>Aim</button>',
                             %(name="entry_id" value="#{held.first[:id]}"), 'ta-conc-end')
     expect(pane).not_to include('ta-conc-retarget', 'ta-conc-attack', 'ta-conc-refill')

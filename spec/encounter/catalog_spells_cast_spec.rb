@@ -78,13 +78,11 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
 
   describe 'the Spells of the enchantment and augury round' do
     it 'lays what a failed Save names: Daze by its Tier, Glamour for its minute' do
-      # A plain failure needs a Fumble Threshold above the Success Threshold (see save_conditions_spec).
-      allow(DiceResolution.config).to receive(:default_fumble_threshold).and_return(3)
       cast('Trivial Daze')
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
       cast('Lesser Daze')
       expect(conditions).to include({ name: 'stunned', turns_left: 1 })
-      cast('Lesser Daze', save: 0) # a fumble
+      cast('Lesser Daze', save: -2) # a fumble: two net failures on the Save
       expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
       cast('Faint Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })
