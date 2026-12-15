@@ -106,3 +106,18 @@ drafts for the author to correct.
 
 **Open:** the author to correct the six save descriptions, Int and Cha above
 all.
+
+## 5 — 2026-12-15: Intelligence save, Evocation and potions
+
+**Asked:** The Intelligence save is not about a clear mind: it notices the
+inconsistencies or inaccuracies in an illusion and recognizes it as one. Replace
+the Evocation paragraph under Magical Skills with the author's text (Evocation
+activates items regardless of Class; trained drinkers extend most potions'
+duration, Evocation always substituting; Healing potions as the example).
+
+**Done:** v0.251 a. `skills.yaml > Saves > int` rewritten; the paragraph
+replaced, with small fixes only (possessive "potions'", "its", capitalized
+Skill and Class names).
+
+**Open:** the other five save descriptions stand unless the author corrects
+them.
