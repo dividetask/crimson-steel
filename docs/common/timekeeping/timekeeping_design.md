@@ -3,7 +3,7 @@
 # Timekeeping — Design
 
 @player
-Spells run out, poisons come due, wounds close, and shops restock — all on the clock. This chapter is how the table keeps that clock: the Round that every duration is counted in, and the calendar the campaign's days fall on.
+Spells run out, poisons come due and wounds close — all on the clock. This chapter is how the table keeps that clock: the Round that every duration is counted in, and the calendar the campaign's days fall on.
 
 @implementation
 Owns calendar and clock calculations: translating timestamps into year/month/day/time-of-day, advancing time across Day and Round rollovers, and computing day-of-week. Pure calculation — Timekeeping holds no state. Callers pass a Timestamp in and receive derived values back.
@@ -16,6 +16,8 @@ The **Round** is the game's unit of time. One Round is {{Round Length}} seconds 
 Everything is counted in Rounds, however long it lasts. A fight is tracked Round by Round. Longer spans — a minute, an hour, a day — are each a fixed number of Rounds. These are the spans the game uses for how often something comes due, such as a slow poison or a disease:
 
 {{table: Frequency Rounds | label: Span | value: Rounds}}
+
+The month and the year in this table are fixed counts of Rounds, the same every time. They do not follow the calendar below, whose Months differ in length and whose Leap Years run a Day longer.
 
 The **time of day** is simply how many Rounds have passed since midnight, at {{Round Length}} seconds each. When the count reaches a full day, it starts again from zero and the date moves on by one.
 
@@ -51,9 +53,11 @@ The DM is the timekeeper. The campaign has exactly one current date and time of 
 
 Whenever the clock moves, check what was waiting on it:
 
-- **Effects with a duration** end when their last Round has passed (see the **Conditions** chapter).
+- **Effects with a duration** end when their time is up (see the **Conditions** chapter). One counted in Rounds ends when its last Round has passed. One counted in turns loses a turn on each of its Creature's own turns in a fight; outside a fight nobody takes a turn, so every Round that passes takes one turn off it.
 - **Afflictions** come due at their own frequency. If time jumps past several of an Affliction's intervals at once, it is owed one resolution for each interval missed — it does not skip to the present.
 - **Natural Recovery** is counted in whole Recovery Ticks — one Day each in the tabletop game (see the **Conditions** chapter).
+
+Shops and the upkeep of Mana-Bound Items are not on this clock. They go by the Game Day, a count of days the **Equipment** chapter keeps for itself.
 
 ## What lives in the next chapter
 

@@ -55,6 +55,8 @@ Every Zone also has an **anchor**, which fixes its centre:
 
 **Who is inside?** A Token is inside a Zone if any part of the Token overlaps any part of the Zone. Touching counts.
 
+**When a Zone appears.** Every Creature whose Token is already inside a Zone when it is created may be called on for a save, if the Zone's effect has one for those caught at its creation.
+
 **Moving in and out.** When a Token moves, compare the Zones it overlapped before with the Zones it overlaps after.
 
 - A Zone it now overlaps and did not before, it has **entered**. Entering may call for a save, if the Zone's effect has one for those who walk in.
@@ -63,6 +65,12 @@ Every Zone also has an **anchor**, which fixes its centre:
 A Zone anchored to a Creature moves first, and the comparison is made afterwards — so a moving Zone can sweep over Creatures that never took a step. In every case the DM decides whether a given entry or exit counts. Ending a turn inside a Zone is covered in the **Combat** chapter.
 
 Zones are independent of Tokens. Clearing the pieces off a Map leaves its Zones in place, and the reverse.
+
+**An aimed cone is not a Zone.** A cone its caster aims is pointed anew each turn and leaves nothing on the Map (see the **Combat** chapter). It is measured differently from a Zone:
+
+- It opens from the centre of the caster's Token toward the point aimed at, {{Cone Angle}} degrees wide — half to either side of that line.
+- It reaches its size in cells past the caster's own square.
+- It catches every other Token whose **centre** lies inside it, its edges included. Overlapping is not enough, and the caster's own Token is never caught.
 
 ## Fog of war and hidden things
 

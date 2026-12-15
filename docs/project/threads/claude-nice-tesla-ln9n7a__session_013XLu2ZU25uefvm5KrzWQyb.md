@@ -388,3 +388,40 @@ and 20).
   `creatures_config.yaml`, `creatures_tests.md`, the Level Up stub, specs.
 - No creature in the campaign data has one attribute twice at a Tier, so no
   score changes.
+
+## 19. Merge clever-ptolemy and bring its chapters up to date (2026-12-11, done 2026-12-15)
+
+**Asked** (answer 1 to entry 17): "Rewrite the stale passages to the current
+rules."
+
+**Done:**
+
+- `claude/clever-ptolemy-4ok6x0` merged (`3ed1554f`): its chapters 5–12 are
+  7–14 behind Combat Maneuvers and Feats; `encounter_config.yaml` keeps both
+  sides; APKs, build logs and `build.gradle` stay this branch's. With it come
+  `{{table: …}}` and `>` paths (`lib/catalog_tables.rb`,
+  `lib/common_docs.rb`) and `docs/rulebook_index.md`.
+- The player passages of Characters, Skills, Equipment, Combat and Magic and
+  Abilities rewritten to the rules as they stand, from the findings of entry
+  17, each re-verified first; small fixes to Time, The Map and The Chronicle.
+  Only player text and five new headings changed: no implementer rule, config
+  or catalog was touched (checked block by block).
+- Places where two rules documents disagree, and glossary terms the chapters
+  use that no glossary defines, are listed in
+  [open_items.md](../open_items.md) → *Rules that disagree with each other*.
+  None is decided.
+
+**Interrupted:** the work began at 9pm Pacific on 2026-12-11 and stopped
+within minutes when the account's usage limit ran out; it resumed on
+2026-12-15 after the limit reset, on top of the 37 commits other threads had
+pushed meanwhile.
+
+**Checks:** every chapter renders with no unknown key or table; Compendium
+specs 85 examples, 0 failures; full suite 2550 examples, 1 failure —
+`spec/dm_tablet_spec.rb:77`, which fails the same way on the branch without
+this work (another thread's group checks added keys the spec does not
+expect). Left for that thread.
+
+**Open:** the disagreements and glossary gaps above; the equip rules (two
+weapons, two-handed, one shield) are in the Equipment chapter but in no
+implementer text.

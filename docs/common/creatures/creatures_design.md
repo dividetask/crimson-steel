@@ -19,33 +19,51 @@ Sibling domains:
 ## What a Creature is
 
 @player
-Every Creature is described by five things:
+Every Creature is described by six things:
 
 - a **Name** and a **Player** — a Creature with no Player is run by the DM;
 - a **Race** — what it was born as;
 - six **Attributes** — the scores introduced in the Magical Tier chapter;
 - its **Classes** — what it has trained as, with a level in each;
+- its **Feats** — the permanent benefits it has chosen along the way (the **Feats** chapter);
 - its **Tags** — short labels for the kind of Creature it is (player character, hero, noble, commoner, animal), which decide how quickly its levels become Tier.
 
-Everything else on a character sheet — Tier, Hit Points, Mana, Speed, ranks, abilities — is worked out from those five. This chapter gives the baseline; wounds, spent Mana and passing effects (the Conditions chapter) and gear (the Equipment chapter) are layered on top.
+Everything else on a character sheet — Tier, Hit Points, Mana, Speed, ranks, abilities — is worked out from those six. This chapter gives the baseline; wounds, spent Mana and passing effects (the Conditions chapter) and gear (the Equipment chapter) are layered on top.
 
 ## Creating a character
 
 @player
-A new Player Character begins with one level in one Class. Take these steps in order — later steps read the results of earlier ones.
+A new Player Character begins with one level in one Class, at the Tier that level gives a player character (see *Tier*) — so it carries that Tier's Inherent bonus on every Attribute from the start. Take these steps in order — later steps read the results of earlier ones.
 
-1. **Buy your Attributes.** All six start at {{character_creation.yaml > Attribute Allocation > starting_value}} and are raised or lowered from one shared pool of {{character_creation.yaml > Attribute Allocation > point_buy}} points. Each score has a total price — negative below the starting value, so lowering one can pay for raising another — and none may go below {{character_creation.yaml > Attribute Allocation > minimum}} or above {{character_creation.yaml > Attribute Allocation > maximum}}. The prices are in the table under this list.
-2. **Choose a Race** from the **Playable Races**; its adjustments apply on top of the scores you bought.
-3. **Choose a Class** from the Class list.
-4. **Train your Skills.** Your **Skill Pick Budget** is `{{Skill Pick Formula}}`, where *int* is your Effective Intelligence and the bonus-skills term comes from your Class. Train that many Skills — any Skill, though your Class decides how fast each grows. A Skill that is really a family (a craft, a profession, a kind of performance) is trained one member at a time.
-5. **Choose your spells**, if your Class casts them (see *Classes and levels*).
-6. **Choose a deity and domains**, if you are a Cleric (see *Deities and domains*).
-7. **Equip yourself** from the Equipment chapter.
-8. **Work out the rest** — Tier, Effective Attributes, Hit Points, Mana, Speed, ranks and Granted Abilities — as the remainder of this chapter describes.
+1. **Choose a Race** from the **Playable Races** (see *Races*).
+2. **Choose a Class** from the Class list. An Archetype is not chosen yet (see *Taking an Archetype*).
+3. **Buy your Attributes and train your Skills.** The two are settled together, because Intelligence decides how many Skills you train.
+   - **Attributes.** All six start at {{character_creation.yaml > Player Attribute Allocation > starting_value}} and are raised or lowered from one shared pool of {{character_creation.yaml > Player Attribute Allocation > point_buy}} points, every one of which must be spent. Each score has a total price — negative below the starting value, so lowering one can pay for raising another — and none may be bought below {{character_creation.yaml > Player Attribute Allocation > minimum}} or above {{character_creation.yaml > Player Attribute Allocation > maximum}}. Your Race's adjustments and your Tier's Inherent bonus go on top of the scores you buy.
+   - **Skills.** Your **Skill Pick Budget** is `{{Skill Pick Formula}}`, where *int* is your Effective Intelligence and the bonus-skills term comes from your Class. Train exactly that many Skills — any Skill, though your Class decides how fast each grows. A Skill that is really a family (a craft, a profession, a kind of performance) is trained one member at a time. Some Classes must train certain Skills, which count against the budget like any other. On top of the budget, you may train from the free families at no cost — {{character_creation.yaml > Optional Skill > count}} Skill in all.
+4. **Choose your Feats.** Fill every **Feat Slot** you have earned. Most Races give one, some Classes give them at set levels, and every {{Skill Ranks Per Feat}} ranks in Martial, in a Magical Skill or in Healing earn one more (the **Feats** chapter).
+5. **Choose a deity and domains**, if you are a Cleric (see *Deities and domains*).
+6. **Choose your spells**, if your Class chooses any at its first level, spending every point or pick it gives you (see *Classes and levels*).
+7. **Equip yourself.** Take one suit of Armor, one shield, one melee weapon and one ranged weapon — or go without any of them — from the non-magical items your Class is proficient with (the **Equipment** chapter). A ranged weapon that uses ammunition comes with {{character_creation.yaml > Starting Gear > ammunition}} of it. Classes given an instrument ({{character_creation.yaml > Instruments > classes}}) also take one of these: {{character_creation.yaml > Instruments > items}}. You also receive the starting gear listed below.
+8. **Name your character.**
+9. **Work out the rest** — Tier, Effective Attributes, Hit Points, Mana, Speed, ranks and Granted Abilities — as the remainder of this chapter describes.
 
 The total price of each score:
 
-{{table: character_creation.yaml > Attribute Allocation > cost | label: Score | value: Total price}}
+{{table: character_creation.yaml > Player Attribute Allocation > cost | label: Score | value: Total price}}
+
+The Skills a Class must train. An entry ending in an underscore is a family: train at least one of its members.
+
+{{table: character_creation.yaml > Required Skills | label: Class | value: Must train}}
+
+The free families:
+
+{{table: skills.yaml > Skills | rows: character_creation.yaml > Optional Skill > families | columns: description=Covers | label: Family}}
+
+The starting gear of every new Player Character — a dash means one — and what certain Classes receive besides:
+
+{{table: character_creation.yaml > Starting Gear > everyone | columns: item=Item, quantity=Quantity}}
+
+{{table: character_creation.yaml > Starting Gear > by_class | label: Class | value: Also receives}}
 
 ## Attributes, from base to Effective
 
@@ -55,8 +73,9 @@ The scores you bought are your **Base Attributes**. The rules use the **Effectiv
 1. Start from the Base Attribute.
 2. Add your Race's adjustment, if any.
 3. Add the **Inherent bonus** for your Tier, which every Attribute receives.
-4. Add {{Per-Tier Inherent Chosen Bonus Amount}} for each time you have picked that Attribute as a **chosen bonus** (both bonuses are explained under *Tier*).
-5. A total below 1 becomes 1.
+4. Add your **chosen bonuses** in that Attribute: {{Per-Tier Inherent Chosen Bonus Amount}} for each Tier at which you picked it, and a smaller amount for a second pick at the same Tier (both bonuses are explained under *Tier*).
+5. Add what any Feat that raises Attributes of your choice gives to that one (the **Feats** chapter).
+6. A total below 1 becomes 1.
 
 A base Strength of 14, a Race that adds 2, and Strength picked once as a chosen bonus make an Effective Strength of 14 + 2 + the Tier's Inherent bonus + {{Per-Tier Inherent Chosen Bonus Amount}}.
 
@@ -70,7 +89,7 @@ A **Race** is what a Creature was born as. It gives four things:
 - **Size** — its size category.
 - **Speed** — how far it moves, in feet.
 - **Attribute adjustments** — bonuses and penalties to particular Attributes.
-- **Abilities** — inborn traits, from resistance to poison to natural weapons. An ability may name a Tier; the Creature has it once its own Tier is that high.
+- **Abilities** — inborn traits, from resistance to poison to natural weapons. An ability may name a Tier; the Creature has it once its own Tier is that high. An ability named as a bonus feat gives the Race its starting Feat Slot (the **Feats** chapter).
 
 Races come in families: a sub-race **inherits** from its parent, which may inherit in turn — a Hill Dwarf is a Dwarf, and a Dwarf is a Humanoid. Size and Speed come from the most specific Race in the line that states one. Attribute adjustments add up along the line. Abilities are gathered from the whole line, and where a sub-race and an ancestor name the same ability the sub-race's version counts.
 
@@ -78,7 +97,7 @@ A Player Character's Race must be one of the **Playable Races**, listed here wit
 
 {{table: creatures_race.yaml | rows: character_creation.yaml > Playable Races | inherit: parent | columns: size, speed, attribute_adjustments=Attribute adjustments, abilities.name=Abilities | label: Race}}
 
-Every other Race — orcs, wolves, trolls — is for the DM's Creatures and is made of the same four parts.
+Every other Race — orcs, wolves, trolls — is for the DM's Creatures and is made of the same four parts. A few of them have no score in one Attribute and use another in its place: the Undead have no Constitution, and use Charisma wherever a rule calls for Constitution — their Hit Points and their Constitution save among them.
 
 ## Classes and levels
 
@@ -91,24 +110,46 @@ A **Class** is a path of training. A Creature holds a **Class Level** in each of
 | **Saves** | How quickly its levels build each of the six Saving Throws. |
 | **Skills** | Which trained Skills it advances quickly or slowly, and how many bonus Skills it adds to the Skill Pick Budget. |
 | **Mana per level** | Mana added for every level held in the Class. |
-| **Abilities by level** | The class features gained at each Class Level. |
+| **Armor and weapon proficiencies** | The Armor categories and weapons its members use without penalty (the **Equipment** chapter). |
+| **Abilities by level** | The class features gained at each Class Level, the Feat Slots it gives among them. |
 | **Spell selection** | For a casting Class, how its spells are chosen. |
+| **Casting Skill** | For a casting Class, the one Skill it casts its own spells with. |
 
 The Class list gives all of this for every Class, level by level.
 
-A casting Class chooses its spells in one of these ways: a **number of spells** that grows with Class Level; a **number of spells of each Spell Tier**, read from the Class's table; a pool of **points** that grows with Class Level, each spell costing points by its Tier; **domains**, chosen with a deity in place of individual spells; or **everything of a kind** — every spell cast with the Class's own casting Skill. A Class may also limit its choices to spells cast with a particular Skill. Spells and casting are the subject of the Magic and Abilities chapter.
+A casting Class chooses its spells in one of these ways. A spell comes in versions, one for each Spell Tier it exists at, and the two ways that use points buy one version at a time, each costing points by its Spell Tier.
+
+- **Spell Points** — the way of a **Spontaneous Caster** (Sorcerer, Bard). The budget grows with Class Level. A version needs no lower version of the same spell, and trading one for a higher version of that spell costs only the difference. A Spontaneous Caster buys only when it gains a level and never forgets what it bought; points left unspent wait in the budget.
+- **Arcane Study** — the way of a **Prepared Caster** (Wizard, Arcane Trickster). The budget of **Arcane Study Points** comes from Intelligence and Class Level. A version may be learned only by a caster who holds every lower version of that spell. Its first spells are bought with the level that first gives it points. From then on it changes them by study: a day of study forgets one version, learns one, or both, as long as what it holds still fits the budget and no version is left without the lower ones it rests on.
+- **A number of spells** — a fixed count, or a count of each Spell Tier read from the Class's table and filled up at each new level.
+- **A deity and domains** — the Cleric's way (see *Deities and domains*).
+- **Everything of a kind** — every spell cast with the Class's own casting Skill, with nothing to choose.
+
+A Class that buys with points learns no version above its own Tier — some are held lower still until a set Class Level — and learns an advanced spell only if the Class says it can. A Class may also limit its choices to spells cast with a particular Skill.
+
+A Class casts its own spells with its **casting Skill**, whatever Skills a spell itself lists; with no ranks in it you still cast with it, untrained. Where the casting Skill is a family (a Bard's performances), a spell that names particular members is cast with one of those, and any other spell with any member you have trained — your choice at each cast. A spell that reaches you another way, from an item or as a Race's spell-like ability, is cast with whichever you are best at of the Skills the spell lists and the universal casting Skills (`{{Universal Spell Casting Skills}}`). Spells and casting are the subject of the **Magic and Abilities** chapter.
 
 ### Gaining levels and multiclassing
 
 @player
-A new level goes into one of your Classes — one you hold, or a new one. Then update everything that reads Class Level: your ranks, your Mana, the class features listed at the new level, the spells your Class's selection rule now allows, and your Tier if your Total Class Level has reached a breakpoint. Two things do not move: the Skill Pick Budget does not grow with Class Level (trained Skills advance further instead), and Hit Points rise with Tier and Constitution, never with level.
+A new level goes into one of your Classes — one you hold, or a new one, which starts at level 1. The level asks for these choices, in this order:
+
+1. **An Archetype**, if the Class has come far enough for one (see *Taking an Archetype*).
+2. **Chosen bonuses**, if the level brings you to a new Tier (see *Tier*), along with any earlier ones you never picked.
+3. **Skills.** The Skill Pick Budget does not grow with Class Level — trained Skills advance further instead — but it does grow with Intelligence. In each Class you already hold, train one new Skill for every point the level raised that Class's budget, as a new Tier's bonuses to Intelligence can. The first level in a new Class trains `{{Multiclass Skill Pick Formula}}` Skills, read like the Skill Pick Budget; they may be Skills another of your Classes trains, since each Class adds its own ranks. Intelligence here is your own score: items, abilities and passing effects do not count.
+4. **A deity, domains and Spell series**, at a Cleric's first level (see *Deities and domains*).
+5. **Spells**, as your Class's way of choosing allows at the new level: the spells its table adds, or versions bought with its points.
+
+A level may also open Feat Slots — from a class feature, or from ranks that have reached another {{Skill Ranks Per Feat}} in a Skill that earns them — to fill as the **Feats** chapter describes.
+
+Everything else follows without a choice: your ranks, your Mana, the class features listed at the new level, and your Tier if your Total Class Level has reached a breakpoint. Hit Points rise with Tier and Constitution, never with level. A level, once taken, is not taken back.
 
 A Creature with several Classes keeps a separate level, trained Skills and spell choices for each, and adds their contributions together: ranks and Mana sum across Classes, and it has every feature each Class grants at the level held in that Class. Tier reads the Total Class Level; a feature that grows with level reads the level of the Class that granted it.
 
 ### Taking an Archetype
 
 @player
-An **Archetype** is a specialised form of a Class, its **Parent Class**. A Creature takes an Archetype in place of its Parent Class once it reaches the Archetype's eligibility level: every level held in the Parent Class becomes a level in the Archetype, and new levels are taken there from then on. An Archetype is never chosen at character creation.
+An **Archetype** is a specialised form of a Class, its **Parent Class**. A Creature takes an Archetype in place of its Parent Class with a level that leaves it at Class Level {{Archetype Level}} or higher in that Class, and in no other way. A Class that offers {{Archetype Required Count}} or more Archetypes must take one with that level; a Class that offers fewer may wait, or never take one. Every level held in the Parent Class becomes a level in the Archetype, and new levels are taken there from then on: an Archetype is not given back. With the same level the Creature chooses that Class's trained Skills anew — as many as it trained, plus any the level adds — and each gains ranks at the Archetype's rate for every level held.
 
 An Archetype keeps whatever its Parent Class sets unless it states its own value. Its class features are added to the parent's at each level, and any Skills it names adjust the parent's lists; neither replaces them.
 
@@ -135,7 +176,7 @@ The Total Class Level at which each kind of Creature reaches each Tier:
 A new Tier changes a great deal at once:
 
 - **Inherent bonus.** Every Attribute carries the bonus for your current Tier, which replaces the previous Tier's rather than adding to it.
-- **Chosen bonuses.** On reaching a Tier that grants them, pick that many Attributes; each rises by a further {{Per-Tier Inherent Chosen Bonus Amount}} for good. You may not pick the same Attribute twice at one Tier, but may pick it again at a later one. A pick not yet made simply does not apply.
+- **Chosen bonuses.** On reaching a Tier that grants them, make that many picks; each raises one Attribute by a further {{Per-Tier Inherent Chosen Bonus Amount}} for good. You may give two picks of one Tier to the same Attribute, but the second is worth less: {{Per-Tier Inherent Chosen Bonus Amount}} divided by {{Repeated Chosen Bonus Divisor}}, rounded down. So two picks buy either +{{Per-Tier Inherent Chosen Bonus Amount}} in each of two Attributes, or +{{Per-Tier Inherent Chosen Bonus Amount}} and then that smaller amount in one. An Attribute picked again at a later Tier gains the full amount again. A pick not yet made simply does not apply.
 - **Hit Points and Mana** follow formulas that change with Tier (below).
 - **Turns.** At the higher Tiers a Creature acts more than once in a Round (the Combat chapter).
 - **Everything else that reads Tier** — Toxicity Threshold, natural healing, the gap against an opponent of another Tier — moves with it.
@@ -177,17 +218,18 @@ A Creature's **Granted Abilities** are everything it can do beyond the basic rul
 - **its Class Levels** — every class feature listed at or below its level in each Class, an Archetype's included;
 - **its Classes themselves** — the spells a Class teaches all its members;
 - **its chosen spells** — once the Class has granted its spellcasting feature;
-- **its deity and domains**, for a Cleric.
+- **its deity and domains**, for a Cleric — their Channel Divinity;
+- **its Feats** — whatever each Feat it holds grants, such as a spell held as a spell-like ability. A Feat whose Prerequisites are no longer met grants nothing (the **Feats** chapter).
 
 An ability gained twice is still one ability. One that grows with level reads the level of the Class that granted it; a racial ability reads Tier, and in any formula Tier 0 counts as 0.5. What each ability does is on the Class and Spell lists and in the Magic and Abilities chapter.
 
 ### Deities and domains
 
 @player
-A Cleric draws power from a deity. Every deity favours certain **domains**, and holds certain others **anathema**. A Cleric chooses one deity and three domains:
+A Cleric draws power from a deity. Every deity favours certain **domains**, and holds certain others **anathema**. A Cleric chooses one deity and {{creatures_advancement.yaml > Classes > cleric > spell_selection > domains}} domains:
 
 - Any domain may be chosen except one that is anathema to the deity.
-- Every chosen domain grants its domain spells.
+- A domain grants no spells of its own. It widens what the Cleric may choose from. A **Spell series** is one spell in all its versions, Spell Tier by Spell Tier; the Cleric picks {{creatures_advancement.yaml > Classes > cleric > spell_selection > series_picks}} series from those cast with Invocation that belong to no domain and those that belong to a chosen domain — or all of them, where fewer are on offer — and knows each at every Spell Tier up to the Cleric's own Tier.
 - A chosen domain that the deity favours also grants that domain's **Channel Divinity**.
 - At Cleric level 4, the Cleric also gains the deity's own Channel Divinity.
 
@@ -195,9 +237,9 @@ The deities:
 
 {{table: deities.yaml > Deities | columns: domains=Favoured domains, anathema, channel_divinity=Channel Divinity | label: Deity}}
 
-The domains, and what each grants. A domain with nothing beside it has no spells or Channel Divinity yet:
+The domains. One with no Channel Divinity beside it has none yet; the Spell list says which series belong to each domain:
 
-{{table: deities.yaml > Domains | columns: spells=Domain spells, channel_divinity=Channel Divinity | label: Domain}}
+{{table: deities.yaml > Domains | columns: description=Covers, channel_divinity=Channel Divinity | label: Domain}}
 
 ## For the DM — NPCs and monsters
 
@@ -221,7 +263,7 @@ A template may leave some facts open, to be rolled once for each copy:
 - **Race** — a list of Races, each with a chance.
 - **Class** — a list of Classes, each with a chance and a level; a cleric's entry may name pools from which its domains are drawn without repeats.
 - **Trained Skills** — a list of candidates: shuffle it and train as many, from the top, as the copy's Skill Pick Budget allows.
-- **Chosen bonuses** — picks drawn at random from a list of Attributes; here the same Attribute may come up twice.
+- **Chosen bonuses** — picks drawn at random from a list of Attributes. The same Attribute may come up more than once, and a repeat within one Tier's picks gains the smaller amount, as it does for anyone.
 - **Gear** — one table for the copy's weapons, armour and pocket change, another for what it drops when it falls (the Equipment chapter).
 
 To roll on a list of chances, roll a percentage with two d{{Die Size}}s — tens and ones, reading a {{Die Size}} as zero and a double zero as one hundred — and read down the list, adding the chances as you go. The first entry whose running total reaches your roll is the result; the last entry takes whatever is left of the hundred.

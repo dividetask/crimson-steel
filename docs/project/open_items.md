@@ -133,3 +133,50 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 - **Large Recluse Spider** and the **Advanced** and **Dire** creature templates (Web: Spider Den, Regenerating Web, Cocoon) are not defined yet.
 - **Ghoul** and **Remnant** creatures (Harvest) are not defined yet.
+
+## Rules that disagree with each other
+
+Found while the rulebook chapters were brought up to date (2026-12-15). Each chapter follows its own design document's implementer text; none of these is decided. The longer list, with what the engine does, is [rulebook_index.md](../rulebook_index.md) → *Rules to settle*.
+
+**Equipment and items**
+
+- **Refusing a potion.** At or above the Toxicity Threshold ([equipment_design.md](../common/equipment/equipment_design.md) → *Consume Item*); strictly above it ([conditions_design.md](../common/conditions/conditions_design.md) → *Toxicity Block*).
+- **Oil and Orb.** `Item Forms` in `abilities_config.yaml` has an Orb that is thrown and an Oil applied over a minute; equipment_design.md → *Item Forms* has four forms and a thrown Oil, and no Orb rules. Whether an Orb adds magic toxicity is stated nowhere.
+- **A Wand's magic toxicity.** "Imposes no magic toxicity" (equipment_design.md → *Item Forms*); its Spell's own toxicity lands (the same document → *Item-Form Toxicity*).
+- **Scroll and Tier 0 prices.** Halved in the store (`lib/store_spell_items.rb`); the design says no price by form is defined.
+- **Slots.** One Item per Slot (equipment_design.md); two rings, any number of bags, and a ranged weapon counted among the two weapons (`lib/equipment/equip_rules.rb`, [android_app.md](android_app.md) T-07, which marks them as assumptions). The equip rules themselves are in no common design document.
+- **Vicious.** Per 1 on any die of the attack (equipment_design.md → *Enhancement and Enchantment*); only on a hit ([encounter_design.md](../common/encounter/encounter_design.md), `Encounter::State`).
+- **Flavored dice.** "A Critical deals the type's critical value" (equipment_design.md); the engine applies it per Ace.
+- **The Skill an Item's Spell is cast with.** Competency only (equipment_design.md → *Casting skill*); the engine also counts equipped gear.
+- **Semi-Sentient weapons** still name `damage_rider` and `tier_advantage`, which no longer exist.
+
+**Combat**
+
+- **A Creature that cannot act.** Passed over (encounter_design.md → *Conditions on a turn*, and the `cannot_act` comment in `conditions_effect_names.yaml`); keeps its turn, only the Dead are passed over (the same document → *Advance Turn*, `Encounter::State#advance_turn`).
+- **Unaware.** The design sets no condition on the Unaware Bonus and has Hidden grant it; the engine adds it only when no defense is declared, and has nothing for Hidden.
+- **The Acid Counter** resolves at the start of the Creature's turn (conditions_design.md); encounter_design.md → *Turn upkeep* does not list it and nothing calls it.
+- **Concentration Save** (encounter_design.md) or **Concentration Check** ([abilities_design.md](../common/abilities/abilities_design.md)): one roll, two names.
+- **Out of Combat,** every Combat Pool comes back when time passes (android_app.md, `Encounter::State#reset_all_combat_pools`); the common rules do not say so.
+
+**Magic**
+
+- **Reservoirs.** abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
+- **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
+- **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.
+
+**Characters and Skills**
+
+- **Domains.** "Each chosen domain's bonus spells" and "up to three domains" ([creatures_design.md](../common/creatures/creatures_design.md) → *Get Granted Abilities*, *Class Entry*); two domains that grant no Spells (the same document → *Level Up*, `creatures_advancement.yaml`, `deities.yaml`).
+- **A new character's Tier.** "Level-1 (Tier 0)" in the header of `character_creation.yaml`; Tier 1 by its player section and the Tier Breakpoints.
+- **Effective Attribute.** creatures_design.md → *Effective Attribute Computation* leaves out the Feat bonus that [feats_design.md](../common/feats/feats_design.md) → *Effects* and the engine add, and → *Attribute substitution* names the Combat Pool as a reader of Constitution, where `Combat Pool Attribute` is Wisdom.
+- **Level Up** in creatures_design.md has no Feat step; [level_up.md](level_up.md) fills open Slots after each level.
+- **Comments in `proficiencies_config.yaml`** say the Non-Proficiency Penalty is "applied to Prowess" and that Substitution reads "any source's target list"; [proficiencies_design.md](../common/proficiencies/proficiencies_design.md) says neither.
+
+**Glossary terms the chapters use and no glossary defines**
+
+- Characters: Spell series, spell version, deity, domain, anathema, Channel Divinity, Playable Races, chosen bonus, casting Skill, Starting Gear.
+- Skills: Competency Penalty.
+- Equipment: Tattoo, Orb, Potion Minimum Rank, natural weapon, extra dice, flavored dice.
+- Combat: Helpless, Break Free, full and partial concealment, Blind, Prone, Stunned, Distracted, Frozen, Pinned, Hampered, Burning, Full Round Attack.
+- Magic: Channeled, Reservoir, Discharge, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
+- The Map: aimed cone.

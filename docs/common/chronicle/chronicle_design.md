@@ -3,7 +3,7 @@
 # Chronicle — Design
 
 @player
-The **Chronicle** is the campaign's memory: what the story is called, what day it is, how far the tale has come, and everything the table has written down along the way. At a table without a screen it is the DM's binder and the players' notebooks — and the rules below are what keep the two apart.
+The **Chronicle** is the campaign's memory: what the story is called, what day it is, how far the tale has come, and everything the table has written down along the way. At the table it is the DM's binder and the players' notebooks — and the rules below are what keep the two apart.
 
 @implementation
 Owns the Campaign's mutable state: the Campaign Name, the current Timestamp, the Current Chapter, the Chapter list, and the Entry collection. State is loaded from `data/chronicle_data.json` (or the example file in development mode) at startup and persisted on every mutation.
@@ -25,7 +25,7 @@ One Chronicle belongs to one **Campaign** — the playthrough your table is on. 
 @player
 A **Chapter** is a numbered, named stretch of the story. The campaign starts in Chapter 1, and the DM moves it on to the next Chapter when the story turns a corner.
 
-Every Entry belongs to the Chapter that was current when it was written, and stays there. Moving on to a new Chapter does not move old Entries; it only decides where *new* ones land. Removing a Chapter does not throw its Entries away either — they remain, to be filed elsewhere or deleted one by one.
+Every Entry belongs to one Chapter: the Chapter that was current when it was written, unless it was filed under another on purpose. It stays there until someone refiles it. Moving on to a new Chapter does not move old Entries; it only decides where *new* ones land. Removing a Chapter does not throw its Entries away either — they remain, to be filed elsewhere or deleted one by one.
 
 ## Notes and creature entries
 
@@ -33,9 +33,9 @@ Every Entry belongs to the Chapter that was current when it was written, and sta
 An **Entry** is one record in the Chronicle. There are two kinds.
 
 - A **Note** is writing: a recap, a description of a place, a rumour, a plan.
-- A **Creature Reference** is a page about someone or something the party has met. It points at that Creature rather than copying it, so the name always matches the Creature's own. The page may carry a portrait and a smaller token picture, and it may show a different Tier from the Creature's real one.
+- A **Creature Reference** is a record of someone or something the party has met. It points at that Creature rather than copying it, so the name always matches the Creature's own. It may carry a smaller token picture, and it may show a different Tier from the Creature's real one.
 
-Every Entry, of either kind, has room for **two texts**: a **public description** that players may read, and a **DM description** that only the DM ever sees. One Entry can therefore hold both what the party knows and what is really going on.
+Every Entry, of either kind, may carry a picture, and has room for **two texts**: a **public description** that players may read, and a **DM description** that only the DM ever sees. One Entry can therefore hold both what the party knows and what is really going on.
 
 ## Who sees an Entry
 
