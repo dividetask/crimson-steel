@@ -226,7 +226,7 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
     it 'heals, and is held: its drinker channels it on themselves' do
       expect(applied(use('Potion of Heal', 0, successes: 0))).to include('heal')
       next_turn
-      expect(channel_names).to eq(["#{HEAL_PETTY} (channel)"])
+      expect(channel_names).to eq(["Potion of #{HEAL_PETTY} (channel)"])
       out = channel(held.first, successes: 2)
       expect(out).to include('channeled' => true, 'mana_spent' => 0, 'cast_skill' => 'evocation')
       expect(applied(out)).to eq(%w[bleed_reduction])
@@ -263,7 +263,7 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
       next_turn
       expect(applied(use('Potion of Heal', 0))).to include('heal')
       expect(held.size).to eq(2)
-      expect(channel_names).to eq(["#{HEAL_PETTY} (channel 1)", "#{HEAL_PETTY} (channel 2)"])
+      expect(channel_names).to eq(["Potion of #{HEAL_PETTY} (channel 1)", "Potion of #{HEAL_PETTY} (channel 2)"])
     end
 
     it 'loses the one a turn goes by without channeling' do

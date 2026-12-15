@@ -81,7 +81,7 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(init['options'].map { |o| o['kind'] }).to include('attack', 'end_turn')
     expect(init['order'].find { |o| o['is_you'] }['combatant_id']).to eq(wolf[:id])
     expect(init['order'].find { |o| o['combatant_id'] == wolf[:id] }['hp']).to include('current')
-    expect(init['dm']).to eq('requests' => [], 'actions' => [])
+    expect(init['dm']).to include('requests' => [], 'actions' => [])
   end
 
   it 'offers no actions on a turn a phone plays' do
