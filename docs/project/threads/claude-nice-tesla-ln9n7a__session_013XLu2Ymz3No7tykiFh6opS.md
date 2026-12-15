@@ -68,7 +68,7 @@ advancement table, without floor. Part the Prowess column pairs with a gap that
 shows no header grey, and center their values. Star Prowess 0's Competency and
 note "untrained checks impose a −2 circumstance bonus, see below".
 
-**Done:** v0.244 a.
+**Done:** v0.245 a.
 - One sentence added under Magical Skills: Evocation stands in for a potion's
   Skill when you have no ranks in it.
 - Advancement chart: a Formula row (`5 × level ÷ 3`, `level`, `2 × level ÷ 3`),
