@@ -80,3 +80,29 @@ note "untrained checks impose a −2 circumstance bonus, see below".
 
 **Open:** the rules don't name the untrained penalty's Type; the note calls it
 Circumstance, as the author did. The open question from entry 2 is settled.
+
+## 4 — 2026-12-15: Dice Cap wording, Saving Throws section
+
+**Asked:** "the remainder of Prowess ÷ 5" reads wrong; say "Prowess mod 5". Add a
+Saving Throws section after Required Skills (author's text), with a table of
+each Attribute's save and its description. Mark Martial "(required)" by its name
+in the Skill List.
+
+**Answers:** Every Class has two **aligned** saves and the rest opposed; the
+class data, which gave most Classes two unaligned saves, is wrong and is fixed.
+Save descriptions move out of `magical_tier_design.md` into `skills.yaml`, with
+drafts for the author to correct.
+
+**Done:** v0.246 a.
+- Dice Cap line: `6 + (Prowess mod 5)`, numbers from config.
+- `creatures_advancement.yaml`: each Class's two former Unaligned saves are now
+  Aligned (Barbarian, Fighter, Warrior, Feral, Serf: Str/Con; Bard: Dex/Cha;
+  Cleric: Wis/Cha; Druid, Wizard: Int/Wis; Rogue: Dex/Int). Sorcerer and
+  Paragon unchanged. `creatures_design.md` and `creatures_tests.md` updated.
+- `skills.yaml`: a `Saves` map (drafted descriptions; Int and Cha are new) and
+  `required: true` on Martial. The save clauses left the Attribute paragraphs
+  in `magical_tier_design.md`.
+- `{{chart: saving throws}}`; the Skill List prints "(required)".
+
+**Open:** the author to correct the six save descriptions, Int and Cha above
+all.

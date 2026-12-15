@@ -236,11 +236,13 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Saves
 
-**A Save in neither list advances at the `unaligned` (medium) rate.** Korth: cleric's `saves.aligned` is empty and `wis` is not in `saves.opposed`, so `wis` is Unaligned. `ranks_for("wis_save") = 4` (Unaligned rate = `level`).
+**An `aligned` Save advances at the `aligned` rate.** Korth: `wis` is in cleric's `saves.aligned`. `ranks_for("wis_save") = floor(5 × 4 / 3) = 6`.
+
+**A Save in neither list advances at the `unaligned` (medium) rate.** No shipped Class leaves one out; a hypothetical Class at level 4 with `saves: { aligned: [wis, cha], opposed: [str, dex, con] }` gives `ranks_for("int_save") = 4` (Unaligned rate = `level`).
 
 **An explicitly `opposed` Save advances at the `opposed` rate.** Korth: `str` is in cleric's `saves.opposed`. `ranks_for("str_save") = floor(4 × 2 / 3) = 2`.
 
-**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in neither set (its `saves.aligned` is empty), so `dex` is Unaligned → `level = 2`. Sum = `4`.
+**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in `saves.aligned` → `floor(2 × 5/3) = 3`. Sum = `5`.
 
 ### Martial
 

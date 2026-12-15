@@ -10,6 +10,7 @@ require_relative 'creatures/formula'
 #                                                  what an Attribute score adds to Prowess
 #   {{chart: prowess dice}}                        Prowess → Competency and Dice Cap
 #   {{chart: skills by attribute}}                 the Skill catalog, a table per driving Attribute
+#   {{chart: saving throws}}                       each Attribute's Saving Throw and what it resists
 module RuleCharts
   ATTRIBUTE_NAMES = {
     'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
@@ -19,14 +20,16 @@ module RuleCharts
   module_function
 
   # nil when the chart is unknown or its data is missing.
-  def render(spec, values, skills)
+  # `catalog` is skills.yaml.
+  def render(spec, values, catalog)
     name, *rest = spec.split('|').map(&:strip)
     options = rest.to_h { |option| option.split(':', 2).map { |part| part.to_s.strip } }
     case name
     when 'advancement' then advancement(values, options)
     when 'attribute prowess' then attribute_prowess(values, options)
     when 'prowess dice' then prowess_dice(values)
-    when 'skills by attribute' then skills_by_attribute(values, skills)
+    when 'skills by attribute' then skills_by_attribute(values, catalog['Skills'])
+    when 'saving throws' then saving_throws(values, catalog['Saves'])
     end
   end
 
@@ -108,8 +111,18 @@ module RuleCharts
     table([['Prowess', 'Competency', 'Dice Cap']], rows) + note
   end
 
+  def saving_throws(values, saves)
+    return nil unless saves.is_a?(Hash) && saves.any?
+
+    order = Array(values['Attributes']).map(&:to_s)
+    keys = order.select { |a| saves.key?(a) } + (saves.keys - order)
+    rows = keys.map { |a| %(<tr><th scope="row"><strong>#{escape(ATTRIBUTE_NAMES.fetch(a, a.upcase))}</strong></th><td>#{escape(saves[a])}</td></tr>) }
+    %(<table class="catalog-table skill-list"><thead><tr><th>Attribute</th><th>Resists</th></tr></thead><tbody>#{rows.join}</tbody></table>)
+  end
+
   # Every Skill, under a heading for its driving Attribute, in the
-  # Attributes' own order.
+  # Attributes' own order. A Skill every character must take (required:
+  # true) says so beside its name.
   def skills_by_attribute(values, skills)
     return nil unless skills.is_a?(Hash) && skills.any?
 
@@ -120,7 +133,8 @@ module RuleCharts
       next if rows.empty?
 
       body = rows.map do |key, s|
-        %(<tr><th scope="row"><strong>#{escape(CatalogTables.humanize(key))}</strong></th><td>#{escape(s['description'])}</td></tr>)
+        required = s['required'] ? ' (required)' : ''
+        %(<tr><th scope="row"><strong>#{escape(CatalogTables.humanize(key))}</strong>#{required}</th><td>#{escape(s['description'])}</td></tr>)
       end
       %(<h3>#{escape(ATTRIBUTE_NAMES.fetch(attr, attr.upcase))}</h3>) +
         %(<table class="catalog-table skill-list"><tbody>#{body.join}</tbody></table>)

@@ -28,10 +28,9 @@ Tier Breakpoints:
 # default rule for unmentioned Skills. `opposed_proficiencies` is
 # always an explicit override list.
 #
-# Saves declare their Aligned and Opposed lists explicitly. Every
-# Save Attribute that doesn't appear in either list is Unaligned by
-# the default rule that applies when `aligned` (or `opposed`) is
-# named — but the project convention is to enumerate all six.
+# Saves declare their Aligned and Opposed lists explicitly: every
+# Class has two Aligned Saves and the other four Opposed
+# (proficiencies_design.md → Saving Throws).
 #
 # Archetypes (a Class with `parent_class:`) inherit absent fields
 # from their parent and override or extend the per-category lists.
@@ -107,7 +106,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     ability_progression:
       "1": [rage, fast_movement]
@@ -160,7 +159,7 @@ Classes:
     mana_per_level: 2
     casting_skill: perform_
     saves:
-      aligned: []
+      aligned: [dex, cha]
       opposed: [str, con, int, wis]
     ability_progression:
       "1": [magical_performance, bardic_spellcasting, bardic_inspiration]
@@ -185,7 +184,7 @@ Classes:
     mana_per_level: 4
     casting_skill: invocation
     saves:
-      aligned: []
+      aligned: [wis, cha]
       opposed: [str, dex, con, int]
     ability_progression:
       "1": [see_injury, improved_healing, domain, sacred_rites]
@@ -217,7 +216,7 @@ Classes:
     mana_per_level: 4
     casting_skill: nature
     saves:
-      aligned: []
+      aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
       "1": [druidic_spellcasting]
@@ -235,7 +234,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     ability_progression:
       "1": [weapon_training, armor_training]
@@ -253,7 +252,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
@@ -269,7 +268,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
@@ -284,7 +283,7 @@ Classes:
     bonus_skills: 4
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [dex, int]
       opposed: [str, con, wis, cha]
     ability_progression:
       "1": [trapfinding, sneak_attack, thieves_cant]
@@ -331,7 +330,7 @@ Classes:
     mana_per_level: 4
     casting_skill: arcana
     saves:
-      aligned: []
+      aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
       "1": [arcane_study]
@@ -388,7 +387,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 0
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - athletics

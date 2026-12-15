@@ -60,6 +60,28 @@ RSpec.describe RuleCharts do
     expect(html.index('<h3>Strength</h3>')).to be < html.index('<h3>Charisma</h3>')
   end
 
+  it 'marks Martial as required in the Skill List' do
+    html = CommonDocs.chart('skills by attribute', values, concept)
+    expect(html).to include('<strong>Martial</strong> (required)')
+    expect(html.scan('(required)').length).to eq(1)
+  end
+
+  it "lists every Attribute's Saving Throw from skills.yaml" do
+    html = CommonDocs.chart('saving throws', values, concept)
+    saves = YAML.safe_load_file(File.join(concept.dir, 'skills.yaml'))['Saves']
+    expect(saves.keys).to match_array(%w[str dex con int wis cha])
+    saves.each_value { |d| expect(html).to include(CatalogTables.escape(d)) }
+  end
+
+  it 'gives every Class two aligned saves and the other four opposed' do
+    YAML.safe_load_file('docs/common/creatures/creatures_advancement.yaml')['Classes'].each do |key, c|
+      next unless c['saves']
+
+      expect([c['saves']['aligned'].length, c['saves']['opposed'].length]).to eq([2, 4]), key
+      expect(c['saves']['aligned'] + c['saves']['opposed']).to match_array(%w[str dex con int wis cha]), key
+    end
+  end
+
   it 'names the largest Dice Cap without arithmetic in the prose' do
     expect(values['Maximum Dice Count']).to eq(values['Minimum Dice Count'] + values['Dice Count Range'] - 1)
   end

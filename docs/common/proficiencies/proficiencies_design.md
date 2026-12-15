@@ -40,7 +40,7 @@ Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**.
 
 ```
 Competency = Prowess ÷ {{Dice Count Range}}, rounded down
-Dice Cap   = {{Minimum Dice Count}} + the remainder of Prowess ÷ {{Dice Count Range}}
+Dice Cap   = {{Minimum Dice Count}} + (Prowess mod {{Dice Count Range}})
 ```
 
 {{chart: prowess dice}}
@@ -57,6 +57,13 @@ The penalty moves the Target Number only, never the dice, and Saving Throws neve
 
 @player
 Some skills are vital to your Class, or to adventuring in general, and must be taken by every character. The seven skills every player character must take, regardless of Class, are the six Attribute saves and the **Martial** skill. Each Class sets how fast they advance, and these seven do not count against your skill total. Other required skills, such as Arcana for Wizards or Evocation for Sorcerers, do count against it.
+
+## Saving Throws
+
+@player
+Each Attribute has a saving throw aligned with it. Saving throws are skills that are used to resist certain spells, environmental effects, and combat maneuvers. Each Class has two aligned saving throws and the rest are opposed. Unlike other skills, saving throws are never considered untrained, even when they have zero ranks, and thus do not suffer the {{Non-Proficiency Penalty Value}} untrained penalty.
+
+{{chart: saving throws}}
 
 ## Magical Skills
 
