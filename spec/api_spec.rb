@@ -317,10 +317,20 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(api_get('/api/initiative')['me']['creatures_before']).to eq(ahead.uniq.length - 1)
     end
 
-    it 'offers no options when it is not their turn' do
+    it 'offers only spells, items and abilities out of combat, with no turn (T-08)' do
       j = api_get('/api/initiative')
       expect(j['my_turn']).to be false
-      expect(j['options']).to eq([])
+      expect(j['options'].map { |o| o['kind'] }.uniq - %w[cast item special stop_cast]).to eq([])
+    end
+
+    it 'gives every Combat Pool back when time passes out of combat (T-08)' do
+      es = Encounter.state
+      es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+      c = es.combatants.first
+      es.spend_combat_pool(c[:id], 2)
+      expect(es.combat_pool_remaining(c[:id])).to be < es.get_combat_pool(c[:id])
+      es.reset_all_combat_pools
+      expect(es.combat_pool_remaining(c[:id])).to eq(es.get_combat_pool(c[:id]))
     end
   end
 

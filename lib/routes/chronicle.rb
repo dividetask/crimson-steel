@@ -54,6 +54,7 @@ helpers do
         Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
       end
       es.end_expired_channels
+      es.reset_all_combat_pools if rounds.positive?
     end
     Conditions.store.persist!
   end

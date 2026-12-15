@@ -44,7 +44,9 @@ helpers do
   # The Acting Combatant when the DM plays it, or nil (a player's turn).
   def dm_actor
     es = encounter_state
-    return nil unless api_in_combat?
+    # Out of combat the DM tablet acts for whichever creature it picked
+    # (`actor_id` in the query), a player's or an NPC (T-08).
+    return (params[:actor_id].to_s.empty? ? nil : es.combatant(params[:actor_id].to_i)) unless api_in_combat?
     c = es.combatant(es.acting_combatant_id) or return nil
     claimed_combatant?(c[:id]) ? nil : c
   end

@@ -348,6 +348,14 @@ module Encounter
       pool - c[:combat_pool_spent]
     end
 
+    # Out of combat, any passing of time gives every Combatant its whole
+    # Combat Pool back (troubleshooting T-08: "Everytime he passes a round the
+    # action dice reset").
+    def reset_all_combat_pools
+      @combatants.each { |c| c[:combat_pool_spent] = 0 }
+      persist!
+    end
+
     def reset_combat_pool(combatant_id)
       find!(combatant_id)[:combat_pool_spent] = 0
       persist!

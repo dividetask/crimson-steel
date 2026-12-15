@@ -724,8 +724,9 @@ post '/api/turn/requests' do
     acc = api_character!
     mine = api_my_combatant(acc)
   end
-  api_error(409, 'not_your_turn') unless mine && acc && api_in_combat?
-  my_turn = es.acting_combatant_id == mine[:id]
+  # Out of combat everyone may ask at once (T-08); api_available_options says what.
+  api_error(409, 'not_your_turn') unless mine && acc
+  my_turn = api_in_combat? && es.acting_combatant_id == mine[:id]
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
 
