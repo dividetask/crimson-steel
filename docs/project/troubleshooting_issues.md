@@ -190,7 +190,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
 ### T-07 — Equip rules not enforced
-- **Status:** open
+- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [android_app.md](android_app.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
 - **Where:** server (`/inventory/equip`); seen on the tablet, and the web page has the same hole
 - **Found while recording:** the tablet equips through the web route, which checks none of this: `set_equipped` in `lib/equipment/instance.rb` only marks the Item. [equipment_design.md](../common/equipment/equipment_design.md) already gives Creatures the one-Item-per-Slot rule at equip time; it was never built. The fix is on the server, then the tablet's question.
 - **Wanted rules:**

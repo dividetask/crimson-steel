@@ -744,12 +744,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         when (shelf) {
             Shelf.EQUIPPED -> action("Unequip") { act(inv, "unequip", row, null) }
             Shelf.CARRIED -> {
-                if (row.equippable) action("Equip") { act(inv, "equip", row, null) }
+                if (row.equippable) action("Equip") { equip(inv, "equip", row) }
                 if (row.discardable) action("Discard") { confirmMove(row, "Discard") { q -> act(inv, "discard", row, q) } }
             }
             Shelf.SELL -> {
                 action("Claim") { confirmMove(row, "Claim", ask = false) { q -> act(inv, "claim", row, q) } }
-                if (row.equippable) action("Equip") { act(inv, "claim_equip", row, null) }
+                if (row.equippable) action("Equip") { equip(inv, "claim_equip", row) }
             }
         }
         val buttons = Ui.horizontal(ctx)
@@ -789,11 +789,35 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         b.setNegativeButton("Cancel", null).show()
     }
 
-    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?) {
+    /**
+     * Equip, asking first to unequip what is in the way (equip rules, T-07):
+     * one of them when any one is enough, otherwise all of them.
+     */
+    private fun equip(inv: Inventory, action: String, row: InventoryRow) {
+        val b = row.equipBlock ?: return act(inv, action, row, null)
+        val names = (inv.equipped + inv.carried).associate { it.index to it.name }
+        val d = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Equip ${row.name}?")
+        if (b.choose) {
+            d.setMessage(b.message)
+            b.unequip.take(2).forEachIndexed { i, idx ->
+                val label = "Unequip ${names[idx] ?: "item"}"
+                val go = { act(inv, action, row, null, listOf(idx)) }
+                if (i == 0) d.setPositiveButton(label) { _, _ -> go() } else d.setNeutralButton(label) { _, _ -> go() }
+            }
+        } else {
+            d.setMessage(b.message).setPositiveButton("Unequip and equip") { _, _ -> act(inv, action, row, null, b.unequip) }
+        }
+        d.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?, unequip: List<Int> = emptyList()) {
         busy = true
-        Session.inventoryAction(action, inv.creatureId, row.index, quantity) { r ->
+        Session.inventoryAction(action, inv.creatureId, row.index, quantity, unequip) { r ->
             busy = false
-            r.onFailure { toast("Could not ${action.replace('_', ' ')}: connection problem") }
+            r.onFailure { e ->
+                val refused = (e as? com.dividetask.crimsonsteel.net.ApiException)?.status == 409
+                toast(if (refused) "Could not equip: something is in the way" else "Could not ${action.replace('_', ' ')}: connection problem")
+            }
             refresh(force = true)
         }
     }

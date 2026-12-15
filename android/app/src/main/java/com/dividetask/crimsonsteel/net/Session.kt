@@ -478,14 +478,18 @@ object Session {
      * One of the web inventory actions (equip, unequip, discard, claim,
      * claim_equip) for this Character, through the same route the web sheet posts to.
      */
-    fun inventoryAction(action: String, creatureId: Int, index: Int, quantity: Int?, done: (Result<Unit>) -> Unit) =
+    fun inventoryAction(action: String, creatureId: Int, index: Int, quantity: Int?,
+                        unequip: List<Int> = emptyList(), done: (Result<Unit>) -> Unit) =
         withApi({
             val fields = mutableMapOf(
                 "creature_id" to creatureId.toString(),
                 "index" to index.toString(),
                 "detail" to "minimal",
+                // A refused Equip answers 409 with its reason, instead of a redirect.
+                "reply" to "json",
             )
             if (quantity != null) fields["quantity"] = quantity.toString()
+            if (unequip.isNotEmpty()) fields["unequip"] = unequip.joinToString(",")
             it.postForm("/inventory/$action", fields)
         }, done)
 

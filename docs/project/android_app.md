@@ -143,6 +143,8 @@ An Item with a name of its own shows what it is under its name (*Wyrd Bow of Myr
 | Carried | **Equip** for equippable items (`/inventory/equip`); **Discard** to the Sell Pile (`/inventory/discard`), always confirmed, asking how many when the stack has more than one. A Tattoo has no Discard. |
 | Sell Pile | **Claim**, asking how many (`/inventory/claim`); **Equip** to claim one and equip it (`/inventory/claim_equip`) |
 
+**Equip rules** (troubleshooting T-07; the web sheet the same): a two-handed weapon is equipped alone; at most two other weapons, one-handed or ranged; one body Armor, one Shield, two rings, and one Item in every other worn Slot (one Tattoo per Tattoo Slot); the `bag` Slot holds any number. Natural weapons are not counted. An **Equip** that breaks a rule asks first: *Unequip and equip* when everything in the way must go, or one **Unequip \<item\>** button per item when any one is enough (a third weapon, a third ring). The server checks again (`EquipRules`, `lib/equipment/equip_rules.rb`): each inventory row carries `equip_block` (`message`, `unequip` indexes, `choose`), the routes take the agreed `unequip` indexes, and a refused Equip answers 409 when the request asked for `reply=json` (the tablet), or goes back to the sheet unchanged.
+
 The server refuses to discard a Tattoo, and the web sheet's Discard asks for confirmation too. The Sell Pile's **Delete** stays DM-only, as on the web.
 
 ### Level up

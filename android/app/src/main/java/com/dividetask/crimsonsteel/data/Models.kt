@@ -400,9 +400,21 @@ data class InventoryRow(
     val mechanics: List<String> = emptyList(),
     /** Magic items get a blue glow behind their icon. */
     val magic: Boolean = false,
+    /** What an Equip must unequip first (equip rules, T-07); null when nothing is in the way. */
+    val equipBlock: EquipBlock? = null,
 ) {
     /** Tattoos are part of the skin: never discarded. */
     val discardable: Boolean get() = category != "Tattoo"
+}
+
+/** [choose]: unequipping any one of [unequip] is enough; otherwise all of them. */
+data class EquipBlock(val message: String, val choose: Boolean, val unequip: List<Int>) {
+    companion object {
+        fun from(j: JSONObject?) = j?.let { b ->
+            EquipBlock(b.optString("message"), b.optBoolean("choose"),
+                b.optJSONArray("unequip")?.let { a -> (0 until a.length()).map { a.optInt(it) } } ?: emptyList())
+        }
+    }
 }
 
 data class Inventory(
@@ -417,7 +429,8 @@ data class Inventory(
             InventoryRow(it.optInt("index"), it.optString("name"), it.optString("category"),
                 it.optInt("quantity", 1), it.optBoolean("equipped"), it.optBoolean("equippable"),
                 it.optStringOrNull("icon"), it.optString("description"), it.optStringOrNull("kind"),
-                it.optJSONArray("mechanics").stringList(), it.optBoolean("magic"))
+                it.optJSONArray("mechanics").stringList(), it.optBoolean("magic"),
+                EquipBlock.from(it.optJSONObject("equip_block")))
         }
 
         fun from(j: JSONObject) = Inventory(
