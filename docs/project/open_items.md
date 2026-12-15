@@ -56,7 +56,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Lore (Arcana) and Lore (Nature)** (author, 2026-12-09) hold what Arcana and Nature know, without the casting and without Nature's survival skills. Every Lore is aligned for a Wizard and a Bard; every other Class has only the Lore skills its list names. The limits are text: nothing in the app stops a tracking check made with Lore (Nature).
 - **A Bard casts with the Perform a Spell names** (author, 2026-12-09; v0.159), trained or not. Jack of All Trades counts for the cast's `rank` since v0.160: Cottonballs (Sing, Percussion) casts Lesser Illusion, Lesser Dimensional Painting (Act) and Modest Hearsay (Oratory) at a `rank` of 2, with no untrained penalty. Learning a Spell does not ask for its Perform.
 - **Bard spells and their Perform** (author, 2026-12-10; v0.168): each Bard performance Spell names one instrument and one performance, Bard-only or not. Set: Mockery (Sing, Comedy), Timely Inspiration (Brass, Dance), Grease (Percussion, Comedy), Resistance (Brass, Comedy), Blur (Sing, Dance); Jingle (Sing, Oratory) and Rending Chord (String, Dance) were moved in from `claude/wizardly-ride-tbxz4c`. Not in the catalog: Lullaby/Sleep; Dread Drums is a draft. Rending Chord is untested in combat: nothing reads the bonus over Spiritual Weapon's formula or the Durability Damage its text gives.
-- **The tablet's out-of-combat view** has its Skill category buttons since v0.160 (Initiative tab, no combat). Not built: the character's vitals and afflictions there, its consumable items, and a button to cast or use an ability outside combat.
+- **Ritual Mana** is not charged when a Ritual drawn on the tablet finishes (troubleshooting T-08).
 
 ## Engine
 

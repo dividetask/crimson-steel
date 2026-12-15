@@ -200,7 +200,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - An equip that breaks a rule asks whether to unequip the blocking item.
 
 ### T-08 — Out-of-combat tablet view
-- **Status:** open
+- **Status:** built (v0.237 b), to be tested — see [android_app.md](android_app.md) → Out of combat. Gap: a Ritual's Mana is not charged (its finishing cast costs none).
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
   - the character's vitals: health, mana, magic toxicity, afflictions;
@@ -209,7 +209,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - the specified skills, as category buttons (see T-09). **Built in v0.160**, on the Initiative tab when there is no combat; the three lines above are not.
 
 ### T-09 — Config entry for specified skills
-- **Status:** fixed (v0.160) — the config entry and the buttons; the rest of the out-of-combat view (T-08) is open
+- **Status:** fixed (v0.160) — the config entry and the buttons
 - **Where:** config, then tablet
 - **Wanted:** a config entry that says which skills are "specified" and sorts them into categories. The tablet shows only the category names as buttons; tapping one shows its skills.
 - **Categories, as given:**

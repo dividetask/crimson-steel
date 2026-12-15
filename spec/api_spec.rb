@@ -340,6 +340,19 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.status).to eq(404)
     end
 
+    it 'lets the DM tablet pass time, which gives the Combat Pools back (T-08)' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      before_ts = Chronicle.store.timestamp.dup
+      post '/api/dm/time', JSON.generate(unit: 'hour', amount: 1), dm_env
+      expect(last_response.status).to eq(200)
+      expect(Chronicle.store.timestamp).not_to eq(before_ts)
+      post '/api/dm/time', JSON.generate(unit: 'hour', amount: 1), player_env.merge('CONTENT_TYPE' => 'application/json')
+      expect(last_response.status).to eq(403)
+    end
+
     it 'gives every Combat Pool back when time passes out of combat (T-08)' do
       es = Encounter.state
       es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })

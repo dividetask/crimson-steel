@@ -932,6 +932,12 @@ data class Initiative(
     val initiativePending: Boolean = false,
     /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
     val initiativeRoll: List<String>? = null,
+    /** Out of combat (T-08): the actor's vitals, Consumables, Rituals and casts. */
+    val downtime: Downtime? = null,
+    /** The DM tablet, out of combat: the creatures it may act for (combatant id, name). */
+    val dmActors: List<Pair<Int, String>> = emptyList(),
+    /** The Looting Phase: the pile, with Claim / Give and the Loot vote. */
+    val loot: Loot? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -998,6 +1004,9 @@ data class Initiative(
                     TargetChoice(it.optInt("combatant_id"), it.optString("name"), it.optBoolean("enemy"), it.optBoolean("dying"), it.optBoolean("self"))
                 },
                 prompts = Prompt.list(j.optJSONArray("prompts")),
+                downtime = Downtime.from(j.optJSONObject("downtime")),
+                dmActors = j.optJSONArray("dm_actors").mapObjects { it.optInt("combatant_id") to it.optString("name") },
+                loot = Loot.from(j.optJSONObject("loot")),
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
                 tableClears = j.optIntOrNull("table_clears"),
@@ -1067,3 +1076,75 @@ data class Scene(
         )
     }
 }
+
+/** The out-of-combat view (lib/routes/downtime_api.rb). */
+data class Downtime(
+    val vitals: DowntimeVitals,
+    val items: List<DowntimeItem>,
+    val rituals: List<Ritual>,
+    val casting: List<String>,
+    val ritualGold: Int,
+) {
+    companion object {
+        fun from(j: JSONObject?): Downtime? = j?.let {
+            val v = it.optJSONObject("vitals") ?: JSONObject()
+            Downtime(
+                vitals = DowntimeVitals(
+                    hp = v.optInt("hp"), hpMax = v.optInt("hp_max"),
+                    minor = v.optInt("minor"), moderate = v.optInt("moderate"), major = v.optInt("major"),
+                    tempHp = v.optInt("temp_hp"), mana = v.optInt("mana"), manaMax = v.optInt("mana_max"),
+                    toxicity = v.optInt("toxicity"), toxicityThreshold = v.optInt("toxicity_threshold"),
+                    abilityDamage = v.optJSONArray("ability_damage").stringList(),
+                    effects = v.optJSONArray("effects").stringList(),
+                    afflictions = v.optJSONArray("afflictions").mapObjects { a ->
+                        a.optString("name") + (a.optInt("potency").takeIf { p -> p > 0 }?.let { p -> " $p" } ?: "")
+                    },
+                ),
+                items = it.optJSONArray("items").mapObjects { o ->
+                    DowntimeItem(o.optInt("ref"), o.optString("name"), o.optInt("quantity"), o.optString("description"),
+                        o.optString("form"), o.optJSONArray("verbs").stringList(), o.optBoolean("self_only"),
+                        o.optStringOrNull("spell"), o.optBoolean("rolls"))
+                },
+                rituals = it.optJSONArray("rituals").mapObjects { o ->
+                    Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"))
+                },
+                casting = it.optJSONArray("casting").mapObjects { o -> o.optString("text") },
+                ritualGold = it.optInt("ritual_gold"),
+            )
+        }
+    }
+}
+
+data class DowntimeVitals(
+    val hp: Int, val hpMax: Int, val minor: Int, val moderate: Int, val major: Int, val tempHp: Int,
+    val mana: Int, val manaMax: Int, val toxicity: Int, val toxicityThreshold: Int,
+    val abilityDamage: List<String>, val effects: List<String>, val afflictions: List<String>,
+)
+
+data class DowntimeItem(
+    val ref: Int, val name: String, val quantity: Int, val description: String, val form: String,
+    val verbs: List<String>, val selfOnly: Boolean, val spell: String?, val rolls: Boolean,
+)
+
+data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean)
+
+data class Loot(
+    val items: List<LootItem>,
+    val votes: Int,
+    val voters: Int,
+    val voted: Boolean,
+    /** Whom Give may hand an item to (creature id, name). */
+    val giveTo: List<Pair<String, String>>,
+) {
+    companion object {
+        fun from(j: JSONObject?): Loot? = j?.let {
+            Loot(
+                items = it.optJSONArray("items").mapObjects { o -> LootItem(o.optInt("index"), o.optString("name"), o.optInt("quantity")) },
+                votes = it.optInt("votes"), voters = it.optInt("voters"), voted = it.optBoolean("voted"),
+                giveTo = it.optJSONArray("give_to").mapObjects { o -> o.optString("creature_id") to o.optString("name") },
+            )
+        }
+    }
+}
+
+data class LootItem(val index: Int, val name: String, val quantity: Int)

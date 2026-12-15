@@ -99,7 +99,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** Combat Pool asked for this turn but not spent yet: requests, plus attacks in progress (spent when the DM commits). */
     private fun pending(d: Initiative) = d.requests.sumOf { it.poolCost } + d.flows.sumOf { it.poolCost }
     private fun poolLeft(d: Initiative) = (d.pool?.current ?: 0) - pending(d)
-    private fun mainLeft(d: Initiative): Int? =
+    // Out of combat Main Actions are not counted (T-08): only the Combat Pool.
+    private fun mainLeft(d: Initiative): Int? = if (!d.combatActive) null else
         d.mainActionsRemaining?.takeIf { it >= 0 }?.let {
             it - d.requests.count { r -> r.category == ActionCategory.MAIN } - d.flows.count { f -> f.isMainAction }
         }
@@ -151,13 +152,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         if (!d.combatActive) {
-            col.addView(Ui.text(ctx, "No combat right now.", 18f, Ui.TEXT, bold = true))
-            if (d.skillCategories.isEmpty()) {
-                col.addView(Ui.text(ctx, "This screen fills in when the DM starts combat.", 14f, Ui.TEXT_DIM),
-                    Ui.matchWidth(Ui.dp(ctx, 6)))
-            } else {
-                skillCategorySection(col, d.skillCategories, d.characterName)
-            }
+            outOfCombat(col, d)
             col.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(ctx, 14) })
             return col
@@ -223,6 +218,240 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // Everything on the player's turn; on anyone else's, their Free actions (Rage…) and Reaction Spells.
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
+    }
+
+    // --- Out of combat (troubleshooting T-08; android_app.md → Out of combat) ----------
+
+    private fun outOfCombat(col: LinearLayout, d: Initiative) {
+        if (dmMode) {
+            timeControls(col)
+            actorPicker(col, d)
+        }
+        d.loot?.let { lootSection(col, d, it) }
+        val dt = d.downtime
+        if (dt == null) {
+            if (!dmMode) col.addView(Ui.text(ctx, "Not in the encounter.", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6)))
+            else if (Session.dmActorId == null && d.dmActors.isNotEmpty())
+                col.addView(Ui.text(ctx, "Pick a creature to act for.", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6)))
+            return
+        }
+        vitalsCard(col, d, dt.vitals)
+        if (!dmMode && d.skillCategories.isNotEmpty()) skillCategorySection(col, d.skillCategories, d.characterName)
+        if (dt.casting.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Casting"))
+            val card = Ui.card(ctx)
+            for (c in dt.casting) card.addView(Ui.text(ctx, c, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
+            col.addView(card, Ui.matchWidth())
+        }
+        if (d.options.any { it.kind != "item" } || d.busy || d.flows.isNotEmpty()) actionMenu(col, d)
+        if (dt.rituals.isNotEmpty()) ritualSection(col, d, dt)
+        if (dt.items.isNotEmpty()) consumableSection(col, d, dt)
+    }
+
+    /** The downtime card's numbers: HP and its damage, Mana, magic toxicity, Afflictions and Effects. */
+    private fun vitalsCard(col: LinearLayout, d: Initiative, v: com.dividetask.crimsonsteel.data.DowntimeVitals) {
+        col.addView(Ui.sectionHeader(ctx, "Vitals"))
+        val card = Ui.card(ctx)
+        fun line(label: String, value: String, color: Int = Ui.TEXT) {
+            val row = Ui.horizontal(ctx)
+            row.addView(Ui.text(ctx, label, 15f, Ui.TEXT_DIM), Ui.weighted())
+            row.addView(Ui.text(ctx, value, 15f, color, bold = true))
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 3)))
+        }
+        line("HP", "${v.hp} / ${v.hpMax}" + if (v.tempHp > 0) "  (+${v.tempHp} temp)" else "",
+            if (v.hp * 2 < v.hpMax) Ui.DIE_FAIL else Ui.TEXT)
+        val dmg = listOf("Minor" to v.minor, "Moderate" to v.moderate, "Major" to v.major).filter { it.second > 0 }
+        if (dmg.isNotEmpty()) line("Damage", dmg.joinToString("  ") { "${it.first} ${it.second}" })
+        if (v.manaMax > 0) line("Mana", "${v.mana} / ${v.manaMax}")
+        line("Magic toxicity", "${v.toxicity} / ${v.toxicityThreshold}",
+            if (v.toxicity >= v.toxicityThreshold && v.toxicityThreshold > 0) Ui.DIE_FAIL else Ui.TEXT)
+        d.pool?.let { line("Combat Pool", "${poolLeft(d)} / ${it.max}") }
+        for (a in v.abilityDamage) card.addView(Ui.text(ctx, a, 14f, Ui.AMBER), Ui.matchWidth(Ui.dp(ctx, 3)))
+        if (v.afflictions.isNotEmpty())
+            card.addView(Ui.text(ctx, v.afflictions.joinToString(", "), 14f, Ui.DIE_FAIL), Ui.matchWidth(Ui.dp(ctx, 3)))
+        if (v.effects.isNotEmpty())
+            card.addView(Ui.text(ctx, v.effects.joinToString(", "), 14f, Ui.GOLD), Ui.matchWidth(Ui.dp(ctx, 3)))
+        col.addView(card, Ui.matchWidth())
+    }
+
+    private fun ritualSection(col: LinearLayout, d: Initiative, dt: com.dividetask.crimsonsteel.data.Downtime) {
+        col.addView(Ui.sectionHeader(ctx, "Rituals"))
+        val card = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        for (r in dt.rituals) {
+            val color = if (r.allowed) Ui.TEXT else Ui.TEXT_FAINT
+            val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11)) }
+            row.addView(Ui.text(ctx, r.spell, 15f, color, bold = r.allowed), Ui.weighted())
+            row.addView(Ui.text(ctx, "T${r.tier}  ${r.time}  ${r.gold} gp", 13f, if (r.allowed) Ui.TEXT_DIM else Ui.TEXT_FAINT))
+            Ui.makeTappable(row, ctx) {
+                if (!r.allowed) { toast("${r.spell} is above your Tier"); return@makeTappable }
+                AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Draw ${r.spell}?")
+                    .setMessage("Takes ${r.time} and costs ${r.gold} gp (you have ${dt.ritualGold} gp with the Party's). The gold is not refunded.")
+                    .setPositiveButton("Draw") { _, _ ->
+                        busy = true
+                        Session.drawRitual(r.spell) { res -> busy = false; afterChange(res) }
+                    }
+                    .setNegativeButton("Cancel", null).show()
+            }
+            card.addView(row, Ui.matchWidth())
+        }
+        col.addView(card, Ui.matchWidth())
+    }
+
+    private fun consumableSection(col: LinearLayout, d: Initiative, dt: com.dividetask.crimsonsteel.data.Downtime) {
+        col.addView(Ui.sectionHeader(ctx, "Consumables"))
+        val card = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        for (it in dt.items) {
+            val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11)) }
+            row.addView(Ui.text(ctx, it.name, 15f, Ui.TEXT, bold = true), Ui.weighted())
+            if (it.quantity > 1) row.addView(Ui.text(ctx, "\u00d7${it.quantity}", 14f, Ui.TEXT_DIM))
+            Ui.makeTappable(row, ctx) { itemDialog(d, it) }
+            card.addView(row, Ui.matchWidth())
+        }
+        col.addView(card, Ui.matchWidth())
+    }
+
+    /** The item's description and its button (Quaff, Read, Throw / Apply, Use); then who, then a confirmation. */
+    private fun itemDialog(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem) {
+        val b = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(item.name)
+            .setMessage(item.description.ifEmpty { item.spell ?: "" })
+        val verbs = item.verbs
+        b.setPositiveButton(verbs.first()) { _, _ -> pickItemTarget(d, item, verbs.first()) }
+        if (verbs.size > 1) b.setNeutralButton(verbs[1]) { _, _ -> pickItemTarget(d, item, verbs[1]) }
+        b.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun pickItemTarget(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String) {
+        val me = if (dmMode) Session.dmActorId else d.order.find { it.isYou }?.combatantId
+        val others = d.order.filter { it.combatantId != me }
+        if (item.selfOnly || others.isEmpty()) { confirmItem(item, verb, null, "yourself"); return }
+        val names = listOf("Yourself") + others.map { it.name }
+        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("$verb ${item.name} on")
+            .setItems(names.toTypedArray()) { _, i ->
+                if (i == 0) confirmItem(item, verb, null, "yourself")
+                else confirmItem(item, verb, others[i - 1].combatantId, others[i - 1].name)
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun confirmItem(item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String) {
+        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("$verb ${item.name}?")
+            .setMessage(if (who == "yourself") null else "On $who.")
+            .setPositiveButton(verb) { _, _ ->
+                busy = true
+                Session.useItem(item.ref, targetId) { r -> busy = false; afterChange(r) }
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun lootSection(col: LinearLayout, d: Initiative, loot: com.dividetask.crimsonsteel.data.Loot) {
+        col.addView(Ui.sectionHeader(ctx, "Loot"))
+        val card = Ui.card(ctx)
+        if (loot.items.isEmpty()) card.addView(Ui.text(ctx, "The pile is empty.", 15f, Ui.TEXT_DIM))
+        for (it in loot.items) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(ctx, it.name + if (it.quantity > 1) "  \u00d7${it.quantity}" else "", 15f, Ui.TEXT), Ui.weighted())
+            if (!dmMode || Session.dmActorId != null) row.addView(pill("Claim") { lootQuantity(it, "Claim") { q ->
+                busy = true; Session.lootClaim(it.index, q) { r -> busy = false; afterChange(r) } } })
+            row.addView(View(ctx), LinearLayout.LayoutParams(Ui.dp(ctx, 6), 1))
+            row.addView(pill("Give") { giveLoot(loot, it) })
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        if (loot.items.isNotEmpty()) {
+            val label = when {
+                dmMode -> "Loot"
+                loot.voted -> "Loot (${loot.votes}/${loot.voters})"
+                else -> "Loot" + if (loot.votes > 0) " (${loot.votes}/${loot.voters})" else ""
+            }
+            val sweep = Ui.text(ctx, label, 16f, Ui.BG, bold = true).apply {
+                gravity = Gravity.CENTER
+                background = Ui.rounded(if (loot.voted) Ui.TEXT_FAINT else Ui.GOLD, Ui.dpf(ctx, 10f))
+                setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
+            }
+            Ui.makeTappable(sweep, ctx) {
+                if (loot.voted) return@makeTappable
+                AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Send what is left to the Sell Pile?")
+                    .setMessage(if (dmMode) null else "It goes once every player has pressed Loot.")
+                    .setPositiveButton("Loot") { _, _ -> busy = true; Session.lootSweep { r -> busy = false; afterChange(r) } }
+                    .setNegativeButton("Cancel", null).show()
+            }
+            card.addView(sweep, Ui.matchWidth(Ui.dp(ctx, 10)))
+        }
+        col.addView(card, Ui.matchWidth())
+    }
+
+    private fun lootQuantity(item: com.dividetask.crimsonsteel.data.LootItem, verb: String, go: (Int) -> Unit) {
+        if (item.quantity <= 1) { go(1); return }
+        val field = numberField(item.quantity)
+        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("$verb how many ${item.name}?")
+            .setView(field)
+            .setPositiveButton(verb) { _, _ -> go((field.text.toString().toIntOrNull() ?: item.quantity).coerceIn(1, item.quantity)) }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun giveLoot(loot: com.dividetask.crimsonsteel.data.Loot, item: com.dividetask.crimsonsteel.data.LootItem) {
+        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Give ${item.name} to")
+            .setItems(loot.giveTo.map { it.second }.toTypedArray()) { _, i ->
+                lootQuantity(item, "Give") { q ->
+                    busy = true
+                    Session.lootGive(item.index, loot.giveTo[i].first, q) { r -> busy = false; afterChange(r) }
+                }
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    /** The DM tablet: whom it acts for out of combat — a player's Character or an NPC. */
+    private fun actorPicker(col: LinearLayout, d: Initiative) {
+        if (d.dmActors.isEmpty()) return
+        if (Session.dmActorId != null && d.dmActors.none { it.first == Session.dmActorId }) Session.dmActorId = null
+        col.addView(Ui.sectionHeader(ctx, "Act for"))
+        val wrap = Ui.vertical(ctx)
+        for (chunk in d.dmActors.chunked(3)) {
+            val row = Ui.horizontal(ctx)
+            for ((i, a) in chunk.withIndex()) {
+                val on = a.first == Session.dmActorId
+                row.addView(choiceChip(a.second, on, true) {
+                    Session.dmActorId = if (on) null else a.first
+                    clearSelection(); openGroup = null; openTier = null
+                    refresh(force = true)
+                }, Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            }
+            for (i in chunk.size until 3) row.addView(View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            wrap.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        col.addView(wrap, Ui.matchWidth())
+    }
+
+    /** The DM tablet passes time; each step gives every Combat Pool back. */
+    private fun timeControls(col: LinearLayout) {
+        col.addView(Ui.sectionHeader(ctx, "Pass time"))
+        val steps = listOf("1 Round" to ("round" to 1), "1 Minute" to ("minute" to 1), "10 Minutes" to ("minute" to 10),
+            "1 Hour" to ("hour" to 1), "8 Hours" to ("hour" to 8), "Rest night" to ("night" to 1))
+        for (chunk in steps.chunked(3)) {
+            val row = Ui.horizontal(ctx)
+            for ((i, st) in chunk.withIndex()) {
+                val b = Ui.text(ctx, st.first, 14f, Ui.GOLD, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                    setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
+                }
+                Ui.makeTappable(b, ctx) {
+                    val go = { busy = true; Session.dmTime(st.second.first, st.second.second) { r -> busy = false; afterChange(r) } }
+                    if (st.second.first == "night") AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("Rest the night?").setMessage("Every Character recovers, and the clock moves to 8 AM tomorrow.")
+                        .setPositiveButton("Rest") { _, _ -> go() }.setNegativeButton("Cancel", null).show()
+                    else go()
+                }
+                row.addView(b, Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            }
+            col.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
     }
 
     private fun skillCategorySection(col: LinearLayout, categories: List<SkillCategory>, characterName: String) {
@@ -903,7 +1132,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
         val reactions = d.options.count { it.category == ActionCategory.REACTION }
         col.addView(Ui.sectionHeader(ctx, when {
-            d.myTurn -> "Actions"
+            d.myTurn || !d.combatActive -> "Actions"
             reactions == 0 -> "Free actions"
             reactions == d.options.size -> "Reactions"
             else -> "Free actions and reactions"
@@ -921,7 +1150,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             return
         }
 
-        val byGroup = d.options.groupBy { groupOf(it) }
+        // Out of combat Consumables have their own section (Quaff, Read…).
+        val byGroup = d.options.filter { d.combatActive || it.kind != "item" }.groupBy { groupOf(it) }
         if (openGroup != null && byGroup[openGroup].isNullOrEmpty()) openGroup = null
         for (g in groups) {
             val opts = byGroup[g].orEmpty()

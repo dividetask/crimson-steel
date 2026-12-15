@@ -229,6 +229,20 @@ Anything waiting on the player (a defense, Luck, a roll — [action_flow.md](act
 
 "The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so, and offers the character's Skills to roll: one button per Skill Category (`Skill Categories` in `docs/common/proficiencies/proficiencies_config.yaml`), three to a row, each a third of the row wide (a short last row leaves the rest empty). A tap on a category lists its Skills with their dice and bonus; a tap on a Skill rolls it as the Sheet does (*Rolling*). A category holds the Lore, Perform, Craft, Game and Profession skills the character has, and Knowledge and Observation one Lore (Untrained) besides. `GET /api/initiative` answers them as `skill_categories` — none in combat, and none on the DM tablet.
 
+### Out of combat
+
+Out of combat is combat without initiative (troubleshooting T-08): everyone acts at once, paying from the Combat Pool; Main Actions are not counted. Every way the DM passes time gives every Combat Pool back (`State#reset_all_combat_pools`, from `time_passed!`). Top to bottom, under anything waiting on the player:
+
+1. **Loot** (Looting Phase only) — the pile, each item with **Claim** and **Give** (to anyone in the encounter; a quantity is asked when there are several). **Loot** sends what is left to the Party's Sell Pile once every player in the encounter has pressed it (*Loot (1/3)*), or at once when the DM presses it.
+2. **Vitals** — HP (with Minor / Moderate / Major damage and temporary HP), Mana, magic toxicity, Combat Pool, ability damage, Afflictions and Effects.
+3. **Skill checks** — the category buttons above.
+4. **Casting** — each Long Cast under way (*Casting X, until …*); **Stop casting** and **Finish** are among the actions.
+5. **Actions** — Spells, Abilities and Long Casts as in combat, sent to the DM the same way.
+6. **Rituals** — each Spell of a Ritual book the Character carries, with its Tier, time and gold; above the Character's Tier it is greyed. A tap asks to confirm; the gold is paid at once from the Character, then the Party, and is not refunded. The Ritual runs on the clock as a Long Cast and is finished like any cast.
+7. **Consumables** — a tap shows the item's description and its button: **Quaff** (Potion, self only), **Read** (Scroll, anyone), **Throw** / **Apply** (Oil), **Use** (anything else); then whom, then a confirmation. One that rolls goes to the DM as an action, like the Item action in combat; one that does not is used at once. A healing potion rolls only for a drinker who is bleeding (the drinker's best Skill reduces the bleeding). Each use costs the Main Action minimum of Combat Pool dice.
+
+The **DM tablet** shows **Pass time** (1 Round, 1 Minute, 10 Minutes, 1 Hour, 8 Hours, Rest night) and **Act for** — a chip per creature in the encounter, Player Characters first. Picking one shows that creature's view, and its actions are approved at once (`actor_id` on `GET /api/initiative` and the requests). `POST /api/downtime/use_item`, `/api/downtime/ritual`, `/api/loot/claim|give|sweep`, `/api/dm/time` (`lib/routes/downtime_api.rb`).
+
 The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick:
 
 | Option | Action type | Dice | Combat Pool cost | Mana |

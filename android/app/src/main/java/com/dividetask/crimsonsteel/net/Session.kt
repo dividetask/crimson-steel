@@ -310,8 +310,40 @@ object Session {
         it.postJson("/api/level_up", JSONObject().put("answers", org.json.JSONArray(answers)).put("commit", true)); Unit
     }, done)
 
+    /** The DM tablet, out of combat: the creature it acts for (T-08); sent with every request below that acts. */
+    @Volatile var dmActorId: Int? = null
+
+    private fun acting(path: String) = dmActorId?.let { "$path?actor_id=$it" } ?: path
+
     fun initiative(done: (Result<Pair<Initiative, String>>) -> Unit) =
-        withApi({ val j = it.get("/api/initiative"); Pair(Initiative.from(j), j.toString()) }, done)
+        withApi({ val j = it.get(acting("/api/initiative")); Pair(Initiative.from(j), j.toString()) }, done)
+
+    // --- Out of combat (lib/routes/downtime_api.rb, T-08) ---
+
+    /** Use a Consumable: at once, or as an action for the DM when it rolls. */
+    fun useItem(ref: Int, targetId: Int?, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson(acting("/api/downtime/use_item"), JSONObject().put("ref", ref).apply {
+            if (targetId != null) put("target_id", targetId)
+        }); Unit
+    }, done)
+
+    fun drawRitual(spell: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson(acting("/api/downtime/ritual"), JSONObject().put("spell", spell)); Unit }, done)
+
+    fun lootClaim(index: Int, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson(acting("/api/loot/claim"), JSONObject().put("index", index).put("quantity", quantity)); Unit
+    }, done)
+
+    fun lootGive(index: Int, creatureId: String, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/loot/give", JSONObject().put("index", index).put("creature_id", creatureId).put("quantity", quantity)); Unit
+    }, done)
+
+    fun lootSweep(done: (Result<Unit>) -> Unit) = withApi({ it.postJson("/api/loot/sweep"); Unit }, done)
+
+    /** The DM tablet passes time: [unit] round, minute, hour or night. */
+    fun dmTime(unit: String, amount: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/time", JSONObject().put("unit", unit).put("amount", amount)); Unit
+    }, done)
 
     fun notes(done: (Result<Pair<Notes, String>>) -> Unit) =
         withApi({ val j = it.get("/api/notes"); Pair(Notes.from(j), j.toString()) }, done)
@@ -339,7 +371,7 @@ object Session {
 
     /** Ask the DM for an action this turn. An attack also names its target and starts a step-by-step attack. */
     fun requestAction(key: String, dice: Int?, targetId: Int? = null, skill: String? = null, done: (Result<Unit>) -> Unit) = withApi({
-        it.postJson("/api/turn/requests", JSONObject().put("key", key).apply {
+        it.postJson(acting("/api/turn/requests"), JSONObject().put("key", key).apply {
             if (dice != null) put("dice", dice)
             if (targetId != null) put("target_id", targetId)
             if (skill != null) put("skill", skill)

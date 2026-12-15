@@ -209,3 +209,110 @@ post '/api/downtime/ritual' do
                                 time: { unit: 'minutes', amount: r[:minutes] })
   api_json(ok: true, ritual: r[:spell])
 end
+
+# --- Looting on the tablet (T-08) -------------------------------------------
+# The pile with Claim and Give, as on the web page. Loot sweeps what is left
+# into the Party's Sell Pile only once every player has pressed it, or the DM
+# has (author, 2026-12-15).
+LOOT_VOTES = Hash.new { |h, k| h[k] = Set.new }
+
+helpers do
+  def loot_voters
+    pcs = Creatures.player_controlled.map { |c| c[:id] }
+    encounter_state.combatants.map { |c| c[:creature_id] }.select { |id| pcs.include?(id) }.uniq
+  end
+
+  def tablet_loot_view(viewer_creature_id)
+    return nil unless encounter_state.phase == :looting
+    pile = combat_pile_owner
+    cat  = Equipment.catalog
+    items = (Equipment.instance.get_inventory(pile) || []).each_with_index.filter_map do |s, i|
+      next unless s.quantity.to_i.positive?
+      { index: i, name: (CreatureSheet.item_display_name(s, cat) rescue s.item_type), quantity: s.quantity.to_i, tier: s.tier }
+    end
+    voters = loot_voters
+    votes  = LOOT_VOTES[pile] & voters
+    { items: items, votes: votes.size, voters: voters.size,
+      voted: !!(viewer_creature_id && votes.include?(viewer_creature_id)),
+      give_to: combat_creature_options.map { |c| { creature_id: c[:id], name: c[:name] } } }
+  end
+
+  def sweep_loot!(pile)
+    stacks = Equipment.instance.get_inventory(pile) || []
+    Equipment.instance.distribute_loot_pile(pile, stacks.each_index.map { |i| { stack_ref: i, target_owner_id: 'party' } }) unless stacks.empty?
+    LOOT_VOTES.delete(pile)
+  end
+
+  # Who a loot button acts for: the player's Character, or the DM tablet's pick.
+  def loot_creature_id
+    return assigned_character_id unless dm_device?
+    dm_actor&.dig(:creature_id)
+  end
+
+  def loot_body
+    (JSON.parse(request.body.read) rescue {}) || {}
+  end
+end
+
+post '/api/loot/claim' do
+  api_error(409, 'not looting') unless encounter_state.phase == :looting
+  cid = loot_creature_id or api_error(422, 'pick a creature first')
+  b = loot_body
+  pile = combat_pile_owner
+  idx = b['index'].to_i
+  stack = Equipment.instance.get_inventory(pile)[idx] or api_error(404, 'no such item')
+  qty = b['quantity'].to_i.clamp(1, stack.quantity.to_i)
+  Equipment.instance.transfer_stack(pile, "creature:#{cid}", idx, quantity: qty)
+  Equipment.instance.cleanup(pile)
+  api_json(ok: true)
+end
+
+post '/api/loot/give' do
+  api_error(409, 'not looting') unless encounter_state.phase == :looting
+  b = loot_body
+  pile = combat_pile_owner
+  idx = b['index'].to_i
+  target = b['creature_id'].to_s
+  stack = Equipment.instance.get_inventory(pile)[idx] or api_error(404, 'no such item')
+  api_error(422, 'not in the encounter') unless combat_creature?(target)
+  qty = b['quantity'].to_i.clamp(1, stack.quantity.to_i)
+  Equipment.instance.transfer_stack(pile, "creature:#{target}", idx, quantity: qty)
+  Equipment.instance.cleanup(pile)
+  api_json(ok: true)
+end
+
+post '/api/loot/sweep' do
+  api_error(409, 'not looting') unless encounter_state.phase == :looting
+  pile = combat_pile_owner
+  if dm_device?
+    sweep_loot!(pile)
+    api_json(ok: true, swept: true)
+  end
+  cid = assigned_character_id or api_error(422, 'no character')
+  LOOT_VOTES[pile] << cid
+  voters = loot_voters
+  if voters.any? && (voters - LOOT_VOTES[pile].to_a).empty?
+    sweep_loot!(pile)
+    api_json(ok: true, swept: true)
+  end
+  api_json(ok: true, swept: false)
+end
+
+# --- Passing time from the DM tablet (T-08) -----------------------------------
+# Every way of passing time gives the Combat Pools back (time_passed!, run by
+# chronicle.rb's after filter whenever the clock moves).
+post '/api/dm/time' do
+  api_dm!
+  api_error(409, 'in combat') if api_in_combat?
+  b = (JSON.parse(request.body.read) rescue {}) || {}
+  n = [b['amount'].to_i, 1].max
+  per_minute = Timekeeping.rounds_per_day / 1440.0
+  case b['unit'].to_s
+  when 'round'  then chronicle_store.advance_time(rounds: n)
+  when 'minute' then chronicle_store.advance_time(rounds: (n * per_minute).round)
+  when 'hour'   then chronicle_store.advance_time(rounds: (n * 60 * per_minute).round)
+  when 'night'  then rest_night!
+  else api_error(422, 'unknown unit')
+  end
+  api_json(ok: true)
+end

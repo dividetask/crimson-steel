@@ -22,3 +22,18 @@ Open (asked 2026-12-12, not answered yet): pass-time controls on the DM tablet (
 Asked: the Knowledge button on downtime spans three button widths; every button should be the same width whatever space is left. Also: which troubleshooting items are still unaddressed.
 
 Done: a short last row is padded with empty space (v0.233 a); issue 6 updated.
+
+## 2026-12-15 — Starting dice, and issue 5, T-11, T-02, T-07, T-08, T-12, T-13
+
+Asked: show starting successes and failures as small dice beside the rolled dice on every check (sheet, combat, out of combat); fix issue 5, T-11, T-02, T-07, T-08, T-12 and T-13. Answers to the T-08 questions left open: the DM tablet gets pass-time controls; ritual gold is taken at the start of drawing and not refunded; a potion is cast with the drinker's best Skill, and a healing potion drunk while bleeding uses that roll to reduce the bleeding.
+
+Done:
+- Starting dice: small blank green / red d10s after the dice in DiceView and on the dice table (v0.234 a).
+- Issue 5: a Bard's Perform choices sorted best first, gear included (v0.234 a). T-11: trained Skills first in each category (v0.234 b). T-12 / T-13: the roll card's title, parameters line and result line (v0.234 b).
+- T-07: equip rules on the server, with an "Unequip X?" question on the web and the tablet (v0.235 a). Assumptions recorded in T-07: two rings, the bag slot unlimited, ranged weapons count toward the two weapons.
+- T-02: notes open full screen with pinch zoom, and show their images (v0.235 b).
+- T-08: the out-of-combat view — vitals, consumables, rituals, casts, Looting with Claim / Give / Loot vote; the DM tablet's Act for and Pass time (v0.236 b – v0.237 b). Open: ritual Mana is not charged (open_items.md).
+
+## 2026-12-15 — Public roll badge, and the DM's downtime group checks
+
+Asked (mid-task): the PUBLIC ROLL / Waiting for DM badge on the title's line, at its right, the same size (done, v0.236 a). On the DM tablet, in place of "No combat", a group-check panel: a Silent / Public slider; player chips (All, each player); Perception, Sense Motive, Investigation, Appraisal, Lore; a circumstance box; Lore asks the DM for its type, and players never see the type, TN or bonuses — only that it is a Lore check, the dice and whether they succeeded. An NPC selector (None first): picking NPCs turns the skills into opposed pairs (Deception/Sense Motive, Sense Motive/Deception, Disguise/Perception, Perception/Disguise, Intimidate/Sense Motive, Sense Motive/Intimidate, Any/Any), the first the players' Skill and the second the NPCs'. Public + All prompts every player; otherwise only those picked; Silent shows the result to the DM only. Players also need their spells, items and Rituals out of combat (T-08 above).
