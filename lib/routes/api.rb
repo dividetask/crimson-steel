@@ -521,6 +521,17 @@ helpers do
     end.sort_by { |t| [t[:self] ? 2 : (t[:enemy] ? 0 : 1), t[:name]] }
   end
 
+  # A note's pictures (T-02): its own, and for a creature's note the
+  # creature's portrait or token.
+  def api_note_images(e)
+    own = e['image'].to_s
+    creature = if e['entry_type'] == 'creature'
+                 acc = (Creatures.lookup(e['creature_id']) rescue nil)
+                 acc && ((acc.portrait rescue nil) || (acc.creature_token rescue nil))
+               end
+    [own, creature.to_s].reject(&:empty?).uniq
+  end
+
   def api_my_combatant(acc)
     encounter_state.combatants.find { |c| c[:creature_id].to_s == acc.id.to_s }
   end
@@ -859,7 +870,7 @@ get '/api/notes' do
       title = e['entry_type'] == 'creature' ? resolve_creature_for(e)[:full_title] : e['title'].to_s
       { id: e['id'], type: e['entry_type'], chapter: e['chapter'], chapter_name: chapters[e['chapter']],
         title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'],
-        dm_body: (dm ? e['dm_description'].to_s : nil) }
+        images: api_note_images(e), dm_body: (dm ? e['dm_description'].to_s : nil) }
     end
   )
 end

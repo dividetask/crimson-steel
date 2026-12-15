@@ -72,7 +72,7 @@ A request from the app is a player's unless the DM has made that tablet a **DM d
 - A tab row under it selects one of five screens:
   - **Sheet** — the character sheet.
   - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*). Its title follows the Phase (`tab_title` in `/api/hello` and `/api/initiative`): **Initiative** in Combat, **Encounter** in a Social Encounter, **Loot** while Looting, otherwise the Phase's name (*Traveling*, *Downtime*).
-  - **Notes** — the Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it.
+  - **Notes** — the Chronicle notes this Character can see, grouped by chapter, each with two lines of its text and its pictures (`images` in `GET /api/notes`: the note's own, and on a creature's note the creature's portrait, or its token without one). A tap on a note opens it full screen in large type, its pictures under it (on the DM tablet the DM's text too); a tap on a picture opens it full screen. Both pinch to zoom, drag to pan, double-tap back to full size, and close with a tap.
   - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
   - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
 

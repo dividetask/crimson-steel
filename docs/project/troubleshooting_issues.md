@@ -157,7 +157,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - Remove the text "character of interest"; put "(NPC)" after the name instead.
 
 ### T-02 — Notes: tap to enlarge, show attached images
-- **Status:** open
+- **Status:** fix pushed, awaiting test (v0.235 b) — [android_app.md](android_app.md) → Layout → Notes. The sheet's portrait and token open with the same zoom.
 - **Where:** tablet, Notes
 - **Wanted:**
   - Tapping a note makes its text larger, with zoom and pan gestures.

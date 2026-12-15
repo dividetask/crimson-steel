@@ -113,14 +113,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return row
     }
 
-    /** A picture filling the screen; a tap closes it. */
-    private fun fullScreen(path: String) {
-        val dialog = Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val pic = remoteImage(ctx, path)
-        pic.setOnClickListener { dialog.dismiss() }
-        dialog.setContentView(pic)
-        dialog.show()
-    }
+    /** A picture filling the screen: pinch to zoom, a tap closes it. */
+    private fun fullScreen(path: String) = ZoomLayout.picture(ctx, path)
 
     private fun square(sizeDp: Int) = LinearLayout.LayoutParams(Ui.dp(ctx, sizeDp), Ui.dp(ctx, sizeDp))
 

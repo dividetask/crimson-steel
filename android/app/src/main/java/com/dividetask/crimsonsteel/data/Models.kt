@@ -1032,7 +1032,9 @@ data class Initiative(
 
 data class Note(val id: Int, val type: String, val chapter: Int?, val chapterName: String?, val title: String, val body: String,
                 /** The DM tablet's notes carry the DM's own text too. */
-                val dmBody: String = "")
+                val dmBody: String = "",
+                /** Server paths of the note's pictures (its own; a creature's portrait). */
+                val images: List<String> = emptyList())
 
 data class Notes(val currentChapter: Int?, val notes: List<Note>) {
     companion object {
@@ -1040,7 +1042,8 @@ data class Notes(val currentChapter: Int?, val notes: List<Note>) {
             currentChapter = j.optIntOrNull("current_chapter"),
             notes = j.optJSONArray("notes").mapObjects {
                 Note(it.optInt("id"), it.optString("type"), it.optIntOrNull("chapter"),
-                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optString("dm_body"))
+                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optString("dm_body"),
+                    it.optJSONArray("images").stringList())
             },
         )
     }
