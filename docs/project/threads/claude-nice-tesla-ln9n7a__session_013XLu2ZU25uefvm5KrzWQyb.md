@@ -425,3 +425,28 @@ expect). Left for that thread.
 **Open:** the disagreements and glossary gaps above; the equip rules (two
 weapons, two-handed, one shield) are in the Equipment chapter but in no
 implementer text.
+
+## 20. Re-check the 50 "Rules to settle" against the engine (2026-12-11, done 2026-12-15)
+
+**Asked** (answer 2 to entry 17): "Re-check all 50 items against the current
+engine."
+
+**Done:** [rulebook_index.md](../../rulebook_index.md) rewritten: 14 chapters
+in the chapter table, the Coverage tables re-read (eight rows moved up), and
+every item under *Rules to settle* opened again in the rules, the config and
+`lib/`, and marked **Settled**, **Partly** or **Open** with where it stands
+now. References go by section and method name, not line number. The review
+notes on chapters 1–4 are kept as written on 2026-11-26, with today's chapter
+numbers.
+
+**Result:** 13 Settled, 13 Partly, 24 Open. Neither "Still to do" under the
+settled rulings is done: the engine still hits on any net Success, and the
+loot and encounter tables still roll d2–d16.
+
+**Open** (nothing fixed here, the task was to check): the 24 open and 13
+partly-settled items stay in the index. The heaviest: an attack hits on any
+net Success (1); `Accessor#aggregated_modifiers` returns nothing, so Fast
+Movement adds no Speed (8); Bloodrager's picked spells are never granted
+(10); Shock and the Acid Counter are never applied at the start of a turn
+(18, 19); Concentration saves are never rolled (21); a saved Harm is negated
+instead of halved (32); nothing reads Elemental Resistance (45).
