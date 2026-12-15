@@ -54,6 +54,7 @@ helpers do
         Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
       end
       es.end_expired_channels
+      es.reset_all_combat_pools if rounds.positive?
     end
     Conditions.store.persist!
   end
@@ -144,22 +145,29 @@ post '/chronicle/set-time' do
 end
 
 post '/chronicle/rest-night' do
-  Creatures.player_controlled.each do |pc|
-    acc  = (Creatures.lookup(pc[:id]) rescue nil) or next
-    inst = Conditions.store.instance_for(pc[:id])
-    inst.apply_natural_recovery(
-      recovery_ticks: 1,
-      mode: :fast,
-      character_tier: (acc.tier rescue 0) || 0,
-      mana_max: (acc.max_mana rescue 0) || 0,
-      magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
-    )
-  end
-  Conditions.store.persist!
-  ts = chronicle_store.timestamp
-  day_index = (ts[:day_index] || ts['day_index']).to_i + 1
-  chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+  rest_night!
   redirect(request.referer || '/encounter')
+end
+
+helpers do
+  # A night's rest: Natural Recovery for every Player Character, then 8 AM the next day.
+  def rest_night!
+    Creatures.player_controlled.each do |pc|
+      acc  = (Creatures.lookup(pc[:id]) rescue nil) or next
+      inst = Conditions.store.instance_for(pc[:id])
+      inst.apply_natural_recovery(
+        recovery_ticks: 1,
+        mode: :fast,
+        character_tier: (acc.tier rescue 0) || 0,
+        mana_max: (acc.max_mana rescue 0) || 0,
+        magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
+      )
+    end
+    Conditions.store.persist!
+    ts = chronicle_store.timestamp
+    day_index = (ts[:day_index] || ts['day_index']).to_i + 1
+    chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+  end
 end
 
 post '/chronicle/campaign-name' do

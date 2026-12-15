@@ -27,6 +27,7 @@ import kotlin.random.Random
  * dark green, Critical deep blue, a 1 dark red, no effect dark grey).
  */
 class DiceView(context: Context) : View(context) {
+    private companion object { const val STARTING_R = 0.2f }
 
     private class Die(
         val finalValue: Int,
@@ -73,6 +74,19 @@ class DiceView(context: Context) : View(context) {
 
     /** Dice per row; the dice are sized to fit. */
     var perRow = 5
+
+    /** The Roll's Starting Value: small dice after the last die (StartingDice). */
+    var startingValue = 0
+        set(v) { field = v; requestLayout(); invalidate() }
+
+    /** Whether the small starting dice need a row of their own (they do not fit beside the last row). */
+    private fun startingOwnRowFor(cell: Float): Boolean {
+        if (startingValue == 0 || dice.isEmpty()) return false
+        if (dice.any { it.row >= 0 }) return true
+        val lastRow = dice.size - (rows() - 1) * perRow
+        return lastRow * cell + StartingDice.width(abs(startingValue), cell * STARTING_R) > perRow * cell
+    }
+
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -206,27 +220,33 @@ class DiceView(context: Context) : View(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val cell = w / perRow.toFloat()
-        val h = (rows() * cell * 1.1f + cell * 0.3f).toInt()
+        val extra = if (startingOwnRowFor(cell)) cell * 0.6f else 0f
+        val h = (rows() * cell * 1.1f + cell * 0.3f + extra).toInt()
         setMeasuredDimension(w, resolveSize(h, heightMeasureSpec))
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (dice.isEmpty()) return
         val w = width.toFloat()
         val cell = w / perRow
+        drawStarting(canvas, cell)
+        if (dice.isEmpty()) return
         val size = cell * 0.42f        // die "radius"
         edgePaint.strokeWidth = size * 0.05f
         outlinePaint.strokeWidth = size * 0.06f
         numberPaint.textSize = size * 0.72f
 
+        val ownRow = startingOwnRowFor(cell)
+        val startW = StartingDice.width(abs(startingValue), cell * STARTING_R)
+        val lastRowIdx = rows() - 1
         dice.forEachIndexed { i, d ->
             val placed = d.row >= 0
             val row = if (placed) d.row else i / perRow
-            val inRow = if (placed) d.bandSize else if (row == rows() - 1) dice.size - row * perRow else perRow
+            val inRow = if (placed) d.bandSize else if (row == lastRowIdx) dice.size - row * perRow else perRow
             val col = if (placed) d.col else i % perRow
-            // Center each row, including a short last row.
-            val restX = (w - inRow * cell) / 2f + cell * (col + 0.5f)
+            // Center each row, including a short last row (and the starting dice beside it).
+            val besideW = if (!placed && !ownRow && row == lastRowIdx) startW else 0f
+            val restX = (w - inRow * cell - besideW) / 2f + cell * (col + 0.5f)
             val restY = cell * 0.65f + row * cell * 1.1f
 
             val local = if (d.still) 1f else ((progress - d.delay) / (1f - d.delay)).coerceIn(0f, 1f)
@@ -267,6 +287,23 @@ class DiceView(context: Context) : View(context) {
                 canvas.drawText(m.toString(), bx, by - (numberPaint.descent() + numberPaint.ascent()) / 2f, numberPaint)
                 numberPaint.textSize = ts
             }
+        }
+    }
+
+    private fun drawStarting(canvas: Canvas, cell: Float) {
+        if (startingValue == 0) return
+        val w = width.toFloat()
+        val r = cell * STARTING_R
+        val startW = StartingDice.width(abs(startingValue), r)
+        if (dice.isEmpty()) {
+            StartingDice.draw(canvas, startingValue, (w - startW) / 2f, cell * 0.65f, r)
+        } else if (startingOwnRowFor(cell)) {
+            StartingDice.draw(canvas, startingValue, (w - startW) / 2f, rows() * cell * 1.1f + cell * 0.35f, r)
+        } else {
+            val lastRow = rows() - 1
+            val inRow = dice.size - lastRow * perRow
+            val left = (w - inRow * cell - startW) / 2f + inRow * cell
+            StartingDice.draw(canvas, startingValue, left, cell * 0.65f + lastRow * cell * 1.1f, r)
         }
     }
 
@@ -379,5 +416,40 @@ object D10Shape {
         edges.moveTo(r * 0.55f, r * 0.22f); edges.lineTo(r * 0.97f, -r * 0.2f)
         edges.moveTo(-r * 0.55f, r * 0.22f); edges.lineTo(-r * 0.97f, -r * 0.2f)
         edges.moveTo(0f, r * 0.52f); edges.lineTo(0f, r)
+    }
+}
+
+/**
+ * A Roll's Starting Value as small blank d10s beside its dice: green for each
+ * starting success, red for each starting failure (troubleshooting T-12).
+ */
+object StartingDice {
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = 0xAA000000.toInt()
+    }
+    private val outline = Path()
+    private val face = Path()
+    private val edges = Path()
+
+    /** Width taken by [count] small dice of radius [r], gaps included. */
+    fun width(count: Int, r: Float): Float = if (count <= 0) 0f else count * r * 2.2f
+
+    /** Draws |[startingValue]| small dice, the first centred at ([x] + r, [cy]). */
+    fun draw(canvas: Canvas, startingValue: Int, x: Float, cy: Float, r: Float) {
+        if (startingValue == 0) return
+        val color = if (startingValue > 0) Ui.DIE_SUCCESS else Ui.DIE_FAIL
+        D10Shape.build(r, outline, face, edges)
+        stroke.strokeWidth = r * 0.1f
+        repeat(abs(startingValue)) { i ->
+            canvas.save()
+            canvas.translate(x + r * 1.1f + i * r * 2.2f, cy)
+            fill.color = Color.rgb((Color.red(color) * 0.8f).toInt(), (Color.green(color) * 0.8f).toInt(), (Color.blue(color) * 0.8f).toInt())
+            canvas.drawPath(outline, fill)
+            fill.color = color
+            canvas.drawPath(face, fill)
+            canvas.drawPath(outline, stroke)
+            canvas.restore()
+        }
     }
 }

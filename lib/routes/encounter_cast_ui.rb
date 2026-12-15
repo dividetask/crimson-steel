@@ -390,10 +390,12 @@ helpers do
   end
 
   # [bonus, Prowess] of a Skill for its user. The bonus is the Competency
-  # its roll carries, so an untrained Skill counts its penalty.
+  # its roll carries, so an untrained Skill counts its penalty, plus what
+  # equipped gear adds (an instrument's +1).
   def skill_standing(acc, skill)
     b = Proficiencies::Compute.breakdown(key: skill, creature: acc)
-    [b[:bonus].to_i + b[:penalty].to_i, b[:prowess].to_i]
+    gear = (DiceResolution.net_modifier(Array(acc.skill_modifiers(skill))).to_i rescue 0)
+    [b[:bonus].to_i + b[:penalty].to_i + gear, b[:prowess].to_i]
   rescue StandardError
     [0, 0]
   end

@@ -16,7 +16,9 @@ function refresh() {
   const panel = document.querySelector(PANEL);
   if (!panel) return;
   if (panel.contains(document.activeElement) && document.activeElement !== document.body) return;
-  fetch('/encounter/flows_panel', { headers: { Accept: 'text/html' } })
+  // The DM page out of combat opens anyone's builder (T-08).
+  const url = '/encounter/flows_panel' + (document.getElementById('dm-actor-panel') ? '?anyone=1' : '');
+  fetch(url, { headers: { Accept: 'text/html' } })
     .then((r) => (r.ok ? r.text() : null))
     .then((html) => {
       if (html == null) return;
@@ -97,13 +99,28 @@ const PANES = {
   break_free: { action: 'break_free', container: '.ta-break-free' },
 };
 
+// The DM page out of combat (T-08): load the actor's panel into its slot by
+// pressing its picker button, then wait for the panel to appear.
+async function mountActor(actorId) {
+  const btn = document.querySelector('.dm-actor-btn[data-actor-id="' + actorId + '"]');
+  if (!btn || !document.getElementById('dm-actor-panel')) return null;
+  btn.click();
+  for (let i = 0; i < 50; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    const panel = document.querySelector('#dm-actor-panel .turn-action[data-combatant-id="' + actorId + '"]');
+    if (panel) return panel;
+  }
+  return null;
+}
+
 // +quiet+: reopening on page load — no alerts when it cannot be done here.
 async function openBuilder(flowId, quiet) {
   const res = await fetch('/encounter/flows/' + encodeURIComponent(flowId) + '/prefill').then((r) => r.json()).catch(() => null);
   if (!res || res.ok === false) return fail('This action is no longer available.', quiet);
   const kind = res.kind || 'attack';
   const pane = PANES[kind] || PANES.attack;
-  const own = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]');
+  const own = document.querySelector('.turn-action[data-combatant-id="' + res.actor_id + '"]') ||
+    await mountActor(res.actor_id);
   // A Reaction to another's turn runs on that turn's panel, in its caster's own pane.
   const react = !own && res.reaction
     ? document.querySelector('.turn-action .ta-react[data-caster-id="' + res.actor_id + '"]') : null;

@@ -479,8 +479,16 @@ helpers do
   # anyone else's, Free actions (Rage…) — never End Turn, a Draw or a
   # conjured weapon's free attack — and, while they can react, the Spells
   # they cast as a Reaction (encounter_design.md → A Reaction Spell).
+  # Kinds offered out of combat ("combat without initiative", T-08): no
+  # attack, move or turn of its own; Main Actions are not counted.
+  OUT_OF_COMBAT_KINDS = %w[cast item special stop_cast].freeze
+
   def api_available_options(mine, my_turn)
-    return [] unless mine && api_in_combat?
+    return [] unless mine
+    unless api_in_combat?
+      return [] if blocking_flow(mine)
+      return api_turn_options(mine).select { |o| OUT_OF_COMBAT_KINDS.include?(o[:kind]) }
+    end
     # Nothing is offered on a turn the DM has not started.
     return [] if my_turn && !encounter_state.turn_started?(mine[:id])
     opts = api_turn_options(mine)
@@ -794,7 +802,8 @@ end
 # The Player actions panel alone, for the Encounter page to refresh itself.
 get '/encounter/flows_panel' do
   halt 403 unless dm_view?
-  erb :_action_flows, layout: false, locals: { flows: action_flows.active, acting_id: encounter_state.acting_combatant_id }
+  erb :_action_flows, layout: false, locals: { flows: action_flows.active, acting_id: encounter_state.acting_combatant_id,
+                                               anyone: params[:anyone] == '1' && !api_in_combat? }
 end
 
 # The DM approves a plain player request and applies it: a Move spends its

@@ -280,7 +280,7 @@ RSpec.describe 'Level Up', type: :model do
         .to eq('Fighter trains no new Skill with this level.')
       expect(rec[:classes]['bard']).to include(level: 3, skills: %w[deception perform_sing])
 
-      expect(level_up.apply(rec, 'bard', **picks, skills: { 'bard' => %w[perform_dance] })).to be_nil
+      expect(level_up.apply(rec, 'bard', **picks, skills: { 'bard' => %w[perform_dance] }, performance: 'perform_sing')).to be_nil
       expect(rec[:classes]['bard']).to include(level: 4, skills: %w[deception perform_sing perform_dance])
     end
 
@@ -320,7 +320,8 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'takes the Class Entry over: its place, level, Skills and choices' do
       rec = rogue
-      expect(level_up.apply(rec, 'rogue', archetype: 'poisoner')).to be_nil
+      expect(level_up.apply(rec, 'rogue', archetype: 'poisoner')).to eq('Choose 1 Skill for Poisoner to train.')
+      expect(level_up.apply(rec, 'rogue', archetype: 'poisoner', skills: { 'poisoner' => %w[stealth] })).to be_nil
       expect(rec[:classes].keys).to eq(%w[poisoner fighter])
       expect(rec[:classes]['poisoner']).to include(level: 3, skills: %w[stealth], choices: { 'note' => 'kept' })
       expect { Creatures::Record.validate_archetype_exclusivity!(rec[:classes], rec[:id], nil) }.not_to raise_error
@@ -330,7 +331,9 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'lets an Arcane Trickster buy its first spells with the level' do
       rec = rogue
-      expect(level_up.apply(rec, 'rogue', archetype: 'arcane_trickster', purchases: [{ learn: 'Faint Illusion' }])).to be_nil
+      expect(level_up.apply(rec, 'rogue', archetype: 'arcane_trickster', skills: { 'arcane_trickster' => %w[arcana] },
+                                          purchases: [{ learn: 'Faint Illusion' }])).to be_nil
+      expect(rec[:classes]['arcane_trickster'][:skills]).to eq(%w[arcana])
       expect(rec[:classes]['arcane_trickster']).to include(level: 3)
       expect(rec[:classes]['arcane_trickster'][:choices]['spellcasting']).to eq(%w[faint_illusion])
     end
@@ -385,7 +388,8 @@ RSpec.describe 'Level Up', type: :model do
     it 'writes the Creature\'s data file, so the level survives a reload' do
       buys = [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }]
       # Intelligence 15 at Tier 1 is 16 at Tier 2: one more Skill.
-      expect(Creatures.level_up(1, 'bard', tier_picks: %w[cha dex], purchases: buys, skills: { 'bard' => %w[craft_baskets] })).to be_nil
+      expect(Creatures.level_up(1, 'bard', tier_picks: %w[cha dex], purchases: buys, skills: { 'bard' => %w[craft_baskets] },
+                                                  performance: 'perform_dance')).to be_nil
       expect(File.exist?(File.join(@dir, 'creatures_data_pcs.yaml'))).to be(true)
       Creatures::Dataset.load!
       ash = Creatures.lookup(1)

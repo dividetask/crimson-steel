@@ -11,7 +11,8 @@
   An action the DM started in the builder appears here only while its
   builder is closed (so it can be reopened or cancelled).
 
-  Locals: flows (active ActionFlow list), acting_id (the acting Combatant).
+  Locals: flows (active ActionFlow list), acting_id (the acting Combatant),
+          anyone (optional: open any actor's builder — the DM page out of combat).
   Refreshed in place every few seconds by public/js/ui/flowsPanel.js, which
   also opens the builder for a just-approved request (data-open-now).
 %>
@@ -34,7 +35,8 @@
     <% shown.each do |f| %>
       <% declare = f.stage_tasks('declare').first %>
       <%# Its builder is on this page: the actor's own turn, or a Reaction to it. %>
-      <% here = acting_id == f.actor_id || f.category == Encounter::Special::REACTION %>
+      <%# Out of combat the DM page opens anyone's (T-08). %>
+      <% here = acting_id == f.actor_id || f.category == Encounter::Special::REACTION || (defined?(anyone) && anyone) %>
       <section class="af-flow" data-flow-id="<%= f.id %>"<% if f.needs_open && here %> data-open-now="<%= f.open_seq.to_i + 1 %>"<% end %>>
         <header class="af-head">
           <span class="af-what"><strong><%= Rack::Utils.escape_html(f.actor_name) %></strong> <%= verbs[f.kind] %>: <%= Rack::Utils.escape_html(declare ? declare['summary'].to_s : f.summary) %></span>

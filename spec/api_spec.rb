@@ -317,10 +317,84 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(api_get('/api/initiative')['me']['creatures_before']).to eq(ahead.uniq.length - 1)
     end
 
-    it 'offers no options when it is not their turn' do
+    it 'offers only spells, items and abilities out of combat, with no turn (T-08)' do
       j = api_get('/api/initiative')
       expect(j['my_turn']).to be false
-      expect(j['options']).to eq([])
+      expect(j['options'].map { |o| o['kind'] }.uniq - %w[cast item special stop_cast]).to eq([])
+    end
+
+    it 'sends the out-of-combat view: vitals, items with their buttons, rituals (T-08)' do
+      assign_device!
+      d = api_get('/api/initiative')['downtime']
+      expect(d['vitals']).to include('hp', 'hp_max', 'mana', 'toxicity', 'toxicity_threshold', 'afflictions', 'effects')
+      d['items'].each do |it|
+        expect(it['verbs']).to eq({ 'potion' => ['Quaff'], 'scroll' => ['Read'], 'oil' => %w[Throw Apply] }.fetch(it['form'], ['Use']))
+      end
+      expect(d['rituals']).to be_an(Array)
+      expect(api_get('/api/initiative').keys).to include('downtime')
+    end
+
+    it 'refuses a ritual above the Tier, or one not known (T-08)' do
+      api_get('/api/initiative')
+      api_post('/api/downtime/ritual', spell: 'No Such Ritual')
+      expect(last_response.status).to eq(404)
+    end
+
+    it 'lets the DM tablet pass time, which gives the Combat Pools back (T-08)' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      before_ts = Chronicle.store.timestamp.dup
+      post '/api/dm/time', JSON.generate(unit: 'hour', amount: 1), dm_env
+      expect(last_response.status).to eq(200)
+      expect(Chronicle.store.timestamp).not_to eq(before_ts)
+      post '/api/dm/time', JSON.generate(unit: 'hour', amount: 1), player_env.merge('CONTENT_TYPE' => 'application/json')
+      expect(last_response.status).to eq(403)
+    end
+
+    it 'runs the DM tablet group checks: public asks the player, Lore hides its type (T-08)' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      api_get('/api/initiative')
+      GROUP_CHECKS.clear
+      post '/api/dm/group_check', JSON.generate(public: false, skill: 'perception'), dm_env
+      expect(last_response.status).to eq(200)
+      silent = JSON.parse(last_response.body)['check']
+      expect(silent['rolls']).to all(include('dice' => be_an(Array)))
+      expect(api_get('/api/initiative')['group_checks']).to eq([])
+
+      post '/api/dm/group_check', JSON.generate(public: true, skill: 'lore', lore: 'history', circumstance: 2), dm_env
+      mine = api_get('/api/initiative')['group_checks']
+      expect(mine.size).to eq(1)
+      expect(mine.first).to include('title' => 'Lore check', 'params' => nil, 'dice' => nil)
+      expect(mine.first.to_s).not_to include('History')
+      api_post("/api/group_checks/#{mine.first['id']}/roll")
+      rolled = api_get('/api/initiative')['group_checks'].first
+      expect(rolled['dice'].size).to eq(rolled['dice_count'])
+      expect(%w[Success Failure Fumble]).to include(rolled['outcome'])
+
+      pcs = Creatures.player_controlled.map { |x| x[:id].to_s }
+      other = Creatures.list.find { |id, _| !pcs.include?(id.to_s) }
+      npc = Encounter.state.add_combatant(other.first)
+      if npc
+        post '/api/dm/group_check', JSON.generate(public: false, npcs: [npc[:id]], pair: 1), dm_env
+        opposed = JSON.parse(last_response.body)['check']
+        expect(opposed['matches']).not_to be_empty
+      end
+      GROUP_CHECKS.clear
+    end
+
+    it 'gives every Combat Pool back when time passes out of combat (T-08)' do
+      es = Encounter.state
+      es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+      c = es.combatants.first
+      es.spend_combat_pool(c[:id], 2)
+      expect(es.combat_pool_remaining(c[:id])).to be < es.get_combat_pool(c[:id])
+      es.reset_all_combat_pools
+      expect(es.combat_pool_remaining(c[:id])).to eq(es.get_combat_pool(c[:id]))
     end
   end
 

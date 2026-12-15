@@ -44,7 +44,9 @@ helpers do
   # The Acting Combatant when the DM plays it, or nil (a player's turn).
   def dm_actor
     es = encounter_state
-    return nil unless api_in_combat?
+    # Out of combat the DM tablet acts for whichever creature it picked
+    # (`actor_id` in the query), a player's or an NPC (T-08).
+    return (params[:actor_id].to_s.empty? ? nil : es.combatant(params[:actor_id].to_i)) unless api_in_combat?
     c = es.combatant(es.acting_combatant_id) or return nil
     claimed_combatant?(c[:id]) ? nil : c
   end
@@ -205,7 +207,10 @@ helpers do
     offered = actor ? api_available_options(actor, true) : []
     key = actor && PlayerRequests.turn_key(es, actor[:id])
     {
-      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view },
+      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view,
+                      # Out of combat: the group checks panel (group_checks.rb).
+                      group_panel: (api_in_combat? ? nil : group_check_panel),
+                      group_checks: GROUP_CHECKS.map { |gc| group_check_dm_view(gc) } },
       phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
       phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
@@ -222,6 +227,10 @@ helpers do
           is_you: r[:combatant_id] == acting, initiative: r[:initiative] }.merge(api_status_view(r, es, dm: true))
       end,
       options: offered,
+      # Out of combat: the creature the DM acts for (T-08), and whom it may pick.
+      downtime: (actor && !api_in_combat? ? downtime_view(actor, Creatures.lookup(actor[:creature_id])) : nil),
+      dm_actors: (api_in_combat? ? [] : dm_actor_options.map { |a| { combatant_id: a[:combatant_id], name: a[:name] } }),
+      loot: tablet_loot_view(actor && actor[:creature_id]),
       busy: !!(actor && blocking_flow(actor)),
       targets: offered.empty? ? [] : api_targets(actor),
       prompts: dm_prompts,

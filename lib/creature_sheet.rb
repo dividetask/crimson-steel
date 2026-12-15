@@ -852,6 +852,7 @@ module CreatureSheet
     tn_info = DiceResolution.compute_target_number(bpl)
     { creature_name: accessor.name, roll_name: "#{pretty_skill_name(key)} check",
       ranks: (accessor.ranks_for(key) rescue 0).to_i,
+      prowess: (Proficiencies::Compute.breakdown(key: key, creature: accessor)[:prowess] rescue nil),
       dice_count: ri[:dice_cap].to_i, die_size: cfg.die_size,
       tn: tn_info[:tn], starting_value: tn_info[:starting_value],
       base_tn: base_tn, bonus_penalty_list: bpl }

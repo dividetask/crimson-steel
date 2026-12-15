@@ -30,7 +30,7 @@ RSpec.describe LevelUpWizard do
     out = walk(ash)
     expect(out).to include(answers: [], summary: [])
     expect(out[:question]).to include(title: 'Which Class gains the level?', kind: 'one')
-    expect(out[:question][:options].first).to eq(value: 'bard', label: 'Bard 3 → 4')
+    expect(out[:question][:options].first).to eq(value: 'bard', label: 'Bard 3 → 4', held: 3)
     expect(out[:question][:options]).to include(value: 'fighter', label: 'Fighter 1', group: 'A new Class')
     expect(values(out)).not_to include('berserker', 'warrior')
   end
@@ -64,28 +64,29 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'sells a Spontaneous Caster one version at a time, until it stops or the points run out' do
-    out = walk(ash, 'bard', 'cha', 'cha', 'stealth')
+    out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance')
     expect(out[:question]).to include(title: 'Buy a spell — 4 Spell Points left', kind: 'one')
     expect(out[:question][:options].first).to eq(value: 'none', label: 'Buy nothing')
     expect(out[:question][:options]).to include(value: 'Lesser Illusion|Faint Illusion', group: 'Tier 1',
                                                 label: 'Lesser Illusion, in place of Faint Illusion (1)')
-    out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'Lesser Illusion|Faint Illusion')
+    out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
     expect(out[:question][:title]).to eq('Buy a spell — 3 Spell Points left')
     expect(out[:question][:options].first[:label]).to eq('Buy nothing more')
     expect(values(out)).not_to include('Lesser Illusion|Faint Illusion', 'Lesser Illusion')
   end
 
   it 'is ready once nothing is left to ask, with the picks of the level' do
-    out = walk(ash, 'bard', 'cha', 'dex', 'stealth', 'Lesser Illusion|Faint Illusion', 'none')
+    out = walk(ash, 'bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion', 'none')
     expect(out[:question]).to be_nil
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
     expect(out[:ready]).to eq(class_key: 'bard',
-                              picks: { archetype: nil, tier_picks: %w[cha dex], skills: { 'bard' => %w[stealth] }, deity: nil,
-                                       domains: [], spells: [], purchases: [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }] })
+                              picks: { archetype: nil, tier_picks: %w[cha dex], skills: { 'bard' => %w[stealth] },
+                                       performance: 'perform_dance', swaps: {}, deity: nil, domains: [], spells: [],
+                                       purchases: [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }] })
   end
 
   it 'takes the level the answers add up to' do
-    answers = ['bard', 'cha', 'dex', 'stealth', 'Lesser Illusion|Faint Illusion', 'none']
+    answers = ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion', 'none']
     expect(described_class.apply(ash, answers)).to be_nil
     a = Creatures.lookup(ash)
     expect([a.level_for_class('bard'), a.tier, a.tier_attribute_advancement]).to eq([4, 2, %i[cha dex]])
@@ -119,11 +120,11 @@ RSpec.describe LevelUpWizard do
     expect(out[:summary]).to eq(['Barbarian 4 → 5'])
     expect(out[:question]).to include(title: 'Barbarian Archetype', kind: 'one')
     expect(values(out)).to eq(%w[berserker weretouched_barbarian bloodrager])
-    out = walk(garroth, 'barbarian', 'berserker')
+    out = walk(garroth, 'barbarian', 'berserker', 'athletics;nature;sense_motive;stealth')
     expect(out[:summary]).to include('Archetype: Berserker')
     expect(out[:ready]).to include(class_key: 'barbarian')
     expect(out[:ready][:picks]).to include(archetype: 'berserker')
-    expect(described_class.apply(garroth, %w[barbarian berserker])).to be_nil
+    expect(described_class.apply(garroth, %w[barbarian berserker athletics;nature;sense_motive;stealth])).to be_nil
     expect(Creatures.lookup(garroth).class_summary).to eq([['berserker', 5]])
   end
 
@@ -136,13 +137,14 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'asks a Bloodrager for its spells, a Tier at a time' do
-    out = walk(garroth, 'barbarian', 'bloodrager')
+    skills = 'athletics;nature;sense_motive;stealth'
+    out = walk(garroth, 'barbarian', 'bloodrager', skills)
     expect(out[:question]).to include(title: '5 Tier 0 spells', kind: 'many', count: 5)
     cheap = values(out).first(5)
-    out = walk(garroth, 'barbarian', 'bloodrager', cheap.join(';'))
+    out = walk(garroth, 'barbarian', 'bloodrager', skills, cheap.join(';'))
     expect(out[:question]).to include(title: '1 Tier 1 spell', count: 1)
     dear = values(out).first
-    out = walk(garroth, 'barbarian', 'bloodrager', cheap.join(';'), dear)
+    out = walk(garroth, 'barbarian', 'bloodrager', skills, cheap.join(';'), dear)
     expect(out[:summary]).to include("Spells: #{(cheap + [dear]).join(', ')}")
     expect(out[:ready][:picks]).to include(archetype: 'bloodrager', spells: cheap + [dear])
   end

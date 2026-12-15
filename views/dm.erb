@@ -104,6 +104,9 @@
       </form>
     <% end %>
     <%= erb :_spell_draws, locals: { draws: spell_draw_cards } %>
+    <%# Actions the players (and the DM tablet) asked for out of combat:
+        approved, each opens in its creature's panel above (T-08). %>
+    <%= erb :_action_flows, locals: { flows: ActionFlows.instance.active, acting_id: nil, anyone: !api_in_combat? } %>
     <div id="dm-actor-panel" class="dm-actor-panel"></div>
   </section>
 
@@ -235,3 +238,4 @@
     via document-level delegation, so the out-of-combat action panel above
     behaves exactly like the Combat one. %>
 <script type="module" src="/app.js"></script>
+<script type="module" src="/js/ui/flowsPanel.js"></script>

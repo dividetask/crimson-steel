@@ -1380,7 +1380,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return col
     }
 
-    private companion object {
+    companion object {
         const val EQUIPMENT_COLUMNS = 3
         const val DEITY_COLUMNS = 4
         val LONG_CAST = Regex("(?i)minute|hour")

@@ -154,6 +154,14 @@ module Creatures
   # that binds to that Skill.
   def take_feat(id, grant:, feat:, choice: nil, skill: nil)
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    reason = add_feat(rec, grant: grant, feat: feat, choice: choice, skill: skill)
+    return reason if reason
+    Dataset.persist_source!(rec[:source]) if rec[:source]
+    nil
+  end
+
+  # As take_feat, on a record that is not saved (a level-up being put together).
+  def add_feat(rec, grant:, feat:, choice: nil, skill: nil)
     choice = nil if Array(choice).join.strip.empty?
     acc = Accessor.new(rec)
     reason = Feats.refused(acc, grant, feat, choice, skill: skill)
@@ -162,7 +170,6 @@ module Creatures
     held = { name: feat.to_s, grant: slot[:grant], choice: choice }
     held[:skill] = Feats.recorded_skill(slot) if Feats.recorded_skill(slot)
     rec[:feats] = Array(rec[:feats]) + [held]
-    Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
   end
 

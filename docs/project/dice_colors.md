@@ -26,7 +26,7 @@ There are 13 colours: Sky, Lavender, Peach, Butter, Aqua, Orchid, Sand, Periwink
 ## Changing a colour
 
 - **Players:** in the app's **Settings → Dice colour**. Colours other people have are greyed out and show who has them.
-- **The DM:** on the **Status** page, under **Dice colours**: their own colour, and any player Character's (e.g. for a player without the app). On the DM tablet, the app's **Settings → Dice colour** changes the DM's own.
+- **The DM:** on the **Status** page, under **Player options**: their own colour, and any player Character's (e.g. for a player without the app). On the DM tablet, the app's **Settings → Dice colour** changes the DM's own.
 
 ## Implementation
 

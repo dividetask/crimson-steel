@@ -51,8 +51,8 @@ object RollFlow {
 
     fun paramsLine(dice: Int, tn: Int, startingValue: Int): String {
         val sv = when {
-            startingValue > 0 -> ", R+$startingValue"
-            startingValue < 0 -> ", R−${-startingValue}"
+            startingValue > 0 -> ", S+$startingValue"
+            startingValue < 0 -> ", S−${-startingValue}"
             else -> ""
         }
         return "$dice dice @ TN $tn$sv"
@@ -66,24 +66,25 @@ object RollFlow {
             background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
         }
 
+        // The title, with the roll's kind and state at the right of the same line, the same size.
         val badgeColor = if (visibility == RollVisibility.PUBLIC) Ui.CRIMSON else Ui.SURFACE_HI
-        val badgeText = if (visibility == RollVisibility.TEST) "TEST ROLL — not sent" else "PUBLIC ROLL — sending…"
-        val badge = Ui.text(ctx, badgeText, 12f, Ui.TEXT, bold = true).apply {
-            background = Ui.rounded(badgeColor, Ui.dpf(ctx, 12f))
-            setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 4), Ui.dp(ctx, 10), Ui.dp(ctx, 4))
-        }
-        root.addView(badge, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-        ))
-
+        val badgeText = if (visibility == RollVisibility.TEST) "TEST ROLL" else "PUBLIC ROLL — sending…"
+        val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
         val titleView = Ui.text(ctx, "", 22f, Ui.TEXT, bold = true)
-        root.addView(titleView, Ui.matchWidth(Ui.dp(ctx, 12)))
+        head.addView(titleView, Ui.weighted())
+        val badge = Ui.text(ctx, badgeText, 22f, Ui.TEXT, bold = true).apply {
+            gravity = Gravity.END
+            background = Ui.rounded(badgeColor, Ui.dpf(ctx, 12f))
+            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4))
+        }
+        head.addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { marginStart = Ui.dp(ctx, 10) })
+        root.addView(head, Ui.matchWidth())
+        val paramsView = Ui.text(ctx, "", 16f, Ui.TEXT_DIM, bold = true)
+        root.addView(paramsView, Ui.matchWidth(Ui.dp(ctx, 2)))
 
         val diceView = DiceView(ctx).apply { bodyColor = com.dividetask.crimsonsteel.net.Session.diceColor }
         root.addView(diceView, Ui.matchWidth(Ui.dp(ctx, 12)))
-
-        val startingView = Ui.text(ctx, "", 13f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER }
-        root.addView(startingView, Ui.matchWidth())
 
         val resultView = Ui.text(ctx, " ", 18f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER }
         root.addView(resultView, Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -104,12 +105,13 @@ object RollFlow {
             if (visibility == RollVisibility.PUBLIC) {
                 // Rolled once, then logged for the DM (POST /dm/roll), like the web compact roll.
                 Session.sendRoll(result, checkId) { r ->
-                    badge.text = if (r.isSuccess) "PUBLIC ROLL — sent to DM" else "PUBLIC ROLL — NOT sent (connection problem)"
+                    badge.text = if (r.isSuccess) "PUBLIC ROLL" else "NOT sent"
                 }
                 checkId = null
             }
-            titleView.text = title(request.name, result.tn)
-            startingView.text = startingText(result.startingValue)
+            titleView.text = title(request.name, spec)
+            paramsView.text = params(spec)
+            diceView.startingValue = spec.startingValue
             resultView.text = " "
             detailView.text = " "
             again.isEnabled = false
@@ -137,9 +139,12 @@ object RollFlow {
         }
         // A player's public roll: the DM approves it (maybe with a fudge), then the phone rolls.
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        titleView.text = title(request.name, request.tn)
+        titleView.text = title(request.name, request)
+        paramsView.text = params(request)
+        diceView.startingValue = request.startingValue
         diceView.showBlank(request.diceCount)
-        badge.text = "PUBLIC ROLL — waiting for the DM"
+        badge.text = "Waiting for DM"
+        resultView.text = "Waiting for DM to calculate modifiers"
         var poll: Runnable? = null
         poll = Runnable {
             val id = checkId ?: return@Runnable
@@ -156,7 +161,7 @@ object RollFlow {
                     }
                     "denied" -> {
                         checkId = null
-                        badge.text = "PUBLIC ROLL — not approved"
+                        badge.text = "Not approved"
                         resultView.text = "The DM did not approve this roll."
                     }
                     else -> handler.postDelayed(poll!!, POLL_MS)
@@ -168,7 +173,7 @@ object RollFlow {
                 checkId = id
                 if (dialog.isShowing) handler.postDelayed(poll!!, POLL_MS) else Session.cancelCheck(id)
             }
-            r.onFailure { badge.text = "PUBLIC ROLL — NOT sent (connection problem)" }
+            r.onFailure { badge.text = "NOT sent"; resultView.text = "Connection problem" }
         }
         dialog.setOnDismissListener {
             handler.removeCallbacksAndMessages(null)
@@ -178,21 +183,36 @@ object RollFlow {
 
     private const val POLL_MS = 1500L
 
-    /** "Wisdom Check (TN 6)". */
-    private fun title(name: String, tn: Int): String =
-        name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } } + " (TN $tn)"
+    /** "Dungeoneering Check TN 9, S-1" (troubleshooting T-12). */
+    private fun title(name: String, spec: RollSpec): String =
+        name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } } + " TN ${spec.tn}" +
+            if (spec.startingValue != 0) ", S${Ui.signed(spec.startingValue)}" else ""
 
-    private fun startingText(sv: Int): String = when {
-        sv > 0 -> "Starts with $sv free success${if (sv == 1) "" else "es"}"
-        sv < 0 -> "Starts with ${-sv} failure${if (sv == -1) "" else "s"}"
-        else -> ""
+    /** "8 Dice B-2   (Prowess 0, -2 Competency Penalty)". */
+    fun params(spec: RollSpec): String {
+        val head = "${spec.diceCount} Dice" + if (spec.netBonus != 0) " B${Ui.signed(spec.netBonus)}" else ""
+        val parts = listOfNotNull(spec.prowess?.let { "Prowess $it" }) + modifierWords(spec.bonusPenaltyList)
+        return if (parts.isEmpty()) head else "$head   (${parts.joinToString(", ")})"
+    }
+
+    /** "-2 Competency Penalty", "+1 Circumstance Bonus": each entry of a Bonus/Penalty list. */
+    fun modifierWords(list: List<Pair<String, Int>>): List<String> = list.filter { it.second != 0 }.map { (type, v) ->
+        "${Ui.signed(v)} $type ${if (v > 0) "Bonus" else "Penalty"}"
+    }
+
+    /** "Success (6 total, 7 Rolled - 1 Starting Failure)". */
+    private fun tally(r: RollResult): String {
+        val sv = r.startingValue
+        if (sv == 0) return "${r.dois} total"
+        val rolled = r.dois - sv
+        val n = kotlin.math.abs(sv)
+        val what = if (sv > 0) "Starting Success${if (n == 1) "" else "es"}" else "Starting Failure${if (n == 1) "" else "s"}"
+        return "${r.dois} total, $rolled Rolled ${if (sv > 0) "+" else "-"} $n $what"
     }
 
     private fun showResult(r: RollResult, resultView: android.widget.TextView, detailView: android.widget.TextView) {
-        val noun = if (kotlin.math.abs(r.dois) == 1) "success" else "successes"
-        // "Success (5 successes)", the outcome larger.
         val label = r.outcome.label
-        resultView.text = android.text.SpannableString("$label (${r.dois} $noun)").apply {
+        resultView.text = android.text.SpannableString("$label (${tally(r)})").apply {
             setSpan(android.text.style.RelativeSizeSpan(1.6f), 0, label.length, 0)
         }
         resultView.setTextColor(

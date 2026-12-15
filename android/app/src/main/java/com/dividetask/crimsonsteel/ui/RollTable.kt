@@ -372,7 +372,11 @@ object RollTable {
                 val z = zones.find { it.key == key } ?: continue
                 label.color = Color.rgb(min(255, Color.red(z.color) + 30), min(255, Color.green(z.color) + 30), min(255, Color.blue(z.color) + 30))
                 val r = zoneRect(t.zone)
-                canvas.drawText(z.label, 12 * density, r.top + labelSpace(t.zone) - 8 * density, label)
+                val ly = r.top + labelSpace(t.zone) - 8 * density
+                canvas.drawText(z.label, 12 * density, ly, label)
+                // Its starting successes / failures, as small dice after the label.
+                val sr = 7 * density
+                StartingDice.draw(canvas, t.startingValue, 12 * density + label.measureText(z.label) + 6 * density, ly - sr * 0.8f, sr)
             }
             title?.let {
                 label.textAlign = Paint.Align.CENTER

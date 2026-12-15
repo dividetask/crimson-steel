@@ -113,3 +113,54 @@ addressed; add notes and the commit hash to issue 1.
 
 **Done:** the document's header and entry format now take Status, Cause and
 Fix (with commit hash); issue 1 updated with fix commit `7dbb08e` (v0.175 a).
+
+## 13. Hotspot will not start on channel 56 (2026-12-14)
+
+**Asked:** the hotspot card says the laptop's Wi-Fi is on channel 56 (no IR,
+radar detection); check the latest commit's logs. Then: the Move button says no
+access point of the network is on a usable channel (only 48 and 56); logs
+pushed again.
+
+**Found:** 56 is a radar channel (no hosting); 48 is only listen-only, which
+the region "world" lifts, but the move refused it.
+
+**Done:** the move also takes a listen-only channel and sets the region to
+"world" there (troubleshooting issue 7). **Open:** whether to make the move
+automatic when the hotspot starts (asked on 2026-12-14, not answered yet).
+
+## 14. Delete log files once done with them (2026-12-14)
+
+**Asked:** delete the log files after I'm done with them.
+
+**Done:** deleted `device-logs/hotspot.log` (issues 7 and T-15) and the two
+`20261209-111359-stumpy` screenshots (T-15); the troubleshooting entries say
+they are in git history. Kept the issue 1 screenshots: issue 6, not this
+thread's, still links them.
+
+## 15. Move failed; its log lost (2026-12-14 – 2026-12-15)
+
+**Reported:** the Move said "This computer could not reconnect on a channel it
+may host on: Connection successfully activated … It is back on its Wi-Fi." The
+logs pushed (`334a9f17`) and uploaded were the old log, ending 15:41:39,
+without that attempt or any later one.
+
+**Author's decision:** assume the log is lost.
+
+**Done:** issue 7 status set to tested, did not work, cause unknown; the
+re-pushed old `hotspot.log` deleted again. **Open:** how to go on with issue 7.
+
+## 16. Move failed again; make it say why (2026-12-15)
+
+**Reported:** the server's "did not start … channel 56" line; then the Move
+failed again the same way ("Connection successfully activated … It is back on
+its Wi-Fi"); then the access point list: Library on 56 (in use) and 48,
+Library2 on channel 1.
+
+**Found:** `device-logs/hotspot.log` is in `.gitignore`; after entry 14
+deleted it from git, a plain `git add` skipped it, so the log is likely still
+on the laptop (correction to entry 15).
+
+**Done:** the move's error says which channel the laptop joined, or that the
+region "world" did not free it; a failed write of `hotspot.log` is printed in
+the server's terminal. **Open:** issue 7; joining Library2 (channel 1, 2.4 GHz)
+as a workaround.

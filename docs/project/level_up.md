@@ -8,38 +8,59 @@ it asks are the
 
 ## Who levels a character
 
-- **The DM** levels any Creature the Character Sheets page manages, whenever
-  they like, from the **Level up** section below its sheet.
+- **The DM** levels any Creature the Character Sheets page manages, one level
+  at a time, whenever they like, from the **Level up** section below its sheet.
 - **A player** levels their own character — the one their device is
-  assigned — once the DM has granted it a level. The section then stands open
-  below their sheet in a browser, and the app shows a **Level up** button at
-  the top of its Sheet tab ([android_app.md](android_app.md)). Both ask the
-  same questions.
+  assigned — while it is below the level the DM set. In the app it is forced:
+  **Level up** stands in for everything else until the levels are taken
+  ([android_app.md](android_app.md)). In a browser the section stands open
+  below their sheet.
 
-## Granting a level
+## The level the DM sets
 
-For a Player Character, the DM's **Level up** section carries:
+On the **Status** page, **Player options** (author, 2026-12-14) has:
 
-- **Grant a level** — one more level for its player to take.
-- **Take one back** — while a granted level has not been taken.
-- **Grant every Player Character a level** — one each.
+- **Party level** — None, or 1–20.
+- A row for each Player Character (no NPC): its **Level** — *Party level*,
+  or 1–20, which wins over the party's — its level now, `Owes N levels`
+  when it is below, and its dice colour ([dice_colors.md](dice_colors.md)).
 
-A granted level waits until it is taken, and several may wait: the section
-says how many. Taking a level uses one up, whoever takes it. With none
-waiting, a player is refused. Levels are taken one at a time, so a request
-that arrives twice takes one level.
+A Player Character below its level owes the difference. One above it owes
+nothing: a level is never taken back. Kept in `data/level_targets.json`
+(`{ "party": 5, "players": { "<creature id>": 7 } }`); survives a restart.
 
-Grants are kept in `data/level_grants.json` (`{ "<creature id>": count }`)
-and survive a restart.
+## A player's levels
+
+Every level owed is asked for in turn, one question at a time, each as
+*Level Up* in [creatures_design.md](../common/creatures/creatures_design.md)
+asks it; after each level, every open Feat Slot is filled
+([feats.md](feats.md)). The answers for all the levels are one list, so
+**Back** undoes the last answer however many levels back. Nothing is kept
+until the last **Level up**, which takes every level owed together; a request
+that arrives twice takes them once.
+
+Rules the author added (2026-12-14):
+
+- **A new Class** picks its Skills afresh (the *Multiclass Skill Pick
+  Formula*'s count), even Skills another Class trains: ranks are summed over
+  Classes, so each Class adds its own. A Class levelled again keeps the
+  Skills it picked before.
+- **An Archetype** taken with a level lets its Class Entry pick its Skills
+  anew — as many as it trains, plus any owed — starting from those it
+  trains; each is ranked at the Archetype's rate for the entry's whole level.
+- **Versatile Performance**, gained with the level, asks which Perform the
+  Bard trains stands in (`choices.versatile_performance`), then, for each
+  Skill the Bard entry trains that the Perform covers, whether to keep it or
+  swap it for another.
 
 ## Routes
 
 | Route | Who | Does |
 |---|---|---|
-| `GET /character-sheets` with `creature_id` and `lu[]` | The DM; the player, with a granted level | Asks the next question. |
-| `POST /character-sheets/level-up` | The same | Takes the level. |
-| `POST /character-sheets/grant-level` | The DM | `creature_id` and `amount` (`1`, or `-1` to take one back), or `everyone=1` for every Player Character. |
-| `POST /api/level_up` | The app, for its Character, with a granted level | Body `{ "answers": [...] }`: answers `{ answers, summary, question, error }` — the answers that stand, the level so far, and the next question (`null` once the level can be taken). With `"commit": true` it takes the level: `{ done: true }`, or `422` with the reason. |
+| `GET /character-sheets` with `creature_id` and `lu[]` | The DM (one level); the player, while levels are owed (all of them) | Asks the next question. |
+| `POST /character-sheets/level-up` | The same | Takes the level(s). |
+| `POST /player_levels` | The DM | `party` (blank for None), or `who` and `level` (blank for Party level). |
+| `POST /api/level_up` | The app, for its Character, while levels are owed | See [android_app.md](android_app.md) → API. With `"commit": true` it takes every level owed: `{ done: true }`, or `422` with the reason. |
 
 ## Not built
 
@@ -52,11 +73,6 @@ and survive a restart.
   Only the DM changes it, in the Creature's data file.
 - **An Archetype without a level.** A character already at the Archetype
   Level is asked at its next level in that Class.
-- **Class picks no question covers**: the Bard's Versatile Performance
-  subject. The Feat a level grants is chosen in the Feats section
-  ([feats.md](feats.md)).
-- **Retraining for free with Versatile Performance** (author, 2026-12-09).
-  A Bard who has trained a Skill the chosen Perform now stands in for may
-  swap it for another Skill at no cost, at the level that gives the ability.
-  Level Up asks for it once the subject is asked for.
+- **Versatile Performance for a Bard that has it already**: the Perform is
+  asked only at the level that gives the ability.
 - Taking a level back.

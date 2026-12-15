@@ -523,6 +523,12 @@ class MainActivity : Activity() {
             handler.postDelayed(poll, pollDelay())
             return
         }
+        if (!h.dm && c != null && h.levelsOwed > 0) {
+            if (levelUp == null) showLevelUp(c.name)
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
         if (h.dm) {
             if (!playing || !playingDm) { playingId = null; showPlaying("DM", dm = true) }
         } else if (c == null) {
@@ -602,6 +608,7 @@ class MainActivity : Activity() {
         playing = false
         screen = null
         creation = null
+        levelUp = null
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -656,6 +663,7 @@ class MainActivity : Activity() {
         playing = false
         screen = null
         DebugLog.i(TAG, "screen: new character")
+        levelUp = null
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(Ui.topBar(this, "New Character", ::openSettings).first, Ui.matchWidth())
@@ -669,6 +677,30 @@ class MainActivity : Activity() {
         creation = c
     }
 
+    // --- Level up (docs/project/level_up.md) ------------------------------------------------
+
+    /** The levels the character owes, on screen until they are taken; nothing else can be reached. */
+    private var levelUp: com.dividetask.crimsonsteel.ui.LevelUpScreen? = null
+
+    private fun showLevelUp(characterName: String) {
+        playing = false
+        screen = null
+        creation = null
+        DebugLog.i(TAG, "screen: level up")
+        lastMessage = null
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(Ui.topBar(this, "$characterName — Level up", ::openSettings).first, Ui.matchWidth())
+        val l = com.dividetask.crimsonsteel.ui.LevelUpScreen(this,
+            onDone = { levelUp = null; Session.sheet = null; checkAssignment() }, onError = { onApiError(it) })
+        page.addView(l.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        tabViews.clear()
+        headerName = null
+        content = null
+        levelUp = l
+    }
+
     // --- Playing -------------------------------------------------------------------------
 
     /** The DM tablet plays as the DM: Initiative, any creature's Sheet, and the Compendium (docs/project/device_assignment.md → DM devices). */
@@ -677,6 +709,7 @@ class MainActivity : Activity() {
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
         creation = null
+        levelUp = null
         // The DM's Sheet tab views other creatures' sheets, and rolls are sent as Session.sheet.
         if (playingDm != dm) Session.sheet = null
         playingDm = dm

@@ -72,7 +72,7 @@ A request from the app is a player's unless the DM has made that tablet a **DM d
 - A tab row under it selects one of five screens:
   - **Sheet** — the character sheet.
   - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*). Its title follows the Phase (`tab_title` in `/api/hello` and `/api/initiative`): **Initiative** in Combat, **Encounter** in a Social Encounter, **Loot** while Looting, otherwise the Phase's name (*Traveling*, *Downtime*).
-  - **Notes** — the Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it.
+  - **Notes** — the Chronicle notes this Character can see, grouped by chapter, each with two lines of its text and its pictures (`images` in `GET /api/notes`: the note's own, and on a creature's note the creature's portrait, or its token without one). A tap on a note opens it full screen in large type, its pictures under it (on the DM tablet the DM's text too); a tap on a picture opens it full screen. Both pinch to zoom, drag to pan, double-tap back to full size, and close with a tap.
   - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
   - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
 
@@ -143,17 +143,21 @@ An Item with a name of its own shows what it is under its name (*Wyrd Bow of Myr
 | Carried | **Equip** for equippable items (`/inventory/equip`); **Discard** to the Sell Pile (`/inventory/discard`), always confirmed, asking how many when the stack has more than one. A Tattoo has no Discard. |
 | Sell Pile | **Claim**, asking how many (`/inventory/claim`); **Equip** to claim one and equip it (`/inventory/claim_equip`) |
 
+**Equip rules** (troubleshooting T-07; the web sheet the same): a two-handed weapon is equipped alone; at most two other weapons, one-handed or ranged; one body Armor, one Shield, two rings, and one Item in every other worn Slot (one Tattoo per Tattoo Slot); the `bag` Slot holds any number. Natural weapons are not counted. An **Equip** that breaks a rule asks first: *Unequip and equip* when everything in the way must go, or one **Unequip \<item\>** button per item when any one is enough (a third weapon, a third ring). The server checks again (`EquipRules`, `lib/equipment/equip_rules.rb`): each inventory row carries `equip_block` (`message`, `unequip` indexes, `choose`), the routes take the agreed `unequip` indexes, and a refused Equip answers 409 when the request asked for `reply=json` (the tablet), or goes back to the sheet unchanged.
+
 The server refuses to discard a Tattoo, and the web sheet's Discard asks for confirmation too. The Sell Pile's **Delete** stays DM-only, as on the web.
 
 ### Level up
 
-While the DM has granted the Character a level it has not taken ([level_up.md](level_up.md)), a gold **Level up** button stands at the top of the sheet, naming the count when more than one waits. It opens the questions of the [Level Up Stub](../common/ui/creatures_level_up_stub.md), one at a time, with what the level is so far above each:
+While the Character is below the level the DM set ([level_up.md](level_up.md)), the app opens **Level up** in place of everything else, with no way out until the levels are taken. It is drawn on the character sheet, as New Character's first steps are ([player_creation.md](player_creation.md)): the top with the numbers the answers so far give, the **Level up** place (where Conditions is) with what the levels are so far (a gold `Level 5` line before each level's own) and the question, and below them what the option in view is.
 
-- a question with one answer is a list — a tap answers it;
-- one with several is a list of checkboxes that takes exactly the count asked for (`2 of 3`), then **Next**;
-- a Set Skill's name is typed.
+- **Which Class gains the level?** — the Classes the Character has are bold, with their levels (`Bard 3 → 4`); then **A new Class** (`Fighter 1`). A tap shows the Class's summary and its Abilities by level below, the level being taken marked.
+- **Archetype** — a tap shows the Archetype's summary and Abilities.
+- **Attribute +N** — in the Attributes' place: each attribute as it was, the new Tier's rise in green (`+1 Tier`), and the picks so far on this Tier-Up (`+2 Chosen`). A tap picks one.
+- **Skills** — in the Skills' place, ticked to the count asked for (`2 of 3`), grouped by rate; the Skill in view's text in the Abilities' place. An Archetype's Skills picked anew start with the Skills trained now ticked.
+- **Feats**, **Versatile Performance**, deity, spells and the rest — a list in the Level up place; a Feat's text below.
 
-**Back** drops the last answer, **Cancel** leaves the level untaken. With nothing left to ask, **Level up** takes it. The server asks every question and holds every rule (`POST /api/level_up`); an answer it refuses comes back with the reason above the question.
+**Next** answers; **Back** drops the last answer, however many levels back. With nothing left to ask, **Level up** takes every level owed, after a confirm. The server asks every question and holds every rule (`POST /api/level_up`); an answer it refuses comes back with the reason above the question.
 
 ### The math
 
@@ -181,8 +185,9 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 ## Rolling
 
 1. An Attribute's or Skill's pop-up rolls with **Test Roll** or **Public Roll**; elsewhere a rollable entry asks which.
-2. The roll dialog is titled with the roll and its TN (*Wisdom Check (TN 6)*), and shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
-3. The result line shows the Roll Outcome, large, then the Degree of Individual Success: *Success (5 successes)*; under it the Ace Count when there are any. The dice values are not written out: the dice show them.
+2. The roll dialog is titled with the roll, its TN and its Starting Value (*Dungeoneering Check TN 9, S−1*; no S when it is 0), with no character name. Under it: the Dice Count, the net Bonus, and what makes it up — *8 Dice B−2   (Prowess 0, −2 Competency Penalty)*: the Skill's Prowess (a Skill only), then each Bonus or Penalty as *+1 Circumstance Bonus* / *−2 Competency Penalty*. Then d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
+3. **Starting dice.** Each starting success is a small green d10, each starting failure a small red one, with no number, beside the last row of dice (on a row of their own when they do not fit). Every place the tablet shows a Roll's dice shows them: this dialog, an action's roll card, the dice table (after the Roll's label) and the saves before a turn.
+4. The result line shows the Roll Outcome, large, then the total and how it was reached: *Success (6 total, 7 Rolled − 1 Starting Failure)*, or *Success (6 total)* with no Starting Value; under it the Ace Count when there are any. The dice values are not written out: the dice show them.
 
 | | Public roll | Test roll |
 |---|---|---|
@@ -190,9 +195,9 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 | Sent to the DM's Roll Log | Yes — `POST /dm/roll`, the same fields the web sheet's compact roll sends | Never; not shared with anyone |
 | Can be rolled again from the dialog | No — one roll, like the web sheet's compact roll | Yes |
 
-A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
+A public roll asks first (`POST /api/checks`): its dialog reads *Waiting for DM to calculate modifiers* under its blank dice. Once approved, the heading lists the Circumstance the DM set like any other Bonus or Penalty; a fudge is never shown. An action's roll card does the same: *Waiting for DM to calculate modifiers* under a Roll the DM has yet to approve, and the Roll's Circumstance after its TN once set. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
 
-The public roll's badge reads *sent to DM* once the server confirms it, or *NOT sent* if it could not reach the server.
+The roll's kind sits at the right of the title line, as large as the title: *TEST ROLL*, or for a public roll *Waiting for DM* until it is approved, then *PUBLIC ROLL* (*Not approved* when denied, *NOT sent* when the server could not be reached).
 
 ## Phase
 
@@ -222,7 +227,33 @@ Anything waiting on the player (a defense, Luck, a roll — [action_flow.md](act
    **How many dice?** — the dice picker under a chosen action: one plain die for each die below the action's minimum (always included), then one numbered die per count. A weapon's **Speed** adds one amber die marked **S** on the far left per point of Speed; they light up with the count, so 5 dice at Speed 1 lights 6 dice while the count still reads 5. Tapping a die that cannot be picked — a Speed die, one below the minimum, or a count the player cannot afford — flashes it red and does nothing else (the action stays open).
 3. **Actions** — picking an action (or opening a group) scrolls it to the top of the screen. On the player's turn, everything below; on anyone else's turn, **Free actions** (e.g. Rage) and the spells cast as a **Reaction** (below) only, and nothing while a die roll waits on the player ([action_flow.md](action_flow.md)). — **Melee**, **Ranged**, **Spell**, **Item**, **Move**, **Special** and **End Turn**; a group with nothing in it is not shown. Tapping a group opens its options (one option opens straight onto it); tapping again closes it. Melee and Ranged split the weapon attacks by whether the weapon is ranged; Melee also holds a conjured weapon's strike (*Attack: Standard Spiritual Weapon*); Ranged also holds **Draw**; Special holds the Abilities and active Spells.
 
-"The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so, and offers the character's Skills to roll: one button per Skill Category (`Skill Categories` in `docs/common/proficiencies/proficiencies_config.yaml`), three to a row. A tap on a category lists its Skills with their dice and bonus; a tap on a Skill rolls it as the Sheet does (*Rolling*). A category holds the Lore, Perform, Craft, Game and Profession skills the character has, and Knowledge and Observation one Lore (Untrained) besides. `GET /api/initiative` answers them as `skill_categories` — none in combat, and none on the DM tablet.
+"The player's turn" means the party's Phase is Combat, combat is running, and the player's Combatant is the acting one. When there is no combat the screen says so, and offers the character's Skills to roll: one button per Skill Category (`Skill Categories` in `docs/common/proficiencies/proficiencies_config.yaml`), three to a row, each a third of the row wide (a short last row leaves the rest empty). A tap on a category lists its Skills with their dice and bonus; a tap on a Skill rolls it as the Sheet does (*Rolling*). A category holds the Lore, Perform, Craft, Game and Profession skills the character has, and Knowledge and Observation one Lore (Untrained) besides. `GET /api/initiative` answers them as `skill_categories` — none in combat, and none on the DM tablet.
+
+### Out of combat
+
+Out of combat is combat without initiative (troubleshooting T-08): everyone acts at once, paying from the Combat Pool; Main Actions are not counted. Every way the DM passes time gives every Combat Pool back (`State#reset_all_combat_pools`, from `time_passed!`). Top to bottom, under anything waiting on the player:
+
+1. **Loot** (Looting Phase only) — the pile, each item with **Claim** and **Give** (to anyone in the encounter; a quantity is asked when there are several). **Loot** sends what is left to the Party's Sell Pile once every player in the encounter has pressed it (*Loot (1/3)*), or at once when the DM presses it.
+2. **Vitals** — HP (with Minor / Moderate / Major damage and temporary HP), Mana, magic toxicity, Combat Pool, ability damage, Afflictions and Effects.
+3. **Skill checks** — the category buttons above.
+4. **Casting** — each Long Cast under way (*Casting X, until …*); **Stop casting** and **Finish** are among the actions.
+5. **Actions** — Spells, Abilities and Long Casts as in combat, sent to the DM the same way.
+6. **Rituals** — each Spell of a Ritual book the Character carries, with its Tier, time and gold; above the Character's Tier it is greyed. A tap asks to confirm; the gold is paid at once from the Character, then the Party, and is not refunded. The Ritual runs on the clock as a Long Cast and is finished like any cast.
+7. **Consumables** — a tap shows the item's description and its button: **Quaff** (Potion, self only), **Read** (Scroll, anyone), **Throw** / **Apply** (Oil), **Use** (anything else); then whom, then a confirmation. One that rolls goes to the DM as an action, like the Item action in combat; one that does not is used at once. A healing potion rolls only for a drinker who is bleeding (the drinker's best Skill reduces the bleeding). Each use costs the Main Action minimum of Combat Pool dice.
+
+The **DM tablet** shows **Pass time** (1 Round, 1 Minute, 10 Minutes, 1 Hour, 8 Hours, Rest night) and **Act for** — a chip per creature in the encounter, Player Characters first. Picking one shows that creature's view, and its actions are approved at once (`actor_id` on `GET /api/initiative` and the requests). `POST /api/downtime/use_item`, `/api/downtime/ritual`, `/api/loot/claim|give|sweep`, `/api/dm/time` (`lib/routes/downtime_api.rb`).
+
+### Group checks
+
+Out of combat the DM tablet opens with **Group checks** (`lib/routes/group_checks.rb`):
+
+- **Silent / Public.** Silent rolls everyone at once on the server; only the DM sees it. Public asks each player picked to roll on their tablet (*Checks from the DM*: **Roll**, then their dice and the outcome).
+- **Players** — **All** (every Player Character in the encounter) or the ones picked.
+- **NPCs** — **None**, or the NPCs picked. Picking any turns the Skills into opposed pairs, the players' Skill first: Deception / Sense Motive, Sense Motive / Deception, Disguise / Perception, Perception / Disguise, Intimidate / Sense Motive, Sense Motive / Intimidate, Any / Any (asks the DM for both Skills). The NPCs are rolled at once. The side named by the active Skill (Deception, Disguise, Intimidate) makes the check; Any / Any has the players make it. Each player is matched against each NPC: the checking side's DoIS minus the other's, a success at the Default Success Threshold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → Opposed Checks).
+- **Circumstance** — − / + ; it applies to the players' rolls only.
+- **Skills** — Perception, Sense Motive, Investigation, Appraisal, Lore. **Lore** asks which Lore; a player without it rolls Lore (Untrained). Players see only *Lore check*, their dice and the outcome — never the Lore, the TN or the bonuses.
+
+Each check stays on the DM tablet, every roll and match shown, until the DM closes it. `POST /api/dm/group_check`, `/api/dm/group_checks/:id/close`, `/api/group_checks/:id/roll`; the player's part is `group_checks` in `GET /api/initiative`.
 
 The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick:
 
@@ -329,9 +360,9 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 
 | Endpoint | Returns / does |
 |---|---|
-| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`. |
-| `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the DM has granted that are not taken yet. |
-| `POST /api/level_up` | Body `{ "answers": [...] }`: where those answers lead — `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options }`, or `null` once the level can be taken) and `error`. With `"commit": true` it takes the level. `403` with no level to take ([level_up.md](level_up.md)). |
+| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`; and `levels_owed`, the levels the Character is below the DM's (0 for a DM device or a Shared tablet), which opens Level up. |
+| `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the Character is below the DM's ([level_up.md](level_up.md)). |
+| `POST /api/level_up` | Body `{ "answers": [...] }`, the answers for every level owed in one list: where they lead — `owed`, `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options, attributes }`, or `null` once the levels can be taken), `error` and `sheet` (the Character as the answers leave it). With `"commit": true` it takes every level owed. `403` with none owed ([level_up.md](level_up.md)). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
 | `GET /api/initiative` | Combat state, turn order (no vitals), the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
 | `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n>, "target_id": <Combatant id> }` (`dice` and `target_id` when the option asks for them). Records a request for the DM. An option's `not_targets` lists the Combatants its target picker leaves out. |

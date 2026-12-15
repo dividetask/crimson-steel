@@ -42,9 +42,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** New Character's own content in the sheet's places; the rest of the sheet is left out. */
                   private val slots: SheetSlots? = null) : LiveScreen<Sheet>(ctx, onError) {
 
-    /** Shows [s] in place of the last preview, keeping the scroll. */
-    fun showPreview(s: Sheet) {
+    /** Shows [s] in place of the last preview, keeping the scroll unless [fromTop]. */
+    fun showPreview(s: Sheet, fromTop: Boolean = false) {
         preview = s
+        if (fromTop) startAtTop()
         refresh(force = true)
     }
 
@@ -112,14 +113,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return row
     }
 
-    /** A picture filling the screen; a tap closes it. */
-    private fun fullScreen(path: String) {
-        val dialog = Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val pic = remoteImage(ctx, path)
-        pic.setOnClickListener { dialog.dismiss() }
-        dialog.setContentView(pic)
-        dialog.show()
-    }
+    /** A picture filling the screen: pinch to zoom, a tap closes it. */
+    private fun fullScreen(path: String) = ZoomLayout.picture(ctx, path)
 
     private fun square(sizeDp: Int) = LinearLayout.LayoutParams(Ui.dp(ctx, sizeDp), Ui.dp(ctx, sizeDp))
 
@@ -165,17 +160,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     override fun build(d: Sheet): View {
         val col = Ui.vertical(ctx, 12)
 
-        if (d.levelsToTake > 0 && preview == null) {
-            val more = if (d.levelsToTake > 1) " — ${d.levelsToTake} levels to take" else ""
-            val levelUp = Ui.text(ctx, "Level up$more", 16f, Ui.BG, bold = true).apply {
-                gravity = Gravity.CENTER
-                background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f))
-                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12))
-            }
-            Ui.makeTappable(levelUp, ctx) { LevelUpFlow.start(ctx) { refresh(force = true) } }
-            col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
-        }
-
         col.addView(top(d), Ui.matchWidth())
 
         if (slots != null) {
@@ -183,8 +167,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 section("Attributes", slots.attributes?.invoke() ?: attributes(d)),
                 slots.side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d)),
             ), Ui.matchWidth())
+            val lower = slots.lower?.invoke()
             when {
-                slots.lower != null -> col.addView(slots.lower.invoke(), Ui.matchWidth())
+                lower != null -> col.addView(lower, Ui.matchWidth())
                 slots.skills != null || slots.abilities != null -> col.addView(columns(
                     slots.skills?.let { (title, body) -> section(title, body()) } ?: section("Skills", skills(d)),
                     slots.abilities?.let { (title, body) -> section(title, body()) } ?: section("Abilities", abilities(d)),
@@ -753,12 +738,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         when (shelf) {
             Shelf.EQUIPPED -> action("Unequip") { act(inv, "unequip", row, null) }
             Shelf.CARRIED -> {
-                if (row.equippable) action("Equip") { act(inv, "equip", row, null) }
+                if (row.equippable) action("Equip") { equip(inv, "equip", row) }
                 if (row.discardable) action("Discard") { confirmMove(row, "Discard") { q -> act(inv, "discard", row, q) } }
             }
             Shelf.SELL -> {
                 action("Claim") { confirmMove(row, "Claim", ask = false) { q -> act(inv, "claim", row, q) } }
-                if (row.equippable) action("Equip") { act(inv, "claim_equip", row, null) }
+                if (row.equippable) action("Equip") { equip(inv, "claim_equip", row) }
             }
         }
         val buttons = Ui.horizontal(ctx)
@@ -798,11 +783,35 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         b.setNegativeButton("Cancel", null).show()
     }
 
-    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?) {
+    /**
+     * Equip, asking first to unequip what is in the way (equip rules, T-07):
+     * one of them when any one is enough, otherwise all of them.
+     */
+    private fun equip(inv: Inventory, action: String, row: InventoryRow) {
+        val b = row.equipBlock ?: return act(inv, action, row, null)
+        val names = (inv.equipped + inv.carried).associate { it.index to it.name }
+        val d = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Equip ${row.name}?")
+        if (b.choose) {
+            d.setMessage(b.message)
+            b.unequip.take(2).forEachIndexed { i, idx ->
+                val label = "Unequip ${names[idx] ?: "item"}"
+                val go = { act(inv, action, row, null, listOf(idx)) }
+                if (i == 0) d.setPositiveButton(label) { _, _ -> go() } else d.setNeutralButton(label) { _, _ -> go() }
+            }
+        } else {
+            d.setMessage(b.message).setPositiveButton("Unequip and equip") { _, _ -> act(inv, action, row, null, b.unequip) }
+        }
+        d.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?, unequip: List<Int> = emptyList()) {
         busy = true
-        Session.inventoryAction(action, inv.creatureId, row.index, quantity) { r ->
+        Session.inventoryAction(action, inv.creatureId, row.index, quantity, unequip) { r ->
             busy = false
-            r.onFailure { toast("Could not ${action.replace('_', ' ')}: connection problem") }
+            r.onFailure { e ->
+                val refused = (e as? com.dividetask.crimsonsteel.net.ApiException)?.status == 409
+                toast(if (refused) "Could not equip: something is in the way" else "Could not ${action.replace('_', ' ')}: connection problem")
+            }
             refresh(force = true)
         }
     }
@@ -814,9 +823,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
  * of both of those last two at full width ([lower]). The name taps to [onName].
  */
 class SheetSlots(
-    val attributes: (() -> View)? = null,
+    /** Null from either: the sheet's own (Attributes), or the Skills and Abilities places (lower). */
+    val attributes: (() -> View?)? = null,
     val side: Pair<String, () -> View>? = null,
-    val lower: (() -> View)? = null,
+    val lower: (() -> View?)? = null,
     val skills: Pair<String, () -> View>? = null,
     val abilities: Pair<String, () -> View>? = null,
     val onName: (() -> Unit)? = null,

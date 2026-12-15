@@ -347,6 +347,11 @@ Tail Slap:
   description: "Grants a lashing tail natural weapon."
   grants_equipment: ["Tail Slap"]
 
+Gore:
+  type: talent
+  description: "Grants a goring natural weapon: horns or tusks."
+  grants_equipment: ["Gore"]
+
 Acid Bite:
   type: talent
   description: "Grants the acid bite natural attack."

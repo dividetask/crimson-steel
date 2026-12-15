@@ -60,14 +60,17 @@ helpers do
   def api_skill_row(acc, s)
     r = CreatureSheet.skill_roll(acc, s[:key])
     s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
-                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks] })
+                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks],
+                         prowess: r[:prowess] })
   end
 
   # docs/project/android_app.md → Initiative
   def api_skill_categories(acc)
     rows = CreatureSheet.all_skills(acc).to_h { |s| [s[:key], s] }
     CreatureSheet.skill_categories(acc).filter_map do |c|
+      # Trained Skills first, then the rest (troubleshooting T-11).
       skills = c[:keys].filter_map { |k| rows[k] && api_skill_row(acc, rows[k]) }
+                       .each_with_index.sort_by { |s, i| [s[:trained] ? 0 : 1, i] }.map(&:first)
       { name: c[:name], skills: skills } unless skills.empty?
     end
   end
@@ -124,7 +127,7 @@ helpers do
       id: acc.id, name: h[:name], player: h[:player], summary: h[:summary],
       title: SheetLayout.header(acc, (h[:hide_tier] ? nil : h[:tier])),
       icon: acc.creature_token, portrait: acc.portrait,
-      levels_to_take: LevelGrants.instance.available(acc.id),
+      levels_to_take: LevelTargets.instance.owed(acc),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
@@ -518,6 +521,17 @@ helpers do
     end.sort_by { |t| [t[:self] ? 2 : (t[:enemy] ? 0 : 1), t[:name]] }
   end
 
+  # A note's pictures (T-02): its own, and for a creature's note the
+  # creature's portrait or token.
+  def api_note_images(e)
+    own = e['image'].to_s
+    creature = if e['entry_type'] == 'creature'
+                 acc = (Creatures.lookup(e['creature_id']) rescue nil)
+                 acc && ((acc.portrait rescue nil) || (acc.creature_token rescue nil))
+               end
+    [own, creature.to_s].reject(&:empty?).uniq
+  end
+
   def api_my_combatant(acc)
     encounter_state.combatants.find { |c| c[:creature_id].to_s == acc.id.to_s }
   end
@@ -574,6 +588,8 @@ get '/api/hello' do
                                                                  .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
+           # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
+           levels_owed: (info && !dm_device? && !shared_device? ? levels_owed(cid) : 0),
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
@@ -607,18 +623,20 @@ end
 # answers so far lead to, or — with `commit` — the level itself.
 post '/api/level_up' do
   acc = api_character!
-  api_error(403, 'no level to take') unless level_up_open?(acc.id.to_s)
+  owed = LevelTargets.instance.owed(acc)
+  api_error(403, 'no level to take') unless owed.positive? && manageable_creature?(acc.id.to_s)
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
   answers = Array(body['answers']).map(&:to_s)
   if body['commit']
-    reason = take_level(acc.id.to_s, answers)
+    reason = take_level(acc.id.to_s, answers, series: true)
     api_error(403, 'no level to take') if reason == :closed
     api_error(422, reason) if reason
     api_json(ok: true, done: true)
   end
-  walk = LevelUpWizard.walk(acc.record, answers)
-  api_json(ok: true, answers: walk[:answers], summary: walk[:summary], question: walk[:question], error: walk[:error])
+  walk = LevelUpSeries.walk(acc.record, owed, answers)
+  api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
+           error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
 
 get '/api/inventory' do
@@ -668,6 +686,10 @@ get '/api/initiative' do
     turn_saves: (my_turn ? turn_saves_view(turn_save_combatant, dm: false) : []),
     character_name: acc.name.to_s,
     skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
+    # Out of combat: vitals, items, rituals and casts (downtime_api.rb, T-08).
+    downtime: (mine && !api_in_combat? ? downtime_view(mine, acc) : nil),
+    loot: tablet_loot_view(acc.id),
+    group_checks: group_checks_for_player(acc.id),
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
         is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative] }.merge(api_status_view(r, es))
@@ -706,8 +728,9 @@ post '/api/turn/requests' do
     acc = api_character!
     mine = api_my_combatant(acc)
   end
-  api_error(409, 'not_your_turn') unless mine && acc && api_in_combat?
-  my_turn = es.acting_combatant_id == mine[:id]
+  # Out of combat everyone may ask at once (T-08); api_available_options says what.
+  api_error(409, 'not_your_turn') unless mine && acc
+  my_turn = api_in_combat? && es.acting_combatant_id == mine[:id]
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
 
@@ -852,7 +875,7 @@ get '/api/notes' do
       title = e['entry_type'] == 'creature' ? resolve_creature_for(e)[:full_title] : e['title'].to_s
       { id: e['id'], type: e['entry_type'], chapter: e['chapter'], chapter_name: chapters[e['chapter']],
         title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'],
-        dm_body: (dm ? e['dm_description'].to_s : nil) }
+        images: api_note_images(e), dm_body: (dm ? e['dm_description'].to_s : nil) }
     end
   )
 end

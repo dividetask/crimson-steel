@@ -297,6 +297,13 @@ Weapons:
     speed: 0
     natural: true
     base_price: 0
+  Gore:
+    category: One Handed
+    damage_type: Piercing
+    base_damage: "str / 2"
+    speed: 0
+    natural: true
+    base_price: 0
   Longbow:
     proficiency: martial
     category: Ranged
