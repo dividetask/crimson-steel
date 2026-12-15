@@ -130,7 +130,7 @@ Cases:
 
 ## Resolve Attack payload
 
-`Combat.resolve_attack_payload(payload)` consumes the JSON the JS turn flow emits to `/combat/resolve_attack` (shape in `../ui/turn_action_stub.md` under *Confirm payload*). The handler spends Combat Pool for every participant, sums Supporting DoIS minus Opposing DoIS (per *Check Resolution*), and applies damage when the net DoS is positive.
+`Combat.resolve_attack_payload(payload)` consumes the JSON the JS turn flow emits to `/combat/resolve_attack` (shape in `../ui/turn_action_stub.md` under *Confirm payload*). The handler spends Combat Pool for every participant, sums Supporting DoIS minus Opposing DoIS (per *Check Resolution*), and applies damage when the net DoS reaches the Default Success Threshold (the attack hits). With that threshold at 2, a net DoS of 1 is a miss: no damage, bleed or poison, `hit: false`.
 
 **Spend reaches every participant.** Payload picks attacker dice = 4 with weapon Speed 2, defender dice = 3 with defense Speed 1, two ally reactions of 2 dice each (Reaction Speed 1). The Combat Pool cost of a Roll is the flat Speed surcharge plus one per die rolled — `Speed + dice`, not `Speed × dice`. After resolve:
 - Attacker's `combat_pool_spent` increments by `2 + 4 = 6`.
@@ -378,6 +378,10 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Acid damage routes through Conditions' Acid Counter.** Defender takes 6 acid damage. Catalog: acid severity = moderate with `apply_acid_counter`. Conditions receives `APPLY_HIT_POINT_DAMAGE {moderate: 6}` and `APPLY_ACID_DAMAGE(6)`.
 
+**Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
+
+**The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
+
 **Cold inflicts Shock.** Defender takes 4 cold damage. Conditions receives `APPLY_HIT_POINT_DAMAGE {minor: 4}` and a Shock apply of 4.
 
 **Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic upgrades to major. Conditions receives `{major: 5}`.
@@ -623,7 +627,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
-**Break Free.** A held Creature whose check has 1 Success is no longer held; with 0 Successes it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.
+**Break Free.** A held Creature whose check has 2 Successes is no longer held; with 1 Success it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.
 
 **Can Move?** False for a held, a frozen and a pinned Creature, whose *Move* is refused with nothing spent; true for a hampered one, which moves.
 

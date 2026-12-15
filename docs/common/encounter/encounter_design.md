@@ -394,7 +394,7 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `creature_id` | string | Identity passed to `creature_lookup`. |
 | `name` | string | Display name. |
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
-| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
+| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
 | `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else. |
@@ -612,8 +612,9 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
 4. Reset `committed_this_turn` on its Casting Entries.
 5. Run the turn upkeep (*Conditions on a turn*), unless it has run already for this turn (`upkeep_done`).
-6. Grant the Main Actions.
-7. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
+6. **Shock.** Call Conditions' *Consume Shock* with the size of the pool (*Get Combat Pool*) and add what it returns to `combat_pool_spent`: the turn starts that many dice short, and Shock the pool could not cover stays for the next turn. It comes after the upkeep, so an Effect that has just run out no longer shrinks the pool it is measured against.
+7. Grant the Main Actions.
+8. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 8. Persist.
 
 **Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
@@ -706,7 +707,7 @@ Returns: the dice spent and the Combat Pool remaining, or an error.
 
 ### Break Free
 
-A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Success frees it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
+A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
 
 - **The check** is the Creature's Athletics Skill, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them).
 - **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to the Athletics Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
@@ -1208,8 +1209,9 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 
 1. *Clear Expired Effects* for the current Round.
 2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
-3. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
-4. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
+3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is halved and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
+4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
+5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 

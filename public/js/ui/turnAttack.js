@@ -610,7 +610,7 @@ export class TurnAttack {
     const damage = 'damage' in f ? f.damage : num(res.damage);
     const ench = res.enchantment || null;
     return {
-      hit: num(res.net_dos) > 0, net_dos: num(res.net_dos), damage, damage_type: res.damage_type || '',
+      hit: !!res.hit, net_dos: num(res.net_dos), damage, damage_type: res.damage_type || '',
       math: res.damage_math || null, threshold: bucket,
       severity: bucketSeverity(damage, bucket, TurnAttack._reactionResilience(container)),
       enchantment: ench && !('shock' in ench)

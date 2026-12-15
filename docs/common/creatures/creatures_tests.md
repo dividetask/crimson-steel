@@ -119,7 +119,9 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 **A child Race overrides the parent's Speed.** A Wood Elf (chain `humanoid → elf → wood_elf`, where `wood_elf` declares `speed: 35`): Speed = 35, not 30.
 
-**Race-only Speed when no Granted Ability targets `speed`.** Brenna (race `human`): human's `speed: 30` is the only contributor → Speed = 30. (The Barbarian's Fast Movement Ability supplies the +10 in the consuming project once Abilities ships it as a `modifiers:` entry; until then the baseline is 30.)
+**Race-only Speed when no Granted Ability targets `speed`.** A human Fighter: human's `speed: 30` is the only contributor → Speed = 30.
+
+**Fast Movement.** Brenna (race `human`, Barbarian): 30 + the Morale 10 of `fast_movement` → Speed = 40. A goblin (`speed: 25`, `fast_movement` from its Race): 35; a goblin Barbarian is still 35 — one Morale Bonus counts. With a `speed` Active Effect of Guidance 30 on her (Expeditious Retreat, cast), Brenna's Speed is 70. A Creature that knows Expeditious Retreat and has not cast it gains nothing.
 
 **Direct-leaf Race Speed.** Birch (race `satyr`, chain `humanoid → satyr` with `satyr.speed = 35`): Speed = 35.
 

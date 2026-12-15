@@ -450,3 +450,49 @@ Movement adds no Speed (8); Bloodrager's picked spells are never granted
 (10); Shock and the Acid Counter are never applied at the start of a turn
 (18, 19); Concentration saves are never rolled (21); a saved Harm is negated
 instead of halved (32); nothing reads Elemental Resistance (45).
+
+## 21. Branch list; two net Successes; Fast Movement; Shock and the Acid Counter (2026-12-15)
+
+**Asked:** list each branch with what is merged, what can be deleted and any
+notes. "Attacks only hit when there are 2 or more net successes. This is true
+for all checks, checks are successful only if they have 2 or more net
+successes. Please fix this issues." Fix Speed so that Fast Movement increases
+it. Fix Shock and the Acid Counter. "The other open items can stay open for
+now and will be fixed later."
+
+**Done (branches):** the list, in chat.
+
+**Done (Successes):** `DiceResolution.success?` is the one test. A weapon
+attack and a Spell's attack roll hit, and a cast takes hold against a Save,
+only at the Default Success Threshold; one net Success is a miss, or a Save
+made. An attack's result carries `hit`, which the DM's damage card and the
+outcome line read. `Break Free Successes` goes from 1 to 2, as an Athletics
+Check like any other. Group checks already used the threshold. Not changed:
+Spells rolled with nobody resisting only count their Successes, and an
+Affliction save still takes its Successes off the Potency.
+
+**Done (Speed):** `Creatures::Accessor#aggregated_modifiers` is no longer a
+stub: it lists what the always-on Granted Abilities add, and Speed, Hit Points
+and Mana stack them by Bonus Type. A Barbarian's Speed is 40, a goblin's 35.
+Speed also counts a `speed` Active Effect (a cast Expeditious Retreat). A
+Spell with `modifiers` no longer counts as always-on for anyone who merely
+knows it (Resistance, Protection from Poison, Magic Vestments, Magic Weapon,
+Expeditious Retreat).
+
+**Done (Shock, Acid):** *Start Turn* consumes Shock up to the size of the
+refilled Combat Pool; the rest waits for the next turn. The turn upkeep halves
+the Acid Counter and deals what is left as Minor damage, which shows on the
+damage cards and leaves an elemental wound.
+
+**Open, for the author** ([open_items.md](../open_items.md) → *Rules that
+disagree with each other*):
+
+- With the Success and Fumble Thresholds both 2, every failed Save of a Spell
+  that names a fumble is fumbled (Daze, Entangle, Spark Shower, Phantasm).
+  Where a fumble starts is the author's to say.
+- Whether acid also deals its damage when it lands (engine and Combat chapter:
+  yes; the Conditions chapter said no and was reworded to match).
+
+**Checks:** full suite 2565 examples, 1 failure, the same
+`spec/dm_tablet_spec.rb:77` as in entry 19. [rulebook_index.md](../../rulebook_index.md)
+items 1, 8 and 18 are Settled, 19 Partly.

@@ -16,8 +16,7 @@ require_relative 'creatures/random_encounter'
 # points listed in creatures_design.md against the multi-file
 # dataset loaded by Creatures::Dataset.
 #
-# Still stubbed: aggregated_modifiers (returns [] until the
-# Abilities domain lands), Weighted Choice / Gated Weighted Choice
+# Still stubbed: Weighted Choice / Gated Weighted Choice
 # random encounter row variants (mirror Equipment's Loot Roll Row, which
 # hasn't been designed yet).
 module Creatures

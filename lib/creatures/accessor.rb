@@ -126,7 +126,7 @@ module Creatures
       base = race && race[:speed]
       base ||= Creatures::Config.data['Default Base Speed'] || 30
 
-      bonus = aggregated_modifiers(target: 'speed').sum { |m| m[:amount] }
+      bonus = stacked_modifiers('speed', active_effects: true)
       condition_adjusted(:speed, [Feats.speed(self, base) + bonus, 0].max)
     end
 
@@ -141,7 +141,7 @@ module Creatures
       t = tier
       raise "Tier #{t} beyond HP Formula range" if t >= formulas.length
       base = Creatures::Formula.eval(formulas[t], hp_formula_vars)
-      modifiers = aggregated_modifiers(target: 'hp_bonus').sum { |m| m[:amount] }
+      modifiers = stacked_modifiers('hp_bonus')
       { tier: t, formula: formulas[t], vars: hp_formula_vars, base: base,
         modifiers: modifiers, total: base + modifiers }
     end
@@ -162,7 +162,7 @@ module Creatures
         per_level = Integer(cls['mana_per_level'] || 0)
         { class_key: key, level: entry[:level], per_level: per_level, amount: per_level * entry[:level] }
       end
-      modifiers = aggregated_modifiers(target: 'mana_bonus').sum { |m| m[:amount] }
+      modifiers = stacked_modifiers('mana_bonus')
       { tier: t, formula: formulas[t], vars: mana_formula_vars, base: base, classes: classes,
         modifiers: modifiers, total: base + classes.sum { |c| c[:amount] } + modifiers }
     end
@@ -341,8 +341,29 @@ module Creatures
     end
 
     # ---- aggregated modifiers ----
+    # What the Creature's always-on Granted Abilities add (creatures_design.md
+    # → Get Aggregated Modifiers). A Spell or other activated Ability adds
+    # nothing here: its Modifiers come with the Effect its use lays.
     def aggregated_modifiers(target: nil)
-      []
+      return [] unless defined?(::CreatureModifiers)
+      ::CreatureModifiers.ability_modifier_entries(self).filter_map do |name, m|
+        next if target && m['target'].to_s != target.to_s
+        amount = ::CreatureModifiers.eval_amount(m['add'], self, name)
+        next unless amount.is_a?(Integer) && !amount.zero?
+        { target: m['target'].to_s, type: m['type'].to_s, descriptors: Array(m['descriptors']).map(&:to_s),
+          amount: amount, source: name }
+      end
+    end
+
+    # The unconditional Aggregated Modifiers on +target+, stacked per Bonus
+    # Type (creatures_design.md → Aggregated Modifier Application to Speed).
+    # +active_effects+: with what the Creature's Active Effects add to it (a
+    # cast Expeditious Retreat), stacked together with them.
+    def stacked_modifiers(target, active_effects: false)
+      pairs = aggregated_modifiers(target: target).select { |m| m[:descriptors].empty? }
+                                                  .map { |m| [m[:type], m[:amount]] }
+      pairs += ::CreatureModifiers.condition_attribute_pairs(self, target) if active_effects && defined?(::CreatureModifiers)
+      pairs.empty? ? 0 : ::DiceResolution.net_modifier(pairs)
     end
 
     private

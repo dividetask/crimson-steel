@@ -50,8 +50,9 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
   end
 
   # Cast +spell+ at the other Combatant, whose Save rolled +save+ Successes
-  # against the caster's 3: failed by one unless told otherwise.
-  def cast(spell, commit: true, save: 2)
+  # against the caster's 3: failed by two, the Default Success Threshold,
+  # unless told otherwise.
+  def cast(spell, commit: true, save: 1)
     post '/encounter/resolve_cast', JSON.generate(
       commit: commit, spell_name: spell, spell: { name: spell, cast_competency: 0 },
       caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 },
@@ -77,6 +78,8 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
 
   describe 'the Spells of the enchantment and augury round' do
     it 'lays what a failed Save names: Daze by its Tier, Glamour for its minute' do
+      # A plain failure needs a Fumble Threshold above the Success Threshold (see save_conditions_spec).
+      allow(DiceResolution.config).to receive(:default_fumble_threshold).and_return(3)
       cast('Trivial Daze')
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
       cast('Lesser Daze')

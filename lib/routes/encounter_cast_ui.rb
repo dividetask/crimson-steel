@@ -224,7 +224,12 @@ helpers do
       c = encounter_state.combatant(s[:id])
       margin = s[:margin].to_i
       failed = !s[:outcome].to_s.start_with?('saved')
-      note = failed ? "by #{margin}#{', fumbled' if margin >= fumble}" : "by #{-margin}#{', critical' if s[:critical]}"
+      # A cast ahead by less than the Default Success Threshold is saved against too.
+      short = DiceResolution.config.default_success_threshold - margin
+      note = if failed then "by #{margin}#{', fumbled' if margin >= fumble}"
+             elsif margin.positive? then "cast #{short} short"
+             else "by #{-margin}#{', critical' if s[:critical]}"
+             end
       [failed, "#{c ? tracker_name(c) : "##{s[:id]}"} (#{note})"]
     end
     [['Failed', rows.select(&:first)], ['Saved', rows.reject(&:first)]]

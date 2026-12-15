@@ -216,6 +216,37 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     expect(out[:severity_map]).to eq(minor: 3, moderate: 2) # threshold 3: 3 minor, 2 moderate
   end
 
+  # check_resolution_design.md → From Degree of Success to Check Outcome.
+  describe 'the Default Success Threshold' do
+    def strike(s, atk, tgt, attacker:, defender: nil)
+      s.resolve_attack_payload(
+        target_id: tgt[:id], attack_kind: 'melee',
+        weapon: { damage_types: ['physical'], threshold: 3, base_damage: 4, bleed: 1 },
+        attacker: { id: atk[:id], dice: 4, speed: 2, successes: attacker },
+        defense: defender ? { choice: 'dodge', id: tgt[:id], dice: 4, speed: 0, successes: defender } : { choice: 'none' },
+        allies: []
+      )
+    end
+
+    it 'misses on a single net Success: no damage, no Bleed' do
+      cond = build_instance
+      s = state(cond)
+      atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+      out = strike(s, atk, tgt, attacker: 1)
+      expect(out).to include(hit: false, net_dos: 1, damage: 0, bleed: 0)
+      expect(cond.state.hp_damage).to eq({})
+      expect(strike(s, atk, tgt, attacker: 5, defender: 4)).to include(hit: false, net_dos: 1, damage: 0)
+    end
+
+    it 'hits at the threshold, the net Successes added to the damage' do
+      s = state
+      atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+      need = DiceResolution.config.default_success_threshold
+      expect(strike(s, atk, tgt, attacker: need)).to include(hit: true, net_dos: need, damage: 4 + need)
+      expect(strike(s, atk, tgt, attacker: need + 4, defender: 4)).to include(hit: true, damage: 4 + need)
+    end
+  end
+
   it 'honors DM overrides (damage / bleed / pool) on commit, re-bucketing damage' do
     cond = build_instance
     s = state(cond)
@@ -586,7 +617,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     s.resolve_attack_payload(
       target_id: tgt[:id], attack_kind: 'melee', commit: false,
       weapon: { damage_types: ['slashing'], threshold: 0, base_damage: 10, tier_advantage: tier_advantage },
-      attacker: { id: atk[:id], dice: 4, speed: 2, successes: 1 }, # base 10 + net 1 = 11 pre-reduction
+      attacker: { id: atk[:id], dice: 4, speed: 2, successes: 2 }, # base 10 + net 2 = 12 pre-reduction
       defense:  { choice: 'none' }
     )
   end
@@ -596,7 +627,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     atk = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = attack_for_gap(s, atk, tgt)
     expect(out[:inherent_dr]).to eq(7) # floor(5 × (2 − 0.5))
-    expect(out[:damage]).to eq(4)      # 11 − 7
+    expect(out[:damage]).to eq(5)      # 12 − 7
   end
 
   it 'Glory shrinks the gap by raising the wielder effective Tier' do
@@ -604,7 +635,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     atk = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = attack_for_gap(s, atk, tgt, tier_advantage: 1)
     expect(out[:inherent_dr]).to eq(5) # effective Tier 1: floor(5 × (2 − 1))
-    expect(out[:damage]).to eq(6)      # 11 − 5
+    expect(out[:damage]).to eq(7)      # 12 − 5
   end
 
   it 'Glory lets a one-Tier-higher foe take full damage' do
@@ -612,7 +643,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     atk = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = attack_for_gap(s, atk, tgt, tier_advantage: 1)
     expect(out[:inherent_dr]).to eq(0) # effective Tier 1 == defender Tier 1
-    expect(out[:damage]).to eq(11)
+    expect(out[:damage]).to eq(12)
   end
 
   it 'never reduces damage against an equal or lower Tier defender' do
@@ -620,7 +651,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     atk = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = attack_for_gap(s, atk, tgt)
     expect(out[:inherent_dr]).to eq(0)
-    expect(out[:damage]).to eq(11)
+    expect(out[:damage]).to eq(12)
   end
 
   it 'rejects an ineligible defense (Parry vs ranged) before spending' do

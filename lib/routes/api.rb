@@ -356,7 +356,8 @@ helpers do
     if (held = es.break_free_condition(combatant[:id]))
       needs = Encounter::Config.break_free_successes
       label = "Break Free (#{condition_label(held[:name])})"
-      after = held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'frees you'
+      one   = needs == 1
+      after = held[:leaves] ? "#{one ? 'leaves' : 'leave'} you #{condition_label(held[:leaves]).downcase}" : "#{one ? 'frees' : 'free'} you"
       roll  = break_free_roll(combatant) || {}
       comp  = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
       out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',

@@ -422,7 +422,7 @@ The output of *Get Effective Attributes*. A map from attribute key to integer. A
 | `target` | string | Verbatim from the Modifier Entry returned by Abilities. |
 | `type` | string | Bonus Type Name. |
 | `descriptors` | list of string | Verbatim. |
-| `amount` | signed integer | The result of evaluating the Modifier Entry's `add`. Formulas are resolved against the Creature's `level` (Total Level) and `tier` (Tier 0 → 0.5). |
+| `amount` | signed integer | The result of evaluating the Modifier Entry's `add`. Formulas are resolved against `level` — the level the Ability is held at: the Class Level for a Class's Ability, the Tier for a Race's or a Feat's — and `tier`. |
 | `source` | string | The Ability name the entry came from. |
 
 The output of *Get Aggregated Modifiers* is a list of these entries. Per-Bonus-Type stacking is the consumer's responsibility — Creatures does not collapse entries.
@@ -510,13 +510,13 @@ Input: Creature ID (or Accessor).
 Behavior:
 
 1. Walk the Creature's Race chain. The Speed is the first non-null `speed` value encountered (leaf wins), or `Default Base Speed` if no entry in the chain declares one.
-2. Add aggregated Speed-targeted Modifier amounts — see *Aggregated Modifier Application to Speed* in Operations.
+2. Add aggregated Speed-targeted Modifier amounts, together with what the Creature's Active Effects add to `speed` (Conditions' *Get Modifiers*) — see *Aggregated Modifier Application to Speed* in Operations.
 
 Returns: integer Speed in feet.
 
 Negative results are clamped at zero. The Speed value Creatures returns is the Creature's baseline; Combat / Conditions apply terrain and Condition modifiers on top.
 
-Class-level Speed bonuses (Barbarian's Fast Movement, Monk's Unarmored Movement, etc.) are not stored on the Class entry — they live on the Granted Ability that confers them, as a `modifiers:` entry targeting `speed`. The Aggregated Modifier folds them in via step 3.
+Class-level Speed bonuses (Barbarian's Fast Movement, Monk's Unarmored Movement, etc.) are not stored on the Class entry — they live on the Granted Ability that confers them, as a `modifiers:` entry targeting `speed`. The Aggregated Modifier folds them in via step 2.
 
 ### Get Granted Abilities
 
@@ -575,7 +575,7 @@ Returns: a resolved Race Entry containing `size`, `speed`, `attribute_adjustment
 
 Input: Creature ID (or Accessor), optional `target` filter (string).
 
-Behavior: Walk every Granted Ability via Abilities' *Get an Ability's Modifiers*. For each Modifier Entry, evaluate `add` against `{level: Total Level, tier: Tier (0 → 0.5)}`. Build an Aggregated Modifier Entry tagged with the source Ability name. Skip entries with `add = 0`. Filter by `target` when supplied.
+Behavior: Walk every always-on Granted Ability via Abilities' *Get an Ability's Modifiers*. A Spell, or any Ability with an activation time, is skipped: its Modifiers come with the Effect its use lays. For each Modifier Entry, evaluate `add` against the level the Ability is held at and the Tier (see *Aggregated Modifier Entry*). Build an Aggregated Modifier Entry tagged with the source Ability name. Skip entries with `add = 0`. Filter by `target` when supplied.
 
 Returns: a list of Aggregated Modifier Entries. Order: by Granted Ability order from *Get Granted Abilities*, then by Modifier Entry index within the Ability.
 
@@ -767,7 +767,7 @@ The Set Skill prefix resolution reuses Proficiencies' *Prefix Match* rule: a bar
 
 ### Aggregated Modifier Application to Speed
 
-After step 2 of *Get Speed*, the Creature's Aggregated Modifiers with `target = "speed"` apply with per-Bonus-Type stacking: within each Bonus Type, the largest positive amount and the most-negative amount (each appearing only if at least one entry of that sign exists) survive; sum the survivors.
+In step 2 of *Get Speed*, the Creature's unconditional Aggregated Modifiers with `target = "speed"` (those with no `descriptors`) and the `speed` Modifiers of its Active Effects apply together with per-Bonus-Type stacking: within each Bonus Type, the largest positive amount and the most-negative amount (each appearing only if at least one entry of that sign exists) survive; sum the survivors.
 
 This mirrors Conditions' *Get Modifiers* shape so the consuming project's Modifier handling is uniform across "always-on from Granted Abilities" (Creatures) and "active per-Creature Effects" (Conditions). Combat is the natural consumer when both are needed.
 

@@ -1005,8 +1005,8 @@ module Encounter
     # payload): spend Combat Pool for every participant — the weapon's flat
     # Speed cost plus one per die rolled (Speed + dice, not Speed × dice) —
     # sum Supporting DoIS minus Opposing DoIS, and apply damage when the
-    # net DoS is positive. Successes are pre-rolled by the client and
-    # carried in the payload. Returns { damage:, severity_map:, net_dos: }.
+    # net DoS reaches the Default Success Threshold (a hit). Successes are pre-rolled by the client and
+    # carried in the payload. Returns { hit:, damage:, severity_map:, net_dos: }.
     #
     # Payload (symbol or string keys):
     #   target_id, attack_kind ('melee'|'ranged'|'spell', default melee),
@@ -1155,7 +1155,7 @@ module Encounter
       # Mismatch Inherent DR and any one-shot Primal Tenacity Reaction.
       passive_dr = defender_reduction(p[:target_id])
 
-      if net.positive?
+      if DiceResolution.success?(net)
         base = weapon[:base_damage] ? weapon[:base_damage].to_i : p[:damage_bonus].to_i
         # The skill bonus damage (Competency + the weapon's +X). On a typed
         # weapon it converts to the enchantment's damage, and flavored
@@ -1212,7 +1212,7 @@ module Encounter
         end
         ench_out = enchantment && apply_enchantment_damage(
           p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
-        { ok: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
+        { ok: true, hit: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
           poison: poison, poison_name: poison_label,
@@ -1220,7 +1220,7 @@ module Encounter
           damage_math: math,
           pool_spends: pool_spends, committed: commit }
       else
-        { ok: true, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
+        { ok: true, hit: false, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: 0,
           poison: 0, poison_name: poison_label,
@@ -1871,6 +1871,7 @@ module Encounter
       # (maintain_long_cast), or it ends with the turn.
       c[:casting].each { |e| e[:committed_this_turn] = false }
       upkeep ||= turn_start_upkeep(c)
+      upkeep = upkeep.merge(shock: consume_shock_into_pool(c))
       # Granted after the upkeep: an Effect that has just run out limits nothing.
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       # A Condition that limits the Main Actions leaves no full round attack.
@@ -1879,16 +1880,48 @@ module Encounter
       upkeep
     end
 
+    # Shock takes its dice from the pool just refilled; what the pool cannot
+    # cover waits for the next turn (conditions_design.md → Consume Shock).
+    # Returns the dice taken.
+    def consume_shock_into_pool(c)
+      inst = conditions_for(c[:creature_id])
+      return 0 unless inst.respond_to?(:consume_shock)
+      taken = inst.consume_shock([get_combat_pool(c[:id]), 0].max)
+      c[:combat_pool_spent] += taken
+      taken
+    rescue StandardError
+      0
+    end
+
     # What the start of its turn does to a Combatant's Creature, whether or
     # not it can act (encounter_design.md → Conditions on a turn): Effects
-    # that expire this Round end, Burning burns, Regeneration mends.
+    # that expire this Round end, Burning burns, the Acid Counter bites,
+    # Regeneration mends.
     def turn_start_upkeep(c)
       round = current_abs_round
       cleared = round ? conditions_for(c[:creature_id]).clear_expired_effects(round) : []
       burning = apply_burning(c)
+      acid = apply_acid_counter(c)
       lingering = apply_lingering_areas(c, round)
-      { cleared: cleared, burning: burning, lingering: lingering,
+      { cleared: cleared, burning: burning, acid: acid, lingering: lingering,
         regeneration: apply_round_regeneration(c[:creature_id], round) }
+    end
+
+    # The Acid Counter halves, and what is left of it is dealt as Minor
+    # damage (conditions_design.md → Resolve Acid Turn Start). No hit and no
+    # Severity split: nothing is added to the counter. Like any acid damage
+    # it leaves an elemental wound. Returns the damage, nil without a counter.
+    def apply_acid_counter(c)
+      inst = conditions_for(c[:creature_id])
+      return nil unless inst.respond_to?(:resolve_acid_turn_start) && inst.state.acid_counter.to_i.positive?
+      DamageFeed.from(label: 'Acid') do
+        dealt = inst.resolve_acid_turn_start
+        DamageFeed.damage(c[:id], dealt, 'acid')
+        inst.apply_elemental_wound(dealt) if dealt.positive?
+        dealt
+      end
+    rescue StandardError
+      nil
     end
 
     # A Creature that starts its turn inside an Area that lingers takes its
@@ -2922,7 +2955,7 @@ module Encounter
 
     # An attack-roll Spell target: net the casting check against the target's
     # Defensive Action (Block / Dodge, eligibility + Pool cost from
-    # Encounter::Attack). On a positive net the Spell hits — damage is the
+    # Encounter::Attack). At the Default Success Threshold the Spell hits — damage is the
     # Spell's own Effects when it states them, else the default Spell damage
     # computed with the *net* Successes; otherwise it misses for no Effect.
     def cast_attack_target(t, spell, caster, casting_stat)
@@ -2941,7 +2974,7 @@ module Encounter
         defender_pool = { id: t[:id], amount: pool_cost(defense) }
       end
 
-      unless net.positive?
+      unless DiceResolution.success?(net)
         return { id: t[:id], outcome: declared ? 'defended' : 'missed', effects: [],
                  defender_pool: defender_pool, net_dos: net }
       end

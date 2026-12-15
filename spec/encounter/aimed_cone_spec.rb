@@ -101,12 +101,12 @@ RSpec.describe 'An aimed cone', type: :request do
     end
 
     it 'has each creature it catches roll the Save, and keeps what each rolled' do
-      out = cast({ @goblin => 0, @orc => 2, @wolf => 5 })
+      out = cast({ @goblin => 0, @orc => 1, @wolf => 5 })
       expect(out['targets'].map { |t| t['outcome'] }).to eq(%w[failed_save failed_save saved_negated])
       expect(out['sustain']).to include('kind' => 'concentration', 'spell_name' => THOUGHTS)
       expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
         [{ id: @goblin[:id], outcome: 'failed_save', margin: 3 },
-         { id: @orc[:id], outcome: 'failed_save', margin: 1 },
+         { id: @orc[:id], outcome: 'failed_save', margin: 2 },
          { id: @wolf[:id], outcome: 'saved_negated', margin: -2 }]
       )
     end
@@ -145,7 +145,7 @@ RSpec.describe 'An aimed cone', type: :request do
     end
 
     it 'is the turn\'s channel: no Mana, no second Concentration, the Saves added to' do
-      out = cast({ @goblin => 9, @orc => 1 }, successes: 2, spell: aim_key)
+      out = cast({ @goblin => 9, @orc => 0 }, successes: 2, spell: aim_key)
       expect(out).to include('channeled' => true, 'mana_spent' => 0)
       expect(out['targets'].map { |t| [t['id'], t['outcome']] }).to eq([[@orc[:id], 'failed_save']])
       expect(out['rolled_before'].map { |s| [s['name'], s['outcome']] })
@@ -155,7 +155,7 @@ RSpec.describe 'An aimed cone', type: :request do
       expect(entries.size).to eq(1)
       expect(entries.first[:channeled_this_turn]).to be true
       expect(es.cast_saves(@caster[:id], THOUGHTS).map { |s| [s[:id], s[:outcome], s[:margin]] })
-        .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 1]])
+        .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 2]])
     end
 
     it 'asks no second Save of a creature that left the cone and came back into it' do
@@ -184,7 +184,7 @@ RSpec.describe 'An aimed cone', type: :request do
     # encounter_design.md → Channel a held Spell: a cast is always a cast.
     it 'cast again is a cast of its own: its Mana, its Concentration, its own Saves' do
       first = held.first[:id]
-      out = cast({ @goblin => 9, @orc => 1 }, successes: 2)
+      out = cast({ @goblin => 9, @orc => 0 }, successes: 2)
       expect(out).not_to include('channeled', 'rolled_before')
       expect(mana_spent).to be > @paid
       expect(out['targets'].map { |t| [t['id'], t['outcome']] })

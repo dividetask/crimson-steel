@@ -61,6 +61,12 @@ RSpec.describe Encounter::Cast do
       expect(out).to eq(['failed_save', effects])
     end
 
+    it 'is saved against when the caster is ahead by less than the Default Success Threshold' do
+      out = described_class.resolve_save(effects: effects, caster_successes: 3,
+                                         save: { successes: 2, on_success: 'none' })
+      expect(out).to eq(['saved_negated', []])
+    end
+
     it 'floor-halves every Effect when the Save succeeds with on_success: halved' do
       outcome, halved = described_class.resolve_save(effects: effects, caster_successes: 2,
                                                      save: { successes: 3, on_success: 'halved' })

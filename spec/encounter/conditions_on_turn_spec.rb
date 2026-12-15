@@ -130,6 +130,63 @@ RSpec.describe 'Conditions on a turn' do
     end
   end
 
+  describe 'Shock' do
+    it 'takes its dice from the pool the turn starts with, and is spent' do
+      s, _a, b, = three
+      pool = s.get_combat_pool(b)
+      conditions['2'].state.shock = 3
+      next_turn(s)
+      expect(s.combat_pool_remaining(b)).to eq(pool - 3)
+      expect(conditions['2'].state.shock).to eq(0)
+      3.times { next_turn(s) } # b again
+      expect(s.combat_pool_remaining(b)).to eq(pool)
+    end
+
+    it 'keeps what the pool could not cover for the next turn' do
+      s, _a, b, = three
+      pool = s.get_combat_pool(b)
+      conditions['2'].state.shock = pool + 2
+      next_turn(s)
+      expect(s.combat_pool_remaining(b)).to eq(0)
+      expect(conditions['2'].state.shock).to eq(2)
+      3.times { next_turn(s) }
+      expect(s.combat_pool_remaining(b)).to eq(pool - 2)
+      expect(conditions['2'].state.shock).to eq(0)
+    end
+  end
+
+  describe 'the Acid Counter' do
+    it 'halves at the start of the turn and deals what is left as Minor damage' do
+      s, _a, _b, = three
+      conditions['2'].state.acid_counter = 7
+      next_turn(s)
+      expect(conditions['2'].state.acid_counter).to eq(3)
+      expect(conditions['2'].state.hp_damage).to eq(minor: 3)
+      3.times { next_turn(s) } # b again
+      expect(conditions['2'].state.acid_counter).to eq(1)
+      expect(conditions['2'].state.hp_damage).to eq(minor: 4)
+      3.times { next_turn(s) }
+      expect(conditions['2'].state.acid_counter).to eq(0)
+      expect(conditions['2'].state.hp_damage).to eq(minor: 4)
+    end
+
+    it 'keeps a regenerating Creature from mending' do
+      creatures['2'] = creature(abilities: %w[regeneration])
+      s, _a, _b, = three
+      conditions['2'].state.acid_counter = 6
+      next_turn(s)
+      expect(conditions['2'].state.hp_damage).to eq(minor: 3)
+    end
+
+    it 'leaves the other Combatants alone' do
+      s, = three
+      conditions['2'].state.acid_counter = 6
+      next_turn(s)
+      expect(conditions['1'].state.hp_damage).to eq({})
+      expect(conditions['3'].state.hp_damage).to eq({})
+    end
+  end
+
   describe 'Regeneration' do
     it 'mends 1 Minor a turn at Tier 0 (Tier 0 counts as 0.5)' do
       creatures['2'] = creature(tier: 0, abilities: %w[regeneration])

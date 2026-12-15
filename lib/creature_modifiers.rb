@@ -165,9 +165,10 @@ module CreatureModifiers
     []
   end
 
+  # A Spell is always activated, whether or not its entry states the time.
   def active_ability?(name)
     entry = (Abilities.catalog.ability(name) rescue nil)
-    !!(entry && !entry['activation_time'].to_s.strip.empty?)
+    !!(entry && (entry['type'].to_s == 'spell' || !entry['activation_time'].to_s.strip.empty?))
   rescue StandardError
     false
   end

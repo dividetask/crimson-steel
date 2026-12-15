@@ -100,7 +100,8 @@ module Encounter
     # and return [outcome, effects]. With no Save the full Effects always
     # land. With a Save, the cast is an opposed Check (mirrors the Attack
     # flow's Supporting − Opposing): when the caster's Successes beat the
-    # target's Save Successes the target *fails* its Save and takes the full
+    # target's Save Successes by the Default Success Threshold the cast takes
+    # hold — the target *fails* its Save and takes the full
     # Effects; otherwise the Save succeeds and `on_success` decides the
     # reduction — `halved` floor-halves every Effect, `none`/`0` negates them,
     # anything else swaps in the Save's `success_effects`.
@@ -109,7 +110,7 @@ module Encounter
       return ['hit', effects] unless save
 
       net = caster_successes.to_i - save[:successes].to_i
-      return ['failed_save', effects] if net.positive?
+      return ['failed_save', effects] if DiceResolution.success?(net)
 
       case (save[:on_success] || 'none').to_s
       when 'halved'

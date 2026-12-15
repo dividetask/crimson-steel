@@ -145,7 +145,7 @@ helpers do
   CARD_KEYS = %w[damage enchant_damage threshold].freeze
   def damage_card_view(flow, card, result)
     net = card['net_dos'].to_i
-    hit = card['hit'] && net.positive?
+    hit = card['hit'] && DiceResolution.success?(net)
     weapon = flow.action_name.to_s
     title = "#{flow.actor_name} #{hit ? 'Hits' : 'Misses'} #{flow.name_of(flow.target_id)}#{" with #{weapon}" unless weapon.empty?}"
     out = { title: title, detail: successes_text(net), lines: [], threshold: nil, extras: [] }
