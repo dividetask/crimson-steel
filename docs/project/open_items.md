@@ -152,7 +152,6 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Combat**
 
-- **Acid when it lands** (2026-12-15). The engine and [encounter_design.md](../common/encounter/encounter_design.md) → *Other Damage Types* deal acid damage at once and add the same amount to the Acid Counter. [conditions_design.md](../common/conditions/conditions_design.md) → *Acid Counter* said acid only fed the counter, so a fresh splash did nothing for a round; it was reworded to follow the engine. The author decides which is meant.
 - **A Creature that cannot act.** Passed over (encounter_design.md → *Conditions on a turn*, and the `cannot_act` comment in `conditions_effect_names.yaml`); keeps its turn, only the Dead are passed over (the same document → *Advance Turn*, `Encounter::State#advance_turn`).
 - **Unaware.** The design sets no condition on the Unaware Bonus and has Hidden grant it; the engine adds it only when no defense is declared, and has nothing for Hidden.
 - **Concentration Save** (encounter_design.md) or **Concentration Check** ([abilities_design.md](../common/abilities/abilities_design.md)): one roll, two names.
@@ -160,7 +159,6 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Magic**
 
-- **A fumbled Save, since a cast needs the Default Success Threshold** (2026-12-15). A Save fails when the cast is ahead by the Default Success Threshold, and is fumbled when it fails by the Default Fumble Threshold ([abilities_design.md](../common/abilities/abilities_design.md) → *Saves and spell attacks*). Both are 2, so every failed Save of a Spell that names a fumble is fumbled: Daze never lays its lesser result, Entangle always holds, and the same for Spark Shower and Phantasm. Before, a Save failed by 1 was the plain failure. The author decides where a fumble starts.
 - **Reservoirs.** abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
 - **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
 - **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.

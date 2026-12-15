@@ -127,11 +127,13 @@ A Spell with a **save** is resisted by a Saving Throw in the Attribute it names 
 
 - If the cast succeeds, the target has **failed** its save and takes the Spell's *fail* result.
 - Otherwise the target has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.
-- A *fumble* result, where the Spell lists one, replaces the fail result when the save's Degree of Failure reaches the Default Fumble Threshold of {{Default Fumble Threshold}}.
+- A *fumble* result, where the Spell lists one, replaces the fail result when the save itself **fumbled**: its own Roll came up with {{Default Fumble Threshold}} or more net failures, whatever you rolled.
+
+Those are two questions with two answers. Whether the Spell takes hold is your cast against the save; whether the save fumbled is the save's Roll alone.
 
 A Spell with an **attack roll** is an attack, and the target's answer to it is a **Combat Save**: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
 
-Effects an entry lists outside its save apply however the save goes. Some lasting Spells let the victim **shake them off**: on its own turn it spends the action the Spell names to save again, and success ends the effect.
+Effects an entry lists outside its save apply however the save goes. Some lasting Spells let the victim **shake them off**: on its own turn it spends the action the Spell names to save again, and success ends the effect. Unless the Spell gives you another casting Roll against it, that later save stands alone, like any unopposed Check: it succeeds on {{Default Success Threshold}} or more net Successes and fumbles on {{Default Fumble Threshold}} or more net failures.
 
 ### Spell damage
 
@@ -780,7 +782,9 @@ A Save outcome may be a list of Effect Names, and a Spell's description may dres
 
 A Save Spec may carry a `condition` field (`on_fail` or `on_fumble`) that gates whether the save is offered. The Abilities module reports conditional saves verbatim; **dispatch is the caller's job** — the Abilities module never inspects prior save results.
 
-`fumble` outcome dispatch is also caller-side: when a save's Degree of Failure meets or exceeds the Default Fumble Threshold, the `fumble` outcome (if defined) replaces the plain `fail` outcome.
+`fumble` outcome dispatch is also caller-side: when the cast took hold and the save's own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled (author, 2026-12-15).
+
+A save made later against a lasting Spell, with no new casting check against it, is an unopposed Check: Success at the Default Success Threshold, Fumble at −Default Fumble Threshold.
 
 ### Trigger lookup
 

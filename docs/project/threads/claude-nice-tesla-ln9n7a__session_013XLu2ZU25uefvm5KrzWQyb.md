@@ -496,3 +496,32 @@ disagree with each other*):
 **Checks:** full suite 2565 examples, 1 failure, the same
 `spec/dm_tablet_spec.rb:77` as in entry 19. [rulebook_index.md](../../rulebook_index.md)
 items 1, 8 and 18 are Settled, 19 Partly.
+
+## 22. A fumbled Save is the Save's own Roll; acid; tesla-f177023d (2026-12-15)
+
+**Decided** (answers to entry 21's questions):
+
+1. "When casting a spell that grants a save we care about two things. Whether
+   the spell succeeded and whether or not the save fumbled. If the spell has
+   two net successes then the creature is affected. If the save had two net
+   failures then the save fumbled. When the spell allows additional saves on
+   later rounds, and those saves do not allow the caster another check, then
+   those saves require two net successes and fumble on two net failures."
+2. Acid damage is applied at once and the Acid Counter raised at once; at the
+   start of the creature's turn the counter is halved, rounded down, and that
+   damage is dealt again, not added to the counter.
+3. The author deletes `tesla-f177023d`; ignore it.
+
+**Done:** `Encounter::Cast.save_fumbled?` reads the Save's own Roll (a DoIS
+of minus the Default Fumble Threshold or less), no longer the margin against
+the casting check. Daze, Entangle, Spark Shower and Phantasm have their plain
+failure back. The Saves kept with an aimed cone carry `fumbled`. The rule for
+later saves is written in the Magic chapter and the Encounter design; the
+engine resolves no such save yet, so there was no code to change for it.
+Acid: the engine already did what was decided; the Conditions chapter says so
+now and both open items are removed.
+[rulebook_index.md](../../rulebook_index.md) item 19 is Settled.
+
+**Read as** (thread's reading, put to the author): the fumble result lands
+only on a Save the cast also beat — it replaces the fail result. A Save that
+fumbles against a cast that did not take hold lays nothing.

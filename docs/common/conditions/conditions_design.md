@@ -219,7 +219,7 @@ That excess is the rule that says "if a fighter was extremely shaken, they'll lo
 A simple non-negative integer with hardcoded behavior. Acid damage lands like any other, and the amount dealt is *added* to the counter as well. Then, at the start of the affected Creature's turn:
 
 1. The counter is **halved** (floored).
-2. The post-halving value is dealt as **Minor HP damage** to the Creature.
+2. The post-halving value is dealt as **Minor HP damage** to the Creature. This damage is not added to the counter.
 3. If the counter is now zero, the field is cleared.
 
 A counter at 7 halves to 3, deals 3 Minor, and the Creature carries 3 into the next turn. Halving comes first, so the acid left on a Creature bites for half of what the hit dealt, then half of that, until nothing is left.

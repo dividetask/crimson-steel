@@ -2935,7 +2935,7 @@ module Encounter
       # `fail` Effects land on a failed Save, or when none was rolled; its
       # `success` Effects on a Save that succeeded.
       if outcome == 'failed_save' && t.key?(:fumble_conditions) &&
-         Cast.save_fumbled?(caster_successes: caster[:successes], save: t[:save])
+         Cast.save_fumbled?(save: t[:save])
         dropped = Array(t[:fumble_replaces]).map(&:to_s)
         effects = effects.reject { |e| e[:kind].to_s == 'effect' && dropped.include?(e[:name].to_s) }
         return { id: t[:id], outcome: 'fumbled_save', effects: effects + Array(t[:fumble_conditions]), defender_pool: nil }
@@ -3314,8 +3314,10 @@ module Encounter
       resolved.each do |r|
         t = targets.find { |x| x[:id].to_i == r[:id].to_i }
         next unless t && t[:save] && kept.none? { |s| s[:id].to_i == r[:id].to_i }
+        failed = !r[:outcome].to_s.start_with?('saved')
         kept << { id: r[:id].to_i, outcome: r[:outcome].to_s,
                   margin: caster[:successes].to_i - t[:save][:successes].to_i,
+                  fumbled: (true if failed && Cast.save_fumbled?(save: t[:save])),
                   critical: r[:critical] }.compact
       end
       entry[:saves] = kept
