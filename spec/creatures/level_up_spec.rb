@@ -229,7 +229,7 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'refuses a domain that is anathema to the deity' do
       rec = record(name: 'Dunn', tags: ['player_character'], classes: { fighter: 2 })
-      deity, entry = Creatures::Deities.deities.find { |_, god| !Array(god['anathema']).empty? }
+      deity, entry = Creatures::Deities.deities.find { |name, god| Creatures::Deities.selectable?(name) && !Array(god['anathema']).empty? }
       d = draft(rec, 'cleric')
       expect(d.domain_options(deity)).not_to include(*entry['anathema'])
       domains = [entry['anathema'].first] + d.domain_options(deity).first(d.domain_count(deity) - 1)

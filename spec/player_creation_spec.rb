@@ -95,6 +95,17 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(rituals).not_to include('Devout Prayer', 'Surgery')
     end
 
+    it 'offers only the selectable deities to a new Cleric' do
+      cleric = choices.merge('class' => 'cleric', 'skills' => %w[invocation], 'deity' => 'Thraxun',
+                             'domains' => %w[Wisdom Protection], 'equipment' => {})
+      expect(PlayerCreation.errors(cleric)['spells']).to include('Thraxun cannot be chosen yet.')
+      expect(PlayerCreation.errors(cleric.merge('deity' => 'Karthak'))['spells'].to_a.grep(/cannot be chosen/)).to be_empty
+      get '/api/creation', {}, phone
+      deities = JSON.parse(last_response.body)['classes'].find { |c| c['key'] == 'cleric' }['spell_selection']['deities']
+      expect(deities.select { |d| d['selectable'] }.map { |d| d['name'] }).to contain_exactly('Karthak', 'Kesser')
+      expect(JSON.parse(last_response.body)['tier_levels']).to eq([0, 1, 4, 8, 16, 30])
+    end
+
     it 'describes every version of a spell series' do
       get '/api/creation/spell_versions', { 'name' => 'Healing Word' }, phone
       v = JSON.parse(last_response.body)['versions']

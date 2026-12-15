@@ -29,7 +29,9 @@ import org.json.JSONObject
  * last Level up.
  */
 class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
-                    private val onError: (Throwable) -> Unit) {
+                    private val onError: (Throwable) -> Unit,
+                    /** The title's stage: "Level 4: Choose Class". */
+                    private val onStage: (String) -> Unit = {}) {
 
     private val body = FrameLayout(ctx)
     private val back = Button(ctx).apply { text = "Back" }
@@ -165,7 +167,9 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     /** One sheet for the whole flow; its places read the question in view. */
     private fun redraw(newQuestion: Boolean = false) {
         updateButtons()
-        if (step == null) return
+        val s = step ?: return
+        val level = s.summary.lastOrNull { LEVEL_LINE.matches(it) }
+        onStage(listOfNotNull(level, s.question?.let { it.stage ?: it.title } ?: "Confirm").joinToString(": "))
         val screen = sheetView ?: SheetScreen(ctx, onError, sheet(), slots = slots()).also {
             sheetView = it
             body.removeAllViews()

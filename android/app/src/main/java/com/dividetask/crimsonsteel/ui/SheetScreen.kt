@@ -163,10 +163,17 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         col.addView(top(d), Ui.matchWidth())
 
         if (slots != null) {
-            col.addView(columns(
-                section("Attributes", slots.attributes?.invoke() ?: attributes(d)),
-                slots.side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d)),
-            ), Ui.matchWidth())
+            val attrs = section("Attributes", slots.attributes?.invoke() ?: attributes(d))
+            val side = slots.side
+            if (slots.fitSide && side != null) {
+                val col2 = Ui.vertical(ctx)
+                col2.addView(Ui.sectionHeader(ctx, side.first))
+                col2.addView(side.second(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                col.addView(FirstHeightRow(ctx, Ui.dp(ctx, 8)).apply { addView(attrs); addView(col2) }, Ui.matchWidth())
+            } else {
+                col.addView(columns(attrs, side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d))),
+                    Ui.matchWidth())
+            }
             val lower = slots.lower?.invoke()
             when {
                 lower != null -> col.addView(lower, Ui.matchWidth())
@@ -830,4 +837,44 @@ class SheetSlots(
     val skills: Pair<String, () -> View>? = null,
     val abilities: Pair<String, () -> View>? = null,
     val onName: (() -> Unit)? = null,
+    /** The side place is exactly as tall as the Attributes; its body fills it and scrolls on its own. */
+    val fitSide: Boolean = false,
 )
+
+/**
+ * A ScrollView inside the sheet's: a drag that starts on it scrolls it, not the
+ * page. [onScrolled] hears its position, to keep it when it is drawn anew.
+ */
+class InnerScroll(ctx: android.content.Context, private val onScrolled: (Int) -> Unit) : android.widget.ScrollView(ctx) {
+    override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+        return super.onInterceptTouchEvent(ev)
+    }
+
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        onScrolled(t)
+    }
+}
+
+/** Two equal columns, [gap] apart, as tall as the first: the second is held to its height. */
+private class FirstHeightRow(ctx: android.content.Context, private val gap: Int) : ViewGroup(ctx) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = View.MeasureSpec.getSize(widthMeasureSpec)
+        val cw = maxOf((w - gap) / 2, 0)
+        val first = getChildAt(0)
+        val second = getChildAt(1)
+        first.measure(View.MeasureSpec.makeMeasureSpec(cw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val h = first.measuredHeight
+        second.measure(View.MeasureSpec.makeMeasureSpec(cw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        setMeasuredDimension(w, h)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val first = getChildAt(0)
+        val second = getChildAt(1)
+        first.layout(0, 0, first.measuredWidth, first.measuredHeight)
+        val x = first.measuredWidth + gap
+        second.layout(x, 0, x + second.measuredWidth, second.measuredHeight)
+    }
+}

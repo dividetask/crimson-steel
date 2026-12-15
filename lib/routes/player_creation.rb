@@ -14,7 +14,7 @@ helpers do
   def rebuild_id
     return nil if dm_device?
     id = assigned_character_id
-    id if id && Rebuilds.instance.creating?(id)
+    id if id && Rebuilds.creating?(id)
   end
 
   # The draft's Items section, in api_sheet_inventory's shape: the picked
@@ -50,6 +50,14 @@ def lowest_sheet(choices)
   )
 end
 
+  # A rebuilt character keeps its pictures and Items (docs/project/rebuild_characters.md).
+  def rebuild_keeps(id)
+    rec = Creatures::Dataset.get(id) or return {}
+    acc = Creatures::Accessor.new(rec)
+    { icon: acc.creature_token, portrait: acc.portrait,
+      inventory: api_sheet_inventory(acc).merge(manageable: false, sell: []) }
+  end
+
   def creation_choices
     body = (JSON.parse(request.body.read) rescue nil)
     api_error(400, 'invalid payload') unless body.is_a?(Hash) && body['choices'].is_a?(Hash)
@@ -71,6 +79,7 @@ post '/api/creation/preview' do
   choices = creation_choices
   acc = PlayerCreation.draft(choices)
   sheet = acc ? api_sheet(acc).merge(inventory: creation_inventory(choices)) : lowest_sheet(choices)
+  sheet = sheet.merge(rebuild_keeps(rebuild_id)) if rebuild_id
   api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: sheet,
            feat_slots: PlayerCreation.feat_slots(choices))
 end
@@ -92,7 +101,7 @@ end
 # A rebuilt character's old choices, filled in (docs/project/rebuild_characters.md).
 get '/api/creation/rebuild' do
   id = rebuild_id or api_error(409, 'not rebuilding')
-  old = Rebuilds.instance.old_record(id) or api_error(409, 'not rebuilding')
+  old = Rebuilds.old_record(id) or api_error(409, 'not rebuilding')
   api_json(ok: true, id: id.to_i, **PlayerCreation.rebuild_prefill(old))
 end
 

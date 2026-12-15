@@ -67,6 +67,12 @@ module Creatures
       (deities[deity_name.to_s] || {})['channel_divinity']
     end
 
+    # Whether a new Cleric may choose the deity (deities.yaml → Selectable).
+    def selectable?(deity_name)
+      list = Array(data['Selectable']).map(&:to_s)
+      list.empty? || list.include?(deity_name.to_s)
+    end
+
     def reset!
       @data = nil
     end
