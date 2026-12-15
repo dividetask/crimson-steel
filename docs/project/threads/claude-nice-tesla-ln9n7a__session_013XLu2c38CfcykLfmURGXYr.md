@@ -53,3 +53,9 @@ Asked: the DM tablet's Downtime screen (screenshot from v0.240 b) shows only Sil
 Answer: no — a layout bug. The empty cell that keeps a short row's buttons a third wide was a bare View with a wrap-content height, which takes all the height offered; the Silent / Public row grew to the screen's height and pushed every row after it out of sight.
 
 Done (v0.241 b): those cells (`Ui.filler`) are 0 high — Group checks, Act for, Pass time and the Skill category rows. The screenshot and log are deleted.
+
+## 2026-12-15 — Notes newest first
+
+Asked: reverse the order of notes; the most recent first.
+
+Done (v0.241 c): `GET /api/notes` lists the latest chapter first, and in each chapter the last note first (the reverse of the Notes page's order), so the tablet shows them so — old APKs too. The web Notes page keeps its order, where the DM arranges them.

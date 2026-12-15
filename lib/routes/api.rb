@@ -868,7 +868,8 @@ get '/api/notes' do
   store = Chronicle.store
   # The DM tablet reads every note, its DM text too (docs/project/android_app.md → Notes).
   entries = (dm ? store.list_entries : store.list_entries(visible_to: acc.id))
-                 .sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }
+                 # Most recent first: the latest chapter, and its last note, on top (author, 2026-12-15).
+                 .sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }.reverse
   chapters = store.list_chapters.to_h { |c| [c[:number], c[:name]] }
   api_json(
     ok: true, current_chapter: store.current_chapter,
