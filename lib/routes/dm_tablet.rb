@@ -224,6 +224,9 @@ helpers do
           is_you: r[:combatant_id] == acting, initiative: r[:initiative] }.merge(api_status_view(r, es, dm: true))
       end,
       options: offered,
+      # Out of combat: the creature the DM acts for (T-08), and whom it may pick.
+      downtime: (actor && !api_in_combat? ? downtime_view(actor, Creatures.lookup(actor[:creature_id])) : nil),
+      dm_actors: (api_in_combat? ? [] : dm_actor_options.map { |a| { combatant_id: a[:combatant_id], name: a[:name] } }),
       busy: !!(actor && blocking_flow(actor)),
       targets: offered.empty? ? [] : api_targets(actor),
       prompts: dm_prompts,

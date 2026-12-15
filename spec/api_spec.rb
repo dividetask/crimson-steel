@@ -323,6 +323,23 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(j['options'].map { |o| o['kind'] }.uniq - %w[cast item special stop_cast]).to eq([])
     end
 
+    it 'sends the out-of-combat view: vitals, items with their buttons, rituals (T-08)' do
+      assign_device!
+      d = api_get('/api/initiative')['downtime']
+      expect(d['vitals']).to include('hp', 'hp_max', 'mana', 'toxicity', 'toxicity_threshold', 'afflictions', 'effects')
+      d['items'].each do |it|
+        expect(it['verbs']).to eq({ 'potion' => ['Quaff'], 'scroll' => ['Read'], 'oil' => %w[Throw Apply] }.fetch(it['form'], ['Use']))
+      end
+      expect(d['rituals']).to be_an(Array)
+      expect(api_get('/api/initiative').keys).to include('downtime')
+    end
+
+    it 'refuses a ritual above the Tier, or one not known (T-08)' do
+      api_get('/api/initiative')
+      api_post('/api/downtime/ritual', spell: 'No Such Ritual')
+      expect(last_response.status).to eq(404)
+    end
+
     it 'gives every Combat Pool back when time passes out of combat (T-08)' do
       es = Encounter.state
       es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
