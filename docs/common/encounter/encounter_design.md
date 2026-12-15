@@ -256,6 +256,17 @@ Physical damage — bludgeoning, slashing, piercing — is split by how much of 
 
 **Damage Resilience** is the target's Tier (Tier 0 adds nothing here), plus its armor's Resilience, plus any bonus from abilities and conditions. It removes no damage; it keeps wounds shallow. Damage Reduction is the reverse.
 
+### Rend
+
+@player
+Once per round, a creature with **Rend** that hits with a Claw may follow at once with a second Claw attack on the same target. The two hits land as one wound: each loses its own Damage Reduction, then they are added together and split by Severity once, with one Threshold. Bleed and poison are rolled on the total, the target makes one Concentration save, and one Healing Word answers both. If the second claw misses, or the attacker stops at one, the first claw lands alone.
+
+@implementation
+- **Offer.** A preview of a Claw hit by a Creature with `Rend` (Encounter::State `rend_ready?`: no claw held, Rend not used this round) returns `rend_available: true`. The route then offers no damage reactions or Healing Word: the builder asks **Second claw** / **Stop at one claw** first. *Stop* previews again with `rend: decline`, an ordinary hit.
+- **Hold.** *Second claw* commits with `rend: hold`: the Combat Pool, Main Action and Luck are spent as for any attack, but the damage (after reductions and any DM override) is stored on the attacker's Combatant (`rend_held`: target, damage, Threshold, Damage Type, the weapon's Bleed and poison constants) and `rend_round` is set. Nothing lands. The turn panel reopens on Attack, limited to the Claw and the held target, with **Land it alone** (`POST /encounter/rend/land`).
+- **Pair.** The next Claw attack by that attacker on that target adds the held damage to its own (`damage_math.rend_first`). A hit adds both; a miss lands the held damage alone (`rend_second_missed`). Either way the commit applies it with one *Apply Damage*, Bleed and poison on the total, and clears `rend_held`.
+- **Ending the turn** with a claw still held lands it alone (`land_rend!` in the per-turn cleanup).
+
 ### Other Damage Types
 
 @player
@@ -401,6 +412,8 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
+| `rend_held` | object or null | Rend: a first Claw hit waiting for the second — `target_id`, `damage` (after its reductions), `threshold`, `dtype`, `bleed` and `poison_name` / `poison_potency` (the weapon's constants), `extra_resilience`. Cleared when it lands (*Rend*). |
+| `rend_round` | integer or null | The Round Rend was last used in: once per Round. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
 | `thrown` | list of string | The thrown weapons that have left the Combatant's hand in this Combat (*Draw*). Emptied at *Start Combat*. |

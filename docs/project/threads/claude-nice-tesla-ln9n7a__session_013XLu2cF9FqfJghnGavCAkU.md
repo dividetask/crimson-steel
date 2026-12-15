@@ -65,3 +65,26 @@ items (the skulls, the pouch's name) are listed in the overview note.
 
 **Open:** Rend waits on the author's answers (how claws pair, what ends a
 held claw, what happens to Bleed, Damage Reduction and the old +Tier damage).
+
+## 3. Rend answers (2026-12-15)
+
+**Asked / decided:**
+- Rend is two Claw hits on the same target, once per round.
+- The second claw is offered at once, with a choice to stop at one claw, so
+  the damage lands and the players can react.
+- The old +Tier bonus is deleted.
+- Each hit takes its own Damage Reduction, then the two are added: one
+  Threshold, one Bleed and poison roll on the sum, one Concentration save,
+  one Healing Word.
+- Asked what issue 8 is.
+
+**Done:**
+- `Encounter::State` holds the first claw (`rend_held`, `rend_round`),
+  pairs it with the next Claw on that target, and lands it alone when the
+  second misses, the DM presses "Land it alone", or the turn ends.
+- Web builder: Second claw / Stop at one claw after a Claw hit; the reopened
+  builder offers only the Claw against the same target. `rend_spec.rb`.
+- Rend talent, `encounter_design.md` and the tiger's note updated.
+
+**Open:** whether to fix issue 8. The DM tablet has no Rend buttons; its
+Commit lands the first claw alone.

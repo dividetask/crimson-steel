@@ -1044,3 +1044,17 @@ document.addEventListener('mouseover', function (e) {
     }
   });
 })();
+
+// Rend (talents.yaml → Rend): while a first claw is held, its attacker's
+// Attack pane opens by itself on the second claw.
+(function () {
+  function openRendPanes() {
+    document.querySelectorAll('.ta-rend-note').forEach(function (note) {
+      var panel = note.closest('.turn-action');
+      var btn = panel && panel.querySelector('.ta-menu-btn[data-ta-action="attack"]');
+      if (btn && !btn.disabled && !btn.classList.contains('ta-selected')) btn.click();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openRendPanes);
+  else openRendPanes();
+})();
