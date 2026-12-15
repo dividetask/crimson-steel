@@ -126,6 +126,10 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **What happened:** "The skill check buttons for out of combat should all be the same width"
   - In the Stumpy and Olga screenshots of the Initiative tab (issue 1), Observation, Social and Physical share one row and Knowledge fills the row below it.
 - **Logs:** [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png)
+- **Reported again:** 2026-12-15 — "The knowledge button, on downtime, takes up the same space as three buttons. … Each button should be the same length regardless of how much empty space is left."
+- **Status:** fix pushed, awaiting test (v0.233 a)
+- **Cause:** each row split its width among the buttons it held, so a last row with one button filled the row.
+- **Fix:** a short last row is padded with empty space; every button is a third of the row (`InitiativeScreen.skillCategorySection`).
 
 ### 7 — Hotspot will not start: laptop's Wi-Fi on channel 56
 - **Reported:** 2026-12-14

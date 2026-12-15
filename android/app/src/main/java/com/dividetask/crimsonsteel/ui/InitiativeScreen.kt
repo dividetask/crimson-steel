@@ -241,8 +241,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     openCategory = if (on) null else c.name
                     render()
                 }
-                buttons.addView(b, Ui.weighted().apply { if (i < group.size - 1) marginEnd = Ui.dp(ctx, 6) })
+                buttons.addView(b, Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
             }
+            // A short last row keeps the one-third width (issue 6).
+            for (i in group.size until 3)
+                buttons.addView(android.view.View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
             col.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         val open = categories.find { it.name == openCategory } ?: return
