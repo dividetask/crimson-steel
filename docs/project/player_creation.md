@@ -14,8 +14,11 @@ its tabs. Picking anything else for the device ends it.
 
 ## The screen
 
-Every step after Race names the race under its title, and every step after
-Class the race and class (*Forest Gnome Sorcerer*).
+The title bar names the step: *New Character — Choose Race*, *Choose Class*,
+*Choose Attributes and Skills*, *Choose Feats*, *Choose Deity*, *Choose
+Spells*, *Choose Equipment*, *Choose Name*, *Confirm* (*Rebuild Character — …*
+for a rebuild). Every step after Race names the race at its top, and every
+step after Class the race and class (*Forest Gnome Sorcerer*).
 
 **Back** and **Next** (**Confirm** on Review) float at the bottom left of every step, in a box that
 hides what scrolls under it. Back is greyed out on the first step. Every choice
@@ -50,13 +53,16 @@ list. Spells and Items are not shown.
    (`class_descriptions.yaml`); tapping one shows the abilities it adds by
    level. None can be chosen yet: an Archetype comes at level 3. Next confirms
    the class.
-3. **Skills.** Beside the Attributes, **Recommended Skills**: the class's list
+3. **Skills.** Beside the Attributes, one **Skills** box exactly as tall as
+   them, which scrolls on its own (so the trained Skills and the description
+   stay right under the Attributes, in view). It holds **Recommended** first: the class's list
    (character creation config → *Recommended Skills*) and its required Skills,
    marked *(required)*, plus every Skill of the character's highest Attribute,
    less any recommended Skill of the lowest that isn't required (ties count;
    with every Attribute equal, neither applies). The list follows the
    Attributes as they change. A Set Skill there reads *Lore (any)* and opens
-   its list. Under it, **All Skills**: every Skill the class can train, Aligned
+   its list; a Set Skill brought in by the Attribute is listed once, as
+   *Profession (any)*, never by each of its subjects. Under it, **All**: every Skill the class can train, Aligned
    first. Each Skill's shade shows its category for the class: Aligned a
    little brighter and bold, Opposed a little dimmer and smaller. The toggle
    before a Skill trains it; more may be trained than allowed (Remaining goes
@@ -84,8 +90,8 @@ list. Spells and Items are not shown.
    0; tapping it while greyed flashes red whichever of *points remaining* and
    *Remaining* is not yet 0.
 
-From Feats on, the steps are their own pages again, under the step's title and
-the race and class picked (*Forest Gnome Sorcerer*).
+From Feats on, the steps are their own pages again, under the race and class
+picked (*Forest Gnome Sorcerer*).
 
 4. **Feats**, when the race, class or Skills give a Feat Slot
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
@@ -98,7 +104,9 @@ the race and class picked (*Forest Gnome Sorcerer*).
    follows only when it takes more than one. Next needs every Slot filled and
    every choice made.
 5. **Deity**, for the Cleric: the deities, then the domains below them, each
-   in four columns. The chosen deity's favored domains come first in bold,
+   in four columns. Only the deities in deities.yaml → `Selectable` (Karthak
+   and Kesser for now) can be chosen; the rest are red and struck through,
+   and a tap only shows their description. The chosen deity's favored domains come first in bold,
    then the rest, then the forbidden ones in red (shown, never picked). Under
    each domain, its ability (its Channel Divinity), struck through unless the
    chosen deity favors the domain. Below both, the description of whichever
@@ -110,11 +118,15 @@ the race and class picked (*Forest Gnome Sorcerer*).
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
    spell series from the class and the chosen domains (Cleric). Next needs
-   every point or pick spent. Tapping a spell (even one that
+   every point or pick spent. A spell's name is in its Tier Color; the
+   Cleric's series are in three columns. Tapping a spell (even one that
    can't be taken now) shows its description below the list: its Tier,
    school, range, duration, action and save, and its text (the Compendium's
    spell popup). A Cleric's series shows every version, lowest Tier first,
-   since a Cleric knows each (`GET /api/creation/spell_versions?name=`).
+   since a Cleric knows each (`GET /api/creation/spell_versions?name=`), each
+   in its Tier Color, a Tier above the level-1 character's marked with the
+   level that opens it: *(Unlocked Cleric Level 4)* (catalog → `tier_levels`,
+   the Player Character Tier breakpoints).
    When every version takes minutes or hours to cast, an amber warning says
    the series is not an ideal choice: it can be cast as a Ritual without
    picking it.

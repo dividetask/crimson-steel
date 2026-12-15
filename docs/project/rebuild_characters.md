@@ -13,8 +13,11 @@ then reads `Rebuilding` until its New Character steps are confirmed. A
 character asked again while it is being rebuilt keeps the record it had when
 first asked. There is no cancel.
 
-Kept in `data/rebuilds.json`: the character's record as it was, and how far it
-has got (`create`, then `level`).
+Kept on the character itself, in its own data file
+(`data/creatures_data_pcs.yaml`), as `metadata: rebuild: { stage, old }`: how
+far it has got (`create`, then `level`) and its record as it was. Nothing else
+holds it, so putting that file back (e.g. `git checkout` / `git stash`) undoes a
+rebuild.
 
 ## On the tablet
 
@@ -26,7 +29,8 @@ choices filled in, and no Equipment step.
 
 - **Name**, **race**, **class**, **Skills** (the first trained, up to the Skill
   Picks), **spells** on offer at level 1, **deity** and **domains**, and the
-  **Feats** of the level-1 Feat Slots.
+  **Feats** of the level-1 Feat Slots. A deity that can no longer be chosen
+  (deities.yaml → `Selectable`) is left for the player to pick anew.
 - **Attributes** exactly as the record holds them — its Base, which leaves out
   the Tier bonuses, items and the Tier picks. One outside the point buy's range
   costs on at the table's last step past either end, so **points remaining** can
@@ -37,6 +41,8 @@ choices filled in, and no Equipment step.
 Class Entry and Feats are replaced, the Tier picks emptied and a Tier set by
 hand cleared. Everything else stays: items and money, hit points and
 Conditions, notes, portrait and token, dice colour.
+The sheet on every step already shows them: its portrait and token, and its
+own Items in place of starting gear.
 
 ## Levels back
 

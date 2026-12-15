@@ -44,8 +44,13 @@ module WizardAsking
     end
   end
 
+  # The stage the questions that follow belong to, for the app's title ("Choose Class").
+  def stage(name)
+    @stage = name
+  end
+
   def ask(title, kind, count, options, **extra)
-    question = { title: title, kind: kind, count: count, options: options, **extra }
+    question = { title: title, kind: kind, count: count, options: options, stage: @stage, **extra }.compact
     throw :stop, { question: question } if @given.empty?
 
     answer = @given.shift

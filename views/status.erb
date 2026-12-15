@@ -170,7 +170,7 @@
                 </form>
                 <% if acc %>
                   <% owed = owed_levels(acc) %>
-                  Level <%= acc.total_level %><% if Rebuilds.instance.creating?(acc.id) %> · <strong>Rebuilding</strong><% elsif owed.positive? %> · <strong>Owes <%= owed %> level<%= 's' unless owed == 1 %></strong><% end %>
+                  Level <%= acc.total_level %><% if Rebuilds.creating?(acc.id) %> · <strong>Rebuilding</strong><% elsif owed.positive? %> · <strong>Owes <%= owed %> level<%= 's' unless owed == 1 %></strong><% end %>
                 <% end %>
               <% end %>
             </td>

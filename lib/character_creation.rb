@@ -258,7 +258,8 @@ module CharacterCreation
         favored:  Array(d['domains']),
         anathema: Array(d['anathema']),
         channel:  d['channel_divinity'],
-        description: d['description'].to_s.strip
+        description: d['description'].to_s.strip,
+        selectable: Creatures::Deities.selectable?(dname)
       }
     end
   end

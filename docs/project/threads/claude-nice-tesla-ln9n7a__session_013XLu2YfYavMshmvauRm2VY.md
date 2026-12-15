@@ -479,3 +479,39 @@ level-up first. Doc: [rebuild_characters.md](../rebuild_characters.md).
 
 **Open:** `spec/dm_tablet_spec.rb:77` fails on the branch without this work
 (another thread's `group_checks`).
+
+## 32. Rebuild feedback: titles, Skills box, deities, spells, Stumpy (2026-12-15)
+
+**Asked:** The title should name the stage (*Rebuild Character — Choose
+Race*), and the same for New Character and levelling. Recommend a Set Skill
+once (*Profession (any)*), not every subject. Trained Skills right under the
+Attributes: Recommended and All in one scrolling **Skills** box, with the
+description always in view. Every deity but Karthak and Kesser struck through,
+red, not choosable but tappable for its description. Cleric spell choices in
+three columns. Spell names in their Tier colour; a Cleric's Tier 2 spells say
+*(Unlocked Cleric Level 4)*, higher ones likewise. Rebuilt Stumpy showed no
+pictures on the confirm page and starting gear in place of his items.
+
+**Done:** Step titles in the top bar (creation steps; level-up questions carry
+a `stage`). Recommended Skills fold subjects into their Set Skill. The Skills
+box is held to the Attributes' height and scrolls on its own, keeping its
+place across taps. deities.yaml → `Selectable: [Karthak, Kesser]`: the others
+are red, struck through and only shown; the server refuses them at creation and
+when a level first takes Cleric, and a rebuild doesn't fill one in. Cleric
+series in three columns; spell names and a series' versions in Tier colours,
+with the unlock level from the catalog's `tier_levels`. A rebuild's preview
+sheet carries its own portrait, token and Items. Stumpy's two screenshots are
+deleted.
+
+## 33. Where a rebuild is kept (2026-12-15)
+
+**Asked:** Where is the rebuild saved — `git stash` and a restart didn't undo
+it. Then: get rid of the rebuilds file and put the flags in
+`creatures_data_pcs`.
+
+**Answered:** `data/rebuilds.json` (git-ignored) kept the stage and old
+record, so restoring the PC file alone left everyone mid-rebuild.
+
+**Done:** `Rebuilds` keeps nothing of its own: each character's
+`metadata: rebuild: { stage, old }` in its data file holds it, so restoring
+that file undoes a rebuild. The old `data/rebuilds.json` is no longer read.

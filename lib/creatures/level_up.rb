@@ -278,7 +278,7 @@ module Creatures
 
       def deity_chosen? = @deity_chosen
 
-      def deity_options = Deities.deities.keys
+      def deity_options = Deities.deities.keys.select { |d| Deities.selectable?(d) }
 
       # Every domain but the deity's anathema.
       def domain_options(deity) = Deities.domains.keys - Array((Deities.deities[deity.to_s] || {})['anathema'])
@@ -293,7 +293,7 @@ module Creatures
         unless deity_owed?
           return deity.empty? && domains.empty? ? nil : "#{LevelUp.label(@key)} chooses no deity with this level."
         end
-        return 'Choose a deity.' unless Deities.deities.key?(deity)
+        return 'Choose a deity.' unless deity_options.include?(deity)
 
         need = domain_count(deity)
         unless domains.length == need && domains.uniq.length == need && (domains - domain_options(deity)).empty?

@@ -93,7 +93,7 @@ class data, which gave most Classes two unaligned saves, is wrong and is fixed.
 Save descriptions move out of `magical_tier_design.md` into `skills.yaml`, with
 drafts for the author to correct.
 
-**Done:** v0.246 a.
+**Done:** v0.250 a.
 - Dice Cap line: `6 + (Prowess mod 5)`, numbers from config.
 - `creatures_advancement.yaml`: each Class's two former Unaligned saves are now
   Aligned (Barbarian, Fighter, Warrior, Feral, Serf: Str/Con; Bard: Dex/Cha;

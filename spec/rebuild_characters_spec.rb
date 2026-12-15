@@ -28,7 +28,6 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
       ex.run
     ensure
       Creatures::Dataset.reset!
-      Rebuilds.reset!
       LevelTargets.reset!
       DeviceRegistry.reset!
     end
@@ -36,7 +35,6 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
 
   before do
     Creatures::Dataset.load!
-    Rebuilds.instance = Rebuilds.new(File.join(@dir, 'rebuilds.json'))
     LevelTargets.instance = LevelTargets.new(File.join(@dir, 'level_targets.json'))
     DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(@dir, 'devices.json')))
     DeviceRegistry.instance.create(phone_id)
@@ -68,7 +66,10 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
                                           'data-confirm="Prompt each player to rebuild their characters?"')
     post '/player_rebuild'
     pcs = Creatures.player_controlled.map { |c| c[:id] }
-    expect(pcs.map { |id| Rebuilds.instance.creating?(id) }.uniq).to eq([true])
+    expect(pcs.map { |id| Rebuilds.creating?(id) }.uniq).to eq([true])
+    saved = YAML.safe_load_file(File.join(@dir, 'creatures_data_pcs.yaml'))['characters']
+    expect(saved.map { |c| c.dig('metadata', 'rebuild', 'stage') }.uniq).to eq(['create'])
+    expect(File).not_to exist(File.join(@dir, 'rebuilds.json'))
     get '/status'
     expect(last_response.body).to include('Rebuilding')
   end
@@ -95,6 +96,17 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
       expect(get_json('/api/creation')['classes']).not_to be_empty
     end
 
+    it 'shows its own pictures and Items on the preview, not starting gear' do
+      Creatures::Dataset.get(garroth)[:metadata].merge!('portrait' => '/images/garroth.png', 'creature_token' => '/images/g.png')
+      Equipment.instance.add_item("character:#{garroth}", 'item' => 'Torch', 'quantity' => 1)
+      sheet = post_json('/api/creation/preview', 'choices' => choices)['sheet']
+      expect(sheet).to include('portrait' => '/images/garroth.png', 'icon' => '/images/g.png')
+      items = (sheet['inventory']['equipped'] + sheet['inventory']['inventory']).map { |r| r['name'] }
+      expect(items).to include('Torch')
+      expect(items).to include('+2 Vicious Great sword')
+      expect(sheet['inventory']['manageable']).to be(false)
+    end
+
     it 'lets points remaining go below zero for attributes past the range' do
       cost = PlayerCreation.allocation[:cost]
       expect([cost[16], cost[17], cost[18], cost[6]]).to eq([16, 20, 24, -3])
@@ -108,11 +120,12 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
       acc = Creatures.lookup(garroth)
       expect([acc.name, acc.total_level, acc.tier_attribute_advancement, acc.record[:tier]]).to eq(['Garroth Vask', 1, [], nil])
       expect(Equipment.instance.get_inventory("character:#{garroth}").map(&:item_type)).to include('Torch')
-      expect(Rebuilds.instance.leveling?(garroth)).to be(true)
+      expect(Rebuilds.leveling?(garroth)).to be(true)
       expect(get_json('/api/hello')).to include('rebuild' => false, 'levels_owed' => 3)
 
       out = post_json('/api/level_up', 'answers' => [])
-      expect(out['question']).to include('title' => 'Which Class gains the level?', 'suggested' => 'barbarian')
+      expect(out['question']).to include('title' => 'Which Class gains the level?', 'suggested' => 'barbarian',
+                                         'stage' => 'Choose Class')
     end
 
     it 'is over once the levels are taken' do
@@ -126,7 +139,7 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
       end
       expect(post_json('/api/level_up', 'answers' => answers, 'commit' => true)).to eq('ok' => true, 'done' => true)
       expect(Creatures.lookup(garroth).total_level).to eq(4)
-      expect(Rebuilds.instance.stage(garroth)).to be_nil
+      expect(Rebuilds.stage(garroth)).to be_nil
       expect(get_json('/api/hello')['levels_owed']).to eq(0)
     end
   end
@@ -134,7 +147,7 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
   it 'goes first on a Shared tablet, whatever is picked on it' do
     DeviceRegistry.instance.assign_shared(phone_id)
     as_dm
-    Rebuilds.instance.start!([garroth])
+    Rebuilds.start!([garroth])
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_call_original
     others = Creatures.player_controlled.map { |c| c[:id] } - [garroth]
     get '/api/hello', {}, phone.merge('HTTP_X_CRIMSON_AS' => others.first.to_s)

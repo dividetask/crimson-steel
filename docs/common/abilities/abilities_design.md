@@ -509,7 +509,7 @@ The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on
 
 | Field | Type | Description |
 |---|---|---|
-| `kind` | string | Outcome shape. Recognized today: `bonus_dice` (adds dice to the triggering Roll), `bonus_damage` (adds damage to the triggering attack after it lands; carried by abilities like Sneak Attack and Rend), `scale` (a scaling adjustment to the Roll, e.g. reroll a die), `ui_reveal` (Combat surfaces the option to the GM without auto-firing), `invoke_named_effect` (the consuming domain applies a named effect from `conditions/effect_names.yaml`). |
+| `kind` | string | Outcome shape. Recognized today: `bonus_dice` (adds dice to the triggering Roll), `bonus_damage` (adds damage to the triggering attack after it lands; carried by abilities like Sneak Attack), `scale` (a scaling adjustment to the Roll, e.g. reroll a die), `ui_reveal` (Combat surfaces the option to the GM without auto-firing), `invoke_named_effect` (the consuming domain applies a named effect from `conditions/effect_names.yaml`). |
 | (kind-specific) | — | Further fields depending on `kind`. The Abilities module does not interpret them. |
 
 ### Damage Object (deferred damage)

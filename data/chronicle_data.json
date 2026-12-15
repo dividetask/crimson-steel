@@ -1924,7 +1924,7 @@
       "scene_position": 96,
       "title": "Tiger",
       "public_description": "A tiger stalks the forest of Lysander's dream, all muscle and fury. It charges without warning and does not stop.",
-      "dm_description": "Lysander's rage. Hard: likely to kill Olga (she comes back).\nCreature: Tiger (#390). Warrior 8, 40 HP, speed 40. Claw and Bite 9d+3, 10 damage. Pounce: a charge does not end its full round attack. Rend: both hit the same target, +tier damage.\nTactics: charges Olga and attacks in full, then stays on whoever hurt it last. It does not flee.",
+      "dm_description": "Lysander's rage. Hard: likely to kill Olga (she comes back).\nCreature: Tiger (#390). Warrior 8, 40 HP, speed 40. Claw and Bite 9d+3, 10 damage. Pounce: a charge does not end its full round attack. Rend: once a round, a claw hit can be followed at once by a second claw; both land as one wound.\nTactics: charges Olga and attacks in full, then stays on whoever hurt it last. It does not flee.",
       "image": null,
       "shared": false,
       "hidden_from": [

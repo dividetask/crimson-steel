@@ -1492,6 +1492,15 @@ post '/encounter/refill_active_spell' do
   redirect back || '/encounter'
 end
 
+# Rend: land a held first claw by itself (talents.yaml → Rend), when the
+# second claw will not be made.
+post '/encounter/rend/land' do
+  require_dm!
+  encounter_state.land_rend!(params[:combatant_id].to_i)
+  Conditions.store.persist!
+  redirect back || '/encounter'
+end
+
 post '/encounter/resolve_attack' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
@@ -1513,10 +1522,13 @@ post '/encounter/resolve_attack' do
   # On a preview, surface the post-roll defender Reactions (Danger Sense /
   # Primal Tenacity) the target may use — but only when it declared no defense
   # and the hit actually landed.
-  result = attach_defender_reactions(result, payload) unless result[:committed]
-  result = attach_healing_word(result, payload) unless result[:committed]
+  # While Rend is offered (a second claw, or stop at one), the damage is not
+  # settled: its reactions wait for that choice.
+  rend_choice = result[:rend_available]
+  result = attach_defender_reactions(result, payload) unless result[:committed] || rend_choice
+  result = attach_healing_word(result, payload) unless result[:committed] || rend_choice
   # Damage reactions: asked on the phones (and of the DM) once the damage shows.
-  if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
+  if !result[:committed] && !rend_choice && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
     tid = payload['target_id'].to_i
     defended = !%w[none].include?(payload.dig('defense', 'choice').to_s.then { |x| x.empty? ? 'none' : x })
     offer_damage_reactions!(flow, result[:damage].to_i.positive? && tid.positive? ? [{ id: tid, defended: defended }] : [],

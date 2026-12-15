@@ -674,10 +674,12 @@ class MainActivity : Activity() {
         levelUp = null
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        page.addView(Ui.topBar(this, if (rebuild != null) "Rebuild character" else "New Character", ::openSettings).first, Ui.matchWidth())
+        val flow = if (rebuild != null) "Rebuild Character" else "New Character"
+        val (bar, title) = Ui.topBar(this, flow, ::openSettings)
+        page.addView(bar, Ui.matchWidth())
         creationFor = rebuild
         val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { Session.sheet = null; checkAssignment() },
-            onError = { onApiError(it) }, rebuild = rebuild)
+            onError = { onApiError(it) }, rebuild = rebuild, onStage = { title.text = "$flow — $it" })
         page.addView(c.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -699,9 +701,11 @@ class MainActivity : Activity() {
         DebugLog.i(TAG, "screen: level up")
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        page.addView(Ui.topBar(this, "$characterName — Level up", ::openSettings).first, Ui.matchWidth())
+        val (bar, title) = Ui.topBar(this, "$characterName — Level Up", ::openSettings)
+        page.addView(bar, Ui.matchWidth())
         val l = com.dividetask.crimsonsteel.ui.LevelUpScreen(this,
-            onDone = { levelUp = null; Session.sheet = null; checkAssignment() }, onError = { onApiError(it) })
+            onDone = { levelUp = null; Session.sheet = null; checkAssignment() }, onError = { onApiError(it) },
+            onStage = { title.text = "$characterName — Level Up — $it" })
         page.addView(l.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

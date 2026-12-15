@@ -637,7 +637,7 @@ post '/api/level_up' do
     api_error(422, reason) if reason
     api_json(ok: true, done: true)
   end
-  walk = LevelUpSeries.walk(acc.record, owed, answers, old: Rebuilds.instance.old_record(acc.id))
+  walk = LevelUpSeries.walk(acc.record, owed, answers, old: Rebuilds.old_record(acc.id))
   api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
            error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
@@ -879,7 +879,7 @@ get '/api/notes' do
       title = e['entry_type'] == 'creature' ? resolve_creature_for(e)[:full_title] : e['title'].to_s
       { id: e['id'], type: e['entry_type'], chapter: e['chapter'], chapter_name: chapters[e['chapter']],
         title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'],
-        images: api_note_images(e), dm_body: (dm ? e['dm_description'].to_s : nil) }
+        images: api_note_images(e) }.tap { |n| n[:dm_body] = e['dm_description'].to_s if dm }
     end
   )
 end
