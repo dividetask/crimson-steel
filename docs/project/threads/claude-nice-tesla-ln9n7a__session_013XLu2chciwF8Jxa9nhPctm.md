@@ -136,3 +136,15 @@ automatic when the hotspot starts (asked on 2026-12-14, not answered yet).
 `20261209-111359-stumpy` screenshots (T-15); the troubleshooting entries say
 they are in git history. Kept the issue 1 screenshots: issue 6, not this
 thread's, still links them.
+
+## 15. Move failed; its log lost (2026-12-14 – 2026-12-15)
+
+**Reported:** the Move said "This computer could not reconnect on a channel it
+may host on: Connection successfully activated … It is back on its Wi-Fi." The
+logs pushed (`334a9f17`) and uploaded were the old log, ending 15:41:39,
+without that attempt or any later one.
+
+**Author's decision:** assume the log is lost.
+
+**Done:** issue 7 status set to tested, did not work, cause unknown; the
+re-pushed old `hotspot.log` deleted again. **Open:** how to go on with issue 7.

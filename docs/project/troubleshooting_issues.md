@@ -132,7 +132,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** server (laptop), branch `claude/nice-tesla-ln9n7a`
 - **What happened:** the hotspot card said "This computer's Wi-Fi is on channel 56 (5 GHz), where its card may not host (no IR, radar detection), and the hotspot has to share that channel." The **Move** button then said "No access point of this network is on a channel the card may host on: here it is on channels 48 and 56 only."
 - **Logs:** `device-logs/hotspot.log`, 2026-12-14 15:33–15:41 (commits `4612e84`, `cf0e6ce`); deleted once read, in git history.
-- **Status:** fix pushed, awaiting test.
+- **Status:** fix tested 2026-12-14, did not work: the move said "This computer could not reconnect on a channel it may host on: Connection successfully activated … It is back on its Wi-Fi." The log of that attempt is lost, so it is not known whether the laptop did not land on channel 48 or the region "world" did not free 48 there.
 - **Cause:** the card has one channel, so the hotspot must share the laptop's. Channel 56 is kept for radar: no hosting there, and the region "world" does not change that. The venue's other access point, on 48, is listen-only ("no IR"), which the region "world" does lift — the server already does that when the laptop is on such a channel — but the move only looked for channels with no restriction at all, so it refused 48.
 - **Fix:** v0.229 a, commit `4f6e93a`: the move also takes a listen-only channel of the same network (after any unrestricted one), then sets the region to "world" there and starts the hotspot on it. To get it: server update; then press **Move this computer's Wi-Fi…** on the hotspot card. The laptop keeps its internet.
 
