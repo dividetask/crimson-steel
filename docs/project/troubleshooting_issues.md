@@ -119,6 +119,9 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** not stated; build under test as above
 - **What happened:** "Cottonballs has +1 drums. His perform percussion is superior to perform sing. Despite that sing was used for his magical performance. That is a bug"
 - **Logs:** none sent.
+- **Status:** fix pushed, awaiting test (v0.234 a)
+- **Cause:** Magical Performance listed the Bard's Perform skills in the order they were trained, and the tablet (and the web builder's first choice) took the first. The best-Skill choice for casting also left out an equipped instrument's bonus.
+- **Fix:** the Perform skills are listed best first: Competency plus equipped bonuses, then Dice Cap (`Encounter::Special.check_skills`); casting's best Skill counts equipped bonuses too (`skill_standing`). Cottonballs now performs with Percussion. Server update.
 
 ### 6 — Out-of-combat skill check buttons differ in width
 - **Reported:** 2026-12-10
