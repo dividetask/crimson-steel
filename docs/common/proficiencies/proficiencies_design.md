@@ -3,27 +3,77 @@
 # Proficiencies — Design
 
 @player
-A **Skill** is something a Creature has trained to do — pick a lock, read a liar, shape a spell. The **Characters** chapter says how many **ranks** your Classes give you in each one. This chapter turns those ranks into the two numbers every Roll needs — how many dice you may throw, and how far your training moves the Target Number — and then walks through making a Skill Check at the table.
+A **Skill** is something a Creature has trained to do — pick a lock, read a liar, shape a spell. Each character gains a number of skills based upon their Intelligence and Class, and each skill gains a number of **ranks** per level based upon how well that skill aligns with their Class. Fighters, for example, will not advance as quickly in book learning such as Arcana and Lore skills, and are better suited to physical skills such as Athletics. A Wizard has the opposite experience: Arcana and Lore advance at a rapid pace, while Athletics advances at a sluggish one.
 
 @implementation
 Owns the Skill catalog, the Prowess formula, and the ability-driven substitutions (Floor Ability, Substitution Ability) that may produce a higher Prowess than the queried key alone. Pure calculation — Proficiencies holds no state. Per-Creature ranks, attributes, and ability membership are read through a Creature accessor the caller supplies.
 
 Rank accumulation across class levels, Class skill lists, and the rule that every Class trains every Save are not Proficiencies concerns; those live in `creatures/creatures_design.md` (see *Ranks Computation* under that domain's Operations).
 
-## What a Skill is
+## Advancement Rate
 
 @player
-Every Skill in the **Skill catalog** carries two things: a short description of what it covers, and a **driving Attribute** — the one Attribute that feeds it. Climbing and swimming run on Strength, sneaking and lock-work on Dexterity, lore on Intelligence, noticing and reading people on Wisdom, and talking your way through on Charisma.
+Each Class ranks each skill on a scale of three levels: **aligned**, **unaligned** and **opposed**. The table shows how many ranks a skill has at each level of the Class.
 
-{{table: skills.yaml > Skills | columns: attribute=Attribute, description=Covers | label: Skill}}
+{{chart: advancement | levels: 1-5}}
 
-A few entries deserve a second look:
+## Prowess
 
-- **Set Skills** are families rather than single Skills — crafts, games, fields of lore, performances, professions — marked *(any)* in the table. You never train the family itself. You train one member of it (a particular craft, a particular instrument), and that member is a Skill in its own right, with the family's driving Attribute. A rule that names the family applies to every member of it. The members the catalog names and describes are a family's **Defined Skills**, listed below; a family takes any other member as well.
-- **Casting Skills** are the Skills spells are cast with. A Class casts its own Spells with the one casting Skill the Class names, whatever Skills a Spell lists (the **Characters** chapter). Only a Spell that reaches you another way — from an item, or as a spell-like ability of your Race — is cast with one of the Skills the Spell itself lists.
-- **Martial** is general combat training. It is rolled for weapon attacks and for parrying and blocking, but you do not pick it as a trained Skill — your Classes hand out its ranks automatically (see *Saves and Martial* below).
+@player
+Each skill has an Attribute associated with it that improves your aptitude with that skill. **Prowess** is the term for your raw aptitude for a skill, and it is affected by both the Attribute associated with the skill and your ranks in it.
 
-The Defined Skills of each family:
+```
+Prowess = ranks + ((driving Attribute − {{Attribute Baseline}}) ÷ {{Attribute Contribution Divisor}}), rounded down
+```
+
+Low Attribute scores subtract from your total Prowess, while high scores add to it:
+
+{{chart: attribute prowess | from: 1 | to: 20 | columns: 4}}
+
+@implementation
+Prowess uses the Attribute's *Effective* value — after Race, Tier, anything worn, and any effect currently raising or lowering it. Nothing else goes into Prowess: a Bonus or Penalty on a Roll never changes it, so an item that raises an *Attribute* can give more dice, while a Bonus to the *Roll* only moves the Target Number.
+
+## From Prowess to dice
+
+@player
+Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**. Increases to Prowess increase the number of dice you may roll, up to a maximum of {{Maximum Dice Count}} dice. Increasing it past {{Maximum Dice Count}} dice resets the number of dice back to the minimum of {{Minimum Dice Count}}, but grants a +1 bonus to **Competency** to make up for the decrease. Every {{Dice Count Range}} points of Prowess therefore increase the Competency bonus by 1.
+
+```
+Competency = Prowess ÷ {{Dice Count Range}}, rounded down
+Dice Cap   = {{Minimum Dice Count}} + the remainder of Prowess ÷ {{Dice Count Range}}
+```
+
+{{chart: prowess dice}}
+
+## Acting untrained
+
+@player
+A Skill you have no ranks in is **untrained**. You may still attempt it, but with a {{Non-Proficiency Penalty Value}} penalty on top of any bonus or penalty from your Prowess. It is the same penalty some equipment imposes when you lack proficiency with it, and it does not stack with itself: only the worst one counts.
+
+@implementation
+The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (equipment_design.md) falls on every Check and Saving Throw, the Dodge included; it does not add to the untrained penalty — of the untrained, Armor and weapon penalties only the worst counts, added to the Competency Prowess produced.
+
+## Required Skills
+
+@player
+Some skills are vital to your Class, or to adventuring in general, and must be taken by every character. The seven skills every player character must take, regardless of Class, are the six Attribute saves and the **Martial** skill. Each Class sets how fast they advance, and these seven do not count against your skill total. Other required skills, such as Arcana for Wizards or Evocation for Sorcerers, do count against it.
+
+## Magical Skills
+
+@player
+Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Arcana, Restricted Magic, Healing and Nature also let non-casting Classes cast spells using **ritual magic**. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
+
+Every Class can use **Evocation** to activate magical items, including potions, wands and scrolls. You do not need Evocation to drink a potion, but with it the potion lasts longer and sometimes has additional effects.
+
+## Skill List
+
+@player
+{{chart: skills by attribute}}
+
+### Set Skills
+
+@player
+**Set Skills** are families rather than single Skills — crafts, games, lore, performances, professions — marked *(any)* in the tables above. You never train the family itself. You train one member of it (a particular craft, a particular instrument), and that member is a Skill in its own right, with the family's driving Attribute.
 
 {{table: skills.yaml > Skills > craft_ > defined | label: Craft | value: Covers}}
 
@@ -35,70 +85,11 @@ The Defined Skills of each family:
 
 {{table: skills.yaml > Skills > profession_ > defined | label: Profession | value: Covers}}
 
-## From ranks to Prowess
-
-@player
-Your **Prowess** in a Skill is your training plus your raw talent:
-
-> **Prowess = ranks + floor((driving Attribute − {{Attribute Baseline}}) ÷ {{Attribute Contribution Divisor}})**
-
-The Attribute counts from the **Attribute Baseline** of {{Attribute Baseline}}. A score of exactly {{Attribute Baseline}} adds nothing; every full {{Attribute Contribution Divisor}} points above it add 1. Below it the Attribute takes away, and the rounding still goes down: a score of {{Attribute Baseline - 1}} already costs 1. So Prowess can be negative.
-
-Use the Attribute's *Effective* value — after Race, Tier, anything you are wearing, and any effect currently raising or lowering it. Nothing else goes into Prowess. A Bonus or Penalty on a Roll never changes it; only ranks and the Attribute do. That is why an item that raises an *Attribute* can give you more dice, while a Bonus to the *Roll* only moves the Target Number.
-
-## From Prowess to dice
-
-@player
-Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**.
-
-- Every **full block** becomes one point of **Competency**: a Bonus, of the Competency Type, on every Roll you make with the Skill.
-- The **leftover** points raise your **Dice Cap** — the most dice you may throw on one Roll with that Skill — above the minimum of {{Minimum Dice Count}}.
-
-> **Competency = floor(Prowess ÷ {{Dice Count Range}})**
->
-> **Dice Cap = {{Minimum Dice Count}} + (Prowess − Competency × {{Dice Count Range}})**
-
-| Prowess | Competency | Dice Cap |
-|---|---|---|
-| 0 | none | {{Minimum Dice Count}} |
-| 1 | none | {{Minimum Dice Count + 1}} |
-| {{Dice Count Range - 1}} | none | {{Minimum Dice Count}} + {{Dice Count Range - 1}} — the largest Dice Cap there is |
-| {{Dice Count Range}} | +1 | {{Minimum Dice Count}} |
-| {{Dice Count Range + 1}} | +1 | {{Minimum Dice Count + 1}} |
-
-The Dice Cap climbs to its maximum, then drops back to {{Minimum Dice Count}} as the next point of Competency arrives, and starts climbing again. Each block trades a handful of dice for a Target Number that is one point easier on every die you do roll.
-
-If your Prowess is below zero — a weak Attribute with few ranks or none — the same arithmetic runs in reverse: a Prowess of −1 is a Competency *Penalty* of 1 with the Dice Cap at its maximum.
-
-The Dice Cap is a ceiling, not an order. You may always roll fewer dice — and in a fight you often will, because every die is paid for (see the **Combat** chapter).
-
-### Worked example — reading a Skill off the sheet
-
-@player
-You have 3 ranks in a Skill, and its driving Attribute contributes {{Dice Count Range - 1}} more. Your Prowess is {{Dice Count Range + 2}}.
-
-- One full block of {{Dice Count Range}} gives **+1 Competency**.
-- The 2 points left over give a **Dice Cap of {{Minimum Dice Count + 2}}**.
-
-On a Check with that Skill you roll up to {{Minimum Dice Count + 2}} dice, and the +1 Competency Bonus lowers the Target Number from {{Base Target Number}} to {{Base Target Number - 1}} before any other modifier is counted.
-
-## Acting untrained
-
-@player
-A Skill you have no ranks in is **untrained**. You may still attempt it. Your Prowess is the Attribute's contribution alone — nothing at {{Attribute Baseline}}, less than nothing below it — but the Dice Cap never falls under {{Minimum Dice Count}}, so you always have dice to roll. The attempt carries the **Non-Proficiency Penalty**: a Competency Penalty of {{Non-Proficiency Penalty Value}}.
-
-- The penalty moves the **Target Number only**. It never takes dice away.
-- **Saving Throws never take it**, however few ranks you have.
-
-Gear you are not proficient with brings two more Competency Penalties (the **Equipment** chapter): {{Non-Proficient Armor Penalty}} for as long as you wear Armor or a shield you are not proficient with, and {{Non-Proficient Weapon Penalty}} on an attack made with a weapon you are not proficient with. The Armor penalty spares nothing: it falls on every Check and on every Saving Throw, the Dodge included.
-
-**Competency Penalties do not add up.** Of untrained, Armor and weapon, only the worst one on a Roll counts. That one is then added to the Competency your Prowess produced, and the sum is the Roll's single Competency modifier.
-
-Take an untrained Skill whose driving Attribute is {{Attribute Baseline - 1}}. Your Prowess is −1: the Dice Cap is at its maximum and your Competency is −1. The Non-Proficiency Penalty makes that {{Non-Proficiency Penalty Value - 1}}. Wearing Armor you are not proficient with as well changes nothing, unless its penalty is the worse of the two.
+@implementation
+A rule that names a family applies to every member of it. The members the catalog names and describes are a family's **Defined Skills**; a family takes any other member as well. A Class casts its own Spells with the one casting Skill the Class names; only a Spell that reaches a Creature another way — an item, a Race's spell-like ability — is cast with one of the Skills the Spell lists. Martial is rolled for weapon attacks, parries and blocks; it is never picked as a trained Skill — Classes give its ranks automatically.
 
 ## Abilities that change your ranks
 
-@player
 Two abilities bend the arithmetic above.
 
 **The Floor Ability** (`{{Floor Ability}}`). A Creature with it counts as having at least `floor(level ÷ 2)` ranks in every Skill, where *level* is its level in the Class that granted the ability. If the Creature's real ranks are higher, the real ranks are used. The floor does not reach the **Restricted Skills** (`{{Restricted Skills}}`), and it never changes a Skill's driving Attribute.
@@ -111,19 +102,16 @@ When you make the choice, each Skill you have trained in that Class that your so
 
 ## Saves and Martial
 
-@player
 **Saving Throws** run on the same arithmetic. Each of the six Attributes has a save; its Prowess is your ranks in that save plus the contribution of that same Attribute, and Competency and Dice Cap follow as above. Every Class trains every save, at a rate the Class sets. Two things set a save apart from a Skill Check: it never takes the Non-Proficiency Penalty — though Armor you are not proficient with penalises a save like any other Roll — and you do not choose its dice: a save always rolls its full Dice Cap, and costs nothing to roll.
 
 **Martial** also runs on the same arithmetic, with Dexterity as its driving Attribute. Its ranks come from each Class's Martial rate rather than from a trained-Skill pick. Martial ranks do double duty: they set the dice and Competency of your attacks, parries and blocks, and they also feed your Combat Pool (see the **Combat** chapter).
 
 ## Ranks that earn Feats
 
-@player
 Ranks in some Skills earn **Feat Slots** as well as dice. Every {{Skill Ranks Per Feat}} ranks in Martial, in Healing, or in a **Magical Skill** — Arcana, Restricted Magic, Evocation, Invocation, Nature, and each Perform Skill counted on its own — earn one Slot. A Feat taken from it belongs to that Skill and works only with it. The **Feats** chapter has the rest.
 
 ## Making a Skill Check
 
-@player
 When the outcome of something you attempt is in doubt, the DM calls for a Check and names the Skill.
 
 1. **Find your numbers.** Look up the Skill's Dice Cap and Competency. They change only when your ranks or the Attribute change, so write them next to the Skill once and reuse them.
@@ -136,12 +124,10 @@ Many effects do not stop at yes or no — they count your Successes, and each on
 
 ### How the DM sets difficulty
 
-@player
 There is no difficulty number to roll against. The bar never moves: a Check needs {{Default Success Threshold}} net Successes. To make a task easier or harder, the DM gives the Roll a **Circumstance** Bonus or Penalty, and that moves the Target Number. A Roll takes only its largest Circumstance Bonus and its largest Circumstance Penalty, so the DM sizes up the whole situation and assigns one of each at most.
 
 ### Opposed Skill Checks
 
-@player
 When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
 
 - **Deception** is opposed by the listener's **Sense Motive**.
@@ -151,13 +137,7 @@ A Skill Roll carries no Inherent Bonus, so a difference in Tier is *not* amplifi
 
 ### Working together
 
-@player
 Allies who can genuinely contribute add their own Rolls to your side of the Check as Supporting Rolls. Each helper rolls their own Skill with their own numbers, and their Degree of Individual Success — good or bad — is added to the side's total. A clumsy helper can sink the attempt.
-
-## What lives in the next chapter
-
-@player
-The next chapter, **Equipment**, covers what a Creature carries: coin, weapons, armor, and the magical items whose Bonuses feed the Rolls described here.
 
 ## Common types
 

@@ -111,14 +111,17 @@ object DocViews {
             showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE or LinearLayout.SHOW_DIVIDER_END
         }
         val p = Ui.dp(ctx, 6)
+        val pairs = b.style?.split(' ')?.contains("pairs-table") == true
         for (r in b.rows) {
             val tr = TableRow(ctx)
             if (r.head) tr.setBackgroundColor(Ui.SURFACE)
-            for (cell in r.cells) {
+            r.cells.forEachIndexed { i, cell ->
                 tr.addView(spanText(ctx, cell, onLink, 14f, if (r.head) Ui.TEXT_DIM else Ui.TEXT).apply {
                     if (r.head) setTypeface(typeface, Typeface.BOLD)
                     maxWidth = Ui.dp(ctx, 340)
-                    setPadding(p, p, p * 2, p)
+                    // Each further pair starts well clear of the one before.
+                    val start = if (pairs && i > 0 && i % 2 == 0) p * 5 else p
+                    setPadding(start, p, p * 2, p)
                 })
             }
             t.addView(tr)

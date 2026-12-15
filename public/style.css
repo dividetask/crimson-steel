@@ -546,6 +546,9 @@ body {
 .catalog-table th,
 .catalog-table td { vertical-align: top; }
 .catalog-table tbody th { font-weight: 600; white-space: nowrap; }
+/* {{chart: attribute prowess}}: side-by-side column pairs, each pair set apart. */
+.pairs-table th:nth-child(2n+3),
+.pairs-table td:nth-child(2n+3) { border-left: 2px solid #999; padding-left: 14px; }
 
 /* === Coverage overview === */
 

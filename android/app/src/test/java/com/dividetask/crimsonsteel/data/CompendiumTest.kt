@@ -18,7 +18,7 @@ class CompendiumTest {
             {"t":"box","style":"doc-player","blocks":[{"t":"p","style":"doc-player-tag","s":[{"x":"Player-facing"}]},
               {"t":"p","s":[{"x":"Roll "},{"x":"d6","c":true},{"x":" see ","i":true},{"x":"here","h":"/compendium?view=glossary","b":true}]}]},
             {"t":"ul","items":[[{"t":"p","s":[{"x":"one"}]}],[{"t":"p","s":[{"x":"two"}]}]]},
-            {"t":"table","rows":[{"head":true,"cells":[[{"x":"A"}],[{"x":"B"}]]},{"head":false,"cells":[[{"x":"1"}],[]]}]},
+            {"t":"table","rows":[{"head":true,"cells":[[{"x":"A"}],[{"x":"B"}]]},{"head":false,"cells":[[{"x":"1"}],[]]}],"style":"catalog-table pairs-table"},
             {"t":"code","text":"flowchart LR\n  A --> B","lang":"mermaid"},
             {"t":"dl","items":[{"term":[{"x":"Ace"}],"def":[{"x":"a 6"}]}]},
             {"t":"hr"},{"t":"quote","blocks":[]},{"t":"unknown"}]}}"""))
@@ -38,6 +38,7 @@ class CompendiumTest {
         assertEquals(2, (blocks[2] as DocBlock.Items).items.size)
         val table = blocks[3] as DocBlock.Table
         assertTrue(table.rows[0].head)
+        assertEquals("catalog-table pairs-table", table.style)
         assertEquals(emptyList<DocSpan>(), table.rows[1].cells[1])
         assertEquals(DocBlock.Code("flowchart LR\n  A --> B", "mermaid"), blocks[4])
         assertEquals("Ace", (blocks[5] as DocBlock.Terms).items[0].first[0].text)
