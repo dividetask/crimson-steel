@@ -43,3 +43,25 @@ the aspects not yet defeated (not the snake or the elven woman).
 **Open:** the name-taker's rank and memory losses and the banshee's way to
 finish mourning are marked as suggestions in the notes. The guide's own open
 items (the skulls, the pouch's name) are listed in the overview note.
+
+## 2. Damage Reduction bug, Rend, Pounce (2026-12-15)
+
+**Asked:**
+- The tiger has natural armor 2 but shows 0 Damage Reduction, as do the
+  other animals: record it in the troubleshooting docs.
+- Rend: add the damage of both claw attacks together to decide wound
+  Severity; the first claw's damage waits until the second claw resolves.
+- Pounce: after a charge the creature can make a full round attack; a Move
+  by a creature with Pounce does not end the full round attack.
+
+**Done:**
+- Issue 8 in [troubleshooting_issues.md](../troubleshooting_issues.md): no
+  ability's Damage Reduction or Resilience Modifier is counted (natural
+  armor, Ferocity, Scaled Hide, Armor Training), on the sheet or in combat.
+  Not fixed.
+- Pounce: `Encounter::State#apply_move` keeps `weapon_attacks_only` for a
+  Creature with `pounce`; description and `encounter_design.md` updated; the
+  tiger's note says so.
+
+**Open:** Rend waits on the author's answers (how claws pair, what ends a
+held claw, what happens to Bleed, Damage Reduction and the old +Tier damage).

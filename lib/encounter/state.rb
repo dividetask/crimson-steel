@@ -380,8 +380,17 @@ module Encounter
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
       spend_main_action(combatant_id) # Move is a Main Action
-      end_weapon_attacks_only(combatant_id)
+      end_weapon_attacks_only(combatant_id) unless pounces?(combatant_id)
       { ok: true, pool_spent: cost, pool_remaining: remaining }
+    end
+
+    # Pounce (modifier_abilities.yaml): a charge leaves the full round attack.
+    def pounces?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      creature = lookup!(c[:creature_id])
+      !!(creature.respond_to?(:has_ability) && creature.has_ability("pounce"))
+    rescue StandardError
+      false
     end
 
     # False while a Condition sets the Creature's movement to nothing (held,

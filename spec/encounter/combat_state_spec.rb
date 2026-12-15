@@ -116,6 +116,17 @@ RSpec.describe 'Encounter::State combat mode' do
       s.begin_turn_for(c[:id])
       expect(s.weapon_attacks_only?(c[:id])).to be(true)
     end
+
+    it "is kept by a Move when the Creature has Pounce" do
+      tiger = creature
+      tiger.define_singleton_method(:has_ability) { |n| n == "pounce" }
+      s = state(creatures: { "390" => tiger })
+      c = s.add_combatant("390")
+      s.begin_turn_for(c[:id])
+      s.apply_move(c[:id])
+      expect(s.weapon_attacks_only?(c[:id])).to be(true)
+      expect(s.main_actions_remaining(c[:id])).to eq(1)
+    end
   end
 
   describe 'Set-Value Spend' do
