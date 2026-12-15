@@ -1003,6 +1003,8 @@ data class Initiative(
     val initiativePending: Boolean = false,
     /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
     val initiativeRoll: List<String>? = null,
+    /** Start Combat: the Characters whose tablets have yet to roll Initiative. */
+    val initiativeWaiting: List<String> = emptyList(),
     /** Out of combat (T-08): the actor's vitals, Consumables, Rituals and casts. */
     val downtime: Downtime? = null,
     /** The DM tablet, out of combat: the creatures it may act for (combatant id, name). */
@@ -1023,6 +1025,7 @@ data class Initiative(
                 phases = j.optJSONArray("phases").mapObjects { it.optString("key") to it.optString("label") },
                 initiativePending = j.optBoolean("initiative_pending"),
                 initiativeRoll = j.optJSONObject("initiative_roll")?.optJSONArray("names")?.stringList(),
+                initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),

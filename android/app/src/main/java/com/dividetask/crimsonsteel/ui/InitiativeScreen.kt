@@ -127,9 +127,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             col.addView(card, Ui.matchWidth())
         }
         if (d.dm != null && d.initiativePending) {
-            // Start Combat waits on the players' tablets; Roll All rolls the rest (encounter_design.md → Rolling Initiative).
+            // Start Combat waits on the players' tablets (the "Waiting for:" line); Roll All rolls the rest
+            // (encounter_design.md → Rolling Initiative).
             val card = Ui.card(ctx)
-            card.addView(Ui.text(ctx, "Players rolling Initiative", 16f, Ui.TEXT, bold = true))
             card.addView(Button(ctx).apply {
                 text = "Roll All"
                 setTextColor(Ui.GOLD)
@@ -208,6 +208,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val acting = d.order.find { it.acting }
             val ahead = d.creaturesBefore
             val waiting = when {
+                acting == null && d.initiativeWaiting.isNotEmpty() -> "Waiting for: ${andList(d.initiativeWaiting)}"
                 acting == null -> "Waiting for the DM."
                 ahead != null && ahead > 0 -> "$ahead ${if (ahead == 1) "creature" else "creatures"} before you"
                 else -> "Waiting for ${acting.name}."
@@ -218,6 +219,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // Everything on the player's turn; on anyone else's, their Free actions (Rage…) and Reaction Spells.
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
+    }
+
+    /** "Olga", "Olga and Stumpy", "Olga, Lysander, and Stumpy". */
+    private fun andList(names: List<String>) = when (names.size) {
+        1 -> names[0]
+        2 -> "${names[0]} and ${names[1]}"
+        else -> names.dropLast(1).joinToString(", ") + ", and " + names.last()
     }
 
     // --- Out of combat (troubleshooting T-08; android_app.md → Out of combat) ----------

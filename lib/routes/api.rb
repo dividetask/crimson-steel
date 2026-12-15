@@ -710,6 +710,7 @@ get '/api/initiative' do
     phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
     # Start Combat asks this tablet to roll Initiative (the Roll Initiative card).
     initiative_roll: initiative_roll_view,
+    initiative_waiting: initiative_waiting_names,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone

@@ -218,6 +218,7 @@ helpers do
       phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
       initiative_pending: es.initiative_pending?,
+      initiative_waiting: initiative_waiting_names,
       combat_active: api_in_combat?, round_label: es.round_label,
       acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
       # Any Combatant's turn, a player's too: the DM starts it.

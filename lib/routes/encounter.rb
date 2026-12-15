@@ -215,6 +215,12 @@ helpers do
     es.combatants.select { |c| es.initiative_pending_for?(c[:id]) && claimed_combatant?(c[:id]) }
   end
 
+  # Who the first turn waits on: the Characters still to roll on a tablet.
+  def initiative_waiting_names
+    names = flow_names
+    tablet_rollers.map { |c| names[c[:id]].to_s }
+  end
+
   # Show every held-back Initiative and hand the first turn over.
   def finish_initiative!
     es = encounter_state

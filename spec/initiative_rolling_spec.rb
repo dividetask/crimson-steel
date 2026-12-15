@@ -69,6 +69,8 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     expect(init['initiative_roll']['names']).to eq([mine[:name].to_s.empty? ? pcs.first[:name] : mine[:name]])
     _, dm = get_json('/api/initiative', dmtab)
     expect(dm['initiative_pending']).to be(true)
+    expect(dm['initiative_waiting']).to eq(init['initiative_roll']['names'])
+    expect(init['initiative_waiting']).to eq(init['initiative_roll']['names'])
 
     held = mine[:initiative_preroll]
     _, r = post_json('/api/initiative/roll', {}, phone)
@@ -78,6 +80,7 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     expect(wolf[:initiative_string]).not_to be_empty
     expect(es.initiative_pending?).to be(false)
     expect(es.acting_combatant_id).to eq(es.acting_combatants.first[:id])
+    expect(get_json('/api/initiative', dmtab)[1]['initiative_waiting']).to eq([])
   end
 
   it 'lets the DM roll everything still held back' do

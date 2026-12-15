@@ -66,6 +66,9 @@ class DiceView(context: Context) : View(context) {
      * grey — instead of the roller's colour, for easier reading.
      */
     var colorByResult = false
+
+    /** No border or number colour: a roll with no success or failure (Initiative). */
+    var neutral = false
         set(v) { field = v; invalidate() }
 
     /** 0 → 1 a second after the dice settle: their tilt eases away, so they read upright. */
@@ -339,13 +342,13 @@ class DiceView(context: Context) : View(context) {
             return
         }
         // Stopped: a border in the colour of what it counts for.
-        (if (settled) Ui.resultBorder(value, tn) else null)?.let {
+        (if (settled && !neutral) Ui.resultBorder(value, tn) else null)?.let {
             val (c, w) = outlinePaint.color to outlinePaint.strokeWidth
             outlinePaint.color = it; outlinePaint.strokeWidth = r * 0.17f
             canvas.drawPath(outline, outlinePaint)
             outlinePaint.color = c; outlinePaint.strokeWidth = w
         }
-        numberPaint.color = if (settled) Ui.numberColor(value, tn) else Ui.NUM_NEUTRAL
+        numberPaint.color = if (settled && !neutral) Ui.numberColor(value, tn) else Ui.NUM_NEUTRAL
         val label = if (value == DiceConfig.DIE_SIZE) "10" else value.toString()
         val textY = r * 0.05f - (numberPaint.descent() + numberPaint.ascent()) / 2f
         if (label.length > 1) numberPaint.textScaleX = 0.8f else numberPaint.textScaleX = 1f

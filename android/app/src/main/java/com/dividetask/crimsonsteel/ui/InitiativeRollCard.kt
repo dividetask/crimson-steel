@@ -44,9 +44,8 @@ object InitiativeRollCard {
                 rows.removeAllViews()
                 for ((name, dice) in rolls) {
                     if (rolls.size > 1) rows.addView(Ui.text(ctx, name, 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 8)))
-                    val view = DiceView(ctx).apply { bodyColor = Session.diceColor }
+                    val view = DiceView(ctx).apply { bodyColor = Session.diceColor; neutral = true }
                     rows.addView(view, Ui.matchWidth(Ui.dp(ctx, 4)))
-                    // No Target Number: every die shows as rolled.
                     view.roll(dice, 1)
                 }
                 button.text = "Close"
