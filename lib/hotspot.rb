@@ -525,12 +525,19 @@ class Hotspot
 
     moved = run('nmcli', '-w', '40', 'connection', 'up', 'uuid', uuid, 'ifname', name, 'ap', target[:bssid], timeout: 55)
     link = Wifi.link(run('iw', 'dev', name, 'info').out)
-    return link[:mhz] if moved.ok && link && allowed.include?(link[:mhz])
-    return link[:mhz] if moved.ok && link && liftable.include?(link[:mhz]) && lift_listen_only(card, link[:mhz])
+    why =
+      if !moved.ok then detail(moved)
+      elsif !link then ': could not see which channel it joined'
+      elsif allowed.include?(link[:mhz]) then return link[:mhz]
+      elsif !liftable.include?(link[:mhz])
+        ": it joined channel #{link[:channel]}, not #{Wifi.channel(target[:mhz])}"
+      elsif lift_listen_only(card, link[:mhz]) then return link[:mhz]
+      else ": it joined channel #{link[:channel]}, but the region \"world\" did not free that channel"
+      end
 
     # Back to wherever NetworkManager would put it by itself.
     back = run('nmcli', '-w', '40', 'connection', 'up', 'uuid', uuid, 'ifname', name, timeout: 55)
-    raise Failure, "This computer could not reconnect on a channel it may host on#{detail(moved)}. " \
+    raise Failure, "This computer could not reconnect on a channel it may host on#{why}. " \
                    "#{back.ok ? 'It is back on its Wi-Fi.' : 'It may need reconnecting to its Wi-Fi.'}"
   end
 
@@ -753,8 +760,8 @@ class Hotspot
 
     newer = File.read(@log_path)[-(LOG_LIMIT / 2)..]
     File.write(@log_path, newer[(newer.index("\n=== ") || -1) + 1..])
-  rescue SystemCallError
-    nil
+  rescue StandardError => e
+    warn "[hotspot] could not write #{@log_path}: #{e.class}: #{e.message}"
   end
 
   # MAC addresses and other networks' names stay out of the log.

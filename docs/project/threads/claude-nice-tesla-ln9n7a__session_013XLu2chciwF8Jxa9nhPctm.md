@@ -148,3 +148,19 @@ without that attempt or any later one.
 
 **Done:** issue 7 status set to tested, did not work, cause unknown; the
 re-pushed old `hotspot.log` deleted again. **Open:** how to go on with issue 7.
+
+## 16. Move failed again; make it say why (2026-12-15)
+
+**Reported:** the server's "did not start … channel 56" line; then the Move
+failed again the same way ("Connection successfully activated … It is back on
+its Wi-Fi"); then the access point list: Library on 56 (in use) and 48,
+Library2 on channel 1.
+
+**Found:** `device-logs/hotspot.log` is in `.gitignore`; after entry 14
+deleted it from git, a plain `git add` skipped it, so the log is likely still
+on the laptop (correction to entry 15).
+
+**Done:** the move's error says which channel the laptop joined, or that the
+region "world" did not free it; a failed write of `hotspot.log` is printed in
+the server's terminal. **Open:** issue 7; joining Library2 (channel 1, 2.4 GHz)
+as a workaround.
