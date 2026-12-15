@@ -127,7 +127,7 @@ helpers do
       id: acc.id, name: h[:name], player: h[:player], summary: h[:summary],
       title: SheetLayout.header(acc, (h[:hide_tier] ? nil : h[:tier])),
       icon: acc.creature_token, portrait: acc.portrait,
-      levels_to_take: LevelTargets.instance.owed(acc),
+      levels_to_take: owed_levels(acc),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
@@ -589,7 +589,9 @@ get '/api/hello' do
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
            # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
-           levels_owed: (info && !dm_device? && !shared_device? ? levels_owed(cid) : 0),
+           levels_owed: (info && !dm_device? ? levels_owed(cid) : 0),
+           # The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md).
+           rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
@@ -623,7 +625,7 @@ end
 # answers so far lead to, or — with `commit` — the level itself.
 post '/api/level_up' do
   acc = api_character!
-  owed = LevelTargets.instance.owed(acc)
+  owed = owed_levels(acc)
   api_error(403, 'no level to take') unless owed.positive? && manageable_creature?(acc.id.to_s)
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
@@ -634,7 +636,7 @@ post '/api/level_up' do
     api_error(422, reason) if reason
     api_json(ok: true, done: true)
   end
-  walk = LevelUpSeries.walk(acc.record, owed, answers)
+  walk = LevelUpSeries.walk(acc.record, owed, answers, old: Rebuilds.instance.old_record(acc.id))
   api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
            error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end

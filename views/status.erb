@@ -149,6 +149,9 @@
           </select>
         </label>
       </form>
+      <form method="post" action="/player_rebuild" class="af-inline">
+        <button type="submit" class="ce-btn" data-confirm="Prompt each player to rebuild their characters?">Rebuild characters</button>
+      </form>
       <table class="dice-colors">
         <tr><th></th><th>Level</th><th>Dice colour</th></tr>
         <% ([[DiceColors::DM, 'DM (you)']] + @characters.map { |c| [c[:id].to_s, c[:name]] }).each do |who, name| %>
@@ -166,8 +169,8 @@
                   </select>
                 </form>
                 <% if acc %>
-                  <% owed = targets.owed(acc) %>
-                  Level <%= acc.total_level %><% if owed.positive? %> · <strong>Owes <%= owed %> level<%= 's' unless owed == 1 %></strong><% end %>
+                  <% owed = owed_levels(acc) %>
+                  Level <%= acc.total_level %><% if Rebuilds.instance.creating?(acc.id) %> · <strong>Rebuilding</strong><% elsif owed.positive? %> · <strong>Owes <%= owed %> level<%= 's' unless owed == 1 %></strong><% end %>
                 <% end %>
               <% end %>
             </td>

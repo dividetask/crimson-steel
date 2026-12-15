@@ -28,8 +28,8 @@ module WizardAsking
     ask(title, 'one', 1, options, **extra) { |answer| options.find { |o| o[:value] == answer } }
   end
 
-  def many(title, count, options)
-    ask(title, 'many', count, options) do |answer|
+  def many(title, count, options, **extra)
+    ask(title, 'many', count, options, **extra) do |answer|
       values = answer.split(SEPARATOR)
       picked = values.map { |v| options.find { |o| o[:value] == v } }
       picked if values.length == count && values.uniq.length == count && !picked.include?(nil)

@@ -453,3 +453,29 @@ removed. The DM still levels anyone one level at a time on the web. The 11
 older screenshots in `device-logs/` are deleted.
 
 **Open:** Versatile Performance is asked only at the level that gives it.
+
+## 31. Rebuild characters (2026-12-15)
+
+**Asked:** A DM button, after the Party level, that makes every player rebuild
+their character from scratch, remembering the previous choices (name, skills,
+attributes, god…), with a confirm pop-up. No per-character button.
+
+**Answered:** Remake at level 1, then level back up with each level's old picks
+filled in. Keep inventory and the rest; skip Equipment. Attributes exactly as
+the character has them (less Tier bonuses, items and Tier picks), letting
+points remaining go negative. Name what no longer exists. Forced. Tablet only;
+must work on Shared tablets. No cancel. Confirm text: "Prompt each player to
+rebuild their characters?"
+
+**Done:** `Rebuilds` (`data/rebuilds.json`) keeps each old record; **Rebuild
+characters** on the Status page marks every Player Character, rows read
+`Rebuilding`. `/api/hello` sends `rebuild`; the app shows **Rebuild character**
+(New Character with the old choices from `GET /api/creation/rebuild`, no
+Equipment, `No longer exists:` on the Race step). `POST /api/creation` remakes
+the same character at level 1; it is then owed its old level, and each
+level-up question carries a `suggested` old pick the app starts on. Point-buy
+costs extend past 7–16. A Shared tablet shows a character due a rebuild or
+level-up first. Doc: [rebuild_characters.md](../rebuild_characters.md).
+
+**Open:** `spec/dm_tablet_spec.rb:77` fails on the branch without this work
+(another thread's `group_checks`).

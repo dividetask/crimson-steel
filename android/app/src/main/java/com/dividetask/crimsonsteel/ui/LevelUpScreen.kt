@@ -86,6 +86,15 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                 typed = ""
                 q?.options?.filter { it.selected }?.forEach { ticked.add(it.value) }
                 if (q?.kind == "one" && q.options.size == 1) focus = q.options.first().value
+                // A rebuilt character's old pick, ready to keep with Next.
+                q?.suggested?.let { hint ->
+                    val values = q.options.map { it.value }
+                    when (q.kind) {
+                        "many" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.take(q.count).forEach { ticked.add(it) } }
+                        "text" -> typed = hint
+                        else -> if (hint in values) focus = hint
+                    }
+                }
                 redraw(newQuestion = true)
             }.onFailure { fail(it) }
         }

@@ -38,6 +38,8 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  val newCharacter: Boolean = false,
                  /** Levels the character is below the DM's: the app levels up first (docs/project/level_up.md). */
                  val levelsOwed: Int = 0,
+                 /** The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md). */
+                 val rebuild: Boolean = false,
                  /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
                  val tabTitle: String = "Initiative",
                  /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
@@ -52,6 +54,7 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             dm = j.optBoolean("dm", false),
             newCharacter = j.optBoolean("new_character", false),
             levelsOwed = j.optInt("levels_owed", 0),
+            rebuild = j.optBoolean("rebuild", false),
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
             hotspot = j.optStringOrNull("hotspot"),
             hotspotPassword = j.optStringOrNull("hotspot_password"),
@@ -355,7 +358,9 @@ data class LevelUpAttribute(val key: String, val label: String, val was: Int, va
 
 /** [kind]: "one" (one of [options]), "many" (exactly [count] of them) or "text" (a typed name). */
 data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>,
-                           val attributes: List<LevelUpAttribute> = emptyList())
+                           val attributes: List<LevelUpAttribute> = emptyList(),
+                           /** A rebuilt character's old pick ("many": joined by ";"). */
+                           val suggested: String? = null)
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -377,7 +382,8 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     },
                     q.optJSONArray("attributes").mapObjects {
                         LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
-                    })
+                    },
+                    q.optStringOrNull("suggested"))
             },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),

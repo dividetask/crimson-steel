@@ -25,7 +25,8 @@ On the **Status** page, **Player options** (author, 2026-12-14) has:
   or 1–20, which wins over the party's — its level now, `Owes N levels`
   when it is below, and its dice colour ([dice_colors.md](dice_colors.md)).
 
-A Player Character below its level owes the difference. One above it owes
+A Player Character below its level owes the difference; a rebuilt one is owed
+at least the level it had ([rebuild_characters.md](rebuild_characters.md)). One above it owes
 nothing: a level is never taken back. Kept in `data/level_targets.json`
 (`{ "party": 5, "players": { "<creature id>": 7 } }`); survives a restart.
 

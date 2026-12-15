@@ -10,14 +10,20 @@ helpers do
 
   def levels_owed(creature_id)
     acc = Creatures.lookup(creature_id) rescue nil
-    acc ? LevelTargets.instance.owed(acc) : 0
+    acc ? owed_levels(acc) : 0
+  end
+
+  # A rebuilt character is owed back the levels it had (docs/project/rebuild_characters.md).
+  def owed_levels(acc)
+    return 0 if Rebuilds.instance.creating?(acc.id)
+    LevelTargets.instance.owed(acc, floor: Rebuilds.instance.old_level(acc.id))
   end
 
   # The DM takes one level at a time; a player every level owed, together.
   def level_up_walk(record, answers)
     return LevelUpWizard.walk(record, answers) if dm_view?
 
-    LevelUpSeries.walk(record, levels_owed(record[:id]), answers)
+    LevelUpSeries.walk(record, levels_owed(record[:id]), answers, old: Rebuilds.instance.old_record(record[:id]))
   end
 
   # Take the level(s) the answers add up to. Returns nil, why they are
@@ -27,7 +33,14 @@ helpers do
       next :closed unless level_up_open?(creature_id)
 
       begin
-        series ? LevelUpSeries.apply(creature_id, levels_owed(creature_id), answers) : LevelUpWizard.apply(creature_id, answers)
+        if series
+          reason = LevelUpSeries.apply(creature_id, levels_owed(creature_id), answers,
+                                       old: Rebuilds.instance.old_record(creature_id))
+          Rebuilds.instance.finish(creature_id) if reason.nil? && Rebuilds.instance.leveling?(creature_id)
+          reason
+        else
+          LevelUpWizard.apply(creature_id, answers)
+        end
       rescue ArgumentError => e
         e.message
       end

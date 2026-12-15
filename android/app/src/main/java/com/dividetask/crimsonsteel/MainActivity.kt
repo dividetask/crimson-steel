@@ -518,7 +518,13 @@ class MainActivity : Activity() {
         }
         val c = h.character
         if (!h.dm && h.newCharacter) {
-            if (creation == null) showCreation()
+            if (creation == null || creationFor != null) showCreation()
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
+        if (!h.dm && c != null && h.rebuild) {
+            if (creation == null || creationFor != c.id) showCreation(rebuild = c.id)
             handler.removeCallbacks(poll)
             handler.postDelayed(poll, pollDelay())
             return
@@ -658,16 +664,20 @@ class MainActivity : Activity() {
 
     /** The New Character flow on screen; its choices live in CreationState. */
     private var creation: com.dividetask.crimsonsteel.ui.CreationScreen? = null
+    /** The character being rebuilt on [creation]; null for a new one. */
+    private var creationFor: Int? = null
 
-    private fun showCreation() {
+    private fun showCreation(rebuild: Int? = null) {
         playing = false
         screen = null
         DebugLog.i(TAG, "screen: new character")
         levelUp = null
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        page.addView(Ui.topBar(this, "New Character", ::openSettings).first, Ui.matchWidth())
-        val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { checkAssignment() }, onError = { onApiError(it) })
+        page.addView(Ui.topBar(this, if (rebuild != null) "Rebuild character" else "New Character", ::openSettings).first, Ui.matchWidth())
+        creationFor = rebuild
+        val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { Session.sheet = null; checkAssignment() },
+            onError = { onApiError(it) }, rebuild = rebuild)
         page.addView(c.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

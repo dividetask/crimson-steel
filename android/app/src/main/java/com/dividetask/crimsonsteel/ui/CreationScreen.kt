@@ -73,6 +73,10 @@ object CreationState {
     val feats = mutableListOf<PickedFeat>()
     /** The Feat Slots the choices so far give, from the server's last preview. */
     var featSlots: List<JSONObject> = emptyList()
+    /** The character the DM asked to be rebuilt (docs/project/rebuild_characters.md), its old choices filled in. */
+    var rebuildId: Int? = null
+    /** What it had that no longer exists. */
+    val dropped = mutableListOf<String>()
 
     fun reset() {
         catalog = null; step = CreationStep.RACE; name = ""; race = null; cls = null
@@ -80,6 +84,7 @@ object CreationState {
         archetypeFocus = null; featFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
         feats.clear(); featSlots = emptyList()
+        rebuildId = null; dropped.clear()
     }
 
     fun choices(): JSONObject = JSONObject()
@@ -103,7 +108,9 @@ object CreationState {
  * creates the character on the last Confirm and gives this device to it.
  */
 class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit,
-                     private val onError: (Throwable) -> Unit) {
+                     private val onError: (Throwable) -> Unit,
+                     /** Rebuilding this character: its old choices fill the steps in, and Equipment is skipped. */
+                     private val rebuild: Int? = null) {
 
     private val st = CreationState
     private val handler = Handler(Looper.getMainLooper())
@@ -147,6 +154,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         })
         back.setOnClickListener { goBack() }
         confirm.setOnClickListener { goNext() }
+        // Another character's choices are never carried over.
+        if (st.rebuildId != rebuild) st.reset()
         if (st.catalog == null) load() else render()
     }
 
@@ -165,6 +174,31 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 if (st.attrs.isEmpty()) for (a in it.optJSONArray("attributes").objs()) {
                     st.attrs[a.optString("key")] = alloc?.optInt("starting", 9) ?: 9
                 }
+                if (rebuild != null) prefill() else render()
+            }.onFailure(onError)
+        }
+    }
+
+    /** A rebuilt character's old choices, as the server fills them in. */
+    private fun prefill() {
+        Session.creationRebuild { r ->
+            r.onSuccess { j ->
+                val c = j.optJSONObject("choices") ?: JSONObject()
+                st.rebuildId = j.optInt("id")
+                st.name = c.optString("name")
+                st.race = c.optString("race").ifEmpty { null }
+                st.cls = c.optString("class").ifEmpty { null }
+                c.optJSONObject("attributes")?.let { a -> a.keyList().forEach { k -> st.attrs[k] = a.optInt(k) } }
+                st.skills.clear(); st.skills.addAll(c.optJSONArray("skills").strs())
+                st.spells.clear(); st.spells.addAll(c.optJSONArray("spells").strs())
+                st.deity = c.optString("deity").ifEmpty { null }
+                st.domains.clear(); st.domains.addAll(c.optJSONArray("domains").strs())
+                st.feats.clear()
+                for (f in c.optJSONArray("feats").objs()) {
+                    val choice = f.optJSONArray("choice")?.strs() ?: listOfNotNull(f.optString("choice").ifEmpty { null })
+                    st.feats.add(PickedFeat(f.optString("grant"), f.optString("feat"), choice.toMutableList()))
+                }
+                st.dropped.clear(); st.dropped.addAll(j.optJSONArray("dropped").strs())
                 render()
             }.onFailure(onError)
         }
@@ -246,7 +280,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun steps(): List<CreationStep> = CreationStep.entries.filter {
-        (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "domain") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty())
+        (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "domain") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty())
     }
 
     private fun spellMode(): String? = spellSel()?.optString("mode")?.takeIf { it in SPELL_MODES }
@@ -428,7 +462,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun slotsFor(step: CreationStep): SheetSlots {
         val attributes = { attributePanel(editable = true, highlight = attributeHighlight()) }
         return when (step) {
-            CreationStep.RACE -> SheetSlots(attributes, side = "Race" to { racePicker() }, lower = { details { raceDetails(it) } },
+            CreationStep.RACE -> SheetSlots(attributes, side = "Race" to { racePicker() }, lower = { details { droppedLine(it); raceDetails(it) } },
                 onName = { askName() })
             CreationStep.CLASS -> SheetSlots(attributes, side = "Class" to { classPicker() }, lower = { details { classDetails(it) } },
                 onName = { askName() })
@@ -445,6 +479,13 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun details(fill: (LinearLayout) -> Unit): View = Ui.vertical(ctx).also(fill)
+
+    /** A rebuilt character's choices that no longer exist: picked anew. */
+    private fun droppedLine(col: LinearLayout) {
+        if (st.dropped.isEmpty()) return
+        col.addView(Ui.text(ctx, "No longer exists: " + st.dropped.joinToString(", "), 15f, Ui.AMBER, bold = true),
+            Ui.matchWidth(Ui.dp(ctx, 8)))
+    }
 
     /** The name on the sheet: "Unnamed" until given, here or on the Name step. */
     private fun askName() {

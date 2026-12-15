@@ -282,6 +282,9 @@ object Session {
     /** The New Character catalogs (docs/project/player_creation.md). */
     fun creationCatalog(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation") }, done)
 
+    /** A rebuilt character's old choices: { id, choices, dropped } (docs/project/rebuild_characters.md). */
+    fun creationRebuild(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation/rebuild") }, done)
+
     /** What the choices so far still lack, by step, and the sheet they make. */
     fun creationPreview(choices: JSONObject, done: (Result<JSONObject>) -> Unit) =
         withApi({ it.postJson("/api/creation/preview", JSONObject().put("choices", choices)) }, done)

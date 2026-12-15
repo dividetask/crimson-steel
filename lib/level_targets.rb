@@ -44,10 +44,11 @@ class LevelTargets
     end
   end
 
-  # Levels the Creature is below its target. Never negative: a level is not taken back.
-  def owed(accessor)
+  # Levels the Creature is below its target, or below `floor` (the level a
+  # rebuilt character had). Never negative: a level is not taken back.
+  def owed(accessor, floor: nil)
     return 0 unless Array(accessor.tags).map(&:to_s).include?('player_character')
-    t = target(accessor.id) or return 0
+    t = [target(accessor.id), floor].compact.max or return 0
     [t - accessor.total_level, 0].max
   end
 

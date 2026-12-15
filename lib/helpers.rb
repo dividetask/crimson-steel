@@ -102,6 +102,12 @@ helpers do
   def shared_perspective_id
     return @shared_perspective_id if defined?(@shared_perspective_id)
     ids = shared_character_ids
+    # One that must be rebuilt or level up goes first: the tablet does nothing else until it has.
+    due = ids.find do |id|
+      acc = (Creatures.lookup(id) rescue nil)
+      acc && (Rebuilds.instance.creating?(id) || owed_levels(acc).positive?)
+    end
+    return @shared_perspective_id = due if due
     picked = request.env['HTTP_X_CRIMSON_AS'].to_i
     return @shared_perspective_id = picked if ids.include?(picked)
     es = encounter_state

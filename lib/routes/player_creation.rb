@@ -5,7 +5,16 @@ require_relative '../player_creation'
 # device the DM marked "New character" on the Status page may use it.
 helpers do
   def creation_device!
+    return if rebuild_id
     api_error(409, 'not creating') unless DeviceRegistry.instance.new_character?(current_device_id)
+  end
+
+  # The device's character, while the DM's rebuild waits on its New Character steps
+  # (docs/project/rebuild_characters.md).
+  def rebuild_id
+    return nil if dm_device?
+    id = assigned_character_id
+    id if id && Rebuilds.instance.creating?(id)
   end
 
   # The draft's Items section, in api_sheet_inventory's shape: the picked
@@ -80,10 +89,17 @@ get '/api/creation/spell_versions' do
   api_json(ok: true, name: params[:name].to_s, versions: versions)
 end
 
+# A rebuilt character's old choices, filled in (docs/project/rebuild_characters.md).
+get '/api/creation/rebuild' do
+  id = rebuild_id or api_error(409, 'not rebuilding')
+  old = Rebuilds.instance.old_record(id) or api_error(409, 'not rebuilding')
+  api_json(ok: true, id: id.to_i, **PlayerCreation.rebuild_prefill(old))
+end
+
 post '/api/creation' do
   creation_device!
   begin
-    id = PlayerCreation.create!(creation_choices, current_device_id)
+    id = (rid = rebuild_id) ? PlayerCreation.rebuild!(rid, creation_choices) : PlayerCreation.create!(creation_choices, current_device_id)
   rescue ArgumentError => e
     api_error(422, e.message)
   end

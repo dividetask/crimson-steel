@@ -165,3 +165,5 @@ Only a device marked New character; any other gets `409 not creating`.
 - **The Cleric's deity's favored weapon** is not offered: deities name no
   weapon yet.
 - **A Wizard's spellbook** is not among the starting gear.
+
+The same steps rebuild an existing character, its old choices filled in: [rebuild_characters.md](rebuild_characters.md).

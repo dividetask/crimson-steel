@@ -11,14 +11,15 @@ module LevelUpSeries
 
   # { answers:, summary:, question:, error:, work: } — `work` is the record as
   # the answers so far leave it. With nothing left to ask, `ready: true`.
-  def walk(record, owed, answers)
+  # `old`: a rebuilt character's record as it was; its picks are suggested.
+  def walk(record, owed, answers, old: nil)
     work  = Marshal.load(Marshal.dump(record))
     given = Array(answers).map(&:to_s)
     taken = []
     summary = []
     owed.times do
       summary << "Level #{Creatures::Accessor.new(work).total_level + 1}"
-      out = LevelUpWizard.walk(work, given)
+      out = LevelUpWizard.walk(work, given, old: old)
       taken += out[:answers]
       summary.concat(out[:summary])
       return stop(out, taken, summary, out[:work] || work) unless out[:ready]
@@ -28,7 +29,7 @@ module LevelUpSeries
       return stop({ error: reason }, taken, summary, work) if reason
 
       loop do
-        out = FeatWizard.walk(work, given)
+        out = FeatWizard.walk(work, given, old: old)
         break unless out[:question] || out[:ready]
 
         taken += out[:answers]
@@ -44,9 +45,9 @@ module LevelUpSeries
   end
 
   # Take every owed level the answers add up to, together. Returns nil, or why not.
-  def apply(creature_id, owed, answers)
+  def apply(creature_id, owed, answers, old: nil)
     rec = Creatures::Dataset.get(creature_id) or raise ArgumentError, "no Creature with id #{creature_id}"
-    out = walk(rec, owed, answers)
+    out = walk(rec, owed, answers, old: old)
     return out[:error] || 'The level still has a question to answer.' unless out[:ready]
 
     %i[classes tier_attribute_advancement feats].each { |k| rec[k] = out[:work][k] if out[:work].key?(k) }

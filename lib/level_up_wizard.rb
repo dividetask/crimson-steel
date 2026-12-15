@@ -23,12 +23,14 @@ module LevelUpWizard
   #     error: why the next answer did not stand }
   # or, once nothing is left to ask, `ready: { class_key:, picks: }` — the
   # arguments of Creatures.level_up — in place of the question.
-  def walk(record, answers)
-    out = Walk.new(record, answers).run
+  # `old`: a rebuilt character's record as it was (docs/project/rebuild_characters.md);
+  # each question then suggests the pick it made.
+  def walk(record, answers, old: nil)
+    out = Walk.new(record, answers, old).run
     return out unless out[:error] && !out[:question]
 
     # A step refused as a whole: ask its first question again.
-    Walk.new(record, out[:answers]).run.merge(error: out[:error])
+    Walk.new(record, out[:answers], old).run.merge(error: out[:error])
   end
 
   # Take the level the answers add up to. Returns nil, or why not.
@@ -46,7 +48,8 @@ module LevelUpWizard
     LU = Creatures::LevelUp
     KEEP = LevelUpWizard::KEEP
 
-    def initialize(record, answers)
+    def initialize(record, answers, old = nil)
+      @old     = old
       @rec     = record
       @given   = Array(answers).map(&:to_s)
       @taken   = []
@@ -60,7 +63,7 @@ module LevelUpWizard
     private
 
     def steps
-      chosen = one('Which Class gains the level?', class_options)
+      chosen = one('Which Class gains the level?', class_options, **suggest(old_class))
       draft  = @draft = LU::Draft.new(@rec, chosen[:value])
       @summary << chosen[:label]
 
@@ -89,7 +92,8 @@ module LevelUpWizard
       choice = draft.archetypes or return nil
       options = choice[:keys].map { |key| { value: key, label: LU.label(key) } }
       options.unshift(value: NONE, label: 'No Archetype yet') unless choice[:required]
-      picked = step { one("#{LU.label(draft.key)} Archetype", options) }
+      was = @old && @old[:classes].keys.find { |k| k != draft.key && base(k) == draft.key }
+      picked = step { one("#{LU.label(draft.key)} Archetype", options, **suggest(was)) }
       return nil if picked[:value] == NONE
 
       refuse(draft.take_archetype(picked[:value]))
@@ -125,8 +129,9 @@ module LevelUpWizard
             gain = chosen.(held + taken + [a])[a] - before[a]
             { value: a.to_s, label: gain == bonus ? attribute_name(a) : "#{attribute_name(a)} +#{gain}" }
           end
+          was = @old && @old[:tier_attribute_advancement][held.length + taken.length]
           taken << one("Attribute +#{bonus}#{" (#{i} of #{owed})" if owed > 1}", options,
-                       attributes: attribute_rows(draft, start, chosen.(held + taken)))[:value].to_sym
+                       attributes: attribute_rows(draft, start, chosen.(held + taken)), **suggest(was))[:value].to_sym
         end.map(&:to_s)
       end
       refuse(draft.raise_attributes(picks))
@@ -145,7 +150,8 @@ module LevelUpWizard
           held    = draft.work[:classes][key][:skills]
           options = skill_options(key, again ? [] : held, selected: again ? held : [])
           title   = again ? "#{LU.label(key)}: #{count} Skills" : "#{LU.label(key)}: #{count} new Skill#{'s' unless count == 1}"
-          picked  = many(title, count, options)
+          was = old_skills(key, options, count)
+          picked  = many(title, count, options, **suggest(was.join(WizardAsking::SEPARATOR)))
           [key, picked.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }]
         end
       end
@@ -176,14 +182,15 @@ module LevelUpWizard
       perform, swaps = step do
         catalog = CharacterCreation.skill_catalog
         label = ->(key) { catalog.dig(key, :label) || LU.label(key) }
+        was = Array(old_entry(draft.key)&.dig(:choices, 'versatile_performance')).first
         perform = one('Versatile Performance', draft.performance_options.map do |p|
           covers = Array(Proficiencies::Config.substitution_map[p]).map { |k| label.(k) }.join(', ')
           { value: p, label: "#{label.(p)} (#{covers})" }
-        end)[:value]
+        end, **suggest(was && "perform_#{was.to_s.delete_prefix('perform_')}"))[:value]
         held = draft.work[:classes][draft.key][:skills]
         swaps = draft.covered(perform).to_h do |old|
           open = skill_options(draft.key, held).reject { |o| o[:set] }
-          picked = one("Swap #{label.(old)}?", [{ value: KEEP, label: "Keep #{label.(old)}" }] + open)[:value]
+          picked = one("Swap #{label.(old)}?", [{ value: KEEP, label: "Keep #{label.(old)}" }] + open, **suggest(@old && KEEP))[:value]
           [old, picked == KEEP ? old : picked]
         end
         [perform, swaps]
@@ -198,16 +205,19 @@ module LevelUpWizard
       return [nil, [], nil] unless draft.deity_owed?
 
       deity, domains, series = step do
-        deity   = one('Deity', draft.deity_options.map { |d| { value: d, label: d } })[:value]
+        choices = old_entry(draft.key)&.dig(:choices) || {}
+        deity   = one('Deity', draft.deity_options.map { |d| { value: d, label: d } }, **suggest(choices['deity']))[:value]
         favored = Creatures::Deities.deity_domains(deity)
         count   = draft.domain_count(deity)
         open    = draft.domain_options(deity).partition { |d| favored.include?(d) }.flatten
+        was = (Array(choices['domains']) + Array(choices['domain'])) & open
         domains = many("#{count} domain#{'s' unless count == 1}", count, open.map do |d|
           { value: d, label: d, group: favored.include?(d) ? "Favored by #{deity}" : 'Other domains' }
-        end).map { |o| o[:value] }
+        end, **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         count  = draft.series_count(domains)
-        series = many("#{count} spell series", count,
-                      draft.series_options(domains).map { |s| { value: s, label: s } }).map { |o| o[:value] }
+        was = Array(choices['spellcasting']) & draft.series_options(domains)
+        series = many("#{count} spell series", count, draft.series_options(domains).map { |s| { value: s, label: s } },
+                      **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         [deity, domains, series]
       end
       refuse(draft.choose_deity(deity, domains, series))
@@ -223,7 +233,9 @@ module LevelUpWizard
       spells = step do
         owed.flat_map do |tier, count|
           options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label] } }
-          many("#{count} Tier #{tier} spell#{'s' unless count == 1}", count, options).map { |o| o[:value] }
+          was = old_spells(draft.key).filter_map { |n| options.find { |o| norm(o[:value]) == n }&.dig(:value) }
+          many("#{count} Tier #{tier} spell#{'s' unless count == 1}", count, options,
+               **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         end
       end
       refuse(draft.choose_spells(spells))
@@ -241,7 +253,7 @@ module LevelUpWizard
         options.unshift(value: NONE, label: buys.empty? ? 'Buy nothing' : 'Buy nothing more')
         points = draft.buying['mode'].to_s == 'points' ? 'Spell Point' : 'Arcane Study Point'
         left = "#{shop[:free]} #{points}#{'s' unless shop[:free] == 1} left"
-        picked = step { one("Buy a spell — #{left}", options) }
+        picked = step { one("Buy a spell — #{left}", options, **suggest(old_buy(draft.key, options))) }
         break if picked[:value] == NONE
 
         learn, replace = picked[:value].split(REPLACES, 2)
@@ -264,6 +276,47 @@ module LevelUpWizard
           tier: raised.unmodified_attribute_value(a) - old, chosen: now[a] - before[a] }
       end
     end
+
+    # ---- a rebuilt character's old picks ----
+
+    def suggest(value) = value.to_s.empty? ? {} : { suggested: value.to_s }
+
+    def base(key) = (Creatures::Advancement.classes[key.to_s] || {})['parent_class'] || key.to_s
+
+    def old_entry(key)
+      return nil unless @old
+      @old[:classes].find { |k, _| base(k) == base(key) }&.last
+    end
+
+    # The first of its old Classes (in their order) it has fewer levels in now.
+    def old_class
+      return nil unless @old
+      now = Hash.new(0)
+      @rec[:classes].each { |k, e| now[base(k)] += e[:level] }
+      pick = @old[:classes].find { |k, e| !e[:borrowed] && e[:level] > now[base(k)] }&.first or return nil
+      @rec[:classes].keys.find { |k| base(k) == base(pick) } || base(pick)
+    end
+
+    # Its old Skills in the entry that are on offer, in the order it trained them.
+    def old_skills(key, options, count)
+      values = options.map { |o| o[:value] }
+      Array(old_entry(key)&.dig(:skills)).select { |s| values.include?(s) }.first(count)
+    end
+
+    def old_spells(key) = Array(old_entry(key)&.dig(:choices, 'spellcasting')).map { |n| norm(n) }
+
+    # The first version it had that it can buy now; nothing more once none is left.
+    def old_buy(key, options)
+      return nil unless @old
+      had = old_spells(key)
+      hit = options.find do |o|
+        learn, replace = o[:value].split(REPLACES, 2)
+        o[:value] != NONE && had.include?(norm(learn)) && (replace.nil? || !had.include?(norm(replace)))
+      end
+      hit ? hit[:value] : NONE
+    end
+
+    def norm(name) = name.to_s.downcase.gsub(/[^a-z0-9]+/, '_')
 
     def attribute_name(key) = ClassList::ATTR_NAMES[key.to_s] || key.to_s.capitalize
   end
