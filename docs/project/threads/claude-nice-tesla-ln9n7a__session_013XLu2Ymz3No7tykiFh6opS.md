@@ -58,3 +58,25 @@ configuration table stays, for the DM only. Other chapters later.
 **Open:** the Skills chapter says, as the author wrote, that a potion drunk with
 Evocation lasts longer and may do more; no other rules document or code has that
 rule yet.
+
+## 3 — 2026-12-15: Skills chapter fixes
+
+**Asked:** The potion text is mostly right: without ranks in a potion's Skill,
+Evocation is used instead, so Evocation ranks set durations and checks (Heal,
+for example). Clarify in one sentence at most. Add a formula row to the
+advancement table, without floor. Part the Prowess column pairs with a gap that
+shows no header grey, and center their values. Star Prowess 0's Competency and
+note "untrained checks impose a −2 circumstance bonus, see below".
+
+**Done:** v0.244 a.
+- One sentence added under Magical Skills: Evocation stands in for a potion's
+  Skill when you have no ranks in it.
+- Advancement chart: a Formula row (`5 × level ÷ 3`, `level`, `2 × level ÷ 3`),
+  worked from the config formulas with `floor()` removed.
+- Attribute Prowess chart: an empty gap column between pairs, values centered;
+  the tablet draws each pair as its own table.
+- Prowess dice chart: `0*` and a note giving the Non-Proficiency Penalty from
+  config, worded as a Circumstance *penalty*.
+
+**Open:** the rules don't name the untrained penalty's Type; the note calls it
+Circumstance, as the author did. The open question from entry 2 is settled.

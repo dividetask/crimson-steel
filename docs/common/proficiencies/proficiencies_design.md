@@ -63,7 +63,7 @@ Some skills are vital to your Class, or to adventuring in general, and must be t
 @player
 Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Arcana, Restricted Magic, Healing and Nature also let non-casting Classes cast spells using **ritual magic**. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
 
-Every Class can use **Evocation** to activate magical items, including potions, wands and scrolls. You do not need Evocation to drink a potion, but with it the potion lasts longer and sometimes has additional effects.
+Every Class can use **Evocation** to activate magical items, including potions, wands and scrolls. You do not need Evocation to drink a potion, but with it the potion lasts longer and sometimes has additional effects. If you have no ranks in the Skill the potion's spell uses, Evocation stands in for it, so its duration and any checks it allows go by your Evocation ranks.
 
 ## Skill List
 

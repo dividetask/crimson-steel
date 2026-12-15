@@ -82,7 +82,7 @@ object DocViews {
             }
             "lead" in style -> spanText(ctx, b.spans, onLink, 16f, Ui.TEXT_DIM)
             "doc-gap" in style -> spanText(ctx, b.spans, onLink, 14f, Ui.DIE_FAIL)
-            "doc-section-note" in style || "doc-crosslink" in style -> spanText(ctx, b.spans, onLink, 13f, Ui.TEXT_DIM)
+            "doc-section-note" in style || "doc-crosslink" in style || "chart-note" in style -> spanText(ctx, b.spans, onLink, 13f, Ui.TEXT_DIM)
             else -> spanText(ctx, b.spans, onLink, 15f, Ui.TEXT)
         }
     }
@@ -103,6 +103,23 @@ object DocViews {
 
     /** Wide tables scroll sideways; a long cell wraps rather than stretching its column off screen. */
     private fun table(ctx: Context, b: DocBlock.Table, onLink: (String) -> Unit): View {
+        val content: View = if (b.style?.split(' ')?.contains("pairs-table") == true) {
+            // Every third column is the empty .pair-gap: each pair becomes a table of its own.
+            val width = b.rows.maxOfOrNull { it.cells.size } ?: 0
+            Ui.horizontal(ctx).apply {
+                gravity = Gravity.TOP
+                for ((n, start) in (0 until width step 3).withIndex()) {
+                    val pair = b.rows.map { r -> DocBlock.Table.Row(r.head, r.cells.drop(start).take(2)) }
+                    addView(tableLayout(ctx, pair, onLink, centered = true),
+                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                            .apply { if (n > 0) leftMargin = Ui.dp(ctx, 18) })
+                }
+            }
+        } else tableLayout(ctx, b.rows, onLink, centered = false)
+        return HorizontalScrollView(ctx).apply { addView(content) }
+    }
+
+    private fun tableLayout(ctx: Context, rows: List<DocBlock.Table.Row>, onLink: (String) -> Unit, centered: Boolean): TableLayout {
         val t = TableLayout(ctx).apply {
             dividerDrawable = GradientDrawable().apply {
                 setColor(Ui.SURFACE_HI)
@@ -111,22 +128,20 @@ object DocViews {
             showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE or LinearLayout.SHOW_DIVIDER_END
         }
         val p = Ui.dp(ctx, 6)
-        val pairs = b.style?.split(' ')?.contains("pairs-table") == true
-        for (r in b.rows) {
+        for (r in rows) {
             val tr = TableRow(ctx)
             if (r.head) tr.setBackgroundColor(Ui.SURFACE)
-            r.cells.forEachIndexed { i, cell ->
+            for (cell in r.cells) {
                 tr.addView(spanText(ctx, cell, onLink, 14f, if (r.head) Ui.TEXT_DIM else Ui.TEXT).apply {
                     if (r.head) setTypeface(typeface, Typeface.BOLD)
+                    if (centered) gravity = Gravity.CENTER_HORIZONTAL
                     maxWidth = Ui.dp(ctx, 340)
-                    // Each further pair starts well clear of the one before.
-                    val start = if (pairs && i > 0 && i % 2 == 0) p * 5 else p
-                    setPadding(start, p, p * 2, p)
+                    setPadding(p * if (centered) 2 else 1, p, p * 2, p)
                 })
             }
             t.addView(tr)
         }
-        return HorizontalScrollView(ctx).apply { addView(t) }
+        return t
     }
 
     fun code(ctx: Context, text: String): View {

@@ -546,9 +546,13 @@ body {
 .catalog-table th,
 .catalog-table td { vertical-align: top; }
 .catalog-table tbody th { font-weight: 600; white-space: nowrap; }
-/* {{chart: attribute prowess}}: side-by-side column pairs, each pair set apart. */
-.pairs-table th:nth-child(2n+3),
-.pairs-table td:nth-child(2n+3) { border-left: 2px solid #999; padding-left: 14px; }
+/* {{chart: attribute prowess}}: side-by-side column pairs, parted by an empty
+   column so each pair reads as a table of its own. */
+.explainer .pairs-table th,
+.explainer .pairs-table td { text-align: center; }
+.explainer .pairs-table .pair-gap { border: none; background: transparent; padding: 0; width: 18px; }
+.catalog-table tfoot td { color: #555; font-style: italic; }
+.chart-note { font-size: 11px; color: #555; margin: -8px 0 14px 0; }
 
 /* === Coverage overview === */
 

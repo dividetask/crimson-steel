@@ -190,9 +190,9 @@ formula and no number of its own.
 
 | Written | Prints |
 |---|---|
-| `{{chart: advancement \| levels: 1-5}}` | Ranks at each Class Level for each Proficiency Category, from `Proficiency Advancement Rates`. |
-| `{{chart: attribute prowess \| from: 1 \| to: 20 \| columns: 4}}` | What each Attribute score adds to Prowess, in side-by-side column pairs. |
-| `{{chart: prowess dice}}` | Prowess → Competency and Dice Cap, through one full Dice Count Range and into the next. |
+| `{{chart: advancement \| levels: 1-5}}` | Ranks at each Class Level for each Proficiency Category, from `Proficiency Advancement Rates`, with a last row giving each formula without `floor()`. |
+| `{{chart: attribute prowess \| from: 1 \| to: 20 \| columns: 4}}` | What each Attribute score adds to Prowess, in side-by-side column pairs, an empty column between pairs. |
+| `{{chart: prowess dice}}` | Prowess → Competency and Dice Cap, through one full Dice Count Range and into the next. Prowess 0's Competency is starred, with a note giving the `Non-Proficiency Penalty Value`. |
 | `{{chart: skills by attribute}}` | The Skill catalog, a heading and a table for each driving Attribute. |
 
 A few values are **derived** from two keys, for prose that would otherwise need

@@ -40,11 +40,30 @@ module RuleCharts
     rows = (first..(last || first)).map do |level|
       [level.to_s] + rates.values.map { |formula| Creatures::Formula.eval(formula.to_s, level: level).to_s }
     end
-    table([['Level'] + rates.keys], rows)
+    foot = ['Formula'] + rates.values.map { |formula| plain_formula(formula.to_s) }
+    table([['Level'] + rates.keys], rows, nil, foot)
+  end
+
+  # A formula as a player reads it: no floor(), × and ÷ for * and /.
+  def plain_formula(formula)
+    out = formula.dup
+    while (start = out.index('floor('))
+      depth = 0
+      close = (start + 5...out.length).find do |i|
+        depth += 1 if out[i] == '('
+        depth -= 1 if out[i] == ')'
+        depth.zero?
+      end
+      break unless close
+
+      out = out[0...start] + out[start + 6...close] + out[close + 1..]
+    end
+    out.gsub('*', '×').gsub('/', '÷').squeeze(' ').strip
   end
 
   # Attribute score → its share of Prowess, in `columns` side-by-side
-  # pairs so twenty scores fit in five rows.
+  # pairs so twenty scores fit in five rows. An empty .pair-gap column
+  # parts the pairs, so each reads as a table of its own.
   def attribute_prowess(values, options)
     baseline = values['Attribute Baseline']
     divisor  = values['Attribute Contribution Divisor']
@@ -54,16 +73,27 @@ module RuleCharts
     columns = [(options['columns'] || 4).to_i, 1].max
     height  = (scores.length / columns.to_f).ceil
     rows = (0...height).map do |r|
-      (0...columns).flat_map do |c|
+      (0...columns).map do |c|
         score = scores[c * height + r]
         score ? [score.to_s, signed(((score - baseline).to_f / divisor).floor)] : ['', '']
       end
     end
-    table([%w[Attribute Prowess] * columns], rows, 'pairs-table')
+    pairs_table(Array.new(columns) { %w[Attribute Prowess] }, rows)
+  end
+
+  def pairs_table(head, rows)
+    line = lambda do |pairs, tag|
+      '<tr>' + pairs.map { |pair| pair.map { |c| "<#{tag}>#{escape(c)}</#{tag}>" }.join }
+                    .join(%(<#{tag} class="pair-gap"></#{tag}>)) + '</tr>'
+    end
+    %(<table class="catalog-table pairs-table"><thead>#{line.call(head, 'th')}</thead>) +
+      "<tbody>#{rows.map { |r| line.call(r, 'td') }.join}</tbody></table>"
   end
 
   # Prowess → Competency and Dice Cap through one full block and into the
-  # next (dice_resolution_design.md → Translate Skill Prowess).
+  # next (dice_resolution_design.md → Translate Skill Prowess). Prowess 0's
+  # Competency is starred: untrained, it also takes the Non-Proficiency
+  # Penalty.
   def prowess_dice(values)
     range = values['Dice Count Range']
     min   = values['Minimum Dice Count']
@@ -71,9 +101,11 @@ module RuleCharts
 
     rows = (0..range + 1).map do |prowess|
       competency = (prowess.to_f / range).floor
-      [prowess.to_s, signed(competency), (min + prowess - competency * range).to_s]
+      mark = prowess.zero? ? '*' : ''
+      [prowess.to_s, signed(competency) + mark, (min + prowess - competency * range).to_s]
     end
-    table([['Prowess', 'Competency', 'Dice Cap']], rows)
+    note = %(<p class="chart-note">* Untrained checks impose a #{escape(values['Non-Proficiency Penalty Value'].to_s)} Circumstance penalty; see below.</p>)
+    table([['Prowess', 'Competency', 'Dice Cap']], rows) + note
   end
 
   # Every Skill, under a heading for its driving Attribute, in the
@@ -97,12 +129,14 @@ module RuleCharts
 
   def signed(n) = n.positive? ? "+#{n}" : n.to_s
 
-  def table(head_rows, rows, extra_class = nil)
+  def table(head_rows, rows, extra_class = nil, foot = nil)
     out = +%(<table class="catalog-table#{" #{extra_class}" if extra_class}"><thead>)
     head_rows.each { |r| out << '<tr>' << r.map { |h| "<th>#{escape(h)}</th>" }.join << '</tr>' }
     out << '</thead><tbody>'
     rows.each { |r| out << '<tr>' << r.map { |c| "<td>#{escape(c)}</td>" }.join << '</tr>' }
-    out << '</tbody></table>'
+    out << '</tbody>'
+    out << '<tfoot><tr>' << foot.map { |c| "<td>#{escape(c)}</td>" }.join << '</tr></tfoot>' if foot
+    out << '</table>'
   end
 
   def escape(text) = CatalogTables.escape(text)

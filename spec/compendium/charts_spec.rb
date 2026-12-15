@@ -21,7 +21,7 @@ RSpec.describe RuleCharts do
   end
 
   it 'gives each Attribute score the Prowess share the code gives it' do
-    rows('attribute prowess | from: 1 | to: 20 | columns: 4').flatten.each_slice(2) do |score, share|
+    rows('attribute prowess | from: 1 | to: 20 | columns: 4').map { |r| r.reject(&:empty?) }.flatten.each_slice(2) do |score, share|
       expect(share.to_i).to eq(Proficiencies::Compute.attribute_contribution(score.to_i))
     end
   end
@@ -32,6 +32,24 @@ RSpec.describe RuleCharts do
       r = wizard.find { |p| p[:level] == level.to_i }
       expect([aligned, unaligned, opposed].map(&:to_i)).to eq([r[:aligned], r[:unaligned], r[:opposed]])
     end
+  end
+
+  it 'shows each advancement formula without floor()' do
+    html = CommonDocs.chart('advancement | levels: 1-5', values, concept)
+    expect(html).to include('<tfoot><tr><td>Formula</td>')
+    expect(html).not_to include('floor')
+    expect(RuleCharts.plain_formula('floor(5 * level / 3)')).to eq('5 × level ÷ 3')
+  end
+
+  it 'parts the Attribute pairs with an empty gap column' do
+    html = CommonDocs.chart('attribute prowess | from: 1 | to: 20 | columns: 4', values, concept)
+    expect(html.scan('<th class="pair-gap"></th>').length).to eq(3)
+  end
+
+  it "stars Prowess 0's Competency and notes the untrained penalty from config" do
+    html = CommonDocs.chart('prowess dice', values, concept)
+    expect(rows('prowess dice').first[1]).to eq('0*')
+    expect(html).to include("impose a #{values['Non-Proficiency Penalty Value']} Circumstance penalty")
   end
 
   it 'lists every Skill under its driving Attribute' do
