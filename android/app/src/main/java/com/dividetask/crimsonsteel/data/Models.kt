@@ -1081,7 +1081,7 @@ data class Notes(val currentChapter: Int?, val notes: List<Note>) {
             currentChapter = j.optIntOrNull("current_chapter"),
             notes = j.optJSONArray("notes").mapObjects {
                 Note(it.optInt("id"), it.optString("type"), it.optIntOrNull("chapter"),
-                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optString("dm_body"),
+                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optStringOrNull("dm_body") ?: "",
                     it.optJSONArray("images").stringList())
             },
         )

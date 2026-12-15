@@ -88,3 +88,11 @@ held claw, what happens to Bleed, Damage Reduction and the old +Tier damage).
 
 **Open:** whether to fix issue 8. The DM tablet has no Rend buttons; its
 Commit lands the first claw alone.
+
+## 4. "DM null" on players' notes (2026-12-15)
+
+**Asked:** why a player's tablet shows "DM null" on each note.
+
+**Done:** `/api/notes` sent `dm_body: null` to players, and the app's
+`optString` turns a JSON null into the text "null". The server now leaves
+`dm_body` out for players; the app reads it with `optStringOrNull`.

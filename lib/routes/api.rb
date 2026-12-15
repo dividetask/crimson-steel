@@ -879,7 +879,7 @@ get '/api/notes' do
       title = e['entry_type'] == 'creature' ? resolve_creature_for(e)[:full_title] : e['title'].to_s
       { id: e['id'], type: e['entry_type'], chapter: e['chapter'], chapter_name: chapters[e['chapter']],
         title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'],
-        images: api_note_images(e), dm_body: (dm ? e['dm_description'].to_s : nil) }
+        images: api_note_images(e) }.tap { |n| n[:dm_body] = e['dm_description'].to_s if dm }
     end
   )
 end
