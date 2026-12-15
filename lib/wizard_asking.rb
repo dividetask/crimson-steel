@@ -23,8 +23,9 @@ module WizardAsking
     throw :stop, { error: reason }
   end
 
-  def one(title, options)
-    ask(title, 'one', 1, options) { |answer| options.find { |o| o[:value] == answer } }
+  # `extra` rides along on the question (what the app draws beside it).
+  def one(title, options, **extra)
+    ask(title, 'one', 1, options, **extra) { |answer| options.find { |o| o[:value] == answer } }
   end
 
   def many(title, count, options)
@@ -43,8 +44,8 @@ module WizardAsking
     end
   end
 
-  def ask(title, kind, count, options)
-    question = { title: title, kind: kind, count: count, options: options }
+  def ask(title, kind, count, options, **extra)
+    question = { title: title, kind: kind, count: count, options: options, **extra }
     throw :stop, { question: question } if @given.empty?
 
     answer = @given.shift

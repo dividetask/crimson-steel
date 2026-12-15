@@ -48,8 +48,9 @@ end
   end
 end
 
+# Also read by a player levelling up, for the Classes' descriptions.
 get '/api/creation' do
-  creation_device!
+  creation_device! unless levels_owed(assigned_character_id.to_s).positive?
   api_json(PlayerCreation.catalog)
 end
 

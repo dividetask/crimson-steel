@@ -55,6 +55,17 @@ post '/dice_colors' do
   redirect(request.referer || '/status')
 end
 
+# DM sets the party's level, or one Player Character's (docs/project/level_up.md).
+post '/player_levels' do
+  halt 403 unless dm?
+  if params.key?('party')
+    LevelTargets.instance.set_party(params[:party])
+  elsif creature_is_pc?(params[:who].to_s)
+    LevelTargets.instance.set_player(params[:who].to_s, params[:level])
+  end
+  redirect(request.referer || '/status#player-options')
+end
+
 # DM forgets a device (Status page → Remove). A device that connects again
 # simply appears again.
 post '/devices/remove' do

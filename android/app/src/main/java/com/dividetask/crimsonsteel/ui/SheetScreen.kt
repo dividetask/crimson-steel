@@ -42,9 +42,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** New Character's own content in the sheet's places; the rest of the sheet is left out. */
                   private val slots: SheetSlots? = null) : LiveScreen<Sheet>(ctx, onError) {
 
-    /** Shows [s] in place of the last preview, keeping the scroll. */
-    fun showPreview(s: Sheet) {
+    /** Shows [s] in place of the last preview, keeping the scroll unless [fromTop]. */
+    fun showPreview(s: Sheet, fromTop: Boolean = false) {
         preview = s
+        if (fromTop) startAtTop()
         refresh(force = true)
     }
 
@@ -165,17 +166,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     override fun build(d: Sheet): View {
         val col = Ui.vertical(ctx, 12)
 
-        if (d.levelsToTake > 0 && preview == null) {
-            val more = if (d.levelsToTake > 1) " — ${d.levelsToTake} levels to take" else ""
-            val levelUp = Ui.text(ctx, "Level up$more", 16f, Ui.BG, bold = true).apply {
-                gravity = Gravity.CENTER
-                background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f))
-                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12))
-            }
-            Ui.makeTappable(levelUp, ctx) { LevelUpFlow.start(ctx) { refresh(force = true) } }
-            col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
-        }
-
         col.addView(top(d), Ui.matchWidth())
 
         if (slots != null) {
@@ -183,8 +173,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 section("Attributes", slots.attributes?.invoke() ?: attributes(d)),
                 slots.side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d)),
             ), Ui.matchWidth())
+            val lower = slots.lower?.invoke()
             when {
-                slots.lower != null -> col.addView(slots.lower.invoke(), Ui.matchWidth())
+                lower != null -> col.addView(lower, Ui.matchWidth())
                 slots.skills != null || slots.abilities != null -> col.addView(columns(
                     slots.skills?.let { (title, body) -> section(title, body()) } ?: section("Skills", skills(d)),
                     slots.abilities?.let { (title, body) -> section(title, body()) } ?: section("Abilities", abilities(d)),
@@ -814,9 +805,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
  * of both of those last two at full width ([lower]). The name taps to [onName].
  */
 class SheetSlots(
-    val attributes: (() -> View)? = null,
+    /** Null from either: the sheet's own (Attributes), or the Skills and Abilities places (lower). */
+    val attributes: (() -> View?)? = null,
     val side: Pair<String, () -> View>? = null,
-    val lower: (() -> View)? = null,
+    val lower: (() -> View?)? = null,
     val skills: Pair<String, () -> View>? = null,
     val abilities: Pair<String, () -> View>? = null,
     val onName: (() -> Unit)? = null,

@@ -36,6 +36,8 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  val hotspotPassword: String? = null, val hotspotBssid: String? = null,
                  /** The DM marked this device "New character": the app builds one (docs/project/player_creation.md). */
                  val newCharacter: Boolean = false,
+                 /** Levels the character is below the DM's: the app levels up first (docs/project/level_up.md). */
+                 val levelsOwed: Int = 0,
                  /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
                  val tabTitle: String = "Initiative",
                  /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
@@ -49,6 +51,7 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             dm = j.optBoolean("dm", false),
             newCharacter = j.optBoolean("new_character", false),
+            levelsOwed = j.optInt("levels_owed", 0),
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
             hotspot = j.optStringOrNull("hotspot"),
             hotspotPassword = j.optStringOrNull("hotspot_password"),
@@ -338,17 +341,28 @@ data class SheetAffliction(val name: String, val category: String, val tier: Int
 
 // --- Level up ------------------------------------------------------------------
 
-data class LevelUpOption(val value: String, val label: String, val group: String?)
+data class LevelUpOption(val value: String, val label: String, val group: String?,
+                         /** A Class the character has levels in: how many. */
+                         val held: Int? = null,
+                         /** Ticked to start with (the Skills an Archetype picks anew). */
+                         val selected: Boolean = false,
+                         /** A Feat's text. */
+                         val detail: String? = null)
+
+/** An attribute on an "Attribute +N" question: before the level, the Tier's rise and the picks so far. */
+data class LevelUpAttribute(val key: String, val label: String, val was: Int, val tier: Int, val chosen: Int)
 
 /** [kind]: "one" (one of [options]), "many" (exactly [count] of them) or "text" (a typed name). */
-data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>)
+data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>,
+                           val attributes: List<LevelUpAttribute> = emptyList())
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
- * none once the level can be taken. [answers] are those the server let stand.
+ * none once the levels can be taken. [answers] are those the server let stand;
+ * [sheet] is the character as they leave it.
  */
 data class LevelUpStep(val answers: List<String>, val summary: List<String>, val question: LevelUpQuestion?,
-                       val error: String?) {
+                       val error: String?, val owed: Int = 1, val sheet: JSONObject? = null) {
     companion object {
         fun from(j: JSONObject) = LevelUpStep(
             answers = j.optJSONArray("answers").stringList(),
@@ -356,10 +370,17 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
             question = j.optJSONObject("question")?.let { q ->
                 LevelUpQuestion(q.optString("title"), q.optString("kind"), q.optInt("count", 1),
                     q.optJSONArray("options").mapObjects {
-                        LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"))
+                        LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"),
+                            held = if (it.has("held")) it.optInt("held") else null,
+                            selected = it.optBoolean("selected", false), detail = it.optStringOrNull("detail"))
+                    },
+                    q.optJSONArray("attributes").mapObjects {
+                        LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
                     })
             },
             error = j.optStringOrNull("error"),
+            owed = j.optInt("owed", 1),
+            sheet = j.optJSONObject("sheet"),
         )
     }
 }

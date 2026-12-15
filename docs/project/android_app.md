@@ -147,13 +147,15 @@ The server refuses to discard a Tattoo, and the web sheet's Discard asks for con
 
 ### Level up
 
-While the DM has granted the Character a level it has not taken ([level_up.md](level_up.md)), a gold **Level up** button stands at the top of the sheet, naming the count when more than one waits. It opens the questions of the [Level Up Stub](../common/ui/creatures_level_up_stub.md), one at a time, with what the level is so far above each:
+While the Character is below the level the DM set ([level_up.md](level_up.md)), the app opens **Level up** in place of everything else, with no way out until the levels are taken. It is drawn on the character sheet, as New Character's first steps are ([player_creation.md](player_creation.md)): the top with the numbers the answers so far give, the **Level up** place (where Conditions is) with what the levels are so far (a gold `Level 5` line before each level's own) and the question, and below them what the option in view is.
 
-- a question with one answer is a list — a tap answers it;
-- one with several is a list of checkboxes that takes exactly the count asked for (`2 of 3`), then **Next**;
-- a Set Skill's name is typed.
+- **Which Class gains the level?** — the Classes the Character has are bold, with their levels (`Bard 3 → 4`); then **A new Class** (`Fighter 1`). A tap shows the Class's summary and its Abilities by level below, the level being taken marked.
+- **Archetype** — a tap shows the Archetype's summary and Abilities.
+- **Attribute +N** — in the Attributes' place: each attribute as it was, the new Tier's rise in green (`+1 Tier`), and the picks so far on this Tier-Up (`+2 Chosen`). A tap picks one.
+- **Skills** — in the Skills' place, ticked to the count asked for (`2 of 3`), grouped by rate; the Skill in view's text in the Abilities' place. An Archetype's Skills picked anew start with the Skills trained now ticked.
+- **Feats**, **Versatile Performance**, deity, spells and the rest — a list in the Level up place; a Feat's text below.
 
-**Back** drops the last answer, **Cancel** leaves the level untaken. With nothing left to ask, **Level up** takes it. The server asks every question and holds every rule (`POST /api/level_up`); an answer it refuses comes back with the reason above the question.
+**Next** answers; **Back** drops the last answer, however many levels back. With nothing left to ask, **Level up** takes every level owed, after a confirm. The server asks every question and holds every rule (`POST /api/level_up`); an answer it refuses comes back with the reason above the question.
 
 ### The math
 
@@ -329,9 +331,9 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 
 | Endpoint | Returns / does |
 |---|---|
-| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`. |
-| `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the DM has granted that are not taken yet. |
-| `POST /api/level_up` | Body `{ "answers": [...] }`: where those answers lead — `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options }`, or `null` once the level can be taken) and `error`. With `"commit": true` it takes the level. `403` with no level to take ([level_up.md](level_up.md)). |
+| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`; and `levels_owed`, the levels the Character is below the DM's (0 for a DM device or a Shared tablet), which opens Level up. |
+| `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the Character is below the DM's ([level_up.md](level_up.md)). |
+| `POST /api/level_up` | Body `{ "answers": [...] }`, the answers for every level owed in one list: where they lead — `owed`, `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options, attributes }`, or `null` once the levels can be taken), `error` and `sheet` (the Character as the answers leave it). With `"commit": true` it takes every level owed. `403` with none owed ([level_up.md](level_up.md)). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
 | `GET /api/initiative` | Combat state, turn order (no vitals), the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
 | `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n>, "target_id": <Combatant id> }` (`dice` and `target_id` when the option asks for them). Records a request for the DM. An option's `not_targets` lists the Combatants its target picker leaves out. |

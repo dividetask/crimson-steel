@@ -418,3 +418,38 @@ drafts as "Unnamed". Player step removal and the Items fix are entry 28's.
 
 **Open:** The 14 older screenshots in `device-logs/` (Dec 1–10, likely other
 threads') await the author's word.
+
+## 30. Levelling up (2026-12-14)
+
+**Asked:** Expand Dice Colors into Player options: a party level and a level
+for each player (1–20; a player's wins). A player below it is forced to level
+up, one level at a time; above it nothing happens (no level is taken away).
+Class first, as at creation, with classes already taken marked and their
+level counts; the Archetype at level 3; at a new Tier the attributes with a
+green "+1 Tier" and the chosen bonuses; new feats. Reuse the creation work.
+
+**Answered:** Remove the grant buttons. Party level may be None, a player's
+may be "Party level". NPCs left out, every Player Character listed. Forced
+with no way out; the levels are put together one by one and none is applied
+until all are done, so Back can undo everything. Reuse the creation sheet
+layout. Multiclassing picks Skills afresh, ranks summed over Classes; a Class
+levelled again keeps its Skills. An Archetype lets its Class re-pick its
+Skills, ranked from the Class. Versatile Performance lets a Bard swap the
+Skills its Perform covers. Any Class may be picked. Dice colours move inside
+Player options. Delete the older screenshots.
+
+**Done:** `LevelGrants` and the grant buttons are gone; `LevelTargets`
+(`data/level_targets.json`) holds the party's and each player's level, and
+the Status page's **Player options** sets them beside the dice colours, with
+`Owes N levels`. `LevelUpSeries` walks every owed level from one answer list
+on a copy, fills the open Feat Slots after each, and applies all together.
+Level Up: an Archetype re-picks the entry's Skills (its own ticked), and
+Versatile Performance asks the Perform, then a swap for each covered Skill.
+`/api/hello` sends `levels_owed`; the app opens `LevelUpScreen` in place of
+everything (the sheet with the question in the Conditions place, Classes held
+in bold with their levels, the attributes with `+1 Tier` and `+2 Chosen` in
+green, Skills in the Skills place); the old Level up button and dialog are
+removed. The DM still levels anyone one level at a time on the web. The 11
+older screenshots in `device-logs/` are deleted.
+
+**Open:** Versatile Performance is asked only at the level that gives it.

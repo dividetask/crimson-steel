@@ -38,7 +38,13 @@ settled — then one question:
 4. **`<Class>`: N new Skills** — once for each Class Entry owed Skills: every
    Skill the entry does not train, grouped by the rate its Class advances it
    at. A Set Skill is always listed; choosing one is followed by
-   **Which `<Set Skill>`?**, answered with a typed name.
+   **Which `<Set Skill>`?**, answered with a typed name. A Class Entry that
+   took an Archetype with the level is asked **`<Archetype>`: N Skills**
+   instead: every Skill, those it trains first under **Trained now**, ticked.
+   **Versatile Performance** — when the level gives it: each Perform the
+   Creature trains that stands in for Skills, with them
+   (`Perform (Dance) (Acrobatics, Evocation)`); then **Swap `<Skill>`?** for
+   each Skill the entry trains that the Perform covers, `Keep <Skill>` first.
 5. **Deity**, then **N domains** — those the deity favors first — then
    **N spell series**, for a Class that picks them and has none.
 6. **N Tier T spells** — once for each Tier a Class that learns a count of
