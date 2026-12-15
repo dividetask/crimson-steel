@@ -52,5 +52,5 @@ characters:
       classes:
         barbarian:
           level: 3
-          skills: [athletics, intimidate, nature]
+          skills: [athletics, intimidate, survival]
     equipment_table: ogre_loadout

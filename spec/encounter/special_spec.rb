@@ -126,9 +126,9 @@ RSpec.describe 'Encounter::State special actions' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
       opts = s.special_options(c[:id])
-      # Rage is a free action (no Combat-Pool clause): "Spend 1 mana, gain the rage condition."
+      # Rage is a free action (no Combat-Pool clause): "Spend 4 mana, gain the rage condition."
       rage = opts.find { |o| o[:name] == 'Rage' }
-      expect(rage[:summary]).to eq('Spend 1 mana, gain the rage condition.')
+      expect(rage[:summary]).to eq('Spend 4 mana, gain the rage condition.')
       # Magical Performance's dice are chosen in the roll builder, so the
       # summary quotes no fixed pool number.
       bi = opts.find { |o| o[:name] == 'Magical Performance' }
@@ -232,7 +232,7 @@ RSpec.describe 'Encounter::State special actions' do
 
       expect(out[:ok]).to be true
       expect(out[:applied_effects]).to include('rage')
-      expect(out[:mana_spent]).to eq(1)
+      expect(out[:mana_spent]).to eq(4)
       # The rage Condition (the `raging` flag) is active...
       expect(cond.active_named_effect_mechanics.any? { |m| m[:data]['flag'] == 'raging' }).to be true
       # ...and its Modifiers resolve to concrete amounts at level 5:

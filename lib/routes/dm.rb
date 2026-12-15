@@ -149,7 +149,7 @@ end
 helpers do
   # Opposed Skills: only these ask for a target (each maps to the Skill the
   # target rolls). A Skill that is not listed here is unopposed — the Skill
-  # action rolls it with no target (Heal, Nature, Athletics, …). The social /
+  # action rolls it with no target (Heal, Survival, Athletics, …). The social /
   # stealth contests are symmetric; Larceny (a picked pocket, a palmed object)
   # is opposed by Perception — the target step may be left empty (a lock).
   OPPOSED_SKILLS = {

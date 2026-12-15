@@ -112,7 +112,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
       body = last_response.body
       # An opposed skill button carries data-opposed="1"; an unopposed one is empty.
       expect(body).to match(/data-skill="stealth" data-opposed="1"/)
-      expect(body).to match(/data-skill="nature" data-opposed=""/)
+      expect(body).to match(/data-skill="survival" data-opposed=""/)
     end
 
     it 'rolls one actor vs several targets via /dm/skill_check (multi-target)' do
@@ -165,7 +165,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
 
     it 'rolls only the supporting side when no targets are chosen' do
       a = combatant_ids
-      get_dm('/dm/skill_check', 'actors' => [a[0], a[1]], 'skill' => 'nature')
+      get_dm('/dm/skill_check', 'actors' => [a[0], a[1]], 'skill' => 'survival')
       body = last_response.body
       expect(body.scan(/data-side="supporting"/).length).to eq(2)
       expect(body).not_to include('data-side="opposing"')

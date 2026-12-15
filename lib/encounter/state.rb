@@ -3659,7 +3659,7 @@ module Encounter
     end
 
     # A terse summary of what using the Ability changes — shown next to the
-    # Confirm button when the DM picks it (e.g. "Spend 1 mana, gain the rage
+    # Confirm button when the DM picks it (e.g. "Spend 4 mana, gain the rage
     # condition."). Free actions cost no Combat Pool, so that clause is
     # omitted when the cost is zero.
     def special_summary(desc)

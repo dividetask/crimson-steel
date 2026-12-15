@@ -91,7 +91,7 @@ characters:
       classes:
         barbarian:
           level: 6
-          skills: [athletics, intimidate, nature]
+          skills: [athletics, intimidate, survival]
     equipment_table: ogre_chieftain_loadout
 
   - id: 508
@@ -160,7 +160,7 @@ characters:
       classes:
         fighter:
           level: 6
-          skills: [athletics, intimidate, perception, nature]
+          skills: [athletics, intimidate, perception, survival]
     equipment_table: orc_war_chief_loadout
 
   - id: 513

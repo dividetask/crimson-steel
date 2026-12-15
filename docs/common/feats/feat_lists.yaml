@@ -72,9 +72,9 @@ Feat Grants:
     source: skill
     skill: invocation
     list: [Magical Feats, Ritual Magic Feats]
-  nature_feat:
+  druidic_feat:
     source: skill
-    skill: nature
+    skill: druidic
     list: [Magical Feats, Ritual Magic Feats]
   perform_feat:
     source: skill

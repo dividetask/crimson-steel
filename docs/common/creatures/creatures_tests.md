@@ -214,11 +214,15 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **An untrained Skill returns zero ranks.** Korth does not train `stealth`. *Get ranks* returns 0, regardless of how cleric categorizes the Skill.
 
-**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, nature, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
+**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, healing, survival, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
 
-**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `nature` is unaligned and its `lore_nature` aligned: the list names `nature`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned and its `nature` is not.
+**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `survival` is unaligned and its `lore_nature` aligned: the list names `survival`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned.
 
-**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, nature, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
+**Druidic is opposed for every Class but the Druid.** Every Class but `druid` lists `druidic` in `opposed_proficiencies`; `druid` lists it aligned, and `ranger` inherits that. A Bard's inverse default does not reach it: opposed wins.
+
+**A deity lifts an Opposed Skill to Unaligned.** A Cleric 4 trains `druidic`. With `choices.deity: Drennar` (or Nyrene), whose `unaligned_proficiencies` lists `druidic`, ranks = `4`. With Karthak, or no deity, ranks = `floor(4 × 2 / 3) = 2`.
+
+**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, nature, history]` loads as `[larceny, survival, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 
@@ -322,9 +326,9 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Swapping a version for a higher one costs the difference.** A Bard holding `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Petty Mockery` and `Biting Words` costs `1 + 2 = 3`.
 
-**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Nature only) is reported as not allowed for a Bard.
+**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Druidic only) is reported as not allowed for a Bard.
 
-**A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Nature) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
+**A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Druidic) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
 
 **`filter` takes one casting skill or a list.** A `points` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
 
@@ -522,9 +526,9 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 ## Casting Skill
 
-**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `nature` for `druid`, and the bare Set Skill key `perform_` for `bard`.
+**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `druidic` for `druid`, and the bare Set Skill key `perform_` for `bard`.
 
-**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `nature`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
+**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `druidic`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
 
 **A Class that casts nothing names none.** `fighter` and `rogue` read none.
 

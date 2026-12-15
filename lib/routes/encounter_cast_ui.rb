@@ -338,7 +338,7 @@ helpers do
   # The catalog definition behind a Spell name, falling back to the base Spell
   # when the name is a Variant. A Variant name (e.g. "Shooting Stars", a Variant
   # of "Spark Shower") is not itself a catalog key, so a bare Abilities.lookup
-  # returns nil — dropping the base Spell's casting Skills (nature / arcana) and
+  # returns nil — dropping the base Spell's casting Skills (druidic / arcana) and
   # leaving only the default `evocation` for a granted Item like the Ring of
   # Shooting Stars.
   # With `tier`, a Tier-axis Spell resolves to that Tier's version (a Potion of

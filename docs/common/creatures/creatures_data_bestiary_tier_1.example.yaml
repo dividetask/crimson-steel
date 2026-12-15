@@ -70,7 +70,7 @@ characters:
       classes:
         barbarian:
           level: 3
-          skills: [athletics, intimidate, nature]
+          skills: [athletics, intimidate, survival]
     equipment_table: orc_berserker_loadout
 
   - id: 407
@@ -141,7 +141,7 @@ characters:
       classes:
         druid:
           level: 3
-          skills: [handle_animal, healing, nature, perception]
+          skills: [druidic, handle_animal, healing, survival, perception]
     equipment_table: druid_loadout
 
   - id: 413

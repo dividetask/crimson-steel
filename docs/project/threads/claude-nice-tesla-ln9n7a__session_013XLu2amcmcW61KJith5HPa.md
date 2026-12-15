@@ -1,0 +1,43 @@
+# Thread log
+
+- **Branch:** `claude/nice-tesla-ln9n7a`
+- **Session:** `session_013XLu2amcmcW61KJith5HPa`
+
+## 1. Split Nature into Survival and Druidic (2026-12-15)
+
+**Asked:** Nature is no longer a Skill; Lore (Nature) stays. Druidic casts
+druid spells; Survival covers tracking, living in the wild and everything else
+Nature did that Lore (Nature) and Druidic don't. Druidic is opposed for every
+Class but the Druid (aligned); some deities make it unaligned for their
+Clerics — suggest which.
+
+**Done:** nothing changed; the thread listed what was missing and suggested
+Verana, Drennar and Nyrene (Vorthul optional), with three ways to apply it.
+
+## 2. Answers, and Rage (2026-12-15)
+
+**Asked:** Rage costs 4 mana and lasts at most half Constitution plus level
+turns. Answers to entry 1:
+- Survival takes Nature's place in every Class list; Feral, Fighter and Warrior
+  get it aligned too.
+- The Ranger inherits the Druid's lists (Druidic aligned).
+- Every character with Nature swaps it for Survival.
+- Poison Crafter works with Survival or Craft (Alchemy).
+- Bards get no easy Druidic: Percussion and Woodwind stand in for Survival.
+- Clerics of Drennar and Nyrene have Druidic unaligned.
+
+**Done (v0.255 a):**
+- Rage: `mana_cost: 4`, `duration: "con / 2 + level turns"`, text to match.
+- `skills.yaml`: `nature` replaced by `druidic` and `survival` (both Wisdom);
+  `Merged Skills` maps `nature` → `survival`.
+- Every Class but the Druid lists `druidic` in `opposed_proficiencies`; the
+  Druid casts with and filters by `druidic`. The Wizard's old aligned Nature
+  became aligned Survival, as for every Class list.
+- Deities take `unaligned_proficiencies` (Drennar, Nyrene: `druidic`), applied
+  in Skill Rate Resolution from the Class Entry's `choices.deity`.
+- Spells, the Druid's Feat Slot (`druidic_feat`; a saved `nature_feat` loads as
+  it), Fey Magic, the Casting Skills list, Skill Categories, Versatile
+  Performance pairs, required and recommended Skills, examples, specs and docs.
+- The Swamp Druid and Archdruid templates train Druidic as well as Survival,
+  so they can still cast.
+- Recorded in [open_items.md](../open_items.md) → *Nature split*.

@@ -38,7 +38,7 @@ Heal:
   range: Touch
   target: "1"
   duration: rank turns
-  skills: [healing, nature, perform_]
+  skills: [healing, druidic, perform_]
   items: [potion, oil, orb]
   suffix:
     - Petty Wounds
@@ -181,7 +181,7 @@ Ward:
   range: Touch
   target: "1"
   duration: "rank turns"
-  skills: [healing, nature, invocation]
+  skills: [healing, druidic, invocation]
   items: [potion, oil, orb]
   effect_hash:
     temp_hp: [3, 5, 8, 12, 16, 20]
@@ -258,7 +258,7 @@ Resistance:
   range: Touch
   target: "1"
   duration: rank minutes
-  skills: [perform_brass, perform_comedy, arcana, healing, nature]
+  skills: [perform_brass, perform_comedy, arcana, healing, druidic]
   effect_hash:
     bonus: "tier * 2"
   modifiers:
@@ -624,7 +624,7 @@ Speak with Plants:
   range: Close
   target: self
   duration: "rank minutes"
-  skills: [nature]
+  skills: [druidic]
   description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
 
 Entangle:
@@ -652,7 +652,7 @@ Entangle:
       fumble: held
       success: "0"
   duration: "rank minutes"
-  skills: [nature]
+  skills: [druidic]
   description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect."
 
 Mage Hand:
@@ -1085,7 +1085,7 @@ Healing Word:
   range: Close
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_brass, perform_dance, invocation]
+  skills: [healing, druidic, perform_brass, perform_dance, invocation]
   reaction_trigger: "ally about to take damage from a resolved attack"
   # Prevents damage, so it causes no magic toxicity.
   effect_hash:
@@ -1119,7 +1119,7 @@ Protection from Poison:
   range: Touch
   target: "1"
   duration: "rank*10 minutes"
-  skills: [healing, nature]
+  skills: [healing, druidic]
   modifiers:
     - target: save
       type: Guidance
@@ -1166,7 +1166,7 @@ Expeditious Excavation:
       fail: prone
       success: "0"
   duration: permanent
-  skills: [nature, arcana]
+  skills: [druidic, arcana]
   description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square."
 
 Blindspot:
@@ -1325,7 +1325,7 @@ Spark Shower:
   school: resonance
   target: ["1", "rank"]
   damage_type: radiant
-  skills: [nature, arcana]
+  skills: [druidic, arcana]
   save:
     - attribute: dex
       fail: blind
@@ -1440,7 +1440,7 @@ Harm:
   range: Touch
   target: "1"
   duration: instant
-  skills: [healing, nature, perform_, invocation]
+  skills: [healing, druidic, perform_, invocation]
   save:
     - attribute: cha
       fail: full
@@ -1490,7 +1490,7 @@ Restoration:
   polarity: positive
   range: Touch
   target: "1"
-  skills: [healing, nature, perform_]
+  skills: [healing, druidic, perform_]
   items: [potion, oil]
   # Heal's formula applied to ability damage, at double Heal's magic toxicity.
   effect_hash:
@@ -1564,7 +1564,7 @@ Fire:
   name: [Fire Dart, Fire Bolt, Fire Burst, Fireball, Firestorm, Inferno]
   school: resonance
   damage_type: fire
-  skills: [arcana, nature]
+  skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage.

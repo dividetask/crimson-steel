@@ -25,7 +25,7 @@ RSpec.describe 'Creatures ranks_for', type: :model do
     end
 
     it 'inverse form: Birch Bard 4 perform_sing → aligned via inverse default' do
-      # Bard `unaligned_proficiencies` lists arcana, nature, restricted_magic; perform_ is not in it.
+      # Bard `unaligned_proficiencies` lists arcana, survival, restricted_magic; perform_ is not in it.
       # Inverse default = aligned = floor(5*4/3) = 6.
       a = Creatures::Accessor.new(birch)
       expect(a.ranks_for('perform_sing')).to eq(6)
@@ -38,11 +38,11 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       expect(a.ranks_for('restricted_magic')).to eq(4)
     end
 
-    it 'a Bard is unaligned with nature and arcana, aligned with their Lore skills' do
+    it 'a Bard is unaligned with survival and arcana, aligned with their Lore skills' do
       rec = birch
-      rec[:classes]['bard'][:skills].push('nature', 'arcana', 'lore_nature', 'lore_arcana')
+      rec[:classes]['bard'][:skills].push('survival', 'arcana', 'lore_nature', 'lore_arcana')
       a = Creatures::Accessor.new(rec)
-      expect([a.ranks_for('nature'), a.ranks_for('arcana')]).to eq([4, 4])
+      expect([a.ranks_for('survival'), a.ranks_for('arcana')]).to eq([4, 4])
       expect([a.ranks_for('lore_nature'), a.ranks_for('lore_arcana')]).to eq([6, 6])
     end
 
@@ -52,6 +52,24 @@ RSpec.describe 'Creatures ranks_for', type: :model do
         expect(Proficiencies::Ranks.skill_rate('bard', lore, trained: true)).to eq(:aligned)
       end
       expect(Proficiencies::Ranks.skill_rate('wizard', 'stealth', trained: true)).to eq(:unaligned)
+    end
+
+    it 'Druidic is aligned for a Druid and its Ranger, opposed for every other Class' do
+      rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'druidic', trained: true) }
+      expect([rate.call('druid'), rate.call('ranger')]).to eq(%i[aligned aligned])
+      %w[barbarian berserker bard cleric fighter rogue arcane_trickster wizard sorcerer paragon].each do |c|
+        expect(rate.call(c)).to eq(:opposed), c
+      end
+    end
+
+    it 'a Cleric of Drennar or Nyrene advances Druidic at the unaligned rate' do
+      rate = ->(d) { Proficiencies::Ranks.skill_rate('cleric', 'druidic', trained: true, deity: d) }
+      expect([rate.call('Drennar'), rate.call('Nyrene'), rate.call('Karthak'), rate.call(nil)])
+        .to eq(%i[unaligned unaligned opposed opposed])
+      rec = korth
+      rec[:classes]['cleric'][:skills] << 'druidic'
+      rec[:classes]['cleric'][:choices] = { 'deity' => 'Drennar' }
+      expect(Creatures::Accessor.new(rec).ranks_for('druidic')).to eq(4)
     end
 
     it 'Set Skill prefix match: cleric craft_blacksmith via craft_ → aligned' do

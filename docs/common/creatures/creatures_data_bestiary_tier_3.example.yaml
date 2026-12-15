@@ -23,7 +23,7 @@ characters:
       classes:
         barbarian:
           level: 10
-          skills: [athletics, intimidate, perception, nature]
+          skills: [athletics, intimidate, perception, survival]
     equipment_table: troll_elder_loadout
 
   - id: 602
@@ -125,7 +125,7 @@ characters:
       classes:
         druid:
           level: 10
-          skills: [handle_animal, healing, nature, perception, lore_religion]
+          skills: [druidic, handle_animal, healing, survival, perception, lore_religion]
     equipment_table: archdruid_loadout
 
   - id: 608

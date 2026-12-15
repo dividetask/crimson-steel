@@ -166,5 +166,5 @@ characters:
       classes:
         fighter:
           level: 3
-          skills: [nature, intimidate]
+          skills: [survival, intimidate]
     equipment_table: slaver_loadout

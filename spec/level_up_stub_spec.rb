@@ -160,7 +160,7 @@ RSpec.describe 'Level Up stub', type: :request do
 
     it 'takes an Archetype with the level' do
       as_dm
-      level_up(garroth, %w[barbarian berserker athletics;nature;sense_motive;stealth])
+      level_up(garroth, %w[barbarian berserker athletics;survival;sense_motive;stealth])
       expect(Creatures.lookup(garroth).class_summary).to eq([['berserker', 5]])
       expect(sheet(garroth)).to include('<option value="berserker">Berserker 5 → 6</option>')
     end
@@ -311,11 +311,11 @@ RSpec.describe 'Level Up stub', type: :request do
       out = LevelUpWizard.walk(rec, %w[barbarian berserker])
       q = out[:question]
       expect(q[:title]).to eq('Berserker: 4 Skills')
-      expect(q[:options].select { |o| o[:selected] }.map { |o| o[:value] }).to eq(%w[athletics nature sense_motive stealth])
-      out = LevelUpWizard.walk(rec, ['barbarian', 'berserker', 'athletics;nature;stealth;perception'])
-      expect(out[:ready][:picks][:skills]).to eq('berserker' => %w[athletics nature stealth perception])
+      expect(q[:options].select { |o| o[:selected] }.map { |o| o[:value] }).to eq(%w[athletics survival sense_motive stealth])
+      out = LevelUpWizard.walk(rec, ['barbarian', 'berserker', 'athletics;survival;stealth;perception'])
+      expect(out[:ready][:picks][:skills]).to eq('berserker' => %w[athletics survival stealth perception])
       Creatures::LevelUp.apply(rec, 'barbarian', **out[:ready][:picks])
-      expect(rec[:classes]['berserker'][:skills]).to eq(%w[athletics nature stealth perception])
+      expect(rec[:classes]['berserker'][:skills]).to eq(%w[athletics survival stealth perception])
     end
 
     it 'lets a Bard gaining Versatile Performance swap a Skill its Perform covers' do

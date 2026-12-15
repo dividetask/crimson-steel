@@ -120,11 +120,11 @@ RSpec.describe LevelUpWizard do
     expect(out[:summary]).to eq(['Barbarian 4 → 5'])
     expect(out[:question]).to include(title: 'Barbarian Archetype', kind: 'one')
     expect(values(out)).to eq(%w[berserker weretouched_barbarian bloodrager])
-    out = walk(garroth, 'barbarian', 'berserker', 'athletics;nature;sense_motive;stealth')
+    out = walk(garroth, 'barbarian', 'berserker', 'athletics;survival;sense_motive;stealth')
     expect(out[:summary]).to include('Archetype: Berserker')
     expect(out[:ready]).to include(class_key: 'barbarian')
     expect(out[:ready][:picks]).to include(archetype: 'berserker')
-    expect(described_class.apply(garroth, %w[barbarian berserker athletics;nature;sense_motive;stealth])).to be_nil
+    expect(described_class.apply(garroth, %w[barbarian berserker athletics;survival;sense_motive;stealth])).to be_nil
     expect(Creatures.lookup(garroth).class_summary).to eq([['berserker', 5]])
   end
 
@@ -146,7 +146,7 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'asks a Bloodrager for its spells, a Tier at a time' do
-    skills = 'athletics;nature;sense_motive;stealth'
+    skills = 'athletics;survival;sense_motive;stealth'
     out = walk(garroth, 'barbarian', 'bloodrager', skills)
     expect(out[:question]).to include(title: '5 Tier 0 spells', kind: 'many', count: 5)
     cheap = values(out).first(5)

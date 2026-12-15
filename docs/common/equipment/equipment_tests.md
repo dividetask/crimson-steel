@@ -284,21 +284,21 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 ### Casting skill
 
-*Heal* lists the skills `healing` and `nature`. A skill's bonus and Prowess are stated directly rather than derived from ranks.
+*Heal* lists the skills `healing` and `druidic`. A skill's bonus and Prowess are stated directly rather than derived from ranks.
 
-**An item's spell takes the best of the spell's own skills and evocation.** A user with 3 ranks in `evocation` and none in `healing` or `nature` casts a Potion of Heal with `evocation`. A user with 6 ranks in `nature`, 3 in `evocation` and none in `healing` casts a Potion of Heal, and a Scroll of Heal, with `nature`.
+**An item's spell takes the best of the spell's own skills and evocation.** A user with 3 ranks in `evocation` and none in `healing` or `druidic` casts a Potion of Heal with `evocation`. A user with 6 ranks in `druidic`, 3 in `evocation` and none in `healing` casts a Potion of Heal, and a Scroll of Heal, with `druidic`.
 
-**Bonus first.** `healing` Prowess 4 at +0, `nature` Prowess 5 at +1, `evocation` Prowess 3 at +0: `nature` — though Prowess 5 rolls 6 dice and Prowess 4 rolls 10. All untrained but `evocation` — `healing` and `nature` Prowess 4 at −2, `evocation` Prowess 1 at +0: `evocation`.
+**Bonus first.** `healing` Prowess 4 at +0, `druidic` Prowess 5 at +1, `evocation` Prowess 3 at +0: `druidic` — though Prowess 5 rolls 6 dice and Prowess 4 rolls 10. All untrained but `evocation` — `healing` and `druidic` Prowess 4 at −2, `evocation` Prowess 1 at +0: `evocation`.
 
-**Then Prowess.** All three at +1; `healing` Prowess 5, `nature` 7, `evocation` 6: `nature`.
+**Then Prowess.** All three at +1; `healing` Prowess 5, `druidic` 7, `evocation` 6: `druidic`.
 
 **Then the order listed, evocation last.** All three Prowess 6 at +1: `healing`.
 
 **A family of skills is each one trained.** A spell listing `perform_` and `arcana`, for a user who has trained `perform_sing`, `perform_dance` and `arcana`: the skills are `perform_dance`, `perform_sing`, `arcana`, `evocation`. For a user with none trained, a spell listing `perform_` alone: `evocation`.
 
-**Nobody picks.** A Potion or a Scroll offers one skill. Cast with `evocation` sent in its place by a user who is best at `nature`: the cast, and the Concentration it begins, carry `nature`.
+**Nobody picks.** A Potion or a Scroll offers one skill. Cast with `evocation` sent in its place by a user who is best at `druidic`: the cast, and the Concentration it begins, carry `druidic`.
 
-**A Wand or a Ring is the same.** *Spark Shower* lists `nature` and `arcana`. The wearer of a Ring that grants it, with 6 ranks in `arcana` and none in `nature` or `evocation`, is offered it with `arcana` alone, and casts it with `arcana` whatever skill is sent. With 6 ranks in `evocation` and none in the others: `evocation`. With no ranks in any: `nature`, the first listed.
+**A Wand or a Ring is the same.** *Spark Shower* lists `druidic` and `arcana`. The wearer of a Ring that grants it, with 6 ranks in `arcana` and none in `druidic` or `evocation`, is offered it with `arcana` alone, and casts it with `arcana` whatever skill is sent. With 6 ranks in `evocation` and none in the others: `evocation`. With no ranks in any: `druidic`, the first listed.
 
 ### Potion Minimum Rank
 
