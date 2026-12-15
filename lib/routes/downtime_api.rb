@@ -114,6 +114,7 @@ helpers do
       cost = (Abilities.catalog.config.ritual(g[:tier]) rescue {}) || {}
       g[:names].map do |name|
         { spell: name, tier: g[:tier].to_i, minutes: cost[:minutes].to_i, gold: cost[:gold].to_i,
+          mana: mana_cost_for_tier(g[:tier].to_i),
           time: (CreatureSheet.send(:ritual_time_label, cost[:minutes].to_i) rescue "#{cost[:minutes]} minutes"),
           allowed: g[:tier].to_i <= cap }
       end
@@ -189,6 +190,10 @@ post '/api/downtime/ritual' do
   api_error(422, "#{r[:spell]} is above your Tier") unless r[:allowed]
   es = encounter_state
   round = es.current_abs_round or api_error(409, 'the clock is not set')
+  # The Spell's own Mana, paid as the circle is drawn, as any Long Cast pays
+  # when begun; its finishing cast then costs none (abilities_design.md → Rituals).
+  mana_left = (downtime_vitals(mine[:creature_id], acc)[:mana] rescue 0).to_i
+  api_error(409, "not enough Mana (#{r[:mana]})") if r[:mana] > mana_left
   inst = Equipment.instance
   owner = "creature:#{acc.id}"
   paid = if r[:gold] <= 0 then true
@@ -203,6 +208,7 @@ post '/api/downtime/ritual' do
            end
          end
   api_error(409, "not enough gold (#{r[:gold]} gp)") unless paid
+  es.spend_reaction_mana(mine[:id], r[:mana])
   ends = round + (r[:minutes] * es.send(:rounds_per_day)) / Encounter::State::MINUTES_PER_DAY
   es.begin_long_cast(mine[:id], spell_name: r[:spell], source: "ritual:#{acc.id}", spell_tier: r[:tier],
                                 cast_skill: ritual_cast_skill(acc, r[:spell]), ends_on_round: ends,

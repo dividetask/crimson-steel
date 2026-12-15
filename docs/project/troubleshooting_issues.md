@@ -200,7 +200,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - An equip that breaks a rule asks whether to unequip the blocking item.
 
 ### T-08 — Out-of-combat tablet view
-- **Status:** built (v0.237 b), to be tested — see [android_app.md](android_app.md) → Out of combat. Gap: a Ritual's Mana is not charged (its finishing cast costs none).
+- **Status:** built (v0.237 b), to be tested — see [android_app.md](android_app.md) → Out of combat.
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
   - the character's vitals: health, mana, magic toxicity, afflictions;
