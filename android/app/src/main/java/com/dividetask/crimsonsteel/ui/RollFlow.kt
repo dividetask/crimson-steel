@@ -51,8 +51,8 @@ object RollFlow {
 
     fun paramsLine(dice: Int, tn: Int, startingValue: Int): String {
         val sv = when {
-            startingValue > 0 -> ", R+$startingValue"
-            startingValue < 0 -> ", R−${-startingValue}"
+            startingValue > 0 -> ", S+$startingValue"
+            startingValue < 0 -> ", S−${-startingValue}"
             else -> ""
         }
         return "$dice dice @ TN $tn$sv"
@@ -78,12 +78,11 @@ object RollFlow {
 
         val titleView = Ui.text(ctx, "", 22f, Ui.TEXT, bold = true)
         root.addView(titleView, Ui.matchWidth(Ui.dp(ctx, 12)))
+        val paramsView = Ui.text(ctx, "", 16f, Ui.TEXT_DIM, bold = true)
+        root.addView(paramsView, Ui.matchWidth(Ui.dp(ctx, 2)))
 
         val diceView = DiceView(ctx).apply { bodyColor = com.dividetask.crimsonsteel.net.Session.diceColor }
         root.addView(diceView, Ui.matchWidth(Ui.dp(ctx, 12)))
-
-        val startingView = Ui.text(ctx, "", 13f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER }
-        root.addView(startingView, Ui.matchWidth())
 
         val resultView = Ui.text(ctx, " ", 18f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER }
         root.addView(resultView, Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -108,8 +107,9 @@ object RollFlow {
                 }
                 checkId = null
             }
-            titleView.text = title(request.name, result.tn)
-            startingView.text = startingText(result.startingValue)
+            titleView.text = title(request.name, spec)
+            paramsView.text = params(spec)
+            diceView.startingValue = spec.startingValue
             resultView.text = " "
             detailView.text = " "
             again.isEnabled = false
@@ -137,9 +137,11 @@ object RollFlow {
         }
         // A player's public roll: the DM approves it (maybe with a fudge), then the phone rolls.
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        titleView.text = title(request.name, request.tn)
+        titleView.text = title(request.name, request)
+        paramsView.text = params(request)
+        diceView.startingValue = request.startingValue
         diceView.showBlank(request.diceCount)
-        badge.text = "PUBLIC ROLL — waiting for the DM"
+        badge.text = "PUBLIC ROLL — waiting for DM to calculate modifiers"
         var poll: Runnable? = null
         poll = Runnable {
             val id = checkId ?: return@Runnable
@@ -178,21 +180,36 @@ object RollFlow {
 
     private const val POLL_MS = 1500L
 
-    /** "Wisdom Check (TN 6)". */
-    private fun title(name: String, tn: Int): String =
-        name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } } + " (TN $tn)"
+    /** "Dungeoneering Check TN 9, S-1" (troubleshooting T-12). */
+    private fun title(name: String, spec: RollSpec): String =
+        name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } } + " TN ${spec.tn}" +
+            if (spec.startingValue != 0) ", S${Ui.signed(spec.startingValue)}" else ""
 
-    private fun startingText(sv: Int): String = when {
-        sv > 0 -> "Starts with $sv free success${if (sv == 1) "" else "es"}"
-        sv < 0 -> "Starts with ${-sv} failure${if (sv == -1) "" else "s"}"
-        else -> ""
+    /** "8 Dice B-2   (Prowess 0, -2 Competency Penalty)". */
+    fun params(spec: RollSpec): String {
+        val head = "${spec.diceCount} Dice" + if (spec.netBonus != 0) " B${Ui.signed(spec.netBonus)}" else ""
+        val parts = listOfNotNull(spec.prowess?.let { "Prowess $it" }) + modifierWords(spec.bonusPenaltyList)
+        return if (parts.isEmpty()) head else "$head   (${parts.joinToString(", ")})"
+    }
+
+    /** "-2 Competency Penalty", "+1 Circumstance Bonus": each entry of a Bonus/Penalty list. */
+    fun modifierWords(list: List<Pair<String, Int>>): List<String> = list.filter { it.second != 0 }.map { (type, v) ->
+        "${Ui.signed(v)} $type ${if (v > 0) "Bonus" else "Penalty"}"
+    }
+
+    /** "Success (6 total, 7 Rolled - 1 Starting Failure)". */
+    private fun tally(r: RollResult): String {
+        val sv = r.startingValue
+        if (sv == 0) return "${r.dois} total"
+        val rolled = r.dois - sv
+        val n = kotlin.math.abs(sv)
+        val what = if (sv > 0) "Starting Success${if (n == 1) "" else "es"}" else "Starting Failure${if (n == 1) "" else "s"}"
+        return "${r.dois} total, $rolled Rolled ${if (sv > 0) "+" else "-"} $n $what"
     }
 
     private fun showResult(r: RollResult, resultView: android.widget.TextView, detailView: android.widget.TextView) {
-        val noun = if (kotlin.math.abs(r.dois) == 1) "success" else "successes"
-        // "Success (5 successes)", the outcome larger.
         val label = r.outcome.label
-        resultView.text = android.text.SpannableString("$label (${r.dois} $noun)").apply {
+        resultView.text = android.text.SpannableString("$label (${tally(r)})").apply {
             setSpan(android.text.style.RelativeSizeSpan(1.6f), 0, label.length, 0)
         }
         resultView.setTextColor(

@@ -1302,7 +1302,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                         (if (st.status == "submitted") " \u2014 waiting for the DM" else ""), 13f, Ui.TEXT),
                         Ui.matchWidth(Ui.dp(ctx, 4)))
                     card.addView(DiceView(ctx).apply {
-                        perRow = 8; bodyColor = CARD_BLANK; colorByResult = true
+                        perRow = 8; bodyColor = CARD_BLANK; colorByResult = true; startingValue = st.startingValue
                         showHistory(st.dice ?: fin, st.rerolled, fin, st.tn)
                     }, Ui.matchWidth(Ui.dp(ctx, 2)))
                     continue
@@ -1539,12 +1539,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 listOf(line.what.ifBlank { line.name }, Ui.signed(line.bonus)).joinToString(" ")
             card.addView(Ui.text(ctx, label, 16f, if (mine) Ui.TEXT else Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
             val params = RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue)
-            card.addView(Ui.text(ctx, (if (mine && tnUnknown) params.replace("TN ${line.tn}", "TN ?") else params) +
+            // The DM's Circumstance is shown to the roller; a fudge never is (T-13).
+            val circ = RollFlow.modifierWords(listOf("Circumstance" to line.circumstance)).joinToString("") { " · $it" }
+            card.addView(Ui.text(ctx, (if (mine && tnUnknown) params.replace("TN ${line.tn}", "TN ?") else params) + circ +
                 conditionText(line) + luckText(line.positiveReroll, line.negativeReroll), 12f, Ui.TEXT_FAINT))
             // Under the action the dice read by result (Success green, Critical blue,
             // a 1 red); the roller's own colour is for dice rolled on the dice table.
-            startingSquares(line.startingValue)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
-            val dice = DiceView(ctx).apply { perRow = 8; bodyColor = CARD_BLANK; colorByResult = true }
+            val dice = DiceView(ctx).apply { perRow = 8; bodyColor = CARD_BLANK; colorByResult = true; startingValue = line.startingValue }
             card.addView(dice, Ui.matchWidth(Ui.dp(ctx, 4)))
             val result = Ui.text(ctx, "", 13f, Ui.TEXT_DIM)
             card.addView(result, Ui.matchWidth())
@@ -1572,7 +1573,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 if (mine && !inFlight) shownRolling -= line.taskId
                 result.text = when {
                     inFlight -> "Rolling\u2026"
-                    mine && locked -> ""
+                    mine && locked -> "Waiting for DM to calculate modifiers"
                     mine -> ""
                     else -> "waiting to roll"
                 }
@@ -1598,21 +1599,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }, Ui.matchWidth(Ui.dp(ctx, 10)))
         }
         return card
-    }
-
-    /**
-     * The Roll's Starting Value as small squares before its dice, as on the
-     * DM's page: red for each automatic failure, green for each automatic success.
-     */
-    private fun startingSquares(startingValue: Int): View? {
-        if (startingValue == 0) return null
-        val row = Ui.horizontal(ctx)
-        val color = if (startingValue < 0) Ui.DIE_FAIL else Ui.DIE_SUCCESS
-        repeat(kotlin.math.abs(startingValue)) {
-            row.addView(View(ctx).apply { background = Ui.rounded(color, Ui.dpf(ctx, 3f), color, 0) },
-                LinearLayout.LayoutParams(Ui.dp(ctx, 14), Ui.dp(ctx, 14)).apply { marginEnd = Ui.dp(ctx, 4) })
-        }
-        return row
     }
 
     /**

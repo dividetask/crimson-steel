@@ -60,14 +60,17 @@ helpers do
   def api_skill_row(acc, s)
     r = CreatureSheet.skill_roll(acc, s[:key])
     s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
-                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks] })
+                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks],
+                         prowess: r[:prowess] })
   end
 
   # docs/project/android_app.md → Initiative
   def api_skill_categories(acc)
     rows = CreatureSheet.all_skills(acc).to_h { |s| [s[:key], s] }
     CreatureSheet.skill_categories(acc).filter_map do |c|
+      # Trained Skills first, then the rest (troubleshooting T-11).
       skills = c[:keys].filter_map { |k| rows[k] && api_skill_row(acc, rows[k]) }
+                       .each_with_index.sort_by { |s, i| [s[:trained] ? 0 : 1, i] }.map(&:first)
       { name: c[:name], skills: skills } unless skills.empty?
     end
   end

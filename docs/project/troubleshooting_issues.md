@@ -241,12 +241,12 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order
-- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the sheet lists trained Skills; **Show all** adds the rest below them
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the sheet lists trained Skills; **Show all** adds the rest below them. v0.234 b: an out-of-combat Skill category lists its trained Skills first too.
 - **Where:** tablet, skill list
 - **Wanted:** known skills first, then untrained skills.
 
 ### T-12 — Test-roll pop-up: dice graphic instead of per-die results
-- **Status:** open
+- **Status:** fix pushed, awaiting test (v0.234 b) — the layout below; the small starting dice show on every roll the tablet draws (author, 2026-12-15: "All checks should show these starting successes/failures including from the character sheet, combat, or out of combat"). Server update: the sheet's Skill rolls now send their Prowess.
 - **Reported:** 2026-12-09
 - **Where:** tablet, test roll result pop-up
 - **What happened:** the results of each die are written below the outcome, though the player can see the dice images.
@@ -267,7 +267,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 ```
 
 ### T-13 — Waiting for DM approval: text, and the DM's modifier as Circumstance
-- **Status:** open (the Circumstance rule is built, v0.156; the waiting text and showing the modifiers to the player are not)
+- **Status:** fix pushed, awaiting test (v0.234 b) — the Circumstance rule since v0.156; the waiting text and the DM's Circumstance shown to the player (the roll dialog's heading, an action's roll card) now
 - **Reported:** 2026-12-09
 - **Where:** tablet, while a roll waits for the DM's approval
 - **Wanted:**

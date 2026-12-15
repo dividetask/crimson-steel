@@ -183,8 +183,9 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 ## Rolling
 
 1. An Attribute's or Skill's pop-up rolls with **Test Roll** or **Public Roll**; elsewhere a rollable entry asks which.
-2. The roll dialog is titled with the roll and its TN (*Wisdom Check (TN 6)*), and shows d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
-3. The result line shows the Roll Outcome, large, then the Degree of Individual Success: *Success (5 successes)*; under it the Ace Count when there are any. The dice values are not written out: the dice show them.
+2. The roll dialog is titled with the roll, its TN and its Starting Value (*Dungeoneering Check TN 9, S−1*; no S when it is 0), with no character name. Under it: the Dice Count, the net Bonus, and what makes it up — *8 Dice B−2   (Prowess 0, −2 Competency Penalty)*: the Skill's Prowess (a Skill only), then each Bonus or Penalty as *+1 Circumstance Bonus* / *−2 Competency Penalty*. Then d10s tumbling onto the screen and settling on their values, colored by state (Failure red, Success green, Ace blue, Neutral plain — the web sheet's colors).
+3. **Starting dice.** Each starting success is a small green d10, each starting failure a small red one, with no number, beside the last row of dice (on a row of their own when they do not fit). Every place the tablet shows a Roll's dice shows them: this dialog, an action's roll card, the dice table (after the Roll's label) and the saves before a turn.
+4. The result line shows the Roll Outcome, large, then the total and how it was reached: *Success (6 total, 7 Rolled − 1 Starting Failure)*, or *Success (6 total)* with no Starting Value; under it the Ace Count when there are any. The dice values are not written out: the dice show them.
 
 | | Public roll | Test roll |
 |---|---|---|
@@ -192,7 +193,7 @@ The server writes every line (`lib/sheet_math.rb`) from the same code that compu
 | Sent to the DM's Roll Log | Yes — `POST /dm/roll`, the same fields the web sheet's compact roll sends | Never; not shared with anyone |
 | Can be rolled again from the dialog | No — one roll, like the web sheet's compact roll | Yes |
 
-A public roll asks first (`POST /api/checks`): its dialog reads *waiting for the DM* with its dice blank. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
+A public roll asks first (`POST /api/checks`): its dialog reads *waiting for DM to calculate modifiers* with its dice blank. Once approved, the heading lists the Circumstance the DM set like any other Bonus or Penalty; a fudge is never shown. An action's roll card does the same: *Waiting for DM to calculate modifiers* under a Roll the DM has yet to approve, and the Roll's Circumstance after its TN once set. The DM approves it — with a fudge, with the roll's Circumstance set to a new value, or neither (a new Circumstance moves the TN the phone rolls at; [action_flow.md](action_flow.md) → Fudging) — or denies it, in the notice on every DM page or on the DM tablet. Approved, the phone rolls it, landing the dice in the fudge's band, and sends it with its `check_id`; denied, the dialog says so. Closing the dialog while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask.
 
 The public roll's badge reads *sent to DM* once the server confirms it, or *NOT sent* if it could not reach the server.
 

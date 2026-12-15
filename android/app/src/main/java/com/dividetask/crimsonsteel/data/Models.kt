@@ -92,6 +92,7 @@ fun rollSpecFrom(j: JSONObject?): RollSpec? {
         baseTn = j.optInt("base_tn"),
         bonusPenaltyList = mods,
         ranks = j.optInt("ranks"),
+        prowess = if (j.has("prowess") && !j.isNull("prowess")) j.optInt("prowess") else null,
     )
 }
 
@@ -591,6 +592,10 @@ data class RollLine(
     val extra: Boolean = false,
     /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
     val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
+    /** The Roll's Circumstance (the DM's modifier included), shown to its roller (T-13). */
+    val circumstance: Int = 0,
+    /** The DM has yet to approve it (and set its modifiers). */
+    val locked: Boolean = false,
 ) {
     val rolled: Boolean get() = final != null
 }
@@ -608,7 +613,8 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     color = com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")),
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
     rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
-    conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"))
+    conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"),
+    circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"))
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
