@@ -2,11 +2,11 @@ require_relative 'creatures'
 
 # Player Characters the DM asked to be rebuilt from scratch
 # (docs/project/rebuild_characters.md). Each keeps the record it had when the
-# DM asked, so its choices fill in the New Character steps and then the
-# levels back up to where it was.
+# DM asked, so its choices fill in the New Character steps, the levels back
+# up to where it was among them.
 #
 # Held on the character itself, in its own data file (creatures_data_pcs.yaml),
-# as metadata → rebuild: { stage: create | level, old: <record> }, so the file
+# as metadata → rebuild: { stage: create, old: <record> }, so the file
 # alone says who is mid-rebuild: restoring it undoes a rebuild.
 module Rebuilds
   KEY = 'rebuild'.freeze
@@ -25,7 +25,6 @@ module Rebuilds
   end
 
   def creating?(id) = stage(id) == 'create'
-  def leveling?(id) = stage(id) == 'level'
   def stage(id) = entry(id)&.fetch('stage', nil)
 
   # The record as it was when the DM asked, or nil.
@@ -36,13 +35,11 @@ module Rebuilds
     nil
   end
 
-  # The level it had: it is owed the levels back.
+  # The level it had: it is built back up to it.
   def old_level(id)
-    return nil unless leveling?(id)
     rec = old_record(id) and Creatures::Accessor.new(rec).total_level
   end
 
-  def created(id) = update(id) { |_, now| now && now.merge('stage' => 'level') }
   def finish(id) = update(id) { nil }
 
   def entry(id)

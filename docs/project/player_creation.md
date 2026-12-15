@@ -16,8 +16,8 @@ its tabs. Picking anything else for the device ends it.
 
 The title bar names the step: *New Character — Choose Race*, *Choose Class*,
 *Choose Attributes and Skills*, *Choose Feats*, *Choose Deity*, *Choose
-Spells*, *Choose Equipment*, *Choose Name*, *Confirm* (*Rebuild Character — …*
-for a rebuild). Every step after Race names the race at its top, and every
+Spells*, then each level's stage (*Level 2: Choose Class*), *Choose
+Equipment*, *Choose Name*, *Confirm* (*Rebuild Character — …* for a rebuild). Every step after Race names the race at its top, and every
 step after Class the race and class (*Forest Gnome Sorcerer*).
 
 **Back** and **Next** (**Confirm** on Review) float at the bottom left of every step, in a box that
@@ -36,7 +36,7 @@ until given: tapping it asks for it (the Name step shows what was entered).
 Until a race and a class are both chosen, each number is the lowest any race
 or class not chosen yet could give, and its pop-up is off. In the Attributes'
 place, one line each: the short name (STR), − / + within the point buy (from
-the first step on), the score with every bonus in it, then what it is made of,
+the first step on), what the next + costs (*(cost 2)*, blank at the most), the score with every bonus in it, then what it is made of,
 *11 (9 Base +1 Tier +1 Race)*: the base plain, a bonus in green, a penalty in
 red; the points remaining above them. In the Conditions' place, the step's
 list. Spells and Items are not shown.
@@ -53,9 +53,11 @@ list. Spells and Items are not shown.
    (`class_descriptions.yaml`); tapping one shows the abilities it adds by
    level. None can be chosen yet: an Archetype comes at level 3. Next confirms
    the class.
-3. **Skills.** Beside the Attributes, one **Skills** box exactly as tall as
-   them, which scrolls on its own (so the trained Skills and the description
-   stay right under the Attributes, in view). It holds **Recommended** first: the class's list
+3. **Skills.** The left column holds the Attributes and under them the
+   **Trained Skills**; the right column one **Skills** box exactly as tall as
+   the left column, which scrolls on its own; the description runs the full
+   width below both. A box that scrolls on its own fades at an edge with more
+   past it and keeps its scrollbar showing. The Skills box holds **Recommended** first: the class's list
    (character creation config → *Recommended Skills*) and its required Skills,
    marked *(required)*, plus every Skill of the character's highest Attribute,
    less any recommended Skill of the lowest that isn't required (ties count;
@@ -66,15 +68,15 @@ list. Spells and Items are not shown.
    first. Each Skill's shade shows its category for the class: Aligned a
    little brighter and bold, Opposed a little dimmer and smaller. The toggle
    before a Skill trains it; more may be trained than allowed (Remaining goes
-   negative). In the sheet's Skills place: *5 Remaining (3 Class + 2
+   negative). Under the Attributes: *5 Remaining (3 Class + 2
    Intelligence)*, then each trained Skill as the sheet lists it, its A / U / O
    first, with its Prowess where the sheet has its dice: *Athletics 4 (1 + 3)*,
    Prowess (ranks + Attribute modifier), from the server's preview; its toggle
-   untrains it. In the Abilities' place, the description of the Skill tapped
+   untrains it. Below, the description of the Skill tapped
    last (else the first trained): its name as a heading, its Attribute, its
    category as a smaller heading with the category's text beside it (*Aligned
-   Skill — Aligned skills synergize with your class…*), then the Skill's
-   description; its Attribute is tinted. A Set Skill (Craft, Game, Lore,
+   Skill — Aligned skills synergize with your class…*), then *Description*,
+   a heading in the same style, before the Skill's description; its Attribute is tinted. A Set Skill (Craft, Game, Lore,
    Perform, Profession) has one row; its toggle lists its Defined Skills not
    yet taken plus **Custom…**, which asks for any subject. A Class's required
    Skills (character creation config → *Required Skills*: Wizard Arcana,
@@ -118,8 +120,9 @@ picked (*Forest Gnome Sorcerer*).
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
    spell series from the class and the chosen domains (Cleric). Next needs
-   every point or pick spent. A spell's name is in its Tier Color; the
-   Cleric's series are in three columns. Tapping a spell (even one that
+   every point or pick spent. The spells are in three columns in a box that
+   scrolls on its own, with the description fixed below it, always in view. A
+   spell's name is in its Tier Color. Tapping a spell (even one that
    can't be taken now) shows its description below the list: its Tier,
    school, range, duration, action and save, and its text (the Compendium's
    spell popup). A Cleric's series shows every version, lowest Tier first,
@@ -130,13 +133,22 @@ picked (*Forest Gnome Sorcerer*).
    When every version takes minutes or hours to cast, an amber warning says
    the series is not an ideal choice: it can be cast as a Ritual without
    picking it.
-7. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
+7. **Levels**, when the character starts above level 1: the party's level
+   (Status → Player options), or a rebuilt character's own level if higher
+   ([level_up.md](level_up.md), [rebuild_characters.md](rebuild_characters.md)).
+   Each level is asked here exactly as a level up asks it, on the same
+   screens, with its own Back and Next: Back before the first question goes
+   to the step before, Next after the last to the next step. Coming forward,
+   the answers given before are offered again; coming back, it opens at the
+   last question. The levels are taken only on Confirm, and Review shows the
+   sheet they leave (`POST /api/creation/levels`).
+8. **Equipment.** Armor, shield, melee weapon and ranged weapon, and an
    instrument for a Bard: only non-magical items the class is proficient with,
    or none, three to a row. Below, the starting gear the character also gets,
    also three to a row.
-8. **Name.** The character's name, filled in if given on the sheet. The keyboard
+9. **Name.** The character's name, filled in if given on the sheet. The keyboard
    starts with Shift on, and spaces at either end are dropped.
-9. **Review.** The finished sheet exactly as the character sheet draws it
+10. **Review.** The finished sheet exactly as the character sheet draws it
    (the sheet always keeps the portrait's third and the token's square; with no
    picture each holds what the map draws for a token without one, a grey disc
    with the name's first letter),
@@ -165,8 +177,9 @@ Only a device marked New character; any other gets `409 not creating`.
 | Route | Does |
 |---|---|
 | `GET /api/creation` | The catalogs: point buy, races, classes (features, skill groups, spell selection, equipment options, starting gear), skills. |
-| `POST /api/creation/preview` | Body `{ "choices": {…} }`: `{ errors: { step: [...] }, sheet, feat_slots }` — what each step still lacks, the sheet once race and class are chosen, and the Feat Slots with their options. Not a change: live updates are not told. |
-| `POST /api/creation` | Body `{ "choices": {…} }`: creates the character and assigns the device: `{ id }`, or `422` with the first error. |
+| `POST /api/creation/preview` | Body `{ "choices": {…}, "answers": [...]? }`: `{ errors: { step: [...] }, sheet, feat_slots, levels_owed }` — what each step still lacks, the sheet once race and class are chosen (with `answers`, as the levels leave it), the Feat Slots with their options, and the levels past 1 owed. Not a change: live updates are not told. |
+| `POST /api/creation/levels` | Body `{ "choices": {…}, "answers": [...] }`: where the levels' answers lead, as `POST /api/level_up` answers. Not a change. |
+| `POST /api/creation` | Body `{ "choices": {…}, "answers": [...] }`: creates the character, takes its levels and assigns the device: `{ id }`, or `422` with the first error. |
 
 `choices`: `player`, `name`, `race`, `class`, `attributes` (base scores),
 `skills`, `feats` (`[{ feat, grant, choice }]`), `spells`, `deity`, `domains`, `equipment`

@@ -163,9 +163,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         col.addView(top(d), Ui.matchWidth())
 
         if (slots != null) {
-            val attrs = section("Attributes", slots.attributes?.invoke() ?: attributes(d))
+            val attrs = Ui.vertical(ctx).apply {
+                addView(section("Attributes", slots.attributes?.invoke() ?: attributes(d)), Ui.matchWidth())
+                slots.below?.let { (title, body) -> body()?.let { addView(section(title, it), Ui.matchWidth()) } }
+            }
             val side = slots.side
-            if (slots.fitSide && side != null) {
+            if (slots.fitSide() && side != null) {
                 val col2 = Ui.vertical(ctx)
                 col2.addView(Ui.sectionHeader(ctx, side.first))
                 col2.addView(side.second(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -843,8 +846,10 @@ class SheetSlots(
     val skills: Pair<String, () -> View>? = null,
     val abilities: Pair<String, () -> View>? = null,
     val onName: (() -> Unit)? = null,
-    /** The side place is exactly as tall as the Attributes; its body fills it and scrolls on its own. */
-    val fitSide: Boolean = false,
+    /** The side place is exactly as tall as the Attributes (and [below]); its body fills it and scrolls on its own. */
+    val fitSide: () -> Boolean = { false },
+    /** Under the Attributes, in their column: the trained Skills. */
+    val below: Pair<String, () -> View?>? = null,
 )
 
 /**
@@ -852,6 +857,14 @@ class SheetSlots(
  * page. [onScrolled] hears its position, to keep it when it is drawn anew.
  */
 class InnerScroll(ctx: android.content.Context, private val onScrolled: (Int) -> Unit) : android.widget.ScrollView(ctx) {
+    init {
+        // More above or below shows: the edge fades, and the scrollbar stays.
+        isVerticalFadingEdgeEnabled = true
+        setFadingEdgeLength(Ui.dp(ctx, 28))
+        isScrollbarFadingEnabled = false
+        isVerticalScrollBarEnabled = true
+    }
+
     override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean {
         if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
         return super.onInterceptTouchEvent(ev)

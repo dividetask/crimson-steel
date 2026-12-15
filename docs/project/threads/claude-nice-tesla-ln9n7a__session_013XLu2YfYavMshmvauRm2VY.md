@@ -515,3 +515,31 @@ record, so restoring the PC file alone left everyone mid-rebuild.
 **Done:** `Rebuilds` keeps nothing of its own: each character's
 `metadata: rebuild: { stage, old }` in its data file holds it, so restoring
 that file undoes a rebuild. The old `data/rebuilds.json` is no longer read.
+
+## 34. Costs, Skills layout, levels inside New Character, level-up screens (2026-12-15)
+
+**Asked:** *(cost 1)* / *(cost 2)* beside each attribute's +. Skills: the
+description below the trained Skills, more room for the list, and a sign of
+more to scroll in a box; *Description* as a heading like *Aligned*. Name and
+Confirm last, every level asked before them when remaking a character. On a
+level up, a Class held shows only its new abilities; no *No archetype yet*;
+every Skills pick on the creation Skills screen; the spell screen like the
+level-1 one, without a Confirm per spell; the Wizard's spells in columns with
+the description fixed.
+
+**Answered:** Left column Attributes and Trained Skills, right column the
+Skills box, description below both. Yes to levels inside New Character for new
+characters too, Equipment right before Name and Confirm. The spell list scrolls
+in three columns over a fixed description. A replacement is its own *X in place
+of Y* line.
+
+**Done:** Server: the archetype is required; a Skills question takes Set Skill
+instances and carries rates; buying spells is one `buy` question (points,
+costs, replacements, lower-first); spell questions carry `class_key` and
+`class_level`; a new or rebuilt character owes levels up to the party level (or
+its old one), walked by `POST /api/creation/levels` and taken on Confirm.
+App: cost labels; shared `SkillPicker` and `SpellPicker`; boxes that scroll
+fade at the edge and keep their scrollbar; a Levels step after Spells running
+the level-up screen inside New Character; the level-up screen uses both
+pickers and shows only the level being taken for a Class held. The rebuild's
+`level` stage is gone.

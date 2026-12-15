@@ -63,20 +63,20 @@ RSpec.describe LevelUpWizard do
     expect(walk(ash, 'bard', 'cha', 'cha', 'perform_', '!!')).to include(error: 'Give it a name.')
   end
 
-  it 'sells a Spontaneous Caster one version at a time, until it stops or the points run out' do
+  it 'sells a Spontaneous Caster every version it buys on one screen, lowest Tier first' do
     out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance')
-    expect(out[:question]).to include(title: 'Buy a spell — 4 Spell Points left', kind: 'one')
-    expect(out[:question][:options].first).to eq(value: 'none', label: 'Buy nothing')
-    expect(out[:question][:options]).to include(value: 'Lesser Illusion|Faint Illusion', group: 'Tier 1',
-                                                label: 'Lesser Illusion, in place of Faint Illusion (1)')
+    expect(out[:question]).to include(title: '4 Spell Points', kind: 'buy', points: 4, spells: true, lower_first: false)
+    expect(out[:question][:options]).to include(value: 'Lesser Illusion|Faint Illusion', label: 'Lesser Illusion', tier: 1,
+                                                cost: 1, series: 'Illusion', replaces: 'Faint Illusion')
     out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
-    expect(out[:question][:title]).to eq('Buy a spell — 3 Spell Points left')
-    expect(out[:question][:options].first[:label]).to eq('Buy nothing more')
-    expect(values(out)).not_to include('Lesser Illusion|Faint Illusion', 'Lesser Illusion')
+    expect(out[:question]).to be_nil
+    expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
+    expect(walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', '')[:ready][:picks][:purchases]).to eq([])
+    expect(walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', 'Nothing')).to include(error: 'Choose from these, each once.')
   end
 
   it 'is ready once nothing is left to ask, with the picks of the level' do
-    out = walk(ash, 'bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion', 'none')
+    out = walk(ash, 'bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
     expect(out[:question]).to be_nil
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
     expect(out[:ready]).to eq(class_key: 'bard',
@@ -86,7 +86,7 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'takes the level the answers add up to' do
-    answers = ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion', 'none']
+    answers = ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion']
     expect(described_class.apply(ash, answers)).to be_nil
     a = Creatures.lookup(ash)
     expect([a.level_for_class('bard'), a.tier, a.tier_attribute_advancement]).to eq([4, 2, %i[cha dex]])
@@ -128,12 +128,21 @@ RSpec.describe LevelUpWizard do
     expect(Creatures.lookup(garroth).class_summary).to eq([['berserker', 5]])
   end
 
-  it 'lets an Archetype wait when the Class does not require one' do
+  it 'makes a Class take an Archetype whenever one is open' do
     rec = Creatures::Dataset.get(thora)
     rec[:classes] = { 'rogue' => { level: 2, skills: [], choices: {}, borrowed: false } }
     out = walk(thora, 'rogue')
-    expect(out[:question][:options].first).to eq(value: 'none', label: 'No Archetype yet')
-    expect(walk(thora, 'rogue', 'none')[:summary]).not_to include(a_string_starting_with('Archetype'))
+    expect(out[:question]).to include(title: 'Rogue Archetype', stage: 'Choose Archetype')
+    expect(values(out)).not_to include('none')
+    expect(walk(thora, 'rogue', 'none')).to include(error: 'Choose one of these.')
+  end
+
+  it 'takes a Set Skill by its subject in the same answer' do
+    out = walk(ash, 'bard', 'cha', 'cha', 'lore_history')
+    expect(out[:summary]).to include('Bard trains Lore History')
+    expect(out[:question]).not_to include(kind: 'text')
+    expect(walk(ash, 'bard', 'cha', 'cha', 'lore_')[:question]).to include(title: 'Which Lore?', kind: 'text')
+    expect(walk(ash, 'bard', 'cha', 'cha', 'athletics_x')).to include(error: 'Choose 1.')
   end
 
   it 'asks a Bloodrager for its spells, a Tier at a time' do
@@ -179,7 +188,8 @@ RSpec.describe LevelUpWizard do
   it 'names the points a Prepared Caster buys its first spells with' do
     out = walk(garroth, 'wizard')
     skills = values(out).reject { |v| v.end_with?('_') }.first(out[:question][:count]).join(';')
-    expect(walk(garroth, 'wizard', skills)[:question][:title]).to match(/\ABuy a spell — \d+ Arcane Study Points left\z/)
+    expect(walk(garroth, 'wizard', skills)[:question]).to include(kind: 'buy', lower_first: true,
+                                                                  title: match(/\A\d+ Arcane Study Points\z/))
   end
 
   it 'says when a Tier set by hand holds the Creature below its level' do

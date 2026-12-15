@@ -11,7 +11,6 @@ module LevelUpWizard
   # Between a purchase and the version it replaces. No option value holds it.
   SEPARATOR = WizardAsking::SEPARATOR
   REPLACES  = '|'.freeze
-  NONE = 'none'.freeze # no Archetype yet; nothing (more) to buy
   KEEP = 'keep'.freeze # a Skill Versatile Performance covers, kept
   NAME_LENGTH = WizardAsking::NAME_LENGTH
 
@@ -92,12 +91,9 @@ module LevelUpWizard
     def archetype_step(draft)
       choice = draft.archetypes or return nil
       options = choice[:keys].map { |key| { value: key, label: LU.label(key) } }
-      options.unshift(value: NONE, label: 'No Archetype yet') unless choice[:required]
       was = @old && @old[:classes].keys.find { |k| k != draft.key && base(k) == draft.key }
       stage 'Choose Archetype'
       picked = step { one("#{LU.label(draft.key)} Archetype", options, **suggest(was)) }
-      return nil if picked[:value] == NONE
-
       refuse(draft.take_archetype(picked[:value]))
       @summary << "Archetype: #{picked[:label]}"
       picked[:value]
@@ -155,7 +151,7 @@ module LevelUpWizard
           options = skill_options(key, again ? [] : held, selected: again ? held : [])
           title   = again ? "#{LU.label(key)}: #{count} Skills" : "#{LU.label(key)}: #{count} new Skill#{'s' unless count == 1}"
           was = old_skills(key, options, count)
-          picked  = many(title, count, options, **suggest(was.join(WizardAsking::SEPARATOR)))
+          picked  = skill_pick(title, count, options, class_key: base(key), **suggest(was.join(WizardAsking::SEPARATOR)))
           [key, picked.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }]
         end
       end
@@ -164,19 +160,40 @@ module LevelUpWizard
       trained
     end
 
+    # A "many" question whose answer may name a Set Skill's instance
+    # (lore_history) in place of the Set Skill (lore_) it offers.
+    def skill_pick(title, count, options, **extra)
+      ask(title, 'many', count, options, skills: true, **extra) do |answer|
+        values = answer.split(SEPARATOR)
+        picked = values.map { |v| options.find { |o| o[:value] == v } || instance_option(options, v) }
+        picked if values.length == count && values.uniq.length == count && !picked.include?(nil)
+      end
+    end
+
+    def instance_option(options, value)
+      set = options.find { |o| o[:set] && value.start_with?(o[:value]) && value.length > o[:value].length } or return nil
+      return nil unless value.delete_prefix(set[:value]).match?(/\A[a-z0-9]+(?:_[a-z0-9]+)*\z/) && value.length <= NAME_LENGTH
+
+      { value: value, label: LU.label(value) }
+    end
+
     # Every Skill the Class Entry does not train, by how fast the Class
     # advances it. A Set Skill is always open: it is trained once per instance.
     # Those it trains now come first, checked, when it picks its Skills anew.
     def skill_options(class_key, held, selected: [])
       catalog = CharacterCreation.skill_catalog
       label = ->(key) { catalog.dig(key, :label) || LU.label(key) }
-      kept = selected.map { |key| { value: key, label: label.(key), group: 'Trained now', selected: true } }
-      kept + CharacterCreation.skill_groups(class_key).flat_map do |rate, keys|
+      groups = CharacterCreation.skill_groups(class_key)
+      rate = ->(key) { (groups.find { |_, keys| keys.include?(key) || keys.include?(fam(key)) } || ['unaligned']).first.to_s }
+      kept = selected.map { |key| { value: key, label: label.(key), group: 'Trained now', selected: true, rate: rate.(key) } }
+      kept + groups.flat_map do |rt, keys|
         (keys - held - selected).map do |key|
-          { value: key, label: label.(key), group: rate.to_s.capitalize, set: key.end_with?('_') || nil }.compact
+          { value: key, label: label.(key), group: rt.to_s.capitalize, rate: rt.to_s, set: key.end_with?('_') || nil }.compact
         end
       end
     end
+
+    def fam(key) = Proficiencies.skills.keys.map(&:to_s).find { |k| k.end_with?('_') && key.to_s.start_with?(k) } || key.to_s
 
     # Versatile Performance: the Perform that stands in, then a swap for each
     # Skill the entry trains that it covers.
@@ -224,7 +241,7 @@ module LevelUpWizard
         count  = draft.series_count(domains)
         was = Array(choices['spellcasting']) & draft.series_options(domains)
         stage 'Choose Spells'
-        series = many("#{count} spell series", count, draft.series_options(domains).map { |s| { value: s, label: s } },
+        series = many("#{count} spell series", count, draft.series_options(domains).map { |s| { value: s, label: s } }, **spell_extra(draft),
                       **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         [deity, domains, series]
       end
@@ -241,9 +258,9 @@ module LevelUpWizard
       stage 'Choose Spells'
       spells = step do
         owed.flat_map do |tier, count|
-          options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label] } }
+          options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label], tier: s[:tier] } }
           was = old_spells(draft.key).filter_map { |n| options.find { |o| norm(o[:value]) == n }&.dig(:value) }
-          many("#{count} Tier #{tier} spell#{'s' unless count == 1}", count, options,
+          many("#{count} Tier #{tier} spell#{'s' unless count == 1}", count, options, **spell_extra(draft),
                **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         end
       end
@@ -252,24 +269,30 @@ module LevelUpWizard
       spells
     end
 
+    # Every version the level can buy, on one screen: the answer lists the
+    # picks (a version, or one in place of a lower version), bought lowest Tier
+    # first; an empty answer buys nothing.
     def purchase_step(draft)
-      buys = []
-      stage 'Buy Spells'
-      while (shop = draft.purchases) && !shop[:learn].empty?
-        options = shop[:learn].map do |e|
-          { value: [e[:name], e[:replaces]].compact.join(REPLACES), group: "Tier #{e[:tier]}",
-            label: "#{e[:name]}#{", in place of #{e[:replaces]}" if e[:replaces]} (#{e[:cost]})" }
-        end
-        options.unshift(value: NONE, label: buys.empty? ? 'Buy nothing' : 'Buy nothing more')
-        points = draft.buying['mode'].to_s == 'points' ? 'Spell Point' : 'Arcane Study Point'
-        left = "#{shop[:free]} #{points}#{'s' unless shop[:free] == 1} left"
-        picked = step { one("Buy a spell — #{left}", options, **suggest(old_buy(draft.key, options))) }
-        break if picked[:value] == NONE
+      offer = draft.purchase_offer
+      return [] if offer.nil? || offer[:learn].empty?
 
-        learn, replace = picked[:value].split(REPLACES, 2)
-        refuse(draft.buy(learn, replace))
-        buys << { learn: learn, replace: replace }
+      stage 'Buy Spells'
+      points = draft.buying['mode'].to_s == 'points' ? 'Spell Point' : 'Arcane Study Point'
+      options = offer[:learn].map do |e|
+        { value: [e[:name], e[:replaces]].compact.join(REPLACES), label: e[:name], tier: e[:tier], cost: e[:cost],
+          series: e[:series], replaces: e[:replaces] }.compact
       end
+      title = "#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}"
+      buys = step do
+        picked = ask(title, 'buy', 0, options, points: offer[:free], **spell_extra(draft),
+                     lower_first: draft.buying['mode'].to_s != 'points', **suggest(old_buys(draft.key, options))) do |answer|
+          values = answer.split(SEPARATOR)
+          found = values.map { |v| options.find { |o| o[:value] == v } }
+          found unless found.include?(nil) || values.uniq.length != values.length
+        end
+        picked.sort_by { |o| o[:tier] }.map { |o| { learn: o[:label], replace: o[:replaces] } }
+      end
+      buys.each { |b| refuse(draft.buy(b[:learn], b[:replace])) }
       bought = buys.map { |b| b[:replace] ? "#{b[:learn]} in place of #{b[:replace]}" : b[:learn] }
       @summary << "Buys #{bought.join(', ')}" unless buys.empty?
       buys
@@ -290,6 +313,11 @@ module LevelUpWizard
     # ---- a rebuilt character's old picks ----
 
     def suggest(value) = value.to_s.empty? ? {} : { suggested: value.to_s }
+
+    # What the spell screen needs for "(Unlocked Cleric Level 4)": the Class and the level being taken.
+    def spell_extra(draft)
+      { spells: true, class_key: base(draft.key), class_level: (draft.work[:classes][draft.key.to_s] || {})[:level] }.compact
+    end
 
     def base(key) = (Creatures::Advancement.classes[key.to_s] || {})['parent_class'] || key.to_s
 
@@ -315,15 +343,15 @@ module LevelUpWizard
 
     def old_spells(key) = Array(old_entry(key)&.dig(:choices, 'spellcasting')).map { |n| norm(n) }
 
-    # The first version it had that it can buy now; nothing more once none is left.
-    def old_buy(key, options)
+    # The versions it had that it can buy now, each once.
+    def old_buys(key, options)
       return nil unless @old
       had = old_spells(key)
-      hit = options.find do |o|
+      hits = options.select do |o|
         learn, replace = o[:value].split(REPLACES, 2)
-        o[:value] != NONE && had.include?(norm(learn)) && (replace.nil? || !had.include?(norm(replace)))
+        had.include?(norm(learn)) && (replace.nil? || !had.include?(norm(replace)))
       end
-      hit ? hit[:value] : NONE
+      hits.uniq { |o| o[:label] }.map { |o| o[:value] }.join(SEPARATOR)
     end
 
     def norm(name) = name.to_s.downcase.gsub(/[^a-z0-9]+/, '_')

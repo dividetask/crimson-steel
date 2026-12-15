@@ -133,6 +133,24 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(Creatures.lookup(id).record[:feats].map { |f| f[:name] }).to eq(['Armor Training'])
     end
 
+    it 'builds a new character up to the party level, every level asked before Confirm' do
+      LevelTargets.instance = LevelTargets.new(File.join(tmp, 'level_targets.json'))
+      LevelTargets.instance.set_party(2)
+      expect(post_json('/api/creation/preview', 'choices' => choices)['levels_owed']).to eq(1)
+      expect(post_json('/api/creation', 'choices' => choices)).to include('ok' => false, 'error' => 'A level still has a question to answer.')
+      answers = []
+      20.times do
+        q = post_json('/api/creation/levels', 'choices' => choices, 'answers' => answers)['question'] or break
+        values = q['options'].map { |o| o['value'] }.reject { |v| v.end_with?('_') }
+        answers << (%w[many buy].include?(q['kind']) ? values.first(q['count']).join(';') : values.first)
+      end
+      j = post_json('/api/creation', 'choices' => choices, 'answers' => answers)
+      expect(j).to include('ok' => true)
+      expect(Creatures.lookup(j['id']).total_level).to eq(2)
+    ensure
+      LevelTargets.reset!
+    end
+
     it 'offers the race’s Feat Slot and requires it filled' do
       j = post_json('/api/creation/preview', 'choices' => choices.merge('feats' => []))
       slot = j['feat_slots'].find { |s| s['grant'] == 'bonus_feat' }

@@ -56,7 +56,8 @@ module WizardAsking
     answer = @given.shift
     result = yield(answer)
     if result.nil?
-      wanted = { 'one' => 'Choose one of these.', 'many' => "Choose #{count}.", 'text' => 'Give it a name.' }
+      wanted = { 'one' => 'Choose one of these.', 'many' => "Choose #{count}.", 'text' => 'Give it a name.',
+                 'buy' => 'Choose from these, each once.' }
       throw :stop, { question: question, error: wanted[kind] }
     end
     @taken << answer

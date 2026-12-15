@@ -58,11 +58,18 @@ end
       inventory: api_sheet_inventory(acc).merge(manageable: false, sell: []) }
   end
 
-  def creation_choices
-    body = (JSON.parse(request.body.read) rescue nil)
-    api_error(400, 'invalid payload') unless body.is_a?(Hash) && body['choices'].is_a?(Hash)
-    body['choices']
+  def creation_body
+    @creation_body ||= begin
+      body = (JSON.parse(request.body.read) rescue nil)
+      api_error(400, 'invalid payload') unless body.is_a?(Hash) && body['choices'].is_a?(Hash)
+      body
+    end
   end
+
+  def creation_choices = creation_body['choices']
+
+  # The answers to the levels' questions (POST /api/creation/levels).
+  def creation_answers = Array(creation_body['answers']).map(&:to_s)
 end
 
 # Also read by a player levelling up, for the Classes' descriptions.
@@ -78,16 +85,30 @@ post '/api/creation/preview' do
   creation_device!
   choices = creation_choices
   acc = PlayerCreation.draft(choices)
+  # With the levels' answers, the sheet as they leave it.
+  if acc && creation_body.key?('answers') && (walk = PlayerCreation.level_walk(choices, creation_answers, rebuild_id))
+    acc = Creatures::Accessor.new(walk[:work])
+  end
   sheet = acc ? api_sheet(acc).merge(inventory: creation_inventory(choices)) : lowest_sheet(choices)
   sheet = sheet.merge(rebuild_keeps(rebuild_id)) if rebuild_id
   api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: sheet,
-           feat_slots: PlayerCreation.feat_slots(choices))
+           feat_slots: PlayerCreation.feat_slots(choices), levels_owed: PlayerCreation.levels_owed(rebuild_id))
+end
+
+# The levels a new character is built up to, asked on the New Character steps
+# like a level up (docs/project/player_creation.md → Levels).
+post '/api/creation/levels' do
+  @reads_only = true
+  creation_device!
+  walk = PlayerCreation.level_walk(creation_choices, creation_answers, rebuild_id) or api_error(409, 'choose a race and class')
+  api_json(ok: true, owed: PlayerCreation.levels_owed(rebuild_id), answers: walk[:answers], summary: walk[:summary],
+           question: walk[:question], error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
 
 # Every version of a spell series, lowest Tier first: a Cleric knows each
 # version of a series it picks (docs/common/creatures/deities.yaml).
 get '/api/creation/spell_versions' do
-  creation_device!
+  creation_device! unless levels_owed(assigned_character_id.to_s).positive?
   info  = CreatureSheet.spell_info(params[:name].to_s)
   entry = info && Abilities.catalog.ability(info[:base])
   count = entry ? Array(entry['tier']).size : 0
@@ -108,7 +129,11 @@ end
 post '/api/creation' do
   creation_device!
   begin
-    id = (rid = rebuild_id) ? PlayerCreation.rebuild!(rid, creation_choices) : PlayerCreation.create!(creation_choices, current_device_id)
+    id = if (rid = rebuild_id)
+           PlayerCreation.rebuild!(rid, creation_choices, creation_answers)
+         else
+           PlayerCreation.create!(creation_choices, current_device_id, creation_answers)
+         end
   rescue ArgumentError => e
     api_error(422, e.message)
   end

@@ -31,7 +31,19 @@ import org.json.JSONObject
 class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                     private val onError: (Throwable) -> Unit,
                     /** The title's stage: "Level 4: Choose Class". */
-                    private val onStage: (String) -> Unit = {}) {
+                    private val onStage: (String) -> Unit = {},
+                    /** Where the answers lead: the character's own levels, or a new character's (CreationScreen). */
+                    private val source: (List<String>, (Result<LevelUpStep>) -> Unit) -> Unit = { a, done -> Session.levelUpStep(a, done) },
+                    /** On a New Character step: nothing is taken here. */
+                    private val embedded: Embedded? = null) {
+
+    /**
+     * The levels as one New Character step (player_creation.md → Levels): it
+     * starts at [start], offers [remembered] answers again, hands its answers
+     * on, and Back before the first question and Next after the last leave it.
+     */
+    class Embedded(val start: List<String>, val remembered: List<String>, val onAnswers: (List<String>) -> Unit,
+                   val onBackFirst: () -> Unit, val onReady: () -> Unit)
 
     private val body = FrameLayout(ctx)
     private val back = Button(ctx).apply { text = "Back" }
@@ -47,6 +59,17 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private var focus: String? = null
     private val ticked = linkedSetOf<String>()
     private var typed = ""
+    /** A Skills question's picks, in the order trained, and their shown names. */
+    private val skillTicks = mutableListOf<String>()
+    private val skillNames = mutableMapOf<String, String>()
+    private val skillPicker = SkillPicker(ctx, catalog = { catalog ?: JSONObject() },
+        offered = { question()?.options?.map { it.value to (it.rate ?: "unaligned") }.orEmpty() },
+        recommended = { recommendedSkills() }, required = { emptySet() }, trained = skillTicks, names = skillNames,
+        getFocus = { focus }, setFocus = { focus = it }, changed = { skillsChanged() }, redraw = { redraw() })
+    private val spellPicker = SpellPicker(ctx, tierLevels = { catalog?.optJSONArray("tier_levels") },
+        className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() })
+    /** The view in the body: the sheet, or the spell screen. */
+    private var shown: View? = null
 
     val view: View get() = root
 
@@ -66,10 +89,13 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             val m = Ui.dp(ctx, 10)
             setMargins(m, m, m, m)
         })
-        back.setOnClickListener { step?.answers?.takeIf { it.isNotEmpty() }?.let { ask(it.dropLast(1)) } }
+        back.setOnClickListener {
+            val answers = step?.answers.orEmpty()
+            if (answers.isNotEmpty()) ask(answers.dropLast(1)) else embedded?.onBackFirst?.invoke()
+        }
         next.setOnClickListener { goNext() }
         Session.creationCatalog { r -> r.onSuccess { catalog = it; redraw() } }
-        ask(emptyList())
+        ask(embedded?.start ?: emptyList())
     }
 
     // --- Talking to the server ----------------------------------------------------
@@ -77,26 +103,34 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private fun ask(answers: List<String>) {
         if (busy) return
         setBusy(true)
-        Session.levelUpStep(answers) { r ->
+        source(answers) { r ->
             setBusy(false)
             r.onSuccess { s ->
                 step = s
+                embedded?.onAnswers?.invoke(s.answers)
                 notice = null
                 val q = s.question
                 focus = null
                 ticked.clear()
+                skillTicks.clear()
+                skillNames.clear()
                 typed = ""
                 q?.options?.filter { it.selected }?.forEach { ticked.add(it.value) }
                 if (q?.kind == "one" && q.options.size == 1) focus = q.options.first().value
-                // A rebuilt character's old pick, ready to keep with Next.
-                q?.suggested?.let { hint ->
+                // The answer given before (New Character), or a rebuilt character's old pick: ready to keep with Next.
+                val hint = embedded?.remembered?.getOrNull(s.answers.size) ?: q?.suggested
+                if (q != null && hint != null) {
                     val values = q.options.map { it.value }
-                    when (q.kind) {
-                        "many" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.take(q.count).forEach { ticked.add(it) } }
-                        "text" -> typed = hint
+                    when {
+                        q.skills -> { ticked.clear(); hint.split(SEPARATOR).filter { offeredSkill(q, it) }.take(q.count).forEach { ticked.add(it) } }
+                        q.kind == "many" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.take(q.count).forEach { ticked.add(it) } }
+                        q.kind == "buy" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.forEach { ticked.add(it) } }
+                        q.kind == "text" -> typed = hint
                         else -> if (hint in values) focus = hint
                     }
                 }
+                if (q?.skills == true) startSkills(q)
+                if (q?.spells == true) q.options.firstOrNull { it.value in ticked }?.let { focusSpell(it) }
                 redraw(newQuestion = true)
             }.onFailure { fail(it) }
         }
@@ -134,10 +168,13 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
 
     private fun goNext() {
         val s = step ?: return
-        val q = s.question ?: return take()
-        val answer = when (q.kind) {
-            "many" -> q.options.filter { it.value in ticked }.takeIf { it.size == q.count }?.joinToString(SEPARATOR) { it.value }
-            "text" -> typed.trim().takeIf { it.isNotEmpty() }
+        val q = s.question ?: return if (embedded != null) embedded.onReady() else take()
+        if (!ready()) return
+        val answer = when {
+            q.skills -> skillTicks.joinToString(SEPARATOR)
+            q.kind == "many" -> q.options.filter { it.value in ticked }.joinToString(SEPARATOR) { it.value }
+            q.kind == "buy" -> q.options.filter { it.value in ticked }.joinToString(SEPARATOR) { it.value }
+            q.kind == "text" -> typed.trim()
             else -> focus
         } ?: return
         ask(s.answers + answer)
@@ -145,19 +182,21 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
 
     private fun ready(): Boolean {
         val q = step?.question ?: return step != null
-        return when (q.kind) {
-            "many" -> ticked.size == q.count
-            "text" -> typed.isNotBlank()
+        return when {
+            q.skills -> skillTicks.size == q.count
+            q.kind == "many" -> ticked.size == q.count
+            q.kind == "buy" -> pointsLeft(q) >= 0
+            q.kind == "text" -> typed.isNotBlank()
             else -> focus != null
         }
     }
 
     private fun updateButtons() {
-        back.isEnabled = !busy && step?.answers?.isNotEmpty() == true
+        back.isEnabled = !busy && (step?.answers?.isNotEmpty() == true || embedded != null)
         val ok = ready()
         next.isEnabled = !busy && ok
         next.alpha = if (busy || ok) 1f else 0.4f
-        next.text = if (step != null && step?.question == null) "Level up" else "Next"
+        next.text = if (step != null && step?.question == null && embedded == null) "Level up" else "Next"
     }
 
     // --- Drawing -------------------------------------------------------------------
@@ -169,30 +208,34 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         updateButtons()
         val s = step ?: return
         val level = s.summary.lastOrNull { LEVEL_LINE.matches(it) }
-        onStage(listOfNotNull(level, s.question?.let { it.stage ?: it.title } ?: "Confirm").joinToString(": "))
-        val screen = sheetView ?: SheetScreen(ctx, onError, sheet(), slots = slots()).also {
-            sheetView = it
-            body.removeAllViews()
-            body.addView(it.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        }
+        val stage = s.question?.let { it.stage ?: it.title } ?: if (embedded != null) "Levels" else "Confirm"
+        onStage(listOfNotNull(level, stage).joinToString(": "))
+        val q = s.question
+        if (q?.spells == true) return show(spellsView(q))
+        val screen = sheetView ?: SheetScreen(ctx, onError, sheet(), slots = slots()).also { sheetView = it }
+        show(screen.view)
         screen.showPreview(sheet(), fromTop = newQuestion)
+    }
+
+    private fun show(v: View) {
+        if (shown === v) return
+        shown = v
+        body.removeAllViews()
+        body.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun slots(): SheetSlots = SheetSlots(
         attributes = { if (question()?.attributes?.isNotEmpty() == true) attributePanel(question()!!) else null },
         side = "Level up" to { sidePanel() },
-        lower = { if (isSkills()) null else Ui.vertical(ctx).also { details(it) } },
-        skills = "Skills" to { skillPanel() },
-        abilities = "Description" to { Ui.vertical(ctx).also { details(it) } },
+        lower = { if (isSkills()) skillPicker.description() else Ui.vertical(ctx).also { details(it) } },
+        below = "Trained Skills" to { if (isSkills()) trainedSkills() else null },
+        fitSide = { isSkills() },
     )
 
     private fun question(): LevelUpQuestion? = step?.question
 
-    /** A question that picks Skills: drawn in the Skills and Abilities places. */
-    private fun isSkills(): Boolean {
-        val q = question() ?: return false
-        return q.kind == "many" && q.options.any { it.group in RATES }
-    }
+    /** A question that trains Skills: the New Character Skills screen. */
+    private fun isSkills(): Boolean = question()?.skills == true
 
     /** What the levels are so far, then the question, or the list to pick from. */
     private fun sidePanel(): View {
@@ -212,7 +255,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         col.addView(Ui.text(ctx, q.title, 17f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 14)))
         when {
             q.kind == "text" -> col.addView(textInput(), Ui.matchWidth(Ui.dp(ctx, 6)))
-            isSkills() -> col.addView(Ui.text(ctx, "${ticked.size} of ${q.count}", 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+            isSkills() -> col.addView(skillPicker.listBox(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                .apply { topMargin = Ui.dp(ctx, 6) })
             q.attributes.isNotEmpty() -> col.addView(Ui.text(ctx, "Tap an attribute.", 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
             q.kind == "many" -> col.addView(optionList(q, many = true), Ui.matchWidth(Ui.dp(ctx, 6)))
             else -> col.addView(optionList(q, many = false), Ui.matchWidth(Ui.dp(ctx, 6)))
@@ -311,11 +355,113 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         b.setSpan(ForegroundColorSpan(color), start, b.length, 0)
     }
 
-    /** The Skills to tick, by rate, in the Skills place. */
-    private fun skillPanel(): View {
+    // --- Skills: the New Character Skills screen ----------------------------------
+
+    /** An offered Skill, or an instance of an offered Set Skill (lore_history). */
+    private fun offeredSkill(q: LevelUpQuestion, key: String): Boolean =
+        q.options.any { it.value == key || (it.set && key.startsWith(it.value) && key.length > it.value.length) }
+
+    /** The picks so far (ticked to start with, or given before) become the trained list, each with its name. */
+    private fun startSkills(q: LevelUpQuestion) {
+        for (key in ticked) {
+            skillTicks += key
+            val fam = skillPicker.setFamily(key)
+            if (fam == key) continue
+            val subject = skillPicker.skillObj(fam)?.optJSONArray("subjects").objs().find { it.optString("key") == key }
+            val famLabel = skillPicker.skillObj(fam)?.optString("label") ?: fam
+            skillNames[key] = subject?.optString("label")
+                ?: "$famLabel (${key.removePrefix(fam).split('_').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }})"
+        }
+        ticked.clear()
+        focus = skillTicks.firstOrNull() ?: q.options.firstOrNull()?.value
+    }
+
+    /** No more than the question's count: a pick past it is undone. */
+    private fun skillsChanged() {
+        val q = question() ?: return
+        while (skillTicks.size > q.count) skillNames.remove(skillTicks.removeAt(skillTicks.lastIndex))
+        redraw()
+    }
+
+    private fun recommendedSkills(): List<String> {
+        val q = question() ?: return emptyList()
+        val scores = sheet().attributes.associate { it.key to it.score }
+        val offered = q.options.map { it.value }.toSet()
+        return SkillPicker.recommend(catalog ?: return emptyList(), q.classKey?.let { classEntry(it) }, scores).filter { it in offered }
+    }
+
+    private fun trainedSkills(): View {
         val q = question() ?: return Ui.vertical(ctx)
-        if (!isSkills()) return Ui.vertical(ctx)
-        return optionList(q, many = true)
+        val left = q.count - skillTicks.size
+        return skillPicker.trainedCard(Ui.text(ctx, "$left Remaining", 15f, if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true))
+    }
+
+    // --- Spells: the New Character spell screen ------------------------------------
+
+    private fun pointsLeft(q: LevelUpQuestion): Int = q.points - q.options.filter { it.value in ticked }.sumOf { it.cost ?: 0 }
+
+    /** The spell's name for its description; a series (no Tier) shows every version. */
+    private fun focusSpell(o: LevelUpOption) {
+        focus = o.value
+        spellPicker.fetch(o.label, allVersions = o.tier == null)
+    }
+
+    private fun spellsView(q: LevelUpQuestion): View {
+        val head = mutableListOf<View>()
+        (notice ?: step?.error)?.let { head += Ui.text(ctx, it, 14f, Ui.AMBER, bold = true) }
+        head += Ui.text(ctx, q.title, 17f, Ui.TEXT, bold = true)
+        head += if (q.kind == "buy") {
+            val left = pointsLeft(q)
+            spellPicker.counter("$left of ${q.points} points remaining", left)
+        } else spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
+        val cells = mutableListOf<View>()
+        var series: String? = null
+        for (o in q.options) {
+            if (q.kind == "buy" && o.series != null && o.series != series) cells += spellPicker.header(o.series)
+            series = o.series
+            val on = o.value in ticked
+            val detail = listOfNotNull(
+                o.tier?.let { "Tier $it" },
+                o.cost?.let { "$it point" + if (it == 1) "" else "s" },
+                o.replaces?.let { "in place of $it" },
+                spellPicker.unlockNote(o.tier, q.classLevel),
+            ).joinToString(" · ")
+            val open = on || q.kind == "buy" || ticked.size < q.count
+            cells += spellPicker.row(o.label, detail, on, o.tier, enabled = open, onInspect = { focusSpell(o); redraw() }) {
+                focusSpell(o)
+                if (q.kind == "buy") buy(q, o) else if (on) ticked.remove(o.value) else ticked.add(o.value)
+                redraw()
+            }
+        }
+        val focused = q.options.find { it.value == focus }
+        val description = focused?.let { spellPicker.card(it.label, allVersions = it.tier == null, atLevel = q.classLevel) }
+        return spellPicker.layout(head, cells, SPELL_COLUMNS, description)
+    }
+
+    /**
+     * Ticks or unticks a buy. A version is bought once, and a version is
+     * replaced once. Where buying takes the lower versions first (Arcane
+     * Study), ticking a version ticks the lower ones of its series, and
+     * unticking it unticks the higher ones.
+     */
+    private fun buy(q: LevelUpQuestion, o: LevelUpOption) {
+        val sameSeries = q.options.filter { o.series != null && it.series == o.series }
+        if (o.value in ticked) {
+            ticked.remove(o.value)
+            if (q.lowerFirst) sameSeries.filter { (it.tier ?: 0) > (o.tier ?: 0) }.forEach { ticked.remove(it.value) }
+            return
+        }
+        fun take(x: LevelUpOption) {
+            q.options.filter { it.value != x.value && (it.label == x.label || (x.replaces != null && it.replaces == x.replaces)) }
+                .forEach { ticked.remove(it.value) }
+            ticked.add(x.value)
+        }
+        if (q.lowerFirst) {
+            sameSeries.filter { (it.tier ?: 0) < (o.tier ?: 0) && it.replaces == null }
+                .filter { lower -> q.options.none { it.value in ticked && it.label == lower.label } }
+                .forEach { take(it) }
+        }
+        take(o)
     }
 
     // --- Below the question: what the option in view is ---------------------------
@@ -326,7 +472,6 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         val o = q.options.find { it.value == key }
         when {
             q.attributes.isNotEmpty() -> return
-            isSkills() -> skillText(col, key, o?.label ?: key)
             q.title == CLASS_QUESTION -> classDetails(col, key)
             q.title.endsWith(" Archetype") -> archetypeDetails(col, key)
             o != null && o.detail != null -> card(col, o.label, o.detail)
@@ -341,22 +486,15 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         return card
     }
 
-    private fun skillText(col: LinearLayout, key: String, label: String) {
-        val skills = catalog?.optJSONObject("skills")
-        val entry = skills?.optJSONObject(key)
-            ?: skills?.keys()?.asSequence()?.firstOrNull { it.endsWith("_") && key.startsWith(it) }?.let { skills.optJSONObject(it) }
-        card(col, label, entry?.optString("description"))
-    }
-
     private fun classEntry(key: String): JSONObject? =
         catalog?.optJSONArray("classes")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }?.find { it.optString("key") == key }
 
-    /** The Class's summary and its Abilities by level, the next level's first. */
+    /** The Class's summary and its Abilities: a Class it has shows only the level being taken. */
     private fun classDetails(col: LinearLayout, key: String) {
         val c = classEntry(key) ?: return
         val card = card(col, c.optString("label"), c.optString("summary"))
         val held = question()?.options?.find { it.value == key }?.held ?: 0
-        features(card, c, held + 1)
+        features(card, c, held + 1, only = held > 0)
         val archetypes = c.optJSONArray("archetypes")
         if (archetypes != null && archetypes.length() > 0) {
             val names = (0 until archetypes.length()).joinToString(", ") { archetypes.getJSONObject(it).optString("label") }
@@ -373,14 +511,15 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         features(card, a, 0)
     }
 
-    /** Abilities by level; [next] (the level being taken) is marked. */
-    private fun features(card: LinearLayout, c: JSONObject, next: Int) {
+    /** Abilities by level; [next] (the level being taken) is marked, and with [only] the rest are left out. */
+    private fun features(card: LinearLayout, c: JSONObject, next: Int, only: Boolean = false) {
         val levels = c.optJSONArray("features") ?: return
         for (i in 0 until levels.length()) {
             val lvl = levels.getJSONObject(i)
             val abilities = lvl.optJSONArray("abilities") ?: continue
             if (abilities.length() == 0) continue
             val n = lvl.optInt("level")
+            if (only && n != next) continue
             val head = Ui.sectionHeader(ctx, if (n == next) "Level $n — this level" else "Level $n")
             if (n == next) head.setTextColor(Ui.GOLD)
             card.addView(head)
@@ -398,7 +537,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         /** Between the values of a "many" answer (WizardAsking::SEPARATOR on the server). */
         const val SEPARATOR = ";"
         const val CLASS_QUESTION = "Which Class gains the level?"
-        val RATES = setOf("Aligned", "Unaligned", "Opposed", "Trained now")
+        const val SPELL_COLUMNS = 3
         val LEVEL_LINE = Regex("Level \\d+")
         val BONUS_TITLE = Regex("Attribute \\+(\\d+)")
     }

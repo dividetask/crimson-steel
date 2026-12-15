@@ -6,6 +6,8 @@ require 'equipment'
 require 'device_registry'
 require 'feats'
 require 'rebuilds'
+require 'level_targets'
+require 'level_up_series'
 
 # The app's New Character flow (docs/project/player_creation.md): a device the
 # DM marked "New character" builds a level-1, Tier 1 Player Character on the
@@ -553,28 +555,62 @@ end
 
   # The rebuilt character takes the new choices, at level 1; it keeps
   # everything else (items, HP, notes, portrait). Raises ArgumentError as create! does.
-  def rebuild!(id, c)
+  # ---- Levels (docs/project/player_creation.md → Levels) -------------------
+
+  # The levels a new character is built up to past level 1: the party's
+  # level, or a rebuilt character's own (or the level it had, if higher).
+  def levels_owed(rebuild_id = nil)
+    t = LevelTargets.instance
+    target = [rebuild_id ? t.target(rebuild_id) : t.party, rebuild_id && Rebuilds.old_level(rebuild_id)].compact.max
+    target ? [[target, LevelTargets::MAX].min - CharacterCreation::CREATION_LEVEL, 0].max : 0
+  end
+
+  # The levels' questions, on the level-1 draft: LevelUpSeries.walk, or nil
+  # before a race and class are chosen.
+  def level_walk(c, answers, rebuild_id = nil)
+    acc = draft(c) or return nil
+    LevelUpSeries.walk(acc.record, levels_owed(rebuild_id), answers, old: rebuild_id && Rebuilds.old_record(rebuild_id))
+  end
+
+  def levels_ready!(c, answers, rebuild_id)
+    return if levels_owed(rebuild_id).zero?
+    walk = level_walk(c, answers, rebuild_id)
+    raise ArgumentError, (walk && walk[:error]) || 'A level still has a question to answer.' unless walk && walk[:ready]
+  end
+
+  def take_levels(id, answers, rebuild_id = nil)
+    owed = levels_owed(rebuild_id)
+    return if owed.zero?
+    reason = LevelUpSeries.apply(id, owed, answers, old: rebuild_id && Rebuilds.old_record(rebuild_id))
+    raise ArgumentError, reason if reason
+  end
+
+  # The same character remade, levels and all. Its items and the rest stay.
+  def rebuild!(id, c, answers = [])
     errs = errors(c).except('equipment')
     raise ArgumentError, errs.values.flatten.first if errs.any?
+    levels_ready!(c, answers, id)
     rec = Creatures::Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
     fresh = draft(c).record
     %i[name race attributes classes feats].each { |k| rec[k] = Marshal.load(Marshal.dump(fresh[k])) }
     rec[:tier_attribute_advancement] = []
     rec[:tier] = nil
     Creatures::Dataset.persist_source!(rec[:source]) if rec[:source]
-    Rebuilds.created(id)
-    old = Rebuilds.old_level(id)
-    Rebuilds.finish(id) if old.nil? || old <= CharacterCreation::CREATION_LEVEL
+    take_levels(id, answers, id)
+    Rebuilds.finish(id)
     id
   end
 
-  # Create the Player Character and give [device_id] to it. Raises
-  # ArgumentError with the first error when a step is incomplete.
-  def create!(c, device_id)
+  # Create the Player Character, built up to the party's level, and give
+  # [device_id] to it. Raises ArgumentError with the first error when a step
+  # is incomplete.
+  def create!(c, device_id, answers = [])
     errs = errors(c)
     raise ArgumentError, errs.values.flatten.first if errs.any?
+    levels_ready!(c, answers, nil)
     id = CharacterCreation.create!(payload(c))
     items(c).each { |s| Equipment.instance.add_item("character:#{id}", s) }
+    take_levels(id, answers)
     DeviceRegistry.instance.assign_character(device_id, id)
     id
   end

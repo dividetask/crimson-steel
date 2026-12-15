@@ -286,10 +286,20 @@ object Session {
     fun creationRebuild(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation/rebuild") }, done)
 
     /** What the choices so far still lack, by step, and the sheet they make. */
-    fun creationPreview(choices: JSONObject, done: (Result<JSONObject>) -> Unit) =
-        withApi({ it.postJson("/api/creation/preview", JSONObject().put("choices", choices)) }, done)
+    fun creationPreview(choices: JSONObject, answers: List<String>?, done: (Result<JSONObject>) -> Unit) =
+        withApi({
+            val body = JSONObject().put("choices", choices)
+            answers?.let { a -> body.put("answers", org.json.JSONArray(a)) }
+            it.postJson("/api/creation/preview", body)
+        }, done)
 
-    /** Create the character; the server gives this device to it. */
+    /** The levels a new character is built up to: where [answers] lead (player_creation.md → Levels). */
+    fun creationLevels(choices: JSONObject, answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) =
+        withApi({
+            com.dividetask.crimsonsteel.data.LevelUpStep.from(
+                it.postJson("/api/creation/levels", JSONObject().put("choices", choices).put("answers", org.json.JSONArray(answers))))
+        }, done)
+
     /** Every version of a spell series, lowest Tier first (a Cleric knows each). */
     fun creationSpellVersions(name: String, done: (Result<List<com.dividetask.crimsonsteel.data.SpellInfo>>) -> Unit) =
         withApi({ api ->
@@ -299,8 +309,11 @@ object Session {
             }
         }, done)
 
-    fun createCharacter(choices: JSONObject, done: (Result<Int>) -> Unit) =
-        withApi({ it.postJson("/api/creation", JSONObject().put("choices", choices)).optInt("id") }, done)
+    /** Create the character, with the levels [answers] give; the server gives this device to it. */
+    fun createCharacter(choices: JSONObject, answers: List<String>, done: (Result<Int>) -> Unit) =
+        withApi({
+            it.postJson("/api/creation", JSONObject().put("choices", choices).put("answers", org.json.JSONArray(answers))).optInt("id")
+        }, done)
 
     /** Level up, one question at a time: where [answers] lead (docs/project/level_up.md). */
     fun levelUpStep(answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) = withApi({

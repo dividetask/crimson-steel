@@ -60,7 +60,7 @@ RSpec.describe 'Level Up stub', type: :request do
 
   def level(id, class_key) = Creatures.lookup(id).level_for_class(class_key)
 
-  let(:ash_answers) { ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion', 'none'] }
+  let(:ash_answers) { ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion'] }
   # A player fills the open Feat Slots too.
   let(:ash_feats) { %w[bonus_feat] }
 
@@ -325,7 +325,7 @@ RSpec.describe 'Level Up stub', type: :request do
       out = LevelUpWizard.walk(rec, base)
       expect(out[:question][:title]).to eq('Swap Acrobatics?')
       expect(out[:question][:options].first).to eq(value: 'keep', label: 'Keep Acrobatics')
-      out = LevelUpWizard.walk(rec, base + ['larceny', 'Lesser Illusion|Faint Illusion', 'none'])
+      out = LevelUpWizard.walk(rec, base + ['larceny', 'Lesser Illusion|Faint Illusion'])
       expect(out[:summary]).to include('Versatile Performance: Dance', 'Acrobatics swapped for Larceny')
       Creatures::LevelUp.apply(rec, 'bard', **out[:ready][:picks])
       expect(rec[:classes]['bard'][:skills]).to include('larceny')

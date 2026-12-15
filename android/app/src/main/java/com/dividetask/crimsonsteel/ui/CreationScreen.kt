@@ -18,22 +18,21 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.dividetask.crimsonsteel.data.Sheet
-import com.dividetask.crimsonsteel.data.SpellInfo
 import com.dividetask.crimsonsteel.net.ApiException
 import com.dividetask.crimsonsteel.net.Session
 import org.json.JSONArray
 import org.json.JSONObject
 
-private fun JSONArray?.objs(): List<JSONObject> =
+internal fun JSONArray?.objs(): List<JSONObject> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 
-private fun JSONArray?.strs(): List<String> =
+internal fun JSONArray?.strs(): List<String> =
     if (this == null) emptyList() else (0 until length()).map { optString(it) }
 
-private fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
+internal fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
 
 /** The New Character flow's steps, in order (docs/project/player_creation.md). */
-enum class CreationStep { RACE, CLASS, SKILLS, FEATS, DEITY, SPELLS, EQUIPMENT, NAME, REVIEW }
+enum class CreationStep { RACE, CLASS, SKILLS, FEATS, DEITY, SPELLS, LEVELS, EQUIPMENT, NAME, REVIEW }
 
 /** A Feat taken from a Slot of [grant]; [choice] is what it asks for, if anything. */
 class PickedFeat(val grant: String, val name: String, val choice: MutableList<String> = mutableListOf())
@@ -77,6 +76,9 @@ object CreationState {
     var rebuildId: Int? = null
     /** What it had that no longer exists. */
     val dropped = mutableListOf<String>()
+    /** The levels up to the party's (or a rebuilt character's own): how many, and the answers to their questions. */
+    var levelsOwed = 0
+    val levelAnswers = mutableListOf<String>()
 
     fun reset() {
         catalog = null; step = CreationStep.RACE; name = ""; race = null; cls = null
@@ -84,7 +86,7 @@ object CreationState {
         archetypeFocus = null; featFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
         feats.clear(); featSlots = emptyList()
-        rebuildId = null; dropped.clear()
+        rebuildId = null; dropped.clear(); levelsOwed = 0; levelAnswers.clear()
     }
 
     fun choices(): JSONObject = JSONObject()
@@ -121,6 +123,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private val back = Button(ctx).apply { text = "Back" }
     private val confirm = Button(ctx).apply { text = "Confirm" }
     private val root = FrameLayout(ctx)
+    /** Back and Confirm, hidden on the Levels step, which has its own. */
+    private lateinit var bar: LinearLayout
+    /** The Levels step's screen, kept while the step is. */
+    private var levels: LevelUpScreen? = null
     private var shownStep: CreationStep? = null
     private var busy = false
     /** The server's last word on the choices: { errors, sheet }. */
@@ -140,7 +146,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         body.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(body, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // The box hides whatever scrolls under the buttons.
-        val bar = Ui.horizontal(ctx).apply {
+        bar = Ui.horizontal(ctx).apply {
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
             val p = Ui.dp(ctx, 6)
             setPadding(p, p, p, p)
@@ -259,18 +265,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         for (k in req) if (k !in st.skills) { st.skills.add(0, k); st.autoSkills.add(k) }
     }
 
-    /** The catalog key a picked Skill belongs to (a Set Skill instance → its family). */
-    private fun family(key: String): String {
-        val skills = cat.optJSONObject("skills") ?: return key
-        if (skills.has(key)) return key
-        return skills.keyList().find { it.endsWith("_") && key.startsWith(it) } ?: key
-    }
-
-    private fun category(key: String): String {
-        val groups = classObj()?.optJSONObject("skill_groups") ?: return "unaligned"
-        for (g in listOf("aligned", "unaligned", "opposed")) if (groups.optJSONArray(g).strs().contains(key)) return g
-        return "unaligned"
-    }
 
     /** The Attributes a Class's good saves use: its aligned saves, or every Attribute not opposed. */
     private fun goodSaves(): Set<String> {
@@ -282,7 +276,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun steps(): List<CreationStep> = CreationStep.entries.filter {
-        (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "domain") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty())
+        (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "domain") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty()) && (it != CreationStep.LEVELS || st.levelsOwed > 0)
     }
 
     private fun spellMode(): String? = spellSel()?.optString("mode")?.takeIf { it in SPELL_MODES }
@@ -299,6 +293,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         if (busy) return
         if (!canConfirm()) return flashMissing()
         if (st.step == CreationStep.REVIEW) return create()
+        goForward()
+    }
+
+    private fun goForward() {
         val list = steps()
         val i = list.indexOf(st.step)
         if (i < list.size - 1) { st.step = list[i + 1]; render() }
@@ -311,6 +309,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         CreationStep.FEATS -> featsDone()
         CreationStep.DEITY -> deityDone()
         CreationStep.SPELLS -> spellsDone()
+        CreationStep.LEVELS -> true
         CreationStep.EQUIPMENT -> true
         CreationStep.NAME -> st.name.isNotBlank()
         CreationStep.REVIEW -> preview?.optJSONObject("errors")?.length() == 0
@@ -338,7 +337,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun create() {
         busy = true
         updateButtons()
-        Session.createCharacter(st.choices()) { r ->
+        Session.createCharacter(st.choices(), st.levelAnswers.toList()) { r ->
             busy = false
             r.onSuccess {
                 st.reset()
@@ -359,9 +358,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun runPreview() {
-        Session.creationPreview(st.choices()) { r ->
+        // Past the Levels step the sheet is the one they leave.
+        val answers = st.levelAnswers.toList().takeIf { st.levelsOwed > 0 && st.step > CreationStep.LEVELS }
+        Session.creationPreview(st.choices(), answers) { r ->
             r.onSuccess {
                 preview = it
+                st.levelsOwed = it.optInt("levels_owed")
                 st.featSlots = it.optJSONArray("feat_slots").objs()
                 val grants = st.featSlots.map { s -> s.optString("grant") }
                 st.feats.removeAll { f -> f.grant !in grants }
@@ -380,7 +382,17 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             if (st.step == CreationStep.REVIEW) preview = null
             wantPreview()
         }
+        val from = shownStep
         shownStep = st.step
+        bar.visibility = if (st.step == CreationStep.LEVELS) View.GONE else View.VISIBLE
+        if (st.step != CreationStep.LEVELS) levels = null
+        if (st.step == CreationStep.LEVELS) {
+            sheetView = null
+            body.removeAllViews()
+            body.addView(levelsView(backward = from != null && from > CreationStep.LEVELS),
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            return
+        }
         onStage(TITLES.getValue(st.step))
         if (st.step in SHEET_STEPS) {
             showSheet()
@@ -391,18 +403,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         body.removeAllViews()
         if (st.step == CreationStep.REVIEW) {
             body.addView(review(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        } else if (st.step == CreationStep.SPELLS) {
+            body.addView(spellsLayout(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         } else {
             val col = Ui.vertical(ctx, 12)
-            // What was picked on the steps before this one: "Forest Gnome Sorcerer".
-            val picked = listOfNotNull(
-                raceObj()?.optString("label")?.takeIf { st.step > CreationStep.RACE },
-                classObj()?.optString("label")?.takeIf { st.step > CreationStep.CLASS },
-            ).joinToString(" ")
-            if (picked.isNotEmpty()) col.addView(Ui.text(ctx, picked, 15f, Ui.TEXT_DIM, bold = true), Ui.matchWidth())
+            pickedLine()?.let { col.addView(it, Ui.matchWidth()) }
             when (st.step) {
                 CreationStep.FEATS -> featsStep(col)
                 CreationStep.DEITY -> spellSel()?.let { deityStep(col, it) }
-                CreationStep.SPELLS -> spellsStep(col)
                 CreationStep.EQUIPMENT -> equipmentStep(col)
                 CreationStep.NAME -> textStep(col, "Character’s name", st.name) { st.name = it }
                 else -> {}
@@ -415,6 +423,32 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             scroll.post { scroll.scrollTo(0, keepY) }
         }
         updateButtons()
+    }
+
+    /**
+     * The levels up to the party's, asked like a level up (player_creation.md →
+     * Levels). Coming forward it starts at the first question with the answers
+     * given before offered again; coming back, at the last question.
+     */
+    private fun levelsView(backward: Boolean): View {
+        levels?.let { return it.view }
+        val start = if (backward) st.levelAnswers.dropLast(1) else emptyList()
+        val screen = LevelUpScreen(ctx, onDone = {}, onError = onError, onStage = onStage,
+            source = { answers, done -> Session.creationLevels(st.choices(), answers, done) },
+            embedded = LevelUpScreen.Embedded(start, st.levelAnswers.toList(),
+                onAnswers = { st.levelAnswers.clear(); st.levelAnswers.addAll(it) },
+                onBackFirst = { goBack() }, onReady = { goForward() }))
+        levels = screen
+        return screen.view
+    }
+
+    /** What was picked on the steps before this one: "Forest Gnome Sorcerer". */
+    private fun pickedLine(): View? {
+        val picked = listOfNotNull(
+            raceObj()?.optString("label")?.takeIf { st.step > CreationStep.RACE },
+            classObj()?.optString("label")?.takeIf { st.step > CreationStep.CLASS },
+        ).joinToString(" ")
+        return if (picked.isEmpty()) null else Ui.text(ctx, picked, 15f, Ui.TEXT_DIM, bold = true)
     }
 
     private fun textStep(col: LinearLayout, label: String, value: String, onChange: (String) -> Unit) {
@@ -468,9 +502,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 onName = { askName() })
             CreationStep.CLASS -> SheetSlots(attributes, side = "Class" to { classPicker() }, lower = { details { classDetails(it) } },
                 onName = { askName() })
-            else -> SheetSlots(attributes, side = "Skills" to { skillChoices() },
-                skills = "Trained" to { chosenSkills() }, abilities = "Description" to { skillDescription() }, onName = { askName() },
-                fitSide = true)
+            else -> SheetSlots(attributes, side = "Skills" to { picker.listBox() }, below = "Trained Skills" to { chosenSkills() },
+                lower = { picker.description() }, onName = { askName() }, fitSide = { true })
         }
     }
 
@@ -529,11 +562,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             line.addView(Ui.text(ctx, effective(key).toString(), 16f, color, bold = true).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(Ui.dp(ctx, 30), ViewGroup.LayoutParams.WRAP_CONTENT))
             if (editable) {
-                val canRaise = base < alloc.optInt("max") && cost(base + 1) - cost(base) <= left
+                val step = cost(base + 1) - cost(base)
+                val canRaise = base < alloc.optInt("max") && step <= left
                 line.addView(stepper("+", canRaise) { st.attrs[key] = base + 1; changed() })
+                // What the next point costs; a fixed cell, so every row lines up.
+                line.addView(cell(if (base < alloc.optInt("max")) "(cost $step)" else "", 62,
+                    if (canRaise) Ui.TEXT_DIM else Ui.TEXT_FAINT))
             }
-            // A fixed cell, so every row lines up whether or not the race changes it.
-            line.addView(cell(bonuses(base, listOf(inherent to "Tier", racial(key) to "Race")), 190))
+            line.addView(cell(bonuses(base, listOf(inherent to "Tier", racial(key) to "Race")), 0), Ui.weighted())
             panel.addView(line)
         }
         return panel
@@ -705,181 +741,52 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     // --- Skills -----------------------------------------------------------------------
 
-    /** The Skill whose description shows: the one tapped last, else the first trained. */
-    private fun focusedSkill(): String? = st.focusSkill ?: st.skills.firstOrNull()
+    private val picker by lazy {
+        SkillPicker(ctx, catalog = { cat }, offered = { offeredSkills() }, recommended = { recommendedSkills() },
+            required = { requiredSkills().toSet() }, trained = st.skills, names = st.skillNames,
+            getFocus = { st.focusSkill }, setFocus = { st.focusSkill = it },
+            changed = { changed() }, redraw = { render() }, locked = { locked(it) }, math = { prowess(it) })
+    }
 
-    /** Where the Skills box was scrolled to: it is drawn anew on every tap. */
-    private var skillListY = 0
+    private fun focusedSkill(): String? = picker.focused()
 
-    /**
-     * Beside the Attributes, as tall as they are: the recommended Skills, then every
-     * Skill the class can train, in one box that scrolls on its own, so the trained
-     * Skills and the description below stay in place.
-     */
-    private fun skillChoices(): View {
-        val col = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
-        val recommended = recommendedSkills()
-        if (recommended.isNotEmpty()) {
-            col.addView(listHeader("Recommended"))
-            recommended.forEach { col.addView(recommendedRow(it), Ui.matchWidth()) }
-            col.addView(listHeader("All"))
-        }
-        allSkillRows().forEach { col.addView(it, Ui.matchWidth()) }
-        val box = InnerScroll(ctx) { skillListY = it }.apply { addView(col) }
-        box.post { box.scrollTo(0, skillListY) }
-        return Ui.card(ctx).apply {
-            setPadding(0, 0, 0, 0)
-            addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    /** Every Skill the Class can train, Aligned first, each by label. */
+    private fun offeredSkills(): List<Pair<String, String>> {
+        val groups = classObj()?.optJSONObject("skill_groups") ?: return emptyList()
+        return listOf("aligned", "unaligned", "opposed").flatMap { g ->
+            groups.optJSONArray(g).strs().filter { skillObj(it) != null }
+                .sortedBy { skillObj(it)?.optString("label") ?: it }.map { it to g }
         }
     }
 
-    private fun listHeader(s: String): View = Ui.text(ctx, s.uppercase(), 12f, Ui.TEXT_FAINT, bold = true).apply {
-        setPadding(Ui.dp(ctx, 10), Ui.dp(ctx, 8), Ui.dp(ctx, 10), Ui.dp(ctx, 2))
+    private fun recommendedSkills(): List<String> =
+        SkillPicker.recommend(cat, classObj(), attrDefs.map { it.optString("key") }.associateWith { effective(it) })
+
+    /** A trained Skill's Prowess, (ranks + Attribute modifier), where the server's sheet has it. */
+    private fun prowess(key: String): String {
+        val r = preview?.optJSONObject("sheet")?.optJSONArray("skills").objs().find { it.optString("key") == key } ?: return ""
+        val p = r.optInt("prowess_value")
+        val ranks = r.optInt("ranks")
+        return "$p ($ranks + ${p - ranks})"
     }
 
-    /**
-     * In the sheet's Skills place: "5 Remaining (3 Class + 2 Intelligence)", then each
-     * trained Skill as the sheet lists it, its rate letter first, with its Prowess
-     * (ranks + Attribute modifier) where the sheet has its dice.
-     */
+    /** Under the Attributes: "5 Remaining (3 Class + 2 Intelligence)", then each trained Skill. */
     private fun chosenSkills(): View {
-        val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 8), Ui.dp(ctx, 8), Ui.dp(ctx, 4)) }
         val picks = skillPicks()
         val fromClass = classObj()?.optInt("bonus_skills") ?: 0
         val left = skillsLeft()
         val optional = optionalUsed().takeIf { it > 0 }?.let { " +$it optional" } ?: ""
-        card.addView(Ui.text(ctx, "$left Remaining ($fromClass Class + ${picks - fromClass} Intelligence$optional)", 14f,
-            if (left < 0) Ui.AMBER else if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true).also { skillsLine = it })
-        val rows = preview?.optJSONObject("sheet")?.optJSONArray("skills").objs().associateBy { it.optString("key") }
-        for (key in st.skills.toList()) {
-            val math = rows[key]?.let { r ->
-                val prowess = r.optInt("prowess_value")
-                val ranks = r.optInt("ranks")
-                "$prowess ($ranks + ${prowess - ranks})"
-            } ?: ""
-            card.addView(trainedRow(key, skillLabel(key), math, trained = true, locked = locked(key)) { untrain(key) })
-        }
-        for (fam in unmetFamilies()) {
+        val header = Ui.text(ctx, "$left Remaining ($fromClass Class + ${picks - fromClass} Intelligence$optional)", 14f,
+            if (left < 0) Ui.AMBER else if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true).also { skillsLine = it }
+        val pending = unmetFamilies().map { fam ->
             val famLabel = skillObj(fam)?.optString("label") ?: fam
-            card.addView(trainedRow(fam, "$famLabel (choose one)", "", trained = false, locked = false) { askInstance(fam, famLabel) })
+            picker.trainedRow(fam, "$famLabel (choose one)", "", trainedNow = false, locked = false) { picker.askInstance(fam, famLabel) }
         }
-        return card
+        return picker.trainedCard(header, pending)
     }
-
-    /** A sheet Skills line: A / U / O, the name (shows its description), the Prowess math, and the toggle. */
-    private fun trainedRow(key: String, label: String, math: String, trained: Boolean, locked: Boolean, onToggle: () -> Unit): View {
-        val group = category(setFamily(key))
-        val row = Ui.horizontal(ctx)
-        row.addView(Ui.text(ctx, group.take(1).uppercase(), 13f, RATE_COLORS.getValue(group), bold = true),
-            LinearLayout.LayoutParams(Ui.dp(ctx, 18), ViewGroup.LayoutParams.WRAP_CONTENT))
-        val name = Ui.text(ctx, label, 15f, Ui.TEXT).apply {
-            setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7))
-            if (focusedSkill() == key) setTypeface(typeface, android.graphics.Typeface.BOLD)
-        }
-        Ui.makeTappable(name, ctx) { st.focusSkill = key; render() }
-        row.addView(name, Ui.weighted())
-        row.addView(Ui.text(ctx, math, 15f, Ui.TEXT, bold = true))
-        val box = Ui.text(ctx, if (trained) "◉" else "○", 20f, if (locked) Ui.TEXT_DIM else if (trained) Ui.GOLD else Ui.TEXT_FAINT).apply {
-            gravity = Gravity.CENTER
-            contentDescription = if (locked) "Required" else if (trained) "Trained" else "Untrained"
-        }
-        if (!locked) Ui.makeTappable(box, ctx, onToggle)
-        row.addView(box, LinearLayout.LayoutParams(Ui.dp(ctx, 36), Ui.dp(ctx, 36)))
-        return row
-    }
-
-    /** In the sheet's Abilities place: the Skill's name, Attribute, category with its text, and description. */
-    private fun skillDescription(): View {
-        val card = Ui.card(ctx)
-        val focus = focusedSkill() ?: return card
-        val s = skillObj(setFamily(focus)) ?: return card
-        val subject = s.optJSONArray("subjects").objs().find { it.optString("key") == focus }
-        val cat3 = category(setFamily(focus))
-        para(card, subject?.optString("label") ?: st.skillNames[focus] ?: s.optString("label"), 20f, Ui.TEXT, bold = true, top = 0)
-        val attr = s.optString("attribute")
-        attrDefs.find { it.optString("key") == attr }?.let { para(card, it.optString("label"), 16f, HIGHLIGHT, bold = true, top = 2) }
-        // "Aligned Skill" as a heading, then the category's text on the same line.
-        val kind = android.text.SpannableStringBuilder("${cat3.replaceFirstChar { it.uppercase() }} Skill")
-        kind.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, kind.length, 0)
-        kind.setSpan(android.text.style.AbsoluteSizeSpan(16, true), 0, kind.length, 0)
-        kind.setSpan(android.text.style.ForegroundColorSpan(SKILL_COLORS.getValue(cat3)), 0, kind.length, 0)
-        kind.append("\t").append(cat.optJSONObject("skill_category_text")?.optString(cat3) ?: "")
-        card.addView(Ui.text(ctx, kind, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
-        para(card, s.optString("description"), 14f, Ui.TEXT_DIM, top = 8)
-        subject?.let { para(card, it.optString("description"), 14f, Ui.TEXT_DIM, top = 4) }
-        return card
-    }
-
-    /** A trained Skill's name: "Lore (History)", or the plain Skill's label. */
-    private fun skillLabel(key: String): String = st.skillNames[key]
-        ?: skillObj(setFamily(key))?.optJSONArray("subjects").objs().find { it.optString("key") == key }?.optString("label")
-        ?: skillObj(key)?.optString("label") ?: key
 
     /** The Set Skill (`lore_`) a Defined or custom instance belongs to, or the key itself. */
-    private fun setFamily(key: String): String =
-        cat.optJSONObject("skills").keyList().find { it.endsWith("_") && key.startsWith(it) && key.length > it.length } ?: key
-
-    /** Every Skill the Class can train: Aligned first. */
-    private fun allSkillRows(): List<View> {
-        val groups = classObj()?.optJSONObject("skill_groups")
-        val cells = mutableListOf<View>()
-        for (g in listOf("aligned", "unaligned", "opposed")) {
-            val keys = groups?.optJSONArray(g).strs().sortedBy { skillObj(it)?.optString("label") ?: it }
-            for (key in keys) {
-                val s = skillObj(key) ?: continue
-                cells += if (s.optBoolean("set")) {
-                    val taken = st.skills.any { setFamily(it) == key }
-                    skillRow(key, s.optString("label") + " (…)", g, taken) { askInstance(key, s.optString("label")) }
-                } else {
-                    val on = key in st.skills
-                    skillRow(key, s.optString("label"), g, on, locked = on && locked(key)) { if (on) untrain(key) else train(key) }
-                }
-            }
-        }
-        return cells
-    }
-
-    /**
-     * The Class's recommended Skills and its required ones, plus every Skill of the
-     * highest Attribute, less any recommended Skill of the lowest that isn't required
-     * (character creation config → Recommended Skills). Ties count; with every
-     * Attribute equal there is no highest or lowest.
-     */
-    private fun recommendedSkills(): List<String> {
-        val c = classObj() ?: return emptyList()
-        val req = requiredSkills()
-        val values = attrDefs.map { it.optString("key") }.associateWith { effective(it) }
-        val hi = values.values.maxOrNull()
-        val lo = values.values.minOrNull()
-        val even = hi == lo
-        val high = if (even) emptySet() else values.filterValues { it == hi }.keys
-        val low = if (even) emptySet() else values.filterValues { it == lo }.keys
-        fun attr(k: String) = skillObj(setFamily(k))?.optString("attribute")
-        // A Set Skill's subjects stand as the Set Skill: "Profession (any)", not each Profession.
-        val byAttribute = cat.optJSONObject("skills").keyList().filter { attr(it) in high }.map { setFamily(it) }.distinct()
-            .sortedBy { skillObj(it)?.optString("label") ?: it }
-        return (c.optJSONArray("recommended_skills").strs() + req + byAttribute).distinct()
-            .filter { it in req || attr(it) !in low }
-    }
-
-    /** A recommended Skill: a Set Skill opens its list ("Lore (any)"), the rest train like any other. */
-    private fun recommendedRow(key: String): View {
-        val required = key in requiredSkills()
-        val group = category(setFamily(key))
-        if (key.endsWith("_")) {
-            val label = skillObj(key)?.optString("label") ?: key
-            val taken = st.skills.any { setFamily(it) == key }
-            return skillRow(key, "$label (${if (required) "required" else "any"})", group, taken) { askInstance(key, label) }
-        }
-        val on = key in st.skills
-        val label = skillLabel(key) + if (required) " (required)" else ""
-        return skillRow(key, label, group, on, locked = on && locked(key)) {
-            if (on) untrain(key) else {
-                if (key != setFamily(key)) st.skillNames[key] = skillLabel(key)
-                train(key)
-            }
-        }
-    }
+    private fun setFamily(key: String): String = picker.setFamily(key)
 
     /** A card of [cells] in [n] columns, read top to bottom. */
     private fun columns(cells: List<View>, n: Int): View {
@@ -894,77 +801,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         repeat(n - (cells.size + per - 1) / per) { row.addView(View(ctx), Ui.weighted()) }
         card.addView(row, Ui.matchWidth())
         return card
-    }
-
-    /** A Skill: the toggle trains it, the name shows its description. */
-    private fun skillRow(key: String, label: CharSequence, group: String, trained: Boolean, locked: Boolean = false,
-                         onToggle: () -> Unit): View {
-        val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 6), 0, Ui.dp(ctx, 8), 0) }
-        val box = Ui.text(ctx, if (trained) "◉" else "○", 20f,
-            if (locked) Ui.TEXT_DIM else if (trained) Ui.GOLD else Ui.TEXT_FAINT).apply {
-            gravity = Gravity.CENTER
-            contentDescription = if (locked) "Required" else if (trained) "Trained" else "Untrained"
-        }
-        if (!locked) Ui.makeTappable(box, ctx, onToggle)
-        row.addView(box, LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40)))
-        val focused = st.focusSkill == key
-        val name = Ui.text(ctx, label, if (group == "opposed") 13.5f else 15f, SKILL_COLORS.getValue(group),
-            bold = group == "aligned").apply {
-            setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 9), Ui.dp(ctx, 4), Ui.dp(ctx, 9))
-            if (focused) background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 6f))
-        }
-        Ui.makeTappable(name, ctx) { st.focusSkill = key; render() }
-        row.addView(name, Ui.weighted())
-        return row
-    }
-
-    private fun train(key: String) {
-        st.skills.add(key)
-        st.focusSkill = key
-        changed()
-    }
-
-    private fun untrain(key: String) {
-        if (locked(key)) return
-        st.skills.remove(key)
-        st.skillNames.remove(key)
-        changed()
-    }
-
-    /** A Set Skill is trained for one subject: one of its own (Lore: History), or any (Craft: Pottery). */
-    private fun askInstance(family: String, label: String) {
-        val subjects = skillObj(family)?.optJSONArray("subjects").objs().filter { it.optString("key") !in st.skills }
-        if (subjects.isEmpty()) return askCustom(family, label)
-        val names = subjects.map { it.optString("label") } + "Custom…"
-        AlertDialog.Builder(ctx)
-            .setTitle(label)
-            .setItems(names.toTypedArray()) { _, i ->
-                val sub = subjects.getOrNull(i) ?: return@setItems askCustom(family, label)
-                st.skillNames[sub.optString("key")] = sub.optString("label")
-                train(sub.optString("key"))
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun askCustom(family: String, label: String) {
-        val input = EditText(ctx).apply {
-            setSingleLine()
-            filters = arrayOf<InputFilter>(InputFilter.LengthFilter(30))
-        }
-        AlertDialog.Builder(ctx)
-            .setTitle(label)
-            .setView(input)
-            .setPositiveButton("Train") { _, _ ->
-                val subject = input.text.toString().trim()
-                val slug = subject.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
-                if (slug.isNotEmpty() && (family + slug) !in st.skills) {
-                    st.skillNames[family + slug] = "$label ($subject)"
-                    train(family + slug)
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     // --- Feats ------------------------------------------------------------------------
@@ -1028,7 +864,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun featDetail(col: LinearLayout) {
         val focus = st.featFocus ?: return
         val (kind, nm) = focus.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-        if (kind == "spell") return spellCard(col, nm, allVersions = false)
+        if (kind == "spell") return col.addView(spells.card(nm, allVersions = false), Ui.matchWidth(Ui.dp(ctx, 12)))
         val o = st.featSlots.flatMap { it.optJSONArray("options").objs() }.find { it.optString("name") == nm } ?: return
         val card = detailCard(col)
         para(card, nm, 17f, Ui.TEXT, bold = true, top = 0)
@@ -1113,89 +949,31 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return d.optBoolean("selectable", true) && st.domains.size == (spellSel()?.optInt("max_domains") ?: 0)
     }
 
-    private fun spellsStep(col: LinearLayout) {
-        val sel = spellSel() ?: return
-        when (spellMode()) {
-            "points", "arcane_study" -> pointSpells(col, sel, sel.optString("mode") == "arcane_study")
-            "domain" -> domainSpells(col, sel)
-            "count" -> countSpells(col, sel)
-        }
-        st.spellFocus?.let { spellCard(col, it, allVersions = spellMode() == "domain") }
+    private val spells by lazy {
+        SpellPicker(ctx, tierLevels = { cat.optJSONArray("tier_levels") }, className = { classObj()?.optString("label") },
+            redraw = { render() })
     }
 
-    /** Fetched once per spell, from the Compendium's spell popup. */
-    private val spellInfo = mutableMapOf<String, SpellInfo?>()
-
-    /** A Cleric's series, every version: it knows each (deities.yaml → Cleric domain rules). */
-    private val spellVersions = mutableMapOf<String, List<SpellInfo>>()
+    /** The Spells step: its spells in columns in a box that scrolls, the description fixed below. */
+    private fun spellsLayout(): View {
+        val sel = spellSel() ?: return View(ctx)
+        val head = mutableListOf<View>()
+        pickedLine()?.let { head += it }
+        val cells = when (spellMode()) {
+            "points", "arcane_study" -> pointSpells(head, sel, sel.optString("mode") == "arcane_study")
+            "domain" -> domainSpells(head, sel)
+            "count" -> countSpells(head, sel)
+            else -> emptyList()
+        }
+        val focus = st.spellFocus?.let { spells.card(it, allVersions = spellMode() == "domain") }
+        return spells.layout(head, cells, SPELL_COLUMNS, focus)
+    }
 
     /** Fetches what the description of [name] needs; a Feat's Spell choice is one version. */
     private fun focusSpell(name: String) {
-        val shown = st.step
-        if (shown == CreationStep.SPELLS) st.spellFocus = name
-        if (shown == CreationStep.SPELLS && spellMode() == "domain") {
-            if (spellVersions.containsKey(name)) return
-            Session.creationSpellVersions(name) { r ->
-                spellVersions[name] = r.getOrNull().orEmpty()
-                if (st.step == shown) render()
-            }
-            return
-        }
-        if (spellInfo.containsKey(name)) return
-        Session.compendiumSpell(name) { r ->
-            spellInfo[name] = r.getOrNull()
-            if (st.step == shown) render()
-        }
-    }
-
-    /** "(Unlocked Cleric Level 4)" for a Tier the character doesn't have at level 1 (catalog → tier_levels). */
-    private fun unlockNote(tier: Int?): String? {
-        val level = cat.optJSONArray("tier_levels")?.optInt(tier ?: return null, 0) ?: return null
-        if (level <= 1) return null
-        return "(Unlocked ${classObj()?.optString("label") ?: "Class"} Level $level)"
-    }
-
-    private fun spellFacts(info: SpellInfo, withTier: Boolean): String = listOfNotNull(
-        info.tier?.takeIf { withTier }?.let { "Tier $it" }, info.school, "Range ${info.range}",
-        "Duration ${info.duration}", info.activation, info.save.takeIf { it != "—" }?.let { "Save $it" },
-    ).joinToString(" · ")
-
-    private fun spellCard(col: LinearLayout, name: String, allVersions: Boolean) {
-        val card = detailCard(col)
-        para(card, name, 17f, Ui.TEXT, bold = true, top = 0)
-        if (allVersions) {
-            val versions = spellVersions[name] ?: return para(card, "Loading…", 14f, Ui.TEXT_FAINT, top = 4)
-            // Minutes or hours to cast at every version: as quick to draw as a Ritual, so a wasted pick.
-            if (versions.isNotEmpty() && versions.all { LONG_CAST.containsMatchIn(it.activation) }) {
-                para(card, "These spells take a long time to cast and are not ideal choices: " +
-                    "they can be cast as a Ritual without picking them.", 14f, Ui.AMBER, bold = true, top = 6)
-            }
-            for (v in versions) {
-                val line = android.text.SpannableStringBuilder("Tier ${v.tier ?: "?"} — ${v.name}")
-                line.setSpan(android.text.style.ForegroundColorSpan(v.tierMin?.let { Ui.tierColor(it) } ?: Ui.TEXT), 0, line.length, 0)
-                unlockNote(v.tierMin)?.let { note ->
-                    val start = line.length
-                    line.append("  $note")
-                    line.setSpan(android.text.style.ForegroundColorSpan(Ui.TEXT_FAINT), start, line.length, 0)
-                }
-                card.addView(Ui.text(ctx, line, 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
-                para(card, spellFacts(v, withTier = false), 13f, HIGHLIGHT, top = 2)
-                v.description?.let { para(card, it, 14f, Ui.TEXT_DIM, top = 4) }
-            }
-            return
-        }
-        if (!spellInfo.containsKey(name)) return para(card, "Loading…", 14f, Ui.TEXT_FAINT, top = 4)
-        val info = spellInfo[name] ?: return
-        info.tierMin?.let { (card.getChildAt(0) as? TextView)?.setTextColor(Ui.tierColor(it)) }
-        para(card, spellFacts(info, withTier = true), 13f, HIGHLIGHT, top = 4)
-        info.description?.let { para(card, it, 14f, Ui.TEXT_DIM, top = 8) }
-        info.damage?.let { para(card, "Damage: $it", 13f, Ui.TEXT_DIM, top = 6) }
-        info.channel?.let { para(card, it, 13f, Ui.TEXT_DIM, top = 6) }
-    }
-
-    private fun counter(col: LinearLayout, text: String, left: Int) {
-        col.addView(Ui.text(ctx, text, 15f, if (left < 0) Ui.AMBER else if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true),
-            Ui.matchWidth(Ui.dp(ctx, 10)))
+        val onSpells = st.step == CreationStep.SPELLS
+        if (onSpells) st.spellFocus = name
+        spells.fetch(name, allVersions = onSpells && spellMode() == "domain")
     }
 
     private fun toggleRow(label: String, detail: String, on: Boolean, enabled: Boolean = true,
@@ -1213,18 +991,18 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** Spell versions bought with points; Arcane Study buys a version's lower versions with it. */
-    private fun pointSpells(col: LinearLayout, sel: JSONObject, arcane: Boolean) {
+    private fun pointSpells(head: MutableList<View>, sel: JSONObject, arcane: Boolean): List<View> {
         val left = spellPointsLeft(sel)
-        counter(col, "$left of ${spellBudget(sel)} spell points remaining", left)
-        val card = Ui.card(ctx)
+        head += spells.counter("$left of ${spellBudget(sel)} spell points remaining", left)
+        val cells = mutableListOf<View>()
         for (series in sel.optJSONArray("series").objs()) {
             val versions = series.optJSONArray("versions").objs()
-            card.addView(Ui.sectionHeader(ctx, series.optString("series")))
+            cells += spells.header(series.optString("series"))
             versions.forEachIndexed { i, v ->
                 val nm = v.optString("name")
                 val on = nm in st.spells
-                card.addView(toggleRow(nm, "Tier ${v.optInt("tier")} · ${v.optInt("cost")} point" +
-                    if (v.optInt("cost") == 1) "" else "s", on, color = Ui.tierColor(v.optInt("tier"))) {
+                val cost = v.optInt("cost")
+                cells += spells.row(nm, "Tier ${v.optInt("tier")} · $cost point" + if (cost == 1) "" else "s", on, v.optInt("tier")) {
                     focusSpell(nm)
                     val names = versions.map { it.optString("name") }
                     if (on) {
@@ -1235,10 +1013,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                         st.spells.add(nm)
                     }
                     render()
-                })
+                }
             }
         }
-        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
+        return cells
     }
 
     private fun domainCandidates(sel: JSONObject): List<String> {
@@ -1349,35 +1127,33 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return row
     }
 
-    private fun domainSpells(col: LinearLayout, sel: JSONObject) {
+    private fun domainSpells(head: MutableList<View>, sel: JSONObject): List<View> {
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
-        col.addView(Ui.sectionHeader(ctx, "Spells" + progress(st.spells.size, picks)))
-        col.addView(columns(domainCandidates(sel).map { nm ->
+        head += spells.counter("${picks - st.spells.size} of $picks spells remaining", picks - st.spells.size)
+        return domainCandidates(sel).map { nm ->
             val on = nm in st.spells
-            toggleRow(nm, "", on, enabled = st.spells.size < picks, onInspect = { focusSpell(nm); render() }) {
+            spells.row(nm, "", on, null, enabled = st.spells.size < picks, onInspect = { focusSpell(nm); render() }) {
                 focusSpell(nm)
                 if (on) st.spells.remove(nm) else st.spells.add(nm)
                 render()
             }
-        }, SPELL_COLUMNS), Ui.matchWidth())
+        }
     }
 
-    private fun countSpells(col: LinearLayout, sel: JSONObject) {
+    private fun countSpells(head: MutableList<View>, sel: JSONObject): List<View> {
         val budget = sel.optInt("budget")
-        counter(col, "${budget - st.spells.size} of $budget spells remaining", budget - st.spells.size)
-        val card = Ui.card(ctx)
-        for (s in sel.optJSONArray("spells").objs()) {
+        head += spells.counter("${budget - st.spells.size} of $budget spells remaining", budget - st.spells.size)
+        return sel.optJSONArray("spells").objs().map { s ->
             val key = s.optString("key")
             val on = key in st.spells
             val label = s.optString("label")
-            card.addView(toggleRow(label, "Tier ${s.optInt("tier")}", on, enabled = st.spells.size < budget,
-                onInspect = { focusSpell(label); render() }, color = Ui.tierColor(s.optInt("tier"))) {
+            spells.row(label, "Tier ${s.optInt("tier")}", on, s.optInt("tier"), enabled = st.spells.size < budget,
+                onInspect = { focusSpell(label); render() }) {
                 focusSpell(label)
                 if (on) st.spells.remove(key) else st.spells.add(key)
                 render()
-            })
+            }
         }
-        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
     }
 
     // --- Equipment ----------------------------------------------------------------------
@@ -1465,7 +1241,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         const val EQUIPMENT_COLUMNS = 3
         const val DEITY_COLUMNS = 4
         const val SPELL_COLUMNS = 3
-        val LONG_CAST = Regex("(?i)minute|hour")
         val DOMAIN_FAVORED = 0xFFF4EDE0.toInt()
         val DOMAIN_UNALIGNED = 0xFFDCDFE4.toInt()
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")
@@ -1480,6 +1255,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             CreationStep.FEATS to "Choose Feats",
             CreationStep.DEITY to "Choose Deity",
             CreationStep.SPELLS to "Choose Spells",
+            CreationStep.LEVELS to "Levels",
             CreationStep.EQUIPMENT to "Choose Equipment",
             CreationStep.NAME to "Choose Name",
             CreationStep.REVIEW to "Confirm",

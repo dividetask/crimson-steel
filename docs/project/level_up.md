@@ -47,6 +47,23 @@ Choose Class* (then *Choose Archetype*, *Choose Attributes*, *Choose Skills*,
 question carries its `stage`. A level that first takes Cleric offers only the
 deities in deities.yaml → `Selectable`.
 
+Rules the author added (2026-12-15):
+
+- **An Archetype must be chosen** whenever one is on offer: there is no
+  *No Archetype yet*.
+- **Skills** are picked on New Character's Skills screen
+  ([player_creation.md](player_creation.md) → Skills): the Attributes and the
+  trained Skills on the left, the Skills box on the right, the description
+  below. A Set Skill is trained for its subject there (`lore_history`).
+- **Spells** are picked on New Character's spell screen: three columns in a
+  box that scrolls, the description fixed below. Buying is one question
+  (kind `buy`): every version on offer, each with its cost, and *X in place of
+  Y* as its own line for a version that replaces a lower one; tick any, the
+  points left shown above. Where the level buys the lower versions first
+  (Arcane Study), ticking a version ticks the lower ones of its series.
+- **The Class's description** shows only what the level being taken gives,
+  for a Class the character has; a new Class shows every level.
+
 Rules the author added (2026-12-14):
 
 - **A new Class** picks its Skills afresh (the *Multiclass Skill Pick
@@ -79,8 +96,6 @@ Rules the author added (2026-12-14):
   Creature's data file.
 - **A Tier set by hand** (`tier:`) stays as it is when the character levels.
   Only the DM changes it, in the Creature's data file.
-- **An Archetype without a level.** A character already at the Archetype
-  Level is asked at its next level in that Class.
 - **Versatile Performance for a Bard that has it already**: the Perform is
   asked only at the level that gives the ability.
 - Taking a level back.

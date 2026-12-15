@@ -374,7 +374,14 @@ data class LevelUpOption(val value: String, val label: String, val group: String
                          /** Ticked to start with (the Skills an Archetype picks anew). */
                          val selected: Boolean = false,
                          /** A Feat's text. */
-                         val detail: String? = null)
+                         val detail: String? = null,
+                         /** A Skill's rate for the Class: aligned, unaligned, opposed. */
+                         val rate: String? = null,
+                         /** A Set Skill (lore_): trained for a subject. */
+                         val set: Boolean = false,
+                         /** A spell's Tier; what buying it costs, its series and the version it replaces. */
+                         val tier: Int? = null, val cost: Int? = null, val series: String? = null,
+                         val replaces: String? = null)
 
 /** An attribute on an "Attribute +N" question: before the level, the Tier's rise and the picks so far. */
 data class LevelUpAttribute(val key: String, val label: String, val was: Int, val tier: Int, val chosen: Int)
@@ -385,7 +392,13 @@ data class LevelUpQuestion(val title: String, val kind: String, val count: Int, 
                            /** A rebuilt character's old pick ("many": joined by ";"). */
                            val suggested: String? = null,
                            /** What the question belongs to, for the title: "Choose Class". */
-                           val stage: String? = null)
+                           val stage: String? = null,
+                           /** Skills to train (the Skills screen), spells to pick or buy (the spell screen). */
+                           val skills: Boolean = false, val spells: Boolean = false,
+                           /** A "buy" question: the points to spend; buying a version takes its lower ones too. */
+                           val points: Int = 0, val lowerFirst: Boolean = false,
+                           /** The Class the Skills or spells are for, and the level of it being taken. */
+                           val classKey: String? = null, val classLevel: Int = 1)
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -403,12 +416,19 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     q.optJSONArray("options").mapObjects {
                         LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"),
                             held = if (it.has("held")) it.optInt("held") else null,
-                            selected = it.optBoolean("selected", false), detail = it.optStringOrNull("detail"))
+                            selected = it.optBoolean("selected", false), detail = it.optStringOrNull("detail"),
+                            rate = it.optStringOrNull("rate"), set = it.optBoolean("set", false),
+                            tier = if (it.has("tier")) it.optInt("tier") else null,
+                            cost = if (it.has("cost")) it.optInt("cost") else null,
+                            series = it.optStringOrNull("series"), replaces = it.optStringOrNull("replaces"))
                     },
                     q.optJSONArray("attributes").mapObjects {
                         LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
                     },
-                    q.optStringOrNull("suggested"), q.optStringOrNull("stage"))
+                    q.optStringOrNull("suggested"), q.optStringOrNull("stage"),
+                    skills = q.optBoolean("skills", false), spells = q.optBoolean("spells", false),
+                    points = q.optInt("points", 0), lowerFirst = q.optBoolean("lower_first", false),
+                    classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1))
             },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),

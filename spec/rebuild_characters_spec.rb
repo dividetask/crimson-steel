@@ -114,33 +114,44 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
         .to include('Spend every attribute point (-15 left).')
     end
 
-    it 'rebuilds the same character at level 1, keeps the rest, then owes it its levels back with its old picks' do
-      Equipment.instance.add_item("character:#{garroth}", 'item' => 'Torch', 'quantity' => 1)
-      expect(post_json('/api/creation', 'choices' => choices)).to eq('ok' => true, 'id' => garroth)
-      acc = Creatures.lookup(garroth)
-      expect([acc.name, acc.total_level, acc.tier_attribute_advancement, acc.record[:tier]]).to eq(['Garroth Vask', 1, [], nil])
-      expect(Equipment.instance.get_inventory("character:#{garroth}").map(&:item_type)).to include('Torch')
-      expect(Rebuilds.leveling?(garroth)).to be(true)
-      expect(get_json('/api/hello')).to include('rebuild' => false, 'levels_owed' => 3)
-
-      out = post_json('/api/level_up', 'answers' => [])
-      expect(out['question']).to include('title' => 'Which Class gains the level?', 'suggested' => 'barbarian',
-                                         'stage' => 'Choose Class')
-    end
-
-    it 'is over once the levels are taken' do
-      post_json('/api/creation', 'choices' => choices)
+    # Every level's questions answered with the old pick, else the first on offer.
+    def level_answers
       answers = []
       30.times do
-        q = post_json('/api/level_up', 'answers' => answers)['question'] or break
+        q = post_json('/api/creation/levels', 'choices' => choices, 'answers' => answers)['question'] or break
         got = q['suggested'].to_s.split(';')
         got += (q['options'].map { |o| o['value'] } - got).first(q['count'] - got.size) if q['kind'] == 'many'
-        answers << (q['kind'] == 'many' ? got.join(';') : (got.first || q['options'].first['value']))
+        answers << case q['kind']
+                   when 'many', 'buy' then got.join(';')
+                   else got.first || q['options'].first['value']
+                   end
       end
-      expect(post_json('/api/level_up', 'answers' => answers, 'commit' => true)).to eq('ok' => true, 'done' => true)
+      answers
+    end
+
+    it 'asks its levels back on the same steps, with its old picks, and takes nothing until Confirm' do
+      expect(post_json('/api/creation/preview', 'choices' => choices)['levels_owed']).to eq(3)
+      out = post_json('/api/creation/levels', 'choices' => choices, 'answers' => [])
+      expect(out).to include('owed' => 3)
+      expect(out['question']).to include('title' => 'Which Class gains the level?', 'suggested' => 'barbarian',
+                                         'stage' => 'Choose Class')
       expect(Creatures.lookup(garroth).total_level).to eq(4)
+      res = post_json('/api/creation', 'choices' => choices, 'answers' => ['barbarian'])
+      expect(res['ok']).to be(false)
+      expect(Rebuilds.creating?(garroth)).to be(true)
+    end
+
+    it 'remakes the same character with every level at Confirm, keeps the rest, and is over' do
+      Equipment.instance.add_item("character:#{garroth}", 'item' => 'Torch', 'quantity' => 1)
+      answers = level_answers
+      sheet = post_json('/api/creation/preview', 'choices' => choices, 'answers' => answers)['sheet']
+      expect(sheet['title']).to include('Level 4')
+      expect(post_json('/api/creation', 'choices' => choices, 'answers' => answers)).to eq('ok' => true, 'id' => garroth)
+      acc = Creatures.lookup(garroth)
+      expect([acc.name, acc.total_level, acc.record[:tier]]).to eq(['Garroth Vask', 4, nil])
+      expect(Equipment.instance.get_inventory("character:#{garroth}").map(&:item_type)).to include('Torch')
       expect(Rebuilds.stage(garroth)).to be_nil
-      expect(get_json('/api/hello')['levels_owed']).to eq(0)
+      expect(get_json('/api/hello')).to include('rebuild' => false, 'levels_owed' => 0)
     end
   end
 

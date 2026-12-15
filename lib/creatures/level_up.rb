@@ -372,6 +372,15 @@ module Creatures
                                   int: after.attribute_value(:int)).slice(:free, :learn)
       end
 
+      # Everything the level could buy, for one screen: SpellPoints.study_offer.
+      def purchase_offer
+        sel = buying or return nil
+        entry = @work[:classes][@key]
+        after = Accessor.new(@work)
+        SpellPoints.study_offer(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: after.tier,
+                                int: after.attribute_value(:int))
+      end
+
       def buy(learn, replace = nil)
         sel = buying or return "#{LevelUp.label(@key)} buys no spell versions when it levels up."
         entry = @work[:classes][@key]

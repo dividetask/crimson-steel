@@ -665,7 +665,7 @@ post '/api/level_up' do
     api_error(422, reason) if reason
     api_json(ok: true, done: true)
   end
-  walk = LevelUpSeries.walk(acc.record, owed, answers, old: Rebuilds.old_record(acc.id))
+  walk = LevelUpSeries.walk(acc.record, owed, answers)
   api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
            error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
