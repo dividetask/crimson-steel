@@ -30,3 +30,31 @@ mirroring the website's Compendium page and showing identical information.
   Spell list with filters, Class cards, and the spell / school / class popups.
 - Docs: `compendium.md` (The tablet's Compendium tab), `android_app.md`,
   `device_assignment.md`.
+
+## 2. Skills chapter rewritten for players; Compendium opens on chapter 1 (2026-12-15)
+
+**Asked:** the Compendium text is too technical for players: keep formulas to a
+minimum. Clicking Compendium must not open the Glossary (it is the last entry).
+Start with the Skills chapter, following the author's draft: intro, Advancement
+Rate (levels 1–5, from the YAML formulas), Prowess (formula + an Attribute table
+with headers and separated column pairs), From Prowess to dice (prose, the two
+formulas, the table without the explanatory column), Acting untrained, Required
+Skills, Magical Skills, the Skill List grouped by Attribute from the YAML, and
+Set Skills with their tables. Every number must follow the YAML. The
+configuration table stays, for the DM only. Other chapters later.
+
+**Done:** v0.243 a.
+- `proficiencies_design.md`: player sections rewritten from the draft. The
+  sections the draft dropped (worked example, the Floor and Substitution
+  abilities, Saves and Martial, Feats from ranks, Making a Skill Check) are kept
+  as DM-only text, not deleted.
+- `{{chart: …}}` tables worked out from config (`lib/rule_charts.rb`):
+  advancement, attribute prowess, prowess dice, skills by attribute; derived
+  `{{Maximum Dice Count}}`. Specs tie each chart to the code that plays the rule.
+- `/compendium` and the app's tab open on chapter 1; a DM-only key lands there
+  too. Config tables no longer appear in any player chapter (DM page only).
+- Column pairs set apart on the web (CSS) and the tablet (table style).
+
+**Open:** the Skills chapter says, as the author wrote, that a potion drunk with
+Evocation lasts longer and may do more; no other rules document or code has that
+rule yet.

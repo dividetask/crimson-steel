@@ -9,6 +9,9 @@ RSpec.describe 'Compendium DM-only design docs', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
 
+  # Where an unknown or DM-only key lands: chapter 1.
+  def first_chapter_h1 = %r{<h1[^>]*>#{Regexp.escape(CommonDocs.chapters.first.chapter_title)}</h1>}
+
   def as_dm
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
   end
@@ -80,9 +83,9 @@ RSpec.describe 'Compendium DM-only design docs', type: :request do
       expect(visit('/compendium').body).not_to include('Website Design (DM)')
     end
 
-    it 'bounces a DM-only ?view= key to the default Glossary' do
+    it 'bounces a DM-only ?view= key to chapter 1' do
       body = visit('/compendium?view=combat').body
-      expect(body).to include('<h1>Glossary</h1>')
+      expect(body).to match(first_chapter_h1)
       expect(body).not_to include('Combat Encounter Stub')
     end
   end
@@ -96,7 +99,7 @@ RSpec.describe 'Compendium DM-only design docs', type: :request do
         .to receive(:dm_view?).and_return(false)
 
       expect(visit('/compendium').body).not_to include('Website Design (DM)')
-      expect(visit('/compendium?view=combat').body).to include('<h1>Glossary</h1>')
+      expect(visit('/compendium?view=combat').body).to match(first_chapter_h1)
     end
   end
 end

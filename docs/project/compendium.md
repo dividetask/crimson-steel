@@ -25,13 +25,13 @@ There is no "which document is canonical" rule any more, because there is only o
 
 ## Page layout
 
-Two panes, mirroring the Status page convention: a ~180px left nav and a content pane. The selected entry is highlighted. Sub-views are addressed by `?view=<key>`; the global URL stays under `/compendium`, and the menu's `Compendium` link returns the viewer to the Glossary.
+Two panes, mirroring the Status page convention: a ~180px left nav and a content pane. The selected entry is highlighted. Sub-views are addressed by `?view=<key>`; the global URL stays under `/compendium`, and the menu's `Compendium` link opens the book at its first chapter.
 
 The left nav shows, in order:
 
 1. **Every chapter**, in `@chapter` order, each labelled with its number.
 2. **The unnumbered entries** — Spells and Classes.
-3. **Glossary** — always last, and the default landing pane.
+3. **Glossary** — always last.
 
 **A numbered entry never sits next to an unnumbered one out of order.** Chapters run as an unbroken numbered block; anything without a chapter number falls below the highest-numbered chapter; the Glossary is always the final entry and never carries a number. A gap in the nav numbering should read as a missing chapter, not as an unnumbered entry that happened to sort between two chapters.
 
@@ -47,7 +47,7 @@ Nav order comes from the `@chapter` directive, not from code. Nothing enforces u
 
 | Key | View | Audience |
 |---|---|---|
-| `glossary` (default) | The merged Glossary | everyone |
+| `glossary` | The merged Glossary | everyone |
 | `spells`, `classes` | The Spell and Class lists | everyone |
 | `<concept>` | That concept's chapter of the player's manual | everyone |
 | `common` | The Common Rules coverage overview | DM |
@@ -56,7 +56,7 @@ Nav order comes from the `@chapter` directive, not from code. Nothing enforces u
 
 `?view=dice` and `?view=checks` still resolve, to `dice_resolution` and `check_resolution`, so links made before the concept folder became the key keep working.
 
-A player who requests a DM-only key is treated as if the page did not exist and falls back to the Glossary, matching the rule in `menu_layout.md`. A DM viewing as a player is, for this purpose, a player.
+No key opens the first chapter. A player who requests a DM-only key is treated as if the page did not exist and lands on the first chapter too, matching the rule in `menu_layout.md`. A DM viewing as a player is, for this purpose, a player.
 
 ## The Glossary view
 
@@ -87,13 +87,13 @@ A concept missing its design document renders an explicit gap rather than an emp
 
 `<concept>_config.yaml` is rendered as a Setting / Value / Description table. Values come from the YAML; **descriptions come from the comments the file already carries**, so the table reads like the file and no description has to be maintained twice. The parsing rules (section dividers, which comment block belongs to which key, the `@dm` marker) are in [`../common/file_conventions.md`](../common/file_conventions.md).
 
-Config keys default to player-visible — the values are the game's tunable rules and players need nearly all of them. A key marked `@dm` appears only on the DM page, badged.
+The config table is the DM's: it appears on the Common Rules page, never in a player's chapter. The chapter names the values a player needs in its own prose and tables (`{{Key}}`, `{{chart: …}}`). A key marked `@dm` is badged.
 
 ## The tablet's Compendium tab
 
 The Android app has a **Compendium** tab, on a player's tablet and on the DM tablet. It shows what this page shows, drawn natively — no web view ([android_app.md](android_app.md)). It reads the same files through the same code, so the two cannot drift:
 
-- **Access** is this page's: `dm_view?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key falls back to the Glossary.
+- **Access** is this page's: `dm_view?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key lands on the first chapter.
 - **Nav.** `Compendium.nav_groups` (`lib/compendium.rb`) builds the nav for both. On the tablet it is the **☰** button at the top, which names the page on screen; picking an entry opens it. **‹ Back** returns to the page before, after a link or a pick.
 - **Text views** (Glossary, chapters, Common Rules, Coverage, Website Design) are the page's own HTML — `views/_compendium_doc.erb` — turned into blocks by `DocBlocks` (`lib/doc_blocks.rb`): headings, paragraphs, lists, tables, code, definition lists and the player-facing boxes. A link to another Compendium view opens it on the tablet. A Mermaid diagram shows as its text: the tablet has no renderer.
 - **Spells** is the same rows as the page's list, with the School / Tier / Skill filters and **Clear**. A spell's name opens its popup; its School opens the School's.

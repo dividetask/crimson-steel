@@ -38,7 +38,8 @@ sealed class DocBlock {
     data class Heading(val level: Int, val spans: List<DocSpan>) : DocBlock()
     data class Para(val spans: List<DocSpan>, val style: String?) : DocBlock()
     data class Items(val ordered: Boolean, val items: List<List<DocBlock>>) : DocBlock()
-    data class Table(val rows: List<Row>) : DocBlock() {
+    /** [style] is the page's class for the table, e.g. pairs-table (column pairs set apart). */
+    data class Table(val rows: List<Row>, val style: String? = null) : DocBlock() {
         data class Row(val head: Boolean, val cells: List<List<DocSpan>>)
     }
     data class Code(val text: String, val lang: String?) : DocBlock()
@@ -58,7 +59,7 @@ sealed class DocBlock {
             "table" -> Table(o.optJSONArray("rows").objects().map { r ->
                 val cells = r.optJSONArray("cells")
                 Table.Row(r.optBoolean("head"), (0 until (cells?.length() ?: 0)).map { DocSpan.list(cells?.optJSONArray(it)) })
-            })
+            }, o.str("style"))
             "code" -> Code(o.optString("text"), o.str("lang"))
             "dl" -> Terms(o.optJSONArray("items").objects().map {
                 Pair(DocSpan.list(it.optJSONArray("term")), DocSpan.list(it.optJSONArray("def")))
@@ -120,7 +121,7 @@ data class Compendium(val view: String, val dm: Boolean, val nav: List<Compendiu
                         if (it.isNull("chapter")) null else it.optInt("chapter"), it.optBoolean("dupe"))
                 })
             }
-            return Compendium(j.optString("view", "glossary"), j.optBoolean("dm"), nav, page)
+            return Compendium(j.optString("view"), j.optBoolean("dm"), nav, page)
         }
     }
 }

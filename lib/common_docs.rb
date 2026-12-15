@@ -1,6 +1,7 @@
 require_relative 'doc_markdown'
 require_relative 'config_tables'
 require_relative 'catalog_tables'
+require_relative 'rule_charts'
 
 # The Common Rules: one page per concept folder under docs/common/.
 #
@@ -237,7 +238,15 @@ module CommonDocs
   # Config values visible to {{Key}} in this concept's docs: the concept's
   # own config wins, every other concept's config is the fallback.
   def substitution_values(concept)
-    global.merge(ConfigTables.values_for(concept.config_path))
+    derived(global.merge(ConfigTables.values_for(concept.config_path)))
+  end
+
+  # Values worked out from two config keys, so prose can name them
+  # without arithmetic of its own.
+  def derived(values)
+    min, range = values.values_at('Minimum Dice Count', 'Dice Count Range')
+    values['Maximum Dice Count'] = min + range - 1 if min.is_a?(Integer) && range.is_a?(Integer)
+    values
   end
 
   def global
@@ -260,6 +269,7 @@ module CommonDocs
   #                           integer offset: this is not an expression
   #                           language.
   #   {{table: <path> | …}}   the value as a table (CatalogTables)
+  #   {{chart: <name> | …}}   a table worked out from the values (RuleCharts)
   #
   # A path that names nothing renders as a visible marker rather than
   # silently disappearing.
@@ -267,6 +277,7 @@ module CommonDocs
     text.gsub(/\{\{([^}\n]+)\}\}/) do
       expr = Regexp.last_match(1).strip
       next table(expr.delete_prefix('table:'), values, concept) if expr.start_with?('table:')
+      next chart(expr.delete_prefix('chart:'), values, concept) if expr.start_with?('chart:')
 
       path, op, offset = expr.match(/\A(.*?)\s*(?:([+-])\s*(\d+))?\z/).captures
       path  = path.strip
@@ -301,6 +312,12 @@ module CommonDocs
       options['rows'] = listed.is_a?(Array) ? listed : options['rows'].split(',').map(&:strip)
     end
     CatalogTables.render(data, options) || missing("#{path} is not a table")
+  end
+
+  def chart(spec, values, concept)
+    skills = lookup('skills.yaml > Skills', values, concept)
+    RuleCharts.render(spec, values, skills.equal?(MISSING) ? nil : skills) ||
+      missing("unknown chart: #{spec.split('|').first.strip}")
   end
 
   def lookup(path, values, concept = nil)
