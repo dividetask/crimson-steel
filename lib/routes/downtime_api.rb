@@ -218,8 +218,8 @@ LOOT_VOTES = Hash.new { |h, k| h[k] = Set.new }
 
 helpers do
   def loot_voters
-    pcs = Creatures.player_controlled.map { |c| c[:id] }
-    encounter_state.combatants.map { |c| c[:creature_id] }.select { |id| pcs.include?(id) }.uniq
+    pcs = Creatures.player_controlled.map { |c| c[:id].to_s }
+    encounter_state.combatants.map { |c| c[:creature_id].to_s }.select { |id| pcs.include?(id) }.uniq
   end
 
   def tablet_loot_view(viewer_creature_id)
@@ -233,7 +233,7 @@ helpers do
     voters = loot_voters
     votes  = LOOT_VOTES[pile] & voters
     { items: items, votes: votes.size, voters: voters.size,
-      voted: !!(viewer_creature_id && votes.include?(viewer_creature_id)),
+      voted: !!(viewer_creature_id && votes.include?(viewer_creature_id.to_s)),
       give_to: combat_creature_options.map { |c| { creature_id: c[:id], name: c[:name] } } }
   end
 
@@ -289,7 +289,7 @@ post '/api/loot/sweep' do
     api_json(ok: true, swept: true)
   end
   cid = assigned_character_id or api_error(422, 'no character')
-  LOOT_VOTES[pile] << cid
+  LOOT_VOTES[pile] << cid.to_s
   voters = loot_voters
   if voters.any? && (voters - LOOT_VOTES[pile].to_a).empty?
     sweep_loot!(pile)

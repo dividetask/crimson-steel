@@ -243,6 +243,18 @@ Out of combat is combat without initiative (troubleshooting T-08): everyone acts
 
 The **DM tablet** shows **Pass time** (1 Round, 1 Minute, 10 Minutes, 1 Hour, 8 Hours, Rest night) and **Act for** — a chip per creature in the encounter, Player Characters first. Picking one shows that creature's view, and its actions are approved at once (`actor_id` on `GET /api/initiative` and the requests). `POST /api/downtime/use_item`, `/api/downtime/ritual`, `/api/loot/claim|give|sweep`, `/api/dm/time` (`lib/routes/downtime_api.rb`).
 
+### Group checks
+
+Out of combat the DM tablet opens with **Group checks** (`lib/routes/group_checks.rb`):
+
+- **Silent / Public.** Silent rolls everyone at once on the server; only the DM sees it. Public asks each player picked to roll on their tablet (*Checks from the DM*: **Roll**, then their dice and the outcome).
+- **Players** — **All** (every Player Character in the encounter) or the ones picked.
+- **NPCs** — **None**, or the NPCs picked. Picking any turns the Skills into opposed pairs, the players' Skill first: Deception / Sense Motive, Sense Motive / Deception, Disguise / Perception, Perception / Disguise, Intimidate / Sense Motive, Sense Motive / Intimidate, Any / Any (asks the DM for both Skills). The NPCs are rolled at once. The side named by the active Skill (Deception, Disguise, Intimidate) makes the check; Any / Any has the players make it. Each player is matched against each NPC: the checking side's DoIS minus the other's, a success at the Default Success Threshold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → Opposed Checks).
+- **Circumstance** — − / + ; it applies to the players' rolls only.
+- **Skills** — Perception, Sense Motive, Investigation, Appraisal, Lore. **Lore** asks which Lore; a player without it rolls Lore (Untrained). Players see only *Lore check*, their dice and the outcome — never the Lore, the TN or the bonuses.
+
+Each check stays on the DM tablet, every roll and match shown, until the DM closes it. `POST /api/dm/group_check`, `/api/dm/group_checks/:id/close`, `/api/group_checks/:id/roll`; the player's part is `group_checks` in `GET /api/initiative`.
+
 The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick:
 
 | Option | Action type | Dice | Combat Pool cost | Mana |

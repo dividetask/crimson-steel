@@ -224,8 +224,15 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun outOfCombat(col: LinearLayout, d: Initiative) {
         if (dmMode) {
+            d.dm?.groupPanel?.let { groupPanel(col, it) }
+            d.dm?.groupChecks?.let { checks -> for (g in checks.reversed()) col.addView(dmGroupCheckCard(g), Ui.matchWidth(Ui.dp(ctx, 6))) }
             timeControls(col)
             actorPicker(col, d)
+        }
+        val asked = d.groupChecks.filter { it.id !in closedGroupChecks }
+        if (asked.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Checks from the DM"))
+            for (g in asked) col.addView(groupCheckCard(g), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         d.loot?.let { lootSection(col, d, it) }
         val dt = d.downtime
@@ -428,6 +435,156 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         col.addView(wrap, Ui.matchWidth())
     }
 
+    // --- Group checks (lib/routes/group_checks.rb) ------------------------------------
+
+    /** A player's part of the DM's public check: Roll, then the dice and the outcome. */
+    private fun groupCheckCard(g: com.dividetask.crimsonsteel.data.GroupCheckPrompt): View {
+        val card = Ui.card(ctx)
+        val body = Ui.vertical(ctx)
+        body.addView(Ui.text(ctx, g.title, 18f, Ui.TEXT, bold = true))
+        g.params?.let { body.addView(Ui.text(ctx, it, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2))) }
+        val dv = DiceView(ctx).apply { bodyColor = Session.diceColor; colorByResult = true; startingValue = g.startingValue }
+        val dice = g.dice
+        if (dice == null) dv.showBlank(g.diceCount)
+        else if (shownRolling.add("gc:${g.id}")) dv.roll(dice, g.tn) else dv.show(dice, g.tn)
+        body.addView(dv, Ui.matchWidth(Ui.dp(ctx, 6)))
+        if (dice == null) {
+            val roll = Ui.text(ctx, "Roll", 18f, Ui.BG, bold = true).apply {
+                gravity = Gravity.CENTER
+                background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f))
+                setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
+            }
+            Ui.makeTappable(roll, ctx) {
+                if (!busy) { busy = true; Session.rollGroupCheck(g.id) { r -> busy = false; afterChange(r) } }
+            }
+            body.addView(roll, Ui.matchWidth(Ui.dp(ctx, 8)))
+        } else {
+            g.outcome?.let { body.addView(Ui.text(ctx, it, 18f, if (it == "Success") Ui.DIE_SUCCESS else Ui.DIE_FAIL, bold = true),
+                Ui.matchWidth(Ui.dp(ctx, 6))) }
+            for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        card.addView(if (dice == null) body else withClose(body) { closedGroupChecks += g.id; render() })
+        return card
+    }
+
+    /**
+     * The DM tablet's group checks: Silent / Public, the players (All or some),
+     * the NPCs (None or some), a Circumstance, then a Skill — or, with NPCs, an
+     * opposed pair (players' Skill / NPCs' Skill).
+     */
+    private fun groupPanel(col: LinearLayout, p: com.dividetask.crimsonsteel.data.GroupPanel) {
+        col.addView(Ui.sectionHeader(ctx, "Group checks"))
+        val card = Ui.card(ctx)
+        fun chipRows(chips: List<Pair<String, Pair<Boolean, () -> Unit>>>) {
+            for (chunk in chips.chunked(3)) {
+                val row = Ui.horizontal(ctx)
+                for ((i, c) in chunk.withIndex())
+                    row.addView(choiceChip(c.first, c.second.first, true, c.second.second).apply { (this as android.widget.TextView).gravity = Gravity.CENTER },
+                        Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+                for (i in chunk.size until 3) row.addView(View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+                card.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
+            }
+        }
+        chipRows(listOf("Silent" to (!gcPublic to { gcPublic = false; render() }), "Public" to (gcPublic to { gcPublic = true; render() })))
+        gcPlayers.retainAll(p.players.map { it.first }.toSet())
+        chipRows(listOf("All" to (gcPlayers.isEmpty() to { gcPlayers.clear(); render() })) +
+            p.players.map { (id, name) -> name to ((id in gcPlayers) to { if (!gcPlayers.remove(id)) gcPlayers.add(id); render() }) })
+        gcNpcs.retainAll(p.npcs.map { it.first }.toSet())
+        if (p.npcs.isNotEmpty())
+            chipRows(listOf("None" to (gcNpcs.isEmpty() to { gcNpcs.clear(); render() })) +
+                p.npcs.map { (id, name) -> name to ((id in gcNpcs) to { if (!gcNpcs.remove(id)) gcNpcs.add(id); render() }) })
+        // Circumstance: − value +
+        val circ = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+        circ.addView(Ui.text(ctx, "Circumstance", 15f, Ui.TEXT_DIM), Ui.weighted())
+        circ.addView(pill("\u2212") { gcCircumstance -= 1; render() })
+        circ.addView(Ui.text(ctx, Ui.signed(gcCircumstance), 16f, Ui.TEXT, bold = true).apply {
+            gravity = Gravity.CENTER; minWidth = Ui.dp(ctx, 48)
+        })
+        circ.addView(pill("+") { gcCircumstance += 1; render() })
+        card.addView(circ, Ui.matchWidth(Ui.dp(ctx, 8)))
+        val opposed = gcNpcs.isNotEmpty()
+        val buttons = if (opposed) p.pairs else p.skills
+        for (chunk in buttons.chunked(3)) {
+            val row = Ui.horizontal(ctx)
+            for ((i, b) in chunk.withIndex()) {
+                val v = Ui.text(ctx, b.second, 14f, Ui.GOLD, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                    setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 12), Ui.dp(ctx, 6), Ui.dp(ctx, 12))
+                }
+                Ui.makeTappable(v, ctx) { if (opposed) askPair(p, b.first, b.second) else askSkill(p, b.first) }
+                row.addView(v, Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            }
+            for (i in chunk.size until 3) row.addView(View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        col.addView(card, Ui.matchWidth())
+    }
+
+    private fun groupBody(): org.json.JSONObject = org.json.JSONObject()
+        .put("public", gcPublic)
+        .put("players", org.json.JSONArray(gcPlayers.toList()))
+        .put("npcs", org.json.JSONArray(gcNpcs.toList()))
+        .put("circumstance", gcCircumstance)
+
+    private fun sendGroup(body: org.json.JSONObject) {
+        if (busy) return
+        busy = true
+        Session.dmGroupCheck(body) { r -> busy = false; afterChange(r) }
+    }
+
+    private fun pickFrom(title: String, list: List<Pair<String, String>>, go: (String) -> Unit) {
+        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(title)
+            .setItems(list.map { it.second }.toTypedArray()) { _, i -> go(list[i].first) }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun askSkill(p: com.dividetask.crimsonsteel.data.GroupPanel, key: String) {
+        if (key == "lore") pickFrom("Which Lore?", p.loreTypes) { t -> sendGroup(groupBody().put("skill", "lore").put("lore", t)) }
+        else sendGroup(groupBody().put("skill", key))
+    }
+
+    private fun askPair(p: com.dividetask.crimsonsteel.data.GroupPanel, key: String, label: String) {
+        if (!label.startsWith("Any")) { sendGroup(groupBody().put("pair", key.toInt())); return }
+        pickFrom("Players roll", p.allSkills) { mine ->
+            pickFrom("NPCs roll", p.allSkills) { theirs ->
+                sendGroup(groupBody().put("pair", key.toInt()).put("player_skill", mine).put("npc_skill", theirs))
+            }
+        }
+    }
+
+    /** A check made with the panel, everything shown: each roll, and each player against each NPC. */
+    private fun dmGroupCheckCard(g: com.dividetask.crimsonsteel.data.DmGroupCheck): View {
+        val card = Ui.card(ctx)
+        val body = Ui.vertical(ctx)
+        body.addView(Ui.text(ctx, g.label + if (g.isPublic) "" else "  (silent)", 17f, Ui.TEXT, bold = true))
+        for (r in g.rolls) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(ctx, "${r.name}  ${r.skill}  ${r.diceCount} Dice TN ${r.tn}", 14f,
+                if (r.side == "npcs") Ui.AMBER else Ui.TEXT), Ui.weighted())
+            row.addView(Ui.text(ctx, r.outcome?.let { "$it (${r.dois})" } ?: "Waiting", 14f,
+                when (r.outcome) { null -> Ui.TEXT_FAINT; "Success" -> Ui.DIE_SUCCESS; else -> Ui.DIE_FAIL }, bold = true))
+            body.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
+            r.dice?.let { dice ->
+                val dv = DiceView(ctx).apply { colorByResult = true; startingValue = r.startingValue
+                    bodyColor = if (r.side == "npcs") Ui.DICE_DM else Ui.DICE_DEFAULT }
+                dv.show(dice, r.tn)
+                body.addView(dv, Ui.matchWidth(Ui.dp(ctx, 2)))
+            }
+        }
+        for (m in g.matches) {
+            val text = when (m.playerWins) {
+                null -> "${m.player} vs ${m.npc}: waiting"
+                true -> "${m.player} beats ${m.npc} (${Ui.signed(m.net ?: 0)})"
+                false -> "${m.npc} beats ${m.player} (${Ui.signed(m.net ?: 0)})"
+            }
+            body.addView(Ui.text(ctx, text, 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        card.addView(withClose(body) { Session.dmCloseGroupCheck(g.id) { r -> afterChange(r) } })
+        return card
+    }
+
     /** The DM tablet passes time; each step gives every Combat Pool back. */
     private fun timeControls(col: LinearLayout) {
         col.addView(Ui.sectionHeader(ctx, "Pass time"))
@@ -514,6 +671,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val thrownShared = mutableSetOf<String>()
         /** Rolls whose dice have already been shown rolling (task ids). */
         val shownRolling = mutableSetOf<String>()
+        /** Group checks the player closed (ids). */
+        val closedGroupChecks = mutableSetOf<String>()
+        /** The DM's group checks panel: Silent / Public, the players picked (none: All), the NPCs picked, the Circumstance. */
+        var gcPublic = false
+        val gcPlayers = mutableSetOf<String>()
+        val gcNpcs = mutableSetOf<Int>()
+        var gcCircumstance = 0
         val FUDGES = listOf("none" to "No fudge", "success" to "Success", "failure" to "Failure", "crit" to "Critical", "fumble" to "Fumble")
         /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
         const val EXTRA_MARK = "\u2726"

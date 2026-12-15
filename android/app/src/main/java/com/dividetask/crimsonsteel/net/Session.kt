@@ -340,6 +340,17 @@ object Session {
 
     fun lootSweep(done: (Result<Unit>) -> Unit) = withApi({ it.postJson("/api/loot/sweep"); Unit }, done)
 
+    /** The DM tablet's group check (lib/routes/group_checks.rb); [body] as that route takes it. */
+    fun dmGroupCheck(body: JSONObject, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/group_check", body); Unit }, done)
+
+    fun dmCloseGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/group_checks/$id/close"); Unit }, done)
+
+    /** Roll this player's part of the DM's public group check. */
+    fun rollGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/group_checks/$id/roll"); Unit }, done)
+
     /** The DM tablet passes time: [unit] round, minute, hour or night. */
     fun dmTime(unit: String, amount: Int, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/dm/time", JSONObject().put("unit", unit).put("amount", amount)); Unit

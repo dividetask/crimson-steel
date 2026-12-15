@@ -837,7 +837,9 @@ data class DmDamageCard(val title: String, val detail: String, val lines: List<D
 }
 
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
-data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
+data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
+                  /** Out of combat: the group checks panel, and the checks made with it. */
+                  val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList()) {
     companion object {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
@@ -856,6 +858,19 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
                         a.optJSONArray("result").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },
                         a.optBoolean("page_outdated"),
                         DmDamageCard.from(a.optJSONObject("card")))
+                },
+                groupPanel = GroupPanel.from(d.optJSONObject("group_panel")),
+                groupChecks = d.optJSONArray("group_checks").mapObjects { g ->
+                    DmGroupCheck(g.optString("id"), g.optString("label"), g.optBoolean("public"),
+                        g.optJSONArray("rolls").mapObjects { r ->
+                            GroupRoll(r.optString("name"), r.optString("side"), r.optString("skill"), r.optInt("dice_count"),
+                                r.optInt("tn"), r.optInt("starting_value"), r.optInt("bonus"), r.optJSONArray("dice")?.ints(),
+                                r.optIntOrNull("dois"), r.optStringOrNull("outcome"))
+                        },
+                        g.optJSONArray("matches").mapObjects { m ->
+                            GroupMatch(m.optString("player"), m.optString("npc"), m.optIntOrNull("net"),
+                                if (m.isNull("player_wins")) null else m.optBoolean("player_wins"))
+                        })
                 },
             )
         }
@@ -938,6 +953,8 @@ data class Initiative(
     val dmActors: List<Pair<Int, String>> = emptyList(),
     /** The Looting Phase: the pile, with Claim / Give and the Loot vote. */
     val loot: Loot? = null,
+    /** The DM's public group checks this player is asked to roll (or has rolled). */
+    val groupChecks: List<GroupCheckPrompt> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -1007,6 +1024,11 @@ data class Initiative(
                 downtime = Downtime.from(j.optJSONObject("downtime")),
                 dmActors = j.optJSONArray("dm_actors").mapObjects { it.optInt("combatant_id") to it.optString("name") },
                 loot = Loot.from(j.optJSONObject("loot")),
+                groupChecks = j.optJSONArray("group_checks").mapObjects { g ->
+                    GroupCheckPrompt(g.optString("id"), g.optString("title"), g.optBoolean("lore"), g.optInt("dice_count"),
+                        g.optInt("tn"), g.optInt("starting_value"), g.optStringOrNull("params"), g.optJSONArray("dice")?.ints(),
+                        g.optStringOrNull("outcome"), g.optJSONArray("against").stringList())
+                },
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
                 tableClears = j.optIntOrNull("table_clears"),
@@ -1148,3 +1170,40 @@ data class Loot(
 }
 
 data class LootItem(val index: Int, val name: String, val quantity: Int)
+
+/** The DM tablet's group checks panel (lib/routes/group_checks.rb). Pairs: (index, label). */
+data class GroupPanel(
+    val players: List<Pair<String, String>>,
+    val npcs: List<Pair<Int, String>>,
+    val skills: List<Pair<String, String>>,
+    val pairs: List<Pair<String, String>>,
+    val loreTypes: List<Pair<String, String>>,
+    val allSkills: List<Pair<String, String>>,
+) {
+    companion object {
+        private fun keyed(a: JSONArray?) = a.mapObjects { it.optString("key") to it.optString("name") }
+        fun from(j: JSONObject?): GroupPanel? = j?.let {
+            GroupPanel(
+                players = it.optJSONArray("players").mapObjects { p -> p.optString("creature_id") to p.optString("name") },
+                npcs = it.optJSONArray("npcs").mapObjects { n -> n.optInt("combatant_id") to n.optString("name") },
+                skills = keyed(it.optJSONArray("skills")), pairs = keyed(it.optJSONArray("pairs")),
+                loreTypes = keyed(it.optJSONArray("lore_types")), allSkills = keyed(it.optJSONArray("all_skills")),
+            )
+        }
+    }
+}
+
+data class DmGroupCheck(val id: String, val label: String, val isPublic: Boolean, val rolls: List<GroupRoll>, val matches: List<GroupMatch>)
+
+data class GroupRoll(
+    val name: String, val side: String, val skill: String, val diceCount: Int, val tn: Int, val startingValue: Int,
+    val bonus: Int, val dice: List<Int>?, val dois: Int?, val outcome: String?,
+)
+
+data class GroupMatch(val player: String, val npc: String, val net: Int?, val playerWins: Boolean?)
+
+/** A public group check on a player's tablet: a Lore check carries no parameters line. */
+data class GroupCheckPrompt(
+    val id: String, val title: String, val lore: Boolean, val diceCount: Int, val tn: Int, val startingValue: Int,
+    val params: String?, val dice: List<Int>?, val outcome: String?, val against: List<String>,
+)

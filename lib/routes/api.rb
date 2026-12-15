@@ -688,7 +688,8 @@ get '/api/initiative' do
     skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
     # Out of combat: vitals, items, rituals and casts (downtime_api.rb, T-08).
     downtime: (mine && !api_in_combat? ? downtime_view(mine, acc) : nil),
-    loot: tablet_loot_view(acc&.id),
+    loot: tablet_loot_view(acc.id),
+    group_checks: group_checks_for_player(acc.id),
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
         is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative] }.merge(api_status_view(r, es))

@@ -207,7 +207,10 @@ helpers do
     offered = actor ? api_available_options(actor, true) : []
     key = actor && PlayerRequests.turn_key(es, actor[:id])
     {
-      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view },
+      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view,
+                      # Out of combat: the group checks panel (group_checks.rb).
+                      group_panel: (api_in_combat? ? nil : group_check_panel),
+                      group_checks: GROUP_CHECKS.map { |gc| group_check_dm_view(gc) } },
       phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
       phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).

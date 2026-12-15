@@ -353,6 +353,40 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.status).to eq(403)
     end
 
+    it 'runs the DM tablet group checks: public asks the player, Lore hides its type (T-08)' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      api_get('/api/initiative')
+      GROUP_CHECKS.clear
+      post '/api/dm/group_check', JSON.generate(public: false, skill: 'perception'), dm_env
+      expect(last_response.status).to eq(200)
+      silent = JSON.parse(last_response.body)['check']
+      expect(silent['rolls']).to all(include('dice' => be_an(Array)))
+      expect(api_get('/api/initiative')['group_checks']).to eq([])
+
+      post '/api/dm/group_check', JSON.generate(public: true, skill: 'lore', lore: 'history', circumstance: 2), dm_env
+      mine = api_get('/api/initiative')['group_checks']
+      expect(mine.size).to eq(1)
+      expect(mine.first).to include('title' => 'Lore check', 'params' => nil, 'dice' => nil)
+      expect(mine.first.to_s).not_to include('History')
+      api_post("/api/group_checks/#{mine.first['id']}/roll")
+      rolled = api_get('/api/initiative')['group_checks'].first
+      expect(rolled['dice'].size).to eq(rolled['dice_count'])
+      expect(%w[Success Failure Fumble]).to include(rolled['outcome'])
+
+      pcs = Creatures.player_controlled.map { |x| x[:id].to_s }
+      other = Creatures.list.find { |id, _| !pcs.include?(id.to_s) }
+      npc = Encounter.state.add_combatant(other.first)
+      if npc
+        post '/api/dm/group_check', JSON.generate(public: false, npcs: [npc[:id]], pair: 1), dm_env
+        opposed = JSON.parse(last_response.body)['check']
+        expect(opposed['matches']).not_to be_empty
+      end
+      GROUP_CHECKS.clear
+    end
+
     it 'gives every Combat Pool back when time passes out of combat (T-08)' do
       es = Encounter.state
       es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })

@@ -26,5 +26,6 @@ module DiceResolution
     def default_fumble_threshold; @data.fetch('Default Fumble Threshold', 2); end
     def critical_ace_threshold;     @data.fetch('Critical Ace Threshold', 3);     end
     def critical_success_threshold; @data.fetch('Critical Success Threshold', 4); end
+    def default_success_threshold;  @data.fetch('Default Success Threshold', 2);  end
   end
 end
