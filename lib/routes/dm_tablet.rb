@@ -103,7 +103,8 @@ helpers do
             else
               []
             end
-    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) }
+    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) } +
+      GIVE_REQUESTS.map { |g| give_request_view(g) }
   end
 
   # The actions open in a builder: every Roll as the DM sees it, what the

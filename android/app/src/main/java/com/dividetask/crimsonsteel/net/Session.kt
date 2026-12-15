@@ -330,6 +330,14 @@ object Session {
         }); Unit
     }, done)
 
+    /** Ask the DM to let this Character give [quantity] of an item to another creature in the encounter. */
+    fun giveItem(ref: Int, combatantId: Int, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson(acting("/api/downtime/give"), JSONObject().put("ref", ref).put("combatant_id", combatantId).put("quantity", quantity)); Unit
+    }, done)
+
+    fun dmGive(id: String, approve: Boolean, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/gives/$id/${if (approve) "approve" else "deny"}"); Unit }, done)
+
     fun drawRitual(spell: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson(acting("/api/downtime/ritual"), JSONObject().put("spell", spell)); Unit }, done)
 

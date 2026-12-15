@@ -387,6 +387,57 @@ RSpec.describe 'Android app JSON API', type: :request do
       GROUP_CHECKS.clear
     end
 
+    it 'groups spells and rituals by Spell group for the tablet' do
+      Creatures.player_controlled.each do |c|
+        DeviceRegistry.instance.assign_character(rack_mock_session.cookie_jar['crimson_device_id'] || api_get('/api/hello') && rack_mock_session.cookie_jar['crimson_device_id'], c[:id])
+        j = api_get('/api/initiative')
+        j['options'].select { |o| o['kind'] == 'cast' && !o['label'].to_s.include?('channel') }.each do |o|
+          expect(o['group']).to be_a(String), o['label']
+        end
+        (j.dig('downtime', 'ritual_families') || []).each do |f|
+          expect(f).to include('key', 'name', 'description', 'versions')
+          expect(f['versions']).to all(include('name', 'tier', 'gold', 'allowed'))
+        end
+        api_get('/api/sheet')['spellbooks'].each { |b| expect(b['families']).to be_an(Array) }
+      end
+    end
+
+    it 'gives an item only once the DM approves it (out of combat)' do
+      api_get('/api/initiative')
+      GIVE_REQUESTS.clear
+      owner = "creature:#{pc[:id]}"
+      stacks = Equipment.instance.get_inventory(owner)
+      ref = stacks.index { |st| st.quantity.to_i.positive? }
+      skip 'the Character carries nothing' unless ref
+      type = stacks[ref].item_type
+      other = Encounter.state.combatants.find { |c| c[:creature_id].to_s != pc[:id].to_s }
+      api_post('/api/downtime/give', ref: ref, combatant_id: other[:id], quantity: 1)
+      expect(last_response.status).to eq(200)
+      expect(GIVE_REQUESTS.size).to eq(1)
+      before = Equipment.instance.get_inventory("creature:#{other[:creature_id]}").select { |st| st.item_type == type }.sum { |st| st.quantity.to_i }
+
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      post "/api/dm/gives/#{GIVE_REQUESTS.first['id']}/approve", '{}', dm_env
+      expect(last_response.status).to eq(200)
+      after = Equipment.instance.get_inventory("creature:#{other[:creature_id]}").select { |st| st.item_type == type }.sum { |st| st.quantity.to_i }
+      expect(after).to eq(before + 1)
+      expect(GIVE_REQUESTS).to be_empty
+    end
+
+    it 'names a channel cast from an Item by the Item' do
+      api_get('/api/initiative')
+      es = Encounter.state
+      c = es.combatants.first
+      es.begin_concentration(c[:id], spell_name: 'Heal', source: 'x', spell_tier: 1, cast_skill: 'healing',
+                                     mode: 'maintain', reservoir_reset: 'per_turn')
+      es.label_held_cast(c[:id], 'Heal', 'Potion of Petty Healing')
+      app = Sinatra::Application.new!
+      expect(app.send(:held_cast_name, es.combatant(c[:id])[:concentration].last)).to eq('Potion of Petty Healing')
+    end
+
     it 'gives every Combat Pool back when time passes out of combat (T-08)' do
       es = Encounter.state
       es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })

@@ -558,9 +558,12 @@ helpers do
     ref   = item['ref']
     return nil if owner.nil? || ref.nil?
     inst = Equipment.instance
+    name = item['display'] || item['item_type']
     inst.remove_item(owner, ref.to_i, quantity: 1)
     inst.cleanup(owner)
-    item['display'] || item['item_type']
+    caster = payload.dig('caster', 'id')
+    (encounter_state.label_held_cast(caster.to_i, payload['spell_name'], name) rescue nil) if caster && name
+    name
   end
 
   # Mark the shielded Combatant with the `shielded` named effect for display.

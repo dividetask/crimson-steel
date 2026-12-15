@@ -220,8 +220,27 @@ data class SpellCard(val name: String, val meta: String, val description: String
 
 data class SpellGroup(val tier: Int, val names: List<String>, val details: List<SpellCard> = emptyList())
 
-/** A carried Ritual book and the spells inscribed in it. */
-data class Spellbook(val name: String, val groups: List<SpellGroup>)
+/** A carried Ritual book and the spells inscribed in it; [families]: the same by Spell group. */
+data class Spellbook(val name: String, val groups: List<SpellGroup>, val families: List<SpellFamily> = emptyList())
+
+/**
+ * A Spell group — the catalog Spell whose versions these are (Lesser Ward,
+ * Ward → Ward) — with its description; one of a single version goes by that
+ * version's name. A Ritual's versions also carry what drawing it takes.
+ */
+data class SpellFamily(val key: String, val name: String, val tier: Int, val description: String, val versions: List<FamilyVersion>)
+
+data class FamilyVersion(val card: SpellCard, val tier: Int, val time: String = "", val gold: Int = 0, val mana: Int = 0,
+                         val allowed: Boolean = true)
+
+fun spellFamilies(a: JSONArray?): List<SpellFamily> = a.mapObjects { f ->
+    SpellFamily(f.optString("key"), f.optString("name"), f.optInt("tier"), f.optString("description"),
+        f.optJSONArray("versions").mapObjects { c ->
+            FamilyVersion(SpellCard(c.optString("name"), c.optString("meta"), c.optString("description"),
+                c.optStringOrNull("school"), c.optString("skills")), c.optInt("tier"), c.optString("time"),
+                c.optInt("gold"), c.optInt("mana"), if (c.has("allowed")) c.optBoolean("allowed") else true)
+        })
+}
 
 private fun spellGroups(a: JSONArray?) = a.mapObjects {
     SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList(),
@@ -276,6 +295,7 @@ data class Sheet(
     val spellbooks: List<Spellbook> = emptyList(),
     /** A Cleric's Sacred Rites: the Invocation rituals they can cast without a book. */
     val prayers: List<SpellGroup> = emptyList(),
+    val prayerFamilies: List<SpellFamily> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Sheet {
@@ -320,7 +340,10 @@ data class Sheet(
                 conditions = j.optJSONArray("conditions").mapObjects { SheetCondition(it.optString("name"), it.optString("detail")) },
                 inventory = j.optJSONObject("inventory")?.let { Inventory.from(it) },
                 spells = spellGroups(j.optJSONArray("spells")),
-                spellbooks = j.optJSONArray("spellbooks").mapObjects { Spellbook(it.optString("name"), spellGroups(it.optJSONArray("groups"))) },
+                spellbooks = j.optJSONArray("spellbooks").mapObjects {
+                    Spellbook(it.optString("name"), spellGroups(it.optJSONArray("groups")), spellFamilies(it.optJSONArray("families")))
+                },
+                prayerFamilies = spellFamilies(j.optJSONArray("prayer_families")),
                 prayers = spellGroups(j.optJSONArray("prayers")),
                 perceptionProwess = j.optIntOrNull("perception_prowess"),
                 perceptionDice = j.optJSONObject("perception")?.optIntOrNull("dice"),
@@ -503,6 +526,10 @@ data class TurnOption(
     val notTargets: List<Int> = emptyList(),
     /** A Bard's spell: the Perform Skills it may be cast with (the first is the default); empty when there is no choice. */
     val skills: List<SkillChoice> = emptyList(),
+    /** Spells: the Spell group it is a version of, for the out-of-combat grid ([groupName], [groupDescription]). */
+    val group: String? = null,
+    val groupName: String = "",
+    val groupDescription: String = "",
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -803,6 +830,7 @@ data class DmRequest(val kind: String, val id: String, val actor: String, val te
     val isAction: Boolean get() = kind == "action"
     /** A public check from a player's sheet: approving lets their phone roll it. */
     val isCheck: Boolean get() = kind == "check"
+    val isGive: Boolean get() = kind == "give"
 }
 
 /** A Roll of an action in progress as the DM sees it; [fudge] is set while a player's Roll may still be fudged. */
@@ -1020,6 +1048,9 @@ data class Initiative(
                         skills = o.optJSONArray("skills").mapObjects {
                             SkillChoice(it.optString("key"), it.optString("name"), it.optInt("dice"), it.optInt("bonus"))
                         },
+                        group = o.optStringOrNull("group"),
+                        groupName = o.optString("group_name"),
+                        groupDescription = o.optString("group_description"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
@@ -1112,6 +1143,7 @@ data class Downtime(
     val rituals: List<Ritual>,
     val casting: List<String>,
     val ritualGold: Int,
+    val ritualFamilies: List<SpellFamily> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject?): Downtime? = j?.let {
@@ -1131,13 +1163,14 @@ data class Downtime(
                 items = it.optJSONArray("items").mapObjects { o ->
                     DowntimeItem(o.optInt("ref"), o.optString("name"), o.optInt("quantity"), o.optString("description"),
                         o.optString("form"), o.optJSONArray("verbs").stringList(), o.optBoolean("self_only"),
-                        o.optStringOrNull("spell"), o.optBoolean("rolls"))
+                        o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"))
                 },
                 rituals = it.optJSONArray("rituals").mapObjects { o ->
                     Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
                 },
                 casting = it.optJSONArray("casting").mapObjects { o -> o.optString("text") },
                 ritualGold = it.optInt("ritual_gold"),
+                ritualFamilies = spellFamilies(it.optJSONArray("ritual_families")),
             )
         }
     }
@@ -1151,7 +1184,7 @@ data class DowntimeVitals(
 
 data class DowntimeItem(
     val ref: Int, val name: String, val quantity: Int, val description: String, val form: String,
-    val verbs: List<String>, val selfOnly: Boolean, val spell: String?, val rolls: Boolean,
+    val verbs: List<String>, val selfOnly: Boolean, val spell: String?, val rolls: Boolean, val icon: String? = null,
 )
 
 data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)

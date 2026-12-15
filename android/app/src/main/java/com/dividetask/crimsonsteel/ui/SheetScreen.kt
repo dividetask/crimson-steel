@@ -472,7 +472,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         if (d.spellbooks.isEmpty() && d.prayers.isEmpty()) return section("Spells", known)
         val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
         row.addView(section("Spells", known), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
-        if (d.prayers.isNotEmpty()) row.addView(iconBox("Prayers", PRAYERS_ICON, null) { prayersDialog(d.prayers) },
+        if (d.prayers.isNotEmpty()) row.addView(iconBox("Prayers", PRAYERS_ICON, null) { prayersDialog(d.prayers, d.prayerFamilies) },
             LinearLayout.LayoutParams(Ui.dp(ctx, 110), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(ctx, 8) })
         if (d.spellbooks.isNotEmpty()) row.addView(
             iconBox(if (d.spellbooks.size > 1) "Ritual Books" else "Ritual Book", SPELLBOOK_ICON,
@@ -494,9 +494,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return section(title, box)
     }
 
-    private fun prayersDialog(groups: List<SpellGroup>) = popup { root, _ ->
+    private fun prayersDialog(groups: List<SpellGroup>, families: List<com.dividetask.crimsonsteel.data.SpellFamily>) = popup { root, _ ->
         root.addView(h1("Prayers"))
-        spellCards(root, groups)
+        if (families.isNotEmpty()) root.addView(Tiles.families(ctx, families) { f -> Tiles.familyPopup(ctx, f) }, Ui.matchWidth(Ui.dp(ctx, 8)))
+        else spellCards(root, groups)
     }
 
     /** Every known Spell by Tier, each as [spellCards] shows it. */
@@ -527,8 +528,13 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                     topMargin = Ui.dp(ctx, 14); bottomMargin = Ui.dp(ctx, 10)
                 })
             root.addView(h1(b.name))
-            if (b.groups.isEmpty()) root.addView(faint("Empty"), Ui.matchWidth(Ui.dp(ctx, 4)))
-            else spellCards(root, b.groups)
+            when {
+                b.groups.isEmpty() -> root.addView(faint("Empty"), Ui.matchWidth(Ui.dp(ctx, 4)))
+                // By Spell group, a tile each; a tap shows its versions (author, 2026-12-15).
+                b.families.isNotEmpty() -> root.addView(Tiles.families(ctx, b.families) { f -> Tiles.familyPopup(ctx, f) },
+                    Ui.matchWidth(Ui.dp(ctx, 8)))
+                else -> spellCards(root, b.groups)
+            }
         }
     }
 

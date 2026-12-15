@@ -144,11 +144,14 @@ helpers do
       afflictions: Array(d[:afflictions]),
       conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
       spellbooks: SheetLayout.spellbooks(acc).map do |b|
-        b.merge(groups: b[:groups].map { |g| g.merge(details: Array(g[:names]).map { |n| api_spell_card(n) }) })
+        b.merge(groups: b[:groups].map { |g| g.merge(details: Array(g[:names]).map { |n| api_spell_card(n) }) },
+                # The same Spells by Spell group, for the tablet's grid (v0.242+).
+                families: api_spell_families(b[:groups].flat_map { |g| Array(g[:names]) }))
       end,
       prayers: CreatureSheet.spell_groups(CreatureSheet.sacred_rites_keys(acc)).map do |g|
         { tier: g[:tier], names: Array(g[:names]), details: Array(g[:names]).map { |n| api_spell_card(n) } }
       end,
+      prayer_families: api_spell_families(CreatureSheet.spell_groups(CreatureSheet.sacred_rites_keys(acc)).flat_map { |g| Array(g[:names]) }),
       perception_prowess: skills.find { |s| s[:key] == 'perception' }&.dig(:prowess_value),
       inventory: api_sheet_inventory(acc)
     }
@@ -292,6 +295,12 @@ helpers do
       opt[:hostile] = true if sp[:hostile]
       opt[:disabled_reason] = 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
+      # Its Spell group, for the tablet's grid of groups (author, 2026-12-15).
+      if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
+        entry = (Abilities.catalog.catalog[info[:base]] rescue nil) || {}
+        opt.merge!(group: info[:base].to_s, group_name: (CreatureSheet.send(:titleize_ability, info[:base]) rescue info[:base].to_s),
+                   group_description: entry['description'].to_s.strip)
+      end
       opt
     end
     spells = spell_castables(combatant, acc, pool, mana)
@@ -463,6 +472,25 @@ helpers do
 
   # A known Spell in the sheet's Spells pop-up: its name, a line of Range /
   # Duration / Activation / Save, and its description.
+  # Spell names gathered by Spell group — the catalog Spell whose versions they
+  # are (Lesser Ward, Ward → Ward) — each with its description and its versions'
+  # cards, lowest Tier first (author, 2026-12-15). A group of one version goes
+  # by that version's name.
+  def api_spell_families(names, &extra)
+    groups = Hash.new { |h, k| h[k] = [] }
+    Array(names).uniq.each do |n|
+      info = (CreatureSheet.spell_info(n) rescue nil)
+      groups[(info && info[:base]) || n.to_s] << [n.to_s, (info && info[:tier]).to_i]
+    end
+    groups.map do |base, vs|
+      vs = vs.sort_by { |_, t| t }
+      entry = (Abilities.catalog.catalog[base] rescue nil) || {}
+      { key: base.to_s, name: vs.size == 1 ? vs.first[0] : (CreatureSheet.send(:titleize_ability, base) rescue base.to_s),
+        tier: vs.first[1], description: entry['description'].to_s.strip.then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
+        versions: vs.map { |n, t| api_spell_card(n).merge(tier: t).merge(extra ? extra.call(n, t) : {}) } }
+    end.sort_by { |g| [g[:tier], g[:name]] }
+  end
+
   def api_spell_card(name)
     v = resolve_named_spell(name)
     return { name: name.to_s, meta: '', school: nil, skills: '', description: api_spell_description(name).to_s } if v.empty?

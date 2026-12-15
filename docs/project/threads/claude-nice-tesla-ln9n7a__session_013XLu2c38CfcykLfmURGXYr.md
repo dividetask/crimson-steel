@@ -65,3 +65,11 @@ Done (v0.241 c): `GET /api/notes` lists the latest chapter first, and in each ch
 Asked: an open note should not take the whole screen — most of it, with room to tap outside to close it; what is below should be reached by scrolling; a close button always visible.
 
 Done (v0.241 d): the note opens in a panel inset from the screen's edges, the list dimmed behind it. Its title and ✕ stay fixed at the top; the body, DM text and pictures under them drag to scroll and still pinch to zoom. ✕ or a tap outside closes it. (`ZoomLayout.panel`.)
+
+## 2026-12-15 — Downtime screen: Give, Spell groups, tiles; Status page bulk Save
+
+Asked: on the tablet, tapping an item also offers Give; a Spell channeled from a potion shows the potion's name; Consumables as tiles like the sheet's Items; the Status page's device table with one Save and a Remove checkbox per row; no Special group on downtime — each special action listed; the sheet's Ritual button on downtime instead of every Ritual; the Ritual lists (sheet and downtime) by Spell group, in columns with an icon space and the group's description, a tap showing its versions; a to-do for an icon per Spell; downtime Spells as Spell-group tiles (a single version shown by its own name; a tap lists only the versions known, even one); suggestions toward a downtime screen with no scrolling.
+
+Answers given (author): Give goes to any player Character or NPC in the encounter, needs the DM's approval, asks a quantity when there are several, and is out of combat only. The new layouts are for downtime only for now (combat may follow). A Spell group is the catalog Spell, with its description. Items four across, Spells three. The Status change is the device table only. Of the suggestions: the vitals compacted but on more than one line, the skill buttons in one row; the rest to be weighed after seeing this.
+
+Done (v0.242 a): all of the above ([android_app.md](../android_app.md) → Out of combat; [device_assignment.md](../device_assignment.md)); the Spell-icon to-do in [open_items.md](../open_items.md). Give requests wait in memory (a server restart drops them).

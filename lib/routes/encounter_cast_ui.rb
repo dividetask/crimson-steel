@@ -149,6 +149,8 @@ helpers do
   # The Spell of a held cast by its Tier's own name: a Potion of Heal is held
   # as "Heal", and reads "Heal Petty Wounds".
   def held_cast_name(entry)
+    # One cast from an Item goes by the Item's name (author, 2026-12-15).
+    return entry[:item_name].to_s unless entry[:item_name].to_s.empty?
     (spell_variant_name(entry[:spell_name], entry[:spell_tier]) rescue nil) || entry[:spell_name].to_s
   end
 

@@ -43,6 +43,25 @@ RSpec.describe 'DM devices', type: :request do
 
   def make_tablet_dm = assign(TABLET, 'dm')
 
+  describe 'the Status page’s one Save' do
+    it 'assigns every changed row and removes the ticked ones at once' do
+      pc = Creatures.player_controlled.first[:id]
+      post '/devices/save', { assign: { PHONE => pc.to_s, APP => '' }, remove: { TABLET => '1' } }, host
+      expect(last_response.status).to eq(302)
+      expect(registry.find(PHONE)['character_id']).to eq(pc)
+      expect(registry.find(TABLET)).to be_nil
+      expect(registry.find(APP)).not_to be_nil
+      get '/status', {}, host
+      expect(last_response.body).to include('name="remove[', 'action="/devices/save"')
+    end
+
+    it 'leaves a DM device alone when saved from a DM tablet' do
+      make_tablet_dm
+      post '/devices/save', { assign: { TABLET => '' }, remove: { TABLET => '1' } }, phone
+      expect(registry.find(TABLET)).to include('dm' => true)
+    end
+  end
+
   describe 'made on the server’s own machine' do
     it 'marks the device, which then plays no Character' do
       registry.assign_character(TABLET, Creatures.player_controlled.first[:id])

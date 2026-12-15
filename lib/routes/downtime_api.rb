@@ -29,7 +29,12 @@ helpers do
   def downtime_view(mine, acc)
     { vitals: downtime_vitals(mine[:creature_id], acc),
       items: downtime_items(mine, acc),
-      rituals: downtime_rituals(acc),
+      rituals: (rituals = downtime_rituals(acc)),
+      # The same by Spell group, for the Ritual pop-up's grid (author, 2026-12-15).
+      ritual_families: api_spell_families(rituals.map { |r| r[:spell] }) do |n, _t|
+        r = rituals.find { |x| x[:spell] == n } || {}
+        { time: r[:time], gold: r[:gold].to_i, mana: r[:mana].to_i, allowed: !!r[:allowed] }
+      end,
       casting: casting_lines(mine[:id]).map { |cl| { spell: cl[:spell], text: cl[:text], ready: !!cl[:ready] } },
       ritual_gold: (Equipment.instance.get_total_wealth("creature:#{acc.id}") rescue 0).to_i +
                    (Equipment.instance.get_total_wealth('party') rescue 0).to_i }
@@ -151,6 +156,62 @@ helpers do
     consume_cast_item!(payload) if result[:committed]
     !!result[:committed]
   end
+end
+
+# --- Giving an item (author, 2026-12-15) --------------------------------------
+# Out of combat a Character may give a carried item to anyone in the encounter
+# (a player's Character or an NPC); the DM approves it on the tablet first.
+GIVE_REQUESTS = []
+
+helpers do
+  def give_request_view(g)
+    { kind: 'give', id: g['id'], actor: g['from_name'],
+      text: "Give #{g['quantity'] > 1 ? "#{g['quantity']} × " : ''}#{g['item']} to #{g['to_name']}", fudge: false }
+  end
+
+  # The Stack the request named, found again if the inventory moved since.
+  def give_stack_ref(g)
+    inv = Equipment.instance.get_inventory("creature:#{g['from_id']}") || []
+    s = inv[g['ref']]
+    return g['ref'] if s && s.item_type == g['item_type'] && s.tier == g['tier']
+    inv.index { |x| x.item_type == g['item_type'] && x.tier == g['tier'] }
+  end
+end
+
+# Body: { ref, combatant_id (or creature_id), quantity }.
+post '/api/downtime/give' do
+  mine, acc = downtime_actor!
+  b = (JSON.parse(request.body.read) rescue {}) || {}
+  if b['combatant_id'] && (c = encounter_state.combatant(b['combatant_id'].to_i))
+    b['creature_id'] = c[:creature_id]
+  end
+  ref = b['ref'].to_i
+  stack = (Equipment.instance.get_inventory("creature:#{acc.id}") || [])[ref] or api_error(404, 'no such item')
+  to = combat_creature_options.find { |c| c[:id].to_s == b['creature_id'].to_s } or api_error(422, 'not in the encounter')
+  api_error(422, 'that is you') if to[:id].to_s == acc.id.to_s
+  qty = b['quantity'].to_i.clamp(1, stack.quantity.to_i)
+  item = (downtime_items(mine, acc).find { |it| it[:ref] == ref } || {})[:name] || stack.item_type
+  GIVE_REQUESTS << { 'id' => SecureRandom.hex(4), 'from_id' => acc.id.to_s, 'from_name' => acc.name, 'to_id' => to[:id].to_s,
+                     'to_name' => to[:name], 'ref' => ref, 'item_type' => stack.item_type, 'tier' => stack.tier,
+                     'item' => item, 'quantity' => qty }
+  api_json(ok: true)
+end
+
+post '/api/dm/gives/:id/approve' do
+  api_dm!
+  g = GIVE_REQUESTS.find { |x| x['id'] == params[:id] } or api_error(404, 'that request is gone')
+  GIVE_REQUESTS.delete(g)
+  ref = give_stack_ref(g) or api_error(409, "#{g['from_name']} no longer has #{g['item']}")
+  from = "creature:#{g['from_id']}"
+  Equipment.instance.transfer_stack(from, "creature:#{g['to_id']}", ref, quantity: g['quantity'])
+  Equipment.instance.cleanup(from)
+  api_json(ok: true)
+end
+
+post '/api/dm/gives/:id/deny' do
+  api_dm!
+  GIVE_REQUESTS.reject! { |x| x['id'] == params[:id] }
+  api_json(ok: true)
 end
 
 post '/api/downtime/use_item' do

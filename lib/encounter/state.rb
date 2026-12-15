@@ -2396,6 +2396,16 @@ module Encounter
     # carries it). +targets+: the Combatants the cast acted on — whom its
     # channel acts on again. +zones+: the Zones it placed, kept as they are
     # placed (note_cast_zone); nil for an Entry whose Zones are found by name.
+    # The Item a held cast came from (a Potion, a Scroll): its channel is
+    # shown by the Item's name. The newest matching Entry without one takes it.
+    def label_held_cast(combatant_id, spell_name, item_name)
+      c = combatant_for(combatant_id) or return nil
+      e = Array(c[:concentration]).reverse.find { |x| x[:spell_name].to_s == spell_name.to_s && x[:item_name].nil? } or return nil
+      e[:item_name] = item_name.to_s
+      persist!
+      e
+    end
+
     def begin_concentration(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
                             mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil,
                             id: nil, targets: nil, zones: nil)
