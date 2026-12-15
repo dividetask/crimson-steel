@@ -53,18 +53,17 @@ class NotesScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Notes
         return col
     }
 
-    /** The whole note in large type, its pictures under it; the DM tablet adds the DM's text. */
+    /** The whole note in large type, its pictures under it, in a panel over most of the screen; the DM tablet adds the DM's text. */
     private fun openNote(n: com.dividetask.crimsonsteel.data.Note) {
         val page = Ui.vertical(ctx, 20)
-        page.addView(Ui.text(ctx, n.title.ifBlank { "(untitled)" }, 28f, Ui.TEXT, bold = true))
         if (n.body.isNotBlank()) page.addView(Ui.text(ctx, n.body, 21f, Ui.TEXT).apply { setLineSpacing(0f, 1.2f) },
-            Ui.matchWidth(Ui.dp(ctx, 12)))
+            Ui.matchWidth())
         if (n.dmBody.isNotBlank()) {
             page.addView(Ui.text(ctx, "DM", 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 16)))
             page.addView(Ui.text(ctx, n.dmBody, 21f, Ui.TEXT).apply { setLineSpacing(0f, 1.2f) }, Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         for (path in n.images) page.addView(remoteImage(ctx, path).apply { adjustViewBounds = true }, Ui.matchWidth(Ui.dp(ctx, 16)))
-        ZoomLayout.show(ctx, page, tall = true)
+        ZoomLayout.panel(ctx, n.title.ifBlank { "(untitled)" }, page)
     }
 }
 

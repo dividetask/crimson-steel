@@ -96,6 +96,40 @@ class ZoomLayout(ctx: Context, private val onTap: (() -> Unit)? = null) : FrameL
             dialog.show()
         }
 
+        /**
+         * [content] in a panel over most of the screen, the screen dimmed
+         * around it: a tap outside it or on ✕ closes it. [title] and ✕ stay
+         * at the top; under them [content] is dragged to scroll and pinched to zoom.
+         */
+        fun panel(ctx: Context, title: String, content: View) {
+            val dialog = Dialog(ctx, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen)
+            val margin = Ui.dp(ctx, 36)
+            val root = FrameLayout(ctx).apply {
+                setBackgroundColor(0xB3000000.toInt())
+                setOnClickListener { dialog.dismiss() }
+            }
+            val box = Ui.vertical(ctx).apply {
+                background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.GOLD, Ui.dp(ctx, 1))
+                isClickable = true
+            }
+            val head = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 20), Ui.dp(ctx, 10), Ui.dp(ctx, 8), Ui.dp(ctx, 10)) }
+            head.addView(Ui.text(ctx, title, 26f, Ui.TEXT, bold = true), Ui.weighted())
+            head.addView(Ui.text(ctx, "\u2715", 26f, Ui.TEXT, bold = true).apply {
+                contentDescription = "Close"
+                setPadding(Ui.dp(ctx, 16), Ui.dp(ctx, 8), Ui.dp(ctx, 16), Ui.dp(ctx, 8))
+                background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 10f))
+                Ui.makeTappable(this, ctx) { dialog.dismiss() }
+            })
+            box.addView(head, Ui.matchWidth())
+            val zoom = ZoomLayout(ctx).apply { clipChildren = true }
+            zoom.addView(content, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            box.addView(zoom, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            root.addView(box, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                .apply { setMargins(margin, margin, margin, margin) })
+            dialog.setContentView(root)
+            dialog.show()
+        }
+
         /** A picture full screen: pinch to zoom, drag to pan, a tap closes it. */
         fun picture(ctx: Context, path: String) = show(ctx, remoteImage(ctx, path), android.graphics.Color.BLACK)
     }

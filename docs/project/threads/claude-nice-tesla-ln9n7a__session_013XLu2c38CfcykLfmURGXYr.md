@@ -59,3 +59,9 @@ Done (v0.241 b): those cells (`Ui.filler`) are 0 high — Group checks, Act for,
 Asked: reverse the order of notes; the most recent first.
 
 Done (v0.241 c): `GET /api/notes` lists the latest chapter first, and in each chapter the last note first (the reverse of the Notes page's order), so the tablet shows them so — old APKs too. The web Notes page keeps its order, where the DM arranges them.
+
+## 2026-12-15 — An open note leaves room around it
+
+Asked: an open note should not take the whole screen — most of it, with room to tap outside to close it; what is below should be reached by scrolling; a close button always visible.
+
+Done (v0.241 d): the note opens in a panel inset from the screen's edges, the list dimmed behind it. Its title and ✕ stay fixed at the top; the body, DM text and pictures under them drag to scroll and still pinch to zoom. ✕ or a tap outside closes it. (`ZoomLayout.panel`.)
