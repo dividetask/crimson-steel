@@ -25,6 +25,10 @@
     {
       "number": 5,
       "name": "Rescuing Hawthorne"
+    },
+    {
+      "number": 6,
+      "name": "The Witch Doctor's Dream"
     }
   ],
   "entries": [
@@ -1864,14 +1868,252 @@
     {
       "id": 108,
       "entry_type": "note",
-      "chapter": 5,
-      "notes_position": 108,
-      "scene_position": 93,
-      "title": "Stumpy Dream - Name-taker",
-      "public_description": "",
-      "dm_description": "He wants memories. He lets the party pass for a memory from each of them, or for one name that covers everyone. The players are not warned of the cost. Giving a memory loses ranks in a skill related to it, and a will save decides how many. Giving a name makes that character forget who they are, and a will save decides how much they remember. Anyone who refuses has to fight him. ",
+      "chapter": 6,
+      "notes_position": 119,
+      "scene_position": 104,
+      "title": "The Name-taker",
+      "public_description": "A thin, smiling fey keeps a ledger in which every page holds one name, each in a different hand. He lets travellers pass for a price.",
+      "dm_description": "Stumpy's wish to forget. Hard.\nCreature: The Name-taker (#396). Sidhe sorcerer 6, 36 HP. Spells include Confusion, Blindside, Standard Daze, Lesser Fear, Lesser Lull.\n\nHe wants memories. He lets the party pass for a memory from each of them, or for one name that covers everyone. The players are not warned of the cost.\n- A memory: the player chooses the memory, you choose a related skill, and they lose ranks in it. Wisdom save: success loses 1 rank, failure 2, fumble 3 (suggested).\n- A name: that character forgets who they are. Wisdom save decides how much they remember: success keeps their name, failure keeps only their companions, fumble keeps nothing (suggested).\nWhatever he takes stays gone through all the dreams.\n\nAnyone who refuses has to fight him. He takes nothing in the fight, but it is a hard one: he opens with Confusion and keeps the party apart with Blindside and Daze.",
       "image": "/uploads/dde995868fd4b4c5.jpeg",
-      "shared": true,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 109,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 109,
+      "scene_position": 94,
+      "title": "The Witch Doctor's Dream: Overview",
+      "public_description": "",
+      "dm_description": "Never share this note.\n\nWHAT IS REALLY GOING ON\nKotto, the wildling witch doctor, wants his people out of the fort. The tribe's captives are in the slave pens and die at the coming ceremony. The party got in, brought out Varen, and left them.\nHis spell imbues the party with his will. In the dream it shows as a skull on each party member's head, worn like a hat and glowing red.\nKotto dies either way. Anyone whose dream the party fails has their will supplanted by his, as it stood at the moment of the spell.\nElves do not sleep. The spell put Lysander to sleep anyway and pulled the rest of the party into his dream.\n\nHOW THE DREAMS WORK\n1. The cages. In the slave pens of Lysander's dream, Olga, Stumpy and Cottonballs each lie in a cage. Unlocking a cage and entering it enters that character's dream, so the players choose the order. When a dream is over, the party is back in the pens.\n2. The dreamer is absent. They take no part in their own dream. The other three party members and the goat do.\n3. Three aspects. Each dream holds three aspects of the dreamer's personality. The party must defeat all three, by combat or by diplomacy. Either counts as a success.\n4. Failing a dream. If the party does not defeat all three aspects, that dreamer's will is supplanted by Kotto's.\n5. Nobody dies for real. A character killed in a dream comes back.\n\nTHE CAST\nThe goat: Cottonballs' companion, present in every dream as a goat. It is his sibling, about his age, transformed. A second sibling died the day his memory was removed.\nThe skeleton: Kotto. Present in every dream. He only watches and cannot interfere.\nEvery sentient item was made from a child and appears in its bearer's dream as that child. None of them carries or wears the item they were made into.\n- Petey (ring, Lysander): a boy, the guide in Lysander's dream.\n- Orin (key, Lysander): a boy with lockpicks who looks like a young Lysander without the neck tattoo. Picks only locks that hold people captive, never for theft.\n- Martha (footwraps, Olga): a girl who looks like a young Olga, the guide in Olga's dream. Speaks a language the party does not know.\n- Gary (axe, Olga): two of him, a domineering boy who speaks Common and a wolf pup who makes only wolf noises.\n- Narn (armbands, Stumpy): a boy who looks like a young Stumpy, the guide in Stumpy's dream.\n- The pouch (Cottonballs): a boy who looks like a young Cottonballs, the guide in Cottonballs' dream.\n- The locket (Cottonballs): a girl of nine or ten who wants attention and carries masks.\n\nHINTS AND SECRETS\nFine for the players to see: the items appear as children, some the image of their bearer. Orin and Narn speak of the colorful one. Orin calls Lysander father. Three instruments lie on the fey host's table, one of them broken.\nThe goat: keep any hint rare and deniable, one or two at most across all four dreams. One option: the fey host offers it a drink like any other guest.\nNever: tie the goat to the pan pipes, give it a name, or let the locket girl single it out.\n\nWAKING UP\nEveryone wakes once all four dreams are over.\n- Kotto is dead.\n- Anyone whose dream was failed wakes with Kotto's will in place of their own.\n- The wildling captives are still in the fort.\n- The party has now seen what Orin opens, and the fort's slave pens are that kind of lock.\n\nSTILL TO DECIDE\n- The skulls: what one does when its wearer's dream is won or failed, and whether Lysander still wears his when he is found.\n- The pouch has no name yet.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true
+    },
+    {
+      "id": 110,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 110,
+      "scene_position": 95,
+      "title": "Lysander's Dream: The Forest",
+      "public_description": "A forest in Lysander's dream, with Petey as guide. Lysander himself is nowhere in it, and a skeleton watches from a distance.\n\nAfter the tiger the party found Orin wandering: a boy who looks like a young Lysander, with no tattoo on his neck. He asked whether they had seen his mother, and said the colorful one promised to set her free.\n\nThe path led to a slave camp, the one Olga and Lysander escaped. The slavers who held them were there, incorporeal, and chests stood where the party had seen the slavers stow valuables. Orin would not pick those locks.\n\nAt the slave pens Orin picked the lock. Inside, Olga, Stumpy and Cottonballs lay unconscious in three cages, each wearing a skull like a hat, glowing red. Lysander lay unconscious near the cages. Orin called him father and ran to him.",
+      "dm_description": "Aspects: snake (cold ruthlessness and deceit) killed; elven woman (loyalty, family, social guile) befriended; tiger (rage) still to defeat.\n\nAFTER THE TIGER, IN THIS ORDER\n1. Orin is wandering. He remembers nothing beyond his mother and the colorful one's promise.\n2. The slave camp. Olga recognises it at once.\n3. The chests. The party remembers seeing the slavers put valuables in them. Orin will not pick them: he opens only locks that hold people captive.\n4. The slave pens. Orin picks the lock.\n5. The cages: Olga, Stumpy and Cottonballs, corporeal, unconscious, skulls glowing red.\n6. Lysander lies near the cages, not in one. Petey mentions that elves do not need to sleep and cannot be trapped here.\n7. Orin calls Lysander father and runs to him.\n\nLysander wakes here and joins the party. Orin will pick the cage locks; unlocking a cage and entering it enters that character's dream.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true
+    },
+    {
+      "id": 111,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 111,
+      "scene_position": 96,
+      "title": "Tiger",
+      "public_description": "A tiger stalks the forest of Lysander's dream, all muscle and fury. It charges without warning and does not stop.",
+      "dm_description": "Lysander's rage. Hard: likely to kill Olga (she comes back).\nCreature: Tiger (#390). Warrior 8, 40 HP, speed 40. Claw and Bite 9d+3, 10 damage. Pounce: on a charge it attacks with claw and bite. Rend: both hit the same target, +tier damage.\nTactics: opens with a pounce on Olga, then stays on whoever hurt it last. It does not flee.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true
+    },
+    {
+      "id": 112,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 112,
+      "scene_position": 97,
+      "title": "Olga's Dream: The Hunting Grounds",
+      "public_description": "A snowy pine forest at dusk: Olga's hunting grounds.\n\nMartha, a girl who looks like a young Olga, guides the party. She speaks a language none of them know.\nGary is here twice: a domineering boy who speaks Common and wants the party to follow him, not Martha, and a wolf pup who makes only wolf noises and is always hungry.",
+      "dm_description": "The party meets the aspects in this order: the bear, the boar, then the huntmaster.\n\nBoth Garys understand Martha as if she spoke Common. The boy does not realise she is not speaking Common, so a request to translate confuses him.\nMartha and the boy do not get along. The boy and the pup do not get along. Martha may get along with the pup.\n\nTrack the time lost: each time the party stops to argue with the children or decide who to follow, mark one delay. Delays decide the huntmaster's mood.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 113,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 113,
+      "scene_position": 98,
+      "title": "Mother Bear",
+      "public_description": "A she-bear with a cub close by. She rears and roars the moment anyone comes near.",
+      "dm_description": "Olga's loyalty and urge to protect. Medium.\nCreature: Mother Bear (#391). Warrior 4, 36 HP, speed 40. Claw and Bite 6d+2, 9 damage.\n\nShe can be fought. She is also defeated if the party gives her space and passes by.\nThe children make that hard:\n- Martha leads them around, but cannot be understood.\n- The boy insists on going straight through. Persuasion or Intimidate holds him back.\n- The pup runs at the cub. Food, Animal Handling or a firm grip holds it back.\nThe party has to pick who to trust and hold the other two back. Each argument is a delay.\n\nIf she is left in peace, she goes for the boar when it comes near her cub.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 114,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 114,
+      "scene_position": 99,
+      "title": "Boar",
+      "public_description": "A huge boar with yellowed tusks. It charges on sight.",
+      "dm_description": "Olga's rage. Medium.\nCreature: Boar (#392). Warrior 5, 36 HP. Gore 8d+2, 9 damage. Ferocity (+3 damage resilience).\n\nIt has to be fought. Its tusks are a trophy worth taking: the party needs them for the huntmaster.\nIf the bear was left in peace, she attacks the boar when it comes near her cub, so the party can draw its charge toward her. She fights it until it turns on her, then defends the cub.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 115,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 115,
+      "scene_position": 100,
+      "title": "The Huntmaster",
+      "public_description": "A hunter in a white bearskin waits at his fire with a boar spear across his knees and a horn at his belt. He has no patience for talk.",
+      "dm_description": "Olga's impatience. Medium-hard.\nCreature: The Huntmaster (#393). Barbarian 6, 34 HP. Boar Spear 10d+2, 9 damage; longbow. Rage.\n\nHe wants a deed, and the boar's tusks are it. The time the party lost on the way decides his mood:\n- Two or more delays: his patience is gone when they arrive. He sounds his horn and attacks.\n- Fewer: he can be fought, or won over by handing him the tusks. Without the tusks, talk only annoys him; one more delay and he attacks.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 116,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 116,
+      "scene_position": 101,
+      "title": "Stumpy's Dream: The Taiga at Night",
+      "public_description": "The taiga at night, where Stumpy was worked in chains. Grimold's cabin stands among the trees.\n\nNarn, a boy who looks like a young Stumpy, guides the party. He speaks of the colorful one too.",
+      "dm_description": "The party meets the aspects in this order: the ox, the wolverine, then the name-taker.\n\nNarn's promise from the colorful one (suggested): that he would fight alongside great warriors.\nWhatever the name-taker takes stays gone through all the dreams.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 117,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 117,
+      "scene_position": 102,
+      "title": "Yoked Ox",
+      "public_description": "An ox in a heavy yoke stands across the path, snorting and stamping. A whip lies on the ground within reach.",
+      "dm_description": "The slave Stumpy still is inside. Easy.\nCreature: Yoked Ox (#394). Warrior 3, 17 HP. Gore 9d+1, 8 damage.\n\nIt is angry and blocks the path. Three ways past:\n- Fight it.\n- Use the whip: it obeys whoever uses it and moves aside. The wolverine then knows who used it.\n- Calm it (Animal Handling) and free it from the yoke (Athletics).\nLeaving the whip alone keeps a peaceful outcome with the wolverine possible.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 118,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 118,
+      "scene_position": 103,
+      "title": "Wolverine",
+      "public_description": "A wolverine, scarred and furious, comes out of the dark snarling.",
+      "dm_description": "Stumpy's hate, and the wish to kill every slaver. Medium.\nCreature: Wolverine (#395). Barbarian 5, 32 HP. Claw and Bite 7d+2, 8 damage. Ferocity, Rage.\n\nIt is not nearby when the party meets the ox, but it knows who used the whip and attacks them first.\n- If the whip was used, it cannot be won over and has to be fought.\n- Otherwise it can be fought, or won over by anyone who shows it they hate slavery as it does.\nWon over, it gives the party +1 Circumstance bonus on Wisdom saves against the name-taker.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 119,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 120,
+      "scene_position": 105,
+      "title": "Cottonballs' Dream: The Glade",
+      "public_description": "A fey glade at the tail end of a revel.\n\nA boy who looks like a young Cottonballs guides the party. As he leads he keeps pulling out food and offering it, but never eats any himself.\nA girl of nine or ten wants attention and pulls masks from nowhere. Some of the faces are unnervingly familiar.\n\nA table stands in the middle of the glade. On it lie a drum, a set of pan pipes and a broken fiddle.",
+      "dm_description": "The party meets the aspects in this order: the fox, the fey host, then the banshee.\n\nThe pouch is the boy guide. The locket is the girl.\nThe locket tries to lure the party away from their goal toward something they desire, but she will guide them wherever they want for as long as they keep giving her attention. Her masks include family members and past lovers of the party.\nThe drum is Cottonballs'. The goat played the pipes and the dead sibling played the fiddle. Never tie the goat to the pipes, and never let the locket single the goat out.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 120,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 121,
+      "scene_position": 106,
+      "title": "Fox",
+      "public_description": "A red fox with too-clever eyes. It leaves trails that go nowhere, and things go missing whenever it is near.",
+      "dm_description": "Cottonballs' love of a trick. Easy, but slippery.\nCreature: Fox (#397). Rogue 3, 9 HP, speed 40. Bite 8d, 4 damage. Sneak Attack.\n\nIt lays false trails into traps (Survival or Perception against its Deception), and steals from the party and the guide (Perception against its Sleight of Hand).\nIt cannot be run down. It can be trapped, out-tricked, or cornered and fought.\nCaptured, it offers a boon: +1 Circumstance bonus on Wisdom saves for the rest of this dream, which helps against both the fey host and the banshee.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 121,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 122,
+      "scene_position": 107,
+      "title": "The Fey Host",
+      "public_description": "A drunken satyr revels at the table to a band that is not there. He pours from a jug that never empties and offers everyone a drink.",
+      "dm_description": "Cottonballs' love of a revel. Medium.\nCreature: The Fey Host (#398). Satyr bard 5, 32 HP. Wine Jug (club) 8d+1. Spells include Lesser Beguiling Gift, Lesser Lull, Hideous Laughter, Lesser Command.\n\nAnyone who drinks feels a strong desire to stay and drink, and slowly forgets why they wanted to leave. Each time a drinker tries to leave, a Wisdom save against his Persuasion; they must overcome the compulsion or lose.\nAnyone who refuses has to fight him, and the party must defeat him.\nThe drink dulls the banshee's keening: anyone who drank with him can bear to go near her.\nGoat hint option: he offers the goat a drink like any other guest.",
+      "image": null,
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 122,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 123,
+      "scene_position": 108,
+      "title": "The Banshee",
+      "public_description": "A pale woman keens for someone she cannot name. The sound hurts, and drowns out everything else.",
+      "dm_description": "A grief Cottonballs cannot explain. Medium.\nCreature: The Banshee (#399). Undead warrior 4, 36 HP. Claw 7d+1, 5 damage. Moan.\n\nHer keening: anyone within 60 feet who did not drink with the fey host makes a Wisdom save each round or is frightened and cannot approach her.\nShe can be fought. Otherwise the party has to help her finish mourning. A false name quiets her only for a moment.\nSuggestion: mourning ends when someone plays her a lament, on the broken fiddle once it is mended or on any instrument.",
+      "image": null,
+      "shared": false,
       "hidden_from": [
 
       ],
@@ -1879,5 +2121,5 @@
       "active": false
     }
   ],
-  "next_id": 109
+  "next_id": 123
 }

@@ -634,6 +634,33 @@ characters:
       equipped: true
     - item: Trinket
       name: Bone-and-feather charm
+  393:
+    inventory:
+    - item: Hide armor
+      name: White Bearskin
+      equipped: true
+    - item: Spear
+      name: Boar Spear
+      equipped: true
+    - item: Longbow
+    - item: Trinket
+      name: Hunting Horn
+      description: A curled horn bound in silver. Its call carries across the whole hunting ground.
+  396:
+    inventory:
+    - item: Dagger
+      name: Paring Knife
+      equipped: true
+      description: A thin silver blade, the kind used to peel fruit or lift a seal.
+    - item: Trinket
+      name: Ledger of Names
+      description: A leather book in which every page carries one name in a different hand. The newest page is blank.
+  398:
+    inventory:
+    - item: Club
+      name: Wine Jug
+      equipped: true
+      description: A heavy clay jug that never runs dry. It is as good for cracking heads as for pouring.
 party:
   inventory:
   - item: Falchion
