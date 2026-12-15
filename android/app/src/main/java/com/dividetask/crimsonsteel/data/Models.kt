@@ -1128,7 +1128,7 @@ data class Downtime(
                         o.optStringOrNull("spell"), o.optBoolean("rolls"))
                 },
                 rituals = it.optJSONArray("rituals").mapObjects { o ->
-                    Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"))
+                    Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
                 },
                 casting = it.optJSONArray("casting").mapObjects { o -> o.optString("text") },
                 ritualGold = it.optInt("ritual_gold"),
@@ -1148,7 +1148,7 @@ data class DowntimeItem(
     val verbs: List<String>, val selfOnly: Boolean, val spell: String?, val rolls: Boolean,
 )
 
-data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean)
+data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)
 
 data class Loot(
     val items: List<LootItem>,

@@ -288,12 +288,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val color = if (r.allowed) Ui.TEXT else Ui.TEXT_FAINT
             val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11)) }
             row.addView(Ui.text(ctx, r.spell, 15f, color, bold = r.allowed), Ui.weighted())
-            row.addView(Ui.text(ctx, "T${r.tier}  ${r.time}  ${r.gold} gp", 13f, if (r.allowed) Ui.TEXT_DIM else Ui.TEXT_FAINT))
+            row.addView(Ui.text(ctx, "T${r.tier}  ${r.time}  ${r.gold} gp  ${r.mana} Mana", 13f, if (r.allowed) Ui.TEXT_DIM else Ui.TEXT_FAINT))
             Ui.makeTappable(row, ctx) {
                 if (!r.allowed) { toast("${r.spell} is above your Tier"); return@makeTappable }
                 AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("Draw ${r.spell}?")
-                    .setMessage("Takes ${r.time} and costs ${r.gold} gp (you have ${dt.ritualGold} gp with the Party's). The gold is not refunded.")
+                    .setMessage("Takes ${r.time} and costs ${r.gold} gp (you have ${dt.ritualGold} gp with the Party's) and ${r.mana} Mana. Neither is refunded.")
                     .setPositiveButton("Draw") { _, _ ->
                         busy = true
                         Session.drawRitual(r.spell) { res -> busy = false; afterChange(res) }
