@@ -146,7 +146,8 @@ helpers do
   CARD_KEYS = %w[damage enchant_damage threshold].freeze
   def damage_card_view(flow, card, result)
     net = card['net_dos'].to_i
-    hit = card['hit'] && net.positive?
+    # A missed second claw still lands the held first one (Rend).
+    hit = card['hit'] && (DiceResolution.success?(net) || !card.dig('math', 'rend_first').nil?)
     weapon = flow.action_name.to_s
     title = "#{flow.actor_name} #{hit ? 'Hits' : 'Misses'} #{flow.name_of(flow.target_id)}#{" with #{weapon}" unless weapon.empty?}"
     out = { title: title, detail: successes_text(net), lines: [], threshold: nil, extras: [] }
@@ -155,6 +156,7 @@ helpers do
     m = card['math'] || {}
     ench = card['enchantment']
     terms = [[m['base'], m['base_label'] || 'Base'], [m['bonus'], 'Bonus'], [m['successes'], nil]]
+    terms << [m['rend_first'], 'first claw (Rend)'] if m['rend_first']
     reduce = [[m['inherent_dr'], 'tier mismatch'], [m['passive_dr'], 'armor'], [m['reaction_dr'], 'reaction']]
     out[:lines] << damage_line(card['damage'], ench ? card['damage_type'] : nil, 'damage', terms, reduce,
                                m['computed'], card['severity'])

@@ -154,7 +154,6 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 - **A Creature that cannot act.** Passed over (encounter_design.md → *Conditions on a turn*, and the `cannot_act` comment in `conditions_effect_names.yaml`); keeps its turn, only the Dead are passed over (the same document → *Advance Turn*, `Encounter::State#advance_turn`).
 - **Unaware.** The design sets no condition on the Unaware Bonus and has Hidden grant it; the engine adds it only when no defense is declared, and has nothing for Hidden.
-- **The Acid Counter** resolves at the start of the Creature's turn (conditions_design.md); encounter_design.md → *Turn upkeep* does not list it and nothing calls it.
 - **Concentration Save** (encounter_design.md) or **Concentration Check** ([abilities_design.md](../common/abilities/abilities_design.md)): one roll, two names.
 - **Out of Combat,** every Combat Pool comes back when time passes (android_app.md, `Encounter::State#reset_all_combat_pools`); the common rules do not say so.
 

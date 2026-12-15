@@ -18,13 +18,15 @@ module Compendium
 
   module_function
 
-  # The view to show for a requested key. Anything else — including a
-  # DM-only key requested by a player — is treated as if the page did not
-  # exist and falls back to the Glossary.
+  # The view to show for a requested key. Anything else — no key, or a
+  # DM-only key requested by a player — opens the book at its first entry,
+  # chapter 1.
   def resolve(requested, dm)
     key = CHAPTER_ALIASES.fetch(requested.to_s, requested.to_s)
-    views(dm).include?(key) ? key : 'glossary'
+    views(dm).include?(key) ? key : first_view
   end
+
+  def first_view = CommonDocs.chapters.first&.key || 'glossary'
 
   def views(dm)
     player = STATIC_VIEWS + CommonDocs.chapters.map(&:key)

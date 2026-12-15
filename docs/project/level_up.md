@@ -40,6 +40,13 @@ asks it; after each level, every open Feat Slot is filled
 until the last **Level up**, which takes every level owed together; a request
 that arrives twice takes them once.
 
+The title bar names the level and the stage: *Garroth — Level Up — Level 4:
+Choose Class* (then *Choose Archetype*, *Choose Attributes*, *Choose Skills*,
+*Versatile Performance*, *Choose Deity*, *Choose Domains*, *Choose Spells*,
+*Buy Spells*, *Choose Feats*; *Confirm* once every level is ready). Each
+question carries its `stage`. A level that first takes Cleric offers only the
+deities in deities.yaml → `Selectable`.
+
 Rules the author added (2026-12-14):
 
 - **A new Class** picks its Skills afresh (the *Multiclass Skill Pick

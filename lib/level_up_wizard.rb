@@ -63,6 +63,7 @@ module LevelUpWizard
     private
 
     def steps
+      stage 'Choose Class'
       chosen = one('Which Class gains the level?', class_options, **suggest(old_class))
       draft  = @draft = LU::Draft.new(@rec, chosen[:value])
       @summary << chosen[:label]
@@ -93,6 +94,7 @@ module LevelUpWizard
       options = choice[:keys].map { |key| { value: key, label: LU.label(key) } }
       options.unshift(value: NONE, label: 'No Archetype yet') unless choice[:required]
       was = @old && @old[:classes].keys.find { |k| k != draft.key && base(k) == draft.key }
+      stage 'Choose Archetype'
       picked = step { one("#{LU.label(draft.key)} Archetype", options, **suggest(was)) }
       return nil if picked[:value] == NONE
 
@@ -119,6 +121,7 @@ module LevelUpWizard
       bonus  = Creatures::Config.per_tier_inherent_chosen_bonus_amount
       tier   = Creatures::Accessor.new(draft.work).tier
       held   = draft.work[:tier_attribute_advancement].dup
+      stage 'Choose Attributes'
       chosen = ->(list) { Creatures::Config.chosen_bonuses(list, tier) }
       start = chosen.(held)
       picks = step do
@@ -144,6 +147,7 @@ module LevelUpWizard
       owed = draft.skill_counts
       return {} if owed.empty?
 
+      stage 'Choose Skills'
       trained = step do
         owed.to_h do |key, count|
           again   = key == draft.retraining
@@ -179,6 +183,7 @@ module LevelUpWizard
     def performance_step(draft)
       return [nil, {}] unless draft.performance_owed?
 
+      stage 'Versatile Performance'
       perform, swaps = step do
         catalog = CharacterCreation.skill_catalog
         label = ->(key) { catalog.dig(key, :label) || LU.label(key) }
@@ -206,16 +211,19 @@ module LevelUpWizard
 
       deity, domains, series = step do
         choices = old_entry(draft.key)&.dig(:choices) || {}
+        stage 'Choose Deity'
         deity   = one('Deity', draft.deity_options.map { |d| { value: d, label: d } }, **suggest(choices['deity']))[:value]
         favored = Creatures::Deities.deity_domains(deity)
         count   = draft.domain_count(deity)
         open    = draft.domain_options(deity).partition { |d| favored.include?(d) }.flatten
+        stage 'Choose Domains'
         was = (Array(choices['domains']) + Array(choices['domain'])) & open
         domains = many("#{count} domain#{'s' unless count == 1}", count, open.map do |d|
           { value: d, label: d, group: favored.include?(d) ? "Favored by #{deity}" : 'Other domains' }
         end, **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         count  = draft.series_count(domains)
         was = Array(choices['spellcasting']) & draft.series_options(domains)
+        stage 'Choose Spells'
         series = many("#{count} spell series", count, draft.series_options(domains).map { |s| { value: s, label: s } },
                       **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         [deity, domains, series]
@@ -230,6 +238,7 @@ module LevelUpWizard
       return [] if owed.empty?
 
       pool = draft.spell_options
+      stage 'Choose Spells'
       spells = step do
         owed.flat_map do |tier, count|
           options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label] } }
@@ -245,6 +254,7 @@ module LevelUpWizard
 
     def purchase_step(draft)
       buys = []
+      stage 'Buy Spells'
       while (shop = draft.purchases) && !shop[:learn].empty?
         options = shop[:learn].map do |e|
           { value: [e[:name], e[:replaces]].compact.join(REPLACES), group: "Tier #{e[:tier]}",

@@ -240,9 +240,11 @@ helpers do
     target = flow.target_id ? flow.name_of(flow.target_id) : 'the target'
     weapon = flow.action_name
     dmg = result[:damage].to_i
-    line = if dmg.positive?
+    line = if result[:rend_held]
+             "#{flow.actor_name} hit #{target} with #{weapon}; the damage lands with the next claw (Rend)"
+           elsif dmg.positive?
              "#{flow.actor_name} hit #{target} with #{weapon} for #{dmg} #{result[:damage_type]} damage".squeeze(' ')
-           elsif result[:net_dos].to_i.positive?
+           elsif result[:hit]
              "#{flow.actor_name} hit #{target} with #{weapon}, but did no damage"
            else
              "#{flow.actor_name} missed #{target} with #{weapon}"

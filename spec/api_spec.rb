@@ -1082,7 +1082,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'never sends DM descriptions' do
       notes = api_get('/api/notes')
       expect(notes['notes']).not_to be_empty
-      expect(JSON.generate(notes)).not_to include('dm_description')
+      expect(JSON.generate(notes)).not_to include('dm_description', 'dm_body')
       scene = api_get('/api/scene')
       expect(scene).to include('ok' => true)
       expect(JSON.generate(scene)).not_to include('dm_description')

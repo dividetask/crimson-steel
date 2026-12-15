@@ -94,11 +94,10 @@ RSpec.describe 'Creatures ranks_for', type: :model do
   end
 
   describe 'saves' do
-    it 'a save in neither list uses the Unaligned (medium) rate' do
-      # saves.aligned is now empty for every Class; cleric's saves.opposed is
-      # [str, dex, con, int], so wis is in neither list → Unaligned = level = 4.
+    it 'an aligned save uses the aligned rate' do
+      # wis is in cleric's saves.aligned → floor(5*4/3) = 6.
       a = Creatures::Accessor.new(korth)
-      expect(a.ranks_for('wis_save')).to eq(4)
+      expect(a.ranks_for('wis_save')).to eq(6)
     end
 
     it 'an explicitly opposed save uses the opposed rate' do
@@ -112,11 +111,9 @@ RSpec.describe 'Creatures ranks_for', type: :model do
         id: 99, name: 'Multi', race: 'human',
         classes: { fighter: { level: 3 }, rogue: { level: 2 } }
       )
-      # saves.aligned is now empty for every Class.
-      # Fighter: dex is in saves.opposed → opposed = floor(2*3/3) = 2.
-      # Rogue: dex is in neither list → Unaligned = level = 2.
-      # Sum = 4.
-      expect(Creatures::Accessor.new(rec).ranks_for('dex_save')).to eq(2 + 2)
+      # Fighter: dex is in saves.opposed → floor(2*3/3) = 2.
+      # Rogue: dex is in saves.aligned → floor(5*2/3) = 3.
+      expect(Creatures::Accessor.new(rec).ranks_for('dex_save')).to eq(2 + 3)
     end
   end
 

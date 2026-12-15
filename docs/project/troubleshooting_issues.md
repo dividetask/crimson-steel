@@ -143,6 +143,17 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Cause:** the card has one channel, so the hotspot must share the laptop's. Channel 56 is kept for radar: no hosting there, and the region "world" does not change that. The venue's other access point, on 48, is listen-only ("no IR"), which the region "world" does lift — the server already does that when the laptop is on such a channel — but the move only looked for channels with no restriction at all, so it refused 48.
 - **Fix:** v0.229 a, commit `4f6e93a`: the move also takes a listen-only channel of the same network (after any unrestricted one), then sets the region to "world" there and starts the hotspot on it. To get it: server update; then press **Move this computer's Wi-Fi…** on the hotspot card. The laptop keeps its internet.
 
+### 8 — Natural armor and other ability bonuses missing from Damage Reduction and Resilience
+- **Reported:** 2026-12-15
+- **Device / version:** website character sheet, branch `claude/nice-tesla-ln9n7a` (v0.242 a)
+- **What happened:** "The tiger has natural armor 2, but it shows 0 damage reduction. … I see the same issue with the other animals."
+- **Logs:** none; reproduced from the data.
+- **Status:** open
+- **Cause:** an always-on ability's `damage_reduction` and `damage_resilience` Modifiers (`modifier_abilities.yaml`) are aggregated (`Creatures::Accessor#aggregated_modifiers`, which Speed already reads) but never added to either total. The sheet (`CreatureSheet#vitals`) and combat (`Encounter::State#equipped_defensive_totals`) count only armor, Feats, active effects and Tier, so combat applies the same wrong values the sheet shows. These are race and class abilities, not Feats.
+  - Abilities lost: `natural_armor`, `natural_armor_2`, `natural_armor_4`, `ferocity`, `scaled_hide`, and `armor_training` (whose Modifiers apply only while armor is worn, descriptor `wearing_armor`).
+  - Creatures hit in the current data, among others: Tiger, Mother Bear, Boar, Yoked Ox (#390–394), Carnivorous Ape, Winter Wolf, Ankheg, Troll, Rock Troll, Cloaker, Ogre, Ogre Brute, The Executioner (natural armor); every orc, the Boar and the Wolverine (Ferocity); every fighter NPC, e.g. Fort Commander Icar (Armor Training).
+- **Fix:** none yet.
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

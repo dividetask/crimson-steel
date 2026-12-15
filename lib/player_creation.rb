@@ -64,7 +64,9 @@ module PlayerCreation
       classes: CharacterCreation.classes.map { |c| class_view(c) },
       skills: skill_view,
       skill_category_text: config['Skill Category Descriptions'] || {},
-      optional_skill: optional_skill
+      optional_skill: optional_skill,
+      # The level each Tier opens at: a spell of a higher Tier says when it unlocks.
+      tier_levels: Array(Creatures::Advancement.breakpoints['player_character'])
     }
   end
 
@@ -333,6 +335,7 @@ end
       out = []
       deity = sel[:deities].find { |d| d[:name] == str(c, 'deity') }
       out << 'Choose a deity.' unless deity
+      out << "#{deity[:name]} cannot be chosen yet." if deity && !deity[:selectable]
       domains = list(c, 'domains').uniq
       out << "Choose #{sel[:max_domains]} domains." unless domains.size == sel[:max_domains]
       if deity && (domains & deity[:anathema]).any?
@@ -524,7 +527,7 @@ end
     choices = (entry && entry[:choices]) || {}
     Array(choices['spellcasting']).each { |n| dropped << n.to_s unless CreatureSheet.spell_info(n.to_s) }
     c['spells'] = prefill_spells(class_entry(c), Array(choices['spellcasting']))
-    c['deity'] = choices['deity'].to_s
+    c['deity'] = choices['deity'].to_s if Creatures::Deities.selectable?(choices['deity'])
     c['domains'] = Array(choices['domains']) + Array(choices['domain'])
 
     Array(old[:feats]).each { |f| dropped << f[:name] unless Feats.feat(f[:name]) }
@@ -559,9 +562,9 @@ end
     rec[:tier_attribute_advancement] = []
     rec[:tier] = nil
     Creatures::Dataset.persist_source!(rec[:source]) if rec[:source]
-    Rebuilds.instance.created(id)
-    old = Rebuilds.instance.old_level(id)
-    Rebuilds.instance.finish(id) if old.nil? || old <= CharacterCreation::CREATION_LEVEL
+    Rebuilds.created(id)
+    old = Rebuilds.old_level(id)
+    Rebuilds.finish(id) if old.nil? || old <= CharacterCreation::CREATION_LEVEL
     id
   end
 

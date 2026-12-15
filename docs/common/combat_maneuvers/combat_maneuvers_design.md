@@ -10,7 +10,7 @@ A Combat Maneuver is an Athletics check against an adjacent target that does som
 A Combat Maneuver is an Athletics check. You must be adjacent to the target (within {{Maneuver Reach}} feet), and the target resists with an Athletics check.
 
 @implementation
-Resolve a Maneuver as an opposed check: the attacker's Athletics check against the target's Athletics check. The attacker succeeds when its result beats the target's. Adjacency is checked before the roll; if it fails, the Maneuver cannot be attempted. Circumstance bonuses from a Maneuver's own rules stack with other Circumstance bonuses under the usual per-Type stacking rule.
+Resolve a Maneuver as an opposed check: the attacker's Athletics check against the target's Athletics check. The attacker succeeds when its Degree of Success — its DoIS minus the target's — reaches the Default Success Threshold, as in any Check. Adjacency is checked before the roll; if it fails, the Maneuver cannot be attempted. Circumstance bonuses from a Maneuver's own rules stack with other Circumstance bonuses under the usual per-Type stacking rule.
 
 A Spell that performs a Maneuver (Mage Hand) makes the check with the caster's spell check instead of Athletics, and the adjacency is measured from the spell's effect (the hand), not the caster.
 

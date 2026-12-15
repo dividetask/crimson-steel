@@ -35,6 +35,10 @@
 #     that domain's `channel_divinity` Talent.
 #   - A Cleric may not choose a domain in the deity's `anathema`.
 #   - At Cleric level 4 the Cleric gains the deity's `channel_divinity`.
+#   - Only the deities in `Selectable` may be chosen by a new Cleric (New
+#     Character, a rebuild, or a level that first takes Cleric); the rest
+#     are shown struck through until they are fleshed out. No list means
+#     every deity may be chosen. A Cleric who already has one keeps it.
 #
 # Channel Divinity mana: every Channel Divinity Talent costs 1 mana
 # (inherited from the base Channel Divinity Talent) except a deity's
@@ -114,6 +118,8 @@ Domains:
     description: "The deep waters; oceans, lakes, rivers; what cannot be crossed without skill."
   Wisdom:
     description: "Sound judgment; knowing how to apply knowledge well."
+
+Selectable: [Karthak, Kesser]
 
 Deities:
 

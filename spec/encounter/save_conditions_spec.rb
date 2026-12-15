@@ -89,15 +89,23 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['1'].active_conditions).to eq([])
   end
 
+  it 'is saved against by a cast less than the Default Success Threshold ahead' do
+    expect(cast('Trivial Daze', save: 1)['outcome']).to eq('saved_negated')
+    expect(target_conditions).to eq([])
+  end
+
+  # abilities_design.md → Saves and spell attacks: whether the cast took hold
+  # and whether the Save fumbled are two questions.
   describe 'a fumbled Save' do
-    it 'lays the fail Condition on a Save failed by less than the Default Fumble Threshold' do
-      out = cast('Trivial Daze', save: 1) # fail: distracted, fumble: stunned
+    it 'lays the fail Condition on a Save that failed without fumbling' do
+      out = cast('Trivial Daze', save: 0) # fail: distracted, fumble: stunned
       expect(out['outcome']).to eq('failed_save')
       expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+      expect(cast('Trivial Daze', save: -1)['outcome']).to eq('failed_save')
     end
 
-    it 'lays the fumble Condition, in place of the fail one, on a Save failed by the threshold' do
-      out = cast('Trivial Daze', save: 0)
+    it 'lays the fumble Condition, in place of the fail one, on a Save with two net failures' do
+      out = cast('Trivial Daze', save: -2)
       expect(out['outcome']).to eq('fumbled_save')
       expect(target_conditions).to eq([{ name: 'stunned', turns_left: 1 }])
     end
@@ -108,12 +116,12 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     end
 
     it 'takes the place of the Condition the Area lays on entry (Entangle: held, not hampered)' do
-      cast('Entangle', save: 0)
+      cast('Entangle', save: -2)
       expect(target_conditions.map { |c| c[:name] }).to eq(['held'])
     end
 
     it 'leaves the entry Condition on a plain failure' do
-      cast('Entangle', save: 1)
+      cast('Entangle', save: 0)
       expect(target_conditions.map { |c| c[:name] }.uniq).to eq(['hampered'])
     end
   end

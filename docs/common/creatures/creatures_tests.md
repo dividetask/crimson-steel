@@ -119,7 +119,9 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 **A child Race overrides the parent's Speed.** A Wood Elf (chain `humanoid → elf → wood_elf`, where `wood_elf` declares `speed: 35`): Speed = 35, not 30.
 
-**Race-only Speed when no Granted Ability targets `speed`.** Brenna (race `human`): human's `speed: 30` is the only contributor → Speed = 30. (The Barbarian's Fast Movement Ability supplies the +10 in the consuming project once Abilities ships it as a `modifiers:` entry; until then the baseline is 30.)
+**Race-only Speed when no Granted Ability targets `speed`.** A human Fighter: human's `speed: 30` is the only contributor → Speed = 30.
+
+**Fast Movement.** Brenna (race `human`, Barbarian): 30 + the Morale 10 of `fast_movement` → Speed = 40. A goblin (`speed: 25`, `fast_movement` from its Race): 35; a goblin Barbarian is still 35 — one Morale Bonus counts. With a `speed` Active Effect of Guidance 30 on her (Expeditious Retreat, cast), Brenna's Speed is 70. A Creature that knows Expeditious Retreat and has not cast it gains nothing.
 
 **Direct-leaf Race Speed.** Birch (race `satyr`, chain `humanoid → satyr` with `satyr.speed = 35`): Speed = 35.
 
@@ -234,11 +236,13 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Saves
 
-**A Save in neither list advances at the `unaligned` (medium) rate.** Korth: cleric's `saves.aligned` is empty and `wis` is not in `saves.opposed`, so `wis` is Unaligned. `ranks_for("wis_save") = 4` (Unaligned rate = `level`).
+**An `aligned` Save advances at the `aligned` rate.** Korth: `wis` is in cleric's `saves.aligned`. `ranks_for("wis_save") = floor(5 × 4 / 3) = 6`.
+
+**A Save in neither list advances at the `unaligned` (medium) rate.** No shipped Class leaves one out; a hypothetical Class at level 4 with `saves: { aligned: [wis, cha], opposed: [str, dex, con] }` gives `ranks_for("int_save") = 4` (Unaligned rate = `level`).
 
 **An explicitly `opposed` Save advances at the `opposed` rate.** Korth: `str` is in cleric's `saves.opposed`. `ranks_for("str_save") = floor(4 × 2 / 3) = 2`.
 
-**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in neither set (its `saves.aligned` is empty), so `dex` is Unaligned → `level = 2`. Sum = `4`.
+**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in `saves.aligned` → `floor(2 × 5/3) = 3`. Sum = `5`.
 
 ### Martial
 

@@ -103,7 +103,7 @@ end
 # DM asks every Player Character to be rebuilt (docs/project/rebuild_characters.md).
 post '/player_rebuild' do
   halt 403 unless dm?
-  Rebuilds.instance.start!(Creatures.player_controlled.map { |c| c[:id] })
+  Rebuilds.start!(Creatures.player_controlled.map { |c| c[:id] })
   redirect(request.referer || '/status#player-options')
 end
 

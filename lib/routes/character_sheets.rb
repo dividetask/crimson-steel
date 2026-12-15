@@ -15,15 +15,15 @@ helpers do
 
   # A rebuilt character is owed back the levels it had (docs/project/rebuild_characters.md).
   def owed_levels(acc)
-    return 0 if Rebuilds.instance.creating?(acc.id)
-    LevelTargets.instance.owed(acc, floor: Rebuilds.instance.old_level(acc.id))
+    return 0 if Rebuilds.creating?(acc.id)
+    LevelTargets.instance.owed(acc, floor: Rebuilds.old_level(acc.id))
   end
 
   # The DM takes one level at a time; a player every level owed, together.
   def level_up_walk(record, answers)
     return LevelUpWizard.walk(record, answers) if dm_view?
 
-    LevelUpSeries.walk(record, levels_owed(record[:id]), answers, old: Rebuilds.instance.old_record(record[:id]))
+    LevelUpSeries.walk(record, levels_owed(record[:id]), answers, old: Rebuilds.old_record(record[:id]))
   end
 
   # Take the level(s) the answers add up to. Returns nil, why they are
@@ -35,8 +35,8 @@ helpers do
       begin
         if series
           reason = LevelUpSeries.apply(creature_id, levels_owed(creature_id), answers,
-                                       old: Rebuilds.instance.old_record(creature_id))
-          Rebuilds.instance.finish(creature_id) if reason.nil? && Rebuilds.instance.leveling?(creature_id)
+                                       old: Rebuilds.old_record(creature_id))
+          Rebuilds.finish(creature_id) if reason.nil? && Rebuilds.leveling?(creature_id)
           reason
         else
           LevelUpWizard.apply(creature_id, answers)

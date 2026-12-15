@@ -132,7 +132,7 @@ A Frozen or Pinned Creature can do nothing else on its turn. It still has both M
 ### The full round attack
 
 @player
-The limit of two Main Actions has one exception. As long as every Main Action you have taken this turn is a weapon attack, you may keep making weapon attacks past the second for as long as your Combat Pool can pay for them. Any other Main Action — a Move, a Break Free, a Spell cast as a Main Action, an item, an ability — ends this **full round attack** for the turn. Bonus Actions, Free Actions and Reactions do not. A turn that begins with fewer than two Main Actions has no full round attack.
+The limit of two Main Actions has one exception. As long as every Main Action you have taken this turn is a weapon attack, you may keep making weapon attacks past the second for as long as your Combat Pool can pay for them. Any other Main Action — a Move, a Break Free, a Spell cast as a Main Action, an item, an ability — ends this **full round attack** for the turn. Bonus Actions, Free Actions and Reactions do not. A Creature with **Pounce** keeps its full round attack when it Moves, so it can charge and then attack in full. A turn that begins with fewer than two Main Actions has no full round attack.
 
 ### Your turn, start to finish
 
@@ -255,6 +255,17 @@ Physical damage — bludgeoning, slashing, piercing — is split by how much of 
 3. **Major** takes everything beyond that.
 
 **Damage Resilience** is the target's Tier (Tier 0 adds nothing here), plus its armor's Resilience, plus any bonus from abilities and conditions. It removes no damage; it keeps wounds shallow. Damage Reduction is the reverse.
+
+### Rend
+
+@player
+Once per round, a creature with **Rend** that hits with a Claw may follow at once with a second Claw attack on the same target. The two hits land as one wound: each loses its own Damage Reduction, then they are added together and split by Severity once, with one Threshold. Bleed and poison are rolled on the total, the target makes one Concentration save, and one Healing Word answers both. If the second claw misses, or the attacker stops at one, the first claw lands alone.
+
+@implementation
+- **Offer.** A preview of a Claw hit by a Creature with `Rend` (Encounter::State `rend_ready?`: no claw held, Rend not used this round) returns `rend_available: true`. The route then offers no damage reactions or Healing Word: the builder asks **Second claw** / **Stop at one claw** first. *Stop* previews again with `rend: decline`, an ordinary hit.
+- **Hold.** *Second claw* commits with `rend: hold`: the Combat Pool, Main Action and Luck are spent as for any attack, but the damage (after reductions and any DM override) is stored on the attacker's Combatant (`rend_held`: target, damage, Threshold, Damage Type, the weapon's Bleed and poison constants) and `rend_round` is set. Nothing lands. The turn panel reopens on Attack, limited to the Claw and the held target, with **Land it alone** (`POST /encounter/rend/land`).
+- **Pair.** The next Claw attack by that attacker on that target adds the held damage to its own (`damage_math.rend_first`). A hit adds both; a miss lands the held damage alone (`rend_second_missed`). Either way the commit applies it with one *Apply Damage*, Bleed and poison on the total, and clears `rend_held`.
+- **Ending the turn** with a claw still held lands it alone (`land_rend!` in the per-turn cleanup).
 
 ### Other Damage Types
 
@@ -394,13 +405,15 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `creature_id` | string | Identity passed to `creature_lookup`. |
 | `name` | string | Display name. |
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
-| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
+| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
 | `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else. |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
-| `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
+| `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
+| `rend_held` | object or null | Rend: a first Claw hit waiting for the second — `target_id`, `damage` (after its reductions), `threshold`, `dtype`, `bleed` and `poison_name` / `poison_potency` (the weapon's constants), `extra_resilience`. Cleared when it lands (*Rend*). |
+| `rend_round` | integer or null | The Round Rend was last used in: once per Round. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
 | `thrown` | list of string | The thrown weapons that have left the Combatant's hand in this Combat (*Draw*). Emptied at *Start Combat*. |
@@ -426,7 +439,7 @@ One entry per cast of a Channeled spell a Combatant currently holds. A Spell cha
 | `reservoir` | integer | Current Reservoir amount. Always 0 for `fire` and `maintain` modes. For `reservoir` mode, reset to 0 at the start of the holder's turn (Reservoir Reset = per_turn). For `auto` mode, never reset (Reservoir Reset = persistent); a Spell cast in `auto` mode (Spiritual Weapon) keeps none and strikes from the caster's Combat Pool. |
 | `reservoir_reset` | enum | `per_turn` or `persistent`. Mirrors the Reservoir Block's `reset` field. |
 | `channeled_this_turn` | boolean | True once the Combatant has spent a Main Action channeling this entry on their current turn. Reset to false at the start of each of the Combatant's turns. End-of-turn check ends any entry where this is still false (auto-mode is exempt). |
-| `saves` | list of `{ id, outcome, margin, critical }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, the margin, the casting check's Successes less the Save's (above zero: failed by that much), and `critical`, true on a Save that was a Critical (*A Critical*) and absent otherwise. Absent on any other Spell. |
+| `saves` | list of `{ id, outcome, margin, fumbled, critical }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, the margin, the casting check's Successes less the Save's (failed when it reaches the Default Success Threshold), `fumbled`, true on a failed Save whose own Roll fumbled and absent otherwise, and `critical`, true on a Save that was a Critical (*A Critical*) and absent otherwise. Absent on any other Spell. |
 
 ### Casting Entry
 
@@ -612,8 +625,9 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
 4. Reset `committed_this_turn` on its Casting Entries.
 5. Run the turn upkeep (*Conditions on a turn*), unless it has run already for this turn (`upkeep_done`).
-6. Grant the Main Actions.
-7. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
+6. **Shock.** Call Conditions' *Consume Shock* with the size of the pool (*Get Combat Pool*) and add what it returns to `combat_pool_spent`: the turn starts that many dice short, and Shock the pool could not cover stays for the next turn. It comes after the upkeep, so an Effect that has just run out no longer shrinks the pool it is measured against.
+7. Grant the Main Actions.
+8. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 8. Persist.
 
 **Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
@@ -706,7 +720,7 @@ Returns: the dice spent and the Combat Pool remaining, or an error.
 
 ### Break Free
 
-A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Success frees it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
+A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
 
 - **The check** is the Creature's Athletics Skill, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them).
 - **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to the Athletics Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
@@ -1100,6 +1114,8 @@ A Saving Throw is the defender's response to an effect that targets a Save Attri
 3. Build the Roll with `dice_count = dice_cap` (Saving Throws always spend the defender's full Dice Cap; the defender does not choose a smaller value). Add the returned Competency Modifier and any Modifiers the consuming domain layers on top.
 4. Resolve through Dice / Check Resolution as a standalone Roll or an Opposing Roll within a larger Check.
 
+**A Saving Throw with nothing rolled against it** — a later save against a lasting Spell that gives its caster no new casting check, a Zone's end-of-turn save — is an unopposed Check: it succeeds at the Default Success Threshold and fumbles at −Default Fumble Threshold (author, 2026-12-15).
+
 **Saving Throws do not cost Combat Pool dice.** This is the standing exception. Filling out a Save's Dice Cap costs nothing; the dice are conjured for the roll. Combat does not call *Spend Combat Pool* for save Rolls.
 
 **A Saving Throw is a Free Action** (author, 2026-12-09). It spends no Reaction: a Combatant that rolled one still has its Reaction in that Main Action. It is its roller's own action, so its roller has no Reaction to it, nor to a Reaction another Combatant makes to it (*A Reaction Spell → Never in the caster's own action*). A Combatant rolling a save against bleeding spends no Luck on that save, and answers nobody who reacts to it.
@@ -1208,8 +1224,9 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 
 1. *Clear Expired Effects* for the current Round.
 2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
-3. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
-4. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
+3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is halved and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
+4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
+5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 
@@ -1256,7 +1273,7 @@ Everything else stays open to it — a Move, a Defensive Action, Break Free, a S
 
 **Conditions from a Save.** When the targets of a Cast roll its Save (`save_target` is `target` or `area_creatures`), every Effect Name in the Save's `fail` outcome is laid on a target that fails, and every Effect Name in its `success` outcome on a target that saves — besides whatever the outcome does to the Spell's damage. An outcome may list several names; an entry that is not an Effect Name (a damage rule such as `halved`) is not a Condition and is left to the damage. The Condition lasts the Spell's `duration` when that is in turns, minutes or hours, counted in Rounds ({{Round Length}} seconds each); `rank` in a duration is the caster's ranks in the casting Skill. Any other duration (instant, concentration) leaves it until it is removed. A Save rolled by `observers` or by the `caster` lays nothing on the one who rolls: the Condition it names belongs to someone else.
 
-**A fumbled Save.** A Save failed by the Default Fumble Threshold or more — its Degree of Failure against the casting check (`../dice_resolution/dice_resolution_design.md`) — is fumbled (`fumbled_save`). Where the Save names a `fumble` outcome, that is laid in place of `fail`; where the Spell's Area names one for a creature entering it (`on_enter`), that takes the place of the Area's `fail` Condition too. A Save that names no `fumble` is a plain failure, however badly it is failed.
+**A fumbled Save.** Two things are read from a cast with a Save (author, 2026-12-15): whether the Spell took hold — the casting check's Successes less the Save's reach the Default Success Threshold — and whether the Save fumbled — the Save's own DoIS is −Default Fumble Threshold or less (`../dice_resolution/dice_resolution_design.md` → a Roll's `fumble`). A Save that failed and fumbled is `fumbled_save`. A Save the cast did not beat lays nothing of the two, however it rolled. Where the Save names a `fumble` outcome, that is laid in place of `fail`; where the Spell's Area names one for a creature entering it (`on_enter`), that takes the place of the Area's `fail` Condition too. A Save that names no `fumble` is a plain failure, however badly it is failed.
 
 **Condition modifiers on a casting check.** A caster's Conditions modify its casting Roll like any other check: Modifiers that apply to `spell_checks` always, and those that apply to `attack_checks` when the Spell makes an attack roll (dazzled).
 

@@ -219,14 +219,18 @@ helpers do
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
-  #   "Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 5, critical)"
+  #   "Failed: Goblin (by 5, fumbled), Orc (by 2) · Saved: Wolf (by 5, critical)"
   def cast_saves_text(combatant_id, spell_name)
-    fumble = DiceResolution.config.default_fumble_threshold
     rows = encounter_state.cast_saves(combatant_id, spell_name).map do |s|
       c = encounter_state.combatant(s[:id])
       margin = s[:margin].to_i
       failed = !s[:outcome].to_s.start_with?('saved')
-      note = failed ? "by #{margin}#{', fumbled' if margin >= fumble}" : "by #{-margin}#{', critical' if s[:critical]}"
+      # A cast ahead by less than the Default Success Threshold is saved against too.
+      short = DiceResolution.config.default_success_threshold - margin
+      note = if failed then "by #{margin}#{', fumbled' if s[:fumbled]}"
+             elsif margin.positive? then "cast #{short} short"
+             else "by #{-margin}#{', critical' if s[:critical]}"
+             end
       [failed, "#{c ? tracker_name(c) : "##{s[:id]}"} (#{note})"]
     end
     [['Failed', rows.select(&:first)], ['Saved', rows.reject(&:first)]]

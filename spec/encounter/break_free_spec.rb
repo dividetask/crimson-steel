@@ -51,12 +51,12 @@ RSpec.describe 'Break Free' do
     expect(s.combat_pool_remaining(a)).to eq(pool)
   end
 
-  it 'frees a held Creature on one Success, as a Main Action that ends the full round attack' do
+  it 'frees a held Creature on Break Free Successes, as a Main Action that ends the full round attack' do
     s, a, = pair
     s.add_condition(a, 'held')
     expect(s.combatant(a)[:weapon_attacks_only]).to be(true)
     pool = s.combat_pool_remaining(a)
-    expect(s.break_free(a, successes: 1, dice: 5))
+    expect(s.break_free(a, successes: 2, dice: 5))
       .to eq(ok: true, freed: true, condition: 'held', leaves: nil, pool_spent: 5, pool_remaining: pool - 5)
     expect(names('1')).to eq([])
     expect(s.main_actions_remaining(a)).to eq(1)
@@ -107,7 +107,7 @@ RSpec.describe 'Break Free' do
     expect(names('1')).to eq(['held'])
     s.add_condition(b, 'frozen')
     s.begin_turn_for(b)
-    expect(s.break_free(b, successes: 1, dice: minimum)).to include(freed: true, condition: 'frozen', leaves: 'hampered')
+    expect(s.break_free(b, successes: 2, dice: minimum)).to include(freed: true, condition: 'frozen', leaves: 'hampered')
     expect(names('2')).to eq(['hampered'])
     expect(s.break_free_condition(b)).to be_nil
   end
@@ -116,7 +116,7 @@ RSpec.describe 'Break Free' do
     s, _a, b = pair
     s.add_condition(b, 'pinned', turns: 3)
     s.begin_turn_for(b)
-    expect(s.break_free(b, successes: 1, dice: minimum)).to include(ok: true, freed: true)
+    expect(s.break_free(b, successes: 2, dice: minimum)).to include(ok: true, freed: true)
     expect(conditions['2'].active_conditions).to eq([{ name: 'held', turns_left: 3 }])
   end
 

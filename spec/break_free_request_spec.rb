@@ -102,7 +102,7 @@ RSpec.describe 'Break Free requests', type: :request do
       html = panel
       expect(html).to include('data-ta-action="break_free">Break Free (Held)</button>', 'data-ta-action="attack"')
       expect(html).not_to include('data-ta-action="move"')
-      expect(html).to match(/class="ta-break-free" data-combatant-id="#{@mine[:id]}"\s+data-condition="Held"\s+data-needs="1">/)
+      expect(html).to match(/class="ta-break-free" data-combatant-id="#{@mine[:id]}"\s+data-condition="Held"\s+data-needs="2">/)
     end
 
     it 'is the only action, with End Turn, while pinned' do
@@ -147,9 +147,9 @@ RSpec.describe 'Break Free requests', type: :request do
     it 'applies the Successes sent, spends the dice and saves the Conditions' do
       lay('pinned')
       before = pool
-      expect(JSON.parse(break_free(0).body)).to include('ok' => true, 'freed' => false, 'pool_spent' => minimum)
+      expect(JSON.parse(break_free(1).body)).to include('ok' => true, 'freed' => false, 'pool_spent' => minimum)
       expect(names).to eq(['pinned'])
-      expect(JSON.parse(break_free(1, dice: minimum + 1).body))
+      expect(JSON.parse(break_free(2, dice: minimum + 1).body))
         .to include('ok' => true, 'freed' => true, 'leaves' => 'held', 'pool_spent' => minimum + 1)
       expect(names).to eq(['held'])
       expect(pool).to eq(before - minimum - (minimum + 1))
@@ -195,7 +195,7 @@ RSpec.describe 'Break Free requests', type: :request do
       opts = options
       expect(opts.first).to include('key' => 'break_free', 'label' => 'Break Free (Held)', 'category' => 'main',
                                     'disabled' => false, 'pool_cost' => nil,
-                                    'detail' => "1 Combat Pool die per die rolled · 1 Success frees you.")
+                                    'detail' => "1 Combat Pool die per die rolled · 2 Successes free you.")
       cap = opts.first['skill']['dice']
       expect(opts.first['skill']).to include('name' => 'Athletics')
       expect(opts.first['dice']).to eq((minimum..cap).map { |n| { 'dice' => n, 'pool_cost' => n, 'affordable' => n <= pool } })
@@ -207,7 +207,7 @@ RSpec.describe 'Break Free requests', type: :request do
     it 'is the only thing left besides End Turn while pinned' do
       lay('pinned')
       opts = options
-      expect(opts.first['detail']).to eq("1 Combat Pool die per die rolled · 1 Success leaves you held.")
+      expect(opts.first['detail']).to eq("1 Combat Pool die per die rolled · 2 Successes leave you held.")
       open = opts.reject { |o| o['disabled'] }.map { |o| o['key'] }
       expect(open).to eq(%w[break_free end_turn])
       expect(opts.find { |o| o['kind'] == 'attack' }['disabled_reason']).to eq('pinned: break free first')

@@ -39,11 +39,12 @@ RSpec.describe Encounter::Cast do
   end
 
   describe '.save_fumbled?' do
-    it 'is a Save failed by the Default Fumble Threshold or more' do
-      expect(described_class.save_fumbled?(caster_successes: 3, save: { successes: 1 })).to be true
-      expect(described_class.save_fumbled?(caster_successes: 3, save: { successes: 2 })).to be false
-      expect(described_class.save_fumbled?(caster_successes: 1, save: { successes: -1 })).to be true
-      expect(described_class.save_fumbled?(caster_successes: 5, save: nil)).to be false
+    it 'is a Save whose own Roll has the Default Fumble Threshold of net failures' do
+      expect(described_class.save_fumbled?(save: { successes: -2 })).to be true
+      expect(described_class.save_fumbled?(save: { successes: -3 })).to be true
+      expect(described_class.save_fumbled?(save: { successes: -1 })).to be false
+      expect(described_class.save_fumbled?(save: { successes: 0 })).to be false
+      expect(described_class.save_fumbled?(save: nil)).to be false
     end
   end
 
@@ -59,6 +60,12 @@ RSpec.describe Encounter::Cast do
       out = described_class.resolve_save(effects: effects, caster_successes: 4,
                                          save: { successes: 2, on_success: 'halved' })
       expect(out).to eq(['failed_save', effects])
+    end
+
+    it 'is saved against when the caster is ahead by less than the Default Success Threshold' do
+      out = described_class.resolve_save(effects: effects, caster_successes: 3,
+                                         save: { successes: 2, on_success: 'none' })
+      expect(out).to eq(['saved_negated', []])
     end
 
     it 'floor-halves every Effect when the Save succeeds with on_success: halved' do

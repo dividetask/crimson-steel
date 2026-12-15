@@ -383,7 +383,9 @@ data class LevelUpAttribute(val key: String, val label: String, val was: Int, va
 data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>,
                            val attributes: List<LevelUpAttribute> = emptyList(),
                            /** A rebuilt character's old pick ("many": joined by ";"). */
-                           val suggested: String? = null)
+                           val suggested: String? = null,
+                           /** What the question belongs to, for the title: "Choose Class". */
+                           val stage: String? = null)
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -406,7 +408,7 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     q.optJSONArray("attributes").mapObjects {
                         LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
                     },
-                    q.optStringOrNull("suggested"))
+                    q.optStringOrNull("suggested"), q.optStringOrNull("stage"))
             },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),
@@ -1110,7 +1112,7 @@ data class Notes(val currentChapter: Int?, val notes: List<Note>) {
             currentChapter = j.optIntOrNull("current_chapter"),
             notes = j.optJSONArray("notes").mapObjects {
                 Note(it.optInt("id"), it.optString("type"), it.optIntOrNull("chapter"),
-                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optString("dm_body"),
+                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optStringOrNull("dm_body") ?: "",
                     it.optJSONArray("images").stringList())
             },
         )

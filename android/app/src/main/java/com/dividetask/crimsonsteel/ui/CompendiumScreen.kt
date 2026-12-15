@@ -212,7 +212,8 @@ class CompendiumScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /** Where the reader was, kept while the app runs: the tab is rebuilt each time it is opened. */
     private class State {
-        var view = "glossary"
+        /** Empty: the server opens the book at its first chapter. */
+        var view = ""
         val back = mutableListOf<String>()
         var school: String? = null
         var tier: String? = null

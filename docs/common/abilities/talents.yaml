@@ -359,13 +359,7 @@ Acid Bite:
 
 Rend:
   type: talent
-  trigger:
-    on: on_hit
-    condition: attack_hits
-    effect:
-      kind: bonus_damage
-      damage: "tier"
-  description: "On a successful hit with two natural attacks against the same target on the same turn, deal additional damage equal to tier."
+  description: "Once per round, when the creature hits with a Claw it may follow at once with a second Claw attack on the same target. The two hits, each after its own Damage Reduction, land as one wound: one Threshold, one Bleed and poison, one Concentration save, one Healing Word. If the second claw misses or is not made, the first lands alone."
 
 # --- Trigger talents tied to monster bites/slams -----------------------
 

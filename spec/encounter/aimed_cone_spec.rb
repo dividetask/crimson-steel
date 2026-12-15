@@ -100,13 +100,23 @@ RSpec.describe 'An aimed cone', type: :request do
                                                            'origin' => @caster[:id] })])
     end
 
+    it 'keeps a fumble with the Save: two net failures on its own Roll' do
+      cast({ @goblin => -2, @orc => 0 })
+      expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
+        [{ id: @goblin[:id], outcome: 'failed_save', margin: 5, fumbled: true },
+         { id: @orc[:id], outcome: 'failed_save', margin: 3 }]
+      )
+      expect(Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS))
+        .to eq('Failed: Creature c2 (by 5, fumbled), Creature c3 (by 3)')
+    end
+
     it 'has each creature it catches roll the Save, and keeps what each rolled' do
-      out = cast({ @goblin => 0, @orc => 2, @wolf => 5 })
+      out = cast({ @goblin => 0, @orc => 1, @wolf => 5 })
       expect(out['targets'].map { |t| t['outcome'] }).to eq(%w[failed_save failed_save saved_negated])
       expect(out['sustain']).to include('kind' => 'concentration', 'spell_name' => THOUGHTS)
       expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
         [{ id: @goblin[:id], outcome: 'failed_save', margin: 3 },
-         { id: @orc[:id], outcome: 'failed_save', margin: 1 },
+         { id: @orc[:id], outcome: 'failed_save', margin: 2 },
          { id: @wolf[:id], outcome: 'saved_negated', margin: -2 }]
       )
     end
@@ -145,7 +155,7 @@ RSpec.describe 'An aimed cone', type: :request do
     end
 
     it 'is the turn\'s channel: no Mana, no second Concentration, the Saves added to' do
-      out = cast({ @goblin => 9, @orc => 1 }, successes: 2, spell: aim_key)
+      out = cast({ @goblin => 9, @orc => 0 }, successes: 2, spell: aim_key)
       expect(out).to include('channeled' => true, 'mana_spent' => 0)
       expect(out['targets'].map { |t| [t['id'], t['outcome']] }).to eq([[@orc[:id], 'failed_save']])
       expect(out['rolled_before'].map { |s| [s['name'], s['outcome']] })
@@ -155,7 +165,7 @@ RSpec.describe 'An aimed cone', type: :request do
       expect(entries.size).to eq(1)
       expect(entries.first[:channeled_this_turn]).to be true
       expect(es.cast_saves(@caster[:id], THOUGHTS).map { |s| [s[:id], s[:outcome], s[:margin]] })
-        .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 1]])
+        .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 2]])
     end
 
     it 'asks no second Save of a creature that left the cone and came back into it' do
@@ -184,7 +194,7 @@ RSpec.describe 'An aimed cone', type: :request do
     # encounter_design.md → Channel a held Spell: a cast is always a cast.
     it 'cast again is a cast of its own: its Mana, its Concentration, its own Saves' do
       first = held.first[:id]
-      out = cast({ @goblin => 9, @orc => 1 }, successes: 2)
+      out = cast({ @goblin => 9, @orc => 0 }, successes: 2)
       expect(out).not_to include('channeled', 'rolled_before')
       expect(mana_spent).to be > @paid
       expect(out['targets'].map { |t| [t['id'], t['outcome']] })
@@ -215,7 +225,7 @@ RSpec.describe 'An aimed cone', type: :request do
 
     it 'reads who failed and who saved, and by how much' do
       text = Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS)
-      expect(text).to eq('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)')
+      expect(text).to eq('Failed: Creature c2 (by 3) · Saved: Creature c4 (by 2)')
     end
   end
 
@@ -258,7 +268,7 @@ RSpec.describe 'An aimed cone', type: :request do
     get '/encounter'
     body = last_response.body.force_encoding('UTF-8')
     pane = body[/<div class="ta-conc" data-spell-name="#{THOUGHTS}">.*?<\/form>\s*<\/div>/m]
-    expect(pane).to include('Failed: Creature c2 (by 3, fumbled) · Saved: Creature c4 (by 2)',
+    expect(pane).to include('Failed: Creature c2 (by 3) · Saved: Creature c4 (by 2)',
                             %(class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="#{aim_key}"), '>Aim</button>',
                             %(name="entry_id" value="#{held.first[:id]}"), 'ta-conc-end')
     expect(pane).not_to include('ta-conc-retarget', 'ta-conc-attack', 'ta-conc-refill')

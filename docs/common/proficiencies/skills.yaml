@@ -18,6 +18,7 @@ Skills:
     description: Picking pockets, opening locks, disabling traps, and subtle hand-work — palming objects, planting items, and similar trickery.
   martial:
     attribute: dex
+    required: true
     description: General combat training.
   stealth:
     attribute: dex
@@ -132,6 +133,15 @@ Skills:
   evocation:
     attribute: cha
     description: Innate magical casting and skill in activating magical devices.
+
+# What each Attribute's Saving Throw resists, by Attribute key.
+Saves:
+  str: Resisting being crushed, restrained, knocked prone, or moved against your will.
+  dex: Avoiding explosions and other area-of-effect damage.
+  con: Resisting toxins and disease.
+  int: Keeping your thoughts clear against magic that confuses, befuddles, or clouds the mind.
+  wis: Resisting compulsions and magic that reads or bends your will.
+  cha: Holding on to yourself and what you carry against magic that would possess you, banish you, or teleport you or your gear away.
 
 Merged Skills:
   survival: nature

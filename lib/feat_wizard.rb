@@ -52,6 +52,7 @@ module FeatWizard
       slots = Feats.pickable_slots(@acc)
       return {} if slots.empty?
 
+      stage 'Choose Feats'
       slot = slots.first
       if slots.length > 1
         hint = slots.find { |s| !old_feats(s).empty? }

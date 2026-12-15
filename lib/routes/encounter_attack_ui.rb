@@ -278,6 +278,11 @@ helpers do
     weapons = active_spells ? [] : attack_weapons(attacker, acc)
 
     strike_target_id = nil
+    # Rend: a held first claw is followed by the second, at the same target.
+    if !active_spells && (rend = encounter_state.rend_held(attacker[:id]))
+      weapons = weapons.select { |w| w[:item_type] == Encounter::State::RENDING_WEAPON }
+      strike_target_id = rend[:target_id]
+    end
     if active_spells
       # Each active persistent Spell has its own turn-panel button; the pane
       # names the specific strike to build via strike_spell. With no name

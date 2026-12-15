@@ -181,6 +181,24 @@ render as the same loud marker an unknown key does.
 **A table is the data, not a copy of it.** Never retype a catalog into a
 markdown table — the copy is wrong the first time the catalog is retuned.
 
+### Charts
+
+Some tables are not stored anywhere: they are worked out from config values.
+`{{chart: <name> | …}}`, on a line of its own, prints one (`lib/rule_charts.rb`).
+Write the table this way rather than by hand, and the prose around it needs no
+formula and no number of its own.
+
+| Written | Prints |
+|---|---|
+| `{{chart: advancement \| levels: 1-5}}` | Ranks at each Class Level for each Proficiency Category, from `Proficiency Advancement Rates`, with a last row giving each formula without `floor()`. |
+| `{{chart: attribute prowess \| from: 1 \| to: 20 \| columns: 4}}` | What each Attribute score adds to Prowess, in side-by-side column pairs, an empty column between pairs. |
+| `{{chart: prowess dice}}` | Prowess → Competency and Dice Cap, through one full Dice Count Range and into the next. Prowess 0's Competency is starred, with a note giving the `Non-Proficiency Penalty Value`. |
+| `{{chart: skills by attribute}}` | The Skill catalog, a heading and a table for each driving Attribute; a Skill with `required: true` shows "(required)" by its name. |
+| `{{chart: saving throws}}` | Each Attribute's Saving Throw and what it resists, from `skills.yaml > Saves`. |
+
+A few values are **derived** from two keys, for prose that would otherwise need
+arithmetic: `{{Maximum Dice Count}}` is `Minimum Dice Count + Dice Count Range − 1`.
+
 ## Portability
 
 `docs/common/` is shared with other projects built on the same rules — a
