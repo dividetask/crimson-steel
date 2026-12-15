@@ -450,6 +450,26 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 ---
 
+### Roll Spell Loadout
+
+**A Prepared Caster's loadout buys whole ladders.** A Wizard template of a Tier that reaches Tier 2 spells, with a loadout whose `always` is `[Fire]`: every spawn holds Fire Dart, Fire Bolt and Fire Burst.
+
+**A Spontaneous Caster's loadout buys the top version alone.** A Sorcerer template that reaches Tier 3 spells, with `always: [Fire]`: every spawn holds Fireball and no lower version of Fire.
+
+**A `spell` entry stops at its version.** The same Sorcerer with `always: [{ spell: Fire Bolt }]` holds Fire Bolt, and no higher version of Fire unless another entry covers it.
+
+**The budget is never overspent.** For every shipped template that names a `spell_loadout`, over many seeds: the points its spawn's picks cost are within the Class's budget, no pick is outside the Class's pool or above its Spell Tier Limit, and a Prepared Caster lacks no lower version.
+
+**A Cleric's loadout fills its picks.** A Cleric template whose loadout names `deity: [Mortheth]`, `domains: [Death, Greed]`, `always: [Harm]`: every spawn has that deity, those two domains, Harm, and as many series as the Class picks, each one a series a Cleric with those domains may pick.
+
+**What the Class Entry already has is kept.** A `class_table` row that gives a Cleric its deity and domains keeps them; the loadout only adds what is missing.
+
+**A spawn with no caster Class ignores the loadout.** A template with a `class_table` and a `spell_loadout` that rolls a Warrior: the spawn has no spells and no `spell_loadout`.
+
+**The spawn does not keep the field.** After any spawn, the new record's `spell_loadout` is null; the template's is unchanged.
+
+**Every shipped template names a known loadout.** Each `spell_loadout` on a shipped template is an ID in `spell_loadouts.yaml`.
+
 ## Delete Creature
 
 **Delete removes the record from the dataset.** Dataset contains record `1000`. *Delete Creature* on `1000`: subsequent *Look up Creature* on `1000` returns null; *List Creatures* no longer reports `1000`.

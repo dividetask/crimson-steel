@@ -525,3 +525,50 @@ now and both open items are removed.
 **Read as** (thread's reading, put to the author): the fumble result lands
 only on a Save the cast also beat — it replaces the fail result. A Save that
 fumbles against a cast that did not take hold lays nothing.
+
+## 23. gifted-fermi studied and rewritten (2026-12-15)
+
+**Asked:** "Please review gifted fermi. Study and rewrite"
+
+**Found:** `claude/gifted-fermi-mazp4k` split off on 2026-11-25. Its own work
+is seven commits; the rest came in through merges of `wizardly-ride`, which the
+author already ruled out. The seven: enemy templates regrouped into General
+Tier 0–3 and Slave Lords with a category catalog; a template list at the repo
+root; an equipment loadout for every humanoid template; gear for undead; scroll
+names; Spell Loadouts rolled at spawn, with a Spellbook item; Clerics picking 8
+spell series (already on this branch). It is written against the old skill,
+class and spell names and the old spell-selection rules, so nothing was merged.
+
+**Done** (rewritten here, on the current rules):
+
+- `docs/common/creatures/template_categories.yaml`: display name and order of
+  the template categories. The category keys are unchanged, so the campaign's
+  own templates keep their place; `general_red_tier` now reads "General Tier 0
+  (Red)" and so on, Tiers first.
+- 47 new templates (Tier 0: 12, Tier 1: 13, Tier 2: 11, Tier 3: 13) in four new
+  files, `creatures_data_bestiary_tier_<n>.example.yaml`, filed under the
+  existing General Tier categories. Skill names converted. New files, because a
+  campaign's copy of an example file hides later changes to that example; a new
+  file is copied into the campaign by the server the first time it loads.
+- 45 equipment loadout tables and two magic-weapon option lists in
+  `loot_tables.yaml`; every shipped humanoid template now names one, and the
+  older Tier 2 and 3 templates have their Tier Attribute picks.
+- Spell Loadouts, rewritten: `spell_loadouts.yaml` with current spell names,
+  `Creatures::SpellLoadouts`, the template field `spell_loadout`. A spawn buys
+  under Study Spells (Arcane Study or Spell Points) or picks as a Cleric does,
+  so it never knows more than a character of its Class and level could. A
+  loadout row may read `when: { spell: Fireball }`. The template sheet's Spawn
+  Roll Tables show the loadout.
+- Design, glossary and test docs for Creatures and Equipment; specs
+  `spell_loadouts_spec`, `template_loadouts_spec`, `template_categories_spec`.
+
+**Left out, on purpose:** the file and category renames (they would have left
+the campaign with both the old and the new groups); the merging of Half-Orc
+Soldier, Stockade Guard, Slaver Lieutenant and Common Goblin into their twins;
+the Spellbook item (a Wizard here learns by Arcane Study and the Ritual book is
+the only inscribable book); a second Carnivorous Ape (the campaign has one);
+the template list at the repo root (it would go stale); Orc Patrol's change of
+race. Arcane Shield is a draft here, so no loadout names it.
+
+**Open:** the two Druid templates (Swamp Druid, Archdruid) came across; they go
+if Druid leaves the live catalog.

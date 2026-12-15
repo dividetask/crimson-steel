@@ -169,6 +169,8 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **A skipped row does not publish.** A row carrying both `when:` and `as:` whose `when:` fails does not publish its `as:` value — the variable retains whatever it held before.
 
+**`when:` against a list matches a member.** With the caller-seeded variable `spell = [Fireball, Fire]`, a row `when: {spell: Fireball}` rolls and a row `when: {spell: Web}` is skipped.
+
 **Multiple `when:` pairs are AND-ed.** `when: {hand: one_handed, armor: heavy}` skips the row unless both variables match.
 
 **Variables are scoped to one roll.** Two consecutive *Roll Loot Table* calls do not share Roll Variables; each starts with an empty variable set.
