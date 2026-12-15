@@ -429,7 +429,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     refresh(force = true)
                 }, Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
             }
-            for (i in chunk.size until 3) row.addView(View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            for (i in chunk.size until 3) Ui.filler(ctx, if (i < 2) Ui.dp(ctx, 6) else 0).let { (v, lp) -> row.addView(v, lp) }
             wrap.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         col.addView(wrap, Ui.matchWidth())
@@ -481,7 +481,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 for ((i, c) in chunk.withIndex())
                     row.addView(choiceChip(c.first, c.second.first, true, c.second.second).apply { (this as android.widget.TextView).gravity = Gravity.CENTER },
                         Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
-                for (i in chunk.size until 3) row.addView(View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+                for (i in chunk.size until 3) Ui.filler(ctx, if (i < 2) Ui.dp(ctx, 6) else 0).let { (v, lp) -> row.addView(v, lp) }
                 card.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
             }
         }
@@ -515,7 +515,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 Ui.makeTappable(v, ctx) { if (opposed) askPair(p, b.first, b.second) else askSkill(p, b.first) }
                 row.addView(v, Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
             }
-            for (i in chunk.size until 3) row.addView(View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+            for (i in chunk.size until 3) Ui.filler(ctx, if (i < 2) Ui.dp(ctx, 6) else 0).let { (v, lp) -> row.addView(v, lp) }
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         col.addView(card, Ui.matchWidth())
@@ -631,7 +631,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             // A short last row keeps the one-third width (issue 6).
             for (i in group.size until 3)
-                buttons.addView(android.view.View(ctx), Ui.weighted().apply { if (i < 2) marginEnd = Ui.dp(ctx, 6) })
+                Ui.filler(ctx, if (i < 2) Ui.dp(ctx, 6) else 0).let { (v, lp) -> buttons.addView(v, lp) }
             col.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         val open = categories.find { it.name == openCategory } ?: return

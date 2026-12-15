@@ -45,3 +45,11 @@ Done (v0.238 a): the Group checks panel on the DM tablet and the player's *Check
 Asked: what "Ritual Mana isn't charged" meant — there is no ritual Mana; a Ritual uses the same Mana as the Spell. Answer: a bug in the tablet's Draw. The finishing cast of a Long Cast costs nothing (its Mana is paid when begun), but Draw never paid it, so a Ritual cost no Mana at all.
 
 Done (v0.239 a): Draw pays the Spell's normal Mana for its Tier with the gold, refuses without enough, and the tablet shows it; nothing is refunded (encounter_design.md: a cancelled cast refunds no Mana). The open_items line is removed.
+
+## 2026-12-15 — DM tablet's Group checks empty
+
+Asked: the DM tablet's Downtime screen (screenshot from v0.240 b) shows only Silent / Public in a tall empty card — is it because no tablets are logged in? There should be buttons for the DM.
+
+Answer: no — a layout bug. The empty cell that keeps a short row's buttons a third wide was a bare View with a wrap-content height, which takes all the height offered; the Silent / Public row grew to the screen's height and pushed every row after it out of sight.
+
+Done (v0.241 b): those cells (`Ui.filler`) are 0 high — Group checks, Act for, Pass time and the Skill category rows. The screenshot and log are deleted.
