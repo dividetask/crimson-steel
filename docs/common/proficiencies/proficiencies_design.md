@@ -70,7 +70,7 @@ Each Attribute has a saving throw aligned with it. Saving throws are skills that
 @player
 Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Arcana, Restricted Magic, Healing and Nature also let non-casting Classes cast spells using **ritual magic**. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
 
-Every Class can use **Evocation** to activate magical items, including potions, wands and scrolls. You do not need Evocation to drink a potion, but with it the potion lasts longer and sometimes has additional effects. If you have no ranks in the Skill the potion's spell uses, Evocation stands in for it, so its duration and any checks it allows go by your Evocation ranks.
+**Evocation** allows you to activate magical items regardless of Class, and may improve the effects of potions. Most potions' duration is extended when the drinker has training in the magical skill associated with it, and Evocation can always be substituted for that skill. Some potions have additional effects based upon training in the skill. Healing potions, for example, will reduce bleeding more effectively when the drinker has ranks in the Healing skill, as they can concentrate and guide its healing effects. Characters with Evocation can substitute their skill in Evocation for Healing in that example.
 
 ## Skill List
 
