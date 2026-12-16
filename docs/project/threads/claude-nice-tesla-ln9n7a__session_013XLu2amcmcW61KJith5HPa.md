@@ -85,3 +85,12 @@ held Feat's `grants`) on Superior Low Light; the three text fixes in
 [pending_approval.md](../pending_approval.md); [feat_review.md](../feat_review.md)
 updated. Open: Dwarves, Elves and Gnomes have no `low_light_vision` in
 `creatures_race.yaml`, so no Dwarf can take Superior Low Light yet.
+
+## 6. Low light vision (2026-12-16)
+
+**Asked:** add low light vision (to Dwarves, Elves and Gnomes, as asked in
+entry 5).
+
+**Done (v0.272 a):** Dwarves already had it from another thread; Elves and
+Gnomes (and so their subraces) now list `low_light_vision` in
+`creatures_race.yaml`. Drow Heritage now adds nothing for an Elf.

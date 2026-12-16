@@ -56,9 +56,8 @@ Magical Skills offer only the Magical Feats.
 - **Weapon Focus, Weapon Specialization, Weapon Training** stay pending: no Slot
   offers them until approved.
 - Still open: **Gnome and Halfling** have a Slot with nothing in it.
-- Still open: **Dwarves have no low light vision** in the race data
-  ([creatures_race.yaml](../common/creatures/creatures_race.yaml)), so no Dwarf
-  can take Superior Low Light yet. Elves and Gnomes have none either.
+- **Dwarves, Elves and Gnomes** have low light vision
+  ([creatures_race.yaml](../common/creatures/creatures_race.yaml)).
 
 ## The Feats
 
