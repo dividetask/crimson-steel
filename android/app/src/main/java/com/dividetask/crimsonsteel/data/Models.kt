@@ -534,7 +534,7 @@ data class TurnOption(
     val skill: SkillView?,
     /** Flat Combat Pool surcharge on top of one die per die (a weapon's Speed). */
     val speed: Int,
-    /** Spells and Items: what it is pointed at — "creature", "self", "object" or "area". Null otherwise. */
+    /** Spells and Items: what it is pointed at — "creature", "self", "object", "area" or "point" (no save). Null otherwise. */
     val target: String? = null,
     val kind: String,
     val category: ActionCategory,

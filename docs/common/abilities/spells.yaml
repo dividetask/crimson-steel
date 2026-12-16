@@ -469,6 +469,7 @@ Silence:
   domains: [War]
   range: Medium
   target: "1"
+  alt_target: point
   area:
     shape: circle
     size: 4

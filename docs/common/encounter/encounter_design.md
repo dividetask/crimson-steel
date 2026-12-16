@@ -968,6 +968,7 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | a Save and a cone anchored on its caster | the creatures its cone catches — *An aimed cone*, below |
 | `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token |
 | an attack roll and an Area anchored on its target | one creature — *A burst*, below |
+| `alt_target` and an Area anchored on its target | one creature, which rolls the Save; a failed Save lays its Effects and the Zone follows that creature, a made Save negates the Spell and no Zone is placed — *Aimed at a creature or a point*, below |
 | any other Area | a point on the Map; the creatures its footprint catches roll the Save |
 | `target: object` | an object: nobody defends |
 | Roll Tables its caster rolls, and no `target`, Save, attack roll or Area | nobody: the cast has no target (*Roll Tables of a Spell*) |
@@ -976,6 +977,8 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | anything else | one creature |
 
 An Area Spell whose `duration` is `instant` is over when it resolves and leaves no Zone.
+
+**Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing, on an object it places no Zone. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
 
 **A burst.** A Variant that makes an attack roll and carries an Area anchored on its target (the Elemental Ladder's Tier 2) is aimed at one creature and catches the creatures around it.
 

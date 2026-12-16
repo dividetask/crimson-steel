@@ -117,10 +117,27 @@ helpers do
     spells = known_spell_castables(acc, pool, mana_left, ready: names) +
              granted_item_castables(caster, acc, pool, mana_left, ready: names)
     lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
+    spells = spells.flat_map { |sp| [sp, alt_aim_castable(sp)].compact }
     channel_castables(caster, acc, pool) + spells + lost.map do |e|
       castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
                           skill: e[:cast_skill], mana_cost: 0, finishing: true)
     end
+  end
+
+  ALT_AIM_LABELS = { 'point' => 'at a point', 'object' => 'on an object' }.freeze
+  ALT_AIM_KEY = /\A(.+)@(point|object)\z/.freeze
+
+  # A Spell aimed at a creature or a point / an object (abilities_design.md →
+  # `alt_target`): a second entry in the Cast list, "Silence (at a point)",
+  # with no Save and no roll — the Action Minimum is spent.
+  def alt_aim_castable(sp)
+    alt = sp[:alt_aim] or return nil
+    return nil if sp[:channeling] || sp[:finishing] || sp[:begins]
+    sp.merge(key: "#{sp[:key]}@#{alt}", display: "#{sp[:display]} (#{ALT_AIM_LABELS[alt]})",
+             requires_roll: false, save: nil, attack_roll: false, burst: false, multi_max: nil,
+             creature_area: false, alt_aim: nil, aimed_at: alt,
+             skill_options: [Array(sp[:skill_options]).first].compact,
+             area: (alt == 'point' ? sp[:area] : nil), object_target: alt == 'object')
   end
 
   # One channel per cast the Combatant holds, whatever it was cast from (a
@@ -513,7 +530,11 @@ helpers do
       # no defender rather than prompting for one.
       object_target: v['target'].to_s == 'object', quantity: quantity,
       # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
-      no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'] }
+      no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'],
+      # Aimed at a creature or at a point / an object (abilities_design.md → `alt_target`).
+      alt_aim: (ALT_AIM_LABELS.key?(v['alt_target'].to_s) ? v['alt_target'].to_s : nil) }
+    # Its creature-aimed cast: that creature saves, and the Area follows it.
+    d[:creature_area] = true if d[:alt_aim] && area && anchor == 'target' && !d[:burst]
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
     if channel
       kind = channel_kind(v, raw, area)
@@ -836,6 +857,8 @@ helpers do
             rolled = Array(held && held[:saves]).map { |s| s[:id].to_i }
             target_options(aim_by_hand.reject { |c| rolled.include?(c[:id]) }, roll_id: 'target', self_id: caster[:id])
           end
+        elsif sp[:creature_area]
+          combatant_target_opts
         elsif sp[:area] && !sp[:burst]
           [{ value: 'place', key: 'place', group: 'place', label: 'Place on the map',
              summary: 'Place the spell effect on the Atlas',
@@ -915,7 +938,7 @@ helpers do
         defense_map["#{t[:id]}|#{sp[:key]}"] = opts
       end
     end
-    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] }.each do |sp|
+    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] && !sp[:creature_area] }.each do |sp|
       defense_map["place|#{sp[:key]}"] = [
         { value: 'area', key: 'area', group: 'area', label: 'Resolve in the area',
           summary: 'Apply to the creatures in the footprint',

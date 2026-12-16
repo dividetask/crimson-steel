@@ -431,7 +431,7 @@ helpers do
             when 'creature' then " at #{flow_names[target.to_i]}"
             when 'self' then ' on yourself'
             when 'object' then ' on an object'
-            when 'area' then ' (the DM places it on the map)'
+            when 'area', 'point' then ' (the DM places it on the map)'
             else ''
             end
     n_text = opt[:dice].empty? ? '' : " \u2014 #{n} dice"

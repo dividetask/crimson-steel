@@ -1683,6 +1683,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 "object" -> card.addView(Ui.text(ctx, "Target: an object (the DM handles it)", 13f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8)))
                 "area" -> card.addView(Ui.text(ctx, "An area: the DM places it on the map, and everyone caught in it saves.", 13f, Ui.TEXT_DIM),
                     Ui.matchWidth(Ui.dp(ctx, 8)))
+                "point" -> card.addView(Ui.text(ctx, "A point: the DM places it on the map. No save.", 13f, Ui.TEXT_DIM),
+                    Ui.matchWidth(Ui.dp(ctx, 8)))
             }
             val cost = selectedCost(d)
             val left = poolLeft(d).coerceAtLeast(0)
