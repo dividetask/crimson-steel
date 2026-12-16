@@ -40,3 +40,12 @@ now.
 **Done:** `pending_issues/001-conditions-display/` — a copy of the branch's
 `data/` with Olga's (creature 2) damage, ability damage and afflictions set as
 asked; her other conditions (magic toxicity 4) kept (v0.269 a).
+
+## 3. CLAUDE.md: how to add a pending issue (2026-12-16)
+
+**Asked:** describe the tab in CLAUDE.md so other threads can add their own
+issues when prompted.
+
+**Done:** CLAUDE.md → *Pending issues*: folder naming and numbering,
+`issue.yml` fields, how to build `data/`, when to delete a folder, and the
+release flag (v0.269 b).

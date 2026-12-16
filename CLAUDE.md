@@ -271,6 +271,32 @@ instructions that caused it.
 - **Merging:** keep your own thread's file; never delete or edit another
   thread's.
 
+### Pending issues (`pending_issues/`)
+
+The website's **Pending Issues** tab (DM only, development only) lists issues
+that need testing with particular data. **Load data** backs `data/` up to
+`data_backups/`, replaces it in full with the issue's `data/`, and reloads it
+without a restart; **Restore** puts the newest backup back. Rules:
+[docs/project/pending_issues.md](docs/project/pending_issues.md).
+
+When I ask for a pending issue (or a test that needs set-up data):
+
+- Make `pending_issues/<NNN>-<slug>/`. `NNN` is the next free three-digit
+  number across all folders on the branch (fetch first).
+- `issue.yml`: `title`, `session` (this thread's full session id), `test` (the
+  data it sets up and what to check), and optionally `reference` (e.g.
+  `troubleshooting_issues.md → 7`). Format:
+  [pending_issues/README.md](pending_issues/README.md).
+- `data/`: a copy of the branch's tracked `data/` files (`git ls-files data`),
+  without `devices.json`, `hotspot.json` and `hotspot_state.json` (never
+  touched), then changed as I asked. Use the keys the code reads (e.g. Ability
+  Damage by `str`/`cha`), and load it once to check the server accepts it.
+- Ask when a value is ambiguous (which poison, which Tier, which Creature).
+- Delete the folder in the commit that settles the issue, once I say it is
+  tested.
+- `config/release_channel` says `development` here and `production` on
+  `PRODUCTION`; when merging into `PRODUCTION`, keep its own file.
+
 ### Configuration file architecture
 
 | File | Purpose | Scope |
