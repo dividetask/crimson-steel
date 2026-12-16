@@ -25,6 +25,8 @@ RSpec.describe LevelUpWizard do
 
   def walk(id, *answers) = described_class.walk(Creatures::Dataset.get(id), answers)
   def values(out) = out[:question][:options].map { |o| o[:value] }
+  # Versatile Performance: the Bard keeps the Skills it trains, Stealth included.
+  def relearn = (Creatures::Dataset.get(ash)[:classes]['bard'][:skills] + ['stealth']).join(';')
 
   it 'asks first which Class gains the level: its own, then each it could add' do
     out = walk(ash)
@@ -63,29 +65,29 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'sells a Spontaneous Caster every version it buys on one screen, lowest Tier first' do
-    out = walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance')
+    out = walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', relearn)
     expect(out[:question]).to include(title: '4 Spell Points', kind: 'buy', points: 4, spells: true, lower_first: false)
     expect(out[:question][:options]).to include(value: 'Lesser Illusion|Faint Illusion', label: 'Lesser Illusion', tier: 1,
                                                 cost: 1, series: 'Illusion', replaces: 'Faint Illusion')
-    out = walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
+    out = walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', relearn, 'Lesser Illusion|Faint Illusion')
     expect(out[:question]).to be_nil
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
-    expect(walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', '')[:ready][:picks][:purchases]).to eq([])
-    expect(walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', 'Nothing')).to include(error: 'Choose from these, each once.')
+    expect(walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', relearn, '')[:ready][:picks][:purchases]).to eq([])
+    expect(walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', relearn, 'Nothing')).to include(error: 'Choose from these, each once.')
   end
 
   it 'is ready once nothing is left to ask, with the picks of the level' do
-    out = walk(ash, 'bard', 'cha;dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
+    out = walk(ash, 'bard', 'cha;dex', 'stealth', 'perform_dance', relearn, 'Lesser Illusion|Faint Illusion')
     expect(out[:question]).to be_nil
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
     expect(out[:ready]).to eq(class_key: 'bard',
                               picks: { archetype: nil, tier_picks: %w[cha dex], skills: { 'bard' => %w[stealth] },
-                                       performance: 'perform_dance', swaps: {}, deity: nil, domains: [], spells: [],
+                                       performance: 'perform_dance', relearn: relearn.split(';'), deity: nil, domains: [], spells: [],
                                        purchases: [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }] })
   end
 
   it 'takes the level the answers add up to' do
-    answers = ['bard', 'cha;dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion']
+    answers = ['bard', 'cha;dex', 'stealth', 'perform_dance', relearn, 'Lesser Illusion|Faint Illusion']
     expect(described_class.apply(ash, answers)).to be_nil
     a = Creatures.lookup(ash)
     expect([a.level_for_class('bard'), a.tier, a.tier_attribute_advancement]).to eq([4, 2, %i[cha dex]])
@@ -145,14 +147,13 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'asks a Bloodrager for its spells, a Tier at a time' do
-    skills = 'athletics;survival;sense_motive;stealth'
-    out = walk(garroth, 'barbarian', 'bloodrager', skills)
+    out = walk(garroth, 'barbarian', 'bloodrager')
     expect(out[:question]).to include(title: '5 Tier 0 spells', kind: 'many', count: 5)
     cheap = values(out).first(5)
-    out = walk(garroth, 'barbarian', 'bloodrager', skills, cheap.join(';'))
+    out = walk(garroth, 'barbarian', 'bloodrager', cheap.join(';'))
     expect(out[:question]).to include(title: '1 Tier 1 spell', count: 1)
     dear = values(out).first
-    out = walk(garroth, 'barbarian', 'bloodrager', skills, cheap.join(';'), dear)
+    out = walk(garroth, 'barbarian', 'bloodrager', cheap.join(';'), dear)
     expect(out[:summary]).to include("Spells: #{(cheap + [dear]).join(', ')}")
     expect(out[:ready][:picks]).to include(archetype: 'bloodrager', spells: cheap + [dear])
   end

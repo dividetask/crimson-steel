@@ -60,7 +60,8 @@ RSpec.describe 'Level Up stub', type: :request do
 
   def level(id, class_key) = Creatures.lookup(id).level_for_class(class_key)
 
-  let(:ash_answers) { ['bard', 'cha;dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion'] }
+  let(:ash_relearn) { (Creatures::Dataset.get(ash)[:classes]['bard'][:skills] + ['stealth']).join(';') }
+  let(:ash_answers) { ['bard', 'cha;dex', 'stealth', 'perform_dance', ash_relearn, 'Lesser Illusion|Faint Illusion'] }
   # A player fills the open Feat Slots too.
   let(:ash_feats) { %w[bonus_feat] }
 
@@ -306,28 +307,25 @@ RSpec.describe 'Level Up stub', type: :request do
 
   # creatures_design.md → Level Up (author, 2026-12-14)
   describe 'skills picked anew' do
-    it 'lets a Class Entry that takes an Archetype pick its Skills again, its own checked' do
+    it 'asks an Archetype for no Skills unless its budget rises' do
       rec = Marshal.load(Marshal.dump(Creatures::Dataset.get(garroth)))
       rec[:classes]['barbarian'][:level] = 2
       out = LevelUpWizard.walk(rec, %w[barbarian berserker])
-      q = out[:question]
-      expect(q[:title]).to eq('Berserker: 4 Skills')
-      expect(q[:options].select { |o| o[:selected] }.map { |o| o[:value] }).to eq(%w[athletics survival sense_motive stealth])
-      out = LevelUpWizard.walk(rec, ['barbarian', 'berserker', 'athletics;survival;stealth;perception'])
-      expect(out[:ready][:picks][:skills]).to eq('berserker' => %w[athletics survival stealth perception])
-      Creatures::LevelUp.apply(rec, 'barbarian', **out[:ready][:picks])
-      expect(rec[:classes]['berserker'][:skills]).to eq(%w[athletics survival stealth perception])
+      expect(out[:question]).to be_nil
+      expect(out[:ready][:picks][:skills]).to eq({})
     end
 
-    it 'lets a Bard gaining Versatile Performance swap a Skill its Perform covers' do
+    it 'lets a Bard gaining Versatile Performance pick its Skills anew, the covered ones recommended to drop' do
       rec = Marshal.load(Marshal.dump(Creatures::Dataset.get(ash)))
       rec[:classes]['bard'][:skills] += ['acrobatics']
       base = %w[bard cha;dex stealth perform_dance]
       out = LevelUpWizard.walk(rec, base)
-      expect(out[:question][:title]).to eq('Swap Acrobatics?')
-      expect(out[:question][:options].first).to eq(value: 'keep', label: 'Keep Acrobatics')
-      out = LevelUpWizard.walk(rec, base + ['larceny', 'Lesser Illusion|Faint Illusion'])
-      expect(out[:summary]).to include('Versatile Performance: Dance', 'Acrobatics swapped for Larceny')
+      held = rec[:classes]['bard'][:skills] + ['stealth']
+      expect(out[:question]).to include(title: "Bard: #{held.length} Skills", skills: true, dropped: %w[acrobatics])
+      expect(out[:question][:options].select { |o| o[:selected] }.map { |o| o[:value] }).to eq(held)
+      picks = (held - ['acrobatics'] + ['larceny']).join(';')
+      out = LevelUpWizard.walk(rec, base + [picks, 'Lesser Illusion|Faint Illusion'])
+      expect(out[:summary]).to include('Versatile Performance: Dance', 'Bard trains Larceny in place of Acrobatics')
       Creatures::LevelUp.apply(rec, 'bard', **out[:ready][:picks])
       expect(rec[:classes]['bard'][:skills]).to include('larceny')
       expect(rec[:classes]['bard'][:skills]).not_to include('acrobatics')

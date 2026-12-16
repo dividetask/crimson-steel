@@ -68,8 +68,51 @@ module PlayerCreation
       skill_category_text: config['Skill Category Descriptions'] || {},
       optional_skill: optional_skill,
       # The level each Tier opens at: a spell of a higher Tier says when it unlocks.
-      tier_levels: Array(Creatures::Advancement.breakpoints['player_character'])
+      tier_levels: Array(Creatures::Advancement.breakpoints['player_character']),
+      prowess: prowess_text,
+      spell_icons: spell_icons
     }
+  end
+
+  # Every spell's icon by any name it is listed under: the catalog Spell and each version.
+  def spell_icons
+    Abilities.list(type: 'spell').each_with_object({}) do |sp, out|
+      name = sp['name'].to_s
+      names = [name] + (Creatures::SpellPoints.versions(name).map { |v| v[:name].to_s } rescue [])
+      names.each { |n| (path = SpellIcons.web_path(n, name)) && out[n] = path }
+    end
+  end
+
+  # How a Skill's Prowess is worked out, in words, read from the formulas:
+  # each category's ranks per Class level, and the Attribute's part with
+  # `{attribute}` for its name.
+  def prowess_text
+    rates = Creatures::Config.proficiency_advancement_rates.to_h { |cat, f| [cat.to_s.downcase, readable(f.to_s)] }
+    cfg = Proficiencies::Config
+    rates.merge('attribute' => "(({attribute} − #{cfg.attribute_baseline}) / #{cfg.attribute_contribution_divisor}, rounded down)")
+  end
+
+  # "floor(5 * level / 3)" → "(5 × level / 3, rounded down)".
+  def readable(formula)
+    out = +''
+    i = 0
+    while i < formula.length
+      if formula[i, 6] == 'floor('
+        depth = 1
+        j = i + 6
+        while j < formula.length && depth.positive?
+          depth += 1 if formula[j] == '('
+          depth -= 1 if formula[j] == ')'
+          j += 1
+        end
+        out << "(#{readable(formula[(i + 6)...(j - 1)])}, rounded down)"
+        i = j
+      else
+        out << formula[i]
+        i += 1
+      end
+    end
+    out.gsub('*', '×').gsub(/\s+/, ' ').strip
   end
 
   def attribute_label(key)

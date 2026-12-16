@@ -69,9 +69,12 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private val skillPicker = SkillPicker(ctx, catalog = { catalog ?: JSONObject() },
         offered = { question()?.options?.map { it.value to (it.rate ?: "unaligned") }.orEmpty() },
         recommended = { recommendedSkills() }, required = { emptySet() }, trained = skillTicks, names = skillNames,
-        getFocus = { focus }, setFocus = { focus = it }, changed = { skillsChanged() }, redraw = { redraw() })
+        getFocus = { focus }, setFocus = { focus = it }, changed = { skillsChanged() }, redraw = { redraw() },
+        prowess = { key -> sheetSkill(step?.sheet, key)?.optInt("prowess_value") },
+        dropped = { question()?.dropped.orEmpty() })
     private val spellPicker = SpellPicker(ctx, tierLevels = { catalog?.optJSONArray("tier_levels") },
-        className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() })
+        className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() },
+        icons = { catalog?.optJSONObject("spell_icons") })
     /** The view in the body: the sheet, or the spell screen. */
     private var shown: View? = null
 
@@ -137,7 +140,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                     }
                 }
                 if (q?.skills == true) startSkills(q)
-                if (q?.spells == true) q.options.firstOrNull { it.value in ticked }?.let { focusSpell(it) }
+                if (q?.spells == true) q.options.firstOrNull { it.value in ticked || it.value == focus }?.let { focusSpell(it) }
                 redraw(newQuestion = true)
             }.onFailure { fail(it) }
         }
@@ -429,26 +432,32 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         val head = mutableListOf<View>()
         (notice ?: step?.error)?.let { head += Ui.text(ctx, it, 14f, Ui.AMBER, bold = true) }
         head += Ui.text(ctx, q.title, 17f, Ui.TEXT, bold = true)
-        head += if (q.kind == "buy") {
-            val left = pointsLeft(q)
-            spellPicker.counter("$left of ${q.points} points remaining", left)
-        } else spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
+        val one = q.kind == "one"
+        when {
+            q.kind == "buy" -> pointsLeft(q).let { left -> head += spellPicker.counter("$left of ${q.points} points remaining", left) }
+            !one -> head += spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
+        }
         val cells = mutableListOf<View>()
         var series: String? = null
         for (o in q.options) {
             if (q.kind == "buy" && o.series != null && o.series != series) cells += spellPicker.header(o.series)
             series = o.series
-            val on = o.value in ticked
+            val on = if (one) o.value == focus else o.value in ticked
             val detail = listOfNotNull(
                 o.tier?.let { "Tier $it" },
                 o.cost?.let { "$it point" + if (it == 1) "" else "s" },
                 o.replaces?.let { "in place of $it" },
                 spellPicker.unlockNote(o.tier, q.classLevel),
             ).joinToString(" · ")
-            val open = on || q.kind == "buy" || ticked.size < q.count
+            val open = on || one || q.kind == "buy" || ticked.size < q.count
             cells += spellPicker.row(o.label, detail, on, o.tier, enabled = open, onInspect = { focusSpell(o); redraw() }) {
                 focusSpell(o)
-                if (q.kind == "buy") buy(q, o) else if (on) ticked.remove(o.value) else ticked.add(o.value)
+                when {
+                    one -> {}
+                    q.kind == "buy" -> buy(q, o)
+                    on -> ticked.remove(o.value)
+                    else -> ticked.add(o.value)
+                }
                 redraw()
             }
         }

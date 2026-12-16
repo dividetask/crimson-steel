@@ -13,6 +13,8 @@
 #   prerequisites  All required. `race: <name>` asks for that Race or subrace.
 #                  `attribute: <abbr>` asks for the Attribute at
 #                  `minimum`, or Default Attribute Prerequisite when omitted.
+#                  `ability: <key>` asks for that Ability (from the Race,
+#                  a Class or another Feat).
 #                  `feat: <name>` asks for that Feat; `same_choice: true`
 #                  asks for its Choice to be the same.
 #   minimum_skill_bonus  Competency bonus the Skill must give: to take the Feat
@@ -453,6 +455,7 @@ Dwarven Magic:
 
 Superior Low Light:
   race: dwarf
+  prerequisites: [{ability: low_light_vision}]
   description: "The benefits of your low light vision are doubled."
 
 Rock Runner:

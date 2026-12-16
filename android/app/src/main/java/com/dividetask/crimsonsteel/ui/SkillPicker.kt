@@ -39,6 +39,10 @@ class SkillPicker(
     private val locked: (String) -> Boolean = { false },
     /** The Prowess math after a trained Skill: "4 (1 + 3)". */
     private val math: (String) -> String = { "" },
+    /** A Skill's Prowess as the sheet has it, if it does. */
+    private val prowess: (String) -> Int? = { null },
+    /** Versatile Performance: the trained Skills its Perform covers, no longer needed. */
+    private val dropped: () -> List<String> = { emptyList() },
 ) {
     /** Where the list was scrolled to: it is drawn anew on every tap. */
     private var listY = 0
@@ -67,12 +71,17 @@ class SkillPicker(
     /** Recommended, then All, in one box that scrolls on its own and keeps its place. */
     fun listBox(): View {
         val col = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        val drop = dropped()
+        if (drop.isNotEmpty()) {
+            col.addView(listHeader("Recommended Dropped Skills"))
+            drop.forEach { col.addView(row(it, inRecommended = false), Ui.matchWidth()) }
+        }
         val rec = recommended()
         if (rec.isNotEmpty()) {
             col.addView(listHeader("Recommended"))
             rec.forEach { col.addView(row(it, inRecommended = true), Ui.matchWidth()) }
-            col.addView(listHeader("All"))
         }
+        if (rec.isNotEmpty() || drop.isNotEmpty()) col.addView(listHeader("All"))
         offered().forEach { (key, _) -> col.addView(row(key, inRecommended = false), Ui.matchWidth()) }
         val box = InnerScroll(ctx) { listY = it }.apply { addView(col) }
         box.post { box.scrollTo(0, listY) }
@@ -182,20 +191,36 @@ class SkillPicker(
             card.addView(Ui.text(ctx, it.optString("label"), 16f, CreationScreen.HIGHLIGHT, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
         }
         val category = catalog().optJSONObject("skill_category_text")?.optString(group) ?: ""
-        card.addView(Ui.text(ctx, headed("${group.replaceFirstChar { it.uppercase() }} Skill", group, category), 14f, Ui.TEXT_DIM),
-            Ui.matchWidth(Ui.dp(ctx, 4)))
+        card.addView(Ui.text(ctx, headed("${group.replaceFirstChar { it.uppercase() }} Skill", category,
+            CreationScreen.RATE_COLORS.getValue(group)), 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+        prowessLine(focus, group, attr)?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6))) }
         val text = listOfNotNull(s.optString("description").takeIf { it.isNotBlank() },
             subject?.optString("description")?.takeIf { it.isNotBlank() }).joinToString("\n\n")
-        if (text.isNotEmpty()) card.addView(Ui.text(ctx, headed("Description", group, text), 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8)))
+        if (text.isNotEmpty()) card.addView(Ui.text(ctx, headed("Description", text, CreationScreen.SKILL_COLORS.getValue(group)), 14f, Ui.TEXT_DIM),
+            Ui.matchWidth(Ui.dp(ctx, 8)))
         return card
     }
 
-    /** "Aligned Skill" as a heading in the category's colour, then [text] on the same line. */
-    private fun headed(head: String, group: String, text: String): CharSequence {
+    /**
+     * "Prowess 4   (5 × level / 3, rounded down) + ((Wisdom − 10) / 2, rounded
+     * down)": the number from the sheet, the words from the server's formulas
+     * (catalog → prowess), so a changed formula needs no change here.
+     */
+    private fun prowessLine(key: String, group: String, attr: String): CharSequence? {
+        val words = catalog().optJSONObject("prowess") ?: return null
+        val rate = words.optString(group).ifEmpty { return null }
+        val attrName = catalog().optJSONArray("attributes").objs().find { it.optString("key") == attr }?.optString("label") ?: attr.uppercase()
+        val formula = "$rate + " + words.optString("attribute").replace("{attribute}", attrName)
+        val value = prowess(key)?.toString()?.let { "$it   " } ?: ""
+        return headed("Prowess", value + formula, CreationScreen.RATE_COLORS.getValue(group))
+    }
+
+    /** [head] as a heading in [color], then [text] on the same line. */
+    private fun headed(head: String, text: String, color: Int): CharSequence {
         val out = SpannableStringBuilder(head)
         out.setSpan(StyleSpan(Typeface.BOLD), 0, out.length, 0)
         out.setSpan(AbsoluteSizeSpan(16, true), 0, out.length, 0)
-        out.setSpan(ForegroundColorSpan(CreationScreen.SKILL_COLORS.getValue(group)), 0, out.length, 0)
+        out.setSpan(ForegroundColorSpan(color), 0, out.length, 0)
         return out.append("\t").append(text)
     }
 

@@ -27,6 +27,9 @@ or restarting the tablet loses it. The player's name is not asked for (author,
 2026-12-11: players would enter their character's name); the DM is to add it
 later, which is not built yet.
 
+**A box that scrolls on its own** shows ▲ at its top while more is above and ▼
+at its bottom while more is below.
+
 **No list runs off the screen:** a list of races, classes or Feats scrolls on
 its own past about half the screen's height, and a Feat's choice list (its
 spells) past about a third, so the description below stays in view.
@@ -80,7 +83,11 @@ list. Spells and Items are not shown.
    untrains it. Below, the description of the Skill tapped
    last (else the first trained): its name as a heading, its Attribute, its
    category as a smaller heading with the category's text beside it (*Aligned
-   Skill — Aligned skills synergize with your class…*), then *Description*,
+   Skill — Aligned skills synergize with your class…*, the heading in the
+   colour of its A / U / O letter), then *Prowess* with the number and how it
+   is worked out, in words read from the formulas (*Prowess 4   (5 × level / 3,
+   rounded down) + ((Wisdom − 10) / 2, rounded down)*; catalog → `prowess`),
+   then *Description*,
    a heading in the same style, before the Skill's description; its Attribute is tinted. A Set Skill (Craft, Game, Lore,
    Perform, Profession) has one row; its toggle lists its Defined Skills not
    yet taken plus **Custom…**, which asks for any subject. A Class's required
@@ -104,7 +111,8 @@ picked (*Forest Gnome Sorcerer*).
    ([feats_design.md](../common/feats/feats_design.md)). Each Slot lists its
    Feats on the left half of the screen; one whose Prerequisites are not met is
    greyed out with the reason. A Feat that asks for a choice (a Spell, a Skill,
-   an Attribute…) asks on the right half once taken. In a Slot of one, tapping
+   an Attribute…) asks on the right half once taken; a Spell choice shows the
+   spell tiles, its box as tall as the Feat list beside it. In a Slot of one, tapping
    another Feat swaps it for the one taken. Below, the description of the last
    Feat tapped, or of the last Spell tapped in a choice. A Slot whose list is
    empty is left out. A Slot is headed by its name (*Wood Elf Bonus Feat*); a count (*1 of 2*)
@@ -125,9 +133,10 @@ picked (*Forest Gnome Sorcerer*).
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
    spell series from the class and the chosen domains (Cleric). Next needs
-   every point or pick spent. The spells are in three columns in a box that
-   scrolls on its own, with the description fixed below it, always in view. A
-   spell's name is in its Tier Color. Tapping a spell (even one that
+   every point or pick spent. The spells are tiles, three to a row, in a box
+   that scrolls on its own, with the description fixed below it, always in
+   view: the spell's icon (catalog → `spell_icons`), its name under it in its
+   Tier Color; a picked one is highlighted. Tapping a spell (even one that
    can't be taken now) shows its description below the list: its Tier,
    school, range, duration, action and save, and its text (the Compendium's
    spell popup). A Cleric's series shows every version, lowest Tier first,

@@ -401,7 +401,9 @@ data class LevelUpQuestion(val title: String, val kind: String, val count: Int, 
                            /** The Class the Skills or spells are for, and the level of it being taken. */
                            val classKey: String? = null, val classLevel: Int = 1,
                            /** An "attributes" question: what a pick adds, and what a second pick of one attribute adds. */
-                           val bonus: Int = 0, val again: Int = 0)
+                           val bonus: Int = 0, val again: Int = 0,
+                           /** Versatile Performance: the trained Skills its Perform covers, recommended to drop. */
+                           val dropped: List<String> = emptyList())
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -432,7 +434,8 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     skills = q.optBoolean("skills", false), spells = q.optBoolean("spells", false),
                     points = q.optInt("points", 0), lowerFirst = q.optBoolean("lower_first", false),
                     classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1),
-                    bonus = q.optInt("bonus", 0), again = q.optInt("again", 0))
+                    bonus = q.optInt("bonus", 0), again = q.optInt("again", 0),
+                    dropped = q.optJSONArray("dropped").stringList())
             },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),

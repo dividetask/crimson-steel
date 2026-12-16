@@ -887,10 +887,30 @@ class InnerScroll(ctx: android.content.Context, private val onScrolled: (Int) ->
         super.onScrollChanged(l, t, oldl, oldt)
         onScrolled(t)
     }
+
+    private val arrowPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Ui.GOLD
+        textAlign = android.graphics.Paint.Align.CENTER
+        textSize = Ui.dpf(ctx, 16f)
+    }
+    private val arrowBack = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xCC000000.toInt() }
+
+    /** ▲ at the top while more is above, ▼ at the bottom while more is below. */
+    override fun draw(canvas: android.graphics.Canvas) {
+        super.draw(canvas)
+        val r = Ui.dpf(context, 12f)
+        val cx = width / 2f
+        fun arrow(cy: Float, glyph: String) {
+            canvas.drawCircle(cx, cy, r, arrowBack)
+            canvas.drawText(glyph, cx, cy - (arrowPaint.descent() + arrowPaint.ascent()) / 2, arrowPaint)
+        }
+        if (canScrollVertically(-1)) arrow(scrollY + r + Ui.dpf(context, 2f), "▲")
+        if (canScrollVertically(1)) arrow(scrollY + height - r - Ui.dpf(context, 2f), "▼")
+    }
 }
 
 /** Two equal columns, [gap] apart, as tall as the first: the second is held to its height. */
-private class FirstHeightRow(ctx: android.content.Context, private val gap: Int) : ViewGroup(ctx) {
+internal class FirstHeightRow(ctx: android.content.Context, private val gap: Int) : ViewGroup(ctx) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = View.MeasureSpec.getSize(widthMeasureSpec)
         val cw = maxOf((w - gap) / 2, 0)

@@ -25,6 +25,8 @@ class SpellPicker(
     /** "Cleric", for "(Unlocked Cleric Level 4)". */
     private val className: () -> String?,
     private val redraw: () -> Unit,
+    /** Each spell's icon by name (catalog → spell_icons). */
+    private val icons: () -> org.json.JSONObject? = { null },
 ) {
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val info = mutableMapOf<String, SpellInfo?>()
@@ -68,38 +70,51 @@ class SpellPicker(
         return col
     }
 
-    private fun grid(cells: List<View>, n: Int): View {
-        val row = Ui.horizontal(ctx).apply { isBaselineAligned = false; setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
-        val per = maxOf((cells.size + n - 1) / n, 1)
-        val chunks = cells.chunked(per)
-        for (chunk in chunks) {
-            val column = Ui.vertical(ctx)
-            chunk.forEach { column.addView(it, Ui.matchWidth()) }
-            row.addView(column, Ui.weighted())
+    /** Tiles [n] to a row, left to right; a header ([header]) runs the full width and starts a new row. */
+    fun grid(cells: List<View>, n: Int): View {
+        val col = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        val run = mutableListOf<View>()
+        fun flush() {
+            for (chunk in run.chunked(n)) {
+                val row = Ui.horizontal(ctx).apply { isBaselineAligned = false }
+                chunk.forEach { row.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
+                repeat(n - chunk.size) { row.addView(View(ctx), Ui.weighted()) }
+                col.addView(row, Ui.matchWidth())
+            }
+            run.clear()
         }
-        repeat(n - chunks.size) { row.addView(View(ctx), Ui.weighted()) }
-        return row
+        for (c in cells) if (c.tag == HEADER) { flush(); col.addView(c, Ui.matchWidth()) } else run += c
+        flush()
+        return col
     }
 
     fun counter(text: String, left: Int): TextView =
         Ui.text(ctx, text, 15f, if (left < 0) Ui.AMBER else if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true)
 
-    fun header(text: String): View = Ui.sectionHeader(ctx, text)
+    fun header(text: String): View = Ui.sectionHeader(ctx, text).apply { tag = HEADER }
 
-    /** A spell to tick: its name in its Tier Color, [detail] under it. A greyed one only shows its description. */
+    /**
+     * A spell as a tile: its icon, if it has one, its name under it in its
+     * Tier Color, then [detail]. A picked one is highlighted; a greyed one only
+     * shows its description.
+     */
     fun row(label: String, detail: String, on: Boolean, tier: Int?, enabled: Boolean = true,
             onInspect: (() -> Unit)? = null, onTap: () -> Unit): View {
-        val row = Ui.horizontal(ctx).apply { setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 6), Ui.dp(ctx, 2)) }
-        row.addView(Ui.text(ctx, if (on) "◉" else "○", 18f, if (on) Ui.GOLD else Ui.TEXT_FAINT).apply {
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(Ui.dp(ctx, 30), Ui.dp(ctx, 34)))
-        val text = Ui.vertical(ctx)
+        val tile = Ui.vertical(ctx).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 6), Ui.dp(ctx, 4), Ui.dp(ctx, 6))
+            background = if (on) Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
+                         else Ui.rounded(0, Ui.dpf(ctx, 8f))
+        }
+        icons()?.optString(label)?.takeIf { it.isNotEmpty() }?.let { path ->
+            tile.addView(remoteImage(ctx, path).apply { alpha = if (enabled || on) 1f else 0.4f },
+                LinearLayout.LayoutParams(Ui.dp(ctx, 56), Ui.dp(ctx, 56)))
+        }
         val color = if (enabled || on) tier?.let { Ui.tierColor(it) } ?: Ui.TEXT else Ui.TEXT_FAINT
-        text.addView(Ui.text(ctx, label, 15f, color, bold = on))
-        if (detail.isNotBlank()) text.addView(Ui.text(ctx, detail, 12f, Ui.TEXT_FAINT))
-        row.addView(text, Ui.weighted())
-        if (enabled || on) Ui.makeTappable(row, ctx, onTap) else onInspect?.let { Ui.makeTappable(row, ctx, it) }
-        return row
+        tile.addView(Ui.text(ctx, label, 14f, color, bold = on).apply { gravity = Gravity.CENTER }, Ui.matchWidth(Ui.dp(ctx, 4)))
+        if (detail.isNotBlank()) tile.addView(Ui.text(ctx, detail, 11f, Ui.TEXT_FAINT).apply { gravity = Gravity.CENTER }, Ui.matchWidth())
+        if (enabled || on) Ui.makeTappable(tile, ctx, onTap) else onInspect?.let { Ui.makeTappable(tile, ctx, it) }
+        return tile
     }
 
     /** "(Unlocked Cleric Level 4)" for a Tier the character won't have at [atLevel]. */
@@ -155,5 +170,6 @@ class SpellPicker(
 
     companion object {
         val LONG_CAST = Regex("(?i)minute|hour")
+        private const val HEADER = "spell-header"
     }
 }

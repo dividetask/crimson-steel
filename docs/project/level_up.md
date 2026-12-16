@@ -72,6 +72,23 @@ Rules the author added (2026-12-16):
 - **The recap** of the levels (*Level 4*, *Bard 3 → 4*, …) shows only once
   every question is answered, beside Level up.
 - **An option list** scrolls on its own past about half the screen's height.
+
+Rules the author added (2026-12-16, later):
+
+- **Skills are asked only** when the level brings new ones: a new Class, or a
+  Skill budget the level raises (more Intelligence, or the Class's count).
+  Taking an Archetype no longer re-picks them.
+- **Versatile Performance** asks which Perform stands in, then the Bard picks
+  its Skills anew on the Skills screen (as many as it trains, its own
+  ticked), with **Recommended Dropped Skills** above Recommended: the Skills
+  that Perform covers, no longer needed (question `dropped`; the picks are
+  `relearn`).
+- **A Tier-Up's attributes** read *score (base +N Tier +M Chosen)*: the base
+  without any Tier bonus, the whole Tier bonus after the level, and every
+  chosen bonus with the picks so far.
+- **Spells** everywhere are tiles, three to a row: the spell's icon, its
+  name under it, highlighted once picked. A Feat's spell choice is asked on
+  the spell screen too.
 - On a rebuild, the sheet keeps the character's portrait, token and Items on
   every level's question too.
 
@@ -81,13 +98,8 @@ Rules the author added (2026-12-14):
   Formula*'s count), even Skills another Class trains: ranks are summed over
   Classes, so each Class adds its own. A Class levelled again keeps the
   Skills it picked before.
-- **An Archetype** taken with a level lets its Class Entry pick its Skills
-  anew — as many as it trains, plus any owed — starting from those it
-  trains; each is ranked at the Archetype's rate for the entry's whole level.
-- **Versatile Performance**, gained with the level, asks which Perform the
-  Bard trains stands in (`choices.versatile_performance`), then, for each
-  Skill the Bard entry trains that the Perform covers, whether to keep it or
-  swap it for another.
+- ~~An Archetype re-picks its Skills~~ — dropped (author, 2026-12-16).
+- **Versatile Performance** — see 2026-12-16 below.
 
 ## Routes
 

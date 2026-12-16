@@ -11,7 +11,6 @@ module LevelUpWizard
   # Between a purchase and the version it replaces. No option value holds it.
   SEPARATOR = WizardAsking::SEPARATOR
   REPLACES  = '|'.freeze
-  KEEP = 'keep'.freeze # a Skill Versatile Performance covers, kept
   NAME_LENGTH = WizardAsking::NAME_LENGTH
 
   module_function
@@ -45,7 +44,6 @@ module LevelUpWizard
     include WizardAsking
 
     LU = Creatures::LevelUp
-    KEEP = LevelUpWizard::KEEP
 
     def initialize(record, answers, old = nil)
       @old     = old
@@ -71,14 +69,14 @@ module LevelUpWizard
       brings(draft)
       attributes = attribute_step(draft)
       skills = skill_step(draft)
-      performance, swaps = performance_step(draft)
+      performance, relearn = performance_step(draft)
       deity, domains, series = deity_step(draft)
       spells = spell_step(draft)
       buys = purchase_step(draft)
 
       { ready: { class_key: chosen[:value],
                  picks: { archetype: archetype, tier_picks: attributes, skills: skills, performance: performance,
-                          swaps: swaps, deity: deity, domains: domains, spells: series || spells, purchases: buys } } }
+                          relearn: relearn, deity: deity, domains: domains, spells: series || spells, purchases: buys } } }
     end
 
     def class_options
@@ -143,10 +141,9 @@ module LevelUpWizard
       stage 'Choose Skills'
       trained = step do
         owed.to_h do |key, count|
-          again   = key == draft.retraining
           held    = draft.work[:classes][key][:skills]
-          options = skill_options(key, again ? [] : held, selected: again ? held : [])
-          title   = again ? "#{LU.label(key)}: #{count} Skills" : "#{LU.label(key)}: #{count} new Skill#{'s' unless count == 1}"
+          options = skill_options(key, held)
+          title   = "#{LU.label(key)}: #{count} new Skill#{'s' unless count == 1}"
           was = old_skills(key, options, count)
           picked  = skill_pick(title, count, options, class_key: base(key), **suggest(was.join(WizardAsking::SEPARATOR)))
           [key, picked.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }]
@@ -195,10 +192,10 @@ module LevelUpWizard
     # Versatile Performance: the Perform that stands in, then a swap for each
     # Skill the entry trains that it covers.
     def performance_step(draft)
-      return [nil, {}] unless draft.performance_owed?
+      return [nil, []] unless draft.performance_owed?
 
       stage 'Versatile Performance'
-      perform, swaps = step do
+      perform, relearn = step do
         catalog = CharacterCreation.skill_catalog
         label = ->(key) { catalog.dig(key, :label) || LU.label(key) }
         was = Array(old_entry(draft.key)&.dig(:choices, 'versatile_performance')).first
@@ -206,18 +203,21 @@ module LevelUpWizard
           covers = Array(Proficiencies::Config.substitution_map[p]).map { |k| label.(k) }.join(', ')
           { value: p, label: "#{label.(p)} (#{covers})" }
         end, **suggest(was && "perform_#{was.to_s.delete_prefix('perform_')}"))[:value]
-        held = draft.work[:classes][draft.key][:skills]
-        swaps = draft.covered(perform).to_h do |old|
-          open = skill_options(draft.key, held).reject { |o| o[:set] }
-          picked = one("Swap #{label.(old)}?", [{ value: KEEP, label: "Keep #{label.(old)}" }] + open, **suggest(@old && KEEP))[:value]
-          [old, picked == KEEP ? old : picked]
-        end
-        [perform, swaps]
+        held  = draft.work[:classes][draft.key][:skills]
+        count = held.length
+        options = skill_options(draft.key, [], selected: held)
+        stage 'Choose Skills'
+        picked = skill_pick("#{LU.label(draft.key)}: #{count} Skills", count, options, class_key: base(draft.key),
+                            dropped: draft.covered(perform), **suggest(old_skills(draft.key, options, count).join(SEPARATOR)))
+        [perform, picked.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }]
       end
-      refuse(draft.choose_performance(perform, swaps))
+      held = draft.work[:classes][draft.key][:skills].dup
+      refuse(draft.choose_performance(perform, relearn))
       @summary << "Versatile Performance: #{LU.label(perform.delete_prefix('perform_'))}"
-      swaps.each { |a, b| @summary << "#{LU.label(a)} swapped for #{LU.label(b)}" unless a == b }
-      [perform, swaps]
+      dropped = held - relearn
+      @summary << "#{LU.label(draft.key)} trains #{(relearn - held).map { |s| LU.label(s) }.join(', ')} in place of " \
+                  "#{dropped.map { |s| LU.label(s) }.join(', ')}" unless dropped.empty?
+      [perform, relearn]
     end
 
     def deity_step(draft)
@@ -307,10 +307,11 @@ module LevelUpWizard
     def attribute_rows(draft, before, now)
       was = Creatures::Accessor.new(@rec)
       raised = Creatures::Accessor.new(draft.work)
+      # `was` leaves out every Tier bonus; `tier` is the whole Tier bonus after the level, `chosen` the picks before it.
+      tiers = Creatures::Config.tier_minimum_inherent_bonus
       Creatures::Config.attribute_keys.map do |a|
-        old = was.unmodified_attribute_value(a)
-        { key: a.to_s, label: attribute_name(a), was: old,
-          tier: raised.unmodified_attribute_value(a) - old, chosen: now[a] - before[a] }
+        base = was.unmodified_attribute_value(a) - (tiers[was.tier] || 0) - before[a]
+        { key: a.to_s, label: attribute_name(a), was: base, tier: tiers[raised.tier] || 0, chosen: now[a] }
       end
     end
 

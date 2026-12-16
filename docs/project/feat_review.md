@@ -13,7 +13,7 @@ A Race's Slot is taken at character creation.
 
 | Race | Slots | Feats offered |
 |---|---|---|
-| Human | 1 (*Human Bonus Feats*) | Armor Training, and every Generic Feat — all the Racial Feats below, other races' included: Quarter Blood, Magical Training, Skilled, Prodigy, Dwarven Magic, Superior Low Light, Rock Runner, Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot. (Elven Study is listed too, but needs a High Elf.) |
+| Human | 1 (*Human Bonus Feats*) | Armor Training, and every Generic Feat — all the Racial Feats below, other races' included: Quarter Blood, Magical Training, Skilled, Prodigy, Dwarven Magic, Superior Low Light, Rock Runner, Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot. (Elven Study is listed too, but needs a High Elf; Superior Low Light needs Low Light Vision, which a Human lacks.) |
 | Dwarf (Hill, Mountain) | 1 (*Dwarven Feats*) | Dwarven Magic, Armor Training, Superior Low Light, Rock Runner |
 | Elf (High, Wood, Eladrin) | 1 (*Elven Feats*) | Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study (High Elf only) |
 | Gnome (Forest, Rock) | 1 (*Gnomish Feats*) | none yet: the list is empty |

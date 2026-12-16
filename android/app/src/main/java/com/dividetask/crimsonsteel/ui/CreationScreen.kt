@@ -29,6 +29,10 @@ internal fun JSONArray?.objs(): List<JSONObject> =
 internal fun JSONArray?.strs(): List<String> =
     if (this == null) emptyList() else (0 until length()).map { optString(it) }
 
+/** A Skill's line on a sheet the server sent, with its Prowess (`prowess_value`). */
+internal fun sheetSkill(sheet: JSONObject?, key: String): JSONObject? =
+    sheet?.optJSONArray("skills").objs().find { it.optString("key") == key && it.has("prowess_value") }
+
 internal fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
 
 /** The New Character flow's steps, in order (docs/project/player_creation.md). */
@@ -756,7 +760,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         SkillPicker(ctx, catalog = { cat }, offered = { offeredSkills() }, recommended = { recommendedSkills() },
             required = { requiredSkills().toSet() }, trained = st.skills, names = st.skillNames,
             getFocus = { st.focusSkill }, setFocus = { st.focusSkill = it },
-            changed = { changed() }, redraw = { render() }, locked = { locked(it) }, math = { prowess(it) })
+            changed = { changed() }, redraw = { render() }, locked = { locked(it) }, math = { prowess(it) },
+            prowess = { key -> sheetSkill(preview?.optJSONObject("sheet"), key)?.optInt("prowess_value") })
     }
 
     private fun focusedSkill(): String? = picker.focused()
@@ -775,7 +780,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     /** A trained Skill's Prowess, (ranks + Attribute modifier), where the server's sheet has it. */
     private fun prowess(key: String): String {
-        val r = preview?.optJSONObject("sheet")?.optJSONArray("skills").objs().find { it.optString("key") == key } ?: return ""
+        val r = sheetSkill(preview?.optJSONObject("sheet"), key) ?: return ""
         val p = r.optInt("prowess_value")
         val ranks = r.optInt("ranks")
         return "$p ($ranks + ${p - ranks})"
@@ -841,7 +846,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             val count = slot.optInt("count")
             val picks = st.feats.filter { it.grant == grant }
             col.addView(Ui.sectionHeader(ctx, slot.optString("title") + progress(picks.size, count)))
-            val row = Ui.horizontal(ctx).apply { isBaselineAligned = false; gravity = Gravity.TOP }
+            // A picked Feat's spell list is held to the Feat list's height, so neither wastes room.
+            val spellAsk = slot.optJSONArray("options").objs().any { o ->
+                picks.any { it.name == o.optString("name") } && o.optJSONObject("question")?.optBoolean("spells") == true
+            }
+            val row: ViewGroup = if (spellAsk) FirstHeightRow(ctx, Ui.dp(ctx, 8))
+                                 else Ui.horizontal(ctx).apply { isBaselineAligned = false; gravity = Gravity.TOP }
             val card = Ui.card(ctx)
             val feats = Ui.vertical(ctx)
             card.addView(capped("feats:$grant", feats), Ui.matchWidth())
@@ -865,10 +875,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                     wantPreview()
                 })
                 val q = o.optJSONObject("question")
-                if (pick != null && q != null) featQuestion(asks, pick, q)
+                if (pick != null && q != null) featQuestion(asks, pick, q, fill = spellAsk)
             }
-            row.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(ctx, 8) })
-            row.addView(asks, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (spellAsk) { row.addView(card); row.addView(asks) } else {
+                row.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(ctx, 8) })
+                row.addView(asks, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
             col.addView(row, Ui.matchWidth())
         }
         featDetail(col)
@@ -884,9 +896,12 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         para(card, o.optString("description"), 14f, Ui.TEXT_DIM, top = 6)
     }
 
-    private fun featQuestion(into: LinearLayout, pick: PickedFeat, q: JSONObject) {
+    /** A taken Feat's choice; with [fill] it takes the height its column has, its list scrolling in it. */
+    private fun featQuestion(into: LinearLayout, pick: PickedFeat, q: JSONObject, fill: Boolean = false) {
         val card = Ui.card(ctx)
-        into.addView(card, Ui.matchWidth(if (into.childCount > 0) Ui.dp(ctx, 8) else 0))
+        val top = if (into.childCount > 0) Ui.dp(ctx, 8) else 0
+        into.addView(card, if (fill) LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = top }
+                           else Ui.matchWidth(top))
         val box = Ui.vertical(ctx)
         val count = q.optInt("count", 1)
         box.addView(Ui.text(ctx, q.optString("title") + progress(pick.choice.size, count), 14f, Ui.GOLD, bold = true))
@@ -907,6 +922,24 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                     .show()
             }
             box.addView(row)
+        } else if (q.optBoolean("spells")) {
+            val tiles = q.optJSONArray("options").objs().map { opt ->
+                val v = opt.optString("value")
+                val on = v in pick.choice
+                spells.row(opt.optString("label"), "", on, opt.optInt("tier", -1).takeIf { it >= 0 },
+                    enabled = count == 1 || pick.choice.size < count, onInspect = { st.featFocus = "spell:$v"; focusSpell(v); render() }) {
+                    st.featFocus = "spell:$v"; focusSpell(v)
+                    when {
+                        on -> pick.choice.remove(v)
+                        count == 1 -> { pick.choice.clear(); pick.choice.add(v) }
+                        else -> pick.choice.add(v)
+                    }
+                    render()
+                    wantPreview()
+                }
+            }
+            val list = capped("choice:${pick.grant}:${pick.name}", spells.grid(tiles, FEAT_SPELL_COLUMNS), if (fill) 1f else CAP)
+            box.addView(list, if (fill) LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f) else Ui.matchWidth())
         } else {
             val list = Ui.vertical(ctx)
             box.addView(capped("choice:${pick.grant}:${pick.name}", list, CHOICE_CAP), Ui.matchWidth())
@@ -932,7 +965,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 })
             }
         }
-        card.addView(box, Ui.matchWidth())
+        card.addView(box, if (fill) LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f) else Ui.matchWidth())
     }
 
     // --- Spells -----------------------------------------------------------------------
@@ -966,7 +999,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private val spells by lazy {
         SpellPicker(ctx, tierLevels = { cat.optJSONArray("tier_levels") }, className = { classObj()?.optString("label") },
-            redraw = { render() })
+            redraw = { render() }, icons = { cat.optJSONObject("spell_icons") })
     }
 
     /** The Spells step: its spells in columns in a box that scrolls, the description fixed below. */
@@ -1259,6 +1292,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         /** The most of the screen a list may take before it scrolls; a Feat's choice list less, to keep the description in view. */
         const val CAP = 0.45f
         const val CHOICE_CAP = 0.3f
+        const val FEAT_SPELL_COLUMNS = 3
         val DOMAIN_FAVORED = 0xFFF4EDE0.toInt()
         val DOMAIN_UNALIGNED = 0xFFDCDFE4.toInt()
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")

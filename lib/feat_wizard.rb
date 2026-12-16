@@ -94,7 +94,7 @@ module FeatWizard
       q = Feats.choice_question(@acc, name, grant) or return nil
       was = Array(@old && Array(@old[:feats]).find { |f| f[:name] == name && f[:grant] == grant }&.dig(:choice))
       case q[:kind]
-      when 'one'  then one(q[:title], q[:options], **suggest(was.first))[:value]
+      when 'one'  then one(q[:title], q[:options], **q.slice(:spells), **suggest(was.first))[:value]
       when 'many' then many(q[:title], q[:count], q[:options], **suggest(was.join(WizardAsking::SEPARATOR))).map { |o| o[:value] }
       else words(q[:title])
       end

@@ -562,3 +562,32 @@ keeping its place. Magical Training: `choice_filter: {tier: 0, skill: arcana}`.
 Items to its sheet. The recap shows only when every question is answered. The
 attribute picks are one `attributes` question with − / + (the DM's page: one
 list per pick).
+
+## 36. Scroll arrows, Skill description, Superior Low Light, spell tiles, fewer Skill prompts, Tier numbers (2026-12-16)
+
+**Asked:** Show whether a box can scroll (an image at its top or bottom). The
+*Aligned / Unaligned / Opposed Skill* heading in its letter's colour. A Prowess
+line between it and the description, the formula read from the config, with
+*rounded down* in place of `floor`. Humans not offered Superior Low Light (no
+low light vision). A Feat's spell list as tall as the Feat list. Spell lists
+as tiles with the spell's image, three to a row, highlighted when picked. No
+Skill prompt on a level up unless the Skill count rises, Intelligence grants a
+Skill, or a class feature allows it (the Bard's Versatile Performance, with
+*Recommended Dropped Skills* above Recommended). A Tier-Up's attributes show
+the whole Tier bonus and the base.
+
+**Answered:** Drop the Archetype Skill re-pick rule. Tiles on every spell
+list. "Additional spell" meant Skill. Versatile Performance re-picks every
+Skill on the Skills screen, the covered ones listed to drop.
+
+**Done:** ▲ / ▼ on every box that scrolls on its own. Category heading in the
+A / U / O colour; *Prowess N   (rate words) + ((Attribute − 10) / 2, rounded
+down)* from catalog → `prowess`. Superior Low Light needs the `low_light_vision`
+Ability (new prerequisite kind `ability`); dwarves now have Low Light Vision
+(creatures_race.yaml) so they keep it. Spell tiles with icons (catalog →
+`spell_icons`) on New Character, level-up and Feat spell lists; a Feat's Spell
+choice is a spell question (`spells: true`, with Tiers) and its box matches the
+Feat list's height. Archetypes no longer re-pick Skills; Versatile Performance
+re-picks them (`relearn`, `dropped`). Attribute rows: base, whole Tier bonus,
+all chosen bonuses. The Tier example in the request ("tier 3 … +4 tier") was
+read as Tier +3 and Chosen +2 shown apart.

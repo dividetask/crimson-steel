@@ -43,12 +43,12 @@ module Creatures
     # Returns nil once applied, or the reason it was refused — the record is
     # then left as it was.
     def apply(rec, class_key, tier_picks: [], purchases: [], archetype: nil, skills: {},
-              deity: nil, domains: [], spells: [], performance: nil, swaps: {})
+              deity: nil, domains: [], spells: [], performance: nil, relearn: [])
       draft = Draft.new(rec, class_key)
       return "#{rec[:name]} cannot take a level in #{label(class_key)}." unless draft.open?
 
       reason = draft.take_archetype(archetype) || draft.raise_attributes(tier_picks) || draft.train(skills) ||
-               draft.choose_performance(performance, swaps) ||
+               draft.choose_performance(performance, relearn) ||
                draft.choose_deity(deity, domains, spells) || draft.choose_spells(draft.deity_chosen? ? [] : spells)
       return reason if reason
 
@@ -191,17 +191,9 @@ module Creatures
         end
       end
 
-      # A Class Entry that took an Archetype with the level picks its Skills
-      # anew (author, 2026-12-14): as many as it trains, plus any owed.
-      def retraining = archetype_taken? ? @key : nil
-      def archetype_taken? = @key != @was
-
-      # How many Skills the entry's list holds once trained: { key => count }.
-      def skill_counts
-        owed = skills_owed
-        owed[retraining] = owed.fetch(retraining, 0) + @work[:classes][retraining][:skills].length if retraining
-        owed
-      end
+      # New Skills by entry: only a new Class, or a budget the level raises
+      # (author, 2026-12-16: an Archetype no longer picks them anew).
+      def skill_counts = skills_owed
 
       def train(skills)
         owed  = skill_counts
@@ -213,7 +205,7 @@ module Creatures
           list = given[k] || []
           return "Choose #{count} Skill#{'s' unless count == 1} for #{LevelUp.label(k)} to train." unless list.length == count
 
-          held = k == retraining ? [] : @work[:classes][k][:skills]
+          held = @work[:classes][k][:skills]
           unknown = list.find { |s| !LevelUp.skill?(s) }
           return "Unknown Skill #{unknown}." if unknown
           twice = list.find { |s| held.include?(s) || list.count(s) > 1 }
@@ -224,9 +216,9 @@ module Creatures
         nil
       end
 
-      # Versatile Performance gained with the level (author, 2026-12-14): the
-      # Perform that stands in, and the entry may swap each Skill it trains
-      # that the Perform now covers for another.
+      # Versatile Performance gained with the level: the Perform that stands
+      # in, and the entry picks its Skills anew, as many as it trains
+      # (author, 2026-12-16; the Skills the Perform covers are no longer needed).
       def performance_owed?
         ability = Proficiencies::Config.substitution_ability.to_s
         gained = Accessor.new(@work).granted_abilities.map { |g| g[:name].to_s } -
@@ -245,24 +237,26 @@ module Creatures
         Array(Proficiencies::Config.substitution_map[perform]).map(&:to_s) & @work[:classes][@key][:skills]
       end
 
-      def choose_performance(perform, swaps)
+      # `relearn`: the entry's whole Skill list anew; empty keeps it.
+      def choose_performance(perform, relearn)
         perform = perform.to_s.strip
-        swaps   = (swaps || {}).to_h { |a, b| [a.to_s, b.to_s] }.reject { |a, b| b.empty? || a == b }
+        relearn = clean(relearn)
         unless performance_owed?
-          return perform.empty? && swaps.empty? ? nil : "#{LevelUp.label(@key)} chooses no Perform with this level."
+          return perform.empty? && relearn.empty? ? nil : "#{LevelUp.label(@key)} chooses no Perform with this level."
         end
         return 'Choose the Perform for Versatile Performance.' unless performance_options.include?(perform)
 
         entry = @work[:classes][@key]
-        bad = swaps.keys - covered(perform)
-        return "#{LevelUp.label(bad.first)} is not covered by #{LevelUp.label(perform)}." unless bad.empty?
-        news = swaps.values
-        unknown = news.find { |s| !LevelUp.skill?(s) }
-        return "Unknown Skill #{unknown}." if unknown
-        twice = news.find { |s| (entry[:skills] - swaps.keys).include?(s) || news.count(s) > 1 }
-        return "#{LevelUp.label(@key)} trains #{LevelUp.label(twice)} already." if twice
+        unless relearn.empty?
+          count = entry[:skills].length
+          return "Choose #{count} Skills for #{LevelUp.label(@key)} to train." unless relearn.length == count
+          unknown = relearn.find { |s| !LevelUp.skill?(s) }
+          return "Unknown Skill #{unknown}." if unknown
+          twice = relearn.find { |s| relearn.count(s) > 1 }
+          return "#{LevelUp.label(@key)} trains #{LevelUp.label(twice)} already." if twice
 
-        entry[:skills] = entry[:skills].map { |s| swaps[s] || s }
+          entry[:skills] = relearn
+        end
         entry[:choices] = entry[:choices].merge('versatile_performance' => [perform.delete_prefix('perform_')])
         nil
       end
