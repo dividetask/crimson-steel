@@ -47,6 +47,18 @@ module Equipment
     @catalog = nil
     @instance = nil
   end
+
+  # Whether an owner's magic items are mundane right now (Nullify Magic:
+  # encounter_design.md → Suppressed magic). Encounter sets the test.
+  def magic_suppressed=(test)
+    @magic_suppressed = test
+  end
+
+  def magic_suppressed?(owner_id)
+    !!(@magic_suppressed && @magic_suppressed.call(owner_id.to_s))
+  rescue StandardError
+    false
+  end
 end
 
 require_relative 'equipment/config'

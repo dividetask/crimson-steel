@@ -285,7 +285,7 @@ helpers do
               # themselves, an object, an area the DM places on the map,
               # nothing at all — or, for a channel, the creatures its cast
               # acted on (`held`: nothing is asked).
-              target: (if sp[:aimed_at] == 'point' then 'point'
+              target: (if sp[:aimed_at] == 'point' || (sp[:aimed_at] == 'object' && sp[:area]) then 'point'
                        elsif sp[:self_only] || own == [combatant[:id]] then 'self'
                        elsif !own.empty? then 'held'
                        elsif sp[:area] && !sp[:burst] && !sp[:creature_area] then 'area'
@@ -308,7 +308,8 @@ helpers do
       # Asked for on anyone's turn (encounter_design.md → A Reaction Spell).
       opt[:reacts] = true if sp[:reaction] && !sp[:own_trigger]
       opt[:hostile] = true if sp[:hostile]
-      opt[:disabled_reason] = 'not enough Mana' unless sp[:affordable]
+      opt[:disabled_reason] = sp[:suppressed]
+      opt[:disabled_reason] ||= 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       # Its Spell group, for the tablet's grid of groups (author, 2026-12-15).
       if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
@@ -322,7 +323,7 @@ helpers do
     spells = spell_castables(combatant, acc, pool, mana)
     spells.each { |sp| out << castable.call(sp, 'cast', 'cast') }
     finish_keys = spells.select { |sp| sp[:finishing] }.map { |sp| "cast:#{sp[:key]}" }
-    consumable_castables(combatant, acc, pool).each { |sp| out << castable.call(sp, 'item', 'item') }
+    mark_suppressed(combatant, acc, consumable_castables(combatant, acc, pool)).each { |sp| out << castable.call(sp, 'item', 'item') }
 
     Array((es.special_options(combatant[:id]) rescue [])).each do |s|
       cost = s[:action_cost].to_i

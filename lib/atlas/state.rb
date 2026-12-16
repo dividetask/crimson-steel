@@ -283,6 +283,17 @@ module Atlas
       zone[:id]
     end
 
+    # Move a Zone anchored on a point (a Spell placed on a point or an
+    # object). A Zone that follows a creature moves only with its Token.
+    def move_zone(id, x, y)
+      zone = zone_for(id) or return ERROR
+      return ERROR unless zone[:anchor][:type] == 'point'
+      zone[:anchor][:x] = x
+      zone[:anchor][:y] = y
+      persist!
+      zone.dup
+    end
+
     def remove_zone(id)
       zone = zone_for(id) or return nil
       @zones.delete(zone)

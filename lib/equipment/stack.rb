@@ -158,6 +158,17 @@ module Equipment
       )
     end
 
+    # The Stack with its magic gone: no Tier, Properties, Guidance or spells.
+    def mundane
+      s = dup_identity
+      s.tier = 0
+      s.properties = []
+      s.guidance_bonus = nil
+      s.inscribed_spells = []
+      s.stored_spell = nil
+      s
+    end
+
     def gem?      ; @item_type == 'Gem' ; end
 
     def to_h

@@ -317,7 +317,7 @@ module CreatureSheet
   # Per-equipped-Armor Damage Reduction / Resilience contributions (with the
   # Resilience factors) for the math popup. Empty on any lookup failure.
   def equipment_defense_pieces(accessor)
-    stacks = Equipment.instance.get_inventory("creature:#{accessor.id}")
+    stacks = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
     Equipment::Details.defensive_components(stacks, Equipment.catalog)
   rescue StandardError
     []
@@ -359,7 +359,7 @@ module CreatureSheet
   # and the applied mitigation stay in agreement.
   def defensive_totals(accessor)
     cat    = Equipment.catalog
-    stacks = Equipment.instance.get_inventory("creature:#{accessor.id}")
+    stacks = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
     totals = Equipment::Details.defensive_totals(stacks, cat)
     if accessor.respond_to?(:damage_reduction)
       totals[:damage_reduction] += accessor.damage_reduction.to_i
@@ -816,7 +816,7 @@ module CreatureSheet
 
   def equipped_weapons(accessor)
     cat = Equipment.catalog
-    carried = Equipment.instance.get_inventory("creature:#{accessor.id}")
+    carried = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
                        .select { |s| s.equipped && (it = cat.item_type(s.item_type)) && it[:category] == 'Weapon' }
                        .map { |s| Equipment::Details.weapon_details(s, cat) }
     carried + natural_weapon_details(accessor, cat)

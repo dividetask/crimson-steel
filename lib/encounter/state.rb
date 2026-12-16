@@ -2223,9 +2223,11 @@ module Encounter
         afford_pool     = pool_rem >= desc[:action_cost]
         tired           = desc[:name].to_s == 'Rage' &&
                           (active_condition_names(c[:creature_id]) & Conditions::Instance::FATIGUE_TRACK).first
-        desc[:disabled] = !(afford_mana && afford_pool) || !!tired
+        nulled          = desc[:mana_cost].to_i.positive? && MagicSuppression.mana_barred(c[:creature_id])
+        desc[:disabled] = !(afford_mana && afford_pool) || !!tired || !!nulled
         desc[:disabled_reason] =
-          if tired then tired
+          if nulled then nulled
+          elsif tired then tired
           elsif !afford_pool then 'not enough Combat Pool'
           elsif !afford_mana then 'not enough Mana'
           end
@@ -2268,6 +2270,9 @@ module Encounter
       # Talent, which the raw catalog entry omits.
       resolved_mana = (Abilities.lookup(name)&.dig('mana_cost') rescue nil)
       mana_cost = Integer((resolved_mana || raw['mana_cost']) || 0)
+      if mana_cost.positive? && (held = MagicSuppression.mana_barred(c[:creature_id]))
+        return { ok: false, error: held }
+      end
       # Net Successes may be negative (a failed Performance check) — that is how
       # Bardic Inspiration grants Luck to the DM instead of the Reservoir, so do
       # not clamp here; use_channeled_special handles the sign.
@@ -2658,6 +2663,54 @@ module Encounter
       { source: entry[:source], spell_name: entry[:spell_name], id: entry[:id] }
     end
 
+    # Nullify Magic (encounter_design.md → Suppressed magic) on a creature
+    # inside it: every Spell it holds or is casting ends, and every spell
+    # Effect on it and every Effect of an Ability that cost Mana, but those
+    # whose source starts with one of +keep+ (Nullify Magic's own). Returns
+    # the names of what ended.
+    def nullify_magic_on(combatant_id, keep: [])
+      c = combatant_for(combatant_id) or return []
+      kept = ->(src) { keep.any? { |k| src.to_s == k || src.to_s.start_with?("#{k}#", "#{k}:") } }
+      ended = []
+      c[:concentration].reject! do |e|
+        next false if kept.call(e[:source])
+        clear_spell_traces(c[:id], e)
+        ended << e[:spell_name].to_s
+        true
+      end
+      ended.concat(stop_all_casts(c).map { |e| e[:spell_name].to_s })
+      inst = conditions_for(c[:creature_id])
+      sources = inst.state.effects.map { |e| e[:source_id].to_s } +
+                inst.state.named_effect_mechanics.map { |m| m[:source_id].to_s }
+      sources.uniq.each do |src|
+        next if kept.call(src) || !magical_source?(src)
+        inst.remove_effects_by_prefix(src)
+        ended << src.split(':')[2].to_s.split('@').first.to_s
+      end
+      persist!
+      ended.reject(&:empty?).uniq
+    end
+
+    # End the Spell that keeps this Zone (encounter_design.md → Suppressed
+    # magic): the cast holding it ends with all it laid, or, held by none,
+    # the Zone goes alone.
+    def end_zone_spell(zone_source)
+      @combatants.each do |c|
+        e = c[:concentration].find { |x| Array(x[:zones]).include?(zone_source.to_s) } or next
+        c[:concentration].delete(e)
+        clear_spell_traces(c[:id], e)
+        persist!
+        return e[:spell_name].to_s
+      end
+      z = Conditions.store.zone_effect(source_id: zone_source) or return nil
+      Conditions.store.remove_zone_effect(source_id: zone_source)
+      Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
+      Conditions.store.persist!
+      nil
+    rescue StandardError
+      nil
+    end
+
     # A timed channel the clock has passed ends, with what its cast laid.
     # Outside a fight no turn ends it (in one, apply_per_turn_cleanup does).
     # Returns the ended Entries.
@@ -2912,6 +2965,16 @@ module Encounter
     private
 
     # End Concentration for every Entry +c+ holds. Does not persist.
+    # A Spell's Effect, or one of an Ability that cost Mana.
+    def magical_source?(src)
+      return true if src.start_with?('encounter:cast:')
+      return false unless src.start_with?('special:')
+      name = src.split(':')[2].to_s
+      Integer((Abilities.lookup(name)&.dig('mana_cost') rescue nil) || 0).positive?
+    rescue StandardError
+      false
+    end
+
     def end_all_channels(c)
       ended = c[:concentration].map do |e|
         clear_spell_traces(c[:id], e)
@@ -3870,7 +3933,7 @@ module Encounter
       end
       totals[:damage_resilience] += Feats.total(creature, 'damage_resilience')
       if creature.respond_to?(:id)
-        stacks = Equipment.instance.get_inventory("creature:#{creature.id}")
+        stacks = Equipment.instance.inventory_in_effect("creature:#{creature.id}")
         armor  = Equipment::Details.defensive_totals(stacks, Equipment.catalog)
         totals[:damage_reduction]  += armor[:damage_reduction].to_i
         totals[:damage_resilience] += armor[:damage_resilience].to_i

@@ -762,7 +762,7 @@ helpers do
 
   def equipped_weapons(creature_id)
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     rows = inv.select { |s| s.equipped && (it = cat.item_type(s.item_type)) && it[:category] == 'Weapon' }
               .map { |s| weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type) }
     # Race / Class Natural Attacks (e.g. a beast's Bite) — granted weapons
@@ -1681,6 +1681,10 @@ post '/encounter/resolve_cast' do
     c = encounter_state.combatant(caster_id)
     return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
   end
+  if (held = cast_suppressed_reason(payload))
+    c = encounter_state.combatant(caster_id)
+    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'}: #{held}")
+  end
   apply_cast_damage_reactions!(payload) if payload['commit'] != false
   enrich_cast_payload!(payload)
   down_before = downed_ids
@@ -1722,6 +1726,8 @@ post '/encounter/resolve_cast' do
     consumed = (consume_cast_item!(payload) rescue nil)
     result = result.merge(item_consumed: consumed) if consumed
     end_attacked_conditions!(ended)
+    nulled = Encounter::MagicSuppression.nullify_sweep!(encounter_state)
+    result = result.merge(nullified: nulled) unless nulled.empty?
     Conditions.store.persist!
     # An Item, a channel, or a Spell that is not a Bonus / Free / Reaction one,
     # is a Main Action and ends a full round attack.

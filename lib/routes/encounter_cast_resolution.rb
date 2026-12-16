@@ -96,11 +96,30 @@ helpers do
     key = (spell['name'] || payload['spell_name']).to_s
     m = key.match(ALT_AIM_KEY) or return nil
     v = spell_variant_definition(m[1], spell['tier'])
-    return "#{m[1]} cannot be cast #{ALT_AIM_LABELS[m[2]]}" unless v && v['alt_target'].to_s == m[2]
+    return "#{m[1]} cannot be cast #{ALT_AIM_LABELS[m[2]]}" unless alt_aims(v).include?(m[2])
     spell['name'] = payload['spell_name'] = m[1]
     payload['aimed_at'] = m[2]
     payload['targets'] = []
     nil
+  end
+
+  # Why the caster's magic is held from this cast (encounter_design.md →
+  # Suppressed magic), or nil. A cast it holds counts as a Spell it knows.
+  def cast_suppressed_reason(payload)
+    comb = encounter_state.combatant(payload.dig('caster', 'id').to_i) or return nil
+    acc  = (Creatures.lookup(comb[:creature_id]) rescue nil)
+    name = (payload.dig('spell', 'name') || payload['spell_name']).to_s
+    form =
+      if (item = payload['item']) then item['form']
+      elsif !payload['channel_id'] && acc
+        known = (CreatureSheet.spells(acc) rescue []).flat_map { |g| Array(g[:names]).map(&:to_s) }
+        unless known.include?(name)
+          (granted_spell_items(comb[:creature_id]) rescue []).find { |it| spell_variant_name(it[:spell], it[:tier]).to_s == name }&.dig(:form)
+        end
+      end
+    skill = payload.dig('spell', 'cast_skill').to_s
+    skill = (cast_skill_for(acc, resolve_named_spell(name), name) rescue nil) if skill.empty? && acc
+    Encounter::MagicSuppression.cast_barred(comb[:creature_id], acc, form: form, skill: skill)
   end
 
   def enrich_cast_payload!(payload)
@@ -254,8 +273,8 @@ helpers do
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
     area_hash = cast_area_of(variant, raw_entry)
-    # Aimed at an object, it places no Area.
-    area_hash = nil if payload['aimed_at'] == 'object'
+    # Aimed at an object, an Area goes where the object is, placed like a point's.
+    area_hash = nil if payload['aimed_at'] == 'object' && !payload['placement']
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
     effects += condition_effects(oe['fail'], nil) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
@@ -415,7 +434,7 @@ helpers do
   def creature_saved_area?(payload, result)
     return false if payload['aimed_at'] || payload['placement']
     v = spell_variant_definition(payload.dig('spell', 'name'), payload.dig('spell', 'tier')) || {}
-    return false if v['alt_target'].to_s.empty?
+    return false if alt_aims(v).empty?
     outs = Array(result[:targets])
     !outs.empty? && outs.all? { |t| t[:outcome].to_s.start_with?('saved') }
   end
@@ -460,7 +479,8 @@ helpers do
       source_id: source_id, atlas_zone_id: zone_id, ends_on_round: ends,
       triggers: { on_create: area['on_create'], on_enter: area['on_enter'],
                   on_end_of_turn: area['on_end_of_turn'] },
-      metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc) }.compact
+      metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc),
+                  'suppress' => area['suppress'] }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
       shape: area['shape'], size: size, ends_on_round: ends }

@@ -34,6 +34,10 @@ require 'proficiencies'
 require 'encounter'
 require 'atlas'
 require 'equipment'
+# Nullify Magic makes the magic items of the creatures inside it mundane.
+Equipment.magic_suppressed = lambda do |owner|
+  owner.start_with?('creature:') && Encounter::MagicSuppression.nullified?(owner.delete_prefix('creature:'))
+end
 require 'item_icons'
 require 'spell_icons'
 require 'uploads'
