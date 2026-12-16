@@ -91,8 +91,10 @@ require_relative 'lib/action_sounds'
 require_relative 'lib/data_migrations'
 require_relative 'lib/app_release'
 require_relative 'lib/device_logs'
+require_relative 'lib/release_channel'
+require_relative 'lib/pending_issues'
 
-%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_turn_saves encounter_reactions encounter_special encounter_attack_ui encounter_damage_reactions dm_tablet encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api downtime_api group_checks compendium_api player_creation check_requests action_flows live_events hotspot].each do |name|
+%w[home character_sheets character_creation store notes compendium status view_as devices chronicle encounter encounter_looting encounter_afflictions encounter_turn_saves encounter_reactions encounter_special encounter_attack_ui encounter_damage_reactions dm_tablet encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api downtime_api group_checks compendium_api player_creation check_requests action_flows live_events hotspot pending_issues].each do |name|
   require_relative "lib/routes/#{name}"
 end
 

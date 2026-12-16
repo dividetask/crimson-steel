@@ -29,7 +29,8 @@ Listed in display order. Each item links to the page named in the next section.
 | 5 | Notes             | `/notes`           | DM + Player |
 | 6 | Compendium        | `/compendium`      | DM + Player |
 | 7 | DM                | `/dm`              | DM only    |
-| 8 | Status            | `/status`          | Everyone (players see their own page) |
+| 8 | Pending Issues    | `/pending-issues`  | DM only, development only ([pending_issues.md](pending_issues.md)) |
+| 9 | Status            | `/status`          | Everyone (players see their own page) |
 
 `Home` always points at the website root (`/`). The root is not a page in its own right — it immediately redirects to `/character-sheets`, which is the default landing page. Clicking `Home` therefore lands the viewer on Character Sheets.
 
