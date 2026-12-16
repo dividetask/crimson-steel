@@ -211,12 +211,34 @@ helpers do
   # shared stays out — the commit does not reveal it.
   def history_view(acc)
     mine = my_combatant_ids(acc)
-    action_flows.history.map do |f|
+    flows = action_flows.history.map do |f|
       rolls = f.public_roll_overview(mine).select { |r| r[:final] }
                .map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
-      { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
-        yours: mine.include?(f.actor_id), rolls: rolls }
+      [f.finished_at.to_f, { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
+                             yours: mine.include?(f.actor_id), rolls: rolls }]
     end
+    mine_pcs = encounter_state.combatants.select { |c| mine.include?(c[:id]) }.map { |c| c[:creature_id].to_s }
+    checks = RollLog.store.recent(50).map { |e| [e['at'].to_f, history_check_view(e, mine_pcs.include?(e['creature_id'].to_s))] }
+    (flows + checks).sort_by { |at, _| -at }.first(50).map(&:last)
+  end
+
+  # A public roll (the Roll Log: a tablet's public check, or the DM's group
+  # check) as a History entry. A Lore check keeps its TN to the DM.
+  def history_check_view(e, yours)
+    lore = e['roll_name'] == 'Lore check'
+    bonus = Array(e['bonus_penalty_list']).sum { |_, v| v.to_i }
+    dois = e['dois'].to_i
+    outcome = if dois >= DiceResolution.config.default_success_threshold then 'Success'
+              elsif dois <= -DiceResolution.config.default_fumble_threshold then 'Fumble'
+              else 'Failure'
+              end
+    { flow_id: "roll-#{e['id']}", text: "#{e['creature_name']}: #{e['roll_name']} — #{outcome} (#{dois})",
+      action_line: '', round: nil, yours: yours,
+      rolls: [{ task_id: "roll-#{e['id']}", owner: e['creature_name'], name: e['roll_name'], what: e['roll_name'],
+                bonus: lore ? 0 : bonus, dice_count: e['dice_count'], tn: lore ? 0 : e['tn'],
+                starting_value: lore ? 0 : e['starting_value'], positive_reroll: 0, negative_reroll: 0,
+                status: 'approved', summary: nil, dice: e['dice'], rerolled: nil, final: e['dice'], successes: dois,
+                color: DiceColors.instance.hex_for(e['creature_id']) }] }
   end
 
   # What a committed action did, in a line for every phone.

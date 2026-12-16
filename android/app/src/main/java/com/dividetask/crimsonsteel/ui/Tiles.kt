@@ -26,9 +26,8 @@ object Tiles {
             val line = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
             for (t in chunk) line.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 .apply { marginEnd = Ui.dp(ctx, 6) })
-            // Fillers match the row height too: a wrap-content one would take all the height on offer.
-            repeat(across - chunk.size) { line.addView(View(ctx), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                .apply { marginEnd = Ui.dp(ctx, 6) }) }
+            // Height 0: a bare View asked to match or wrap takes all the height on offer.
+            repeat(across - chunk.size) { Ui.filler(ctx, Ui.dp(ctx, 6)).let { (v, lp) -> line.addView(v, lp) } }
             grid.addView(line, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         return grid
