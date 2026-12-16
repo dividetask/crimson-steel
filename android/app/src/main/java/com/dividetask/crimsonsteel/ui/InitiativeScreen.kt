@@ -63,6 +63,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private val requestFudge = mutableMapOf<String, String>()
     private val requestCircumstance = mutableMapOf<String, Int>()
 
+    /** The last Initiative state written to the debug log (written only when it changes). */
+    private var lastInitLog = ""
+
     /** History is on screen in place of the live view; [history] is null while it loads. */
     private var historyOpen = false
     private var history: List<com.dividetask.crimsonsteel.data.HistoryEntry>? = null
@@ -91,6 +94,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             wasMyTurn = d.myTurn
             lastActing = acting
+            val initLog = "combat ${d.combatActive}, acting $acting, roll ${d.initiativeRoll}, waiting ${d.initiativeWaiting}"
+            if (d.combatActive && acting == null && initLog != lastInitLog) com.dividetask.crimsonsteel.debug.DebugLog.i("initiative", initLog)
+            lastInitLog = initLog
         }
         done(r)
     }
@@ -130,7 +136,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             // (encounter_design.md → Rolling Initiative).
             val card = Ui.card(ctx)
             card.addView(Button(ctx).apply {
-                text = "Roll All"
+                text = "Roll Initiative for Players"
                 setTextColor(Ui.GOLD)
                 isEnabled = !busy
                 setOnClickListener { busy = true; Session.dmRollAllInitiative { res -> busy = false; afterChange(res) } }
@@ -417,7 +423,16 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** Set while a screen is built, once it has its History button. */
     private var historyShown = false
 
-    private fun historyPill() = pill("History") { openHistory() }
+    /** History; on the DM tablet, Phase to its left (author, 2026-12-16). */
+    private fun historyPill(): View {
+        val history = pill("History") { openHistory() }
+        if (!dmMode) return history
+        return Ui.horizontal(ctx).apply {
+            addView(pill("Phase") { (ctx as? com.dividetask.crimsonsteel.MainActivity)?.showPhaseDialog() })
+            addView(history, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = Ui.dp(ctx, 8) })
+        }
+    }
 
     private fun consumableSection(col: LinearLayout, d: Initiative, dt: com.dividetask.crimsonsteel.data.Downtime) {
         col.addView(Ui.sectionHeader(ctx, "Consumables"))
@@ -1373,7 +1388,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
         // Before Initiative is rolled there is no Round and no turn: only History.
         top.addView(if (acting == null) View(ctx) else Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
-        top.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
+        top.addView(historyPill(), LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 4) })
         col.addView(top, Ui.matchWidth())
         if (acting == null) return

@@ -747,9 +747,7 @@ class MainActivity : Activity() {
             }
             Ui.makeTappable(tv, this) {
                 // The DM sets the Phase by tapping the tab's title once it is open (android_app.md → Phase).
-                if (dm && tab == Tab.INITIATIVE && current == Tab.INITIATIVE) {
-                    com.dividetask.crimsonsteel.ui.PhaseDialog.show(this) { checkAssignment(); screen?.refresh(force = true) }
-                } else select(tab)
+                if (dm && tab == Tab.INITIATIVE && current == Tab.INITIATIVE) showPhaseDialog() else select(tab)
             }
             tabViews[tab] = tv
             tabs.addView(tv, Ui.weighted())
@@ -765,6 +763,10 @@ class MainActivity : Activity() {
         attachDamageCards()
         select(current)
     }
+
+    /** The DM tablet's Phase list (android_app.md → Phase): the Initiative tab's title, or the Phase button. */
+    fun showPhaseDialog() =
+        com.dividetask.crimsonsteel.ui.PhaseDialog.show(this) { checkAssignment(); screen?.refresh(force = true) }
 
     /** A Shared tablet's second row: Current (follows the turn), then each Character it plays. */
     private fun sharedRow(options: List<com.dividetask.crimsonsteel.data.CharacterRef>): View {

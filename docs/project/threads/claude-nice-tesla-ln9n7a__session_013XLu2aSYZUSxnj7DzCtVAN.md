@@ -59,3 +59,19 @@ stays); rolled dice at 10 a row with the title (`string` added to
 `initiative_rolled`). Threshold: *8 weapon + 2 Damage Resilience* after the box
 on the website's damage screen and on the DM tablet's damage card
 (`threshold_math`; *set; was …* once changed). Specs and docs updated.
+
+## 4. Phase button; Roll Initiative for Players; empty player screen (2026-12-16)
+
+**Asked:** a way to start combat from the tablet — a Phase button to the left
+of History; the DM tablet's Roll All reads *Roll Initiative for Players*; the
+players' Initiative screen is empty, with no Roll Initiative button.
+
+**Done:** DM tablet: **Phase** pill left of every History pill (opens the
+existing Phase list; Combat → Start Combat with the fudge pop-up). Roll All
+renamed. The empty screen could not be reproduced: replaying Start Combat
+from the website on a copy of `data/devices.json` and `data/encounter_data.json`
+gives the shared tablet `initiative_roll` for all four Characters. The app now
+writes its Initiative state to the debug log while nobody is acting.
+
+**Open:** asked the author for a screenshot (gear → send) of the empty screen
+taken with the new APK.
