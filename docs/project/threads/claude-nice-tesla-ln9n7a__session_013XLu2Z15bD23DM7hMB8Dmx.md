@@ -26,3 +26,28 @@ still use the undamaged Attribute (asked).
 **Note:** this checkout's local branch had 7 commits the remote had replaced
 (the Issue 7 hotspot work under other commits); merged the remote keeping its
 tree.
+
+## 2. Ability Damage lowers the score everywhere (2026-12-16)
+
+**Asked:** Ability Damage lowers the Attribute itself, so Checks and Saves
+follow, and can lower Mana Max, cutting Current Mana when it is above the new
+max.
+
+**Answers:** Constitution damage lowers max HP; HP is stored as damage, so
+remaining HP drops with it and comes back when healed. Mana cut by a lowered
+Mana Max does not come back when the damage heals (option b). Charisma damage
+lowers the Toxicity Threshold; Toxicity Damage comes only from gaining
+toxicity while above it, so there is no spiral (the existing formula already
+works that way).
+
+**Done:** the Accessor takes Ability Damage off every Effective Attribute
+(floor 0); `undamaged_attributes` / `scored_attributes` keep the undamaged
+scores for the at-zero and death checks. New Conditions state
+`mana_max_lost` and *Follow Mana Max*, run whenever Mana Max is read: Current
+Mana is kept, capped at the new max. The sheet now shows the score as is,
+with the red `*`. Docs: `creatures_design.md` → *Effective Attribute
+Computation* step 5a, `conditions_design.md` → Ability Damage, Mana,
+*Follow Mana Max*, Death Threshold; `creatures_minimal_stub.md` (v0.276 a).
+
+**Note:** a lowered max HP also lowers the HP death limit
+(Death Multiplier × max HP).

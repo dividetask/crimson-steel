@@ -153,7 +153,7 @@
           # Grid shows the intrinsic Attribute (Effective minus the item
           # bonus) so the green "+X" reads as an addition on top.
           adamage = (demo[:attribute_damage] || {})[a].to_i
-          aval   = demo[:attributes][a].to_i - abonus - adamage
+          aval   = demo[:attributes][a].to_i - abonus
         %>
         <div class="cs-attr-cell<%= ' cs-attr-has-pop' if info %>"<% if info %> tabindex="0" role="button" aria-label="<%= label %> checks and saves"<% end %>>
           <span class="cs-attr-key"><%= attr_label[a] %></span>

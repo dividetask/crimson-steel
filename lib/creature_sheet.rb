@@ -747,14 +747,10 @@ module CreatureSheet
     end
   end
 
-  # Ability Damage per Attribute key, all Severities summed. The sheet
-  # shows the score less this; rolls still use the Effective Attribute.
+  # Ability Damage per Attribute key, for the sheet's red "*" (the scores
+  # already have it taken off).
   def attribute_damage(accessor)
-    st = conditions_for(accessor.id)&.state
-    return {} unless st
-    %i[major moderate minor].each_with_object(Hash.new(0)) do |sev, h|
-      st.ability_damage_at(sev).each { |k, n| h[k.to_sym] += n.to_i }
-    end.select { |_, n| n.positive? }
+    accessor.ability_damage.select { |_, n| n.positive? }
   rescue StandardError
     {}
   end

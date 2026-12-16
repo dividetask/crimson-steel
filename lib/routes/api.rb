@@ -119,7 +119,7 @@ helpers do
     # the Tier, so a Creature whose Tier is hidden gets none.
     explain = !h[:hide_tier]
     attributes = Array(d[:attributes_table]).map do |a|
-      score = a[:score].to_i - d[:attribute_damage].to_h[a[:key]].to_i
+      score = a[:score]
       parts = SheetLayout.attribute_parts(acc, a[:key], score)
       save_rate = SheetLayout.rate_letter(acc, "#{a[:key]}_save")
       row = { key: a[:key].to_s, label: a[:attr], score: score, description: SheetLayout.attribute_description(a[:attr]),
