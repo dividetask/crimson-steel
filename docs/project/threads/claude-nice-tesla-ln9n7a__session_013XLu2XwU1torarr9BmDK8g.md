@@ -19,7 +19,7 @@ A stop hook asked to rewrite the branch's commits by other authors. Not done: it
 
 **Answers:** Superior stays an area. Radii are the later 20 / 30 / 40 / 60 feet (the author wrote "20/30/60"; taken as that list). Suppress Magic and Nullify Magic still block sound. Advanced and Superior take an object too. Moving the area as an Action is dropped; the DM moves an object's area with the object. Enforced by the server, read from where each Token stands now. Silence stops the Spells a creature knows, unless it holds Silent Spell for that Skill; Improved Silence also stops scrolls and wands. Potions and oils work under Suppress Magic and do nothing under Nullify Magic. Nullify Magic also ends every spell already running and every effect on creatures inside, except its own.
 
-**Done (v0.278 a):**
+**Done (v0.279 a):**
 - `spells.yaml` Silence: names `[Trivial Gag, Gag, Silence, Improved Silence, Suppress Magic, Nullify Magic]`; Tiers 0 and 1 are the 26 Nov single-target versions; Tiers 2 to 5 are areas of 20 / 30 / 40 / 60 feet with `suppress: silence / items / spells / magic`; `alt_target` is `point` at Tier 2 and `[point, object]` from Tier 3.
 - `Encounter::MagicSuppression`: what holds a creature (the `silenced` Condition, or the strongest suppressing Zone its Token stands in). Held casts are greyed out with why in the Cast and Item lists (page and phone), and `resolve_cast` refuses them. Specials that cost Mana are refused under Nullify Magic.
 - Nullify Magic: magic items mundane while inside (`Equipment.magic_suppressed?`, `Stack#mundane`; no granted Spells, Abilities or Ring parry); a sweep after each cast and each Token or Zone move ends the spells, effects and other Zones inside, keeping its own.
