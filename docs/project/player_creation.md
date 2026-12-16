@@ -80,7 +80,7 @@ list. Spells and Items are not shown.
    Perform, Profession) has one row; its toggle lists its Defined Skills not
    yet taken plus **Custom…**, which asks for any subject. A Class's required
    Skills (character creation config → *Required Skills*: Wizard Arcana,
-   Sorcerer Evocation, Druid Nature, Cleric Invocation, Bard any Perform, Rogue
+   Sorcerer Evocation, Druid Druidic, Cleric Invocation, Bard any Perform, Rogue
    Perception) are trained on arrival and can't be untrained (their toggle is
    greyed). A required Set Skill holds a *Perform (choose one)* place among the
    trained Skills until one is picked from it; the last Perform left can't be

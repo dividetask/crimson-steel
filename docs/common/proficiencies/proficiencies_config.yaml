@@ -25,10 +25,10 @@ Floor Ability: jack_of_all_trades
 
 # A Set Skill key stands for each Skill of that set the Creature has.
 Skill Categories:
-  Observation: [perception, investigation, sense_motive, nature, lore_]
+  Observation: [perception, investigation, sense_motive, survival, lore_]
   Social:      [persuasion, deception, intimidate, sense_motive, appraisal, perform_]
-  Physical:    [martial, athletics, acrobatics, stealth, larceny, disguise, nature, perform_]
-  Knowledge:   [lore_, arcana, evocation, invocation, healing, restricted_magic]
+  Physical:    [martial, athletics, acrobatics, stealth, larceny, disguise, survival, perform_]
+  Knowledge:   [lore_, arcana, druidic, evocation, invocation, healing, restricted_magic]
   Trade:       [craft_, game_, profession_]
 
 # Name of the ability that, when present on a Creature, lets the
@@ -52,8 +52,8 @@ Substitution Map:
   perform_comedy:        [deception, larceny]
   perform_dance:         [acrobatics, evocation]
   perform_oratory:       [persuasion, sense_motive]
-  perform_percussion:    [nature, intimidate]
+  perform_percussion:    [survival, intimidate]
   perform_sing:          [deception, sense_motive]
   perform_string:        [persuasion, perception]
   perform_ventriloquism: [deception, stealth]
-  perform_woodwind:      [persuasion, nature]
+  perform_woodwind:      [persuasion, handle_animal]

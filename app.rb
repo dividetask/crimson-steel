@@ -35,6 +35,7 @@ require 'encounter'
 require 'atlas'
 require 'equipment'
 require 'item_icons'
+require 'spell_icons'
 require 'uploads'
 
 require_relative 'lib/dice_resolution/config_js_generator'

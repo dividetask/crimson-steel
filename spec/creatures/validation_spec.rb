@@ -24,7 +24,7 @@ RSpec.describe 'Creatures::Record validation', type: :model do
       'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand survival history] } } },
       'skill_table' => %w[religion escape_artist acrobatics]
     })
-    expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny nature lore_history])
+    expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny survival lore_history])
     expect(rec[:skill_table]).to eq(%w[lore_religion acrobatics])
   end
 

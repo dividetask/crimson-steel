@@ -116,14 +116,14 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
     end
 
     it 'holds a Potion for that many turns when its drinker has no ranks' do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 0)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 0)
       use('Potion of Heal', 0)
       use('Potion of Heal', 1)
       expect(held.map { |e| e[:expires_on_round] - @round }).to eq([1, 2])
     end
 
     it 'leaves a drinker with more ranks their own' do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 5)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 5)
       use('Potion of Heal', 0)
       expect(held.first[:expires_on_round] - @round).to eq(5)
     end
@@ -137,13 +137,13 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
     end
 
     it 'is a Potion\'s alone: a Scroll is read with its reader\'s ranks' do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 0)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 0)
       use('Scroll of Heal', 0)
       expect(held.first[:expires_on_round]).to eq(@round)
     end
 
     it 'is not the page\'s to set' do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 0)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 0)
       sp = items.fetch(['Scroll of Heal', 0])
       it = sp[:item]
       post '/encounter/resolve_cast', JSON.generate(
@@ -157,29 +157,29 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
 
   describe 'its Skill' do
     it 'is the one its user is best at: the Spell\'s own, or evocation' do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 3)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 3)
       expect(items.fetch(['Potion of Heal', 0])).to include(skill: 'evocation')
-      ranks('healing' => 0, 'nature' => 6, 'evocation' => 3)
-      expect(items.fetch(['Potion of Heal', 0])).to include(skill: 'nature')
-      expect(items.fetch(['Scroll of Heal', 0])).to include(skill: 'nature')
+      ranks('healing' => 0, 'druidic' => 6, 'evocation' => 3)
+      expect(items.fetch(['Potion of Heal', 0])).to include(skill: 'druidic')
+      expect(items.fetch(['Scroll of Heal', 0])).to include(skill: 'druidic')
     end
 
     it 'is the Spell\'s first listed when its user is as good at each' do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 0)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 0)
       expect(items.fetch(['Potion of Heal', 0])).to include(skill: 'healing')
     end
 
     # Prowess 5 is a +1 bonus on 6 dice, Prowess 4 no bonus on 10: the bonus counts first.
     it 'is ranked by bonus, then Prowess, then the order listed' do
-      spell = { 'skills' => %w[healing nature] }
+      spell = { 'skills' => %w[healing druidic] }
       best = lambda do |standing|
         allow(helpers).to receive(:skill_standing) { |_acc, skill| standing.fetch(skill.to_s) }
         helpers.send(:best_item_skill, double('user', trained_skills: []), spell)
       end
-      expect(best.call('healing' => [0, 4], 'nature' => [1, 5], 'evocation' => [0, 3])).to eq('nature')
-      expect(best.call('healing' => [-2, 4], 'nature' => [-2, 4], 'evocation' => [0, 1])).to eq('evocation')
-      expect(best.call('healing' => [1, 5], 'nature' => [1, 7], 'evocation' => [1, 6])).to eq('nature')
-      expect(best.call('healing' => [1, 6], 'nature' => [1, 6], 'evocation' => [1, 6])).to eq('healing')
+      expect(best.call('healing' => [0, 4], 'druidic' => [1, 5], 'evocation' => [0, 3])).to eq('druidic')
+      expect(best.call('healing' => [-2, 4], 'druidic' => [-2, 4], 'evocation' => [0, 1])).to eq('evocation')
+      expect(best.call('healing' => [1, 5], 'druidic' => [1, 7], 'evocation' => [1, 6])).to eq('druidic')
+      expect(best.call('healing' => [1, 6], 'druidic' => [1, 6], 'evocation' => [1, 6])).to eq('healing')
     end
 
     it 'reads a Skill\'s bonus as its roll carries it, and its Prowess' do
@@ -202,23 +202,23 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
     end
 
     it 'is not asked for: one Skill on the page, none to pick on the phone' do
-      ranks('healing' => 2, 'nature' => 6, 'evocation' => 3)
+      ranks('healing' => 2, 'druidic' => 6, 'evocation' => 3)
       expect(items.values.map { |sp| sp[:skill_options].size }.uniq).to eq([1])
       potion = phone_options.find { |o| o['kind'] == 'item' && o['name'].include?('Heal') }
       expect(potion).not_to have_key('skills')
-      expect(potion['skill']).to include('name' => 'Nature')
+      expect(potion['skill']).to include('name' => 'Druidic')
     end
 
     it 'is the server\'s to pick, whatever the page sends' do
-      ranks('healing' => 0, 'nature' => 6, 'evocation' => 3)
-      expect(use('Potion of Heal', 0, skill: 'evocation')).to include('cast_skill' => 'nature')
-      expect(held.first).to include(cast_skill: 'nature')
+      ranks('healing' => 0, 'druidic' => 6, 'evocation' => 3)
+      expect(use('Potion of Heal', 0, skill: 'evocation')).to include('cast_skill' => 'druidic')
+      expect(held.first).to include(cast_skill: 'druidic')
     end
   end
 
   describe 'a Potion of Heal, drunk' do
     before do
-      ranks('healing' => 0, 'nature' => 0, 'evocation' => 4)
+      ranks('healing' => 0, 'druidic' => 0, 'evocation' => 4)
       conditions.apply_hit_point_damage({ minor: 6 })
       conditions.inflict_affliction('bleeding', inflicter_tier: 0, delta: 9)
     end

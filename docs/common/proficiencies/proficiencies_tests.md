@@ -116,9 +116,9 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **Effective ranks count the Floor Ability.** A Creature with `jack_of_all_trades` at level 4 and no ranks in `perform_act` has 2; one with 6 ranks has 6; without the ability, 0.
 
-**A Lore that shares a Skill's name is its own Skill.** `lore_nature` has attribute `int` and its own description; `nature` has `wis`. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
+**A Lore is its own Skill.** `lore_arcana` has attribute `int` and its own description; `arcana` has `int` too but casts. `lore_nature` stands alone: there is no `nature` Skill. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
 
-**A Merged Skill is not in the catalog.** Given `key = "survival"`: returns null. `Merged Skills` maps it to `nature`.
+**A Merged Skill is not in the catalog.** Given `key = "ride"`: returns null. `Merged Skills` maps it to `handle_animal`.
 
 **Unknown key returns null.** Given `key = "homebrew"`: returns null. No prefix in the catalog matches.
 

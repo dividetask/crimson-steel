@@ -13,15 +13,15 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
   describe '#item_skill_options' do
     it 'offers every listed skill plus Evocation' do
       v = Abilities.lookup('Spark Shower')
-      expect(helpers.send(:item_skill_options, v)).to eq(%w[nature arcana evocation])
+      expect(helpers.send(:item_skill_options, v)).to eq(%w[druidic arcana evocation])
     end
 
     it 'resolves a Set-Skill family to the actor’s trained instance, else drops it' do
-      v = Abilities.lookup('Heal') # skills: healing, nature, perform_ (+ evocation)
+      v = Abilities.lookup('Heal') # skills: healing, druidic, perform_ (+ evocation)
       bard = double(trained_skills: ['perform_dance'])
       plain = double(trained_skills: [])
-      expect(helpers.send(:item_skill_options, v, bard)).to eq(%w[healing nature perform_dance evocation])
-      expect(helpers.send(:item_skill_options, v, plain)).to eq(%w[healing nature evocation])
+      expect(helpers.send(:item_skill_options, v, bard)).to eq(%w[healing druidic perform_dance evocation])
+      expect(helpers.send(:item_skill_options, v, plain)).to eq(%w[healing druidic evocation])
     end
   end
 
@@ -88,8 +88,8 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
     end
 
     it 'casts a granted Spell with the first Skill it lists when its wearer is as good at each' do
-      expect(spark).to include(skill: 'nature')
-      expect(spark[:skill_options].map { |s| s[:skill] }).to eq(%w[nature])
+      expect(spark).to include(skill: 'druidic')
+      expect(spark[:skill_options].map { |s| s[:skill] }).to eq(%w[druidic])
     end
 
     context 'worn by someone with ranks in Arcana' do
@@ -106,7 +106,7 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
 
       it 'is the server\'s pick, whatever the page sends' do
         expect(helpers.send(:cast_skill_for, acc, Abilities.lookup('Spark Shower'), 'Spark Shower')).to eq('arcana')
-        payload = { 'spell' => { 'name' => 'Spark Shower', 'cast_skill' => 'nature' }, 'caster' => { 'id' => @cid[:id] },
+        payload = { 'spell' => { 'name' => 'Spark Shower', 'cast_skill' => 'druidic' }, 'caster' => { 'id' => @cid[:id] },
                     'targets' => [] }
         helpers.send(:enrich_cast_payload!, payload)
         expect(payload['spell']['cast_skill']).to eq('arcana')

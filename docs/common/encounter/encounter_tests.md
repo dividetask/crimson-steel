@@ -279,7 +279,7 @@ The caster knows *Mage Hand* (`maintain`; its channel is upkeep) and *Heal Petty
 
 **A Bard's pick is kept.** A Bard trained in `perform_sing` and `perform_percussion`: a Spell sent with either is resolved with it. Sent with `arcana`, or with none, it is resolved with the one of the two the Bard is best at.
 
-**A Ring's Spell asks nobody.** A Ring grants Spark Shower, which lists `nature` and `arcana`. Worn by a Combatant as good at each, its dice are offered for `nature` alone, the first listed. Worn by one with 6 ranks in `arcana`, for `arcana` alone, and a cast sent with `nature` is resolved with `arcana`. Worn by one with 6 ranks in `evocation`, for `evocation`.
+**A Ring's Spell asks nobody.** A Ring grants Spark Shower, which lists `druidic` and `arcana`. Worn by a Combatant as good at each, its dice are offered for `druidic` alone, the first listed. Worn by one with 6 ranks in `arcana`, for `arcana` alone, and a cast sent with `druidic` is resolved with `arcana`. Worn by one with 6 ranks in `evocation`, for `evocation`.
 
 ### Spell Tier in a Formula
 

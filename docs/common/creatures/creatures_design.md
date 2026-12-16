@@ -264,6 +264,7 @@ A template may leave some facts open, to be rolled once for each copy:
 - **Class** — a list of Classes, each with a chance and a level; a cleric's entry may name pools from which its domains are drawn without repeats.
 - **Trained Skills** — a list of candidates: shuffle it and train as many, from the top, as the copy's Skill Pick Budget allows.
 - **Chosen bonuses** — picks drawn at random from a list of Attributes. The same Attribute may come up more than once, and a repeat within one Tier's picks gains the smaller amount, as it does for anyone.
+- **Spells** — a **spell loadout**: the spells the copy always takes, then a weighted list it draws the rest from. A copy buys or picks them as a character of its Class and level would, and can never know more than such a character could. A cleric's loadout may also name its deity and the domains it favors.
 - **Gear** — one table for the copy's weapons, armour and pocket change, another for what it drops when it falls (the Equipment chapter).
 
 To roll on a list of chances, roll a percentage with two d{{Die Size}}s — tens and ones, reading a {{Die Size}} as zero and a double zero as one hundred — and read down the list, adding the chances as you go. The first entry whose running total reaches your roll is the result; the last entry takes whatever is left of the hundred.
@@ -307,6 +308,7 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 | `advancement` | Advancement Block | `{}` | Holds the Creature's classes and tier attribute advancement picks. See *Advancement Block* below. |
 | `loot_table` | string or null | null | Optional Loot Table ID (defined in Equipment). When set, Equipment's *Collect Combat Loot* rolls this table for the Creature on top of moving its Inventory. |
 | `equipment_table` | string or null | null | Optional Equipment Loot Table ID rolled **once at spawn time** to generate the Creature's starting loadout — equipped gear, ammunition, and pocket change. Distinct from `loot_table` (death drops). The consuming project rolls it immediately after *Spawn Creature From Template* (see that entry point). |
+| `spell_loadout` | string or null | null | Optional Spell Loadout ID (`spell_loadouts.yaml`) rolled **once at spawn time** into the spells of the spawn's caster Class Entry; see *Roll Spell Loadout*. The spawn does not keep the field. |
 | `race_table` | list of `{race, chance}` | `[]` | Optional weighted race list rolled **once at spawn time** to choose the spawn's `race` (e.g. a Slaver that is 50% orc, else human/elf/dwarf). `chance` values are absolute and conventionally sum to 1; leftover probability falls through to the last entry. Every `race` must resolve in `creatures_race.yaml`. The template's own `race` field is the default shown before any spawn. *Spawn Creature From Template* resolves the table to a concrete `race` and clears it on the spawn. |
 | `class_table` | list of `{class, chance, level?, skills?, choices?, domain_picks?}` | `[]` | Optional weighted class list rolled **once at spawn time** to choose the spawn's class (e.g. a Slaver that is 50% warrior, else fighter/cleric/rogue). The chosen entry **replaces** `advancement.classes` with a single Class Entry (`level` defaults to 1; `skills`/`choices` optional). `chance` semantics match `race_table`. Every `class` must resolve in `creatures_advancement.yaml`. The template's own `advancement.classes` is the default shown before any spawn. An optional `domain_picks` (list of `{count, from}`) rolls that many **distinct** Cleric domains from each pool (never repeating across draws) and writes them to the spawn's `choices.domains` — used to give a cleric spawn a randomized domain spread. |
 | `skill_table` | list of skill keys | `[]` | Optional candidate skill list. At spawn the list is shuffled and the first **N** are assigned to the spawn's (single) class, where N is the Skill Pick Budget — `Skill Pick Formula` (`floor(int/4) + bonus_skills`) evaluated against the spawn's resolved Effective Intelligence and the rolled class's `bonus_skills`. The count does **not** scale with Class Level (higher level advances the chosen skills, it does not grant more of them). Entries may be Set Instances (`perform_percussion`) but not bare Set Skill keys. |
@@ -669,9 +671,38 @@ Returns: the new Creature ID.
 
 The new record is persistent — it lives in the same dataset as PCs and templates and is round-tripped by Save Creatures. Lifecycle management (deletion after combat resolution) is the caller's responsibility. The post-combat loot stub in Equipment is the conventional caller for cleanup via *Delete Creature*.
 
-When the template carries a `race_table`, the spawn rolls it (weighted by `chance`, using the caller-supplied `rng`) to pick a concrete `race`, writes that onto the spawn, and clears the spawn's `race_table`. The consuming project seeds this resolved `race` as a roll variable when rolling the `equipment_table`, so race-aware loadouts can branch with `when: { race: <race> }`. A `class_table` resolves the same way (same `rng`): the chosen entry replaces the spawn's `advancement.classes` with one Class Entry, and the table is cleared.
+When the template carries a `race_table`, the spawn rolls it (weighted by `chance`, using the caller-supplied `rng`) to pick a concrete `race`, writes that onto the spawn, and clears the spawn's `race_table`. The consuming project seeds this resolved `race` as a roll variable when rolling the `equipment_table`, so race-aware loadouts can branch with `when: { race: <race> }`. A `class_table` resolves the same way (same `rng`): the chosen entry replaces the spawn's `advancement.classes` with one Class Entry, and the table is cleared. A `spell_loadout` is rolled after these (see *Roll Spell Loadout*).
 
 The spawn deep-copies the template's `equipment_table` (when present). Creatures itself does not roll it — generating the spawn's loadout is the consuming project's job, performed immediately after this call (and after *Roll Random Encounter*): roll the `equipment_table` via Equipment's *Roll Loot Table*, *Add Item* each produced Stack to the spawn, then *Reconcile Loadout*. Equipped rows in the table become the spawn's combat loadout; non-equipped rows (coins, trophies) are carried and collected by *Collect Combat Loot* on death.
+
+### Roll Spell Loadout
+
+A template's `spell_loadout` names a **Spell Loadout** (`spell_loadouts.yaml`). *Spawn Creature From Template* rolls it last, with the same `rng`, once the spawn's race, Class, skills and Tier picks are settled; the spawn's `spell_loadout` is then cleared. The loadout fills the first Class Entry whose `spell_selection.mode` is `arcane_study`, `points` or `domain`. A spawn with no such Class Entry keeps its choices as they are.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `always` | list of entries | Bought first, in the order written. |
+| `from` | list of entries | The weighted pool the rest is drawn from. |
+| `deity` | list of deity names | Cleric loadouts only: the deities one is drawn from. Absent: any deity. |
+| `domains` | list of domain names | Cleric loadouts only: the domains the spawn prefers. |
+
+An entry is a spell series (a bare name, or `{ series:, weight: }`) or one version of a series (`{ spell:, weight: }`). `weight` defaults to 1. An entry the Class cannot learn is ignored.
+
+**Classes that buy versions with points** (`arcane_study`, `points`). Every purchase follows *Study Spells*: the Class's pool, its budget at the spawn's Class Level and Effective Intelligence, its costs, the Spell Tier Limit, and for a Prepared Caster the lower versions a version rests on. Picks the Class Entry already holds are kept and count against the budget.
+
+1. An entry's purchase is the highest version it covers that the points left can pay for, above any version of that series already held. A series covers all its versions; a `spell` entry covers that version and the ones below it. A Prepared Caster buys the lower versions it lacks with it, and the whole purchase must fit. A Spontaneous Caster holding a lower version buys the new one in its place, for the difference. Where a series has several versions at one Tier, one of them is drawn.
+2. Each `always` entry makes its purchase, in order. One that can buy nothing is skipped.
+3. Then, while any `from` entry has a purchase: one of those is drawn by weight and makes it.
+
+Points left over stay unspent.
+
+**A Class that picks a deity** (`domain`).
+
+1. **Deity**: the one the Class Entry already has (a `class_table` row may give one), else one drawn from the loadout's `deity` list.
+2. **Domains**, up to the Class's `spell_selection.domains`, none of them anathema to the deity: those the Class Entry already has, then draws from the loadout's `domains`, then draws from every other domain.
+3. **Series**, up to the Class's `spell_selection.series_picks`, all of them series a Cleric with those domains may pick: those the Class Entry already has, then the `always` entries in order, then weighted draws from `from`, then draws from the rest.
+
+The consuming project seeds the spells the spawn knows as the roll variable `spell` when it rolls the `equipment_table`: every version name the spawn holds and the name of each one's series, so a loadout row can read `when: { spell: Fireball }`.
 
 ### Delete Creature
 
@@ -756,7 +787,7 @@ The Floor Ability lift is *not* applied here — Proficiencies handles that on t
 Given a queried Skill key `k` and a resolved Class entry (Archetype-merged when applicable), the rate is determined in this order. A null rate means the Creature gains no ranks from that Class for this Skill.
 
 1. If `k` is not in the Creature's `skills` list for this Class Entry, the rate is null. Untrained Skills accrue no ranks regardless of how the Class categorizes them.
-2. Otherwise, if `k` (or `k`'s longest matching Set Skill prefix) appears in the resolved Class's `opposed_proficiencies`, the rate is `opposed`.
+2. Otherwise, if `k` (or `k`'s longest matching Set Skill prefix) appears in the resolved Class's `opposed_proficiencies`, the rate is `opposed` — unless the Class Entry's `choices.deity` lists `k` in its `unaligned_proficiencies` ([deities.yaml](deities.yaml)), which makes it `unaligned`.
 3. Otherwise, if the resolved Class effectively declares `aligned_proficiencies` (inclusion form): if `k` (or its prefix) appears in the list, the rate is `aligned`; otherwise `unaligned` (the `Default Skill Rate`).
 4. Otherwise, if the resolved Class effectively declares `unaligned_proficiencies` (inverse form): if `k` (or its prefix) appears in the list, the rate is `unaligned`; otherwise `aligned` (the inverse-form default).
 5. Otherwise (the resolved Class declares neither inclusion nor inverse form): the rate is `unaligned`.

@@ -457,7 +457,8 @@ module Creatures
           :unaligned
         end
       else
-        Proficiencies::Ranks.skill_rate(class_key, key, trained: true)
+        deity = (@record[:classes][class_key.to_s] || {}).dig(:choices, 'deity')
+        Proficiencies::Ranks.skill_rate(class_key, key, trained: true, deity: deity)
       end
     end
 

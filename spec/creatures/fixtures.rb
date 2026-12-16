@@ -72,7 +72,7 @@ module CreaturesFixtures
       id: 9002, name: 'Brenna', race: 'human', tier: 2,
       tags: ['player_character'],
       attributes: { str: 19, dex: 17, con: 17, int: 11, wis: 13, cha: 10 },
-      classes: { barbarian: { level: 4, skills: %w[athletics intimidate nature sense_motive] } },
+      classes: { barbarian: { level: 4, skills: %w[athletics intimidate survival sense_motive] } },
       tier_attribute_advancement: %i[str con]
     )
   end

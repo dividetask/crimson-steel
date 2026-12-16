@@ -1,6 +1,7 @@
 require 'yaml'
 require_relative 'dataset'
 require_relative 'dice_expression'
+require_relative 'spell_loadouts'
 
 module Creatures
   # Spawn Creature From Template + Delete Creature + Random
@@ -82,6 +83,9 @@ module Creatures
         assign_random_skills(copy, rng)
         copy[:skill_table] = []
       end
+      # Roll the Spell Loadout (if any) last: the Class, its level and the
+      # Tier picks above set what the spawn can learn.
+      roll_spell_loadout(copy, rng) if copy[:spell_loadout]
       # Record the template this instance was cloned from so the Roster
       # Sidebar / Character Sheets can group spawned Creatures under their
       # source. A spawned instance is NOT itself a template — drop the
@@ -91,6 +95,18 @@ module Creatures
 
       Dataset.insert!(copy)
       new_id
+    end
+
+    # creatures_design.md → Roll Spell Loadout. A spawn with no Class the
+    # loadout can fill keeps its choices.
+    def roll_spell_loadout(copy, rng)
+      key, entry, sel = SpellLoadouts.caster_class(copy[:classes])
+      if key
+        acc = Accessor.new(copy)
+        entry[:choices] = SpellLoadouts.roll(copy[:spell_loadout], choices: deep_dup(entry[:choices] || {}), sel: sel,
+                                             level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int), rng: rng)
+      end
+      copy[:spell_loadout] = nil
     end
 
     # A name no other Creature has (docs/project/encounter_naming.md): the

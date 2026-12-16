@@ -84,7 +84,7 @@ RSpec.describe Feats do
       grants = described_class.grants.select { |_, g| g['source'] == 'skill' }.transform_values { |g| g['skill'] }
       expect(grants).to eq('martial_feat' => 'martial', 'arcana_feat' => 'arcana',
                            'restricted_magic_feat' => 'restricted_magic', 'evocation_feat' => 'evocation',
-                           'invocation_feat' => 'invocation', 'nature_feat' => 'nature',
+                           'invocation_feat' => 'invocation', 'druidic_feat' => 'druidic',
                            'perform_feat' => 'perform_', 'healing_feat' => 'healing')
       per = described_class.config['Skill Ranks Per Feat']
       korth = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation arcana] })))
@@ -95,11 +95,11 @@ RSpec.describe Feats do
 
     it 'offers a Magical Skill the Magical and the Ritual Magic Feats, and Healing the Ritual Magic Feats alone' do
       lists = ->(key) { described_class.grant_lists(described_class.grant(key)) }
-      %w[arcana_feat restricted_magic_feat evocation_feat invocation_feat nature_feat perform_feat].each do |key|
+      %w[arcana_feat restricted_magic_feat evocation_feat invocation_feat druidic_feat perform_feat].each do |key|
         expect(lists.call(key)).to eq(['Magical Feats', 'Ritual Magic Feats']), key
       end
       expect(lists.call('healing_feat')).to eq(['Ritual Magic Feats'])
-      expect(described_class.magical_skills).to eq(%w[arcana restricted_magic evocation invocation nature perform_])
+      expect(described_class.magical_skills).to eq(%w[arcana restricted_magic evocation invocation druidic perform_])
       expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats')
     end
 

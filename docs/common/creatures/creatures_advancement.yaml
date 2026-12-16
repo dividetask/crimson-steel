@@ -117,8 +117,10 @@ Classes:
       - handle_animal
       - healing
       - intimidate
-      - nature
+      - survival
       - perception
+    opposed_proficiencies:
+      - druidic
 
   berserker:
     parent_class: barbarian
@@ -169,7 +171,7 @@ Classes:
     unaligned_proficiencies:
       - arcana
       - healing
-      - nature
+      - survival
       - restricted_magic
     spell_selection:
       mode: points
@@ -177,6 +179,8 @@ Classes:
       costs: [1, 2, 4, 8, 16, 32]
       filter: perform
       tier_limit: { max_tier: 1, below_level: 6 }
+    opposed_proficiencies:
+      - druidic
 
   cleric:
     martial_advancement: unaligned
@@ -209,12 +213,14 @@ Classes:
       - restricted_magic
       - lore_religion
       - sense_motive
+    opposed_proficiencies:
+      - druidic
 
   druid:
     martial_advancement: unaligned
     bonus_skills: 4
     mana_per_level: 4
-    casting_skill: nature
+    casting_skill: druidic
     saves:
       aligned: [int, wis]
       opposed: [str, dex, con, cha]
@@ -222,10 +228,11 @@ Classes:
       "1": [druidic_spellcasting]
     spell_selection:
       mode: auto
-      filter: nature
+      filter: druidic
     aligned_proficiencies:
+      - druidic
       - healing
-      - nature
+      - survival
       - perception
       - lore_religion
 
@@ -245,6 +252,9 @@ Classes:
       - lore_history
       - intimidate
       - perception
+      - survival
+    opposed_proficiencies:
+      - druidic
 
   warrior:
     npc_class: true
@@ -261,6 +271,9 @@ Classes:
       - lore_history
       - intimidate
       - perception
+      - survival
+    opposed_proficiencies:
+      - druidic
 
   feral:
     npc_class: true
@@ -277,6 +290,9 @@ Classes:
       - lore_history
       - intimidate
       - perception
+      - survival
+    opposed_proficiencies:
+      - druidic
 
   rogue:
     martial_advancement: unaligned
@@ -291,9 +307,11 @@ Classes:
     unaligned_proficiencies:
       - arcana
       - healing
-      - nature
+      - survival
       - lore_religion
       - restricted_magic
+    opposed_proficiencies:
+      - druidic
 
   arcane_trickster:
     parent_class: rogue
@@ -350,7 +368,7 @@ Classes:
       - healing
       - investigation
       - lore_
-      - nature
+      - survival
       - restricted_magic
 
   sorcerer:
@@ -380,6 +398,8 @@ Classes:
       - lore_planes
       - lore_religion
       - sense_motive
+    opposed_proficiencies:
+      - druidic
 
   serf:
     npc_class: true
@@ -394,6 +414,8 @@ Classes:
       - craft_
       - perception
       - profession_
+    opposed_proficiencies:
+      - druidic
 
   paragon:
     npc_class: true
@@ -414,7 +436,7 @@ Classes:
       - investigation
       - healing
       - invocation
-      - nature
+      - survival
       - perception
       - profession_
       - deception
@@ -422,6 +444,9 @@ Classes:
       - perform_
       - persuasion
       - evocation
+    opposed_proficiencies:
+      - druidic
+
 
 HP Formula:
   - "con / 2"   # Tier 0

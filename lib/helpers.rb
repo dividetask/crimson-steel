@@ -227,9 +227,11 @@ helpers do
     table = accessor.equipment_table
     return if table.nil? || table.to_s.empty?
 
-    # Seed the roll with the spawn's resolved race so race-aware loadouts
-    # (e.g. the Slaver) can branch on `when: { race: orc }`.
-    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: { 'race' => accessor.race })
+    # Seed the roll with the spawn's resolved race and the spells it knows,
+    # so a loadout can branch on `when: { race: orc }` or
+    # `when: { spell: Fireball }`.
+    vars = { 'race' => accessor.race, 'spell' => Creatures::SpellLoadouts.known_names(accessor.record) }
+    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: vars)
     return if rolled.equal?(Equipment::ERROR)
 
     owner = "creature:#{creature_id}"

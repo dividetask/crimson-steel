@@ -16,7 +16,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
     {
       'player' => 'Sam', 'name' => 'Brenna', 'race' => 'human', 'class' => 'fighter',
       'attributes' => { 'str' => 14, 'dex' => 9, 'con' => 13, 'int' => 9, 'wis' => 9, 'cha' => 9 },
-      'skills' => %w[athletics perception intimidate nature],
+      'skills' => %w[athletics perception intimidate survival],
       'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' },
       'feats' => [{ 'feat' => 'Armor Training', 'grant' => 'bonus_feat' }]
     }

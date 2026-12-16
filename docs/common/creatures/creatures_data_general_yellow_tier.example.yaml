@@ -20,8 +20,10 @@ characters:
     tier: 2
     attributes: { str: 12, dex: 12, con: 14, int: 7, wis: 9, cha: 6 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         feral: 8
+    equipment_table: troll_loadout
 
   - id: 501
     name: Rock Troll
@@ -33,7 +35,9 @@ characters:
     tier: 2
     attributes: { str: 14, dex: 10, con: 16, int: 7, wis: 9, cha: 6 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         warrior:
           level: 7
           skills: [athletics, intimidate, perception]
+    equipment_table: troll_loadout

@@ -47,6 +47,9 @@ helpers do
     return nil unless creature_template?(rec)
     data = {}
     data[:equipment]        = equipment_loadout_summary(rec[:equipment_table]) if rec[:equipment_table]
+    if rec[:spell_loadout]
+      data[:spells] = Creatures::SpellLoadouts.summary(rec[:spell_loadout]).merge(id: rec[:spell_loadout])
+    end
     data[:race]             = rec[:race_table]   unless Array(rec[:race_table]).empty?
     data[:classes]          = rec[:class_table]  unless Array(rec[:class_table]).empty?
     data[:skills]           = Array(rec[:skill_table])

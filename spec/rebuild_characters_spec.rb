@@ -90,7 +90,7 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
       j = get_json('/api/creation/rebuild')
       expect(j['id']).to eq(garroth)
       expect(j['choices']).to include('name' => 'Garroth Vask', 'race' => 'human', 'class' => 'barbarian',
-                                      'skills' => %w[athletics nature sense_motive stealth])
+                                      'skills' => %w[athletics survival sense_motive stealth])
       expect(j['choices']['attributes']).to eq('str' => 14, 'dex' => 12, 'con' => 14, 'int' => 9, 'wis' => 10, 'cha' => 7)
       expect(j['dropped']).to eq([])
       expect(get_json('/api/creation')['classes']).not_to be_empty

@@ -20,6 +20,9 @@
 #     `description` is lore: who the deity was and what offends them.
 #     Optional `rank` (e.g. `lesser`, `greater`) is flavor describing
 #     the deity's standing in the pantheon; it carries no mechanics yet.
+#     Optional `unaligned_proficiencies` lists Skills its Clerics advance
+#     at the Unaligned rate where their Class would make them Opposed
+#     (Druidic, for the deities of the wild).
 #
 # Cleric domain rules:
 #   - A Cleric chooses two domains (`choices.domains: [a, b]`; the
@@ -161,6 +164,7 @@ Deities:
   Drennar:
     domains: [Nature, Glory, Wisdom, Earth, Healing]
     anathema: [Ruin, Humility, Plague, Despair, Tempest]
+    unaligned_proficiencies: [druidic]
     description: >
       The Hunter. The greatest hunter of his age in the early peace after
       Thraxun. Walked tribe to tribe teaching the spear-throw, the snare-line, the
@@ -447,6 +451,7 @@ Deities:
   Nyrene:
     domains: [Darkness, Madness, Nature, Light]
     anathema: [Knowledge, Protection, Wisdom, Truth, Artifice]
+    unaligned_proficiencies: [druidic]
     description: >
       The Moon. One of the old spirits, bound up with the moon. She was never
       mortal. She walks at night, watching travelers, hunters, and those who work

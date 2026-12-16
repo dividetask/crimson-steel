@@ -46,6 +46,8 @@ Rows are ordered by Tier (lowest first); the Tier is the ordering key and has no
 | Duration | The `duration` field as a string. For Channeled Abilities the field is the maximum sustained duration. |
 | Activation Time | The resolved Activation Time (Action Alias, Real-Time Alias, turn count, or minutes). |
 
+Each row also carries `icon`: the web path of the Spell's icon from [spell_icons.yaml](../abilities/spell_icons.yaml) (the Variant's name first, then its catalog Spell name), or none. Not shown as a column.
+
 ## DM-only — Add Spell form
 
 Visible only when the viewer role is `dm`. Fields mirror the Catalog Ability schema (see `abilities_design.md`):

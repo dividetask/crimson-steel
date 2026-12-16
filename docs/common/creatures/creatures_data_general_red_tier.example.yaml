@@ -48,6 +48,7 @@ characters:
     advancement:
       classes:
         rogue: 1
+    equipment_table: common_goblin_loadout
 
   - id: 303
     name: Goblin Archer
@@ -61,6 +62,7 @@ characters:
     advancement:
       classes:
         rogue: 1
+    equipment_table: goblin_archer_loadout
 
   - id: 304
     name: Cultist
@@ -74,6 +76,8 @@ characters:
     advancement:
       classes:
         cleric: 1
+    equipment_table: cultist_loadout
+    spell_loadout: cultist_cleric_spell_loadout
 
   - id: 305
     name: Cult Fanatic
@@ -87,6 +91,8 @@ characters:
     advancement:
       classes:
         cleric: 2
+    equipment_table: cultist_loadout
+    spell_loadout: cultist_cleric_spell_loadout
 
   - id: 306
     name: Common Goblin

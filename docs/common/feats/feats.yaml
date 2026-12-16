@@ -464,7 +464,7 @@ Rock Runner:
 Fey Magic:
   race: elf
   choice: spell
-  choice_filter: {tier: 0, skill: nature}
+  choice_filter: {tier: 0, skill: druidic}
   grants_choice: true
   description: "Learn any Tier 0 spell from the druid list as a spell-like ability."
 

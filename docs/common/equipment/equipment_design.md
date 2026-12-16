@@ -659,7 +659,7 @@ Behavior:
 2. Iterate the table's `rolls` list in order. For each Row:
    - Evaluate `when` against the current Roll Variables; skip if any pair mismatches.
    - Resolve the Row by its shape (Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice).
-   - If the Row publishes via `as`, store the resulting `key:` in Roll Variables. A skipped Row does not publish.
+   - If the Row publishes via `as`, store the resulting `key:` in Roll Variables. A skipped Row does not publish. A variable the caller seeded with a list matches when the list holds the expected value.
 3. Collect every produced Item Stack in order.
 
 Returns: the list of produced Item Stacks. Persistence is the caller's responsibility — *Roll Loot Table* does not place the Stacks anywhere.
