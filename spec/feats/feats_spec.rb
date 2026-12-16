@@ -256,6 +256,9 @@ RSpec.describe Feats do
     it 'grants the Spell it chose as a spell-like ability, and the abilities it names' do
       study = with(F.vex, feat('Elven Study', 'bonus_racial_feat_elf', 'Light'))
       expect(study.granted_abilities).to include({ name: 'Light', source: 'feat:Elven Study' })
+      envoy = with(F.vex, feat('Envoy', 'bonus_racial_feat_elf'))
+      expect(envoy.granted_abilities).to include({ name: 'Emergency Languages', source: 'feat:Envoy' })
+      expect(Abilities.lookup('Languages', axis_index: 1)['name']).to eq('Emergency Languages')
       drow = with(F.record(race: 'human'), feat('Drow Heritage', 'bonus_feat'))
       expect(drow.granted_abilities).to include({ name: 'low_light_vision', source: 'feat:Drow Heritage' })
     end

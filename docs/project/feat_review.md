@@ -49,8 +49,8 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals.
   Heritage, so a Human cannot take it.
 - **Dwarven Magic:** Tier 1 spells with the earth descriptor. Spells carry no
   descriptors yet, so the pick offers every Tier 1 spell.
-- **Envoy:** the Languages spell (Tiers 0–5) is drafted, awaiting approval
-  ([pending_approval.md](pending_approval.md)).
+- **Envoy** grants Emergency Languages, Tier 1 of the Languages spell
+  ([spells.yaml](../common/abilities/spells.yaml)).
 - **Elven Study** names Detect Overt Magic.
 - **Uncanny Concentration** lost "can only be taken once".
 - **Weapon Focus, Weapon Specialization, Weapon Training** stay pending: no Slot
@@ -446,6 +446,8 @@ Learn any Tier 0 druidic spell as a spell-like ability.
 Learn any Tier 0 arcane spell as a spell-like ability.
 
 #### Envoy
+
+**Grants:** Emergency Languages
 
 You learn Emergency Languages as a spell-like ability.
 
