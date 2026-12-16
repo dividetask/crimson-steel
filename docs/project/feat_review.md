@@ -2,7 +2,7 @@
 
 Every Feat each Race and each Skill offers, with its details, for review.
 Built from [feats.yaml](../common/feats/feats.yaml) and
-[feat_lists.yaml](../common/feats/feat_lists.yaml) as of v0.259 a. Rules:
+[feat_lists.yaml](../common/feats/feat_lists.yaml) as of v0.270 a. Rules:
 [feats_design.md](../common/feats/feats_design.md).
 
 ## Who gets which Feats
@@ -13,7 +13,7 @@ A Race's Slot is taken at character creation.
 
 | Race | Slots | Feats offered |
 |---|---|---|
-| Human | 1 (*Human Bonus Feats*) | Armor Training, and every Generic Feat — all the Racial Feats below, other races' included: Quarter Blood, Magical Training, Skilled, Prodigy, Dwarven Magic, Superior Low Light, Rock Runner, Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot. (Elven Study is listed too, but needs a High Elf.) |
+| Human | 1 (*Human Bonus Feats*) | Armor Training, and every Generic Feat — all the Racial Feats below, other races' included: Quarter Blood, Magical Training, Skilled, Prodigy, Dwarven Magic, Rock Runner, Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot. (Superior Low Light and Elven Study are listed too, but need low light vision and a High Elf.) |
 | Dwarf (Hill, Mountain) | 1 (*Dwarven Feats*) | Dwarven Magic, Armor Training, Superior Low Light, Rock Runner |
 | Elf (High, Wood, Eladrin) | 1 (*Elven Feats*) | Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study (High Elf only) |
 | Gnome (Forest, Rock) | 1 (*Gnomish Feats*) | none yet: the list is empty |
@@ -43,25 +43,22 @@ Magical Skills offer only the Magical Feats.
 | Bard | 2 | Performance Feat | Familiar, Social Spell, Spell Focus (Enchantment), Spell Focus (Illusion); works with every Perform |
 | Cleric | 2 | Casting Feat | Magical Feats, bound to Invocation |
 
-## Worth a look
+## Decisions (2026-12-16)
 
-- **Humans can take every other race's Feats** (any Generic Feat), including
-  Drow Heritage, Fleet of Foot and Fey Magic. Intended?
-- **Gnome and Halfling** have a Slot with nothing in it.
-- **Dwarven Magic** says "earth descriptor", but Spells have no descriptors to
-  pick by: any Tier 1 spell is offered.
-- **Envoy** grants Comprehend Languages, which is not in the spell catalog.
-- **Elven Study** says "Detect Magic"; the pick is Detect Overt Magic, the
-  Tier 0 version.
-- **Fey Magic** and **Arcane Training** say "druid list" and "wizard list";
-  they offer the Tier 0 Spells cast with Druidic and with Arcana.
-- **Uncanny Concentration** "can only be taken once" — every Feat not marked
-  repeatable already is.
-- **Weapon Focus, Weapon Specialization, Weapon Training** are pending (no
-  weapon groups yet): no Slot offers them.
-- **Magical Feats are the same list for every casting Skill**; Invocation and
-  Evocation are still to get Feats of their own (author, 2026-12-10).
-- **Most Skills earn no Feats** until the first ones are tested.
+- **Humans may take every other race's Feats** (any Generic Feat): yes.
+- **Superior Low Light** needs low light vision, from the Race or from Drow
+  Heritage, so a Human cannot take it.
+- **Dwarven Magic:** any Tier 1 spell (the "earth descriptor" is gone).
+- **Envoy:** Comprehend Languages is drafted, Tiers 0–5, awaiting approval
+  ([pending_approval.md](pending_approval.md)); Envoy grants the Tier 1 version.
+- **Elven Study** names Detect Overt Magic.
+- **Uncanny Concentration** lost "can only be taken once".
+- **Weapon Focus, Weapon Specialization, Weapon Training** stay pending: no Slot
+  offers them until approved.
+- Still open: **Gnome and Halfling** have a Slot with nothing in it.
+- Still open: **Dwarves have no low light vision** in the race data
+  ([creatures_race.yaml](../common/creatures/creatures_race.yaml)), so no Dwarf
+  can take Superior Low Light yet. Elves and Gnomes have none either.
 
 ## The Feats
 
@@ -326,7 +323,7 @@ When taking this feat you must choose a single spell from a school that you have
 
 #### Uncanny Concentration
 
-You gain a +2 Competency bonus to Concentration Checks. This feat can only be taken once.
+You gain a +2 Competency bonus to Concentration Checks.
 
 ### Metamagic
 
@@ -380,9 +377,9 @@ You share ancestry with another common race. Choose any other racial trait and g
 
 #### Magical Training
 
-**Choice:** spell (Tier 0)
+**Choice:** spell (Tier 0; cast with Arcana)
 
-Choose any Tier 0 spell and learn it as a spell-like ability.
+Choose any Tier 0 Arcana spell and learn it as a spell-like ability.
 
 #### Skilled
 
@@ -402,9 +399,11 @@ Choose any two attributes and increase each by an additional 1 point.
 
 **Choice:** spell (Tier 1)
 
-Learn any Tier 1 spell with the earth descriptor as a spell-like ability.
+Learn any Tier 1 spell as a spell-like ability.
 
 #### Superior Low Light
+
+**Prerequisites:** Low light vision
 
 The benefits of your low light vision are doubled.
 
@@ -440,7 +439,7 @@ You gain low light vision.
 
 **Prerequisites:** Race: High Elf · **Choice:** spell (one of Fire Dart, Light, Message, Mage Hand, Detect Overt Magic)
 
-Choose one Tier 0 spell from Fire Dart, Light, Message, Mage Hand or Detect Magic. You know it without spending Arcane Study points.
+Choose one Tier 0 spell from Fire Dart, Light, Message, Mage Hand or Detect Overt Magic. You know it without spending Arcane Study points.
 
 #### Fleet of Foot
 

@@ -198,6 +198,8 @@ module Feats
         unless Creatures::Races.walk_chain_keys(accessor.race).include?(p['race'].to_s)
           return "the #{label(p['race'])} race"
         end
+      elsif p['ability']
+        return label(p['ability']) unless has_ability?(accessor, p['ability'], name)
       elsif p['feat']
         need = p['feat'].to_s
         have = held(accessor).select { |f| f[:name] == need }
@@ -209,6 +211,17 @@ module Feats
       end
     end
     nil
+  end
+
+  # An `ability` Prerequisite: from the Race, or from another held Feat's
+  # `grants` (Drow Heritage's low light vision). Not via granted_abilities,
+  # which asks every held Feat's Prerequisites in turn.
+  def has_ability?(accessor, ability, asking)
+    race = Creatures::Races.look_up(accessor.race)
+    return true if Array(race && race[:abilities]).any? { |a| a[:name].to_s == ability.to_s }
+    held(accessor).any? do |f|
+      f[:name] != asking.to_s && Array((feat(f[:name]) || {})['grants']).map(&:to_s).include?(ability.to_s)
+    end
   end
 
   # A held Feat whose Prerequisites are no longer met grants nothing.

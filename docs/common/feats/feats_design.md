@@ -144,7 +144,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 | `skill` | The Skill whose ranks offer it: `martial`, `magical` (a Magical Feat) or `ritual` (a Ritual Magic Feat). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic). |
-| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace). |
+| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes`, `racial_trait`, `weapon_group` and `weapon_group_or_weapon` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races; the weapon groups; the weapon groups and every weapon that is not natural). Any other value is written in. |

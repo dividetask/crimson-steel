@@ -13,6 +13,8 @@
 #   prerequisites  All required. `race: <name>` asks for that Race or subrace.
 #                  `attribute: <abbr>` asks for the Attribute at
 #                  `minimum`, or Default Attribute Prerequisite when omitted.
+#                  `ability: <key>` asks for that Ability, from the Race or
+#                  another held Feat's `grants`.
 #                  `feat: <name>` asks for that Feat; `same_choice: true`
 #                  asks for its Choice to be the same.
 #   minimum_skill_bonus  Competency bonus the Skill must give: to take the Feat
@@ -362,7 +364,7 @@ Spell Specialization:
 Uncanny Concentration:
   skill: magical
   category: Magical
-  description: "You gain a +2 Competency bonus to Concentration Checks. This feat can only be taken once."
+  description: "You gain a +2 Competency bonus to Concentration Checks."
 
 # --- Metamagic ----------------------------------------------------------
 # Taking more than one in a cast requires a Concentration Check; see
@@ -449,10 +451,11 @@ Dwarven Magic:
   choice: spell
   choice_filter: {tier: 1}
   grants_choice: true
-  description: "Learn any Tier 1 spell with the earth descriptor as a spell-like ability."
+  description: "Learn any Tier 1 spell as a spell-like ability."
 
 Superior Low Light:
   race: dwarf
+  prerequisites: [{ability: low_light_vision}]
   description: "The benefits of your low light vision are doubled."
 
 Rock Runner:
@@ -490,7 +493,7 @@ Elven Study:
   choice: spell
   choice_filter: {names: [Fire Dart, Light, Message, Mage Hand, Detect Overt Magic]}
   grants_choice: true
-  description: "Choose one Tier 0 spell from Fire Dart, Light, Message, Mage Hand or Detect Magic. You know it without spending Arcane Study points."
+  description: "Choose one Tier 0 spell from Fire Dart, Light, Message, Mage Hand or Detect Overt Magic. You know it without spending Arcane Study points."
 
 Fleet of Foot:
   race: elf

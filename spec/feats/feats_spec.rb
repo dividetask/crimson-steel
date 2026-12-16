@@ -182,6 +182,13 @@ RSpec.describe Feats do
       expect(refused(wood, 'bonus_racial_feat_elf', 'Elven Study', 'Light')).to eq('Elven Study requires the High Elf race.')
     end
 
+    it 'checks an Ability Prerequisite against the Race' do
+      expect(described_class.unmet(acc(F.record(race: 'orc')), 'Superior Low Light')).to be_nil
+      expect(described_class.unmet(acc(F.record(race: 'human')), 'Superior Low Light')).to eq('Low Light Vision')
+      expect(refused(acc(F.record(race: 'human')), 'bonus_feat', 'Superior Low Light'))
+        .to eq('Superior Low Light requires Low Light Vision.')
+    end
+
     it 'checks an Attribute Prerequisite against the default minimum, without items or Conditions' do
       min = described_class.config['Default Attribute Prerequisite']
       weak = F.record(race: 'human', attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
