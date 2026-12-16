@@ -18,7 +18,7 @@ existing red `*` and the `- N damage` part show (Olga: Strength 15, Charisma
 9). The website sheet's grid shows the value less the damage with a red `*`,
 and the popup breakdown ends `− N damage`. The Conditions list adds Minor
 Ability Damage. Docs: `android_app.md` → Sheet, `creatures_minimal_stub.md`
-(v0.274 a).
+(v0.274 c).
 
 **Open:** the damage changes the shown score only; Checks, Saves, HP and Mana
 still use the undamaged Attribute (asked).

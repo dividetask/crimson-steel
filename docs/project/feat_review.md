@@ -2,7 +2,7 @@
 
 Every Feat each Race and each Skill offers, with its details, for review.
 Built from [feats.yaml](../common/feats/feats.yaml) and
-[feat_lists.yaml](../common/feats/feat_lists.yaml) as of v0.270 a. Rules:
+[feat_lists.yaml](../common/feats/feat_lists.yaml) as of v0.274 a. Rules:
 [feats_design.md](../common/feats/feats_design.md).
 
 ## Who gets which Feats
@@ -32,8 +32,7 @@ A Skill gives one Slot per 5 ranks.
 | Healing | Ritual Magic Feats only | Rituals cast with Healing |
 | Every other Skill | none yet | — |
 
-No Ritual Magic Feat is written yet, so Healing's Slots offer nothing and the
-Magical Skills offer only the Magical Feats.
+The Ritual Magic Feats are Spend Thrift and Memorized Rituals.
 
 ### Classes
 
@@ -48,13 +47,19 @@ Magical Skills offer only the Magical Feats.
 - **Humans may take every other race's Feats** (any Generic Feat): yes.
 - **Superior Low Light** needs low light vision, from the Race or from Drow
   Heritage, so a Human cannot take it.
-- **Dwarven Magic:** any Tier 1 spell (the "earth descriptor" is gone).
-- **Envoy:** Comprehend Languages is drafted, Tiers 0–5, awaiting approval
-  ([pending_approval.md](pending_approval.md)); Envoy grants the Tier 1 version.
+- **Dwarven Magic:** Tier 1 spells with the earth descriptor. Spells carry no
+  descriptors yet, so the pick offers every Tier 1 spell.
+- **Envoy:** the Languages spell (Tiers 0–5) is drafted, awaiting approval
+  ([pending_approval.md](pending_approval.md)).
 - **Elven Study** names Detect Overt Magic.
 - **Uncanny Concentration** lost "can only be taken once".
 - **Weapon Focus, Weapon Specialization, Weapon Training** stay pending: no Slot
   offers them until approved.
+- **Feat text rewritten** (2026-12-16): Dodge, Improved Initiative, Saturation
+  Resistance, Toughness, Grab, Feint, Riposte, Trip, Blind Fight, Familiar,
+  Spirit Trapper, Bridled Spirit, Fey Magic, Arcane Training.
+- **Dodge** gives proficiency (no −2 Circumstance penalty to dodge); the
+  penalty is not built yet ([open_items.md](open_items.md)).
 - Still open: **Gnome and Halfling** have a Slot with nothing in it.
 - **Dwarves, Elves and Gnomes** have low light vision
   ([creatures_race.yaml](../common/creatures/creatures_race.yaml)).
@@ -82,7 +87,7 @@ Increase your armor proficiency by one step. If you do not have any armor profic
 
 #### Dodge
 
-You gain proficiency in dodging attacks. You may use your martial skill ranks to avoid attacks, but this does not change their modifiers like blocking or parrying does.
+You gain proficiency with dodging attacks, no longer suffering the -2 Circumstance penalty when doing so. This does not change their modifiers like blocking or parrying does.
 
 #### Extended Health
 
@@ -92,19 +97,19 @@ Temporary hit points you gain last twice as long.
 
 **Prerequisites:** Wisdom 14+ · **Repeatable**
 
-You gain a +1 minor Providence bonus to initiative: after rolling you may increase the result of one of your dice by 1. This cannot increase a die above 10. Each additional time you take this feat the die's result increases by an additional point, but all benefits from this feat must be used on the same die. This benefit stacks with spells such as Anticipate Peril.
+You gain a +1 minor Providence bonus to all initiative checks. You may take this feat multiple times, each time improving your Providence bonus by another point. This benefit stacks with spells such as Anticipate Peril.
 
 #### Saturation Resistance
 
 **Prerequisites:** Charisma 14+ · **Repeatable**
 
-Magic toxicity inflicted upon you is reduced by 1. This cannot reduce it below its minimum.
+Magic toxicity inflicted upon you is reduced by 1, down to the spell's or effect's minimum.
 
 #### Toughness
 
 **Prerequisites:** Constitution 14+ · **Repeatable**
 
-Increase your damage resilience by 1.
+Increase your racial damage resilience by 1.
 
 #### Weapon Focus *(pending)*
 
@@ -132,11 +137,11 @@ As a free action you can spend a point of mana as part of your attack to infuse 
 
 #### Grab
 
-After hitting a creature with a natural attack you can attempt a grapple check without provoking an attack of opportunity.
+After hitting a creature with a natural attack you can reuse the same dice to make a free grapple check against that creature without provoking an attack of opportunity.
 
 #### Feint
 
-You can make a feint check as part of your attack by spending dice as though it were an attack, but using your Deception skill instead of your skill with your weapon. They gain a free Sense Motive or Wisdom check to resist. If you succeed then they will be flatfooted against your next attack. Feinting with ranged attacks is possible by pretending to aim at a different target, but targets may gain bonuses on their Sense Motive if your intentions become too obvious, such as repeatedly feinting towards the same target or feinting against poor choices of targets.
+You may make an attack roll with your weapon using your Deception skill rather than your martial skill for the check. They gain a free Sense Motive check against this check. If you succeed they are flatfooted against your next attack. This can be made as part of a full round attack. Feinting with ranged attacks is possible by pretending to aim at a different target, but targets may gain bonuses on their Sense Motive if your intentions become too obvious, such as repeatedly feinting towards the same target or feinting against poor choices of targets.
 
 #### Focused Shot
 
@@ -150,7 +155,7 @@ Once per turn, after an opponent takes a 5 foot step away from you, you can take
 
 #### Riposte
 
-Whenever you parry an attack you can interrupt their attack with a riposte. You must spend dice on this attack as normal, but the maximum dice allowed for this roll is the number of successes rolled on the defense plus the failures rolled by the attacker. They are flatfooted against this attack even if they have an ability like uncanny dodge.
+Whenever you parry an attack you can interrupt their attack with a riposte. In order to use this ability you must have at least 2 net successes on your parry check. You must spend dice as normal on your riposte but the target is unable to defend against it. Other creatures still get their reactions to the attack.
 
 #### Knock Back
 
@@ -178,7 +183,7 @@ You can attempt to sunder a creature's armor even if that armor is natural, such
 
 #### Trip
 
-After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an opposed Athletics check. Any dice they spend defending this is free for them, but they cannot spend more dice than they spent dodging the attack, and if they were flatfooted against the triggering attack then the flatfooted bonus applies for this Athletics check.
+After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an Athletics check. They gain a free Athletics check to oppose you using the same number of dice they used to defend the attack, if any.
 
 #### Vicious Stomp
 
@@ -190,7 +195,7 @@ When a creature adjacent to you falls prone it provokes an attack of opportunity
 
 **Prerequisites:** Wisdom 14+
 
-While you are blind, creatures have only partial concealment against your attacks instead of full concealment: each Ace of your attack roll is rerolled, not each Success.
+While you are blind, creatures have only partial concealment against your attacks instead of full concealment.
 
 #### Cleave
 
@@ -266,7 +271,7 @@ Shields under your control gain a +1 Competency bonus and grant a +1 Circumstanc
 
 **Repeatable**
 
-You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you (minimum 1). You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always cantrips, use your mana, and cost twice the typical mana cost.
+You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you. You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always Tier 0, use your mana, and cost twice the typical mana cost.
 
 #### Spell Focus
 
@@ -280,7 +285,7 @@ You gain a +1 Competency bonus when casting spells of the chosen school.
 
 *You have learned to trap a spirit and keep it ready. A trapped spirit can inhabit a summoned creature, so the summoning is answered at once instead of waiting for a wild spirit to appear.*
 
-Capturing a spirit takes 1d10 days. You can search for one while travelling, and no skill check is needed. The DM randomly determines what type of spirit you capture and keeps that secret. You can only trap Tier 0 spirits, and a trapped spirit is hostile towards you. Spirits can occasionally escape, and then you must trap a new one. The spirit limits the mental attributes of a creature it inhabits to 1 or 2. When you cast a Convergence (Calling) spell that has a variable casting time, it takes a full turn instead. Spells that call spirits for information, such as Hearsay, are not affected. The summoned creature prefers to attack you over other creatures when both are the same distance from it.
+Capturing a spirit takes 1d10 days. You can search for one while travelling, and no skill check is needed. The DM randomly determines what type of spirit you capture and keeps that secret. You can only trap Tier 0 spirits, and a trapped spirit is hostile towards you. Spirits can occasionally escape, and then you must trap a new one. When you cast a Convergence (Calling) spell that has a variable casting time, it takes the minimum time instead. Due to the spirit's animosity towards you, the summoned creature prefers to attack you over other creatures when both are the same distance from it.
 
 #### Bridled Spirit
 
@@ -288,7 +293,7 @@ Capturing a spirit takes 1d10 days. You can search for one while travelling, and
 
 *You have found ways to influence the spirits you cage.*
 
-You can trap spirits up to one Tier below your own. As a free action after casting a calling spell you may make a single Charisma check opposed by the spirit. On a success the summoned creature obeys for the spell's duration. On a failure it stays hostile. Everything else about Spirit Trapper remains the same.
+When using Spirit Trapper to trap spirits you can trap spirits up to one Tier below your own. As a free action after casting a calling spell you may make a single Charisma check opposed by the spirit to improve its attitude towards you for the duration of the spell. If successful it will view you as friendly and will obey your commands.
 
 #### Hidden Spell
 
@@ -364,6 +369,22 @@ You can cast spells without using somatic components.
 
 Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat.
 
+## Ritual Magic Feats
+
+### Ritual
+
+#### Spend Thrift
+
+**Repeatable**
+
+You can create Tier 0 rituals using mundane materials and can ignore the gold cost of the ritual. Doing so doubles the casting time. Each time you take this feat you can use it on rituals up to one Tier higher.
+
+#### Memorized Rituals
+
+**Repeatable**
+
+You have memorized a number of rituals equal to quarter your Intelligence modifier and no longer require a ritual book to perform them. Each time you take this feat it increases the number of rituals memorized by quarter your Intelligence modifier.
+
 ## Racial Feats
 
 ### Human
@@ -398,7 +419,7 @@ Choose any two attributes and increase each by an additional 1 point.
 
 **Choice:** spell (Tier 1)
 
-Learn any Tier 1 spell as a spell-like ability.
+Learn any Tier 1 spell with the earth descriptor as a spell-like ability.
 
 #### Superior Low Light
 
@@ -416,13 +437,13 @@ You ignore difficult terrain from rocks, and gain a +1 Racial bonus to checks in
 
 **Choice:** spell (Tier 0; cast with Druidic)
 
-Learn any Tier 0 spell from the druid list as a spell-like ability.
+Learn any Tier 0 druidic spell as a spell-like ability.
 
 #### Arcane Training
 
 **Choice:** spell (Tier 0; cast with Arcana)
 
-Learn any Tier 0 spell from the wizard list as a spell-like ability.
+Learn any Tier 0 arcane spell as a spell-like ability.
 
 #### Envoy
 

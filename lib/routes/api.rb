@@ -531,6 +531,15 @@ helpers do
 
   # A Spell's catalog description (a tiered variant such as "Standard Spiritual Shield"
   # falls back to its base Spell's).
+  # The description and, for a Spell that is channeled, what the channel does
+  # (Heal's bleeding), as the Spell's own card reads.
+  def api_spell_text(name, tier = nil)
+    v = (tier ? spell_variant_definition(name, tier) : resolve_named_spell(name)) rescue nil
+    raw = (Abilities.lookup(spell_base_axis(name).first) rescue nil) || {}
+    channel = (v.is_a?(Hash) && v.dig('channel', 'description')) || raw.dig('channel', 'description')
+    [api_spell_description(name, tier), channel].map(&:to_s).map(&:strip).reject(&:empty?).uniq.join("\n\n")
+  end
+
   def api_spell_description(name, tier = nil)
     # The tiered version's own text first: a bare lookup gives the Spell's
     # Tier-0 text to every Tier (Lesser Ward read "3 temporary hit points").

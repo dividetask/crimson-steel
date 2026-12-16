@@ -33,7 +33,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
 - **Feats are chosen and held** (author, 2026-12-10; v0.167): Slots from Race, Class and Skill ranks, Prerequisites, Choices, and the abilities and Spells a Feat grants ([feats.md](feats.md)). `race_choices` is gone; a saved Elven Study pick is read as the Feat. What a Feat does beyond that: *Feat effects*, below.
 - **Feat Skills** (author, 2026-12-10): Base Attack Bonus is an obsolete term, replaced everywhere by the martial skill and its ranks. Druidic was merged into Nature, and split back out on 2026-12-15 (below). Magical Performance is what a Bard does with Perform. The Magical Skills are Arcana, Restricted Magic, Evocation, Invocation, Druidic and Perform: anyone with the ranks earns a Magical Feat or a Ritual Magic Feat from each, and a Feat is used only with the Skill whose Slot it came from — or, for a Feat from a Class, with that Class's Skill. Healing earns Ritual Magic Feats only. A Feat is held once for each Skill it is bound to (Silent Spell for Invocation and again for Arcana). Invocation and Evocation are to get Feats of their own.
-- **Ritual Magic Feats** (author, 2026-12-10): none is written yet. The groundwork is in: the `Ritual Magic Feats` list, `skill: ritual` in the catalog, and the Slots of the Magical Skills and of Healing that offer it. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
+- **Ritual Magic Feats** (author, 2026-12-16): Spend Thrift and Memorized Rituals, both repeatable, offered by the Magical Skills and Healing. Applied by their text. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
 - **Perform is a category, not a Skill** (author, 2026-12-10): each Perform skill (sing, dance, comedy) earns its own Feats from its own ranks, used only with that skill. A Feat the Bard Class grants works with every Perform skill.
 - **Feat effects** (author, 2026-12-10: all of them, in an order of the agent's choosing). The always-on ones are computed — which, and what every other Feat waits on, is listed in [feats.md](feats.md) → *What a Feat does*.
 - **Proficiency with Armor and weapons** (author, 2026-12-10; v0.170): −2 Competency on every check and Saving Throw in Armor worn without proficiency, −2 Competency on attacks with a weapon wielded without it ([equipment_design.md](../common/equipment/equipment_design.md) → *Armor and Weapon Proficiency*). Confirmed by the author (2026-12-10): the weapon penalty also lowers that weapon's bonus damage, as the martial Competency is both; the penalty does not add to the untrained −2 (same Bonus Type). A Creature whose Class lists no proficiencies (monsters, NPC Classes) is proficient with everything **for now — the author will change this later**.
@@ -49,6 +49,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
 - **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
 - **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
+- **Dwarven Magic's earth descriptor** (author, 2026-12-16): the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
 
 ## Skills
 
@@ -109,6 +110,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 - **No Strength or Dexterity save without Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving Throws*) is not enforced yet: the Cast builder, an area Spell's saves and the start-of-turn saves still roll them for a Combatant that cannot react. Until it is, the DM counts such a save as failed.
 - **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
+- **Dodge without proficiency** (author, 2026-12-16) — **not built.** Dodging any attack, a spell attack included, takes a −2 Circumstance penalty unless the Creature has the Dodge Feat, which gives the proficiency. A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
 
 ## Phone connection and hotspot
 
@@ -124,6 +126,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Orb** item form (thrown, +1 physical damage on a hit, thrown-weapon rules): the catalog and generated items exist; the store does not sell Orbs yet and the attack flow does not throw them yet.
 - **Oil** takes 1 minute to apply: written into the item form; the engine does not enforce the time yet.
 - **Wands and Rings** have no minimum rank: a Potion alone has one, its Tier + 1. Every Item's Spell — a Potion's, a Scroll's, a Wand's, a Ring's — is cast with the Skill its user is best at, highest bonus then highest Prowess, and nobody is asked (author, 2026-12-08: [equipment_design.md](../common/equipment/equipment_design.md) → *Item Forms*).
+
 
 ## Spells awaiting the author
 

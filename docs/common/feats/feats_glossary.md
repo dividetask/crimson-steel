@@ -28,7 +28,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Metamagic Feat**: A Magical Feat that changes how a Spell is cast, at the price of a concentration check.
 
-**Ritual Magic Feat**: A Feat that changes Spells cast as Rituals. The Magical Skills and healing offer them. None is written yet.
+**Ritual Magic Feat**: A Feat that changes Spells cast as Rituals. The Magical Skills and healing offer them.
 
 **Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, druidic and each perform skill.
 

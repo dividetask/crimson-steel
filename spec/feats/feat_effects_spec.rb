@@ -79,11 +79,9 @@ RSpec.describe 'Feat effects' do
       expect(Feats.speed(brenna, 40)).to eq(40)
     end
 
-    it 'dodges with martial ranks when the Dodge Feat makes them the better' do
+    it 'dodges with the Dexterity save: the Dodge Feat gives proficiency, not martial ranks' do
       expect(Feats.dodge_proficiency(brenna)).to eq('dex_save')
-      a = with(FX.brenna, feat('Dodge'))
-      expect(a.ranks_for('martial')).to be > a.ranks_for('dex_save')
-      expect(Feats.dodge_proficiency(a)).to eq('martial')
+      expect(Feats.dodge_proficiency(with(FX.brenna, feat('Dodge')))).to eq('dex_save')
       expect(Feats.dodge_proficiency(nil)).to eq('dex_save')
     end
   end

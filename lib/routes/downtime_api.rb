@@ -86,7 +86,7 @@ helpers do
         form: form, verbs: defn['thrown'] ? ['Throw'] : ITEM_VERBS.fetch(form, ['Use']), thrown: !!defn['thrown'],
         self_only: form == 'potion', spell: sp && sp[:spell],
         # A Potion's or Scroll's Spell, as its tier reads, for the item's pop-up.
-        spell_description: sp && api_spell_description(sp[:spell], sp[:tier]).to_s,
+        spell_description: sp && api_spell_text(sp[:spell], sp[:tier]),
         # Whether using it on its user goes to the DM for a roll.
         rolls: !!(sp && downtime_item_rolls?(sp, mine[:creature_id])) }
     end
@@ -236,7 +236,8 @@ post '/api/downtime/use_item' do
   spelled = (consumable_spell_items(acc.id) rescue []).find { |it| it[:ref] == ref }
   if spelled && downtime_item_rolls?(spelled, target[:creature_id])
     # It rolls: the same action as in combat, for the DM to approve.
-    opt = api_turn_options(mine).find { |o| o[:key] == "item:#{ref}" } or api_error(422, 'this item cannot be used now')
+    # Keyed as the turn menu keys it: "item:" before the Item's own "item:<ref>".
+    opt = api_turn_options(mine).find { |o| o[:key] == "item:item:#{ref}" } or api_error(422, 'this item cannot be used now')
     api_error(422, opt[:disabled_reason]) if opt[:disabled]
     flow, err = start_cast_flow(mine, opt, body['dice'], target[:id] == mine[:id] ? nil : target[:id])
     api_error(422, err) if err

@@ -469,7 +469,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             .ifEmpty { item.spell ?: "" }
         if (text.isNotBlank()) body.addView(Ui.text(ctx, text, 15f, Ui.TEXT))
         val dialog = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(item.name)
+            .setCustomTitle(itemTitle(item, item.name))
             .setView(android.widget.ScrollView(ctx).apply { addView(body) })
             .setNegativeButton("Cancel", null)
             .create()
@@ -540,28 +540,50 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("$verb ${item.name} at")
                 .setItems(names.toTypedArray()) { _, i ->
-                    if (i == others.size) confirmItem(item, verb, null, "an object", atObject = true)
-                    else confirmItem(item, verb, others[i].combatantId, others[i].name)
+                    if (i == others.size) confirmItem(d, item, verb, null, "an object", atObject = true)
+                    else confirmItem(d, item, verb, others[i].combatantId, others[i].name)
                 }
                 .setNegativeButton("Cancel", null).show()
             return
         }
-        if (item.selfOnly || others.isEmpty()) { confirmItem(item, verb, null, "yourself"); return }
+        if (item.selfOnly || others.isEmpty()) { confirmItem(d, item, verb, null, "yourself"); return }
         val names = listOf("Yourself") + others.map { it.name }
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("$verb ${item.name} on")
             .setItems(names.toTypedArray()) { _, i ->
-                if (i == 0) confirmItem(item, verb, null, "yourself")
-                else confirmItem(item, verb, others[i - 1].combatantId, others[i - 1].name)
+                if (i == 0) confirmItem(d, item, verb, null, "yourself")
+                else confirmItem(d, item, verb, others[i - 1].combatantId, others[i - 1].name)
             }
             .setNegativeButton("Cancel", null).show()
     }
 
-    private fun confirmItem(item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String,
+    /** [title] in the item's Tier colour, *Tier 1* under it (author, 2026-12-16); plain for a mundane item. */
+    private fun itemTitle(item: com.dividetask.crimsonsteel.data.DowntimeItem, title: String, sub: String? = null): View = Ui.vertical(ctx).apply {
+        setPadding(Ui.dp(ctx, 24), Ui.dp(ctx, 18), Ui.dp(ctx, 24), 0)
+        val color = item.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT
+        addView(Ui.text(ctx, title, 20f, color, bold = true))
+        item.tier?.let { addView(Ui.text(ctx, "Tier $it", 14f, color, bold = true), Ui.matchWidth(Ui.dp(ctx, 2))) }
+        sub?.let { addView(Ui.text(ctx, it, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8))) }
+    }
+
+    private fun confirmItem(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String,
                             atObject: Boolean = false) {
+        val line = if (who == "yourself") null else if (item.thrown) "At $who." else "On $who."
+        // One that rolls goes to the DM as an action: it needs its dice, as in combat.
+        val choices = if (item.rolls) d.options.find { it.key == "item:item:${item.ref}" }?.dice?.filter { it.affordable }.orEmpty() else emptyList()
+        if (item.rolls && choices.isNotEmpty()) {
+            AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setCustomTitle(itemTitle(item, "$verb ${item.name}?", listOfNotNull(line, "How many dice?").joinToString(" ")))
+                .setItems(choices.map { "${it.dice} dice" }.toTypedArray()) { _, i ->
+                    busy = true
+                    Session.useItem(item.ref, targetId, { r -> busy = false; afterChange(r) }, atObject, choices[i].dice)
+                }
+                .setNegativeButton("Cancel", null).show()
+            return
+        }
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("$verb ${item.name}?")
-            .setMessage(if (who == "yourself") null else if (item.thrown) "At $who." else "On $who.")
+            .setCustomTitle(itemTitle(item, "$verb ${item.name}?"))
+            .setMessage(line)
             .setPositiveButton(verb) { _, _ ->
                 busy = true
                 Session.useItem(item.ref, targetId, { r -> busy = false; afterChange(r) }, atObject)

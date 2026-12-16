@@ -338,9 +338,10 @@ object Session {
 
     /** Use a Consumable: at once, or as an action for the DM when it rolls. */
     /** [atObject]: a thrown item aimed at an object, not a creature. */
-    fun useItem(ref: Int, targetId: Int?, done: (Result<Unit>) -> Unit, atObject: Boolean = false) = withApi({
+    fun useItem(ref: Int, targetId: Int?, done: (Result<Unit>) -> Unit, atObject: Boolean = false, dice: Int? = null) = withApi({
         it.postJson(acting("/api/downtime/use_item"), JSONObject().put("ref", ref).apply {
             if (atObject) put("target_id", "object") else if (targetId != null) put("target_id", targetId)
+            dice?.let { n -> put("dice", n) }
         }); Unit
     }, done)
 

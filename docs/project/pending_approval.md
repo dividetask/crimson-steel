@@ -370,27 +370,35 @@ Regeneration:
 
 ---
 
-## Comprehend Languages (for Envoy)
+## Languages (for Envoy)
 
-**Status:** draft, not in the spell catalog. Envoy (Elf Racial Feat) grants the Tier 1 version, Comprehend Languages. On approval it goes into [spells.yaml](../common/abilities/spells.yaml).
+**Status:** draft, not in the spell catalog; tiers as the author gave them (2026-12-16). Values marked `# proposed` were not given and are the thread's guess. Open: Envoy says "Comprehend Languages", now the Tier 2 name, while the Tier 1 version was to be granted. On approval it goes into [spells.yaml](../common/abilities/spells.yaml).
 
 ```yaml
-Comprehend Languages:
+Languages:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Decipher, Comprehend Languages, Tongues, Polyglot, Codebreaker, Universal Tongue]
-  school: augury
-  range: Self
-  target: self
-  duration: "rank*10 minutes"
-  skills: [arcana]
+  name: [Childish Speech, Emergency Languages, Comprehend Languages, Fluent Languages, Polyglot, Code Breaker]
+  school: augury            # proposed
+  skills: [arcana]          # proposed
+  range: Close              # proposed (Tiers 0-3)
+  target: "1"               # proposed (Tiers 0-3): the creature you talk with
   variant_overrides:
-    - { duration: rank minutes, description: "You grasp the general meaning of one page of writing you touch, or one short speech you hear, in a language you do not know. Details, names and wordplay are lost." }
-    - { description: "You understand any spoken language you hear and can read any written language you touch. You cannot speak or write them, and codes and magical writing stay unreadable." }
-    - { description: "You understand any spoken language you hear and can read any written language you touch. You can also speak one language you have heard during the spell, well enough to be understood." }
-    - { duration: rank hours, range: Close, target: rank, description: "You and each target understand, speak, read and write every language." }
-    - { duration: rank hours, range: Close, target: rank, description: "You and each target understand, speak, read and write every language. You also read codes, ciphers and magical writing, and grasp the intent of creatures with no language, such as animals." }
-    - { duration: rank hours, range: Medium, target: rank, description: "You and each target understand, speak, read and write every language, read codes, ciphers and magical writing, and grasp the intent of creatures with no language. Whatever you say is understood by every creature that hears it, each in its own language." }
-  description: "Understand the words of others."
+    - duration: "rank*10 minutes"   # proposed
+      description: "After 1d10 minutes of trying to communicate with a creature, you can speak with it in single one-word sentences and understand only very short sentences, with the fluency of a toddler (a 2 to 3 year old human). Each casting works for a single language."
+    - duration: "rank*10 minutes"   # proposed
+      description: "After 1d10 minutes of trying to communicate with a creature, you can speak with it in simple short sentences built around phrases common to foreigners and traders, such as 'how much', 'where is' and 'help'. Your fluency is poor: wrong conjugations and the other mistakes of someone learning the language. Each casting works for a single language."
+    - duration: rank hours
+      description: "After trying to communicate for 1d10 minutes (roll two d10 and use the lower), you speak with more fluency and can telepathically convey mental images to get across harder concepts and less common words. A hostile creature may resist the mental link, which lowers the spell to Emergency Languages for it. Your words are inaccurate, but you convey the meaning of any non-technical concept accurately in about twice the time a native speaker would take. A non-technical concept is one understood by someone with zero ranks in every skill. Each casting works for several languages, but changing language needs the 1d10 minutes again, even to return to an earlier one."
+    - duration: rank days
+      description: "After 1 minute of trying to communicate with someone you speak their language as Emergency Languages; each further minute improves your fluency until, after five minutes, you speak like a native. You can telepathically convey simple images to willing creatures, and a willing creature can teach you to read the language through this bond with 10 minutes of dedicated tutoring. Switching to another language still takes time spent trying to communicate, but you do not forget the languages you have already learned."
+    - range: Medium
+      target: area
+      duration: rank days   # proposed
+      description: "You understand every language except secret languages, written and spoken, with perfect fluency, non-verbal languages included. You can communicate telepathically with every creature within range, willing or not, so you can use languages your body cannot produce, such as pheromones."
+    - range: Long
+      target: area
+      duration: rank days   # proposed
+      description: "You understand every language, secret languages included, written and spoken, with perfect fluency, non-verbal languages included. You can communicate telepathically with every creature within range, willing or not, so you can use languages your body cannot produce, such as pheromones. You can make Intelligence checks to decipher coded messages, with a +5 Guidance bonus."
+  description: "Speak with those whose language you do not share."
 ```
-

@@ -25,7 +25,6 @@ Feat Lists:
     skill: martial
   Magical Feats:
     skill: magical
-  # None written yet (author, 2026-12-10): a Feat with `skill: ritual` joins it.
   Ritual Magic Feats:
     skill: ritual
   Human Bonus Feats:

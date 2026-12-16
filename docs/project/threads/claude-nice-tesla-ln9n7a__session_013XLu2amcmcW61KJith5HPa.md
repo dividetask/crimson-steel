@@ -94,3 +94,31 @@ entry 5).
 **Done (v0.272 a):** Dwarves already had it from another thread; Elves and
 Gnomes (and so their subraces) now list `low_light_vision` in
 `creatures_race.yaml`. Drow Heritage now adds nothing for an Elf.
+
+## 7. Feat rewrites, Languages, Ritual Magic Feats (2026-12-16)
+
+**Asked:**
+- Correction to entry 5: Dwarven Magic keeps the earth descriptor; it is
+  limited to Tier 1 spells.
+- The Envoy spell's base name is Languages: Childish Speech (0), Emergency
+  Languages (1), Comprehend Languages (2, rank hours), Fluent Languages (3,
+  rank days), Polyglot (4, Medium), Code Breaker (5, Long), with the author's
+  text for each.
+- Dodge gives proficiency with dodging (no −2 Circumstance penalty); add a todo
+  for that penalty on every dodge, spell attacks included; check that a Dodge
+  does not change the attack's modifiers and that Block and Parry do.
+- New text for Improved Initiative, Saturation Resistance, Toughness, Grab,
+  Feint, Riposte, Trip, Blind Fight (no repeated concealment rule), Familiar,
+  Spirit Trapper, Bridled Spirit; Fey Magic and Arcane Training say "druidic"
+  and "arcane" spell.
+- Ritual Magic Feats: Spend Thrift and Memorized Rituals, both repeatable.
+
+**Done (v0.274 a):** the text in `feats.yaml`; Dodge's old martial-ranks
+effect removed; the two Ritual Magic Feats; Languages redrafted in
+[pending_approval.md](../pending_approval.md), with guessed values marked.
+Checked: a weapon-attack Dodge already kept its Competency off the attacker
+and Block/Parry let theirs cross; a spell-attack Dodge let it cross, now
+fixed. Recorded in [open_items.md](../open_items.md): the unbuilt −2 dodge
+penalty, and that Spells carry no earth descriptor for Dwarven Magic to pick by.
+Open: which Languages tier Envoy grants; the guessed durations, ranges, school
+and skill.

@@ -72,8 +72,7 @@ Armor Training:
 Dodge:
   skill: martial
   category: General
-  effects: [{target: dodge, skill: martial}]
-  description: "You gain proficiency in dodging attacks. You may use your martial skill ranks to avoid attacks, but this does not change their modifiers like blocking or parrying does."
+  description: "You gain proficiency with dodging attacks, no longer suffering the -2 Circumstance penalty when doing so. This does not change their modifiers like blocking or parrying does."
 
 Extended Health:
   skill: martial
@@ -87,7 +86,7 @@ Improved Initiative:
   prerequisites: [{attribute: wis}]
   repeatable: true
   effects: [{target: initiative, raise: 1}]
-  description: "You gain a +1 minor Providence bonus to initiative: after rolling you may increase the result of one of your dice by 1. This cannot increase a die above 10. Each additional time you take this feat the die's result increases by an additional point, but all benefits from this feat must be used on the same die. This benefit stacks with spells such as Anticipate Peril."
+  description: "You gain a +1 minor Providence bonus to all initiative checks. You may take this feat multiple times, each time improving your Providence bonus by another point. This benefit stacks with spells such as Anticipate Peril."
 
 Saturation Resistance:
   skill: martial
@@ -95,7 +94,7 @@ Saturation Resistance:
   prerequisites: [{attribute: cha}]
   repeatable: true
   effects: [{target: toxicity_reduction, add: 1}]
-  description: "Magic toxicity inflicted upon you is reduced by 1. This cannot reduce it below its minimum."
+  description: "Magic toxicity inflicted upon you is reduced by 1, down to the spell's or effect's minimum."
 
 Toughness:
   skill: martial
@@ -103,7 +102,7 @@ Toughness:
   prerequisites: [{attribute: con}]
   repeatable: true
   effects: [{target: damage_resilience, add: 1}]
-  description: "Increase your damage resilience by 1."
+  description: "Increase your racial damage resilience by 1."
 
 Weapon Focus:
   skill: martial
@@ -143,12 +142,12 @@ Charged Strike:
 Grab:
   skill: martial
   category: Active Attack
-  description: "After hitting a creature with a natural attack you can attempt a grapple check without provoking an attack of opportunity."
+  description: "After hitting a creature with a natural attack you can reuse the same dice to make a free grapple check against that creature without provoking an attack of opportunity."
 
 Feint:
   skill: martial
   category: Active Attack
-  description: "You can make a feint check as part of your attack by spending dice as though it were an attack, but using your Deception skill instead of your skill with your weapon. They gain a free Sense Motive or Wisdom check to resist. If you succeed then they will be flatfooted against your next attack. Feinting with ranged attacks is possible by pretending to aim at a different target, but targets may gain bonuses on their Sense Motive if your intentions become too obvious, such as repeatedly feinting towards the same target or feinting against poor choices of targets."
+  description: "You may make an attack roll with your weapon using your Deception skill rather than your martial skill for the check. They gain a free Sense Motive check against this check. If you succeed they are flatfooted against your next attack. This can be made as part of a full round attack. Feinting with ranged attacks is possible by pretending to aim at a different target, but targets may gain bonuses on their Sense Motive if your intentions become too obvious, such as repeatedly feinting towards the same target or feinting against poor choices of targets."
 
 Focused Shot:
   skill: martial
@@ -164,7 +163,7 @@ Follow Up Strike:
 Riposte:
   skill: martial
   category: Active Attack
-  description: "Whenever you parry an attack you can interrupt their attack with a riposte. You must spend dice on this attack as normal, but the maximum dice allowed for this roll is the number of successes rolled on the defense plus the failures rolled by the attacker. They are flatfooted against this attack even if they have an ability like uncanny dodge."
+  description: "Whenever you parry an attack you can interrupt their attack with a riposte. In order to use this ability you must have at least 2 net successes on your parry check. You must spend dice as normal on your riposte but the target is unable to defend against it. Other creatures still get their reactions to the attack."
 
 Knock Back:
   skill: martial
@@ -197,7 +196,7 @@ Sunder:
 Trip:
   skill: martial
   category: Active Attack
-  description: "After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an opposed Athletics check. Any dice they spend defending this is free for them, but they cannot spend more dice than they spent dodging the attack, and if they were flatfooted against the triggering attack then the flatfooted bonus applies for this Athletics check."
+  description: "After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an Athletics check. They gain a free Athletics check to oppose you using the same number of dice they used to defend the attack, if any."
 
 Vicious Stomp:
   skill: martial
@@ -211,7 +210,7 @@ Blind Fight:
   category: Passive Attack
   prerequisites: [{attribute: wis}]
   effects: [{target: attack_reroll, condition: blind, scope: criticals}]
-  description: "While you are blind, creatures have only partial concealment against your attacks instead of full concealment: each Ace of your attack roll is rerolled, not each Success."
+  description: "While you are blind, creatures have only partial concealment against your attacks instead of full concealment."
 
 Cleave:
   skill: martial
@@ -298,7 +297,7 @@ Familiar:
   skill: magical
   category: Magical
   repeatable: true
-  description: "You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you (minimum 1). You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always cantrips, use your mana, and cost twice the typical mana cost."
+  description: "You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you. You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always Tier 0, use your mana, and cost twice the typical mana cost."
 
 Spell Focus:
   skill: magical
@@ -313,7 +312,7 @@ Spirit Trapper:
   category: Magical
   applies_to: {school: convergence, subschool: calling}
   flavor: "You have learned to trap a spirit and keep it ready. A trapped spirit can inhabit a summoned creature, so the summoning is answered at once instead of waiting for a wild spirit to appear."
-  description: "Capturing a spirit takes 1d10 days. You can search for one while travelling, and no skill check is needed. The DM randomly determines what type of spirit you capture and keeps that secret. You can only trap Tier 0 spirits, and a trapped spirit is hostile towards you. Spirits can occasionally escape, and then you must trap a new one. The spirit limits the mental attributes of a creature it inhabits to 1 or 2. When you cast a Convergence (Calling) spell that has a variable casting time, it takes a full turn instead. Spells that call spirits for information, such as Hearsay, are not affected. The summoned creature prefers to attack you over other creatures when both are the same distance from it."
+  description: "Capturing a spirit takes 1d10 days. You can search for one while travelling, and no skill check is needed. The DM randomly determines what type of spirit you capture and keeps that secret. You can only trap Tier 0 spirits, and a trapped spirit is hostile towards you. Spirits can occasionally escape, and then you must trap a new one. When you cast a Convergence (Calling) spell that has a variable casting time, it takes the minimum time instead. Due to the spirit's animosity towards you, the summoned creature prefers to attack you over other creatures when both are the same distance from it."
 
 Bridled Spirit:
   skill: magical
@@ -322,7 +321,7 @@ Bridled Spirit:
   modifies: Spirit Trapper
   applies_to: {school: convergence, subschool: calling}
   flavor: "You have found ways to influence the spirits you cage."
-  description: "You can trap spirits up to one Tier below your own. As a free action after casting a calling spell you may make a single Charisma check opposed by the spirit. On a success the summoned creature obeys for the spell's duration. On a failure it stays hostile. Everything else about Spirit Trapper remains the same."
+  description: "When using Spirit Trapper to trap spirits you can trap spirits up to one Tier below your own. As a free action after casting a calling spell you may make a single Charisma check opposed by the spirit to improve its attitude towards you for the duration of the spell. If successful it will view you as friendly and will obey your commands."
 
 Hidden Spell:
   skill: magical
@@ -416,6 +415,20 @@ Quicken Spell:
   category: Metamagic
   description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
 
+# --- Ritual Magic --------------------------------------------------------
+
+Spend Thrift:
+  skill: ritual
+  category: Ritual
+  repeatable: true
+  description: "You can create Tier 0 rituals using mundane materials and can ignore the gold cost of the ritual. Doing so doubles the casting time. Each time you take this feat you can use it on rituals up to one Tier higher."
+
+Memorized Rituals:
+  skill: ritual
+  category: Ritual
+  repeatable: true
+  description: "You have memorized a number of rituals equal to quarter your Intelligence modifier and no longer require a ritual book to perform them. Each time you take this feat it increases the number of rituals memorized by quarter your Intelligence modifier."
+
 # --- Racial: Human ------------------------------------------------------
 
 Quarter Blood:
@@ -451,7 +464,7 @@ Dwarven Magic:
   choice: spell
   choice_filter: {tier: 1}
   grants_choice: true
-  description: "Learn any Tier 1 spell as a spell-like ability."
+  description: "Learn any Tier 1 spell with the earth descriptor as a spell-like ability."
 
 Superior Low Light:
   race: dwarf
@@ -469,14 +482,14 @@ Fey Magic:
   choice: spell
   choice_filter: {tier: 0, skill: druidic}
   grants_choice: true
-  description: "Learn any Tier 0 spell from the druid list as a spell-like ability."
+  description: "Learn any Tier 0 druidic spell as a spell-like ability."
 
 Arcane Training:
   race: elf
   choice: spell
   choice_filter: {tier: 0, skill: arcana}
   grants_choice: true
-  description: "Learn any Tier 0 spell from the wizard list as a spell-like ability."
+  description: "Learn any Tier 0 arcane spell as a spell-like ability."
 
 Envoy:
   race: elf

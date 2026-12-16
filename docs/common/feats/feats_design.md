@@ -114,7 +114,7 @@ Every held Feat has a **Bound Skill**, or none. A Feat taken from a Skill Grant'
 
 A Creature has a row of Slots for each Skill one Grant binds to — a Class Grant its Classes bind to different Skills, a Set Skill's Grant for each instance trained. The Skill is recorded with the held Feat whenever the Grant alone does not say it.
 
-The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; healing offers the Ritual Magic Feats alone. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. None is written yet, so a healing Slot stays open with nothing to choose. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
+The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; healing offers the Ritual Magic Feats alone. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
 
 A Temporary Feat is added for the duration of the granting effect and removed when it ends. Its Feat Choice is stored on the Creature against the effect so a later re-grant reuses it.
 
@@ -143,7 +143,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 |---|---|
 | `skill` | The Skill whose ranks offer it: `martial`, `magical` (a Magical Feat) or `ritual` (a Ritual Magic Feat). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
-| `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic). |
+| `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic, Ritual). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
