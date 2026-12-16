@@ -493,6 +493,7 @@ Arcane Training:
 
 Envoy:
   race: elf
+  grants: [Emergency Languages]
   description: "You learn Emergency Languages as a spell-like ability."
 
 Drow Heritage:
