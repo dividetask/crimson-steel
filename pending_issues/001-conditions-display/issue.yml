@@ -1,0 +1,10 @@
+title: Conditions Display
+session: session_013XLu2ZWZsKYwKL63jQiMdZ
+test: |
+  Olga (creature 2) has:
+  - Damage: 3 minor, 2 moderate, 1 major
+  - Strength damage: 2 minor, 3 moderate
+  - Charisma damage: 1 major
+  - Common Venom, potency 4 (Tier 2)
+  - Bleeding, potency 18 (Tier 2)
+  Check how these show on her sheet, the Encounter page and the tablet.

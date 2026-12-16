@@ -27,3 +27,16 @@ Restore (newest backup first). Rules in
 **Note:** this checkout's local branch had diverged from the remote (the remote
 had been rewritten, with the Issue 7 work under other commits); the work was
 put on the remote tip, and the old local tip kept only in a local tag.
+
+## 2. Issue: Conditions Display (2026-12-16)
+
+**Asked:** a pending issue "Conditions Display": Olga with 3 minor, 2 moderate
+and 1 major damage; 3 moderate and 2 minor Strength damage; 1 major Charisma
+damage; poison affliction potency 4; bleeding 18. The rest of `data/` as it is
+now.
+
+**Answers:** the poison is Common Venom; both afflictions inflicted at Tier 2.
+
+**Done:** `pending_issues/001-conditions-display/` — a copy of the branch's
+`data/` with Olga's (creature 2) damage, ability damage and afflictions set as
+asked; her other conditions (magic toxicity 4) kept (v0.269 a).
