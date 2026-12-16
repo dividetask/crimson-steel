@@ -154,7 +154,10 @@ class SkillPicker(
         }
         Ui.makeTappable(name, ctx) { setFocus(key); redraw() }
         row.addView(name, Ui.weighted())
-        row.addView(Ui.text(ctx, math, 15f, Ui.TEXT, bold = true))
+        // "4", a gap, then "(1 + 3)".
+        val (prowess, parts) = math.split(" ", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+        row.addView(Ui.text(ctx, prowess, 15f, Ui.TEXT, bold = true))
+        if (parts.isNotEmpty()) row.addView(Ui.text(ctx, parts, 14f, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 28), 0, 0, 0) })
         val box = Ui.text(ctx, if (trainedNow) "◉" else "○", 20f, if (locked) Ui.TEXT_DIM else if (trainedNow) Ui.GOLD else Ui.TEXT_FAINT).apply {
             gravity = Gravity.CENTER
             contentDescription = if (locked) "Required" else if (trainedNow) "Trained" else "Untrained"

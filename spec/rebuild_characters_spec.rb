@@ -121,8 +121,9 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
         q = post_json('/api/creation/levels', 'choices' => choices, 'answers' => answers)['question'] or break
         got = q['suggested'].to_s.split(';')
         got += (q['options'].map { |o| o['value'] } - got).first(q['count'] - got.size) if q['kind'] == 'many'
+        got += [q['options'].first['value']] * (q['count'] - got.size) if q['kind'] == 'attributes'
         answers << case q['kind']
-                   when 'many', 'buy' then got.join(';')
+                   when 'many', 'buy', 'attributes' then got.join(';')
                    else got.first || q['options'].first['value']
                    end
       end

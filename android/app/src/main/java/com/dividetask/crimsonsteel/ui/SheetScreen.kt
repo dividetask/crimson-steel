@@ -857,6 +857,19 @@ class SheetSlots(
  * page. [onScrolled] hears its position, to keep it when it is drawn anew.
  */
 class InnerScroll(ctx: android.content.Context, private val onScrolled: (Int) -> Unit) : android.widget.ScrollView(ctx) {
+    /** Above 0: never taller than this many pixels, so a long list scrolls instead of running off the screen. */
+    var maxHeight = 0
+
+    /** Never taller than [fraction] of the screen. */
+    fun capTo(fraction: Float): InnerScroll = apply { maxHeight = (resources.displayMetrics.heightPixels * fraction).toInt() }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (maxHeight <= 0) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val size = View.MeasureSpec.getSize(heightMeasureSpec)
+        val cap = if (View.MeasureSpec.getMode(heightMeasureSpec) == View.MeasureSpec.UNSPECIFIED) maxHeight else minOf(size, maxHeight)
+        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(cap, View.MeasureSpec.AT_MOST))
+    }
+
     init {
         // More above or below shows: the edge fades, and the scrollbar stays.
         isVerticalFadingEdgeEnabled = true

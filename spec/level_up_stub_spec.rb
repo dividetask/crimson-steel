@@ -60,7 +60,7 @@ RSpec.describe 'Level Up stub', type: :request do
 
   def level(id, class_key) = Creatures.lookup(id).level_for_class(class_key)
 
-  let(:ash_answers) { ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion'] }
+  let(:ash_answers) { ['bard', 'cha;dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion'] }
   # A player fills the open Feat Slots too.
   let(:ash_feats) { %w[bonus_feat] }
 
@@ -79,31 +79,32 @@ RSpec.describe 'Level Up stub', type: :request do
 
     it 'carries the answers so far, says what the level is so far, and goes back one answer' do
       as_dm
-      html = stub_html(ash, 'bard', 'cha')
+      html = stub_html(ash, 'bard')
       expect(html).to start_with('<details class="inv level-up" id="level-up" open>')
-      expect(html).to include('<input type="hidden" name="lu[]" value="bard"><input type="hidden" name="lu[]" value="cha">')
+      expect(html).to include('<input type="hidden" name="lu[]" value="bard">')
       expect(html).to include('<li>Bard 3 → 4</li><li>Tier 1 → 2</li><li>Gains Versatile Performance</li>')
-      expect(html).to include('Attribute +2 (2 of 2)', '<option value="cha">Charisma +1</option>')
-      expect(html).to include(%(<a href="/character-sheets?creature_id=#{ash}&amp;lu%5B%5D=bard#level-up">Back</a>))
+      expect(html).to include('2 × Attribute +2', '<option value="cha">Charisma</option>')
+      expect(html.scan('<select name="pick[]"').size).to eq(2)
+      expect(html).to include(%(<a href="/character-sheets?creature_id=#{ash}#level-up">Back</a>))
     end
 
     it 'takes several picks as boxes to tick, by group, and a Set Skill\'s name as text' do
       as_dm
-      html = stub_html(ash, 'bard', 'cha', 'cha')
+      html = stub_html(ash, 'bard', 'cha;cha')
       expect(html).to include('<input type="hidden" name="many" value="1">', '<div class="level-up-many" data-count="1">',
                               '<div class="level-up-group">Aligned</div>',
                               '<input type="checkbox" name="pick[]" value="stealth"> Stealth</label>',
                               '<span class="level-up-count"></span>')
-      html = stub_html(ash, 'bard', 'cha', 'cha', many: 1, pick: ['perform_'])
+      html = stub_html(ash, 'bard', 'cha;cha', many: 1, pick: ['perform_'])
       expect(html).to include('Which Perform?', '<input type="text" name="lu[]" required maxlength="40"')
       expect(html).to include('<input type="hidden" name="lu[]" value="perform_">')
     end
 
     it 'asks again, with the reason, when the picks are not the number asked for' do
       as_dm
-      html = stub_html(ash, 'bard', 'cha', 'cha', many: 1, pick: %w[stealth arcana])
+      html = stub_html(ash, 'bard', 'cha;cha', many: 1, pick: %w[stealth arcana])
       expect(html).to include('<div class="store-flash store-flash-error">Choose 1.</div>', 'Bard: 1 new Skill')
-      expect(stub_html(ash, 'bard', 'cha', 'cha', many: 1)).to include('Choose 1.')
+      expect(stub_html(ash, 'bard', 'cha;cha', many: 1)).to include('Choose 1.')
     end
 
     it 'offers the level to take once nothing is left to ask' do
@@ -146,14 +147,14 @@ RSpec.describe 'Level Up stub', type: :request do
 
     it 'shows why a level was refused, keeps the answers, and changes nothing' do
       as_dm
-      res = level_up(ash, %w[bard cha])
-      expect(res.headers['Location']).to end_with("/character-sheets?creature_id=#{ash}&lu%5B%5D=bard&lu%5B%5D=cha#level-up")
+      res = level_up(ash, %w[bard])
+      expect(res.headers['Location']).to end_with("/character-sheets?creature_id=#{ash}&lu%5B%5D=bard#level-up")
       expect(level(ash, 'bard')).to eq(3)
       expect(Dir.children(@dir) - %w[c.json e.json devices.json]).to eq([])
       follow_redirect!
       body = last_response.body.force_encoding('UTF-8')
       expect(body).to include('<details class="inv level-up" id="level-up" open>', 'The level still has a question to answer.',
-                              'Attribute +2 (2 of 2)')
+                              '2 × Attribute +2')
       get last_request.url # the same host, so the same session cookie
       expect(last_response.body).not_to include('still has a question')
     end
@@ -168,7 +169,7 @@ RSpec.describe 'Level Up stub', type: :request do
     it 'gives a Prepared Caster its new points to study with' do
       as_dm
       before = sheet(lira)[/Wizard · (\d+) AP left/, 1].to_i
-      answers = %w[wizard int int]
+      answers = %w[wizard int;int]
       2.times do # Intelligence 21 at Tier 1 is 26 at Tier 2 with both bonuses: one more Skill
         out = LevelUpWizard.walk(Creatures::Dataset.get(lira), answers)
         break unless out[:question]
@@ -321,7 +322,7 @@ RSpec.describe 'Level Up stub', type: :request do
     it 'lets a Bard gaining Versatile Performance swap a Skill its Perform covers' do
       rec = Marshal.load(Marshal.dump(Creatures::Dataset.get(ash)))
       rec[:classes]['bard'][:skills] += ['acrobatics']
-      base = %w[bard cha dex stealth perform_dance]
+      base = %w[bard cha;dex stealth perform_dance]
       out = LevelUpWizard.walk(rec, base)
       expect(out[:question][:title]).to eq('Swap Acrobatics?')
       expect(out[:question][:options].first).to eq(value: 'keep', label: 'Keep Acrobatics')
@@ -359,7 +360,7 @@ RSpec.describe 'Level Up stub', type: :request do
       expect(out).to include('ok' => true, 'owed' => 1, 'answers' => [], 'summary' => ['Level 4'])
       expect(out['question']['options'].first).to eq('value' => 'bard', 'label' => 'Bard 3 → 4', 'held' => 3)
       expect(out['sheet']['title']).to include('Level 3')
-      out = ask(%w[bard cha dex])
+      out = ask(%w[bard cha;dex])
       expect(out['sheet']['title']).to include('Level 4')
       expect(level(ash, 'bard')).to eq(3)
     end
@@ -367,7 +368,7 @@ RSpec.describe 'Level Up stub', type: :request do
     it 'takes the levels when told to' do
       LevelTargets.instance.set_party(4)
       as_player_of(ash)
-      expect(ask(%w[bard cha], commit: true)).to include('ok' => false, 'error' => 'The level still has a question to answer.')
+      expect(ask(%w[bard], commit: true)).to include('ok' => false, 'error' => 'The level still has a question to answer.')
       expect(ask(ash_all, commit: true)).to eq('ok' => true, 'done' => true)
       expect(level(ash, 'bard')).to eq(4)
       expect(ask(ash_all, commit: true)).to include('ok' => false, 'error' => 'no level to take')

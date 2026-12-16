@@ -543,3 +543,22 @@ fade at the edge and keep their scrollbar; a Levels step after Spells running
 the level-up screen inside New Character; the level-up screen uses both
 pickers and shows only the level being taken for a Class held. The rebuild's
 `level` stage is gone.
+
+## 35. Prowess gap, Barbarian Healing, capped lists, Magical Training, Olga's picture, recap, attribute picks (2026-12-16)
+
+**Asked:** Space between a Skill's Prowess and its math (*4      (1+2)*).
+Healing recommended for Barbarians. A Feat's spell list (and the Feat list)
+held to a fixed size so the description stays on screen; every such box capped
+so it scrolls — Olga's second-level Feat list ran off screen. Magical Training
+only grants spells with Arcana as their Skill. Olga's picture missing while
+picking her second Class in the rebuild. The level-up recap box only on the
+recap screen. A Tier-Up's attribute picks chosen together.
+
+**Done:** Prowess then a gap and its parts. `barbarian` recommends `healing`.
+`InnerScroll.capTo`: race/class lists, each Slot's Feats and the level-up
+option lists stop at 45% of the screen, a Feat's choice list at 30%, each
+keeping its place. Magical Training: `choice_filter: {tier: 0, skill: arcana}`.
+`POST /api/creation/levels` adds the rebuilt character's portrait, token and
+Items to its sheet. The recap shows only when every question is answered. The
+attribute picks are one `attributes` question with − / + (the DM's page: one
+list per pick).

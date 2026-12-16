@@ -35,19 +35,18 @@ RSpec.describe LevelUpWizard do
     expect(values(out)).not_to include('berserker', 'warrior')
   end
 
-  it 'says what the level brings, then asks for each chosen bonus in turn' do
+  it 'says what the level brings, then asks for every chosen bonus of the Tier-Up at once' do
     out = walk(ash, 'bard')
     expect(out[:summary]).to eq(['Bard 3 → 4', 'Tier 1 → 2', 'Gains Versatile Performance'])
-    expect(out[:question]).to include(title: 'Attribute +2 (1 of 2)', kind: 'one')
-    expect(values(out)).to eq(%w[str dex con int wis cha])
-    second = walk(ash, 'bard', 'cha')[:question]
-    expect(second[:title]).to eq('Attribute +2 (2 of 2)')
     # creatures_design.md → Effective Attribute: a second pick on one Tier-Up gains half.
-    expect(second[:options].map { |o| o[:label] }).to include('Charisma +1', 'Strength')
+    expect(out[:question]).to include(title: '2 × Attribute +2', kind: 'attributes', count: 2, bonus: 2, again: 1)
+    expect(values(out)).to eq(%w[str dex con int wis cha])
+    expect(walk(ash, 'bard', 'cha')).to include(error: 'Choose 2.')
+    expect(walk(ash, 'bard', 'cha;luck')).to include(error: 'Choose 2.')
   end
 
   it 'asks for the Skills the level trains, a Set Skill by name' do
-    out = walk(ash, 'bard', 'cha', 'cha')
+    out = walk(ash, 'bard', 'cha;cha')
     expect(out[:summary]).to include('Attributes: Charisma +3')
     expect(out[:question]).to include(title: 'Bard: 1 new Skill', kind: 'many', count: 1)
     perform = out[:question][:options].find { |o| o[:value] == 'perform_' }
@@ -55,28 +54,28 @@ RSpec.describe LevelUpWizard do
     held = Creatures::Dataset.get(ash)[:classes]['bard'][:skills]
     expect(values(out)).not_to include(*held.reject { |s| s.start_with?('perform_', 'craft_', 'game_', 'profession_') })
 
-    named = walk(ash, 'bard', 'cha', 'cha', 'perform_')
+    named = walk(ash, 'bard', 'cha;cha', 'perform_')
     expect(named[:question]).to include(title: 'Which Perform?', kind: 'text')
-    done = walk(ash, 'bard', 'cha', 'cha', 'perform_', ' Sword-Dance ')
+    done = walk(ash, 'bard', 'cha;cha', 'perform_', ' Sword-Dance ')
     expect(done[:summary]).to include('Bard trains Perform Sword Dance')
-    expect(walk(ash, 'bard', 'cha', 'cha', 'perform_', 'x' * 41)).to include(error: 'Give it a name.')
-    expect(walk(ash, 'bard', 'cha', 'cha', 'perform_', '!!')).to include(error: 'Give it a name.')
+    expect(walk(ash, 'bard', 'cha;cha', 'perform_', 'x' * 41)).to include(error: 'Give it a name.')
+    expect(walk(ash, 'bard', 'cha;cha', 'perform_', '!!')).to include(error: 'Give it a name.')
   end
 
   it 'sells a Spontaneous Caster every version it buys on one screen, lowest Tier first' do
-    out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance')
+    out = walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance')
     expect(out[:question]).to include(title: '4 Spell Points', kind: 'buy', points: 4, spells: true, lower_first: false)
     expect(out[:question][:options]).to include(value: 'Lesser Illusion|Faint Illusion', label: 'Lesser Illusion', tier: 1,
                                                 cost: 1, series: 'Illusion', replaces: 'Faint Illusion')
-    out = walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
+    out = walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
     expect(out[:question]).to be_nil
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
-    expect(walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', '')[:ready][:picks][:purchases]).to eq([])
-    expect(walk(ash, 'bard', 'cha', 'cha', 'stealth', 'perform_dance', 'Nothing')).to include(error: 'Choose from these, each once.')
+    expect(walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', '')[:ready][:picks][:purchases]).to eq([])
+    expect(walk(ash, 'bard', 'cha;cha', 'stealth', 'perform_dance', 'Nothing')).to include(error: 'Choose from these, each once.')
   end
 
   it 'is ready once nothing is left to ask, with the picks of the level' do
-    out = walk(ash, 'bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
+    out = walk(ash, 'bard', 'cha;dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion')
     expect(out[:question]).to be_nil
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
     expect(out[:ready]).to eq(class_key: 'bard',
@@ -86,7 +85,7 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'takes the level the answers add up to' do
-    answers = ['bard', 'cha', 'dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion']
+    answers = ['bard', 'cha;dex', 'stealth', 'perform_dance', 'Lesser Illusion|Faint Illusion']
     expect(described_class.apply(ash, answers)).to be_nil
     a = Creatures.lookup(ash)
     expect([a.level_for_class('bard'), a.tier, a.tier_attribute_advancement]).to eq([4, 2, %i[cha dex]])
@@ -95,23 +94,23 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'takes no level while a question is open' do
-    expect(described_class.apply(ash, %w[bard cha])).to eq('The level still has a question to answer.')
+    expect(described_class.apply(ash, %w[bard])).to eq('The level still has a question to answer.')
     expect(Creatures.lookup(ash).level_for_class('bard')).to eq(3)
   end
 
   it 'asks again when an answer is not one of the choices, keeping those before it' do
-    out = walk(ash, 'bard', 'cha', 'luck')
-    expect(out).to include(answers: %w[bard cha], error: 'Choose one of these.')
-    expect(out[:question][:title]).to eq('Attribute +2 (2 of 2)')
-    out = walk(ash, 'bard', 'cha', 'cha', 'stealth;arcana')
-    expect(out).to include(answers: %w[bard cha cha], error: 'Choose 1.')
-    expect(walk(ash, 'bard', 'cha', 'cha', 'perform_', ' - ')).to include(error: 'Give it a name.')
+    out = walk(ash, 'bard', 'cha;luck')
+    expect(out).to include(answers: %w[bard], error: 'Choose 2.')
+    expect(out[:question][:title]).to eq('2 × Attribute +2')
+    out = walk(ash, 'bard', 'cha;cha', 'stealth;arcana')
+    expect(out).to include(answers: %w[bard cha;cha], error: 'Choose 1.')
+    expect(walk(ash, 'bard', 'cha;cha', 'perform_', ' - ')).to include(error: 'Give it a name.')
   end
 
   it 'asks a step again when the rules refuse it as a whole' do
     Creatures::Dataset.get(ash)[:classes]['bard'][:skills] << 'perform_dance'
-    out = walk(ash, 'bard', 'cha', 'cha', 'perform_', 'dance')
-    expect(out).to include(answers: %w[bard cha cha], error: 'Bard trains Perform Dance already.')
+    out = walk(ash, 'bard', 'cha;cha', 'perform_', 'dance')
+    expect(out).to include(answers: %w[bard cha;cha], error: 'Bard trains Perform Dance already.')
     expect(out[:question][:title]).to eq('Bard: 1 new Skill')
   end
 
@@ -138,11 +137,11 @@ RSpec.describe LevelUpWizard do
   end
 
   it 'takes a Set Skill by its subject in the same answer' do
-    out = walk(ash, 'bard', 'cha', 'cha', 'lore_history')
+    out = walk(ash, 'bard', 'cha;cha', 'lore_history')
     expect(out[:summary]).to include('Bard trains Lore History')
     expect(out[:question]).not_to include(kind: 'text')
-    expect(walk(ash, 'bard', 'cha', 'cha', 'lore_')[:question]).to include(title: 'Which Lore?', kind: 'text')
-    expect(walk(ash, 'bard', 'cha', 'cha', 'athletics_x')).to include(error: 'Choose 1.')
+    expect(walk(ash, 'bard', 'cha;cha', 'lore_')[:question]).to include(title: 'Which Lore?', kind: 'text')
+    expect(walk(ash, 'bard', 'cha;cha', 'athletics_x')).to include(error: 'Choose 1.')
   end
 
   it 'asks a Bloodrager for its spells, a Tier at a time' do

@@ -64,6 +64,17 @@ Rules the author added (2026-12-15):
 - **The Class's description** shows only what the level being taken gives,
   for a Class the character has; a new Class shows every level.
 
+Rules the author added (2026-12-16):
+
+- **A Tier-Up's attribute picks** are one question (kind `attributes`, with
+  `bonus` and `again`): − / + on each attribute, every pick at once; a second
+  pick of one attribute adds `again` (half). The DM's page asks one list per pick.
+- **The recap** of the levels (*Level 4*, *Bard 3 → 4*, …) shows only once
+  every question is answered, beside Level up.
+- **An option list** scrolls on its own past about half the screen's height.
+- On a rebuild, the sheet keeps the character's portrait, token and Items on
+  every level's question too.
+
 Rules the author added (2026-12-14):
 
 - **A new Class** picks its Skills afresh (the *Multiclass Skill Pick

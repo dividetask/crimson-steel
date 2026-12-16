@@ -52,6 +52,16 @@
             <% end %>
           <% end %>
         </div>
+      <% elsif question[:kind] == 'attributes' %>
+        <input type="hidden" name="many" value="1">
+        <div class="level-up-row">
+          <% question[:count].times do |i| %>
+            <select name="pick[]" required aria-label="<%= h question[:title] %> <%= i + 1 %>">
+              <option value="">Choose…</option>
+              <% question[:options].each do |o| %><option value="<%= h o[:value] %>"><%= h o[:label] %></option><% end %>
+            </select>
+          <% end %>
+        </div>
       <% elsif question[:kind] == 'buy' %>
         <input type="hidden" name="many" value="1">
         <div class="level-up-buy">
