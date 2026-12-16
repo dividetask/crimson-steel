@@ -128,6 +128,25 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(j['inventory'].keys).to include('equipped', 'inventory', 'sell')
     end
 
+    # Ability Damage lowers the shown score (red "*"); Minor Ability Damage
+    # is listed, Minor HP damage is not.
+    it 'shows an Attribute less its Ability Damage, and lists Minor Ability Damage' do
+      inst = Conditions::Instance.new
+      inst.apply_ability_damage(:str, { minor: 2, moderate: 3 })
+      inst.apply_hit_point_damage({ minor: 4 })
+      allow(Conditions.store).to receive(:instance_for).and_call_original
+      allow(Conditions.store).to receive(:instance_for).with(pc[:id]).and_return(inst)
+      acc = Creatures.lookup(pc[:id])
+      j = api_get('/api/sheet')
+      strength = j['attributes'].first
+      expect(strength['score']).to eq(acc.attribute_value(:str) - 5)
+      expect(strength['down']).to be(true)
+      expect(strength['parts']).to end_with('- 5 damage')
+      names = j['conditions'].map { |c| c['name'] }
+      expect(names).to include('Moderate Strength damage', 'Minor Strength damage')
+      expect(names).not_to include('Minor damage')
+    end
+
     it 'sends each Skill\'s Prowess, Perception\'s as one number, and each Ritual book on its own' do
       owner = "creature:#{pc[:id]}"
       Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Ritual book', name: 'Healing Manual',

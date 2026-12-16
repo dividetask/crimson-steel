@@ -91,8 +91,8 @@ module SheetLayout
     []
   end
 
-  # Active Effects, Afflictions, and Major / Moderate damage (Minor heals on
-  # its own, so it is left off).
+  # Active Effects, Afflictions, Major / Moderate HP damage and all Ability
+  # Damage. Minor HP damage heals on its own, so it is left off.
   def conditions(acc, active_effects, afflictions)
     out = Array(active_effects).map { |e| { name: e[:name].to_s, detail: '' } }
     Array(afflictions).each do |a|
@@ -100,9 +100,9 @@ module SheetLayout
     end
     st = (Conditions.store.instance_for(acc.id)&.state rescue nil)
     return out unless st
-    %i[major moderate].each do |sev|
+    %i[major moderate minor].each do |sev|
       n = (st.hp_damage[sev] || 0).to_i
-      out << { name: "#{titleize(sev)} damage", detail: n.to_s } if n.positive?
+      out << { name: "#{titleize(sev)} damage", detail: n.to_s } if n.positive? && sev != :minor
       (st.ability_damage_at(sev) || {}).each do |attr, amt|
         next unless amt.to_i.positive?
         name = ClassList::ATTR_NAMES[attr.to_s] || titleize(attr)

@@ -30,14 +30,15 @@ RSpec.describe SheetLayout do
     expect(described_class.header(one, nil)).to eq('Level 6 Halfling Bard')
   end
 
-  it 'lists effects, Afflictions and Major / Moderate damage, never Minor' do
+  it 'lists effects, Afflictions, Major / Moderate HP damage and all Ability Damage' do
     state = double(hp_damage: { minor: 3, moderate: 2, major: 1 })
     allow(state).to receive(:ability_damage_at) { |sev| sev == :major ? { str: 4 } : { dex: 1 } }
     allow(Conditions.store).to receive(:instance_for).and_return(double(state: state))
     out = described_class.conditions(double(id: 1), [{ name: 'Prone' }],
                                      [{ name: 'Poison', potency: 3, save: 'Constitution save each round' }])
     expect(out.map { |c| c[:name] }).to eq(['Prone', 'Poison', 'Major damage', 'Major Strength damage',
-                                           'Moderate damage', 'Moderate Dexterity damage'])
+                                           'Moderate damage', 'Moderate Dexterity damage',
+                                           'Minor Dexterity damage'])
     expect(out.find { |c| c[:name] == 'Major damage' }[:detail]).to eq('1')
   end
 end

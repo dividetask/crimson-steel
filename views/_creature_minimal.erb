@@ -152,11 +152,12 @@
           abonus = (demo[:attribute_bonuses] || {})[a].to_i
           # Grid shows the intrinsic Attribute (Effective minus the item
           # bonus) so the green "+X" reads as an addition on top.
-          aval   = demo[:attributes][a].to_i - abonus
+          adamage = (demo[:attribute_damage] || {})[a].to_i
+          aval   = demo[:attributes][a].to_i - abonus - adamage
         %>
         <div class="cs-attr-cell<%= ' cs-attr-has-pop' if info %>"<% if info %> tabindex="0" role="button" aria-label="<%= label %> checks and saves"<% end %>>
           <span class="cs-attr-key"><%= attr_label[a] %></span>
-          <span class="cs-attr-value"><%= aval %><%= mod_tokens.call([{ amount: abonus }]) %></span>
+          <span class="cs-attr-value"><%= aval %><%= mod_tokens.call([{ amount: abonus }]) %><% if adamage.positive? %><span class="cs-mod-penalty" title="<%= adamage %> damage">*</span><% end %></span>
           <% if info %>
             <div class="cs-attr-pop" role="tooltip">
               <div class="cs-attr-pop-title"><%= label %></div>
@@ -164,6 +165,7 @@
                 # Breakdown line: "8 base + 2 racial + 1 inherent + 2 Guidance".
                 # The base leads unsigned; later components carry their sign.
                 bd = Array(info[:breakdown])
+                bd += [{ label: 'damage', amount: -adamage }] if adamage.positive?
               %>
               <% if bd.any? %>
                 <div class="cs-attr-pop-breakdown">
