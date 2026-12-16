@@ -493,7 +493,7 @@ Arcane Training:
 
 Envoy:
   race: elf
-  description: "You learn Comprehend Languages as a spell-like ability."
+  description: "You learn Emergency Languages as a spell-like ability."
 
 Drow Heritage:
   race: elf
