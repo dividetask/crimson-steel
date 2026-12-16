@@ -372,7 +372,7 @@ Regeneration:
 
 ## Languages (for Envoy)
 
-**Status:** draft, not in the spell catalog; tiers as the author gave them (2026-12-16). Values marked `# proposed` were not given and are the thread's guess. Open: Envoy says "Comprehend Languages", now the Tier 2 name, while the Tier 1 version was to be granted. On approval it goes into [spells.yaml](../common/abilities/spells.yaml).
+**Status:** draft, not in the spell catalog; tiers as the author gave them (2026-12-16). Values marked `# proposed` were not given and are the thread's guess. Envoy grants the Tier 1 version, Emergency Languages (author, 2026-12-16). On approval it goes into [spells.yaml](../common/abilities/spells.yaml).
 
 ```yaml
 Languages:

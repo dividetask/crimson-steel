@@ -122,3 +122,11 @@ fixed. Recorded in [open_items.md](../open_items.md): the unbuilt −2 dodge
 penalty, and that Spells carry no earth descriptor for Dwarven Magic to pick by.
 Open: which Languages tier Envoy grants; the guessed durations, ranges, school
 and skill.
+
+## 8. Envoy's spell (2026-12-16)
+
+**Asked:** Envoy grants Emergency Languages.
+
+**Done (v0.275 a):** Envoy's text names Emergency Languages (Tier 1 of the
+Languages draft). It grants nothing until the spell is approved into the
+catalog. Still open: the guessed values in the Languages draft.

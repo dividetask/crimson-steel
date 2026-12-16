@@ -447,7 +447,7 @@ Learn any Tier 0 arcane spell as a spell-like ability.
 
 #### Envoy
 
-You learn Comprehend Languages as a spell-like ability.
+You learn Emergency Languages as a spell-like ability.
 
 #### Drow Heritage
 
