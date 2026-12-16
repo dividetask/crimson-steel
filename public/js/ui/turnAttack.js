@@ -349,7 +349,8 @@ export class TurnAttack {
     fields.push({ key: 'damage', label: 'Damage', value: res.damage, editable: true,
                   suffix: res.damage_type || '', split: true, math: TurnAttack._mathText(res, res.damage) });
     // Threshold + Damage Resilience: one Severity bucket. Changing it re-splits the damage.
-    fields.push({ key: 'threshold', label: 'Threshold', value: num(res.threshold) + num(res.damage_resilience), editable: true });
+    fields.push({ key: 'threshold', label: 'Threshold', value: num(res.threshold) + num(res.damage_resilience), editable: true,
+                  after: TurnAttack._thresholdText(res) });
     // A typed weapon's enchantment: its converted bonus + flavored-dice damage
     // (or Merciful Shock), and Vicious's damage to the wielder.
     const ench = res.enchantment;
@@ -545,6 +546,11 @@ export class TurnAttack {
   // How the Damage box's number was reached (encounter_design.md → Apply
   // Damage): "6 base + 2 bonus + 3 Successes − 5 tier mismatch − 2 armor = 4".
   // A typed-in value, or Healing Word, shows after it.
+  // "3 weapon + 2 Damage Resilience": what the Threshold box starts at.
+  static _thresholdText(res) {
+    return `${num(res.threshold)} weapon + ${num(res.damage_resilience)} Damage Resilience`;
+  }
+
   static _mathText(res, shown) {
     const m = res && res.damage_math;
     if (!m) return '';
@@ -649,6 +655,7 @@ export class TurnAttack {
     return {
       hit: !!res.hit, net_dos: num(res.net_dos), damage, damage_type: res.damage_type || '',
       math: res.damage_math || null, threshold: bucket,
+      threshold_math: { weapon: num(res.threshold), resilience: num(res.damage_resilience) },
       severity: bucketSeverity(damage, bucket, TurnAttack._reactionResilience(container)),
       enchantment: ench && !('shock' in ench)
         ? { label: ench.label, damage_type: ench.damage_type || '', math: ench.math || null,

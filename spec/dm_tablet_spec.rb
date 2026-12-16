@@ -341,6 +341,7 @@ RSpec.describe 'The DM tablet', type: :request do
   # action_flow.md → Damage card.
   it "shows the attack's damage as a small card: each line's reckoning, its split, the Threshold" do
     card = { 'hit' => true, 'net_dos' => 13, 'damage' => 30, 'damage_type' => 'physical', 'threshold' => 12,
+             'threshold_math' => { 'weapon' => 8, 'resilience' => 2 },
              'math' => { 'base' => 8, 'base_label' => 'Strength', 'bonus' => 0, 'successes' => 9, 'passive_dr' => 0, 'computed' => 17 },
              'severity' => { 'minor' => 12, 'moderate' => 12, 'major' => 6 },
              'enchantment' => { 'label' => 'Emotional', 'damage_type' => 'emotional', 'damage' => 12,
@@ -358,6 +359,7 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(c['lines'].last).to include('amount' => 12, 'key' => 'enchant_damage', 'label' => 'Emotional Damage',
                                        'math' => '5 Bonus + 1 success + 6 Ace')
     expect(c['threshold']).to eq(12)
+    expect(c['threshold_math']).to eq('set; was 10: 8 weapon + 2 Damage Resilience')
     expect(c['extras']).to eq([{ 'label' => 'Bleed', 'value' => '3', 'key' => 'bleed' }])
     wolf_bites_lira('ui' => { 'commit' => true, 'result' => [], 'card' => card.merge('hit' => false, 'net_dos' => -1) })
     _, init = get_json('/api/initiative', tab)

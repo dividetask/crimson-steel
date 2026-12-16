@@ -878,8 +878,11 @@ data class DmAction(val flowId: String, val actionLine: String, val live: Boolea
 data class DmDamageLine(val amount: Int, val key: String, val label: String, val math: String, val severity: String)
 
 /** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
+/** A Character's Initiative rolled on this tablet: "Olga rolled XX21 for Initiative". */
+data class RolledInitiative(val name: String, val string: String, val dice: List<Int>)
+
 data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
-                        val extras: List<DmResultLine>) {
+                        val extras: List<DmResultLine>, val thresholdMath: String? = null) {
     companion object {
         fun from(j: JSONObject?): DmDamageCard? = j?.let { c ->
             DmDamageCard(c.optString("title"), c.optString("detail"),
@@ -887,7 +890,8 @@ data class DmDamageCard(val title: String, val detail: String, val lines: List<D
                     DmDamageLine(it.optInt("amount"), it.optString("key"), it.optString("label"), it.optString("math"), it.optString("severity"))
                 },
                 c.optIntOrNull("threshold"),
-                c.optJSONArray("extras").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) })
+                c.optJSONArray("extras").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },
+                c.optStringOrNull("threshold_math"))
         }
     }
 }
@@ -1005,8 +1009,8 @@ data class Initiative(
     val initiativeRoll: List<String>? = null,
     /** Start Combat: the Characters whose tablets have yet to roll Initiative. */
     val initiativeWaiting: List<String> = emptyList(),
-    /** Start Combat: this tablet's rolled Initiative (name, dice) while others still roll. */
-    val initiativeRolled: List<Pair<String, List<Int>>> = emptyList(),
+    /** Start Combat: this tablet's rolled Initiative while others still roll. */
+    val initiativeRolled: List<RolledInitiative> = emptyList(),
     /** Out of combat (T-08): the actor's vitals, Consumables, Rituals and casts. */
     val downtime: Downtime? = null,
     /** The DM tablet, out of combat: the creatures it may act for (combatant id, name). */
@@ -1030,7 +1034,7 @@ data class Initiative(
                 initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
                 initiativeRolled = j.optJSONArray("initiative_rolled").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
-                    o.optString("name") to (0 until dice.length()).map { dice.optInt(it) }
+                    RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) })
                 },
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),

@@ -151,7 +151,8 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
       _, init = get_json('/api/initiative', shared)
       expect(init['initiative_roll']).to be_nil
       expect(init['initiative_waiting']).to eq([pcs.first[:name]])
-      expect(init['initiative_rolled']).to eq(r['rolls'].map { |x| { 'name' => x['name'], 'dice' => x['dice'] } })
+      expect(init['initiative_rolled'].map { |x| [x['name'], x['dice']] }).to eq(r['rolls'].map { |x| [x['name'], x['dice']] })
+      expect(init['initiative_rolled'].map { |x| Encounter::Initiative.decode(x['string']) }).to eq(r['rolls'].map { |x| x['dice'] })
       post_json('/api/initiative/roll', {}, phone)
       expect(es.initiative_pending?).to be(false)
 

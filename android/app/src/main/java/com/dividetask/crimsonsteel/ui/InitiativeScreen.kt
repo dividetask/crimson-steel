@@ -212,7 +212,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 ahead != null && ahead > 0 -> "$ahead ${if (ahead == 1) "creature" else "creatures"} before you"
                 else -> "Waiting for ${acting.name}."
             }
-            col.addView(Ui.text(ctx, waiting, 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
+            // A tablet still to roll Initiative shows only its button: it is not waiting on anyone yet.
+            if (d.initiativeRoll == null) col.addView(Ui.text(ctx, waiting, 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
                 Ui.matchWidth(Ui.dp(ctx, 14)))
             if (acting == null) initiativeRollSection(col, d)
         }
@@ -248,9 +249,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         if (d.initiativeRolled.isEmpty()) return
         val card = Ui.card(ctx)
-        for ((name, dice) in d.initiativeRolled) {
-            card.addView(Ui.text(ctx, name, 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
-            card.addView(DiceView(ctx).apply { bodyColor = Session.diceColor; neutral = true; show(dice, 1) },
+        for (r in d.initiativeRolled) {
+            card.addView(Ui.text(ctx, "${r.name} rolled ${r.string} for Initiative", 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
+            card.addView(DiceView(ctx).apply { bodyColor = Session.diceColor; neutral = true; perRow = 10; show(r.dice, 1) },
                 Ui.matchWidth(Ui.dp(ctx, 2)))
         }
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 10)))
@@ -1081,6 +1082,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(Ui.text(ctx, "Threshold", 14f, Ui.TEXT_DIM).apply { setPadding(0, 0, Ui.dp(ctx, 8), 0) }, wrap)
             row.addView(chip(t.toString(), "Threshold", "threshold"), wrap)
+            d.thresholdMath?.let { row.addView(Ui.text(ctx, it, 14f, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 8), 0, 0, 0) }, Ui.weighted()) }
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
         }
         for (x in d.extras) {
@@ -1317,23 +1319,24 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     // --- Initiative order ---------------------------------------------------------
 
     private fun initiativeSection(col: LinearLayout, d: Initiative) {
+        val acting = d.order.find { it.acting }
         val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
-        top.addView(Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
+        // Before Initiative is rolled there is no Round and no turn: only History.
+        top.addView(if (acting == null) View(ctx) else Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
         top.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 4) })
         col.addView(top, Ui.matchWidth())
-        val acting = d.order.find { it.acting }
+        if (acting == null) return
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), if (orderOpen) Ui.GOLD else null, Ui.dp(ctx, 1))
         }
         val head = Ui.horizontal(ctx)
         val who = when {
-            acting == null -> "Nobody's turn yet"
             acting.isYou && !dmMode -> "Your Turn"
             else -> "${acting.name}'s Turn"
         }
         // On the DM tablet: the creature the DM is playing now.
-        val mine = acting?.isYou == true && (!dmMode || d.myTurn)
+        val mine = acting.isYou && (!dmMode || d.myTurn)
         head.addView(Ui.text(ctx, who, 16f, if (mine) Ui.GOLD else Ui.TEXT, bold = true), Ui.weighted())
         if (mine) actionsLeft(d)?.let { (text, color) ->
             head.addView(Ui.text(ctx, text, 14f, color, bold = true).apply { setPadding(0, 0, Ui.dp(ctx, 10), 0) })
@@ -1342,7 +1345,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         card.addView(head, Ui.matchWidth())
         if (mine) myStats(d)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
         // The acting Combatant's Combat Pool dice (the player's own are in Status).
-        acting?.takeIf { !it.isYou }?.pool?.takeIf { !it.hidden }?.let { pool ->
+        acting.takeIf { !it.isYou }?.pool?.takeIf { !it.hidden }?.let { pool ->
             card.addView(PoolView(ctx).apply { max = pool.max; remaining = pool.current }, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         Ui.makeTappable(card, ctx) { orderOpen = !orderOpen; render() }

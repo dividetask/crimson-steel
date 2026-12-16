@@ -167,6 +167,7 @@ helpers do
                                  em['bonus'].to_i + em['successes'].to_i + em['aces'].to_i, ench['severity'])
     end
     out[:threshold] = card['threshold'].to_i
+    out[:threshold_math] = threshold_math(card['threshold_math'], out[:threshold])
     out[:extras] = Array(result).reject { |l| CARD_KEYS.include?(l['key'].to_s) || l['value'].to_s.to_i.zero? }.map do |l|
       { label: l['label'].to_s, value: l['value'].to_s, key: (l['key'].to_s if l['editable']) }
     end
@@ -183,6 +184,14 @@ helpers do
     label = [type.to_s.empty? ? nil : type.to_s.capitalize, 'Damage'].compact.join(' ')
     { amount: amount.to_i, key: key, label: label, math: text,
       severity: %w[minor moderate major].filter_map { |k| (n = severity.to_h[k].to_i).positive? ? "#{n} #{k.capitalize}" : nil }.join(', ') }
+  end
+
+  # "3 weapon + 2 Damage Resilience"; a DM-set Threshold: "set; was 5: …".
+  def threshold_math(tm, shown)
+    return nil unless tm.is_a?(Hash)
+    weapon, resil = tm['weapon'].to_i, tm['resilience'].to_i
+    text = "#{weapon} weapon + #{resil} Damage Resilience"
+    shown == weapon + resil ? text : "set; was #{weapon + resil}: #{text}"
   end
 
   def successes_text(n) = "#{n} #{n.abs == 1 ? 'success' : 'successes'}"
@@ -475,7 +484,7 @@ helpers do
     return [] unless es.initiative_pending?
     names = flow_names
     initiative_device_combatants.reject { |c| c[:initiative_string].to_s.empty? }
-                                .map { |c| { name: names[c[:id]].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]) } }
+                                .map { |c| { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]) } }
   end
 
   # The Roll Initiative card, while this device has some to roll.

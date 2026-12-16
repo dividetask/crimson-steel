@@ -45,3 +45,17 @@ the dice table (`RollTable.Zone.neutral`: no border or number colour). New
 `initiative_rolled` in `GET /api/initiative` (this tablet's rolled dice while
 others still roll) shows them under the line. Spec and `android_app.md`
 updated.
+
+## 3. Initiative screen before the first turn; Threshold reckoning (2026-12-16)
+
+**Asked:** no *Waiting for …* on a player's tablet before it has rolled; no
+*Nobody's turn yet* and no Round before Initiative is rolled; after rolling,
+smaller dice under *Olga rolled XX21 for Initiative*. When confirming damage,
+the Threshold shows its formula after the box.
+
+**Done:** the line shows only once the tablet has nothing left to roll; the
+Initiative header and turn card are hidden while nobody is acting (History
+stays); rolled dice at 10 a row with the title (`string` added to
+`initiative_rolled`). Threshold: *8 weapon + 2 Damage Resilience* after the box
+on the website's damage screen and on the DM tablet's damage card
+(`threshold_math`; *set; was …* once changed). Specs and docs updated.
