@@ -68,7 +68,7 @@ Casting Skills List:
   perception: "Searching casting — sharpening what the caster notices."
   arcana: "Learned arcane casting."
   healing: "Restorative casting."
-  nature: "Natural or primal casting."
+  druidic: "Druidic casting, drawn from the bond with the wild."
   craft_: "Crafting-skill family — used when a Spell channels through a mundane crafting discipline."
   evocation: "Innate magical casting, and skill in activating magical devices."
   invocation: "Divine casting — channeling spells through a deity."

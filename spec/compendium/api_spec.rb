@@ -47,10 +47,10 @@ RSpec.describe 'Compendium API', type: :request do
     end
   end
 
-  it 'gives a player the player views only, and the Glossary for a DM-only key' do
+  it 'gives a player the player views only, and chapter 1 for a DM-only key' do
     as_player
     j = api('/api/compendium?view=common:dice_resolution')
-    expect(j['view']).to eq('glossary')
+    expect(j['view']).to eq(CommonDocs.chapters.first.key)
     expect(j['dm']).to be(false)
     expect(j['nav'].map { |g| g['title'] }).to eq([nil])
     expect(j['nav'].first['items'].last['key']).to eq('glossary')

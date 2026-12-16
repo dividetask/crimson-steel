@@ -102,6 +102,12 @@ helpers do
   def shared_perspective_id
     return @shared_perspective_id if defined?(@shared_perspective_id)
     ids = shared_character_ids
+    # One that must be rebuilt or level up goes first: the tablet does nothing else until it has.
+    due = ids.find do |id|
+      acc = (Creatures.lookup(id) rescue nil)
+      acc && (Rebuilds.creating?(id) || owed_levels(acc).positive?)
+    end
+    return @shared_perspective_id = due if due
     picked = request.env['HTTP_X_CRIMSON_AS'].to_i
     return @shared_perspective_id = picked if ids.include?(picked)
     es = encounter_state
@@ -204,6 +210,7 @@ helpers do
       { label: 'Notes',            href: '/notes',            dm_only: false },
       { label: 'Compendium',       href: '/compendium',       dm_only: false },
       { label: 'DM',               href: '/dm',               dm_only: true  },
+      { label: 'Pending Issues',   href: '/pending-issues',   dm_only: true, dev_only: true },
       # Players see their own Status page (which Character they are, their
       # device id, and the Android app download); the DM sees the full one.
       { label: 'Status',           href: '/status',           dm_only: false }
@@ -221,9 +228,11 @@ helpers do
     table = accessor.equipment_table
     return if table.nil? || table.to_s.empty?
 
-    # Seed the roll with the spawn's resolved race so race-aware loadouts
-    # (e.g. the Slaver) can branch on `when: { race: orc }`.
-    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: { 'race' => accessor.race })
+    # Seed the roll with the spawn's resolved race and the spells it knows,
+    # so a loadout can branch on `when: { race: orc }` or
+    # `when: { spell: Fireball }`.
+    vars = { 'race' => accessor.race, 'spell' => Creatures::SpellLoadouts.known_names(accessor.record) }
+    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: vars)
     return if rolled.equal?(Equipment::ERROR)
 
     owner = "creature:#{creature_id}"

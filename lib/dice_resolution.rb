@@ -51,6 +51,13 @@ module DiceResolution
     end
   end
 
+  # A Check succeeds at the Default Success Threshold, never below it: an
+  # attack hits, a cast takes hold (check_resolution_design.md → From Degree
+  # of Success to Check Outcome).
+  def success?(degree_of_success, cfg: config)
+    degree_of_success.to_i >= cfg.default_success_threshold
+  end
+
   # A Critical (dice_resolution_design.md → Tell a Critical).
   def critical?(ace_count:, degree_of_success:, cfg: config)
     ace_count.to_i >= cfg.critical_ace_threshold &&

@@ -6,10 +6,12 @@ import com.dividetask.crimsonsteel.data.Notes
 import com.dividetask.crimsonsteel.data.Scene
 import com.dividetask.crimsonsteel.net.Session
 
-/** Chronicle notes this Character can see, grouped by chapter. Tap a note to expand it. */
+/**
+ * Chronicle notes this Character can see, grouped by chapter, each with its
+ * pictures. Tap a note to read it full screen in large type (pinch to zoom,
+ * drag to pan); tap a picture to see it full screen (T-02).
+ */
 class NotesScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Notes>(ctx, onError) {
-
-    private val expanded = mutableSetOf<Int>()
 
     override fun fetch(done: (Result<Pair<Notes, String>>) -> Unit) = Session.notes(done)
 
@@ -26,31 +28,42 @@ class NotesScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Notes
                 val label = n.chapterName?.let { "Chapter ${n.chapter}: $it" } ?: n.chapter?.let { "Chapter $it" } ?: "Unfiled"
                 col.addView(Ui.sectionHeader(ctx, label + if (n.chapter == d.currentChapter) " (current)" else ""))
             }
-            val open = n.id in expanded
             val card = Ui.card(ctx)
             card.addView(Ui.text(ctx, n.title.ifBlank { "(untitled)" }, 16f, Ui.TEXT, bold = true))
             if (n.type == "creature") card.addView(Ui.text(ctx, "Character of interest", 12f, Ui.GOLD))
             if (n.body.isNotBlank()) {
                 card.addView(Ui.text(ctx, n.body, 14f, Ui.TEXT_DIM).apply {
-                    if (!open) {
-                        maxLines = 2
-                        ellipsize = android.text.TextUtils.TruncateAt.END
-                    }
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
                     setPadding(0, Ui.dp(ctx, 6), 0, 0)
                 })
             }
-            // The DM tablet: the DM's own text, under the players'.
-            if (open && n.dmBody.isNotBlank()) {
-                card.addView(Ui.text(ctx, "DM", 12f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 8)))
-                card.addView(Ui.text(ctx, n.dmBody, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
+            if (n.images.isNotEmpty()) {
+                val pics = Ui.horizontal(ctx)
+                for (path in n.images) {
+                    pics.addView(remoteImage(ctx, path).apply {
+                        Ui.makeTappable(this, ctx) { ZoomLayout.picture(ctx, path) }
+                    }, android.widget.LinearLayout.LayoutParams(Ui.dp(ctx, 96), Ui.dp(ctx, 96)).apply { marginEnd = Ui.dp(ctx, 8) })
+                }
+                card.addView(pics, Ui.matchWidth(Ui.dp(ctx, 8)))
             }
-            Ui.makeTappable(card, ctx) {
-                if (!expanded.add(n.id)) expanded.remove(n.id)
-                render()
-            }
+            Ui.makeTappable(card, ctx) { openNote(n) }
             col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
         }
         return col
+    }
+
+    /** The whole note in large type, its pictures under it, in a panel over most of the screen; the DM tablet adds the DM's text. */
+    private fun openNote(n: com.dividetask.crimsonsteel.data.Note) {
+        val page = Ui.vertical(ctx, 20)
+        if (n.body.isNotBlank()) page.addView(Ui.text(ctx, n.body, 21f, Ui.TEXT).apply { setLineSpacing(0f, 1.2f) },
+            Ui.matchWidth())
+        if (n.dmBody.isNotBlank()) {
+            page.addView(Ui.text(ctx, "DM", 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 16)))
+            page.addView(Ui.text(ctx, n.dmBody, 21f, Ui.TEXT).apply { setLineSpacing(0f, 1.2f) }, Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        for (path in n.images) page.addView(remoteImage(ctx, path).apply { adjustViewBounds = true }, Ui.matchWidth(Ui.dp(ctx, 16)))
+        ZoomLayout.panel(ctx, n.title.ifBlank { "(untitled)" }, page)
     }
 }
 

@@ -117,10 +117,27 @@ helpers do
     spells = known_spell_castables(acc, pool, mana_left, ready: names) +
              granted_item_castables(caster, acc, pool, mana_left, ready: names)
     lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
+    spells = spells.flat_map { |sp| [sp, alt_aim_castable(sp)].compact }
     channel_castables(caster, acc, pool) + spells + lost.map do |e|
       castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
                           skill: e[:cast_skill], mana_cost: 0, finishing: true)
     end
+  end
+
+  ALT_AIM_LABELS = { 'point' => 'at a point', 'object' => 'on an object' }.freeze
+  ALT_AIM_KEY = /\A(.+)@(point|object)\z/.freeze
+
+  # A Spell aimed at a creature or a point / an object (abilities_design.md →
+  # `alt_target`): a second entry in the Cast list, "Silence (at a point)",
+  # with no Save and no roll — the Action Minimum is spent.
+  def alt_aim_castable(sp)
+    alt = sp[:alt_aim] or return nil
+    return nil if sp[:channeling] || sp[:finishing] || sp[:begins]
+    sp.merge(key: "#{sp[:key]}@#{alt}", display: "#{sp[:display]} (#{ALT_AIM_LABELS[alt]})",
+             requires_roll: false, save: nil, attack_roll: false, burst: false, multi_max: nil,
+             creature_area: false, alt_aim: nil, aimed_at: alt,
+             skill_options: [Array(sp[:skill_options]).first].compact,
+             area: (alt == 'point' ? sp[:area] : nil), object_target: alt == 'object')
   end
 
   # One channel per cast the Combatant holds, whatever it was cast from (a
@@ -149,6 +166,8 @@ helpers do
   # The Spell of a held cast by its Tier's own name: a Potion of Heal is held
   # as "Heal", and reads "Heal Petty Wounds".
   def held_cast_name(entry)
+    # One cast from an Item goes by the Item's name (author, 2026-12-15).
+    return entry[:item_name].to_s unless entry[:item_name].to_s.empty?
     (spell_variant_name(entry[:spell_name], entry[:spell_tier]) rescue nil) || entry[:spell_name].to_s
   end
 
@@ -217,14 +236,18 @@ helpers do
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
-  #   "Failed: Goblin (by 3, fumbled), Orc (by 1) · Saved: Wolf (by 5, critical)"
+  #   "Failed: Goblin (by 5, fumbled), Orc (by 2) · Saved: Wolf (by 5, critical)"
   def cast_saves_text(combatant_id, spell_name)
-    fumble = DiceResolution.config.default_fumble_threshold
     rows = encounter_state.cast_saves(combatant_id, spell_name).map do |s|
       c = encounter_state.combatant(s[:id])
       margin = s[:margin].to_i
       failed = !s[:outcome].to_s.start_with?('saved')
-      note = failed ? "by #{margin}#{', fumbled' if margin >= fumble}" : "by #{-margin}#{', critical' if s[:critical]}"
+      # A cast ahead by less than the Default Success Threshold is saved against too.
+      short = DiceResolution.config.default_success_threshold - margin
+      note = if failed then "by #{margin}#{', fumbled' if s[:fumbled]}"
+             elsif margin.positive? then "cast #{short} short"
+             else "by #{-margin}#{', critical' if s[:critical]}"
+             end
       [failed, "#{c ? tracker_name(c) : "##{s[:id]}"} (#{note})"]
     end
     [['Failed', rows.select(&:first)], ['Saved', rows.reject(&:first)]]
@@ -332,7 +355,7 @@ helpers do
   # The catalog definition behind a Spell name, falling back to the base Spell
   # when the name is a Variant. A Variant name (e.g. "Shooting Stars", a Variant
   # of "Spark Shower") is not itself a catalog key, so a bare Abilities.lookup
-  # returns nil — dropping the base Spell's casting Skills (nature / arcana) and
+  # returns nil — dropping the base Spell's casting Skills (druidic / arcana) and
   # leaving only the default `evocation` for a granted Item like the Ring of
   # Shooting Stars.
   # With `tier`, a Tier-axis Spell resolves to that Tier's version (a Potion of
@@ -390,10 +413,12 @@ helpers do
   end
 
   # [bonus, Prowess] of a Skill for its user. The bonus is the Competency
-  # its roll carries, so an untrained Skill counts its penalty.
+  # its roll carries, so an untrained Skill counts its penalty, plus what
+  # equipped gear adds (an instrument's +1).
   def skill_standing(acc, skill)
     b = Proficiencies::Compute.breakdown(key: skill, creature: acc)
-    [b[:bonus].to_i + b[:penalty].to_i, b[:prowess].to_i]
+    gear = (DiceResolution.net_modifier(Array(acc.skill_modifiers(skill))).to_i rescue 0)
+    [b[:bonus].to_i + b[:penalty].to_i + gear, b[:prowess].to_i]
   rescue StandardError
     [0, 0]
   end
@@ -505,7 +530,11 @@ helpers do
       # no defender rather than prompting for one.
       object_target: v['target'].to_s == 'object', quantity: quantity,
       # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
-      no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'] }
+      no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'],
+      # Aimed at a creature or at a point / an object (abilities_design.md → `alt_target`).
+      alt_aim: (ALT_AIM_LABELS.key?(v['alt_target'].to_s) ? v['alt_target'].to_s : nil) }
+    # Its creature-aimed cast: that creature saves, and the Area follows it.
+    d[:creature_area] = true if d[:alt_aim] && area && anchor == 'target' && !d[:burst]
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
     if channel
       kind = channel_kind(v, raw, area)
@@ -828,6 +857,8 @@ helpers do
             rolled = Array(held && held[:saves]).map { |s| s[:id].to_i }
             target_options(aim_by_hand.reject { |c| rolled.include?(c[:id]) }, roll_id: 'target', self_id: caster[:id])
           end
+        elsif sp[:creature_area]
+          combatant_target_opts
         elsif sp[:area] && !sp[:burst]
           [{ value: 'place', key: 'place', group: 'place', label: 'Place on the map',
              summary: 'Place the spell effect on the Atlas',
@@ -907,7 +938,7 @@ helpers do
         defense_map["#{t[:id]}|#{sp[:key]}"] = opts
       end
     end
-    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] }.each do |sp|
+    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] && !sp[:creature_area] }.each do |sp|
       defense_map["place|#{sp[:key]}"] = [
         { value: 'area', key: 'area', group: 'area', label: 'Resolve in the area',
           summary: 'Apply to the creatures in the footprint',

@@ -1,4 +1,5 @@
 require_relative '../creatures/advancement'
+require_relative '../creatures/deities'
 
 module Proficiencies
   # Ranks computation per creatures_design.md `Ranks Computation` +
@@ -13,7 +14,9 @@ module Proficiencies
     # Creature gains no ranks from this Class for the given skill key
     # (untrained, or the class doesn't categorize it at all). The
     # input skill_key must not end in `_` (no bare Set Skill keys).
-    def skill_rate(class_key, skill_key, trained:)
+    # A `deity` naming the Skill in its `unaligned_proficiencies`
+    # (deities.yaml) lifts an Opposed rate to Unaligned.
+    def skill_rate(class_key, skill_key, trained:, deity: nil)
       return nil unless trained
 
       cls = Creatures::Advancement.look_up_class(class_key)
@@ -23,7 +26,9 @@ module Proficiencies
       aligned   = cls['aligned_proficiencies']
       unaligned = cls['unaligned_proficiencies']
 
-      return :opposed if matches_any?(skill_key, opposed)
+      if matches_any?(skill_key, opposed)
+        return matches_any?(skill_key, Creatures::Deities.unaligned_skills(deity)) ? :unaligned : :opposed
+      end
 
       if aligned
         # Inclusion form (also the merged form for an Archetype that

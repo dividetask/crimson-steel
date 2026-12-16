@@ -418,3 +418,184 @@ drafts as "Unnamed". Player step removal and the Items fix are entry 28's.
 
 **Open:** The 14 older screenshots in `device-logs/` (Dec 1–10, likely other
 threads') await the author's word.
+
+## 30. Levelling up (2026-12-14)
+
+**Asked:** Expand Dice Colors into Player options: a party level and a level
+for each player (1–20; a player's wins). A player below it is forced to level
+up, one level at a time; above it nothing happens (no level is taken away).
+Class first, as at creation, with classes already taken marked and their
+level counts; the Archetype at level 3; at a new Tier the attributes with a
+green "+1 Tier" and the chosen bonuses; new feats. Reuse the creation work.
+
+**Answered:** Remove the grant buttons. Party level may be None, a player's
+may be "Party level". NPCs left out, every Player Character listed. Forced
+with no way out; the levels are put together one by one and none is applied
+until all are done, so Back can undo everything. Reuse the creation sheet
+layout. Multiclassing picks Skills afresh, ranks summed over Classes; a Class
+levelled again keeps its Skills. An Archetype lets its Class re-pick its
+Skills, ranked from the Class. Versatile Performance lets a Bard swap the
+Skills its Perform covers. Any Class may be picked. Dice colours move inside
+Player options. Delete the older screenshots.
+
+**Done:** `LevelGrants` and the grant buttons are gone; `LevelTargets`
+(`data/level_targets.json`) holds the party's and each player's level, and
+the Status page's **Player options** sets them beside the dice colours, with
+`Owes N levels`. `LevelUpSeries` walks every owed level from one answer list
+on a copy, fills the open Feat Slots after each, and applies all together.
+Level Up: an Archetype re-picks the entry's Skills (its own ticked), and
+Versatile Performance asks the Perform, then a swap for each covered Skill.
+`/api/hello` sends `levels_owed`; the app opens `LevelUpScreen` in place of
+everything (the sheet with the question in the Conditions place, Classes held
+in bold with their levels, the attributes with `+1 Tier` and `+2 Chosen` in
+green, Skills in the Skills place); the old Level up button and dialog are
+removed. The DM still levels anyone one level at a time on the web. The 11
+older screenshots in `device-logs/` are deleted.
+
+**Open:** Versatile Performance is asked only at the level that gives it.
+
+## 31. Rebuild characters (2026-12-15)
+
+**Asked:** A DM button, after the Party level, that makes every player rebuild
+their character from scratch, remembering the previous choices (name, skills,
+attributes, god…), with a confirm pop-up. No per-character button.
+
+**Answered:** Remake at level 1, then level back up with each level's old picks
+filled in. Keep inventory and the rest; skip Equipment. Attributes exactly as
+the character has them (less Tier bonuses, items and Tier picks), letting
+points remaining go negative. Name what no longer exists. Forced. Tablet only;
+must work on Shared tablets. No cancel. Confirm text: "Prompt each player to
+rebuild their characters?"
+
+**Done:** `Rebuilds` (`data/rebuilds.json`) keeps each old record; **Rebuild
+characters** on the Status page marks every Player Character, rows read
+`Rebuilding`. `/api/hello` sends `rebuild`; the app shows **Rebuild character**
+(New Character with the old choices from `GET /api/creation/rebuild`, no
+Equipment, `No longer exists:` on the Race step). `POST /api/creation` remakes
+the same character at level 1; it is then owed its old level, and each
+level-up question carries a `suggested` old pick the app starts on. Point-buy
+costs extend past 7–16. A Shared tablet shows a character due a rebuild or
+level-up first. Doc: [rebuild_characters.md](../rebuild_characters.md).
+
+**Open:** `spec/dm_tablet_spec.rb:77` fails on the branch without this work
+(another thread's `group_checks`).
+
+## 32. Rebuild feedback: titles, Skills box, deities, spells, Stumpy (2026-12-15)
+
+**Asked:** The title should name the stage (*Rebuild Character — Choose
+Race*), and the same for New Character and levelling. Recommend a Set Skill
+once (*Profession (any)*), not every subject. Trained Skills right under the
+Attributes: Recommended and All in one scrolling **Skills** box, with the
+description always in view. Every deity but Karthak and Kesser struck through,
+red, not choosable but tappable for its description. Cleric spell choices in
+three columns. Spell names in their Tier colour; a Cleric's Tier 2 spells say
+*(Unlocked Cleric Level 4)*, higher ones likewise. Rebuilt Stumpy showed no
+pictures on the confirm page and starting gear in place of his items.
+
+**Done:** Step titles in the top bar (creation steps; level-up questions carry
+a `stage`). Recommended Skills fold subjects into their Set Skill. The Skills
+box is held to the Attributes' height and scrolls on its own, keeping its
+place across taps. deities.yaml → `Selectable: [Karthak, Kesser]`: the others
+are red, struck through and only shown; the server refuses them at creation and
+when a level first takes Cleric, and a rebuild doesn't fill one in. Cleric
+series in three columns; spell names and a series' versions in Tier colours,
+with the unlock level from the catalog's `tier_levels`. A rebuild's preview
+sheet carries its own portrait, token and Items. Stumpy's two screenshots are
+deleted.
+
+## 33. Where a rebuild is kept (2026-12-15)
+
+**Asked:** Where is the rebuild saved — `git stash` and a restart didn't undo
+it. Then: get rid of the rebuilds file and put the flags in
+`creatures_data_pcs`.
+
+**Answered:** `data/rebuilds.json` (git-ignored) kept the stage and old
+record, so restoring the PC file alone left everyone mid-rebuild.
+
+**Done:** `Rebuilds` keeps nothing of its own: each character's
+`metadata: rebuild: { stage, old }` in its data file holds it, so restoring
+that file undoes a rebuild. The old `data/rebuilds.json` is no longer read.
+
+## 34. Costs, Skills layout, levels inside New Character, level-up screens (2026-12-15)
+
+**Asked:** *(cost 1)* / *(cost 2)* beside each attribute's +. Skills: the
+description below the trained Skills, more room for the list, and a sign of
+more to scroll in a box; *Description* as a heading like *Aligned*. Name and
+Confirm last, every level asked before them when remaking a character. On a
+level up, a Class held shows only its new abilities; no *No archetype yet*;
+every Skills pick on the creation Skills screen; the spell screen like the
+level-1 one, without a Confirm per spell; the Wizard's spells in columns with
+the description fixed.
+
+**Answered:** Left column Attributes and Trained Skills, right column the
+Skills box, description below both. Yes to levels inside New Character for new
+characters too, Equipment right before Name and Confirm. The spell list scrolls
+in three columns over a fixed description. A replacement is its own *X in place
+of Y* line.
+
+**Done:** Server: the archetype is required; a Skills question takes Set Skill
+instances and carries rates; buying spells is one `buy` question (points,
+costs, replacements, lower-first); spell questions carry `class_key` and
+`class_level`; a new or rebuilt character owes levels up to the party level (or
+its old one), walked by `POST /api/creation/levels` and taken on Confirm.
+App: cost labels; shared `SkillPicker` and `SpellPicker`; boxes that scroll
+fade at the edge and keep their scrollbar; a Levels step after Spells running
+the level-up screen inside New Character; the level-up screen uses both
+pickers and shows only the level being taken for a Class held. The rebuild's
+`level` stage is gone.
+
+## 35. Prowess gap, Barbarian Healing, capped lists, Magical Training, Olga's picture, recap, attribute picks (2026-12-16)
+
+**Asked:** Space between a Skill's Prowess and its math (*4      (1+2)*).
+Healing recommended for Barbarians. A Feat's spell list (and the Feat list)
+held to a fixed size so the description stays on screen; every such box capped
+so it scrolls — Olga's second-level Feat list ran off screen. Magical Training
+only grants spells with Arcana as their Skill. Olga's picture missing while
+picking her second Class in the rebuild. The level-up recap box only on the
+recap screen. A Tier-Up's attribute picks chosen together.
+
+**Done:** Prowess then a gap and its parts. `barbarian` recommends `healing`.
+`InnerScroll.capTo`: race/class lists, each Slot's Feats and the level-up
+option lists stop at 45% of the screen, a Feat's choice list at 30%, each
+keeping its place. Magical Training: `choice_filter: {tier: 0, skill: arcana}`.
+`POST /api/creation/levels` adds the rebuilt character's portrait, token and
+Items to its sheet. The recap shows only when every question is answered. The
+attribute picks are one `attributes` question with − / + (the DM's page: one
+list per pick).
+
+## 36. Scroll arrows, Skill description, Superior Low Light, spell tiles, fewer Skill prompts, Tier numbers (2026-12-16)
+
+**Asked:** Show whether a box can scroll (an image at its top or bottom). The
+*Aligned / Unaligned / Opposed Skill* heading in its letter's colour. A Prowess
+line between it and the description, the formula read from the config, with
+*rounded down* in place of `floor`. Humans not offered Superior Low Light (no
+low light vision). A Feat's spell list as tall as the Feat list. Spell lists
+as tiles with the spell's image, three to a row, highlighted when picked. No
+Skill prompt on a level up unless the Skill count rises, Intelligence grants a
+Skill, or a class feature allows it (the Bard's Versatile Performance, with
+*Recommended Dropped Skills* above Recommended). A Tier-Up's attributes show
+the whole Tier bonus and the base.
+
+**Answered:** Drop the Archetype Skill re-pick rule. Tiles on every spell
+list. "Additional spell" meant Skill. Versatile Performance re-picks every
+Skill on the Skills screen, the covered ones listed to drop.
+
+**Done:** ▲ / ▼ on every box that scrolls on its own. Category heading in the
+A / U / O colour; *Prowess N   (rate words) + ((Attribute − 10) / 2, rounded
+down)* from catalog → `prowess`. Superior Low Light needs the `low_light_vision`
+Ability (another thread made the same fix at the same time; its version of the
+`ability` prerequisite was kept on merging); dwarves now have Low Light Vision
+(creatures_race.yaml) so they keep it. Spell tiles with icons (catalog →
+`spell_icons`) on New Character, level-up and Feat spell lists; a Feat's Spell
+choice is a spell question (`spells: true`, with Tiers) and its box matches the
+Feat list's height. Archetypes no longer re-pick Skills; Versatile Performance
+re-picks them (`relearn`, `dropped`). Attribute rows: base, whole Tier bonus,
+all chosen bonuses. The Tier example in the request ("tier 3 … +4 tier") was
+read as Tier +3 and Chosen +2 shown apart.
+
+## 37. Dwarves keep Low Light Vision (2026-12-16)
+
+**Asked:** "Keep dwarf low light" — the Low Light Vision added to dwarves in
+entry 36 stays, so they can take Superior Low Light.
+
+**Done:** Nothing to change in the data; recorded here.

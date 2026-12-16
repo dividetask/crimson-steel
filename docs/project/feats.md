@@ -15,8 +15,9 @@ Where Feats are chosen and shown in Crimson Steel. The rules are
   while a Slot is left to fill, and is gone once none is.
 
 A Slot is there as soon as it is earned: a Race's at creation, a Class's at
-its level, a Skill's with its ranks. Level Up does not ask for a Feat; the
-Slot waits in the Feats section.
+its level, a Skill's with its ranks. A player levelling up fills every open
+Slot after each level ([level_up.md](level_up.md)); one the DM's level opens
+waits in the Feats section.
 
 ## The section
 

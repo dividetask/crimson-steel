@@ -77,6 +77,7 @@ function fieldHtml(f) {
     : `<input class="ar-input" type="number" data-key="${esc(f.key)}" value="${num(f.value)}" min="${f.min == null ? 0 : num(f.min)}">`;
   return `<div class="ar-field" data-key="${esc(f.key)}">` +
     `<label>${esc(f.label)} ${inner}</label>` +
+    (f.after ? ` <span class="ar-dim">${esc(f.after)}</span>` : '') +
     (f.suffix ? ` <span class="ar-dim">${esc(f.suffix)}</span>` : '') +
     (f.split ? ' <span class="ar-split"></span>' : '') +
     (f.math ? `<div class="ar-math">${esc(f.math)}</div>` : '') +

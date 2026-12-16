@@ -18,6 +18,7 @@ Skills:
     description: Picking pockets, opening locks, disabling traps, and subtle hand-work — palming objects, planting items, and similar trickery.
   martial:
     attribute: dex
+    required: true
     description: General combat training.
   stealth:
     attribute: dex
@@ -63,7 +64,7 @@ Skills:
       history: Knowledge of past events, civilizations, and notable figures.
       linguistics: Languages, ciphers, and detecting forgeries.
       local: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements — the local lore Pathfinder calls Knowledge (Local).
-      nature: Knowledge of plants, animals, and the wild, as Nature, but it casts no spells and gives no survival skills — no tracking, foraging, or navigating.
+      nature: Knowledge of plants, animals, and the wild. It casts no spells and gives no survival skills — no tracking, foraging, or navigating.
       nobility: Knowledge of heraldry, courtly etiquette, and the politics of ruling houses.
       planes: Knowledge of the outer planes, their inhabitants, and travel between them.
       religion: Knowledge of deities, holy sites, and religious rites.
@@ -72,15 +73,15 @@ Skills:
     description: The casting skill for restricted magical traditions.
 
   # Wisdom
+  druidic:
+    attribute: wis
+    description: The casting skill for druidic spells, drawn from the bond with the wild.
   healing:
     attribute: wis
     description: Tending wounds and casting divine healing magic.
   invocation:
     attribute: wis
     description: "Channel your god's power through you, allowing Clerics to cast divine spells or pray for divine intervention."
-  nature:
-    attribute: wis
-    description: Wilderness lore, survival in the outdoors — tracking, foraging, and navigating the wild.
   perception:
     attribute: wis
     description: Noticing fine details with any of the senses, including hidden creatures and auras.
@@ -98,6 +99,9 @@ Skills:
   sense_motive:
     attribute: wis
     description: Reading intent, spotting deception, and gauging mood.
+  survival:
+    attribute: wis
+    description: Surviving in the wild — tracking, foraging, hunting, finding shelter, and navigating.
 
   # Charisma
   deception:
@@ -133,8 +137,16 @@ Skills:
     attribute: cha
     description: Innate magical casting and skill in activating magical devices.
 
+# What each Attribute's Saving Throw resists, by Attribute key.
+Saves:
+  str: Resisting being crushed, restrained, knocked prone, or moved against your will.
+  dex: Avoiding explosions and other area-of-effect damage.
+  con: Resisting toxins and disease.
+  int: Noticing the inconsistencies and inaccuracies in an illusion, and recognizing it as one.
+  wis: Resisting compulsions and magic that reads or bends your will.
+  cha: Holding on to yourself and what you carry against magic that would possess you, banish you, or teleport you or your gear away.
+
 Merged Skills:
-  survival: nature
   escape_artist: acrobatics
   sleight_of_hand: larceny
   ride: handle_animal

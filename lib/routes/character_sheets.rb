@@ -1,26 +1,46 @@
 helpers do
   # Who may level a Creature (docs/project/level_up.md): the DM, and the
-  # player whose device holds the Character while a granted level waits.
+  # player whose device holds the Character while it is below its level.
   def level_up_open?(creature_id)
     return false unless manageable_creature?(creature_id)
     return true if dm_view?
 
-    assigned_character_id.to_s == creature_id.to_s && LevelGrants.instance.available(creature_id).positive?
+    assigned_character_id.to_s == creature_id.to_s && levels_owed(creature_id).positive?
   end
 
-  # Take the level the answers add up to. Returns nil, why the level is
+  def levels_owed(creature_id)
+    acc = Creatures.lookup(creature_id) rescue nil
+    acc ? owed_levels(acc) : 0
+  end
+
+  # A character being rebuilt takes its levels on its New Character steps (docs/project/rebuild_characters.md).
+  def owed_levels(acc)
+    return 0 if Rebuilds.creating?(acc.id)
+    LevelTargets.instance.owed(acc)
+  end
+
+  # The DM takes one level at a time; a player every level owed, together.
+  def level_up_walk(record, answers)
+    return LevelUpWizard.walk(record, answers) if dm_view?
+
+    LevelUpSeries.walk(record, levels_owed(record[:id]), answers)
+  end
+
+  # Take the level(s) the answers add up to. Returns nil, why they are
   # refused, or :closed when this viewer has no level to take.
-  def take_level(creature_id, answers)
-    LevelGrants.instance.taking do
+  def take_level(creature_id, answers, series: !dm_view?)
+    LevelTargets.instance.taking do
       next :closed unless level_up_open?(creature_id)
 
-      reason = begin
-        LevelUpWizard.apply(creature_id, answers)
+      begin
+        if series
+          LevelUpSeries.apply(creature_id, levels_owed(creature_id), answers)
+        else
+          LevelUpWizard.apply(creature_id, answers)
+        end
       rescue ArgumentError => e
         e.message
       end
-      LevelGrants.instance.spend(creature_id) unless reason
-      reason
     end
   end
 
@@ -119,10 +139,9 @@ get '/character-sheets' do
   # Creature: the question the answers so far lead to.
   @level_up = nil
   if accessor && level_up_open?(@creature_id)
-    walk = LevelUpWizard.walk(accessor.record, level_up_answers)
+    walk = level_up_walk(accessor.record, level_up_answers)
     @level_up = { creature_id: @creature_id, name: accessor.name, answers: walk[:answers], summary: walk[:summary],
                   question: walk[:question], error: session.delete(:level_up_error) || walk[:error], dm: dm_view?,
-                  grants: (LevelGrants.instance.available(@creature_id) if creature_is_pc?(@creature_id)),
                   open: session.delete(:level_up_open) }
   end
 
@@ -227,17 +246,6 @@ post '/character-sheets/feat/remove' do
   reason = Creatures.drop_feat(cid, params[:index])
   session[:feat_error] = reason if reason
   redirect "/character-sheets?creature_id=#{cid}#feats"
-end
-
-# The DM grants a Player Character a level for its player to take, or takes
-# a granted one back (docs/project/level_up.md).
-post '/character-sheets/grant-level' do
-  require_dm!
-  cid = params[:creature_id].to_s
-  ids = params[:everyone] ? LiveRoster.creatures_with_tag('player_character').map { |r| r[:id] } : [cid]
-  ids.each { |id| LevelGrants.instance.grant(id, params[:amount].to_i.negative? ? -1 : 1) if creature_is_pc?(id) }
-  session[:level_up_open] = true # the DM sees what the button did
-  redirect "/character-sheets?creature_id=#{cid}#level-up"
 end
 
 # JS-driven encounter roll fetch (creatures_random_encounter_roll_result_stub.md).

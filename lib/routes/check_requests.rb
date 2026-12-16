@@ -7,10 +7,38 @@ helpers do
 
   def check_request_view(e)
     r = e['roll'] || {}
+    lores = r['lore_any'] ? check_lore_options(e['creature_id']) : nil
     { kind: 'check', id: e['id'], actor: e['creature_name'], fudge: true,
       # What the roll's Circumstance amounts to: the DM's box starts there.
       circumstance: DiceResolution.circumstance_of(r['bonus_penalty_list']),
-      text: "#{r['name']} (#{r['dice_count']} dice @ TN #{r['tn']})" }
+      lore_options: lores,
+      text: lores ? 'Lore (any) check' : "#{r['name']} (#{r['dice_count']} dice @ TN #{r['tn']})" }.compact
+  end
+
+  # Lore (any): the DM picks which Lore the player rolls, from the ones they
+  # know plus Untrained (author, 2026-12-16). The player never sees which.
+  def check_lore_options(creature_id)
+    acc = (Creatures.lookup(creature_id) rescue nil) or return []
+    keys = Array((acc.trained_skills rescue [])).map(&:to_s).select { |k| k.start_with?('lore_') && k != 'lore_' }.sort
+    (keys + [CreatureSheet::UNTRAINED_LORE]).uniq.filter_map do |k|
+      r = CreatureSheet.skill_roll(acc, k) or next
+      { key: k, name: "#{CreatureSheet.pretty_skill_name(k)} (#{r[:dice_count]} dice @ TN #{r[:tn]})" }
+    end
+  end
+
+  # nil when the request needs no Lore; false when the DM picked none that fits.
+  def check_lore_roll(e, key)
+    return nil unless e && e.dig('roll', 'lore_any')
+    return false unless check_lore_options(e['creature_id']).any? { |o| o[:key] == key.to_s }
+    r = CreatureSheet.skill_roll(Creatures.lookup(e['creature_id']), key) or return false
+    { 'dice_count' => r[:dice_count], 'tn' => r[:tn], 'starting_value' => r[:starting_value],
+      'bonus_penalty_list' => r[:bonus_penalty_list].map { |t, v| [t.to_s, v.to_i] } }
+  end
+
+  def approve_check!(id, fudge, circumstance:, modifier: nil, lore: nil)
+    roll = check_lore_roll(check_requests.find(id), lore)
+    return :lore if roll == false
+    check_requests.approve(id, fudge, circumstance: circumstance, modifier: modifier, roll: roll) ? :ok : :gone
   end
 end
 
@@ -18,7 +46,7 @@ end
 post '/api/checks' do
   acc = api_character!
   body = (JSON.parse(request.body.read) rescue nil)
-  roll = body.is_a?(Hash) && body['roll'].is_a?(Hash) ? body['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'bonus_penalty_list') : nil
+  roll = body.is_a?(Hash) && body['roll'].is_a?(Hash) ? body['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'bonus_penalty_list', 'lore_any') : nil
   api_error(400, 'invalid payload') unless roll && !roll['name'].to_s.empty?
   roll['bonus_penalty_list'] = Array(roll['bonus_penalty_list']).select { |x| x.is_a?(Array) && x.size >= 2 }
                                                                  .map { |type, v| [type.to_s, v.to_i] }
@@ -37,7 +65,7 @@ get '/api/checks/:id' do
   # Approved: what to roll at, with the Circumstance the DM set. `modifier`
   # (how far the DM moved it) is for apps from before v0.156.
   api_json({ ok: true, status: state, fudge: (e['fudge'] if ok), modifier: (e['modifier'].to_i if ok),
-             tn: (e['roll']['tn'] if ok), starting_value: (e['roll']['starting_value'] if ok),
+             dice_count: (e['roll']['dice_count'] if ok), tn: (e['roll']['tn'] if ok), starting_value: (e['roll']['starting_value'] if ok),
              bonus_penalty_list: (e['roll']['bonus_penalty_list'] if ok) })
 end
 
@@ -50,7 +78,7 @@ end
 # The DM's notice on every DM page.
 post '/dm/checks/:id/approve' do
   halt 403 unless dm_view?
-  check_requests.approve(params[:id], params[:fudge], circumstance: params[:circumstance])
+  approve_check!(params[:id], params[:fudge], circumstance: params[:circumstance], lore: params[:lore])
   redirect(request.referer || '/')
 end
 
@@ -64,8 +92,10 @@ end
 post '/api/dm/checks/:id/approve' do
   api_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
-  api_error(404, 'that roll is gone') unless check_requests.approve(params[:id], body['fudge'], circumstance: body['circumstance'],
-                                                                               modifier: body['modifier'])
+  case approve_check!(params[:id], body['fudge'], circumstance: body['circumstance'], modifier: body['modifier'], lore: body['lore'])
+  when :lore then api_error(422, 'choose the Lore')
+  when :gone then api_error(404, 'that roll is gone')
+  end
   api_json(ok: true)
 end
 

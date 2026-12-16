@@ -25,7 +25,7 @@ RSpec.describe 'Creatures ranks_for', type: :model do
     end
 
     it 'inverse form: Birch Bard 4 perform_sing → aligned via inverse default' do
-      # Bard `unaligned_proficiencies` lists arcana, nature, restricted_magic; perform_ is not in it.
+      # Bard `unaligned_proficiencies` lists arcana, survival, restricted_magic; perform_ is not in it.
       # Inverse default = aligned = floor(5*4/3) = 6.
       a = Creatures::Accessor.new(birch)
       expect(a.ranks_for('perform_sing')).to eq(6)
@@ -38,11 +38,11 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       expect(a.ranks_for('restricted_magic')).to eq(4)
     end
 
-    it 'a Bard is unaligned with nature and arcana, aligned with their Lore skills' do
+    it 'a Bard is unaligned with survival and arcana, aligned with their Lore skills' do
       rec = birch
-      rec[:classes]['bard'][:skills].push('nature', 'arcana', 'lore_nature', 'lore_arcana')
+      rec[:classes]['bard'][:skills].push('survival', 'arcana', 'lore_nature', 'lore_arcana')
       a = Creatures::Accessor.new(rec)
-      expect([a.ranks_for('nature'), a.ranks_for('arcana')]).to eq([4, 4])
+      expect([a.ranks_for('survival'), a.ranks_for('arcana')]).to eq([4, 4])
       expect([a.ranks_for('lore_nature'), a.ranks_for('lore_arcana')]).to eq([6, 6])
     end
 
@@ -52,6 +52,24 @@ RSpec.describe 'Creatures ranks_for', type: :model do
         expect(Proficiencies::Ranks.skill_rate('bard', lore, trained: true)).to eq(:aligned)
       end
       expect(Proficiencies::Ranks.skill_rate('wizard', 'stealth', trained: true)).to eq(:unaligned)
+    end
+
+    it 'Druidic is aligned for a Druid and its Ranger, unaligned for a Wizard, opposed for every other Class' do
+      rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'druidic', trained: true) }
+      expect([rate.call('druid'), rate.call('ranger'), rate.call('wizard')]).to eq(%i[aligned aligned unaligned])
+      %w[barbarian berserker bard cleric fighter rogue arcane_trickster sorcerer paragon].each do |c|
+        expect(rate.call(c)).to eq(:opposed), c
+      end
+    end
+
+    it 'a Cleric of Drennar or Nyrene advances Druidic at the unaligned rate' do
+      rate = ->(d) { Proficiencies::Ranks.skill_rate('cleric', 'druidic', trained: true, deity: d) }
+      expect([rate.call('Drennar'), rate.call('Nyrene'), rate.call('Karthak'), rate.call(nil)])
+        .to eq(%i[unaligned unaligned opposed opposed])
+      rec = korth
+      rec[:classes]['cleric'][:skills] << 'druidic'
+      rec[:classes]['cleric'][:choices] = { 'deity' => 'Drennar' }
+      expect(Creatures::Accessor.new(rec).ranks_for('druidic')).to eq(4)
     end
 
     it 'Set Skill prefix match: cleric craft_blacksmith via craft_ → aligned' do
@@ -94,11 +112,10 @@ RSpec.describe 'Creatures ranks_for', type: :model do
   end
 
   describe 'saves' do
-    it 'a save in neither list uses the Unaligned (medium) rate' do
-      # saves.aligned is now empty for every Class; cleric's saves.opposed is
-      # [str, dex, con, int], so wis is in neither list → Unaligned = level = 4.
+    it 'an aligned save uses the aligned rate' do
+      # wis is in cleric's saves.aligned → floor(5*4/3) = 6.
       a = Creatures::Accessor.new(korth)
-      expect(a.ranks_for('wis_save')).to eq(4)
+      expect(a.ranks_for('wis_save')).to eq(6)
     end
 
     it 'an explicitly opposed save uses the opposed rate' do
@@ -112,11 +129,9 @@ RSpec.describe 'Creatures ranks_for', type: :model do
         id: 99, name: 'Multi', race: 'human',
         classes: { fighter: { level: 3 }, rogue: { level: 2 } }
       )
-      # saves.aligned is now empty for every Class.
-      # Fighter: dex is in saves.opposed → opposed = floor(2*3/3) = 2.
-      # Rogue: dex is in neither list → Unaligned = level = 2.
-      # Sum = 4.
-      expect(Creatures::Accessor.new(rec).ranks_for('dex_save')).to eq(2 + 2)
+      # Fighter: dex is in saves.opposed → floor(2*3/3) = 2.
+      # Rogue: dex is in saves.aligned → floor(5*2/3) = 3.
+      expect(Creatures::Accessor.new(rec).ranks_for('dex_save')).to eq(2 + 3)
     end
   end
 

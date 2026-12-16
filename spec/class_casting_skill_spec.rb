@@ -21,12 +21,12 @@ RSpec.describe 'The Skill a class casts with', type: :request do
   describe 'in the class data' do
     { 'sorcerer' => 'evocation', 'bloodrager' => 'evocation', 'wizard' => 'arcana',
       'arcane_trickster' => 'arcana', 'cleric' => 'invocation', 'bard' => 'perform_',
-      'druid' => 'nature' }.each do |klass, skill|
+      'druid' => 'druidic' }.each do |klass, skill|
       it("is #{skill} for a #{klass}") { expect(Creatures::Advancement.casting_skill(klass)).to eq(skill) }
     end
 
     it 'is its parent\'s for an Archetype that names none' do
-      expect(Creatures::Advancement.casting_skill('ranger')).to eq('nature')
+      expect(Creatures::Advancement.casting_skill('ranger')).to eq('druidic')
     end
 
     it 'is none for a class that casts nothing' do

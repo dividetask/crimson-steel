@@ -47,6 +47,9 @@ helpers do
     return nil unless creature_template?(rec)
     data = {}
     data[:equipment]        = equipment_loadout_summary(rec[:equipment_table]) if rec[:equipment_table]
+    if rec[:spell_loadout]
+      data[:spells] = Creatures::SpellLoadouts.summary(rec[:spell_loadout]).merge(id: rec[:spell_loadout])
+    end
     data[:race]             = rec[:race_table]   unless Array(rec[:race_table]).empty?
     data[:classes]          = rec[:class_table]  unless Array(rec[:class_table]).empty?
     data[:skills]           = Array(rec[:skill_table])
@@ -123,11 +126,18 @@ helpers do
     inst  = Equipment.instance
     owner = "creature:#{creature_id}"
 
-    creature_rows = inst.get_inventory(owner).each_with_index.map do |s, i|
-      inventory_row(s, i, cat)
+    mine = inst.get_inventory(owner)
+    # What an Equip would have to unequip first (EquipRules, T-07).
+    block = lambda do |row, s, skip|
+      next row unless row[:equippable] && !row[:equipped]
+      b = EquipRules.blockers(mine, s, cat, skip: skip)
+      b ? row.merge(equip_block: b) : row
+    end
+    creature_rows = mine.each_with_index.map do |s, i|
+      block.call(inventory_row(s, i, cat), s, i)
     end
     party_rows = inst.get_inventory('party').each_with_index.map do |s, i|
-      inventory_row(s, i, cat)
+      block.call(inventory_row(s, i, cat), s, nil)
     end
 
     # Only equippable items belong in the Equipped section. A stored
@@ -141,6 +151,32 @@ helpers do
       inventory:   creature_rows.reject { |r| shown_equipped.call(r) },
       sell:        party_rows
     }
+  end
+
+  # The indexes an Equip may unequip first (form field `unequip`, "1,3"),
+  # kept to the blockers EquipRules names.
+  def equip_choice(blk, raw)
+    chosen = raw.to_s.split(',').map { |x| Integer(x, exception: false) }.compact & blk[:unequip]
+    blk[:choose] ? chosen.first(1) : chosen
+  end
+
+  def equip_choice_ok?(blk, raw)
+    chosen = equip_choice(blk, raw)
+    blk[:choose] ? chosen.any? : (blk[:unequip] - chosen).empty?
+  end
+
+  # Equip +stack+ (at +idx+ of +inv+, or nil for one just moved in), after
+  # unequipping the blockers the player agreed to. Returns nil when equipped,
+  # or the EquipRules blockers when refused (troubleshooting T-07).
+  def equip_with_rules(owner, inv, stack, idx, raw_unequip)
+    inst = Equipment.instance
+    blk = EquipRules.blockers(inv, stack, Equipment.catalog, skip: idx)
+    if blk
+      return blk unless equip_choice_ok?(blk, raw_unequip)
+      equip_choice(blk, raw_unequip).map { |i| inv[i] }.each { |s| inst.unequip_stack(owner, s) }
+    end
+    inst.equip_stack(owner, stack)
+    nil
   end
 
   def inventory_row(stack, index, catalog = Equipment.catalog)
@@ -189,7 +225,10 @@ post '/inventory/equip' do
     # The Equipment domain treats any Item as equippable; this stub
     # additionally requires an Item to declare a Slot (Rations / Bedroll /
     # Whetstone have none and stay carried).
-    inst.equip_stack(owner, params[:index].to_i) if stack && item_equippable?(stack.item_type)
+    if stack && item_equippable?(stack.item_type)
+      refused = equip_with_rules(owner, inst.get_inventory(owner), stack, params[:index].to_i, params[:unequip])
+      halt 409, refused[:message] if refused && params[:reply] == 'json'
+    end
   end
   redirect inventory_redirect(cid, params[:detail])
 end
@@ -261,9 +300,17 @@ post '/inventory/claim_equip' do
     idx   = params[:index].to_i
     stack = inst.get_inventory('party')[idx]
     if stack && item_equippable?(stack.item_type)
-      dest = inst.transfer_stack('party', owner, idx, quantity: 1)
-      inst.cleanup('party')
-      inst.equip_stack(owner, dest) unless Equipment.error?(dest)
+      blk = EquipRules.blockers(inst.get_inventory(owner), stack, Equipment.catalog)
+      if blk && !equip_choice_ok?(blk, params[:unequip])
+        halt 409, blk[:message] if params[:reply] == 'json'
+      else
+        dest = inst.transfer_stack('party', owner, idx, quantity: 1)
+        inst.cleanup('party')
+        unless Equipment.error?(dest)
+          refused = equip_with_rules(owner, inst.get_inventory(owner), dest, nil, params[:unequip])
+          halt 409, refused[:message] if refused && params[:reply] == 'json'
+        end
+      end
     end
   end
   redirect inventory_redirect(cid, params[:detail])

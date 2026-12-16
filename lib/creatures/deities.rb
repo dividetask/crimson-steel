@@ -67,6 +67,19 @@ module Creatures
       (deities[deity_name.to_s] || {})['channel_divinity']
     end
 
+    # Skills the deity's Clerics advance at the Unaligned rate where their
+    # Class makes them Opposed.
+    def unaligned_skills(deity_name)
+      return [] if deity_name.to_s.empty?
+      Array((deities[deity_name.to_s] || {})['unaligned_proficiencies']).map(&:to_s)
+    end
+
+    # Whether a new Cleric may choose the deity (deities.yaml → Selectable).
+    def selectable?(deity_name)
+      list = Array(data['Selectable']).map(&:to_s)
+      list.empty? || list.include?(deity_name.to_s)
+    end
+
     def reset!
       @data = nil
     end

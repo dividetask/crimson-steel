@@ -23,12 +23,13 @@ module WizardAsking
     throw :stop, { error: reason }
   end
 
-  def one(title, options)
-    ask(title, 'one', 1, options) { |answer| options.find { |o| o[:value] == answer } }
+  # `extra` rides along on the question (what the app draws beside it).
+  def one(title, options, **extra)
+    ask(title, 'one', 1, options, **extra) { |answer| options.find { |o| o[:value] == answer } }
   end
 
-  def many(title, count, options)
-    ask(title, 'many', count, options) do |answer|
+  def many(title, count, options, **extra)
+    ask(title, 'many', count, options, **extra) do |answer|
       values = answer.split(SEPARATOR)
       picked = values.map { |v| options.find { |o| o[:value] == v } }
       picked if values.length == count && values.uniq.length == count && !picked.include?(nil)
@@ -43,14 +44,20 @@ module WizardAsking
     end
   end
 
-  def ask(title, kind, count, options)
-    question = { title: title, kind: kind, count: count, options: options }
+  # The stage the questions that follow belong to, for the app's title ("Choose Class").
+  def stage(name)
+    @stage = name
+  end
+
+  def ask(title, kind, count, options, **extra)
+    question = { title: title, kind: kind, count: count, options: options, stage: @stage, **extra }.compact
     throw :stop, { question: question } if @given.empty?
 
     answer = @given.shift
     result = yield(answer)
     if result.nil?
-      wanted = { 'one' => 'Choose one of these.', 'many' => "Choose #{count}.", 'text' => 'Give it a name.' }
+      wanted = { 'one' => 'Choose one of these.', 'many' => "Choose #{count}.", 'text' => 'Give it a name.',
+                 'buy' => 'Choose from these, each once.', 'attributes' => "Choose #{count}." }
       throw :stop, { question: question, error: wanted[kind] }
     end
     @taken << answer

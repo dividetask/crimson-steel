@@ -42,9 +42,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** New Character's own content in the sheet's places; the rest of the sheet is left out. */
                   private val slots: SheetSlots? = null) : LiveScreen<Sheet>(ctx, onError) {
 
-    /** Shows [s] in place of the last preview, keeping the scroll. */
-    fun showPreview(s: Sheet) {
+    /** Shows [s] in place of the last preview, keeping the scroll unless [fromTop]. */
+    fun showPreview(s: Sheet, fromTop: Boolean = false) {
         preview = s
+        if (fromTop) startAtTop()
         refresh(force = true)
     }
 
@@ -112,14 +113,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return row
     }
 
-    /** A picture filling the screen; a tap closes it. */
-    private fun fullScreen(path: String) {
-        val dialog = Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val pic = remoteImage(ctx, path)
-        pic.setOnClickListener { dialog.dismiss() }
-        dialog.setContentView(pic)
-        dialog.show()
-    }
+    /** A picture filling the screen: pinch to zoom, a tap closes it. */
+    private fun fullScreen(path: String) = ZoomLayout.picture(ctx, path)
 
     private fun square(sizeDp: Int) = LinearLayout.LayoutParams(Ui.dp(ctx, sizeDp), Ui.dp(ctx, sizeDp))
 
@@ -165,26 +160,26 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     override fun build(d: Sheet): View {
         val col = Ui.vertical(ctx, 12)
 
-        if (d.levelsToTake > 0 && preview == null) {
-            val more = if (d.levelsToTake > 1) " — ${d.levelsToTake} levels to take" else ""
-            val levelUp = Ui.text(ctx, "Level up$more", 16f, Ui.BG, bold = true).apply {
-                gravity = Gravity.CENTER
-                background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f))
-                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12))
-            }
-            Ui.makeTappable(levelUp, ctx) { LevelUpFlow.start(ctx) { refresh(force = true) } }
-            col.addView(levelUp, Ui.matchWidth().apply { bottomMargin = Ui.dp(ctx, 12) })
-        }
-
         col.addView(top(d), Ui.matchWidth())
 
         if (slots != null) {
-            col.addView(columns(
-                section("Attributes", slots.attributes?.invoke() ?: attributes(d)),
-                slots.side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d)),
-            ), Ui.matchWidth())
+            val attrs = Ui.vertical(ctx).apply {
+                addView(section("Attributes", slots.attributes?.invoke() ?: attributes(d)), Ui.matchWidth())
+                slots.below?.let { (title, body) -> body()?.let { addView(section(title, it), Ui.matchWidth()) } }
+            }
+            val side = slots.side
+            if (slots.fitSide() && side != null) {
+                val col2 = Ui.vertical(ctx)
+                col2.addView(Ui.sectionHeader(ctx, side.first))
+                col2.addView(side.second(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                col.addView(FirstHeightRow(ctx, Ui.dp(ctx, 8)).apply { addView(attrs); addView(col2) }, Ui.matchWidth())
+            } else {
+                col.addView(columns(attrs, side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d))),
+                    Ui.matchWidth())
+            }
+            val lower = slots.lower?.invoke()
             when {
-                slots.lower != null -> col.addView(slots.lower.invoke(), Ui.matchWidth())
+                lower != null -> col.addView(lower, Ui.matchWidth())
                 slots.skills != null || slots.abilities != null -> col.addView(columns(
                     slots.skills?.let { (title, body) -> section(title, body()) } ?: section("Skills", skills(d)),
                     slots.abilities?.let { (title, body) -> section(title, body()) } ?: section("Abilities", abilities(d)),
@@ -487,7 +482,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         if (d.spellbooks.isEmpty() && d.prayers.isEmpty()) return section("Spells", known)
         val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
         row.addView(section("Spells", known), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
-        if (d.prayers.isNotEmpty()) row.addView(iconBox("Prayers", PRAYERS_ICON, null) { prayersDialog(d.prayers) },
+        if (d.prayers.isNotEmpty()) row.addView(iconBox("Prayers", PRAYERS_ICON, null) { prayersDialog(d.prayers, d.prayerFamilies) },
             LinearLayout.LayoutParams(Ui.dp(ctx, 110), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(ctx, 8) })
         if (d.spellbooks.isNotEmpty()) row.addView(
             iconBox(if (d.spellbooks.size > 1) "Ritual Books" else "Ritual Book", SPELLBOOK_ICON,
@@ -509,9 +504,10 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return section(title, box)
     }
 
-    private fun prayersDialog(groups: List<SpellGroup>) = popup { root, _ ->
+    private fun prayersDialog(groups: List<SpellGroup>, families: List<com.dividetask.crimsonsteel.data.SpellFamily>) = popup { root, _ ->
         root.addView(h1("Prayers"))
-        spellCards(root, groups)
+        if (families.isNotEmpty()) root.addView(Tiles.families(ctx, families) { f -> Tiles.familyPopup(ctx, f) }, Ui.matchWidth(Ui.dp(ctx, 8)))
+        else spellCards(root, groups)
     }
 
     /** Every known Spell by Tier, each as [spellCards] shows it. */
@@ -542,8 +538,13 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                     topMargin = Ui.dp(ctx, 14); bottomMargin = Ui.dp(ctx, 10)
                 })
             root.addView(h1(b.name))
-            if (b.groups.isEmpty()) root.addView(faint("Empty"), Ui.matchWidth(Ui.dp(ctx, 4)))
-            else spellCards(root, b.groups)
+            when {
+                b.groups.isEmpty() -> root.addView(faint("Empty"), Ui.matchWidth(Ui.dp(ctx, 4)))
+                // By Spell group, a tile each; a tap shows its versions (author, 2026-12-15).
+                b.families.isNotEmpty() -> root.addView(Tiles.families(ctx, b.families) { f -> Tiles.familyPopup(ctx, f) },
+                    Ui.matchWidth(Ui.dp(ctx, 8)))
+                else -> spellCards(root, b.groups)
+            }
         }
     }
 
@@ -753,12 +754,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         when (shelf) {
             Shelf.EQUIPPED -> action("Unequip") { act(inv, "unequip", row, null) }
             Shelf.CARRIED -> {
-                if (row.equippable) action("Equip") { act(inv, "equip", row, null) }
+                if (row.equippable) action("Equip") { equip(inv, "equip", row) }
                 if (row.discardable) action("Discard") { confirmMove(row, "Discard") { q -> act(inv, "discard", row, q) } }
             }
             Shelf.SELL -> {
                 action("Claim") { confirmMove(row, "Claim", ask = false) { q -> act(inv, "claim", row, q) } }
-                if (row.equippable) action("Equip") { act(inv, "claim_equip", row, null) }
+                if (row.equippable) action("Equip") { equip(inv, "claim_equip", row) }
             }
         }
         val buttons = Ui.horizontal(ctx)
@@ -798,11 +799,35 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         b.setNegativeButton("Cancel", null).show()
     }
 
-    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?) {
+    /**
+     * Equip, asking first to unequip what is in the way (equip rules, T-07):
+     * one of them when any one is enough, otherwise all of them.
+     */
+    private fun equip(inv: Inventory, action: String, row: InventoryRow) {
+        val b = row.equipBlock ?: return act(inv, action, row, null)
+        val names = (inv.equipped + inv.carried).associate { it.index to it.name }
+        val d = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Equip ${row.name}?")
+        if (b.choose) {
+            d.setMessage(b.message)
+            b.unequip.take(2).forEachIndexed { i, idx ->
+                val label = "Unequip ${names[idx] ?: "item"}"
+                val go = { act(inv, action, row, null, listOf(idx)) }
+                if (i == 0) d.setPositiveButton(label) { _, _ -> go() } else d.setNeutralButton(label) { _, _ -> go() }
+            }
+        } else {
+            d.setMessage(b.message).setPositiveButton("Unequip and equip") { _, _ -> act(inv, action, row, null, b.unequip) }
+        }
+        d.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?, unequip: List<Int> = emptyList()) {
         busy = true
-        Session.inventoryAction(action, inv.creatureId, row.index, quantity) { r ->
+        Session.inventoryAction(action, inv.creatureId, row.index, quantity, unequip) { r ->
             busy = false
-            r.onFailure { toast("Could not ${action.replace('_', ' ')}: connection problem") }
+            r.onFailure { e ->
+                val refused = (e as? com.dividetask.crimsonsteel.net.ApiException)?.status == 409
+                toast(if (refused) "Could not equip: something is in the way" else "Could not ${action.replace('_', ' ')}: connection problem")
+            }
             refresh(force = true)
         }
     }
@@ -814,10 +839,94 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
  * of both of those last two at full width ([lower]). The name taps to [onName].
  */
 class SheetSlots(
-    val attributes: (() -> View)? = null,
+    /** Null from either: the sheet's own (Attributes), or the Skills and Abilities places (lower). */
+    val attributes: (() -> View?)? = null,
     val side: Pair<String, () -> View>? = null,
-    val lower: (() -> View)? = null,
+    val lower: (() -> View?)? = null,
     val skills: Pair<String, () -> View>? = null,
     val abilities: Pair<String, () -> View>? = null,
     val onName: (() -> Unit)? = null,
+    /** The side place is exactly as tall as the Attributes (and [below]); its body fills it and scrolls on its own. */
+    val fitSide: () -> Boolean = { false },
+    /** Under the Attributes, in their column: the trained Skills. */
+    val below: Pair<String, () -> View?>? = null,
 )
+
+/**
+ * A ScrollView inside the sheet's: a drag that starts on it scrolls it, not the
+ * page. [onScrolled] hears its position, to keep it when it is drawn anew.
+ */
+class InnerScroll(ctx: android.content.Context, private val onScrolled: (Int) -> Unit) : android.widget.ScrollView(ctx) {
+    /** Above 0: never taller than this many pixels, so a long list scrolls instead of running off the screen. */
+    var maxHeight = 0
+
+    /** Never taller than [fraction] of the screen. */
+    fun capTo(fraction: Float): InnerScroll = apply { maxHeight = (resources.displayMetrics.heightPixels * fraction).toInt() }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (maxHeight <= 0) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val size = View.MeasureSpec.getSize(heightMeasureSpec)
+        val cap = if (View.MeasureSpec.getMode(heightMeasureSpec) == View.MeasureSpec.UNSPECIFIED) maxHeight else minOf(size, maxHeight)
+        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(cap, View.MeasureSpec.AT_MOST))
+    }
+
+    init {
+        // More above or below shows: the edge fades, and the scrollbar stays.
+        isVerticalFadingEdgeEnabled = true
+        setFadingEdgeLength(Ui.dp(ctx, 28))
+        isScrollbarFadingEnabled = false
+        isVerticalScrollBarEnabled = true
+    }
+
+    override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+        return super.onInterceptTouchEvent(ev)
+    }
+
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        onScrolled(t)
+    }
+
+    private val arrowPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Ui.GOLD
+        textAlign = android.graphics.Paint.Align.CENTER
+        textSize = Ui.dpf(ctx, 16f)
+    }
+    private val arrowBack = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xCC000000.toInt() }
+
+    /** ▲ at the top while more is above, ▼ at the bottom while more is below. */
+    override fun draw(canvas: android.graphics.Canvas) {
+        super.draw(canvas)
+        val r = Ui.dpf(context, 12f)
+        val cx = width / 2f
+        fun arrow(cy: Float, glyph: String) {
+            canvas.drawCircle(cx, cy, r, arrowBack)
+            canvas.drawText(glyph, cx, cy - (arrowPaint.descent() + arrowPaint.ascent()) / 2, arrowPaint)
+        }
+        if (canScrollVertically(-1)) arrow(scrollY + r + Ui.dpf(context, 2f), "▲")
+        if (canScrollVertically(1)) arrow(scrollY + height - r - Ui.dpf(context, 2f), "▼")
+    }
+}
+
+/** Two equal columns, [gap] apart, as tall as the first: the second is held to its height. */
+internal class FirstHeightRow(ctx: android.content.Context, private val gap: Int) : ViewGroup(ctx) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = View.MeasureSpec.getSize(widthMeasureSpec)
+        val cw = maxOf((w - gap) / 2, 0)
+        val first = getChildAt(0)
+        val second = getChildAt(1)
+        first.measure(View.MeasureSpec.makeMeasureSpec(cw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val h = first.measuredHeight
+        second.measure(View.MeasureSpec.makeMeasureSpec(cw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        setMeasuredDimension(w, h)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val first = getChildAt(0)
+        val second = getChildAt(1)
+        first.layout(0, 0, first.measuredWidth, first.measuredHeight)
+        val x = first.measuredWidth + gap
+        second.layout(x, 0, x + second.measuredWidth, second.measuredHeight)
+    }
+}

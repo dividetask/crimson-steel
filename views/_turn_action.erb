@@ -272,6 +272,16 @@
     <% unless incapacitated %>
       <% unless out_of_combat %>
         <div class="ta-pane" data-ta-pane="attack">
+          <% if (rend = encounter_state.rend_held(acting[:combatant_id])) %>
+            <% rend_target = encounter_state.combatant(rend[:target_id]) %>
+            <div class="ta-rend-note">
+              <p class="ta-pane-lead">Rend: the first claw's <strong><%= rend[:damage].to_i %></strong> damage to <strong><%= h(rend_target ? tracker_name(rend_target) : 'its target') %></strong> lands with this claw.</p>
+              <form method="post" action="/encounter/rend/land">
+                <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+                <button type="submit" class="ta-rend-land">Land it alone</button>
+              </form>
+            </div>
+          <% end %>
           <div class="ta-attack" data-attacker-id="<%= acting[:combatant_id] %>"
                data-pool-remaining="<%= pool ? pool[:remaining] : 0 %>">
             <p class="ta-attack-loading">Loading attack options…</p>

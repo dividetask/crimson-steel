@@ -119,6 +119,9 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** not stated; build under test as above
 - **What happened:** "Cottonballs has +1 drums. His perform percussion is superior to perform sing. Despite that sing was used for his magical performance. That is a bug"
 - **Logs:** none sent.
+- **Status:** fix pushed, awaiting test (v0.234 a)
+- **Cause:** Magical Performance listed the Bard's Perform skills in the order they were trained, and the tablet (and the web builder's first choice) took the first. The best-Skill choice for casting also left out an equipped instrument's bonus.
+- **Fix:** the Perform skills are listed best first: Competency plus equipped bonuses, then Dice Cap (`Encounter::Special.check_skills`); casting's best Skill counts equipped bonuses too (`skill_standing`). Cottonballs now performs with Percussion. Server update.
 
 ### 6 — Out-of-combat skill check buttons differ in width
 - **Reported:** 2026-12-10
@@ -126,15 +129,30 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **What happened:** "The skill check buttons for out of combat should all be the same width"
   - In the Stumpy and Olga screenshots of the Initiative tab (issue 1), Observation, Social and Physical share one row and Knowledge fills the row below it.
 - **Logs:** [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png)
+- **Reported again:** 2026-12-15 — "The knowledge button, on downtime, takes up the same space as three buttons. … Each button should be the same length regardless of how much empty space is left."
+- **Status:** fix pushed, awaiting test (v0.233 a)
+- **Cause:** each row split its width among the buttons it held, so a last row with one button filled the row.
+- **Fix:** a short last row is padded with empty space; every button is a third of the row (`InitiativeScreen.skillCategorySection`).
 
 ### 7 — Hotspot will not start: laptop's Wi-Fi on channel 56
 - **Reported:** 2026-12-14
 - **Device / version:** server (laptop), branch `claude/nice-tesla-ln9n7a`
 - **What happened:** the hotspot card said "This computer's Wi-Fi is on channel 56 (5 GHz), where its card may not host (no IR, radar detection), and the hotspot has to share that channel." The **Move** button then said "No access point of this network is on a channel the card may host on: here it is on channels 48 and 56 only."
-- **Logs:** `device-logs/hotspot.log`, 2026-12-14 15:33–15:41 (commits `4612e84`, `cf0e6ce`).
-- **Status:** fix pushed, awaiting test.
+- **Logs:** `device-logs/hotspot.log`, 2026-12-14 15:33–15:41 (commits `4612e84`, `cf0e6ce`); deleted once read, in git history.
+- **Status:** fix tested 2026-12-14, did not work: the move said "This computer could not reconnect on a channel it may host on: Connection successfully activated … It is back on its Wi-Fi." Its log did not reach the branch: `device-logs/hotspot.log` is in `.gitignore`, so once the file was deleted from git a plain `git add` skipped it (`git add -f` sends it). The move's error now says which of the two went wrong: the laptop not landing on channel 48, or the region "world" not freeing 48 (commit below).
 - **Cause:** the card has one channel, so the hotspot must share the laptop's. Channel 56 is kept for radar: no hosting there, and the region "world" does not change that. The venue's other access point, on 48, is listen-only ("no IR"), which the region "world" does lift — the server already does that when the laptop is on such a channel — but the move only looked for channels with no restriction at all, so it refused 48.
 - **Fix:** v0.229 a, commit `4f6e93a`: the move also takes a listen-only channel of the same network (after any unrestricted one), then sets the region to "world" there and starts the hotspot on it. To get it: server update; then press **Move this computer's Wi-Fi…** on the hotspot card. The laptop keeps its internet.
+
+### 8 — Natural armor and other ability bonuses missing from Damage Reduction and Resilience
+- **Reported:** 2026-12-15
+- **Device / version:** website character sheet, branch `claude/nice-tesla-ln9n7a` (v0.242 a)
+- **What happened:** "The tiger has natural armor 2, but it shows 0 damage reduction. … I see the same issue with the other animals."
+- **Logs:** none; reproduced from the data.
+- **Status:** open
+- **Cause:** an always-on ability's `damage_reduction` and `damage_resilience` Modifiers (`modifier_abilities.yaml`) are aggregated (`Creatures::Accessor#aggregated_modifiers`, which Speed already reads) but never added to either total. The sheet (`CreatureSheet#vitals`) and combat (`Encounter::State#equipped_defensive_totals`) count only armor, Feats, active effects and Tier, so combat applies the same wrong values the sheet shows. These are race and class abilities, not Feats.
+  - Abilities lost: `natural_armor`, `natural_armor_2`, `natural_armor_4`, `ferocity`, `scaled_hide`, and `armor_training` (whose Modifiers apply only while armor is worn, descriptor `wearing_armor`).
+  - Creatures hit in the current data, among others: Tiger, Mother Bear, Boar, Yoked Ox (#390–394), Carnivorous Ape, Winter Wolf, Ankheg, Troll, Rock Troll, Cloaker, Ogre, Ogre Brute, The Executioner (natural armor); every orc, the Boar and the Wolverine (Ferocity); every fighter NPC, e.g. Fort Commander Icar (Armor Training).
+- **Fix:** none yet.
 
 ## Earlier issues (T-01 to T-15)
 
@@ -150,7 +168,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - Remove the text "character of interest"; put "(NPC)" after the name instead.
 
 ### T-02 — Notes: tap to enlarge, show attached images
-- **Status:** open
+- **Status:** fix pushed, awaiting test (v0.235 b) — [android_app.md](android_app.md) → Layout → Notes. The sheet's portrait and token open with the same zoom.
 - **Where:** tablet, Notes
 - **Wanted:**
   - Tapping a note makes its text larger, with zoom and pan gestures.
@@ -183,7 +201,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
 ### T-07 — Equip rules not enforced
-- **Status:** open
+- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [android_app.md](android_app.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
 - **Where:** server (`/inventory/equip`); seen on the tablet, and the web page has the same hole
 - **Found while recording:** the tablet equips through the web route, which checks none of this: `set_equipped` in `lib/equipment/instance.rb` only marks the Item. [equipment_design.md](../common/equipment/equipment_design.md) already gives Creatures the one-Item-per-Slot rule at equip time; it was never built. The fix is on the server, then the tablet's question.
 - **Wanted rules:**
@@ -193,7 +211,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - An equip that breaks a rule asks whether to unequip the blocking item.
 
 ### T-08 — Out-of-combat tablet view
-- **Status:** open
+- **Status:** built (v0.237 b), to be tested — see [android_app.md](android_app.md) → Out of combat.
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
   - the character's vitals: health, mana, magic toxicity, afflictions;
@@ -202,7 +220,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - the specified skills, as category buttons (see T-09). **Built in v0.160**, on the Initiative tab when there is no combat; the three lines above are not.
 
 ### T-09 — Config entry for specified skills
-- **Status:** fixed (v0.160) — the config entry and the buttons; the rest of the out-of-combat view (T-08) is open
+- **Status:** fixed (v0.160) — the config entry and the buttons
 - **Where:** config, then tablet
 - **Wanted:** a config entry that says which skills are "specified" and sorts them into categories. The tablet shows only the category names as buttons; tapping one shows its skills.
 - **Categories, as given:**
@@ -234,12 +252,12 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order
-- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the sheet lists trained Skills; **Show all** adds the rest below them
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the sheet lists trained Skills; **Show all** adds the rest below them. v0.234 b: an out-of-combat Skill category lists its trained Skills first too.
 - **Where:** tablet, skill list
 - **Wanted:** known skills first, then untrained skills.
 
 ### T-12 — Test-roll pop-up: dice graphic instead of per-die results
-- **Status:** open
+- **Status:** fix pushed, awaiting test (v0.234 b) — the layout below; the small starting dice show on every roll the tablet draws (author, 2026-12-15: "All checks should show these starting successes/failures including from the character sheet, combat, or out of combat"). Server update: the sheet's Skill rolls now send their Prowess.
 - **Reported:** 2026-12-09
 - **Where:** tablet, test roll result pop-up
 - **What happened:** the results of each die are written below the outcome, though the player can see the dice images.
@@ -260,7 +278,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 ```
 
 ### T-13 — Waiting for DM approval: text, and the DM's modifier as Circumstance
-- **Status:** open (the Circumstance rule is built, v0.156; the waiting text and showing the modifiers to the player are not)
+- **Status:** fix pushed, awaiting test (v0.234 b) — the Circumstance rule since v0.156; the waiting text and the DM's Circumstance shown to the player (the roll dialog's heading, an action's roll card) now
 - **Reported:** 2026-12-09
 - **Where:** tablet, while a roll waits for the DM's approval
 - **Wanted:**
@@ -312,4 +330,4 @@ Skill pop-up
 - **Reported:** 2026-12-09 (screenshots and logs in the author's commits `195b8013` and `b40f877f`)
 - **Where:** tablet (Stumpy, Lenovo TB-8505FS, Android 10), connecting to the server's hotspot
 - **What happened (author):** we are still having connection issues. Android showed "Device to use with Crimson Steel" and "No devices found".
-- **Logs:** `device-logs/20261209-105434-stumpy.log` and `device-logs/hotspot.log` on the branch they were taken on; the excerpts recorded here are in commit `6d4d8a0`.
+- **Logs:** `device-logs/20261209-105434-stumpy.log`, `device-logs/hotspot.log` and the screenshots of `b40f877f`, all deleted once read (in git history); the excerpts recorded here are in commit `6d4d8a0`.

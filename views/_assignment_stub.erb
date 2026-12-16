@@ -22,6 +22,8 @@
   <% if devices.empty? %>
     <p class="assignment-empty">No devices have connected yet.</p>
   <% else %>
+    <form method="post" action="/devices/save" class="assignment-bulk"
+          onsubmit="var n = this.querySelectorAll('input[name^=&quot;remove[&quot;]:checked').length; return n === 0 || confirm('Remove ' + n + ' device' + (n === 1 ? '' : 's') + '? A device that connects again appears again.');">
     <table class="assignment-table">
       <thead>
         <tr>
@@ -30,6 +32,7 @@
           <th>Last Seen</th>
           <th>Assigned Character</th>
           <th>Change</th>
+          <th>Remove</th>
         </tr>
       </thead>
       <tbody>
@@ -64,9 +67,7 @@
             </td>
             <td class="assignment-change">
               <% if host || !is_dm %>
-              <form method="post" action="/devices/assign" class="assignment-form">
-                <input type="hidden" name="device_id" value="<%= h device_id %>">
-                <select name="character_id">
+                <select name="assign[<%= h device_id %>]">
                   <option value="">(unassign)</option>
                   <% if dm_choice %><option value="dm"<%= ' selected' if is_dm %>>DM</option><% end %>
                   <option value="new"<%= ' selected' if d['new_character'] == true %>>New character</option>
@@ -77,20 +78,18 @@
                     </option>
                   <% end %>
                 </select>
-                <button type="submit">Save</button>
-              </form>
-              <% unless is_current %>
-                <form method="post" action="/devices/remove" class="assignment-form assignment-remove"
-                      onsubmit="return confirm('Remove this device? If it connects again it appears again.');">
-                  <input type="hidden" name="device_id" value="<%= h device_id %>">
-                  <button type="submit">Remove</button>
-                </form>
               <% end %>
+            </td>
+            <td class="assignment-remove">
+              <% if (host || !is_dm) && !is_current %>
+                <input type="checkbox" name="remove[<%= h device_id %>]" value="1" aria-label="Remove <%= h assignment_short_id(device_id) %>">
               <% end %>
             </td>
           </tr>
         <% end %>
       </tbody>
     </table>
+    <button type="submit" class="assignment-save">Save</button>
+    </form>
   <% end %>
 </div>

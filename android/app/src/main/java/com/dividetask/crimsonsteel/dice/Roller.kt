@@ -17,7 +17,14 @@ data class RollSpec(
     val baseTn: Int,
     val bonusPenaltyList: List<Pair<String, Int>>,
     val ranks: Int,
-)
+    /** A Skill's Prowess, for the roll's heading; null for a roll that has none. */
+    val prowess: Int? = null,
+    /** Lore (any): the DM picks the Lore on approval, so the dice and TN come only then. */
+    val loreAny: Boolean = false,
+) {
+    /** The net Bonus (B) of the Bonus/Penalty list: what moved the TN, Starting Value included. */
+    val netBonus: Int get() = baseTn - tn + startingValue
+}
 
 enum class RollVisibility(val label: String) {
     /** Sent to the DM's Roll Log. */

@@ -34,8 +34,14 @@ export class TurnAttack {
     container.dataset.taLoaded = '1';
     container._attackerId = container.getAttribute('data-attacker-id');
 
-    container.addEventListener('action:confirmed', (e) => TurnAttack._preview(container, e.detail));
+    container.addEventListener('action:confirmed', (e) => { container._rend = null; TurnAttack._preview(container, e.detail); });
     container.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.ta-rend-second')) { TurnAttack._rendHold(container); return; }
+      if (e.target.closest && e.target.closest('.ta-rend-stop')) {
+        container._rend = 'decline';
+        TurnAttack._preview(container, container._lastDetail);
+        return;
+      }
       if (e.target.closest && e.target.closest('.ta-retry')) { TurnAttack._load(container); return; }
       if (e.target.closest && e.target.closest('.ar-commit')) { e.preventDefault(); TurnAttack._commit(container); }
       // The rider phase's Roll / Confirm live in the builder's top Rolls
@@ -128,6 +134,8 @@ export class TurnAttack {
     // A player-driven attack pre-filled from the Player actions panel
     // (flowsPanel.js): the commit closes that flow.
     if (container.dataset.flowId) base.flow_id = container.dataset.flowId;
+    // Rend: 'hold' keeps this claw's damage for the second claw; 'decline' stops at one.
+    if (container._rend) base.rend = container._rend;
 
     // Target's own defense (Dodge / Block / Parry / none).
     const def = rolls.find((r) => r.id === 'defender');
@@ -175,6 +183,15 @@ export class TurnAttack {
     payload.defender_reactions = TurnAttack._reactionsChosen(container);
     const hw = TurnAttack._healingWordChosen(container);
     if (hw) payload.healing_word = hw;
+    TurnAttack._post(container, payload, (res) => TurnAttack._renderResult(container, res, true));
+  }
+
+  // Rend's second claw: commit this claw with its damage held (the server
+  // lands it with the next claw), then the page reopens on the second claw.
+  static _rendHold(container) {
+    if (!container._lastDetail) return;
+    container._rend = 'hold';
+    const payload = TurnAttack._payload(container, container._lastDetail, true);
     TurnAttack._post(container, payload, (res) => TurnAttack._renderResult(container, res, true));
   }
 
@@ -325,13 +342,15 @@ export class TurnAttack {
   static _renderDamageScreen(container, res) {
     const screen = TurnAttack._screen(container);
     if (!screen) return;
+    if (res.rend_available) { TurnAttack._renderRendChoice(container, screen, res); return; }
     const nameOf = TurnAttack._namer(container);
     const spends = (res.pool_spends || []).filter((s) => s.amount > 0);
     const fields = [];
     fields.push({ key: 'damage', label: 'Damage', value: res.damage, editable: true,
                   suffix: res.damage_type || '', split: true, math: TurnAttack._mathText(res, res.damage) });
     // Threshold + Damage Resilience: one Severity bucket. Changing it re-splits the damage.
-    fields.push({ key: 'threshold', label: 'Threshold', value: num(res.threshold) + num(res.damage_resilience), editable: true });
+    fields.push({ key: 'threshold', label: 'Threshold', value: num(res.threshold) + num(res.damage_resilience), editable: true,
+                  after: TurnAttack._thresholdText(res) });
     // A typed weapon's enchantment: its converted bonus + flavored-dice damage
     // (or Merciful Shock), and Vicious's damage to the wielder.
     const ench = res.enchantment;
@@ -373,6 +392,18 @@ export class TurnAttack {
   }
 
   static _screen(container) { return container.querySelector('.ta-damage-screen'); }
+
+  // Rend (talents.yaml → Rend): asked before the damage settles, so its
+  // reactions answer the whole wound.
+  static _renderRendChoice(container, screen, res) {
+    const slot = container.querySelector('.ta-confirm-slot');
+    if (slot) slot.innerHTML = '';
+    screen.innerHTML = '<div class="ta-rend-choice">' +
+      `<p>Claw hits for <strong>${num(res.damage)}</strong> damage. <strong>Rend:</strong> a second claw lands with it as one wound.</p>` +
+      '<button type="button" class="ce-btn ta-rend-second">Second claw</button> ' +
+      '<button type="button" class="ce-btn ta-rend-stop">Stop at one claw</button>' +
+      '</div>';
+  }
 
   // Markup for the rider Roll Resolution Stub — the standard `.rolls-wrapper`
   // the dice engine + app.js delegation already drive (Roll All / Confirm /
@@ -515,6 +546,11 @@ export class TurnAttack {
   // How the Damage box's number was reached (encounter_design.md → Apply
   // Damage): "6 base + 2 bonus + 3 Successes − 5 tier mismatch − 2 armor = 4".
   // A typed-in value, or Healing Word, shows after it.
+  // "3 weapon + 2 Damage Resilience": what the Threshold box starts at.
+  static _thresholdText(res) {
+    return `${num(res.threshold)} weapon + ${num(res.damage_resilience)} Damage Resilience`;
+  }
+
   static _mathText(res, shown) {
     const m = res && res.damage_math;
     if (!m) return '';
@@ -526,6 +562,13 @@ export class TurnAttack {
     if (num(m.reaction_dr)) terms.push(`− ${num(m.reaction_dr)} reaction`);
     const raw = num(m.base) + num(m.bonus) + num(m.successes) - num(m.inherent_dr) - num(m.passive_dr) - num(m.reaction_dr);
     let text = `${terms.join(' ')} = ${num(m.computed)}${raw < 0 ? ' (not below 0)' : ''}`;
+    // Rend: the held first claw adds to this one (talents.yaml → Rend).
+    if (m.rend_first != null) {
+      const first = num(m.rend_first);
+      text = res.rend_second_missed
+        ? `first claw ${first} (second claw missed) = ${num(m.computed)}`
+        : `${terms.join(' ')} = ${num(m.computed) - first}${raw < 0 ? ' (not below 0)' : ''} + ${first} first claw = ${num(m.computed)}`;
+    }
     const hw = res.healing_word;
     const afterHw = num(m.computed) - (hw ? num(hw.prevented) : 0);
     if (hw && num(hw.prevented)) text += ` − ${num(hw.prevented)} ${hw.spell_name || 'Healing Word'} = ${afterHw}`;
@@ -610,8 +653,9 @@ export class TurnAttack {
     const damage = 'damage' in f ? f.damage : num(res.damage);
     const ench = res.enchantment || null;
     return {
-      hit: num(res.net_dos) > 0, net_dos: num(res.net_dos), damage, damage_type: res.damage_type || '',
+      hit: !!res.hit, net_dos: num(res.net_dos), damage, damage_type: res.damage_type || '',
       math: res.damage_math || null, threshold: bucket,
+      threshold_math: { weapon: num(res.threshold), resilience: num(res.damage_resilience) },
       severity: bucketSeverity(damage, bucket, TurnAttack._reactionResilience(container)),
       enchantment: ench && !('shock' in ench)
         ? { label: ench.label, damage_type: ench.damage_type || '', math: ench.math || null,

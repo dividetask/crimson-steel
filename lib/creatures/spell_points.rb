@@ -166,6 +166,27 @@ module Creatures
         learn: learn.sort_by { |v| [v[:tier], v[:name], v[:replaces].to_s] } }
     end
 
+    # Every version the level could buy, on one screen (docs/project/level_up.md):
+    # what study_options offers, not yet narrowed to what is affordable or to
+    # versions whose lower ones are held — buying them lowest Tier first checks
+    # that. { free:, learn: [{ name:, tier:, series:, cost:, replaces: }] }.
+    def study_offer(sel, picks, level:, tier:, int: 0)
+      chk  = check(sel, picks, level: level, tier: tier)
+      held = chk[:picks]
+      have = held.map { |f| norm(f[:name]) }
+      buyable = allowed_series(sel).flat_map do |series|
+        buyable_versions(sel, series, level: level, tier: tier).map { |v| v.merge(series: series) }
+      end.reject { |v| have.include?(norm(v[:name])) }
+      learn = buyable.flat_map do |v|
+        next [priced(sel, v)] if lower_versions_needed?(sel)
+
+        lower = held.select { |f| f[:series] == v[:series] && f[:tier] < v[:tier] }
+        [priced(sel, v)] + lower.map { |f| priced(sel, v, f) }
+      end
+      { free: budget(sel, level: level, int: int) - chk[:spent],
+        learn: learn.sort_by { |v| [v[:tier], v[:name], v[:replaces].to_s] } }
+    end
+
     # A version with what it costs: outright, or in place of `replaces`.
     def priced(sel, version, replaces = nil)
       version.merge(cost: cost(sel, version[:tier]) - (replaces ? cost(sel, replaces[:tier]) : 0),

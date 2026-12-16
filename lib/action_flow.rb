@@ -108,6 +108,9 @@ class ActionFlow
 
   # --- Queries ------------------------------------------------------------------
 
+  # What the player declared, by step key ("spell", "dice", "target").
+  def declared = @declare.to_h
+
   # Combat Pool the declared action will cost when the DM commits it.
   def declared_pool_cost
     return @pool_cost.to_i unless @pool_cost.nil?

@@ -28,10 +28,9 @@ Tier Breakpoints:
 # default rule for unmentioned Skills. `opposed_proficiencies` is
 # always an explicit override list.
 #
-# Saves declare their Aligned and Opposed lists explicitly. Every
-# Save Attribute that doesn't appear in either list is Unaligned by
-# the default rule that applies when `aligned` (or `opposed`) is
-# named — but the project convention is to enumerate all six.
+# Saves declare their Aligned and Opposed lists explicitly: every
+# Class has two Aligned Saves and the other four Opposed
+# (proficiencies_design.md → Saving Throws).
 #
 # Archetypes (a Class with `parent_class:`) inherit absent fields
 # from their parent and override or extend the per-category lists.
@@ -107,7 +106,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     ability_progression:
       "1": [rage, fast_movement]
@@ -118,8 +117,10 @@ Classes:
       - handle_animal
       - healing
       - intimidate
-      - nature
+      - survival
       - perception
+    opposed_proficiencies:
+      - druidic
 
   berserker:
     parent_class: barbarian
@@ -160,7 +161,7 @@ Classes:
     mana_per_level: 2
     casting_skill: perform_
     saves:
-      aligned: []
+      aligned: [dex, cha]
       opposed: [str, con, int, wis]
     ability_progression:
       "1": [magical_performance, bardic_spellcasting, bardic_inspiration]
@@ -170,7 +171,7 @@ Classes:
     unaligned_proficiencies:
       - arcana
       - healing
-      - nature
+      - survival
       - restricted_magic
     spell_selection:
       mode: points
@@ -178,6 +179,8 @@ Classes:
       costs: [1, 2, 4, 8, 16, 32]
       filter: perform
       tier_limit: { max_tier: 1, below_level: 6 }
+    opposed_proficiencies:
+      - druidic
 
   cleric:
     martial_advancement: unaligned
@@ -185,7 +188,7 @@ Classes:
     mana_per_level: 4
     casting_skill: invocation
     saves:
-      aligned: []
+      aligned: [wis, cha]
       opposed: [str, dex, con, int]
     ability_progression:
       "1": [see_injury, improved_healing, domain, sacred_rites]
@@ -210,23 +213,26 @@ Classes:
       - restricted_magic
       - lore_religion
       - sense_motive
+    opposed_proficiencies:
+      - druidic
 
   druid:
     martial_advancement: unaligned
     bonus_skills: 4
     mana_per_level: 4
-    casting_skill: nature
+    casting_skill: druidic
     saves:
-      aligned: []
+      aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
       "1": [druidic_spellcasting]
     spell_selection:
       mode: auto
-      filter: nature
+      filter: druidic
     aligned_proficiencies:
+      - druidic
       - healing
-      - nature
+      - survival
       - perception
       - lore_religion
 
@@ -235,7 +241,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     ability_progression:
       "1": [weapon_training, armor_training]
@@ -246,6 +252,9 @@ Classes:
       - lore_history
       - intimidate
       - perception
+      - survival
+    opposed_proficiencies:
+      - druidic
 
   warrior:
     npc_class: true
@@ -253,7 +262,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
@@ -262,6 +271,9 @@ Classes:
       - lore_history
       - intimidate
       - perception
+      - survival
+    opposed_proficiencies:
+      - druidic
 
   feral:
     npc_class: true
@@ -269,7 +281,7 @@ Classes:
     bonus_skills: 2
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - acrobatics
@@ -278,13 +290,16 @@ Classes:
       - lore_history
       - intimidate
       - perception
+      - survival
+    opposed_proficiencies:
+      - druidic
 
   rogue:
     martial_advancement: unaligned
     bonus_skills: 4
     mana_per_level: 1
     saves:
-      aligned: []
+      aligned: [dex, int]
       opposed: [str, con, wis, cha]
     ability_progression:
       "1": [trapfinding, sneak_attack, thieves_cant]
@@ -292,9 +307,11 @@ Classes:
     unaligned_proficiencies:
       - arcana
       - healing
-      - nature
+      - survival
       - lore_religion
       - restricted_magic
+    opposed_proficiencies:
+      - druidic
 
   arcane_trickster:
     parent_class: rogue
@@ -331,7 +348,7 @@ Classes:
     mana_per_level: 4
     casting_skill: arcana
     saves:
-      aligned: []
+      aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
       "1": [arcane_study]
@@ -351,7 +368,7 @@ Classes:
       - healing
       - investigation
       - lore_
-      - nature
+      - survival
       - restricted_magic
 
   sorcerer:
@@ -381,6 +398,8 @@ Classes:
       - lore_planes
       - lore_religion
       - sense_motive
+    opposed_proficiencies:
+      - druidic
 
   serf:
     npc_class: true
@@ -388,13 +407,15 @@ Classes:
     bonus_skills: 2
     mana_per_level: 0
     saves:
-      aligned: []
+      aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
       - athletics
       - craft_
       - perception
       - profession_
+    opposed_proficiencies:
+      - druidic
 
   paragon:
     npc_class: true
@@ -415,7 +436,7 @@ Classes:
       - investigation
       - healing
       - invocation
-      - nature
+      - survival
       - perception
       - profession_
       - deception
@@ -423,6 +444,9 @@ Classes:
       - perform_
       - persuasion
       - evocation
+    opposed_proficiencies:
+      - druidic
+
 
 HP Formula:
   - "con / 2"   # Tier 0

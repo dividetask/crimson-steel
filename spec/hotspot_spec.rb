@@ -424,6 +424,21 @@ RSpec.describe Hotspot do
       expect(log).to include('after the region change, channel 48 may be hosted on')
     end
 
+    it 'says which channel it landed on when that is not the one asked for' do
+      networks('*:AA\:AA\:AA\:AA\:AA\:01:Venue Guest:5260 MHz:70', ' :AA\:AA\:AA\:AA\:AA\:02:Venue Guest:5240 MHz:55')
+      system.on(/\Anmcli -w 40 connection up uuid \S+ ifname wlp1s0 ap /, 'Connection successfully activated (D-Bus active path: /x/9)')
+      expect(hotspot.start(move: true)[:error]).to eq('This computer could not reconnect on a channel it may host on: ' \
+                                                      'it joined channel 52, not 48. It is back on its Wi-Fi.')
+    end
+
+    it 'says when the region "world" did not free the channel it landed on' do
+      system.on("sudo -n #{HELPER} world", '')
+      networks('*:AA\:AA\:AA\:AA\:AA\:01:Venue Guest:5260 MHz:70', ' :AA\:AA\:AA\:AA\:AA\:02:Venue Guest:5240 MHz:55')
+      system.on(/\Anmcli -w 40 connection up uuid \S+ ifname wlp1s0 ap /) { @card_mhz = 5240; ['', true] }
+      expect(hotspot.start(move: true)[:error]).to eq('This computer could not reconnect on a channel it may host on: ' \
+                                                      'it joined channel 48, but the region "world" did not free that channel. It is back on its Wi-Fi.')
+    end
+
     it 'does not touch the connection when no such access point is in reach' do
       networks('*:AA\:AA\:AA\:AA\:AA\:01:Venue Guest:5260 MHz:70', ' :BB\:BB\:BB\:BB\:BB\:01:Someone Else:2437 MHz:90')
       expect(hotspot.start(move: true)).to include(state: :off, movable: false,

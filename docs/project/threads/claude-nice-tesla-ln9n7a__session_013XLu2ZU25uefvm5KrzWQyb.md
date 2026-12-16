@@ -388,3 +388,187 @@ and 20).
   `creatures_config.yaml`, `creatures_tests.md`, the Level Up stub, specs.
 - No creature in the campaign data has one attribute twice at a Tier, so no
   score changes.
+
+## 19. Merge clever-ptolemy and bring its chapters up to date (2026-12-11, done 2026-12-15)
+
+**Asked** (answer 1 to entry 17): "Rewrite the stale passages to the current
+rules."
+
+**Done:**
+
+- `claude/clever-ptolemy-4ok6x0` merged (`3ed1554f`): its chapters 5–12 are
+  7–14 behind Combat Maneuvers and Feats; `encounter_config.yaml` keeps both
+  sides; APKs, build logs and `build.gradle` stay this branch's. With it come
+  `{{table: …}}` and `>` paths (`lib/catalog_tables.rb`,
+  `lib/common_docs.rb`) and `docs/rulebook_index.md`.
+- The player passages of Characters, Skills, Equipment, Combat and Magic and
+  Abilities rewritten to the rules as they stand, from the findings of entry
+  17, each re-verified first; small fixes to Time, The Map and The Chronicle.
+  Only player text and five new headings changed: no implementer rule, config
+  or catalog was touched (checked block by block).
+- Places where two rules documents disagree, and glossary terms the chapters
+  use that no glossary defines, are listed in
+  [open_items.md](../open_items.md) → *Rules that disagree with each other*.
+  None is decided.
+
+**Interrupted:** the work began at 9pm Pacific on 2026-12-11 and stopped
+within minutes when the account's usage limit ran out; it resumed on
+2026-12-15 after the limit reset, on top of the 37 commits other threads had
+pushed meanwhile.
+
+**Checks:** every chapter renders with no unknown key or table; Compendium
+specs 85 examples, 0 failures; full suite 2550 examples, 1 failure —
+`spec/dm_tablet_spec.rb:77`, which fails the same way on the branch without
+this work (another thread's group checks added keys the spec does not
+expect). Left for that thread.
+
+**Open:** the disagreements and glossary gaps above; the equip rules (two
+weapons, two-handed, one shield) are in the Equipment chapter but in no
+implementer text.
+
+## 20. Re-check the 50 "Rules to settle" against the engine (2026-12-11, done 2026-12-15)
+
+**Asked** (answer 2 to entry 17): "Re-check all 50 items against the current
+engine."
+
+**Done:** [rulebook_index.md](../../rulebook_index.md) rewritten: 14 chapters
+in the chapter table, the Coverage tables re-read (eight rows moved up), and
+every item under *Rules to settle* opened again in the rules, the config and
+`lib/`, and marked **Settled**, **Partly** or **Open** with where it stands
+now. References go by section and method name, not line number. The review
+notes on chapters 1–4 are kept as written on 2026-11-26, with today's chapter
+numbers.
+
+**Result:** 13 Settled, 13 Partly, 24 Open. Neither "Still to do" under the
+settled rulings is done: the engine still hits on any net Success, and the
+loot and encounter tables still roll d2–d16.
+
+**Open** (nothing fixed here, the task was to check): the 24 open and 13
+partly-settled items stay in the index. The heaviest: an attack hits on any
+net Success (1); `Accessor#aggregated_modifiers` returns nothing, so Fast
+Movement adds no Speed (8); Bloodrager's picked spells are never granted
+(10); Shock and the Acid Counter are never applied at the start of a turn
+(18, 19); Concentration saves are never rolled (21); a saved Harm is negated
+instead of halved (32); nothing reads Elemental Resistance (45).
+
+## 21. Branch list; two net Successes; Fast Movement; Shock and the Acid Counter (2026-12-15)
+
+**Asked:** list each branch with what is merged, what can be deleted and any
+notes. "Attacks only hit when there are 2 or more net successes. This is true
+for all checks, checks are successful only if they have 2 or more net
+successes. Please fix this issues." Fix Speed so that Fast Movement increases
+it. Fix Shock and the Acid Counter. "The other open items can stay open for
+now and will be fixed later."
+
+**Done (branches):** the list, in chat.
+
+**Done (Successes):** `DiceResolution.success?` is the one test. A weapon
+attack and a Spell's attack roll hit, and a cast takes hold against a Save,
+only at the Default Success Threshold; one net Success is a miss, or a Save
+made. An attack's result carries `hit`, which the DM's damage card and the
+outcome line read. `Break Free Successes` goes from 1 to 2, as an Athletics
+Check like any other. Group checks already used the threshold. Not changed:
+Spells rolled with nobody resisting only count their Successes, and an
+Affliction save still takes its Successes off the Potency.
+
+**Done (Speed):** `Creatures::Accessor#aggregated_modifiers` is no longer a
+stub: it lists what the always-on Granted Abilities add, and Speed, Hit Points
+and Mana stack them by Bonus Type. A Barbarian's Speed is 40, a goblin's 35.
+Speed also counts a `speed` Active Effect (a cast Expeditious Retreat). A
+Spell with `modifiers` no longer counts as always-on for anyone who merely
+knows it (Resistance, Protection from Poison, Magic Vestments, Magic Weapon,
+Expeditious Retreat).
+
+**Done (Shock, Acid):** *Start Turn* consumes Shock up to the size of the
+refilled Combat Pool; the rest waits for the next turn. The turn upkeep halves
+the Acid Counter and deals what is left as Minor damage, which shows on the
+damage cards and leaves an elemental wound.
+
+**Open, for the author** ([open_items.md](../open_items.md) → *Rules that
+disagree with each other*):
+
+- With the Success and Fumble Thresholds both 2, every failed Save of a Spell
+  that names a fumble is fumbled (Daze, Entangle, Spark Shower, Phantasm).
+  Where a fumble starts is the author's to say.
+- Whether acid also deals its damage when it lands (engine and Combat chapter:
+  yes; the Conditions chapter said no and was reworded to match).
+
+**Checks:** full suite 2565 examples, 1 failure, the same
+`spec/dm_tablet_spec.rb:77` as in entry 19. [rulebook_index.md](../../rulebook_index.md)
+items 1, 8 and 18 are Settled, 19 Partly.
+
+## 22. A fumbled Save is the Save's own Roll; acid; tesla-f177023d (2026-12-15)
+
+**Decided** (answers to entry 21's questions):
+
+1. "When casting a spell that grants a save we care about two things. Whether
+   the spell succeeded and whether or not the save fumbled. If the spell has
+   two net successes then the creature is affected. If the save had two net
+   failures then the save fumbled. When the spell allows additional saves on
+   later rounds, and those saves do not allow the caster another check, then
+   those saves require two net successes and fumble on two net failures."
+2. Acid damage is applied at once and the Acid Counter raised at once; at the
+   start of the creature's turn the counter is halved, rounded down, and that
+   damage is dealt again, not added to the counter.
+3. The author deletes `tesla-f177023d`; ignore it.
+
+**Done:** `Encounter::Cast.save_fumbled?` reads the Save's own Roll (a DoIS
+of minus the Default Fumble Threshold or less), no longer the margin against
+the casting check. Daze, Entangle, Spark Shower and Phantasm have their plain
+failure back. The Saves kept with an aimed cone carry `fumbled`. The rule for
+later saves is written in the Magic chapter and the Encounter design; the
+engine resolves no such save yet, so there was no code to change for it.
+Acid: the engine already did what was decided; the Conditions chapter says so
+now and both open items are removed.
+[rulebook_index.md](../../rulebook_index.md) item 19 is Settled.
+
+**Read as** (thread's reading, put to the author): the fumble result lands
+only on a Save the cast also beat — it replaces the fail result. A Save that
+fumbles against a cast that did not take hold lays nothing.
+
+## 23. gifted-fermi studied and rewritten (2026-12-15)
+
+**Asked:** "Please review gifted fermi. Study and rewrite"
+
+**Found:** `claude/gifted-fermi-mazp4k` split off on 2026-11-25. Its own work
+is seven commits; the rest came in through merges of `wizardly-ride`, which the
+author already ruled out. The seven: enemy templates regrouped into General
+Tier 0–3 and Slave Lords with a category catalog; a template list at the repo
+root; an equipment loadout for every humanoid template; gear for undead; scroll
+names; Spell Loadouts rolled at spawn, with a Spellbook item; Clerics picking 8
+spell series (already on this branch). It is written against the old skill,
+class and spell names and the old spell-selection rules, so nothing was merged.
+
+**Done** (rewritten here, on the current rules):
+
+- `docs/common/creatures/template_categories.yaml`: display name and order of
+  the template categories. The category keys are unchanged, so the campaign's
+  own templates keep their place; `general_red_tier` now reads "General Tier 0
+  (Red)" and so on, Tiers first.
+- 47 new templates (Tier 0: 12, Tier 1: 13, Tier 2: 11, Tier 3: 13) in four new
+  files, `creatures_data_bestiary_tier_<n>.example.yaml`, filed under the
+  existing General Tier categories. Skill names converted. New files, because a
+  campaign's copy of an example file hides later changes to that example; a new
+  file is copied into the campaign by the server the first time it loads.
+- 45 equipment loadout tables and two magic-weapon option lists in
+  `loot_tables.yaml`; every shipped humanoid template now names one, and the
+  older Tier 2 and 3 templates have their Tier Attribute picks.
+- Spell Loadouts, rewritten: `spell_loadouts.yaml` with current spell names,
+  `Creatures::SpellLoadouts`, the template field `spell_loadout`. A spawn buys
+  under Study Spells (Arcane Study or Spell Points) or picks as a Cleric does,
+  so it never knows more than a character of its Class and level could. A
+  loadout row may read `when: { spell: Fireball }`. The template sheet's Spawn
+  Roll Tables show the loadout.
+- Design, glossary and test docs for Creatures and Equipment; specs
+  `spell_loadouts_spec`, `template_loadouts_spec`, `template_categories_spec`.
+
+**Left out, on purpose:** the file and category renames (they would have left
+the campaign with both the old and the new groups); the merging of Half-Orc
+Soldier, Stockade Guard, Slaver Lieutenant and Common Goblin into their twins;
+the Spellbook item (a Wizard here learns by Arcane Study and the Ritual book is
+the only inscribable book); a second Carnivorous Ape (the campaign has one);
+the template list at the repo root (it would go stale); Orc Patrol's change of
+race. Arcane Shield is a draft here, so no loadout names it.
+
+**Open:** the two Druid templates (Swamp Druid, Archdruid) came across; they go
+if Druid leaves the live catalog.

@@ -70,9 +70,15 @@ RSpec.describe 'A burst' do
     end
 
     it 'never lets a hit fall below that half' do
-      out = burst(successes: 12, targets: [{ id: aimed, defense: { choice: 'dodge', successes: 11, dice: 12 } }]).first
+      out = burst(successes: 13, targets: [{ id: aimed, defense: { choice: 'dodge', successes: 11, dice: 12 } }]).first
       expect(out[:outcome]).to eq('hit')
-      expect(damage(out)).to eq(9) # 5 + 2 + 1 net is 8; half of the undefended 19 is 9
+      expect(damage(out)).to eq(10) # 5 + 2 + 2 net is 9; half of the undefended 20 is 10
+    end
+
+    it 'misses, for half damage, one Success short of the Default Success Threshold' do
+      out = burst(successes: 12, targets: [{ id: aimed, defense: { choice: 'dodge', successes: 11, dice: 12 } }]).first
+      expect(out[:outcome]).to eq('half_damage')
+      expect(damage(out)).to eq(9) # half of the undefended 19
     end
 
     it 'leaves half damage when the cast itself rolls no Successes' do

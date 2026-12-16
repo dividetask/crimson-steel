@@ -36,6 +36,10 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  val hotspotPassword: String? = null, val hotspotBssid: String? = null,
                  /** The DM marked this device "New character": the app builds one (docs/project/player_creation.md). */
                  val newCharacter: Boolean = false,
+                 /** Levels the character is below the DM's: the app levels up first (docs/project/level_up.md). */
+                 val levelsOwed: Int = 0,
+                 /** The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md). */
+                 val rebuild: Boolean = false,
                  /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
                  val tabTitle: String = "Initiative",
                  /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
@@ -49,6 +53,8 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             dm = j.optBoolean("dm", false),
             newCharacter = j.optBoolean("new_character", false),
+            levelsOwed = j.optInt("levels_owed", 0),
+            rebuild = j.optBoolean("rebuild", false),
             diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
             hotspot = j.optStringOrNull("hotspot"),
             hotspotPassword = j.optStringOrNull("hotspot_password"),
@@ -89,6 +95,8 @@ fun rollSpecFrom(j: JSONObject?): RollSpec? {
         baseTn = j.optInt("base_tn"),
         bonusPenaltyList = mods,
         ranks = j.optInt("ranks"),
+        prowess = if (j.has("prowess") && !j.isNull("prowess")) j.optInt("prowess") else null,
+        loreAny = j.optBoolean("lore_any"),
     )
 }
 
@@ -213,8 +221,28 @@ data class SpellCard(val name: String, val meta: String, val description: String
 
 data class SpellGroup(val tier: Int, val names: List<String>, val details: List<SpellCard> = emptyList())
 
-/** A carried Ritual book and the spells inscribed in it. */
-data class Spellbook(val name: String, val groups: List<SpellGroup>)
+/** A carried Ritual book and the spells inscribed in it; [families]: the same by Spell group. */
+data class Spellbook(val name: String, val groups: List<SpellGroup>, val families: List<SpellFamily> = emptyList())
+
+/**
+ * A Spell group — the catalog Spell whose versions these are (Lesser Ward,
+ * Ward → Ward) — with its description; one of a single version goes by that
+ * version's name. A Ritual's versions also carry what drawing it takes.
+ */
+data class SpellFamily(val key: String, val name: String, val tier: Int, val description: String, val versions: List<FamilyVersion>,
+                       val icon: String? = null)
+
+data class FamilyVersion(val card: SpellCard, val tier: Int, val time: String = "", val gold: Int = 0, val mana: Int = 0,
+                         val allowed: Boolean = true)
+
+fun spellFamilies(a: JSONArray?): List<SpellFamily> = a.mapObjects { f ->
+    SpellFamily(f.optString("key"), f.optString("name"), f.optInt("tier"), f.optString("description"),
+        f.optJSONArray("versions").mapObjects { c ->
+            FamilyVersion(SpellCard(c.optString("name"), c.optString("meta"), c.optString("description"),
+                c.optStringOrNull("school"), c.optString("skills")), c.optInt("tier"), c.optString("time"),
+                c.optInt("gold"), c.optInt("mana"), if (c.has("allowed")) c.optBoolean("allowed") else true)
+        }, f.optStringOrNull("icon"))
+}
 
 private fun spellGroups(a: JSONArray?) = a.mapObjects {
     SpellGroup(it.optInt("tier"), it.optJSONArray("names").stringList(),
@@ -269,6 +297,7 @@ data class Sheet(
     val spellbooks: List<Spellbook> = emptyList(),
     /** A Cleric's Sacred Rites: the Invocation rituals they can cast without a book. */
     val prayers: List<SpellGroup> = emptyList(),
+    val prayerFamilies: List<SpellFamily> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Sheet {
@@ -313,7 +342,10 @@ data class Sheet(
                 conditions = j.optJSONArray("conditions").mapObjects { SheetCondition(it.optString("name"), it.optString("detail")) },
                 inventory = j.optJSONObject("inventory")?.let { Inventory.from(it) },
                 spells = spellGroups(j.optJSONArray("spells")),
-                spellbooks = j.optJSONArray("spellbooks").mapObjects { Spellbook(it.optString("name"), spellGroups(it.optJSONArray("groups"))) },
+                spellbooks = j.optJSONArray("spellbooks").mapObjects {
+                    Spellbook(it.optString("name"), spellGroups(it.optJSONArray("groups")), spellFamilies(it.optJSONArray("families")))
+                },
+                prayerFamilies = spellFamilies(j.optJSONArray("prayer_families")),
                 prayers = spellGroups(j.optJSONArray("prayers")),
                 perceptionProwess = j.optIntOrNull("perception_prowess"),
                 perceptionDice = j.optJSONObject("perception")?.optIntOrNull("dice"),
@@ -338,17 +370,49 @@ data class SheetAffliction(val name: String, val category: String, val tier: Int
 
 // --- Level up ------------------------------------------------------------------
 
-data class LevelUpOption(val value: String, val label: String, val group: String?)
+data class LevelUpOption(val value: String, val label: String, val group: String?,
+                         /** A Class the character has levels in: how many. */
+                         val held: Int? = null,
+                         /** Ticked to start with (the Skills an Archetype picks anew). */
+                         val selected: Boolean = false,
+                         /** A Feat's text. */
+                         val detail: String? = null,
+                         /** A Skill's rate for the Class: aligned, unaligned, opposed. */
+                         val rate: String? = null,
+                         /** A Set Skill (lore_): trained for a subject. */
+                         val set: Boolean = false,
+                         /** A spell's Tier; what buying it costs, its series and the version it replaces. */
+                         val tier: Int? = null, val cost: Int? = null, val series: String? = null,
+                         val replaces: String? = null)
+
+/** An attribute on an "Attribute +N" question: before the level, the Tier's rise and the picks so far. */
+data class LevelUpAttribute(val key: String, val label: String, val was: Int, val tier: Int, val chosen: Int)
 
 /** [kind]: "one" (one of [options]), "many" (exactly [count] of them) or "text" (a typed name). */
-data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>)
+data class LevelUpQuestion(val title: String, val kind: String, val count: Int, val options: List<LevelUpOption>,
+                           val attributes: List<LevelUpAttribute> = emptyList(),
+                           /** A rebuilt character's old pick ("many": joined by ";"). */
+                           val suggested: String? = null,
+                           /** What the question belongs to, for the title: "Choose Class". */
+                           val stage: String? = null,
+                           /** Skills to train (the Skills screen), spells to pick or buy (the spell screen). */
+                           val skills: Boolean = false, val spells: Boolean = false,
+                           /** A "buy" question: the points to spend; buying a version takes its lower ones too. */
+                           val points: Int = 0, val lowerFirst: Boolean = false,
+                           /** The Class the Skills or spells are for, and the level of it being taken. */
+                           val classKey: String? = null, val classLevel: Int = 1,
+                           /** An "attributes" question: what a pick adds, and what a second pick of one attribute adds. */
+                           val bonus: Int = 0, val again: Int = 0,
+                           /** Versatile Performance: the trained Skills its Perform covers, recommended to drop. */
+                           val dropped: List<String> = emptyList())
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
- * none once the level can be taken. [answers] are those the server let stand.
+ * none once the levels can be taken. [answers] are those the server let stand;
+ * [sheet] is the character as they leave it.
  */
 data class LevelUpStep(val answers: List<String>, val summary: List<String>, val question: LevelUpQuestion?,
-                       val error: String?) {
+                       val error: String?, val owed: Int = 1, val sheet: JSONObject? = null) {
     companion object {
         fun from(j: JSONObject) = LevelUpStep(
             answers = j.optJSONArray("answers").stringList(),
@@ -356,10 +420,27 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
             question = j.optJSONObject("question")?.let { q ->
                 LevelUpQuestion(q.optString("title"), q.optString("kind"), q.optInt("count", 1),
                     q.optJSONArray("options").mapObjects {
-                        LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"))
-                    })
+                        LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"),
+                            held = if (it.has("held")) it.optInt("held") else null,
+                            selected = it.optBoolean("selected", false), detail = it.optStringOrNull("detail"),
+                            rate = it.optStringOrNull("rate"), set = it.optBoolean("set", false),
+                            tier = if (it.has("tier")) it.optInt("tier") else null,
+                            cost = if (it.has("cost")) it.optInt("cost") else null,
+                            series = it.optStringOrNull("series"), replaces = it.optStringOrNull("replaces"))
+                    },
+                    q.optJSONArray("attributes").mapObjects {
+                        LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
+                    },
+                    q.optStringOrNull("suggested"), q.optStringOrNull("stage"),
+                    skills = q.optBoolean("skills", false), spells = q.optBoolean("spells", false),
+                    points = q.optInt("points", 0), lowerFirst = q.optBoolean("lower_first", false),
+                    classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1),
+                    bonus = q.optInt("bonus", 0), again = q.optInt("again", 0),
+                    dropped = q.optJSONArray("dropped").stringList())
             },
             error = j.optStringOrNull("error"),
+            owed = j.optInt("owed", 1),
+            sheet = j.optJSONObject("sheet"),
         )
     }
 }
@@ -378,9 +459,21 @@ data class InventoryRow(
     val mechanics: List<String> = emptyList(),
     /** Magic items get a blue glow behind their icon. */
     val magic: Boolean = false,
+    /** What an Equip must unequip first (equip rules, T-07); null when nothing is in the way. */
+    val equipBlock: EquipBlock? = null,
 ) {
     /** Tattoos are part of the skin: never discarded. */
     val discardable: Boolean get() = category != "Tattoo"
+}
+
+/** [choose]: unequipping any one of [unequip] is enough; otherwise all of them. */
+data class EquipBlock(val message: String, val choose: Boolean, val unequip: List<Int>) {
+    companion object {
+        fun from(j: JSONObject?) = j?.let { b ->
+            EquipBlock(b.optString("message"), b.optBoolean("choose"),
+                b.optJSONArray("unequip")?.let { a -> (0 until a.length()).map { a.optInt(it) } } ?: emptyList())
+        }
+    }
 }
 
 data class Inventory(
@@ -395,7 +488,8 @@ data class Inventory(
             InventoryRow(it.optInt("index"), it.optString("name"), it.optString("category"),
                 it.optInt("quantity", 1), it.optBoolean("equipped"), it.optBoolean("equippable"),
                 it.optStringOrNull("icon"), it.optString("description"), it.optStringOrNull("kind"),
-                it.optJSONArray("mechanics").stringList(), it.optBoolean("magic"))
+                it.optJSONArray("mechanics").stringList(), it.optBoolean("magic"),
+                EquipBlock.from(it.optJSONObject("equip_block")))
         }
 
         fun from(j: JSONObject) = Inventory(
@@ -441,7 +535,7 @@ data class TurnOption(
     val skill: SkillView?,
     /** Flat Combat Pool surcharge on top of one die per die (a weapon's Speed). */
     val speed: Int,
-    /** Spells and Items: what it is pointed at — "creature", "self", "object" or "area". Null otherwise. */
+    /** Spells and Items: what it is pointed at — "creature", "self", "object", "area" or "point" (no save). Null otherwise. */
     val target: String? = null,
     val kind: String,
     val category: ActionCategory,
@@ -462,6 +556,15 @@ data class TurnOption(
     val notTargets: List<Int> = emptyList(),
     /** A Bard's spell: the Perform Skills it may be cast with (the first is the default); empty when there is no choice. */
     val skills: List<SkillChoice> = emptyList(),
+    /** Spells: the Spell group it is a version of, for the out-of-combat grid ([groupName], [groupDescription]). */
+    val group: String? = null,
+    val groupName: String = "",
+    val groupDescription: String = "",
+    /** Spells: its own icon and its Spell group's (spell_icons.yaml); null when it has none. */
+    val icon: String? = null,
+    val groupIcon: String? = null,
+    /** Spells: "Range 30 ft · Duration 1 minute · Save Wisdom", for the out-of-combat versions. */
+    val meta: String = "",
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -570,6 +673,10 @@ data class RollLine(
     val extra: Boolean = false,
     /** A Condition's reroll: "successes" (every Success) or "criticals" (every Ace), and the Condition's name. */
     val conditionReroll: String? = null, val conditionRerollLabel: String? = null,
+    /** The Roll's Circumstance (the DM's modifier included), shown to its roller (T-13). */
+    val circumstance: Int = 0,
+    /** The DM has yet to approve it (and set its modifiers). */
+    val locked: Boolean = false,
 ) {
     val rolled: Boolean get() = final != null
 }
@@ -587,7 +694,8 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     color = com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")),
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
     rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
-    conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"))
+    conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"),
+    circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"))
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
@@ -753,10 +861,13 @@ data class MapSnapshot(
 /** A player's request waiting on the DM tablet: an action (with a fudge for its roll) or a plain request (a Move). */
 data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean,
                      /** A public check: what its roll's Circumstance amounts to (null: not known yet — an action). */
-                     val circumstance: Int? = null) {
+                     val circumstance: Int? = null,
+                     /** Lore (any): the Lores the DM picks from (key to label); the player never sees which. */
+                     val loreOptions: List<Pair<String, String>> = emptyList()) {
     val isAction: Boolean get() = kind == "action"
     /** A public check from a player's sheet: approving lets their phone roll it. */
     val isCheck: Boolean get() = kind == "check"
+    val isGive: Boolean get() = kind == "give"
 }
 
 /** A Roll of an action in progress as the DM sees it; [fudge] is set while a player's Roll may still be fudged. */
@@ -782,8 +893,11 @@ data class DmAction(val flowId: String, val actionLine: String, val live: Boolea
 data class DmDamageLine(val amount: Int, val key: String, val label: String, val math: String, val severity: String)
 
 /** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
+/** A Character's Initiative rolled on this tablet: "Olga rolled XX21 for Initiative". */
+data class RolledInitiative(val name: String, val string: String, val dice: List<Int>, val color: Int? = null)
+
 data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
-                        val extras: List<DmResultLine>) {
+                        val extras: List<DmResultLine>, val thresholdMath: String? = null) {
     companion object {
         fun from(j: JSONObject?): DmDamageCard? = j?.let { c ->
             DmDamageCard(c.optString("title"), c.optString("detail"),
@@ -791,19 +905,25 @@ data class DmDamageCard(val title: String, val detail: String, val lines: List<D
                     DmDamageLine(it.optInt("amount"), it.optString("key"), it.optString("label"), it.optString("math"), it.optString("severity"))
                 },
                 c.optIntOrNull("threshold"),
-                c.optJSONArray("extras").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) })
+                c.optJSONArray("extras").mapObjects { DmResultLine(it.optString("label"), it.optString("value"), it.optStringOrNull("key")) },
+                c.optStringOrNull("threshold_math"))
         }
     }
 }
 
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
-data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
+data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
+                  /** Out of combat: the group checks panel, and the checks made with it. */
+                  val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList(),
+                  /** The players' public rolls the DM has yet to close (flow id "roll-<id>"). */
+                  val rolls: List<HistoryEntry> = emptyList()) {
     companion object {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
                 requests = d.optJSONArray("requests").mapObjects {
                     DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"),
-                        it.optIntOrNull("circumstance"))
+                        it.optIntOrNull("circumstance"),
+                        it.optJSONArray("lore_options").mapObjects { o -> o.optString("key") to o.optString("name") })
                 },
                 actions = d.optJSONArray("actions").mapObjects { a ->
                     DmAction(a.optString("flow_id"), a.optString("action_line"), a.optBoolean("live"), a.optStringOrNull("waiting_on"),
@@ -817,6 +937,20 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>) {
                         a.optBoolean("page_outdated"),
                         DmDamageCard.from(a.optJSONObject("card")))
                 },
+                groupPanel = GroupPanel.from(d.optJSONObject("group_panel")),
+                groupChecks = d.optJSONArray("group_checks").mapObjects { g ->
+                    DmGroupCheck(g.optString("id"), g.optString("label"), g.optBoolean("public"),
+                        g.optJSONArray("rolls").mapObjects { r ->
+                            GroupRoll(r.optString("name"), r.optString("side"), r.optString("skill"), r.optInt("dice_count"),
+                                r.optInt("tn"), r.optInt("starting_value"), r.optInt("bonus"), r.optJSONArray("dice")?.ints(),
+                                r.optIntOrNull("dois"), r.optStringOrNull("outcome"))
+                        },
+                        g.optJSONArray("matches").mapObjects { m ->
+                            GroupMatch(m.optString("player"), m.optString("npc"), m.optIntOrNull("net"),
+                                if (m.isNull("player_wins")) null else m.optBoolean("player_wins"))
+                        })
+                },
+                rolls = HistoryEntry.list(d.optJSONArray("rolls")),
             )
         }
     }
@@ -892,6 +1026,18 @@ data class Initiative(
     val initiativePending: Boolean = false,
     /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
     val initiativeRoll: List<String>? = null,
+    /** Start Combat: the Characters whose tablets have yet to roll Initiative. */
+    val initiativeWaiting: List<String> = emptyList(),
+    /** Start Combat: this tablet's rolled Initiative while others still roll. */
+    val initiativeRolled: List<RolledInitiative> = emptyList(),
+    /** Out of combat (T-08): the actor's vitals, Consumables, Rituals and casts. */
+    val downtime: Downtime? = null,
+    /** The DM tablet, out of combat: the creatures it may act for (combatant id, name). */
+    val dmActors: List<Pair<Int, String>> = emptyList(),
+    /** The Looting Phase: the pile, with Claim / Give and the Loot vote. */
+    val loot: Loot? = null,
+    /** The DM's public group checks this player is asked to roll (or has rolled). */
+    val groupChecks: List<GroupCheckPrompt> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -904,6 +1050,12 @@ data class Initiative(
                 phases = j.optJSONArray("phases").mapObjects { it.optString("key") to it.optString("label") },
                 initiativePending = j.optBoolean("initiative_pending"),
                 initiativeRoll = j.optJSONObject("initiative_roll")?.optJSONArray("names")?.stringList(),
+                initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
+                initiativeRolled = j.optJSONArray("initiative_rolled").mapObjects { o ->
+                    val dice = o.optJSONArray("dice") ?: JSONArray()
+                    RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },
+                        com.dividetask.crimsonsteel.ui.Ui.parseHex(o.optStringOrNull("color")))
+                },
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),
@@ -951,6 +1103,12 @@ data class Initiative(
                         skills = o.optJSONArray("skills").mapObjects {
                             SkillChoice(it.optString("key"), it.optString("name"), it.optInt("dice"), it.optInt("bonus"))
                         },
+                        group = o.optStringOrNull("group"),
+                        groupName = o.optString("group_name"),
+                        groupDescription = o.optString("group_description"),
+                        icon = o.optStringOrNull("icon"),
+                        groupIcon = o.optStringOrNull("group_icon"),
+                        meta = o.optString("meta"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
@@ -958,6 +1116,14 @@ data class Initiative(
                     TargetChoice(it.optInt("combatant_id"), it.optString("name"), it.optBoolean("enemy"), it.optBoolean("dying"), it.optBoolean("self"))
                 },
                 prompts = Prompt.list(j.optJSONArray("prompts")),
+                downtime = Downtime.from(j.optJSONObject("downtime")),
+                dmActors = j.optJSONArray("dm_actors").mapObjects { it.optInt("combatant_id") to it.optString("name") },
+                loot = Loot.from(j.optJSONObject("loot")),
+                groupChecks = j.optJSONArray("group_checks").mapObjects { g ->
+                    GroupCheckPrompt(g.optString("id"), g.optString("title"), g.optBoolean("lore"), g.optInt("dice_count"),
+                        g.optInt("tn"), g.optInt("starting_value"), g.optStringOrNull("params"), g.optJSONArray("dice")?.ints(),
+                        g.optStringOrNull("outcome"), g.optJSONArray("against").stringList())
+                },
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
                 tableClears = j.optIntOrNull("table_clears"),
@@ -992,7 +1158,9 @@ data class Initiative(
 
 data class Note(val id: Int, val type: String, val chapter: Int?, val chapterName: String?, val title: String, val body: String,
                 /** The DM tablet's notes carry the DM's own text too. */
-                val dmBody: String = "")
+                val dmBody: String = "",
+                /** Server paths of the note's pictures (its own; a creature's portrait). */
+                val images: List<String> = emptyList())
 
 data class Notes(val currentChapter: Int?, val notes: List<Note>) {
     companion object {
@@ -1000,7 +1168,8 @@ data class Notes(val currentChapter: Int?, val notes: List<Note>) {
             currentChapter = j.optIntOrNull("current_chapter"),
             notes = j.optJSONArray("notes").mapObjects {
                 Note(it.optInt("id"), it.optString("type"), it.optIntOrNull("chapter"),
-                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optString("dm_body"))
+                    it.optStringOrNull("chapter_name"), it.optString("title"), it.optString("body"), it.optStringOrNull("dm_body") ?: "",
+                    it.optJSONArray("images").stringList())
             },
         )
     }
@@ -1024,3 +1193,119 @@ data class Scene(
         )
     }
 }
+
+/** The out-of-combat view (lib/routes/downtime_api.rb). */
+data class Downtime(
+    val vitals: DowntimeVitals,
+    val items: List<DowntimeItem>,
+    val rituals: List<Ritual>,
+    val casting: List<String>,
+    val ritualGold: Int,
+    val ritualFamilies: List<SpellFamily> = emptyList(),
+) {
+    companion object {
+        fun from(j: JSONObject?): Downtime? = j?.let {
+            val v = it.optJSONObject("vitals") ?: JSONObject()
+            Downtime(
+                vitals = DowntimeVitals(
+                    hp = v.optInt("hp"), hpMax = v.optInt("hp_max"),
+                    minor = v.optInt("minor"), moderate = v.optInt("moderate"), major = v.optInt("major"),
+                    tempHp = v.optInt("temp_hp"), mana = v.optInt("mana"), manaMax = v.optInt("mana_max"),
+                    toxicity = v.optInt("toxicity"), toxicityThreshold = v.optInt("toxicity_threshold"),
+                    abilityDamage = v.optJSONArray("ability_damage").stringList(),
+                    effects = v.optJSONArray("effects").stringList(),
+                    afflictions = v.optJSONArray("afflictions").mapObjects { a ->
+                        a.optString("name") + (a.optInt("potency").takeIf { p -> p > 0 }?.let { p -> " $p" } ?: "")
+                    },
+                ),
+                items = it.optJSONArray("items").mapObjects { o ->
+                    DowntimeItem(o.optInt("ref"), o.optString("name"), o.optInt("quantity"), o.optString("description"),
+                        o.optString("form"), o.optJSONArray("verbs").stringList(), o.optBoolean("self_only"),
+                        o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"),
+                        o.optString("spell_description"), o.optBoolean("thrown"))
+                },
+                rituals = it.optJSONArray("rituals").mapObjects { o ->
+                    Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
+                },
+                casting = it.optJSONArray("casting").mapObjects { o -> o.optString("text") },
+                ritualGold = it.optInt("ritual_gold"),
+                ritualFamilies = spellFamilies(it.optJSONArray("ritual_families")),
+            )
+        }
+    }
+}
+
+data class DowntimeVitals(
+    val hp: Int, val hpMax: Int, val minor: Int, val moderate: Int, val major: Int, val tempHp: Int,
+    val mana: Int, val manaMax: Int, val toxicity: Int, val toxicityThreshold: Int,
+    val abilityDamage: List<String>, val effects: List<String>, val afflictions: List<String>,
+)
+
+data class DowntimeItem(
+    val ref: Int, val name: String, val quantity: Int, val description: String, val form: String,
+    val verbs: List<String>, val selfOnly: Boolean, val spell: String?, val rolls: Boolean, val icon: String? = null,
+    /** A Potion's or Scroll's Spell, as its Tier reads. */
+    val spellDescription: String = "",
+    /** Thrown (Alchemist's fire, Acid jar): at another creature or an object, never its thrower. */
+    val thrown: Boolean = false,
+)
+
+data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)
+
+data class Loot(
+    val items: List<LootItem>,
+    val votes: Int,
+    val voters: Int,
+    val voted: Boolean,
+    /** Whom Give may hand an item to (creature id, name). */
+    val giveTo: List<Pair<String, String>>,
+) {
+    companion object {
+        fun from(j: JSONObject?): Loot? = j?.let {
+            Loot(
+                items = it.optJSONArray("items").mapObjects { o -> LootItem(o.optInt("index"), o.optString("name"), o.optInt("quantity")) },
+                votes = it.optInt("votes"), voters = it.optInt("voters"), voted = it.optBoolean("voted"),
+                giveTo = it.optJSONArray("give_to").mapObjects { o -> o.optString("creature_id") to o.optString("name") },
+            )
+        }
+    }
+}
+
+data class LootItem(val index: Int, val name: String, val quantity: Int)
+
+/** The DM tablet's group checks panel (lib/routes/group_checks.rb). Pairs: (index, label). */
+data class GroupPanel(
+    val players: List<Pair<String, String>>,
+    val npcs: List<Pair<Int, String>>,
+    val skills: List<Pair<String, String>>,
+    val pairs: List<Pair<String, String>>,
+    val loreTypes: List<Pair<String, String>>,
+    val allSkills: List<Pair<String, String>>,
+) {
+    companion object {
+        private fun keyed(a: JSONArray?) = a.mapObjects { it.optString("key") to it.optString("name") }
+        fun from(j: JSONObject?): GroupPanel? = j?.let {
+            GroupPanel(
+                players = it.optJSONArray("players").mapObjects { p -> p.optString("creature_id") to p.optString("name") },
+                npcs = it.optJSONArray("npcs").mapObjects { n -> n.optInt("combatant_id") to n.optString("name") },
+                skills = keyed(it.optJSONArray("skills")), pairs = keyed(it.optJSONArray("pairs")),
+                loreTypes = keyed(it.optJSONArray("lore_types")), allSkills = keyed(it.optJSONArray("all_skills")),
+            )
+        }
+    }
+}
+
+data class DmGroupCheck(val id: String, val label: String, val isPublic: Boolean, val rolls: List<GroupRoll>, val matches: List<GroupMatch>)
+
+data class GroupRoll(
+    val name: String, val side: String, val skill: String, val diceCount: Int, val tn: Int, val startingValue: Int,
+    val bonus: Int, val dice: List<Int>?, val dois: Int?, val outcome: String?,
+)
+
+data class GroupMatch(val player: String, val npc: String, val net: Int?, val playerWins: Boolean?)
+
+/** A public group check on a player's tablet: a Lore check carries no parameters line. */
+data class GroupCheckPrompt(
+    val id: String, val title: String, val lore: Boolean, val diceCount: Int, val tn: Int, val startingValue: Int,
+    val params: String?, val dice: List<Int>?, val outcome: String?, val against: List<String>,
+)

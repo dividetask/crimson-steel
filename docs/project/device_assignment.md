@@ -37,7 +37,7 @@ The Status page's default landing pane ([menu_layout.md](menu_layout.md), Status
 - **Browser** — the device's recorded `user_agent` string (a dash when none has been captured), so the DM can see what each device is running.
 - **Last Seen** — the formatted `last_seen` timestamp.
 - **Assigned Character** — the bound Character's name, **DM** for a DM device, or *unassigned*.
-- **Change** — a per-row form (a Character dropdown plus a Save button) that posts to `/devices/assign`.
+- **Change** — a Character dropdown per row, and **Remove** — a checkbox per row (none on the DM's own device). One **Save** under the table posts every row to `/devices/save`: each row whose Character changed is assigned, and each ticked row removed, after a confirmation. A DM device is changed only from the server's own machine; from elsewhere its row is skipped.
 
 The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*). **New character** has the device's player build a new Character in the app; once it is made, the device is assigned to it ([player_creation.md](player_creation.md)). The row then reads *new character*.
 
@@ -87,4 +87,4 @@ On the Character Sheets page (`lib/routes/character_sheets.rb`):
 
 The Android app ([android_app.md](android_app.md)) does not take a random id: it sends **its own per-phone id** in the `crimson_device_id` cookie — Android's per-app id, 16 hex digits, the same for every install of this app on that phone and different for other apps. The server accepts such an id (`DeviceRegistry::APP_ID`) as the device id, so a phone is always one device and never turns into a new one. The first time it connects with that id, the app also sends its old, server-issued id (`X-Crimson-Previous-Device`), and the server renames that row to the new id so its Character assignment carries over. It appears in the assignment table like any device (its Browser column shows the app's HTTP client). Until the DM assigns it a Character, the app shows a waiting screen with the device's eight-character id so the DM can find the right row.
 
-The DM can **Remove** any device on the Status page (except their own), or **Remove unassigned devices** in one go, which keeps DM devices. A removed device that connects again simply appears again.
+The DM can **Remove** any device on the Status page (except their own; tick its box, then Save), or **Remove unassigned devices** in one go, which keeps DM devices. A removed device that connects again simply appears again.

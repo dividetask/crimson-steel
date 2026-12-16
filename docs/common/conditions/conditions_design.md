@@ -216,13 +216,13 @@ That excess is the rule that says "if a fighter was extremely shaken, they'll lo
 
 @player
 
-A simple non-negative integer with hardcoded behavior. Acid damage *adds* to the counter rather than dealing damage immediately. Then, at the start of the affected Creature's turn:
+A simple non-negative integer with hardcoded behavior. Acid damage lands like any other, and the amount dealt is *added* to the counter as well. Then, at the start of the affected Creature's turn:
 
 1. The counter is **halved** (floored).
-2. The post-halving value is dealt as **Minor HP damage** to the Creature.
+2. The post-halving value is dealt as **Minor HP damage** to the Creature. This damage is not added to the counter.
 3. If the counter is now zero, the field is cleared.
 
-A counter at 7 halves to 3, deals 3 Minor, and the Creature carries 3 into the next turn. The halving-first ordering means a freshly-applied acid hit has one round to do nothing visible before it starts ticking; this lets the GM communicate "you've been splashed — get this off you" before the damage cycle starts.
+A counter at 7 halves to 3, deals 3 Minor, and the Creature carries 3 into the next turn. Halving comes first, so the acid left on a Creature bites for half of what the hit dealt, then half of that, until nothing is left.
 
 ## Natural Recovery
 
@@ -272,7 +272,7 @@ Either way it cannot act. Undead have no Constitution: they use Charisma in its 
 
 @player
 
-The chapters above are the engine. Future chapters will cover the players and the world that engine runs: Creatures (the attribute scores, Tiers, and Mana Max that Conditions reads), Abilities (the catalog that names what an effect *means*), Combat (Damage Severity decisions, Initiative, turn structure), Magic (Toxicity Sources, Mana costs), and Atlas (Maps, Tokens, Zone Effects). Each one composes against the same Roll → Check → Condition vocabulary you've now seen end to end.
+The chapters so far are the engine. The rest of the book covers the people and the world that engine runs: **Characters** (the attribute scores, Tiers, and Mana Max that Conditions reads), **Skills**, **Equipment**, **Combat** (Damage Severity decisions, Initiative, turn structure), **Magic and Abilities** (what an effect *means*, Mana costs, Toxicity Sources), **Time and the Calendar**, **The Map** (Maps, Tokens, Zone Effects), and **The Chronicle**. Each one composes against the same Roll → Check → Condition vocabulary you've now seen end to end.
 
 ## Common types
 

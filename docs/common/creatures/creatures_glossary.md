@@ -86,6 +86,8 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Spawn Ref**: One instruction inside a Random Encounter Row payload. Names a template Creature and a count; each evaluation produces that many fresh Creature records via Spawn Creature From Template.
 
+**Spell Loadout**: A named pool of spells a template points at. Rolled once when the template is spawned, it gives the spawn the spells of its caster Class, bought or picked under the same rules a player follows.
+
 **Spawned Creature**: A Creature record created by Spawn Creature From Template or Roll Random Encounter. Persistent — round-tripped by Save Creatures — but typically deleted after combat resolves, via Equipment's post-combat loot stub.
 
 **Enemy Template**: A long-lived Creature record tagged `enemy_template`, kept as a source-of-truth for cloning. Templates are never themselves added to a Combat; Spawned Creatures (instances cloned from a template) are.

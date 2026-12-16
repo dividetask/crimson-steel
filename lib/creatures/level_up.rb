@@ -43,11 +43,12 @@ module Creatures
     # Returns nil once applied, or the reason it was refused — the record is
     # then left as it was.
     def apply(rec, class_key, tier_picks: [], purchases: [], archetype: nil, skills: {},
-              deity: nil, domains: [], spells: [])
+              deity: nil, domains: [], spells: [], performance: nil, relearn: [])
       draft = Draft.new(rec, class_key)
       return "#{rec[:name]} cannot take a level in #{label(class_key)}." unless draft.open?
 
       reason = draft.take_archetype(archetype) || draft.raise_attributes(tier_picks) || draft.train(skills) ||
+               draft.choose_performance(performance, relearn) ||
                draft.choose_deity(deity, domains, spells) || draft.choose_spells(draft.deity_chosen? ? [] : spells)
       return reason if reason
 
@@ -190,8 +191,12 @@ module Creatures
         end
       end
 
+      # New Skills by entry: only a new Class, or a budget the level raises
+      # (author, 2026-12-16: an Archetype no longer picks them anew).
+      def skill_counts = skills_owed
+
       def train(skills)
-        owed  = skills_owed
+        owed  = skill_counts
         given = (skills || {}).to_h { |k, list| [k.to_s, clean(list)] }.reject { |_, list| list.empty? }
         extra = given.keys - owed.keys
         return "#{LevelUp.label(extra.first)} trains no new Skill with this level." unless extra.empty?
@@ -211,6 +216,51 @@ module Creatures
         nil
       end
 
+      # Versatile Performance gained with the level: the Perform that stands
+      # in, and the entry picks its Skills anew, as many as it trains
+      # (author, 2026-12-16; the Skills the Perform covers are no longer needed).
+      def performance_owed?
+        ability = Proficiencies::Config.substitution_ability.to_s
+        gained = Accessor.new(@work).granted_abilities.map { |g| g[:name].to_s } -
+                 Accessor.new(@rec).granted_abilities.map { |g| g[:name].to_s }
+        gained.include?(ability) && !performance_options.empty?
+      end
+
+      # The Performs the Creature trains that stand in for a Skill.
+      def performance_options
+        trained = @work[:classes].values.flat_map { |e| e[:skills] }.uniq
+        Proficiencies::Config.substitution_map.keys.map(&:to_s) & trained
+      end
+
+      # The Skills the entry trains that the Perform covers.
+      def covered(perform)
+        Array(Proficiencies::Config.substitution_map[perform]).map(&:to_s) & @work[:classes][@key][:skills]
+      end
+
+      # `relearn`: the entry's whole Skill list anew; empty keeps it.
+      def choose_performance(perform, relearn)
+        perform = perform.to_s.strip
+        relearn = clean(relearn)
+        unless performance_owed?
+          return perform.empty? && relearn.empty? ? nil : "#{LevelUp.label(@key)} chooses no Perform with this level."
+        end
+        return 'Choose the Perform for Versatile Performance.' unless performance_options.include?(perform)
+
+        entry = @work[:classes][@key]
+        unless relearn.empty?
+          count = entry[:skills].length
+          return "Choose #{count} Skills for #{LevelUp.label(@key)} to train." unless relearn.length == count
+          unknown = relearn.find { |s| !LevelUp.skill?(s) }
+          return "Unknown Skill #{unknown}." if unknown
+          twice = relearn.find { |s| relearn.count(s) > 1 }
+          return "#{LevelUp.label(@key)} trains #{LevelUp.label(twice)} already." if twice
+
+          entry[:skills] = relearn
+        end
+        entry[:choices] = entry[:choices].merge('versatile_performance' => [perform.delete_prefix('perform_')])
+        nil
+      end
+
       def selection = (Advancement.look_up_class(@key) || {})['spell_selection'] || {}
 
       # A Class that picks a deity, domains and spell series, and has none yet.
@@ -222,7 +272,7 @@ module Creatures
 
       def deity_chosen? = @deity_chosen
 
-      def deity_options = Deities.deities.keys
+      def deity_options = Deities.deities.keys.select { |d| Deities.selectable?(d) }
 
       # Every domain but the deity's anathema.
       def domain_options(deity) = Deities.domains.keys - Array((Deities.deities[deity.to_s] || {})['anathema'])
@@ -237,7 +287,7 @@ module Creatures
         unless deity_owed?
           return deity.empty? && domains.empty? ? nil : "#{LevelUp.label(@key)} chooses no deity with this level."
         end
-        return 'Choose a deity.' unless Deities.deities.key?(deity)
+        return 'Choose a deity.' unless deity_options.include?(deity)
 
         need = domain_count(deity)
         unless domains.length == need && domains.uniq.length == need && (domains - domain_options(deity)).empty?
@@ -314,6 +364,15 @@ module Creatures
         after = Accessor.new(@work)
         SpellPoints.study_options(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: after.tier,
                                   int: after.attribute_value(:int)).slice(:free, :learn)
+      end
+
+      # Everything the level could buy, for one screen: SpellPoints.study_offer.
+      def purchase_offer
+        sel = buying or return nil
+        entry = @work[:classes][@key]
+        after = Accessor.new(@work)
+        SpellPoints.study_offer(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: after.tier,
+                                int: after.attribute_value(:int))
       end
 
       def buy(learn, replace = nil)

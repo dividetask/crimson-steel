@@ -198,6 +198,8 @@ module Feats
         unless Creatures::Races.walk_chain_keys(accessor.race).include?(p['race'].to_s)
           return "the #{label(p['race'])} race"
         end
+      elsif p['ability']
+        return label(p['ability']) unless has_ability?(accessor, p['ability'], name)
       elsif p['feat']
         need = p['feat'].to_s
         have = held(accessor).select { |f| f[:name] == need }
@@ -209,6 +211,17 @@ module Feats
       end
     end
     nil
+  end
+
+  # An `ability` Prerequisite: from the Race, or from another held Feat's
+  # `grants` (Drow Heritage's low light vision). Not via granted_abilities,
+  # which asks every held Feat's Prerequisites in turn.
+  def has_ability?(accessor, ability, asking)
+    race = Creatures::Races.look_up(accessor.race)
+    return true if Array(race && race[:abilities]).any? { |a| a[:name].to_s == ability.to_s }
+    held(accessor).any? do |f|
+      f[:name] != asking.to_s && Array((feat(f[:name]) || {})['grants']).map(&:to_s).include?(ability.to_s)
+    end
   end
 
   # A held Feat whose Prerequisites are no longer met grants nothing.
@@ -228,7 +241,7 @@ module Feats
     taken = held(accessor).select { |f| f[:name] == name.to_s && f[:skill] == bound }.map { |f| f[:choice] }
     case kind
     when 'spell'
-      one(name, 'Spell', spell_options(entry, accessor, grant_key).reject { |o| taken.include?(o[:value]) })
+      one(name, 'Spell', spell_options(entry, accessor, grant_key).reject { |o| taken.include?(o[:value]) }).merge(spells: true)
     when 'school'
       schools = Abilities.list(type: 'spell').map { |sp| sp['school'].to_s }.reject(&:empty?).uniq.sort
       one(name, 'School', schools.map { |s| { value: s, label: label(s) } }.reject { |o| taken.include?(o[:value]) })
@@ -277,7 +290,7 @@ module Feats
         next unless names.empty? || names.include?(v[:name])
         { value: v[:name], label: v[:name], group: "Tier #{v[:tier]}", tier: v[:tier] }
       end
-    end.uniq { |o| o[:value] }.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o.except(:tier) }
+    end.uniq { |o| o[:value] }.sort_by { |o| [o[:tier], o[:label]] }
   end
 
   # The Skill a Slot binds its Feats to: `grant_key` is a Slot row's key or a

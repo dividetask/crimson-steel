@@ -47,6 +47,8 @@ helpers do
     round = es.current_abs_round or return
     fighting = es.combat_active? ? es.combatants.map { |c| c[:creature_id].to_s } : []
     rounds = [rounds.to_i, 0].max
+    # First, so nothing that fails below can keep a pool empty (author, 2026-12-16).
+    es.reset_all_combat_pools if rounds.positive? && !es.combat_active?
     Conditions.store.pass_time(current_round: round, rounds: rounds, except: fighting)
     advance_regeneration_to(round, except: fighting, since: round - rounds)
     unless es.combat_active?
@@ -144,22 +146,29 @@ post '/chronicle/set-time' do
 end
 
 post '/chronicle/rest-night' do
-  Creatures.player_controlled.each do |pc|
-    acc  = (Creatures.lookup(pc[:id]) rescue nil) or next
-    inst = Conditions.store.instance_for(pc[:id])
-    inst.apply_natural_recovery(
-      recovery_ticks: 1,
-      mode: :fast,
-      character_tier: (acc.tier rescue 0) || 0,
-      mana_max: (acc.max_mana rescue 0) || 0,
-      magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
-    )
-  end
-  Conditions.store.persist!
-  ts = chronicle_store.timestamp
-  day_index = (ts[:day_index] || ts['day_index']).to_i + 1
-  chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+  rest_night!
   redirect(request.referer || '/encounter')
+end
+
+helpers do
+  # A night's rest: Natural Recovery for every Player Character, then 8 AM the next day.
+  def rest_night!
+    Creatures.player_controlled.each do |pc|
+      acc  = (Creatures.lookup(pc[:id]) rescue nil) or next
+      inst = Conditions.store.instance_for(pc[:id])
+      inst.apply_natural_recovery(
+        recovery_ticks: 1,
+        mode: :fast,
+        character_tier: (acc.tier rescue 0) || 0,
+        mana_max: (acc.max_mana rescue 0) || 0,
+        magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
+      )
+    end
+    Conditions.store.persist!
+    ts = chronicle_store.timestamp
+    day_index = (ts[:day_index] || ts['day_index']).to_i + 1
+    chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+  end
 end
 
 post '/chronicle/campaign-name' do

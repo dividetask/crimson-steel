@@ -26,13 +26,13 @@ Rage:
   activation_time: free
   range: Self
   target: self
-  mana_cost: 1
-  duration: "10 + level turns"
+  mana_cost: 4
+  duration: "con / 2 + level turns"
   effects:
     - "rage"
   effect_hash:
     level: level
-  description: "You can spend a point of mana to enter a rage for 10 turns plus an additional turn per class level. At the end of your rage you are exhausted for 10 minutes. You can enter a rage as a free action but not if you are surprised. While raging you gain the following circumstantial bonuses: one point of damage reduction plus an additional point every 3 levels, and one point of damage resilience, plus an additional point every 2 levels. You also gain a number of rage powers based upon your level. You cannot enter a rage while fatigued or extend your rage unless a power specifically states otherwise."
+  description: "You can spend 4 mana to enter a rage for up to half your Constitution plus your class level in turns. At the end of your rage you are exhausted for 10 minutes. You can enter a rage as a free action but not if you are surprised. While raging you gain the following circumstantial bonuses: one point of damage reduction plus an additional point every 3 levels, and one point of damage resilience, plus an additional point every 2 levels. You also gain a number of rage powers based upon your level. You cannot enter a rage while fatigued or extend your rage unless a power specifically states otherwise."
 
 Channel Divinity:
   type: talent
@@ -224,7 +224,7 @@ Precise Poisoner:
 
 Poison Crafter:
   type: talent
-  description: "You may make Nature checks to create a simple poison. These poisons last 1 week and may only be used by you. They deal minor Dexterity damage with an affliction frequency of 1/round. Each Nature success gives a single dose. At level 5 you can choose to make Strength poisons instead."
+  description: "You may make Survival or Craft (alchemy) checks to create a simple poison. These poisons last 1 week and may only be used by you. They deal minor Dexterity damage with an affliction frequency of 1/round. Each success gives a single dose. At level 5 you can choose to make Strength poisons instead."
 
 Danger Sense:
   type: talent
@@ -347,6 +347,11 @@ Tail Slap:
   description: "Grants a lashing tail natural weapon."
   grants_equipment: ["Tail Slap"]
 
+Gore:
+  type: talent
+  description: "Grants a goring natural weapon: horns or tusks."
+  grants_equipment: ["Gore"]
+
 Acid Bite:
   type: talent
   description: "Grants the acid bite natural attack."
@@ -354,13 +359,7 @@ Acid Bite:
 
 Rend:
   type: talent
-  trigger:
-    on: on_hit
-    condition: attack_hits
-    effect:
-      kind: bonus_damage
-      damage: "tier"
-  description: "On a successful hit with two natural attacks against the same target on the same turn, deal additional damage equal to tier."
+  description: "Once per round, when the creature hits with a Claw it may follow at once with a second Claw attack on the same target. The two hits, each after its own Damage Reduction, land as one wound: one Threshold, one Bleed and poison, one Concentration save, one Healing Word. If the second claw misses or is not made, the first lands alone."
 
 # --- Trigger talents tied to monster bites/slams -----------------------
 

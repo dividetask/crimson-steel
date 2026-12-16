@@ -19,6 +19,7 @@ characters:
     advancement:
       classes:
         rogue: 2
+    equipment_table: slaver_merchant_loadout
 
   - id: 351
     name: Slaver Lieutenant
@@ -31,6 +32,7 @@ characters:
     advancement:
       classes:
         fighter: 3
+    equipment_table: slaver_loadout
 
   - id: 352
     name: Half-Orc Soldier
@@ -43,6 +45,7 @@ characters:
     advancement:
       classes:
         fighter: 1
+    equipment_table: half_orc_soldier_loadout
 
   - id: 353
     name: Orc Interpreter
@@ -55,6 +58,7 @@ characters:
     advancement:
       classes:
         rogue: 1
+    equipment_table: orc_interpreter_loadout
 
   - id: 354
     name: Stockade Guard
@@ -67,6 +71,7 @@ characters:
     advancement:
       classes:
         fighter: 2
+    equipment_table: stockade_guard_loadout
 
   - id: 355
     name: Slaver

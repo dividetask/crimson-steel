@@ -5,6 +5,9 @@ require 'creature_sheet'
 require 'equipment'
 require 'device_registry'
 require 'feats'
+require 'rebuilds'
+require 'level_targets'
+require 'level_up_series'
 
 # The app's New Character flow (docs/project/player_creation.md): a device the
 # DM marked "New character" builds a level-1, Tier 1 Player Character on the
@@ -31,8 +34,20 @@ module PlayerCreation
       pool:     Integer(a['point_buy'] || 0),
       min:      Integer(a['minimum'] || 7),
       max:      Integer(a['maximum'] || 16),
-      cost:     (a['cost'] || {}).to_h { |k, v| [Integer(k), Integer(v)] }
+      cost:     extend_costs((a['cost'] || {}).to_h { |k, v| [Integer(k), Integer(v)] })
     }
+  end
+
+  # A rebuilt character's attribute may lie outside the range (author,
+  # 2026-12-15): it costs on at the table's last step past either end, so the
+  # points remaining can go below zero.
+  def extend_costs(cost)
+    return cost if cost.size < 2
+    lo, hi = cost.keys.minmax
+    down = cost[lo + 1] - cost[lo]
+    up = cost[hi] - cost[hi - 1]
+    (1..30).each { |v| cost[v] ||= v < lo ? cost[lo] - (lo - v) * down : cost[hi] + (v - hi) * up }
+    cost.sort.to_h
   end
 
   def inherent_bonus = CharacterCreation.inherent_bonus
@@ -51,8 +66,53 @@ module PlayerCreation
       classes: CharacterCreation.classes.map { |c| class_view(c) },
       skills: skill_view,
       skill_category_text: config['Skill Category Descriptions'] || {},
-      optional_skill: optional_skill
+      optional_skill: optional_skill,
+      # The level each Tier opens at: a spell of a higher Tier says when it unlocks.
+      tier_levels: Array(Creatures::Advancement.breakpoints['player_character']),
+      prowess: prowess_text,
+      spell_icons: spell_icons
     }
+  end
+
+  # Every spell's icon by any name it is listed under: the catalog Spell and each version.
+  def spell_icons
+    Abilities.list(type: 'spell').each_with_object({}) do |sp, out|
+      name = sp['name'].to_s
+      names = [name] + (Creatures::SpellPoints.versions(name).map { |v| v[:name].to_s } rescue [])
+      names.each { |n| (path = SpellIcons.web_path(n, name)) && out[n] = path }
+    end
+  end
+
+  # How a Skill's Prowess is worked out, in words, read from the formulas:
+  # each category's ranks per Class level, and the Attribute's part with
+  # `{attribute}` for its name.
+  def prowess_text
+    rates = Creatures::Config.proficiency_advancement_rates.to_h { |cat, f| [cat.to_s.downcase, readable(f.to_s)] }
+    cfg = Proficiencies::Config
+    rates.merge('attribute' => "(({attribute} − #{cfg.attribute_baseline}) / #{cfg.attribute_contribution_divisor}, rounded down)")
+  end
+
+  # "floor(5 * level / 3)" → "(5 × level / 3, rounded down)".
+  def readable(formula)
+    out = +''
+    i = 0
+    while i < formula.length
+      if formula[i, 6] == 'floor('
+        depth = 1
+        j = i + 6
+        while j < formula.length && depth.positive?
+          depth += 1 if formula[j] == '('
+          depth -= 1 if formula[j] == ')'
+          j += 1
+        end
+        out << "(#{readable(formula[(i + 6)...(j - 1)])}, rounded down)"
+        i = j
+      else
+        out << formula[i]
+        i += 1
+      end
+    end
+    out.gsub('*', '×').gsub(/\s+/, ' ').strip
   end
 
   def attribute_label(key)
@@ -320,6 +380,7 @@ end
       out = []
       deity = sel[:deities].find { |d| d[:name] == str(c, 'deity') }
       out << 'Choose a deity.' unless deity
+      out << "#{deity[:name]} cannot be chosen yet." if deity && !deity[:selectable]
       domains = list(c, 'domains').uniq
       out << "Choose #{sel[:max_domains]} domains." unless domains.size == sel[:max_domains]
       if deity && (domains & deity[:anathema]).any?
@@ -481,13 +542,118 @@ end
     picks + starting_gear(str(c, 'class'), eq['ranged'].to_s.empty? ? nil : eq['ranged'].to_s)
   end
 
-  # Create the Player Character and give [device_id] to it. Raises
-  # ArgumentError with the first error when a step is incomplete.
-  def create!(c, device_id)
+  # ---- Rebuilding (docs/project/rebuild_characters.md) ---------------------
+
+  # The New Character choices a rebuilt character's old record fills in, and
+  # what it had that no longer exists: { choices:, dropped: [labels] }.
+  def rebuild_prefill(old)
+    dropped = []
+    race = old[:race].to_s
+    unless CharacterCreation.playable_race?(race)
+      dropped << CharacterCreation.humanize(race)
+      race = ''
+    end
+    entries = old[:classes].reject { |_, e| e[:borrowed] }
+    key, entry = entries.first
+    cls = key && ((Creatures::Advancement.classes[key.to_s] || {})['parent_class'] || key.to_s)
+    unless cls && CharacterCreation.classes.any? { |x| x[:key] == cls }
+      dropped << CharacterCreation.humanize(cls) if cls
+      cls = ''
+    end
+    attrs = old[:attributes].to_h { |k, v| [k.to_s, v.to_i] }
+    c = { 'race' => race, 'class' => cls, 'attributes' => attrs, 'name' => old[:name].to_s }
+
+    pickable = CharacterCreation.pickable_skill_keys
+    entries.values.flat_map { |e| Array(e[:skills]) }.uniq.reject { |k| pickable.include?(k) }
+           .each { |k| dropped << Proficiencies.pretty_name(k) }
+    skills = Array(entry && entry[:skills]).select { |k| pickable.include?(k) }
+    c['skills'] = class_entry(c) && CharacterCreation.playable_race?(race) ? skills.first(skill_budget(c)) : skills
+
+    choices = (entry && entry[:choices]) || {}
+    Array(choices['spellcasting']).each { |n| dropped << n.to_s unless CreatureSheet.spell_info(n.to_s) }
+    c['spells'] = prefill_spells(class_entry(c), Array(choices['spellcasting']))
+    c['deity'] = choices['deity'].to_s if Creatures::Deities.selectable?(choices['deity'])
+    c['domains'] = Array(choices['domains']) + Array(choices['domain'])
+
+    Array(old[:feats]).each { |f| dropped << f[:name] unless Feats.feat(f[:name]) }
+    acc = draft(c)
+    grants = acc ? open_slots(acc).map { |slot| slot[:grant] } : []
+    c['feats'] = Array(old[:feats]).select { |f| grants.include?(f[:grant]) && Feats.feat(f[:name]) }
+                                   .map { |f| { 'feat' => f[:name], 'grant' => f[:grant], 'choice' => f[:choice] }.compact }
+    { choices: c, dropped: dropped.uniq }
+  end
+
+  # The old spells the Class offers at creation, as its picker names them.
+  def prefill_spells(cls, had)
+    sel = cls && cls[:spell_selection] or return []
+    offered = case sel[:mode]
+              when 'points', 'arcane_study' then sel[:series].flat_map { |x| x[:versions].map { |v| v[:name] } }
+              when 'domain' then sel[:class_candidates] + sel[:domains].flat_map { |d| d[:spells] }
+              when 'count' then sel[:spells].map { |x| x[:key] }
+              else []
+              end
+    norm = ->(n) { n.to_s.downcase.gsub(/[^a-z0-9]+/, '_') }
+    had.filter_map { |n| offered.find { |o| norm.(o) == norm.(n) } }.uniq
+  end
+
+  # The rebuilt character takes the new choices, at level 1; it keeps
+  # everything else (items, HP, notes, portrait). Raises ArgumentError as create! does.
+  # ---- Levels (docs/project/player_creation.md → Levels) -------------------
+
+  # The levels a new character is built up to past level 1: the party's
+  # level, or a rebuilt character's own (or the level it had, if higher).
+  def levels_owed(rebuild_id = nil)
+    t = LevelTargets.instance
+    target = [rebuild_id ? t.target(rebuild_id) : t.party, rebuild_id && Rebuilds.old_level(rebuild_id)].compact.max
+    target ? [[target, LevelTargets::MAX].min - CharacterCreation::CREATION_LEVEL, 0].max : 0
+  end
+
+  # The levels' questions, on the level-1 draft: LevelUpSeries.walk, or nil
+  # before a race and class are chosen.
+  def level_walk(c, answers, rebuild_id = nil)
+    acc = draft(c) or return nil
+    LevelUpSeries.walk(acc.record, levels_owed(rebuild_id), answers, old: rebuild_id && Rebuilds.old_record(rebuild_id))
+  end
+
+  def levels_ready!(c, answers, rebuild_id)
+    return if levels_owed(rebuild_id).zero?
+    walk = level_walk(c, answers, rebuild_id)
+    raise ArgumentError, (walk && walk[:error]) || 'A level still has a question to answer.' unless walk && walk[:ready]
+  end
+
+  def take_levels(id, answers, rebuild_id = nil)
+    owed = levels_owed(rebuild_id)
+    return if owed.zero?
+    reason = LevelUpSeries.apply(id, owed, answers, old: rebuild_id && Rebuilds.old_record(rebuild_id))
+    raise ArgumentError, reason if reason
+  end
+
+  # The same character remade, levels and all. Its items and the rest stay.
+  def rebuild!(id, c, answers = [])
+    errs = errors(c).except('equipment')
+    raise ArgumentError, errs.values.flatten.first if errs.any?
+    levels_ready!(c, answers, id)
+    rec = Creatures::Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
+    fresh = draft(c).record
+    %i[name race attributes classes feats].each { |k| rec[k] = Marshal.load(Marshal.dump(fresh[k])) }
+    rec[:tier_attribute_advancement] = []
+    rec[:tier] = nil
+    Creatures::Dataset.persist_source!(rec[:source]) if rec[:source]
+    take_levels(id, answers, id)
+    Rebuilds.finish(id)
+    id
+  end
+
+  # Create the Player Character, built up to the party's level, and give
+  # [device_id] to it. Raises ArgumentError with the first error when a step
+  # is incomplete.
+  def create!(c, device_id, answers = [])
     errs = errors(c)
     raise ArgumentError, errs.values.flatten.first if errs.any?
+    levels_ready!(c, answers, nil)
     id = CharacterCreation.create!(payload(c))
     items(c).each { |s| Equipment.instance.add_item("character:#{id}", s) }
+    take_levels(id, answers)
     DeviceRegistry.instance.assign_character(device_id, id)
     id
   end

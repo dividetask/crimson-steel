@@ -11,6 +11,9 @@ RSpec.describe 'Compendium Common Rules', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
 
+  # Where an unknown or DM-only key lands: chapter 1.
+  def first_chapter_h1 = %r{<h1[^>]*>#{Regexp.escape(CommonDocs.chapters.first.chapter_title)}</h1>}
+
   def as_dm
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
   end
@@ -40,14 +43,21 @@ RSpec.describe 'Compendium Common Rules', type: :request do
 
     it 'orders the player manual by @chapter and reports duplicates' do
       expect(CommonDocs.chapters.map { |c| [c.chapter, c.chapter_title] })
-        .to eq([[1, 'Magical Tier'], [2, 'Dice Resolution'],
-                [3, 'Check Resolution'], [4, 'Conditions'], [5, 'Combat Maneuvers'], [6, 'Feats']])
+        .to eq([[1, 'Magical Tier'], [2, 'Dice Resolution'], [3, 'Check Resolution'],
+                [4, 'Conditions'], [5, 'Combat Maneuvers'], [6, 'Feats'], [7, 'Characters'],
+                [8, 'Skills'], [9, 'Equipment'], [10, 'Combat'], [11, 'Magic and Abilities'],
+                [12, 'Time and the Calendar'], [13, 'The Map'], [14, 'The Chronicle']])
       expect(CommonDocs.duplicate_chapters).to be_empty
     end
 
     it 'treats a concept with no @chapter as absent from the book' do
-      expect(CommonDocs.find('equipment').chapter?).to be false
-      expect(CommonDocs.chapters.map(&:key)).not_to include('equipment')
+      # Every shipped concept is a chapter, so stand one up without the directive.
+      real     = CommonDocs.concepts
+      unlisted = CommonDocs::Concept.new(key: 'demo', title: 'Demo', chapter: nil, chapter_title: 'Demo')
+      allow(CommonDocs).to receive(:concepts).and_return(real + [unlisted])
+
+      expect(unlisted.chapter?).to be false
+      expect(CommonDocs.chapters.map(&:key)).not_to include('demo')
     end
   end
 
@@ -209,11 +219,19 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
 
     it 'orders the Common Rules group by chapter, then the unnumbered concepts' do
-      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq([1, 2, 3, 4, 5, 6] + [nil] * 8)
+      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq((1..14).to_a)
       body = visit('/compendium').body
-      # equipment carries no chapter, so it sorts below every chapter concept.
+      # equipment is chapter 7, conditions chapter 4.
       expect(body.index('?view=common:equipment'))
         .to be > body.index('?view=common:conditions')
+    end
+
+    it 'sorts a concept with no chapter below every numbered one' do
+      real     = CommonDocs.concepts
+      unlisted = CommonDocs::Concept.new(key: 'aaa_demo', title: 'Aaa Demo', chapter: nil, chapter_title: 'Aaa Demo')
+      allow(CommonDocs).to receive(:concepts).and_return([unlisted] + real)
+
+      expect(CommonDocs.in_nav_order.map(&:key).last).to eq('aaa_demo')
     end
 
     it 'shows a chapter number in the Common Rules group exactly as the player list does' do
@@ -311,20 +329,20 @@ RSpec.describe 'Compendium Common Rules', type: :request do
       expect(visit('/compendium?view=dice_resolution').body).to include('Base TN is 8')
     end
 
-    it 'shows the config table but never the tests' do
+    it 'shows neither the config table nor the tests' do
       body = visit('/compendium?view=dice_resolution').body
-      expect(body).to include('config-table')
+      expect(body).not_to include('config-table')
       expect(body).not_to include('doc-tests')
     end
 
-    it 'bounces a DM-only concept key to the Glossary' do
+    it 'bounces a DM-only concept key to chapter 1' do
       body = visit('/compendium?view=common:dice_resolution').body
-      expect(body).to include('<h1>Glossary</h1>')
+      expect(body).to match(first_chapter_h1)
       expect(body).not_to include(IMPLEMENTER_ONLY)
     end
 
-    it 'bounces the coverage overview to the Glossary' do
-      expect(visit('/compendium?view=common').body).to include('<h1>Glossary</h1>')
+    it 'bounces the coverage overview to chapter 1' do
+      expect(visit('/compendium?view=common').body).to match(first_chapter_h1)
     end
 
     it 'still resolves the pre-rename chapter links' do
@@ -340,7 +358,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
       allow_any_instance_of(Sinatra::Application).to receive(:dm_view?).and_return(false)
 
       expect(visit('/compendium').body).not_to include('Common Rules (DM)')
-      expect(visit('/compendium?view=common:dice_resolution').body).to include('<h1>Glossary</h1>')
+      expect(visit('/compendium?view=common:dice_resolution').body).to match(first_chapter_h1)
     end
   end
 

@@ -158,6 +158,9 @@ frost_breath:
 spit_acid:
   description: "Once per encounter the creature can spit a stream of acid at a target, dealing 10 acid damage plus its successes on the attack (a Dexterity save halves the damage)."
 
+pounce:
+  description: "Moving does not end the creature's full round attack: after a charge it can keep making weapon attacks for as long as its Combat Pool can pay for them."
+
 keen_smell:
   description: "Keen sense of smell grants a bonus on Perception checks that rely on scent, and lets the creature track by smell."
 

@@ -211,12 +211,34 @@ helpers do
   # shared stays out — the commit does not reveal it.
   def history_view(acc)
     mine = my_combatant_ids(acc)
-    action_flows.history.map do |f|
+    flows = action_flows.history.map do |f|
       rolls = f.public_roll_overview(mine).select { |r| r[:final] }
                .map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
-      { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
-        yours: mine.include?(f.actor_id), rolls: rolls }
+      [f.finished_at.to_f, { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
+                             yours: mine.include?(f.actor_id), rolls: rolls }]
     end
+    mine_pcs = encounter_state.combatants.select { |c| mine.include?(c[:id]) }.map { |c| c[:creature_id].to_s }
+    checks = RollLog.store.recent(50).map { |e| [e['at'].to_f, history_check_view(e, mine_pcs.include?(e['creature_id'].to_s))] }
+    (flows + checks).sort_by { |at, _| -at }.first(50).map(&:last)
+  end
+
+  # A public roll (the Roll Log: a tablet's public check, or the DM's group
+  # check) as a History entry. A Lore check keeps its TN to the DM.
+  def history_check_view(e, yours, dm: false)
+    lore = !dm && e['roll_name'] == 'Lore check'
+    bonus = Array(e['bonus_penalty_list']).sum { |_, v| v.to_i }
+    dois = e['dois'].to_i
+    outcome = if dois >= DiceResolution.config.default_success_threshold then 'Success'
+              elsif dois <= -DiceResolution.config.default_fumble_threshold then 'Fumble'
+              else 'Failure'
+              end
+    { flow_id: "roll-#{e['id']}", text: "#{e['creature_name']}: #{e['roll_name']} — #{outcome} (#{dois})",
+      action_line: '', round: nil, yours: yours,
+      rolls: [{ task_id: "roll-#{e['id']}", owner: e['creature_name'], name: e['roll_name'], what: e['roll_name'],
+                bonus: lore ? 0 : bonus, dice_count: e['dice_count'], tn: lore ? 0 : e['tn'],
+                starting_value: lore ? 0 : e['starting_value'], positive_reroll: 0, negative_reroll: 0,
+                status: 'approved', summary: nil, dice: e['dice'], rerolled: nil, final: e['dice'], successes: dois,
+                color: DiceColors.instance.hex_for(e['creature_id']) }] }
   end
 
   # What a committed action did, in a line for every phone.
@@ -240,9 +262,11 @@ helpers do
     target = flow.target_id ? flow.name_of(flow.target_id) : 'the target'
     weapon = flow.action_name
     dmg = result[:damage].to_i
-    line = if dmg.positive?
+    line = if result[:rend_held]
+             "#{flow.actor_name} hit #{target} with #{weapon}; the damage lands with the next claw (Rend)"
+           elsif dmg.positive?
              "#{flow.actor_name} hit #{target} with #{weapon} for #{dmg} #{result[:damage_type]} damage".squeeze(' ')
-           elsif result[:net_dos].to_i.positive?
+           elsif result[:hit]
              "#{flow.actor_name} hit #{target} with #{weapon}, but did no damage"
            else
              "#{flow.actor_name} missed #{target} with #{weapon}"
@@ -330,6 +354,7 @@ helpers do
       f.request_modifier = modifier if modifier
       f.approve(task_id)
     end
+    return commit_plain_cast!(f) if plain_cast_flow?(f) && !encounter_state.combat_active?
     return nil unless f.kind == 'special' && f.blob.nil?
     result = if f.ability.to_s == 'End Rage'
                encounter_state.end_rage(f.actor_id)
@@ -342,6 +367,40 @@ helpers do
     nil
   rescue ArgumentError => e
     e.message
+  end
+
+  # A Spell cast with no roll at all (Spiritual Shield, Ward): nothing to
+  # fudge, and out of combat the DM's Approve casts it, as Rage is used
+  # (author, 2026-12-16).
+  def plain_cast_flow?(f)
+    return false unless f.kind == 'cast'
+    name = f.declared['spell'].to_s
+    return false if name.empty?
+    base, axis = spell_base_axis(name)
+    !item_cast_requires_roll?(base, axis)
+  rescue StandardError
+    false
+  end
+
+  def commit_plain_cast!(f)
+    name = f.declared['spell'].to_s
+    target = f.declared['target'].to_s
+    target_id = target.match?(/\A\d+\z/) ? target.to_i : f.actor_id
+    payload = { 'commit' => true, 'spell_name' => name,
+                'caster' => { 'id' => f.actor_id, 'dice' => 0, 'speed' => 0, 'successes' => 0 },
+                'targets' => [{ 'id' => target_id }] }
+    enrich_cast_payload!(payload)
+    info = (CreatureSheet.spell_info(name) rescue nil) || {}
+    buff = self_buff_effects(info[:base] || name, info[:tier])
+    Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + buff } unless buff.empty?
+    result = encounter_state.resolve_cast_payload(payload)
+    return "#{name}: #{result[:error] || 'could not be cast'}" unless result[:committed]
+    grant_defend_reaction!(payload) rescue nil
+    encounter_state.spend_combat_pool(f.actor_id, f.declared_pool_cost) if f.declared_pool_cost.positive?
+    Conditions.store.persist!
+    on = target_id == f.actor_id ? '' : " on #{flow_names[target_id]}"
+    f.done!("#{f.actor_name} cast #{name}#{on}.", round: encounter_state.round_label)
+    nil
   end
 
   def flow_and_task!(flow_id, task_id)
@@ -407,7 +466,7 @@ helpers do
             when 'creature' then " at #{flow_names[target.to_i]}"
             when 'self' then ' on yourself'
             when 'object' then ' on an object'
-            when 'area' then ' (the DM places it on the map)'
+            when 'area', 'point' then ' (the DM places it on the map)'
             else ''
             end
     n_text = opt[:dice].empty? ? '' : " \u2014 #{n} dice"
@@ -479,8 +538,16 @@ helpers do
   # anyone else's, Free actions (Rage…) — never End Turn, a Draw or a
   # conjured weapon's free attack — and, while they can react, the Spells
   # they cast as a Reaction (encounter_design.md → A Reaction Spell).
+  # Kinds offered out of combat ("combat without initiative", T-08): no
+  # attack, move or turn of its own; Main Actions are not counted.
+  OUT_OF_COMBAT_KINDS = %w[cast item special stop_cast].freeze
+
   def api_available_options(mine, my_turn)
-    return [] unless mine && api_in_combat?
+    return [] unless mine
+    unless api_in_combat?
+      return [] if blocking_flow(mine)
+      return api_turn_options(mine).select { |o| OUT_OF_COMBAT_KINDS.include?(o[:kind]) }
+    end
     # Nothing is offered on a turn the DM has not started.
     return [] if my_turn && !encounter_state.turn_started?(mine[:id])
     opts = api_turn_options(mine)
@@ -794,7 +861,8 @@ end
 # The Player actions panel alone, for the Encounter page to refresh itself.
 get '/encounter/flows_panel' do
   halt 403 unless dm_view?
-  erb :_action_flows, layout: false, locals: { flows: action_flows.active, acting_id: encounter_state.acting_combatant_id }
+  erb :_action_flows, layout: false, locals: { flows: action_flows.active, acting_id: encounter_state.acting_combatant_id,
+                                               anyone: params[:anyone] == '1' && !api_in_combat? }
 end
 
 # The DM approves a plain player request and applies it: a Move spends its

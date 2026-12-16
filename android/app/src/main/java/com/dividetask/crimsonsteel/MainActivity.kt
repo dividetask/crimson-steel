@@ -518,7 +518,19 @@ class MainActivity : Activity() {
         }
         val c = h.character
         if (!h.dm && h.newCharacter) {
-            if (creation == null) showCreation()
+            if (creation == null || creationFor != null) showCreation()
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
+        if (!h.dm && c != null && h.rebuild) {
+            if (creation == null || creationFor != c.id) showCreation(rebuild = c.id)
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
+        if (!h.dm && c != null && h.levelsOwed > 0) {
+            if (levelUp == null) showLevelUp(c.name)
             handler.removeCallbacks(poll)
             handler.postDelayed(poll, pollDelay())
             return
@@ -602,6 +614,7 @@ class MainActivity : Activity() {
         playing = false
         screen = null
         creation = null
+        levelUp = null
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -651,15 +664,22 @@ class MainActivity : Activity() {
 
     /** The New Character flow on screen; its choices live in CreationState. */
     private var creation: com.dividetask.crimsonsteel.ui.CreationScreen? = null
+    /** The character being rebuilt on [creation]; null for a new one. */
+    private var creationFor: Int? = null
 
-    private fun showCreation() {
+    private fun showCreation(rebuild: Int? = null) {
         playing = false
         screen = null
         DebugLog.i(TAG, "screen: new character")
+        levelUp = null
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        page.addView(Ui.topBar(this, "New Character", ::openSettings).first, Ui.matchWidth())
-        val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { checkAssignment() }, onError = { onApiError(it) })
+        val flow = if (rebuild != null) "Rebuild Character" else "New Character"
+        val (bar, title) = Ui.topBar(this, flow, ::openSettings)
+        page.addView(bar, Ui.matchWidth())
+        creationFor = rebuild
+        val c = com.dividetask.crimsonsteel.ui.CreationScreen(this, onCreated = { Session.sheet = null; checkAssignment() },
+            onError = { onApiError(it) }, rebuild = rebuild, onStage = { title.text = "$flow — $it" })
         page.addView(c.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -667,6 +687,32 @@ class MainActivity : Activity() {
         headerName = null
         content = null
         creation = c
+    }
+
+    // --- Level up (docs/project/level_up.md) ------------------------------------------------
+
+    /** The levels the character owes, on screen until they are taken; nothing else can be reached. */
+    private var levelUp: com.dividetask.crimsonsteel.ui.LevelUpScreen? = null
+
+    private fun showLevelUp(characterName: String) {
+        playing = false
+        screen = null
+        creation = null
+        DebugLog.i(TAG, "screen: level up")
+        lastMessage = null
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val (bar, title) = Ui.topBar(this, "$characterName — Level Up", ::openSettings)
+        page.addView(bar, Ui.matchWidth())
+        val l = com.dividetask.crimsonsteel.ui.LevelUpScreen(this,
+            onDone = { levelUp = null; Session.sheet = null; checkAssignment() }, onError = { onApiError(it) },
+            onStage = { title.text = "$characterName — Level Up — $it" })
+        page.addView(l.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        tabViews.clear()
+        headerName = null
+        content = null
+        levelUp = l
     }
 
     // --- Playing -------------------------------------------------------------------------
@@ -677,6 +723,7 @@ class MainActivity : Activity() {
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
         creation = null
+        levelUp = null
         // The DM's Sheet tab views other creatures' sheets, and rolls are sent as Session.sheet.
         if (playingDm != dm) Session.sheet = null
         playingDm = dm
@@ -700,9 +747,7 @@ class MainActivity : Activity() {
             }
             Ui.makeTappable(tv, this) {
                 // The DM sets the Phase by tapping the tab's title once it is open (android_app.md → Phase).
-                if (dm && tab == Tab.INITIATIVE && current == Tab.INITIATIVE) {
-                    com.dividetask.crimsonsteel.ui.PhaseDialog.show(this) { checkAssignment(); screen?.refresh(force = true) }
-                } else select(tab)
+                if (dm && tab == Tab.INITIATIVE && current == Tab.INITIATIVE) showPhaseDialog() else select(tab)
             }
             tabViews[tab] = tv
             tabs.addView(tv, Ui.weighted())
@@ -718,6 +763,10 @@ class MainActivity : Activity() {
         attachDamageCards()
         select(current)
     }
+
+    /** The DM tablet's Phase list (android_app.md → Phase): the Initiative tab's title, or the Phase button. */
+    fun showPhaseDialog() =
+        com.dividetask.crimsonsteel.ui.PhaseDialog.show(this) { checkAssignment(); screen?.refresh(force = true) }
 
     /** A Shared tablet's second row: Current (follows the turn), then each Character it plays. */
     private fun sharedRow(options: List<com.dividetask.crimsonsteel.data.CharacterRef>): View {

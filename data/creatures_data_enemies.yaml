@@ -120,7 +120,7 @@ characters:
       classes:
         feral:
           level: 3
-          skills: [nature, perception]
+          skills: [survival, perception]
 
   - id: 106
     name: Stockade Guard

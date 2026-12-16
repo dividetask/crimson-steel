@@ -99,7 +99,7 @@ A Spell granted by a Feat is a spell-like ability, defined in Abilities ([abilit
 @player
 A Skill Feat belongs to the Skill that gave you its Slot, and you can only use it with that Skill.
 
-The Magical Skills are arcana, restricted magic, evocation, invocation, nature and each perform skill. Each one earns its own Feats, chosen from the Magical Feats, the Ritual Magic Feats, or the Feats of that Skill alone. A Feat taken with one Magical Skill only works on Spells and Rituals you cast with that Skill. Perform is a category of Skills, not one Skill: singing, dancing and comedy each earn their own Feats, and a Feat earned by singing only works when you cast with singing.
+The Magical Skills are arcana, restricted magic, evocation, invocation, druidic and each perform skill. Each one earns its own Feats, chosen from the Magical Feats, the Ritual Magic Feats, or the Feats of that Skill alone. A Feat taken with one Magical Skill only works on Spells and Rituals you cast with that Skill. Perform is a category of Skills, not one Skill: singing, dancing and comedy each earn their own Feats, and a Feat earned by singing only works when you cast with singing.
 
 No Class casts Spells with healing, but healing casts some Spells as Rituals. Healing earns Ritual Magic Feats only.
 
@@ -144,7 +144,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 | `skill` | The Skill whose ranks offer it: `martial`, `magical` (a Magical Feat) or `ritual` (a Ritual Magic Feat). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic). |
-| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace). |
+| `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
 | `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes`, `racial_trait`, `weapon_group` and `weapon_group_or_weapon` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races; the weapon groups; the weapon groups and every weapon that is not natural). Any other value is written in. |
@@ -199,7 +199,7 @@ An untyped `add` sums over every time the Feat is held. A `type: Competency` eff
 @implementation
 A Feat Grant is named as an ability in a Race's `abilities` or at a level of a Class's `ability_progression`; `feat_lists.yaml` defines every one. Each time a Class's progression names a Grant up to the Creature's level in that Class, the Grant gives its Slots again.
 
-A Skill Grant names its Skill by its key in the Skill catalog: `martial`, `arcana`, `restricted_magic`, `evocation`, `invocation`, `nature`, `healing`, and the Set Skill `perform_`.
+A Skill Grant names its Skill by its key in the Skill catalog: `martial`, `arcana`, `restricted_magic`, `evocation`, `invocation`, `druidic`, `healing`, and the Set Skill `perform_`.
 
 ## What is computed
 

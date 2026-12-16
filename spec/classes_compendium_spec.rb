@@ -212,10 +212,10 @@ RSpec.describe 'Compendium Classes', type: :request do
       expect(ClassList.detail('barbarian')[:spellcasting]).to be_empty
     end
 
-    it 'uses the corrected Rage description (no con/2 formula text)' do
+    it 'describes Rage in words, not formula text' do
       rage = ClassList.detail('barbarian')[:features]
                       .flat_map { |g| g[:abilities] }.find { |a| a[:key] == 'rage' }
-      expect(rage[:description]).to include('10 turns plus an additional turn per class level')
+      expect(rage[:description]).to include('up to half your Constitution plus your class level in turns')
       expect(rage[:description]).not_to include('constitution/2')
     end
 

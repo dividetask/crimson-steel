@@ -71,7 +71,7 @@ module Encounter
     # each with its Dice Cap + Competency. The Ability's `skills` list may name
     # a skill **family** (a trailing-underscore prefix like `perform_`, matched
     # by every trained `perform_<type>`) or an exact skill key. Returns
-    # [{ key:, label:, dice_cap:, competency: }] in the Creature's trained order
+    # [{ key:, label:, dice_cap:, competency: }], the best first
     # (empty when the Creature trains none, or has no class records).
     def check_skills(accessor, raw)
       return [] unless accessor.respond_to?(:record)
@@ -88,8 +88,12 @@ module Encounter
                 competency: ri[:competency_modifier] }
         mods = Array(ri[:skill_modifiers])
         row[:modifiers] = mods unless mods.empty?
+        row[:standing] = [(ri[:competency_modifier] ? ri[:competency_modifier][1].to_i : 0) +
+                            DiceResolution.net_modifier(mods).to_i, ri[:dice_cap].to_i]
         row
-      end
+      end.each_with_index.sort_by { |r, i| [r[:standing].map(&:-@), i] }.map { |r, _| r.reject { |k, _| k == :standing } }
+      # Best first (an equipped instrument's bonus counts): the phone and a
+      # lone Performance step take the first (troubleshooting issue 5).
     rescue StandardError
       []
     end

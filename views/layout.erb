@@ -11,6 +11,7 @@
     <ul class="menu-items">
       <% menu_items.each do |item| %>
         <% next if item[:dm_only] && !dm_view? %>
+        <% next if item[:dev_only] && !ReleaseChannel.development? %>
         <li><a href="<%= item[:href] %>"><%= item[:label] %></a></li>
       <% end %>
     </ul>

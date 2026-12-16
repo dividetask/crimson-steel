@@ -542,6 +542,18 @@ body {
   color: #444;
 }
 
+/* {{table: …}} in a chapter: inherits .explainer table. */
+.catalog-table th,
+.catalog-table td { vertical-align: top; }
+.catalog-table tbody th { font-weight: 600; white-space: nowrap; }
+/* {{chart: attribute prowess}}: side-by-side column pairs, parted by an empty
+   column so each pair reads as a table of its own. */
+.explainer .pairs-table th,
+.explainer .pairs-table td { text-align: center; }
+.explainer .pairs-table .pair-gap { border: none; background: transparent; padding: 0; width: 18px; }
+.catalog-table tfoot td { color: #555; font-style: italic; }
+.chart-note { font-size: 11px; color: #555; margin: -8px 0 14px 0; }
+
 /* === Coverage overview === */
 
 .coverage-table {
@@ -5425,3 +5437,10 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .cs-aff-disease { border-left-color: #ca8a04; }
 .cs-aff-curse { border-left-color: #7c3aed; }
 .cs-aff-detail { font-size: 12px; color: #64748b; }
+
+/* Pending Issues (docs/project/pending_issues.md) */
+.pending-issues-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.pending-issues-table th, .pending-issues-table td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 1px solid #444; }
+.pending-issues-id { font-size: 0.85em; opacity: 0.7; }
+.pending-issues-test { white-space: normal; }
+.pending-issues-notice { padding: 0.4rem 0.6rem; border-left: 3px solid #c33; }

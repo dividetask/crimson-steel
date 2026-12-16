@@ -48,7 +48,7 @@ cleric:
   weapon_proficiencies: [simple]
 
 druid:
-  summary: "A guardian of the wild who wields the full breadth of Nature magic."
+  summary: "A guardian of the wild who wields the full breadth of druidic magic."
   armor: "Light armor, medium armor (nonmetal), wooden shields"
   weapons: "Simple weapons"
   armor_proficiencies: [Light, {category: Medium, metal: false}, {category: Shield, metal: false}]

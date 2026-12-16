@@ -55,7 +55,8 @@ helpers do
 
     @audience    = audience
     @doc_html    = CommonDocs.render_design(@concept, audience: audience)
-    @config_html = CommonDocs.render_config(@concept, audience: audience)
+    # Config tables are for the DM: the chapter itself names the values a player needs.
+    @config_html = audience == :dm ? CommonDocs.render_config(@concept, audience: audience) : ''
     @tests_html  = audience == :dm ? CommonDocs.render_tests(@concept) : ''
   end
 end

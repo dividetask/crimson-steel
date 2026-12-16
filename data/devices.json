@@ -1,23 +1,25 @@
 [
   {
     "device_id": "28b44b97aa59f026",
-    "character_id": 4,
+    "character_id": null,
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 15; TB305FU Build/AP3A.240905.015.A2)"
   },
   {
     "device_id": "d3acda719224d795",
-    "character_id": 3,
+    "character_id": null,
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 5.1.1; KFAUWI Build/LVY48F)"
   },
   {
     "device_id": "ab4b26aac0b8180e",
-    "character_id": 1,
+    "character_id": null,
     "user_agent": "Dalvik/2.1.0 (Linux; U; Android 10; Lenovo TB-8505FS Build/QP1A.190711.020)"
   },
   {
     "device_id": "4a2e6871961f2237",
-    "character_id": 2,
-    "user_agent": "Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)"
+    "character_id": null,
+    "user_agent": "Dalvik/2.1.0 (Linux; U; Android 16; X108 Build/BP2A.250805.005)",
+    "shared": true,
+    "shared_last": 1
   },
   {
     "device_id": "d1a39f7d168e540f",
@@ -28,7 +30,7 @@
   {
     "device_id": "1203309f-ca5c-4056-9222-7303b2d1415d",
     "character_id": null,
-    "user_agent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    "user_agent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
   },
   {
     "device_id": "da1f4308-034e-471e-9702-6b3f44c6c042",
@@ -37,6 +39,16 @@
   },
   {
     "device_id": "2a7b3436-2712-4fba-8440-f4902a6063a6",
+    "character_id": null,
+    "user_agent": null
+  },
+  {
+    "device_id": "219e16cf-3663-4a52-84aa-bc852ec53c97",
+    "character_id": null,
+    "user_agent": null
+  },
+  {
+    "device_id": "deb5ba97-c9e8-4232-be46-131f88fcc382",
     "character_id": null,
     "user_agent": null
   }

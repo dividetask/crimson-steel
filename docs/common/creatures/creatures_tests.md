@@ -119,7 +119,9 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 **A child Race overrides the parent's Speed.** A Wood Elf (chain `humanoid → elf → wood_elf`, where `wood_elf` declares `speed: 35`): Speed = 35, not 30.
 
-**Race-only Speed when no Granted Ability targets `speed`.** Brenna (race `human`): human's `speed: 30` is the only contributor → Speed = 30. (The Barbarian's Fast Movement Ability supplies the +10 in the consuming project once Abilities ships it as a `modifiers:` entry; until then the baseline is 30.)
+**Race-only Speed when no Granted Ability targets `speed`.** A human Fighter: human's `speed: 30` is the only contributor → Speed = 30.
+
+**Fast Movement.** Brenna (race `human`, Barbarian): 30 + the Morale 10 of `fast_movement` → Speed = 40. A goblin (`speed: 25`, `fast_movement` from its Race): 35; a goblin Barbarian is still 35 — one Morale Bonus counts. With a `speed` Active Effect of Guidance 30 on her (Expeditious Retreat, cast), Brenna's Speed is 70. A Creature that knows Expeditious Retreat and has not cast it gains nothing.
 
 **Direct-leaf Race Speed.** Birch (race `satyr`, chain `humanoid → satyr` with `satyr.speed = 35`): Speed = 35.
 
@@ -212,11 +214,15 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **An untrained Skill returns zero ranks.** Korth does not train `stealth`. *Get ranks* returns 0, regardless of how cleric categorizes the Skill.
 
-**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, nature, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
+**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, healing, survival, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
 
-**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `nature` is unaligned and its `lore_nature` aligned: the list names `nature`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned and its `nature` is not.
+**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `survival` is unaligned and its `lore_nature` aligned: the list names `survival`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned.
 
-**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, nature, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
+**Druidic is opposed for every Class but the Druid and the Wizard.** Every Class but `druid` and `wizard` lists `druidic` in `opposed_proficiencies`; `druid` lists it aligned, and `ranger` inherits that; `wizard` leaves it to its unaligned default. A Bard's inverse default does not reach it: opposed wins.
+
+**A deity lifts an Opposed Skill to Unaligned.** A Cleric 4 trains `druidic`. With `choices.deity: Drennar` (or Nyrene), whose `unaligned_proficiencies` lists `druidic`, ranks = `4`. With Karthak, or no deity, ranks = `floor(4 × 2 / 3) = 2`.
+
+**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, survival, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 
@@ -234,11 +240,13 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Saves
 
-**A Save in neither list advances at the `unaligned` (medium) rate.** Korth: cleric's `saves.aligned` is empty and `wis` is not in `saves.opposed`, so `wis` is Unaligned. `ranks_for("wis_save") = 4` (Unaligned rate = `level`).
+**An `aligned` Save advances at the `aligned` rate.** Korth: `wis` is in cleric's `saves.aligned`. `ranks_for("wis_save") = floor(5 × 4 / 3) = 6`.
+
+**A Save in neither list advances at the `unaligned` (medium) rate.** No shipped Class leaves one out; a hypothetical Class at level 4 with `saves: { aligned: [wis, cha], opposed: [str, dex, con] }` gives `ranks_for("int_save") = 4` (Unaligned rate = `level`).
 
 **An explicitly `opposed` Save advances at the `opposed` rate.** Korth: `str` is in cleric's `saves.opposed`. `ranks_for("str_save") = floor(4 × 2 / 3) = 2`.
 
-**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in neither set (its `saves.aligned` is empty), so `dex` is Unaligned → `level = 2`. Sum = `4`.
+**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in `saves.aligned` → `floor(2 × 5/3) = 3`. Sum = `5`.
 
 ### Martial
 
@@ -318,9 +326,9 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Swapping a version for a higher one costs the difference.** A Bard holding `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Petty Mockery` and `Biting Words` costs `1 + 2 = 3`.
 
-**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Nature only) is reported as not allowed for a Bard.
+**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Druidic only) is reported as not allowed for a Bard.
 
-**A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Nature) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
+**A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Druidic) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
 
 **`filter` takes one casting skill or a list.** A `points` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
 
@@ -446,6 +454,26 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 ---
 
+### Roll Spell Loadout
+
+**A Prepared Caster's loadout buys whole ladders.** A Wizard template of a Tier that reaches Tier 2 spells, with a loadout whose `always` is `[Fire]`: every spawn holds Fire Dart, Fire Bolt and Fire Burst.
+
+**A Spontaneous Caster's loadout buys the top version alone.** A Sorcerer template that reaches Tier 3 spells, with `always: [Fire]`: every spawn holds Fireball and no lower version of Fire.
+
+**A `spell` entry stops at its version.** The same Sorcerer with `always: [{ spell: Fire Bolt }]` holds Fire Bolt, and no higher version of Fire unless another entry covers it.
+
+**The budget is never overspent.** For every shipped template that names a `spell_loadout`, over many seeds: the points its spawn's picks cost are within the Class's budget, no pick is outside the Class's pool or above its Spell Tier Limit, and a Prepared Caster lacks no lower version.
+
+**A Cleric's loadout fills its picks.** A Cleric template whose loadout names `deity: [Mortheth]`, `domains: [Death, Greed]`, `always: [Harm]`: every spawn has that deity, those two domains, Harm, and as many series as the Class picks, each one a series a Cleric with those domains may pick.
+
+**What the Class Entry already has is kept.** A `class_table` row that gives a Cleric its deity and domains keeps them; the loadout only adds what is missing.
+
+**A spawn with no caster Class ignores the loadout.** A template with a `class_table` and a `spell_loadout` that rolls a Warrior: the spawn has no spells and no `spell_loadout`.
+
+**The spawn does not keep the field.** After any spawn, the new record's `spell_loadout` is null; the template's is unchanged.
+
+**Every shipped template names a known loadout.** Each `spell_loadout` on a shipped template is an ID in `spell_loadouts.yaml`.
+
 ## Delete Creature
 
 **Delete removes the record from the dataset.** Dataset contains record `1000`. *Delete Creature* on `1000`: subsequent *Look up Creature* on `1000` returns null; *List Creatures* no longer reports `1000`.
@@ -498,9 +526,9 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 ## Casting Skill
 
-**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `nature` for `druid`, and the bare Set Skill key `perform_` for `bard`.
+**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `druidic` for `druid`, and the bare Set Skill key `perform_` for `bard`.
 
-**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `nature`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
+**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `druidic`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
 
 **A Class that casts nothing names none.** `fighter` and `rogue` read none.
 

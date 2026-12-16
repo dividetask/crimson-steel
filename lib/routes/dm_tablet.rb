@@ -15,6 +15,10 @@
 # Same JSON as the player's GET /api/initiative and /api/prompts (lib/routes/api.rb),
 # plus `dm: { requests, actions }`.
 
+# The DM tablet's new public rolls: the Roll Log after `since` (its newest
+# when the server started), the `shown` newest, less those closed.
+DM_ROLLS = { since: (RollLog.store.recent(1).first || {})['id'].to_i, shown: 5, closed: Set.new }
+
 helpers do
   # Seen this recently, the DM tablet counts as on: the app fetches at least
   # every 30 seconds while it is on screen.
@@ -44,7 +48,9 @@ helpers do
   # The Acting Combatant when the DM plays it, or nil (a player's turn).
   def dm_actor
     es = encounter_state
-    return nil unless api_in_combat?
+    # Out of combat the DM tablet acts for whichever creature it picked
+    # (`actor_id` in the query), a player's or an NPC (T-08).
+    return (params[:actor_id].to_s.empty? ? nil : es.combatant(params[:actor_id].to_i)) unless api_in_combat?
     c = es.combatant(es.acting_combatant_id) or return nil
     claimed_combatant?(c[:id]) ? nil : c
   end
@@ -86,12 +92,20 @@ helpers do
 
   # The players' requests waiting on the DM: actions (with the fudge for
   # their roll) and plain requests (a Move, a Retarget).
+  # The players' public rolls since the server started, until the DM closes
+  # them (author, 2026-12-16): the newest few, a group check's left to its card.
+  def dm_new_rolls_view
+    RollLog.store.recent.take_while { |e| e['id'] > DM_ROLLS[:since] }
+           .reject { |e| DM_ROLLS[:closed].include?(e['id']) || GROUP_CHECK_LOG_IDS.include?(e['id']) }
+           .first(DM_ROLLS[:shown]).map { |e| history_check_view(e, false, dm: true).merge(id: e['id']) }
+  end
+
   def dm_requests_view
     es = encounter_state
     flows = action_flows.active.select { |f| f.stage == 'declare' }.map do |f|
       decl = f.stage_tasks('declare').first
       { kind: 'action', id: f.id, task_id: decl && decl['id'], actor: f.actor_name, text: f.summary,
-        fudge: !f.blob.nil? || %w[attack cast item break_free].include?(f.kind) }
+        fudge: !plain_cast_flow?(f) && (!f.blob.nil? || %w[attack cast item break_free].include?(f.kind)) }
     end
     acting = es.acting_combatant_id
     plain = if acting
@@ -101,7 +115,8 @@ helpers do
             else
               []
             end
-    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) }
+    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) } +
+      GIVE_REQUESTS.map { |g| give_request_view(g) }
   end
 
   # The actions open in a builder: every Roll as the DM sees it, what the
@@ -143,7 +158,8 @@ helpers do
   CARD_KEYS = %w[damage enchant_damage threshold].freeze
   def damage_card_view(flow, card, result)
     net = card['net_dos'].to_i
-    hit = card['hit'] && net.positive?
+    # A missed second claw still lands the held first one (Rend).
+    hit = card['hit'] && (DiceResolution.success?(net) || !card.dig('math', 'rend_first').nil?)
     weapon = flow.action_name.to_s
     title = "#{flow.actor_name} #{hit ? 'Hits' : 'Misses'} #{flow.name_of(flow.target_id)}#{" with #{weapon}" unless weapon.empty?}"
     out = { title: title, detail: successes_text(net), lines: [], threshold: nil, extras: [] }
@@ -152,6 +168,7 @@ helpers do
     m = card['math'] || {}
     ench = card['enchantment']
     terms = [[m['base'], m['base_label'] || 'Base'], [m['bonus'], 'Bonus'], [m['successes'], nil]]
+    terms << [m['rend_first'], 'first claw (Rend)'] if m['rend_first']
     reduce = [[m['inherent_dr'], 'tier mismatch'], [m['passive_dr'], 'armor'], [m['reaction_dr'], 'reaction']]
     out[:lines] << damage_line(card['damage'], ench ? card['damage_type'] : nil, 'damage', terms, reduce,
                                m['computed'], card['severity'])
@@ -162,6 +179,7 @@ helpers do
                                  em['bonus'].to_i + em['successes'].to_i + em['aces'].to_i, ench['severity'])
     end
     out[:threshold] = card['threshold'].to_i
+    out[:threshold_math] = threshold_math(card['threshold_math'], out[:threshold])
     out[:extras] = Array(result).reject { |l| CARD_KEYS.include?(l['key'].to_s) || l['value'].to_s.to_i.zero? }.map do |l|
       { label: l['label'].to_s, value: l['value'].to_s, key: (l['key'].to_s if l['editable']) }
     end
@@ -178,6 +196,14 @@ helpers do
     label = [type.to_s.empty? ? nil : type.to_s.capitalize, 'Damage'].compact.join(' ')
     { amount: amount.to_i, key: key, label: label, math: text,
       severity: %w[minor moderate major].filter_map { |k| (n = severity.to_h[k].to_i).positive? ? "#{n} #{k.capitalize}" : nil }.join(', ') }
+  end
+
+  # "3 weapon + 2 Damage Resilience"; a DM-set Threshold: "set; was 5: …".
+  def threshold_math(tm, shown)
+    return nil unless tm.is_a?(Hash)
+    weapon, resil = tm['weapon'].to_i, tm['resilience'].to_i
+    text = "#{weapon} weapon + #{resil} Damage Resilience"
+    shown == weapon + resil ? text : "set; was #{weapon + resil}: #{text}"
   end
 
   def successes_text(n) = "#{n} #{n.abs == 1 ? 'success' : 'successes'}"
@@ -205,11 +231,16 @@ helpers do
     offered = actor ? api_available_options(actor, true) : []
     key = actor && PlayerRequests.turn_key(es, actor[:id])
     {
-      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view },
+      ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view,
+                      # Out of combat: the group checks panel (group_checks.rb).
+                      group_panel: (api_in_combat? ? nil : group_check_panel),
+                      group_checks: GROUP_CHECKS.map { |gc| group_check_dm_view(gc) },
+                      rolls: dm_new_rolls_view },
       phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
       phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
       initiative_pending: es.initiative_pending?,
+      initiative_waiting: initiative_waiting_names,
       combat_active: api_in_combat?, round_label: es.round_label,
       acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
       # Any Combatant's turn, a player's too: the DM starts it.
@@ -222,6 +253,10 @@ helpers do
           is_you: r[:combatant_id] == acting, initiative: r[:initiative] }.merge(api_status_view(r, es, dm: true))
       end,
       options: offered,
+      # Out of combat: the creature the DM acts for (T-08), and whom it may pick.
+      downtime: (actor && !api_in_combat? ? downtime_view(actor, Creatures.lookup(actor[:creature_id])) : nil),
+      dm_actors: (api_in_combat? ? [] : dm_actor_options.map { |a| { combatant_id: a[:combatant_id], name: a[:name] } }),
+      loot: tablet_loot_view(actor && actor[:creature_id]),
       busy: !!(actor && blocking_flow(actor)),
       targets: offered.empty? ? [] : api_targets(actor),
       prompts: dm_prompts,
@@ -437,18 +472,34 @@ post '/api/initiative/roll' do
   api_error(409, 'nothing to roll') if ids.empty?
   shown = initiative_rolled!(ids)
   names = flow_names
-  api_json(ok: true, rolls: shown.map { |id, dice| { combatant_id: id, name: names[id].to_s, dice: dice } })
+  # Each in its roller's own dice colour, so a Shared tablet tells them apart (author, 2026-12-16).
+  api_json(ok: true, rolls: shown.map { |id, dice| { combatant_id: id, name: names[id].to_s, dice: dice, color: roll_color(id) } })
 end
 
 helpers do
-  # The Combatants this device rolls Initiative for and has not yet.
-  def initiative_roll_ids
-    es = encounter_state
+  # The Combatants this device rolls Initiative for.
+  def initiative_device_combatants
     creatures = if shared_device? then shared_character_ids
                 elsif (cid = assigned_character_id) then [cid.to_i]
                 else []
                 end
-    es.combatants.select { |c| creatures.include?(c[:creature_id].to_i) && es.initiative_pending_for?(c[:id]) }.map { |c| c[:id] }
+    encounter_state.combatants.select { |c| creatures.include?(c[:creature_id].to_i) }
+  end
+
+  # …and has not rolled yet.
+  def initiative_roll_ids
+    es = encounter_state
+    initiative_device_combatants.select { |c| es.initiative_pending_for?(c[:id]) }.map { |c| c[:id] }
+  end
+
+  # This device's rolled Initiative, shown under "Waiting for:" while others still roll.
+  def initiative_rolled_view
+    es = encounter_state
+    return [] unless es.initiative_pending?
+    names = flow_names
+    initiative_device_combatants.reject { |c| c[:initiative_string].to_s.empty? }
+                                .map { |c| { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]),
+                                             color: roll_color(c[:id]) } }
   end
 
   # The Roll Initiative card, while this device has some to roll.
@@ -458,4 +509,10 @@ helpers do
     names = flow_names
     { names: ids.map { |id| names[id].to_s } }
   end
+end
+
+post '/api/dm/rolls/:id/close' do
+  api_dm!
+  DM_ROLLS[:closed] << params[:id].to_i
+  api_json(ok: true)
 end

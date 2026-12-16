@@ -96,7 +96,7 @@ characters:
         fighter:
           level: 3
           skills:
-            - nature
+            - survival
             - perception
             - stealth
 
@@ -123,7 +123,8 @@ characters:
               - entangle
               - heal_lesser_wounds
           skills:
-            - nature
+            - druidic
+            - survival
             - perception
             - healing
 
@@ -205,7 +206,7 @@ characters:
           skills:
             - perform_sing
             - perform_percussion
-            - nature
+            - survival
             - persuasion
             - evocation
             - perception

@@ -149,7 +149,7 @@ end
 helpers do
   # Opposed Skills: only these ask for a target (each maps to the Skill the
   # target rolls). A Skill that is not listed here is unopposed — the Skill
-  # action rolls it with no target (Heal, Nature, Athletics, …). The social /
+  # action rolls it with no target (Heal, Survival, Athletics, …). The social /
   # stealth contests are symmetric; Larceny (a picked pocket, a palmed object)
   # is opposed by Perception — the target step may be left empty (a lock).
   OPPOSED_SKILLS = {
@@ -318,16 +318,17 @@ helpers do
   # Player-Character Combatants, as { combatant_id:, creature_id:, name: },
   # for the out-of-combat action selector.
   def dm_actor_options
-    encounter_state.combatants.select { |c| creature_is_pc?(c[:creature_id]) }.map do |c|
+    # The NPCs in the encounter too, after the Player Characters: the DM acts for them out of combat (T-08).
+    encounter_state.combatants.sort_by { |c| creature_is_pc?(c[:creature_id]) ? 0 : 1 }.map do |c|
       { combatant_id: c[:id], creature_id: c[:creature_id], name: tracker_name(c) }
     end
   end
 
   # Assemble the locals the Turn Action panel needs to run a chosen Combatant's
-  # actions outside Combat. Returns nil for an unknown / non-PC Combatant.
+  # actions outside Combat. Returns nil for an unknown Combatant.
   def dm_actor_context(actor_id)
     combatant = encounter_state.combatant(actor_id)
-    return nil unless combatant && creature_is_pc?(combatant[:creature_id])
+    return nil unless combatant
 
     cid = combatant[:creature_id]
     {

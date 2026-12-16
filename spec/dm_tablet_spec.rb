@@ -81,7 +81,7 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(init['options'].map { |o| o['kind'] }).to include('attack', 'end_turn')
     expect(init['order'].find { |o| o['is_you'] }['combatant_id']).to eq(wolf[:id])
     expect(init['order'].find { |o| o['combatant_id'] == wolf[:id] }['hp']).to include('current')
-    expect(init['dm']).to eq('requests' => [], 'actions' => [])
+    expect(init['dm']).to include('requests' => [], 'actions' => [])
   end
 
   it 'offers no actions on a turn a phone plays' do
@@ -341,6 +341,7 @@ RSpec.describe 'The DM tablet', type: :request do
   # action_flow.md → Damage card.
   it "shows the attack's damage as a small card: each line's reckoning, its split, the Threshold" do
     card = { 'hit' => true, 'net_dos' => 13, 'damage' => 30, 'damage_type' => 'physical', 'threshold' => 12,
+             'threshold_math' => { 'weapon' => 8, 'resilience' => 2 },
              'math' => { 'base' => 8, 'base_label' => 'Strength', 'bonus' => 0, 'successes' => 9, 'passive_dr' => 0, 'computed' => 17 },
              'severity' => { 'minor' => 12, 'moderate' => 12, 'major' => 6 },
              'enchantment' => { 'label' => 'Emotional', 'damage_type' => 'emotional', 'damage' => 12,
@@ -358,6 +359,7 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(c['lines'].last).to include('amount' => 12, 'key' => 'enchant_damage', 'label' => 'Emotional Damage',
                                        'math' => '5 Bonus + 1 success + 6 Ace')
     expect(c['threshold']).to eq(12)
+    expect(c['threshold_math']).to eq('set; was 10: 8 weapon + 2 Damage Resilience')
     expect(c['extras']).to eq([{ 'label' => 'Bleed', 'value' => '3', 'key' => 'bleed' }])
     wolf_bites_lira('ui' => { 'commit' => true, 'result' => [], 'card' => card.merge('hit' => false, 'net_dos' => -1) })
     _, init = get_json('/api/initiative', tab)
@@ -496,6 +498,20 @@ RSpec.describe 'The DM tablet', type: :request do
       id = post_json('/api/checks', { roll: roll.merge(bonus_penalty_list: list, tn: 7) }, phone)[1]['id']
       post_json("/api/dm/checks/#{id}/approve", { circumstance: -1 }, tab)
       expect(get_json("/api/checks/#{id}", phone)[1]).to include('modifier' => 0, 'tn' => 7, 'bonus_penalty_list' => list)
+    end
+
+    it "has the DM pick the Lore of a Lore (any) check, from the ones the player knows" do
+      id = post_json('/api/checks', { roll: { name: 'Lore check', lore_any: true, dice_count: 0, tn: 0, starting_value: 0 } }, phone)[1]['id']
+      req = get_json('/api/initiative', tab)[1]['dm']['requests'].find { |r| r['kind'] == 'check' }
+      expect(req['text']).to eq('Lore (any) check')
+      keys = req['lore_options'].map { |o| o['key'] }
+      known = Array(Creatures.lookup(3).trained_skills).map(&:to_s).grep(/\Alore_./)
+      expect(keys).to match_array(known + ['lore_untrained'])
+      expect(post_json("/api/dm/checks/#{id}/approve", {}, tab)[0]).to eq(422)
+      expect(post_json("/api/dm/checks/#{id}/approve", { lore: 'lore_untrained' }, tab)[0]).to eq(200)
+      r = CreatureSheet.skill_roll(Creatures.lookup(3), 'lore_untrained')
+      expect(get_json("/api/checks/#{id}", phone)[1])
+        .to include('status' => 'approved', 'dice_count' => r[:dice_count], 'tn' => r[:tn], 'starting_value' => r[:starting_value])
     end
 
     it 'takes an amount to add from an app from before v0.156' do

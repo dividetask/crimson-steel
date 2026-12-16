@@ -89,6 +89,20 @@ helpers do
     nil
   end
 
+  # "Silence@point": the Spell aimed at a point or an object, with no Save
+  # (abilities_design.md → `alt_target`). Whether it may be is the server's to say.
+  def claim_alt_aim!(payload)
+    spell = (payload['spell'] ||= {})
+    key = (spell['name'] || payload['spell_name']).to_s
+    m = key.match(ALT_AIM_KEY) or return nil
+    v = spell_variant_definition(m[1], spell['tier'])
+    return "#{m[1]} cannot be cast #{ALT_AIM_LABELS[m[2]]}" unless v && v['alt_target'].to_s == m[2]
+    spell['name'] = payload['spell_name'] = m[1]
+    payload['aimed_at'] = m[2]
+    payload['targets'] = []
+    nil
+  end
+
   def enrich_cast_payload!(payload)
     spell  = (payload['spell'] ||= {})
     spell['name'] ||= payload['spell_name']
@@ -240,6 +254,8 @@ helpers do
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
     area_hash = cast_area_of(variant, raw_entry)
+    # Aimed at an object, it places no Area.
+    area_hash = nil if payload['aimed_at'] == 'object'
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
     effects += condition_effects(oe['fail'], nil) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
@@ -269,6 +285,7 @@ helpers do
     end
 
     save_meta = variant && Array(variant['save']).first
+    save_meta = nil if payload['aimed_at']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (save_meta['success'].to_s == 'halved' ? 'halved' : 'none')
       # The Conditions the Save itself names (abilities_design.md → Save
@@ -391,6 +408,16 @@ helpers do
                    .select { |c| c[:id] != target_id && ids.include?(c[:id]) }
                    .reject { |c| encounter_state.creature_dead?(c[:id]) }
                    .map { |c| c[:id] }
+  end
+
+  # A creature-aimed `alt_target` Spell (Silence) whose creature saved:
+  # negated, so no Area goes on the Map.
+  def creature_saved_area?(payload, result)
+    return false if payload['aimed_at'] || payload['placement']
+    v = spell_variant_definition(payload.dig('spell', 'name'), payload.dig('spell', 'tier')) || {}
+    return false if v['alt_target'].to_s.empty?
+    outs = Array(result[:targets])
+    !outs.empty? && outs.all? { |t| t[:outcome].to_s.start_with?('saved') }
   end
 
   def place_spell_area_zone!(payload)
@@ -558,9 +585,12 @@ helpers do
     ref   = item['ref']
     return nil if owner.nil? || ref.nil?
     inst = Equipment.instance
+    name = item['display'] || item['item_type']
     inst.remove_item(owner, ref.to_i, quantity: 1)
     inst.cleanup(owner)
-    item['display'] || item['item_type']
+    caster = payload.dig('caster', 'id')
+    (encounter_state.label_held_cast(caster.to_i, payload['spell_name'], name) rescue nil) if caster && name
+    name
   end
 
   # Mark the shielded Combatant with the `shielded` named effect for display.

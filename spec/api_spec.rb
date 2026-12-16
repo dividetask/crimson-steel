@@ -255,10 +255,8 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(j['character_name']).to eq(pc[:name])
       cats = j['skill_categories'].to_h { |c| [c['name'], c['skills']] }
       expect(cats.keys).to include('Observation', 'Social', 'Physical', 'Knowledge')
-      # Knowledge checks: the Lore skills the character has, and one untrained Lore.
-      lore = cats['Knowledge'].map { |sk| sk['key'] }.grep(/\Alore_/)
-      expect(lore).to include('lore_untrained')
-      expect(lore - ['lore_untrained']).to match_array(Creatures.lookup(pc[:id]).trained_skills.grep(/\Alore_/))
+      # Knowledge checks: one Lore (any) in place of every Lore; the DM picks which.
+      expect(cats['Knowledge'].map { |sk| sk['key'] }.grep(/\Alore_/)).to eq(['lore_any'])
       perception = cats['Observation'].find { |sk| sk['key'] == 'perception' }
       expect(perception['roll']).to include('name' => 'Perception check', 'dice_count' => a_value > 0)
       cats.each_value { |skills| expect(skills.map { |sk| sk['key'] }).not_to include(a_string_ending_with('_')) }
@@ -317,10 +315,163 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(api_get('/api/initiative')['me']['creatures_before']).to eq(ahead.uniq.length - 1)
     end
 
-    it 'offers no options when it is not their turn' do
+    it 'offers only spells, items and abilities out of combat, with no turn (T-08)' do
       j = api_get('/api/initiative')
       expect(j['my_turn']).to be false
-      expect(j['options']).to eq([])
+      expect(j['options'].map { |o| o['kind'] }.uniq - %w[cast item special stop_cast]).to eq([])
+    end
+
+    it 'sends the out-of-combat view: vitals, items with their buttons, rituals (T-08)' do
+      assign_device!
+      d = api_get('/api/initiative')['downtime']
+      expect(d['vitals']).to include('hp', 'hp_max', 'mana', 'toxicity', 'toxicity_threshold', 'afflictions', 'effects')
+      d['items'].each do |it|
+        expect(it['verbs']).to eq(it['thrown'] ? ['Throw'] : { 'potion' => ['Quaff'], 'scroll' => ['Read'], 'oil' => %w[Throw Apply] }.fetch(it['form'], ['Use']))
+      end
+      expect(d['rituals']).to be_an(Array)
+      expect(api_get('/api/initiative').keys).to include('downtime')
+    end
+
+    it 'refuses a ritual above the Tier, or one not known (T-08)' do
+      api_get('/api/initiative')
+      api_post('/api/downtime/ritual', spell: 'No Such Ritual')
+      expect(last_response.status).to eq(404)
+    end
+
+    it 'lets the DM tablet pass time, which gives the Combat Pools back (T-08)' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      before_ts = Chronicle.store.timestamp.dup
+      post '/api/dm/time', JSON.generate(unit: 'hour', amount: 1), dm_env
+      expect(last_response.status).to eq(200)
+      expect(Chronicle.store.timestamp).not_to eq(before_ts)
+      post '/api/dm/time', JSON.generate(unit: 'hour', amount: 1), player_env.merge('CONTENT_TYPE' => 'application/json')
+      expect(last_response.status).to eq(403)
+    end
+
+    it 'runs the DM tablet group checks: public asks the player, Lore hides its type (T-08)' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      api_get('/api/initiative')
+      GROUP_CHECKS.clear
+      post '/api/dm/group_check', JSON.generate(public: false, skill: 'perception'), dm_env
+      expect(last_response.status).to eq(200)
+      silent = JSON.parse(last_response.body)['check']
+      expect(silent['rolls']).to all(include('dice' => be_an(Array)))
+      expect(api_get('/api/initiative')['group_checks']).to eq([])
+
+      post '/api/dm/group_check', JSON.generate(public: true, skill: 'lore', lore: 'history', circumstance: 2), dm_env
+      mine = api_get('/api/initiative')['group_checks']
+      expect(mine.size).to eq(1)
+      expect(mine.first).to include('title' => 'Lore check', 'params' => nil, 'dice' => nil)
+      expect(mine.first.to_s).not_to include('History')
+      api_post("/api/group_checks/#{mine.first['id']}/roll")
+      rolled = api_get('/api/initiative')['group_checks'].first
+      expect(rolled['dice'].size).to eq(rolled['dice_count'])
+      expect(%w[Success Failure Fumble]).to include(rolled['outcome'])
+      # The roll is in the History, its Lore TN kept to the DM.
+      past = api_get('/api/history')['actions'].find { |h| h['flow_id'] == "roll-#{RollLog.store.recent(1).first['id']}" }
+      expect(past['text']).to include('Lore check')
+      expect(past['rolls'].first).to include('tn' => 0, 'dice' => rolled['dice'])
+
+      pcs = Creatures.player_controlled.map { |x| x[:id].to_s }
+      other = Creatures.list.find { |id, _| !pcs.include?(id.to_s) }
+      npc = Encounter.state.add_combatant(other.first)
+      if npc
+        post '/api/dm/group_check', JSON.generate(public: true, npcs: [npc[:id]], pair: 1, circumstance: 1), dm_env
+        opposed = JSON.parse(last_response.body)['check']
+        expect(opposed['matches']).not_to be_empty
+        # The finished silent check closed itself when this one started; the player's rolled part goes from their tablet.
+        expect(GROUP_CHECKS.map { |g| g['id'] }).not_to include(silent['id'])
+        checks = api_get('/api/initiative')['group_checks']
+        expect(checks.size).to eq(1)
+        mine = checks.first
+        expect(mine['title']).to eq("Sense Motive check against #{opposed['rolls'].find { |r| r['side'] == 'npcs' }['name']}")
+        expect(mine['params']).to match(/\ATN \d+(, Bonus [+−]\d+)?\z/)
+      end
+      GROUP_CHECKS.clear
+    end
+
+    it 'shows a player\'s public roll on the DM tablet until the DM closes it' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      post '/dm/roll', JSON.generate(creature_id: 'x', creature_name: 'Olga', roll_name: 'Survival', tn: 7, dice_count: 3,
+                                     dice: [8, 2, 10], dois: 2), 'CONTENT_TYPE' => 'application/json'
+      id = JSON.parse(last_response.body)['id']
+      get '/api/initiative', {}, dm_env
+      rolls = JSON.parse(last_response.body).dig('dm', 'rolls')
+      expect(rolls.first).to include('flow_id' => "roll-#{id}")
+      expect(rolls.first['text']).to include('Olga: Survival')
+      post "/api/dm/rolls/#{id}/close", '', dm_env
+      get '/api/initiative', {}, dm_env
+      expect(JSON.parse(last_response.body).dig('dm', 'rolls').map { |r| r['flow_id'] }).not_to include("roll-#{id}")
+    end
+
+    it 'groups spells and rituals by Spell group for the tablet' do
+      Creatures.player_controlled.each do |c|
+        DeviceRegistry.instance.assign_character(rack_mock_session.cookie_jar['crimson_device_id'] || api_get('/api/hello') && rack_mock_session.cookie_jar['crimson_device_id'], c[:id])
+        j = api_get('/api/initiative')
+        j['options'].select { |o| o['kind'] == 'cast' && !o['label'].to_s.include?('channel') }.each do |o|
+          expect(o['group']).to be_a(String), o['label']
+        end
+        (j.dig('downtime', 'ritual_families') || []).each do |f|
+          expect(f).to include('key', 'name', 'description', 'versions', 'icon')
+          expect(f['versions']).to all(include('name', 'tier', 'gold', 'allowed'))
+        end
+        api_get('/api/sheet')['spellbooks'].each { |b| expect(b['families']).to be_an(Array) }
+      end
+    end
+
+    it 'gives an item only once the DM approves it (out of combat)' do
+      api_get('/api/initiative')
+      GIVE_REQUESTS.clear
+      owner = "creature:#{pc[:id]}"
+      stacks = Equipment.instance.get_inventory(owner)
+      ref = stacks.index { |st| st.quantity.to_i.positive? }
+      skip 'the Character carries nothing' unless ref
+      type = stacks[ref].item_type
+      other = Encounter.state.combatants.find { |c| c[:creature_id].to_s != pc[:id].to_s }
+      api_post('/api/downtime/give', ref: ref, combatant_id: other[:id], quantity: 1)
+      expect(last_response.status).to eq(200)
+      expect(GIVE_REQUESTS.size).to eq(1)
+      before = Equipment.instance.get_inventory("creature:#{other[:creature_id]}").select { |st| st.item_type == type }.sum { |st| st.quantity.to_i }
+
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      post "/api/dm/gives/#{GIVE_REQUESTS.first['id']}/approve", '{}', dm_env
+      expect(last_response.status).to eq(200)
+      after = Equipment.instance.get_inventory("creature:#{other[:creature_id]}").select { |st| st.item_type == type }.sum { |st| st.quantity.to_i }
+      expect(after).to eq(before + 1)
+      expect(GIVE_REQUESTS).to be_empty
+    end
+
+    it 'names a channel cast from an Item by the Item' do
+      api_get('/api/initiative')
+      es = Encounter.state
+      c = es.combatants.first
+      es.begin_concentration(c[:id], spell_name: 'Heal', source: 'x', spell_tier: 1, cast_skill: 'healing',
+                                     mode: 'maintain', reservoir_reset: 'per_turn')
+      es.label_held_cast(c[:id], 'Heal', 'Potion of Petty Healing')
+      app = Sinatra::Application.new!
+      expect(app.send(:held_cast_name, es.combatant(c[:id])[:concentration].last)).to eq('Potion of Petty Healing')
+    end
+
+    it 'gives every Combat Pool back when time passes out of combat (T-08)' do
+      es = Encounter.state
+      es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+      c = es.combatants.first
+      es.spend_combat_pool(c[:id], 2)
+      expect(es.combat_pool_remaining(c[:id])).to be < es.get_combat_pool(c[:id])
+      es.reset_all_combat_pools
+      expect(es.combat_pool_remaining(c[:id])).to eq(es.get_combat_pool(c[:id]))
     end
   end
 
@@ -667,6 +818,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     end
 
     it 'keeps what happened for the History: the outcome, the Round, and the Rolls that were shared' do
+      RollLog.store.clear!
       expect(api_get('/api/history')['actions']).to eq([])
       mine = start_combat_on_my_turn!
       enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }
@@ -957,7 +1109,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     it 'never sends DM descriptions' do
       notes = api_get('/api/notes')
       expect(notes['notes']).not_to be_empty
-      expect(JSON.generate(notes)).not_to include('dm_description')
+      expect(JSON.generate(notes)).not_to include('dm_description', 'dm_body')
       scene = api_get('/api/scene')
       expect(scene).to include('ok' => true)
       expect(JSON.generate(scene)).not_to include('dm_description')

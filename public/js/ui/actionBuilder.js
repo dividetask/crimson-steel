@@ -514,6 +514,8 @@ export class ActionBuilder {
       : 'no creatures';
     ActionBuilder._setSummaryText(root, 'target', names);
     ActionBuilder._skipStep(root, 'defense');
+    // Aimed at a point ("Silence@point", abilities_design.md → alt_target): nobody saves.
+    if (cb.choices.spell && /@point$/.test(String(cb.choices.spell.value))) return;
 
     const params = new URLSearchParams();
     params.set('caster_id', casterId);

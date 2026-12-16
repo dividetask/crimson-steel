@@ -282,11 +282,24 @@ object Session {
     /** The New Character catalogs (docs/project/player_creation.md). */
     fun creationCatalog(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation") }, done)
 
-    /** What the choices so far still lack, by step, and the sheet they make. */
-    fun creationPreview(choices: JSONObject, done: (Result<JSONObject>) -> Unit) =
-        withApi({ it.postJson("/api/creation/preview", JSONObject().put("choices", choices)) }, done)
+    /** A rebuilt character's old choices: { id, choices, dropped } (docs/project/rebuild_characters.md). */
+    fun creationRebuild(done: (Result<JSONObject>) -> Unit) = withApi({ it.get("/api/creation/rebuild") }, done)
 
-    /** Create the character; the server gives this device to it. */
+    /** What the choices so far still lack, by step, and the sheet they make. */
+    fun creationPreview(choices: JSONObject, answers: List<String>?, done: (Result<JSONObject>) -> Unit) =
+        withApi({
+            val body = JSONObject().put("choices", choices)
+            answers?.let { a -> body.put("answers", org.json.JSONArray(a)) }
+            it.postJson("/api/creation/preview", body)
+        }, done)
+
+    /** The levels a new character is built up to: where [answers] lead (player_creation.md → Levels). */
+    fun creationLevels(choices: JSONObject, answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) =
+        withApi({
+            com.dividetask.crimsonsteel.data.LevelUpStep.from(
+                it.postJson("/api/creation/levels", JSONObject().put("choices", choices).put("answers", org.json.JSONArray(answers))))
+        }, done)
+
     /** Every version of a spell series, lowest Tier first (a Cleric knows each). */
     fun creationSpellVersions(name: String, done: (Result<List<com.dividetask.crimsonsteel.data.SpellInfo>>) -> Unit) =
         withApi({ api ->
@@ -296,8 +309,11 @@ object Session {
             }
         }, done)
 
-    fun createCharacter(choices: JSONObject, done: (Result<Int>) -> Unit) =
-        withApi({ it.postJson("/api/creation", JSONObject().put("choices", choices)).optInt("id") }, done)
+    /** Create the character, with the levels [answers] give; the server gives this device to it. */
+    fun createCharacter(choices: JSONObject, answers: List<String>, done: (Result<Int>) -> Unit) =
+        withApi({
+            it.postJson("/api/creation", JSONObject().put("choices", choices).put("answers", org.json.JSONArray(answers))).optInt("id")
+        }, done)
 
     /** Level up, one question at a time: where [answers] lead (docs/project/level_up.md). */
     fun levelUpStep(answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) = withApi({
@@ -310,8 +326,63 @@ object Session {
         it.postJson("/api/level_up", JSONObject().put("answers", org.json.JSONArray(answers)).put("commit", true)); Unit
     }, done)
 
+    /** The DM tablet, out of combat: the creature it acts for (T-08); sent with every request below that acts. */
+    @Volatile var dmActorId: Int? = null
+
+    private fun acting(path: String) = dmActorId?.let { "$path?actor_id=$it" } ?: path
+
     fun initiative(done: (Result<Pair<Initiative, String>>) -> Unit) =
-        withApi({ val j = it.get("/api/initiative"); Pair(Initiative.from(j), j.toString()) }, done)
+        withApi({ val j = it.get(acting("/api/initiative")); Pair(Initiative.from(j), j.toString()) }, done)
+
+    // --- Out of combat (lib/routes/downtime_api.rb, T-08) ---
+
+    /** Use a Consumable: at once, or as an action for the DM when it rolls. */
+    /** [atObject]: a thrown item aimed at an object, not a creature. */
+    fun useItem(ref: Int, targetId: Int?, done: (Result<Unit>) -> Unit, atObject: Boolean = false) = withApi({
+        it.postJson(acting("/api/downtime/use_item"), JSONObject().put("ref", ref).apply {
+            if (atObject) put("target_id", "object") else if (targetId != null) put("target_id", targetId)
+        }); Unit
+    }, done)
+
+    /** Ask the DM to let this Character give [quantity] of an item to another creature in the encounter. */
+    fun giveItem(ref: Int, combatantId: Int, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson(acting("/api/downtime/give"), JSONObject().put("ref", ref).put("combatant_id", combatantId).put("quantity", quantity)); Unit
+    }, done)
+
+    fun dmGive(id: String, approve: Boolean, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/gives/$id/${if (approve) "approve" else "deny"}"); Unit }, done)
+
+    fun drawRitual(spell: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson(acting("/api/downtime/ritual"), JSONObject().put("spell", spell)); Unit }, done)
+
+    fun lootClaim(index: Int, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson(acting("/api/loot/claim"), JSONObject().put("index", index).put("quantity", quantity)); Unit
+    }, done)
+
+    fun lootGive(index: Int, creatureId: String, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/loot/give", JSONObject().put("index", index).put("creature_id", creatureId).put("quantity", quantity)); Unit
+    }, done)
+
+    fun lootSweep(done: (Result<Unit>) -> Unit) = withApi({ it.postJson("/api/loot/sweep"); Unit }, done)
+
+    /** The DM tablet's group check (lib/routes/group_checks.rb); [body] as that route takes it. */
+    fun dmGroupCheck(body: JSONObject, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/group_check", body); Unit }, done)
+
+    fun dmCloseRoll(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/rolls/$id/close"); Unit }, done)
+
+    fun dmCloseGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/group_checks/$id/close"); Unit }, done)
+
+    /** Roll this player's part of the DM's public group check. */
+    fun rollGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/group_checks/$id/roll"); Unit }, done)
+
+    /** The DM tablet passes time: [unit] round, minute, hour or night. */
+    fun dmTime(unit: String, amount: Int, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/dm/time", JSONObject().put("unit", unit).put("amount", amount)); Unit
+    }, done)
 
     fun notes(done: (Result<Pair<Notes, String>>) -> Unit) =
         withApi({ val j = it.get("/api/notes"); Pair(Notes.from(j), j.toString()) }, done)
@@ -339,7 +410,7 @@ object Session {
 
     /** Ask the DM for an action this turn. An attack also names its target and starts a step-by-step attack. */
     fun requestAction(key: String, dice: Int?, targetId: Int? = null, skill: String? = null, done: (Result<Unit>) -> Unit) = withApi({
-        it.postJson("/api/turn/requests", JSONObject().put("key", key).apply {
+        it.postJson(acting("/api/turn/requests"), JSONObject().put("key", key).apply {
             if (dice != null) put("dice", dice)
             if (targetId != null) put("target_id", targetId)
             if (skill != null) put("skill", skill)
@@ -408,13 +479,14 @@ object Session {
     fun dmRollAllInitiative(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/roll_all_initiative"); Unit }, done)
 
-    /** Roll this tablet's Initiative: (name, dice) for each Character it rolls for. */
-    fun rollInitiative(done: (Result<List<Pair<String, List<Int>>>>) -> Unit) = withApi({ api ->
+    /** Roll this tablet's Initiative: each Character it rolls for, with its dice and its dice colour. */
+    fun rollInitiative(done: (Result<List<com.dividetask.crimsonsteel.data.RolledInitiative>>) -> Unit) = withApi({ api ->
         val a = api.postJson("/api/initiative/roll").optJSONArray("rolls") ?: org.json.JSONArray()
         (0 until a.length()).map { i ->
             val r = a.getJSONObject(i)
             val d = r.optJSONArray("dice") ?: org.json.JSONArray()
-            r.optString("name") to (0 until d.length()).map { d.optInt(it) }
+            com.dividetask.crimsonsteel.data.RolledInitiative(r.optString("name"), "", (0 until d.length()).map { d.optInt(it) },
+                com.dividetask.crimsonsteel.ui.Ui.parseHex(if (r.isNull("color")) null else r.optString("color")))
         }
     }, done)
 
@@ -478,14 +550,18 @@ object Session {
      * One of the web inventory actions (equip, unequip, discard, claim,
      * claim_equip) for this Character, through the same route the web sheet posts to.
      */
-    fun inventoryAction(action: String, creatureId: Int, index: Int, quantity: Int?, done: (Result<Unit>) -> Unit) =
+    fun inventoryAction(action: String, creatureId: Int, index: Int, quantity: Int?,
+                        unequip: List<Int> = emptyList(), done: (Result<Unit>) -> Unit) =
         withApi({
             val fields = mutableMapOf(
                 "creature_id" to creatureId.toString(),
                 "index" to index.toString(),
                 "detail" to "minimal",
+                // A refused Equip answers 409 with its reason, instead of a redirect.
+                "reply" to "json",
             )
             if (quantity != null) fields["quantity"] = quantity.toString()
+            if (unequip.isNotEmpty()) fields["unequip"] = unequip.joinToString(",")
             it.postForm("/inventory/$action", fields)
         }, done)
 
@@ -499,6 +575,7 @@ object Session {
     fun askCheck(spec: com.dividetask.crimsonsteel.dice.RollSpec, done: (Result<String>) -> Unit) = withApi({
         it.postJson("/api/checks", JSONObject().put("roll", JSONObject().put("name", spec.name)
             .put("dice_count", spec.diceCount).put("tn", spec.tn).put("starting_value", spec.startingValue)
+            .apply { if (spec.loreAny) put("lore_any", true) }
             .put("bonus_penalty_list", org.json.JSONArray().apply {
                 spec.bonusPenaltyList.forEach { (type, v) -> put(org.json.JSONArray().put(type).put(v)) }
             }))).getString("id")
@@ -510,7 +587,8 @@ object Session {
      */
     data class CheckStatus(val status: String, val fudge: String? = null,
                            val tn: Int? = null, val startingValue: Int? = null,
-                           val bonusPenaltyList: List<Pair<String, Int>>? = null)
+                           val bonusPenaltyList: List<Pair<String, Int>>? = null,
+                           val diceCount: Int? = null)
 
     fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
@@ -519,15 +597,18 @@ object Session {
         }
         CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
             if (j.isNull("tn")) null else j.optInt("tn"),
-            if (j.isNull("starting_value")) null else j.optInt("starting_value"), list)
+            if (j.isNull("starting_value")) null else j.optInt("starting_value"), list,
+            if (j.isNull("dice_count")) null else j.optInt("dice_count"))
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }
 
-    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
+    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null,
+                lore: String? = null) = withApi({
         it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply {
             fudge?.let { f -> put("fudge", f) }
             if (circumstance != null) put("circumstance", circumstance)
+            lore?.let { put("lore", it) }
         })
         Unit
     }, done)

@@ -62,11 +62,12 @@ object PhaseDialog {
         val list = Ui.vertical(ctx)
         val places = mutableMapOf<Int, Int>()
         val n = d.order.size
-        val choices = listOf("Roll") + (1..n).map { ordinal(it) }
+        // The button fudges the creature's place; unfudged, it is rolled (author, 2026-12-16: "Fudge", not "Roll").
+        val choices = listOf("No fudge") + (1..n).map { ordinal(it) }
         for (e in d.order) {
             val row = Ui.horizontal(ctx)
             row.addView(Ui.text(ctx, e.name, 16f, e.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT), Ui.weighted())
-            val place = Ui.text(ctx, "Roll", 16f, Ui.GOLD, bold = true).apply {
+            val place = Ui.text(ctx, "Fudge", 16f, Ui.GOLD, bold = true).apply {
                 setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
                 background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1))
             }
@@ -75,7 +76,7 @@ object PhaseDialog {
                     .setTitle(e.name)
                     .setItems(choices.toTypedArray()) { _, i ->
                         if (i == 0) places.remove(e.combatantId) else places[e.combatantId] = i
-                        place.text = choices[i]
+                        place.text = if (i == 0) "Fudge" else choices[i]
                     }
                     .show()
             }

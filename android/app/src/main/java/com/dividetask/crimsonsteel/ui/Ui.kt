@@ -124,6 +124,14 @@ object Ui {
     fun weighted(weight: Float = 1f) =
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight)
 
+    /**
+     * An empty weighted cell that keeps a short row's buttons their width. Its
+     * height is fixed at 0: a bare View asked to wrap its content takes all
+     * the height on offer, which pushed the rows after it off the screen.
+     */
+    fun filler(ctx: Context, marginEndPx: Int = 0): Pair<View, LinearLayout.LayoutParams> =
+        View(ctx) to LinearLayout.LayoutParams(0, 0, 1f).apply { marginEnd = marginEndPx }
+
     /** A tappable surface with a pressed state. */
     fun makeTappable(v: View, ctx: Context, onTap: () -> Unit) {
         v.isClickable = true

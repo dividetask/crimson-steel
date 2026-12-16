@@ -48,6 +48,8 @@ dwarf:
       min_level: 0
     - name: bonus_racial_feat_dwarf
       min_level: 0
+    - name: low_light_vision
+      min_level: 0
 
 hill_dwarf:
   parent: dwarf
@@ -69,6 +71,8 @@ elf:
     - name: enchantment_resistance
       min_level: 0
     - name: bonus_racial_feat_elf
+      min_level: 0
+    - name: low_light_vision
       min_level: 0
 
 high_elf:
@@ -98,6 +102,8 @@ gnome:
   speed: 25
   abilities:
     - name: bonus_racial_feat_gnome
+      min_level: 0
+    - name: low_light_vision
       min_level: 0
 
 forest_gnome:
@@ -330,6 +336,87 @@ dire_wolf:
     - name: pack_tactics
       min_level: 0
     - name: trip_bite
+      min_level: 0
+
+tiger:
+  parent: large_beast
+  speed: 40
+  attribute_adjustments: { dex: 2 }
+  abilities:
+    - name: low_light_vision
+      min_level: 0
+    - name: pounce
+      min_level: 0
+    - name: Claw
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+    - name: Rend
+      min_level: 0
+
+bear:
+  parent: large_beast
+  speed: 40
+  attribute_adjustments: { str: 2 }
+  abilities:
+    - name: keen_smell
+      min_level: 0
+    - name: Claw
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+
+boar:
+  parent: medium_beast
+  attribute_adjustments: { str: 2, con: 2 }
+  abilities:
+    - name: natural_armor_2
+      min_level: 0
+    - name: keen_smell
+      min_level: 0
+    - name: ferocity
+      min_level: 0
+    - name: Gore
+      min_level: 0
+
+ox:
+  parent: large_beast
+  abilities:
+    - name: Gore
+      min_level: 0
+
+wolverine:
+  parent: small_beast
+  attribute_adjustments: { str: 4, con: 4 }
+  abilities:
+    - name: keen_smell
+      min_level: 0
+    - name: ferocity
+      min_level: 0
+    - name: Claw
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+
+fox:
+  parent: small_beast
+  speed: 40
+  attribute_adjustments: { int: 4 }
+  abilities:
+    - name: low_light_vision
+      min_level: 0
+    - name: keen_smell
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+
+banshee:
+  parent: undead
+  attribute_adjustments: { dex: 2, cha: 4 }
+  abilities:
+    - name: moan
+      min_level: 0
+    - name: Claw
       min_level: 0
 
 giant:

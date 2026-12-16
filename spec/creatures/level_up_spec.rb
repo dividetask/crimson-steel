@@ -177,7 +177,7 @@ RSpec.describe 'Level Up', type: :model do
       expect(draft(rec, 'fighter').skills_owed).to eq('fighter' => 5) # floor(13 / 4) + 2
       expect(draft(rec, 'rogue').skills_owed).to eq('rogue' => 7)     # floor(13 / 4) + 4
       expect(level_up.apply(rec, 'fighter')).to eq('Choose 5 Skills for Fighter to train.')
-      skills = %w[athletics intimidate nature stealth craft_arms]
+      skills = %w[athletics intimidate survival stealth craft_arms]
       expect(level_up.apply(rec, 'fighter', skills: { 'fighter' => skills })).to be_nil
       expect(rec[:classes].keys).to eq(%w[bard fighter])
       expect(rec[:classes]['fighter']).to include(level: 1, skills: skills, choices: {})
@@ -194,14 +194,14 @@ RSpec.describe 'Level Up', type: :model do
     it 'lets a Spontaneous Caster buy with its first level' do
       rec = record(name: 'Dunn', tags: ['player_character'], classes: { fighter: 2 })
       owed = draft(rec, 'sorcerer').skills_owed.fetch('sorcerer')
-      skills = %w[arcana athletics intimidate nature stealth acrobatics].first(owed)
+      skills = %w[arcana athletics intimidate survival stealth acrobatics].first(owed)
       expect(level_up.apply(rec, 'sorcerer', skills: { 'sorcerer' => skills }, purchases: [{ learn: 'Light' }])).to be_nil
       expect(rec[:classes]['sorcerer']).to include(level: 1, choices: { 'spellcasting' => ['light'] })
     end
 
     it 'lets a Prepared Caster buy its first spells, each needing the versions below it' do
       rec = record(name: 'Dunn', tags: ['player_character'], classes: { fighter: 2 })
-      skills = { 'wizard' => %w[arcana athletics intimidate nature stealth acrobatics].first(draft(rec, 'wizard').skills_owed['wizard']) }
+      skills = { 'wizard' => %w[arcana athletics intimidate survival stealth acrobatics].first(draft(rec, 'wizard').skills_owed['wizard']) }
       expect(level_up.apply(rec, 'wizard', skills: skills, purchases: [{ learn: 'Lesser Illusion' }]))
         .to eq('Lesser Illusion needs Faint Illusion.')
       expect(level_up.apply(rec, 'wizard', skills: skills, purchases: [{ learn: 'Faint Illusion' }, { learn: 'Light' }])).to be_nil
@@ -215,7 +215,7 @@ RSpec.describe 'Level Up', type: :model do
       deity   = d.deity_options.first
       domains = d.domain_options(deity).first(d.domain_count(deity))
       series  = d.series_options(domains).first(d.series_count(domains))
-      skills  = { 'cleric' => %w[invocation athletics intimidate nature stealth acrobatics].first(d.skills_owed['cleric']) }
+      skills  = { 'cleric' => %w[invocation athletics intimidate survival stealth acrobatics].first(d.skills_owed['cleric']) }
       expect(level_up.apply(rec, 'cleric', skills: skills)).to eq('Choose a deity.')
       expect(level_up.apply(rec, 'cleric', skills: skills, deity: deity, domains: domains.first(1), spells: series))
         .to eq("Choose #{domains.length} domains open to #{deity}.")
@@ -229,11 +229,11 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'refuses a domain that is anathema to the deity' do
       rec = record(name: 'Dunn', tags: ['player_character'], classes: { fighter: 2 })
-      deity, entry = Creatures::Deities.deities.find { |_, god| !Array(god['anathema']).empty? }
+      deity, entry = Creatures::Deities.deities.find { |name, god| Creatures::Deities.selectable?(name) && !Array(god['anathema']).empty? }
       d = draft(rec, 'cleric')
       expect(d.domain_options(deity)).not_to include(*entry['anathema'])
       domains = [entry['anathema'].first] + d.domain_options(deity).first(d.domain_count(deity) - 1)
-      skills  = { 'cleric' => %w[invocation athletics intimidate nature stealth acrobatics].first(d.skills_owed['cleric']) }
+      skills  = { 'cleric' => %w[invocation athletics intimidate survival stealth acrobatics].first(d.skills_owed['cleric']) }
       expect(level_up.apply(rec, 'cleric', skills: skills, deity: deity, domains: domains, spells: []))
         .to eq("Choose #{domains.length} domains open to #{deity}.")
     end
@@ -280,7 +280,7 @@ RSpec.describe 'Level Up', type: :model do
         .to eq('Fighter trains no new Skill with this level.')
       expect(rec[:classes]['bard']).to include(level: 3, skills: %w[deception perform_sing])
 
-      expect(level_up.apply(rec, 'bard', **picks, skills: { 'bard' => %w[perform_dance] })).to be_nil
+      expect(level_up.apply(rec, 'bard', **picks, skills: { 'bard' => %w[perform_dance] }, performance: 'perform_sing')).to be_nil
       expect(rec[:classes]['bard']).to include(level: 4, skills: %w[deception perform_sing perform_dance])
     end
 
@@ -320,9 +320,12 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'takes the Class Entry over: its place, level, Skills and choices' do
       rec = rogue
+      held = rec[:classes]['rogue'][:skills].dup
+      expect(level_up.apply(rec, 'rogue', archetype: 'poisoner', skills: { 'poisoner' => %w[stealth] }))
+        .to eq('Poisoner trains no new Skill with this level.')
       expect(level_up.apply(rec, 'rogue', archetype: 'poisoner')).to be_nil
       expect(rec[:classes].keys).to eq(%w[poisoner fighter])
-      expect(rec[:classes]['poisoner']).to include(level: 3, skills: %w[stealth], choices: { 'note' => 'kept' })
+      expect(rec[:classes]['poisoner']).to include(level: 3, skills: held, choices: { 'note' => 'kept' })
       expect { Creatures::Record.validate_archetype_exclusivity!(rec[:classes], rec[:id], nil) }.not_to raise_error
       expect(level_up.new_class_keys(rec)).not_to include('rogue')
       expect(option(rec, 'poisoner')[:archetypes]).to be_nil
@@ -385,7 +388,8 @@ RSpec.describe 'Level Up', type: :model do
     it 'writes the Creature\'s data file, so the level survives a reload' do
       buys = [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }]
       # Intelligence 15 at Tier 1 is 16 at Tier 2: one more Skill.
-      expect(Creatures.level_up(1, 'bard', tier_picks: %w[cha dex], purchases: buys, skills: { 'bard' => %w[craft_baskets] })).to be_nil
+      expect(Creatures.level_up(1, 'bard', tier_picks: %w[cha dex], purchases: buys, skills: { 'bard' => %w[craft_baskets] },
+                                                  performance: 'perform_dance')).to be_nil
       expect(File.exist?(File.join(@dir, 'creatures_data_pcs.yaml'))).to be(true)
       Creatures::Dataset.load!
       ash = Creatures.lookup(1)

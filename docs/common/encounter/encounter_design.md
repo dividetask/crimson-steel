@@ -1,5 +1,11 @@
+@chapter 10 Combat
+
 # Encounter — Design
 
+@player
+A fight is where every second counts, so this chapter slows time to the **Round** and gives every Creature a budget of dice to spend in it. An attack is a Check (**Check Resolution**), each side's dice are a Roll (**Dice Resolution**), and what a hit leaves behind is tracked by **Conditions**. Combat adds the order people act in, what an action costs, and how a hit becomes damage.
+
+@implementation
 Encounter governs what is happening in the present moment of play — combat, downtime, travel, and any other mode that wants a single owner for "what is going on right now." Today the only mode designed is **Combat**, a state machine over the lifetime of one fight; Downtime and Travel are planned but not yet specified. The Encounter domain owns the persisted state of the active Combat (Combatants, Initiative, per-Combatant Time Tick Schedule, Concentration entries, Luck Points), reads canonical time from Chronicle, and computes per-Combatant derived values on demand by looking up the Creature through a `creature_lookup` callback.
 
 Sibling domains:
@@ -8,6 +14,386 @@ Sibling domains:
 - **Atlas** owns spatial state (Tokens and Zones). Encounter receives Atlas Movement Notifications when Combatant Tokens enter or exit Zones and surfaces them to the GM as event options.
 - **Dice Resolution** owns Roll mechanics. Encounter builds Rolls and invokes Dice Resolution; Combat-specific Roll variants for Initiative (no Target Number) live here.
 - **Damage Types** is folded into Encounter — the catalog is part of `encounter_config.yaml` and the Severity Calculation pipeline is owned here.
+
+## Rounds, Time Ticks, and turns
+
+@player
+Combat is played in **Rounds** of {{Round Length}} seconds. When the last turn of a Round ends, the game clock moves on one Round (see **Time and the Calendar**).
+
+Most Creatures take one **turn** per Round; higher Tiers take more. **Turns Per Round**, by Tier from Tier 0 upward, is: {{Turns Per Round}}.
+
+{{table: Turns Per Round | index: Tier | value: Turns per Round}}
+
+To fit fast and slow Creatures into one Round, the Round is cut into **Time Ticks** — as many as the Turns Per Round of the fastest Creature in the fight. Each Creature spreads its turns evenly over them, each turn falling at the middle of an equal slice of the Round: with `R` Time Ticks and `T` turns, your turn `i` falls on tick `floor((R × (2i − 1) + T) / (2T))`.
+
+*Example.* With four Time Ticks, a Creature with one turn acts on tick 2, one with two turns on ticks 1 and 3, and one with four turns on every tick.
+
+Play goes tick by tick. Everyone acting on a tick takes a whole turn, in **Initiative** order, before the next tick begins.
+
+## Initiative
+
+@player
+**Initiative** settles who goes first among Creatures acting on the same Time Tick. Roll it once, when the fight starts, and keep it until the fight ends.
+
+Roll d{{Die Size}}s equal to your **Initiative Attribute** score ({{Initiative Attribute}}) divided by {{Initiative Divisor}}, rounded down. There is no Target Number: this is the ordering-only Roll from **Check Resolution**. Line the dice up from highest to lowest.
+
+To compare two Creatures, compare their highest dice, then their next highest, and so on: the first higher die wins. If one row runs out while they are level, the longer row wins. Identical rows act in the order the DM listed them when the fight began.
+
+*Example.* Ana rolls 8, 6, 5, 3 and Brak rolls 8, 6, 4, 4. The first two dice match; Ana's 5 beats Brak's 4, so Ana acts first.
+
+A Feat may raise one die of the Roll first (see **Feats**). Two modifiers can then change it, Luck before Insight:
+
+- **Initiative Luck** rerolls dice. Each point of good Luck rerolls your lowest die that is not already a {{Die Size}}; each point of bad Luck rerolls your highest die that is not already a 1. No die is rerolled twice.
+- **Initiative Insight** shifts one die by its amount, within 1 to {{Die Size}}. Good Insight raises the lowest die it can lift all the way to {{Die Size}} or, failing that, your highest die below {{Die Size}}. Bad Insight lowers your highest die.
+
+### Unaware in the first Round
+
+@player
+Until a Creature has taken its first turn it is **Unaware** — which can only be true in the first Round. Attacks against it are easier (see *Attacker advantages*), and it has no dice to defend with: its Combat Pool is empty until that first turn begins.
+
+## The Combat Pool
+
+@player
+Your **Combat Pool** is the dice you have for one turn, and for reacting to others until your next. Every die you roll in a fight and every action you take is paid for from it.
+
+### Working out your pool
+
+@player
+First find your **Budget**:
+
+> Budget = floor((Martial ranks × 2 + Combat Pool Attribute score) / your Turns Per Round)
+
+The Combat Pool Attribute is {{Combat Pool Attribute}}; Martial ranks come from your Classes (see **Characters**). A Creature with several turns per Round has a smaller pool, refilled on every turn. Then spend the Budget on dice, {{Combat Pool Step}} at a time:
+
+| Dice | Budget each die costs |
+|---|---|
+| The first {{Combat Pool Step}} | Free |
+| The next {{Combat Pool Step}} | 1 |
+| The next {{Combat Pool Step}} | 2 |
+| Each step after that | 1 more than the step before |
+
+Stop when you cannot afford the next die. The dice you hold are your Combat Pool, so no pool is smaller than {{Combat Pool Step}}.
+
+*Example.* A Budget of {{Combat Pool Step + 2}} takes the free step, pays {{Combat Pool Step}} for the whole second step, and has 2 left — exactly one die of the third. The pool is two full steps and one die.
+
+Some Feats and abilities add dice to the pool; fatigue shrinks it (see *Down and out*).
+
+### Spending and refilling
+
+@player
+- Everyone starts a fight with an **empty** pool.
+- The pool refills at the **start** of each of your turns, never at the end. What you leave unspent is what you have for Reactions until your next turn.
+- At each refill, any **Shock** you carry comes out first, one die per point; Shock beyond the size of the pool waits for the next refill (see **Conditions**).
+
+## Actions
+
+@player
+Everything you do in a fight is an **action** of one of four kinds:
+
+| Kind | When | How many | Fewest dice |
+|---|---|---|---|
+| **Main Action** | Your own turn | Two per turn | {{Main Action Minimum}} |
+| **Bonus Action** | Your own turn | As many as you can pay for | {{Bonus Action Minimum}} |
+| **Free Action** | Any time | Any number | {{Free Action Minimum}} |
+| **Reaction** | During another Creature's Main Action | One per such action | {{Reaction Action Minimum}} |
+
+Attacking, moving, breaking free and using an item are Main Actions. Casting a Spell takes the action its casting time names — Main, Bonus, Free or Reaction — though from a Potion or a Scroll it is never less than a Main Action. An ability's description says which kind it takes.
+
+A **Combat Maneuver** — pushing a foe back, taking what it holds — is an Athletics Check against an adjacent target, which resists with one of its own (see **Combat Maneuvers**).
+
+A **Reaction** answers another Creature's Main Action, or someone else's Reaction to it. You get one per Main Action: defending yourself, spending Luck on another Creature's Roll, and reacting with an ability all draw on the same one. You have none in your own action — your Main Action, or a Saving Throw you roll — and a Saving Throw spends none.
+
+### What an action costs
+
+@player
+> Cost = Speed + dice rolled
+
+**Speed** is a flat surcharge, paid once per action — each weapon has its own (see **Equipment**). "Fewest dice" above is the least you may commit to an action of that kind; an action that rolls nothing costs exactly that. The most you may put into one Roll is your **Dice Cap** in the Skill you are using (see **Skills**), or what is left in your pool if that is less.
+
+Two things add to Speed:
+
+- **Drawing.** A ranged weapon attacks with a piece in hand: its ammunition or, for a thrown weapon, the weapon itself. If the piece is not in hand, the attack draws it and the **Draw Cost** ({{Draw Cost}}) is added to Speed. You may instead **Draw** ahead, as a Free Action on your own turn, at the same cost: the piece is then **held ready** — one piece at a time — until an attack uses it. A thrown weapon starts the fight in hand, so its first throw draws nothing. A Feat can lower the Draw Cost.
+- **Dice held back.** The Power Attack Feat lets a melee attack hold dice back for damage (see **Feats**). They are added to Speed, so the attack costs what it would have with every die rolled, and dice held back and dice rolled together stay within the Dice Cap.
+
+### Moving
+
+@player
+A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes you to another square of the Map (see **The Map**); your Speed, in feet, limits how far (see **Characters**). A **Small Step** is a Free Action that moves you one square, once per turn, and only on a turn in which you do not Move. A Creature that is Held, Frozen or Pinned cannot Move.
+
+### Breaking free
+
+@player
+A Creature that is **Held**, **Frozen** or **Pinned** may **Break Free**: a Main Action spent on an Athletics Check. Choose and pay for its dice like any Main Action's — at least {{Main Action Minimum}}, at most your Athletics Dice Cap, a Combat Pool die each. The Check carries the modifiers of your own Conditions, Held's {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} on Strength checks among them, and needs {{Break Free Successes}} or more Successes.
+
+One Break Free ends one Condition. Breaking out of Held leaves nothing behind; out of Pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}; out of Frozen leaves you {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}. What is left lasts as long as the Condition it replaces still had to run.
+
+A Frozen or Pinned Creature can do nothing else on its turn. It still has both Main Actions, so one that breaks out of Pinned with its first may try the hold with its second. Freed or not, a Break Free uses up its Main Action and ends a full round attack.
+
+### The full round attack
+
+@player
+The limit of two Main Actions has one exception. As long as every Main Action you have taken this turn is a weapon attack, you may keep making weapon attacks past the second for as long as your Combat Pool can pay for them. Any other Main Action — a Move, a Break Free, a Spell cast as a Main Action, an item, an ability — ends this **full round attack** for the turn. Bonus Actions, Free Actions and Reactions do not. A Creature with **Pounce** keeps its full round attack when it Moves, so it can charge and then attack in full. A turn that begins with fewer than two Main Actions has no full round attack.
+
+### Your turn, start to finish
+
+@player
+1. **Suffer.** Roll the save for each Affliction that has come due — Bleeding, a poison — and take what it leaves you. Your Acid Counter, if you have one, bites now too (see **Conditions**).
+2. **Refill.** Your Combat Pool refills, less any Shock.
+3. **Let go.** Luck Points you still hold from before are lost, and any Reservoir that lasts only a turn empties.
+4. **Upkeep**, in this order. Effects on you that run out this Round end. If you are Burning, you take its fire damage — several fires do not add up, only the fiercest burns. An area that lingers deals its damage if you stand in it (see *Zones on the battlefield*). If you regenerate, you mend. A Zone of yours whose time is up then vanishes.
+5. **Act.** Only now are your two Main Actions counted, so an effect that has just ended limits nothing. A **Stunned** Creature has none, and an empty Combat Pool; a **Distracted** one has a single Main Action, and so no full round attack. Take your actions in any order.
+6. **End.** A Spell you are sustaining ends unless you gave it a Main Action this turn — casting it counts, and a few Spells sustain themselves. A Long Cast ends unless you began it this turn, or maintained it (see *Saves and concentration*). If you stand in a Zone, the DM may call for its end-of-turn save. Last, each Condition that is timed in your own turns counts this turn off; a turn you were already in the middle of when the Condition landed does not count.
+
+Only the Dead are passed over. A Creature that cannot act — Dying, Paralyzed, Unconscious — still has its turn: steps 1 to 4 happen to it, and its timed Conditions count the turn off. If the upkeep leaves it able to act again, the turn is its own to take.
+
+## Making an attack
+
+@player
+An attack is an opposed Check (see **Check Resolution**): your attack is the Initiating Roll and the target's defense, if it makes one, is the Defending Roll.
+
+1. **Choose a target and a weapon.** The weapon makes the attack **melee** or **ranged** and sets its Speed and damage (see **Equipment**). A Spell that makes an attack roll is a third kind, a **spell** attack.
+2. **Choose your dice**, up to your Dice Cap with the **Martial** Skill, and pay Speed + dice.
+3. **The target chooses a defense** and pays for it, or declares none.
+4. **Others join in.** An ability may let an ally add a Supporting Roll, or a guardian add an Opposing Roll.
+5. **Luck is declared**, before any dice are thrown.
+6. **Everyone rolls.** Work out each Roll's Target Number from its Bonuses and Penalties, letting them cross sides as **Check Resolution** describes, then score each Roll's DoIS.
+7. **Find the Degree of Success**: the attacking side's DoIS minus the defending side's. At {{Default Success Threshold}} or more the attack **hits**. A defense can only make the attack fail — there is no result in which the defender wins something.
+
+### What goes on the attack Roll
+
+@player
+| Modifier | Type | From |
+|---|---|---|
+| Martial **Competency Modifier** | Competency | Your Prowess (see **Skills**), less any penalty for fighting without proficiency |
+| **Inherent Bonus** | Inherent | Your Tier |
+| **Attacker advantage** | Circumstance | A Flatfooted or Unaware target, on a weapon attack; a Helpless target, on a weapon or a spell attack |
+| The target's Conditions | Circumstance | Prone or Held, for two (see *Attacker advantages*) |
+| Magic | Guidance | A magical weapon's +X, or a Spell's Tier on a spell attack |
+| Your conditions | Varies | Fear, for one, is a Morale Penalty |
+
+A defender's Roll carries its own Competency Modifier and Inherent Bonus. Only the largest Bonus and the largest Penalty of each Type count.
+
+**Without proficiency.** An attack with a weapon you are not proficient with takes the Non-Proficient Weapon Penalty ({{Non-Proficient Weapon Penalty}}) as a Competency penalty. Armor or a shield you are not proficient with puts the Non-Proficient Armor Penalty ({{Non-Proficient Armor Penalty}}) on every Check and every Saving Throw you make while you wear it, the Dodge included. Of the Competency penalties on one Roll only the worst counts (see **Equipment**).
+
+### Blindness and concealment
+
+@player
+Some Conditions reroll dice of an attack roll by themselves. Nobody spends anything for it.
+
+- A **Blind** attacker, or a target with **full concealment**, has **every Success** of the attack roll rerolled.
+- A target with **partial concealment** has **every Ace** rerolled.
+
+Every Success outranks every Ace, several such Conditions count once, and no die is rerolled twice. These rerolls claim their dice before Luck does: bad luck then finds only the Successes that are left, and good luck the failed dice as always.
+
+The Blind Fight Feat softens blindness: its holder, while Blind, has every Ace rerolled in place of every Success (see **Feats**).
+
+The rule covers weapon attacks, the extra dice a magical weapon throws with them, and Spells that make an attack roll. A Spell resisted by a Saving Throw is not an attack, and rerolls nothing.
+
+## Defending yourself
+
+@player
+A **Defensive Action** is a Reaction you declare when you are attacked, before the dice are thrown. Your Roll becomes the Defending Roll, so each Success you score cancels one of the attacker's.
+
+| Defense | You need | Works against | Uses | Cost |
+|---|---|---|---|---|
+| **Parry** | A melee weapon in hand | Melee attacks only | Martial | That weapon's Speed + dice |
+| **Block** | A shield | Melee, ranged and spell attacks | Martial | Dice only |
+| **Dodge** | Nothing | Melee, ranged and spell attacks | Your Dexterity save's Dice Cap and Competency Modifier | Dice only |
+
+Roll at least {{Reaction Action Minimum}} dice and at most your Dice Cap, within what your Combat Pool can pay. A defense that does not work against the attack cannot be declared, and costs you nothing for having wanted it.
+
+Dodge borrows your Dexterity save's numbers — or those of the Skill a Feat lets you dodge with, when you have more ranks there (see **Feats**) — but is not a Saving Throw: you choose and pay for its dice. Its Competency Modifier helps only your own Roll — unlike a Parry's or a Block's, it does not cross to the attacker as a Penalty.
+
+Declaring **no defense** costs nothing and leaves you Flatfooted.
+
+A Creature **without Reactions** has no Defensive Action to declare, nor any other Reaction: one that cannot act, one that is Distracted, Frozen or Pinned, and one in the middle of a Long Cast. That alone does not make it Helpless.
+
+### Attacker advantages
+
+@player
+A target that is not ready hands the attacker a Circumstance Bonus:
+
+- **Flatfooted** — the target does not answer this attack with a Defensive Action. Declaring one, however badly it rolls, means you are not Flatfooted against that attack.
+- **Unaware** — the target has not yet acted in this fight, or cannot perceive its attacker (the attacker is **Hidden** from it).
+- **Helpless** — the target cannot act (see *Down and out*), or carries a Condition that leaves it as exposed: Paralyzed, Unconscious, Frozen or Pinned. A Frozen or Pinned Creature is Helpless although it may still act to break free. A Helpless target gets no Defensive Action.
+
+All three are Circumstance Bonuses, so they never add together: only the largest that applies counts, and Helpless stands in place of the other two. The Flatfooted Bonus is {{Flatfooted Bonus > amount}}, the Unaware Bonus {{Unaware Bonus > amount}} and the Helpless Bonus {{Helpless Bonus > amount}}. A Creature with one of the **Flatfooted Suppressors** (`{{Flatfooted Suppressors}}`) is never caught Flatfooted or Unaware at all.
+
+Flatfooted and Unaware belong to weapon attacks alone. Helpless also applies to a Spell that makes an attack roll. None of the three touches a Spell resisted by a Saving Throw, which is not an attack.
+
+Some Conditions on the target change attack rolls against it as well, whatever defense it declares:
+
+- **Prone** — melee attacks against it gain +{{conditions_effect_names.yaml > Effect Names > prone > mechanics > 1 > amount}}; ranged attacks take {{conditions_effect_names.yaml > Effect Names > prone > mechanics > 0 > amount}}.
+- **Held** — melee and ranged attacks alike gain +{{conditions_effect_names.yaml > Effect Names > held > mechanics > 2 > amount}}.
+
+A Spell that makes an attack roll counts as melee at Touch range and as ranged otherwise. Helpless is the most an attacker gains from its target's state: a Condition that leaves its Creature that exposed carries no Bonus of its own, and makes the Creature Helpless.
+
+These too are Circumstance, so they do not add to Flatfooted, Unaware or Helpless: of all the Circumstance Bonuses on the Roll only the largest counts, and of its Circumstance Penalties only the largest. A Bonus and a Penalty both count — a ranged attack on a Prone, Helpless target takes the Helpless Bonus and Prone's Penalty together.
+
+## Damage
+
+@player
+> Damage = weapon's base damage + Martial Competency Modifier + the weapon's +X + Degree of Success − Damage Reduction − Inherent damage reduction
+
+Damage is never less than 0.
+
+- **Base damage** comes from the weapon and your Attributes (see **Equipment**). Dice held back with Power Attack add to it.
+- Your **Competency Modifier** counts twice on purpose: on the attack Roll, and again here. The penalty for a weapon you are not proficient with is part of it, so it lowers attack and damage alike.
+- **The weapon's +X** is a magical weapon's bonus damage (see *Other Damage Types*). An ordinary weapon has none.
+- **Damage Reduction** is what the target's armor, abilities and conditions stop outright; a Reaction can add to it for one attack.
+- **Inherent damage reduction** applies only against a higher-Tier target (see *Fighting above or below your Tier*).
+
+Some Feats and abilities add bonus damage to a hit; their descriptions say when. Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
+
+### Severity of physical damage
+
+@player
+Physical damage — bludgeoning, slashing, piercing — is split by how much of it there is. The weapon's **Threshold** plus the target's **Damage Resilience** is the size of one bucket:
+
+1. **Minor** takes damage up to one bucket.
+2. **Moderate** takes what is left, up to one more bucket.
+3. **Major** takes everything beyond that.
+
+**Damage Resilience** is the target's Tier (Tier 0 adds nothing here), plus its armor's Resilience, plus any bonus from abilities and conditions. It removes no damage; it keeps wounds shallow. Damage Reduction is the reverse.
+
+### Rend
+
+@player
+Once per round, a creature with **Rend** that hits with a Claw may follow at once with a second Claw attack on the same target. The two hits land as one wound: each loses its own Damage Reduction, then they are added together and split by Severity once, with one Threshold. Bleed and poison are rolled on the total, the target makes one Concentration save, and one Healing Word answers both. If the second claw misses, or the attacker stops at one, the first claw lands alone.
+
+@implementation
+- **Offer.** A preview of a Claw hit by a Creature with `Rend` (Encounter::State `rend_ready?`: no claw held, Rend not used this round) returns `rend_available: true`. The route then offers no damage reactions or Healing Word: the builder asks **Second claw** / **Stop at one claw** first. *Stop* previews again with `rend: decline`, an ordinary hit.
+- **Hold.** *Second claw* commits with `rend: hold`: the Combat Pool, Main Action and Luck are spent as for any attack, but the damage (after reductions and any DM override) is stored on the attacker's Combatant (`rend_held`: target, damage, Threshold, Damage Type, the weapon's Bleed and poison constants) and `rend_round` is set. Nothing lands. The turn panel reopens on Attack, limited to the Claw and the held target, with **Land it alone** (`POST /encounter/rend/land`).
+- **Pair.** The next Claw attack by that attacker on that target adds the held damage to its own (`damage_math.rend_first`). A hit adds both; a miss lands the held damage alone (`rend_second_missed`). Either way the commit applies it with one *Apply Damage*, Bleed and poison on the total, and clears `rend_held`.
+- **Ending the turn** with a claw still held lands it alone (`land_rend!` in the per-turn cleanup).
+
+### Other Damage Types
+
+@player
+Every other Damage Type lands whole at one fixed Severity, and most bring a side effect. In outline:
+
+- **Fire** does a little extra damage on every hit.
+- **Cold** also gives the target Shock equal to the damage dealt.
+- **Acid** also adds the damage dealt to the target's Acid Counter.
+- **Electricity** is worse for a target in metal armor.
+- **Radiant** lands at a higher Severity against undead.
+- **Emotional** attacks score more for each Ace.
+- **Force** has no side effect.
+
+The full list. A Damage Type that is a *kind of* another follows that Type's rules wherever it states none of its own:
+
+{{table: damage_types | columns: parent=Kind of, severity=Severity, mechanics=Side effects | label: Damage Type}}
+
+Damage from Spells and abilities is reduced and split by the same rules.
+
+**Magical weapons.** A weapon's **+X** is a Guidance Bonus on the attack Roll and bonus damage on a hit. The attack also throws X **extra dice**, at its own Target Number. They are free — no Combat Pool dice, and outside the Dice Cap — and their Successes count toward the attack.
+
+- On a weapon with no enchantment the extra dice are plain: their Successes add damage like any others.
+- On an **enchanted** weapon — a Flaming one, say — the extra dice take the enchantment's Damage Type, and so does all the bonus damage, your Competency Modifier and the +X together. Their Successes still count toward the attack, but add nothing to the weapon's own damage. When the attack hits, each extra die that rolled a Success deals 1 damage of the enchantment's Type, and an Ace more. That damage is a wound of its own, given its Severity separately (see **Equipment**).
+
+### Bleeding and venom
+
+@player
+A weapon hit also opens a wound: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has.
+
+### Worked example — a hit, start to finish
+
+@player
+Suppose you hit with a Degree of Success of 3. Your weapon is not magical and its base damage is 4, your Martial Competency Modifier is +1, the target's armor gives Damage Reduction 2, and you are the same Tier. Damage = 4 + 1 + 3 − 2 = **6**.
+
+Suppose the weapon's Threshold is 3 and the target's Damage Resilience is 1. A bucket holds 4, so the target takes **4 Minor** and **2 Moderate**. If the weapon's Bleed is 5, it also starts Bleeding at Potency 5 + 6 = **11**.
+
+## Fighting above or below your Tier
+
+@player
+When Creatures of different Tiers fight, the rules lean on Tier three times.
+
+- **Inherent Bonus.** Every attack, spell attack and Defensive Action carries its maker's Inherent Bonus — by Tier, from Tier 0 upward: {{Tier Minimum Inherent Bonus}} — and it crosses sides like any Bonus. If the target makes no defense, the attacker still takes the target's Inherent Bonus as a Penalty.
+- **Ascendancy.** When a Roll's own Inherent Bonus and the Inherent Penalty it received differ, the gap is doubled into an Ascendancy Bonus or Penalty (see **Check Resolution**).
+- **Inherent damage reduction.** A Creature ignores {{Inherent Damage Reduction Per Tier}} damage for each Tier it stands above the source of the damage — weapon, Spell or ability. Count Tier 0 as 0.5 and round down.
+
+Some abilities let you count as a higher Tier for a single attack, on the attack Roll and against Inherent damage reduction. A weapon's **Glory** property does not: a Glorious weapon throws its extra dice only against a higher-Tier target, and those dice deal {{Weapon Properties > Glory > flavor > multiplier}} times their damage (see **Equipment**).
+
+## Saves and concentration
+
+@player
+A **Saving Throw** resists an effect aimed at one of your Attributes — a Spell, a poison, a hazard — and is named for it: a Wisdom save, a Dexterity save.
+
+- You always roll your **full Dice Cap** for that save.
+- It costs **no Combat Pool dice** — the one free Roll in a fight.
+- It is a Free Action and **spends no Reaction**: you still have your Reaction in that Main Action. It is your own action, though, so you have no Reaction to it, and spend no Luck on it.
+- Add the save's Competency Modifier and anything else that applies. An untrained save takes no penalty (see **Skills**).
+- A Creature **without Reactions** (see *Defending yourself*) rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always — a Pinned Creature does not save against a burst of fire, and does save against Bleeding.
+
+Against a Spell, your save is the Defending Roll against the caster's casting Check; when a Spell catches several Creatures, each saves separately against the same casting Roll (see **Magic and Abilities**).
+
+The **Concentration save** is something else, despite its name. If you take damage while sustaining a Spell, or in the middle of a Long Cast, make a Check with that Spell's casting Skill — one for each such Spell — at a Circumstance Penalty equal to the Spell's Tier plus the damage just taken. Fail, and a sustained Spell ends with whatever is left in its Reservoir, or the unfinished casting is wasted.
+
+Pointing a sustained Spell at a new target is a Main Action costing {{Retarget Cost}} Combat Pool dice (see **Magic and Abilities**).
+
+**Sustaining.** A Spell you sustain needs a Main Action on each of your turns, unless it sustains itself (see *Your turn, start to finish*). A Stunned caster has none to give, so the Spell ends with that turn.
+
+**Long Casts.** A Spell whose casting time is longer than the turn it is cast in is a **Long Cast**. You begin it with a Main Action, and finish it with a Main Action once its time is up; only then is its Check rolled (see **Magic and Abilities**). On each of your turns in between you **maintain** it:
+
+- Maintaining takes every Main Action of a full turn, none of them spent before, and costs no Combat Pool dice.
+- The turn you begin the cast needs no maintaining, and neither does the turn you finish it. A cast that is ready and not finished is maintained like any other, or lost.
+- While you are casting you take no other action, and you have no Reactions.
+- A Stunned or Distracted caster has too few Main Actions to maintain.
+- A cast that is not maintained ends with that turn: no effect, and nothing is given back.
+
+**A caster that cannot act** loses every Spell it is sustaining and every Long Cast at once, a Spell that sustains itself included, and gets none of them back when it can act again.
+
+## Down and out
+
+@player
+- **Dying.** When the Hit Point damage you have taken, all Severities together, reaches your maximum Hit Points, you are **Dying** and cannot act.
+- **Dead.** **Conditions** gives the three ways a Creature dies.
+- **Unable to act.** Some Conditions, Paralyzed and Unconscious among them, also stop a Creature acting; so does an Attribute damaged down to zero (see **Conditions**). Others leave it able to act but take most of its turn: Stunned leaves it no Main Actions and an empty Combat Pool, Distracted one Main Action and no Reactions, Frozen and Pinned nothing to do but break free.
+
+A Creature that cannot act is **Helpless**: it takes no actions, no Reactions and no Defensive Actions, attacks against it gain the Helpless advantage, and any Spell it was sustaining or casting is lost. It still has its turns (see *Your turn, start to finish*); only the Dead are passed over.
+
+**Fatigue** is a track of three stages — **Winded**, **Tired**, **Exhausted** — each cutting your Strength, Combat Pool and Speed more deeply than the last. Gaining fatigue moves you up one stage, or straight to the stage named if that is higher; gaining it while Exhausted knocks you **Unconscious**. A stage lasts as long as its cause says.
+
+## Luck Points
+
+@player
+**Luck Points** are rerolls, handed out by certain abilities. Each point rerolls one die.
+
+- Declare Luck **before the dice are thrown**: how many points on which Roll, and never more points than the Roll has dice.
+- Good luck rerolls the Roll's lowest dice that are not Successes; bad luck, which takes a Talent of its own, rerolls its highest Successes (the Reroll rules in **Dice Resolution**).
+- Only **one source aids and one hampers** each Roll. The two cancel, and the difference is what is rerolled: 3 points of good luck against 1 of bad reroll 2 dice as good luck. No die is rerolled twice.
+- Spending Luck is your **Reaction** to another Creature's action, so it is never spent in your own: you spend it on Rolls made in other Creatures' actions — friend, foe or bystander — and not at all while you have no Reactions.
+- Luck Points you hold are kept through everyone else's turns and are lost when your **next turn starts**, whatever state you are in by then.
+
+The DM has a pool too. **DM Luck Points** are spent the same way on any Roll, carry over from turn to turn, and are wiped only when the fight ends.
+
+## Falling
+
+@player
+A fall deals {{Falling Damage Per 10 Feet}} damage for every full 10 feet fallen; a hazard such as a spiked pit can change that figure. If the DM allows an Acrobatics Check to land well, each Success takes 1 off. The damage is physical: split it using a Threshold of {{Falling Damage Threshold}} plus your Damage Resilience. A fall also leaves you Bleeding, at a Potency equal to the damage taken plus the Falling Damage Bleed Constant ({{Falling Damage Bleed Constant}}).
+
+## Zones on the battlefield
+
+@player
+Some Spells leave a **Zone** on the Map — fog, a web, a pit (see **The Map**). A Zone can call for a save when it appears, from everyone already inside; when a Creature enters it; and when a Creature ends its turn inside it. The DM decides whether a movement really counts as entering. Leaving a Zone calls for no save, but ends whatever held only inside it. An area that **lingers** also deals its damage, with no Roll and no save, to every Creature that starts its turn inside it — its caster included (see **Magic and Abilities**). A Zone with a duration vanishes at the start of its caster's turn once its time is up, after that turn's upkeep.
+
+## For the DM — running a fight
+
+@player
+- **Starting.** List everyone in the fight. Player Characters are always in unless their player is sitting out, and a Character who sits out stays out of later fights until you bring them back. Count the Time Ticks from the fastest Creature present, start every Combat Pool empty, and have everyone roll Initiative.
+- **Arriving and leaving.** A newcomer has no turn in the Round it arrives in. When that Round's last turn ends it rolls Initiative alone — nobody else rerolls — and takes its place in the order. When a Creature leaves, any Spell it was sustaining or casting ends. If the fastest Creature in the fight changes either way, count the Time Ticks again and work out everyone's ticks afresh.
+- **Ending.** Initiative and DM Luck Points are discarded. Sustained Spells are *not* ended just because the fight is over, and the fallen stay where they lie until looted (see **Equipment**).
+- **Judging triggers.** A Zone, or an ability that fires "when an attack hits", tells you when it *may* apply. Whether it does is your call.
+
+## For the DM — the phases of play
+
+@player
+Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or Downtime. The Phase only names what the table is doing — changing it does not start or end a fight, and a fight starting or ending does not change it. This chapter is the rules of Combat; looting is covered in **Equipment**, and time passing between fights in **Time and the Calendar** and **Conditions**.
+
+## What lives in the next chapter
+
+@player
+**Magic and Abilities** takes up what this chapter only touched: how a Spell is cast and what it costs, channeling a sustained Spell from turn to turn, Reservoirs and areas, casting times, and the Talents that bend the rules above.
 
 ## Common types
 
@@ -19,13 +405,15 @@ Sibling domains:
 | `creature_id` | string | Identity passed to `creature_lookup`. |
 | `name` | string | Display name. |
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
-| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
+| `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
 | `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else. |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
-| `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move, a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
+| `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
+| `rend_held` | object or null | Rend: a first Claw hit waiting for the second — `target_id`, `damage` (after its reductions), `threshold`, `dtype`, `bleed` and `poison_name` / `poison_potency` (the weapon's constants), `extra_resilience`. Cleared when it lands (*Rend*). |
+| `rend_round` | integer or null | The Round Rend was last used in: once per Round. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
 | `thrown` | list of string | The thrown weapons that have left the Combatant's hand in this Combat (*Draw*). Emptied at *Start Combat*. |
@@ -51,7 +439,7 @@ One entry per cast of a Channeled spell a Combatant currently holds. A Spell cha
 | `reservoir` | integer | Current Reservoir amount. Always 0 for `fire` and `maintain` modes. For `reservoir` mode, reset to 0 at the start of the holder's turn (Reservoir Reset = per_turn). For `auto` mode, never reset (Reservoir Reset = persistent); a Spell cast in `auto` mode (Spiritual Weapon) keeps none and strikes from the caster's Combat Pool. |
 | `reservoir_reset` | enum | `per_turn` or `persistent`. Mirrors the Reservoir Block's `reset` field. |
 | `channeled_this_turn` | boolean | True once the Combatant has spent a Main Action channeling this entry on their current turn. Reset to false at the start of each of the Combatant's turns. End-of-turn check ends any entry where this is still false (auto-mode is exempt). |
-| `saves` | list of `{ id, outcome, margin, critical }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, the margin, the casting check's Successes less the Save's (above zero: failed by that much), and `critical`, true on a Save that was a Critical (*A Critical*) and absent otherwise. Absent on any other Spell. |
+| `saves` | list of `{ id, outcome, margin, fumbled, critical }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, the margin, the casting check's Successes less the Save's (failed when it reaches the Default Success Threshold), `fumbled`, true on a failed Save whose own Roll fumbled and absent otherwise, and `critical`, true on a Save that was a Critical (*A Critical*) and absent otherwise. Absent on any other Spell. |
 
 ### Casting Entry
 
@@ -237,8 +625,9 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
 4. Reset `committed_this_turn` on its Casting Entries.
 5. Run the turn upkeep (*Conditions on a turn*), unless it has run already for this turn (`upkeep_done`).
-6. Grant the Main Actions.
-7. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
+6. **Shock.** Call Conditions' *Consume Shock* with the size of the pool (*Get Combat Pool*) and add what it returns to `combat_pool_spent`: the turn starts that many dice short, and Shock the pool could not cover stays for the next turn. It comes after the upkeep, so an Effect that has just run out no longer shrinks the pool it is measured against.
+7. Grant the Main Actions.
+8. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 8. Persist.
 
 **Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
@@ -331,7 +720,7 @@ Returns: the dice spent and the Combat Pool remaining, or an error.
 
 ### Break Free
 
-A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Success frees it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
+A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
 
 - **The check** is the Creature's Athletics Skill, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them).
 - **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to the Athletics Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
@@ -579,6 +968,7 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | a Save and a cone anchored on its caster | the creatures its cone catches — *An aimed cone*, below |
 | `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token |
 | an attack roll and an Area anchored on its target | one creature — *A burst*, below |
+| `alt_target` and an Area anchored on its target | one creature, which rolls the Save; a failed Save lays its Effects and the Zone follows that creature, a made Save negates the Spell and no Zone is placed — *Aimed at a creature or a point*, below |
 | any other Area | a point on the Map; the creatures its footprint catches roll the Save |
 | `target: object` | an object: nobody defends |
 | Roll Tables its caster rolls, and no `target`, Save, attack roll or Area | nobody: the cast has no target (*Roll Tables of a Spell*) |
@@ -587,6 +977,8 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | anything else | one creature |
 
 An Area Spell whose `duration` is `instant` is over when it resolves and leaves no Zone.
+
+**Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing, on an object it places no Zone. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
 
 **A burst.** A Variant that makes an attack roll and carries an Area anchored on its target (the Elemental Ladder's Tier 2) is aimed at one creature and catches the creatures around it.
 
@@ -725,6 +1117,8 @@ A Saving Throw is the defender's response to an effect that targets a Save Attri
 3. Build the Roll with `dice_count = dice_cap` (Saving Throws always spend the defender's full Dice Cap; the defender does not choose a smaller value). Add the returned Competency Modifier and any Modifiers the consuming domain layers on top.
 4. Resolve through Dice / Check Resolution as a standalone Roll or an Opposing Roll within a larger Check.
 
+**A Saving Throw with nothing rolled against it** — a later save against a lasting Spell that gives its caster no new casting check, a Zone's end-of-turn save — is an unopposed Check: it succeeds at the Default Success Threshold and fumbles at −Default Fumble Threshold (author, 2026-12-15).
+
 **Saving Throws do not cost Combat Pool dice.** This is the standing exception. Filling out a Save's Dice Cap costs nothing; the dice are conjured for the roll. Combat does not call *Spend Combat Pool* for save Rolls.
 
 **A Saving Throw is a Free Action** (author, 2026-12-09). It spends no Reaction: a Combatant that rolled one still has its Reaction in that Main Action. It is its roller's own action, so its roller has no Reaction to it, nor to a Reaction another Combatant makes to it (*A Reaction Spell → Never in the caster's own action*). A Combatant rolling a save against bleeding spends no Luck on that save, and answers nobody who reacts to it.
@@ -833,8 +1227,9 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 
 1. *Clear Expired Effects* for the current Round.
 2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
-3. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
-4. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
+3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is halved and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
+4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
+5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for the Minor Damage the Ability states (Tier 0 counts as 0.5, rounded down after the sum), and through *Regenerate Hourly Majors*.
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 
@@ -881,7 +1276,7 @@ Everything else stays open to it — a Move, a Defensive Action, Break Free, a S
 
 **Conditions from a Save.** When the targets of a Cast roll its Save (`save_target` is `target` or `area_creatures`), every Effect Name in the Save's `fail` outcome is laid on a target that fails, and every Effect Name in its `success` outcome on a target that saves — besides whatever the outcome does to the Spell's damage. An outcome may list several names; an entry that is not an Effect Name (a damage rule such as `halved`) is not a Condition and is left to the damage. The Condition lasts the Spell's `duration` when that is in turns, minutes or hours, counted in Rounds ({{Round Length}} seconds each); `rank` in a duration is the caster's ranks in the casting Skill. Any other duration (instant, concentration) leaves it until it is removed. A Save rolled by `observers` or by the `caster` lays nothing on the one who rolls: the Condition it names belongs to someone else.
 
-**A fumbled Save.** A Save failed by the Default Fumble Threshold or more — its Degree of Failure against the casting check (`../dice_resolution/dice_resolution_design.md`) — is fumbled (`fumbled_save`). Where the Save names a `fumble` outcome, that is laid in place of `fail`; where the Spell's Area names one for a creature entering it (`on_enter`), that takes the place of the Area's `fail` Condition too. A Save that names no `fumble` is a plain failure, however badly it is failed.
+**A fumbled Save.** Two things are read from a cast with a Save (author, 2026-12-15): whether the Spell took hold — the casting check's Successes less the Save's reach the Default Success Threshold — and whether the Save fumbled — the Save's own DoIS is −Default Fumble Threshold or less (`../dice_resolution/dice_resolution_design.md` → a Roll's `fumble`). A Save that failed and fumbled is `fumbled_save`. A Save the cast did not beat lays nothing of the two, however it rolled. Where the Save names a `fumble` outcome, that is laid in place of `fail`; where the Spell's Area names one for a creature entering it (`on_enter`), that takes the place of the Area's `fail` Condition too. A Save that names no `fumble` is a plain failure, however badly it is failed.
 
 **Condition modifiers on a casting check.** A caster's Conditions modify its casting Roll like any other check: Modifiers that apply to `spell_checks` always, and those that apply to `attack_checks` when the Spell makes an attack roll (dazzled).
 

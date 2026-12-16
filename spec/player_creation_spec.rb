@@ -16,7 +16,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
     {
       'player' => 'Sam', 'name' => 'Brenna', 'race' => 'human', 'class' => 'fighter',
       'attributes' => { 'str' => 14, 'dex' => 9, 'con' => 13, 'int' => 9, 'wis' => 9, 'cha' => 9 },
-      'skills' => %w[athletics perception intimidate nature],
+      'skills' => %w[athletics perception intimidate survival],
       'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' },
       'feats' => [{ 'feat' => 'Armor Training', 'grant' => 'bonus_feat' }]
     }
@@ -95,6 +95,17 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(rituals).not_to include('Devout Prayer', 'Surgery')
     end
 
+    it 'offers only the selectable deities to a new Cleric' do
+      cleric = choices.merge('class' => 'cleric', 'skills' => %w[invocation], 'deity' => 'Thraxun',
+                             'domains' => %w[Wisdom Protection], 'equipment' => {})
+      expect(PlayerCreation.errors(cleric)['spells']).to include('Thraxun cannot be chosen yet.')
+      expect(PlayerCreation.errors(cleric.merge('deity' => 'Karthak'))['spells'].to_a.grep(/cannot be chosen/)).to be_empty
+      get '/api/creation', {}, phone
+      deities = JSON.parse(last_response.body)['classes'].find { |c| c['key'] == 'cleric' }['spell_selection']['deities']
+      expect(deities.select { |d| d['selectable'] }.map { |d| d['name'] }).to contain_exactly('Karthak', 'Kesser')
+      expect(JSON.parse(last_response.body)['tier_levels']).to eq([0, 1, 4, 8, 16, 30])
+    end
+
     it 'describes every version of a spell series' do
       get '/api/creation/spell_versions', { 'name' => 'Healing Word' }, phone
       v = JSON.parse(last_response.body)['versions']
@@ -120,6 +131,24 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(items).to include('Chain mail', 'Long sword', 'Longbow', 'Arrow', 'Backpack')
       expect(Creatures.get(id)[:name]).to eq('Brenna')
       expect(Creatures.lookup(id).record[:feats].map { |f| f[:name] }).to eq(['Armor Training'])
+    end
+
+    it 'builds a new character up to the party level, every level asked before Confirm' do
+      LevelTargets.instance = LevelTargets.new(File.join(tmp, 'level_targets.json'))
+      LevelTargets.instance.set_party(2)
+      expect(post_json('/api/creation/preview', 'choices' => choices)['levels_owed']).to eq(1)
+      expect(post_json('/api/creation', 'choices' => choices)).to include('ok' => false, 'error' => 'A level still has a question to answer.')
+      answers = []
+      20.times do
+        q = post_json('/api/creation/levels', 'choices' => choices, 'answers' => answers)['question'] or break
+        values = q['options'].map { |o| o['value'] }.reject { |v| v.end_with?('_') }
+        answers << (%w[many buy].include?(q['kind']) ? values.first(q['count']).join(';') : values.first)
+      end
+      j = post_json('/api/creation', 'choices' => choices, 'answers' => answers)
+      expect(j).to include('ok' => true)
+      expect(Creatures.lookup(j['id']).total_level).to eq(2)
+    ensure
+      LevelTargets.reset!
     end
 
     it 'offers the race’s Feat Slot and requires it filled' do

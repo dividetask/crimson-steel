@@ -84,7 +84,7 @@ RSpec.describe Feats do
       grants = described_class.grants.select { |_, g| g['source'] == 'skill' }.transform_values { |g| g['skill'] }
       expect(grants).to eq('martial_feat' => 'martial', 'arcana_feat' => 'arcana',
                            'restricted_magic_feat' => 'restricted_magic', 'evocation_feat' => 'evocation',
-                           'invocation_feat' => 'invocation', 'nature_feat' => 'nature',
+                           'invocation_feat' => 'invocation', 'druidic_feat' => 'druidic',
                            'perform_feat' => 'perform_', 'healing_feat' => 'healing')
       per = described_class.config['Skill Ranks Per Feat']
       korth = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation arcana] })))
@@ -95,11 +95,11 @@ RSpec.describe Feats do
 
     it 'offers a Magical Skill the Magical and the Ritual Magic Feats, and Healing the Ritual Magic Feats alone' do
       lists = ->(key) { described_class.grant_lists(described_class.grant(key)) }
-      %w[arcana_feat restricted_magic_feat evocation_feat invocation_feat nature_feat perform_feat].each do |key|
+      %w[arcana_feat restricted_magic_feat evocation_feat invocation_feat druidic_feat perform_feat].each do |key|
         expect(lists.call(key)).to eq(['Magical Feats', 'Ritual Magic Feats']), key
       end
       expect(lists.call('healing_feat')).to eq(['Ritual Magic Feats'])
-      expect(described_class.magical_skills).to eq(%w[arcana restricted_magic evocation invocation nature perform_])
+      expect(described_class.magical_skills).to eq(%w[arcana restricted_magic evocation invocation druidic perform_])
       expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats')
     end
 
@@ -182,6 +182,13 @@ RSpec.describe Feats do
       expect(refused(wood, 'bonus_racial_feat_elf', 'Elven Study', 'Light')).to eq('Elven Study requires the High Elf race.')
     end
 
+    it 'checks an Ability Prerequisite against the Race' do
+      expect(described_class.unmet(acc(F.record(race: 'orc')), 'Superior Low Light')).to be_nil
+      expect(described_class.unmet(acc(F.record(race: 'human')), 'Superior Low Light')).to eq('Low Light Vision')
+      expect(refused(acc(F.record(race: 'human')), 'bonus_feat', 'Superior Low Light'))
+        .to eq('Superior Low Light requires Low Light Vision.')
+    end
+
     it 'checks an Attribute Prerequisite against the default minimum, without items or Conditions' do
       min = described_class.config['Default Attribute Prerequisite']
       weak = F.record(race: 'human', attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
@@ -249,7 +256,7 @@ RSpec.describe Feats do
     it 'grants the Spell it chose as a spell-like ability, and the abilities it names' do
       study = with(F.vex, feat('Elven Study', 'bonus_racial_feat_elf', 'Light'))
       expect(study.granted_abilities).to include({ name: 'Light', source: 'feat:Elven Study' })
-      drow = with(F.vex, feat('Drow Heritage', 'bonus_racial_feat_elf'))
+      drow = with(F.record(race: 'human'), feat('Drow Heritage', 'bonus_feat'))
       expect(drow.granted_abilities).to include({ name: 'low_light_vision', source: 'feat:Drow Heritage' })
     end
 

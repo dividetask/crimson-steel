@@ -7,3 +7,4 @@ local.rb
 node_modules/
 .branches.local
 device-logs/hotspot.log
+data_backups/

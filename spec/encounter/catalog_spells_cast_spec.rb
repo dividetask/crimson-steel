@@ -50,8 +50,9 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
   end
 
   # Cast +spell+ at the other Combatant, whose Save rolled +save+ Successes
-  # against the caster's 3: failed by one unless told otherwise.
-  def cast(spell, commit: true, save: 2)
+  # against the caster's 3: failed by two, the Default Success Threshold,
+  # unless told otherwise.
+  def cast(spell, commit: true, save: 1)
     post '/encounter/resolve_cast', JSON.generate(
       commit: commit, spell_name: spell, spell: { name: spell, cast_competency: 0 },
       caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 },
@@ -81,7 +82,7 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
       cast('Lesser Daze')
       expect(conditions).to include({ name: 'stunned', turns_left: 1 })
-      cast('Lesser Daze', save: 0) # a fumble
+      cast('Lesser Daze', save: -2) # a fumble: two net failures on the Save
       expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
       cast('Faint Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })

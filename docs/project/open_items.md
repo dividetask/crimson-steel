@@ -32,7 +32,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Gnome and Halfling Feats** — both Races grant a Feat but their lists are empty ([feat_lists.yaml](../common/feats/feat_lists.yaml)). Added after the first Feats are tested.
 - **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
 - **Feats are chosen and held** (author, 2026-12-10; v0.167): Slots from Race, Class and Skill ranks, Prerequisites, Choices, and the abilities and Spells a Feat grants ([feats.md](feats.md)). `race_choices` is gone; a saved Elven Study pick is read as the Feat. What a Feat does beyond that: *Feat effects*, below.
-- **Feat Skills** (author, 2026-12-10): Base Attack Bonus is an obsolete term, replaced everywhere by the martial skill and its ranks. Druidic is merged into Nature, and Magical Performance is what a Bard does with Perform. The Magical Skills are Arcana, Restricted Magic, Evocation, Invocation, Nature and Perform: anyone with the ranks earns a Magical Feat or a Ritual Magic Feat from each, and a Feat is used only with the Skill whose Slot it came from — or, for a Feat from a Class, with that Class's Skill. Healing earns Ritual Magic Feats only. A Feat is held once for each Skill it is bound to (Silent Spell for Invocation and again for Arcana). Invocation and Evocation are to get Feats of their own.
+- **Feat Skills** (author, 2026-12-10): Base Attack Bonus is an obsolete term, replaced everywhere by the martial skill and its ranks. Druidic was merged into Nature, and split back out on 2026-12-15 (below). Magical Performance is what a Bard does with Perform. The Magical Skills are Arcana, Restricted Magic, Evocation, Invocation, Druidic and Perform: anyone with the ranks earns a Magical Feat or a Ritual Magic Feat from each, and a Feat is used only with the Skill whose Slot it came from — or, for a Feat from a Class, with that Class's Skill. Healing earns Ritual Magic Feats only. A Feat is held once for each Skill it is bound to (Silent Spell for Invocation and again for Arcana). Invocation and Evocation are to get Feats of their own.
 - **Ritual Magic Feats** (author, 2026-12-10): none is written yet. The groundwork is in: the `Ritual Magic Feats` list, `skill: ritual` in the catalog, and the Slots of the Magical Skills and of Healing that offer it. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
 - **Perform is a category, not a Skill** (author, 2026-12-10): each Perform skill (sing, dance, comedy) earns its own Feats from its own ranks, used only with that skill. A Feat the Bard Class grants works with every Perform skill.
 - **Feat effects** (author, 2026-12-10: all of them, in an order of the agent's choosing). The always-on ones are computed — which, and what every other Feat waits on, is listed in [feats.md](feats.md) → *What a Feat does*.
@@ -52,12 +52,11 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Skills
 
-- **Versatile Performance** (author, 2026-12-10; v0.160): only the Perform a Bard chose stands in (`choices.versatile_performance` on its Class Entry, e.g. `[sing]`); with none recorded, the one Perform it has the most ranks in. Level Up does not ask for the pick yet, nor offer the free retraining ([level_up.md](level_up.md) → *Not built*). The pairs (author, 2026-12-10; v0.164): Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), Woodwind (Persuasion, Nature); no two share a pair, which a spec guards.
-- **Lore (Arcana) and Lore (Nature)** (author, 2026-12-09) hold what Arcana and Nature know, without the casting and without Nature's survival skills. Every Lore is aligned for a Wizard and a Bard; every other Class has only the Lore skills its list names. The limits are text: nothing in the app stops a tracking check made with Lore (Nature).
+- **Versatile Performance** (author, 2026-12-10; v0.160): only the Perform a Bard chose stands in (`choices.versatile_performance` on its Class Entry, e.g. `[sing]`); with none recorded, the one Perform it has the most ranks in. Level Up asks for the pick, and offers the free swap, at the level that gives the ability ([level_up.md](level_up.md)). The pairs (author, 2026-12-10; v0.164): Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Survival, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), Woodwind (Persuasion, Handle Animal); no two share a pair, which a spec guards.
+- **Nature split** (author, 2026-12-15): Nature is gone. **Druidic** (Wisdom) casts druid spells: aligned for the Druid (and its Ranger), unaligned for the Wizard, opposed for every other Class, unaligned for Clerics of Drennar or Nyrene (`unaligned_proficiencies` on the deity, [deities.yaml](../common/creatures/deities.yaml)). **Survival** (Wisdom) is tracking and living in the wild; it takes Nature's place in every Class list and is aligned for the Fighter, Warrior and Feral too. Saved data is not translated: characters rebuild, and the campaign's files had `nature` swapped for `survival`. A Cleric picks Skills before a deity, so the picker shows Druidic as opposed until the deity is saved.
+- **Lore (Arcana) and Lore (Nature)** (author, 2026-12-09) hold what Arcana and Nature knew, without the casting and, for Lore (Nature), without Survival. Every Lore is aligned for a Wizard and a Bard; every other Class has only the Lore skills its list names. The limits are text: nothing in the app stops a tracking check made with Lore (Nature).
 - **A Bard casts with the Perform a Spell names** (author, 2026-12-09; v0.159), trained or not. Jack of All Trades counts for the cast's `rank` since v0.160: Cottonballs (Sing, Percussion) casts Lesser Illusion, Lesser Dimensional Painting (Act) and Modest Hearsay (Oratory) at a `rank` of 2, with no untrained penalty. Learning a Spell does not ask for its Perform.
 - **Bard spells and their Perform** (author, 2026-12-10; v0.168): each Bard performance Spell names one instrument and one performance, Bard-only or not. Set: Mockery (Sing, Comedy), Timely Inspiration (Brass, Dance), Grease (Percussion, Comedy), Resistance (Brass, Comedy), Blur (Sing, Dance); Jingle (Sing, Oratory) and Rending Chord (String, Dance) were moved in from `claude/wizardly-ride-tbxz4c`. Not in the catalog: Lullaby/Sleep; Dread Drums is a draft. Rending Chord is untested in combat: nothing reads the bonus over Spiritual Weapon's formula or the Durability Damage its text gives.
-- **The tablet's out-of-combat view** has its Skill category buttons since v0.160 (Initiative tab, no combat). Not built: the character's vitals and afflictions there, its consumable items, and a button to cast or use an ability outside combat.
-- **Equip rules** (two-handed weapons, one Item per Slot) are not enforced anywhere: `/inventory/equip` equips whatever it is given, on the web page and in the app ([troubleshooting_issues.md](troubleshooting_issues.md) → T-07). [equipment_design.md](../common/equipment/equipment_design.md) gives the one-per-Slot rule to Creatures.
 
 ## Engine
 
@@ -135,3 +134,49 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 - **Large Recluse Spider** and the **Advanced** and **Dire** creature templates (Web: Spider Den, Regenerating Web, Cocoon) are not defined yet.
 - **Ghoul** and **Remnant** creatures (Harvest) are not defined yet.
+
+## Rules that disagree with each other
+
+Found while the rulebook chapters were brought up to date (2026-12-15). Each chapter follows its own design document's implementer text; none of these is decided. The longer list, with what the engine does, is [rulebook_index.md](../rulebook_index.md) → *Rules to settle*.
+
+**Equipment and items**
+
+- **Refusing a potion.** At or above the Toxicity Threshold ([equipment_design.md](../common/equipment/equipment_design.md) → *Consume Item*); strictly above it ([conditions_design.md](../common/conditions/conditions_design.md) → *Toxicity Block*).
+- **Oil and Orb.** `Item Forms` in `abilities_config.yaml` has an Orb that is thrown and an Oil applied over a minute; equipment_design.md → *Item Forms* has four forms and a thrown Oil, and no Orb rules. Whether an Orb adds magic toxicity is stated nowhere.
+- **A Wand's magic toxicity.** "Imposes no magic toxicity" (equipment_design.md → *Item Forms*); its Spell's own toxicity lands (the same document → *Item-Form Toxicity*).
+- **Scroll and Tier 0 prices.** Halved in the store (`lib/store_spell_items.rb`); the design says no price by form is defined.
+- **Slots.** One Item per Slot (equipment_design.md); two rings, any number of bags, and a ranged weapon counted among the two weapons (`lib/equipment/equip_rules.rb`, [android_app.md](android_app.md) T-07, which marks them as assumptions). The equip rules themselves are in no common design document.
+- **Vicious.** Per 1 on any die of the attack (equipment_design.md → *Enhancement and Enchantment*); only on a hit ([encounter_design.md](../common/encounter/encounter_design.md), `Encounter::State`).
+- **Flavored dice.** "A Critical deals the type's critical value" (equipment_design.md); the engine applies it per Ace.
+- **The Skill an Item's Spell is cast with.** Competency only (equipment_design.md → *Casting skill*); the engine also counts equipped gear.
+- **Semi-Sentient weapons** still name `damage_rider` and `tier_advantage`, which no longer exist.
+
+**Combat**
+
+- **A Creature that cannot act.** Passed over (encounter_design.md → *Conditions on a turn*, and the `cannot_act` comment in `conditions_effect_names.yaml`); keeps its turn, only the Dead are passed over (the same document → *Advance Turn*, `Encounter::State#advance_turn`).
+- **Unaware.** The design sets no condition on the Unaware Bonus and has Hidden grant it; the engine adds it only when no defense is declared, and has nothing for Hidden.
+- **Concentration Save** (encounter_design.md) or **Concentration Check** ([abilities_design.md](../common/abilities/abilities_design.md)): one roll, two names.
+- **Out of Combat,** every Combat Pool comes back when time passes (android_app.md, `Encounter::State#reset_all_combat_pools`); the common rules do not say so.
+
+**Magic**
+
+- **Reservoirs.** abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
+- **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
+- **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.
+
+**Characters and Skills**
+
+- **Domains.** "Each chosen domain's bonus spells" and "up to three domains" ([creatures_design.md](../common/creatures/creatures_design.md) → *Get Granted Abilities*, *Class Entry*); two domains that grant no Spells (the same document → *Level Up*, `creatures_advancement.yaml`, `deities.yaml`).
+- **A new character's Tier.** "Level-1 (Tier 0)" in the header of `character_creation.yaml`; Tier 1 by its player section and the Tier Breakpoints.
+- **Effective Attribute.** creatures_design.md → *Effective Attribute Computation* leaves out the Feat bonus that [feats_design.md](../common/feats/feats_design.md) → *Effects* and the engine add, and → *Attribute substitution* names the Combat Pool as a reader of Constitution, where `Combat Pool Attribute` is Wisdom.
+- **Level Up** in creatures_design.md has no Feat step; [level_up.md](level_up.md) fills open Slots after each level.
+- **Comments in `proficiencies_config.yaml`** say the Non-Proficiency Penalty is "applied to Prowess" and that Substitution reads "any source's target list"; [proficiencies_design.md](../common/proficiencies/proficiencies_design.md) says neither.
+
+**Glossary terms the chapters use and no glossary defines**
+
+- Characters: Spell series, spell version, deity, domain, anathema, Channel Divinity, Playable Races, chosen bonus, casting Skill, Starting Gear.
+- Skills: Competency Penalty.
+- Equipment: Tattoo, Orb, Potion Minimum Rank, natural weapon, extra dice, flavored dice.
+- Combat: Helpless, Break Free, full and partial concealment, Blind, Prone, Stunned, Distracted, Frozen, Pinned, Hampered, Burning, Full Round Attack.
+- Magic: Channeled, Reservoir, Discharge, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
+- The Map: aimed cone.

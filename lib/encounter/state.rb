@@ -27,6 +27,8 @@ module Encounter
     # enforce the cap (the counter may go negative); it is tracked so the DM
     # can see how many a Combatant has used.
     MAIN_ACTIONS_PER_TURN = 2
+    # The natural weapon Rend pairs (talents.yaml → Rend).
+    RENDING_WEAPON = "Claw"
 
     # A casting time in minutes runs on the clock (Long Cast).
     MINUTES_PER_DAY = 1440
@@ -301,6 +303,8 @@ module Encounter
       @combatants.each { |c| c[:initiative_string] = c[:initiative_preroll] = ''; c[:joining] = false }
       # No turns are left to count: a cast counted in turns is ready to finish.
       @combatants.each { |c| c[:casting].each { |e| e[:turns_remaining] = 0 unless e[:ends_on_round] } }
+      # Out of a fight every Combat Pool is whole again (author, 2026-12-16).
+      @combatants.each { |c| c[:combat_pool_spent] = 0 }
       persist!
       self
     end
@@ -348,6 +352,14 @@ module Encounter
       pool - c[:combat_pool_spent]
     end
 
+    # Out of combat, any passing of time gives every Combatant its whole
+    # Combat Pool back (troubleshooting T-08: "Everytime he passes a round the
+    # action dice reset").
+    def reset_all_combat_pools
+      @combatants.each { |c| c[:combat_pool_spent] = 0 }
+      persist!
+    end
+
     def reset_combat_pool(combatant_id)
       find!(combatant_id)[:combat_pool_spent] = 0
       persist!
@@ -372,8 +384,81 @@ module Encounter
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
       spend_main_action(combatant_id) # Move is a Main Action
-      end_weapon_attacks_only(combatant_id)
+      end_weapon_attacks_only(combatant_id) unless pounces?(combatant_id)
       { ok: true, pool_spent: cost, pool_remaining: remaining }
+    end
+
+    # ---------- Rend (talents.yaml → Rend) ----------
+    #
+    # Once per round, a Claw hit may be held until a second Claw attack on the
+    # same target resolves; the two then land as one wound (one Threshold, one
+    # Bleed and poison, one Concentration save). A held hit lands alone when the
+    # second claw misses, when the DM lands it, or when the turn ends.
+
+    def rend_held(combatant_id)
+      c = combatant_for(combatant_id)
+      c && c[:rend_held]
+    end
+
+    # Rend can be offered on this Claw attack: the attacker has it, has not
+    # used it this round and holds no claw already.
+    def rend_ready?(combatant_id, weapon_type)
+      return false unless weapon_type.to_s == RENDING_WEAPON
+      c = combatant_for(combatant_id) or return false
+      return false if c[:rend_held] || c[:rend_round] == current_round
+      creature = lookup!(c[:creature_id])
+      !!(creature.respond_to?(:has_ability) && creature.has_ability('Rend'))
+    rescue StandardError
+      false
+    end
+
+    # The held first claw this attack pairs with: same attacker, same target,
+    # a Claw. nil otherwise.
+    def rend_pair(combatant_id, payload)
+      held = rend_held(combatant_id) or return nil
+      return nil unless payload[:weapon_type].to_s == RENDING_WEAPON
+      held[:target_id].to_i == payload[:target_id].to_i ? held : nil
+    end
+
+    def hold_rend!(combatant_id, **hit)
+      c = combatant_for(combatant_id) or return nil
+      c[:rend_held]  = hit.merge(target_id: hit[:target_id].to_i)
+      c[:rend_round] = current_round
+      persist!
+      c[:rend_held]
+    end
+
+    def release_rend!(combatant_id)
+      c = combatant_for(combatant_id) or return nil
+      c[:rend_held] = nil
+      persist!
+    end
+
+    # Land a held first claw by itself. Returns the Severity map, or nil when
+    # nothing was held.
+    def land_rend!(combatant_id)
+      held = rend_held(combatant_id) or return nil
+      release_rend!(combatant_id)
+      return nil unless combatant_for(held[:target_id])
+      out = apply_damage(held[:target_id], held[:damage].to_i, held[:dtype].to_s,
+                         threshold: held[:threshold].to_i, extra_resilience: held[:extra_resilience].to_i)
+      bleed = held[:bleed].to_i + held[:damage].to_i
+      apply_weapon_bleed(held[:target_id], combatant_id, bleed) if held[:damage].to_i.positive?
+      unless held[:poison_name].to_s.empty?
+        apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name].to_s,
+                            [held[:poison_potency].to_i + held[:damage].to_i, 1].max)
+      end
+      persist!
+      out[:severity_map]
+    end
+
+    # Pounce (modifier_abilities.yaml): a charge leaves the full round attack.
+    def pounces?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      creature = lookup!(c[:creature_id])
+      !!(creature.respond_to?(:has_ability) && creature.has_ability("pounce"))
+    rescue StandardError
+      false
     end
 
     # False while a Condition sets the Creature's movement to nothing (held,
@@ -997,8 +1082,8 @@ module Encounter
     # payload): spend Combat Pool for every participant — the weapon's flat
     # Speed cost plus one per die rolled (Speed + dice, not Speed × dice) —
     # sum Supporting DoIS minus Opposing DoIS, and apply damage when the
-    # net DoS is positive. Successes are pre-rolled by the client and
-    # carried in the payload. Returns { damage:, severity_map:, net_dos: }.
+    # net DoS reaches the Default Success Threshold (a hit). Successes are pre-rolled by the client and
+    # carried in the payload. Returns { hit:, damage:, severity_map:, net_dos: }.
     #
     # Payload (symbol or string keys):
     #   target_id, attack_kind ('melee'|'ranged'|'spell', default melee),
@@ -1147,7 +1232,13 @@ module Encounter
       # Mismatch Inherent DR and any one-shot Primal Tenacity Reaction.
       passive_dr = defender_reduction(p[:target_id])
 
-      if net.positive?
+      # Rend (talents.yaml → Rend): a first Claw hit may wait for the second,
+      # and the two land as one wound. `rend_held` is that waiting first hit.
+      rend_held  = rend_pair(attacker[:id], p)
+      rend_offer = !rend_held && p[:rend].to_s != 'decline' && rend_ready?(attacker[:id], p[:weapon_type])
+      hit = DiceResolution.success?(net)
+
+      if hit || rend_held
         base = weapon[:base_damage] ? weapon[:base_damage].to_i : p[:damage_bonus].to_i
         # The skill bonus damage (Competency + the weapon's +X). On a typed
         # weapon it converts to the enchantment's damage, and flavored
@@ -1167,7 +1258,9 @@ module Encounter
         # Primal Tenacity's one-shot Damage Reduction is subtracted here, like
         # the Tier-Mismatch Inherent DR, before the Severity split (floored at 0).
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
-        computed = [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max
+        computed = hit ? [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max : 0
+        # Each claw's own reductions are taken before the two are added.
+        computed += rend_held[:damage].to_i if rend_held
         # The DM's damage box shows the hit before Primal Tenacity, which is
         # answered afterwards (action_flow.md → Damage reactions).
         damage = over.key?(:damage) ? [over[:damage].to_i - extra_reduce, 0].max : computed
@@ -1175,6 +1268,17 @@ module Encounter
         math = { base: enchantment ? base : base - bonus_dmg, bonus: enchantment ? 0 : bonus_dmg,
                  base_label: weapon[:base_label], successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
                  reaction_dr: extra_reduce, computed: computed }
+        math[:rend_first] = rend_held[:damage].to_i if rend_held
+        if commit && hit && rend_offer && p[:rend].to_s == 'hold'
+          hold_rend!(attacker[:id], target_id: p[:target_id], damage: damage, threshold: threshold, dtype: dtype,
+                     bleed: weapon[:bleed].to_i, poison_name: poison_name,
+                     poison_potency: weapon[:affliction_potency].to_i, extra_resilience: extra_resil)
+          ench_out = enchantment && apply_enchantment_damage(
+            p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
+          return { ok: true, hit: true, rend_held: true, damage: damage, severity_map: {}, net_dos: net,
+                   damage_type: dtype, threshold: threshold, damage_resilience: resil, bleed: 0, poison: 0,
+                   enchantment: ench_out, damage_math: math, pool_spends: pool_spends, committed: true }
+        end
         # Healing Word: an ally's reaction after the damage is rolled.
         damage, hw_out = apply_healing_word(p[:healing_word], p[:target_id], damage, commit)
         # Every Healing Word answered on a phone stacks, each up to its own cap.
@@ -1199,20 +1303,22 @@ module Encounter
           apply_weapon_bleed(p[:target_id], attacker[:id], bleed) if bleed.positive?
           apply_weapon_poison(p[:target_id], attacker[:id], poison_name, poison) if has_poison && poison.positive?
           sev = out[:severity_map]
+          release_rend!(attacker[:id]) if rend_held
         else
           sev = preview_severity(p[:target_id], damage, dtype, threshold, extra_resilience: extra_resil)
         end
-        ench_out = enchantment && apply_enchantment_damage(
+        ench_out = hit && enchantment && apply_enchantment_damage(
           p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
-        { ok: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
+        { ok: true, hit: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
           poison: poison, poison_name: poison_label,
           enchantment: ench_out, healing_word: hw_out || hw_list.first, healing_words: ([hw_out].compact + hw_list),
-          damage_math: math,
+          damage_math: math, rend_available: !commit && hit && rend_offer,
+          rend_first: rend_held && rend_held[:damage].to_i, rend_second_missed: !!rend_held && !hit,
           pool_spends: pool_spends, committed: commit }
       else
-        { ok: true, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
+        { ok: true, hit: false, damage: 0, severity_map: {}, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: 0,
           poison: 0, poison_name: poison_label,
@@ -1863,6 +1969,7 @@ module Encounter
       # (maintain_long_cast), or it ends with the turn.
       c[:casting].each { |e| e[:committed_this_turn] = false }
       upkeep ||= turn_start_upkeep(c)
+      upkeep = upkeep.merge(shock: consume_shock_into_pool(c))
       # Granted after the upkeep: an Effect that has just run out limits nothing.
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       # A Condition that limits the Main Actions leaves no full round attack.
@@ -1871,16 +1978,48 @@ module Encounter
       upkeep
     end
 
+    # Shock takes its dice from the pool just refilled; what the pool cannot
+    # cover waits for the next turn (conditions_design.md → Consume Shock).
+    # Returns the dice taken.
+    def consume_shock_into_pool(c)
+      inst = conditions_for(c[:creature_id])
+      return 0 unless inst.respond_to?(:consume_shock)
+      taken = inst.consume_shock([get_combat_pool(c[:id]), 0].max)
+      c[:combat_pool_spent] += taken
+      taken
+    rescue StandardError
+      0
+    end
+
     # What the start of its turn does to a Combatant's Creature, whether or
     # not it can act (encounter_design.md → Conditions on a turn): Effects
-    # that expire this Round end, Burning burns, Regeneration mends.
+    # that expire this Round end, Burning burns, the Acid Counter bites,
+    # Regeneration mends.
     def turn_start_upkeep(c)
       round = current_abs_round
       cleared = round ? conditions_for(c[:creature_id]).clear_expired_effects(round) : []
       burning = apply_burning(c)
+      acid = apply_acid_counter(c)
       lingering = apply_lingering_areas(c, round)
-      { cleared: cleared, burning: burning, lingering: lingering,
+      { cleared: cleared, burning: burning, acid: acid, lingering: lingering,
         regeneration: apply_round_regeneration(c[:creature_id], round) }
+    end
+
+    # The Acid Counter halves, and what is left of it is dealt as Minor
+    # damage (conditions_design.md → Resolve Acid Turn Start). No hit and no
+    # Severity split: nothing is added to the counter. Like any acid damage
+    # it leaves an elemental wound. Returns the damage, nil without a counter.
+    def apply_acid_counter(c)
+      inst = conditions_for(c[:creature_id])
+      return nil unless inst.respond_to?(:resolve_acid_turn_start) && inst.state.acid_counter.to_i.positive?
+      DamageFeed.from(label: 'Acid') do
+        dealt = inst.resolve_acid_turn_start
+        DamageFeed.damage(c[:id], dealt, 'acid')
+        inst.apply_elemental_wound(dealt) if dealt.positive?
+        dealt
+      end
+    rescue StandardError
+      nil
     end
 
     # A Creature that starts its turn inside an Area that lingers takes its
@@ -2388,6 +2527,16 @@ module Encounter
     # carries it). +targets+: the Combatants the cast acted on — whom its
     # channel acts on again. +zones+: the Zones it placed, kept as they are
     # placed (note_cast_zone); nil for an Entry whose Zones are found by name.
+    # The Item a held cast came from (a Potion, a Scroll): its channel is
+    # shown by the Item's name. The newest matching Entry without one takes it.
+    def label_held_cast(combatant_id, spell_name, item_name)
+      c = combatant_for(combatant_id) or return nil
+      e = Array(c[:concentration]).reverse.find { |x| x[:spell_name].to_s == spell_name.to_s && x[:item_name].nil? } or return nil
+      e[:item_name] = item_name.to_s
+      persist!
+      e
+    end
+
     def begin_concentration(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
                             mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil,
                             id: nil, targets: nil, zones: nil)
@@ -2702,6 +2851,7 @@ module Encounter
     def apply_per_turn_cleanup(combatant_id)
       c = combatant_for(combatant_id)
       return [] unless c
+      land_rend!(combatant_id)
       notes = []
 
       # The Combat Pool is NOT refilled here — it refills at the start of
@@ -2885,7 +3035,7 @@ module Encounter
       # `fail` Effects land on a failed Save, or when none was rolled; its
       # `success` Effects on a Save that succeeded.
       if outcome == 'failed_save' && t.key?(:fumble_conditions) &&
-         Cast.save_fumbled?(caster_successes: caster[:successes], save: t[:save])
+         Cast.save_fumbled?(save: t[:save])
         dropped = Array(t[:fumble_replaces]).map(&:to_s)
         effects = effects.reject { |e| e[:kind].to_s == 'effect' && dropped.include?(e[:name].to_s) }
         return { id: t[:id], outcome: 'fumbled_save', effects: effects + Array(t[:fumble_conditions]), defender_pool: nil }
@@ -2914,7 +3064,7 @@ module Encounter
 
     # An attack-roll Spell target: net the casting check against the target's
     # Defensive Action (Block / Dodge, eligibility + Pool cost from
-    # Encounter::Attack). On a positive net the Spell hits — damage is the
+    # Encounter::Attack). At the Default Success Threshold the Spell hits — damage is the
     # Spell's own Effects when it states them, else the default Spell damage
     # computed with the *net* Successes; otherwise it misses for no Effect.
     def cast_attack_target(t, spell, caster, casting_stat)
@@ -2933,7 +3083,7 @@ module Encounter
         defender_pool = { id: t[:id], amount: pool_cost(defense) }
       end
 
-      unless net.positive?
+      unless DiceResolution.success?(net)
         return { id: t[:id], outcome: declared ? 'defended' : 'missed', effects: [],
                  defender_pool: defender_pool, net_dos: net }
       end
@@ -3264,8 +3414,10 @@ module Encounter
       resolved.each do |r|
         t = targets.find { |x| x[:id].to_i == r[:id].to_i }
         next unless t && t[:save] && kept.none? { |s| s[:id].to_i == r[:id].to_i }
+        failed = !r[:outcome].to_s.start_with?('saved')
         kept << { id: r[:id].to_i, outcome: r[:outcome].to_s,
                   margin: caster[:successes].to_i - t[:save][:successes].to_i,
+                  fumbled: (true if failed && Cast.save_fumbled?(save: t[:save])),
                   critical: r[:critical] }.compact
       end
       entry[:saves] = kept
@@ -3415,7 +3567,7 @@ module Encounter
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
         luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
-        weapon_attacks_only: false, ready_draw: nil, thrown: [] }
+        weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil }
     end
 
     def recompute_schedules!
@@ -3509,7 +3661,7 @@ module Encounter
     end
 
     # A terse summary of what using the Ability changes — shown next to the
-    # Confirm button when the DM picks it (e.g. "Spend 1 mana, gain the rage
+    # Confirm button when the DM picks it (e.g. "Spend 4 mana, gain the rage
     # condition."). Free actions cost no Combat Pool, so that clause is
     # omitted when the cost is zero.
     def special_summary(desc)
@@ -3805,6 +3957,8 @@ module Encounter
         # yet (pre-combat / not their turn); a turn-start sets it to 2.
         main_actions_remaining: Integer(c['main_actions_remaining'] || -1),
         weapon_attacks_only: c['weapon_attacks_only'] == true,
+        rend_held:           (c['rend_held'].is_a?(Hash) ? deep_symbolize(c['rend_held']) : nil),
+        rend_round:          c['rend_round'],
         # Draw: the piece held ready, and the thrown weapons out of hand.
         ready_draw:          (c['ready_draw'].to_s.empty? ? nil : c['ready_draw'].to_s),
         thrown:              Array(c['thrown']).map(&:to_s),
@@ -3829,6 +3983,7 @@ module Encounter
         'drawn' => Array(c[:drawn]).map { |e| stringify(e) },
         'main_actions_remaining' => c[:main_actions_remaining],
         'weapon_attacks_only' => !!c[:weapon_attacks_only],
+        'rend_held' => (c[:rend_held] ? stringify(c[:rend_held]) : nil), 'rend_round' => c[:rend_round],
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
         'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
         'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true,

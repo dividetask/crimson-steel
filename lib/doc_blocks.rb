@@ -11,7 +11,7 @@ require 'cgi'
 #   { t: 'h', level:, s: spans }            heading
 #   { t: 'p', s: spans, style: class? }     paragraph (class kept: lead, doc-gap…)
 #   { t: 'ul' | 'ol', items: [[block]] }    list; each item is a list of blocks
-#   { t: 'table', rows: [{ head:, cells: [spans] }] }
+#   { t: 'table', rows: [{ head:, cells: [spans] }], style: class? }
 #   { t: 'code', text:, lang: }             preformatted; Mermaid diagrams are lang 'mermaid'
 #   { t: 'dl', items: [{ term: spans, def: spans }] }
 #   { t: 'box', style: class, blocks: }     a classed <div> (doc-player, doc-tests…)
@@ -132,7 +132,9 @@ module DocBlocks
       end
     end
     walk.call(e, false)
-    { t: 'table', rows: rows }
+    b = { t: 'table', rows: rows }
+    b[:style] = e.attr['class'] if e.attr['class']
+    b
   end
 
   def dl(e)

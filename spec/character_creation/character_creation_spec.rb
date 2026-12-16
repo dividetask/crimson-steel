@@ -86,7 +86,7 @@ RSpec.describe CharacterCreation, type: :model do
       # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1.
       names = sel[:series].map { |s| s[:series] }
       expect(names).to include('Charm')
-      # Arcane spells only: nothing cast with Invocation, Nature or Perform alone.
+      # Arcane spells only: nothing cast with Invocation, Druidic or Perform alone.
       expect(names).not_to include('Heal', 'Entangle', 'Mockery')
       expect(names).not_to include('Hold Person')
     end

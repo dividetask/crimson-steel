@@ -17,14 +17,14 @@ Receiving magical healing, potions, and oils temporarily infuses your body with 
 
 Each Creature has six **Attributes** defining their physical and mental capabilities.
 
-**Strength**: Raw physical power. Defines attack damage, carrying capacity, and your Strength saves to resist being crushed, restrained, or moved against your will.
+**Strength**: Raw physical power. Defines attack damage and carrying capacity.
 
-**Dexterity**: Agility, reflexes, balance, and coordination. Defines attack accuracy with physical weapons and your Dexterity saves to avoid explosions and other area-of-effect damage. It also governs a number of Skills, such as picking locks, riding a horse, or sleight of hand.
+**Dexterity**: Agility, reflexes, balance, and coordination. Defines attack accuracy with physical weapons. It also governs a number of Skills, such as picking locks, riding a horse, or sleight of hand.
 
-**Constitution**: Physical fortitude and your Constitution saves to resist toxins and disease. Your Hit Points are based entirely on this Attribute and your Tier.
+**Constitution**: Physical fortitude. Your Hit Points are based entirely on this Attribute and your Tier.
 
 **Intelligence**: Mental ability to learn and reason. Increases the number of Skills you know, and governs your ability to notice illusions. Unlike most games, illusions cannot be disbelieved or seen through; instead, their inconsistencies can be detected using this Attribute and Class training. Your base Mana is based entirely on this Attribute and your Tier, though additional Mana is gained through leveling. All Creatures spend Mana on Class abilities.
 
-**Wisdom**: Social awareness, common sense, and intuition. Defines your ability to notice things and get a sense for lies, and your Wisdom saves to resist compulsions. It also powers a Cleric's channeled abilities, and determines Initiative — the order in which Creatures act in combat.
+**Wisdom**: Social awareness, common sense, and intuition. Defines your ability to notice things and get a sense for lies. It also powers a Cleric's channeled abilities, and determines Initiative — the order in which Creatures act in combat.
 
 **Charisma**: The strength of your personality and your ability to persuade or manipulate people. It also affects your ability to manipulate magical objects and channel innate magical abilities. Your Toxicity Threshold — how much Magic Toxicity your body can withstand — is set by this Attribute, as is how quickly that Magic Toxicity clears.

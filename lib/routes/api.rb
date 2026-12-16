@@ -60,16 +60,32 @@ helpers do
   def api_skill_row(acc, s)
     r = CreatureSheet.skill_roll(acc, s[:key])
     s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
-                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks] })
+                         base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks],
+                         prowess: r[:prowess] })
   end
 
   # docs/project/android_app.md → Initiative
   def api_skill_categories(acc)
     rows = CreatureSheet.all_skills(acc).to_h { |s| [s[:key], s] }
     CreatureSheet.skill_categories(acc).filter_map do |c|
+      # Trained Skills first, then the rest (troubleshooting T-11).
       skills = c[:keys].filter_map { |k| rows[k] && api_skill_row(acc, rows[k]) }
+                       .each_with_index.sort_by { |s, i| [s[:trained] ? 0 : 1, i] }.map(&:first)
+      skills = api_lore_any(skills)
       { name: c[:name], skills: skills } unless skills.empty?
     end
+  end
+
+  # One Lore (any) button in place of each Lore: the DM picks which Lore when
+  # approving (author, 2026-12-16; lib/routes/check_requests.rb).
+  def api_lore_any(skills)
+    lores, rest = skills.partition { |s| s[:key].to_s.start_with?('lore_') }
+    return skills if lores.empty?
+    at = skills.index(lores.first)
+    any = { key: 'lore_any', name: 'Lore (any)', attribute: lores.first[:attribute], ranks: 0, trained: false,
+            dice: 0, bonus: 0, roll: { name: 'Lore check', lore_any: true, dice_count: 0, tn: 0, starting_value: 0,
+                                       bonus_penalty_list: [] } }
+    rest.insert([at, rest.length].min, any)
   end
 
   # The Items section of the app's sheet: /api/inventory's shape, plus each
@@ -124,7 +140,7 @@ helpers do
       id: acc.id, name: h[:name], player: h[:player], summary: h[:summary],
       title: SheetLayout.header(acc, (h[:hide_tier] ? nil : h[:tier])),
       icon: acc.creature_token, portrait: acc.portrait,
-      levels_to_take: LevelGrants.instance.available(acc.id),
+      levels_to_take: owed_levels(acc),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
@@ -141,11 +157,14 @@ helpers do
       afflictions: Array(d[:afflictions]),
       conditions: SheetLayout.conditions(acc, d[:active_effects], d[:afflictions]),
       spellbooks: SheetLayout.spellbooks(acc).map do |b|
-        b.merge(groups: b[:groups].map { |g| g.merge(details: Array(g[:names]).map { |n| api_spell_card(n) }) })
+        b.merge(groups: b[:groups].map { |g| g.merge(details: Array(g[:names]).map { |n| api_spell_card(n) }) },
+                # The same Spells by Spell group, for the tablet's grid (v0.242+).
+                families: api_spell_families(b[:groups].flat_map { |g| Array(g[:names]) }))
       end,
       prayers: CreatureSheet.spell_groups(CreatureSheet.sacred_rites_keys(acc)).map do |g|
         { tier: g[:tier], names: Array(g[:names]), details: Array(g[:names]).map { |n| api_spell_card(n) } }
       end,
+      prayer_families: api_spell_families(CreatureSheet.spell_groups(CreatureSheet.sacred_rites_keys(acc)).flat_map { |g| Array(g[:names]) }),
       perception_prowess: skills.find { |s| s[:key] == 'perception' }&.dig(:prowess_value),
       inventory: api_sheet_inventory(acc)
     }
@@ -258,16 +277,17 @@ helpers do
                          elsif sp[:reaction] then Encounter::Special::REACTION
                          else api_category_for_cost(min)
                          end), detail: parts.join(" \u00b7 "),
-              description: (sp[:channel_text].to_s.empty? ? api_spell_description(sp[:name]) : sp[:channel_text]),
+              description: (sp[:channel_text].to_s.empty? ? api_spell_description(sp[:name], (sp[:tier] if kind == 'item')) : sp[:channel_text]),
               dice: rolled ? api_dice_choices(min..[cap, min - 1].max, pool) : [],
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
               # What the player must point it at: a creature (target picker),
               # themselves, an object, an area the DM places on the map,
               # nothing at all — or, for a channel, the creatures its cast
               # acted on (`held`: nothing is asked).
-              target: (if sp[:self_only] || own == [combatant[:id]] then 'self'
+              target: (if sp[:aimed_at] == 'point' then 'point'
+                       elsif sp[:self_only] || own == [combatant[:id]] then 'self'
                        elsif !own.empty? then 'held'
-                       elsif sp[:area] && !sp[:burst] then 'area'
+                       elsif sp[:area] && !sp[:burst] && !sp[:creature_area] then 'area'
                        elsif sp[:no_target] then 'none'
                        elsif sp[:object_target] then 'object'
                        else 'creature'
@@ -289,6 +309,13 @@ helpers do
       opt[:hostile] = true if sp[:hostile]
       opt[:disabled_reason] = 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
+      # Its Spell group, for the tablet's grid of groups (author, 2026-12-15).
+      if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
+        entry = (Abilities.catalog.catalog[info[:base]] rescue nil) || {}
+        opt.merge!(group: info[:base].to_s, group_name: (CreatureSheet.send(:titleize_ability, info[:base]) rescue info[:base].to_s),
+                   group_description: entry['description'].to_s.strip, meta: api_spell_card(sp[:name])[:meta].to_s,
+                   icon: SpellIcons.web_path(sp[:name], info[:base]), group_icon: spell_group_icon(info[:base], []))
+      end
       opt
     end
     spells = spell_castables(combatant, acc, pool, mana)
@@ -353,7 +380,8 @@ helpers do
     if (held = es.break_free_condition(combatant[:id]))
       needs = Encounter::Config.break_free_successes
       label = "Break Free (#{condition_label(held[:name])})"
-      after = held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'frees you'
+      one   = needs == 1
+      after = held[:leaves] ? "#{one ? 'leaves' : 'leave'} you #{condition_label(held[:leaves]).downcase}" : "#{one ? 'frees' : 'free'} you"
       roll  = break_free_roll(combatant) || {}
       comp  = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
       out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
@@ -460,6 +488,32 @@ helpers do
 
   # A known Spell in the sheet's Spells pop-up: its name, a line of Range /
   # Duration / Activation / Save, and its description.
+  # Spell names gathered by Spell group — the catalog Spell whose versions they
+  # are (Lesser Ward, Ward → Ward) — each with its description and its versions'
+  # cards, lowest Tier first (author, 2026-12-15). A group of one version goes
+  # by that version's name.
+  def api_spell_families(names, &extra)
+    groups = Hash.new { |h, k| h[k] = [] }
+    Array(names).uniq.each do |n|
+      info = (CreatureSheet.spell_info(n) rescue nil)
+      groups[(info && info[:base]) || n.to_s] << [n.to_s, (info && info[:tier]).to_i]
+    end
+    groups.map do |base, vs|
+      vs = vs.sort_by { |_, t| t }
+      entry = (Abilities.catalog.catalog[base] rescue nil) || {}
+      { key: base.to_s, name: vs.size == 1 ? vs.first[0] : (CreatureSheet.send(:titleize_ability, base) rescue base.to_s),
+        tier: vs.first[1], icon: spell_group_icon(base, vs.map(&:first)), description: entry['description'].to_s.strip.then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
+        versions: vs.map { |n, t| api_spell_card(n).merge(tier: t).merge(extra ? extra.call(n, t) : {}) } }
+    end.sort_by { |g| [g[:tier], g[:name]] }
+  end
+
+  # A Spell group's icon (docs/common/abilities/spell_icons.yaml): a lone
+  # version's own, else the catalog Spell's, else its first version's.
+  def spell_group_icon(base, names)
+    return SpellIcons.web_path(names.first, base) if names.size == 1
+    SpellIcons.web_path(base) || names.lazy.filter_map { |n| SpellIcons.web_path(n) }.first
+  end
+
   def api_spell_card(name)
     v = resolve_named_spell(name)
     return { name: name.to_s, meta: '', school: nil, skills: '', description: api_spell_description(name).to_s } if v.empty?
@@ -476,7 +530,12 @@ helpers do
 
   # A Spell's catalog description (a tiered variant such as "Standard Spiritual Shield"
   # falls back to its base Spell's).
-  def api_spell_description(name)
+  def api_spell_description(name, tier = nil)
+    # The tiered version's own text first: a bare lookup gives the Spell's
+    # Tier-0 text to every Tier (Lesser Ward read "3 temporary hit points").
+    # An Item names its Spell by catalog name, with its Tier apart.
+    own = tier ? (spell_variant_definition(name, tier) rescue nil) : (resolve_named_spell(name) rescue nil)
+    return own['description'].to_s.strip if own.is_a?(Hash) && !own['description'].to_s.strip.empty?
     v = (Abilities.lookup(name) rescue nil)
     v = (Abilities.lookup(spell_base_axis(name).first) rescue nil) if v.nil? || v['description'].to_s.empty?
     v && v['description'].to_s.strip
@@ -516,6 +575,17 @@ helpers do
       { combatant_id: c[:id], name: me ? "#{tracker_name(c)} (you)" : tracker_name(c), enemy: !me && pc != mine_pc,
         self: me, dying: !!(encounter_state.creature_dying?(c[:id]) rescue false) }
     end.sort_by { |t| [t[:self] ? 2 : (t[:enemy] ? 0 : 1), t[:name]] }
+  end
+
+  # A note's pictures (T-02): its own, and for a creature's note the
+  # creature's portrait or token.
+  def api_note_images(e)
+    own = e['image'].to_s
+    creature = if e['entry_type'] == 'creature'
+                 acc = (Creatures.lookup(e['creature_id']) rescue nil)
+                 acc && ((acc.portrait rescue nil) || (acc.creature_token rescue nil))
+               end
+    [own, creature.to_s].reject(&:empty?).uniq
   end
 
   def api_my_combatant(acc)
@@ -574,6 +644,10 @@ get '/api/hello' do
                                                                  .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
+           # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
+           levels_owed: (info && !dm_device? ? levels_owed(cid) : 0),
+           # The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md).
+           rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
            app: api_app_release)
@@ -607,18 +681,20 @@ end
 # answers so far lead to, or — with `commit` — the level itself.
 post '/api/level_up' do
   acc = api_character!
-  api_error(403, 'no level to take') unless level_up_open?(acc.id.to_s)
+  owed = owed_levels(acc)
+  api_error(403, 'no level to take') unless owed.positive? && manageable_creature?(acc.id.to_s)
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
   answers = Array(body['answers']).map(&:to_s)
   if body['commit']
-    reason = take_level(acc.id.to_s, answers)
+    reason = take_level(acc.id.to_s, answers, series: true)
     api_error(403, 'no level to take') if reason == :closed
     api_error(422, reason) if reason
     api_json(ok: true, done: true)
   end
-  walk = LevelUpWizard.walk(acc.record, answers)
-  api_json(ok: true, answers: walk[:answers], summary: walk[:summary], question: walk[:question], error: walk[:error])
+  walk = LevelUpSeries.walk(acc.record, owed, answers)
+  api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
+           error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
 
 get '/api/inventory' do
@@ -659,8 +735,10 @@ get '/api/initiative' do
   api_json(
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
     phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
-    # Start Combat asks this tablet to roll Initiative (the Roll Initiative card).
+    # Start Combat asks this tablet to roll Initiative (the Roll Initiative button).
     initiative_roll: initiative_roll_view,
+    initiative_waiting: initiative_waiting_names,
+    initiative_rolled: initiative_rolled_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone
@@ -668,6 +746,10 @@ get '/api/initiative' do
     turn_saves: (my_turn ? turn_saves_view(turn_save_combatant, dm: false) : []),
     character_name: acc.name.to_s,
     skill_categories: (api_in_combat? ? [] : api_skill_categories(acc)),
+    # Out of combat: vitals, items, rituals and casts (downtime_api.rb, T-08).
+    downtime: (mine && !api_in_combat? ? downtime_view(mine, acc) : nil),
+    loot: tablet_loot_view(acc.id),
+    group_checks: group_checks_for_player(acc.id),
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
         is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative] }.merge(api_status_view(r, es))
@@ -706,8 +788,9 @@ post '/api/turn/requests' do
     acc = api_character!
     mine = api_my_combatant(acc)
   end
-  api_error(409, 'not_your_turn') unless mine && acc && api_in_combat?
-  my_turn = es.acting_combatant_id == mine[:id]
+  # Out of combat everyone may ask at once (T-08); api_available_options says what.
+  api_error(409, 'not_your_turn') unless mine && acc
+  my_turn = api_in_combat? && es.acting_combatant_id == mine[:id]
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
 
@@ -843,7 +926,8 @@ get '/api/notes' do
   store = Chronicle.store
   # The DM tablet reads every note, its DM text too (docs/project/android_app.md → Notes).
   entries = (dm ? store.list_entries : store.list_entries(visible_to: acc.id))
-                 .sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }
+                 # Most recent first: the latest chapter, and its last note, on top (author, 2026-12-15).
+                 .sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }.reverse
   chapters = store.list_chapters.to_h { |c| [c[:number], c[:name]] }
   api_json(
     ok: true, current_chapter: store.current_chapter,
@@ -852,7 +936,7 @@ get '/api/notes' do
       title = e['entry_type'] == 'creature' ? resolve_creature_for(e)[:full_title] : e['title'].to_s
       { id: e['id'], type: e['entry_type'], chapter: e['chapter'], chapter_name: chapters[e['chapter']],
         title: title, body: e['public_description'].to_s, image: e['image'], active: !!e['active'],
-        dm_body: (dm ? e['dm_description'].to_s : nil) }
+        images: api_note_images(e) }.tap { |n| n[:dm_body] = e['dm_description'].to_s if dm }
     end
   )
 end
