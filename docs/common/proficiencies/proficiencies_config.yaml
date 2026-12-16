@@ -56,4 +56,4 @@ Substitution Map:
   perform_sing:          [deception, sense_motive]
   perform_string:        [persuasion, perception]
   perform_ventriloquism: [deception, stealth]
-  perform_woodwind:      [persuasion, survival]
+  perform_woodwind:      [persuasion, handle_animal]

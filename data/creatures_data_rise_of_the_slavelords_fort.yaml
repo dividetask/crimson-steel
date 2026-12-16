@@ -454,7 +454,7 @@ characters:
         - perception
         - stealth
         - survival
-        - nature
+        - survival
         - intimidate
   group: npc
   tags:
@@ -482,7 +482,7 @@ characters:
         level: 4
         skills:
         - religion
-        - nature
+        - survival
         - healing
         - sense_motive
         choices:
@@ -529,7 +529,7 @@ characters:
         level: 1
         skills:
         - healing
-        - nature
+        - survival
         - religion
         - sense_motive
         choices:

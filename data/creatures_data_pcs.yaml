@@ -66,7 +66,7 @@ characters:
         level: 4
         skills:
         - athletics
-        - nature
+        - survival
         - sense_motive
         - stealth
   player: Candace
@@ -145,7 +145,7 @@ characters:
         - persuasion
         - perception
         - evocation
-        - nature
+        - survival
         choices:
           versatile_performance:
           - sing

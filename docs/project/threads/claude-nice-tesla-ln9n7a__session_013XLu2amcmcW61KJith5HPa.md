@@ -41,3 +41,19 @@ turns. Answers to entry 1:
 - The Swamp Druid and Archdruid templates train Druidic as well as Survival,
   so they can still cast.
 - Recorded in [open_items.md](../open_items.md) → *Nature split*.
+
+## 3. Corrections (2026-12-15)
+
+**Asked:**
+- Drop the load-time translation of `nature` → `survival`: characters rebuild
+  anyway; rebuild the example characters as needed.
+- Woodwind stands in for Handle Animal, not Survival.
+- The Wizard has Druidic unaligned.
+- Barbarians start with mana from their attributes, so a level-4 Barbarian
+  has far more than 4 mana (the thread's warning was wrong).
+
+**Done (v0.257 a):** `nature: survival` removed from `Merged Skills` and
+`nature_feat` from the renamed Feat Grants; the campaign files in `data/`
+have `nature` swapped for `survival`; Woodwind is (Persuasion, Handle Animal);
+the Wizard no longer lists `druidic` as opposed, so it takes its unaligned
+default. Open: whether the Wizard keeps Survival aligned.

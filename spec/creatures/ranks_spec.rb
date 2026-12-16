@@ -54,10 +54,10 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       expect(Proficiencies::Ranks.skill_rate('wizard', 'stealth', trained: true)).to eq(:unaligned)
     end
 
-    it 'Druidic is aligned for a Druid and its Ranger, opposed for every other Class' do
+    it 'Druidic is aligned for a Druid and its Ranger, unaligned for a Wizard, opposed for every other Class' do
       rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'druidic', trained: true) }
-      expect([rate.call('druid'), rate.call('ranger')]).to eq(%i[aligned aligned])
-      %w[barbarian berserker bard cleric fighter rogue arcane_trickster wizard sorcerer paragon].each do |c|
+      expect([rate.call('druid'), rate.call('ranger'), rate.call('wizard')]).to eq(%i[aligned aligned unaligned])
+      %w[barbarian berserker bard cleric fighter rogue arcane_trickster sorcerer paragon].each do |c|
         expect(rate.call(c)).to eq(:opposed), c
       end
     end
