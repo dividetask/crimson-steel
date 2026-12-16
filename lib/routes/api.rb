@@ -299,7 +299,8 @@ helpers do
       if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
         entry = (Abilities.catalog.catalog[info[:base]] rescue nil) || {}
         opt.merge!(group: info[:base].to_s, group_name: (CreatureSheet.send(:titleize_ability, info[:base]) rescue info[:base].to_s),
-                   group_description: entry['description'].to_s.strip)
+                   group_description: entry['description'].to_s.strip,
+                   icon: SpellIcons.web_path(sp[:name], info[:base]), group_icon: spell_group_icon(info[:base], []))
       end
       opt
     end
@@ -487,9 +488,16 @@ helpers do
       vs = vs.sort_by { |_, t| t }
       entry = (Abilities.catalog.catalog[base] rescue nil) || {}
       { key: base.to_s, name: vs.size == 1 ? vs.first[0] : (CreatureSheet.send(:titleize_ability, base) rescue base.to_s),
-        tier: vs.first[1], description: entry['description'].to_s.strip.then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
+        tier: vs.first[1], icon: spell_group_icon(base, vs.map(&:first)), description: entry['description'].to_s.strip.then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
         versions: vs.map { |n, t| api_spell_card(n).merge(tier: t).merge(extra ? extra.call(n, t) : {}) } }
     end.sort_by { |g| [g[:tier], g[:name]] }
+  end
+
+  # A Spell group's icon (docs/common/abilities/spell_icons.yaml): a lone
+  # version's own, else the catalog Spell's, else its first version's.
+  def spell_group_icon(base, names)
+    return SpellIcons.web_path(names.first, base) if names.size == 1
+    SpellIcons.web_path(base) || names.lazy.filter_map { |n| SpellIcons.web_path(n) }.first
   end
 
   def api_spell_card(name)

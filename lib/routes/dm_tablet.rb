@@ -15,6 +15,10 @@
 # Same JSON as the player's GET /api/initiative and /api/prompts (lib/routes/api.rb),
 # plus `dm: { requests, actions }`.
 
+# The DM tablet's new public rolls: the Roll Log after `since` (its newest
+# when the server started), the `shown` newest, less those closed.
+DM_ROLLS = { since: (RollLog.store.recent(1).first || {})['id'].to_i, shown: 5, closed: Set.new }
+
 helpers do
   # Seen this recently, the DM tablet counts as on: the app fetches at least
   # every 30 seconds while it is on screen.
@@ -88,6 +92,14 @@ helpers do
 
   # The players' requests waiting on the DM: actions (with the fudge for
   # their roll) and plain requests (a Move, a Retarget).
+  # The players' public rolls since the server started, until the DM closes
+  # them (author, 2026-12-16): the newest few, a group check's left to its card.
+  def dm_new_rolls_view
+    RollLog.store.recent.take_while { |e| e['id'] > DM_ROLLS[:since] }
+           .reject { |e| DM_ROLLS[:closed].include?(e['id']) || GROUP_CHECK_LOG_IDS.include?(e['id']) }
+           .first(DM_ROLLS[:shown]).map { |e| history_check_view(e, false, dm: true).merge(id: e['id']) }
+  end
+
   def dm_requests_view
     es = encounter_state
     flows = action_flows.active.select { |f| f.stage == 'declare' }.map do |f|
@@ -222,7 +234,8 @@ helpers do
       ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view,
                       # Out of combat: the group checks panel (group_checks.rb).
                       group_panel: (api_in_combat? ? nil : group_check_panel),
-                      group_checks: GROUP_CHECKS.map { |gc| group_check_dm_view(gc) } },
+                      group_checks: GROUP_CHECKS.map { |gc| group_check_dm_view(gc) },
+                      rolls: dm_new_rolls_view },
       phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
       phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
@@ -494,4 +507,10 @@ helpers do
     names = flow_names
     { names: ids.map { |id| names[id].to_s } }
   end
+end
+
+post '/api/dm/rolls/:id/close' do
+  api_dm!
+  DM_ROLLS[:closed] << params[:id].to_i
+  api_json(ok: true)
 end

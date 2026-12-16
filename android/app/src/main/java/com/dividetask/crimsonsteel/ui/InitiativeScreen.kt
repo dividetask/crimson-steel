@@ -330,7 +330,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 val first = opts.minByOrNull { it.tier ?: 0 }!!
                 val name = if (one) first.name else first.groupName.ifBlank { first.name }
                 val usable = opts.any { blocker(d, it, null) == null }
-                Tiles.tile(ctx, null, name, Ui.tierColor(first.tier ?: 0),
+                Tiles.tile(ctx, if (one) first.icon else first.groupIcon ?: opts.firstNotNullOfOrNull { it.icon }, name, Ui.tierColor(first.tier ?: 0),
                     first.groupDescription.ifBlank { first.description }, subLines = 2, iconDp = 40, dim = !usable,
                     count = if (one) null else "\u00d7${opts.size}") {
                     openSpellGroup = if (openSpellGroup == key) null else key
@@ -879,6 +879,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (dm.actions.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Being resolved"))
             for (a in dm.actions) col.addView(dmActionCard(a), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }        // A player's public roll, once rolled (author, 2026-12-16).
+        if (dm.rolls.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, "Rolled"))
+            for (h in dm.rolls) col.addView(rollCard(pastView(h), past = true,
+                onClose = { Session.dmCloseRoll(h.flowId.removePrefix("roll-")) { r -> afterChange(r) } }), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
     }
 

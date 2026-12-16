@@ -368,6 +368,9 @@ object Session {
     fun dmGroupCheck(body: JSONObject, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/group_check", body); Unit }, done)
 
+    fun dmCloseRoll(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/rolls/$id/close"); Unit }, done)
+
     fun dmCloseGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/group_checks/$id/close"); Unit }, done)
 

@@ -180,4 +180,3 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 - Combat: Helpless, Break Free, full and partial concealment, Blind, Prone, Stunned, Distracted, Frozen, Pinned, Hampered, Burning, Full Round Attack.
 - Magic: Channeled, Reservoir, Discharge, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
 - The Map: aimed cone.
-- **Spell icons** — an icon for each Spell group, for the tablet's Spell and Ritual tiles (they show an empty frame until then).

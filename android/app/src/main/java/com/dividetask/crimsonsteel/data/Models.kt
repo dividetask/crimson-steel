@@ -228,7 +228,8 @@ data class Spellbook(val name: String, val groups: List<SpellGroup>, val familie
  * Ward → Ward) — with its description; one of a single version goes by that
  * version's name. A Ritual's versions also carry what drawing it takes.
  */
-data class SpellFamily(val key: String, val name: String, val tier: Int, val description: String, val versions: List<FamilyVersion>)
+data class SpellFamily(val key: String, val name: String, val tier: Int, val description: String, val versions: List<FamilyVersion>,
+                       val icon: String? = null)
 
 data class FamilyVersion(val card: SpellCard, val tier: Int, val time: String = "", val gold: Int = 0, val mana: Int = 0,
                          val allowed: Boolean = true)
@@ -239,7 +240,7 @@ fun spellFamilies(a: JSONArray?): List<SpellFamily> = a.mapObjects { f ->
             FamilyVersion(SpellCard(c.optString("name"), c.optString("meta"), c.optString("description"),
                 c.optStringOrNull("school"), c.optString("skills")), c.optInt("tier"), c.optString("time"),
                 c.optInt("gold"), c.optInt("mana"), if (c.has("allowed")) c.optBoolean("allowed") else true)
-        })
+        }, f.optStringOrNull("icon"))
 }
 
 private fun spellGroups(a: JSONArray?) = a.mapObjects {
@@ -555,6 +556,9 @@ data class TurnOption(
     val group: String? = null,
     val groupName: String = "",
     val groupDescription: String = "",
+    /** Spells: its own icon and its Spell group's (spell_icons.yaml); null when it has none. */
+    val icon: String? = null,
+    val groupIcon: String? = null,
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -902,7 +906,9 @@ data class DmDamageCard(val title: String, val detail: String, val lines: List<D
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
 data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                   /** Out of combat: the group checks panel, and the checks made with it. */
-                  val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList()) {
+                  val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList(),
+                  /** The players' public rolls the DM has yet to close (flow id "roll-<id>"). */
+                  val rolls: List<HistoryEntry> = emptyList()) {
     companion object {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
@@ -935,6 +941,7 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                                 if (m.isNull("player_wins")) null else m.optBoolean("player_wins"))
                         })
                 },
+                rolls = HistoryEntry.list(d.optJSONArray("rolls")),
             )
         }
     }
@@ -1089,6 +1096,8 @@ data class Initiative(
                         group = o.optStringOrNull("group"),
                         groupName = o.optString("group_name"),
                         groupDescription = o.optString("group_description"),
+                        icon = o.optStringOrNull("icon"),
+                        groupIcon = o.optStringOrNull("group_icon"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),

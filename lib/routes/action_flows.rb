@@ -224,8 +224,8 @@ helpers do
 
   # A public roll (the Roll Log: a tablet's public check, or the DM's group
   # check) as a History entry. A Lore check keeps its TN to the DM.
-  def history_check_view(e, yours)
-    lore = e['roll_name'] == 'Lore check'
+  def history_check_view(e, yours, dm: false)
+    lore = !dm && e['roll_name'] == 'Lore check'
     bonus = Array(e['bonus_penalty_list']).sum { |_, v| v.to_i }
     dois = e['dois'].to_i
     outcome = if dois >= DiceResolution.config.default_success_threshold then 'Success'

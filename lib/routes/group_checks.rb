@@ -14,6 +14,8 @@
 #
 # The Circumstance applies to the players' rolls only.
 GROUP_CHECKS = []
+# Roll Log entries made by group checks: the DM tablet shows them on the check's own card.
+GROUP_CHECK_LOG_IDS = Set.new
 
 # [label, players' skill, NPCs' skill, initiator]. "Any" asks the DM for both.
 GROUP_CHECK_PAIRS = [
@@ -207,10 +209,10 @@ post '/api/group_checks/:id/roll' do
   api_error(409, 'already rolled') if r['dice']
   group_check_throw!(r)
   # Into the Roll Log, so the DM Page and every tablet's History show it.
-  RollLog.store.add('creature_id' => r['creature_id'], 'creature_name' => r['name'],
+  GROUP_CHECK_LOG_IDS << RollLog.store.add('creature_id' => r['creature_id'], 'creature_name' => r['name'],
                     'roll_name' => group_check_title(gc, r), 'tn' => r['tn'], 'dice_count' => r['dice_count'],
                     'starting_value' => r['starting_value'], 'dice' => r['dice'], 'dois' => r['dois'],
                     'bonus_penalty_list' => r['bonus'].to_i.zero? ? [] : [['Bonus', r['bonus']]],
-                    'at' => Time.now.to_i)
+                    'at' => Time.now.to_i)['id']
   api_json(ok: true)
 end

@@ -398,6 +398,23 @@ RSpec.describe 'Android app JSON API', type: :request do
       GROUP_CHECKS.clear
     end
 
+    it 'shows a player\'s public roll on the DM tablet until the DM closes it' do
+      tablet = 'abcdef0123456789'
+      DeviceRegistry.instance.create(tablet)
+      DeviceRegistry.instance.assign_dm(tablet)
+      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
+      post '/dm/roll', JSON.generate(creature_id: 'x', creature_name: 'Olga', roll_name: 'Survival', tn: 7, dice_count: 3,
+                                     dice: [8, 2, 10], dois: 2), 'CONTENT_TYPE' => 'application/json'
+      id = JSON.parse(last_response.body)['id']
+      get '/api/initiative', {}, dm_env
+      rolls = JSON.parse(last_response.body).dig('dm', 'rolls')
+      expect(rolls.first).to include('flow_id' => "roll-#{id}")
+      expect(rolls.first['text']).to include('Olga: Survival')
+      post "/api/dm/rolls/#{id}/close", '', dm_env
+      get '/api/initiative', {}, dm_env
+      expect(JSON.parse(last_response.body).dig('dm', 'rolls').map { |r| r['flow_id'] }).not_to include("roll-#{id}")
+    end
+
     it 'groups spells and rituals by Spell group for the tablet' do
       Creatures.player_controlled.each do |c|
         DeviceRegistry.instance.assign_character(rack_mock_session.cookie_jar['crimson_device_id'] || api_get('/api/hello') && rack_mock_session.cookie_jar['crimson_device_id'], c[:id])
@@ -406,7 +423,7 @@ RSpec.describe 'Android app JSON API', type: :request do
           expect(o['group']).to be_a(String), o['label']
         end
         (j.dig('downtime', 'ritual_families') || []).each do |f|
-          expect(f).to include('key', 'name', 'description', 'versions')
+          expect(f).to include('key', 'name', 'description', 'versions', 'icon')
           expect(f['versions']).to all(include('name', 'tier', 'gold', 'allowed'))
         end
         api_get('/api/sheet')['spellbooks'].each { |b| expect(b['families']).to be_an(Array) }

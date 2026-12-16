@@ -66,7 +66,7 @@ object Tiles {
     /** Spell groups as tiles (three across: a Spell needs more room than an Item), each with its description. */
     fun families(ctx: Context, families: List<SpellFamily>, onTap: (SpellFamily) -> Unit): View =
         grid(ctx, 3, families.map { f ->
-            tile(ctx, null, f.name, Ui.tierColor(f.tier), f.description, iconDp = 48,
+            tile(ctx, f.icon, f.name, Ui.tierColor(f.tier), f.description, iconDp = 48,
                 count = if (f.versions.size > 1) "×${f.versions.size}" else null) { onTap(f) }
         })
 

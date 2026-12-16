@@ -82,11 +82,19 @@ class DiceView(context: Context) : View(context) {
     var startingValue = 0
         set(v) { field = v; requestLayout(); invalidate() }
 
-    /** Whether the small starting dice need a row of their own above the dice (they do not fit beside the first row). */
-    private fun startingOwnRowFor(cell: Float): Boolean {
-        if (startingValue == 0 || dice.isEmpty()) return false
-        if (dice.any { it.row >= 0 }) return true
-        return minOf(dice.size, perRow) * cell + StartingDice.width(abs(startingValue), cell * STARTING_R) > perRow * cell
+    /** Placed dice (the dice table's bands) keep their rows: the starting dice go on a row of their own above them. */
+    private fun startingOwnRowFor(cell: Float): Boolean =
+        startingValue != 0 && dice.isNotEmpty() && dice.any { it.row >= 0 }
+
+    /**
+     * How many dice the first row holds: the starting dice sit before its
+     * first die, so a full first row gives up the cells they take (author,
+     * 2026-12-16: before the dice, never above them).
+     */
+    private fun firstRowCap(cell: Float): Int {
+        if (startingValue == 0 || dice.any { it.row >= 0 }) return perRow
+        val taken = ceil(StartingDice.width(abs(startingValue), cell * STARTING_R) / cell).toInt()
+        return (perRow - taken).coerceAtLeast(1)
     }
 
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -216,14 +224,17 @@ class DiceView(context: Context) : View(context) {
         super.onDetachedFromWindow()
     }
 
-    private fun rows() = if (dice.any { it.row >= 0 }) dice.maxOf { it.row } + 1
-        else maxOf(1, ceil(dice.size / perRow.toFloat()).toInt())
+    private fun rows(cell: Float): Int {
+        if (dice.any { it.row >= 0 }) return dice.maxOf { it.row } + 1
+        val cap = firstRowCap(cell)
+        return if (dice.size <= cap) 1 else 1 + ceil((dice.size - cap) / perRow.toFloat()).toInt()
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val cell = w / perRow.toFloat()
         val extra = if (startingOwnRowFor(cell)) cell * 0.6f else 0f
-        val h = (rows() * cell * 1.1f + cell * 0.3f + extra).toInt()
+        val h = (rows(cell) * cell * 1.1f + cell * 0.3f + extra).toInt()
         setMeasuredDimension(w, resolveSize(h, heightMeasureSpec))
     }
 
@@ -240,13 +251,18 @@ class DiceView(context: Context) : View(context) {
 
         val ownRow = startingOwnRowFor(cell)
         val startW = StartingDice.width(abs(startingValue), cell * STARTING_R)
-        val lastRowIdx = rows() - 1
         val top = if (ownRow) cell * 0.6f else 0f
+        val cap = firstRowCap(cell)
         dice.forEachIndexed { i, d ->
             val placed = d.row >= 0
-            val row = if (placed) d.row else i / perRow
-            val inRow = if (placed) d.bandSize else if (row == lastRowIdx) dice.size - row * perRow else perRow
-            val col = if (placed) d.col else i % perRow
+            val rest = i - cap
+            val row = if (placed) d.row else if (rest < 0) 0 else 1 + rest / perRow
+            val inRow = when {
+                placed -> d.bandSize
+                row == 0 -> minOf(dice.size, cap)
+                else -> minOf(perRow, dice.size - cap - (row - 1) * perRow)
+            }
+            val col = if (placed) d.col else if (rest < 0) i else rest % perRow
             // Center each row, including a short last row (and the starting dice before the first).
             val besideW = if (!placed && !ownRow && row == 0) startW else 0f
             val restX = (w - inRow * cell - besideW) / 2f + besideW + cell * (col + 0.5f)
@@ -303,7 +319,7 @@ class DiceView(context: Context) : View(context) {
         } else if (startingOwnRowFor(cell)) {
             StartingDice.draw(canvas, startingValue, (w - startW) / 2f, cell * 0.4f, r)
         } else {
-            val inRow = minOf(dice.size, perRow)
+            val inRow = minOf(dice.size, firstRowCap(cell))
             StartingDice.draw(canvas, startingValue, (w - inRow * cell - startW) / 2f, cell * 0.65f, r)
         }
     }
