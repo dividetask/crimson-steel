@@ -75,3 +75,15 @@ writes its Initiative state to the debug log while nobody is acting.
 
 **Open:** asked the author for a screenshot (gear → send) of the empty screen
 taken with the new APK.
+
+## 5. Empty Initiative screen: screenshot sent (2026-12-16)
+
+**Asked:** the author sent the screenshot of the empty Initiative screen.
+
+**Found:** History sat at the bottom of the screen: the blank spacer that
+replaced the Round header before the first turn was a bare View with
+wrap-content height, which takes all the height it is offered, so the Roll
+Initiative button was pushed off the screen.
+
+**Done:** the spacer is zero height; the same spacer under a DM result line's
+box fixed too. Screenshot deleted.

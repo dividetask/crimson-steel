@@ -1077,7 +1077,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     contentDescription = "Change ${line.label}"
                     Ui.makeTappable(this, ctx) { editField(a.flowId, line) }
                 }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-                row.addView(View(ctx), Ui.weighted())
+                row.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
             } else {
                 row.addView(Ui.text(ctx, line.value, 14f, Ui.TEXT, bold = true), Ui.weighted())
             }
@@ -1387,7 +1387,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val acting = d.order.find { it.acting }
         val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
         // Before Initiative is rolled there is no Round and no turn: only History.
-        top.addView(if (acting == null) View(ctx) else Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
+        // A bare View would take all the height it is offered: zero height pushes History to the right only.
+        if (acting == null) top.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
+        else top.addView(Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
         top.addView(historyPill(), LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 4) })
         col.addView(top, Ui.matchWidth())
