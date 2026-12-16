@@ -837,6 +837,18 @@ data class MapToken(val x: Float, val y: Float, val size: Float, val label: Stri
                     /** Taken out by damage (Dying, Dead, an attribute at 0): drawn with an X. */
                     val down: Boolean = false)
 
+/** The Scene card on the Initiative tab (GET /api/initiative → scene). [dmBody] on the DM tablet only. */
+data class SceneView(
+    val title: String, val image: String?, val body: String, val dmBody: String?, val map: MapSnapshot?,
+) {
+    companion object {
+        fun from(j: JSONObject) = SceneView(
+            j.optString("title"), j.optStringOrNull("image"), j.optString("body"), j.optStringOrNull("dm_body"),
+            j.optJSONObject("map")?.let { MapSnapshot.from(it) },
+        )
+    }
+}
+
 /** The Active Map as a player sees it (GET /api/initiative → map). Units are grid squares. */
 data class MapSnapshot(
     val width: Int, val height: Int, val image: String?,
@@ -1038,6 +1050,11 @@ data class Initiative(
     val loot: Loot? = null,
     /** The DM's public group checks this player is asked to roll (or has rolled). */
     val groupChecks: List<GroupCheckPrompt> = emptyList(),
+    /** The Scene of a Social Encounter (docs/project/scenes.md); null when none is shown. */
+    val scene: SceneView? = null,
+    /** The DM tablet: the Scenes it can pick, and the one the party is in. */
+    val scenes: List<Pair<Int, String>> = emptyList(),
+    val sceneId: Int? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -1056,6 +1073,9 @@ data class Initiative(
                     RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },
                         com.dividetask.crimsonsteel.ui.Ui.parseHex(o.optStringOrNull("color")))
                 },
+                scene = j.optJSONObject("scene")?.let { SceneView.from(it) },
+                scenes = j.optJSONArray("scenes").mapObjects { it.optInt("id") to it.optString("title") },
+                sceneId = j.optIntOrNull("scene_id"),
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),

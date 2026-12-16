@@ -283,6 +283,11 @@ helpers do
       base[:image] = Uploads.store(params[:image])
     end
 
+    if type == 'scene'
+      base[:scene_creatures] = scene_creatures_from_params(params)
+      base[:map_id]          = parse_chapter(params[:map_id])
+    end
+
     if type == 'creature'
       base[:creature_id]    = parse_chapter(params[:creature_id])
       base[:creature_token] = params[:creature_token] ? Uploads.store(params[:creature_token]) : nil
@@ -313,6 +318,10 @@ helpers do
     end
     if params.key?(:tier)
       updates['tier'] = params[:tier].to_s.empty? ? nil : params[:tier].to_i
+    end
+    if params[:scene_form]
+      updates['scene_creatures'] = scene_creatures_from_params(params)
+      updates['map_id']          = parse_chapter(params[:map_id])
     end
     updates
   end

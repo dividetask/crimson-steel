@@ -750,6 +750,7 @@ get '/api/initiative' do
     initiative_waiting: initiative_waiting_names,
     initiative_rolled: initiative_rolled_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
+    scene: api_scene_view(dm: false),
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone
     # (prompts), or without dice (POST /api/turn/saves/automate).
@@ -957,7 +958,9 @@ get '/api/scene' do
   acc = api_character!
   store = Chronicle.store
   current = store.list_chapters.find { |c| c[:number] == store.current_chapter }
-  active = store.list_entries(active_only: true, visible_to: acc.id).sort_by { |e| e['scene_position'] || 9999 }
+  active = store.list_entries(active_only: true, visible_to: acc.id)
+                .reject { |e| e['entry_type'] == 'scene' }
+                .sort_by { |e| e['scene_position'] || 9999 }
   api_json(
     ok: true, campaign: (store.campaign_name rescue nil),
     chapter: current && current[:name], time: api_time_label(store.timestamp),

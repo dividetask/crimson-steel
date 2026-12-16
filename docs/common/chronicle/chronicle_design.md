@@ -76,7 +76,7 @@ Shared fields (all Entries):
 | Field | Type | Description |
 |---|---|---|
 | `id` | integer | Unique within the Campaign. Assigned by Chronicle when the Entry is added. |
-| `entry_type` | `note` or `creature` | Discriminator for type-specific fields. |
+| `entry_type` | `note`, `creature` or `scene` | Discriminator for type-specific fields. |
 | `chapter` | integer | The Chapter this Entry belongs to. |
 | `notes_position` | integer | Order on the notes page within the Chapter. Always set. |
 | `scene_position` | integer | Order on the scene page among Active Entries. Always set. |
@@ -96,6 +96,13 @@ Creature-Reference-specific fields (when `entry_type = creature`):
 | `creature_id` | Creature ID | Reference to the Creatures domain. Required. |
 | `creature_token` | string or null | Path or URL of a smaller token-style image. |
 | `tier` | integer or null | Override for the referenced Creature's tier. When null, the tier is read from the Creatures domain. |
+
+Scene-specific fields (when `entry_type = scene`). A Scene is a note for a place or moment the Game Master brings the party to; what bringing them there does is the consuming project's to define.
+
+| Field | Type | Description |
+|---|---|---|
+| `scene_creatures` | list of `{ creature_id, count }` | The Creatures in the Scene, each with how many (at least 1). One row per Creature: rows for the same Creature are added together; a row with no Creature or a count below 1 is dropped. |
+| `map_id` | Map ID or null | The Scene's Map (Atlas domain). Optional. |
 
 ### Chapter
 
@@ -149,7 +156,7 @@ Returns: the new Timestamp.
 - **Get Entry** — returns a single Entry by ID.
 - **List Entries** — returns Entries filtered by the parameters below. All filters are optional and combine conjunctively.
   - `chapter` — restrict to Entries in this Chapter.
-  - `entry_type` — restrict to Notes or Creature References.
+  - `entry_type` — restrict to Notes, Creature References or Scenes.
   - `active_only` — when true, return only Entries with `active = true`.
   - `visible_to` — a Creature ID. Returns Entries the player controlling that Creature would see; that means: not hidden from them, not owned by another player, and either Public or owned by them. The Game Master sees everything regardless and does not need this filter.
 
@@ -183,5 +190,6 @@ Positions are not required to be densely packed; gaps are permitted but the shif
 
 - **Timekeeping** — Chronicle calls Timekeeping's Advance a Timestamp entry point. Timekeeping does not know about Chronicle; the Timestamp passed in is just two integers.
 - **Creatures** — Chronicle stores `creature_id` references and calls into Creatures when it needs creature data (name, tier). The Creatures domain owns those values; Chronicle never duplicates them. The `tier` field on a Creature Reference Entry is an optional override; when null, the value is read from the Creatures domain.
+- **Atlas** — a Scene stores a `map_id` reference; Chronicle never reads the Map itself.
 - Configuration: Chronicle has no static config. Tunables live on individual Entries and Chapters.
 - Persistence: state is loaded from `data/chronicle_data.json` at startup (or the example file in development mode) and written back on every mutation. Persistence mechanics are the consuming project's responsibility; Chronicle provides the in-memory shape.

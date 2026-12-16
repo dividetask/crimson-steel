@@ -158,6 +158,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 rollCard(viewOf(a), onClose = if (a.done) ({ closedActions += a.flowId; render() }) else null),
                 Ui.matchWidth(Ui.dp(ctx, 6)))
         }
+        d.scene?.let { col.addView(sceneCard(it), Ui.matchWidth()) }
         if (!d.combatActive) {
             historyShown = false
             outOfCombat(col, d)
@@ -859,6 +860,26 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             col.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
+    }
+
+    /** The Scene the DM brought the party to (docs/project/scenes.md): picture, text, DM text, then its map. */
+    private fun sceneCard(s: com.dividetask.crimsonsteel.data.SceneView): View {
+        val card = Ui.card(ctx)
+        if (s.title.isNotEmpty()) card.addView(Ui.text(ctx, s.title, 20f, Ui.GOLD, bold = true), Ui.matchWidth())
+        s.image?.let { path ->
+            card.addView(remoteImage(ctx, path).apply { adjustViewBounds = true }, Ui.matchWidth(Ui.dp(ctx, 8)))
+        }
+        if (s.body.isNotEmpty()) card.addView(Ui.text(ctx, s.body, 16f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 8)))
+        s.dmBody?.takeIf { it.isNotEmpty() }?.let {
+            card.addView(Ui.text(ctx, "DM", 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
+            card.addView(Ui.text(ctx, it, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        // Nothing to pick here: every token is drawn as pickable so none is faded.
+        s.map?.let { m ->
+            val all = m.tokens.mapNotNull { it.combatantId }.associateWith { false }
+            card.addView(MapTargetView(ctx, m, all, null) {}, Ui.matchWidth(Ui.dp(ctx, 10)))
+        }
+        return card
     }
 
     private fun skillCategorySection(col: LinearLayout, categories: List<SkillCategory>, characterName: String, oneRow: Boolean = false) {

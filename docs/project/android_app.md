@@ -73,7 +73,7 @@ A request from the app is a player's unless the DM has made that tablet a **DM d
   - **Sheet** — the character sheet.
   - **Initiative** — Status, the turn order, and on the player's turn their actions (see *Initiative screen*). Its title follows the Phase (`tab_title` in `/api/hello` and `/api/initiative`): **Initiative** in Combat, **Encounter** in a Social Encounter, **Loot** while Looting, otherwise the Phase's name (*Traveling*, *Downtime*).
   - **Notes** — the Chronicle notes this Character can see, grouped by chapter, most recent first (the latest chapter, and its last note, on top), each with two lines of its text and its pictures (`images` in `GET /api/notes`: the note's own, and on a creature's note the creature's portrait, or its token without one). A tap on a note opens it in large type, its pictures under it (on the DM tablet the DM's text too), in a panel over most of the screen with the list dimmed around it: the title and a ✕ stay at the top, the rest is dragged to scroll, pinched to zoom and double-tapped back to full size; ✕ or a tap outside the panel closes it. A tap on a picture in the list opens it full screen: pinch to zoom, drag to pan, a tap closes it.
-  - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present).
+  - **Scene** — the current chapter, the in-game time, and the Chronicle entries the DM has made active (scene notes and the characters present). Scenes ([scenes.md](scenes.md)) are not listed: they show on the Initiative tab.
   - **Compendium** — the rules, as the web Compendium shows them, drawn natively ([compendium.md](compendium.md) → The tablet's Compendium tab).
 
 Settings has the app version, the player's **Dice colour** ([dice_colors.md](dice_colors.md)), the connection, and the debug log: **Save debug log** (a file in Downloads) and **Copy log to clipboard** (to paste into a message; a very long log keeps its newest 2,000 lines).
@@ -203,10 +203,13 @@ The roll's kind sits at the right of the title line: *TEST ROLL* (red, as *Waiti
 
 ## Phase
 
-On the DM tablet, the **Phase** button to the left of **History** (or tapping the Initiative tab's title while it is open) lists the Phases (`POST /api/dm/phase` `{ phase, places }`):
+On the DM tablet, the **Phase** button to the left of **History** (or tapping the Initiative tab's title while it is open) lists the Phases (`POST /api/dm/phase` `{ phase, places, scene_id }`):
 
 - **Combat** starts a fight. A pop-up lists every creature with its place in the turn order: **Fudge** (the default: rolled as usual; its list starts with *No fudge*) or 1st … Nth, to make sure the big bad goes first, or last. **Start Combat** sends the places ([encounter_design.md](../common/encounter/encounter_design.md) → *Fudged Initiative*).
+- **Social Encounter** asks which Scene: *None* or an active Scene, the current one ticked; picking it again while in a Social Encounter switches Scene ([scenes.md](scenes.md)).
 - Any other Phase during a fight asks *End combat?* first; yes ends the fight and sets the Phase.
+
+In a Social Encounter with a Scene, the Initiative tab starts with the **Scene card** (`scene` in `GET /api/initiative`): its title, picture, player text and map, and on the DM tablet its DM text ([scenes.md](scenes.md)).
 
 ## Roll Initiative
 

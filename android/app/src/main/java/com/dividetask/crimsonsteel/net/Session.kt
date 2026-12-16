@@ -472,9 +472,13 @@ object Session {
         withApi({ it.postJson("/api/dm/flows/$flowId/cancel"); Unit }, done)
 
     /** The DM tablet sets the Phase; Combat starts a fight with [places] (Combat ID → place) fudged. */
-    fun dmPhase(phase: String, places: Map<Int, Int>, done: (Result<Unit>) -> Unit) = withApi({
+    /** [scene]: a Social Encounter's Scene id, or null for none; [withScene] false leaves the Scene as it is. */
+    fun dmPhase(phase: String, places: Map<Int, Int>, scene: Int? = null, withScene: Boolean = false,
+                done: (Result<Unit>) -> Unit) = withApi({
         val p = JSONObject().apply { places.forEach { (id, n) -> put(id.toString(), n) } }
-        it.postJson("/api/dm/phase", JSONObject().put("phase", phase).put("places", p)); Unit
+        val body = JSONObject().put("phase", phase).put("places", p)
+        if (withScene) body.put("scene_id", scene ?: JSONObject.NULL)
+        it.postJson("/api/dm/phase", body); Unit
     }, done)
 
     fun dmRollAllInitiative(done: (Result<Unit>) -> Unit) =

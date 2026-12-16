@@ -85,6 +85,8 @@ module Encounter
       # Combat mechanics) that decides which stubs the Encounter page shows.
       # See PHASES. Defaults to :downtime.
       @phase               = normalize_phase(raw['phase'])
+      # The Scene the DM brought the party to (docs/project/scenes.md); nil for none.
+      @current_scene_id    = raw['current_scene_id'] && Integer(raw['current_scene_id'])
     end
 
     # ---------- Snapshot / persistence ----------
@@ -102,7 +104,8 @@ module Encounter
         'acting_combatant_id'  => @acting_combatant_id,
         'granted_actions'      => @granted_actions.map { |g| stringify(g) },
         'dm_luck_points'       => @dm_luck_points,
-        'phase'                => @phase.to_s
+        'phase'                => @phase.to_s,
+        'current_scene_id'     => @current_scene_id
       }
     end
 
@@ -138,6 +141,7 @@ module Encounter
     def dm_luck_points           = @dm_luck_points
     def granted_actions          = @granted_actions.map(&:dup)
     def phase                    = @phase
+    def current_scene_id         = @current_scene_id
 
     def combatant_ids_for_creature(creature_id)
       cid = creature_id.to_s
@@ -253,6 +257,12 @@ module Encounter
         persist!
       end
       @phase
+    end
+
+    def set_current_scene(id)
+      @current_scene_id = id && Integer(id)
+      persist!
+      @current_scene_id
     end
 
     # ---------- Combat lifecycle ----------

@@ -33,6 +33,20 @@
           </label>
           <noscript><button type="submit" class="view-as-btn phase-set">Set</button></noscript>
         </form>
+        <% if current_encounter_phase == :social %>
+          <%# docs/project/scenes.md %>
+          <form class="phase-form" method="post" action="/encounter/set_scene">
+            <label class="phase-label">Scene
+              <select name="scene_id" class="phase-select" onchange="this.form.submit()">
+                <option value="none">None</option>
+                <% scene_choices.each do |s| %>
+                  <option value="<%= s['id'] %>"<%= ' selected' if encounter_state.current_scene_id == s['id'] %>><%= h scene_label(s) %></option>
+                <% end %>
+              </select>
+            </label>
+            <noscript><button type="submit" class="view-as-btn phase-set">Set</button></noscript>
+          </form>
+        <% end %>
       <% end %>
 
       <form class="view-as-form" method="post" action="/view-as/toggle">
