@@ -38,10 +38,12 @@ class CheckRequests
   # on the roll (docs/project/action_flow.md → Fudging). +modifier+ is what
   # an app from before v0.156 sends: an amount added to it. Returns the entry,
   # or nil when it is gone.
-  def approve(id, fudge, circumstance: nil, modifier: nil)
+  # +roll+ replaces what to roll (a Lore (any) check, once the DM picks the Lore); its name stays the player's.
+  def approve(id, fudge, circumstance: nil, modifier: nil, roll: nil)
     @mutex.synchronize do
       e = @entries.find { |x| x['id'] == id.to_s && x['status'] == 'waiting' } or return nil
       e['status'] = 'approved'
+      e['roll'] = e['roll'].merge(roll.except('name')) if roll
       e['fudge'] = ActionFlow::FUDGES.include?(fudge.to_s) && fudge.to_s != 'none' ? fudge.to_s : nil
       list = Array(e['roll']['bonus_penalty_list'])
       natural = DiceResolution.circumstance_of(list)

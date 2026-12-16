@@ -44,6 +44,12 @@
         <div class="dm-notice">
           <span class="dm-notice-what"><strong><%= h v[:actor] %></strong>: <%= h v[:text] %></span>
           <form method="post" action="/dm/checks/<%= c['id'] %>/approve" class="af-inline">
+            <% if v[:lore_options] %>
+              <select name="lore" class="af-fudge" required title="Which Lore the player rolls (they never see it)">
+                <option value="">Which Lore?</option>
+                <% v[:lore_options].each do |o| %><option value="<%= h o[:key] %>"><%= h o[:name] %></option><% end %>
+              </select>
+            <% end %>
             <select name="fudge" class="af-fudge" title="Fudge the player's roll (they never see it)">
               <% ActionFlow::FUDGES.each do |k| %><option value="<%= k %>"><%= ActionFlow::FUDGE_LABELS[k] %></option><% end %>
             </select>

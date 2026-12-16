@@ -255,10 +255,8 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(j['character_name']).to eq(pc[:name])
       cats = j['skill_categories'].to_h { |c| [c['name'], c['skills']] }
       expect(cats.keys).to include('Observation', 'Social', 'Physical', 'Knowledge')
-      # Knowledge checks: the Lore skills the character has, and one untrained Lore.
-      lore = cats['Knowledge'].map { |sk| sk['key'] }.grep(/\Alore_/)
-      expect(lore).to include('lore_untrained')
-      expect(lore - ['lore_untrained']).to match_array(Creatures.lookup(pc[:id]).trained_skills.grep(/\Alore_/))
+      # Knowledge checks: one Lore (any) in place of every Lore; the DM picks which.
+      expect(cats['Knowledge'].map { |sk| sk['key'] }.grep(/\Alore_/)).to eq(['lore_any'])
       perception = cats['Observation'].find { |sk| sk['key'] == 'perception' }
       expect(perception['roll']).to include('name' => 'Perception check', 'dice_count' => a_value > 0)
       cats.each_value { |skills| expect(skills.map { |sk| sk['key'] }).not_to include(a_string_ending_with('_')) }
@@ -328,7 +326,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       d = api_get('/api/initiative')['downtime']
       expect(d['vitals']).to include('hp', 'hp_max', 'mana', 'toxicity', 'toxicity_threshold', 'afflictions', 'effects')
       d['items'].each do |it|
-        expect(it['verbs']).to eq({ 'potion' => ['Quaff'], 'scroll' => ['Read'], 'oil' => %w[Throw Apply] }.fetch(it['form'], ['Use']))
+        expect(it['verbs']).to eq(it['thrown'] ? ['Throw'] : { 'potion' => ['Quaff'], 'scroll' => ['Read'], 'oil' => %w[Throw Apply] }.fetch(it['form'], ['Use']))
       end
       expect(d['rituals']).to be_an(Array)
       expect(api_get('/api/initiative').keys).to include('downtime')

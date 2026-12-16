@@ -354,6 +354,7 @@ helpers do
       f.request_modifier = modifier if modifier
       f.approve(task_id)
     end
+    return commit_plain_cast!(f) if plain_cast_flow?(f) && !encounter_state.combat_active?
     return nil unless f.kind == 'special' && f.blob.nil?
     result = if f.ability.to_s == 'End Rage'
                encounter_state.end_rage(f.actor_id)
@@ -366,6 +367,40 @@ helpers do
     nil
   rescue ArgumentError => e
     e.message
+  end
+
+  # A Spell cast with no roll at all (Spiritual Shield, Ward): nothing to
+  # fudge, and out of combat the DM's Approve casts it, as Rage is used
+  # (author, 2026-12-16).
+  def plain_cast_flow?(f)
+    return false unless f.kind == 'cast'
+    name = f.declared['spell'].to_s
+    return false if name.empty?
+    base, axis = spell_base_axis(name)
+    !item_cast_requires_roll?(base, axis)
+  rescue StandardError
+    false
+  end
+
+  def commit_plain_cast!(f)
+    name = f.declared['spell'].to_s
+    target = f.declared['target'].to_s
+    target_id = target.match?(/\A\d+\z/) ? target.to_i : f.actor_id
+    payload = { 'commit' => true, 'spell_name' => name,
+                'caster' => { 'id' => f.actor_id, 'dice' => 0, 'speed' => 0, 'successes' => 0 },
+                'targets' => [{ 'id' => target_id }] }
+    enrich_cast_payload!(payload)
+    info = (CreatureSheet.spell_info(name) rescue nil) || {}
+    buff = self_buff_effects(info[:base] || name, info[:tier])
+    Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + buff } unless buff.empty?
+    result = encounter_state.resolve_cast_payload(payload)
+    return "#{name}: #{result[:error] || 'could not be cast'}" unless result[:committed]
+    grant_defend_reaction!(payload) rescue nil
+    encounter_state.spend_combat_pool(f.actor_id, f.declared_pool_cost) if f.declared_pool_cost.positive?
+    Conditions.store.persist!
+    on = target_id == f.actor_id ? '' : " on #{flow_names[target_id]}"
+    f.done!("#{f.actor_name} cast #{name}#{on}.", round: encounter_state.round_label)
+    nil
   end
 
   def flow_and_task!(flow_id, task_id)

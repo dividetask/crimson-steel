@@ -303,6 +303,8 @@ module Encounter
       @combatants.each { |c| c[:initiative_string] = c[:initiative_preroll] = ''; c[:joining] = false }
       # No turns are left to count: a cast counted in turns is ready to finish.
       @combatants.each { |c| c[:casting].each { |e| e[:turns_remaining] = 0 unless e[:ends_on_round] } }
+      # Out of a fight every Combat Pool is whole again (author, 2026-12-16).
+      @combatants.each { |c| c[:combat_pool_spent] = 0 }
       persist!
       self
     end

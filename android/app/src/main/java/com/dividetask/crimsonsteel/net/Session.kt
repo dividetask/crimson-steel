@@ -337,9 +337,10 @@ object Session {
     // --- Out of combat (lib/routes/downtime_api.rb, T-08) ---
 
     /** Use a Consumable: at once, or as an action for the DM when it rolls. */
-    fun useItem(ref: Int, targetId: Int?, done: (Result<Unit>) -> Unit) = withApi({
+    /** [atObject]: a thrown item aimed at an object, not a creature. */
+    fun useItem(ref: Int, targetId: Int?, done: (Result<Unit>) -> Unit, atObject: Boolean = false) = withApi({
         it.postJson(acting("/api/downtime/use_item"), JSONObject().put("ref", ref).apply {
-            if (targetId != null) put("target_id", targetId)
+            if (atObject) put("target_id", "object") else if (targetId != null) put("target_id", targetId)
         }); Unit
     }, done)
 
@@ -478,13 +479,14 @@ object Session {
     fun dmRollAllInitiative(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/roll_all_initiative"); Unit }, done)
 
-    /** Roll this tablet's Initiative: (name, dice) for each Character it rolls for. */
-    fun rollInitiative(done: (Result<List<Pair<String, List<Int>>>>) -> Unit) = withApi({ api ->
+    /** Roll this tablet's Initiative: each Character it rolls for, with its dice and its dice colour. */
+    fun rollInitiative(done: (Result<List<com.dividetask.crimsonsteel.data.RolledInitiative>>) -> Unit) = withApi({ api ->
         val a = api.postJson("/api/initiative/roll").optJSONArray("rolls") ?: org.json.JSONArray()
         (0 until a.length()).map { i ->
             val r = a.getJSONObject(i)
             val d = r.optJSONArray("dice") ?: org.json.JSONArray()
-            r.optString("name") to (0 until d.length()).map { d.optInt(it) }
+            com.dividetask.crimsonsteel.data.RolledInitiative(r.optString("name"), "", (0 until d.length()).map { d.optInt(it) },
+                com.dividetask.crimsonsteel.ui.Ui.parseHex(if (r.isNull("color")) null else r.optString("color")))
         }
     }, done)
 
@@ -573,6 +575,7 @@ object Session {
     fun askCheck(spec: com.dividetask.crimsonsteel.dice.RollSpec, done: (Result<String>) -> Unit) = withApi({
         it.postJson("/api/checks", JSONObject().put("roll", JSONObject().put("name", spec.name)
             .put("dice_count", spec.diceCount).put("tn", spec.tn).put("starting_value", spec.startingValue)
+            .apply { if (spec.loreAny) put("lore_any", true) }
             .put("bonus_penalty_list", org.json.JSONArray().apply {
                 spec.bonusPenaltyList.forEach { (type, v) -> put(org.json.JSONArray().put(type).put(v)) }
             }))).getString("id")
@@ -584,7 +587,8 @@ object Session {
      */
     data class CheckStatus(val status: String, val fudge: String? = null,
                            val tn: Int? = null, val startingValue: Int? = null,
-                           val bonusPenaltyList: List<Pair<String, Int>>? = null)
+                           val bonusPenaltyList: List<Pair<String, Int>>? = null,
+                           val diceCount: Int? = null)
 
     fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
@@ -593,15 +597,18 @@ object Session {
         }
         CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
             if (j.isNull("tn")) null else j.optInt("tn"),
-            if (j.isNull("starting_value")) null else j.optInt("starting_value"), list)
+            if (j.isNull("starting_value")) null else j.optInt("starting_value"), list,
+            if (j.isNull("dice_count")) null else j.optInt("dice_count"))
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }
 
-    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
+    fun dmCheck(id: String, approve: Boolean, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null,
+                lore: String? = null) = withApi({
         it.postJson("/api/dm/checks/$id/${if (approve) "approve" else "deny"}", JSONObject().apply {
             fudge?.let { f -> put("fudge", f) }
             if (circumstance != null) put("circumstance", circumstance)
+            lore?.let { put("lore", it) }
         })
         Unit
     }, done)

@@ -35,10 +35,12 @@ object Tiles {
 
     /**
      * One tile: the icon ([icon] null: an empty frame where one will go), its
-     * name, and under it up to [subLines] of [sub]; [count] in the icon's corner.
+     * name, and under it up to [subLines] of [sub]; [count] in the icon's corner;
+     * [tiers] at the tile's top right, each in its Tier colour.
      */
     fun tile(ctx: Context, icon: String?, title: String, titleColor: Int = Ui.TEXT, sub: String? = null,
-             subLines: Int = 3, count: String? = null, iconDp: Int = 40, dim: Boolean = false, onTap: () -> Unit): View {
+             subLines: Int = 3, count: String? = null, iconDp: Int = 40, dim: Boolean = false,
+             tiers: List<Int> = emptyList(), onTap: () -> Unit): View {
         val t = Ui.vertical(ctx, 6).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f))
@@ -59,15 +61,36 @@ object Tiles {
         if (!sub.isNullOrBlank()) t.addView(Ui.text(ctx, sub, 11f, Ui.TEXT_DIM).apply {
             gravity = Gravity.CENTER; maxLines = subLines; ellipsize = TextUtils.TruncateAt.END
         }, Ui.matchWidth(Ui.dp(ctx, 2)))
-        Ui.makeTappable(t, ctx, onTap)
-        return t
+        if (tiers.isEmpty()) {
+            Ui.makeTappable(t, ctx, onTap)
+            return t
+        }
+        // In a frame, so the Tiers sit in the tile's corner; the frame takes the tile's background.
+        val frame = FrameLayout(ctx).apply { background = t.background; alpha = t.alpha }
+        t.background = null; t.alpha = 1f
+        frame.addView(t, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frame.addView(Ui.text(ctx, tierTag(tiers), 13f, Ui.TEXT, bold = true),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END)
+                .apply { topMargin = Ui.dp(ctx, 4); marginEnd = Ui.dp(ctx, 7) })
+        Ui.makeTappable(frame, ctx, onTap)
+        return frame
+    }
+
+    /** "0 2 3", each number in its Tier's colour (author, 2026-12-16). */
+    fun tierTag(tiers: List<Int>): CharSequence = android.text.SpannableStringBuilder().apply {
+        for ((i, tier) in tiers.distinct().sorted().withIndex()) {
+            if (i > 0) append(" ")
+            val at = length
+            append(tier.toString())
+            setSpan(android.text.style.ForegroundColorSpan(Ui.tierColor(tier)), at, length, 0)
+        }
     }
 
     /** Spell groups as tiles (three across: a Spell needs more room than an Item), each with its description. */
     fun families(ctx: Context, families: List<SpellFamily>, onTap: (SpellFamily) -> Unit): View =
         grid(ctx, 3, families.map { f ->
             tile(ctx, f.icon, f.name, Ui.tierColor(f.tier), f.description, iconDp = 48,
-                count = if (f.versions.size > 1) "×${f.versions.size}" else null) { onTap(f) }
+                tiers = f.versions.map { it.tier }) { onTap(f) }
         })
 
     /** A pop-up as the sheet's: rounded, scrolling, closed by Close or a tap outside. */

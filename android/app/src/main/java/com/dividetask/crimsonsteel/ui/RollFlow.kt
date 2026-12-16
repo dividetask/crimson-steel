@@ -87,7 +87,9 @@ object RollFlow {
         for (b in listOf(testB, publicB, rollB, replayB, close)) buttons.addView(b)
         root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 14)))
 
-        fun show(vararg on: Button) { for (b in listOf(testB, publicB, rollB, replayB)) b.visibility = if (b in on) View.VISIBLE else View.GONE }
+        fun show(vararg on: Button) {
+            for (b in listOf(testB, publicB, rollB, replayB)) b.visibility = if (b in on && !(b == testB && request.loreAny)) View.VISIBLE else View.GONE
+        }
         fun badge(text: String?, color: Int = Ui.SURFACE_HI) {
             badgeView.visibility = if (text == null) View.INVISIBLE else View.VISIBLE
             badgeView.text = text ?: ""
@@ -96,7 +98,7 @@ object RollFlow {
 
         var spec = request
         fun blank() {
-            tnView.text = tnLine(spec.tn, spec.netBonus)
+            tnView.text = if (spec.loreAny && spec.diceCount == 0) "" else tnLine(spec.tn, spec.netBonus)
             diceView.startingValue = spec.startingValue
             diceView.showBlank(spec.diceCount)
             resultView.text = " "
@@ -149,6 +151,7 @@ object RollFlow {
                     "approved" -> {
                         // The DM may have set the roll's Circumstance: roll at what the server sent.
                         if (st.tn != null) spec = request.copy(tn = st.tn,
+                            diceCount = st.diceCount ?: request.diceCount,
                             startingValue = st.startingValue ?: request.startingValue,
                             bonusPenaltyList = st.bonusPenaltyList ?: request.bonusPenaltyList)
                         fudge = st.fudge
@@ -205,7 +208,7 @@ object RollFlow {
         blank()
         show(testB, publicB)
         when (first) {
-            RollVisibility.TEST -> testRoll()
+            RollVisibility.TEST -> if (request.loreAny) askPublic() else testRoll()
             RollVisibility.PUBLIC -> askPublic()
             null -> {}
         }

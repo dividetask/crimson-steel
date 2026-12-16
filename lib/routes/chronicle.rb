@@ -47,6 +47,8 @@ helpers do
     round = es.current_abs_round or return
     fighting = es.combat_active? ? es.combatants.map { |c| c[:creature_id].to_s } : []
     rounds = [rounds.to_i, 0].max
+    # First, so nothing that fails below can keep a pool empty (author, 2026-12-16).
+    es.reset_all_combat_pools if rounds.positive? && !es.combat_active?
     Conditions.store.pass_time(current_round: round, rounds: rounds, except: fighting)
     advance_regeneration_to(round, except: fighting, since: round - rounds)
     unless es.combat_active?
@@ -54,7 +56,6 @@ helpers do
         Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
       end
       es.end_expired_channels
-      es.reset_all_combat_pools if rounds.positive?
     end
     Conditions.store.persist!
   end

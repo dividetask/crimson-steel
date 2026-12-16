@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Toast
 import com.dividetask.crimsonsteel.data.ActionCategory
 import com.dividetask.crimsonsteel.data.DiceChoice
 import com.dividetask.crimsonsteel.data.Initiative
@@ -62,6 +63,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** The fudge picked for each request before it is approved (flow id -> fudge). */
     private val requestFudge = mutableMapOf<String, String>()
     private val requestCircumstance = mutableMapOf<String, Int>()
+    private val requestLore = mutableMapOf<String, String>()
 
     /** The last Initiative state written to the debug log (written only when it changes). */
     private var lastInitLog = ""
@@ -258,18 +260,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val card = Ui.card(ctx)
         for (r in d.initiativeRolled) {
             card.addView(Ui.text(ctx, "${r.name} rolled ${r.string} for Initiative", 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
-            card.addView(DiceView(ctx).apply { bodyColor = Session.diceColor; neutral = true; perRow = 10; show(r.dice, 1) },
+            card.addView(DiceView(ctx).apply { bodyColor = r.color ?: Session.diceColor; neutral = true; perRow = 10; show(r.dice, 1) },
                 Ui.matchWidth(Ui.dp(ctx, 2)))
         }
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 10)))
     }
 
-    private fun throwInitiative(rolls: List<Pair<String, List<Int>>>) {
+    private fun throwInitiative(rolls: List<com.dividetask.crimsonsteel.data.RolledInitiative>) {
         val act = ctx as? android.app.Activity ?: return
-        val zones = rolls.map { (name, _) -> RollTable.Zone("init:$name", name, Session.diceColor, neutral = true) }
+        val zones = rolls.map { r -> RollTable.Zone("init:${r.name}", r.name, r.color ?: Session.diceColor, neutral = true) }
         RollTable.clear()
-        for ((name, dice) in rolls)
-            RollTable.throwDice(act, "initiative", zones, "init:$name", dice, null, dice, 1, 0, title = "Initiative")
+        for (r in rolls)
+            RollTable.throwDice(act, "initiative", zones, "init:${r.name}", r.dice, null, r.dice, 1, 0, title = "Initiative")
     }
 
     /** "Olga", "Olga and Stumpy", "Olga, Lysander, and Stumpy". */
@@ -331,22 +333,39 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (byGroup.isNotEmpty() || rituals) {
             col.addView(Ui.sectionHeader(ctx, "Spells"))
             if (openSpellGroup?.let { it !in byGroup.keys } == true) openSpellGroup = null
-            val tiles = byGroup.map { (key, opts) ->
+            fun closeGroup() { openSpellGroup = null; clearSelection(); render() }
+            fun groupTile(key: String, opts: List<TurnOption>): View {
                 val one = opts.size == 1
                 val first = opts.minByOrNull { it.tier ?: 0 }!!
                 val name = if (one) first.name else first.groupName.ifBlank { first.name }
                 val usable = opts.any { blocker(d, it, null) == null }
-                Tiles.tile(ctx, if (one) first.icon else first.groupIcon ?: opts.firstNotNullOfOrNull { it.icon }, name, Ui.tierColor(first.tier ?: 0),
+                return Tiles.tile(ctx, if (one) first.icon else first.groupIcon ?: opts.firstNotNullOfOrNull { it.icon }, name, Ui.tierColor(first.tier ?: 0),
                     first.groupDescription.ifBlank { first.description }, subLines = 2, iconDp = 40, dim = !usable,
-                    count = if (one) null else "\u00d7${opts.size}") {
-                    openSpellGroup = if (openSpellGroup == key) null else key
-                    if (opts.none { it.key == selectedKey }) clearSelection()
-                    render()
-                }.also { if (key == openSpellGroup) it.background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1)) }
-            } + listOfNotNull(if (rituals) Tiles.tile(ctx, RITUAL_ICON, "Rituals", Ui.GOLD,
-                    count = "\u00d7${dt.ritualFamilies.size}", iconDp = 40) { ritualPicker(dt) } else null)
-            col.addView(Tiles.grid(ctx, 3, tiles), Ui.matchWidth())
-            openSpellGroup?.let { byGroup[it] }?.sortedBy { it.tier ?: 0 }?.forEach { col.addView(optionCard(d, it), Ui.matchWidth(Ui.dp(ctx, 4))) }
+                    tiers = opts.mapNotNull { it.tier }) {
+                    if (openSpellGroup == key) closeGroup() else { openSpellGroup = key; clearSelection(); render() }
+                }
+            }
+            val open = openSpellGroup?.let { k -> byGroup[k]?.let { k to it } }
+            if (open == null) {
+                val tiles = byGroup.map { (key, opts) -> groupTile(key, opts) } +
+                    listOfNotNull(if (rituals) Tiles.tile(ctx, RITUAL_ICON, "Rituals", Ui.GOLD,
+                        count = "\u00d7${dt.ritualFamilies.size}", iconDp = 40) { ritualPicker(dt) } else null)
+                col.addView(Tiles.grid(ctx, 3, tiles), Ui.matchWidth())
+            } else {
+                // The chosen Spell group at the top left with Back under it, its versions to the right;
+                // the other tiles hidden until either is tapped (author, 2026-12-16).
+                val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
+                val left = Ui.vertical(ctx)
+                left.addView(groupTile(open.first, open.second).apply {
+                    background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1))
+                }, Ui.matchWidth())
+                left.addView(Button(ctx).apply { text = "Back"; setOnClickListener { closeGroup() } }, Ui.matchWidth(Ui.dp(ctx, 6)))
+                row.addView(left, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
+                val right = Ui.vertical(ctx)
+                for (o in open.second.sortedBy { it.tier ?: 0 }) right.addView(optionCard(d, o, meta = true), Ui.matchWidth(Ui.dp(ctx, 4)))
+                row.addView(right, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2f))
+                col.addView(row, Ui.matchWidth())
+            }
         }
         val others = d.options.filter { it !in grouped && it.kind != "item" }
         if (others.isNotEmpty()) {
@@ -446,7 +465,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** The item's description and its buttons (Quaff, Read, Throw / Apply, Use; Give); then who, then a confirmation. */
     private fun itemDialog(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem) {
         val body = Ui.vertical(ctx, 20)
-        val text = item.description.ifEmpty { item.spell ?: "" }
+        val text = listOf(item.description, item.spellDescription).filter { it.isNotBlank() }.distinct().joinToString("\n\n")
+            .ifEmpty { item.spell ?: "" }
         if (text.isNotBlank()) body.addView(Ui.text(ctx, text, 15f, Ui.TEXT))
         val dialog = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(item.name)
@@ -515,6 +535,17 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun pickItemTarget(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String) {
         val me = if (dmMode) Session.dmActorId else d.order.find { it.isYou }?.combatantId
         val others = d.order.filter { it.combatantId != me }
+        if (item.thrown) {
+            val names = others.map { it.name } + "An object"
+            AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("$verb ${item.name} at")
+                .setItems(names.toTypedArray()) { _, i ->
+                    if (i == others.size) confirmItem(item, verb, null, "an object", atObject = true)
+                    else confirmItem(item, verb, others[i].combatantId, others[i].name)
+                }
+                .setNegativeButton("Cancel", null).show()
+            return
+        }
         if (item.selfOnly || others.isEmpty()) { confirmItem(item, verb, null, "yourself"); return }
         val names = listOf("Yourself") + others.map { it.name }
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -526,13 +557,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             .setNegativeButton("Cancel", null).show()
     }
 
-    private fun confirmItem(item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String) {
+    private fun confirmItem(item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String,
+                            atObject: Boolean = false) {
         AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("$verb ${item.name}?")
-            .setMessage(if (who == "yourself") null else "On $who.")
+            .setMessage(if (who == "yourself") null else if (item.thrown) "At $who." else "On $who.")
             .setPositiveButton(verb) { _, _ ->
                 busy = true
-                Session.useItem(item.ref, targetId) { r -> busy = false; afterChange(r) }
+                Session.useItem(item.ref, targetId, { r -> busy = false; afterChange(r) }, atObject)
             }
             .setNegativeButton("Cancel", null).show()
     }
@@ -839,7 +871,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 11), Ui.dp(ctx, 12), Ui.dp(ctx, 11))
             }
             row.addView(Ui.text(ctx, s.name, 15f, color, bold = s.trained), Ui.weighted())
-            row.addView(Ui.text(ctx, "${s.dice}d  ${Ui.signed(s.bonus)}", 14f, color))
+            if (s.roll?.loreAny != true) row.addView(Ui.text(ctx, "${s.dice}d  ${Ui.signed(s.bonus)}", 14f, color))
             s.roll?.let { spec -> Ui.makeTappable(row, ctx) { RollFlow.start(ctx, characterName, spec) } }
             card.addView(row, Ui.matchWidth())
         }
@@ -1001,21 +1033,31 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val card = Ui.card(ctx)
         card.addView(Ui.text(ctx, r.actor, 13f, Ui.TEXT_DIM, bold = true))
         card.addView(Ui.text(ctx, r.text, 16f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 2)))
+        for ((key, label) in r.loreOptions) {
+            val on = requestLore[r.id] == key
+            card.addView(Ui.text(ctx, label, 15f, if (on) Ui.BG else Ui.GOLD, bold = true).apply {
+                background = Ui.rounded(if (on) Ui.GOLD else Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+                Ui.makeTappable(this, ctx) { requestLore[r.id] = key; render() }
+            }, Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
         if (r.fudge) {
             // A check's roll is known, so the box starts at its Circumstance; an action's is not yet.
             card.addView(rollControls(requestFudge[r.id] ?: "none", requestCircumstance[r.id] ?: r.circumstance, true,
                 { requestFudge[r.id] = it; render() }, { requestCircumstance[r.id] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
+        val needsLore = r.loreOptions.isNotEmpty() && requestLore[r.id] == null
         card.addView(buttonRow(
-            "Approve" to {
+            "Approve" to approve@{
+                if (needsLore) { Toast.makeText(ctx, "Choose the Lore first", Toast.LENGTH_SHORT).show(); return@approve }
                 busy = true
                 val fudge = requestFudge[r.id]?.takeIf { it != "none" }
                 val circ = requestCircumstance[r.id]
                 val done: (Result<Unit>) -> Unit = { res ->
-                    busy = false; requestFudge.remove(r.id); requestCircumstance.remove(r.id); afterChange(res)
+                    busy = false; requestFudge.remove(r.id); requestCircumstance.remove(r.id); requestLore.remove(r.id); afterChange(res)
                 }
                 when {
-                    r.isCheck -> Session.dmCheck(r.id, true, fudge, done, circ)
+                    r.isCheck -> Session.dmCheck(r.id, true, fudge, done, circ, requestLore[r.id])
                     r.isGive -> Session.dmGive(r.id, true, done)
                     r.isAction -> Session.dmApprove(r.id, fudge, done, circ)
                     else -> Session.dmRequest(r.id, true, done)
@@ -1625,7 +1667,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /** "Nature: 6 dice, +2" — the skill the action rolls. */
     private fun skillLine(opt: TurnOption): String? = opt.skill?.let { "${it.name}: ${it.dice} dice, ${Ui.signed(it.bonus)}" }
 
-    private fun optionCard(d: Initiative, opt: TurnOption): View {
+    /** [meta]: a Spell's Range, Duration and Save under its dice (the out-of-combat versions). */
+    private fun optionCard(d: Initiative, opt: TurnOption, meta: Boolean = false): View {
         val isSelected = opt.key == selectedKey
         val baseBlocker = blocker(d, opt, null)
         val card = Ui.vertical(ctx, 12).apply {
@@ -1656,6 +1699,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 card.addView(Ui.text(ctx, if (lo == hi) "$lo dice" else "$lo\u2013$hi dice", 13f, Ui.TEXT, bold = true),
                     Ui.matchWidth(Ui.dp(ctx, 2)))
             }
+            if (meta && opt.meta.isNotBlank()) card.addView(Ui.text(ctx, opt.meta, 12f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
             if (opt.description.isNotBlank()) card.addView(Ui.text(ctx, opt.description, 12f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
         } else {
             title.addView(Ui.text(ctx, opt.name, 16f, nameColor, bold = true), Ui.weighted())

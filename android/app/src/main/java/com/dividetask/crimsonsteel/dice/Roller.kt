@@ -19,6 +19,8 @@ data class RollSpec(
     val ranks: Int,
     /** A Skill's Prowess, for the roll's heading; null for a roll that has none. */
     val prowess: Int? = null,
+    /** Lore (any): the DM picks the Lore on approval, so the dice and TN come only then. */
+    val loreAny: Boolean = false,
 ) {
     /** The net Bonus (B) of the Bonus/Penalty list: what moved the TN, Starting Value included. */
     val netBonus: Int get() = baseTn - tn + startingValue

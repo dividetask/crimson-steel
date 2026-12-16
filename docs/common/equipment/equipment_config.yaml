@@ -806,10 +806,12 @@ Consumables:
     category: Consumable
     base_price: 25
     innately_usable: true
+    thrown: true
   Acid jar:
     category: Consumable
     base_price: 25
     innately_usable: true
+    thrown: true
 
 Books:
   Ritual book:

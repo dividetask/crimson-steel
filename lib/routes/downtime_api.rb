@@ -81,8 +81,12 @@ helpers do
       { ref: i, name: (CreatureSheet.item_display_name(s, cat) rescue s.item_type), tier: s.tier, quantity: s.quantity,
         icon: (stack_icon_web_path(s) rescue nil),
         description: (Equipment::Details.item_details(s, cat)[:description] rescue '').to_s,
-        form: form, verbs: ITEM_VERBS.fetch(form, ['Use']),
+        # A thrown one (Alchemist's fire, Acid jar) goes at another creature or
+        # an object, never its thrower (author, 2026-12-16).
+        form: form, verbs: defn['thrown'] ? ['Throw'] : ITEM_VERBS.fetch(form, ['Use']), thrown: !!defn['thrown'],
         self_only: form == 'potion', spell: sp && sp[:spell],
+        # A Potion's or Scroll's Spell, as its tier reads, for the item's pop-up.
+        spell_description: sp && api_spell_description(sp[:spell], sp[:tier]).to_s,
         # Whether using it on its user goes to the DM for a roll.
         rolls: !!(sp && downtime_item_rolls?(sp, mine[:creature_id])) }
     end
@@ -219,8 +223,12 @@ post '/api/downtime/use_item' do
   body = (JSON.parse(request.body.read) rescue {}) || {}
   ref = body['ref'].to_i
   item = downtime_items(mine, acc).find { |it| it[:ref] == ref } or api_error(404, 'no such item')
-  target = body['target_id'].to_s.empty? || item[:self_only] ? mine : encounter_state.combatant(body['target_id'].to_i)
+  target = if item[:thrown] && body['target_id'].to_s == 'object' then { id: nil, creature_id: nil }
+           elsif body['target_id'].to_s.empty? || item[:self_only] then mine
+           else encounter_state.combatant(body['target_id'].to_i)
+           end
   api_error(422, 'choose a target') unless target
+  api_error(422, 'throw it at someone else or an object') if item[:thrown] && target[:id] == mine[:id]
   es = encounter_state
   cost = Encounter::Config.main_action_minimum
   api_error(409, "needs #{cost} Combat Pool dice") if es.combat_pool_remaining(mine[:id]).to_i < cost

@@ -500,6 +500,20 @@ RSpec.describe 'The DM tablet', type: :request do
       expect(get_json("/api/checks/#{id}", phone)[1]).to include('modifier' => 0, 'tn' => 7, 'bonus_penalty_list' => list)
     end
 
+    it "has the DM pick the Lore of a Lore (any) check, from the ones the player knows" do
+      id = post_json('/api/checks', { roll: { name: 'Lore check', lore_any: true, dice_count: 0, tn: 0, starting_value: 0 } }, phone)[1]['id']
+      req = get_json('/api/initiative', tab)[1]['dm']['requests'].find { |r| r['kind'] == 'check' }
+      expect(req['text']).to eq('Lore (any) check')
+      keys = req['lore_options'].map { |o| o['key'] }
+      known = Array(Creatures.lookup(3).trained_skills).map(&:to_s).grep(/\Alore_./)
+      expect(keys).to match_array(known + ['lore_untrained'])
+      expect(post_json("/api/dm/checks/#{id}/approve", {}, tab)[0]).to eq(422)
+      expect(post_json("/api/dm/checks/#{id}/approve", { lore: 'lore_untrained' }, tab)[0]).to eq(200)
+      r = CreatureSheet.skill_roll(Creatures.lookup(3), 'lore_untrained')
+      expect(get_json("/api/checks/#{id}", phone)[1])
+        .to include('status' => 'approved', 'dice_count' => r[:dice_count], 'tn' => r[:tn], 'starting_value' => r[:starting_value])
+    end
+
     it 'takes an amount to add from an app from before v0.156' do
       id = post_json('/api/checks', { roll: roll.merge(bonus_penalty_list: [['Competency', 2]]) }, phone)[1]['id']
       post_json("/api/dm/checks/#{id}/approve", { modifier: -3 }, tab)

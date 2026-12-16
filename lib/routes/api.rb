@@ -71,8 +71,21 @@ helpers do
       # Trained Skills first, then the rest (troubleshooting T-11).
       skills = c[:keys].filter_map { |k| rows[k] && api_skill_row(acc, rows[k]) }
                        .each_with_index.sort_by { |s, i| [s[:trained] ? 0 : 1, i] }.map(&:first)
+      skills = api_lore_any(skills)
       { name: c[:name], skills: skills } unless skills.empty?
     end
+  end
+
+  # One Lore (any) button in place of each Lore: the DM picks which Lore when
+  # approving (author, 2026-12-16; lib/routes/check_requests.rb).
+  def api_lore_any(skills)
+    lores, rest = skills.partition { |s| s[:key].to_s.start_with?('lore_') }
+    return skills if lores.empty?
+    at = skills.index(lores.first)
+    any = { key: 'lore_any', name: 'Lore (any)', attribute: lores.first[:attribute], ranks: 0, trained: false,
+            dice: 0, bonus: 0, roll: { name: 'Lore check', lore_any: true, dice_count: 0, tn: 0, starting_value: 0,
+                                       bonus_penalty_list: [] } }
+    rest.insert([at, rest.length].min, any)
   end
 
   # The Items section of the app's sheet: /api/inventory's shape, plus each
@@ -264,7 +277,7 @@ helpers do
                          elsif sp[:reaction] then Encounter::Special::REACTION
                          else api_category_for_cost(min)
                          end), detail: parts.join(" \u00b7 "),
-              description: (sp[:channel_text].to_s.empty? ? api_spell_description(sp[:name]) : sp[:channel_text]),
+              description: (sp[:channel_text].to_s.empty? ? api_spell_description(sp[:name], (sp[:tier] if kind == 'item')) : sp[:channel_text]),
               dice: rolled ? api_dice_choices(min..[cap, min - 1].max, pool) : [],
               pool_cost: rolled ? nil : min, mana_cost: sp[:mana_cost].to_i,
               # What the player must point it at: a creature (target picker),
@@ -299,7 +312,7 @@ helpers do
       if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
         entry = (Abilities.catalog.catalog[info[:base]] rescue nil) || {}
         opt.merge!(group: info[:base].to_s, group_name: (CreatureSheet.send(:titleize_ability, info[:base]) rescue info[:base].to_s),
-                   group_description: entry['description'].to_s.strip,
+                   group_description: entry['description'].to_s.strip, meta: api_spell_card(sp[:name])[:meta].to_s,
                    icon: SpellIcons.web_path(sp[:name], info[:base]), group_icon: spell_group_icon(info[:base], []))
       end
       opt
@@ -516,7 +529,12 @@ helpers do
 
   # A Spell's catalog description (a tiered variant such as "Standard Spiritual Shield"
   # falls back to its base Spell's).
-  def api_spell_description(name)
+  def api_spell_description(name, tier = nil)
+    # The tiered version's own text first: a bare lookup gives the Spell's
+    # Tier-0 text to every Tier (Lesser Ward read "3 temporary hit points").
+    # An Item names its Spell by catalog name, with its Tier apart.
+    own = tier ? (spell_variant_definition(name, tier) rescue nil) : (resolve_named_spell(name) rescue nil)
+    return own['description'].to_s.strip if own.is_a?(Hash) && !own['description'].to_s.strip.empty?
     v = (Abilities.lookup(name) rescue nil)
     v = (Abilities.lookup(spell_base_axis(name).first) rescue nil) if v.nil? || v['description'].to_s.empty?
     v && v['description'].to_s.strip

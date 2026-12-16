@@ -105,7 +105,7 @@ helpers do
     flows = action_flows.active.select { |f| f.stage == 'declare' }.map do |f|
       decl = f.stage_tasks('declare').first
       { kind: 'action', id: f.id, task_id: decl && decl['id'], actor: f.actor_name, text: f.summary,
-        fudge: !f.blob.nil? || %w[attack cast item break_free].include?(f.kind) }
+        fudge: !plain_cast_flow?(f) && (!f.blob.nil? || %w[attack cast item break_free].include?(f.kind)) }
     end
     acting = es.acting_combatant_id
     plain = if acting
@@ -472,7 +472,8 @@ post '/api/initiative/roll' do
   api_error(409, 'nothing to roll') if ids.empty?
   shown = initiative_rolled!(ids)
   names = flow_names
-  api_json(ok: true, rolls: shown.map { |id, dice| { combatant_id: id, name: names[id].to_s, dice: dice } })
+  # Each in its roller's own dice colour, so a Shared tablet tells them apart (author, 2026-12-16).
+  api_json(ok: true, rolls: shown.map { |id, dice| { combatant_id: id, name: names[id].to_s, dice: dice, color: roll_color(id) } })
 end
 
 helpers do
@@ -497,7 +498,8 @@ helpers do
     return [] unless es.initiative_pending?
     names = flow_names
     initiative_device_combatants.reject { |c| c[:initiative_string].to_s.empty? }
-                                .map { |c| { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]) } }
+                                .map { |c| { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]),
+                                             color: roll_color(c[:id]) } }
   end
 
   # The Roll Initiative card, while this device has some to roll.

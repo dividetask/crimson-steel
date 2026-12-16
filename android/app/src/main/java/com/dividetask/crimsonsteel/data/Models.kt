@@ -96,6 +96,7 @@ fun rollSpecFrom(j: JSONObject?): RollSpec? {
         bonusPenaltyList = mods,
         ranks = j.optInt("ranks"),
         prowess = if (j.has("prowess") && !j.isNull("prowess")) j.optInt("prowess") else null,
+        loreAny = j.optBoolean("lore_any"),
     )
 }
 
@@ -562,6 +563,8 @@ data class TurnOption(
     /** Spells: its own icon and its Spell group's (spell_icons.yaml); null when it has none. */
     val icon: String? = null,
     val groupIcon: String? = null,
+    /** Spells: "Range 30 ft · Duration 1 minute · Save Wisdom", for the out-of-combat versions. */
+    val meta: String = "",
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -858,7 +861,9 @@ data class MapSnapshot(
 /** A player's request waiting on the DM tablet: an action (with a fudge for its roll) or a plain request (a Move). */
 data class DmRequest(val kind: String, val id: String, val actor: String, val text: String, val fudge: Boolean,
                      /** A public check: what its roll's Circumstance amounts to (null: not known yet — an action). */
-                     val circumstance: Int? = null) {
+                     val circumstance: Int? = null,
+                     /** Lore (any): the Lores the DM picks from (key to label); the player never sees which. */
+                     val loreOptions: List<Pair<String, String>> = emptyList()) {
     val isAction: Boolean get() = kind == "action"
     /** A public check from a player's sheet: approving lets their phone roll it. */
     val isCheck: Boolean get() = kind == "check"
@@ -889,7 +894,7 @@ data class DmDamageLine(val amount: Int, val key: String, val label: String, val
 
 /** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
 /** A Character's Initiative rolled on this tablet: "Olga rolled XX21 for Initiative". */
-data class RolledInitiative(val name: String, val string: String, val dice: List<Int>)
+data class RolledInitiative(val name: String, val string: String, val dice: List<Int>, val color: Int? = null)
 
 data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
                         val extras: List<DmResultLine>, val thresholdMath: String? = null) {
@@ -917,7 +922,8 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
             DmView(
                 requests = d.optJSONArray("requests").mapObjects {
                     DmRequest(it.optString("kind"), it.optString("id"), it.optString("actor"), it.optString("text"), it.optBoolean("fudge"),
-                        it.optIntOrNull("circumstance"))
+                        it.optIntOrNull("circumstance"),
+                        it.optJSONArray("lore_options").mapObjects { o -> o.optString("key") to o.optString("name") })
                 },
                 actions = d.optJSONArray("actions").mapObjects { a ->
                     DmAction(a.optString("flow_id"), a.optString("action_line"), a.optBoolean("live"), a.optStringOrNull("waiting_on"),
@@ -1047,7 +1053,8 @@ data class Initiative(
                 initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
                 initiativeRolled = j.optJSONArray("initiative_rolled").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
-                    RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) })
+                    RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },
+                        com.dividetask.crimsonsteel.ui.Ui.parseHex(o.optStringOrNull("color")))
                 },
                 combatActive = j.optBoolean("combat_active"),
                 roundLabel = j.optString("round_label"),
@@ -1101,6 +1108,7 @@ data class Initiative(
                         groupDescription = o.optString("group_description"),
                         icon = o.optStringOrNull("icon"),
                         groupIcon = o.optStringOrNull("group_icon"),
+                        meta = o.optString("meta"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
@@ -1213,7 +1221,8 @@ data class Downtime(
                 items = it.optJSONArray("items").mapObjects { o ->
                     DowntimeItem(o.optInt("ref"), o.optString("name"), o.optInt("quantity"), o.optString("description"),
                         o.optString("form"), o.optJSONArray("verbs").stringList(), o.optBoolean("self_only"),
-                        o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"))
+                        o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"),
+                        o.optString("spell_description"), o.optBoolean("thrown"))
                 },
                 rituals = it.optJSONArray("rituals").mapObjects { o ->
                     Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
@@ -1235,6 +1244,10 @@ data class DowntimeVitals(
 data class DowntimeItem(
     val ref: Int, val name: String, val quantity: Int, val description: String, val form: String,
     val verbs: List<String>, val selfOnly: Boolean, val spell: String?, val rolls: Boolean, val icon: String? = null,
+    /** A Potion's or Scroll's Spell, as its Tier reads. */
+    val spellDescription: String = "",
+    /** Thrown (Alchemist's fire, Acid jar): at another creature or an object, never its thrower. */
+    val thrown: Boolean = false,
 )
 
 data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)
