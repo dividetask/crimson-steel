@@ -370,8 +370,6 @@ Classes:
       - lore_
       - survival
       - restricted_magic
-    opposed_proficiencies:
-      - druidic
 
   sorcerer:
     martial_advancement: opposed

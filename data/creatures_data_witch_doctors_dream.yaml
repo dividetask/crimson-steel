@@ -101,7 +101,7 @@ characters:
         - survival
         - perception
         - intimidate
-        - nature
+        - survival
   group: enemy
   tags:
   - enemy_template

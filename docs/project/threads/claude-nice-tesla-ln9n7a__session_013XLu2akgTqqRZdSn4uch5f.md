@@ -23,7 +23,7 @@ license, names, aspect variants and the target screen.
   Dart, so each gets its own icon by Variant name.
 - Where they are shown: not decided; just make them accessible.
 
-**Done:** v0.256 a.
+**Done:** v0.257 b.
 - Icons renamed by subject into `public/spell_images/` (+ `CREDITS.md`).
 - `docs/common/abilities/spell_icons.yaml` maps Spell (or Variant) name →
   file; `lib/spell_icons.rb` loads it; Spell List rows (and so

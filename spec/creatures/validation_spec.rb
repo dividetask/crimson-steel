@@ -21,7 +21,7 @@ RSpec.describe 'Creatures::Record validation', type: :model do
   it 'gives a Creature that lists a merged Skill the Skill it was merged into, once' do
     rec = Creatures::Record.normalize({
       'id' => 1, 'name' => 'X', 'race' => 'human', 'attributes' => ATTRS,
-      'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand nature history] } } },
+      'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand survival history] } } },
       'skill_table' => %w[religion escape_artist acrobatics]
     })
     expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny survival lore_history])

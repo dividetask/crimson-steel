@@ -218,11 +218,11 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `survival` is unaligned and its `lore_nature` aligned: the list names `survival`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned.
 
-**Druidic is opposed for every Class but the Druid.** Every Class but `druid` lists `druidic` in `opposed_proficiencies`; `druid` lists it aligned, and `ranger` inherits that. A Bard's inverse default does not reach it: opposed wins.
+**Druidic is opposed for every Class but the Druid and the Wizard.** Every Class but `druid` and `wizard` lists `druidic` in `opposed_proficiencies`; `druid` lists it aligned, and `ranger` inherits that; `wizard` leaves it to its unaligned default. A Bard's inverse default does not reach it: opposed wins.
 
 **A deity lifts an Opposed Skill to Unaligned.** A Cleric 4 trains `druidic`. With `choices.deity: Drennar` (or Nyrene), whose `unaligned_proficiencies` lists `druidic`, ranks = `4`. With Karthak, or no deity, ranks = `floor(4 × 2 / 3) = 2`.
 
-**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, nature, history]` loads as `[larceny, survival, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
+**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, survival, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 

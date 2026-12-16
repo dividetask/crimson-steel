@@ -18,7 +18,7 @@ module Creatures
     # name; the next save writes the new name.
     RENAMED_CLASSES = { 'commoner' => 'serf' }.freeze
     # Feat Grants renamed since a Feat could be saved with them.
-    RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat', 'nature_feat' => 'druidic_feat' }.freeze
+    RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message

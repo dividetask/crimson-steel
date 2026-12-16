@@ -35,7 +35,7 @@ RSpec.describe 'Proficiencies.look_up (Prefix Match)', type: :model do
   end
 
   it 'reads a merged Skill as the Skill it was merged into' do
-    expect(Proficiencies.current_keys(%w[survival nature ride religion stealth]))
+    expect(Proficiencies.current_keys(%w[survival ride religion stealth]))
       .to eq(%w[survival handle_animal lore_religion stealth])
     Proficiencies.merged.each do |old, now|
       expect(Proficiencies.skills).not_to have_key(old)
