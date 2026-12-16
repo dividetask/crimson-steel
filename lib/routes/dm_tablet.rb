@@ -454,14 +454,28 @@ post '/api/initiative/roll' do
 end
 
 helpers do
-  # The Combatants this device rolls Initiative for and has not yet.
-  def initiative_roll_ids
-    es = encounter_state
+  # The Combatants this device rolls Initiative for.
+  def initiative_device_combatants
     creatures = if shared_device? then shared_character_ids
                 elsif (cid = assigned_character_id) then [cid.to_i]
                 else []
                 end
-    es.combatants.select { |c| creatures.include?(c[:creature_id].to_i) && es.initiative_pending_for?(c[:id]) }.map { |c| c[:id] }
+    encounter_state.combatants.select { |c| creatures.include?(c[:creature_id].to_i) }
+  end
+
+  # …and has not rolled yet.
+  def initiative_roll_ids
+    es = encounter_state
+    initiative_device_combatants.select { |c| es.initiative_pending_for?(c[:id]) }.map { |c| c[:id] }
+  end
+
+  # This device's rolled Initiative, shown under "Waiting for:" while others still roll.
+  def initiative_rolled_view
+    es = encounter_state
+    return [] unless es.initiative_pending?
+    names = flow_names
+    initiative_device_combatants.reject { |c| c[:initiative_string].to_s.empty? }
+                                .map { |c| { name: names[c[:id]].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]) } }
   end
 
   # The Roll Initiative card, while this device has some to roll.

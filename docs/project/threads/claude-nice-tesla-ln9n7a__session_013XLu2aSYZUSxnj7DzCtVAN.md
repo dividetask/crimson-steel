@@ -29,3 +29,19 @@
 
 **Open:** (1) whether numbering should change; (4) what "hide the dice" means —
 asked the author.
+
+## 2. Roll Initiative as a button, not a card (2026-12-16)
+
+**Asked:** (1) Troll numbering is fine — no change. (4) The problem was that
+the Roll Initiative card could not be closed. Remove the card: before the first
+turn rolling Initiative is the only action, so put a **Roll Initiative** button
+on the screen like other buttons; it throws the dice over the screen like
+combat rolls, then shows the results below the *Waiting for:* line. That also
+lets players use Free actions before rolling.
+
+**Done:** `InitiativeRollCard` deleted. The Initiative screen shows the button
+under *Waiting for:* while `initiative_roll` is set; rolling throws the dice on
+the dice table (`RollTable.Zone.neutral`: no border or number colour). New
+`initiative_rolled` in `GET /api/initiative` (this tablet's rolled dice while
+others still roll) shows them under the line. Spec and `android_app.md`
+updated.

@@ -708,9 +708,10 @@ get '/api/initiative' do
   api_json(
     ok: true, combat_active: api_in_combat?, round_label: es.round_label,
     phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
-    # Start Combat asks this tablet to roll Initiative (the Roll Initiative card).
+    # Start Combat asks this tablet to roll Initiative (the Roll Initiative button).
     initiative_roll: initiative_roll_view,
     initiative_waiting: initiative_waiting_names,
+    initiative_rolled: initiative_rolled_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone

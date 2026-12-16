@@ -91,7 +91,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             wasMyTurn = d.myTurn
             lastActing = acting
-            d.initiativeRoll?.let { names -> InitiativeRollCard.show(ctx, names) { refresh(force = true) } }
         }
         done(r)
     }
@@ -215,10 +214,54 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             col.addView(Ui.text(ctx, waiting, 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
                 Ui.matchWidth(Ui.dp(ctx, 14)))
+            if (acting == null) initiativeRollSection(col, d)
         }
         // Everything on the player's turn; on anyone else's, their Free actions (Rage…) and Reaction Spells.
         if (d.myTurn || d.options.isNotEmpty() || d.busy) actionMenu(col, d)
         return col
+    }
+
+    /**
+     * Start Combat (android_app.md → Roll Initiative): a Roll Initiative button while this
+     * tablet has some to roll, thrown over the screen like any roll; then its dice, plain.
+     */
+    private fun initiativeRollSection(col: LinearLayout, d: Initiative) {
+        d.initiativeRoll?.let { names ->
+            val b = Ui.text(ctx, "Roll Initiative", 18f, Ui.BG, bold = true).apply {
+                gravity = Gravity.CENTER
+                background = Ui.rounded(Ui.GOLD, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 14), Ui.dp(ctx, 6), Ui.dp(ctx, 14))
+            }
+            Ui.makeTappable(b, ctx) {
+                if (!busy) {
+                    busy = true
+                    Session.rollInitiative { r ->
+                        busy = false
+                        r.onSuccess { rolls -> throwInitiative(rolls) }
+                        afterChange(r.map { })
+                    }
+                }
+            }
+            col.addView(b, Ui.matchWidth(Ui.dp(ctx, 14)))
+            if (names.size > 1) col.addView(Ui.text(ctx, andList(names), 14f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER },
+                Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        if (d.initiativeRolled.isEmpty()) return
+        val card = Ui.card(ctx)
+        for ((name, dice) in d.initiativeRolled) {
+            card.addView(Ui.text(ctx, name, 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
+            card.addView(DiceView(ctx).apply { bodyColor = Session.diceColor; neutral = true; show(dice, 1) },
+                Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 10)))
+    }
+
+    private fun throwInitiative(rolls: List<Pair<String, List<Int>>>) {
+        val act = ctx as? android.app.Activity ?: return
+        val zones = rolls.map { (name, _) -> RollTable.Zone("init:$name", name, Session.diceColor, neutral = true) }
+        RollTable.clear()
+        for ((name, dice) in rolls)
+            RollTable.throwDice(act, "initiative", zones, "init:$name", dice, null, dice, 1, 0, title = "Initiative")
     }
 
     /** "Olga", "Olga and Stumpy", "Olga, Lysander, and Stumpy". */

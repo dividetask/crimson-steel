@@ -71,6 +71,7 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     expect(dm['initiative_pending']).to be(true)
     expect(dm['initiative_waiting']).to eq(init['initiative_roll']['names'])
     expect(init['initiative_waiting']).to eq(init['initiative_roll']['names'])
+    expect(init['initiative_rolled']).to eq([])
 
     held = mine[:initiative_preroll]
     _, r = post_json('/api/initiative/roll', {}, phone)
@@ -146,6 +147,11 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
       expect(init['initiative_roll']['names'].size).to eq(others.size)
       _, r = post_json('/api/initiative/roll', {}, shared)
       expect(r['rolls'].size).to eq(others.size)
+      # Rolled, the shared tablet shows its dice under "Waiting for: <the phone's Character>".
+      _, init = get_json('/api/initiative', shared)
+      expect(init['initiative_roll']).to be_nil
+      expect(init['initiative_waiting']).to eq([pcs.first[:name]])
+      expect(init['initiative_rolled']).to eq(r['rolls'].map { |x| { 'name' => x['name'], 'dice' => x['dice'] } })
       post_json('/api/initiative/roll', {}, phone)
       expect(es.initiative_pending?).to be(false)
 

@@ -41,7 +41,9 @@ object RollTable {
      * dice ("Flaming dice"), thrown with the attack — each carries a ✦ so they
      * are told apart from the attack's own dice of the same colour.
      */
-    data class Zone(val key: String, val label: String, val color: Int, val extra: Boolean = false)
+    data class Zone(val key: String, val label: String, val color: Int, val extra: Boolean = false,
+                    /** No border or number colour: a roll with no success or failure (Initiative). */
+                    val neutral: Boolean = false)
 
     /**
      * Fallback dice colours, only used when the server sent none: each roller
@@ -364,7 +366,7 @@ object RollTable {
             for ((key, t) in throws) {
                 val zone = zones.find { it.key == key }
                 val color = zone?.color ?: COLORS[0]
-                for (d in t.dice) drawDie(canvas, d, rad, color, t.tn, t.done || !d.moving, zone?.extra == true)
+                for (d in t.dice) drawDie(canvas, d, rad, color, t.tn, t.done || !d.moving, zone?.extra == true, zone?.neutral == true)
             }
             // Each Roll's label — the character's name and the TN (a Damage
             // Rider: its kind) — fixed at the top left of its strip.
@@ -390,7 +392,7 @@ object RollTable {
             }
         }
 
-        private fun drawDie(canvas: Canvas, d: Die, r: Float, color: Int, tn: Int, still: Boolean, extra: Boolean) {
+        private fun drawDie(canvas: Canvas, d: Die, r: Float, color: Int, tn: Int, still: Boolean, extra: Boolean, neutral: Boolean) {
             fill.color = 0x66000000
             canvas.drawOval(d.x - r * 0.85f, d.y + r * 0.7f, d.x + r * 0.85f, d.y + r * 1.05f, fill)
             canvas.save()
@@ -407,14 +409,14 @@ object RollTable {
             stroke.color = 0x88000000.toInt(); stroke.strokeWidth = r * 0.06f
             canvas.drawPath(outline, stroke)
             // Stopped: a border in the colour of what it counts for.
-            (if (still) Ui.resultBorder(d.face, tn) else null)?.let {
+            (if (still && !neutral) Ui.resultBorder(d.face, tn) else null)?.let {
                 stroke.color = it; stroke.strokeWidth = r * 0.17f
                 canvas.drawPath(outline, stroke)
             }
             text.textSize = r * 0.72f
             // A stopped die's number shows what it counts for (Success green,
             // Critical deep blue, a 1 red, no effect grey); dark grey while rolling.
-            text.color = if (still) Ui.numberColor(d.face, tn) else Ui.NUM_NEUTRAL
+            text.color = if (still && !neutral) Ui.numberColor(d.face, tn) else Ui.NUM_NEUTRAL
             val ty = r * 0.05f - (text.descent() + text.ascent()) / 2f
             canvas.drawText(d.face.toString(), 0f, ty, text)
             canvas.restore()
