@@ -47,7 +47,7 @@ RSpec.describe Feats do
 
     it 'offers a Skill list by Skill, and a fixed Choice as the list gives it' do
       expect(described_class.offered('Magical Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
-      expect(described_class.offered('Ritual Magic Feats')).to eq([])
+      expect(described_class.offered('Ritual Magic Feats').map { |o| o[:name] }).to eq(['Spend Thrift', 'Memorized Rituals'])
       expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Shield Focus')
       expect(described_class.offered('Bard Performance Feats'))
         .to include({ name: 'Spell Focus', choice: 'enchantment' }, { name: 'Spell Focus', choice: 'illusion' })
@@ -100,7 +100,7 @@ RSpec.describe Feats do
       end
       expect(lists.call('healing_feat')).to eq(['Ritual Magic Feats'])
       expect(described_class.magical_skills).to eq(%w[arcana restricted_magic evocation invocation druidic perform_])
-      expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats')
+      expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats and Ritual Magic Feats')
     end
 
     it 'earns each Perform skill its own Slots, bound to that Perform skill alone' do
@@ -135,10 +135,10 @@ RSpec.describe Feats do
       expect(described_class.active?(acc(fighter), feat('Weapon Focus', 'martial_feat', 'Axes'))).to be(false)
     end
 
-    it 'keeps a Healing Slot open, with nothing to pick until a Ritual Magic Feat exists' do
+    it 'offers a Healing Slot the Ritual Magic Feats' do
       healer = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation healing] })))
-      expect(described_class.open_slots(healer).map { |s| s[:grant] }).to include('healing_feat')
-      expect(described_class.pickable_slots(healer).map { |s| s[:grant] }).not_to include('healing_feat')
+      slot = described_class.pickable_slots(healer).find { |s| s[:grant] == 'healing_feat' }
+      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals'])
     end
 
     it 'binds a Class Slot to the Skill of the Class that gives it' do

@@ -970,6 +970,8 @@ helpers do
       set_bpl.unshift({ id: 'caster', bonus_penalty_list: caster_bpl }) if caster_bpl
       { value: "#{key}|#{dice}", group: key, label: label, summary: "#{name} — #{dice} dice", disabled: disabled,
         patch: { set_bpl: set_bpl,
+                 # A Dodge's Competency stays on the dodger's Roll (encounter_design.md → Defensive Actions).
+                 set_no_propagate: [{ id: 'target', types: key == 'dodge' ? ['Competency'] : [] }],
                  set_dice: [{ id: 'target', count: dice }],
                  set_speed: [{ id: 'target', speed: speed }],
                  set_name: [{ id: 'target', roll_name: name }],
