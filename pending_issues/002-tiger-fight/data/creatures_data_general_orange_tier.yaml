@@ -1,0 +1,74 @@
+---
+characters:
+- id: 400
+  name: Dire Wolf
+  race: dire_wolf
+  attributes:
+    str: 12
+    dex: 13
+    con: 12
+    int: 3
+    wis: 12
+    cha: 8
+  advancement:
+    classes:
+      feral:
+        level: 6
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_orange_tier
+  tier: 1
+  metadata:
+    creature_token: "/images/icons/Collection/Werewolves, Wolves/mordwolf.png"
+- id: 401
+  name: Ogre
+  race: ogre
+  attributes:
+    str: 10
+    dex: 8
+    con: 10
+    int: 6
+    wis: 8
+    cha: 7
+  advancement:
+    classes:
+      warrior:
+        level: 2
+        skills:
+        - athletics
+        - intimidate
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_orange_tier
+  tier: 1
+  equipment_table: ogre_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Miscellaneous Monsters/onnake ogre.png"
+- id: 402
+  name: Ogre Brute
+  race: ogre
+  attributes:
+    str: 12
+    dex: 8
+    con: 12
+    int: 6
+    wis: 8
+    cha: 8
+  advancement:
+    classes:
+      barbarian:
+        level: 3
+        skills:
+        - athletics
+        - intimidate
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_orange_tier
+  tier: 1
+  equipment_table: ogre_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Giants/enraged two-headed giant.png"

@@ -1,0 +1,288 @@
+---
+characters:
+- id: 700
+  name: Gnoll
+  race: gnoll
+  attributes:
+    str: 11
+    dex: 11
+    con: 11
+    int: 8
+    wis: 11
+    cha: 8
+  advancement:
+    classes:
+      warrior:
+        level: 1
+        skills:
+        - athletics
+        - intimidate
+        - perception
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 0
+  equipment_table: gnoll_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Gnolls/gnoll neutral.png"
+- id: 701
+  name: Gnoll Hunter
+  race: gnoll
+  attributes:
+    str: 12
+    dex: 13
+    con: 11
+    int: 8
+    wis: 12
+    cha: 8
+  advancement:
+    classes:
+      rogue:
+        level: 2
+        skills:
+        - athletics
+        - perception
+        - stealth
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 1
+  equipment_table: gnoll_hunter_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Gnolls/gnoll hunter.png"
+- id: 702
+  name: Gnoll Pack Lord
+  race: gnoll
+  attributes:
+    str: 14
+    dex: 12
+    con: 13
+    int: 9
+    wis: 11
+    cha: 10
+  advancement:
+    classes:
+      fighter:
+        level: 3
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 1
+  equipment_table: gnoll_pack_lord_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Gnolls/gnoll charger.png"
+- id: 703
+  name: Gnoll Fang
+  race: gnoll
+  attributes:
+    str: 16
+    dex: 13
+    con: 14
+    int: 9
+    wis: 11
+    cha: 11
+  advancement:
+    classes:
+      barbarian:
+        level: 5
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - survival
+    tier_attribute_advancement:
+    - str
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 2
+  equipment_table: gnoll_fang_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Gnolls/one-eyed gnoll.png"
+- id: 704
+  name: Hyena
+  race: canine
+  attributes:
+    str: 11
+    dex: 13
+    con: 12
+    int: 3
+    wis: 12
+    cha: 5
+  advancement:
+    classes:
+      feral:
+        level: 2
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 0
+  metadata:
+    creature_token: "/images/icons/Collection/Werewolves, Wolves/howling wolf.png"
+- id: 710
+  name: Mountain Raider
+  race: half_orc
+  attributes:
+    str: 15
+    dex: 12
+    con: 14
+    int: 9
+    wis: 10
+    cha: 9
+  advancement:
+    classes:
+      barbarian:
+        level: 2
+        skills:
+        - athletics
+        - intimidate
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 1
+  equipment_table: mountain_raider_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/axe-wielding barbarian.png"
+- id: 711
+  name: Raider Scout
+  race: human
+  attributes:
+    str: 11
+    dex: 15
+    con: 12
+    int: 11
+    wis: 12
+    cha: 10
+  advancement:
+    classes:
+      rogue:
+        level: 2
+        skills:
+        - acrobatics
+        - perception
+        - larceny
+        - stealth
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 1
+  equipment_table: raider_scout_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/cloaked rogue.png"
+- id: 712
+  name: Raider Tracker
+  race: half_elf
+  attributes:
+    str: 12
+    dex: 15
+    con: 12
+    int: 10
+    wis: 13
+    cha: 10
+  advancement:
+    classes:
+      ranger:
+        level: 3
+        skills:
+        - athletics
+        - perception
+        - stealth
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 1
+  equipment_table: raider_tracker_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/tundra hunter.png"
+- id: 713
+  name: Raider Chieftain
+  race: half_orc
+  attributes:
+    str: 17
+    dex: 12
+    con: 15
+    int: 10
+    wis: 11
+    cha: 12
+  advancement:
+    classes:
+      barbarian:
+        level: 5
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - survival
+    tier_attribute_advancement:
+    - str
+    - cha
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 2
+  equipment_table: raider_chieftain_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/barbarian.png"
+- id: 714
+  name: Raider Shaman
+  race: human
+  attributes:
+    str: 10
+    dex: 11
+    con: 12
+    int: 12
+    wis: 15
+    cha: 13
+  advancement:
+    classes:
+      cleric:
+        level: 3
+        skills:
+        - healing
+        - survival
+        - perception
+        choices:
+          domains:
+          - Healing
+          - War
+          spellcasting:
+          - Heal
+          - Restoration
+          - Spiritual Weapon
+          - Divine Favor
+          - Ward
+          - Healing Word
+          - Sacred Flame
+          - Spiritual Shield
+  group: enemy
+  tags:
+  - enemy_template
+  - category:humanoids
+  tier: 1
+  equipment_table: raider_shaman_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/cleric in the forest.png"

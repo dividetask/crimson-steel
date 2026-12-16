@@ -1,0 +1,168 @@
+{
+  "combatants": [
+    {
+      "id": 2,
+      "creature_id": "2",
+      "name": "",
+      "initiative_string": "665",
+      "initiative_preroll": "955542",
+      "joining": false,
+      "combat_pool_spent": 16,
+      "time_tick_schedule": [
+        1
+      ],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": 2,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
+    },
+    {
+      "id": 4,
+      "creature_id": "4",
+      "name": "",
+      "initiative_string": "443",
+      "initiative_preroll": "XX8543",
+      "joining": false,
+      "combat_pool_spent": 15,
+      "time_tick_schedule": [
+        1
+      ],
+      "luck_points": 1,
+      "concentration": [],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": false,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
+    },
+    {
+      "id": 1,
+      "creature_id": "1",
+      "name": "",
+      "initiative_string": "554",
+      "initiative_preroll": "888885431",
+      "joining": false,
+      "combat_pool_spent": 8,
+      "time_tick_schedule": [
+        1
+      ],
+      "luck_points": 0,
+      "concentration": [
+        {
+          "id": 3,
+          "spell_name": "Standard Spiritual Weapon",
+          "source": "encounter:cast:Standard Spiritual Weapon@1",
+          "spell_tier": 2,
+          "cast_skill": "invocation",
+          "mode": "auto",
+          "reservoir": 0,
+          "reservoir_reset": "per_turn",
+          "channeled_this_turn": true,
+          "expires_on_round": 26606,
+          "targets": [
+            64
+          ],
+          "zones": []
+        }
+      ],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": 0,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": 0,
+      "upkeep_tick": 0,
+      "ended_tick": null,
+      "turn_saves": {}
+    },
+    {
+      "id": 64,
+      "creature_id": "2037",
+      "name": "",
+      "initiative_string": "221",
+      "initiative_preroll": "887743",
+      "joining": false,
+      "combat_pool_spent": 19,
+      "time_tick_schedule": [
+        1
+      ],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": false,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
+    }
+  ],
+  "next_combatant_id": 65,
+  "next_cast_id": 4,
+  "excluded_pcs": [
+    "3",
+    "40",
+    "2025",
+    "373"
+  ],
+  "time_ticks_per_round": 1,
+  "time_tick": 1,
+  "combat_anchor": {
+    "day_index": 1,
+    "round_of_day": 12200
+  },
+  "elapsed_time_ticks": 0,
+  "acting_combatant_id": 64,
+  "granted_actions": [
+    {
+      "combatant_id": 1,
+      "name": "Standard Spiritual Shield",
+      "source": "Standard Spiritual Shield",
+      "spell_name": "Standard Spiritual Shield",
+      "defends": 2,
+      "cast_skill": "invocation",
+      "dice_cap": 6,
+      "dice_source": "combat_pool",
+      "shield_bonus": 2
+    }
+  ],
+  "dm_luck_points": 0,
+  "phase": "combat"
+}
