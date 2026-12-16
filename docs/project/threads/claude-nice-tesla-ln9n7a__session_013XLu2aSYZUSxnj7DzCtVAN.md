@@ -87,3 +87,28 @@ Initiative button was pushed off the screen.
 
 **Done:** the spacer is zero height; the same spacer under a DM result line's
 box fixed too. Screenshot deleted.
+
+## 6. Silence: a creature (with a save) or a point (no save, no dice) (2026-12-16)
+
+**Asked:** Silence grants a save only when aimed at a creature; aimed at a
+point there is no save and no dice. Casters need the option to pick a point.
+
+**Answers:** (1) aimed at a creature, only that creature saves; a made save
+negates the whole Spell (no Area), a failed one silences it and the Area
+follows it; nobody else in the Area saves. (2) Mana is always paid; a Spell
+needing no roll spends the minimum Combat Pool dice; creatures caught in or
+entering the Area get no save. (3) A data option, not Silence by name; other
+Spells may offer an object instead of a point, handled the same way. (4) On
+the website, the DM tablet and the players' tablets.
+
+**Done:** `alt_target: point | object` (abilities_design.md); Silence has
+`point`. Such a Spell is listed twice: aimed at a creature (Target: the
+creatures, Wisdom save; no Zone when it saves) and *Silence (at a point)*,
+key `Silence@point`: no roll, Action Minimum spent, placed on the map, no save
+rolls (`claim_alt_aim!` on the server; the builder skips the area save rolls).
+Phone: the second entry with `target: point`. Spec `spec/encounter/alt_target_spec.rb`;
+encounter_design.md and android_app.md updated.
+
+**Open:** Silenced still stops nothing, and creatures entering a Zone still
+get its on-enter Effect only by hand (open_items.md; encounter_design.md →
+Area Spells place a Zone).

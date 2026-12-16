@@ -1661,7 +1661,7 @@ post '/encounter/resolve_cast' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
-  if (gone = claim_channel!(payload))
+  if (gone = claim_channel!(payload) || claim_alt_aim!(payload))
     return encounter_error(422, gone)
   end
   # A Spell cast as a Reaction, out of its caster's turn, needs a caster who
@@ -1708,7 +1708,7 @@ post '/encounter/resolve_cast' do
     # A Long Cast that is only begun places nothing yet; a channel places
     # nothing more.
     unless payload['begin'] || payload['channel_id']
-      zone = (place_spell_area_zone!(payload) rescue nil)
+      zone = (place_spell_area_zone!(payload) rescue nil) unless creature_saved_area?(payload, result)
       result = result.merge(zone: zone) if zone
       # Kept on the cast that placed it, so its end removes that Zone alone.
       if zone && (entry_id = result.dig(:sustain, :id))

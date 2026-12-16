@@ -592,3 +592,10 @@ Feat list's height. Archetypes no longer re-pick Skills; Versatile Performance
 re-picks them (`relearn`, `dropped`). Attribute rows: base, whole Tier bonus,
 all chosen bonuses. The Tier example in the request ("tier 3 … +4 tier") was
 read as Tier +3 and Chosen +2 shown apart.
+
+## 37. Dwarves keep Low Light Vision (2026-12-16)
+
+**Asked:** "Keep dwarf low light" — the Low Light Vision added to dwarves in
+entry 36 stays, so they can take Superior Low Light.
+
+**Done:** Nothing to change in the data; recorded here.

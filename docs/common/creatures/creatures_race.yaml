@@ -72,6 +72,8 @@ elf:
       min_level: 0
     - name: bonus_racial_feat_elf
       min_level: 0
+    - name: low_light_vision
+      min_level: 0
 
 high_elf:
   parent: elf
@@ -100,6 +102,8 @@ gnome:
   speed: 25
   abilities:
     - name: bonus_racial_feat_gnome
+      min_level: 0
+    - name: low_light_vision
       min_level: 0
 
 forest_gnome:

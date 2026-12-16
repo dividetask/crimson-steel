@@ -284,9 +284,10 @@ helpers do
               # themselves, an object, an area the DM places on the map,
               # nothing at all — or, for a channel, the creatures its cast
               # acted on (`held`: nothing is asked).
-              target: (if sp[:self_only] || own == [combatant[:id]] then 'self'
+              target: (if sp[:aimed_at] == 'point' then 'point'
+                       elsif sp[:self_only] || own == [combatant[:id]] then 'self'
                        elsif !own.empty? then 'held'
-                       elsif sp[:area] && !sp[:burst] then 'area'
+                       elsif sp[:area] && !sp[:burst] && !sp[:creature_area] then 'area'
                        elsif sp[:no_target] then 'none'
                        elsif sp[:object_target] then 'object'
                        else 'creature'
