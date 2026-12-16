@@ -583,7 +583,8 @@ Skill on the Skills screen, the covered ones listed to drop.
 **Done:** ▲ / ▼ on every box that scrolls on its own. Category heading in the
 A / U / O colour; *Prowess N   (rate words) + ((Attribute − 10) / 2, rounded
 down)* from catalog → `prowess`. Superior Low Light needs the `low_light_vision`
-Ability (new prerequisite kind `ability`); dwarves now have Low Light Vision
+Ability (another thread made the same fix at the same time; its version of the
+`ability` prerequisite was kept on merging); dwarves now have Low Light Vision
 (creatures_race.yaml) so they keep it. Spell tiles with icons (catalog →
 `spell_icons`) on New Character, level-up and Feat spell lists; a Feat's Spell
 choice is a spell question (`spells: true`, with Tiers) and its box matches the

@@ -367,3 +367,30 @@ Regeneration:
     - "regeneration"
   description: "Grants the target the regeneration effect: slow healing over hours. At Tier 2+ a point of moderate damage converts to minor (once minor is zero); at Tier 3+ a point of major converts to moderate (once moderate is zero)."
 ```
+
+---
+
+## Comprehend Languages (for Envoy)
+
+**Status:** draft, not in the spell catalog. Envoy (Elf Racial Feat) grants the Tier 1 version, Comprehend Languages. On approval it goes into [spells.yaml](../common/abilities/spells.yaml).
+
+```yaml
+Comprehend Languages:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Decipher, Comprehend Languages, Tongues, Polyglot, Codebreaker, Universal Tongue]
+  school: augury
+  range: Self
+  target: self
+  duration: "rank*10 minutes"
+  skills: [arcana]
+  variant_overrides:
+    - { duration: rank minutes, description: "You grasp the general meaning of one page of writing you touch, or one short speech you hear, in a language you do not know. Details, names and wordplay are lost." }
+    - { description: "You understand any spoken language you hear and can read any written language you touch. You cannot speak or write them, and codes and magical writing stay unreadable." }
+    - { description: "You understand any spoken language you hear and can read any written language you touch. You can also speak one language you have heard during the spell, well enough to be understood." }
+    - { duration: rank hours, range: Close, target: rank, description: "You and each target understand, speak, read and write every language." }
+    - { duration: rank hours, range: Close, target: rank, description: "You and each target understand, speak, read and write every language. You also read codes, ciphers and magical writing, and grasp the intent of creatures with no language, such as animals." }
+    - { duration: rank hours, range: Medium, target: rank, description: "You and each target understand, speak, read and write every language, read codes, ciphers and magical writing, and grasp the intent of creatures with no language. Whatever you say is understood by every creature that hears it, each in its own language." }
+  description: "Understand the words of others."
+```
+

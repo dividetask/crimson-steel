@@ -65,3 +65,23 @@ default. Open: whether the Wizard keeps Survival aligned.
 **Done (v0.259 a):** [feat_review.md](../feat_review.md): which Feats each
 Race, Skill and Class Slot offers, points worth a look, and every Feat's
 prerequisites, choice and text. Nothing in the rules changed.
+
+## 5. Feat review answers (2026-12-16)
+
+**Asked:**
+- Superior Low Light needs low light vision, so Humans cannot take it.
+- Humans may take other races' Feats: yes.
+- Dwarven Magic: any Tier 1 spell.
+- Envoy: create Comprehend Languages, Tiers 0–5 (Tier 0 basic), for approval;
+  Envoy grants the Tier 1 version.
+- Elven Study: name Detect Overt Magic.
+- Uncanny Concentration: drop "can only be taken once".
+- The weapon-group Feats stay pending.
+- Share the full list of offered Feats with their descriptions.
+
+**Done (v0.270 a):** a new `ability` Prerequisite (from the Race, or another
+held Feat's `grants`) on Superior Low Light; the three text fixes in
+`feats.yaml`; Comprehend Languages drafted in
+[pending_approval.md](../pending_approval.md); [feat_review.md](../feat_review.md)
+updated. Open: Dwarves, Elves and Gnomes have no `low_light_vision` in
+`creatures_race.yaml`, so no Dwarf can take Superior Low Light yet.
