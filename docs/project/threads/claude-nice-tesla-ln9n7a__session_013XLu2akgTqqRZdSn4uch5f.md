@@ -34,3 +34,19 @@ license, names, aspect variants and the target screen.
 Hearsay, Blind, Blur, Might, Illusion, Grace, Vigor, Wit, Charm, Distract,
 Diagnose. Unused: cauldron, fire_dragon, fireball, forked_lightning,
 mushrooms, snowflake, wave. Not yet displayed on any screen.
+
+## 3. Spell icons — second batch (2026-12-16)
+
+**Asked:** the author added 40 more PNGs to `incoming-spell-icons/`; take a look.
+
+**Done:** v0.261 a.
+- Renamed by subject into `public/spell_images/`; the folder is empty again.
+- The 14 spells without an icon now have one (Magic Vestments, Silence,
+  Illusion of Calm, Hearsay, Blind, Blur, Might, Illusion, Grace, Vigor, Wit,
+  Charm, Distract, Diagnose): every spell has an icon.
+- Better fits from the new batch replaced earlier picks: Message, Surface
+  Thoughts, Spiritual Shield, Darkvision, Dimensional Space, Speak with
+  Plants, Grease, Spiritual Weapon (hammer; the sword moved to Magic Weapon),
+  Prayer, Grasp, Omen, Expeditious Excavation.
+
+**Open:** 32 icons in `public/spell_images/` are unused (kept as spares).

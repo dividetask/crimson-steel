@@ -26,29 +26,29 @@ icons:
   Restoration: potion.png
   Cleanse: broken_chains.png
   Protection from Poison: poison_bottle.png
-  Prayer: chalice.png
+  Prayer: dove.png
   Ward: rune_stone.png
-  Spiritual Shield: dome_shield.png
+  Spiritual Shield: shield.png
   Resistance: stone_wall.png
   Divine Favor: sun.png
-  Spiritual Weapon: glowing_sword.png
-  Magic Weapon: bow_and_arrow.png
+  Spiritual Weapon: spectral_hammer.png
+  Magic Weapon: glowing_sword.png
   Recharge: crystal_shard.png
   Detect Magic: open_book.png
   Detect Traps: radiant_eye.png
   Scry: crystal_ball.png
-  Omen: clock_vortex.png
+  Omen: rune_eye.png
   Locate: compass.png
   Sift: net.png
   Trailsense: spectral_wolf.png
-  Message: brain.png
-  Surface Thoughts: star_orb.png
-  Speak with Plants: leaf.png
+  Message: linked_minds.png
+  Surface Thoughts: spirit_ear.png
+  Speak with Plants: golden_tree.png
   Entangle: vine.png
   Web: cobweb.png
   Light: lantern.png
   Darkness: crescent_moon.png
-  Darkvision: night_eye.png
+  Darkvision: cat_eye.png
   Dazzle: sparkle.png
   Blindspot: shadow.png
   Obscuring Mist: smoke_cloud.png
@@ -72,15 +72,29 @@ icons:
   Death Knell: dripping_skull.png
   Call of Kali Ma: skeletal_hand.png
   Mage Hand: spectral_hand.png
-  Grasp: anchor.png
+  Grasp: webbed_hand.png
   Latchwork: rune_key.png
   Repair: anvil.png
   Create Pit: pit.png
   Create Spiked Pit: pit.png
   Slick: puddle.png
-  Grease: puddle.png
+  Grease: pouring_flask.png
   Expeditious Retreat: winged_boot.png
-  Expeditious Excavation: boulder.png
+  Expeditious Excavation: lifting_rocks.png
   Benign Transposition: vortex.png
-  Dimensional Space: portal.png
+  Dimensional Space: spectral_chest.png
   Summon Mount: flying_carpet.png
+  Magic Vestments: robe.png
+  Silence: silenced_bell.png
+  Illusion of Calm: serene_face.png
+  Hearsay: whisper.png
+  Blind: slashed_eye.png
+  Blur: blurred_figure.png
+  Might: fist.png
+  Illusion: drifting_masks.png
+  Grace: ribboned_feather.png
+  Vigor: flaming_heart.png
+  Wit: glowing_brain.png
+  Charm: swirling_heart.png
+  Distract: spark_burst.png
+  Diagnose: magnifier.png
