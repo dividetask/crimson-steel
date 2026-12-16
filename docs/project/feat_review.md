@@ -2,7 +2,7 @@
 
 Every Feat each Race and each Skill offers, with its details, for review.
 Built from [feats.yaml](../common/feats/feats.yaml) and
-[feat_lists.yaml](../common/feats/feat_lists.yaml) as of v0.258 a. Rules:
+[feat_lists.yaml](../common/feats/feat_lists.yaml) as of v0.259 a. Rules:
 [feats_design.md](../common/feats/feats_design.md).
 
 ## Who gets which Feats

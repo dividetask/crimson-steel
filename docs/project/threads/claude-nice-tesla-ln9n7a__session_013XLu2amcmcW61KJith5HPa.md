@@ -62,6 +62,6 @@ default. Open: whether the Wizard keeps Survival aligned.
 
 **Asked:** the details of every Feat each Race and Skill allows, for review.
 
-**Done (v0.258 a):** [feat_review.md](../feat_review.md): which Feats each
+**Done (v0.259 a):** [feat_review.md](../feat_review.md): which Feats each
 Race, Skill and Class Slot offers, points worth a look, and every Feat's
 prerequisites, choice and text. Nothing in the rules changed.
