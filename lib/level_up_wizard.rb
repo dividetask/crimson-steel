@@ -120,18 +120,15 @@ module LevelUpWizard
       stage 'Choose Attributes'
       chosen = ->(list) { Creatures::Config.chosen_bonuses(list, tier) }
       start = chosen.(held)
+      # Every pick of the Tier-Up on one screen; an attribute picked again gains `again`.
+      options = Creatures::Config.attribute_keys.map { |a| { value: a.to_s, label: attribute_name(a) } }
+      was = @old && Array(@old[:tier_attribute_advancement])[held.length, owed]
       picks = step do
-        (1..owed).each_with_object([]) do |i, taken|
-          # An attribute picked already on this Tier-Up gains less: its option says how much.
-          before  = chosen.(held + taken)
-          options = Creatures::Config.attribute_keys.map do |a|
-            gain = chosen.(held + taken + [a])[a] - before[a]
-            { value: a.to_s, label: gain == bonus ? attribute_name(a) : "#{attribute_name(a)} +#{gain}" }
-          end
-          was = @old && @old[:tier_attribute_advancement][held.length + taken.length]
-          taken << one("Attribute +#{bonus}#{" (#{i} of #{owed})" if owed > 1}", options,
-                       attributes: attribute_rows(draft, start, chosen.(held + taken)), **suggest(was))[:value].to_sym
-        end.map(&:to_s)
+        ask("#{owed} × Attribute +#{bonus}", 'attributes', owed, options, bonus: bonus, again: repeat_gain(held, tier),
+            attributes: attribute_rows(draft, start, start), **suggest(Array(was).join(SEPARATOR))) do |answer|
+          values = answer.split(SEPARATOR)
+          values if values.length == owed && values.all? { |v| options.any? { |o| o[:value] == v } }
+        end
       end
       refuse(draft.raise_attributes(picks))
       before, after = chosen.(held), chosen.(held + picks.map(&:to_sym))
@@ -300,6 +297,13 @@ module LevelUpWizard
 
     # Each attribute before the level, what the new Tier adds, and what the
     # picks so far on this Tier-Up add: { key:, label:, was:, tier:, chosen: }.
+    # What a second pick of one attribute on the same Tier-Up adds.
+    def repeat_gain(held, tier)
+      once  = Creatures::Config.chosen_bonuses(held + [:str], tier)[:str]
+      twice = Creatures::Config.chosen_bonuses(held + %i[str str], tier)[:str]
+      twice - once
+    end
+
     def attribute_rows(draft, before, now)
       was = Creatures::Accessor.new(@rec)
       raised = Creatures::Accessor.new(draft.work)

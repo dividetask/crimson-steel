@@ -91,7 +91,7 @@ Required Skills:
 # recommended Skill of its lowest, unless the Class requires it (ties count
 # for both).
 Recommended Skills:
-  barbarian: [athletics, intimidate, perception, survival, handle_animal]
+  barbarian: [athletics, intimidate, perception, survival, handle_animal, healing]
   bard: [perform_, persuasion, stealth, perception, evocation, sense_motive, deception, lore_]
   cleric: [invocation, healing, lore_religion, sense_motive, persuasion]
   druid: [druidic, survival, perception, healing, handle_animal]

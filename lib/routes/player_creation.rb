@@ -102,7 +102,8 @@ post '/api/creation/levels' do
   creation_device!
   walk = PlayerCreation.level_walk(creation_choices, creation_answers, rebuild_id) or api_error(409, 'choose a race and class')
   api_json(ok: true, owed: PlayerCreation.levels_owed(rebuild_id), answers: walk[:answers], summary: walk[:summary],
-           question: walk[:question], error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
+           question: walk[:question], error: walk[:error],
+           sheet: api_sheet(Creatures::Accessor.new(walk[:work])).merge(rebuild_id ? rebuild_keeps(rebuild_id) : {}))
 end
 
 # Every version of a spell series, lowest Tier first: a Cleric knows each

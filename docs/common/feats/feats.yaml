@@ -425,9 +425,9 @@ Quarter Blood:
 Magical Training:
   race: human
   choice: spell
-  choice_filter: {tier: 0}
+  choice_filter: {tier: 0, skill: arcana}
   grants_choice: true
-  description: "Choose any Tier 0 spell and learn it as a spell-like ability."
+  description: "Choose any Tier 0 Arcana spell and learn it as a spell-like ability."
 
 Skilled:
   race: human

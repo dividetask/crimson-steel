@@ -59,6 +59,10 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private var focus: String? = null
     private val ticked = linkedSetOf<String>()
     private var typed = ""
+    /** An "attributes" question's picks, an attribute once per pick. */
+    private val attrPicks = mutableListOf<String>()
+    /** Where the option list was scrolled to: it is drawn anew on every tap. */
+    private var listY = 0
     /** A Skills question's picks, in the order trained, and their shown names. */
     private val skillTicks = mutableListOf<String>()
     private val skillNames = mutableMapOf<String, String>()
@@ -114,6 +118,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                 ticked.clear()
                 skillTicks.clear()
                 skillNames.clear()
+                attrPicks.clear()
+                listY = 0
                 typed = ""
                 q?.options?.filter { it.selected }?.forEach { ticked.add(it.value) }
                 if (q?.kind == "one" && q.options.size == 1) focus = q.options.first().value
@@ -125,6 +131,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                         q.skills -> { ticked.clear(); hint.split(SEPARATOR).filter { offeredSkill(q, it) }.take(q.count).forEach { ticked.add(it) } }
                         q.kind == "many" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.take(q.count).forEach { ticked.add(it) } }
                         q.kind == "buy" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.forEach { ticked.add(it) } }
+                        q.kind == "attributes" -> attrPicks += hint.split(SEPARATOR).filter { it in values }.take(q.count)
                         q.kind == "text" -> typed = hint
                         else -> if (hint in values) focus = hint
                     }
@@ -174,6 +181,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             q.skills -> skillTicks.joinToString(SEPARATOR)
             q.kind == "many" -> q.options.filter { it.value in ticked }.joinToString(SEPARATOR) { it.value }
             q.kind == "buy" -> q.options.filter { it.value in ticked }.joinToString(SEPARATOR) { it.value }
+            q.kind == "attributes" -> attrPicks.joinToString(SEPARATOR)
             q.kind == "text" -> typed.trim()
             else -> focus
         } ?: return
@@ -186,6 +194,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             q.skills -> skillTicks.size == q.count
             q.kind == "many" -> ticked.size == q.count
             q.kind == "buy" -> pointsLeft(q) >= 0
+            q.kind == "attributes" -> attrPicks.size == q.count
             q.kind == "text" -> typed.isNotBlank()
             else -> focus != null
         }
@@ -241,23 +250,26 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private fun sidePanel(): View {
         val col = Ui.vertical(ctx)
         val s = step ?: return col
-        for (line in s.summary) {
+        val q = s.question
+        // The recap of the levels shows only once every question is answered.
+        if (q == null) for (line in s.summary) {
             val header = LEVEL_LINE.matches(line)
             col.addView(Ui.text(ctx, line, if (header) 16f else 14f, if (header) Ui.GOLD else Ui.TEXT_DIM, bold = header),
                 Ui.matchWidth(Ui.dp(ctx, if (header) 10 else 2)))
         }
         (notice ?: s.error)?.let { col.addView(Ui.text(ctx, it, 14f, Ui.AMBER, bold = true), Ui.matchWidth(Ui.dp(ctx, 10))) }
-        val q = s.question
         if (q == null) {
             col.addView(Ui.text(ctx, "Ready to level up.", 16f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 14)))
             return col
         }
-        col.addView(Ui.text(ctx, q.title, 17f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 14)))
+        col.addView(Ui.text(ctx, q.title, 17f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, if (col.childCount == 0) 0 else 14)))
         when {
             q.kind == "text" -> col.addView(textInput(), Ui.matchWidth(Ui.dp(ctx, 6)))
             isSkills() -> col.addView(skillPicker.listBox(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
                 .apply { topMargin = Ui.dp(ctx, 6) })
-            q.attributes.isNotEmpty() -> col.addView(Ui.text(ctx, "Tap an attribute.", 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+            q.kind == "attributes" -> (q.count - attrPicks.size).let { left ->
+                col.addView(Ui.text(ctx, "$left remaining", 15f, if (left == 0) Ui.TEXT_DIM else Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
             q.kind == "many" -> col.addView(optionList(q, many = true), Ui.matchWidth(Ui.dp(ctx, 6)))
             else -> col.addView(optionList(q, many = false), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
@@ -282,7 +294,11 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
 
     /** The options by group. A Class the character has is bold, with its levels. */
     private fun optionList(q: LevelUpQuestion, many: Boolean): View {
-        val list = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        val card = Ui.card(ctx).apply { setPadding(0, 0, 0, 0) }
+        val list = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        val box = InnerScroll(ctx) { listY = it }.capTo(LIST_CAP).apply { addView(list) }
+        box.post { box.scrollTo(0, listY) }
+        card.addView(box, Ui.matchWidth())
         var group: String? = null
         for (o in q.options) {
             if (o.group != null && o.group != group) list.addView(groupHeader(o.group))
@@ -296,7 +312,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             Ui.makeTappable(row, ctx) { pick(q, o, many) }
             list.addView(row, Ui.matchWidth())
         }
-        return list
+        return card
     }
 
     private fun pick(q: LevelUpQuestion, o: LevelUpOption, many: Boolean) {
@@ -313,41 +329,44 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         }
 
     /**
-     * "+2 Attribute": each attribute as it was, the Tier's rise in green, the
-     * picks so far on this Tier-Up, and the one picked now. A tap picks it.
+     * Every pick of the Tier-Up at once: each attribute as it was, the Tier's
+     * rise in green, then − / + for its picks, the first adding [LevelUpQuestion.bonus]
+     * and each more [LevelUpQuestion.again].
      */
     private fun attributePanel(q: LevelUpQuestion): View {
         val panel = Ui.card(ctx)
-        val gain = q.options.associate { it.value to it.label }
         for (a in q.attributes) {
-            val on = a.key == focus
-            val add = if (on) bonusOf(gain[a.key], a) else 0
+            val n = attrPicks.count { it == a.key }
+            val add = if (n == 0) 0 else q.bonus + (n - 1) * q.again
             val line = Ui.horizontal(ctx).apply {
-                setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 8), Ui.dp(ctx, 4), Ui.dp(ctx, 8))
-                if (on) background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 6f), Ui.GOLD, Ui.dp(ctx, 1))
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 2))
+                if (n > 0) background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 6f), Ui.GOLD, Ui.dp(ctx, 1))
             }
-            line.addView(Ui.text(ctx, a.key.uppercase(), 15f, if (on) Ui.GOLD else Ui.TEXT, bold = true),
+            line.addView(Ui.text(ctx, a.key.uppercase(), 15f, if (n > 0) Ui.GOLD else Ui.TEXT, bold = true),
                 LinearLayout.LayoutParams(Ui.dp(ctx, 44), ViewGroup.LayoutParams.WRAP_CONTENT))
+            line.addView(stepButton("−", n > 0) { attrPicks.removeAt(attrPicks.lastIndexOf(a.key)); redraw() })
             line.addView(Ui.text(ctx, (a.was + a.tier + a.chosen + add).toString(), 16f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(Ui.dp(ctx, 36), ViewGroup.LayoutParams.WRAP_CONTENT))
+            line.addView(stepButton("+", attrPicks.size < q.count) { attrPicks += a.key; redraw() })
             val math = SpannableStringBuilder("(${a.was}")
-            for ((n, what) in listOf(a.tier to "Tier", a.chosen + add to "Chosen")) {
-                if (n == 0) continue
-                out(math, " ${Ui.signed(n)} $what", CreationScreen.BONUS)
+            for ((v, what) in listOf(a.tier to "Tier", a.chosen + add to "Chosen")) {
+                if (v == 0) continue
+                out(math, " ${Ui.signed(v)} $what", CreationScreen.BONUS)
             }
             math.append(")")
             line.addView(Ui.text(ctx, math, 13f, Ui.TEXT_FAINT).apply { setPadding(Ui.dp(ctx, 6), 0, 0, 0) }, Ui.weighted())
-            Ui.makeTappable(line, ctx) { focus = a.key; redraw() }
             panel.addView(line, Ui.matchWidth())
         }
         return panel
     }
 
-    /** The gain an option names ("Charisma +1": a second pick on one Tier-Up), else the full amount. */
-    private fun bonusOf(label: String?, a: com.dividetask.crimsonsteel.data.LevelUpAttribute): Int {
-        val n = label?.let { Regex("\\+(\\d+)$").find(it)?.groupValues?.get(1)?.toIntOrNull() }
-        return n ?: (BONUS_TITLE.find(question()?.title ?: "")?.groupValues?.get(1)?.toIntOrNull() ?: 0)
-    }
+    private fun stepButton(label: String, enabled: Boolean, onTap: () -> Unit): View =
+        Ui.text(ctx, label, 20f, if (enabled) Ui.GOLD else Ui.TEXT_FAINT, bold = true).apply {
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, 40), Ui.dp(ctx, 40))
+            if (enabled) Ui.makeTappable(this, ctx, onTap)
+        }
 
     private fun out(b: SpannableStringBuilder, s: String, color: Int) {
         val start = b.length
@@ -538,7 +557,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         const val SEPARATOR = ";"
         const val CLASS_QUESTION = "Which Class gains the level?"
         const val SPELL_COLUMNS = 3
+        /** The most of the screen an option list may take before it scrolls. */
+        const val LIST_CAP = 0.45f
         val LEVEL_LINE = Regex("Level \\d+")
-        val BONUS_TITLE = Regex("Attribute \\+(\\d+)")
     }
 }

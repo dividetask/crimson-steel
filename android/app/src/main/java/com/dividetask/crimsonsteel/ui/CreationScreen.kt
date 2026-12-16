@@ -128,6 +128,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     /** The Levels step's screen, kept while the step is. */
     private var levels: LevelUpScreen? = null
     private var shownStep: CreationStep? = null
+    /** Where each capped list was scrolled to: they are drawn anew on every tap. */
+    private val scrollYs = mutableMapOf<String, Int>()
     private var busy = false
     /** The server's last word on the choices: { errors, sheet }. */
     private var preview: JSONObject? = null
@@ -608,8 +610,17 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         if (st.step in SHEET_STEPS) wantPreview()
     }
 
+    /** [content] in a box that scrolls once it would pass [fraction] of the screen, keeping its place under [key]. */
+    private fun capped(key: String, content: View, fraction: Float = CAP): View {
+        val box = InnerScroll(ctx) { scrollYs[key] = it }.capTo(fraction).apply { addView(content) }
+        box.post { box.scrollTo(0, scrollYs[key] ?: 0) }
+        return box
+    }
+
     private fun pickList(options: List<Pair<String, String>>, selected: String?, onPick: (String) -> Unit): View {
-        val list = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        val card = Ui.card(ctx).apply { setPadding(0, 0, 0, 0) }
+        val list = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
+        card.addView(capped("pick:${st.step}", list), Ui.matchWidth())
         for ((key, label) in options) {
             val on = key == selected
             val row = Ui.text(ctx, label, 16f, if (on) Ui.GOLD else Ui.TEXT, bold = on).apply {
@@ -619,7 +630,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             Ui.makeTappable(row, ctx) { onPick(key) }
             list.addView(row, Ui.matchWidth())
         }
-        return list
+        return card
     }
 
     private fun detailCard(col: LinearLayout): LinearLayout {
@@ -832,6 +843,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             col.addView(Ui.sectionHeader(ctx, slot.optString("title") + progress(picks.size, count)))
             val row = Ui.horizontal(ctx).apply { isBaselineAligned = false; gravity = Gravity.TOP }
             val card = Ui.card(ctx)
+            val feats = Ui.vertical(ctx)
+            card.addView(capped("feats:$grant", feats), Ui.matchWidth())
             val asks = Ui.vertical(ctx)
             for (o in slot.optJSONArray("options").objs()) {
                 val nm = o.optString("name")
@@ -840,7 +853,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 val pick = picks.find { it.name == nm }
                 val refused = o.optString("refused").takeIf { o.has("refused") && !o.isNull("refused") }
                 val inspect = { st.featFocus = "feat:$nm"; render() }
-                card.addView(toggleRow(label, refused ?: "", pick != null, enabled = refused == null && (picks.size < count || count == 1),
+                feats.addView(toggleRow(label, refused ?: "", pick != null, enabled = refused == null && (picks.size < count || count == 1),
                     onInspect = inspect) {
                     st.featFocus = "feat:$nm"
                     if (pick != null) st.feats.remove(pick)
@@ -895,17 +908,19 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             }
             box.addView(row)
         } else {
+            val list = Ui.vertical(ctx)
+            box.addView(capped("choice:${pick.grant}:${pick.name}", list, CHOICE_CAP), Ui.matchWidth())
             var group: String? = null
             for (opt in q.optJSONArray("options").objs()) {
                 val g = opt.optString("group").takeIf { opt.has("group") && !opt.isNull("group") }
-                if (g != null && g != group) box.addView(Ui.text(ctx, g.uppercase(), 11f, Ui.TEXT_FAINT, bold = true).apply {
+                if (g != null && g != group) list.addView(Ui.text(ctx, g.uppercase(), 11f, Ui.TEXT_FAINT, bold = true).apply {
                     setPadding(0, Ui.dp(ctx, 8), 0, 0)
                 })
                 group = g
                 val v = opt.optString("value")
                 val on = v in pick.choice
                 val spell = q.optBoolean("spells")
-                box.addView(toggleRow(opt.optString("label"), "", on, enabled = count == 1 || pick.choice.size < count) {
+                list.addView(toggleRow(opt.optString("label"), "", on, enabled = count == 1 || pick.choice.size < count) {
                     if (spell) { st.featFocus = "spell:$v"; focusSpell(v) }
                     when {
                         on -> pick.choice.remove(v)
@@ -1241,6 +1256,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         const val EQUIPMENT_COLUMNS = 3
         const val DEITY_COLUMNS = 4
         const val SPELL_COLUMNS = 3
+        /** The most of the screen a list may take before it scrolls; a Feat's choice list less, to keep the description in view. */
+        const val CAP = 0.45f
+        const val CHOICE_CAP = 0.3f
         val DOMAIN_FAVORED = 0xFFF4EDE0.toInt()
         val DOMAIN_UNALIGNED = 0xFFDCDFE4.toInt()
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")

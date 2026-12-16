@@ -27,6 +27,10 @@ or restarting the tablet loses it. The player's name is not asked for (author,
 2026-12-11: players would enter their character's name); the DM is to add it
 later, which is not built yet.
 
+**No list runs off the screen:** a list of races, classes or Feats scrolls on
+its own past about half the screen's height, and a Feat's choice list (its
+spells) past about a third, so the description below stays in view.
+
 **Race, Class and Skills are drawn on the character sheet** (the sheet's own
 code, so they follow it when it changes): its top, with the portrait and token
 stand-ins, the name and the *Tier 1, Level 1 Hill Dwarf Wizard* line, Speed,
@@ -70,7 +74,8 @@ list. Spells and Items are not shown.
    before a Skill trains it; more may be trained than allowed (Remaining goes
    negative). Under the Attributes: *5 Remaining (3 Class + 2
    Intelligence)*, then each trained Skill as the sheet lists it, its A / U / O
-   first, with its Prowess where the sheet has its dice: *Athletics 4 (1 + 3)*,
+   first, with its Prowess where the sheet has its dice, then a gap and its
+   parts: *Athletics 4      (1 + 3)*,
    Prowess (ranks + Attribute modifier), from the server's preview; its toggle
    untrains it. Below, the description of the Skill tapped
    last (else the first trained): its name as a heading, its Attribute, its

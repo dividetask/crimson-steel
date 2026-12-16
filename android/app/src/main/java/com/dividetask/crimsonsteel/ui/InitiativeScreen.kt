@@ -151,8 +151,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         if (!d.combatActive) {
+            historyShown = false
             outOfCombat(col, d)
-            col.addView(pill("History") { openHistory() }, LinearLayout.LayoutParams(
+            if (!historyShown) col.addView(historyPill(), LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(ctx, 14) })
             return col
         }
@@ -388,14 +389,35 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         val dmg = listOf("Minor" to v.minor, "Moderate" to v.moderate, "Major" to v.major).filter { it.second > 0 }
         val notes = buildList {
-            if (dmg.isNotEmpty()) add(Ui.text(ctx, "Damage: " + dmg.joinToString(", ") { "${it.first} ${it.second}" }, 13f, Ui.TEXT))
+            if (dmg.isNotEmpty()) add(Ui.text(ctx, android.text.SpannableStringBuilder("Damage: ").apply {
+                // The web HP bar's colours by severity (author, 2026-12-16).
+                dmg.forEachIndexed { i, (sev, n) ->
+                    if (i > 0) append(", ")
+                    val at = length
+                    append("$sev $n")
+                    setSpan(android.text.style.ForegroundColorSpan(SEVERITY_COLORS.getValue(sev)), at, length, 0)
+                }
+            }, 13f, Ui.TEXT, bold = true))
             if (v.abilityDamage.isNotEmpty()) add(Ui.text(ctx, v.abilityDamage.joinToString(", "), 13f, Ui.AMBER))
             if (v.afflictions.isNotEmpty()) add(Ui.text(ctx, v.afflictions.joinToString(", "), 13f, Ui.DIE_FAIL))
             if (v.effects.isNotEmpty()) add(Ui.text(ctx, v.effects.joinToString(", "), 13f, Ui.GOLD))
         }
         for (n in notes) card.addView(n, Ui.matchWidth(Ui.dp(ctx, 4)))
-        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
+        // History at the top right, beside the vitals (author, 2026-12-16); the DM's is beside Group checks.
+        val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
+        row.addView(card, Ui.weighted())
+        if (!dmMode) {
+            row.addView(historyPill(), LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = Ui.dp(ctx, 10) })
+            historyShown = true
+        }
+        col.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
     }
+
+    /** Set while a screen is built, once it has its History button. */
+    private var historyShown = false
+
+    private fun historyPill() = pill("History") { openHistory() }
 
     private fun consumableSection(col: LinearLayout, d: Initiative, dt: com.dividetask.crimsonsteel.data.Downtime) {
         col.addView(Ui.sectionHeader(ctx, "Consumables"))
@@ -446,7 +468,24 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                         afterChange(r)
                     }
                 }
-                if (item.quantity <= 1) send(1) else {
+                if (item.quantity <= 1) send(1)
+                else if (item.quantity < 20) {
+                    // A box per amount, five to a row (author, 2026-12-16).
+                    var dlg: AlertDialog? = null
+                    val boxes = (1..item.quantity).map { q ->
+                        Ui.text(ctx, q.toString(), 20f, Ui.GOLD, bold = true).apply {
+                            gravity = Gravity.CENTER
+                            background = Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 10f), Ui.GOLD, Ui.dp(ctx, 1))
+                            setPadding(0, Ui.dp(ctx, 14), 0, Ui.dp(ctx, 14))
+                            Ui.makeTappable(this, ctx) { dlg?.dismiss(); send(q) }
+                        }
+                    }
+                    val grid = Tiles.grid(ctx, 5, boxes).apply { setPadding(Ui.dp(ctx, 20), Ui.dp(ctx, 12), Ui.dp(ctx, 14), 0) }
+                    dlg = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("Give how many?")
+                        .setView(grid)
+                        .setNegativeButton("Cancel", null).show()
+                } else {
                     val field = numberField(1)
                     AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                         .setTitle("Give how many? (up to ${item.quantity})")
@@ -608,7 +647,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * opposed pair (players' Skill / NPCs' Skill).
      */
     private fun groupPanel(col: LinearLayout, p: com.dividetask.crimsonsteel.data.GroupPanel) {
-        col.addView(Ui.sectionHeader(ctx, "Group checks"))
+        val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
+        top.addView(Ui.sectionHeader(ctx, "Group checks"), Ui.weighted())
+        top.addView(historyPill(), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 4) })
+        historyShown = true
+        col.addView(top, Ui.matchWidth())
         val card = Ui.card(ctx)
         fun chipRows(chips: List<Pair<String, Pair<Boolean, () -> Unit>>>) {
             for (chunk in chips.chunked(3)) {
@@ -799,6 +843,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     private companion object {
+        val SEVERITY_COLORS = mapOf("Minor" to 0xFFFCA5A5.toInt(), "Moderate" to 0xFFEF4444.toInt(), "Major" to 0xFFB91C1C.toInt())
         // Kept for as long as the app runs, so a closed card stays closed when the tab is left and reopened.
         /** "Just happened" lines the player closed (flow ids). */
         val closedNews = mutableSetOf<String>()

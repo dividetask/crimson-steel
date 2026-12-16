@@ -81,3 +81,9 @@ Asked (with a screenshot, `device-logs/20261215-150649-olga.png`): the Consumabl
 Answers given (author): the Roll → Replay flow as proposed, and the same from the Sheet's pop-ups. Public Roll stays on offer after any number of Test Rolls. History means the History button on the DM tablet and every tablet. One check at a time means no list of finished checks to close one by one: a finished check closes itself when a new one comes.
 
 Done (v0.258 a): all of the above ([android_app.md](../android_app.md) → Rolling, Group checks; [action_flow.md](../action_flow.md) → History). The tiles' empty fillers took the screen's height (now height 0). Actions come back once the player has rolled the check (my choice; the question about it was not clear). A player's own rolled part goes from their tablet once a newer check reaches them; on the DM tablet a check with rolls still out stays until closed. The screenshot is deleted.
+
+## 2026-12-16 — Damage colours, History button, Give amounts, red Test Roll
+
+Asked: the vitals' *Damage: Minor 9, Moderate 4* coloured by severity; the History button at the top right beside the vitals (on the DM tablet, to the right of Group checks); giving an item of quantity under 20 by a box per amount, in several columns, instead of a number field; the *TEST ROLL* badge red like *Waiting for DM*.
+
+Done (v0.263 a): all four ([android_app.md](../android_app.md), [action_flow.md](../action_flow.md) → History). Severity colours follow the web HP bar (Major lightened a little to read on the dark card). Amount boxes five to a row; 20 or more keeps the number field.

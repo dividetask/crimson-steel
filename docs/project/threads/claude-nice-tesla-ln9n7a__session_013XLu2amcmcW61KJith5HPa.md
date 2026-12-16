@@ -57,3 +57,11 @@ turns. Answers to entry 1:
 have `nature` swapped for `survival`; Woodwind is (Persuasion, Handle Animal);
 the Wizard no longer lists `druidic` as opposed, so it takes its unaligned
 default. Open: whether the Wizard keeps Survival aligned.
+
+## 4. Feat review list (2026-12-16)
+
+**Asked:** the details of every Feat each Race and Skill allows, for review.
+
+**Done (v0.259 a):** [feat_review.md](../feat_review.md): which Feats each
+Race, Skill and Class Slot offers, points worth a look, and every Feat's
+prerequisites, choice and text. Nothing in the rules changed.
