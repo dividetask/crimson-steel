@@ -50,3 +50,10 @@ mushrooms, snowflake, wave. Not yet displayed on any screen.
   Prayer, Grasp, Omen, Expeditious Excavation.
 
 **Open:** 32 icons in `public/spell_images/` are unused (kept as spares).
+
+## 4. Hearsay's icon (2026-12-16)
+
+**Asked:** the ghostly ear was made for Hearsay (listening to spirits).
+
+**Done:** v0.262 a. Hearsay → `spirit_ear.png`; Surface Thoughts → `brain.png`
+(a spare). `whisper.png` is now a spare.
