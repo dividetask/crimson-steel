@@ -124,7 +124,7 @@ object RollFlow {
 
         fun testRoll() {
             spec = request
-            badge("TEST ROLL")
+            badge("TEST ROLL", Ui.CRIMSON)
             show(testB, publicB)
             throwDice(Roller.roll(spec, RollVisibility.TEST)) {}
         }
