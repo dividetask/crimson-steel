@@ -1,0 +1,105 @@
+{
+  "creatures": {
+    "3": {
+      "hp_damage": {
+        "minor": 1
+      },
+      "named_effect_mechanics": [
+        {
+          "source_id": "encounter:cast:Blindspot:0",
+          "kind": "flag",
+          "data": {
+            "kind": "flag",
+            "flag": "unseen"
+          },
+          "ends_on_round": null,
+          "effect_name": "unseen"
+        },
+        {
+          "source_id": "encounter:cast:Blindspot:1",
+          "kind": "display",
+          "data": {
+            "kind": "display",
+            "text": "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
+          },
+          "ends_on_round": null,
+          "effect_name": "unseen"
+        }
+      ]
+    },
+    "2": {
+      "hp_damage": {
+        "moderate": 8,
+        "minor": 9
+      },
+      "magic_toxicity": 4,
+      "afflictions": {
+        "bleeding": {
+          "potency": 30,
+          "inflicting_tier": 2,
+          "next_resolution_round": null
+        }
+      },
+      "named_effect_mechanics": [
+        {
+          "source_id": "shield:Standard Spiritual Shield:0",
+          "kind": "display",
+          "data": {
+            "kind": "display",
+            "text": "The shielding caster may block attacks against this creature with Reservoir dice (an Ally Defense)."
+          },
+          "ends_on_round": null,
+          "effect_name": "shielded"
+        }
+      ]
+    },
+    "1": {
+      "hp_damage": {
+        "moderate": 5
+      },
+      "mana_spent": 16,
+      "magic_toxicity": 4,
+      "named_effect_mechanics": [
+        {
+          "source_id": "encounter:cast:Standard Spiritual Weapon@1:active:0",
+          "kind": "display",
+          "data": {
+            "kind": "display",
+            "text": "As a Main Action the creature may channel the weapon to attack, spending its own Combat Pool dice. It fades when its time runs out."
+          },
+          "ends_on_round": 26606,
+          "effect_name": "spiritual_weapon"
+        }
+      ]
+    },
+    "2025": {
+      "named_effect_mechanics": [
+        {
+          "source_id": "encounter:cast:Blindspot:0",
+          "kind": "flag",
+          "data": {
+            "kind": "flag",
+            "flag": "unseen"
+          },
+          "ends_on_round": null,
+          "effect_name": "unseen"
+        },
+        {
+          "source_id": "encounter:cast:Blindspot:1",
+          "kind": "display",
+          "data": {
+            "kind": "display",
+            "text": "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
+          },
+          "ends_on_round": null,
+          "effect_name": "unseen"
+        }
+      ]
+    },
+    "2037": {
+      "hp_damage": {
+        "minor": 4
+      }
+    }
+  }
+}

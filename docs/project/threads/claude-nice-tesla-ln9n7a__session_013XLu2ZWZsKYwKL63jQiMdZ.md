@@ -49,3 +49,19 @@ issues when prompted.
 **Done:** CLAUDE.md → *Pending issues*: folder naming and numbering,
 `issue.yml` fields, how to build `data/`, when to delete a folder, and the
 release flag (v0.269 b).
+
+## 4. Campaign session issues: 1, Tiger Fight (2026-12-16)
+
+**Asked:** a series of pending issues, one per step of the next campaign
+session, with creatures from the Witch Doctor's Dream templates. First: Tiger
+Fight — Olga, Stumpy, Cottonballs and the Tiger in initiative, the Tiger last
+and on his turn; Olga at half health (half moderate, half minor) with 30
+bleeding; Stumpy holding a Standard Spiritual Shield on Olga and a Standard
+Spiritual Weapon on the Tiger; the Tiger with 4 minor damage; Olga out of combat
+dice, Stumpy with half, Cottonballs with 1 Luck and no dice.
+
+**Done:** `pending_issues/002-tiger-fight/`, built through the server's own
+routes on a copy of `data/` (the other PCs taken out of the fight, the Tiger
+spawned from template 390 as creature 2037, the two casts committed on Stumpy's
+turn). Olga: 17 of 34 (8 moderate, 9 minor). Bleeding at Tier 2. The Tiger's
+turn is set but not started (v0.276 b).

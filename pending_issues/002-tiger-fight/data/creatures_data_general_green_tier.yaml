@@ -1,0 +1,28 @@
+---
+characters:
+- id: 600
+  name: Cloaker
+  race: cloaker
+  attributes:
+    str: 12
+    dex: 13
+    con: 12
+    int: 12
+    wis: 12
+    cha: 12
+  advancement:
+    classes:
+      feral:
+        level: 10
+    tier_attribute_advancement:
+    - dex
+    - str
+    - dex
+    - wis
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_green_tier
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Abberations/night stalker.png"

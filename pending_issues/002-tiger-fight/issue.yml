@@ -1,0 +1,13 @@
+title: Tiger Fight
+session: session_013XLu2ZWZsKYwKL63jQiMdZ
+reference: Witch Doctor's Dream, step 1
+test: |
+  Combat, in initiative order: Olga, Stumpy, Cottonballs, Tiger (Witch Doctor's
+  Dream template, creature 2037). It is the Tiger's turn, not yet started.
+  - Olga: half health (17 of 34: 8 moderate, 9 minor), Bleeding 30 (Tier 2),
+    no combat dice left.
+  - Stumpy: Standard Spiritual Shield on Olga, Standard Spiritual Weapon on
+    the Tiger (16 Mana spent on them), half his combat dice left.
+  - Cottonballs: 1 Luck, no combat dice left.
+  - Tiger: 4 minor damage.
+  Play the Tiger's turn and Olga's bleeding.
