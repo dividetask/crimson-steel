@@ -104,16 +104,37 @@ helpers do
       matches: group_check_matches(gc) }
   end
 
+  # "TN 7, Bonus +1" (no Bonus when it is 0).
+  def group_check_tn_line(r)
+    "TN #{r['tn']}" + (r['bonus'].to_i.zero? ? '' : ", Bonus #{r['bonus'].positive? ? '+' : "−"}#{r['bonus'].abs}")
+  end
+
+  # "Deception check", "Deception check against Kael and Bran" (author, 2026-12-16).
+  def group_check_title(gc, r)
+    title = gc['lore'] ? 'Lore check' : "#{r['skill']} check"
+    npcs = gc['rolls'].select { |x| x['side'] == 'npcs' }.map { |x| x['name'] }
+    return title if npcs.empty?
+    against = npcs.size == 1 ? npcs[0] : "#{npcs[0..-2].join(', ')}#{npcs.size > 2 ? ',' : ''} and #{npcs[-1]}"
+    "#{title} against #{against}"
+  end
+
   # A player's view of the public checks they are in: a Lore check hides its
   # type, TN and bonuses.
+  # A part already rolled goes once a newer check reaches the player, though
+  # others may still be rolling theirs (author, 2026-12-16).
   def group_checks_for_player(creature_id)
+    views = group_check_player_views(creature_id)
+    views.each_with_index.reject { |v, i| v[:dice] && i < views.size - 1 }.map(&:first)
+  end
+
+  def group_check_player_views(creature_id)
     GROUP_CHECKS.select { |gc| gc['public'] }.filter_map do |gc|
       r = gc['rolls'].find { |x| x['side'] == 'players' && x['creature_id'] == creature_id.to_s } or next
       lore = gc['lore']
       mine = group_check_matches(gc).select { |m| m[:player] == r['name'] }
-      { id: gc['id'], title: lore ? 'Lore check' : "#{r['skill']} check", lore: lore,
+      { id: gc['id'], title: group_check_title(gc, r), lore: lore,
         dice_count: r['dice_count'], tn: r['tn'], starting_value: (lore ? 0 : r['starting_value']),
-        params: (lore ? nil : "#{r['dice_count']} Dice TN #{r['tn']}, B#{r['bonus'] >= 0 ? '+' : "−"}#{r['bonus'].abs}"),
+        params: (lore ? nil : group_check_tn_line(r)),
         dice: r['dice'], outcome: group_check_outcome(r['dois']),
         against: mine.filter_map { |m| m[:player_wins].nil? ? nil : "#{m[:player_wins] ? 'Succeeded' : 'Failed'} against #{m[:npc]}" } }
     end
@@ -166,6 +187,8 @@ post '/api/dm/group_check' do
   end
   gc = { 'id' => SecureRandom.hex(4), 'label' => label, 'public' => pub, 'lore' => lore,
          'opposed' => npcs.any?, 'initiator' => initiator, 'rolls' => rolls }
+  # A finished check closes itself when the next one starts (author, 2026-12-16).
+  GROUP_CHECKS.reject! { |old| old['rolls'].all? { |x| x['dice'] } }
   GROUP_CHECKS << gc
   api_json(ok: true, check: group_check_dm_view(gc))
 end
@@ -183,5 +206,11 @@ post '/api/group_checks/:id/roll' do
   r = gc['rolls'].find { |x| x['side'] == 'players' && x['creature_id'] == acc.id.to_s } or api_error(404, 'not yours')
   api_error(409, 'already rolled') if r['dice']
   group_check_throw!(r)
+  # Into the Roll Log, so the DM Page and every tablet's History show it.
+  RollLog.store.add('creature_id' => r['creature_id'], 'creature_name' => r['name'],
+                    'roll_name' => group_check_title(gc, r), 'tn' => r['tn'], 'dice_count' => r['dice_count'],
+                    'starting_value' => r['starting_value'], 'dice' => r['dice'], 'dois' => r['dois'],
+                    'bonus_penalty_list' => r['bonus'].to_i.zero? ? [] : [['Bonus', r['bonus']]],
+                    'at' => Time.now.to_i)
   api_json(ok: true)
 end

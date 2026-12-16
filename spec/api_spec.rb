@@ -375,14 +375,25 @@ RSpec.describe 'Android app JSON API', type: :request do
       rolled = api_get('/api/initiative')['group_checks'].first
       expect(rolled['dice'].size).to eq(rolled['dice_count'])
       expect(%w[Success Failure Fumble]).to include(rolled['outcome'])
+      # The roll is in the History, its Lore TN kept to the DM.
+      past = api_get('/api/history')['actions'].find { |h| h['flow_id'] == "roll-#{RollLog.store.recent(1).first['id']}" }
+      expect(past['text']).to include('Lore check')
+      expect(past['rolls'].first).to include('tn' => 0, 'dice' => rolled['dice'])
 
       pcs = Creatures.player_controlled.map { |x| x[:id].to_s }
       other = Creatures.list.find { |id, _| !pcs.include?(id.to_s) }
       npc = Encounter.state.add_combatant(other.first)
       if npc
-        post '/api/dm/group_check', JSON.generate(public: false, npcs: [npc[:id]], pair: 1), dm_env
+        post '/api/dm/group_check', JSON.generate(public: true, npcs: [npc[:id]], pair: 1, circumstance: 1), dm_env
         opposed = JSON.parse(last_response.body)['check']
         expect(opposed['matches']).not_to be_empty
+        # The finished silent check closed itself when this one started; the player's rolled part goes from their tablet.
+        expect(GROUP_CHECKS.map { |g| g['id'] }).not_to include(silent['id'])
+        checks = api_get('/api/initiative')['group_checks']
+        expect(checks.size).to eq(1)
+        mine = checks.first
+        expect(mine['title']).to eq("Sense Motive check against #{opposed['rolls'].find { |r| r['side'] == 'npcs' }['name']}")
+        expect(mine['params']).to match(/\ATN \d+(, Bonus [+−]\d+)?\z/)
       end
       GROUP_CHECKS.clear
     end
@@ -792,6 +803,7 @@ RSpec.describe 'Android app JSON API', type: :request do
     end
 
     it 'keeps what happened for the History: the outcome, the Round, and the Rolls that were shared' do
+      RollLog.store.clear!
       expect(api_get('/api/history')['actions']).to eq([])
       mine = start_combat_on_my_turn!
       enemy = Encounter.state.combatants.find { |c| c[:id] != mine[:id] }

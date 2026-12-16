@@ -78,16 +78,15 @@ class DiceView(context: Context) : View(context) {
     /** Dice per row; the dice are sized to fit. */
     var perRow = 5
 
-    /** The Roll's Starting Value: small dice after the last die (StartingDice). */
+    /** The Roll's Starting Value: small dice before the first die (StartingDice). */
     var startingValue = 0
         set(v) { field = v; requestLayout(); invalidate() }
 
-    /** Whether the small starting dice need a row of their own (they do not fit beside the last row). */
+    /** Whether the small starting dice need a row of their own above the dice (they do not fit beside the first row). */
     private fun startingOwnRowFor(cell: Float): Boolean {
         if (startingValue == 0 || dice.isEmpty()) return false
         if (dice.any { it.row >= 0 }) return true
-        val lastRow = dice.size - (rows() - 1) * perRow
-        return lastRow * cell + StartingDice.width(abs(startingValue), cell * STARTING_R) > perRow * cell
+        return minOf(dice.size, perRow) * cell + StartingDice.width(abs(startingValue), cell * STARTING_R) > perRow * cell
     }
 
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -242,15 +241,16 @@ class DiceView(context: Context) : View(context) {
         val ownRow = startingOwnRowFor(cell)
         val startW = StartingDice.width(abs(startingValue), cell * STARTING_R)
         val lastRowIdx = rows() - 1
+        val top = if (ownRow) cell * 0.6f else 0f
         dice.forEachIndexed { i, d ->
             val placed = d.row >= 0
             val row = if (placed) d.row else i / perRow
             val inRow = if (placed) d.bandSize else if (row == lastRowIdx) dice.size - row * perRow else perRow
             val col = if (placed) d.col else i % perRow
-            // Center each row, including a short last row (and the starting dice beside it).
-            val besideW = if (!placed && !ownRow && row == lastRowIdx) startW else 0f
-            val restX = (w - inRow * cell - besideW) / 2f + cell * (col + 0.5f)
-            val restY = cell * 0.65f + row * cell * 1.1f
+            // Center each row, including a short last row (and the starting dice before the first).
+            val besideW = if (!placed && !ownRow && row == 0) startW else 0f
+            val restX = (w - inRow * cell - besideW) / 2f + besideW + cell * (col + 0.5f)
+            val restY = top + cell * 0.65f + row * cell * 1.1f
 
             val local = if (d.still) 1f else ((progress - d.delay) / (1f - d.delay)).coerceIn(0f, 1f)
             val settled = local >= 1f
@@ -301,12 +301,10 @@ class DiceView(context: Context) : View(context) {
         if (dice.isEmpty()) {
             StartingDice.draw(canvas, startingValue, (w - startW) / 2f, cell * 0.65f, r)
         } else if (startingOwnRowFor(cell)) {
-            StartingDice.draw(canvas, startingValue, (w - startW) / 2f, rows() * cell * 1.1f + cell * 0.35f, r)
+            StartingDice.draw(canvas, startingValue, (w - startW) / 2f, cell * 0.4f, r)
         } else {
-            val lastRow = rows() - 1
-            val inRow = dice.size - lastRow * perRow
-            val left = (w - inRow * cell - startW) / 2f + inRow * cell
-            StartingDice.draw(canvas, startingValue, left, cell * 0.65f + lastRow * cell * 1.1f, r)
+            val inRow = minOf(dice.size, perRow)
+            StartingDice.draw(canvas, startingValue, (w - inRow * cell - startW) / 2f, cell * 0.65f, r)
         }
     }
 

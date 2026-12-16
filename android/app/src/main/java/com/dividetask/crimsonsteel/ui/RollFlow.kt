@@ -1,9 +1,9 @@
 package com.dividetask.crimsonsteel.ui
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.Button
@@ -15,39 +15,25 @@ import com.dividetask.crimsonsteel.dice.Roller
 import com.dividetask.crimsonsteel.net.Session
 
 /**
- * Tap a Skill / Check / Save -> ask "Public roll or Test roll?" -> show the
- * dice tumbling, then the result.
+ * A check's roll window (android_app.md → Rolling): the check's name, its TN
+ * and Bonus on the same line, its dice, and Test Roll / Public Roll.
  *
- * A public roll is rolled once and cannot be re-rolled from the dialog, the
- * same rule as the web sheet's compact roll (so nobody can fish for a better
- * result). A player's public roll waits for the DM's Approve, so the DM may
- * fudge it first; the DM tablet's own rolls do not. A test roll can be rolled
- * again as often as the player likes.
+ * A test roll is only shown on this device and may be rolled as often as the
+ * player likes; Public Roll stays on offer after any number of them. A
+ * player's public roll waits for the DM's Approve (the DM may set a
+ * Circumstance or a fudge first); the approval only brings up the Roll
+ * button, and the roll is thrown when the player taps it — once: after that
+ * Replay throws the same dice again, never new ones. The DM tablet's own
+ * public rolls need no approval.
  */
 object RollFlow {
 
-    fun start(ctx: Context, characterName: String, request: RollSpec) {
-        val params = paramsLine(request.diceCount, request.tn, request.startingValue)
-        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Roll ${request.name}?")
-            .setMessage(
-                "$params\n\n" +
-                    "Public roll: the DM approves it, then it is sent to the DM's Roll Log.\n" +
-                    "Test roll: only shown on this device.",
-            )
-            .setPositiveButton(RollVisibility.PUBLIC.label) { _, _ ->
-                showRoll(ctx, characterName, request, RollVisibility.PUBLIC)
-            }
-            .setNeutralButton(RollVisibility.TEST.label) { _, _ ->
-                showRoll(ctx, characterName, request, RollVisibility.TEST)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
+    /** Tap a Skill: the window, nothing rolled yet. */
+    fun start(ctx: Context, characterName: String, request: RollSpec) = open(ctx, request, null)
 
-    /** Straight to the roll, for a pop-up that has its own Test Roll / Public Roll buttons. */
+    /** The window, starting [visibility]'s roll at once: for a pop-up that has its own Test Roll / Public Roll buttons. */
     fun roll(ctx: Context, characterName: String, request: RollSpec, visibility: RollVisibility) =
-        showRoll(ctx, characterName, request, visibility)
+        open(ctx, request, visibility)
 
     fun paramsLine(dice: Int, tn: Int, startingValue: Int): String {
         val sv = when {
@@ -58,7 +44,11 @@ object RollFlow {
         return "$dice dice @ TN $tn$sv"
     }
 
-    private fun showRoll(ctx: Context, characterName: String, request: RollSpec, visibility: RollVisibility) {
+    /** "TN 7, Bonus +1"; no Bonus when it is 0. */
+    fun tnLine(tn: Int, bonus: Int): String =
+        "TN $tn" + if (bonus != 0) ", Bonus ${if (bonus < 0) "-${-bonus}" else "+$bonus"}" else ""
+
+    private fun open(ctx: Context, request: RollSpec, first: RollVisibility?) {
         val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
 
@@ -66,24 +56,21 @@ object RollFlow {
             background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
         }
 
-        // The title, with the roll's kind and state at the right of the same line, the same size.
-        val badgeColor = if (visibility == RollVisibility.PUBLIC) Ui.CRIMSON else Ui.SURFACE_HI
-        val badgeText = if (visibility == RollVisibility.TEST) "TEST ROLL" else "PUBLIC ROLL — sending…"
+        // The name at the left, the TN and Bonus in the centre, the roll's kind and state at the right.
         val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
-        val titleView = Ui.text(ctx, "", 22f, Ui.TEXT, bold = true)
+        val titleView = Ui.text(ctx, titleCase(request.name), 22f, Ui.TEXT, bold = true)
         head.addView(titleView, Ui.weighted())
-        val badge = Ui.text(ctx, badgeText, 22f, Ui.TEXT, bold = true).apply {
-            gravity = Gravity.END
-            background = Ui.rounded(badgeColor, Ui.dpf(ctx, 12f))
+        val tnView = Ui.text(ctx, "", 20f, Ui.TEXT_DIM, bold = true).apply { gravity = Gravity.CENTER }
+        head.addView(tnView, Ui.weighted())
+        val badgeBox = LinearLayout(ctx).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
+        val badgeView = Ui.text(ctx, "", 20f, Ui.TEXT, bold = true).apply {
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4))
         }
-        head.addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { marginStart = Ui.dp(ctx, 10) })
+        badgeBox.addView(badgeView)
+        head.addView(badgeBox, Ui.weighted())
         root.addView(head, Ui.matchWidth())
-        val paramsView = Ui.text(ctx, "", 16f, Ui.TEXT_DIM, bold = true)
-        root.addView(paramsView, Ui.matchWidth(Ui.dp(ctx, 2)))
 
-        val diceView = DiceView(ctx).apply { bodyColor = com.dividetask.crimsonsteel.net.Session.diceColor }
+        val diceView = DiceView(ctx).apply { bodyColor = Session.diceColor }
         root.addView(diceView, Ui.matchWidth(Ui.dp(ctx, 12)))
 
         val resultView = Ui.text(ctx, " ", 18f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER }
@@ -92,59 +79,66 @@ object RollFlow {
         root.addView(detailView, Ui.matchWidth())
 
         val buttons = Ui.horizontal(ctx).apply { gravity = Gravity.END }
-        val again = Button(ctx).apply { text = "Roll again" }
+        val testB = Button(ctx).apply { text = "Test Roll" }
+        val publicB = Button(ctx).apply { text = "Public Roll"; setTextColor(Ui.GOLD) }
+        val rollB = Button(ctx).apply { text = "Roll"; setTextColor(Ui.GOLD) }
+        val replayB = Button(ctx).apply { text = "Replay" }
         val close = Button(ctx).apply { text = "Close" }
-        if (visibility == RollVisibility.TEST) buttons.addView(again)
-        buttons.addView(close)
+        for (b in listOf(testB, publicB, rollB, replayB, close)) buttons.addView(b)
         root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 14)))
 
-        var checkId: String? = null
+        fun show(vararg on: Button) { for (b in listOf(testB, publicB, rollB, replayB)) b.visibility = if (b in on) View.VISIBLE else View.GONE }
+        fun badge(text: String?, color: Int = Ui.SURFACE_HI) {
+            badgeView.visibility = if (text == null) View.INVISIBLE else View.VISIBLE
+            badgeView.text = text ?: ""
+            badgeView.background = Ui.rounded(color, Ui.dpf(ctx, 12f))
+        }
+
         var spec = request
-        fun doRoll(fudge: String? = null) {
-            val result = Roller.roll(spec, visibility, fudge = fudge)
-            if (visibility == RollVisibility.PUBLIC) {
-                // Rolled once, then logged for the DM (POST /dm/roll), like the web compact roll.
-                Session.sendRoll(result, checkId) { r ->
-                    badge.text = if (r.isSuccess) "PUBLIC ROLL" else "NOT sent"
-                }
-                checkId = null
-            }
-            titleView.text = title(request.name, spec)
-            paramsView.text = params(spec)
+        fun blank() {
+            tnView.text = tnLine(spec.tn, spec.netBonus)
+            diceView.startingValue = spec.startingValue
+            diceView.showBlank(spec.diceCount)
+            resultView.text = " "
+            detailView.text = " "
+        }
+        var last: RollResult? = null
+        fun throwDice(result: RollResult, then: () -> Unit) {
+            last = result
+            tnView.text = tnLine(spec.tn, spec.netBonus)
             diceView.startingValue = spec.startingValue
             resultView.text = " "
             detailView.text = " "
-            again.isEnabled = false
+            for (b in listOf(testB, publicB, replayB)) b.isEnabled = false
             diceView.onSettled = {
                 showResult(result, resultView, detailView)
-                again.isEnabled = true
+                for (b in listOf(testB, publicB, replayB)) b.isEnabled = true
+                then()
             }
             diceView.roll(result.dice, result.tn)
         }
 
-        again.setOnClickListener { doRoll() }
-        close.setOnClickListener { dialog.dismiss() }
-
-        dialog.setContentView(root)
-        dialog.window?.setLayout(
-            (ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        )
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
-
-        if (visibility == RollVisibility.TEST || Session.sheet?.dmView == true) {
-            doRoll()
-            return
-        }
-        // A player's public roll: the DM approves it (maybe with a fudge), then the phone rolls.
+        var checkId: String? = null
+        var fudge: String? = null
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        titleView.text = title(request.name, request)
-        paramsView.text = params(request)
-        diceView.startingValue = request.startingValue
-        diceView.showBlank(request.diceCount)
-        badge.text = "Waiting for DM"
-        resultView.text = "Waiting for DM to calculate modifiers"
+
+        fun testRoll() {
+            spec = request
+            badge("TEST ROLL")
+            show(testB, publicB)
+            throwDice(Roller.roll(spec, RollVisibility.TEST)) {}
+        }
+
+        // Rolled once and logged for the DM (POST /dm/roll); from then on only Replay.
+        fun publicRoll() {
+            val result = Roller.roll(spec, RollVisibility.PUBLIC, fudge = fudge)
+            badge("PUBLIC ROLL — sending…", Ui.CRIMSON)
+            show(replayB)
+            Session.sendRoll(result, checkId) { r -> badge(if (r.isSuccess) "PUBLIC ROLL" else "NOT sent", Ui.CRIMSON) }
+            checkId = null
+            throwDice(result) {}
+        }
+
         var poll: Runnable? = null
         poll = Runnable {
             val id = checkId ?: return@Runnable
@@ -157,43 +151,69 @@ object RollFlow {
                         if (st.tn != null) spec = request.copy(tn = st.tn,
                             startingValue = st.startingValue ?: request.startingValue,
                             bonusPenaltyList = st.bonusPenaltyList ?: request.bonusPenaltyList)
-                        doRoll(st.fudge)
+                        fudge = st.fudge
+                        badge("Approved", Ui.CRIMSON)
+                        blank()
+                        show(rollB)
                     }
                     "denied" -> {
                         checkId = null
-                        badge.text = "Not approved"
+                        badge("Not approved")
                         resultView.text = "The DM did not approve this roll."
+                        show(testB, publicB)
                     }
                     else -> handler.postDelayed(poll!!, POLL_MS)
                 }
             }
         }
-        Session.askCheck(request) { r ->
-            r.onSuccess { id ->
-                checkId = id
-                if (dialog.isShowing) handler.postDelayed(poll!!, POLL_MS) else Session.cancelCheck(id)
+
+        fun askPublic() {
+            if (Session.sheet?.dmView == true) { spec = request; fudge = null; blank(); publicRoll(); return }
+            spec = request
+            blank()
+            badge("Waiting for DM", Ui.CRIMSON)
+            resultView.text = "Waiting for DM to calculate modifiers"
+            show()
+            Session.askCheck(request) { r ->
+                r.onSuccess { id ->
+                    checkId = id
+                    if (dialog.isShowing) handler.postDelayed(poll!!, POLL_MS) else Session.cancelCheck(id)
+                }
+                r.onFailure { badge("NOT sent"); resultView.text = "Connection problem"; show(testB, publicB) }
             }
-            r.onFailure { badge.text = "NOT sent"; resultView.text = "Connection problem" }
         }
+
+        testB.setOnClickListener { testRoll() }
+        publicB.setOnClickListener { askPublic() }
+        rollB.setOnClickListener { publicRoll() }
+        replayB.setOnClickListener { last?.let { throwDice(it) {} } }
+        close.setOnClickListener { dialog.dismiss() }
         dialog.setOnDismissListener {
             handler.removeCallbacksAndMessages(null)
             checkId?.let { Session.cancelCheck(it) }
+        }
+
+        dialog.setContentView(root)
+        dialog.window?.setLayout(
+            (ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        )
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+
+        badge(null)
+        blank()
+        show(testB, publicB)
+        when (first) {
+            RollVisibility.TEST -> testRoll()
+            RollVisibility.PUBLIC -> askPublic()
+            null -> {}
         }
     }
 
     private const val POLL_MS = 1500L
 
-    /** "Dungeoneering Check TN 9, S-1" (troubleshooting T-12). */
-    private fun title(name: String, spec: RollSpec): String =
-        name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } } + " TN ${spec.tn}" +
-            if (spec.startingValue != 0) ", S${Ui.signed(spec.startingValue)}" else ""
-
-    /** "8 Dice B-2   (Prowess 0, -2 Competency Penalty)". */
-    fun params(spec: RollSpec): String {
-        val head = "${spec.diceCount} Dice" + if (spec.netBonus != 0) " B${Ui.signed(spec.netBonus)}" else ""
-        val parts = listOfNotNull(spec.prowess?.let { "Prowess $it" }) + modifierWords(spec.bonusPenaltyList)
-        return if (parts.isEmpty()) head else "$head   (${parts.joinToString(", ")})"
-    }
+    private fun titleCase(name: String) = name.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } }
 
     /** "-2 Competency Penalty", "+1 Circumstance Bonus": each entry of a Bonus/Penalty list. */
     fun modifierWords(list: List<Pair<String, Int>>): List<String> = list.filter { it.second != 0 }.map { (type, v) ->

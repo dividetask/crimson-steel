@@ -281,19 +281,22 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             actorPicker(col, d)
         }
         val asked = d.groupChecks.filter { it.id !in closedGroupChecks }
+        // A check the DM asked for and not yet rolled: the vitals, the check, and nothing else (author, 2026-12-16).
+        val mustRoll = asked.any { it.dice == null }
+        val dt = d.downtime
+        dt?.let { vitalsCard(col, d, it.vitals) }
         if (asked.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Checks from the DM"))
             for (g in asked) col.addView(groupCheckCard(g), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
+        if (mustRoll) return
         d.loot?.let { lootSection(col, d, it) }
-        val dt = d.downtime
         if (dt == null) {
             if (!dmMode) col.addView(Ui.text(ctx, "Not in the encounter.", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6)))
             else if (Session.dmActorId == null && d.dmActors.isNotEmpty())
                 col.addView(Ui.text(ctx, "Pick a creature to act for.", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6)))
             return
         }
-        vitalsCard(col, d, dt.vitals)
         if (!dmMode && d.skillCategories.isNotEmpty()) skillCategorySection(col, d.skillCategories, d.characterName, oneRow = true)
         if (dt.casting.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Casting"))
@@ -566,8 +569,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun groupCheckCard(g: com.dividetask.crimsonsteel.data.GroupCheckPrompt): View {
         val card = Ui.card(ctx)
         val body = Ui.vertical(ctx)
-        body.addView(Ui.text(ctx, g.title, 18f, Ui.TEXT, bold = true))
-        g.params?.let { body.addView(Ui.text(ctx, it, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2))) }
+        // The name at the left, "TN 7, Bonus +1" in the centre (a Lore check has none).
+        val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+        head.addView(Ui.text(ctx, g.title, 18f, Ui.TEXT, bold = true), Ui.weighted())
+        head.addView(Ui.text(ctx, g.params ?: "", 17f, Ui.TEXT_DIM, bold = true).apply { gravity = Gravity.CENTER }, Ui.weighted())
+        head.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
+        body.addView(head, Ui.matchWidth())
         val dv = DiceView(ctx).apply { bodyColor = Session.diceColor; colorByResult = true; startingValue = g.startingValue }
         val dice = g.dice
         if (dice == null) dv.showBlank(g.diceCount)
@@ -587,6 +594,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             g.outcome?.let { body.addView(Ui.text(ctx, it, 18f, if (it == "Success") Ui.DIE_SUCCESS else Ui.DIE_FAIL, bold = true),
                 Ui.matchWidth(Ui.dp(ctx, 6))) }
             for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
+            body.addView(pill("Replay") { dv.roll(dice, g.tn) }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(ctx, 8) })
         }
         card.addView(if (dice == null) body else withClose(body) { closedGroupChecks += g.id; render() })
         return card
@@ -615,6 +624,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         chipRows(listOf("All" to (gcPlayers.isEmpty() to { gcPlayers.clear(); render() })) +
             p.players.map { (id, name) -> name to ((id in gcPlayers) to { if (!gcPlayers.remove(id)) gcPlayers.add(id); render() }) })
         gcNpcs.retainAll(p.npcs.map { it.first }.toSet())
+        if (p.npcs.isNotEmpty()) card.addView(View(ctx).apply { setBackgroundColor(Ui.SURFACE_HI) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(ctx, 2)).apply { topMargin = Ui.dp(ctx, 4); bottomMargin = Ui.dp(ctx, 10) })
         if (p.npcs.isNotEmpty())
             chipRows(listOf("None" to (gcNpcs.isEmpty() to { gcNpcs.clear(); render() })) +
                 p.npcs.map { (id, name) -> name to ((id in gcNpcs) to { if (!gcNpcs.remove(id)) gcNpcs.add(id); render() }) })
