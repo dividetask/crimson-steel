@@ -1222,7 +1222,8 @@ data class Downtime(
                     DowntimeItem(o.optInt("ref"), o.optString("name"), o.optInt("quantity"), o.optString("description"),
                         o.optString("form"), o.optJSONArray("verbs").stringList(), o.optBoolean("self_only"),
                         o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"),
-                        o.optString("spell_description"), o.optBoolean("thrown"))
+                        o.optString("spell_description"), o.optBoolean("thrown"),
+                        o.optInt("tier").takeIf { t -> t > 0 || !o.isNull("spell") })
                 },
                 rituals = it.optJSONArray("rituals").mapObjects { o ->
                     Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
@@ -1248,6 +1249,8 @@ data class DowntimeItem(
     val spellDescription: String = "",
     /** Thrown (Alchemist's fire, Acid jar): at another creature or an object, never its thrower. */
     val thrown: Boolean = false,
+    /** Its Tier, or null for a mundane one (no Spell, Tier 0). */
+    val tier: Int? = null,
 )
 
 data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)

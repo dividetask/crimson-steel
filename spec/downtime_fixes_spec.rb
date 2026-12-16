@@ -96,6 +96,25 @@ RSpec.describe 'Out-of-combat requests', type: :request do
     end
   end
 
+  describe 'a Potion that rolls' do
+    before do
+      Equipment.instance.add_item("creature:#{pc[:id]}", Equipment::Stack.normalize(item: 'Potion of Heal', quantity: 1, tier: 2))
+      es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+      allow_any_instance_of(Sinatra::Application).to receive(:downtime_bleeding?).and_return(true)
+    end
+
+    it "says what its channel does, and goes to the DM with the dice picked" do
+      j = api_get('/api/initiative')
+      item = j['downtime']['items'].find { |it| it['name'].include?('Heal') && it['spell'] == 'Heal' }
+      expect(item['rolls']).to be(true)
+      expect(item['spell_description']).to include('bleeding')
+      opt = j['options'].find { |o| o['key'] == "item:item:#{item['ref']}" }
+      r = api_post('/api/downtime/use_item', ref: item['ref'], dice: opt['dice'].first['dice'])
+      expect(last_response.status).to eq(200), r.inspect
+      expect(r.dig('flow', 'kind')).to eq('item')
+    end
+  end
+
   it 'offers one Lore (any) button in place of each Lore' do
     names = api_get('/api/initiative')['skill_categories'].flat_map { |c| c['skills'].map { |s| s['name'] } }
     expect(names).to include('Lore (any)')
