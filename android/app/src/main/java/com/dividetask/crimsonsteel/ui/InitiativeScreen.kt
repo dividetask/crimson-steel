@@ -25,8 +25,9 @@ import com.dividetask.crimsonsteel.net.Session
  *  - **Initiative**: "<name>'s Turn" with that Combatant's Combat Pool dice
  *    under it; tap for the whole order, tap again to close;
  *  - the action panel, the same in combat and out of it ([actionPanel]):
- *    **Spells** as a tile per Spell group, **Actions** (in combat grouped as
- *    Melee, Ranged, Move, Special and End Turn) and **Consumables** as tiles.
+ *    **Special**: a tile per Spell group and one per other special action (an
+ *    Ability, a Retarget, a held Spell's channel…), **Actions** (in combat
+ *    grouped as Melee, Ranged, Move and End Turn) and **Consumables** as tiles.
  *
  * Picking an action and its dice sends a *request* to the DM (it appears on
  * the DM's turn panel). Nothing is spent until the DM resolves it, so the
@@ -1346,8 +1347,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     // --- Actions --------------------------------------------------------------------
 
-    /** The groups every action but a Spell or a Consumable is listed under, in order. */
-    private val groups = listOf("Melee", "Ranged", "Move", "Special", "End Turn")
+    /**
+     * The groups every action but a Spell, a special action or a Consumable is listed under, in
+     * order. What [groupOf] calls "Special" is a tile in the Special section instead (author, 2026-12-17).
+     */
+    private val groups = listOf("Melee", "Ranged", "Move", "End Turn")
 
     private fun groupOf(o: TurnOption): String = when (o.kind) {
         "attack" -> if (o.ranged) "Ranged" else "Melee"
@@ -1379,10 +1383,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             (it.kind == "cast" || it.key.startsWith("strike:")) && it.group != null && !it.label.startsWith("Finish")
         }
         val items = d.options.filter { it.kind == "item" }
-        val others = d.options.filter { it !in spells && it !in items }
-        if (openTile != null && spells.none { it.group == openTile } && items.none { it.key == openTile }) openTile = null
+        // The special actions (Abilities, Retarget, a held Spell's channel, Break Free…) are tiles
+        // beside the Spells, under Special; there is no Special group of actions (author, 2026-12-17).
+        val specials = d.options.filter { it !in spells && it !in items && groupOf(it) == "Special" }
+        val others = d.options.filter { it !in spells && it !in items && it !in specials }
+        if (openTile != null && spells.none { it.group == openTile } && specials.none { specialTileKey(it) == openTile } &&
+            items.none { it.key == openTile }) openTile = null
 
-        spellSection(col, d, spells, dt, if (offTurn) "Reactions" else "Spells")
+        spellSection(col, d, spells, specials, dt, if (offTurn && specials.isEmpty()) "Reactions" else "Special")
         if (others.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, if (offTurn) "Free actions" else "Actions"))
             if (d.myTurn && fullRound(d) && (mainLeft(d) ?: 1) <= 0) {
@@ -1439,10 +1447,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * has of it; one of a single version goes by that version's name. Out of combat the Rituals
      * tile sits beside them.
      */
-    private fun spellSection(col: LinearLayout, d: Initiative, spells: List<TurnOption>,
+    private fun spellSection(col: LinearLayout, d: Initiative, spells: List<TurnOption>, specials: List<TurnOption>,
                              dt: com.dividetask.crimsonsteel.data.Downtime?, header: String) {
         val rituals = dt?.ritualFamilies.orEmpty()
-        if (spells.isEmpty() && rituals.isEmpty()) return
+        if (spells.isEmpty() && specials.isEmpty() && rituals.isEmpty()) return
         col.addView(Ui.sectionHeader(ctx, header))
         val tiles = spells.groupBy { it.group!! }.map { (key, opts) ->
             OptionTile(key, opts) { tap ->
@@ -1454,10 +1462,21 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     dim = opts.none { blocker(d, it, null) == null }, tiers = opts.mapNotNull { it.tier }, onTap = tap)
             }
         }
+        // A special action that is no Spell: a tile of its own, opening straight onto its card.
+        val specialTiles = specials.map { o ->
+            OptionTile(specialTileKey(o), listOf(o)) { tap ->
+                Tiles.tile(ctx, o.icon, o.name, o.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT,
+                    o.detail.ifBlank { o.description }, subLines = 2, iconDp = 40,
+                    dim = blocker(d, o, null) != null, onTap = tap)
+            }
+        }
         val ritualTile = if (dt == null || rituals.isEmpty()) null else
             Tiles.tile(ctx, RITUAL_ICON, "Rituals", Ui.GOLD, count = "\u00d7${rituals.size}", iconDp = 40) { ritualPicker(dt) }
-        tilePicker(col, d, tiles, 3, listOfNotNull(ritualTile), meta = true)
+        tilePicker(col, d, tiles + specialTiles, 3, listOfNotNull(ritualTile), meta = true)
     }
+
+    /** The Special section's tile for a special action that is no Spell. */
+    private fun specialTileKey(o: TurnOption) = "special:${o.key}"
 
     /** What the player has asked for and what is under way. */
     private fun actionMenuStatus(col: LinearLayout, d: Initiative) {
@@ -1754,6 +1773,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun targetPicker(
 card: LinearLayout, d: Initiative, opt: TurnOption) {
         val all = targetsFor(d, opt)
+        // A conjured weapon already aimed strikes its own target: picked for the player.
+        if (selectedTarget == null && all.size == 1 && opt.key.startsWith("strike:")) selectedTarget = all.first().combatantId
         val map = d.map
         val onMap = map?.tokens?.mapNotNull { it.combatantId }?.toSet().orEmpty()
         val mapped = all.filter { it.combatantId in onMap }

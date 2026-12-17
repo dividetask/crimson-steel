@@ -460,6 +460,9 @@ helpers do
               detail: parts.join(" \u00b7 "),
               dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
               pool_cost: nil, mana_cost: 0 }.merge(api_spell_tile_fields(name))
+      # A weapon already aimed strikes its target: the picker offers no one else,
+      # and the app picks it by itself (android_app.md → Spells).
+      opt[:not_targets] = es.combatants.map { |c| c[:id] } - [aim[:id]] if aim
       opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
       # No weapon attack, so a full round attack does not carry it past the Main Actions.
       left = (es.main_actions_remaining(combatant[:id]) rescue nil)

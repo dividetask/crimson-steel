@@ -47,7 +47,14 @@ export class ActionBuilder {
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return; }
       if (c.condition_reroll) RollRows.syncRerollRow(g, c);
     });
-    // The server rendered the first step active; nothing to do until a pick.
+    // The server rendered the first step active; nothing to do until a pick —
+    // unless that step is forced (a single `auto` option, e.g. a Spiritual
+    // Weapon already aimed at its target): apply it and go on, as for any
+    // later step, so the strike opens on its dice against that target.
+    const first = root._cb.steps[0];
+    const firstOpts = first && Array.isArray(first.options)
+      ? first.options.filter((o) => !o.header_only && o.kind !== 'info') : [];
+    if (firstOpts.length === 1 && firstOpts[0].auto) ActionBuilder._activateFrom(root, 0);
   }
 
   static _bind(root) {

@@ -118,6 +118,8 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     conjure!(target: @foe[:id])
     name = Sinatra::Application.new!.send(:tracker_name, @foe)
     expect(strike['detail']).to end_with("aimed at #{name}")
+    # The phone's picker offers only the weapon's own target.
+    expect(strike['not_targets']).to match_array(Encounter.state.combatants.map { |c| c[:id] } - [@foe[:id]])
     other = Encounter.state.combatants.find { |c| ![@mine[:id], @foe[:id]].include?(c[:id]) }
     j = api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: other[:id])
     expect(last_response.status).to eq(422)
