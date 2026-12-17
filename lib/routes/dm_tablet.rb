@@ -8,9 +8,10 @@
 #   the builder on the DM's page leaves those Rolls to it.
 # * On such a Combatant's turn it offers that Combatant's actions; what it
 #   asks for is approved at once.
-# * It approves or denies the players' requests (with a fudge), and presses
-#   the builder's Confirm and Commit, which run on the DM's page — that page
-#   stays open on the server's machine.
+# * It approves or denies the players' requests (with a fudge). What it
+#   approves runs on the server (lib/routes/server_flows.rb), which takes its
+#   Confirm and Commit; for an action approved on the DM's page, the same
+#   buttons press that page's builder.
 #
 # Same JSON as the player's GET /api/initiative and /api/prompts (lib/routes/api.rb),
 # plus `dm: { requests, actions }`.
@@ -289,7 +290,7 @@ helpers do
   # in its builder on the DM's page; a plain request is applied.
   def dm_auto_approve!(flow)
     decl = flow.stage_tasks('declare').first
-    err = decl && approve_flow!(flow, decl['id'])
+    err = decl && approve_flow!(flow, decl['id'], server: true)
     api_error(422, err) if err
   end
 end
@@ -317,7 +318,7 @@ post '/api/dm/flows/:id/approve' do
   api_error(409, 'already approved') unless decl
   # `hold`: the tablet asks fudge and Circumstance on the Roll itself, once.
   action_flows.synchronize { f.hold_request_rolls = true } if body['hold']
-  err = approve_flow!(f, decl['id'], body['fudge'], circumstance: body['circumstance'], modifier: body['modifier'])
+  err = approve_flow!(f, decl['id'], body['fudge'], circumstance: body['circumstance'], modifier: body['modifier'], server: true)
   api_error(422, err) if err
   api_json(ok: true)
 end
@@ -357,7 +358,7 @@ post '/api/dm/requests/:id/deny' do
   api_json(ok: true)
 end
 
-# Press the builder's Confirm or Commit on the DM's page. Body: { action }.
+# Press the builder's Confirm or Commit (the server's, or the DM's page's). Body: { action }.
 post '/api/dm/flows/:id/command' do
   api_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
@@ -406,7 +407,7 @@ end
   end
 end
 
-# Change a number on the damage screen on the DM's page. Body: { key, value }.
+# Change a number on the damage screen. Body: { key, value }.
 post '/api/dm/flows/:id/field' do
   api_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}

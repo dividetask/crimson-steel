@@ -33,7 +33,7 @@ helpers do
       when /\Adamage:/    then ['Reduce the damage? (your reaction)', damage_prompt_body(flow)]
       when /\Akarthak:/   then ["Use Karthak's Resolve? (free action)", damage_prompt_body(flow)]
       when /\Aroll:/      then ["Roll #{t.dig('roll', 'name')}", what]
-      else [t['step'].to_s, what]
+      else [t['label'] || t['step'].to_s, what]
       end
     visible = t['kind'] != 'roll' || flow.visible_to?(t, viewer_ids)
     # A DM roll not yet approved: the owner still sees their Roll button.
@@ -347,7 +347,9 @@ helpers do
   # The DM approves a request (from the panel or the DM tablet): it opens in
   # its builder on the Encounter page, or — an Ability with no builder — is
   # used at once. Returns the refusal, or nil.
-  def approve_flow!(f, task_id, fudge = nil, circumstance: nil, modifier: nil)
+  # +server+: approved on the DM tablet, so its builder runs on the server
+  # (lib/routes/server_flows.rb) and no page is needed.
+  def approve_flow!(f, task_id, fudge = nil, circumstance: nil, modifier: nil, server: false)
     action_flows.synchronize do
       f.request_fudge = fudge if fudge
       f.request_circumstance = circumstance if circumstance
@@ -355,7 +357,10 @@ helpers do
       f.approve(task_id)
     end
     return commit_plain_cast!(f) if plain_cast_flow?(f) && !encounter_state.combat_active?
-    return nil unless f.kind == 'special' && f.blob.nil?
+    unless f.kind == 'special' && f.blob.nil?
+      start_server_flow!(f) if server
+      return nil
+    end
     result = if f.ability.to_s == 'End Rage'
                encounter_state.end_rage(f.actor_id)
              else
@@ -640,6 +645,7 @@ post '/api/prompts/:flow_id/:task_id' do
       api_error(422, e.message)
     end
   end
+  run_server_flow!(f)
   api_json(ok: true, prompts: dm_tablet ? dm_prompts : my_prompts(acc))
 end
 
@@ -727,6 +733,8 @@ end
 post '/encounter/live/sync' do
   s = live_json!
   f = s['flow_id'].to_s.empty? ? nil : action_flows.find(s['flow_id'])
+  # The server runs it: a page's builder does not.
+  return JSON.generate(ok: true, **f.builder_view) if f && f.active? && f.server_run?
   # Cancelled (on the DM tablet or the panel): the page clears its builder
   # rather than start a new action from the old one's choices.
   return JSON.generate(ok: true, flow_id: nil, cancelled: true) if f && f.status == 'cancelled'
@@ -768,7 +776,7 @@ end
 get '/encounter/live/open' do
   halt 403, JSON.generate(ok: false, error: 'DM only') unless dm?
   content_type :json
-  open = action_flows.active.select { |f| f.stage == 'builder' && !f.last_sync.nil? }
+  open = action_flows.active.select { |f| f.stage == 'builder' && !f.last_sync.nil? && !f.server_run? }
   JSON.generate(ok: true, flows: open.map { |f| { flow_id: f.id, kind: f.kind, actor_id: f.actor_id } })
 end
 

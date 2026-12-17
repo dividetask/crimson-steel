@@ -217,7 +217,7 @@ Start Combat rolls every creature's Initiative on the server, fudge included, an
 
 ## Damage card
 
-On the DM tablet, an attack whose hit is shown on the DM's page is a small card (`card` in `dm.actions` of `GET /api/initiative`; [action_flow.md](action_flow.md) → Damage card): the headline with its Successes in small print, a line per damage with its total as a gold box and its reckoning, the split under it, **Threshold** as a gold box, then Bleed and the like when not 0, and **Confirm** / **Cancel**. Tapping a gold box changes that number on the DM's page (`POST /api/dm/flows/:id/field`); **Confirm** commits (`POST /api/dm/flows/:id/command` `commit`).
+On the DM tablet, an attack whose damage is up is a small card (`card` in `dm.actions` of `GET /api/initiative`; [action_flow.md](action_flow.md) → Damage card): the headline with its Successes in small print, a line per damage with its total as a gold box and its reckoning, the split under it, **Threshold** as a gold box, then Bleed and the like when not 0, and **Confirm** / **Cancel**. Tapping a gold box changes that number on the DM's page (`POST /api/dm/flows/:id/field`); **Confirm** commits (`POST /api/dm/flows/:id/command` `commit`).
 
 ## Initiative screen
 

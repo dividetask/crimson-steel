@@ -96,15 +96,31 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(es.acting_combatant_id).not_to eq(lira[:id])
   end
 
-  it "approves the NPC's own action at once: it opens in the builder" do
+  # docs/project/action_flow.md → On the server.
+  it "approves the NPC's own action at once: the server runs it, with no page" do
     f = ask_bite
     expect(f.stage).to eq('builder')
-    expect(f.needs_open).to be(true)
+    expect(f.server_run?).to be(true)
+    expect(f.needs_open).to be(false)
+    expect(dm_action(f)).to include('live' => true, 'page_outdated' => false)
+  end
+
+  # A player's request approved on the DM's page: its builder runs there.
+  def lira_attack_approved_on_page
+    es.set_acting_combatant(lira[:id])
+    es.begin_turn_for(lira[:id])
+    _, init = get_json('/api/initiative', phone)
+    opt = init['options'].find { |o| o['kind'] == 'attack' }
+    post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: wolf[:id] }, phone)
+    f = ActionFlows.instance.active.first
+    header 'Host', 'localhost'
+    post "/encounter/flows/#{f.id}/tasks/#{f.tasks.first['id']}/approve", {}, host
+    header 'Host', '192.168.1.10:4567'
+    f
   end
 
   it "asks the NPC's roll on the tablet and the player's on their phone; fudges the player's" do
-    f = ask_bite
-    _, view = laptop_sync(f, 'ui' => { 'confirm' => true, 'result' => [] })
+    f, view = wolf_bites_lira('ui' => { 'confirm' => true, 'result' => [] })
     expect(view['rolls'].values.map { |r| r['claimed'] }).to eq([true, true])
     _, init = get_json('/api/initiative', tab)
     expect(init['prompts'].map { |p| p['title'] }).to eq(['Wolf: Roll Attack'])
@@ -122,8 +138,7 @@ RSpec.describe 'The DM tablet', type: :request do
   end
 
   it "presses Confirm and Commit on the DM's page" do
-    f = ask_bite
-    laptop_sync(f)
+    f, = wolf_bites_lira
     expect(post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, tab)[0]).to eq(200)
     _, view = laptop_sync(f)
     expect(view['command']).to include('action' => 'confirm', 'seq' => 1)
@@ -133,8 +148,7 @@ RSpec.describe 'The DM tablet', type: :request do
   def dm_action(f) = get_json('/api/initiative', tab)[1]['dm']['actions'].find { |a| a['flow_id'] == f.id }
 
   it 'shows the buttons of the action open in the builder only' do
-    f = ask_bite
-    laptop_sync(f, 'ui' => { 'confirm' => true })
+    f, = wolf_bites_lira('ui' => { 'confirm' => true })
     expect(dm_action(f)).to include('live' => true, 'confirm' => true, 'page_outdated' => false)
     header 'Host', 'localhost'
     post_json('/encounter/live/left', { flow_ids: [f.id] }, host)
@@ -144,13 +158,14 @@ RSpec.describe 'The DM tablet', type: :request do
   end
 
   it "warns when the DM's page runs code that predates the tablet" do
-    f = ask_bite
-    laptop_sync(f)
+    f, = wolf_bites_lira
     expect(dm_action(f)['page_outdated']).to be(true)
   end
 
   it "asks the DM's page to open an action again" do
-    f = ask_bite
+    f = lira_attack_approved_on_page
+    expect(f.server_run?).to be(false)
+    expect(f.needs_open).to be(true)
     seq = f.open_seq.to_i
     expect(post_json("/api/dm/flows/#{f.id}/open", {}, tab)[0]).to eq(200)
     expect(f.open_seq).to eq(seq + 1)
@@ -278,15 +293,18 @@ RSpec.describe 'The DM tablet', type: :request do
     post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: wolf[:id] }, phone)
     f = ActionFlows.instance.active.first
     expect(post_json("/api/dm/flows/#{f.id}/approve", { hold: true }, tab)[0]).to eq(200)
-    _, view = laptop_sync(f, 'target_id' => wolf[:id])
-    attack = view['rolls']['attacker']['task_id']
+    # The Wolf's defense is the DM's to pick, on the tablet.
+    defense = get_json('/api/initiative', tab)[1]['prompts'].find { |p| p['step'] == 'defense' }
+    expect(post_json("/api/prompts/#{f.id}/#{defense['task_id']}", { value: 'none' }, tab)[0]).to eq(200)
+    attack = f.roll_tasks.find { |t| t['roll']['roll_id'] == 'attacker' }['id']
+    dice = [5] * f.task(attack)['roll']['dice_count']
     roll = get_json('/api/initiative', tab)[1]['dm']['actions'].first['rolls'].find { |r| r['task_id'] == attack }
-    expect(roll).to include('locked' => true, 'fudge' => 'none', 'circumstance' => 0)
-    expect(post_json("/api/prompts/#{f.id}/#{attack}", { roll: { dice: [5, 5, 5], final: [5, 5, 5] } }, phone)[0]).to eq(422)
+    expect(roll).to include('locked' => true, 'fudge' => 'none', 'circumstance' => f.natural_circumstance(f.task(attack)))
+    expect(post_json("/api/prompts/#{f.id}/#{attack}", { roll: { dice: dice, final: dice } }, phone)[0]).to eq(422)
     expect(post_json("/api/dm/flows/#{f.id}/rolls/#{attack}/release", {}, tab)[0]).to eq(200)
     roll = get_json('/api/initiative', tab)[1]['dm']['actions'].first['rolls'].find { |r| r['task_id'] == attack }
     expect(roll).to include('locked' => false, 'fudge' => nil, 'circumstance' => nil)
-    expect(post_json("/api/prompts/#{f.id}/#{attack}", { roll: { dice: [5, 5, 5], final: [5, 5, 5] } }, phone)[0]).to eq(200)
+    expect(post_json("/api/prompts/#{f.id}/#{attack}", { roll: { dice: dice, final: dice } }, phone)[0]).to eq(200)
   end
 
   it "tells the DM's page an action was cancelled, so it starts no new one from the old builder" do
@@ -300,7 +318,7 @@ RSpec.describe 'The DM tablet', type: :request do
 
   def wolf_bites_lira(extra = {})
     f = ActionFlow.new(kind: 'attack', actor_id: wolf[:id], actor_name: 'Wolf', blob: nil, dm_started: true,
-                       turn_key: PlayerRequests.turn_key(es, wolf[:id]), names: {})
+                       turn_key: PlayerRequests.turn_key(es, wolf[:id]), names: { wolf[:id] => 'Wolf', lira[:id] => 'Lira Duskmoor' })
     ActionFlows.instance.add(f)
     [f, laptop_sync(f, { 'target_id' => lira[:id] }.merge(extra))[1]]
   end

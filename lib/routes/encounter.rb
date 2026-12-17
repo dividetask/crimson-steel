@@ -316,6 +316,11 @@ helpers do
     [status, { 'Content-Type' => 'application/json' }, JSON.generate(ok: false, error: msg)]
   end
 
+  # A [status, result] pair, as a response.
+  def encounter_reply(pair)
+    [pair[0], { 'Content-Type' => 'application/json' }, JSON.generate(pair[1])]
+  end
+
   # True when the viewing device's assigned Character has the See Injury
   # ability — the cleric exception that lets a player see non-PC HP numbers
   # and Magic Toxicity on the app's Initiative tab. False for an unassigned
@@ -1198,21 +1203,28 @@ end
 
 # The check's dice and Successes, from the turn panel: the dice are paid from
 # the Combat Pool and the Main Action is spent, freed or not.
+helpers do
+  # A Break Free check as rolled. Returns [status, result].
+  def break_free_request(body)
+    combatant = encounter_state.combatant(body['combatant_id'].to_i)
+    return [404, { ok: false, error: 'unknown combatant' }] unless combatant
+    dice = body['dice'].to_i
+    cap  = (break_free_roll(combatant) || {})[:dice_count].to_i
+    return [400, { ok: false, error: "Break Free cannot roll more than the Dice Cap (#{cap})" }] if dice > cap
+    result = encounter_state.break_free(combatant[:id], successes: body['successes'].to_i, dice: dice,
+                                                        pool: body['pool'], luck: body['luck'])
+    Conditions.store.persist!
+    if result[:ok] && body['flow_id'] && (f = ActionFlows.instance.find(body['flow_id']))
+      f.done!(break_free_outcome(f, result), round: encounter_state.round_label)
+    end
+    [200, result]
+  end
+end
+
 post '/encounter/break_free' do
   require_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
-  combatant = encounter_state.combatant(body['combatant_id'].to_i)
-  return encounter_error(404, 'unknown combatant') unless combatant
-  dice = body['dice'].to_i
-  cap  = (break_free_roll(combatant) || {})[:dice_count].to_i
-  return encounter_error(400, "Break Free cannot roll more than the Dice Cap (#{cap})") if dice > cap
-  result = encounter_state.break_free(combatant[:id], successes: body['successes'].to_i, dice: dice,
-                                                      pool: body['pool'], luck: body['luck'])
-  Conditions.store.persist!
-  if result[:ok] && body['flow_id'] && (f = ActionFlows.instance.find(body['flow_id']))
-    f.done!(break_free_outcome(f, result), round: encounter_state.round_label)
-  end
-  encounter_response(result)
+  encounter_reply(break_free_request(body))
 end
 
 # Draw (encounter_design.md → Draw): the acting Combatant draws ammunition, or
@@ -1473,79 +1485,87 @@ post '/encounter/rend/land' do
   redirect back || '/encounter'
 end
 
+helpers do
+  # Resolve an attack as the builder confirmed it (public/js/ui/turnAttack.js;
+  # `commit: false` previews it). Returns [status, result].
+  def resolve_attack_request(payload)
+    # No aggressive actions (encounter_design.md): a weapon attack and a Spell's
+    # strike are both attacks.
+    attacker_id = payload.dig('attacker', 'id').to_i
+    if (calm = aggression_barred_reason(attacker_id))
+      c = encounter_state.combatant(attacker_id)
+      return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}" }]
+    end
+    apply_attack_damage_reactions!(payload) if payload['commit'] != false
+    enrich_attack_payload!(payload)
+    down_before = downed_ids
+    result = encounter_state.resolve_attack_payload(payload)
+    # Hit or miss, it is a hostile action aimed at its target.
+    ended = result[:ok] == false ? [] : attacked_conditions([payload['target_id']])
+    result = result.merge(ends_conditions: ended) unless ended.empty?
+    # On a preview, surface the post-roll defender Reactions (Danger Sense /
+    # Primal Tenacity) the target may use — but only when it declared no defense
+    # and the hit actually landed.
+    # While Rend is offered (a second claw, or stop at one), the damage is not
+    # settled: its reactions wait for that choice.
+    rend_choice = result[:rend_available]
+    result = attach_defender_reactions(result, payload) unless result[:committed] || rend_choice
+    result = attach_healing_word(result, payload) unless result[:committed] || rend_choice
+    # Damage reactions: asked on the phones (and of the DM) once the damage shows.
+    if !result[:committed] && !rend_choice && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
+      tid = payload['target_id'].to_i
+      defended = !%w[none].include?(payload.dig('defense', 'choice').to_s.then { |x| x.empty? ? 'none' : x })
+      offer_damage_reactions!(flow, result[:damage].to_i.positive? && tid.positive? ? [{ id: tid, defended: defended }] : [],
+                              payload.dig('attacker', 'id'))
+      result = result.merge(damage_reactions: flow.damage_reactions_view)
+    end
+    # A committed attack mutated the target's Conditions (HP damage, bleed) —
+    # persist the Conditions store so the damage survives a restart. A preview
+    # (commit:false) mutates nothing, so there's nothing to write. A commit also
+    # spends one of the attacker's Main Actions (Attack is a Main Action).
+    if result[:committed]
+      end_attacked_conditions!(ended)
+      Conditions.store.persist!
+      if (atk = encounter_state.combatant(attacker_id)) && thrown_consumable?(atk[:creature_id], payload['weapon_type'])
+        use_up_thrown!(atk[:creature_id], payload['weapon_type'])
+      end
+      # A spell's free attack (Spiritual Weapon) takes no Main Action.
+      encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
+      # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a
+      # Main Action it ends a full round attack. Its free attack is a Free
+      # action, which leaves it (encounter_design.md → weapon_attacks_only).
+      unless payload['active_spell_name'].to_s.empty? || payload['free_attack']
+        encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i)
+      end
+      # A player-driven attack (lib/action_flow.rb) finished in the pre-filled
+      # builder: it is done, so it leaves the Player actions panel and the phones.
+      if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id']))
+        f.done!(attack_outcome(f, result, downed: down_line(down_before)),
+                round: encounter_state.round_label)
+      end
+      # An Active Spells strike remembers the target it just struck, so a weapon
+      # that had no target set (a fresh / seeded one) stops re-asking on later
+      # strikes; Retarget is how the DM changes it thereafter.
+      if payload['active_spell_name'] && payload['target_id']
+        encounter_state.set_concentration_target(payload.dig('attacker', 'id').to_i,
+                                                 payload['active_spell_name'].to_s, payload['target_id'].to_i)
+      end
+      # A Ring of Parry's free Parry spends its once-per-day charge on commit, so
+      # the defender cannot use it again until dawn.
+      if payload.dig('defense', 'choice').to_s == 'ringparry'
+        def_comb = encounter_state.combatant(payload.dig('defense', 'id').to_i)
+        consume_ring_parry!(def_comb[:creature_id]) if def_comb
+      end
+    end
+    [200, result]
+  end
+end
+
 post '/encounter/resolve_attack' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
-  # No aggressive actions (encounter_design.md): a weapon attack and a Spell's
-  # strike are both attacks.
-  attacker_id = payload.dig('attacker', 'id').to_i
-  if (calm = aggression_barred_reason(attacker_id))
-    c = encounter_state.combatant(attacker_id)
-    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
-  end
-  apply_attack_damage_reactions!(payload) if payload['commit'] != false
-  enrich_attack_payload!(payload)
-  down_before = downed_ids
-  result = encounter_state.resolve_attack_payload(payload)
-  # Hit or miss, it is a hostile action aimed at its target.
-  ended = result[:ok] == false ? [] : attacked_conditions([payload['target_id']])
-  result = result.merge(ends_conditions: ended) unless ended.empty?
-  # On a preview, surface the post-roll defender Reactions (Danger Sense /
-  # Primal Tenacity) the target may use — but only when it declared no defense
-  # and the hit actually landed.
-  # While Rend is offered (a second claw, or stop at one), the damage is not
-  # settled: its reactions wait for that choice.
-  rend_choice = result[:rend_available]
-  result = attach_defender_reactions(result, payload) unless result[:committed] || rend_choice
-  result = attach_healing_word(result, payload) unless result[:committed] || rend_choice
-  # Damage reactions: asked on the phones (and of the DM) once the damage shows.
-  if !result[:committed] && !rend_choice && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
-    tid = payload['target_id'].to_i
-    defended = !%w[none].include?(payload.dig('defense', 'choice').to_s.then { |x| x.empty? ? 'none' : x })
-    offer_damage_reactions!(flow, result[:damage].to_i.positive? && tid.positive? ? [{ id: tid, defended: defended }] : [],
-                            payload.dig('attacker', 'id'))
-    result = result.merge(damage_reactions: flow.damage_reactions_view)
-  end
-  # A committed attack mutated the target's Conditions (HP damage, bleed) —
-  # persist the Conditions store so the damage survives a restart. A preview
-  # (commit:false) mutates nothing, so there's nothing to write. A commit also
-  # spends one of the attacker's Main Actions (Attack is a Main Action).
-  if result[:committed]
-    end_attacked_conditions!(ended)
-    Conditions.store.persist!
-    if (atk = encounter_state.combatant(attacker_id)) && thrown_consumable?(atk[:creature_id], payload['weapon_type'])
-      use_up_thrown!(atk[:creature_id], payload['weapon_type'])
-    end
-    # A spell's free attack (Spiritual Weapon) takes no Main Action.
-    encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
-    # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a
-    # Main Action it ends a full round attack. Its free attack is a Free
-    # action, which leaves it (encounter_design.md → weapon_attacks_only).
-    unless payload['active_spell_name'].to_s.empty? || payload['free_attack']
-      encounter_state.end_weapon_attacks_only(payload.dig('attacker', 'id').to_i)
-    end
-    # A player-driven attack (lib/action_flow.rb) finished in the pre-filled
-    # builder: it is done, so it leaves the Player actions panel and the phones.
-    if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id']))
-      f.done!(attack_outcome(f, result, downed: down_line(down_before)),
-              round: encounter_state.round_label)
-    end
-    # An Active Spells strike remembers the target it just struck, so a weapon
-    # that had no target set (a fresh / seeded one) stops re-asking on later
-    # strikes; Retarget is how the DM changes it thereafter.
-    if payload['active_spell_name'] && payload['target_id']
-      encounter_state.set_concentration_target(payload.dig('attacker', 'id').to_i,
-                                               payload['active_spell_name'].to_s, payload['target_id'].to_i)
-    end
-    # A Ring of Parry's free Parry spends its once-per-day charge on commit, so
-    # the defender cannot use it again until dawn.
-    if payload.dig('defense', 'choice').to_s == 'ringparry'
-      def_comb = encounter_state.combatant(payload.dig('defense', 'id').to_i)
-      consume_ring_parry!(def_comb[:creature_id]) if def_comb
-    end
-  end
-  encounter_response(result)
+  encounter_reply(resolve_attack_request(payload))
 end
 
 # ---- Cast pipeline endpoints (turn_action_stub.md → Cast) ------------
@@ -1575,140 +1595,157 @@ get '/encounter/item_builder' do
   erb :_action_builder, layout: false, locals: { builder: item_builder_blob(actor) }
 end
 
-# One opposing Save Roll per creature caught in an area Spell's footprint —
-# the Spread Opposers. Rendered as roll-group <tbody>s the cast builder swaps
-# into its dice table after the DM places the effect on the map.
+helpers do
+  # One opposing Save Roll per creature a cast catches: the creatures in an
+  # area (+affected_ids+), or around a burst's target (+around+, with +near+
+  # named by hand when it has no Token). nil when a held Spell is gone.
+  def cast_area_roll_specs(caster_id:, spell_key:, tier_param: nil, affected_ids: nil, around: nil, near: nil)
+    spell_key = spell_key.to_s
+    # Resolve the (possibly variant / per-Tier) Spell name to its Variant — a
+    # bare `Abilities.lookup` only knows base catalog keys, so a variant name
+    # (e.g. "Create Illusionary Sound") would miss the `save` and leave every
+    # caught creature at zero Save dice.
+    # A channel's key ("channel:<id>") names the held cast it belongs to.
+    channel = spell_key.match?(CHANNEL_KEY)
+    held    = channel ? held_cast_for(caster_id, spell_key) : nil
+    return nil if channel && !held
+    spell = held ? held[:spell_name].to_s : spell_key
+    tier  = held ? held[:spell_tier].to_s : tier_param.to_s.strip
+    v    = spell_variant_definition(spell, (tier.empty? ? nil : tier.to_i))
+    base, = spell_base_axis(spell)
+    area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
+    save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
+    attr = save && save['attribute'].to_s
+    die     = DiceResolution.config.die_size
+    base_tn = DiceResolution.config.base_target_number
+    inh_table = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
+    # A burst names the creature it is aimed at (`around`): the Opposers are the
+    # other creatures within 5 feet of it on the Map — or, when it has no Token
+    # there, the ones the Game Master named (`near`).
+    affected = around ? burst_neighbours(around.to_i, near) : Array(affected_ids)
+    # An aimed cone (encounter_design.md → An aimed cone) leaves its caster
+    # behind it, and asks no second Save of a creature that rolled one for this
+    # cast. A cone cast anew is a cast nobody has rolled against yet.
+    if aimed_cone?(v, area)
+      rolled   = Array(held && held[:saves]).map { |s| s[:id].to_i }
+      affected = affected.map(&:to_i) - rolled - [caster_id.to_i]
+    end
+    affected.filter_map do |cid|
+      c   = encounter_state.combatant(cid.to_i) or next
+      acc = Creatures.lookup(c[:creature_id]) rescue nil
+      ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}
+      bpl = ri[:competency_modifier] ? [ri[:competency_modifier]] : []
+      # Each caught creature's Inherent Tier Bonus rides its Save Roll — the
+      # Inherent crossing is what Check Resolution derives Ascendancy from.
+      bpl += Encounter::Attack.defender_tier_bonuses(defender_tier: ((acc&.tier rescue nil) || 0), inherent_table: inh_table)
+      { id: "save-#{c[:id]}", side: 'opposing', creature_name: tracker_name(c),
+        roll_name: (attr ? "#{attr_label(attr)} save" : 'Save'),
+        die_size: die, tn: base_tn, starting_value: 0, base_tn: base_tn,
+        bonus_penalty_list: bpl, dice_count: ri[:dice_cap].to_i, speed: 0, excluded: false }
+    end
+  end
+end
+
 get '/encounter/cast_area_rolls' do
   require_dm!
   return encounter_error(404, 'unknown caster') unless encounter_state.combatant(params[:caster_id].to_i)
-  # Resolve the (possibly variant / per-Tier) Spell name to its Variant — a
-  # bare `Abilities.lookup` only knows base catalog keys, so a variant name
-  # (e.g. "Create Illusionary Sound") would miss the `save` and leave every
-  # caught creature at zero Save dice.
-  # A channel's key ("channel:<id>") names the held cast it belongs to.
-  channel = params[:spell].to_s.match?(CHANNEL_KEY)
-  held    = channel ? held_cast_for(params[:caster_id], params[:spell]) : nil
-  return encounter_error(404, 'that Spell is no longer held') if channel && !held
-  spell = held ? held[:spell_name].to_s : params[:spell].to_s
-  tier  = held ? held[:spell_tier].to_s : params[:tier].to_s.strip
-  v    = spell_variant_definition(spell, (tier.empty? ? nil : tier.to_i))
-  base, = spell_base_axis(spell)
-  area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
-  save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
-  attr = save && save['attribute'].to_s
-  die     = DiceResolution.config.die_size
-  base_tn = DiceResolution.config.base_target_number
-  inh_table = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
-  # A burst names the creature it is aimed at (`around`): the Opposers are the
-  # other creatures within 5 feet of it on the Map — or, when it has no Token
-  # there, the ones the Game Master named (`near`).
-  affected = params[:around] ? burst_neighbours(params[:around].to_i, params[:near]) : Array(params[:affected])
-  # An aimed cone (encounter_design.md → An aimed cone) leaves its caster
-  # behind it, and asks no second Save of a creature that rolled one for this
-  # cast. A cone cast anew is a cast nobody has rolled against yet.
-  if aimed_cone?(v, area)
-    rolled   = Array(held && held[:saves]).map { |s| s[:id].to_i }
-    affected = affected.map(&:to_i) - rolled - [params[:caster_id].to_i]
-  end
-  rolls = affected.filter_map do |cid|
-    c   = encounter_state.combatant(cid.to_i) or next
-    acc = Creatures.lookup(c[:creature_id]) rescue nil
-    ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}
-    bpl = ri[:competency_modifier] ? [ri[:competency_modifier]] : []
-    # Each caught creature's Inherent Tier Bonus rides its Save Roll — the
-    # Inherent crossing is what Check Resolution derives Ascendancy from.
-    bpl += Encounter::Attack.defender_tier_bonuses(defender_tier: ((acc&.tier rescue nil) || 0), inherent_table: inh_table)
-    { id: "save-#{c[:id]}", side: 'opposing', creature_name: tracker_name(c),
-      roll_name: (attr ? "#{attr_label(attr)} save" : 'Save'),
-      die_size: die, tn: base_tn, starting_value: 0, base_tn: base_tn,
-      bonus_penalty_list: bpl, dice_count: ri[:dice_cap].to_i, speed: 0, excluded: false }
-  end
+  rolls = cast_area_roll_specs(caster_id: params[:caster_id], spell_key: params[:spell], tier_param: params[:tier],
+                               affected_ids: params[:affected], around: params[:around], near: params[:near])
+  return encounter_error(404, 'that Spell is no longer held') if rolls.nil?
   erb :_roll_stub, layout: false, locals: { rolls: rolls, wrapper: false }
+end
+
+helpers do
+  # Resolve a cast or an Item's Spell as the builder confirmed it
+  # (`commit: false` previews it). Returns [status, result].
+  def resolve_cast_request(payload)
+    if (gone = claim_channel!(payload) || claim_alt_aim!(payload))
+      return [422, { ok: false, error: gone }]
+    end
+    # A Spell cast as a Reaction, out of its caster's turn, needs a caster who
+    # can react (encounter_design.md → A Reaction Spell).
+    caster_id = payload.dig('caster', 'id').to_i
+    spell_name = (payload.dig('spell', 'name') || payload['spell_name']).to_s
+    reacting = !payload['item'] && encounter_state.combat_active? && encounter_state.acting_combatant_id != caster_id &&
+               reaction_spell?(spell_name)
+    if reacting && !(encounter_state.creature_can_react?(caster_id) rescue true)
+      c = encounter_state.combatant(caster_id)
+      return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} cannot react" }]
+    end
+    # No aggressive actions (encounter_design.md). A Long Cast that is only
+    # begun aims at nobody yet.
+    hostile = !payload['begin'] && hostile_spell?(spell_name, payload.dig('spell', 'tier'))
+    if hostile && (calm = aggression_barred_reason(caster_id))
+      c = encounter_state.combatant(caster_id)
+      return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}" }]
+    end
+    if (held = cast_suppressed_reason(payload))
+      c = encounter_state.combatant(caster_id)
+      return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'}: #{held}" }]
+    end
+    apply_cast_damage_reactions!(payload) if payload['commit'] != false
+    enrich_cast_payload!(payload)
+    down_before = downed_ids
+    result = encounter_state.resolve_cast_payload(payload)
+    if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
+      offer_damage_reactions!(flow, cast_damaged_targets(result, payload), caster_id)
+      result = result.merge(damage_reactions: flow.damage_reactions_view)
+    end
+    ended = hostile && result[:ok] != false ? attacked_conditions(Array(payload['targets']).map { |t| t['id'] }) : []
+    result = result.merge(ends_conditions: ended) unless ended.empty?
+    # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block
+    # omits the (always-zero) Mana row on both preview and commit.
+    result = result.merge(consumable: true) if payload['item']
+    if result[:rolled_before]
+      named = result[:rolled_before].map do |s|
+        c = encounter_state.combatant(s[:id])
+        s.merge(name: c ? tracker_name(c) : "##{s[:id]}")
+      end
+      result = result.merge(rolled_before: named)
+    end
+    # A committed cast mutated Conditions (HP / mana / toxicity / temp HP /
+    # active effects) — persist so it survives a restart. A preview mutates
+    # nothing. An area Spell also drops a Zone on the active Map.
+    if result[:committed]
+      # A Long Cast that is only begun places nothing yet; a channel places
+      # nothing more.
+      unless payload['begin'] || payload['channel_id']
+        zone = (place_spell_area_zone!(payload) rescue nil) unless creature_saved_area?(payload, result)
+        result = result.merge(zone: zone) if zone
+        # Kept on the cast that placed it, so its end removes that Zone alone.
+        if zone && (entry_id = result.dig(:sustain, :id))
+          encounter_state.note_cast_zone(caster_id, entry_id, zone[:source_id])
+        end
+        grant_defend_reaction!(payload) rescue nil
+      end
+      # A committed Item cast (Potion / Scroll from the Item pane) decrements the
+      # Consumable by one — the Cast pipeline applied its Effects / Toxicity; only
+      # the Inventory side remains.
+      consumed = (consume_cast_item!(payload) rescue nil)
+      result = result.merge(item_consumed: consumed) if consumed
+      end_attacked_conditions!(ended)
+      nulled = Encounter::MagicSuppression.nullify_sweep!(encounter_state)
+      result = result.merge(nullified: nulled) unless nulled.empty?
+      Conditions.store.persist!
+      # An Item, a channel, or a Spell that is not a Bonus / Free / Reaction one,
+      # is a Main Action and ends a full round attack.
+      if payload['item'] || payload['channel_id'] || main_action_spell?(payload.dig('spell', 'name'))
+        encounter_state.spend_main_action(caster_id)
+        encounter_state.end_weapon_attacks_only(caster_id)
+      end
+      if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # a cast / item in a flow
+        f.done!([cast_outcome(f, result), down_line(down_before)].compact.join(' '), round: encounter_state.round_label)
+      end
+    end
+    [200, result]
+  end
 end
 
 post '/encounter/resolve_cast' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
-  if (gone = claim_channel!(payload) || claim_alt_aim!(payload))
-    return encounter_error(422, gone)
-  end
-  # A Spell cast as a Reaction, out of its caster's turn, needs a caster who
-  # can react (encounter_design.md → A Reaction Spell).
-  caster_id = payload.dig('caster', 'id').to_i
-  spell_name = (payload.dig('spell', 'name') || payload['spell_name']).to_s
-  reacting = !payload['item'] && encounter_state.combat_active? && encounter_state.acting_combatant_id != caster_id &&
-             reaction_spell?(spell_name)
-  if reacting && !(encounter_state.creature_can_react?(caster_id) rescue true)
-    c = encounter_state.combatant(caster_id)
-    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} cannot react")
-  end
-  # No aggressive actions (encounter_design.md). A Long Cast that is only
-  # begun aims at nobody yet.
-  hostile = !payload['begin'] && hostile_spell?(spell_name, payload.dig('spell', 'tier'))
-  if hostile && (calm = aggression_barred_reason(caster_id))
-    c = encounter_state.combatant(caster_id)
-    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
-  end
-  if (held = cast_suppressed_reason(payload))
-    c = encounter_state.combatant(caster_id)
-    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'}: #{held}")
-  end
-  apply_cast_damage_reactions!(payload) if payload['commit'] != false
-  enrich_cast_payload!(payload)
-  down_before = downed_ids
-  result = encounter_state.resolve_cast_payload(payload)
-  if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
-    offer_damage_reactions!(flow, cast_damaged_targets(result, payload), caster_id)
-    result = result.merge(damage_reactions: flow.damage_reactions_view)
-  end
-  ended = hostile && result[:ok] != false ? attacked_conditions(Array(payload['targets']).map { |t| t['id'] }) : []
-  result = result.merge(ends_conditions: ended) unless ended.empty?
-  # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block
-  # omits the (always-zero) Mana row on both preview and commit.
-  result = result.merge(consumable: true) if payload['item']
-  if result[:rolled_before]
-    named = result[:rolled_before].map do |s|
-      c = encounter_state.combatant(s[:id])
-      s.merge(name: c ? tracker_name(c) : "##{s[:id]}")
-    end
-    result = result.merge(rolled_before: named)
-  end
-  # A committed cast mutated Conditions (HP / mana / toxicity / temp HP /
-  # active effects) — persist so it survives a restart. A preview mutates
-  # nothing. An area Spell also drops a Zone on the active Map.
-  if result[:committed]
-    # A Long Cast that is only begun places nothing yet; a channel places
-    # nothing more.
-    unless payload['begin'] || payload['channel_id']
-      zone = (place_spell_area_zone!(payload) rescue nil) unless creature_saved_area?(payload, result)
-      result = result.merge(zone: zone) if zone
-      # Kept on the cast that placed it, so its end removes that Zone alone.
-      if zone && (entry_id = result.dig(:sustain, :id))
-        encounter_state.note_cast_zone(caster_id, entry_id, zone[:source_id])
-      end
-      grant_defend_reaction!(payload) rescue nil
-    end
-    # A committed Item cast (Potion / Scroll from the Item pane) decrements the
-    # Consumable by one — the Cast pipeline applied its Effects / Toxicity; only
-    # the Inventory side remains.
-    consumed = (consume_cast_item!(payload) rescue nil)
-    result = result.merge(item_consumed: consumed) if consumed
-    end_attacked_conditions!(ended)
-    nulled = Encounter::MagicSuppression.nullify_sweep!(encounter_state)
-    result = result.merge(nullified: nulled) unless nulled.empty?
-    Conditions.store.persist!
-    # An Item, a channel, or a Spell that is not a Bonus / Free / Reaction one,
-    # is a Main Action and ends a full round attack.
-    if payload['item'] || payload['channel_id'] || main_action_spell?(payload.dig('spell', 'name'))
-      encounter_state.spend_main_action(caster_id)
-      encounter_state.end_weapon_attacks_only(caster_id)
-    end
-    if payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # a cast / item in a flow
-      f.done!([cast_outcome(f, result), down_line(down_before)].compact.join(' '), round: encounter_state.round_label)
-    end
-  end
-  encounter_response(result)
+  encounter_reply(resolve_cast_request(payload))
 end
 
 # The Performance-check builder for a channeled Special Ability (Bardic
@@ -1726,18 +1763,25 @@ end
 # non-Reaction Ability — a Bard's Bardic Performance and the like. Spends
 # Mana / Combat Pool and begins-or-continues the Performance (or applies a
 # self Active Effect). Mutates Conditions, so persist its store on success.
+helpers do
+  # Use a Special Ability. Returns [status, result].
+  def use_special_request(payload)
+    cap_err = channel_dice_cap_error(payload)
+    return [400, { ok: false, error: cap_err }] if cap_err
+    result = encounter_state.use_special_payload(payload)
+    Conditions.store.persist! if result[:ok]
+    if result[:ok] && payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # an Ability in a flow
+      f.done!("#{f.actor_name} used #{payload['ability'] || f.ability}.", round: encounter_state.round_label)
+    end
+    [200, result]
+  end
+end
+
 post '/encounter/use_special' do
   require_dm!
   payload = JSON.parse(request.body.read) rescue nil
   return encounter_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
-  cap_err = channel_dice_cap_error(payload)
-  return encounter_error(400, cap_err) if cap_err
-  result = encounter_state.use_special_payload(payload)
-  Conditions.store.persist! if result[:ok]
-  if result[:ok] && payload['flow_id'] && (f = ActionFlows.instance.find(payload['flow_id'])) # an Ability in a flow
-    f.done!("#{f.actor_name} used #{payload['ability'] || f.ability}.", round: encounter_state.round_label)
-  end
-  encounter_response(result)
+  encounter_reply(use_special_request(payload))
 end
 
 # The channel-check Action Builder for a Roll Table Reaction (Kesser's

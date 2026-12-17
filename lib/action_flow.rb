@@ -15,6 +15,10 @@ require 'cgi'
 # * **The DM starts it** in the builder. The flow is created by the builder
 #   itself on its first sync, straight at `builder` (dm_started).
 #
+# The builder is the one on the DM's Encounter page, or, for an action the DM
+# tablet approved, the server's own (#runner, lib/routes/server_flows.rb):
+# both send the same state.
+#
 # In `builder`, the builder is in charge: every second or so it sends its
 # state (#sync!) — the step it is on, its options, and once the dice are up,
 # every Roll. The flow mirrors that onto the phones:
@@ -192,8 +196,17 @@ class ActionFlow
     end
   end
 
-  # The builder synced recently (open and on screen on the DM's page).
-  def live? = @stage == 'builder' && !@last_sync.nil? && !@page_left && Time.now.to_f - @last_sync < STALE_SECONDS
+  # The server's own builder for this action (lib/routes/server_flows.rb), when
+  # the DM tablet approved it: no page runs it.
+  attr_accessor :runner
+
+  def server_run? = !@runner.nil?
+
+  # Its builder is running: on the server, or open and on screen on the DM's
+  # page (it synced recently).
+  def live?
+    @stage == 'builder' && (server_run? || (!@last_sync.nil? && !@page_left && Time.now.to_f - @last_sync < STALE_SECONDS))
+  end
 
   # The DM left the Encounter page: the builder is closed, but the action
   # (its choices, the phones' prompts and dice) stays until the DM is back.
@@ -289,8 +302,11 @@ class ActionFlow
     keep = @tasks.select { |t| t['kind'] == 'declare' || reaction_task?(t) }
     unless s['idle']
       step = s['step']
-      @live_step = step.is_a?(Hash) ? { key: step['key'].to_s, owner: step['key'].to_s.match?(PLAYER_STEPS) ? step_owner(step) : nil } : nil
-      if step.is_a?(Hash) && step['key'].to_s.match?(PLAYER_STEPS)
+      # `dm`: the server's builder asks every step of someone; one that is not
+      # a player's is the DM's, on the DM tablet.
+      asked = step.is_a?(Hash) && (step['key'].to_s.match?(PLAYER_STEPS) || step['dm'])
+      @live_step = step.is_a?(Hash) ? { key: step['key'].to_s, owner: asked ? step_owner(step) : nil } : nil
+      if asked
         owner = step_owner(step)
         # nil: the DM's own Luck, asked on the DM tablet when one is on.
         if claimed.call(owner)
@@ -298,6 +314,7 @@ class ActionFlow
           t = choice_tasks.find { |x| x['step'] == key && x['owner_id'] == owner } ||
               new_task('builder', key, owner, 'kind' => 'choice')
           t['options'] = step['luck'] ? luck_options(step['luck']) : normalize_options(step['options'])
+          t['label'] = step['label']&.to_s
           spent = gambit_taken(owner) || defense_taken(owner)
           is_none = ->(o) { o[:group] == 'none' || o[:value].to_s == 'none' || o[:value].to_s.end_with?('|none') }
           barred = true
@@ -336,7 +353,7 @@ class ActionFlow
     t = choice_tasks.find { |x| x['status'] == 'waiting' }
     key, owner = t ? [t['step'].to_s, t['owner_id']] : [@live_step.to_h[:key].to_s, @live_step.to_h[:owner]]
     if key == 'defense' then "#{name_of(owner || target_id)} deciding on defence"
-    elsif key.match?(PLAYER_STEPS) || t then 'Waiting on Reaction Opportunities'
+    elsif key.match?(PLAYER_STEPS) || (t && !t['owner_id'].nil?) then 'Waiting on Reaction Opportunities'
     else 'Waiting on the DM'
     end
   end
@@ -382,6 +399,13 @@ class ActionFlow
   end
 
   def field_edits = (@edits || {}).values
+
+  # Ask a step again: its answer was not one the builder could take, or the
+  # step takes several answers.
+  def reask!(step_key)
+    t = choice_tasks.find { |x| x['step'] == step_key.to_s } or return
+    t.merge!('status' => 'waiting', 'value' => nil, 'summary' => nil, 'by' => nil)
+  end
 
   # A command the page has not run yet (a stale one is dropped: a page that
   # loads later must not press a button by itself).

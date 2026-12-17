@@ -58,3 +58,52 @@ is the real compile. Nothing was run on a device.
   the author's to choose (asked).
 - The review's other 31 findings need a rule decided or text written.
 - The pages' player variants and View As Player are still in the code.
+
+## 2 — 2026-12-17 — Action Builder on the server; View As Player removed
+
+**Asked** (answers to the two questions entry 1 ended on): *1. Moving action
+builder to server. 2. Yes* — the Action Builder moves to the server before the
+tablet gets the DM-only screens, and View As Player goes with the pages' player
+variants.
+
+**Done:**
+
+- *The builder on the server.* An action approved on the DM tablet (a player's
+  request, or what the tablet asks for a creature it plays) runs with no
+  Encounter page open. `lib/server_builder.rb` is the page's builder as a
+  model (steps, options' effects on the Rolls, TNs, Luck);
+  `lib/routes/server_flows.rb` steps it, asks each step and Roll on the phones
+  and the tablet through the existing `ActionFlow#sync!`, and after the last
+  Roll previews and commits. Attack, Spell, Item, Special and Break Free; Rend;
+  hand-named areas; Luck; damage card and editable numbers.
+- *One resolver per action, not two.* The bodies of `POST /encounter/resolve_attack`,
+  `resolve_cast`, `use_special` and `break_free`, and of `GET /encounter/cast_area_rolls`,
+  are helpers now (`resolve_attack_request`…), called by the routes and by the
+  server's builder.
+- *Decided without asking:* approved on the tablet → the server runs it;
+  approved or started on the DM's page → that page's builder, as before. No app
+  change: the tablet already draws what the server sends.
+- *View As Player removed*, with the pages' player variants (`POST /view-as`,
+  `viewing_as_player?`, `dm_view?`, the viewer branches of the views, the web
+  Claim on the Loot Pile). What the app reads through `/api` is unchanged. The
+  sentence about the toggle is out of `CLAUDE.md`.
+- Docs: `action_flow.md` → *On the server*, `device_assignment.md` → *The DM
+  tablet*, `menu_layout.md` → *Players*, `open_items.md`.
+
+**Checked:** `bundle exec rspec`: 2704 examples, 0 failures. New:
+`spec/server_builder_spec.rb`, `spec/server_flows_spec.rb` (attack, dodge,
+Spell with and without a Roll, area, Break Free, Luck, a refusal, the page left
+out). Every action the example Characters and the Wolf can ask for was also
+played through the tablet's routes once. Nothing was run on a device.
+
+**Open** (`open_items.md` → Engine):
+
+- Not built for server-run actions: Kesser's Gambit; a Zone on the Map for an
+  area Spell; changing a pick (cancel and ask again).
+- The page's builder is still there for actions approved on the page, so a
+  step's rules live in two places until it goes.
+- Found while removing the player variants, not fixed: the app's inventory
+  routes (`POST /inventory/equip|unequip|discard|claim|claim_equip`) do not
+  check that the Creature is the device's own Character.
+- The DM-only screens with no tablet version, and the review's other 31
+  findings, as before.
