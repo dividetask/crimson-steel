@@ -454,7 +454,8 @@ helpers do
       aim   = sw[:target_id] && es.combatant(sw[:target_id])
       parts = [free.positive? ? "Free attack: #{free} dice free, 1 Combat Pool die per die above them" : '1 Combat Pool die per die']
       parts << "aimed at #{tracker_name(aim)}" if aim
-      opt = { key: "strike:#{name}", label: "Attack: #{name}", name: name, kind: 'attack',
+      # Activated like a channeled Spell, listed with the Spells (author, 2026-12-17).
+      opt = { key: "strike:#{name}", label: "#{name} (channel)", name: name, kind: 'attack',
               category: free.positive? ? 'free' : 'main', tier: sw[:spell_tier]&.to_i, ranged: false,
               skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
               detail: parts.join(" \u00b7 "),

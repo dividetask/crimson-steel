@@ -1600,7 +1600,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private val groups = listOf("Melee", "Ranged", "Spell", "Item", "Move", "Special", "End Turn")
 
     private fun groupOf(o: TurnOption): String = when (o.kind) {
-        "attack" -> if (o.ranged) "Ranged" else "Melee"
+        // A conjured weapon's strike is activated like a channeled Spell (author, 2026-12-17).
+        "attack" -> if (o.key.startsWith("strike:")) "Spell" else if (o.ranged) "Ranged" else "Melee"
         "draw" -> "Ranged"
         "cast" -> "Spell"
         "item" -> "Item"

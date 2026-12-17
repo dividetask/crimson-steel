@@ -153,3 +153,27 @@ until fudge and Circumstance are answered; Cancel must clean up.
 **Open:** (4) not reproduced: a committed Standard Spiritual Weapon cast offers
 its free strike at once on the server; asked the author how it was cast and on
 which tablet it was missing.
+
+## 8. Spiritual Weapon's strike activated like a channeled Spell (2026-12-17)
+
+**Asked:** the free attack of Spiritual Weapon should be an option like a
+channeled Spell: used once per turn (or as many as the Spell offers), but
+activated like any other channel.
+
+**Answers:** (1) move it into the Spell group; (2) the Main Action strike too;
+(3) once per turn, not per round; (4) the tablets and the website.
+
+**Done:**
+- Tablets: the strike reads *Standard Spiritual Weapon (channel)* and is in
+  the Spell group, under its Tier (a Free action while a free attack is left,
+  a Main Action after).
+- Website: the Cast builder lists it with the Spells (*(channel) (free)*);
+  picking it opens the Spell's Active Spells pane and presses Attack.
+- Free attacks are counted per the caster's turn (`free_attacks: { per_turn: }`
+  in spells.yaml, descriptions say *per turn*); free blocks stay per round.
+- Specs in `spec/encounter/spiritual_free_uses_spec.rb` and
+  `spec/api_strike_spec.rb`; encounter_design.md, abilities_design.md,
+  turn_action_stub.md, action_flow.md and android_app.md updated.
+
+Settles the open item of entry 7 (4): the strike was in the Melee group,
+not with the Spells.
