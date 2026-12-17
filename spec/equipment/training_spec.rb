@@ -18,15 +18,9 @@ RSpec.describe EquipmentTraining do
 
   def acc(record) = Creatures::Accessor.new(record)
 
-  # The weapon-group Feats are pending and no group is defined (author,
-  # 2026-12-10); their rules are tested with groups of the spec's own.
-  WEAPON_GROUPS = { 'Long Blades' => { 'weapons' => ['Long sword', 'Rapier'] },
-                    'Axes' => { 'weapons' => ['Hand axe', 'Great axe'] },
-                    'Thrown' => { 'tag' => 'thrown' }, 'Natural' => { 'natural' => true } }.freeze
-
+  # The weapon-group Feats are pending until the author approves them.
   def with_weapon_groups
     allow(Feats).to receive(:pending?).and_return(false)
-    allow(Equipment.catalog).to receive(:weapon_groups).and_return(WEAPON_GROUPS)
   end
 
   def wizard(*feats) = acc(FT.record(id: 9301, classes: { wizard: { level: 6, skills: %w[arcana] } }, feats: feats))
@@ -109,8 +103,8 @@ RSpec.describe EquipmentTraining do
 
     it 'gives Weapon Training its weapon group, or its one weapon' do
       with_weapon_groups
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Long Blades')), 'Long sword')).to eq(0)
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Long Blades')), 'Great axe')).to eq(-2)
+      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Heavy Blades')), 'Long sword')).to eq(0)
+      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Heavy Blades')), 'Great axe')).to eq(-2)
       expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Whip')), 'Whip')).to eq(0)
     end
   end
@@ -119,17 +113,25 @@ RSpec.describe EquipmentTraining do
     before { with_weapon_groups }
 
     it 'puts a weapon in each group that names it, carries its tag, or is natural' do
-      expect(described_class.weapon_groups('Hand axe')).to eq(%w[Axes Thrown])
+      expect(described_class.weapon_groups('Hand axe')).to eq(['Axes', 'Thrown Weapons'])
+      expect(described_class.weapon_groups('Javelin')).to eq(['Spears', 'Thrown Weapons'])
       expect(described_class.weapon_groups('Claw')).to eq(['Natural'])
-      expect(described_class.weapon_groups('Long sword')).to eq(['Long Blades'])
+      expect(described_class.weapon_groups('Long sword')).to eq(['Heavy Blades'])
+      expect(described_class.weapon_groups('Unarmed')).to eq(['Monk Weapons', 'Natural'])
+    end
+
+    it 'names only catalog weapons, and leaves no weapon out' do
+      weapons = Equipment.catalog.weapons.keys
+      Equipment.catalog.weapon_groups.each_value { |g| expect(Array(g['weapons']) - weapons).to be_empty }
+      weapons.each { |w| expect(described_class.weapon_groups(w)).not_to be_empty, w }
     end
 
     it 'gives Weapon Focus its damage and Weapon Specialization its attack, for the group chosen' do
       a = acc(FT.record(id: 9306, classes: { fighter: 12 },
                         feats: [held('Weapon Focus', 'Axes'), held('Weapon Specialization', 'Axes')]))
-      expect(Feats.competency(a, 'weapon_damage', weapon_groups: %w[Axes Thrown])).to eq(1)
+      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Axes', 'Thrown Weapons'])).to eq(1)
       expect(Feats.competency(a, 'weapon_attack', weapon_groups: ['Axes'])).to eq(1)
-      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Long Blades'])).to eq(0)
+      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Heavy Blades'])).to eq(0)
       expect(Feats.competency(a, 'weapon_attack', weapon_groups: [])).to eq(0)
     end
   end
