@@ -32,3 +32,17 @@ real groups.
 Specialization and Weapon Training stay pending until the author approves
 them (feat_review.md). The rules repo also makes each group a weapon skill
 that Fighters gain ranks in; not built.
+
+## 3. Long sword is a Light Blade; the weapon Feats go live (2026-12-17)
+
+**Asked:** move Long sword to Light Blades (the rest of the assignment is
+approved) and implement the Feats that waited on the weapon groups.
+
+**Done:** Long sword is in Light Blades. Weapon Focus, Weapon
+Specialization and Weapon Training are no longer pending: the Martial Feats
+Slots offer them, and the Attack builder already applied them. The sheet's
+Actions rows now add them and the proficiency penalty too, as the Attack
+builder does. The specs use the real groups.
+
+**Open:** Weapon Training's "weapons of a race" and "one exotic weapon" are
+not defined; it offers a group or any one weapon. Polearms has no weapon.

@@ -24,7 +24,7 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **A Bard's Class Feat.** Birch's `performance_feat` Feat is bound to `perform_`: it applies with `perform_sing` and `perform_dance`, not with `arcana`.
 
-**Pending.** `Martial Feats` does not offer Weapon Focus, Weapon Specialization or Weapon Training; a held Weapon Focus is inactive.
+**Pending.** With Weapon Focus marked `pending`, `Martial Feats` does not offer it and a held Weapon Focus is inactive.
 
 **Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` with nothing to choose: it is not offered.
 
@@ -42,11 +42,9 @@ Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md
 
 **Attribute Prerequisite.** With `Default Attribute Prerequisite = 14`, a Fighter 6 with Dexterity 10 is refused Agile ("requires 14+ Dexterity"); with Dexterity 14 it takes it.
 
-The next three cases put the pending weapon-group Feats in play, with groups Long Blades (Long sword, Rapier), Axes (Hand axe, Great axe), Thrown (tag `thrown`) and Natural.
+**Feat Prerequisite, same Choice.** A Fighter 12 is refused Weapon Specialization (Light Blades) without Weapon Focus (Light Blades). Holding Weapon Focus (light blades) it takes it, and is refused Weapon Specialization (Axes).
 
-**Feat Prerequisite, same Choice.** A Fighter 12 is refused Weapon Specialization (Long Blades) without Weapon Focus (Long Blades). Holding Weapon Focus (long blades) it takes it, and is refused Weapon Specialization (Axes).
-
-**Repeatable.** Dodge is held once. Weapon Focus (Long Blades) is refused a second time and taken for Axes.
+**Repeatable.** Dodge is held once. Weapon Focus (Light Blades) is refused a second time and taken for Axes.
 
 **Once for each Bound Skill.** A Cleric 6 trained in `invocation` and `arcana`, holding Silent Spell from `invocation_feat`, takes it again from `arcana_feat` and is refused it from `casting_feat`: "has Silent Spell for Invocation already." Holding Spell Focus (enchantment) from `invocation_feat` it takes Spell Focus (enchantment) from `arcana_feat`.
 
@@ -88,7 +86,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Power Attack.** Without the Feat, dice held back change nothing. Holding it, an Unarmed attack of 4 dice offers holding back 0 to 3; holding back 2 rolls 2 dice at Speed + 2, deals 4 more damage and costs 2 more Combat Pool dice than the same 2 dice rolled alone.
 
-**Weapon groups** (with the groups above). A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown Weapons, `weapon_attack` Competency 1 for one of Axes; 0 for Heavy Blades.
+**Weapon groups** (the groups of [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*). A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown Weapons, `weapon_attack` Competency 1 for one of Axes; 0 for Heavy Blades.
 
 **Temporary hit points.** Holding Extended Health: factor 2; temporary hit points due to end in 5 rounds end in 10.
 

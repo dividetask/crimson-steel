@@ -107,7 +107,6 @@ Toughness:
 Weapon Focus:
   skill: martial
   category: General
-  status: pending   # waits on the author's approval
   repeatable: true
   choice: weapon_group
   effects: [{target: weapon_damage, type: Competency, add: 1, weapon_group: choice}]
@@ -116,7 +115,6 @@ Weapon Focus:
 Weapon Specialization:
   skill: martial
   category: General
-  status: pending   # waits on the author's approval
   prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
   choice: weapon_group
@@ -126,7 +124,6 @@ Weapon Specialization:
 Weapon Training:
   skill: martial
   category: General
-  status: pending   # waits on the author's approval
   repeatable: true
   choice: weapon_group_or_weapon
   effects: [{target: weapon_proficiency}]

@@ -912,8 +912,8 @@ Both are Competency penalties, as Proficiencies' Non-Proficiency Penalty is: of 
 | Group | Weapons |
 |---|---|
 | Axes | Hand axe, Battleaxe, Great axe, Greataxe |
-| Heavy Blades | Long sword, Great sword, Falchion |
-| Light Blades | Dagger, Short sword, Rapier |
+| Heavy Blades | Great sword, Falchion |
+| Light Blades | Dagger, Short sword, Long sword, Rapier |
 | Bows | Longbow, Short bow, Shortbow, Crossbow, Hand crossbow |
 | Flails | Whip |
 | Hammers | Mace, Warhammer, Club |

@@ -452,11 +452,11 @@ With `Non-Proficient Armor Penalty = -2` and `Non-Proficient Weapon Penalty = -2
 
 **Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
 
-The next case puts the pending Feats in play.
+**Weapon Training.** A Wizard holding Weapon Training (Light Blades): Long sword 0, Great axe −2. Holding Weapon Training (Whip): Whip 0.
 
-**Weapon Training.** A Wizard holding Weapon Training (Heavy Blades): Long sword 0, Great axe −2. Holding Weapon Training (Whip): Whip 0.
+**Weapon groups.** Hand axe is in Axes and Thrown Weapons, Javelin in Spears and Thrown Weapons, Claw in Natural, Long sword in Light Blades, Unarmed in Monk Weapons and Natural. Every weapon a group names is in the weapon catalog, and every weapon is in at least one group.
 
-**Weapon groups.** Hand axe is in Axes and Thrown Weapons, Javelin in Spears and Thrown Weapons, Claw in Natural, Long sword in Heavy Blades, Unarmed in Monk Weapons and Natural. Every weapon a group names is in the weapon catalog, and every weapon is in at least one group.
+**The sheet.** A Fighter 6 holding Weapon Focus (Axes) and Weapon Specialization (Axes): the Hand axe row of Actions shows 1 more attack and 1 more damage than without them; the Long sword row is unchanged. A Wizard with a Dagger and a Long sword: the Long sword row shows 2 less attack.
 
 ---
 

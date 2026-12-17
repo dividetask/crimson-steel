@@ -82,11 +82,10 @@ Feat is its text: the DM and the player apply it.
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
 | Quarter Blood, Magical Training, Dwarven Magic, Fey Magic, Arcane Training, Elven Study, Drow Heritage | The trait or Spell they give. |
 
-**Pending** (author, 2026-12-10) — Weapon Focus, Weapon Specialization and
-Weapon Training wait on the author's approval (the weapon groups are
-defined, 2026-12-16). No Slot offers them. What they
-will do is built: +1 Competency on damage, +1 on the attack, and proficiency
-with a group or one weapon.
+**Weapon Feats** (author, 2026-12-17) — Weapon Focus: +1 Competency on
+damage with the group. Weapon Specialization: +1 on the attack too. Weapon
+Training: proficiency with a group or one weapon. Its "weapons of a race"
+and "one exotic weapon" are not defined yet.
 
 **Its text only**, with what each waits on:
 

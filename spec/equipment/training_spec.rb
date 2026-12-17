@@ -4,6 +4,7 @@ require 'creatures'
 require 'equipment'
 require 'feats'
 require 'sheet_math'
+require 'creature_sheet'
 require_relative '../creatures/fixtures'
 
 # docs/common/equipment/equipment_design.md → Armor and Weapon Proficiency.
@@ -18,10 +19,6 @@ RSpec.describe EquipmentTraining do
 
   def acc(record) = Creatures::Accessor.new(record)
 
-  # The weapon-group Feats are pending until the author approves them.
-  def with_weapon_groups
-    allow(Feats).to receive(:pending?).and_return(false)
-  end
 
   def wizard(*feats) = acc(FT.record(id: 9301, classes: { wizard: { level: 6, skills: %w[arcana] } }, feats: feats))
   def fighter        = acc(FT.record(id: 9302, classes: { fighter: 6 }))
@@ -102,21 +99,34 @@ RSpec.describe EquipmentTraining do
     end
 
     it 'gives Weapon Training its weapon group, or its one weapon' do
-      with_weapon_groups
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Heavy Blades')), 'Long sword')).to eq(0)
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Heavy Blades')), 'Great axe')).to eq(-2)
+      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Light Blades')), 'Long sword')).to eq(0)
+      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Light Blades')), 'Great axe')).to eq(-2)
       expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Whip')), 'Whip')).to eq(0)
     end
   end
 
+  describe 'the sheet' do
+    def row(creature, weapon) = CreatureSheet.actions(creature).find { |r| r[:name] == weapon }
+
+    it 'shows the proficiency penalty and the weapon Feats on the attack row' do
+      plain = wear(fighter, 'Hand axe', 'Long sword')
+      a = acc(FT.record(id: 9302, classes: { fighter: 6 },
+                        feats: [held('Weapon Focus', 'Axes'), held('Weapon Specialization', 'Axes')]))
+      expect(row(a, 'Hand axe')[:attack_bonus]).to eq(row(plain, 'Hand axe')[:attack_bonus] + 1)
+      expect(row(a, 'Hand axe')[:dmg_bonus]).to eq(row(plain, 'Hand axe')[:dmg_bonus] + 1)
+      expect(row(a, 'Long sword')).to eq(row(plain, 'Long sword'))
+      w = wear(wizard, 'Dagger', 'Long sword')
+      expect(row(w, 'Long sword')[:attack_bonus]).to eq(row(w, 'Dagger')[:attack_bonus] - 2)
+    end
+  end
+
   describe 'weapon groups' do
-    before { with_weapon_groups }
 
     it 'puts a weapon in each group that names it, carries its tag, or is natural' do
       expect(described_class.weapon_groups('Hand axe')).to eq(['Axes', 'Thrown Weapons'])
       expect(described_class.weapon_groups('Javelin')).to eq(['Spears', 'Thrown Weapons'])
       expect(described_class.weapon_groups('Claw')).to eq(['Natural'])
-      expect(described_class.weapon_groups('Long sword')).to eq(['Heavy Blades'])
+      expect(described_class.weapon_groups('Long sword')).to eq(['Light Blades'])
       expect(described_class.weapon_groups('Unarmed')).to eq(['Monk Weapons', 'Natural'])
     end
 
@@ -131,7 +141,7 @@ RSpec.describe EquipmentTraining do
                         feats: [held('Weapon Focus', 'Axes'), held('Weapon Specialization', 'Axes')]))
       expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Axes', 'Thrown Weapons'])).to eq(1)
       expect(Feats.competency(a, 'weapon_attack', weapon_groups: ['Axes'])).to eq(1)
-      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Heavy Blades'])).to eq(0)
+      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Light Blades'])).to eq(0)
       expect(Feats.competency(a, 'weapon_attack', weapon_groups: [])).to eq(0)
     end
   end

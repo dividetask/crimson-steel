@@ -393,16 +393,28 @@ module CreatureSheet
     cond    = conditions_for(accessor.id)
     atk_mod = cond ? (condition_modifier_total(cond, 'attack') rescue 0) : 0
     rows = equipped_weapons(accessor).map do |w|
-      attack_attr = ranged_weapon?(w) ? :dex : :str
-      ri  = roll_inputs(accessor, 'martial', attack_attr)
+      ri, groups = weapon_roll_inputs(accessor, w)
+      attack = competency_bonus(ri) + Feats.competency(accessor, 'weapon_attack', weapon_groups: groups)
+      damage = weapon_damage(w, accessor)
+      damage += Feats.competency(accessor, 'weapon_damage', weapon_groups: groups) if damage
       { name: w[:display_name], speed: w[:speed], roll: "#{ri[:dice_cap]}d",
-        attack_bonus: competency_bonus(ri) + atk_mod, dmg_bonus: weapon_damage(w, accessor),
+        attack_bonus: attack + atk_mod, dmg_bonus: damage,
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }
     end
     dodge = roll_inputs(accessor, Feats.dodge_proficiency(accessor), :dex)
     rows << { name: 'Dodge', speed: 0, roll: "#{dodge[:dice_cap]}d",
               attack_bonus: competency_bonus(dodge), dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
     rows
+  end
+
+  # As the Attack builder rolls it (Encounter#weapon_roll_inputs): the
+  # weapon's attribute, its proficiency penalty, and its weapon groups.
+  def weapon_roll_inputs(accessor, weapon)
+    penalty = (EquipmentTraining.weapon_penalty(accessor, weapon[:item_type]) rescue 0)
+    ri = roll_inputs(accessor, 'martial', ranged_weapon?(weapon) ? :dex : :str,
+                     penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
+    groups = (EquipmentTraining.weapon_groups(weapon[:item_type], weapon[:definition] || {}) rescue [])
+    [ri, groups]
   end
 
   def ranged_weapon?(weapon)
@@ -412,8 +424,9 @@ module CreatureSheet
 
   # Proficiencies *Compute Roll inputs*, tolerant of a creature with no
   # resolvable record (mirrors the Encounter route helper).
-  def roll_inputs(accessor, key, attribute_override = nil)
-    Proficiencies::Compute.roll_inputs(key: key, creature: accessor, attribute_override: attribute_override)
+  def roll_inputs(accessor, key, attribute_override = nil, extra_penalty = nil)
+    Proficiencies::Compute.roll_inputs(key: key, creature: accessor, attribute_override: attribute_override,
+                                       extra_penalty: extra_penalty)
   rescue StandardError
     { dice_cap: 0, competency_modifier: nil }
   end
@@ -818,7 +831,7 @@ module CreatureSheet
     cat = Equipment.catalog
     carried = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
                        .select { |s| s.equipped && (it = cat.item_type(s.item_type)) && it[:category] == 'Weapon' }
-                       .map { |s| Equipment::Details.weapon_details(s, cat) }
+                       .map { |s| Equipment::Details.weapon_details(s, cat).merge(item_type: s.item_type) }
     carried + natural_weapon_details(accessor, cat)
   rescue StandardError
     []
@@ -830,7 +843,7 @@ module CreatureSheet
   # attack the Creature has, never an item carried in inventory.
   def natural_weapon_details(accessor, cat = Equipment.catalog)
     granted_natural_weapons(accessor).map do |name|
-      Equipment::Details.weapon_details(Equipment::Stack.from_catalog(name, cat), cat)
+      Equipment::Details.weapon_details(Equipment::Stack.from_catalog(name, cat), cat).merge(item_type: name)
     end
   rescue StandardError
     []

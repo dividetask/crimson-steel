@@ -53,8 +53,8 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals.
   ([spells.yaml](../common/abilities/spells.yaml)).
 - **Elven Study** names Detect Overt Magic.
 - **Uncanny Concentration** lost "can only be taken once".
-- **Weapon Focus, Weapon Specialization, Weapon Training** stay pending: no Slot
-  offers them until approved.
+- **Weapon Focus, Weapon Specialization, Weapon Training** are in play
+  (2026-12-17).
 - **Feat text rewritten** (2026-12-16): Dodge, Improved Initiative, Saturation
   Resistance, Toughness, Grab, Feint, Riposte, Trip, Blind Fight, Familiar,
   Spirit Trapper, Bridled Spirit, Fey Magic, Arcane Training.
@@ -111,19 +111,19 @@ Magic toxicity inflicted upon you is reduced by 1, down to the spell's or effect
 
 Increase your racial damage resilience by 1.
 
-#### Weapon Focus *(pending)*
+#### Weapon Focus
 
 **Choice:** weapon group · **Repeatable**
 
 Choose one weapon group and gain a +1 Competency bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat.
 
-#### Weapon Specialization *(pending)*
+#### Weapon Specialization
 
 **Prerequisites:** Weapon Focus (same choice) · **Choice:** weapon group · **Repeatable**
 
 The +1 Competency bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group.
 
-#### Weapon Training *(pending)*
+#### Weapon Training
 
 **Choice:** weapon group or weapon · **Repeatable**
 

@@ -12,11 +12,6 @@ RSpec.describe Feats do
   def with(record, *feats) = acc(record.merge(feats: feats))
   def feat(name, grant, choice = nil) = { name: name, grant: grant, choice: choice }
 
-  # The weapon-group Feats are pending until the author approves them.
-  def with_weapon_groups
-    allow(Feats).to receive(:pending?).and_return(false)
-  end
-
   describe 'the catalog' do
     it 'lists only Feats that exist, and Grants only lists that exist' do
       described_class.lists.each_key do |list|
@@ -122,8 +117,10 @@ RSpec.describe Feats do
     end
 
     it 'does not offer a pending Feat, and gives nothing for one held' do
+      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Weapon Focus')
+      allow(described_class).to receive(:pending?).and_wrap_original { |m, n| n == 'Weapon Focus' || m.call(n) }
       names = described_class.offered('Martial Feats').map { |o| o[:name] }
-      expect(names).not_to include('Weapon Focus', 'Weapon Specialization', 'Weapon Training')
+      expect(names).not_to include('Weapon Focus')
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       expect(described_class.refused(acc(fighter), 'martial_feat', 'Weapon Focus', 'Axes')).to match(/not on the Martial Feats list/)
       expect(described_class.active?(acc(fighter), feat('Weapon Focus', 'martial_feat', 'Axes'))).to be(false)
@@ -193,23 +190,21 @@ RSpec.describe Feats do
     end
 
     it 'checks a Feat Prerequisite, with the same Choice where the Feat asks for it' do
-      with_weapon_groups
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Heavy Blades'))
-        .to eq('Weapon Specialization requires Weapon Focus (Heavy Blades).')
-      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'heavy blades'))
-      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Heavy Blades')).to be_nil
+      expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Light Blades'))
+        .to eq('Weapon Specialization requires Weapon Focus (Light Blades).')
+      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'light blades'))
+      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Light Blades')).to be_nil
       expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Axes'))
         .to eq('Weapon Specialization requires Weapon Focus (Axes).')
     end
 
     it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
-      with_weapon_groups
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       dodge = with(fighter, feat('Dodge', 'martial_feat'))
       expect(refused(dodge, 'martial_feat', 'Dodge')).to match(/has Dodge already/)
-      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Heavy Blades'))
-      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'heavy blades')).to match(/already/)
+      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Light Blades'))
+      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'light blades')).to match(/already/)
       expect(refused(focused, 'martial_feat', 'Weapon Focus', 'Axes')).to be_nil
     end
 
@@ -365,7 +360,6 @@ RSpec.describe Feats do
     end
 
     it 'takes several picks as one answer, and a weapon group from the groups there are' do
-      with_weapon_groups
       rec = F.record(race: 'human')
       done = walk(rec, 'Prodigy', 'str;con')
       expect(done[:ready]).to eq(grant: 'bonus_feat', feat: 'Prodigy', choice: %w[str con])

@@ -213,9 +213,9 @@ Weapon Groups:
   Axes:
     weapons: [Hand axe, Battleaxe, Great axe, Greataxe]
   Heavy Blades:
-    weapons: [Long sword, Great sword, Falchion]
+    weapons: [Great sword, Falchion]
   Light Blades:
-    weapons: [Dagger, Short sword, Rapier]
+    weapons: [Dagger, Short sword, Long sword, Rapier]
   Bows:
     weapons: [Longbow, Short bow, Shortbow, Crossbow, Hand crossbow]
   Flails:
