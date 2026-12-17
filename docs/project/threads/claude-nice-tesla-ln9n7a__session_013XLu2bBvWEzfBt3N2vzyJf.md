@@ -19,3 +19,9 @@
 9. Go straight to the **full build**.
 
 **Done:** Chronicle entry type `scene` (`scene_creatures`, `map_id`); encounter `current_scene_id`; Scenes section and Add Scene form on the web Notes page (DM only); Scene dropdown beside the Phase dropdown in a Social Encounter; Scene list after Social Encounter in the DM tablet's Phase list; Scene card at the top of the tablet Initiative tab. Picking a Scene ends any fight, makes the Scene public, replaces every non-PC Combatant (spawned monsters deleted), spawns the Scene's creatures by count, and sets its Map active. Scenes are left off the tablet Scene tab and the web player pages. Docs: [scenes.md](../scenes.md), [android_app.md](../android_app.md), [menu_layout.md](../menu_layout.md), [chronicle_design.md](../../common/chronicle/chronicle_design.md). Specs: `spec/scenes_spec.rb`.
+
+## 2026-12-17 — Smaller Scene picture
+
+**Asked:** make the Scene card's picture a fixed size and much smaller, about a quarter of the screen, with the player and DM text on its right; a tap on the picture expands it with the usual controls.
+
+**Done:** the picture is a fixed square a quarter of the card's width (cropped to fit), the text beside it on the right; a tap opens it full screen as the Sheet's portrait does (pinch to zoom, drag to pan, a tap closes it). Docs: [scenes.md](../scenes.md), [android_app.md](../android_app.md).

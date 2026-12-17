@@ -34,7 +34,7 @@ Picking **None** clears the current Scene and changes nothing else: the Social E
 
 ## What the tablets show
 
-In a Social Encounter with a Scene, the **Initiative** tab (titled *Encounter*) of every tablet starts with the Scene card: the title, the picture, the player text, and the map under them (the Active Map as players see it, [android_app.md](android_app.md) → Picking a target). The DM tablet's card also has the DM text. Everything a Downtime screen has follows under the card.
+In a Social Encounter with a Scene, the **Initiative** tab (titled *Encounter*) of every tablet starts with the Scene card: the title; under it the picture, a fixed square a quarter of the card's width (cropped to fit; a tap opens it full screen — pinch to zoom, drag to pan, a tap closes it), with the player text beside it on the right; then the map under them (the Active Map as players see it, [android_app.md](android_app.md) → Picking a target). The DM tablet's card also has the DM text, under the player text beside the picture. Everything a Downtime screen has follows under the card.
 
 Scenes are left off the tablet's **Scene** tab (it lists the other active entries). Once public, a Scene is listed on the tablet's **Notes** tab like any other note.
 

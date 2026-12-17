@@ -1243,7 +1243,8 @@ data class Downtime(
                         o.optString("form"), o.optJSONArray("verbs").stringList(), o.optBoolean("self_only"),
                         o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"),
                         o.optString("spell_description"), o.optBoolean("thrown"),
-                        o.optInt("tier").takeIf { t -> t > 0 || !o.isNull("spell") })
+                        o.optInt("tier").takeIf { t -> t > 0 || !o.isNull("spell") },
+                        o.optJSONArray("throw_dice").mapObjects { c -> DiceChoice(c.optInt("dice"), c.optInt("pool_cost"), c.optBoolean("affordable")) })
                 },
                 rituals = it.optJSONArray("rituals").mapObjects { o ->
                     Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
@@ -1271,6 +1272,8 @@ data class DowntimeItem(
     val thrown: Boolean = false,
     /** Its Tier, or null for a mundane one (no Spell, Tier 0). */
     val tier: Int? = null,
+    /** Thrown: the dice it may be thrown with, as a thrown weapon's attack. */
+    val throwDice: List<DiceChoice> = emptyList(),
 )
 
 data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)

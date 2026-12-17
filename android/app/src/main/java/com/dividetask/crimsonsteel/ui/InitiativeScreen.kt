@@ -570,6 +570,23 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun confirmItem(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String,
                             atObject: Boolean = false) {
         val line = if (who == "yourself") null else if (item.thrown) "At $who." else "On $who."
+        // Thrown: a thrown weapon's attack (author, 2026-12-16) — its dice, then the DM; at an object the roll window waits for the Approve.
+        if (item.thrown) {
+            val dice = item.throwDice.filter { it.affordable }
+            if (dice.isEmpty()) { toast("Not enough Combat Pool"); return }
+            AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setCustomTitle(itemTitle(item, "$verb ${item.name}?", listOfNotNull(line, "How many dice?").joinToString(" ")))
+                .setItems(dice.map { if (it.poolCost != it.dice) "${it.dice} dice (${it.poolCost} Combat Pool)" else "${it.dice} dice" }.toTypedArray()) { _, i ->
+                    busy = true
+                    Session.throwItem(item.ref, if (atObject) null else targetId, dice[i].dice) { r ->
+                        busy = false
+                        r.getOrNull()?.let { (id, spec) -> RollFlow.awaiting(ctx, spec, id) }
+                        afterChange(r.map { })
+                    }
+                }
+                .setNegativeButton("Cancel", null).show()
+            return
+        }
         // One that rolls goes to the DM as an action: it needs its dice, as in combat.
         val choices = if (item.rolls) d.options.find { it.key == "item:item:${item.ref}" }?.dice?.filter { it.affordable }.orEmpty() else emptyList()
         if (item.rolls && choices.isNotEmpty()) {
@@ -862,18 +879,31 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
     }
 
-    /** The Scene the DM brought the party to (docs/project/scenes.md): picture, text, DM text, then its map. */
+    /**
+     * The Scene the DM brought the party to (docs/project/scenes.md): the picture as a fixed square a
+     * quarter of the width (a tap opens it full screen), its text and DM text beside it, then its map.
+     */
     private fun sceneCard(s: com.dividetask.crimsonsteel.data.SceneView): View {
         val card = Ui.card(ctx)
         if (s.title.isNotEmpty()) card.addView(Ui.text(ctx, s.title, 20f, Ui.GOLD, bold = true), Ui.matchWidth())
+        val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
         s.image?.let { path ->
-            card.addView(remoteImage(ctx, path).apply { adjustViewBounds = true }, Ui.matchWidth(Ui.dp(ctx, 8)))
+            val pic = object : android.widget.ImageView(ctx) {
+                override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, w)
+            }.apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+            fun load() { MapImages.get(ctx, path) { load() }?.let { pic.setImageBitmap(it) } }
+            load()
+            Ui.makeTappable(pic, ctx) { ZoomLayout.picture(ctx, path) }
+            row.addView(pic, Ui.weighted(1f).apply { marginEnd = Ui.dp(ctx, 10) })
         }
-        if (s.body.isNotEmpty()) card.addView(Ui.text(ctx, s.body, 16f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 8)))
+        val text = Ui.vertical(ctx)
+        if (s.body.isNotEmpty()) text.addView(Ui.text(ctx, s.body, 16f, Ui.TEXT), Ui.matchWidth())
         s.dmBody?.takeIf { it.isNotEmpty() }?.let {
-            card.addView(Ui.text(ctx, "DM", 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 10)))
-            card.addView(Ui.text(ctx, it, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+            text.addView(Ui.text(ctx, "DM", 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, if (s.body.isEmpty()) 0 else 10)))
+            text.addView(Ui.text(ctx, it, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
         }
+        row.addView(text, Ui.weighted(if (s.image != null) 3f else 1f))
+        card.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
         // Nothing to pick here: every token is drawn as pickable so none is faded.
         s.map?.let { m ->
             val all = m.tokens.mapNotNull { it.combatantId }.associateWith { false }

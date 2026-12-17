@@ -86,13 +86,32 @@ RSpec.describe 'Out-of-combat requests', type: :request do
     it 'is thrown, at an object or someone else, never at its thrower' do
       item = fire
       expect(item).to include('verbs' => ['Throw'], 'thrown' => true)
-      api_post('/api/downtime/use_item', ref: item['ref'], target_id: mine[:id])
+      expect(item['throw_dice'].first['dice']).to eq(Encounter::Config.main_action_minimum)
+      api_post('/api/downtime/use_item', ref: item['ref'], target_id: mine[:id], dice: 4)
       expect(last_response.status).to eq(422)
-      api_post('/api/downtime/use_item', ref: item['ref'])
+      api_post('/api/downtime/use_item', ref: item['ref'], dice: 4)
       expect(last_response.status).to eq(422)
-      api_post('/api/downtime/use_item', ref: item['ref'], target_id: 'object')
-      expect(last_response.status).to eq(200)
-      expect(fire['quantity']).to eq(1)
+    end
+
+    it 'at someone is an attack with it, for the DM to approve' do
+      other = es.combatants.find { |c| c[:id] != mine[:id] }
+      r = api_post('/api/downtime/use_item', ref: fire['ref'], target_id: other[:id], dice: 4)
+      expect(last_response.status).to eq(200), r.inspect
+      expect(r.dig('flow', 'kind')).to eq('attack')
+      expect(ActionFlows.instance.active.last.blob).to be_a(Hash)
+    end
+
+    it 'at an object rolls Martial once approved; the DM sees the damage as on a flat-footed creature' do
+      had = fire['quantity']
+      r = api_post('/api/downtime/use_item', ref: fire['ref'], target_id: 'object', dice: 4)
+      expect(r['roll']).to include('name' => "Alchemist's fire at an object", 'dice_count' => 4)
+      CheckRequests.instance.approve(r['check_id'], nil)
+      before = es.combat_pool_remaining(mine[:id])
+      post '/dm/roll', JSON.generate(creature_id: pc[:id], roll_name: 'Martial', dice: [10, 10, 9, 8], dois: 4,
+                                     check_id: r['check_id']), env.merge('CONTENT_TYPE' => 'application/json')
+      expect(RollLog.store.recent(1).first['roll_name']).to match(/\AAlchemist's fire at an object: \d+ fire damage\z/)
+      expect(es.combat_pool_remaining(mine[:id])).to eq(before - r.dig('roll', 'throw', 'cost'))
+      expect(fire['quantity']).to eq(had - 1)
     end
   end
 
