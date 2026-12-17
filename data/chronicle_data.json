@@ -1279,7 +1279,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 74,
@@ -1347,7 +1347,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 80,
@@ -1364,7 +1364,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 81,
@@ -1381,7 +1381,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 82,
@@ -1398,7 +1398,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 83,
@@ -1415,7 +1415,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 84,
@@ -1432,7 +1432,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 85,
@@ -1449,7 +1449,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 86,
@@ -1466,7 +1466,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 87,
@@ -1483,7 +1483,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 88,
@@ -1757,7 +1757,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 102,
@@ -1786,7 +1786,7 @@
       "public_description": "All classes gain archtypes at level 3. Ultimately what that looks like can be up to you. So far I have the following ideas\r\n\r\nDancing Dervish\r\n\r\nMartial Focused Bard. Martial proficiency improves one step from unaligned to aligned.\r\nGain Weapon and Armor Training as a fighter half your level\r\n\r\nMagician\r\n\r\nGain 4 mana per level as opposed to 2. Can choose to learn any wizard spell as well as bard spells but must use the arcana skill when learning spells not on the bard list\r\n\r\nDivine Prophet\r\n\r\nGain a domain and all of the benefits from it. Must worship a deity. Gain medium armor proficiency and weapon proficiency with dieties favored weapon.",
       "dm_description": "",
       "image": null,
-      "shared": true,
+      "shared": false,
       "hidden_from": [
 
       ],
@@ -1808,7 +1808,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 105,
@@ -1820,7 +1820,7 @@
       "public_description": "All classes gain an archetype at level 3\r\n\r\nBattle Cleric\r\nMartial proficiency improves one step from unaligned to aligned\r\n\r\nMystic Theurge\r\nLearn a number of wizard spells as though you were a wizard half your cleric level in addition to the spells gained through your domains. Spells learned through domains do not count towards understanding wizard spells and thus may need to be learned a second time to pick their higher level versions. These spells are still cast using Arcana rather then Invocation.\r\n\r\nEvangelist\r\nGain Perform Orator as an unaligned skill. If the skill is already known then you may choose another skill to learn. You may use bardic performance for that skill as though you were a bard. This skill may only be used to espouse your religion.",
       "dm_description": "",
       "image": null,
-      "shared": true,
+      "shared": false,
       "hidden_from": [
 
       ],
@@ -1842,7 +1842,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 107,
@@ -1859,7 +1859,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 109,
@@ -1884,7 +1884,325 @@
         }
       ],
       "map_id": null
+    },
+    {
+      "id": 110,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 109,
+      "scene_position": 94,
+      "title": "Lysander's Dream (Mysterious Child)",
+      "public_description": "A strange child appears lost in the woods. He looks strangely familiar like Lysander might have when he was younger.",
+      "dm_description": "After the tiger the party found Orin wandering: a boy who looks like a young Lysander, with no tattoo on his neck. He asked whether they had seen his mother, and said the colorful one promised to set her free.",
+      "image": "/uploads/7466c01571b93fc8.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 111,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 110,
+      "scene_position": 95,
+      "title": "Lysander's Dream (Slaver Camp)",
+      "public_description": "A familiar looking camp stands in front of you bringing back nightmares of your captivity. A guard stands on the opposite end, but walks into the woods soon after you approach. You suspect he will return soon after dealing with his bodily functions. A chest underneath the table holds stolen riches your former owners took from those they enslaved. While enslaved you were kept in the nearest tent and you have a feeling you still are.",
+      "dm_description": "The path led to a slave camp, the one Olga Stumpy and Lysander escaped. The slavers who held them were there, incorporeal, and chests stood where the party had seen the slavers stow valuables. Orin would not pick those locks.",
+      "image": "/uploads/50c16c98747f4aec.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 112,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 111,
+      "scene_position": 96,
+      "title": "Lysander's Dream (Sleeping Forms)",
+      "public_description": "Inside the tent you see your sleeping forms with some magical effect floating over your heads, every head except Lysander's. The young Lysander, upon seeing Lysander's sleeping form, exclaims 'Father!' and runs to him, kneeling by his side. Your young guide informs you that elves do not need to sleep and thus cannot be trapped here. He turns to you and asks who should be released first?",
+      "dm_description": "The players must decide on which lock to open first.",
+      "image": "/uploads/fb7f82ced313699e.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 113,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 112,
+      "scene_position": 97,
+      "title": "Olga's Dream (Campfire)",
+      "public_description": "A snowy pine forest at dusk. A young child looking like Olga might have is sitting near a fire in a heated argument with another noble child wearing a familiar holy symbol stitched into his clothes. She is speaking a strange language that you do not understand while the other child speaks in the common tongue..A small wolf pup stands between them clearly agitated.",
+      "dm_description": "A snowy pine forest at dusk: Olga's hunting grounds.\r\n\r\nMartha, a girl who looks like a young Olga, guides the party. She speaks a language none of them know.\r\nGary is here twice: a domineering boy who speaks Common and wants the party to follow him, not Martha, and a wolf pup who makes only wolf noises and is always hungry.\r\n\r\nBoth Garys understand Martha as if she spoke Common. The boy does not realise she is not speaking Common, so a request to translate confuses him.\r\nMartha and the boy do not get along. The boy and the pup do not get along. Martha may get along with the pup.\r\n\r\nBoth children insist on different directions. The wolf stands near ",
+      "image": "/uploads/5501690fe025f535.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 114,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 113,
+      "scene_position": 98,
+      "title": "Olga's Dream (Bear)",
+      "public_description": "A large bear rears up as you approach. It looks surprised and angry at your approach. You see a small cub nearby.",
+      "dm_description": "Olga's loyalty and urge to protect\r\n- Martha leads them around, but cannot be understood.\r\n- The boy insists on going straight through. Persuasion or Intimidate holds him back.\r\n- The pup runs at the cub. Food, Animal Handling or a firm grip holds it back.",
+      "image": "/uploads/51312aca04572c31.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 391,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 115,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 114,
+      "scene_position": 99,
+      "title": "Olga's Dream (Boar)",
+      "public_description": "A boar charges out from the bushes towards the young girl who deftly dodges out of the way. It seems angry.",
+      "dm_description": "Both children agree on attacking it",
+      "image": "/uploads/0cc80753b4991f46.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 392,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 116,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 115,
+      "scene_position": 100,
+      "title": "Olga's Dream (Barbarian Chief)",
+      "public_description": "A large imposing man stands behind the fire. The noble boy wilts under his glare, and the wolf seems to take on a submissive posture. He then turns his glare upon you. Behind him are several manacled and sleeping forms each with a red skull floating above their head.",
+      "dm_description": "",
+      "image": "/uploads/1d39d1f9790aa4b0.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 393,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 117,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 116,
+      "scene_position": 101,
+      "title": "Stumpy's Dream (Road)",
+      "public_description": "A young dwarven child looking similar to Stumpy stands on the side of a desert road.\r\n",
+      "dm_description": "Narn is waiting to guide the party. He might mention the colorful one promised that he would fight alongside great warriors.",
+      "image": "/uploads/524a9a7a4a527a62.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 118,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 117,
+      "scene_position": 102,
+      "title": "Stumy's Dream (Ox)",
+      "public_description": "An ox in a heavy yoke stands across the path, snorting and stamping\r\n",
+      "dm_description": "The slave Stumpy still is inside\r\nIt is angry and blocks the path. Three ways past:\r\n- Fight it.\r\n- Use the whip: it obeys whoever uses it and moves aside. The wolverine then knows who used it.\r\n- Calm it (Animal Handling) and free it from the yoke (Athletics).\r\nLeaving the whip alone keeps a peaceful outcome with the wolverine possible.",
+      "image": "/uploads/ef6cb97e375d969f.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 394,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 119,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 118,
+      "scene_position": 103,
+      "title": "Stumy's Dream (Mad Dwarf)",
+      "public_description": "An angry dwarf stands before you snarling with an axe raised to attack. Your guide mentions that he has been wronged and seeks his revenge.",
+      "dm_description": "",
+      "image": "/uploads/268fdabe43e3ed74.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 120,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 119,
+      "scene_position": 104,
+      "title": "Stumpy's Dream (Fey Tollmaster)",
+      "public_description": "A smiling fey creature stands before you his clothing jingling in the breeze. Behind him are several manacled forms with glowing red skulls above their heads.\r\n\r\nHe wants memories. He lets the party pass for a memory from each of them",
+      "dm_description": "Stumpy's wish to forget",
+      "image": "/uploads/e9a736fa6eb58a41.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 396,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 121,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 120,
+      "scene_position": 105,
+      "title": "Cottonball's Dream (Fey Glade)",
+      "public_description": "A fey glade at the tail end of a revel.\r\n\r\nA boy who looks like a young Cottonballs offers to guide the party. As he leads he keeps pulling out food and offering it, but never eats any himself.\r\nA girl of nine or ten wants attention and pulls masks from nowhere. Some of the faces are unnervingly familiar.\r\n\r\nA table stands in the middle of the glade. On it lie a drum, a set of pan pipes and a broken fiddle.",
+      "dm_description": "They will guide you down a path, while she will keep insisting you stop and look around. Despite traveling every time you stop they will see the table nearby, but items will start to go missing. This will cause Cottonballs to become distressed as some items he needs.",
+      "image": "/uploads/b469cb9867d9ede0.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 397,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 122,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 121,
+      "scene_position": 106,
+      "title": "Cottonball's Dream (The Fey Host)",
+      "public_description": "A drunken satyr revels at the table to a band that is not there. He pours from a jug that never empties and offers everyone a drink.",
+      "dm_description": "Cottonballs' love of a revel. Medium.\r\nCreature: The Fey Host (#398). Satyr bard 5, 32 HP. Wine Jug (club) 8d+1. Spells include Lesser Beguiling Gift, Lesser Lull, Hideous Laughter, Lesser Command.\r\n\r\n\r\nAnyone who drinks feels a strong desire to stay and drink, and slowly forgets why they wanted to leave. Each time a drinker tries to leave, a Wisdom save against his Persuasion; they must overcome the compulsion or lose.\r\nAnyone who refuses has to fight him, and the party must defeat him.\r\nThe drink dulls the banshee's keening: anyone who drank with him can bear to go near her.\r\nGoat hint option: he offers the goat a drink like any other guest.",
+      "image": "/uploads/e16c5bbe3c4a1e4c.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 398,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 123,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 122,
+      "scene_position": 107,
+      "title": "Cottonballs Dream (The Banshee)",
+      "public_description": "A pale woman keens. The sound hurts, and drowns out everything else.",
+      "dm_description": "A grief Cottonballs cannot explain. Medium.\r\nCreature: The Banshee (#399). Undead warrior 4, 36 HP. Claw 7d+1, 5 damage. Moan.\r\n\r\nHer keening: anyone within 60 feet who did not drink with the fey host makes a Wisdom save each round or is frightened and cannot approach her.\r\nShe can be fought. Otherwise the party has to help her finish mourning. A false name quiets her only for a moment.\r\nSuggestion: mourning ends when someone plays her a lament, on the broken fiddle once it is mended or on any instrument.",
+      "image": "/uploads/2f7eb5932bc40351.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 399,
+          "count": 1
+        }
+      ],
+      "map_id": null
     }
   ],
-  "next_id": 110
+  "next_id": 124
 }
