@@ -7,7 +7,7 @@ Defines the website's top navigation menu and the set of pages it links to. The 
 The website is the DM's (author, 2026-12-17): players play in the Android app ([android_app.md](android_app.md)), and the website is being phased out. A player's device — any request that is not the DM's — reaches only:
 
 - the app's routes, `/api/…` (the APK download `/api/app/apk` among them);
-- the two website routes the app still posts to: `POST /inventory/equip|unequip|discard|claim|claim_equip` and `POST /dm/roll`;
+- the two website routes the app still posts to: `POST /inventory/equip|unequip|discard|claim|claim_equip` (only for a Character the device plays; any other is refused with 403) and `POST /dm/roll`;
 - **Status** (`/status`): which Character the device is, its device id and **Download the app**, with no menu. This is how a new phone gets the app ([app_updates.md](app_updates.md)). `/` sends a player there.
 
 Every other page answers 403 with that same Status page, and every other change is refused (403) — one rule, in the `before` filter of `lib/routes/devices.rb` (`PLAYER_PATHS`), ahead of every route's own check.
