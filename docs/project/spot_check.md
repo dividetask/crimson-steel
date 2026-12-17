@@ -34,7 +34,11 @@ sheet shows a red button under each flagged part:
 | spells | Confirm Spells | Spells (shown even when empty) |
 
 A button opens the level-up screen ([level_up.md](level_up.md)) for that part
-only, titled `<name> — Spot Check`. Back on its first question returns to the
+only, titled `<name> — Spot Check`. Each screen is the level-up step's own —
+the same lists, description box and layout — save its title and the box beside
+Attributes, headed by the button's name in place of `Level up`. While a flag is
+up, the phone is served the creation catalog the screens take their text from
+(the Skills' descriptions, the Classes', the spell icons). Back on its first question returns to the
 sheet with nothing changed; the last button, named as the sheet's button,
 keeps the picks, clears that flag and takes its button away.
 

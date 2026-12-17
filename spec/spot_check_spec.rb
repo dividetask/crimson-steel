@@ -99,6 +99,15 @@ RSpec.describe 'Spot Check', type: :request do
       expect(sheet['spot_checks']).to eq(%w[skills feats spells])
     end
 
+    it 'serves the creation catalog the screens draw their text from, until the last is confirmed' do
+      get '/api/creation', {}, phone
+      expect(last_response.status).to eq(200)
+      expect(JSON.parse(last_response.body)['skills']).to include('healing')
+      %w[skills feats spells].each { |a| SpotChecks.finish(thora, a) }
+      get '/api/creation', {}, phone
+      expect(last_response.status).to eq(409)
+    end
+
     it 'asks the Skills again, the held ones suggested, and clears the flag once confirmed' do
       before = Creatures::Dataset.get(thora)[:classes].transform_values { |e| e[:skills] }
       answers, questions = kept('skills')

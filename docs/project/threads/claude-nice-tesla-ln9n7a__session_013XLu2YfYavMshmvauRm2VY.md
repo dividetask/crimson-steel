@@ -674,3 +674,36 @@ mode, a new `deity` question), `POST /player_spot_check`, `POST
 buttons; the level-up screen runs a Spot Check (Back leaves, the last button
 confirms); the deity and domains picker is shared with New Character. The Feat
 title's count now reads `Elven Feat · 2 Feats left`.
+
+## 41. Archetype button and new archetypes — design (2026-12-17)
+
+**Asked:** a Spot Check–style button under Abilities for a character with no
+Archetype (no flag); Archetypes for Clerics (Mystic Theurge, Paladin, Prophet)
+and Bards (a martial one, a charmer). Asked to suggest one more of each.
+
+**Answers so far:** every Class picks an Archetype at level 3 (one option per
+Class is enough while archetypes are still being written; the games use Rogue,
+Bard, Cleric and Barbarian); switching keeps Skills, Feats and spells; Mystic
+Theurge buys arcane spells as a Wizard with half the points and keeps its
+Cleric spells and abilities, all Lore aligned; Paladin is proficiencies only;
+Prophet's luck (class level a day) spends on others' checks like Bardic
+Inspiration, never against; Bard archetypes Scoundrel (martial) and Mountebank
+(charm: Close, main action, out of combat with a willing talker, 10 minutes);
+Inquisitor, Gravewarden and Loremaster wanted, with other abilities than first
+suggested.
+
+**Left open:** the new abilities for Inquisitor, Gravewarden and Loremaster,
+and the Mountebank ability's name (options offered). Nothing built yet.
+
+## 42. Spot Check screens look like level up (2026-12-17)
+
+**Asked:** the Spot Check must use the level-up and creation displays exactly;
+Skills showed no description. Verify every screen matches its level-up step
+save the title.
+
+**Done:** the server refused the creation catalog to a phone with a Spot Check
+but no level owed, so the descriptions (Skills, Classes, spell icons and
+unlock notes) were missing; it is now served while a flag is up. The box beside
+Attributes is headed by the Confirm button's name, not `Level up`. Compared
+each question with its level-up twin: same kinds, flags and drawing; only the
+stage titles differ, and the Skills list offers every Skill (all re-picked).

@@ -269,7 +269,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
 
     private fun slots(): SheetSlots = SheetSlots(
         attributes = { if (question()?.attributes?.isNotEmpty() == true) attributePanel(question()!!) else null },
-        side = "Level up" to { sidePanel() },
+        side = (confirm?.label ?: "Level up") to { sidePanel() },
         lower = { if (isSkills()) skillPicker.description() else Ui.vertical(ctx).also { details(it) } },
         below = "Trained Skills" to { if (isSkills()) trainedSkills() else null },
         fitSide = { isSkills() },
