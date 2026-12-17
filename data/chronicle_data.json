@@ -4,7 +4,7 @@
     "day_index": 1,
     "round_of_day": 12200
   },
-  "current_chapter": 5,
+  "current_chapter": 6,
   "chapters": [
     {
       "number": 1,
@@ -2140,7 +2140,142 @@
 
       ],
       "map_id": null
+    },
+    {
+      "id": 124,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 125,
+      "scene_position": 98,
+      "title": "Slaver Camp",
+      "public_description": "A familiar looking camp stands in front of you bringing back nightmares of your captivity. A guard stands on the opposite end, but walks into the woods soon after you approach. You suspect he will return soon after handling some bodily functions. A chest underneath the table holds stolen riches your former owners took from those they enslaved. You were kept in the nearest tent and you have a feeling you still are.",
+      "dm_description": "The path led to a slave camp, the one Olga Stumpy and Lysander escaped. The slavers who held them were there, incorporeal, and chests stood where the party had seen the slavers stow valuables. Orin would not pick those locks.",
+      "image": "/uploads/50c16c98747f4aec.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 125,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 126,
+      "scene_position": 99,
+      "title": "Sleeping Forms",
+      "public_description": "Inside the tent you see your sleeping forms with some magical effect floating over your heads, every head except Lysander's. The young Lysander, upon seeing Lysander's sleeping form, exclaims 'Father!' and runs to him kneeling by his side. Your young guide informs you that elves do not need to sleep and thus cannot be trapped here. He turns to you and asks who should be released first?",
+      "dm_description": "The players must decide on which lock to open first.",
+      "image": "/uploads/fb7f82ced313699e.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 126,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 127,
+      "scene_position": 100,
+      "title": "Olga's Dream (Campfire)",
+      "public_description": "A snowy pine forest at dusk. A young child looking like Olga might have is sitting near a fire in a heated argument with another noble child. She is speaking a strange language that you do not understand while the other child speaks in the common tongue..A small wolf pup stands between them clearly agitated.",
+      "dm_description": "A snowy pine forest at dusk: Olga's hunting grounds.\r\n\r\nMartha, a girl who looks like a young Olga, guides the party. She speaks a language none of them know.\r\nGary is here twice: a domineering boy who speaks Common and wants the party to follow him, not Martha, and a wolf pup who makes only wolf noises and is always hungry.\r\n\r\nBoth Garys understand Martha as if she spoke Common. The boy does not realise she is not speaking Common, so a request to translate confuses him.\r\nMartha and the boy do not get along. The boy and the pup do not get along. Martha may get along with the pup.",
+      "image": "/uploads/5501690fe025f535.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 127,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 128,
+      "scene_position": 101,
+      "title": "Olga's Dream (Bear)",
+      "public_description": "A large bear rears up as you approach. It looks surprised and angry at your approach. You see a small cub nearby. ",
+      "dm_description": "Olga's loyalty and urge to protect\r\n- Martha leads them around, but cannot be understood.\r\n- The boy insists on going straight through. Persuasion or Intimidate holds him back.\r\n- The pup runs at the cub. Food, Animal Handling or a firm grip holds it back.",
+      "image": "/uploads/51312aca04572c31.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 391,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 128,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 129,
+      "scene_position": 102,
+      "title": "Olga's Dream (Boar)",
+      "public_description": "A boar charges out from the bushes towards the young girl who deftly dodges out of the way. It seems angry.",
+      "dm_description": "It has to be fought. Its tusks are a trophy worth taking: the party needs them for the huntmaster.\r\nIf the bear was left in peace, she attacks the boar when it comes near her cub, so the party can draw its charge toward her. She fights it until it turns on her, then defends the cub.",
+      "image": "/uploads/0cc80753b4991f46.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 392,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 129,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 130,
+      "scene_position": 103,
+      "title": "Olga's Dream (Barbarian Chief)",
+      "public_description": "A large imposing man stands behind the fire. The noble boy wilts under his glare, and the wolf seems to take on a submissive posture. He then turns his glare upon you.",
+      "dm_description": "Olga's impatience. Medium-hard.\r\nCreature: The Huntmaster (#393). Barbarian 6, 34 HP. Boar Spear 10d+2, 9 damage; longbow. Rage.\r\n\r\nHe wants a deed, and the boar's tusks are it. The time the party lost on the way decides his mood:\r\n- Two or more delays: his patience is gone when they arrive. He sounds his horn and attacks.\r\n- Fewer: he can be fought, or won over by handing him the tusks. Without the tusks, talk only annoys him; one more delay and he attacks.",
+      "image": "/uploads/1d39d1f9790aa4b0.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 393,
+          "count": 1
+        }
+      ],
+      "map_id": null
     }
   ],
-  "next_id": 124
+  "next_id": 130
 }

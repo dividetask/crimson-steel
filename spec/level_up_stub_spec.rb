@@ -193,7 +193,7 @@ RSpec.describe 'Level Up stub', type: :request do
   end
 
   let(:ash_all) do
-    ash_answers + ['Armor Training', 'Familiar', 'Familiar']
+    ash_answers + ['Armor Training', 'Familiar', 'Quicken Spell']
   end
 
   # docs/project/level_up.md → The level the DM sets

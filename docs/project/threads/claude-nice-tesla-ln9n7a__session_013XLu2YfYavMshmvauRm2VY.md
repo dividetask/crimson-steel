@@ -641,3 +641,13 @@ familiar a spell-like ability), so it is still offered; asked the author. The
 Review (Confirm) step is the full sheet and still scrolls. "-2 of 11 points"
 on a rebuild is the old spells ticked to start with, costing more than the
 level gives.
+
+## 39. Familiar only once (2026-12-17)
+
+**Asked:** "Familiar only once" — answering entry 38's open question.
+
+**Done:** Familiar is no longer Repeatable and its text drops the second-pick
+spell-like ability. A new Feat field `once` holds a Feat once in total,
+whatever Skill it would be bound to (a plain non-Repeatable Feat is held once
+per Bound Skill); Familiar has it (feats_design.md, feat_review.md). No
+character held Familiar twice.

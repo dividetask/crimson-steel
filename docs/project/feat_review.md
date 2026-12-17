@@ -269,9 +269,9 @@ Shields under your control gain a +1 Competency bonus and grant a +1 Circumstanc
 
 #### Familiar
 
-**Repeatable**
+**Once** — held once in total, whatever Skill it comes through.
 
-You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you. You can never have more than one familiar, but taking this feat multiple times grants a spell-like ability to your familiar from the appropriate spell list. These spell-like abilities are always Tier 0, use your mana, and cost twice the typical mana cost.
+You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you.
 
 #### Spell Focus
 

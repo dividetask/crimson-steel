@@ -6,6 +6,9 @@ characters:
     creature_token: /images/characters/Stumpy.png
     portrait: /images/portraits/Stumpy.png
   race: hill_dwarf
+  feats:
+  - feat: Armor Training
+    grant: bonus_racial_feat_dwarf
   attributes:
     str: 10
     dex: 12
@@ -50,9 +53,15 @@ characters:
     creature_token: /images/characters/Olga.png
     portrait: /images/portraits/Olga.png
   race: human
+  feats:
+  - feat: Prodigy
+    grant: bonus_feat
+    choice:
+    - str
+    - dex
   attributes:
-    str: 14
-    dex: 14
+    str: 13
+    dex: 13
     con: 12
     int: 8
     wis: 10
