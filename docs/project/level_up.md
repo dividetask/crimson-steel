@@ -101,6 +101,16 @@ Rules the author added (2026-12-14):
 - ~~An Archetype re-picks its Skills~~ — dropped (author, 2026-12-16).
 - **Versatile Performance** — see 2026-12-16 below.
 
+Rules the author added (2026-12-16, second round):
+
+- **Feats** are asked one at a time, for each open Slot in turn, each named
+  by its kind (`Arcana Feat`) — see [feats.md](feats.md).
+- **Buy Spells** lists the versions by Tier (`Tier 0`, `Tier 1`, …), three
+  tiles to a row. On a rebuild the old spells start ticked even when they
+  cost more than this level's points; the counter then shows a negative
+  number until enough are unticked.
+- **No page scrolling** — see [player_creation.md](player_creation.md).
+
 ## Routes
 
 | Route | Who | Does |

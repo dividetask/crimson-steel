@@ -200,7 +200,6 @@ Classes:
       series_picks: 8
     aligned_proficiencies:
       - appraisal
-      - arcana
       - craft_
       - healing
       - invocation

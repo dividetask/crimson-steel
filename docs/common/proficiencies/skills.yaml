@@ -27,10 +27,10 @@ Skills:
   # Intelligence
   appraisal:
     attribute: int
-    description: Estimating an object's worth, ease of resale, and magical aura.
+    description: Estimating an object's worth and ease of resale, and sensing the magic bound into it.
   arcana:
     attribute: int
-    description: Knowledge of magical traditions and the casting skill for arcane spells.
+    description: Casting arcane spells and performing arcane rituals.
   craft_:
     attribute: int
     description: Producing goods of a particular trade.
@@ -59,11 +59,11 @@ Skills:
     attribute: int
     description: Knowledge of a particular field of study. Never a casting skill.
     defined:
-      arcana: Knowledge of magical traditions, as Arcana, but it casts no spells.
+      arcana: Knowledge of magical traditions and arcane beasts.
       dungeoneering: Knowledge of underground hazards, aberrations, and subterranean navigation.
       history: Knowledge of past events, civilizations, and notable figures.
       linguistics: Languages, ciphers, and detecting forgeries.
-      local: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements — the local lore Pathfinder calls Knowledge (Local).
+      local: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements.
       nature: Knowledge of plants, animals, and the wild. It casts no spells and gives no survival skills — no tracking, foraging, or navigating.
       nobility: Knowledge of heraldry, courtly etiquette, and the politics of ruling houses.
       planes: Knowledge of the outer planes, their inhabitants, and travel between them.
@@ -78,20 +78,20 @@ Skills:
     description: The casting skill for druidic spells, drawn from the bond with the wild.
   healing:
     attribute: wis
-    description: Tending wounds and casting divine healing magic.
+    description: Treating and evaluating wounds or other ailments, as well as the knowledge of how to perform healing rituals.
   invocation:
     attribute: wis
     description: "Channel your god's power through you, allowing Clerics to cast divine spells or pray for divine intervention."
   perception:
     attribute: wis
-    description: Noticing fine details with any of the senses, including hidden creatures and auras.
+    description: Noticing fine details with any of the senses, including hidden creatures.
   profession_:
     attribute: wis
     description: Earning a living from a particular trade.
     defined:
       farmer: Raising crops and livestock, and reading the seasons and the weather.
       fisher: Netting, angling and trapping fish, and mending boats and nets.
-      merchant: Buying, selling and haggling, and knowing what goods are worth where.
+      merchant: Buying, selling and haggling, and knowing where goods sell best.
       innkeeper: Running an inn or tavern, brewing ale, and keeping a house in order.
       miner: Digging, shoring up tunnels, and finding and judging ore.
       sailor: "Crewing a ship: rigging, knots, steering and reading the sea."
@@ -135,7 +135,7 @@ Skills:
     description: Calming, training, and directing animals, and riding a mount.
   evocation:
     attribute: cha
-    description: Innate magical casting and skill in activating magical devices.
+    description: Innate magical casting, and activating magical devices.
 
 # What each Attribute's Saving Throw resists, by Attribute key.
 Saves:

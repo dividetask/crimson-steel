@@ -347,24 +347,24 @@ RSpec.describe Feats do
   describe FeatWizard do
     def walk(record, *answers) = described_class.walk(record, answers)
 
-    it 'asks for the Slot when several are open, then the Feat, then its Choice' do
+    it 'asks for one Slot at a time, named by its kind, then the Feat\'s Choice' do
       rec = F.vex
-      expect(walk(rec)[:question]).to include(title: 'Which Feat Slot?', kind: 'one')
-      feats = walk(rec, 'bonus_racial_feat_elf')
-      expect(feats[:summary]).to eq(['High Elf — Elven Feats'])
+      feats = walk(rec)
+      expect(feats[:question]).to include(title: 'Elven Feat (2 Feats left)', kind: 'one')
+      expect(feats[:summary]).to eq(['Elven Feat'])
       expect(feats[:question][:options].map { |o| o[:value] }).to include('Elven Study', 'Envoy')
       expect(feats[:question][:options].first).to include(:detail, group: 'Elf Feats')
-      choice = walk(rec, 'bonus_racial_feat_elf', 'Elven Study')
+      choice = walk(rec, 'Elven Study')
       expect(choice[:question]).to include(title: 'Elven Study: Spell', kind: 'one')
-      done = walk(rec, 'bonus_racial_feat_elf', 'Elven Study', 'Light')
+      done = walk(rec, 'Elven Study', 'Light')
       expect(done[:ready]).to eq(grant: 'bonus_racial_feat_elf', feat: 'Elven Study', choice: 'Light')
       expect(done[:summary].last).to eq('Elven Study (Light)')
     end
 
-    it 'skips the Slot question with one Slot, and the Choice a list fixes' do
+    it 'names a Class Slot by its Skill and Class, and skips the Choice a list fixes' do
       rec = F.birch.merge(classes: F.normalize_classes(bard: { level: 2, skills: %w[perform_sing] }))
       first = walk(rec)
-      expect(first[:question][:title]).to eq('Feat')
+      expect(first[:question][:title]).to eq('Perform Feat (Bard)')
       expect(first[:question][:options].map { |o| o[:label] }).to include('Spell Focus (Enchantment)')
       done = walk(rec, 'Spell Focus|enchantment')
       expect(done[:ready]).to eq(grant: 'performance_feat', feat: 'Spell Focus', choice: 'enchantment', skill: 'perform_')
@@ -392,9 +392,9 @@ RSpec.describe Feats do
     end
 
     it 'asks again when an answer does not stand' do
-      out = walk(F.vex, 'bonus_racial_feat_elf', 'Rock Runner')
+      out = walk(F.vex, 'Rock Runner')
       expect(out[:error]).to eq('Choose one of these.')
-      expect(out[:answers]).to eq(['bonus_racial_feat_elf'])
+      expect(out[:answers]).to eq([])
     end
   end
 end

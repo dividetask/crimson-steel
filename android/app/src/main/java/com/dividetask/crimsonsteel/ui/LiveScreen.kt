@@ -12,7 +12,27 @@ import android.widget.ScrollView
  */
 abstract class LiveScreen<T>(protected val ctx: Context, protected val onError: (Throwable) -> Unit) {
 
-    private val scroll = ScrollView(ctx).apply { isFillViewport = true }
+    /**
+     * True: the page never scrolls; its content is held to the screen's height,
+     * and only the boxes inside it scroll (New Character and level up).
+     */
+    protected open val fitsScreen: Boolean get() = false
+
+    private val scroll = object : ScrollView(ctx) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val child = getChildAt(0)
+            if (!fitsScreen || child == null) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val w = View.MeasureSpec.getSize(widthMeasureSpec)
+            val h = View.MeasureSpec.getSize(heightMeasureSpec)
+            child.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+            setMeasuredDimension(w, h)
+        }
+
+        override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean =
+            !fitsScreen && super.onInterceptTouchEvent(ev)
+
+        override fun onTouchEvent(ev: android.view.MotionEvent): Boolean = !fitsScreen && super.onTouchEvent(ev)
+    }.apply { isFillViewport = true }
     /** Pinned over the scrolling content, always in view ([buildHeader]). */
     private val header = android.widget.FrameLayout(ctx)
     /** Pinned under the scrolling content, always in view ([buildFooter]). */

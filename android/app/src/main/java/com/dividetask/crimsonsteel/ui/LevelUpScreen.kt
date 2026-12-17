@@ -438,13 +438,15 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             !one -> head += spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
         }
         val cells = mutableListOf<View>()
-        var series: String? = null
-        for (o in q.options) {
-            if (q.kind == "buy" && o.series != null && o.series != series) cells += spellPicker.header(o.series)
-            series = o.series
+        // A buy's versions by Tier, so each row is full; each tile names its version.
+        val options = if (q.kind == "buy") q.options.sortedBy { it.tier ?: 0 } else q.options
+        var tier: Int? = null
+        for (o in options) {
+            if (q.kind == "buy" && o.tier != null && o.tier != tier) cells += spellPicker.header("Tier ${o.tier}")
+            tier = o.tier
             val on = if (one) o.value == focus else o.value in ticked
             val detail = listOfNotNull(
-                o.tier?.let { "Tier $it" },
+                o.tier?.takeIf { q.kind != "buy" }?.let { "Tier $it" },
                 o.cost?.let { "$it point" + if (it == 1) "" else "s" },
                 o.replaces?.let { "in place of $it" },
                 spellPicker.unlockNote(o.tier, q.classLevel),

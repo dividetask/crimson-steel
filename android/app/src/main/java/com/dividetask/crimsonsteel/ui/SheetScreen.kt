@@ -45,13 +45,17 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     /** Shows [s] in place of the last preview, keeping the scroll unless [fromTop]. */
     fun showPreview(s: Sheet, fromTop: Boolean = false) {
         preview = s
-        if (fromTop) startAtTop()
+        if (fromTop) { startAtTop(); boxY.clear() }
         refresh(force = true)
     }
 
     private companion object {
         const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
         const val PRAYERS_ICON = "/item_images/holy_symbol.svg"
+        /** Room under a fitted sheet for the floating Back and Next. */
+        const val BUTTON_ROOM_DP = 66
+        /** The Attributes and side row's share of a fitted sheet; the description below has 1. */
+        const val UPPER_WEIGHT = 1.4f
         val RATE_ORDER = listOf("A", "U", "O")
         val CARD_COLORS = mapOf(
             "highlight" to Ui.YELLOW,
@@ -63,6 +67,18 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private var allSkills = false
     private var busy = false
+
+    override val fitsScreen: Boolean get() = slots != null
+
+    /** Where each box of [slots] was scrolled to: the sheet is drawn anew on every tap. */
+    private val boxY = mutableMapOf<String, Int>()
+
+    /** [content] in a box that scrolls on its own, keeping its place under [key]. */
+    private fun boxed(key: String, content: View): View {
+        val box = InnerScroll(ctx) { boxY[key] = it }.apply { addView(content) }
+        box.post { box.scrollTo(0, boxY[key] ?: 0) }
+        return box
+    }
 
     override fun fetch(done: (Result<Pair<Sheet, String>>) -> Unit) =
         preview?.let { p -> done(Result.success(Pair(p, ""))) } ?: Session.sheet(done)
@@ -163,30 +179,27 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         col.addView(top(d), Ui.matchWidth())
 
         if (slots != null) {
+            // Held to the screen: nothing here scrolls the page, each box scrolls on its own,
+            // and the description below keeps its place (player_creation.md → No page scrolling).
+            col.setPadding(col.paddingLeft, col.paddingTop, col.paddingRight, Ui.dp(ctx, BUTTON_ROOM_DP))
             val attrs = Ui.vertical(ctx).apply {
                 addView(section("Attributes", slots.attributes?.invoke() ?: attributes(d)), Ui.matchWidth())
                 slots.below?.let { (title, body) -> body()?.let { addView(section(title, it), Ui.matchWidth()) } }
             }
             val side = slots.side
-            if (slots.fitSide() && side != null) {
-                val col2 = Ui.vertical(ctx)
-                col2.addView(Ui.sectionHeader(ctx, side.first))
-                col2.addView(side.second(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-                col.addView(FirstHeightRow(ctx, Ui.dp(ctx, 8)).apply { addView(attrs); addView(col2) }, Ui.matchWidth())
-            } else {
-                col.addView(columns(attrs, side?.let { (title, body) -> section(title, body()) } ?: section("Conditions", conditions(d))),
-                    Ui.matchWidth())
-            }
+            val row = Ui.horizontal(ctx).apply { isBaselineAligned = false }
+            row.addView(boxed("attrs", attrs), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                .apply { marginEnd = Ui.dp(ctx, 8) })
+            val col2 = Ui.vertical(ctx)
+            col2.addView(Ui.sectionHeader(ctx, side?.first ?: "Conditions"))
+            val sideBody = side?.second?.invoke() ?: conditions(d)
+            col2.addView(if (slots.fitSide()) sideBody else boxed("side", sideBody),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            row.addView(col2, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            col.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, UPPER_WEIGHT))
             val lower = slots.lower?.invoke()
-            when {
-                lower != null -> col.addView(lower, Ui.matchWidth())
-                slots.skills != null || slots.abilities != null -> col.addView(columns(
-                    slots.skills?.let { (title, body) -> section(title, body()) } ?: section("Skills", skills(d)),
-                    slots.abilities?.let { (title, body) -> section(title, body()) } ?: section("Abilities", abilities(d)),
-                ), Ui.matchWidth())
-            }
-            // Room to scroll the last line clear of New Character's floating buttons.
-            col.addView(View(ctx), LinearLayout.LayoutParams(1, Ui.dp(ctx, 90)))
+            col.addView(boxed("lower", lower ?: View(ctx)), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                .apply { topMargin = Ui.dp(ctx, 8) })
             return col
         }
         col.addView(columns(

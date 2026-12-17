@@ -383,7 +383,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun render() {
         if (st.catalog == null) return
         val same = shownStep == st.step
-        val keepY = if (same) scroll.scrollY else 0
+        if (!same) scrollYs.keys.removeAll { it.startsWith("page:") }
         if (!same && st.step in PREVIEWED) {
             if (st.step == CreationStep.REVIEW) preview = null
             wantPreview()
@@ -412,21 +412,18 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         } else if (st.step == CreationStep.SPELLS) {
             body.addView(spellsLayout(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         } else {
-            val col = Ui.vertical(ctx, 12)
+            val col = Ui.vertical(ctx)
+            val detail = Ui.vertical(ctx)
             pickedLine()?.let { col.addView(it, Ui.matchWidth()) }
             when (st.step) {
-                CreationStep.FEATS -> featsStep(col)
-                CreationStep.DEITY -> spellSel()?.let { deityStep(col, it) }
+                CreationStep.FEATS -> { featsStep(col); featDetail(detail) }
+                CreationStep.DEITY -> spellSel()?.let { deityStep(col, it, detail) }
                 CreationStep.EQUIPMENT -> equipmentStep(col)
                 CreationStep.NAME -> textStep(col, "Character’s name", st.name) { st.name = it }
                 else -> {}
             }
-            // Room to scroll the last line clear of the floating buttons.
-            col.addView(View(ctx), LinearLayout.LayoutParams(1, Ui.dp(ctx, 90)))
-            scroll.removeAllViews()
-            scroll.addView(col)
-            body.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            scroll.post { scroll.scrollTo(0, keepY) }
+            body.addView(fitted(col, detail.takeIf { st.step in DETAILED }),
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         updateButtons()
     }
@@ -612,6 +609,26 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun changed() {
         render()
         if (st.step in SHEET_STEPS) wantPreview()
+    }
+
+    /**
+     * A step held to the screen (player_creation.md → No page scrolling): [top]
+     * in a box that scrolls on its own, and [detail], when the step has one, in
+     * its own box below at a fixed place.
+     */
+    private fun fitted(top: View, detail: View?): View {
+        val page = Ui.vertical(ctx, 12).apply { setPadding(paddingLeft, paddingTop, paddingRight, Ui.dp(ctx, 66)) }
+        fun box(key: String, content: View): View {
+            val b = InnerScroll(ctx) { scrollYs[key] = it }.apply { addView(content) }
+            b.post { b.scrollTo(0, scrollYs[key] ?: 0) }
+            return b
+        }
+        page.addView(box("page:top", top), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, if (detail != null) UPPER_WEIGHT else 1f))
+        detail?.let {
+            page.addView(box("page:detail", it), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                .apply { topMargin = Ui.dp(ctx, 8) })
+        }
+        return page
     }
 
     /** [content] in a box that scrolls once it would pass [fraction] of the screen, keeping its place under [key]. */
@@ -883,7 +900,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             }
             col.addView(row, Ui.matchWidth())
         }
-        featDetail(col)
     }
 
     private fun featDetail(col: LinearLayout) {
@@ -1043,25 +1059,31 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val left = spellPointsLeft(sel)
         head += spells.counter("$left of ${spellBudget(sel)} spell points remaining", left)
         val cells = mutableListOf<View>()
-        for (series in sel.optJSONArray("series").objs()) {
+        // By Tier, so each row of tiles is full.
+        val all = sel.optJSONArray("series").objs().flatMap { series ->
             val versions = series.optJSONArray("versions").objs()
-            cells += spells.header(series.optString("series"))
-            versions.forEachIndexed { i, v ->
-                val nm = v.optString("name")
-                val on = nm in st.spells
-                val cost = v.optInt("cost")
-                cells += spells.row(nm, "Tier ${v.optInt("tier")} · $cost point" + if (cost == 1) "" else "s", on, v.optInt("tier")) {
-                    focusSpell(nm)
-                    val names = versions.map { it.optString("name") }
-                    if (on) {
-                        st.spells.remove(nm)
-                        if (arcane) st.spells.removeAll(names.drop(i + 1))
-                    } else {
-                        if (arcane) names.take(i).forEach { n -> if (n !in st.spells) st.spells.add(n) }
-                        st.spells.add(nm)
-                    }
-                    render()
+            versions.mapIndexed { i, v -> Triple(versions, i, v) }
+        }.sortedBy { it.third.optInt("tier") }
+        var tier = -1
+        for ((versions, i, v) in all) {
+            if (v.optInt("tier") != tier) {
+                tier = v.optInt("tier")
+                cells += spells.header("Tier $tier")
+            }
+            val nm = v.optString("name")
+            val on = nm in st.spells
+            val cost = v.optInt("cost")
+            cells += spells.row(nm, "$cost point" + if (cost == 1) "" else "s", on, v.optInt("tier")) {
+                focusSpell(nm)
+                val names = versions.map { it.optString("name") }
+                if (on) {
+                    st.spells.remove(nm)
+                    if (arcane) st.spells.removeAll(names.drop(i + 1))
+                } else {
+                    if (arcane) names.take(i).forEach { n -> if (n !in st.spells) st.spells.add(n) }
+                    st.spells.add(nm)
                 }
+                render()
             }
         }
         return cells
@@ -1074,7 +1096,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** The Cleric: a deity and its domains (none it forbids); the spell series come on the next step. */
-    private fun deityStep(col: LinearLayout, sel: JSONObject) {
+    private fun deityStep(col: LinearLayout, sel: JSONObject, detail: LinearLayout) {
         val deities = sel.optJSONArray("deities").objs()
         val domains = sel.optJSONArray("domains").objs()
         col.addView(Ui.sectionHeader(ctx, "Deity"))
@@ -1113,7 +1135,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         }, DEITY_COLUMNS), Ui.matchWidth())
 
         val focus = st.deityFocus ?: return
-        val card = detailCard(col)
+        val card = detailCard(detail)
         val (kind, nm) = focus.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
         if (kind == "deity") {
             val d = deities.find { it.optString("name") == nm } ?: return
@@ -1300,6 +1322,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val PREVIEWED = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)
         /** Steps drawn on the character sheet. */
         val SHEET_STEPS = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS)
+        /** Steps with a description box under their picks. */
+        val DETAILED = setOf(CreationStep.FEATS, CreationStep.DEITY)
+        /** The picks' share of a fitted step; the description below has 1. */
+        const val UPPER_WEIGHT = 1.4f
         val TITLES = mapOf(
             CreationStep.RACE to "Choose Race",
             CreationStep.CLASS to "Choose Class",

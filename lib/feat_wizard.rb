@@ -52,20 +52,16 @@ module FeatWizard
       slots = Feats.pickable_slots(@acc)
       return {} if slots.empty?
 
-      stage 'Choose Feats'
       slot = slots.first
-      if slots.length > 1
-        hint = slots.find { |s| !old_feats(s).empty? }
-        picked = one('Which Feat Slot?', slots.map { |s| { value: s[:key], label: slot_label(s) } },
-                     **suggest(hint && hint[:key]))
-        slot = slots.find { |s| s[:key] == picked[:value] }
-      end
+      stage "Choose #{slot_label(slot)}"
       @summary << slot_label(slot)
 
       options = feat_options(slot)
       was = old_feats(slot).first
       hint = was && options.find { |o| o[:value].split(FIXED, 2).first == was[:name] }
-      picked = step { one('Feat', options, **suggest(hint && hint[:value])) }
+      left = slots.sum { |s| s[:open] }
+      title = left > 1 ? "#{slot_label(slot)} (#{left} Feats left)" : slot_label(slot)
+      picked = step { one(title, options, **suggest(hint && hint[:value])) }
       name, fixed = picked[:value].split(FIXED, 2)
       choice = fixed || choice_step(name, slot[:key])
       refuse(Feats.refused(@acc, slot[:key], name, choice))
@@ -75,10 +71,12 @@ module FeatWizard
       { ready: ready }
     end
 
-    # "Wizard — Magical Feats (Arcana)": a Class Slot names the Skill it binds to.
+    # What kind of Feat the Slot takes, one at a time (docs/project/feats.md):
+    # "Arcana Feat", "Invocation Feat (Cleric)", "Human Bonus Feat".
     def slot_label(slot)
-      bound = slot[:source] == 'class' && slot[:skill] ? " (#{Feats.skill_label(slot[:skill])})" : ''
-      "#{slot[:from]} — #{slot[:list]}#{bound}"
+      return slot[:list].sub(/Feats\z/, 'Feat') unless slot[:skill]
+      type = "#{Feats.skill_label(slot[:skill])} Feat"
+      slot[:source] == 'class' ? "#{type} (#{slot[:from]})" : type
     end
 
     def feat_options(slot)

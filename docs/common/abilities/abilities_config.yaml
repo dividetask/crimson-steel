@@ -66,13 +66,13 @@ Casting Skills List:
   perform_: "Bardic performance-based casting."
   appraisal: "Appraising casting — reading the magic bound into objects."
   perception: "Searching casting — sharpening what the caster notices."
-  arcana: "Learned arcane casting."
-  healing: "Restorative casting."
+  arcana: "Learned arcane casting and arcane rituals."
+  healing: "Healing rituals."
   druidic: "Druidic casting, drawn from the bond with the wild."
   craft_: "Crafting-skill family — used when a Spell channels through a mundane crafting discipline."
   evocation: "Innate magical casting, and skill in activating magical devices."
   invocation: "Divine casting — channeling spells through a deity."
-  restricted: "Unethical casting — outlawed by the local authorities of every civilization except the most evil."
+  restricted_magic: "Unethical casting — outlawed by the local authorities of every civilization except the most evil."
 
 # Skills appended at lookup time to every Spell (not Talents).
 Universal Spell Casting Skills:

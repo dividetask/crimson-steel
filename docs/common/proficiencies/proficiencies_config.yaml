@@ -26,7 +26,7 @@ Floor Ability: jack_of_all_trades
 # A Set Skill key stands for each Skill of that set the Creature has.
 Skill Categories:
   Observation: [perception, investigation, sense_motive, survival, lore_]
-  Social:      [persuasion, deception, intimidate, sense_motive, appraisal, perform_]
+  Social:      [persuasion, deception, intimidate, sense_motive, appraisal, handle_animal, perform_]
   Physical:    [martial, athletics, acrobatics, stealth, larceny, disguise, survival, perform_]
   Knowledge:   [lore_, arcana, druidic, evocation, invocation, healing, restricted_magic]
   Trade:       [craft_, game_, profession_]

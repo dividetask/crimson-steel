@@ -172,6 +172,16 @@ picked (*Forest Gnome Sorcerer*).
    character, gives it its items, and assigns the device to it; the app then
    opens on its tabs.
 
+## No page scrolling
+
+From the first step to Equipment, and on every level-up question, the screen
+itself never scrolls (author, 2026-12-16). It is held to the screen's height:
+each box that can run long (a list, the Attributes, a Feat's spells, the
+description) scrolls on its own, with ▲ / ▼ while there is more, and the
+description box keeps a fixed place at the bottom, whatever is picked above
+it. Spell screens list their versions by Tier under a `Tier N` heading, three
+tiles to a row, so a series no longer takes a row of its own.
+
 ## Configuration
 
 | File | Provides |

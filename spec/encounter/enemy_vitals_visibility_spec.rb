@@ -101,7 +101,7 @@ RSpec.describe 'See Injury ability description' do
   it 'is on file in the abilities catalog' do
     entry = Abilities.lookup_modifier_ability('see_injury')
     expect(entry).not_to be_nil
-    expect(entry[:description]).to start_with('You can see injuries, afflictions, magical saturation')
+    expect(entry[:description]).to start_with('You can see injuries, afflictions, magic toxicity')
     expect(entry[:description]).to include('This ability does not work if you are blinded.')
   end
 end

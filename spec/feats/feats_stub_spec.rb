@@ -61,24 +61,24 @@ RSpec.describe 'Feats stub', type: :request do
       as_dm
       html = stub_html(ash)
       expect(html).to start_with('<details class="inv level-up feats" id="feats">')
-      expect(html).to include('Feats — 3 to choose', 'Which Feat Slot?', 'Human — Human Bonus Feats',
-                              'Bard — Bard Performance Feats (Perform)', 'Perform (Dance) — Magical Feats')
+      expect(html).to include('Feats — 3 to choose', 'Human Bonus Feat (3 Feats left)')
+      expect(html).not_to include('Which Feat Slot?')
     end
 
     it 'asks for the Feat, with what each one does, then for its Choice' do
       as_dm
-      html = stub_html(vessa, 'bonus_feat')
-      expect(html).to include('<h3 class="inv-section-title">Feat</h3>', '<option value="Prodigy">Prodigy</option>',
+      html = stub_html(vessa)
+      expect(html).to include('<h3 class="inv-section-title">Human Bonus Feat (2 Feats left)</h3>', '<option value="Prodigy">Prodigy</option>',
                               '<dt>Prodigy</dt>', 'Choose any two attributes')
-      html = stub_html(vessa, 'bonus_feat', 'Prodigy')
+      html = stub_html(vessa, 'Prodigy')
       expect(html).to include('Prodigy: 2 attributes', 'name="ftpick[]" value="str"', 'data-count="2"')
-      html = stub_html(vessa, 'bonus_feat', 'Prodigy', ftmany: 1, ftpick: %w[str con])
+      html = stub_html(vessa, 'Prodigy', ftmany: 1, ftpick: %w[str con])
       expect(html).to include('Prodigy (Strength, Constitution)', 'Take this Feat', 'name="ft[]" value="str;con"')
     end
 
     it 'lists the Feats held on the sheet and in the stub, with Remove for the DM' do
       as_dm
-      post '/character-sheets/feat', { creature_id: lira, ft: ['bonus_racial_feat_elf', 'Envoy'] }
+      post '/character-sheets/feat', { creature_id: lira, ft: ['Envoy'] }
       body = sheet(lira)
       expect(body).to include('Feat: Envoy')
       expect(body).to match(/\d+ Remaining Feats?/)
@@ -97,7 +97,7 @@ RSpec.describe 'Feats stub', type: :request do
   describe 'taking a Feat' do
     it 'spends the Slot and saves the Feat with its Choice' do
       as_dm
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['bonus_feat', 'Magical Training', 'Light'] }
+      post '/character-sheets/feat', { creature_id: vessa, ft: ['Magical Training', 'Light'] }
       expect(last_response.status).to eq(302)
       expect(feats(vessa)).to eq([{ name: 'Magical Training', grant: 'bonus_feat', choice: 'Light' }])
       expect(Creatures.lookup(vessa).granted_abilities).to include({ name: 'Light', source: 'feat:Magical Training' })
@@ -109,7 +109,7 @@ RSpec.describe 'Feats stub', type: :request do
 
     it 'refuses answers that do not add up to a Feat, and says why' do
       as_dm
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['bonus_feat', 'Magical Training'] }
+      post '/character-sheets/feat', { creature_id: vessa, ft: ['Magical Training'] }
       expect(feats(vessa)).to eq([])
       follow_redirect!
       expect(last_response.body).to include('The Feat still has a question to answer.')
@@ -117,7 +117,7 @@ RSpec.describe 'Feats stub', type: :request do
 
     it 'lets the DM take a Feat off again, opening its Slot' do
       as_dm
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['bonus_feat', 'Skilled', 'stealth'] }
+      post '/character-sheets/feat', { creature_id: vessa, ft: ['Skilled', 'stealth'] }
       expect(feats(vessa).length).to eq(1)
       post '/character-sheets/feat/remove', { creature_id: vessa, index: 0 }
       expect(feats(vessa)).to eq([])
@@ -132,13 +132,13 @@ RSpec.describe 'Feats stub', type: :request do
       html = last_response.body.force_encoding('UTF-8')[%r{<details class="inv level-up feats".*?</details>}m]
       expect(html).to start_with('<details class="inv level-up feats" id="feats" open>')
       expect(html).not_to include('feat/remove')
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['bonus_feat', 'Fleet of Foot'] }, player_env
+      post '/character-sheets/feat', { creature_id: vessa, ft: ['Fleet of Foot'] }, player_env
       expect(feats(vessa).map { |f| f[:name] }).to eq(['Fleet of Foot'])
     end
 
     it 'sees no stub once nothing is left to choose, and none on another Character' do
       as_player_of(vessa)
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['bonus_feat', 'Fleet of Foot'] }, player_env
+      post '/character-sheets/feat', { creature_id: vessa, ft: ['Fleet of Foot'] }, player_env
       post '/character-sheets/feat', { creature_id: vessa, ft: ['Silent Spell'] }, player_env
       expect(feats(vessa).last).to eq(name: 'Silent Spell', grant: 'evocation_feat', choice: nil)
       get '/character-sheets', { creature_id: vessa }, player_env
@@ -149,7 +149,7 @@ RSpec.describe 'Feats stub', type: :request do
 
     it 'cannot take a Feat for another Character, nor remove one' do
       as_player_of(vessa)
-      post '/character-sheets/feat', { creature_id: ash, ft: ['bonus_feat', 'Fleet of Foot'] }, player_env
+      post '/character-sheets/feat', { creature_id: ash, ft: ['Fleet of Foot'] }, player_env
       expect(last_response.status).to eq(403)
       expect(feats(ash)).to eq([])
       post '/character-sheets/feat/remove', { creature_id: vessa, index: 0 }, player_env

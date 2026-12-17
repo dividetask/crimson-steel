@@ -193,7 +193,7 @@ RSpec.describe 'Level Up stub', type: :request do
   end
 
   let(:ash_all) do
-    ash_answers + ['bonus_feat', 'Armor Training', 'performance_feat', 'Familiar', 'Familiar']
+    ash_answers + ['Armor Training', 'Familiar', 'Familiar']
   end
 
   # docs/project/level_up.md → The level the DM sets
@@ -261,7 +261,7 @@ RSpec.describe 'Level Up stub', type: :request do
       expect(html).to start_with('<details class="inv level-up" id="level-up" open>')
       expect(html).to include('Level 4', 'Which Class gains the level?')
       expect(sheet(thora)).not_to include('level-up')
-      expect(stub_html(ash, *ash_answers)).to include('Which Feat Slot?')
+      expect(stub_html(ash, *ash_answers)).to include('Human Bonus Feat (3 Feats left)')
     end
 
     it 'takes every level together, and nothing before then' do

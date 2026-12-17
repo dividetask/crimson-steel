@@ -649,7 +649,7 @@ Illusion of Calm:
   range: Self
   target: self
   variant_overrides:
-    - { duration: rank turns, description: "Draw a single item while making it appear you did not. Using it in any way takes Sleight of Hand checks, with a +1 Circumstance bonus to checks involving the item. When the spell ends, anyone watching sees you holding it, if you still are." }
+    - { duration: rank turns, description: "Draw a single item while making it appear you did not. Using it in any way takes Larceny checks, with a +1 Circumstance bonus to checks involving the item. When the spell ends, anyone watching sees you holding it, if you still are." }
     - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. Can be used as a reaction in combat to evade attacks." }
   description: "Hide what you are really doing."
 
@@ -1037,7 +1037,7 @@ Slick:
   duration: "1 turn"
   skills: [arcana, perform_]
   items: [oil]
-  description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
+  description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Acrobatics checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
 
 Wisp:
   type: spell
@@ -1076,7 +1076,7 @@ Grease:
   duration: "rank turns"
   skills: [arcana, perform_percussion, perform_comedy]
   items: [oil]
-  description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Escape Artist checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
+  description: "Cast on an object (a single creature or held item), the target is coated in slick grease — they suffer a -2 situational penalty on Athletics checks, gain a +2 situational bonus on Acrobatics checks for the duration, and must make a save on cast or fall prone. Cast on an area (a 10-foot square), the area is greased — creatures in the area when the spell is cast, ending their turn in the area, or moving through it must make a save or fall prone."
 
 Darkvision:
   type: spell
@@ -1304,7 +1304,7 @@ Death Knell:
   school: pneumancy
   range: Touch
   target: "1"
-  skills: [restricted]
+  skills: [restricted_magic]
   save:
     - attribute: cha
       fail: "max_hit_points*2 major damage"
@@ -1972,7 +1972,7 @@ Diagnose:
   variant_overrides:
     - description: "Identify any non-magical conditions affecting the touched creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus."
     - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
-    - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a knowledge check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
+    - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a Lore check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
   description: "Read the conditions affecting a creature."
 
 # Prayer (author, 2026-12-11): any Cleric may pick it (Invocation, no domain).

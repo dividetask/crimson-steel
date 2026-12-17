@@ -60,7 +60,7 @@ Destroy Undead:
 
 Improved Healing:
   type: talent
-  description: "Your healing spells or rituals impose less magical saturation. Decrease the magical saturation of your spells by spell level times 2. Red spells (Cantrips) count as ½ level. Cannot reduce saturation below 1."
+  description: "Your healing spells and rituals cause less magic toxicity: each causes 2 × its Tier less (Tier 0 counts as ½), but never less than 1."
 
 Sacred Rites:
   type: talent

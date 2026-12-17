@@ -114,7 +114,8 @@ Feat Grants:
     source: class
     skill: casting
     list: Bard Performance Feats
+  # The Cleric's: an Invocation Feat, as invocation_feat offers.
   casting_feat:
     source: class
     skill: casting
-    list: Magical Feats
+    list: [Magical Feats, Ritual Magic Feats]

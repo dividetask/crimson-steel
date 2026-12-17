@@ -599,3 +599,45 @@ read as Tier +3 and Chosen +2 shown apart.
 entry 36 stays, so they can take Superior Low Light.
 
 **Done:** Nothing to change in the data; recorded here.
+
+## 38. Healing and Arcana rewritten, skills review, Cleric Feats, Feats one at a time, no page scrolling, Buy Spells columns (2026-12-16)
+
+**Asked:** Healing no longer casts divine magic ("Treating and evaluating
+wounds or other ailments as well as the knowledge of how to perform healing
+rituals"); Arcana is casting arcane spells and performing arcane rituals,
+no longer knowledge of magical traditions; review the spells' descriptions;
+Arcana unaligned for Clerics; the Cleric's level 2 Feat an Invocation Feat;
+level-up Feats one at a time, each clearly named by kind (nothing showed it
+was an Arcana Feat), and Feats offered that should not be (Familiar again);
+no page scrolling in New Character and level up, only boxes, the description
+at a fixed place; Lysander's rebuild Buy Spells showed one column, not 3.
+
+**Answered:** Healing keeps casting rituals (used by non-casters to heal
+after battle); Clerics cast those spells with Invocation, most through the
+Healing domain, and Clerics without it use Prayer. Review every skill, as
+some were eliminated and others merged: no overlap. Lore (Arcana) is
+"Knowledge of magical traditions and arcane beasts". The screenshot was
+pushed later (device-logs/20261216-135713-lysander.png).
+
+**Done:** skills.yaml: Healing, Arcana, Lore (Arcana) as asked; overlaps
+removed (Appraisal keeps the magic bound into objects, Perception no longer
+lists auras; Profession (Merchant) no longer prices goods; Lore (Local) drops
+its Pathfinder note; Evocation reworded). Handle Animal, in no Skill
+Category, joins Social. Casting Skills List: `restricted` → `restricted_magic`
+(Death Knell's skill fixed with it), Healing "Healing rituals.", Arcana adds
+arcane rituals. Spell texts: Sleight of Hand → Larceny, Escape Artist →
+Acrobatics, "knowledge check" → Lore check. Improved Healing and See Injury
+say magic toxicity, by Tier (Tier 0 as ½). Cleric: Arcana unaligned;
+`casting_feat` offers Magical and Ritual Magic Feats (an Invocation Feat).
+FeatWizard: no "Which Feat Slot?"; each Slot in turn, titled `Arcana Feat`,
+`Invocation Feat (Cleric)`, `Human Bonus Feat`, `(N Feats left)`, and the
+level-up title "Choose Arcana Feat". App: the sheet, New Character's Feats,
+Deity, Equipment and Name steps are held to the screen, boxes scroll, the
+description box sits at a fixed place; Buy Spells and New Character's point
+spells list by Tier, three to a row. The screenshot is deleted.
+
+**Left open:** Familiar is `repeatable: true` (a second Familiar gives the
+familiar a spell-like ability), so it is still offered; asked the author. The
+Review (Confirm) step is the full sheet and still scrolls. "-2 of 11 points"
+on a rebuild is the old spells ticked to start with, costing more than the
+level gives.

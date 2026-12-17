@@ -132,7 +132,7 @@ RSpec.describe 'Compendium Classes', type: :request do
 
     it 'gives the new Cleric features descriptions and channel-divinity display names' do
       f = feature_map('cleric')
-      expect(f['improved_healing'][:description]).to include('magical saturation')
+      expect(f['improved_healing'][:description]).to include('magic toxicity')
       expect(f['domain'][:name]).to eq('Domains')
       expect(f['turn_undead'][:name]).to eq('Turn Undead (channel divinity)')
       expect(f['turn_undead'][:description]).to include('panicked')
