@@ -1862,22 +1862,29 @@
       "active": true
     },
     {
-      "id": 108,
-      "entry_type": "note",
+      "id": 109,
+      "entry_type": "scene",
       "chapter": 5,
       "notes_position": 108,
       "scene_position": 93,
-      "title": "Stumpy Dream - Name-taker",
-      "public_description": "",
-      "dm_description": "He wants memories. He lets the party pass for a memory from each of them, or for one name that covers everyone. The players are not warned of the cost. Giving a memory loses ranks in a skill related to it, and a will save decides how many. Giving a name makes that character forget who they are, and a will save decides how much they remember. Anyone who refuses has to fight him. ",
-      "image": "/uploads/dde995868fd4b4c5.jpeg",
-      "shared": true,
+      "title": "Lysander's Dream (Tiger)",
+      "public_description": "A large menacing tiger stands before you.",
+      "dm_description": "",
+      "image": "/uploads/7696628154b12e62.jpg",
+      "shared": false,
       "hidden_from": [
 
       ],
       "owner_id": null,
-      "active": false
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 390,
+          "count": 1
+        }
+      ],
+      "map_id": null
     }
   ],
-  "next_id": 109
+  "next_id": 110
 }
