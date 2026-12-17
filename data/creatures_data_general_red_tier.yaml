@@ -101,7 +101,7 @@ characters:
         cleric:
           level: 1
           skills:
-            - religion
+            - lore_religion
             - deception
             - sense_motive
 
@@ -119,7 +119,7 @@ characters:
         cleric:
           level: 2
           skills:
-            - religion
+            - lore_religion
             - intimidate
             - deception
             - sense_motive

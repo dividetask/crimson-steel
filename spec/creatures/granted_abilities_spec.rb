@@ -87,10 +87,20 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
     # Bard at level 1 gets `bardic_spellcasting`; spellcasting picks then count.
     rec = record(
       id: 88, name: 'Caster', race: 'human',
-      classes: { bard: { level: 1, choices: { 'spellcasting' => ['charm_person'] } } }
+      classes: { bard: { level: 1, choices: { 'spellcasting' => ['sift'] } } }
     )
     a = Creatures::Accessor.new(rec)
-    expect(a.granted_abilities.map { |g| g[:name] }).to include('charm_person')
+    expect(a.granted_abilities.map { |g| g[:name] }).to include('sift')
+  end
+
+  it 'ignores a picked spell the Catalog no longer has, converting none' do
+    rec = record(
+      id: 89, name: 'Caster', race: 'human',
+      classes: { bard: { level: 1, choices: { 'spellcasting' => %w[sift charm_person friends] } } }
+    )
+    names = Creatures::Accessor.new(rec).granted_abilities.map { |g| g[:name] }
+    expect(names).to include('sift')
+    expect(names).not_to include('charm_person', 'friends')
   end
 
   context 'borrowed class entry (Borrowed Talent persona)' do

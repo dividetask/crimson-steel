@@ -29,7 +29,7 @@ characters:
           level: 4
           skills:
             - athletics
-            - nature
+            - survival
             - sense_motive
             - stealth
 
@@ -244,7 +244,7 @@ characters:
       classes:
         paragon:
           level: 8
-          skills: [arcana, local_lore, sense_motive, deception, persuasion, sleight_of_hand, perception, linguistics]
+          skills: [arcana, lore_local, sense_motive, deception, persuasion, larceny, perception, lore_linguistics]
         wizard:
           level: 4
           borrowed: true

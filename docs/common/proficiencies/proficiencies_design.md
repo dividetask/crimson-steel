@@ -163,7 +163,7 @@ A **Defined Skill** is a Set Instance the catalog names. It differs from any oth
 
 A Defined Skill may share its name with another Skill (`lore_arcana`, `lore_nature`): it covers that Skill's knowledge and nothing else the Skill does. No `lore_` Skill is a casting skill.
 
-`skills.yaml` also holds **Merged Skills**: a map of a key that is no longer a Skill → the Skill that took its place. A Creature Record that lists a merged key has its successor instead, once (Creatures applies this as it reads a Record). The merged key is not in the catalog.
+**Skills no longer in the catalog.** A Creature Record that lists a key the catalog no longer has (no Skill, and no Set Skill it is an instance of) is read without it: the key is ignored, never converted into another Skill. When a Skill is removed or merged, the campaign's data is updated by hand, and a Spot Check ([spot_check.md](../../project/spot_check.md)) asks a player to choose again where a count comes out wrong.
 
 ### Creature accessor
 

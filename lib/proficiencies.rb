@@ -26,16 +26,17 @@ module Proficiencies
     catalog['Skills'] || {}
   end
 
-  def merged
-    catalog['Merged Skills'] || {}
+  # A key the catalog has: a Skill, or an instance of a Set Skill (prefix
+  # match). A key that is no longer a Skill is never read as another one.
+  def known?(key)
+    k = key.to_s
+    skills.key?(k) || skills.keys.any? { |f| f.end_with?('_') && k.start_with?(f) && k.length > f.length }
   end
 
-  def current_key(key)
-    merged.fetch(key.to_s, key.to_s)
-  end
-
-  def current_keys(keys)
-    Array(keys).map { |k| current_key(k) }.uniq
+  # A Creature's listed Skills, minus any the catalog no longer has (ignored,
+  # not converted: proficiencies_design.md → Skills no longer in the catalog).
+  def known_keys(keys)
+    Array(keys).map(&:to_s).select { |k| known?(k) }.uniq
   end
 
   # suffix → { 'description' =>, 'instrument' =>, 'label' => }; a bare

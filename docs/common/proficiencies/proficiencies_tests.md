@@ -118,7 +118,7 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **A Lore is its own Skill.** `lore_arcana` has attribute `int` and its own description; `arcana` has `int` too but casts. `lore_nature` stands alone: there is no `nature` Skill. No Spell's `skills` and no Class's `casting_skill` names a `lore_` key.
 
-**A Merged Skill is not in the catalog.** Given `key = "ride"`: returns null. `Merged Skills` maps it to `handle_animal`.
+**A removed Skill is ignored, not converted.** Given `key = "ride"`: returns null. A Creature Record whose Class Entry lists `ride`, `handle_animal` and `stealth` is read as training `handle_animal` and `stealth`; `ride` is not read as any other Skill.
 
 **Unknown key returns null.** Given `key = "homebrew"`: returns null. No prefix in the catalog matches.
 

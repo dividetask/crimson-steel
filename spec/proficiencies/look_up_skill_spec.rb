@@ -34,13 +34,10 @@ RSpec.describe 'Proficiencies.look_up (Prefix Match)', type: :model do
     expect(Proficiencies.look_up('lore_nature')['description']).to include('no survival skills')
   end
 
-  it 'reads a merged Skill as the Skill it was merged into' do
-    expect(Proficiencies.current_keys(%w[survival ride religion stealth]))
-      .to eq(%w[survival handle_animal lore_religion stealth])
-    Proficiencies.merged.each do |old, now|
-      expect(Proficiencies.skills).not_to have_key(old)
-      expect(Proficiencies.look_up(now)).not_to be_nil
-    end
+  it 'keeps only the Skills the catalog has, converting none' do
+    expect(Proficiencies.known_keys(%w[survival ride religion stealth lore_religion perform_sing stealth]))
+      .to eq(%w[survival stealth lore_religion perform_sing])
+    expect(Proficiencies.catalog).not_to have_key('Merged Skills')
   end
 
   it 'unknown key returns nil' do

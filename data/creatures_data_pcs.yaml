@@ -4,6 +4,9 @@ characters:
   name: Stumpy
   metadata:
     creature_token: /images/characters/Stumpy.png
+    spot_check:
+    - skills
+    - spells
   race: hill_dwarf
   attributes:
     str: 10
@@ -23,7 +26,7 @@ characters:
         - invocation
         - sense_motive
         - arcana
-        - nature
+        - survival
         - intimidate
         - perception
         choices:
@@ -69,7 +72,7 @@ characters:
         level: 4
         skills:
         - athletics
-        - nature
+        - survival
         - sense_motive
         - stealth
   player: Candace
@@ -79,6 +82,8 @@ characters:
   name: Lysander
   metadata:
     creature_token: /images/characters/Lysander.png
+    spot_check:
+    - spells
   race: high_elf
   attributes:
     str: 7
@@ -98,7 +103,6 @@ characters:
         - arcana
         - stealth
         - larceny
-        - sleight_of_hand
         - deception
         - persuasion
         - perception
@@ -120,6 +124,8 @@ characters:
   name: Cottonballs
   metadata:
     creature_token: /images/characters/Cottonballs.png
+    spot_check:
+    - spells
   race: satyr
   attributes:
     str: 9
@@ -138,11 +144,11 @@ characters:
         skills:
         - perform_sing
         - perform_percussion
-        - animal_handling
+        - handle_animal
         - persuasion
         - perception
         - evocation
-        - nature
+        - survival
         choices:
           versatile_performance:
           - sing

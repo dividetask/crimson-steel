@@ -272,7 +272,7 @@ module Creatures
 
         # A second list (a Mystic Theurge's arcane spells), cast with its own Skill.
         Creatures::Advancement.spell_lists(key).drop(1).each do |list, _, choice|
-          Array(entry[:choices][choice]).each { |name| push.call(name, "class:#{list}") }
+          Array(entry[:choices][choice]).each { |name| push.call(name, "class:#{list}") if known_spell?(name) }
         end
 
         casting_picks = Array(entry[:choices]['spellcasting'])
@@ -284,7 +284,7 @@ module Creatures
         casting_picks.each do |name|
           if series_picks && Creatures::Deities.candidate_series?(name)
             series_versions(name).each { |v| push.call(v, "class:#{key}") }
-          else
+          elsif known_spell?(name)
             push.call(name, "class:#{key}")
           end
         end
@@ -342,6 +342,13 @@ module Creatures
     end
 
     # A picked Cleric series is known at every Tier up to the Creature's.
+    # A spell a Class Entry lists is granted only while the catalog has it: a
+    # name it no longer has is ignored, never read as another spell.
+    def known_spell?(name)
+      require_relative '../creature_sheet' unless defined?(CreatureSheet)
+      !CreatureSheet.spell_info(name.to_s).nil?
+    end
+
     def series_versions(series)
       count = Abilities.catalog.ability(series)['tier'].size
       Array.new(count) { |i| Abilities.lookup(series, axis_index: i) }

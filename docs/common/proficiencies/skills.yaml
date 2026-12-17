@@ -145,17 +145,3 @@ Saves:
   int: Noticing the inconsistencies and inaccuracies in an illusion, and recognizing it as one.
   wis: Resisting compulsions and magic that reads or bends your will.
   cha: Holding on to yourself and what you carry against magic that would possess you, banish you, or teleport you or your gear away.
-
-Merged Skills:
-  escape_artist: acrobatics
-  sleight_of_hand: larceny
-  ride: handle_animal
-  animal_handling: handle_animal
-  local_lore: lore_local
-  religion: lore_religion
-  nobility: lore_nobility
-  linguistics: lore_linguistics
-  history: lore_history
-  dungeoneering: lore_dungeoneering
-  planes: lore_planes
-  perform_wind: perform_woodwind
