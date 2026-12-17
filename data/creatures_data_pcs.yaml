@@ -126,6 +126,7 @@ characters:
   metadata:
     creature_token: /images/characters/Cottonballs.png
     spot_check:
+    - skills
     - spells
   race: satyr
   attributes:

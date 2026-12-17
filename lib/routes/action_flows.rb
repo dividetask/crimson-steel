@@ -539,7 +539,7 @@ helpers do
   end
 
   # Free actions that are still the player's own turn only.
-  OWN_TURN_FREE = %w[end_turn draw attack stop_cast].freeze
+  OWN_TURN_FREE = %w[end_turn draw attack stop_cast active_spell].freeze
 
   # What a player may ask for right now: everything on their own turn; on
   # anyone else's, Free actions (Rage…) — never End Turn, a Draw or a

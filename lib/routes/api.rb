@@ -369,8 +369,13 @@ helpers do
       next if e[:channel] || aimed_spell?(e[:spell_name].to_s)
       strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
       # What has no option of its own is asked of the DM, who does it by hand.
-      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
-               detail: "Ask the DM to #{'refill or ' if e[:mode].to_s == 'reservoir'}end this Spell.",
+      # Ending a Spell takes no action; only a Refill does (turn_action_stub.md → Active Spells).
+      # A strike Spell's attack is its "(channel)", so this one only ends it.
+      refill = e[:mode].to_s == 'reservoir'
+      name = strike ? "End: #{e[:spell_name]}" : "#{e[:spell_name]} (conc)"
+      out << { key: "active:#{e[:spell_name]}", label: strike ? name : "#{name.delete_suffix(')')}#{e[:free_note]})", name: name,
+               kind: 'active_spell', category: refill ? 'main' : 'free',
+               detail: "Ask the DM to #{'refill or ' if refill}end this Spell.",
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
