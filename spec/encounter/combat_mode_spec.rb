@@ -12,8 +12,8 @@ RSpec.describe 'Encounter combat-mode operations' do
     end
 
     it 'buys the largest pool whose tiered cost fits the Budget' do
-      # Per the design's closed form, cost(11)=10 <= 10 < cost(12)=12.
-      expect(described_class.buy(10)).to eq(11)
+      # Per the design's closed form, cost(12)=9 <= 10 < cost(13)=11.
+      expect(described_class.buy(10)).to eq(12)
     end
 
     it 'guarantees at least Combat Pool Step points' do

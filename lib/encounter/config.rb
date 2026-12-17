@@ -25,7 +25,7 @@ module Encounter
 
     # ---- Combat Pool ----
     def combat_pool_attribute = (data['Combat Pool Attribute'] || 'wis').to_sym
-    def combat_pool_step      = Integer(data['Combat Pool Step'] || 4)
+    def combat_pool_step      = Integer(data['Combat Pool Step'] || 5)
 
     # Granted-Ability names that suppress Flatfooted (and Unaware).
     def flatfooted_suppressors = Array(data['Flatfooted Suppressors']).map(&:to_s)
