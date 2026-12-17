@@ -3938,6 +3938,10 @@ module Encounter
         totals[:damage_resilience] += creature.damage_resilience.to_i
       end
       totals[:damage_resilience] += Feats.total(creature, 'damage_resilience')
+      if creature.respond_to?(:stacked_modifiers)
+        totals[:damage_reduction]  += creature.stacked_modifiers('damage_reduction').to_i
+        totals[:damage_resilience] += creature.stacked_modifiers('damage_resilience').to_i
+      end
       if creature.respond_to?(:id)
         stacks = Equipment.instance.inventory_in_effect("creature:#{creature.id}")
         armor  = Equipment::Details.defensive_totals(stacks, Equipment.catalog)

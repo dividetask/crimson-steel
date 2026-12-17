@@ -189,7 +189,7 @@ module CreatureSheet
     # effect Modifiers (e.g. Rage's Circumstance bonus), each broken out so
     # a raging Creature reads "3+2" rather than a baked-in "5". Inherent
     # Modifiers stay folded into the base.
-    pieces = equipment_defense_pieces(accessor) +
+    pieces = equipment_defense_pieces(accessor) + ability_defense_pieces(accessor) +
              Feats.total_parts(accessor, 'damage_resilience').map { |p| { name: p[:name], damage_reduction: 0, resilience: p[:amount] } }
     direct = direct_defense_attributes(accessor)
     # Damage Resilience = Tier + Armor Resilience + Resilience Modifiers
@@ -368,9 +368,31 @@ module CreatureSheet
       totals[:damage_resilience] += accessor.damage_resilience.to_i
     end
     totals[:damage_resilience] += Feats.total(accessor, 'damage_resilience')
+    ability_defense_totals(accessor).each { |k, v| totals[k] += v }
     totals
   rescue StandardError
     { damage_reduction: 0, damage_resilience: 0 }
+  end
+
+  # Always-on Ability Modifiers (natural_armor_2, ferocity), stacked per Bonus
+  # Type. Combat applies the same (Encounter::State#equipped_defensive_totals).
+  def ability_defense_totals(accessor)
+    return { damage_reduction: 0, damage_resilience: 0 } unless accessor.respond_to?(:stacked_modifiers)
+    { damage_reduction:  accessor.stacked_modifiers('damage_reduction').to_i,
+      damage_resilience: accessor.stacked_modifiers('damage_resilience').to_i }
+  end
+
+  # The same Modifiers as popup pieces, one per Ability. Only the largest of a
+  # Bonus Type counts, so the pieces sum to ability_defense_totals.
+  def ability_defense_pieces(accessor)
+    return [] unless accessor.respond_to?(:aggregated_modifiers)
+    { 'damage_reduction' => :damage_reduction, 'damage_resilience' => :resilience }.flat_map do |target, field|
+      accessor.aggregated_modifiers(target: target).select { |m| m[:descriptors].empty? }
+              .group_by { |m| m[:type] }.values.map { |ms| ms.max_by { |m| m[:amount] } }
+              .map { |m| { name: humanize_source(m[:source]), damage_reduction: 0, resilience: 0 }.merge(field => m[:amount]) }
+    end
+  rescue StandardError
+    []
   end
 
   def perception(accessor)

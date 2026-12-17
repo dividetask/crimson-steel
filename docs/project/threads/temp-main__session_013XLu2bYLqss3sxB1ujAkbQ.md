@@ -19,3 +19,19 @@ is 5. Specs and the worked examples in `encounter_tests.md` and
 
 **Open:** `temp-main` is not a `claude/*` branch, so the build automation
 does not build an APK from it.
+
+## 2. Natural armor missing from the witch doctor's dream creatures (2026-12-17)
+
+**Asked:** on `TEMP-PRODUCTION`, the dream Tiger has natural armor 2
+(Damage Reduction 2) but its sheet doesn't show it; the other creatures likely
+have the same problem.
+
+**Found:** always-on Ability Modifiers on `damage_reduction` /
+`damage_resilience` (`modifier_abilities.yaml`) were applied nowhere: neither
+the sheet nor combat. Affected dream creatures: Tiger, Mother Bear, Yoked Ox
+(natural armor inherited from `large_beast`), Boar (natural armor + ferocity),
+Wolverine (ferocity). Speed, skill and save modifiers were already applied.
+
+**Done:** `CreatureSheet` and `Encounter::State#equipped_defensive_totals` add
+them, stacked per Bonus Type; the sheet popup lists each by Ability. Fixed on
+`temp-main` (the files are the same on `TEMP-PRODUCTION`); spec added.
