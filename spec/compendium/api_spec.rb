@@ -55,9 +55,8 @@ RSpec.describe 'Compendium API', type: :request do
     expect(j['nav'].map { |g| g['title'] }).to eq([nil])
     expect(j['nav'].first['items'].last['key']).to eq('glossary')
     words = block_words(api('/api/compendium?view=dice_resolution')['page']['blocks'])
-    # The page's player view is the DM's View As Player.
+    # The chapter reads the same on the DM's page.
     as_dm
-    allow_any_instance_of(Sinatra::Application).to receive(:dm_view?).and_return(false)
     expect(words).to eq(web_words('dice_resolution'))
   end
 

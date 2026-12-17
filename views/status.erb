@@ -49,7 +49,7 @@
       <div class="pc-card-grid">
         <% @creatures.each do |creature| %>
           <%= erb :_conditions_pc_card,
-                  locals: { creature: creature, catalog: @catalog, viewer: :dm } %>
+                  locals: { creature: creature, catalog: @catalog } %>
         <% end %>
       </div>
 
@@ -69,14 +69,14 @@
 
     <% when 'encounter' %>
       <h1>Encounter &mdash; Combat Tracker Stub</h1>
-      <p class="lead">The Encounter Initiative Stub (<code>docs/common/ui/encounter_initiative_stub.md</code>), rendered once per scenario to compare how it looks across viewer roles and Combat state. The live tracker lives on <code>/encounter</code> and is fed from the Encounter, Creatures, and Conditions domains; these examples use hand-curated rows.</p>
+      <p class="lead">The Encounter Initiative Stub (<code>docs/common/ui/encounter_initiative_stub.md</code>), rendered once per scenario to compare how it looks across Combat states. The live tracker lives on <code>/encounter</code> and is fed from the Encounter, Creatures, and Conditions domains; these examples use hand-curated rows.</p>
       <div class="tk-stack">
         <% @encounter_scenarios.each do |sc| %>
           <div class="tk-stack-row">
             <div class="tk-stack-label"><%= sc[:label] %></div>
             <%= erb :_initiative_stub, locals: {
                   rows: sc[:rows], combat_active: sc[:combat_active],
-                  viewer: sc[:viewer], round_label: sc[:round_label], static: true } %>
+                  round_label: sc[:round_label], static: true } %>
           </div>
         <% end %>
       </div>
@@ -95,24 +95,13 @@
 
     <% when 'chronicle' %>
       <h1>Chronicle</h1>
-      <p class="lead">Five example Entries, rendered first under the DM viewer role and then under a player viewer (Bryn). Status tags and the Edit affordance only appear when the viewer is allowed to see or change them.</p>
+      <p class="lead">Five example Entries.</p>
 
-      <h2>DM View</h2>
       <div class="notes-list">
         <% @chronicle_examples.each do |ex| %>
           <div class="ce-example-row">
             <div class="ce-example-label"><%= ex[:label] %></div>
-            <%= erb :_chronicle_entry, locals: { entry: ex[:entry], viewer: :dm, viewing_id: nil, player_creatures: Creatures.player_controlled } %>
-          </div>
-        <% end %>
-      </div>
-
-      <h2>Player View</h2>
-      <div class="notes-list">
-        <% @chronicle_examples.each do |ex| %>
-          <div class="ce-example-row">
-            <div class="ce-example-label"><%= ex[:label] %></div>
-            <%= erb :_chronicle_entry, locals: { entry: ex[:entry], viewer: :player, viewing_id: 2, player_creatures: Creatures.player_controlled } %>
+            <%= erb :_chronicle_entry, locals: { entry: ex[:entry], player_creatures: Creatures.player_controlled } %>
           </div>
         <% end %>
       </div>
@@ -133,7 +122,7 @@
       <% end %>
 
       <h2>Devices &mdash; Character Assignment</h2>
-      <p class="lead">Every device that connects to the server is tracked here (identified by a per-device cookie, stored in <code>data/devices.json</code>). Assign a player Character to a device and that device opens the Character Sheets page on its own sheet by default &mdash; while still being able to page through the other player Characters. Assign <strong>DM</strong>, on the server's own computer only, and that device's browser gets the DM's controls.</p>
+      <p class="lead">Every device that connects to the server is tracked here (identified by a per-device cookie, stored in <code>data/devices.json</code>). Assign a player Character to a device and the app on that device plays that Character. Assign <strong>DM</strong>, on the server's own computer only, and that device's browser gets the DM's controls.</p>
       <%= erb :_assignment_stub, locals: {
             devices: @devices, characters: @characters, current_id: current_device_id,
             host: dm_host? } %>

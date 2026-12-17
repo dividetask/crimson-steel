@@ -414,7 +414,7 @@ helpers do
   # Run a DM action on a flow, then go back to the page. A refused action
   # (e.g. approving twice) is shown once on the panel.
   def flow_dm_action(&block)
-    halt 403 unless dm_view?
+    halt 403 unless dm?
     f = action_flows.find(params[:id])
     halt 404 unless f
     begin
@@ -668,7 +668,7 @@ end
 # on the Encounter page (the panel opens it by itself); approved from another
 # page (the DM notice), the DM is taken there.
 post '/encounter/flows/:id/tasks/:task_id/approve' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   f = action_flows.find(params[:id])
   halt 404 unless f
   err = approve_flow!(f, params[:task_id], params[:fudge], circumstance: params[:circumstance])
@@ -679,7 +679,7 @@ end
 # The Encounter page could not open a just-approved request in its builder
 # (public/js/ui/flowsPanel.js): say why in the console.
 post '/encounter/flows/:id/open_failed' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   f = action_flows.find(params[:id])
   why = ((JSON.parse(request.body.read) rescue {})['why']).to_s[0, 2000]
   acting = encounter_state.acting_combatant_id
@@ -707,7 +707,7 @@ helpers do
   end
 
   def live_json!
-    halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+    halt 403, JSON.generate(ok: false, error: 'DM only') unless dm?
     content_type :json
     body = (JSON.parse(request.body.read) rescue nil)
     halt 400, JSON.generate(ok: false, error: 'invalid payload') unless body.is_a?(Hash)
@@ -755,7 +755,7 @@ end
 # progress at once. Nothing else changes. With +flow_ids+: only those (the
 # builder moved on to another action), so the DM tablet stops pressing them.
 post '/encounter/live/left' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   ids = Array((JSON.parse(request.body.read) rescue {}).to_h['flow_ids']).map(&:to_s)
   open = action_flows.active.select { |f| f.stage == 'builder' && !f.last_sync.nil? && (ids.empty? || ids.include?(f.id)) }
   action_flows.synchronize { open.each(&:page_left!) }
@@ -766,7 +766,7 @@ end
 # which the page reopens where they were (public/js/ui/liveSync.js). Their
 # phone prompts stayed up meanwhile.
 get '/encounter/live/open' do
-  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm?
   content_type :json
   open = action_flows.active.select { |f| f.stage == 'builder' && !f.last_sync.nil? }
   JSON.generate(ok: true, flows: open.map { |f| { flow_id: f.id, kind: f.kind, actor_id: f.actor_id } })
@@ -775,7 +775,7 @@ end
 # Whose turn it is, for the DM's Encounter page to notice a turn it did not
 # end itself (a player ended theirs from the phone; public/js/ui/liveSync.js).
 get '/encounter/live/turn' do
-  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm?
   content_type :json
   # With a DM tablet on, nobody types on this page: it follows the turn at once.
   JSON.generate(ok: true, dm_tablet: dm_tablet_present?, **encounter_turn_stamp)
@@ -784,7 +784,7 @@ end
 # Where an open builder's action stands (a phone's answer, every Roll), fetched
 # when the page hears that something changed. Counts as the builder being open.
 get '/encounter/live/:id' do
-  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+  halt 403, JSON.generate(ok: false, error: 'DM only') unless dm?
   content_type :json
   f = live_flow!(params[:id])
   f.touch!
@@ -863,7 +863,7 @@ end
 
 # The Player actions panel alone, for the Encounter page to refresh itself.
 get '/encounter/flows_panel' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   erb :_action_flows, layout: false, locals: { flows: action_flows.active, acting_id: encounter_state.acting_combatant_id,
                                                anyone: params[:anyone] == '1' && !api_in_combat? }
 end
@@ -873,7 +873,7 @@ end
 # (Other plain requests are resolved by hand and dismissed; End Turn is never
 # a request — it happens at once, lib/routes/api.rb.) DM only.
 post '/encounter/player_requests/:id/apply' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   acting = encounter_state.acting_combatant_id
   key = PlayerRequests.turn_key(encounter_state, acting)
   req = PlayerRequests.instance.for_turn(acting, key).find { |r| r['id'] == params[:id] }

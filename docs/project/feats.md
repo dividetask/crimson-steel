@@ -10,14 +10,12 @@ Where Feats are chosen and shown in Crimson Steel. The rules are
 - **The DM** fills the Feat Slots of any Creature the Character Sheets page
   manages, from the **Feats** section below its sheet, and removes a Feat
   there (its Slot opens again).
-- **A player** fills the Slots of their own character — the one their device
-  is assigned — in a browser. The section stands open below their sheet
-  while a Slot is left to fill, and is gone once none is.
+- **A player** fills the Slots of their own character as they level up in
+  the app ([level_up.md](level_up.md)): every open Slot, after each level.
 
 A Slot is there as soon as it is earned: a Race's at creation, a Class's at
-its level, a Skill's with its ranks. A player levelling up fills every open
-Slot after each level ([level_up.md](level_up.md)); one the DM's level opens
-waits in the Feats section.
+its level, a Skill's with its ranks. One the DM's level opens waits in the
+Feats section.
 
 ## The section
 
@@ -48,8 +46,8 @@ in red.
 
 | Route | Who | Does |
 |---|---|---|
-| `GET /character-sheets` with `creature_id` and `ft[]` | The DM; the player, for their character | Asks the next question. |
-| `POST /character-sheets/feat` | The same | Takes the Feat the answers add up to. |
+| `GET /character-sheets` with `creature_id` and `ft[]` | The DM | Asks the next question. |
+| `POST /character-sheets/feat` | The DM | Takes the Feat the answers add up to. |
 | `POST /character-sheets/feat/remove` | The DM | `creature_id` and `index`: takes that Feat off. |
 
 ## What a Feat does
@@ -133,8 +131,8 @@ Groups`.
 
 ## Not built
 
-- **Choosing a Feat in the app.** The app shows Feats; they are chosen in a
-  browser.
+- **Choosing a Feat in the app**, outside a level-up. The app shows Feats;
+  the DM chooses one on the sheet.
 - **Temporary Feats**, and the Skill-bonus check when a Feat is used on a
   Spell.
 - **Ritual Magic Feats.** The list, the healing Slot and `skill: ritual`

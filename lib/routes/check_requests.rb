@@ -77,13 +77,13 @@ end
 
 # The DM's notice on every DM page.
 post '/dm/checks/:id/approve' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   approve_check!(params[:id], params[:fudge], circumstance: params[:circumstance], lore: params[:lore])
   redirect(request.referer || '/')
 end
 
 post '/dm/checks/:id/deny' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   check_requests.remove(params[:id])
   redirect(request.referer || '/')
 end

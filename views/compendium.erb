@@ -1,5 +1,5 @@
 <%
-  nav_groups  = Compendium.nav_groups(dm_view?)
+  nav_groups  = Compendium.nav_groups(dm?)
   page_html   = @doc_html.to_s + @config_html.to_s + @tests_html.to_s + @explainer_html.to_s
   has_mermaid = page_html.include?('class="mermaid"')
 %>

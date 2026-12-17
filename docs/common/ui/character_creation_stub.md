@@ -5,9 +5,7 @@ The DM's "New Character" wizard. Walks the DM through building a level-1
 Creature through the Creatures domain. Reached from the **New Character**
 button at the bottom of the Character Sheets roster sidebar (DM only).
 
-DM-only: a player (any viewer who is not the DM) who navigates to
-`/character-creation` is redirected to the default landing page, and the
-create `POST` is refused.
+DM-only: the create `POST` is refused for anyone who is not the DM.
 
 The page is a thin shell. The server emits one JSON blob (every catalog
 the flow needs) into the page; the client controller

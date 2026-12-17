@@ -71,7 +71,7 @@
       <h2>Party</h2>
       <div class="pc-card-grid downtime-cards">
         <% @downtime_cards.each do |card| %>
-          <%= erb :_conditions_pc_card, locals: { creature: card, catalog: @conditions_catalog, viewer: :dm } %>
+          <%= erb :_conditions_pc_card, locals: { creature: card, catalog: @conditions_catalog } %>
         <% end %>
       </div>
     </section>

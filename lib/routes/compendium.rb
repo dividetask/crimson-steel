@@ -19,7 +19,7 @@ helpers do
   # Sets @view and what that view shows. Shared with /api/compendium, so
   # the tablet shows what the page shows.
   def load_compendium_view(requested)
-    @view = Compendium.resolve(requested, dm_view?)
+    @view = Compendium.resolve(requested, dm?)
 
     case @view
     when 'glossary'

@@ -2,7 +2,7 @@ STATUS_VIEWS = %w[status dice check conditions creatures timekeeping chronicle e
 
 get '/status' do
   # A player: who they are, their device id, and the Android app.
-  return player_status_page unless dm_view?
+  return player_status_page unless dm?
   @view = STATUS_VIEWS.include?(params[:view]) ? params[:view] : 'status'
   @check = Status::SampleCheck.check
   @rolls = Status::SampleRolls.rolls

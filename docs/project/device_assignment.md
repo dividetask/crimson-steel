@@ -1,8 +1,8 @@
 # Device Tracking and Character Assignment
 
-Crimson Steel identifies a *viewer's role* (DM vs. player) from where the request originates — see `CLAUDE.md` and [menu_layout.md](menu_layout.md). That rule answers "is this the DM?" but it does not answer "**which** player Character is this person?". A household may have several player devices on the LAN, and each player wants the site to open on their own sheet.
+Crimson Steel identifies a *viewer's role* (DM vs. player) from where the request originates — see `CLAUDE.md` and [menu_layout.md](menu_layout.md). That rule answers "is this the DM?" but it does not answer "**which** player Character is this person?". A household may have several player devices on the LAN, and each player's app must show their own Character.
 
-Device tracking fills that gap. The server remembers every device that connects and lets the DM bind a player Character to each one, so a returning device lands on its assigned sheet by default. The DM can also make a device a **DM device** (below), so the DM is not tied to the server's own machine.
+Device tracking fills that gap. The server remembers every device that connects and lets the DM bind a player Character to each one, so a returning device plays its assigned Character. The DM can also make a device a **DM device** (below), so the DM is not tied to the server's own machine.
 
 ## Device identity
 
@@ -16,7 +16,7 @@ The lookup runs in a `before` filter (see `lib/routes/devices.rb`) so any device
 
 ## Device Registry
 
-The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and persists every mutation to `data/devices.json` (gitignored, like the other `data/` state files). Each record holds only what is needed to recognize the device and resolve its default sheet:
+The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and persists every mutation to `data/devices.json` (gitignored, like the other `data/` state files). Each record holds only what is needed to recognize the device and resolve its Character:
 
 | Field          | Meaning                                                            |
 |----------------|-------------------------------------------------------------------|
@@ -47,7 +47,7 @@ The dropdown is populated from the live player Characters (those tagged `player_
 
 ## DM devices
 
-A device whose record carries `dm` is the DM: its browser gets the DM's menu, pages and controls, the View-As toggle included, exactly as the server's own machine does. It plays no Character — making a device a DM device clears its Character, and giving it a Character (or `(unassign)`) ends its being one.
+A device whose record carries `dm` is the DM: its browser gets the DM's menu, pages and controls, exactly as the server's own machine does. It plays no Character — making a device a DM device clears its Character, and giving it a Character (or `(unassign)`) ends its being one.
 
 Only the server's own machine (a loopback request) makes a device a DM device, and only it changes or removes one. So on a DM device the dropdown has no **DM** choice, a DM device's row has no controls, and the routes refuse both. A DM device does everything else on the page: assigning Characters, removing other devices, dice colours.
 
@@ -73,15 +73,6 @@ A DM device is recognized by its device cookie alone, sent over the LAN unencryp
 ## Shared tablets
 
 A device marked **Shared** plays every Player Character no device is assigned, for players who share one tablet. Under the app's top bar a second row reads **Current**, then each of those Characters (*Current, Olga, Stumpy*). Current is the default: the tablet shows whichever of them is acting, else one a step waits on (a defense), else the one it showed last. When it moves to another Character by itself, the name at the top flashes. Tapping a name shows that Character until Current is tapped again (the app sends `X-Crimson-As` with the Character's id; the server answers as them when the id is one the tablet plays). Its Characters' steps and Rolls are asked on it, as a phone is asked for its player's. Start Combat gives it one **Roll Initiative** button that rolls them all.
-
-## Character Sheets default
-
-On the Character Sheets page (`lib/routes/character_sheets.rb`):
-
-- A player device with an assigned Character opens on that Character's sheet by default.
-- The default applies only to a bare visit. Once the player pages with the Prev/Next arrows or jumps to an explicit Character, that choice wins — players can still scroll through every player Character.
-- If the assigned Character is not in the player's roster (e.g. the assignment was cleared), the page falls back to the first player Character, exactly as it did before assignment existed.
-- The DM is unaffected: the DM navigates every Creature through the roster sidebar.
 
 ## Android app
 

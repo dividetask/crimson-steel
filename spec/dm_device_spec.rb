@@ -110,7 +110,7 @@ RSpec.describe 'DM devices', type: :request do
 
     it 'gets the DM’s pages and menu' do
       get '/character-sheets', {}, tablet
-      expect(last_response.body).to include('View As Player', 'phase-select')
+      expect(last_response.body).to include('<a href="/dm">DM</a>', 'phase-select')
       get '/dm', {}, tablet
       expect(last_response.status).to eq(200)
       get '/status', {}, tablet
@@ -129,11 +129,6 @@ RSpec.describe 'DM devices', type: :request do
       expect(registry.character_id_for(PHONE)).to eq(pc)
       post '/devices/remove', { device_id: APP }, tablet
       expect(registry.find(APP)).to be_nil
-    end
-
-    it 'views as a player and back' do
-      post '/view-as/toggle', {}, tablet
-      expect(last_response.status).to eq(302)
     end
 
     it 'cannot make a DM device, nor change or remove one' do

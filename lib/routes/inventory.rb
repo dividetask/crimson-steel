@@ -10,8 +10,9 @@
 #   Sell Pile — the shared Party Inventory (unclaimed items); Claim to the
 #               shown Creature, or Equip (claim one + equip).
 #
-# Every viewer may use it (answer 3). Each action is a form POST that
-# mutates through the Equipment domain and redirects back to the sheet.
+# Each action is a form POST that mutates through the Equipment domain and
+# redirects back to the sheet. The Android app posts to the same endpoints
+# for a player (lib/routes/devices.rb → PLAYER_PATHS).
 # Endpoints (DM + Player):
 #   POST /inventory/equip        — equip an unequipped Stack
 #   POST /inventory/unequip      — unequip an equipped Stack
@@ -278,7 +279,7 @@ end
 # throws it away for good. DM-only, so a player can't destroy shared party
 # gear.
 post '/inventory/sell_delete' do
-  if dm_view?
+  if dm?
     inst  = Equipment.instance
     idx   = params[:index].to_i
     stack = inst.get_inventory('party')[idx]

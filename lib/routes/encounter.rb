@@ -1,10 +1,8 @@
 # Encounter page + mutation endpoints.
 #
-# Page (DM + Player):
+# Page (DM):
 #   GET  /encounter — shows the active scene of play: timekeeping,
-#                     the Combat Tracker (when Combat is active or the
-#                     viewer is the DM), and Chronicle notes (hidden
-#                     from players once Combat starts).
+#                     the Combat Tracker, and Chronicle notes.
 #
 # Mutation endpoints (DM only; JSON-in, JSON-out):
 #   POST /encounter/add                — Add Combatant by Creature ID
@@ -23,27 +21,15 @@
 
 get '/encounter' do
   @store      = Chronicle.store
-  @viewer     = viewer_role
-  @viewing_id = viewing_creature_id
   @timestamp  = @store.timestamp
   @encounter_state = Encounter.state
   reconcile_player_combatants!
   @combat_active   = @encounter_state.combat_active?
 
-  if @viewer == :dm
-    @active_entries = @store.list_entries(active_only: true)
-  else
-    @active_entries = @store.list_entries(active_only: true, visible_to: @viewing_id)
-  end
+  @active_entries = @store.list_entries(active_only: true).sort_by { |e| e['scene_position'] || 9999 }
 
-  @active_entries = @active_entries.sort_by { |e| e['scene_position'] || 9999 }
-
-  if @viewer == :dm
-    @interest_entries = @store.list_entries(entry_type: 'creature', active_only: true)
-  else
-    @interest_entries = @store.list_entries(entry_type: 'creature', active_only: true, visible_to: @viewing_id)
-  end
-  @interest_entries = @interest_entries.sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }
+  @interest_entries = @store.list_entries(entry_type: 'creature', active_only: true)
+                            .sort_by { |e| [e['chapter'] || 0, e['notes_position'] || 9999] }
 
   @chapters       = @store.list_chapters
   @current_chapter = @store.current_chapter
@@ -58,29 +44,18 @@ get '/encounter' do
 
   @acting_row  = @tracker_rows.find { |r| r[:acting] }
 
-  # Hide enemy vitals (HP / Mana / Toxicity / Pool / Conditions) from
-  # players. A cleric viewing with See Injury still sees enemy HP and Magic
-  # Toxicity. Runs after @acting_row is captured so the DM-only turn panel
-  # keeps the unredacted row.
-  sees_injury = @viewer != :dm && viewer_sees_injury?
-  @tracker_rows = Encounter::Visibility.redact_rows(
-    @tracker_rows, viewer: @viewer, sees_injury: sees_injury
-  )
-
   @acting_dead = @acting_row ? @encounter_state.creature_dead?(@acting_row[:combatant_id]) : false
   acting_combatant = @acting_row ? @encounter_state.combatant(@acting_row[:combatant_id]) : nil
   @acting_saves = acting_combatant ? start_of_turn_saves(acting_combatant) : []
   @acting_main_actions = @acting_row ? @encounter_state.main_actions_remaining(@acting_row[:combatant_id]) : nil
 
-  # The DM sees the Acting Combatant's sheet whoever it is; players only a
-  # Player Character's (enemy and NPC stats are never shown to them).
   @acting_sheet = nil
-  if @combat_active && @acting_row && (@viewer == :dm || creature_is_pc?(@acting_row[:creature_id]))
+  if @combat_active && @acting_row
     sheet_accessor = Creatures.lookup(@acting_row[:creature_id]) rescue nil
     @acting_sheet = sheet_accessor ? CreatureSheet.build(sheet_accessor) : nil
   end
 
-  @acting_special = (@viewer == :dm && @acting_row) ? (@encounter_state.special_options(@acting_row[:combatant_id]) rescue []) : []
+  @acting_special = @acting_row ? (@encounter_state.special_options(@acting_row[:combatant_id]) rescue []) : []
 
   @acting_has_spells =
     if @acting_row
@@ -143,43 +118,38 @@ get '/encounter' do
       []
     end
 
-  @inspirations = if @viewer == :dm
-                    @encounter_state.combatants.flat_map do |c|
-                      Array(c[:concentration]).select { |e| e[:mode] == 'reservoir' && e[:reservoir].to_i.positive? }
-                                              .map { |e| { combatant_id: c[:id], name: tracker_name(c),
-                                                           spell_name: e[:spell_name], reservoir: e[:reservoir] } }
-                    end
-                  else
-                    []
-                  end
+  @inspirations = @encounter_state.combatants.flat_map do |c|
+    Array(c[:concentration]).select { |e| e[:mode] == 'reservoir' && e[:reservoir].to_i.positive? }
+                            .map { |e| { combatant_id: c[:id], name: tracker_name(c),
+                                         spell_name: e[:spell_name], reservoir: e[:reservoir] } }
+  end
 
-  view_map_id = (@viewer == :dm && !params[:map].to_s.empty?) ? params[:map].to_i : nil
-  @atlas_snapshot  = atlas_map_snapshot(@viewer, map_id: view_map_id)
+  view_map_id = params[:map].to_s.empty? ? nil : params[:map].to_i
+  @atlas_snapshot  = atlas_map_snapshot(:dm, map_id: view_map_id)
   @atlas_maps      = Atlas.state.list_maps(include_archived: true)
   @atlas_active_id = Atlas.state.active_map_id
   @atlas_placeable = atlas_placeable_combatants
   @atlas_terrain   = atlas_terrain_palette
 
   # The DM may privately override the Phase for their own view (see
-  # effective_encounter_phase); players always render the party Phase.
+  # effective_encounter_phase).
   @phase             = effective_encounter_phase
   @party_phase       = @encounter_state.phase
   @dm_phase_override = dm_phase_override
 
-  @post_combat_rows = (@viewer == :dm && @phase == :looting) ? post_combat_rows : []
+  @post_combat_rows = @phase == :looting ? post_combat_rows : []
 
   if @phase == :looting
-    @loot_pile              = loot_pile_view(combat_pile_owner)
-    @loot_give_options      = combat_creature_options
-    @loot_claim_creature_id = viewing_creature_id
+    @loot_pile         = loot_pile_view(combat_pile_owner)
+    @loot_give_options = combat_creature_options
   else
     @loot_pile = nil
   end
 
   if @phase != :combat
     @conditions_catalog = Conditions::Catalog.load
-    @downtime_cards     = downtime_cards(@viewer, @viewing_id)
-    @relief_groups      = @viewer == :dm ? affliction_relief_groups : []
+    @downtime_cards     = downtime_cards
+    @relief_groups      = affliction_relief_groups
   else
     @downtime_cards = []
     @relief_groups  = []
@@ -335,7 +305,7 @@ helpers do
   end
 
   def require_dm!
-    halt 403, { 'Content-Type' => 'application/json' }, JSON.generate(ok: false, error: 'DM only') unless dm_view?
+    halt 403, { 'Content-Type' => 'application/json' }, JSON.generate(ok: false, error: 'DM only') unless dm?
   end
 
   def encounter_response(payload)
@@ -348,10 +318,8 @@ helpers do
 
   # True when the viewing device's assigned Character has the See Injury
   # ability — the cleric exception that lets a player see non-PC HP numbers
-  # and Magic Toxicity on the Combat Tracker. This reflects the assigned
-  # Character's sight, so it also applies when the DM previews via "View as
-  # Player" with their device assigned to a See Injury cleric. False for an
-  # unassigned device or a Character without the ability.
+  # and Magic Toxicity on the app's Initiative tab. False for an unassigned
+  # device or a Character without the ability.
   def viewer_sees_injury?
     cid = assigned_character_id
     return false unless cid
@@ -636,27 +604,18 @@ helpers do
     end
   end
 
-  def downtime_cards(viewer, viewing_id)
+  def downtime_cards
     rows = encounter_state.combatants.filter_map do |c|
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       next nil unless acc
       is_pc  = Array(acc.tags).include?('player_character')
       is_npc = !is_pc && ((acc.group rescue nil).to_s == 'npc')
-      # Enemies get no card; players see only the Player Characters.
+      # Enemies get no card.
       next nil unless is_pc || is_npc
-      next nil if viewer != :dm && !is_pc
       { is_pc: is_pc, card: downtime_card_data(c[:creature_id], acc) }
     end
-    ordered =
-      if viewer == :dm
-        # PCs first (in roster order), then the NPC allies.
-        rows.partition { |r| r[:is_pc] }.flatten
-      else
-        # The viewing player's own card first, the rest of the party after.
-        own, others = rows.partition { |r| r[:card][:id] == viewing_id }
-        own + others
-      end
-    ordered.map { |r| r[:card] }
+    # PCs first (in roster order), then the NPC allies.
+    rows.partition { |r| r[:is_pc] }.flatten.map { |r| r[:card] }
   end
 
   # The `_conditions_pc_card` locals for one Creature, read from the live
@@ -969,7 +928,7 @@ end
 # mutation so spawned-creature rows and counts update without a full
 # page reload.
 get '/encounter/roster_sidebar' do
-  halt 404 unless dm_view?
+  halt 404 unless dm?
   reconcile_player_combatants!
   detail = params[:detail] == 'full' ? 'full' : 'minimal'
   erb :_creatures_roster_sidebar, layout: false,
@@ -1063,8 +1022,7 @@ post '/encounter/post_combat_cleanup' do
   redirect back || '/encounter'
 end
 
-# Loot (equipment_loot_pile_stub.md → the bottom "Loot" button). DM and
-# players. Each pile Stack carries a `flag_<ref>` checkbox: when set to
+# Loot (equipment_loot_pile_stub.md → the bottom "Loot" button). Each pile Stack carries a `flag_<ref>` checkbox: when set to
 # "discard" the Stack stays on the pile; otherwise it goes to the Party's
 # Sell Pile. Runs Equipment's *Distribute Loot Pile* (party / skip), which
 # transfers the Sell-Pile Stacks and cleans the pile up if it empties.
@@ -1078,23 +1036,6 @@ post '/encounter/loot_pile/loot' do
       { stack_ref: i, target_owner_id: keep ? 'skip' : 'party' }
     end
     inst.distribute_loot_pile(pile, assignments)
-  end
-  redirect back || '/encounter'
-end
-
-# Claim (equipment_loot_pile_stub.md → per-item Claim, players only). Move
-# the quantity in that Stack's box from the pile to the viewing player's
-# own Creature. The DM has no viewing Creature, so this is a no-op for them.
-post '/encounter/loot_pile/claim' do
-  cid  = viewing_creature_id
-  pile = params[:pile_owner_id].to_s
-  idx  = params[:index].to_i
-  inst = Equipment.instance
-  stack = inst.get_inventory(pile)[idx]
-  if cid && stack
-    qty = inventory_quantity(params["qty_#{idx}"], stack.quantity)
-    inst.transfer_stack(pile, "creature:#{cid}", idx, quantity: qty)
-    inst.cleanup(pile)
   end
   redirect back || '/encounter'
 end

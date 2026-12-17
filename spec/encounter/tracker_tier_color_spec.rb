@@ -39,11 +39,11 @@ RSpec.describe 'Tier colour on the Combat Tracker', type: :request do
     expect(last_response.body).to include(%(<span class="initiative-name tier-#{tier}" title="Tier #{tier}">#{pc[:name]}</span>))
   end
 
-  it 'colours the DM demos on the Status page and leaves the player demo plain' do
+  it 'colours the demos on the Status page' do
     get '/status?view=encounter', {}, dm
     body = last_response.body
     expect(body.scan('<span class="initiative-name tier-3" title="Tier 3">Ash Windmere</span>').length).to eq(2)
-    expect(body.scan('<span class="initiative-name">Ash Windmere</span>').length).to eq(1)
+    expect(body).not_to include('<span class="initiative-name">')
     expect(body).to include('tier-0" title="Tier 0">Goblin Archer', 'tier-4" title="Tier 4">Bryn Ironvein')
   end
 end

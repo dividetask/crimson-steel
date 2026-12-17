@@ -1,10 +1,10 @@
 # Store page — the Equipment Provisioning stub.
 #
-# Page (DM + Player):
+# Page (DM):
 #   GET  /store — sections for provisioning Creatures with gear:
 #                 Weapons, Armor (incl. Shields), and Alchemy. Each
 #                 section has a Recipient dropdown over the Creature
-#                 roster (enemies hidden from players). Adding items
+#                 roster. Adding items
 #                 builds a client-side Shopping Cart; nothing hits the
 #                 server until the cart's Purchase button is pressed.
 #                 See docs/common/ui/equipment_provision_stub.md.
@@ -29,8 +29,7 @@ require 'store_spell_items'
 
 get '/store' do
   cat        = Equipment.catalog
-  @viewer    = viewer_role
-  @creatures = provision_roster(@viewer)
+  @creatures = provision_roster
   @players   = player_creatures.map { |c| { id: c[:id], name: c[:name] } }
   @weapons   = mundane_items('Weapon', cat)
   @armor     = mundane_items('Armor', cat)
@@ -54,9 +53,7 @@ post '/store/checkout' do
 
   inst    = Equipment.instance
   cat     = Equipment.catalog
-  # Only recipients the current viewer is allowed to provision (players
-  # never see — or get to equip — enemies).
-  allowed = provision_roster(viewer_role).map { |c| c[:id].to_s }
+  allowed = provision_roster.map { |c| c[:id].to_s }
 
   done   = []
   errors = []
@@ -140,10 +137,8 @@ post '/store/checkout' do
       end
     cost  = unit * qty
 
-    # A "Give" line hands the item over for free — but only the DM may gift, so
-    # the flag is honored solely on a DM request; a player's line is
-    # always charged normally.
-    gift = truthy(ln['gift']) && dm_view?
+    # A "Give" line hands the item over for free.
+    gift = truthy(ln['gift'])
 
     if player_character?(cid) && !gift
       unless charge_pc_then_party(inst, owner, cost)
@@ -171,23 +166,13 @@ helpers do
   # are listed first (in roster order), then everyone else. Each entry
   # carries `pc` so the client can tell paid recipients from free ones.
   #
-  # Visibility:
-  #   Enemies — hidden from players; the DM sees them all (unchanged).
-  #   NPCs    — hidden from players entirely (only the DM may pick an NPC
-  #             recipient), and the DM sees only NPCs that are active in the
-  #             current Scene (their Chronicle Creature Reference is active).
-  #             Inactive NPCs are dropped from the roster for everyone.
-  #   PCs     — always shown.
-  def provision_roster(viewer)
+  # An NPC is listed only while it is active in the current Scene (its
+  # Chronicle Creature Reference is active).
+  def provision_roster
     active_npcs = LiveRoster.scene_active_creature_ids
     roster = Creatures.list.filter_map do |(id, name)|
       a     = Creatures.lookup(id)
-      group = a&.group.to_s
-      next if viewer == :player && group == 'enemy'
-      if group == 'npc'
-        next if viewer == :player            # players never see NPC recipients
-        next unless active_npcs.include?(id)  # DM: only Scene-active NPCs
-      end
+      next if a&.group.to_s == 'npc' && !active_npcs.include?(id)
       pc = !!(a && (a.group == 'pc' || Array(a.tags).include?('player_character')))
       { id: id, name: name, pc: pc }
     end

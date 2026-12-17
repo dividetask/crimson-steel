@@ -8,7 +8,6 @@
   Locals:
     rows          — list of tracker rows (see build_tracker_row).
     combat_active — boolean.
-    viewer        — :dm or :player.
     round_label   — string or nil (e.g. "Round 1").
     static        — optional boolean (default false). When true the
                     stub is an inert demo (Status page): its controls
@@ -30,56 +29,54 @@
       <h3 class="initiative-title">Combat Tracker</h3>
       <% if round_label %><div class="initiative-round"><%= round_label %></div><% end %>
     </div>
-    <% if viewer == :dm %>
-      <div class="initiative-controls">
-        <% if static %>
-          <%# Inert demo controls (Status page): no forms, no live POSTs. %>
-          <% if combat_active %>
-            <button type="button" class="ce-btn initiative-end-combat" disabled>End Combat</button>
-          <% else %>
-            <button type="button" class="ce-btn initiative-start-combat" disabled>Start Combat</button>
-          <% end %>
+    <div class="initiative-controls">
+      <% if static %>
+        <%# Inert demo controls (Status page): no forms, no live POSTs. %>
+        <% if combat_active %>
+          <button type="button" class="ce-btn initiative-end-combat" disabled>End Combat</button>
         <% else %>
-          <% if combat_active && Encounter.state.initiative_pending? %>
-            <%# The players' tablets are still rolling (encounter_design.md → Rolling Initiative). %>
-            <form method="post" action="/encounter/roll_all_initiative" class="initiative-ctl">
-              <button type="submit" class="ce-btn" title="Roll every Initiative not rolled yet and start the first turn">Roll All</button>
-            </form>
-          <% end %>
-          <% if combat_active %>
-            <form method="post" action="/encounter/end_combat" class="initiative-ctl">
-              <button type="submit" class="ce-btn initiative-end-combat">End Combat</button>
-            </form>
-          <% else %>
-            <button type="button" class="ce-btn initiative-start-combat"
-                    onclick="document.getElementById('initiative-fudge').showModal()">Start Combat</button>
-            <%# The turn-order fudge (encounter_design.md → Fudged Initiative). %>
-            <dialog id="initiative-fudge" class="initiative-fudge">
-              <form method="post" action="/encounter/start_combat">
-                <h3>Start Combat</h3>
-                <table>
-                  <% rows.each do |r| %>
-                    <tr>
-                      <td><%= h r[:name] %></td>
-                      <td>
-                        <select name="place_<%= r[:combatant_id] %>">
-                          <option value="">Roll</option>
-                          <% (1..rows.size).each do |n| %><option value="<%= n %>"><%= ClassList.ordinal(n) %></option><% end %>
-                        </select>
-                      </td>
-                    </tr>
-                  <% end %>
-                </table>
-                <div class="initiative-fudge-buttons">
-                  <button type="button" class="ce-btn" onclick="this.closest('dialog').close()">Cancel</button>
-                  <button type="submit" class="ce-btn initiative-start-combat">Start Combat</button>
-                </div>
-              </form>
-            </dialog>
-          <% end %>
+          <button type="button" class="ce-btn initiative-start-combat" disabled>Start Combat</button>
         <% end %>
-      </div>
-    <% end %>
+      <% else %>
+        <% if combat_active && Encounter.state.initiative_pending? %>
+          <%# The players' tablets are still rolling (encounter_design.md → Rolling Initiative). %>
+          <form method="post" action="/encounter/roll_all_initiative" class="initiative-ctl">
+            <button type="submit" class="ce-btn" title="Roll every Initiative not rolled yet and start the first turn">Roll All</button>
+          </form>
+        <% end %>
+        <% if combat_active %>
+          <form method="post" action="/encounter/end_combat" class="initiative-ctl">
+            <button type="submit" class="ce-btn initiative-end-combat">End Combat</button>
+          </form>
+        <% else %>
+          <button type="button" class="ce-btn initiative-start-combat"
+                  onclick="document.getElementById('initiative-fudge').showModal()">Start Combat</button>
+          <%# The turn-order fudge (encounter_design.md → Fudged Initiative). %>
+          <dialog id="initiative-fudge" class="initiative-fudge">
+            <form method="post" action="/encounter/start_combat">
+              <h3>Start Combat</h3>
+              <table>
+                <% rows.each do |r| %>
+                  <tr>
+                    <td><%= h r[:name] %></td>
+                    <td>
+                      <select name="place_<%= r[:combatant_id] %>">
+                        <option value="">Roll</option>
+                        <% (1..rows.size).each do |n| %><option value="<%= n %>"><%= ClassList.ordinal(n) %></option><% end %>
+                      </select>
+                    </td>
+                  </tr>
+                <% end %>
+              </table>
+              <div class="initiative-fudge-buttons">
+                <button type="button" class="ce-btn" onclick="this.closest('dialog').close()">Cancel</button>
+                <button type="submit" class="ce-btn initiative-start-combat">Start Combat</button>
+              </div>
+            </form>
+          </dialog>
+        <% end %>
+      <% end %>
+    </div>
   </header>
 
   <% if rows.empty? %>
@@ -88,7 +85,7 @@
     <table class="initiative-table">
       <thead>
         <tr>
-          <% if viewer == :dm %><th class="initiative-col-turn"></th><% end %>
+          <th class="initiative-col-turn"></th>
           <th class="initiative-col-init">Init</th>
           <th class="initiative-col-name">Name</th>
           <th class="initiative-col-hp">HP</th>
@@ -104,37 +101,31 @@
               data-combatant-id="<%= row[:combatant_id] %>"
               data-creature-id="<%= row[:creature_id] %>">
 
-            <% if viewer == :dm %>
-              <td class="initiative-col-turn">
-                <% if row[:acting] %>
-                  <span class="initiative-acting-marker">▶</span>
-                <% elsif static %>
-                  <button type="button" class="ce-btn ce-btn-tight initiative-set-btn" disabled>Set</button>
-                <% else %>
-                  <form method="post" action="/encounter/set_acting" class="initiative-set-form">
-                    <input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>">
-                    <button type="submit" class="ce-btn ce-btn-tight initiative-set-btn">Set</button>
-                  </form>
-                <% end %>
-              </td>
-            <% end %>
+            <td class="initiative-col-turn">
+              <% if row[:acting] %>
+                <span class="initiative-acting-marker">▶</span>
+              <% elsif static %>
+                <button type="button" class="ce-btn ce-btn-tight initiative-set-btn" disabled>Set</button>
+              <% else %>
+                <form method="post" action="/encounter/set_acting" class="initiative-set-form">
+                  <input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>">
+                  <button type="submit" class="ce-btn ce-btn-tight initiative-set-btn">Set</button>
+                </form>
+              <% end %>
+            </td>
 
-            <% editable = viewer == :dm && !static %>
+            <% editable = !static %>
             <td class="initiative-col-init<%= ' initiative-init-editable' if editable %>"
                 <%= "data-combatant-id=\"#{row[:combatant_id]}\" data-init=\"#{row[:initiative]}\" title=\"Double-click to set initiative\"" if editable %>><%= row[:initiative] || dash %></td>
-            <%# The DM reads a Combatant's Tier from the colour of its name (Tier Colors, ui_conventions.md). %>
-            <% tier = row[:tier] if viewer == :dm && (0..5).cover?(row[:tier]) %>
+            <%# A Combatant's Tier is the colour of its name (Tier Colors, ui_conventions.md). %>
+            <% tier = row[:tier] if (0..5).cover?(row[:tier]) %>
             <td class="initiative-col-name"><span class="initiative-name<%= " tier-#{tier}" if tier %>"<%= %( title="Tier #{tier}") if tier %>><%= row[:name] %></span><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %></td>
 
             <td class="initiative-col-hp">
               <% if row[:hp] %>
                 <% hp = row[:hp] %>
-                <%# hide_numbers: players see an enemy's HP bar as a rough
-                    health gauge, but not its raw current/max (nor the
-                    tooltip that would reveal them). %>
-                <% hide_nums = hp[:hide_numbers] %>
                 <div class="hp-inline">
-                  <div class="hp-bar"<% unless hide_nums %> title="<%= hp[:current] %>/<%= hp[:max] %>"<% end %>>
+                  <div class="hp-bar" title="<%= hp[:current] %>/<%= hp[:max] %>">
                     <span class="hp-seg hp-cur"  style="width: <%= pct.call(hp[:current], hp[:max]) %>%"></span>
                     <span class="hp-seg hp-minor" style="width: <%= pct.call(hp[:minor], hp[:max]) %>%"></span>
                     <span class="hp-seg hp-mod"   style="width: <%= pct.call(hp[:moderate], hp[:max]) %>%"></span>
@@ -142,9 +133,7 @@
                   </div>
                   <%# Just current / max — the Minor / Moderate / Major split
                       is conveyed by the bar's colored segments. %>
-                  <% unless hide_nums %>
-                    <span class="hp-num"><%= hp[:current] %>/<%= hp[:max] %></span>
-                  <% end %>
+                  <span class="hp-num"><%= hp[:current] %>/<%= hp[:max] %></span>
                 </div>
               <% else %>
                 <span class="initiative-dash"><%= dash %></span>

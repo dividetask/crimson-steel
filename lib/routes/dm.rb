@@ -34,10 +34,8 @@ post '/dm/roll' do
   { ok: true, id: entry['id'] }.to_json
 end
 
-# The DM Page — DM only. A player who reaches it is redirected like any other
-# DM-only page.
+# The DM Page.
 get '/dm' do
-  redirect '/character-sheets' unless dm_view?
   @entries     = RollLog.store.recent
   @timestamp   = Chronicle.store.timestamp
   @scene_round = SceneRound.store.round
@@ -57,14 +55,14 @@ get '/dm' do
   # Party overview: the Downtime PC Card per Player Character (the compact
   # status cards shown at the top of the Encounter page during downtime).
   @conditions_catalog = Conditions::Catalog.load
-  @downtime_cards     = downtime_cards(:dm, nil)
+  @downtime_cards     = downtime_cards
   erb :dm
 end
 
 # The out-of-combat Turn Action panel for one Player Character, fetched by the
 # actor picker's JavaScript so selecting a Character never reloads the page.
 get '/dm/actor_panel' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   ctx = dm_actor_context(params[:actor_id].to_i)
   halt 404 unless ctx
@@ -75,7 +73,7 @@ end
 # Skill) multi-select target(s). The roll reuses the Check Resolution Stub via
 # /dm/skill_check with this one actor Supporting and the targets Opposing.
 get '/dm/skill_panel' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   actor = encounter_state.combatant(params[:actor_id].to_i)
   halt 404 unless actor && creature_is_pc?(actor[:creature_id])
@@ -93,7 +91,7 @@ end
 # then Skill or Item. This renders the selection panel; the roll / apply steps
 # are fetched from the sub-routes below.
 get '/dm/multiple' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   @combatants = dm_combatant_options
   @skills     = dm_all_skill_options
@@ -106,7 +104,7 @@ end
 # Rendered through the Check Resolution Stub; the host reads each side's
 # Successes and shows the best-vs-worst pairings.
 get '/dm/skill_check' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   skill = params[:skill].to_s
   opp   = opposed_skill_for(skill) || skill
@@ -120,7 +118,7 @@ end
 # for the Multiple group Item action. Only Potions / Scrolls whose spell needs
 # no roll (invisibility, disguise, …) are offered — not healing or combat items.
 get '/dm/multiple/items' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   @items = dm_group_item_options(Array(params[:actors]))
   erb :_dm_multiple_items, layout: false
@@ -130,7 +128,7 @@ end
 # Toxicity each Character will take (a Potion imposes Item-Form Toxicity; a
 # Scroll imposes none). Rendered with a Confirm button that commits the use.
 get '/dm/multiple/item_preview' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   @item_type = params[:item_type].to_s
   @rows = Array(params[:actors]).filter_map { |cid| group_item_toxicity(cid.to_i, @item_type) }
@@ -141,7 +139,7 @@ end
 # copy (self, no roll) and one is subtracted. Reuses the same cast resolution
 # the single-character Item action uses, per Character.
 post '/dm/multiple/use_item' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   content_type :json
   reconcile_player_combatants!
   payload   = (JSON.parse(request.body.read) rescue {})
@@ -364,7 +362,7 @@ end
 
 # Clear the whole Roll Log (DM only).
 post '/dm/clear' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   RollLog.store.clear!
   redirect '/dm'
 end
@@ -372,14 +370,14 @@ end
 # Scene Round tracker (out-of-combat "round like Combat"). Advancing a Round
 # also ticks the Chronicle clock forward one Round, matching a Combat Round.
 post '/dm/round/next' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   SceneRound.store.next!
   Chronicle.store.advance_time(rounds: SceneRound::ROUNDS_PER_STEP)
   redirect '/dm'
 end
 
 post '/dm/round/reset' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   SceneRound.store.reset!
   redirect '/dm'
 end

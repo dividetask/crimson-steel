@@ -17,9 +17,8 @@ anyone else.
 
 ## Layout
 
-A section titled **Level up**. For the DM it is closed until its title is
-clicked or a question has been answered; for anyone else who may level the
-Creature it is open.
+A section titled **Level up**, closed until its title is clicked or a
+question has been answered.
 
 The answers given so far decide the next question, so the stub holds no rule
 of its own. Each page shows what the level is so far — a line for each thing

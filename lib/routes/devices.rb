@@ -27,8 +27,8 @@ helpers do
   end
 end
 
-# DM assigns (or clears) the player Character a device defaults to on
-# the Character Sheets page, or makes it a DM device (`character_id=dm`).
+# DM assigns (or clears) the player Character a device plays, or makes it
+# a DM device (`character_id=dm`).
 post '/devices/assign' do
   halt 403 unless dm?
   device_id = params[:device_id].to_s.strip

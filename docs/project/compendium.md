@@ -1,6 +1,6 @@
 # Compendium
 
-The Compendium is the in-app player handbook: every player and the DM use it to look up rules, terminology, and worked examples while playing. It lives at `/compendium` and is visible to DMs and players alike (see `menu_layout.md` for the access rules).
+The Compendium is the in-app player handbook: every player and the DM use it to look up rules, terminology, and worked examples while playing. The DM reads it at `/compendium`; a player reads it in the app's Compendium tab (below), as their browser gets no page but Status (see `menu_layout.md`).
 
 The Compendium is doc-driven. Every chapter on the page comes from a markdown file under `docs/common/` — no chapter content is hand-written into the Ruby side. Authors edit markdown; the app reads it; the page updates on reload.
 
@@ -56,7 +56,7 @@ Nav order comes from the `@chapter` directive, not from code. Nothing enforces u
 
 `?view=dice` and `?view=checks` still resolve, to `dice_resolution` and `check_resolution`, so links made before the concept folder became the key keep working.
 
-No key opens the first chapter. A player who requests a DM-only key is treated as if the page did not exist and lands on the first chapter too, matching the rule in `menu_layout.md`. A DM viewing as a player is, for this purpose, a player.
+No key opens the first chapter. A player who requests a DM-only key (in the app) lands on the first chapter too.
 
 ## The Glossary view
 
@@ -93,7 +93,7 @@ The config table is the DM's: it appears on the Common Rules page, never in a pl
 
 The Android app has a **Compendium** tab, on a player's tablet and on the DM tablet. It shows what this page shows, drawn natively — no web view ([android_app.md](android_app.md)). It reads the same files through the same code, so the two cannot drift:
 
-- **Access** is this page's: `dm_view?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key lands on the first chapter.
+- **Access** is this page's: `dm?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key lands on the first chapter.
 - **Nav.** `Compendium.nav_groups` (`lib/compendium.rb`) builds the nav for both. On the tablet it is the **☰** button at the top, which names the page on screen; picking an entry opens it. **‹ Back** returns to the page before, after a link or a pick.
 - **Text views** (Glossary, chapters, Common Rules, Coverage, Website Design) are the page's own HTML — `views/_compendium_doc.erb` — turned into blocks by `DocBlocks` (`lib/doc_blocks.rb`): headings, paragraphs, lists, tables, code, definition lists and the player-facing boxes. A link to another Compendium view opens it on the tablet. A Mermaid diagram shows as its text: the tablet has no renderer.
 - **Spells** is the same rows as the page's list, with the School / Tier / Skill filters and **Clear**. A spell's name opens its popup; its School opens the School's.
@@ -117,7 +117,7 @@ Alongside the Common Rules, the Compendium surfaces reference pages drawn from `
 
 - **Registry.** Declared in `lib/design_docs.rb` (`DesignDocs::SOURCES`) as `{ key => { title:, path: } }`. Unlike the Common Rules, this registry stays **hand-curated**: `docs/website_design/` has no fixed per-folder file contract, so there is nothing to auto-discover, and the folder's `README.md` files are navigation for a repo reader rather than pages. The current entries are `combat`, `action_builder`, `combat_interfaces`, and `combat_test_data`.
 - **Nav.** Rendered below the Common Rules group under a **Website Design (DM)** heading (`.compendium-nav-group`).
-- **Access.** The standard `dm_view?` check, exactly as for the Common Rules.
+- **Access.** The standard `dm?` check, exactly as for the Common Rules.
 
 These pages support the same `@function` and ` ```test ` stripping as the Common Rules, and render through the same `DocMarkdown` pipeline.
 

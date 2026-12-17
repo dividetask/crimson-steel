@@ -10,14 +10,13 @@
     summary     — what the level is so far, a line each.
     question    — the next question, or nil once the level can be taken.
     error       — why the last answer or the level was refused, or nil.
-    dm          — the viewer is the DM.
-    open        — show the section open whoever the viewer is.
+    open        — show the section open.
 %>
 <%
   page = lambda do |given|
     "/character-sheets?#{Rack::Utils.build_nested_query('creature_id' => creature_id.to_s, 'lu' => given)}#level-up"
   end
-  open ||= !answers.empty? || error || !dm
+  open ||= !answers.empty? || error
 %>
 <details class="inv level-up" id="level-up"<%= ' open' if open %>>
   <summary><h2 class="inv-title">Level up</h2></summary>

@@ -5,7 +5,7 @@ require_relative '../../app'
 
 # The Acting Combatant's Character Sheet on the Encounter page, beneath the
 # map and above the notes (views/encounter.erb, docs/project/menu_layout.md).
-# The DM sees it for whoever is acting; players only for a Player Character.
+# The DM sees it for whoever is acting.
 RSpec.describe "The Acting Combatant's sheet on the Encounter page", type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application

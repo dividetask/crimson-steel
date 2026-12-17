@@ -16,8 +16,7 @@ A merge into `PRODUCTION` must keep `PRODUCTION`'s own `config/release_channel`.
 ## The tab
 
 Menu item **Pending Issues** (`/pending-issues`), after **DM**; DM only, website
-only (not the Android app). A player, or the DM viewing as a player, is sent to
-the Character Sheets.
+only (not the Android app).
 
 Each issue is one row: its title (and its folder name, plus a reference such as
 a troubleshooting issue number), the Claude session id it belongs to, what to

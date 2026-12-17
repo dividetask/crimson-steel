@@ -962,8 +962,8 @@ get '/api/notes' do
   )
 end
 
-# The current scene: what is active in the Chronicle right now (the same list
-# the web Encounter page shows players), plus the in-game time.
+# The current scene: what is active in the Chronicle right now, plus the
+# in-game time.
 get '/api/scene' do
   acc = api_character!
   store = Chronicle.store
@@ -987,7 +987,7 @@ end
 # The DM dismisses a player request from the turn panel (it was handled, or
 # refused). DM only.
 post '/encounter/player_requests/:id/dismiss' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   PlayerRequests.instance.remove(params[:id])
   redirect(request.referer || '/encounter')
 end

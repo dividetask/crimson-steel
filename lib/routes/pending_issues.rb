@@ -3,7 +3,7 @@
 
 before '/pending-issues*' do
   halt 404 unless ReleaseChannel.development?
-  redirect '/character-sheets' unless dm_view?
+  redirect '/character-sheets' unless dm?
 end
 
 get '/pending-issues' do

@@ -12,8 +12,6 @@ Like other notes it belongs to a Chapter and is **active** or not. A new Scene i
 
 The web **Notes** page has a **Scenes** section for the DM, between DM Notes and Characters of Interest, with an **Add Scene** form under it: title, chapter, player text, DM text, picture, a row per NPC or monster (a creature and its count; empty rows are ignored, and two rows of the same creature are added together), and the map. Each Scene's card shows its creatures and map; **Edit** changes all of it. The creatures offered are the NPCs and the monster templates.
 
-Web players never see Scenes: not on the Notes page, not on the Encounter page.
-
 ## Bringing the party to a Scene
 
 In the **Social Encounter** Phase the DM picks the Scene, or **None**:

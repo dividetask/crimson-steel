@@ -21,7 +21,7 @@ get '/api/compendium' do
     else
       { kind: 'doc', blocks: DocBlocks.from_html(erb(:_compendium_doc, layout: false)) }
     end
-  api_json(ok: true, view: @view, dm: dm_view?, nav: Compendium.nav_groups(dm_view?), page: page)
+  api_json(ok: true, view: @view, dm: dm?, nav: Compendium.nav_groups(dm?), page: page)
 end
 
 # A Spell's popup: ?name= a Spell list row's name.

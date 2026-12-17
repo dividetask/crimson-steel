@@ -93,8 +93,8 @@ helpers do
     current_device['device_id']
   end
 
-  # The Character id this device defaults to on the Character Sheets
-  # page, or nil when the device has no assignment.
+  # The Character id this device plays, or nil when the device has no
+  # assignment.
   def assigned_character_id
     return shared_perspective_id if shared_device?
     current_device['character_id']
@@ -163,14 +163,6 @@ helpers do
     iso.to_s
   end
 
-  def viewing_as_player?
-    dm? && session[:view_as_player]
-  end
-
-  def dm_view?
-    dm? && !session[:view_as_player]
-  end
-
   def server_address
     Socket.ip_address_list
           .find { |a| a.ipv4? && !a.ipv4_loopback? }
@@ -202,35 +194,33 @@ helpers do
 
   # A DM-only, session-local Phase override. When set, the DM's Encounter
   # view renders this Phase instead of the party's, letting the DM prepare a
-  # Phase without changing what players see. Ignored for any non-DM viewer,
-  # and cleared whenever the actual (party) Phase changes. Returns the
-  # override symbol, or nil when the DM is following the party.
+  # Phase without changing what players see. Cleared whenever the actual
+  # (party) Phase changes. Returns the override symbol, or nil when the DM is
+  # following the party.
   def dm_phase_override
-    return nil unless dm_view?
     sym = session[:dm_phase_override].to_s
     sym = sym.empty? ? nil : sym.to_sym
     encounter_phases.any? { |val, _| val == sym } ? sym : nil
   end
 
-  # The Phase the current viewer should render: the DM's private override
-  # when one is set, otherwise the shared party Phase.
+  # The Phase the Encounter page renders: the DM's private override when one
+  # is set, otherwise the shared party Phase.
   def effective_encounter_phase
     dm_phase_override || Encounter.state.phase
   end
 
+  # The DM's menu. A player's browser gets none (docs/project/menu_layout.md → Players).
   def menu_items
     [
-      { label: 'Home',             href: '/',                 dm_only: false },
-      { label: 'Sheets',           href: '/character-sheets', dm_only: false },
-      { label: 'Encounter',        href: '/encounter',        dm_only: false },
-      { label: 'Store',            href: '/store',            dm_only: false },
-      { label: 'Notes',            href: '/notes',            dm_only: false },
-      { label: 'Compendium',       href: '/compendium',       dm_only: false },
-      { label: 'DM',               href: '/dm',               dm_only: true  },
-      { label: 'Pending Issues',   href: '/pending-issues',   dm_only: true, dev_only: true },
-      # Players see their own Status page (which Character they are, their
-      # device id, and the Android app download); the DM sees the full one.
-      { label: 'Status',           href: '/status',           dm_only: false }
+      { label: 'Home',           href: '/' },
+      { label: 'Sheets',         href: '/character-sheets' },
+      { label: 'Encounter',      href: '/encounter' },
+      { label: 'Store',          href: '/store' },
+      { label: 'Notes',          href: '/notes' },
+      { label: 'Compendium',     href: '/compendium' },
+      { label: 'DM',             href: '/dm' },
+      { label: 'Pending Issues', href: '/pending-issues', dev_only: true },
+      { label: 'Status',         href: '/status' }
     ]
   end
 

@@ -149,15 +149,13 @@
                 <button type="submit" class="ce-btn ce-btn-primary">Equip</button>
               </form>
             <% end %>
-            <%# DM-only: permanently throw the item away (destructive). %>
-            <% if dm_view? %>
-              <form method="post" action="/inventory/sell_delete" class="inv-action"
-                    onsubmit="return confirm('Permanently delete this from the sell pile?');">
-                <%= refs.call(row) %>
-                <%= qty_input.call(row) %>
-                <button type="submit" class="ce-btn ce-btn-delete">Delete</button>
-              </form>
-            <% end %>
+            <%# Permanently throw the item away (destructive). %>
+            <form method="post" action="/inventory/sell_delete" class="inv-action"
+                  onsubmit="return confirm('Permanently delete this from the sell pile?');">
+              <%= refs.call(row) %>
+              <%= qty_input.call(row) %>
+              <button type="submit" class="ce-btn ce-btn-delete">Delete</button>
+            </form>
           </div>
         </div>
       </div>

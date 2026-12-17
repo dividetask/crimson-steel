@@ -1,6 +1,6 @@
 # Live Updates
 
-The Android app ([android_app.md](android_app.md)) and the DM's pages are told when something changes instead of asking the server over and over. Player web pages (sheets, the encounter page in a player's browser) do not use this; they work as before.
+The Android app ([android_app.md](android_app.md)) and the DM's pages are told when something changes instead of asking the server over and over.
 
 ## How it works
 

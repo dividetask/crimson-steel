@@ -29,8 +29,8 @@ body {
   list-style: none;
   display: flex;
   align-items: center;
-  /* Absorb the free space so the right-hand nav controls (Phase / View As /
-     player Character name / server address) always sit flush right. */
+  /* Absorb the free space so the right-hand nav controls (Phase / server
+     address, or a player's Character name) always sit flush right. */
   margin-right: auto;
 }
 /* Item spacing via margins rather than flexbox `gap`, so the menu items
@@ -48,7 +48,7 @@ body {
   text-decoration: underline;
 }
 
-/* Encounter Phase selector (nav, DM view only). Sits just before View As. */
+/* Encounter Phase selector (nav, DM only). */
 .phase-form {
   margin-right: 12px;
   display: flex;
@@ -89,11 +89,8 @@ body {
 .dm-phase-override .phase-label { color: #333; font-size: 13px; }
 .dm-phase-note { color: #8a5a00; font-size: 13px; }
 
-.view-as-form {
-  margin-right: 12px;
-}
-
-.view-as-btn {
+/* The Phase and Scene selectors' Set button, for a browser without JS. */
+.menu-btn {
   background: #222;
   color: #fff;
   border: 1px solid #555;
@@ -102,7 +99,7 @@ body {
   font-size: 11px;
 }
 
-.view-as-btn:hover {
+.menu-btn:hover {
   background: #333;
 }
 
@@ -111,8 +108,7 @@ body {
   font-family: monospace;
 }
 
-/* The player's Character name in the nav, where the DM's View-As control
-   sits. Shown to player viewers only. */
+/* The player's Character name in the nav of their Status page. */
 .player-creature {
   color: #fff;
   font-size: 12px;
@@ -3116,23 +3112,6 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 }
 .cs-page-with-sidebar .cs-main { min-width: 0; }
 
-/* Player sheet paging arrows (hidden for the DM, who uses the sidebar). */
-.cs-sheet-nav {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.cs-sheet-arrow {
-  font-weight: bold;
-  text-decoration: none;
-  color: #4d2e1e;
-  background: #f4e5c4;
-  border: 1px solid #d9a98a;
-  border-radius: 4px;
-  padding: 4px 12px;
-}
-.cs-sheet-arrow:hover { background: #ecd5a8; }
-
 /* Roster Sidebar (creatures_roster_sidebar_stub.md). */
 .cs-roster-sidebar {
   background: #fdf6e3;
@@ -4378,12 +4357,6 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
   font-size: 14px;
   font-weight: 700;
 }
-
-/* Player arrow buttons carry their preset color as a left chip. */
-.atlas-tool.atlas-arrow-attack  { border-left: 4px solid #e74c3c; }
-.atlas-tool.atlas-arrow-move    { border-left: 4px solid #4aa3ff; }
-.atlas-tool.atlas-arrow-sneak   { border-left: 4px solid #9b59b6; }
-.atlas-tool.atlas-arrow-careful { border-left: 4px solid #f1c40f; }
 
 /* --- Terrain (painted walls / dirt / stone floor) --- */
 .atlas-terrain {

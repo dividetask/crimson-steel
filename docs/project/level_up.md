@@ -13,8 +13,7 @@ it asks are the
 - **A player** levels their own character — the one their device is
   assigned — while it is below the level the DM set. In the app it is forced:
   **Level up** stands in for everything else until the levels are taken
-  ([android_app.md](android_app.md)). In a browser the section stands open
-  below their sheet.
+  ([android_app.md](android_app.md)).
 
 ## The level the DM sets
 
@@ -115,8 +114,8 @@ Rules the author added (2026-12-16, second round):
 
 | Route | Who | Does |
 |---|---|---|
-| `GET /character-sheets` with `creature_id` and `lu[]` | The DM (one level); the player, while levels are owed (all of them) | Asks the next question. |
-| `POST /character-sheets/level-up` | The same | Takes the level(s). |
+| `GET /character-sheets` with `creature_id` and `lu[]` | The DM | Asks the next question. |
+| `POST /character-sheets/level-up` | The DM | Takes the level. |
 | `POST /player_levels` | The DM | `party` (blank for None), or `who` and `level` (blank for Party level). |
 | `POST /api/level_up` | The app, for its Character, while levels are owed | See [android_app.md](android_app.md) → API. With `"commit": true` it takes every level owed: `{ done: true }`, or `422` with the reason. |
 

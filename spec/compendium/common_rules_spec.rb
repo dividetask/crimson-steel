@@ -5,25 +5,21 @@ require_relative '../../app'
 
 # The Common Rules: one Compendium page per concept folder under
 # docs/common/. The DM sees the whole merged design document (player prose
-# and implementer rules together) plus config and tests; a player sees only
-# the @player passages of the concepts that carry an @chapter directive.
+# and implementer rules together) plus config and tests; the player's
+# manual, which a player reads in the app, is only the @player passages of
+# the concepts that carry an @chapter directive.
 RSpec.describe 'Compendium Common Rules', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
-
-  # Where an unknown or DM-only key lands: chapter 1.
-  def first_chapter_h1 = %r{<h1[^>]*>#{Regexp.escape(CommonDocs.chapters.first.chapter_title)}</h1>}
 
   def as_dm
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
   end
 
-  # The website's player view: the DM, viewing as a player (a player's own
-  # browser gets the Status page only).
+  # A player reads the Compendium in the app (/api/compendium); their browser
+  # gets the Status page only.
   def as_player
-    as_dm
-    allow_any_instance_of(Sinatra::Application).to receive(:viewing_as_player?).and_return(true)
-    allow_any_instance_of(Sinatra::Application).to receive(:dm_view?).and_return(false)
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(false)
   end
 
   def visit(path)
@@ -31,6 +27,8 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     get path, {}, 'REMOTE_ADDR' => '127.0.0.1'
     last_response
   end
+
+  def app_view(view = nil) = JSON.parse(visit("/api/compendium#{"?view=#{view}" if view}").body)
 
   # A passage that exists only in the implementer half of the merged
   # dice_resolution design doc.
@@ -287,14 +285,8 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
   end
 
-  describe 'as a player' do
-    before { as_player }
-
-    it 'never shows the DM-only groups' do
-      body = visit('/compendium').body
-      expect(body).not_to include('Common Rules (DM)')
-      expect(body).not_to include('Website Design (DM)')
-    end
+  describe "the player's manual" do
+    before { as_dm }
 
     it 'lists the chapters in book order with their numbers' do
       body = visit('/compendium').body
@@ -339,30 +331,35 @@ RSpec.describe 'Compendium Common Rules', type: :request do
       expect(body).not_to include('doc-tests')
     end
 
-    it 'bounces a DM-only concept key to chapter 1' do
-      body = visit('/compendium?view=common:dice_resolution').body
-      expect(body).to match(first_chapter_h1)
-      expect(body).not_to include(IMPLEMENTER_ONLY)
-    end
-
-    it 'bounces the coverage overview to chapter 1' do
-      expect(visit('/compendium?view=common').body).to match(first_chapter_h1)
-    end
-
     it 'still resolves the pre-rename chapter links' do
       expect(visit('/compendium?view=dice').body).to include(PLAYER_ONLY)
       expect(visit('/compendium?view=checks').body).to include('sneaking past a guard')
     end
   end
 
-  describe 'as the DM viewing as a player' do
-    it 'hides the DM-only entries for the duration of the override' do
-      as_dm
-      allow_any_instance_of(Sinatra::Application).to receive(:viewing_as_player?).and_return(true)
-      allow_any_instance_of(Sinatra::Application).to receive(:dm_view?).and_return(false)
+  describe 'as a player, in the app' do
+    before { as_player }
 
-      expect(visit('/compendium').body).not_to include('Common Rules (DM)')
-      expect(visit('/compendium?view=common:dice_resolution').body).to match(first_chapter_h1)
+    let(:first_chapter) { CommonDocs.chapters.first.key }
+
+    it 'never shows the DM-only groups' do
+      expect(app_view['nav'].map { |g| g['title'] }).to eq([nil])
+    end
+
+    it 'bounces a DM-only concept key to chapter 1' do
+      page = app_view('common:dice_resolution')
+      expect(page['view']).to eq(first_chapter)
+      expect(page['page'].to_json).not_to include(IMPLEMENTER_ONLY)
+    end
+
+    it 'bounces the coverage overview to chapter 1' do
+      expect(app_view('common')['view']).to eq(first_chapter)
+    end
+
+    it 'renders a chapter with the player prose only' do
+      page = app_view('dice_resolution')['page'].to_json
+      expect(page).to include(PLAYER_ONLY)
+      expect(page).not_to include(IMPLEMENTER_ONLY)
     end
   end
 

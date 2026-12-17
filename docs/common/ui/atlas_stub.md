@@ -82,9 +82,9 @@ The toolbar carries a group of drawing tools that create Atlas **Annotations** (
 
 In Select mode the DM can manage any text note (including DM Notes): **drag** it to move it (commits *Edit Annotation* with new points), or **click** it to open an inline editor — **Save** the new text (committing *Edit Annotation*; an emptied note is deleted), or **Delete** it (committing *Remove Annotation*). Players cannot edit or move notes.
 
-Each tool commits through Atlas's *Add Annotation* with the current viewer's role as the Annotation's `author`; the canvas then renders shape and text Annotations beneath the Token layer, while **arrows render on top of everything** — above tokens and fog — since they are transient pointers used to indicate a spot. Snapping is applied client-side before the call — Atlas itself stores the supplied points verbatim (it neither snaps nor clamps).
+Each tool commits through Atlas's *Add Annotation* with `dm` as the Annotation's `author`; the canvas then renders shape and text Annotations beneath the Token layer, while **arrows render on top of everything** — above tokens and fog — since they are transient pointers used to indicate a spot. Snapping is applied client-side before the call — Atlas itself stores the supplied points verbatim (it neither snaps nor clamps).
 
-A **Clear Drawings** affordance removes Annotations via *Clear Annotations On Map*. For the DM it clears every Annotation on the Map; for a player it clears only their own (scoped by `author`). Clear Drawings never touches Terrain.
+A **Clear Drawings** affordance removes every Annotation on the Map via *Clear Annotations On Map*. Clear Drawings never touches Terrain.
 
 ## Terrain
 
@@ -114,16 +114,13 @@ Fog is permanent map structure like Terrain: only the DM may paint, reveal, or c
 
 ### Role gating
 
-The drawing tools obey the viewer role:
+The toolbar is the DM's: the **Arrow** tool (with a color swatch that sets the new Annotation's color), the **Shape** tool (rect / ellipse), the **Text** and **DM Note** tools, and the **Terrain** brushes and **Erase** tool; plus *Clear Drawings*. The DM may also edit / move / delete text notes in Select mode.
 
-- **DM** — the **Arrow** tool (with a color swatch that sets the new Annotation's color), the **Shape** tool (rect / ellipse), the **Text** and **DM Note** tools, and the **Terrain** brushes and **Erase** tool; plus *Clear Drawings* (clears all). The DM may also edit / move / delete text notes in Select mode.
-- **Player** — four fixed-color **arrow** buttons instead of a generic Arrow tool, each drawing an `arrow` of a preset color: **Attack** (red), **Move** (blue), **Sneak** (purple), **Careful** (yellow). Players also get *Clear Drawings* scoped to their own arrows. The Shape, Text, DM Note, and Terrain tools (and the color swatch) are not offered to players.
-
-Atlas itself does not enforce this (it records whatever it is given); the stub is the gate, refusing to surface the Shape / Text / DM Note / Terrain / Erase tools to a player and tagging every player-drawn Annotation with `author = player`. The server endpoints back this up: the Terrain endpoints (*Add Terrain*, *Erase Terrain Box*, *Clear Terrain*) require the DM, *Edit Annotation* applies the same authorship gate as removal, and a `dm_only` Annotation is stripped from any player snapshot.
+Atlas itself does not enforce this (it records whatever it is given). The server endpoints do: every drawing, Terrain and Fog endpoint requires the DM, and a `dm_only` Annotation is stripped from any player snapshot.
 
 ### Player arrows are transient
 
-Player arrows are momentary tactical suggestions, not durable map state. **Whenever the DM makes any change to the Map** — moving or placing a Token, drawing, switching or editing the Map, clearing Tokens, and so on — every player-drawn Annotation on the Active Map is removed (the host calls *Clear Annotations On Map* scoped to `author = player` on each DM mutation). DM-drawn Annotations persist until the DM clears them. This keeps the map readable: a player points somewhere, the DM acts, and the suggestion clears itself.
+Player arrows are momentary tactical suggestions, not durable map state. **Whenever the DM makes any change to the Map** — moving or placing a Token, drawing, switching or editing the Map, clearing Tokens, and so on — every Annotation with `author = player` on the Active Map is removed (the host calls *Clear Annotations On Map* scoped to `author = player` on each DM mutation). DM-drawn Annotations persist until the DM clears them. This keeps the map readable: a player points somewhere, the DM acts, and the suggestion clears itself.
 
 ## Elements panel
 

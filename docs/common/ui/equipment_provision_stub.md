@@ -32,8 +32,7 @@ the party's purse while provisioning.
 
 ## Viewer
 
-DM + Player. The Recipient dropdowns list every Creature for the DM;
-**enemies are hidden when a player views the page**.
+DM only, as its page is. The Recipient dropdowns list every Creature.
 
 ## Sections
 

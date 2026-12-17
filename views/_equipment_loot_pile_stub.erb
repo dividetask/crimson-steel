@@ -9,20 +9,16 @@
     - Sell Pile / Discard flag (a toggle; default Sell Pile). The bottom
       "Loot" button sweeps every Sell-Pile Stack to the Party Sell Pile and
       leaves the Discard ones on the pile.
-    - a quantity box (default = full Stack), shared by Claim and Give.
-    - Claim (players only) — take that quantity for your own Creature.
+    - a quantity box (default = full Stack).
     - a combat-creature dropdown + Give — hand that quantity to that Creature.
 
   Locals:
-    pile              — {owner_id, rows:[{ref, name, icon, quantity}]}.
-    viewer            — :dm or :player.
-    give_options      — [{id, name}] combat participants for the dropdown.
-    claim_creature_id — the viewing player's Creature id, or nil for the DM.
+    pile         — {owner_id, rows:[{ref, name, icon, quantity}]}.
+    give_options — [{id, name}] combat participants for the dropdown.
 %>
 <%
-  esc       = ->(s) { Rack::Utils.escape_html(s.to_s) }
-  owner     = pile[:owner_id]
-  can_claim = !claim_creature_id.nil?
+  esc   = ->(s) { Rack::Utils.escape_html(s.to_s) }
+  owner = pile[:owner_id]
   label =
     if (m = owner.to_s.match(/\Aground:map_(\w+)\z/))
       "Map #{m[1]} loot pile"
@@ -55,10 +51,6 @@
               <%# No max: the DM's Give may hand out more than the pile holds. %>
               <input type="number" name="qty_<%= i %>" class="inv-qty" value="<%= [row[:quantity], 1].max %>" min="1">
 
-              <% if can_claim %>
-                <button type="submit" formaction="/encounter/loot_pile/claim" name="index" value="<%= i %>" class="ce-btn ce-btn-primary">Claim</button>
-              <% end %>
-
               <% unless give_options.empty? %>
                 <select name="give_<%= i %>" class="loot-give-select">
                   <option value="">Give to…</option>
@@ -76,10 +68,8 @@
 
     <div class="loot-controls">
       <button type="submit" class="ce-btn ce-btn-primary loot-btn">Loot</button>
-      <% if viewer == :dm %>
-        <button type="submit" formaction="/encounter/loot_pile/delete" class="ce-btn ce-btn-delete loot-pile-delete"
-                data-confirm="Delete this pile and its remaining contents? This cannot be undone.">Delete Pile</button>
-      <% end %>
+      <button type="submit" formaction="/encounter/loot_pile/delete" class="ce-btn ce-btn-delete loot-pile-delete"
+              data-confirm="Delete this pile and its remaining contents? This cannot be undone.">Delete Pile</button>
     </div>
   </form>
 </section>

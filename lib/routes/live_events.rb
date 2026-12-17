@@ -27,12 +27,12 @@ end
 
 # The DM's Encounter page.
 get '/encounter/events' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   event_stream
 end
 
 # The DM's notice in the top bar, re-fetched when something changes.
 get '/dm/notices' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   erb :_dm_notices, layout: false
 end

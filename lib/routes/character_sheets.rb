@@ -3,7 +3,7 @@ helpers do
   # player whose device holds the Character while it is below its level.
   def level_up_open?(creature_id)
     return false unless manageable_creature?(creature_id)
-    return true if dm_view?
+    return true if dm?
 
     assigned_character_id.to_s == creature_id.to_s && levels_owed(creature_id).positive?
   end
@@ -19,16 +19,11 @@ helpers do
     LevelTargets.instance.owed(acc)
   end
 
-  # The DM takes one level at a time; a player every level owed, together.
-  def level_up_walk(record, answers)
-    return LevelUpWizard.walk(record, answers) if dm_view?
-
-    LevelUpSeries.walk(record, levels_owed(record[:id]), answers)
-  end
-
-  # Take the level(s) the answers add up to. Returns nil, why they are
-  # refused, or :closed when this viewer has no level to take.
-  def take_level(creature_id, answers, series: !dm_view?)
+  # Take the level(s) the answers add up to: one level for the DM on the
+  # sheet, every level owed together (+series+) for a player in the app.
+  # Returns nil, why they are refused, or :closed when this viewer has no
+  # level to take.
+  def take_level(creature_id, answers, series: false)
     LevelTargets.instance.taking do
       next :closed unless level_up_open?(creature_id)
 
@@ -44,14 +39,6 @@ helpers do
     end
   end
 
-  # Who may fill a Creature's Feat Slots (docs/project/feats.md): the DM, and
-  # the player whose device holds the Character.
-  def feats_open?(creature_id)
-    return false unless manageable_creature?(creature_id)
-
-    dm_view? || assigned_character_id.to_s == creature_id.to_s
-  end
-
   # As level_up_answers, under the Feats stub's own names.
   def feat_answers
     answers = Array(params[:ft]).map(&:to_s)
@@ -59,11 +46,11 @@ helpers do
     answers
   end
 
-  # The Feats stub's locals, or nil when it has nothing to show this viewer:
-  # a player sees it only while a Slot is open.
+  # The Feats stub's locals, or nil when it has nothing to show: a Creature
+  # with no Feat and no Slot.
   def feats_stub_data(accessor)
     cid = accessor.id.to_s
-    return nil unless feats_open?(cid)
+    return nil unless manageable_creature?(cid)
 
     walk  = FeatWizard.walk(accessor.record, feat_answers)
     slots = Feats.slots(accessor)
@@ -73,11 +60,11 @@ helpers do
         inactive: Feats.unmet(accessor, f[:name], f[:choice]) }
     end
     open = Feats.pickable_slots(accessor).sum { |s| s[:open] }
-    return nil if open.zero? && (held.empty? || !dm_view?)
+    return nil if open.zero? && held.empty?
 
     { creature_id: cid, name: accessor.name, held: held, open: open, answers: walk[:answers],
       summary: walk[:summary], question: walk[:question], ready: !walk[:ready].nil?,
-      error: session.delete(:feat_error) || walk[:error], dm: dm_view? }
+      error: session.delete(:feat_error) || walk[:error] }
   end
 
   # The answers given so far. A question taking several picks sends them as
@@ -96,33 +83,21 @@ get '/character-sheets' do
 
   # The sheet is rendered exclusively from the live Creatures domain
   # (docs/common/creatures + data/) via the CreatureSheet bridge —
-  # never from Status sample data. Players only see Player Character
-  # sheets (and page through them with arrows); the DM sees every
-  # creature and navigates via the roster sidebar.
-  @player_view = !dm_view?
-  ids = @player_view ? LiveRoster.creatures_with_tag('player_character').map { |r| r[:id] }
-                     : LiveRoster.ordered_ids
+  # never from Status sample data. The DM sees every creature and
+  # navigates via the roster sidebar.
+  ids = LiveRoster.ordered_ids
   @total = ids.length
   requested = params[:creature_id] && (Creatures.lookup(params[:creature_id]) rescue nil)
-
-  # A player device assigned a Character (Status -> Devices) opens on
-  # that sheet by default. The default only applies to a bare visit —
-  # once the player pages with the arrows (?creature_id=) or jumps to an
-  # index (?i=), that choice wins so they can browse the other PCs.
-  assigned = (@player_view && !params[:creature_id] && !params[:i]) ? assigned_character_id : nil
 
   @creature_id =
     if requested && ids.include?(requested.id)
       requested.id
-    elsif assigned && ids.include?(assigned)
-      assigned
     elsif !ids.empty?
       i = params[:i].to_i
       i = 0 if i < 0
       i = ids.length - 1 if i >= ids.length
       ids[i]
     end
-  @i = @creature_id ? (ids.index(@creature_id) || 0) : -1
   accessor = @creature_id && (Creatures.lookup(@creature_id) rescue nil)
   @demo = accessor ? CreatureSheet.build(accessor) : nil
 
@@ -139,34 +114,28 @@ get '/character-sheets' do
   # Creature: the question the answers so far lead to.
   @level_up = nil
   if accessor && level_up_open?(@creature_id)
-    walk = level_up_walk(accessor.record, level_up_answers)
+    walk = LevelUpWizard.walk(accessor.record, level_up_answers)
     @level_up = { creature_id: @creature_id, name: accessor.name, answers: walk[:answers], summary: walk[:summary],
-                  question: walk[:question], error: session.delete(:level_up_error) || walk[:error], dm: dm_view?,
+                  question: walk[:question], error: session.delete(:level_up_error) || walk[:error],
                   open: session.delete(:level_up_open) }
   end
 
   @feats = accessor ? feats_stub_data(accessor) : nil
 
-  # Spell Study stub (docs/common/ui/creatures_spell_study_stub.md) — the DM
-  # only, for a real Creature with a Prepared Caster Class that has a change
-  # it could make. A Spontaneous Caster buys only when it levels up.
+  # Spell Study stub (docs/common/ui/creatures_spell_study_stub.md), for a
+  # real Creature with a Prepared Caster Class that has a change it could
+  # make. A Spontaneous Caster buys only when it levels up.
   @spell_study = nil
-  if dm_view? && accessor && manageable_creature?(@creature_id)
+  if accessor && manageable_creature?(@creature_id)
     blocks = accessor.spell_study.select { |b| b[:mode] == 'arcane_study' }
                      .reject { |b| b[:forget].empty? && b[:learn].empty? }
     @spell_study = { creature_id: @creature_id, blocks: blocks,
                      error: session.delete(:spell_study_error) } unless blocks.empty?
   end
 
-  # Paging arrows — players only (the DM navigates via the sidebar).
-  if @player_view && @i >= 0 && ids.length > 1
-    @prev_creature_id = ids[(@i - 1) % ids.length]
-    @next_creature_id = ids[(@i + 1) % ids.length]
-  end
-
-  # Random Encounter Template viewer (DM only) — replaces the sheet in
-  # the main panel when ?random_encounter_template=<table_id> is set.
-  @random_encounter_template_id = params[:random_encounter_template] if dm_view?
+  # Random Encounter Template viewer — replaces the sheet in the main
+  # panel when ?random_encounter_template=<table_id> is set.
+  @random_encounter_template_id = params[:random_encounter_template]
   if @random_encounter_template_id && Creatures::RandomEncounter.tables.key?(@random_encounter_template_id)
     @random_encounter_template = Creatures::RandomEncounter.tables[@random_encounter_template_id]
     @random_encounter_name_for = ->(template_id) do
@@ -177,11 +146,9 @@ get '/character-sheets' do
     @random_encounter_template_id = nil
   end
 
-  # Roster Sidebar (DM only). Reconcile PCs first so they always show.
-  if dm_view?
-    reconcile_player_combatants!
-    @roster = LiveRoster.build
-  end
+  # Roster Sidebar. Reconcile PCs first so they always show.
+  reconcile_player_combatants!
+  @roster = LiveRoster.build
 
   erb :character_sheets
 end
@@ -223,8 +190,8 @@ end
 # Feats stub: take the Feat the answers add up to (docs/project/feats.md).
 post '/character-sheets/feat' do
   cid = params[:creature_id].to_s
+  halt 403 unless dm?
   halt 404 unless manageable_creature?(cid)
-  halt 403 unless feats_open?(cid)
   answers = Array(params[:ft]).map(&:to_s)
   reason = begin
     FeatWizard.apply(cid, answers)
@@ -255,7 +222,7 @@ end
 # roster. Loot is not yet rolled — that lands when the Equipment
 # domain ships.
 get '/random_encounters/roll/:table_id' do
-  halt 404 unless dm_view?
+  halt 404 unless dm?
   table_id = params[:table_id]
   halt 404 unless Creatures::RandomEncounter.tables.key?(table_id)
 

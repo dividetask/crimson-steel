@@ -8,13 +8,9 @@
     current_chapter  — default chapter
     player_creatures — list for the hidden_from checklist
     default_active   — boolean (true on the scene staging panel)
-    owner_id         — optional fixed owner_id (for player-owned notes)
 %>
 <form method="post" action="/chronicle/entries" enctype="multipart/form-data" class="ce-add-form">
   <input type="hidden" name="entry_type" value="<%= kind %>">
-  <% if defined?(owner_id) && owner_id %>
-    <input type="hidden" name="owner_id" value="<%= owner_id %>">
-  <% end %>
 
   <div class="ce-add-row">
     <% if kind == :creature %>

@@ -54,7 +54,7 @@ Each encounter row has:
 
 ## DM-only
 
-The entire sidebar is DM-only. Player viewers do not see the sidebar at all; the character-sheets page renders the main panel without one.
+The entire sidebar is DM-only, as its page is.
 
 ## Parameters
 

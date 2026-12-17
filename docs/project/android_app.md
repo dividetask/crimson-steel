@@ -84,9 +84,9 @@ The screen on display is refreshed when the server says something changed ([live
 
 ## Player visibility
 
-The API answers only for the assigned Character and uses the same rules as the web pages for players:
+The API answers only for the assigned Character:
 
-- The initiative list carries names, turn order, whether each has acted this Round, and the same vitals the web initiative tracker shows players (`Encounter::Visibility`): a Player Character's HP, Mana, Combat Pool and Conditions; for anyone else only the Combat Pool — their HP, Mana and Conditions are marked hidden and the app shows "?". Tier (for the name's colour) is sent for Player Characters only.
+- The initiative list carries names, turn order, whether each has acted this Round, and the vitals a player may see (`Encounter::Visibility`): a Player Character's HP, Mana, Combat Pool and Conditions; for anyone else only the Combat Pool — their HP, Mana and Conditions are marked hidden and the app shows "?". Tier (for the name's colour) is sent for Player Characters only.
 - Notes and scene entries are filtered per Character (`visible_to`). Only the public text is sent, never `dm_description`.
 
 ## Character sheet

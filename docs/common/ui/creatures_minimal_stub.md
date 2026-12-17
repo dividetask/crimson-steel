@@ -82,7 +82,7 @@ Optional:
 
 ## Visibility
 
-The stub itself does not filter. The parent page is responsible for ensuring the requested Creature is visible to the viewer. When viewer role is `player`, the parent page only renders the stub for Creatures whose `tags` include `player_character`.
+The stub itself does not filter. The parent page is responsible for ensuring the requested Creature is visible to the viewer.
 
 ## Data sources
 

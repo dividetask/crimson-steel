@@ -60,17 +60,8 @@ helpers do
     Conditions.store.persist!
   end
 
-  def viewer_role
-    dm_view? ? :dm : :player
-  end
-
-  def viewing_creature_id
-    return nil if viewer_role == :dm
-    Creatures.player_controlled.first&.dig(:id)
-  end
-
+  # The Character a player's device plays, for the nav of their Status page.
   def viewing_creature_name
-    return nil if viewer_role == :dm
     cid = assigned_character_id
     return nil unless cid
     info = (Creatures.get(cid) rescue nil)
@@ -110,7 +101,7 @@ helpers do
 end
 
 before '/chronicle/*' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
 end
 
 # Whatever moves the game clock, or ends a fight, lets time pass for the

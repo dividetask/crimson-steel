@@ -7,8 +7,7 @@ module Status
   # Initiative Stub consumes (see views/_initiative_stub.erb and
   # docs/common/ui/encounter_initiative_stub.md).
   #
-  # The four scenarios exercise the stub's display axes side-by-side:
-  #   - viewer :dm vs :player (Turn column, controls, editable Init).
+  # The three scenarios exercise the stub's display axes side-by-side:
   #   - combat_active true (End Combat button) vs false (Start Combat).
   #   - rows covering the acting highlight, a cannot-act row, layered
   #     HP damage segments, condition badges, near/over Toxicity
@@ -22,14 +21,12 @@ module Status
     def scenarios
       shared = roster
       [
-        { label: 'DM view — Combat active',
-          viewer: :dm, combat_active: true, round_label: 'Round 3', rows: shared },
-        { label: 'Player view — Combat active',
-          viewer: :player, combat_active: true, round_label: 'Round 3', rows: shared },
-        { label: 'DM view — before Combat (Start Combat control)',
-          viewer: :dm, combat_active: false, round_label: nil, rows: shared },
-        { label: 'DM view — empty roster',
-          viewer: :dm, combat_active: false, round_label: nil, rows: [] }
+        { label: 'Combat active',
+          combat_active: true, round_label: 'Round 3', rows: shared },
+        { label: 'Before Combat (Start Combat control)',
+          combat_active: false, round_label: nil, rows: shared },
+        { label: 'Empty roster',
+          combat_active: false, round_label: nil, rows: [] }
       ]
     end
 
