@@ -142,6 +142,8 @@ helpers do
       title: SheetLayout.header(acc, (h[:hide_tier] ? nil : h[:tier])),
       icon: acc.creature_token, portrait: acc.portrait,
       levels_to_take: owed_levels(acc),
+      # The DM's Spot Check: what the player still confirms on their own sheet (docs/project/spot_check.md).
+      spot_checks: (!dm_device? && assigned_character_id.to_s == acc.id.to_s ? SpotChecks.pending(acc.id) : []),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
@@ -706,6 +708,25 @@ post '/api/level_up' do
   end
   walk = LevelUpSeries.walk(acc.record, owed, answers)
   api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
+           error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
+end
+
+# A Spot Check from the player's own sheet (docs/project/spot_check.md): the
+# question the answers so far lead to, or — with `commit` — the aspect kept.
+post '/api/spot_check' do
+  acc = api_character!
+  body = (JSON.parse(request.body.read) rescue nil)
+  api_error(400, 'invalid payload') unless body.is_a?(Hash)
+  aspect = body['aspect'].to_s
+  api_error(403, 'nothing to confirm') unless !dm_device? && SpotChecks.pending?(acc.id, aspect)
+  answers = Array(body['answers']).map(&:to_s)
+  if body['commit']
+    reason = SpotCheckWizard.apply(acc.id, aspect, answers)
+    api_error(422, reason) if reason
+    api_json(ok: true, done: true)
+  end
+  walk = SpotCheckWizard.walk(acc.record, aspect, answers)
+  api_json(ok: true, owed: 0, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
            error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
 

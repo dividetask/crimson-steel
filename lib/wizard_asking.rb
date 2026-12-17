@@ -57,7 +57,8 @@ module WizardAsking
     result = yield(answer)
     if result.nil?
       wanted = { 'one' => 'Choose one of these.', 'many' => "Choose #{count}.", 'text' => 'Give it a name.',
-                 'buy' => 'Choose from these, each once.', 'attributes' => "Choose #{count}." }
+                 'buy' => 'Choose from these, each once.', 'attributes' => "Choose #{count}.",
+                 'deity' => "Choose a deity and #{count} of its domains." }
       throw :stop, { question: question, error: wanted[kind] }
     end
     @taken << answer

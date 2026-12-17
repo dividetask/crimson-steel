@@ -261,7 +261,7 @@ RSpec.describe 'Level Up stub', type: :request do
       expect(html).to start_with('<details class="inv level-up" id="level-up" open>')
       expect(html).to include('Level 4', 'Which Class gains the level?')
       expect(sheet(thora)).not_to include('level-up')
-      expect(stub_html(ash, *ash_answers)).to include('Human Bonus Feat (3 Feats left)')
+      expect(stub_html(ash, *ash_answers)).to include('Human Bonus Feat · 3 Feats left')
     end
 
     it 'takes every level together, and nothing before then' do

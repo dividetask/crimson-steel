@@ -60,7 +60,7 @@ module FeatWizard
       was = old_feats(slot).first
       hint = was && options.find { |o| o[:value].split(FIXED, 2).first == was[:name] }
       left = slots.sum { |s| s[:open] }
-      title = left > 1 ? "#{slot_label(slot)} (#{left} Feats left)" : slot_label(slot)
+      title = left > 1 ? "#{slot_label(slot)} · #{left} Feats left" : slot_label(slot)
       picked = step { one(title, options, **suggest(hint && hint[:value])) }
       name, fixed = picked[:value].split(FIXED, 2)
       choice = fixed || choice_step(name, slot[:key])

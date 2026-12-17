@@ -35,7 +35,12 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                     /** Where the answers lead: the character's own levels, or a new character's (CreationScreen). */
                     private val source: (List<String>, (Result<LevelUpStep>) -> Unit) -> Unit = { a, done -> Session.levelUpStep(a, done) },
                     /** On a New Character step: nothing is taken here. */
-                    private val embedded: Embedded? = null) {
+                    private val embedded: Embedded? = null,
+                    /** A Spot Check: one aspect, kept with [Confirm.take] in place of a level. */
+                    private val confirm: Confirm? = null) {
+
+    /** A Spot Check (spot_check.md): its final button's [label], how it is kept, and Back off its first question. */
+    class Confirm(val label: String, val take: (List<String>, (Result<Unit>) -> Unit) -> Unit, val onLeave: () -> Unit)
 
     /**
      * The levels as one New Character step (player_creation.md → Levels): it
@@ -75,6 +80,13 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private val spellPicker = SpellPicker(ctx, tierLevels = { catalog?.optJSONArray("tier_levels") },
         className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() },
         icons = { catalog?.optJSONObject("spell_icons") })
+    /** A "deity" question's picks: a deity, then its domains (the Spot Check). */
+    private var deity: String? = null
+    private val domains = mutableListOf<String>()
+    private var deityFocus: String? = null
+    private var deityY = 0
+    private val deityPicker = DeityPicker(ctx, sel = { question()?.deitySel }, getDeity = { deity }, setDeity = { deity = it },
+        domains = domains, getFocus = { deityFocus }, setFocus = { deityFocus = it }, changed = {}, redraw = { redraw() })
     /** The view in the body: the sheet, or the spell screen. */
     private var shown: View? = null
 
@@ -98,7 +110,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         })
         back.setOnClickListener {
             val answers = step?.answers.orEmpty()
-            if (answers.isNotEmpty()) ask(answers.dropLast(1)) else embedded?.onBackFirst?.invoke()
+            if (answers.isNotEmpty()) ask(answers.dropLast(1)) else (embedded?.onBackFirst ?: confirm?.onLeave)?.invoke()
         }
         next.setOnClickListener { goNext() }
         Session.creationCatalog { r -> r.onSuccess { catalog = it; redraw() } }
@@ -124,6 +136,10 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                 attrPicks.clear()
                 listY = 0
                 typed = ""
+                deity = null
+                domains.clear()
+                deityFocus = null
+                deityY = 0
                 q?.options?.filter { it.selected }?.forEach { ticked.add(it.value) }
                 if (q?.kind == "one" && q.options.size == 1) focus = q.options.first().value
                 // The answer given before (New Character), or a rebuilt character's old pick: ready to keep with Next.
@@ -136,6 +152,11 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                         q.kind == "buy" -> { ticked.clear(); hint.split(SEPARATOR).filter { it in values }.forEach { ticked.add(it) } }
                         q.kind == "attributes" -> attrPicks += hint.split(SEPARATOR).filter { it in values }.take(q.count)
                         q.kind == "text" -> typed = hint
+                        q.kind == "deity" -> hint.split(SEPARATOR).filter { it.isNotEmpty() }.let { parts ->
+                            deity = parts.firstOrNull()
+                            deityFocus = deity?.let { "deity:$it" }
+                            domains += parts.drop(1).take(q.count)
+                        }
                         else -> if (hint in values) focus = hint
                     }
                 }
@@ -148,6 +169,13 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
 
     private fun take() {
         val s = step ?: return
+        confirm?.let { c ->
+            setBusy(true)
+            return c.take(s.answers) { r ->
+                setBusy(false)
+                r.onSuccess { onDone() }.onFailure { fail(it) }
+            }
+        }
         val levels = if (s.owed == 1) "this level" else "these ${s.owed} levels"
         AlertDialog.Builder(ctx)
             .setTitle("Level up")
@@ -166,7 +194,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private fun fail(e: Throwable) {
         val msg = (e as? ApiException)?.error ?: return onError(e)
         // The DM lowered the level, or the levels were taken: the app goes on without this screen.
-        if (msg == "no level to take") return onDone()
+        if (msg == "no level to take" || msg == "nothing to confirm") return onDone()
         notice = msg
         redraw()
     }
@@ -186,6 +214,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             q.kind == "buy" -> q.options.filter { it.value in ticked }.joinToString(SEPARATOR) { it.value }
             q.kind == "attributes" -> attrPicks.joinToString(SEPARATOR)
             q.kind == "text" -> typed.trim()
+            q.kind == "deity" -> (listOfNotNull(deity) + domains).joinToString(SEPARATOR)
             else -> focus
         } ?: return
         ask(s.answers + answer)
@@ -199,16 +228,17 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             q.kind == "buy" -> pointsLeft(q) >= 0
             q.kind == "attributes" -> attrPicks.size == q.count
             q.kind == "text" -> typed.isNotBlank()
+            q.kind == "deity" -> deityPicker.complete()
             else -> focus != null
         }
     }
 
     private fun updateButtons() {
-        back.isEnabled = !busy && (step?.answers?.isNotEmpty() == true || embedded != null)
+        back.isEnabled = !busy && (step?.answers?.isNotEmpty() == true || embedded != null || confirm != null)
         val ok = ready()
         next.isEnabled = !busy && ok
         next.alpha = if (busy || ok) 1f else 0.4f
-        next.text = if (step != null && step?.question == null && embedded == null) "Level up" else "Next"
+        next.text = if (step != null && step?.question == null && embedded == null) confirm?.label ?: "Level up" else "Next"
     }
 
     // --- Drawing -------------------------------------------------------------------
@@ -220,10 +250,11 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         updateButtons()
         val s = step ?: return
         val level = s.summary.lastOrNull { LEVEL_LINE.matches(it) }
-        val stage = s.question?.let { it.stage ?: it.title } ?: if (embedded != null) "Levels" else "Confirm"
+        val stage = s.question?.let { it.stage ?: it.title } ?: if (embedded != null) "Levels" else confirm?.label ?: "Confirm"
         onStage(listOfNotNull(level, stage).joinToString(": "))
         val q = s.question
         if (q?.spells == true) return show(spellsView(q))
+        if (q?.kind == "deity") return show(deityView())
         val screen = sheetView ?: SheetScreen(ctx, onError, sheet(), slots = slots()).also { sheetView = it }
         show(screen.view)
         screen.showPreview(sheet(), fromTop = newQuestion)
@@ -466,6 +497,20 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         val focused = q.options.find { it.value == focus }
         val description = focused?.let { spellPicker.card(it.label, allVersions = it.tier == null, atLevel = q.classLevel) }
         return spellPicker.layout(head, cells, SPELL_COLUMNS, description)
+    }
+
+    /** The deity and its domains on one screen, as on New Character. */
+    private fun deityView(): View {
+        val page = Ui.vertical(ctx, 12).apply { setPadding(paddingLeft, paddingTop, paddingRight, Ui.dp(ctx, 66)) }
+        (notice ?: step?.error)?.let { page.addView(Ui.text(ctx, it, 14f, Ui.AMBER, bold = true), Ui.matchWidth()) }
+        val picks = Ui.vertical(ctx).also { deityPicker.picks(it) }
+        val top = InnerScroll(ctx) { deityY = it }.apply { addView(picks) }
+        top.post { top.scrollTo(0, deityY) }
+        page.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.4f))
+        val detail = Ui.vertical(ctx).also { deityPicker.detail(it) }
+        page.addView(InnerScroll(ctx) {}.apply { addView(detail) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = Ui.dp(ctx, 8) })
+        return page
     }
 
     /**

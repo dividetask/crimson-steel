@@ -651,3 +651,26 @@ spell-like ability. A new Feat field `once` holds a Feat once in total,
 whatever Skill it would be bound to (a plain non-Repeatable Feat is held once
 per Bound Skill); Familiar has it (feats_design.md, feat_review.md). No
 character held Familiar twice.
+
+## 40. Spot Check (2026-12-17)
+
+**Asked:** a **Spot Check** button on Status that flags each character's
+skills, feats and spells (+ domain); the sheet then shows red **Confirm
+Skills / Feats / Spells** buttons under Skills, Abilities and Spells, each
+opening the creator for that one part and clearing its flag when done. A
+Cleric's spells need the god and domain first; the spells flag only for
+classes with spells.
+
+**Answers:** every Player Character (no DM creatures or NPCs); the player on
+their own sheet only, app only; one Skills screen per Class; each Feat re-picked
+one at a time with the current one selected; the whole spell list on one
+screen, class spells only; deity and domains together, as on New Character;
+attributes left out; pressing again sets every flag again, no DM clear.
+
+**Done:** [spot_check.md](../spot_check.md). Server: `SpotChecks` (flags in
+`metadata: spot_check`), `SpotCheckWizard` (Skills, Feat Slots, spells by
+mode, a new `deity` question), `POST /player_spot_check`, `POST
+/api/spot_check`, `spot_checks` on the player's own sheet. App: the red
+buttons; the level-up screen runs a Spot Check (Back leaves, the last button
+confirms); the deity and domains picker is shared with New Character. The Feat
+title's count now reads `Elven Feat · 2 Feats left`.

@@ -40,7 +40,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** Added under a [preview] (its equipment). */
                   private val previewExtra: (() -> View)? = null,
                   /** New Character's own content in the sheet's places; the rest of the sheet is left out. */
-                  private val slots: SheetSlots? = null) : LiveScreen<Sheet>(ctx, onError) {
+                  private val slots: SheetSlots? = null,
+                  /** The player's own sheet: a Spot Check aspect's Confirm button opens it (spot_check.md). */
+                  private val onSpotCheck: ((String) -> Unit)? = null) : LiveScreen<Sheet>(ctx, onError) {
 
     /** Shows [s] in place of the last preview, keeping the scroll unless [fromTop]. */
     fun showPreview(s: Sheet, fromTop: Boolean = false) {
@@ -52,6 +54,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private companion object {
         const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
         const val PRAYERS_ICON = "/item_images/holy_symbol.svg"
+        val SPOT_CHECK_LABELS = mapOf("skills" to "Confirm Skills", "feats" to "Confirm Feats", "spells" to "Confirm Spells")
         /** Room under a fitted sheet for the floating Back and Next. */
         const val BUTTON_ROOM_DP = 66
         /** The Attributes and side row's share of a fitted sheet; the description below has 1. */
@@ -207,11 +210,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             section("Conditions", conditions(d)),
         ), Ui.matchWidth())
         col.addView(columns(
-            section("Skills", skills(d)),
-            section("Abilities", abilities(d)),
+            spotChecked(d, "skills", section("Skills", skills(d))),
+            spotChecked(d, "feats", section("Abilities", abilities(d))),
         ), Ui.matchWidth())
 
-        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty() || d.prayers.isNotEmpty()) col.addView(spellsRow(d), Ui.matchWidth())
+        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty() || d.prayers.isNotEmpty() || "spells" in d.spotChecks)
+            col.addView(spotChecked(d, "spells", spellsRow(d)), Ui.matchWidth())
         d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
@@ -320,6 +324,21 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         row.addView(left, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
         row.addView(right, Ui.weighted())
         return row
+    }
+
+    /** [content], with the red Confirm button under it while the Spot Check asks for [aspect]. */
+    private fun spotChecked(d: Sheet, aspect: String, content: View): View {
+        val open = onSpotCheck ?: return content
+        if (aspect !in d.spotChecks) return content
+        val col = Ui.vertical(ctx)
+        col.addView(content, Ui.matchWidth())
+        col.addView(Button(ctx).apply {
+            text = SPOT_CHECK_LABELS.getValue(aspect)
+            setTextColor(Ui.TEXT)
+            background = Ui.rounded(Ui.DIE_FAIL, Ui.dpf(ctx, 8f))
+            setOnClickListener { open(aspect) }
+        }, Ui.matchWidth(Ui.dp(ctx, 6)))
+        return col
     }
 
     private fun section(title: String, body: View): View {

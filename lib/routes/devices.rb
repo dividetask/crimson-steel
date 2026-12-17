@@ -107,6 +107,13 @@ post '/player_rebuild' do
   redirect(request.referer || '/status#player-options')
 end
 
+# DM asks every Player Character to confirm its Skills, Feats and Spells (docs/project/spot_check.md).
+post '/player_spot_check' do
+  halt 403 unless dm?
+  SpotChecks.start!(Creatures.player_controlled.map { |c| c[:id] })
+  redirect(request.referer || '/status#player-options')
+end
+
 # DM forgets a device (Status page → Remove). A device that connects again
 # simply appears again.
 post '/devices/remove' do

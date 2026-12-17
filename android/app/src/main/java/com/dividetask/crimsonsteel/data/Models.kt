@@ -278,6 +278,8 @@ data class Sheet(
     val cards: Map<String, VitalCard> = emptyMap(),
     /** Levels the DM has granted that this player has yet to take ([LevelUpStep]). */
     val levelsToTake: Int = 0,
+    /** The Spot Check's aspects still to confirm on the player's own sheet: skills, feats, spells. */
+    val spotChecks: List<String> = emptyList(),
     val afflictions: List<SheetAffliction> = emptyList(),
     /** Opened on the DM tablet: any creature's sheet ([followingTurn]: the acting creature's, by default). */
     val dmView: Boolean = false,
@@ -329,6 +331,7 @@ data class Sheet(
                 math = StatMath.mapFrom(v.optJSONObject("math")),
                 cards = VitalCard.mapFrom(v.optJSONObject("cards")),
                 levelsToTake = j.optInt("levels_to_take"),
+                spotChecks = j.optJSONArray("spot_checks").stringList(),
                 afflictions = j.optJSONArray("afflictions").mapObjects {
                     SheetAffliction(it.optString("name"), it.optString("category"), it.optIntOrNull("tier"),
                         it.optInt("potency"), it.optString("save"), it.optString("effect"), it.optIntOrNull("next_round"))
@@ -404,7 +407,9 @@ data class LevelUpQuestion(val title: String, val kind: String, val count: Int, 
                            /** An "attributes" question: what a pick adds, and what a second pick of one attribute adds. */
                            val bonus: Int = 0, val again: Int = 0,
                            /** Versatile Performance: the trained Skills its Perform covers, recommended to drop. */
-                           val dropped: List<String> = emptyList())
+                           val dropped: List<String> = emptyList(),
+                           /** A "deity" question: the deities, domains and max_domains, as New Character has them. */
+                           val deitySel: JSONObject? = null)
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -436,7 +441,8 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     points = q.optInt("points", 0), lowerFirst = q.optBoolean("lower_first", false),
                     classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1),
                     bonus = q.optInt("bonus", 0), again = q.optInt("again", 0),
-                    dropped = q.optJSONArray("dropped").stringList())
+                    dropped = q.optJSONArray("dropped").stringList(),
+                    deitySel = q.optJSONObject("deity_sel"))
             },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),
