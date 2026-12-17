@@ -84,10 +84,10 @@ RSpec.describe 'CreatureSheet Combat Pool' do
     end
 
     it 'leaves the final block partial when the Pool stops mid-block' do
-      # Pool 13 at Step 4 stops one die into the 13-16 block.
+      # Pool 16 at Step 5 stops one die into the 16-20 block.
       brk = CreatureSheet.build(
         Creatures::Accessor.new(
-          record(attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 12, cha: 10 },
+          record(attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 18, cha: 10 },
                  tier: 3, classes: { 'fighter' => { level: 5, skills: [] } })
         )
       )[:vitals][:combat_pool_breakdown]

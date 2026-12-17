@@ -7,7 +7,7 @@ Externally-observable behavior of the Encounter domain's public entry points. Ea
 Tests use the defaults from `encounter_config.yaml` unless noted:
 
 - Initiative Attribute = `wis`, Initiative Divisor = 2.
-- Combat Pool Attribute = `wis`, Combat Pool Step = 4. Budget = `floor(((martial_ranks * 2) + wis) / Turns Per Round[tier])`.
+- Combat Pool Attribute = `wis`, Combat Pool Step = 5. Budget = `floor(((martial_ranks * 2) + wis) / Turns Per Round[tier])`.
 - Turns Per Round = `[1, 1, 1, 2, 4, 8]`.
 - Free Action Cost = 0, Bonus Action Minimum = 2, Main Action Minimum = 4.
 - Draw Cost = 1.
@@ -323,9 +323,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Get / Spend / Reset Combat Pool
 
-**Get Combat Pool runs the buy formula.** Combatant has Tier 0, `martial_proficiency_ranks = 4`, attribute = 12. Budget = `floor((4 + floor(12/2)) / 1) = 10`. The tiered Buy cost function (per *Combat Pool computation*: `Step·T(T-1)/2 + R·T` with `T = floor(P/Step)`, `R = P mod Step`) gives `cost(11) = 4·1 + 3·2 = 10 ≤ 10 < cost(12) = 4·3 = 12`. So P = 11 is the largest fit. Result: 11.
+**Get Combat Pool runs the buy formula.** Combatant has Tier 0, `martial_proficiency_ranks = 4`, attribute = 12. Budget = `floor((4 + floor(12/2)) / 1) = 10`. The tiered Buy cost function (per *Combat Pool computation*: `Step·T(T-1)/2 + R·T` with `T = floor(P/Step)`, `R = P mod Step`) gives `cost(12) = 5·1 + 2·2 = 9 ≤ 10 < cost(13) = 5·1 + 3·2 = 11`. So P = 12 is the largest fit. Result: 12.
 
-**Get Combat Pool guarantees at least Combat Pool Step.** Combatant with Budget = 0 still gets Combat Pool = 4 (Step's free tier).
+**Get Combat Pool guarantees at least Combat Pool Step.** Combatant with Budget = 0 still gets Combat Pool = 5 (Step's free tier).
 
 **Spend Combat Pool increments combat_pool_spent.** Combatant with Combat Pool = 8 and `combat_pool_spent` = 0. Spend Combat Pool of 3 → `combat_pool_spent` = 3, derived remaining = 5.
 
