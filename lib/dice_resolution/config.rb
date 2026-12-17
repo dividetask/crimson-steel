@@ -23,5 +23,9 @@ module DiceResolution
     def minimum_dice_count;     @data.fetch('Minimum Dice Count', 1);    end
     def dice_count_range;       @data.fetch('Dice Count Range', 100);    end
     def maximum_dice_count;     minimum_dice_count + dice_count_range - 1; end
+    def default_fumble_threshold; @data.fetch('Default Fumble Threshold', 2); end
+    def critical_ace_threshold;     @data.fetch('Critical Ace Threshold', 3);     end
+    def critical_success_threshold; @data.fetch('Critical Success Threshold', 4); end
+    def default_success_threshold;  @data.fetch('Default Success Threshold', 2);  end
   end
 end

@@ -2,7 +2,7 @@ import { DiceConfig } from './config.js';
 import { Classifier } from './classifier.js';
 
 // Scoring: turn final dice + TN + Starting Value into a Degree of
-// Individual Success, a Critical Count, and a Roll Outcome.
+// Individual Success, an Ace Count, and a Roll Outcome.
 //
 // Per-die contribution:
 //   Die Size            -> critical_modifier

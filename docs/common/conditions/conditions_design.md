@@ -1,5 +1,11 @@
-# Conditions — Design
+@chapter 4 Conditions
 
+# Conditions
+
+@player
+Everything in the previous two chapters was about resolving a single moment — a Roll, a Check. This chapter is about everything that *persists* across those moments: the hit points the Creature has lost, the poison still in their veins, the Bardic Inspiration still ringing in their ears, the magical exhaustion piling up. Together this is called the Creature's **Conditions State**, and it's the storehouse of state every other domain reads from and writes to.
+
+@implementation
 Owns per-Creature mutable state that isn't part of the Creature's base definition: HP damage counters, Ability Damage, Temporary Hit Points, Mana Spent, Magic Toxicity, Shock, the Acid Counter, Active Afflictions, and Active Effects. Conditions is deliberately ignorant of who or what produces those effects — sources are identified by opaque Source IDs and Tier values, never by spell or item identity.
 
 Sibling domains:
@@ -8,6 +14,268 @@ Sibling domains:
 - **Dice Resolution** owns Roll mechanics. Conditions builds save Rolls and invokes Dice Resolution; the per-Bonus-Type stacking rule used at Modifier Lookup matches Dice Resolution's.
 - **Creatures** owns Mana Max, attribute scores, max HP, and the Charisma / Tier values that feed the Toxicity Threshold. Conditions exposes inputs; the caller folds them into derived values.
 - **Abilities** declares Effect Names. Conditions is the validation seam — unknown Effect Names raise at apply time.
+
+## A snapshot of a Creature's state
+
+@player
+
+At any moment, a Creature carries the following pieces of state. Most start at zero or empty.
+
+| Field | What it tracks |
+|---|---|
+| **HP Damage** | Wounds taken, bucketed by Severity (Minor / Moderate / Major). |
+| **Ability Damage** | Damage dealt to individual attribute scores, also by Severity. |
+| **Temporary Hit Points** | A single magical pool that absorbs incoming damage before HP. |
+| **Mana Spent** | How much Mana the Creature has burned since last at full. |
+| **Magic Toxicity** | Accumulated exposure to magical effects. |
+| **Shock** | Battlefield disorientation that eats into the Combat Pool. |
+| **Acid Counter** | Lingering acid still eating through armor and skin. |
+| **Active Afflictions** | Ongoing poisons, diseases, curses, bleeds. |
+| **Active Effects** | Modifiers currently applied — Bonuses, Penalties, named flags from spells or gear. |
+
+Each of these has its own rules for how it accumulates, how it resolves, and how it goes away. The rest of the chapter walks them in roughly the order you'll encounter them at the table.
+
+## Hit Points and Damage Severity
+
+@player
+
+Hit points don't decrement from a single pool. Damage is bucketed by **Severity**:
+
+- **Minor Damage** — bruises and shallow cuts. Heals fastest.
+- **Moderate Damage** — lacerations and bone fractures. Heals slower.
+- **Major Damage** — internal injuries and broken bones. Heals slowest.
+
+The Combat domain decides which Severity each incoming hit lands at — the rules for that live in Combat, not here. Conditions' job is to apply the damage once it arrives and route it through any defenses in the way.
+
+### Temporary Hit Points soak first, worst-first
+
+@player
+
+A Creature can have **at most one Temporary HP grant** active at a time — a single magical reservoir from a spell, a potion, a Bardic Inspiration, whatever. When damage comes in, Temporary HP is consumed *before* any real damage lands.
+
+The grant drains worst-first: Major damage tries to be absorbed before Moderate, Moderate before Minor. The Temporary HP pool is a single running counter — once it's spent, it's gone, and any remaining incoming damage goes to the actual HP counters.
+
+> **Single-grant replacement.** A new Temporary HP grant only replaces the existing one if it has a *strictly larger* amount. A 5-point grant doesn't override an existing 7-point grant. A 5-point grant offered against an existing 5-point grant is also rejected — there's no point in swapping equal pools. An amount of zero or less clears the grant unconditionally.
+
+### Healing cascades down, worst-first
+
+@player
+
+A heal also targets each Severity. If the heal directed at a Severity exceeds the damage at that Severity, the leftover **cascades down** to the next-worse Severity. Excess past Minor is wasted (it doesn't loop back upward).
+
+```mermaid
+flowchart LR
+  IN[Heal pools: Major, Moderate, Minor]
+  IN --> H1[Apply to Major]
+  H1 -->|leftover| H2[Apply to Moderate]
+  H2 -->|leftover| H3[Apply to Minor]
+  H3 -->|leftover| W[Wasted]
+```
+
+Worst-first matches the idea that you'd rather close a sucking chest wound than a paper cut, even if the spell could do either. A heal of `{minor: 1, moderate: 1, major: 1}` against a Creature with 0 Major / 3 Moderate / 0 Minor will heal **2 Moderate**, not 1 Moderate and 1 wasted Minor.
+
+## Ability Damage
+
+@player
+
+Ability Damage works the same way as HP Damage but applied per attribute instead of to a shared HP pool. A drained-of-Strength fighter and a sleep-poisoned scholar both carry Ability Damage, but in different attributes.
+
+Two extra rules:
+
+- **Severity still applies.** A `+2 Major Strength` and a `+1 Moderate Strength` aren't the same counter — they live in different buckets and heal at different rates.
+- **It lowers the attribute.** Each point of Ability Damage, whatever its Severity, takes a point off the attribute's score, and so off everything read from it: Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold. When it heals, the score comes back. Being at zero and dying from it are still measured against the undamaged score (*Death Threshold* below).
+- **Within a Severity, healing pops FIFO.** If you took Major Strength damage and then Major Dexterity damage, a Major-targeted Ability heal recovers your Strength first. The rule preserves the order in which attributes were *first* affected at that Severity, which lines up with the intuition "you've been carrying this damage longer, it has had time to start closing."
+
+## Mana
+
+@player
+
+A Creature's Mana is a single integer: `mana_spent`. Their **Mana Max** is owned by the Creatures domain and passed in whenever Conditions needs it. **Current Mana** is just `mana_max − mana_spent`.
+
+There are three knobs:
+
+- **Apply Mana Cost** increases `mana_spent`, capped at `mana_max`. You cannot spend more than you have.
+- **Restore Mana** decreases `mana_spent`, floored at zero.
+- **Set Mana Spent** clamps the value to `[0, mana_max]`.
+
+When Ability Damage lowers Mana Max, the Creature keeps the Mana it has, cut down to the new Mana Max if that is lower. Mana cut off this way does not come back when the damage heals: it is regained like spent Mana. Hit Points work the other way round, because what is stored is the damage taken: a lowered max HP lowers the remaining Hit Points by as much, and healing the Constitution damage gives them back.
+
+Mana doesn't have Severities. It doesn't cascade. It's just a number that goes up when you cast and down when you rest.
+
+## Magic Toxicity
+
+@player
+
+**Magic Toxicity** is the residue some magic leaves in a body. It comes from:
+
+- **Healing spells**, and the few other spells that say so, on the creature they target — never the caster. A spell that casts a buff adds none.
+- **Potions**, on whoever drinks one; a healing potion adds more.
+- **Scrolls**, which count as casting the spell.
+
+Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier 0 counts as 0.5). It is never below 1.
+
+- **Over the threshold**, magical healing and potions no longer work on the Creature.
+- **Every point that lands past the threshold** is {{Toxicity Damage Severity}} Charisma damage.
+- **At {{Death Multiplier}} × the threshold**, the Creature dies.
+
+@implementation
+
+Every call to apply Toxicity is tagged with a kind:
+
+- **`positive`** — a beneficial source the Creature accepts: magical healing, a potion.
+- **`forced`** — anything else, such as a harmful spell that says it inflicts Magic Toxicity.
+
+**Toxicity Block.** A `positive` call against a Creature whose Magic Toxicity is **strictly above** the threshold is rejected outright: Magic Toxicity does not increase, the effect does not happen, and the caller decides what to do about it.
+
+**Toxicity Damage.** An accepted call turns the part of the increase above the threshold into Charisma Ability Damage at the `Toxicity Damage Severity`:
+
+> `damage = max(0, magic_toxicity_after − threshold) − max(0, magic_toxicity_before − threshold)`
+
+- Started below the threshold, stayed below → zero damage.
+- Started below, ended above → damage equal to the overshoot.
+- Started above → damage equal to the full increase.
+
+`forced` calls are never blocked but still incur Toxicity Damage; `positive` calls that are not blocked incur it too. The block rule and the damage rule are independent.
+
+## Afflictions
+
+@player
+
+An **Affliction** is an ongoing negative condition with a name (`bleeding`, `ghoul_fever`, `krithrak_spider_venom`) — what other systems would call a "status effect" or "disease." Each Affliction Rule lives in `conditions_afflictions.yaml` and declares its save attribute, category (poison, disease, curse, bleed, other), how often it resolves, and what happens when it resolves.
+
+A Creature carries Afflictions in a list. Each entry tracks three values:
+
+- **Potency** — the Affliction's current strength. ≥ 1 while the entry exists; if it ever falls to 0 the entry is deleted.
+- **Inflicter Tier** — the highest Tier among the sources that inflicted this Affliction since it last cleared. Useful when an effect scales by the inflicter's Tier.
+- **Next Resolution Round** — the absolute round number at which this Affliction is next due to resolve.
+
+When a new source inflicts an Affliction the Creature is already carrying, Potency adds together and Inflicter Tier rises to the max. When the Potency-zero entry is later re-inflicted, it's added to the *end* of the list, not its previous position.
+
+### Resolving an Affliction
+
+@player
+
+Once an Affliction comes due, the resolution runs in a fixed order:
+
+```mermaid
+flowchart LR
+  P[Add Potency Save Penalty<br/>to save modifiers]
+  P --> S[Roll the save<br/>via Dice Resolution]
+  S --> M[Compute Magnitude<br/>and Net Magnitude]
+  M --> E[Dispatch effect<br/>at Net Magnitude]
+  E --> V[Evolve Potency:<br/>decay, per-success,<br/>per-failure]
+  V --> R{Potency > 0?}
+  R -->|yes| Sch[Reschedule Next<br/>Resolution Round]
+  R -->|no| Del[Delete Affliction]
+```
+
+**The Potency Save Penalty** is a Competency Penalty equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
+
+**Magnitude** is `1 + floor(potency / Potency Divisor)` — the `+1` ensures a fresh Potency-1 Affliction still produces magnitude 1. **Net Magnitude** is `max(0, magnitude − successes)` — every Success on the save shaves a point off how much damage you take. A fully-saved resolution lands at Net Magnitude 0 and applies nothing.
+
+**Effect dispatch** depends on the Affliction Rule:
+
+- `hit_point_damage` — applies Net Magnitude points of HP damage at the named Severity.
+- `ability_damage` — same, but to a named attribute as Ability Damage.
+- `named_effect` — applies a named Active Effect (see below) for some duration. Magnitude is binary: any Net Magnitude above zero applies the effect; zero does not.
+
+**Potency evolution** uses three Affliction Rule values:
+
+> `potency_delta = −floor(potency_decay) − floor(successes × potency_per_success) + floor(failures × potency_per_failure)`
+
+So Affliction Rules tune how the Potency moves over time: some shrink slowly under their own decay; some shrink fast on successful saves; some grow on failures.
+
+### Worked example — Bleeding ticks down
+
+@player
+
+`bleeding` is defined as `category: "bleed", potency_per_success: "tier", potency_per_failure: 0`, with a `hit_point_damage` effect at `minor` Severity. The literal `"tier"` substitutes the Creature's Tier at resolution time.
+
+A Tier 2 Creature carries Bleeding at Potency 3 and resolves it. The save Roll (with a `-floor(3 / Potency Divisor)` Competency Penalty already merged) produces DoIS = +1, so successes = 1, failures = 0. Magnitude = `1 + floor(3 / Potency Divisor)`. Net Magnitude = magnitude − 1. The Creature takes that many Minor HP. Then Potency evolves: `−floor(potency_decay) − floor(1 × 2) + floor(0 × 0) = −potency_decay − 2`. With the default `potency_decay = 0`, Potency drops from 3 to 1. Bleeding survives; it gets rescheduled to the next round.
+
+## Active Effects
+
+@player
+
+An **Active Effect** is a modifier currently in effect on a Creature — a `+2 Skill Bonus from Bardic Inspiration`, a `-1 Penalty from being Prone`, a "Paralyzed" flag, anything that adjusts the Creature's behavior without permanently changing it.
+
+Every Active Effect carries a **Source ID** — an opaque string from whoever applied it. Effects are stored under a single rule: **replace by Source ID**. Apply the same Source ID twice, the second call overwrites the first in place. This is the seam equipment changes ride on — when you swap a sword, the Equipment domain re-applies the new sword's Effects with the same Source IDs, and the old ones get replaced.
+
+The "biggest Bonus and largest Penalty per Bonus Type win" rule from the Dice chapter is **not** enforced at storage time. Active Effects are stored permissively — you can have two `+2 Skill` Effects from different Source IDs sitting on the list at once. The stacking rule kicks in at *lookup* time: when something asks Conditions "what Skill modifiers apply to this Creature?", Conditions scans the list, groups by Bonus Type, and returns at most one positive and one negative entry per Type.
+
+This split keeps "Apply Effect" cheap and lets callers freely compose modifiers without having to first check whether they'd be shadowed. Removing the largest one doesn't quietly promote the next — the lookup just picks up whichever is largest now.
+
+## Shock
+
+@player
+
+**Shock** is a counter of battlefield disorientation. It's not damage. It doesn't heal on its own. It sits there until consumed.
+
+Combat consumes Shock at the start of a Creature's turn to **reduce the Combat Pool**: the Creature's pool of dice for the round shrinks by however much Shock was consumed. The "Consume Shock" call takes a cap (the size of the pool itself, typically), and consumes `min(shock, cap)` — excess Shock survives into the next round.
+
+That excess is the rule that says "if a fighter was extremely shaken, they'll lose dice for *multiple* rounds, not just one." Shock doesn't decay between rounds — only Combat draining it does.
+
+## Acid Counter
+
+@player
+
+A simple non-negative integer with hardcoded behavior. Acid damage lands like any other, and the amount dealt is *added* to the counter as well. Then, at the start of the affected Creature's turn:
+
+1. The counter is **halved** (floored).
+2. The post-halving value is dealt as **Minor HP damage** to the Creature. This damage is not added to the counter.
+3. If the counter is now zero, the field is cleared.
+
+A counter at 7 halves to 3, deals 3 Minor, and the Creature carries 3 into the next turn. Halving comes first, so the acid left on a Creature bites for half of what the hit dealt, then half of that, until nothing is left.
+
+## Natural Recovery
+
+@player
+
+Time heals. **Natural Recovery** is the bulk operation that rolls every per-tick rule forward by `recovery_ticks` worth of elapsed time. In the tabletop game one Recovery Tick is one day, but the project can override the unit in config.
+
+There are two **Recovery Modes**:
+
+- **Slow** — recovery while travelling or otherwise active.
+- **Fast** — bed rest, attended care from a healer.
+
+Every Severity, Tier, and Mode pair has its own healing rate in `conditions_config.yaml`, expressed as `[amount, tick_length]` — meaning "this much per this many Ticks." A `tick_length` longer than the elapsed Recovery Ticks heals zero — partial progress is *not* retained between calls. Fast Mode rates are typically twice Slow Mode by default.
+
+What gets healed by Natural Recovery:
+
+- **HP Damage** — per Severity, per Tier, per Mode.
+- **Ability Damage** — same.
+- **Mana** — `floor(mana_max / Mana Per Recovery Tick Divisor)` points per Tick.
+- **Magic Toxicity** — `floor(charisma / Magic Toxicity Per Recovery Tick Divisor)` points per Tick.
+- **Temporary HP** — clears entirely, regardless of `ends_on_round`. Time is the natural enemy of Temporary HP.
+
+## Death
+
+@player
+
+A Creature is **Dead** when any one of three **Death Tracks** crosses its threshold:
+
+| Track | Cap |
+|---|---|
+| HP | `floor(Death Multiplier × max_hit_points)` |
+| Ability | `floor(Death Multiplier × attribute_score)` for any single attribute |
+| Toxicity | `floor(Death Multiplier × Toxicity Threshold)` |
+
+The HP track is the sum of all Severities of HP damage. The Ability track is per attribute — exceeding the cap on Strength alone is enough; the other attributes don't have to be hurt at all. The Toxicity track is straight `magic_toxicity`.
+
+Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. Until the damage mends:
+
+- A mental attribute (Intelligence, Wisdom or Charisma) at zero leaves the Creature **unconscious**.
+- A physical attribute (Strength, Dexterity or Constitution) at zero leaves it **prone** and **paralyzed**.
+
+Either way it cannot act. Undead have no Constitution: they use Charisma in its place, so only Charisma can drop them. Magic Toxicity is the usual road to a Charisma at zero — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
+
+`Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. A `Death Multiplier` of 2 means a Creature can soak twice their Max HP before dying; a `Death Multiplier` of 1.5 makes them die at +50%.
+
+## What lives in the next chapter
+
+@player
+
+The chapters so far are the engine. The rest of the book covers the people and the world that engine runs: **Characters** (the attribute scores, Tiers, and Mana Max that Conditions reads), **Skills**, **Equipment**, **Combat** (Damage Severity decisions, Initiative, turn structure), **Magic and Abilities** (what an effect *means*, Mana costs, Toxicity Sources), **Time and the Calendar**, **The Map** (Maps, Tokens, Zone Effects), and **The Chronicle**. Each one composes against the same Roll → Check → Condition vocabulary you've now seen end to end.
 
 ## Common types
 
@@ -21,11 +289,15 @@ The full per-Creature state, sufficient to round-trip through serialization.
 | `ability_damage` | map of Severity → ordered map of attribute → integer | empty | Ability Damage per attribute per Severity. Insertion order across attributes is preserved so the Heal Cascade can pop FIFO. Entries with zero damage are pruned. |
 | `temporary_hit_points` | Temporary HP Grant or null | null | At most one grant. Null when no grant is active. |
 | `mana_spent` | integer | 0 | Mana the Creature has consumed since last at full. Non-negative; never exceeds the Creature's Mana Max (supplied by the caller). Current Mana is derived as `mana_max − mana_spent`. |
+| `mana_max_lost` | integer | 0 | How far Ability Damage had lowered Mana Max when *Follow Mana Max* last ran. |
 | `magic_toxicity` | integer | 0 | Magic Toxicity counter. Non-negative. |
 | `shock` | integer | 0 | Shock counter. Non-negative. |
 | `acid_counter` | integer | 0 | Acid Counter. Non-negative; zero means the counter is absent. |
 | `afflictions` | ordered map of name → Active Affliction | empty | Insertion order preserved. |
 | `effects` | list of Active Effect | empty | Append order preserved. Replace-by-Source-ID is in-place. |
+| `named_effect_mechanics` | list of Named Effect Mechanic | empty | The Mechanics of applied Effect Names that are not Modifiers (flags, value adjustments, rerolls, display rules). Same replace-by-Source-ID rule as `effects`. |
+| `regen_turns` | integer | 0 | Turns counted toward the next Moderate mended by Regeneration (see *Regeneration*). |
+| `regen_major_round` | integer or null | null | The Round the next Major mended by Regeneration is due (see *Regeneration*). Null until the count first starts. |
 
 Every field has a documented default, so a freshly-spawned Creature can be persisted as `{}` and Load State fills in the rest. The defaults are equivalent to "no state of that kind" — zero counters and spend, no grants, no Afflictions, no Effects.
 
@@ -63,6 +335,21 @@ In addition to per-Creature Conditions State, Conditions tracks one module-level
 | `ends_on_round` | integer or null | null | Expiry sweep clears the entry when `Current Round ≥ ends_on_round`. Null means permanent until explicitly removed. |
 | `source_id` | string | required | Opaque caller-supplied identifier. Re-applying the same `source_id` overwrites in place. |
 | `metadata` | dict | `{}` | Caller-supplied. Conditions does not interpret. |
+| `turns_left` | integer or absent | absent | Present on an Effect timed in the Creature's own turns: the turns it still lasts. *End Turn* counts it down. |
+
+### Named Effect Mechanic
+
+One non-Modifier Mechanic of an applied Effect Name.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `source_id` | string | required | `<source_id>:<index>`, per *Apply Named Effect*. |
+| `effect_name` | string | required | The Effect Name it belongs to. |
+| `kind` | string | required | The Mechanic kind (`flag`, `set_value`, `scale_value`, `reroll`, `nudge`, `display`). |
+| `data` | dict | required | The Mechanic as the catalog wrote it. |
+| `ends_on_round` | integer or null | null | As on an Active Effect. |
+| `turns_left` | integer or absent | absent | As on an Active Effect. |
+| `metadata` | dict or absent | absent | The numbers the Effect was applied with (Burning's N under `burning`). |
 
 ### Zone Effect
 
@@ -130,6 +417,12 @@ Inputs: a Severity Map of healing.
 Behavior: Run the *Heal Cascade* over `hp_damage` — see Operations. Mutate counters in place. The Temporary HP grant is unaffected. *Apply Heal* never imposes Magic Toxicity — healing potions or magical healing that produce toxicity do so by calling *Apply Magic Toxicity* separately in the caller.
 
 Returns: a Severity Map of the amount actually healed at each Severity (post-cap, post-cascade).
+
+### Follow Mana Max
+
+Input: `mana_max` (with Ability Damage), `lost` (how far that is below the undamaged Mana Max).
+
+Behavior: When `lost` differs from `mana_max_lost`: `current = clamp(mana_max + lost − mana_max_lost − mana_spent, 0, mana_max)`; `mana_spent = mana_max − current`; `mana_max_lost = lost`. Current Mana is kept, capped at the new Mana Max. The caller runs it whenever it reads Mana Max.
 
 ### Apply Ability Damage (`APPLY_ABILITY_DAMAGE`)
 
@@ -304,6 +597,14 @@ The order matters: halving runs first; the post-halving value is what gets dealt
 
 Returns: the post-halving Minor damage that was dealt.
 
+### Clear Acid Counter (`CLEAR_ACID_COUNTER`)
+
+Inputs: none.
+
+Behavior: Clear `acid_counter`, dealing no damage — the acid is washed or scraped off.
+
+Returns: the amount cleared.
+
 ### Apply Mana Cost (`APPLY_MANA_COST`)
 
 Inputs: `amount` (non-negative integer), `mana_max` (non-negative integer).
@@ -348,7 +649,9 @@ Returns: a summary of what changed (per-Severity HP healed, per-attribute Abilit
 
 ### Apply Named Effect (`APPLY_NAMED_EFFECT`)
 
-Inputs: Effect Name, `source_id` (string), optional `ends_on_round` (integer).
+Inputs: Effect Name, `source_id` (string), optional `ends_on_round` (integer), optional `turns` (integer), optional `metadata` (dict).
+
+`turns` times the Effect in the Creature's own turns: every Mechanic is stored with `turns_left = turns` (see *End Turn*). `metadata` carries the numbers the Effect's rule needs — the catalog entry names them under its own `metadata` key (Burning N is applied with `metadata.burning = N`) — and is stored on every Mechanic.
 
 Behavior: Look up `name` in `conditions_effect_names.yaml`. Unknown names raise. For each Mechanic in the entry's `mechanics` list:
 
@@ -373,6 +676,82 @@ Input: `current_round` (integer).
 Behavior: Remove every Active Effect and Temporary HP grant whose `ends_on_round` is non-null and `≤ current_round`. When the Temporary HP grant expires, any absorbed pool is lost (no rebate).
 
 Returns: the list of removed entries.
+
+### End Turn (`END_TURN`)
+
+Inputs: none. Called by the consuming domain when one of the Creature's own turns ends, whether or not the Creature could act in it.
+
+Behavior: Subtract one from `turns_left` on every Active Effect and Named Effect Mechanic that carries it, and remove those that reach zero. Entries without `turns_left` are untouched.
+
+Returns: the list of removed entries.
+
+### Pass Time (`PASS_TIME`)
+
+Inputs: `current_round` (integer), `rounds` (the Rounds the clock moved forward; 0 when it did not), `except` (Creature IDs to leave alone).
+
+A timed Effect ends when its time is up, in a fight or out of one. In a fight the consuming domain ends each Creature's on that Creature's own turns (*Clear Expired Effects* as a turn begins, *End Turn* as it ends). Outside a fight nobody takes a turn, so the consuming domain calls this whenever the game clock moves — by any means: a wait, a set time, a night's rest, a Round counted out of combat — and when a fight ends.
+
+Behavior: For every Creature with recorded Conditions but those in `except`: *Clear Expired Effects* for `current_round`; then, when `rounds` is above zero, count `rounds` turns off every entry that carries `turns_left`, removing those that reach zero — out of a fight each Round is a turn for everyone. An Effect with neither `ends_on_round` nor `turns_left` is untouched. Zone Effects are not a Creature's: outside a fight the consuming domain removes those whose `ends_on_round` has come in the same pass (*Remove Zone Effect*); in one, each ends on its caster's turn.
+
+`except` names the Creatures in a fight that is on: theirs wait for their own turns, so an Effect lasts through the Round it ends in exactly as it would have.
+
+The clock moving is also when Regeneration's hourly Major is caught up (*Regeneration*).
+
+Returns: the removed entries, by Creature ID.
+
+### Has Flag?
+
+Input: a flag name.
+
+Returns: true when any applied Effect Name carries a `flag` Mechanic of that name. The flag names are free-form; the consuming domain decides what each means (`cannot_act`, `cannot_react`, `no_main_actions`, `single_main_action`, `break_free_only`, `cast_only` are read by Combat).
+
+### Break Free Conditions
+
+Returns: one entry per Effect Name on the Creature whose catalog entry carries `break_free`: its `name`, what breaking free `leaves` (an Effect Name, or nothing) and the `turns_left` it carries. Those whose Mechanics carry the `break_free_only` flag come first, then by name. What breaking free means is the consuming domain's.
+
+### Rerolls
+
+Inputs: a scope tag (`attack_checks`, `attacks_against`, …).
+
+Returns: one entry per `reroll` Mechanic on the Creature whose `applies_to` lists that tag: the Effect Name it came from and its reach — `successes` (the catalog's `successes_and_criticals`: every Success, Aces included) or `criticals` (every Ace). A `reroll` Mechanic with no `applies_to` is returned for no tag. Which Rolls it then rerolls is the consuming domain's (`../encounter/encounter_design.md` → *Rerolls from Conditions*).
+
+### Adjust Value
+
+Inputs: a derived value's name, and its unadjusted value.
+
+Returns: the value after the Creature's `set_value` and `scale_value` Mechanics for that name. A `set_value` wins over any `scale_value` (the lowest, when several apply); otherwise the smallest `factor` applies once, its reduction rounded down. Two names have a second spelling in the catalog and are read as one: `movement` is `speed`, and `combat_dice` is `combat_pool`.
+
+### Burning Amount
+
+Returns: the N of Burning N — the highest `metadata.burning` among the Creature's Burning Effects, 0 when it is not burning. Several fires do not add up.
+
+### Active Conditions
+
+Input: optional `current_round`.
+
+Returns: one entry per Effect Name on the Creature, for display: its `name`, the `turns_left` it carries (the highest among its Mechanics; absent when it is not timed in turns) and, for Burning, its N.
+
+### Remove Effects Named
+
+Input: one Effect Name or a list.
+
+Behavior: Remove every Mechanic of the named Effects, whatever Source ID applied them.
+
+### Regenerate Turn
+
+Input: `minor_amount` (integer) — the Minor Damage this turn mends, computed by the caller from the Creature's Tier.
+
+Behavior: see *Regeneration* under Operations.
+
+Returns: whether anything mended, the amounts per Severity, and whether Regeneration was suppressed.
+
+### Regenerate Hourly Majors
+
+Inputs: `now_round` (the game's Round, counted from the start of the calendar), `rounds_per_hour`, and `since` (where the clock stood before it moved; `now_round` when it did not).
+
+Behavior: see *Regeneration* under Operations.
+
+Returns: the Major Damage mended, and whether Regeneration was suppressed.
 
 ### Dead?
 
@@ -446,7 +825,9 @@ Toxicity Block is the only kind-discriminating step. Toxicity Damage is computed
 
 ### Toxicity Threshold
 
-`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × Tier," or any other simple function of those two values without code changes. The default formula is `floor(charisma × tier_value)`, where `tier_value = max(0.5, tier)` per the project-wide Tier 0 → 0.5 convention. The config keys `Toxicity Threshold Attribute` and `Toxicity Threshold Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
+`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × Tier," or any other simple function of those two values without code changes. The default formula is `floor(charisma × tier_value)`, where `tier_value = max(0.5, tier)` per the project-wide Tier 0 → 0.5 convention. The config keys `Toxicity Threshold.Attribute` and `Toxicity Threshold.Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
+
+The result is never less than `Toxicity Threshold.Minimum`: the floor of the Tier 0 half would otherwise leave a Creature with the least Charisma no Threshold at all.
 
 ### Affliction Resolution
 
@@ -478,7 +859,7 @@ This split keeps *Apply Effect* cheap and lets callers compose modifiers by appe
 
 ### Acid Counter
 
-A non-negative integer field with hardcoded behavior — no generic counter framework. Apply increments; *Resolve Acid Turn Start* halves-and-deals at the start of the affected Creature's turn. A counter that drops to zero is removed.
+A non-negative integer field with hardcoded behavior — no generic counter framework. Apply increments; *Resolve Acid Turn Start* halves-and-deals at the start of the affected Creature's turn; *Clear Acid Counter* empties it. A counter that drops to zero is removed.
 
 Like Shock, the Acid Counter earns its own top-level field. Adding a future damage-type counter with similarly distinctive behavior means adding another top-level field plus apply/resolve operations — a code change, not a config change.
 
@@ -502,6 +883,23 @@ The rates are tabular rather than a single divisor because different Severities 
 
 The duration of one Recovery Tick is configurable via `Recovery Tick` in `conditions_config.yaml` — the value is the round count of one Recovery Tick. In the tabletop game one Recovery Tick equals one Day (14400 rounds at the default Round Length); a real-time game may set the Recovery Tick to a much smaller number of rounds and adjust the `[amount, tick_length]` rates accordingly. Conditions never reads the wall clock; the caller is responsible for converting elapsed time into Recovery Ticks before calling *Apply Natural Recovery*.
 
+### Regeneration
+
+The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the consuming domain calls *Regenerate Turn* once on each of the Creature's turns.
+
+- Each turn mends `minor_amount` Minor Damage. On every turn that completes the Ability's Moderate interval, 1 Moderate Damage mends as well. Major Damage mends by the clock, not by turns (the hourly Regeneration).
+- Each Severity mends only its own counter: nothing cascades, and a Moderate is never turned into Minor.
+- `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
+- While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
+
+**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started.
+
+- `regen_major_round` is the Round the next Major is due. Each due Round the clock has reached mends 1 Major and moves it on an hour, so asking again in the same Round mends nothing more.
+- The count starts the first time it is asked for: an hour after `since`. The wait that starts it mends for the hours it covers.
+- An hour that comes due while the Creature is suppressed, or carries no Major Damage, mends nothing and is not owed later.
+- A clock set back never leaves the next Major more than an hour off.
+- The consuming domain asks on each of the Creature's turns in a fight, and for every regenerating Creature outside one whenever the game clock moves — a wait, a night's rest and a set time alike, the same moments as *Pass Time*. A Creature in a fight that is on is left to its own turns.
+
 ### Death Threshold
 
 A Creature is Dead when **any** of these is reached:
@@ -510,7 +908,29 @@ A Creature is Dead when **any** of these is reached:
 - For any single attribute, `sum(ability_damage[severity][attribute] for severity in Severities) ≥ floor(Death Multiplier × attribute_score)`.
 - `magic_toxicity ≥ floor(Death Multiplier × toxicity_threshold)`.
 
-`Death Multiplier` is a number (integer or float). `max_hit_points`, attribute scores, and the Toxicity Threshold are read by the caller through the Creatures domain and passed in. A fractional `Death Multiplier` lets a consuming project tune lethality without altering any Creature-side maximum.
+A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller passes as zero (unknown) kills nobody.
+
+`Death Multiplier` is a number (integer or float). `max_hit_points`, attribute scores, and the Toxicity Threshold are read by the caller through the Creatures domain and passed in. The attribute scores are the Undamaged Attributes (`../creatures/creatures_design.md` → *Effective Attribute Computation*); `max_hit_points` and the Toxicity Threshold are read with Ability Damage applied. A fractional `Death Multiplier` lets a consuming project tune lethality without altering any Creature-side maximum.
+
+### Attributes at zero
+
+An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Zero Effects* returns, for each, the Named Effects that the `Attributes At Zero` config lists for it: `unconscious` for a mental attribute, `prone` and `paralyzed` for a physical one.
+
+The caller passes only the attributes the Creature has a score in: an Undead's Constitution is Charisma (`../creatures/creatures_design.md` → *Attribute substitution*), so its `con` is left out and checked neither here nor on the Ability death track.
+
+*Creature Can Act?* is false while any of those Effects carries `flag: cannot_act` (unconscious and paralyzed both do), as it is for a Creature that is Dead or Dying. The Effects are shown, and stop the Creature acting. Their `helpless` flag and their modifiers to attacks made against the Creature count as if the Effects were applied (*Helpless?*, *Modifiers Against*); unconscious's attribute values are not applied. Nothing is stored — the state follows the damage, and ends as the damage mends below the score.
+
+### Modifiers Against
+
+Inputs: an attack kind (`melee` or `ranged`), the attribute scores.
+
+Returns the `modifier` Mechanics that apply to an attack roll made against the Creature: those scoped `attacks_against` (any attack) and those scoped `melee_attacks_against` or `ranged_attacks_against` for the kind asked, each as `[Bonus Type, amount, Effect Name]`. The Effects an attribute at zero brings are read from the catalog as if applied. The list is not stacked: the attacker's Roll takes it into its own Bonus/Penalty list, where per-Type stacking picks the entries that count.
+
+### Helpless?
+
+Inputs: as *Creature Can Act?*.
+
+True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
 
 ## Responsibilities
 
@@ -529,7 +949,7 @@ A Creature is Dead when **any** of these is reached:
 - Mana operations: cost, restore, set.
 - Natural Recovery: rolls HP, Ability Damage, Mana, Magic Toxicity forward by N Periods; Temporary HP clears.
 - Named Effect dispatch with per-Mechanic Source IDs; raise on unknown names.
-- Expiry sweep (*Clear Expired Effects*).
+- Expiry sweep (*Clear Expired Effects*), and time passing outside a fight (*Pass Time*).
 - Death Threshold check.
 - Serialization round-trip with validation.
 

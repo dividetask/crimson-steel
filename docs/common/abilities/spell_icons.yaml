@@ -1,0 +1,101 @@
+# Spell Icon Map
+#
+# Maps a Spell to its icon file under public/spell_images/. Keys are the
+# catalog names from spells.yaml; a Variant's own name (e.g. "Acid Dart")
+# may be listed too and is looked up first, so the aspects of one catalog
+# Spell can each have their own icon. Several Spells may share one file.
+# A Spell with no entry has no icon.
+#
+# Icons are AI-generated; see public/spell_images/CREDITS.md.
+
+icons:
+  Acid Dart: acid_splash.png
+  Electricity Dart: lightning_bolt.png
+  Cold Dart: ice_crystal.png
+  Fire: flame.png
+  Spark Shower: meteor_shower.png
+  Sacred Flame: pillar_of_light.png
+  Rending Chord: lute.png
+  Jingle: bell.png
+  Mockery: laughing_mouth.png
+  Hideous Laughter: theater_masks.png
+  Heal: heart.png
+  Healing Word: phoenix.png
+  Harm: blood_drop.png
+  Surgery: poisoned_dagger.png
+  Restoration: potion.png
+  Cleanse: broken_chains.png
+  Protection from Poison: poison_bottle.png
+  Prayer: dove.png
+  Ward: rune_stone.png
+  Spiritual Shield: shield.png
+  Resistance: stone_wall.png
+  Divine Favor: sun.png
+  Spiritual Weapon: spectral_hammer.png
+  Magic Weapon: glowing_sword.png
+  Recharge: crystal_shard.png
+  Detect Magic: open_book.png
+  Detect Traps: radiant_eye.png
+  Scry: crystal_ball.png
+  Omen: rune_eye.png
+  Locate: compass.png
+  Sift: net.png
+  Trailsense: spectral_wolf.png
+  Message: linked_minds.png
+  Languages: open_book.png
+  Surface Thoughts: brain.png
+  Speak with Plants: golden_tree.png
+  Entangle: vine.png
+  Web: cobweb.png
+  Light: lantern.png
+  Darkness: crescent_moon.png
+  Darkvision: cat_eye.png
+  Dazzle: sparkle.png
+  Blindspot: shadow.png
+  Obscuring Mist: smoke_cloud.png
+  Wisp: gust_of_wind.png
+  Muffle: feather.png
+  Clatter: horn.png
+  Command: crossed_chains.png
+  Hold Person: padlock.png
+  Presence: crown.png
+  Insight: scales.png
+  Lull: sleeping_moon.png
+  Daze: spiral.png
+  Confusion: tornado.png
+  Fear: snarling_wolf.png
+  Glamour: hand_mirror.png
+  Disguise: split_mask.png
+  Phantasm: ghost.png
+  Beguiling Gift: ribboned_heart.png
+  Timely Inspiration: hourglass.png
+  Murderous Command: flaming_skull.png
+  Death Knell: dripping_skull.png
+  Call of Kali Ma: skeletal_hand.png
+  Mage Hand: spectral_hand.png
+  Grasp: webbed_hand.png
+  Latchwork: rune_key.png
+  Repair: anvil.png
+  Create Pit: pit.png
+  Create Spiked Pit: pit.png
+  Slick: puddle.png
+  Grease: pouring_flask.png
+  Expeditious Retreat: winged_boot.png
+  Expeditious Excavation: lifting_rocks.png
+  Benign Transposition: vortex.png
+  Dimensional Space: spectral_chest.png
+  Summon Mount: flying_carpet.png
+  Magic Vestments: robe.png
+  Silence: silenced_bell.png
+  Illusion of Calm: serene_face.png
+  Hearsay: spirit_ear.png
+  Blind: slashed_eye.png
+  Blur: blurred_figure.png
+  Might: fist.png
+  Illusion: drifting_masks.png
+  Grace: ribboned_feather.png
+  Vigor: flaming_heart.png
+  Wit: glowing_brain.png
+  Charm: swirling_heart.png
+  Distract: spark_burst.png
+  Diagnose: magnifier.png

@@ -1,0 +1,69 @@
+<%#
+  Player actions panel (docs/project/action_flow.md) — DM only, on the
+  Encounter page above the Turn Action panel. One block per action a player
+  asked for from their phone:
+    Request  — Approve opens the matching builder on the turn panel with the
+               player's choices made, exactly as if the DM had pressed the
+               action; Cancel drops it (nothing was spent).
+    Builder  — it runs in the builder: the other players' choices and dice
+               show up there. If the builder is closed (e.g. the page was
+               reloaded), Open in builder brings it back.
+  An action the DM started in the builder appears here only while its
+  builder is closed (so it can be reopened or cancelled).
+
+  Locals: flows (active ActionFlow list), acting_id (the acting Combatant),
+          anyone (optional: open any actor's builder — the DM page out of combat).
+  Refreshed in place every few seconds by public/js/ui/flowsPanel.js, which
+  also opens the builder for a just-approved request (data-open-now).
+%>
+<% verbs = { 'attack' => 'attacks', 'cast' => 'casts', 'item' => 'uses', 'special' => 'uses', 'break_free' => 'rolls' } %>
+<% panes = { 'attack' => 'Attack builder', 'cast' => 'Cast builder', 'item' => 'Item builder', 'special' => 'Ability',
+             'break_free' => 'Break Free' } %>
+<%# An action the DM started shows here only when its builder is closed
+    (e.g. the turn moved on before it was finished), so it can be reopened
+    or cancelled. %>
+<% shown = flows.reject { |f| f.dm_started? && f.live? } %>
+<div id="action-flows" class="action-flows" data-flows-panel="1">
+  <%# A plain request that could not be applied (a Move, a Retarget) says why
+      here too, with no action listed. %>
+  <% err = session.delete(:flow_error) %>
+  <% unless shown.empty? && err.nil? %>
+    <h3 class="af-title">Player actions</h3>
+    <% if err %>
+      <p class="af-error"><%= Rack::Utils.escape_html(err) %></p>
+    <% end %>
+    <% shown.each do |f| %>
+      <% declare = f.stage_tasks('declare').first %>
+      <%# Its builder is on this page: the actor's own turn, or a Reaction to it. %>
+      <%# Out of combat the DM page opens anyone's (T-08). %>
+      <% here = acting_id == f.actor_id || f.category == Encounter::Special::REACTION || (defined?(anyone) && anyone) %>
+      <section class="af-flow" data-flow-id="<%= f.id %>"<% if f.needs_open && here %> data-open-now="<%= f.open_seq.to_i + 1 %>"<% end %>>
+        <header class="af-head">
+          <span class="af-what"><strong><%= Rack::Utils.escape_html(f.actor_name) %></strong> <%= verbs[f.kind] %>: <%= Rack::Utils.escape_html(declare ? declare['summary'].to_s : f.summary) %></span>
+          <span class="af-stage"><%= f.stage == 'declare' ? 'Request' : (f.server_run? ? 'On the DM tablet' : (f.live? ? 'In the builder' : 'Approved')) %></span>
+          <% if f.stage == 'declare' %>
+            <form method="post" action="/encounter/flows/<%= f.id %>/tasks/<%= declare['id'] %>/approve" class="af-inline">
+              <% if f.blocking? %>
+              <select name="fudge" class="af-fudge" title="Fudge the player's roll (they never see it)">
+                <% ActionFlow::FUDGES.each do |k| %><option value="<%= k %>"><%= ActionFlow::FUDGE_LABELS[k] %></option><% end %>
+              </select>
+              <input type="number" name="circumstance" class="af-mod" placeholder="Circ." step="1" title="Circumstance: sets this roll's Bonus (+) or Penalty (−), replacing every Circumstance it has. Blank leaves it.">
+            <% end %>
+              <button type="submit" class="af-btn af-primary">Approve</button>
+            </form>
+          <% elsif !f.live? %>
+            <% if here %>
+              <button type="button" class="af-btn af-primary af-open-builder" data-flow-id="<%= f.id %>">Open in <%= panes[f.kind] %></button>
+            <% else %>
+              <span class="af-note">Open the turn of <%= Rack::Utils.escape_html(f.actor_name) %> to run it.</span>
+            <% end %>
+          <% end %>
+          <form method="post" action="/encounter/flows/<%= f.id %>/cancel" class="af-inline"
+                onsubmit="return confirm('Cancel this action? Nothing has been spent.');">
+            <button type="submit" class="af-btn af-cancel">Cancel</button>
+          </form>
+        </header>
+      </section>
+    <% end %>
+  <% end %>
+</div>

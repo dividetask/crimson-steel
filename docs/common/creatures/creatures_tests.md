@@ -105,7 +105,7 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 **Tier 0 contributes zero Per-Tier Inherent Bonus.** A hypothetical Tier 0 Creature (e.g. an unclassified NPC matching the lowest-Tier fallback) has `per_tier = Tier Minimum Inherent Bonus[0] = 0` and `chosen = 0` (`Tier Inherent Chosen Bonus Count[0] = 0`). Every Effective Attribute equals Base + chain racial adjustment, with no Per-Tier contribution.
 
-**Duplicate picks within the same Tier-Up double the chosen bonus on that attribute.** A Creature with `tier_attribute_advancement = [str, str]` at Tier 2 gains `2 × 2 = 4` to `str` from Tier 2's Chosen Bonus.
+**A second pick of the same attribute on one Tier-Up gains half.** With `Per-Tier Inherent Chosen Bonus Amount = 2` and `Repeated Chosen Bonus Divisor = 2`, a Creature with `tier_attribute_advancement = [str, str]` at Tier 2 gains `2 + floor(2 / 2) = 3` to `str` from Tier 2's Chosen Bonus. At Tier 3 with `[str, con, str, dex]` it gains `2 + 2 = 4` to `str`: the picks are on different Tiers.
 
 **A short `tier_attribute_advancement` list forgoes trailing picks.** A Creature at Tier 3 with `tier_attribute_advancement = [str, con]` (length 2) only has Tier 2's picks filled — the Tier 3 chunk would need 2 more entries and they aren't there, so Tier 3 grants no Chosen Bonus.
 
@@ -119,7 +119,9 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 **A child Race overrides the parent's Speed.** A Wood Elf (chain `humanoid → elf → wood_elf`, where `wood_elf` declares `speed: 35`): Speed = 35, not 30.
 
-**Race-only Speed when no Granted Ability targets `speed`.** Brenna (race `human`): human's `speed: 30` is the only contributor → Speed = 30. (The Barbarian's Fast Movement Ability supplies the +10 in the consuming project once Abilities ships it as a `modifiers:` entry; until then the baseline is 30.)
+**Race-only Speed when no Granted Ability targets `speed`.** A human Fighter: human's `speed: 30` is the only contributor → Speed = 30.
+
+**Fast Movement.** Brenna (race `human`, Barbarian): 30 + the Morale 10 of `fast_movement` → Speed = 40. A goblin (`speed: 25`, `fast_movement` from its Race): 35; a goblin Barbarian is still 35 — one Morale Bonus counts. With a `speed` Active Effect of Guidance 30 on her (Expeditious Retreat, cast), Brenna's Speed is 70. A Creature that knows Expeditious Retreat and has not cast it gains nothing.
 
 **Direct-leaf Race Speed.** Birch (race `satyr`, chain `humanoid → satyr` with `satyr.speed = 35`): Speed = 35.
 
@@ -131,17 +133,17 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 
 ## Get Granted Abilities
 
-**Race and Class Granted Abilities accumulate up to current Tier / Class Level.** Korth (Tier 2, Cleric 4, race `hill_dwarf`, `choices: {deity: Karthak, domain: War, spellcasting: [magic_vestments]}`):
+**Race and Class Granted Abilities accumulate up to current Tier / Class Level.** Korth (Tier 2, Cleric 4, race `hill_dwarf`, `choices: {deity: Karthak, domain: War, spellcasting: [Magic Vestments]}`):
 - From the Race chain `humanoid → dwarf → hill_dwarf`: `dwarf`'s `darkvision`, `dwarven_resilience` (each with `min_level: 0`) and `hill_dwarf`'s `healing_attunement` (`min_level: 1`, qualifies because Tier 2 ≥ 1).
-- From `cleric` Class at level 4: level-1 `see_injury`, `improved_healing`, `combat_healing`, `domain`; level-2 `channel_divinity`, `turn_undead`, `casting_feat`. Class-level `granted_spells`: `Heal`, `Ward`, `Standard Surgery`.
-- From `choices.spellcasting` under cleric: `magic_vestments`.
-- From `choices.deity` + `choices.domain(s)` via `deities.yaml` (Karthak / War): the War domain spells `Divine Favor`, `Shield of Faith`, `Spiritual Hammer`, `Silence`; the War domain Channel Divinity `Martial Devotion` (War is one of Karthak's domains); and Karthak's deity Channel Divinity `Karthak's Resolve` (granted at Cleric Level ≥ 4).
+- From `cleric` Class at level 4: level-1 `see_injury`, `improved_healing`, `combat_healing`, `domain`; level-2 `channel_divinity`, `turn_undead`, `casting_feat`. A Cleric is granted no spells it did not pick.
+- From `choices.spellcasting` under cleric: the picked `Magic Vestments` series at every Tier up to Korth's Tier 2 — `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
+- From `choices.deity` + `choices.domain(s)` via `deities.yaml` (Karthak / War): no spells (War's series are only candidates); the War domain Channel Divinity `Martial Devotion` (War is one of Karthak's domains); and Karthak's deity Channel Divinity `Karthak's Resolve` (granted at Cleric Level ≥ 4).
 
-Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Heal`, `Ward`, `Standard Surgery`, `Divine Favor`, `Shield of Faith`, `Spiritual Hammer`, `Silence`, `Martial Devotion`, `Karthak's Resolve`, `magic_vestments`.
+Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Martial Devotion`, `Karthak's Resolve`, `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
 
-**Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant, arcane_spellcasting]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
+**Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
 
-`low_light_vision`, `keen_senses`, `elven_magic`, `trapfinding`, `sneak_attack`, `thieves_cant`, `arcane_spellcasting`, `danger_sense`, `combat_trickery`, `mage_hand_legerdemain`, `elemental_dart`.
+`low_light_vision`, `keen_senses`, `elven_magic`, `trapfinding`, `sneak_attack`, `thieves_cant`, `danger_sense`, `combat_trickery`, `mage_hand_legerdemain`, `elemental_dart`.
 
 (If a Creature's `choices.spellcasting` duplicates a Race-granted name, the duplicate is dropped, preserving first encounter from Race.)
 
@@ -150,8 +152,8 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 **`level_for_ability` reports the granting source's level.** For Korth:
 - `level_for_ability("see_injury") = 4` — the Cleric Class's level.
 - `level_for_ability("darkvision") = 2` — the Creature's Tier (Race source).
-- `level_for_ability("magic_vestments") = 4` — the Cleric Class's level (the spell was contributed via `choices.spellcasting` under the cleric Class Entry).
-- `level_for_ability("Spiritual Hammer") = 4` — the Cleric Class's level (the spell was contributed via `choices.deity` + `choices.domain` resolution against `deities.yaml`).
+- `level_for_ability("Temporary Magic Vestments") = 4` — the Cleric Class's level (the spell was contributed via `choices.spellcasting` under the cleric Class Entry).
+- `level_for_ability("Martial Devotion") = 4` — the Cleric Class's level (contributed via `choices.deity` + `choices.domain` resolution against `deities.yaml`).
 - `level_for_ability("nonexistent") = 0`.
 
 **Class source attribution names the Archetype key.** `granted_abilities()` on Vex reports `source = "class:arcane_trickster"` for both rogue-side and arcane_trickster-side entries — the Class Entry's key is what surfaces, not the Archetype's parent.
@@ -184,9 +186,9 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 - `saves.aligned` = `[dex, int]` (inherited from rogue).
 - `mana_per_level` = `2` (arcane_trickster overrides rogue's `1`).
 - Effective Aligned-rate Skills = rogue's `aligned_proficiencies` list with `arcana` *added* (the Archetype's `aligned_proficiencies` entry is an additive adjustment, not a replacement).
-- `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant, arcane_spellcasting]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
+- `ability_progression`: at level 1 = `[trapfinding, sneak_attack, thieves_cant]` (rogue's then arcane_trickster's appended). At level 2 = `[danger_sense, combat_trickery, mage_hand_legerdemain]` (rogue's `[danger_sense]` then arcane_trickster's two).
 
-**Archetype `unaligned_proficiencies` adjusts categorization toward Unaligned.** A hypothetical Archetype of Bard that declares `unaligned_proficiencies: [perception]`: the merged effective categorization is Bard's (`unaligned_proficiencies = [restricted_magic, survival]` + Archetype's `[perception]`). A Creature in that Archetype who trains `perception` advances at the `unaligned` rate, not `aligned`.
+**Archetype `unaligned_proficiencies` adjusts categorization toward Unaligned.** A hypothetical Archetype of Bard that declares `unaligned_proficiencies: [perception]`: the merged effective categorization is Bard's (`unaligned_proficiencies = [restricted_magic]` + Archetype's `[perception]`). A Creature in that Archetype who trains `perception` advances at the `unaligned` rate, not `aligned`.
 
 **Unknown Class key returns null.** *Look up Class* with `class_key = "homebrew_class"` returns null.
 
@@ -212,9 +214,15 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **An untrained Skill returns zero ranks.** Korth does not train `stealth`. *Get ranks* returns 0, regardless of how cleric categorizes the Skill.
 
-**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [restricted_magic, survival]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
+**The inverse `unaligned_proficiencies` form flips the default.** Birch (Bard 4) trains `perform_sing`. Bard declares `unaligned_proficiencies: [arcana, healing, survival, restricted_magic]` (inverse form). `perform_sing` (and its `perform_` prefix) is not in that list, so under the inverse default it advances at the `aligned` rate. Ranks = `floor(4 × 5 / 3) = 6`.
 
-**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `survival`: Bard's `unaligned_proficiencies` includes `survival`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`.
+**A Skill in `unaligned_proficiencies` advances at the `unaligned` rate.** A hypothetical Bard who trains `restricted_magic`: Bard's `unaligned_proficiencies` includes `restricted_magic`, so the Skill advances at the `unaligned` rate. Ranks at Class Level 4 = `floor(4 × 1) = 4`. The same Bard's `survival` is unaligned and its `lore_nature` aligned: the list names `survival`, not the `lore_` Set Skill. A Wizard lists `lore_` in `aligned_proficiencies`, so every Lore it trains is aligned.
+
+**Druidic is opposed for every Class but the Druid and the Wizard.** Every Class but `druid` and `wizard` lists `druidic` in `opposed_proficiencies`; `druid` lists it aligned, and `ranger` inherits that; `wizard` leaves it to its unaligned default. A Bard's inverse default does not reach it: opposed wins.
+
+**A deity lifts an Opposed Skill to Unaligned.** A Cleric 4 trains `druidic`. With `choices.deity: Drennar` (or Nyrene), whose `unaligned_proficiencies` lists `druidic`, ranks = `4`. With Karthak, or no deity, ranks = `floor(4 × 2 / 3) = 2`.
+
+**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, survival, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 
@@ -232,11 +240,13 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Saves
 
-**A Save in neither list advances at the `unaligned` (medium) rate.** Korth: cleric's `saves.aligned` is empty and `wis` is not in `saves.opposed`, so `wis` is Unaligned. `ranks_for("wis_save") = 4` (Unaligned rate = `level`).
+**An `aligned` Save advances at the `aligned` rate.** Korth: `wis` is in cleric's `saves.aligned`. `ranks_for("wis_save") = floor(5 × 4 / 3) = 6`.
+
+**A Save in neither list advances at the `unaligned` (medium) rate.** No shipped Class leaves one out; a hypothetical Class at level 4 with `saves: { aligned: [wis, cha], opposed: [str, dex, con] }` gives `ranks_for("int_save") = 4` (Unaligned rate = `level`).
 
 **An explicitly `opposed` Save advances at the `opposed` rate.** Korth: `str` is in cleric's `saves.opposed`. `ranks_for("str_save") = floor(4 × 2 / 3) = 2`.
 
-**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in neither set (its `saves.aligned` is empty), so `dex` is Unaligned → `level = 2`. Sum = `4`.
+**Every Class contributes to every Save.** A hypothetical multi-classed Creature `{ fighter: 3, rogue: 2 }` for `ranks_for("dex_save")`: fighter lists `dex` in `saves.opposed` → `floor(3 × 2/3) = 2`. Rogue lists `dex` in `saves.aligned` → `floor(2 × 5/3) = 3`. Sum = `5`.
 
 ### Martial
 
@@ -294,6 +304,110 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Clearing the override restores computed Tier.** *Set Tier Override* on Brenna to `null`: *Get Tier* returns 2 again.
 
+### Arcane Study
+
+**AP cost doubles by Tier and needs every lower version.** An Arcane Trickster 4 with Effective Intelligence 9 has `9 / 4 + 2 × 4 + 2 = 12` AP. Picks `[Message, Hideous Laughter, Lesser Phantasm]` spend `1 + 2 + 2 = 5` AP and report `Giggles` and `Faint Phantasm` as missing lower versions.
+
+**Only allowed spells count.** Arcana spells of the enchantment school or the illusion subschool, plus the Class's `extra_spells`, may be studied. `Fire Dart` (resonance, not illusion) is reported as not allowed.
+
+**No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
+
+**Each named aspect of a spell is its own version.** `Elemental Dart` offers `Acid Dart`, `Electricity Dart` and `Cold Dart`, each Tier 0 and none needing another: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
+
+**Advanced spells need a Class that learns them.** `Hold Person` is advanced: an Arcane Trickster's pick of it is reported as not allowed, and a Wizard may study it.
+
+**The Spell Tier Limit holds an Arcane Trickster to Tier 1 before level 6.** An Arcane Trickster 5 (Tier 2) holding `Standard Charm` has it reported as above Tier 1; at level 6 it is not.
+
+### Spell Points
+
+**A Sorcerer has `level² + 5` Spell Points, a Bard `floor(level² / 2) + 4`.** Levels 1 to 6 give a Sorcerer 6, 9, 14, 21, 30, 41 and a Bard 4, 6, 8, 12, 16, 22.
+
+**A version costs the same as in Arcane Study and needs no lower version.** A Sorcerer 4 holding `[Fire Burst, Standard Charm, Hideous Laughter, Giggles, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift]` has spent `4 + 4 + 2 + 1 + 2 + 2 + 2 + 1 + 1 + 1 + 1 = 21` of 21 points with nothing missing.
+
+**Swapping a version for a higher one costs the difference.** A Bard holding `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Petty Mockery` and `Biting Words` costs `1 + 2 = 3`.
+
+**A Bard's pool is the spells cast with a Perform skill.** `Fire Dart` (Arcana and Druidic only) is reported as not allowed for a Bard.
+
+**A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Druidic) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
+
+**`filter` takes one casting skill or a list.** A `points` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
+
+**The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Cutting Words` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
+
+**A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Hold Person` has spent 4 points with nothing reported.
+
+### Study Spells
+
+**A Prepared Caster learns a version only over its lower versions.** A Wizard 3 (Tier 1) holding `[Fire Dart]` learns `Fire Bolt`. Holding nothing, it is refused: `Fire Bolt needs Fire Dart.`
+
+**A version another one needs cannot be forgotten.** Holding `[Fire Dart, Fire Bolt]`, forgetting `Fire Dart` is refused: `Fire Dart cannot be forgotten: Fire Bolt needs it.`
+
+**One day forgets one version and learns one.** Holding `[Fire Dart, Fire Bolt, Light]`, forgetting `Fire Bolt` and learning `Bright Light` leaves `[Fire Dart, Light, Bright Light]`. From `[Fire Dart]`, forgetting `Fire Dart` and learning `Fire Bolt` is refused: the forgotten version does not count as held.
+
+**The forgotten version's points count.** A Wizard 3 with Effective Intelligence 0 has `0 / 2 + 3² + 5 = 14` AP. Holding `[Fire Dart, Fire Bolt, Giggles, Hideous Laughter, Light, Bright Light, Trivial Charm, Lesser Charm, Message]` (13 AP), learning `Telepathy` (2 AP) is refused: `Telepathy costs 1 more than there is left.` With `Bright Light` forgotten the same day it is learned.
+
+**Nothing is learned above the Spell Tier Limit.** A Wizard 3 (Tier 1) holding `[Fire Dart, Fire Bolt]` cannot learn `Fire Burst` (Tier 2). A Bard 5 cannot learn `Cutting Words` (Tier 2); a Bard 6 can.
+
+**A Spontaneous Caster swaps a version at the difference.** A Bard 2 (6 Spell Points) holds `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` (4 points). Learning `Lesser Charm` in place of `Trivial Charm` leaves `[Petty Mockery, Light, Detect Overt Magic, Lesser Charm]`, 5 points spent. Learning `Biting Words` outright instead keeps `Petty Mockery` too: 6 points spent.
+
+**A Spontaneous Caster forgets nothing, and replaces only a lower version of the same spell.** For that Bard, forgetting `Light` is refused, and so is `Lesser Charm` in place of `Light`. A Wizard cannot replace: it forgets.
+
+**A Spontaneous Caster needs no lower version.** A Sorcerer 4 holding nothing learns `Fire Burst`.
+
+**Study options list what would be accepted.** The Wizard 3 holding `[Fire Dart, Fire Bolt, Light]` may forget `Light` (1 AP) or `Fire Bolt` (2 AP), not `Fire Dart`. Holding `[Fire Dart, Light]`, it may learn `Fire Bolt`, `Bright Light` and `Giggles`, not `Hideous Laughter` (needs `Giggles`) or `Fire Burst` (above Tier 1). The Bard 2 above (2 points left) is offered `Lesser Charm` twice: outright for 2, and in place of `Trivial Charm` for 1. With every point spent it is offered nothing.
+
+**Unaffordable versions are left out of the options.** A Wizard 3 with Effective Intelligence 0 and all 14 AP spent, able to forget a Tier 1 version, is offered versions costing 1 or 2 AP and none costing more.
+
+**An applied change is saved; a refused one changes nothing.** *Study Spells* on the example Wizard (`forget: Fire Bolt, learn: Hideous Laughter`) rewrites `choices.spellcasting`, keeps the Class Entry's other choices, and writes the Creature's data file, so a reload still shows it. Forgetting `Fire Dart` instead returns the reason and writes nothing.
+
+### Level Up
+
+The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion]`: `2 + 2 + 1 + 1 + 1 + 1 = 8` of its 8 Spell Points. Bard 4 is Total Class Level 4, so Tier 2, with 12 Spell Points. Its Base Intelligence is 12 — 13 at Tier 1, 14 at Tier 2 — so its Skill Pick Budget stays `floor(13 / 4) + 4 = floor(14 / 4) + 4 = 7` unless a case says otherwise. `Archetype Level` is 3; these cases keep the rules they were written under — `Archetype Required Count` 3, and no Archetype for the Bard or the Cleric (`spec/support/archetypes_before.rb`) — and the `Multiclass Skill Pick Formula` is the `Skill Pick Formula`.
+
+**Level-up options name what the level brings.** For the Bard: `bard`, level 3, Tier 1 → 2, gaining `versatile_performance`. A Class Entry flagged `borrowed` beside it is not listed.
+
+**The chosen bonuses owed are those the list does not hold.** The Bard with an empty `tier_attribute_advancement` is owed 2 on reaching Tier 2; holding `[str, con]` it is owed 0. With a Tier Override of 2 and an empty list it is owed 2 at its next level, Tier-Up or not; holding `[cha]`, 1.
+
+**The level needs exactly the bonuses owed.** The Bard given no attribute, or one, is refused: `Choose 2 attributes to raise.` Given `[cha, cha]` it becomes Bard 4, Tier 2, with the list `[cha, cha]`; its Effective Charisma rises by `(2 − 1) + 2 × 2 = 5`. `[cha, luck]` is refused: `Unknown attribute luck.` Brenna (Barbarian 4, Tier 2, holding `[str, con]`) taking `berserker` and given `[str]` is refused: `No attribute bonus is owed.` A Fighter 4 at Tier 2 holding `[str, con]`, given none, becomes Fighter 5 with its list unchanged.
+
+**A Tier Override reaches no new Tier.** The Bard with `tier: 1` is offered Tier 1 → 1 with nothing owed, its options naming Tier 2 as the Tier its level would give, and becomes Bard 4 at Tier 1.
+
+**A Spontaneous Caster buys with the new level's points.** The Bard's options carry 4 points and no version above Tier 1, with `Lesser Illusion` twice: outright for 2, and in place of `Faint Illusion` for 1. Levelling with `Lesser Illusion` in place of `Faint Illusion`, then `Bright Light`, then `Petty Mockery` leaves `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Lesser Illusion, Bright Light, Petty Mockery]`: 12 of 12 points. A purchase left blank is skipped.
+
+**A refused purchase refuses the level.** Levelling the Bard with `[cha, dex]` and `Bright Light`, `Hideous Laughter`, then `Grease` is refused: `Grease costs 2 more than there is left.` With `Light`: `Light is already known.` The Bard is still level 3, with its six versions and no chosen bonus.
+
+**A Prepared Caster buys with a level only while it holds no spell.** A Wizard holding `Light`, a Cleric and a Barbarian have no purchases among their options; that Wizard at level 1, levelled with `Detect Overt Magic` as a purchase, is refused: `Wizard buys no spell versions when it levels up.` A Wizard 3 holding no spell is offered its points and what they buy, `Light` among them.
+
+**Only a Class the Creature levels in, or one it could add.** The Bard (named Pim) with a `fighter` entry flagged `borrowed`, levelled in `fighter`, is refused: `Pim cannot take a level in Fighter.` So is a level in `berserker` (an Archetype), in `warrior` (an NPC Class) and in `dragon` (no such Class).
+
+**A level may go to a new Class.** The Bard may take its first level in `fighter`, `rogue`, `barbarian`, `cleric` or `wizard`. Vex (an Arcane Trickster) may add `fighter`, not `rogue`. A Creature that is not a Player Character may add `warrior` and `serf`.
+
+**A new Class trains the Skills of the Multiclass Skill Pick Formula.** The Bard with `tier: 1` (Intelligence 13) adding `fighter` (`bonus_skills: 2`) is owed `floor(13 / 4) + 2 = 5` Skills; adding `rogue` (`bonus_skills: 4`), 7. Given none it is refused: `Choose 5 Skills for Fighter to train.` Given five it is Bard 3 / Fighter 1, the Fighter entry last, at level 1, training those five.
+
+**A new Class counts toward the Tier.** The Bard, with no Tier Override, adding `fighter` reaches Total Class Level 4: Tier 1 → 2, and 2 chosen bonuses owed.
+
+**A caster's first level makes its Class's picks.** A Fighter 2 adding `sorcerer` buys `Light` with the level. Adding `wizard`, `Lesser Illusion` is refused — `Lesser Illusion needs Faint Illusion.` — and `Faint Illusion`, then `Light`, are bought. Adding `cleric`, it is refused in turn without a deity (`Choose a deity.`), with one domain where the Class picks two (`Choose 2 domains open to <deity>.`), with a domain that is anathema to the deity (the same reason), and with fewer spell series than it is owed (`Choose 8 spell series.`); given all three it holds `deity`, `domains` and the series as `choices.spellcasting`. A Cleric that has them is asked for none, and one given is refused: `Cleric chooses no deity with this level.`
+
+**A higher Skill Pick Budget trains a new Skill.** The Bard with Base Intelligence 10 has 11 at Tier 1 (`floor(11 / 4) = 2`) and 12 at Tier 2 (`floor(12 / 4) = 3`): its level to Bard 4 owes 1 Skill. With Base Intelligence 12 it owes none — unless one of its chosen bonuses is `int` (`12 + 2 + 2 = 16`, `floor(16 / 4) = 4`), which owes 1. Under `tier: 1` it owes none.
+
+**Every Class of the Creature's own is owed the rise.** A Bard 2 / Fighter 1 with Base Intelligence 10 and a `borrowed` Rogue entry, levelling in Bard, owes 1 Skill to `bard` and 1 to `fighter`, none to `rogue`.
+
+**Modifiers on Intelligence do not count.** The Bard (Intelligence 13) with +4 Intelligence from an item, an Ability or a Condition has Effective Intelligence 17 and still a Skill Pick Budget of `floor(13 / 4) + 4 = 7`.
+
+**The Skills are trained with the level, in the Class owed them.** The Base Intelligence 10 Bard trains `deception` and `perform_sing`. Given no Skill, or two, it is refused: `Choose 1 Skill for Bard to train.` Given `juggling`, or the bare Set Skill `perform_`: `Unknown Skill juggling.` Given `deception`: `Bard trains Deception already.` Given one for `fighter` as well: `Fighter trains no new Skill with this level.` Given `perform_dance` it is Bard 4, training all three. A Skill given when none is owed is refused: `Bard trains no new Skill with this level.`
+
+**An Archetype opens at the Archetype Level.** A Rogue 2 levelling to 3 may take `arcane_trickster` or `poisoner`. A Rogue 1 may not — `Poisoner cannot be taken with this level.` — and a Fighter, whose Class has no Archetype, is offered none.
+
+**It must be taken when the Class offers the Archetype Required Count.** Brenna (Barbarian 4: `berserker`, `weretouched_barbarian`, `bloodrager`) levelled without one is refused: `Choose an Archetype for Barbarian.` The Rogue, offered two, levels without one and is offered them again at its next level.
+
+**The Archetype takes the Class Entry over.** A Rogue 2 / Fighter 1 training `stealth` that takes `poisoner` is Poisoner 3 / Fighter 1, in that order, still training `stealth` and keeping its choices. It satisfies *Archetype Exclusivity*, can no longer add `rogue`, and is offered no Archetype again.
+
+**An Archetype's own picks come with the level.** The Rogue 2 taking `arcane_trickster` buys `Faint Illusion` with the level. A Barbarian 2 taking `bloodrager` is owed its level-3 row, 3 Tier 0 spells and 1 Tier 1 spell: fewer or more is refused (`Choose 3 Tier 0 spells.`, `Choose 1 Tier 1 spell.`), and so is a spell outside its pool (`Bloodrager cannot learn Heal.`). At Bloodrager 4 it is owed 1 more Tier 0 spell, and cannot pick one it holds. A Bard given a spell this way is refused: `Bard picks no spell with this level.`
+
+**`floor(…)` in a formula changes nothing.** `floor(int / 4) + bonus_skills` with Intelligence 15 and 2 bonus Skills is 5.
+
+**An applied level is saved; a refused one writes nothing.** *Level Up* on the example Bard 3 (Intelligence 15 at Tier 1 and 16 at Tier 2, so one Skill owed) with `[cha, dex]`, the Skill `craft_baskets`, and `Lesser Illusion` in place of `Faint Illusion` writes the Creature's data file: after a reload it is Bard 4, Tier 2, holds `[cha, dex]`, `Lesser Illusion` and not `Faint Illusion`, trains `craft_baskets`, and has `versatile_performance`. Without the attributes it returns the reason and writes nothing. An unknown Creature ID is an error.
+
 ### Set Class Choices
 
 **Setting `choices.spellcasting` adds the listed spells to Granted Abilities.** *Set Class Choices* on Vex: `(class="arcane_trickster", {spellcasting: ["elemental_dart"]})`. *Get Granted Abilities* now includes `elemental_dart` with `source = "class:arcane_trickster"`.
@@ -339,6 +453,26 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 **Spawning from a PC template is allowed but unusual.** *Spawn Creature From Template* on `1` (the first PC) succeeds, producing a duplicate PC record. Validation does not gate the source's `tags` — the entry point is policy-free; consuming UIs decide which templates to surface.
 
 ---
+
+### Roll Spell Loadout
+
+**A Prepared Caster's loadout buys whole ladders.** A Wizard template of a Tier that reaches Tier 2 spells, with a loadout whose `always` is `[Fire]`: every spawn holds Fire Dart, Fire Bolt and Fire Burst.
+
+**A Spontaneous Caster's loadout buys the top version alone.** A Sorcerer template that reaches Tier 3 spells, with `always: [Fire]`: every spawn holds Fireball and no lower version of Fire.
+
+**A `spell` entry stops at its version.** The same Sorcerer with `always: [{ spell: Fire Bolt }]` holds Fire Bolt, and no higher version of Fire unless another entry covers it.
+
+**The budget is never overspent.** For every shipped template that names a `spell_loadout`, over many seeds: the points its spawn's picks cost are within the Class's budget, no pick is outside the Class's pool or above its Spell Tier Limit, and a Prepared Caster lacks no lower version.
+
+**A Cleric's loadout fills its picks.** A Cleric template whose loadout names `deity: [Mortheth]`, `domains: [Death, Greed]`, `always: [Harm]`: every spawn has that deity, those two domains, Harm, and as many series as the Class picks, each one a series a Cleric with those domains may pick.
+
+**What the Class Entry already has is kept.** A `class_table` row that gives a Cleric its deity and domains keeps them; the loadout only adds what is missing.
+
+**A spawn with no caster Class ignores the loadout.** A template with a `class_table` and a `spell_loadout` that rolls a Warrior: the spawn has no spells and no `spell_loadout`.
+
+**The spawn does not keep the field.** After any spawn, the new record's `spell_loadout` is null; the template's is unchanged.
+
+**Every shipped template names a known loadout.** Each `spell_loadout` on a shipped template is an ID in `spell_loadouts.yaml`.
 
 ## Delete Creature
 
@@ -387,6 +521,30 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 **Archetype is detected through its own `parent_class:` field.** The resolver finds `arcane_trickster` as a top-level entry in `Classes:`, sees its `parent_class: rogue`, and applies the Archetype merge against rogue.
 
 **Unknown key raises at load time and warns at runtime.** A Creature with an `advancement.classes` key that resolves to nothing in `Classes:` causes load-time validation to fail. (A consuming project that bypasses validation gets a warning at runtime and zero contribution.)
+
+---
+
+## Casting Skill
+
+**A spellcasting Class names its Skill.** `casting_skill` reads `evocation` for `sorcerer` and `bloodrager`, `arcana` for `wizard` and `arcane_trickster`, `invocation` for `cleric`, `druidic` for `druid`, and the bare Set Skill key `perform_` for `bard`.
+
+**An Archetype that names none takes its parent's.** `ranger` (Archetype of `druid`) reads `druidic`. `arcane_trickster` reads its own `arcana`, its parent `rogue` naming none.
+
+**A Class that casts nothing names none.** `fighter` and `rogue` read none.
+
+**A Sorcerer trains its casting Skill at the Aligned rate.** `sorcerer` lists `evocation` among its `aligned_proficiencies`: a Sorcerer 4 who advances it has `floor(5 × 4 / 3) = 6` ranks, not the Unaligned 4.
+
+**A class Spell is cast with the Class's Skill, whatever Skills the Spell lists.** A Sorcerer casts every Spell its Class gave it with `evocation`; a Wizard and an Arcane Trickster with `arcana`; a Cleric with `invocation`. Each has that one Skill to cast with, and a cast that names another is cast with the Class's all the same: `arcana` sent for a Sorcerer's Spell is `evocation`, `healing` sent for a Cleric's is `invocation`.
+
+**A Bard casts with the Perform Skill a Spell names.** A Bard who has trained `perform_sing` and `perform_percussion` casts a Spell that lists `perform_` with either, the better first. A Spell that lists `[arcana, perform_woodwind, perform_act]` is cast with `perform_woodwind` or `perform_act`, untrained, and `perform_sing` sent for it is not kept.
+
+**A Bard's untrained Perform casts at half its level.** A Bard 4 with Jack of All Trades and no ranks in `perform_act` casts a Spell that names it at a `rank` of 2, without the Non-Proficiency Penalty.
+
+**No ranks do not change the Skill.** A Sorcerer with 0 ranks in `evocation` and 6 in `arcana` casts with `evocation`: untrained, at a `rank` of 0.
+
+**A Bard picks among the Perform Skills they have trained.** A Bard trained in `perform_sing` and `perform_percussion` may cast with either, and the pick is kept. With no pick, or a pick of `arcana`, the Spell is cast with the one of the two the Bard is best at: `perform_sing` at a bonus of +2 over `perform_percussion` at +1; `perform_percussion` once it stands at +2 with the higher Prowess.
+
+**Any other Spell goes by the Skills it lists.** A Creature casting a spell-like ability of its Race, with ranks in none of the Spell's Skills and in none of the Universal Spell Casting Skills, casts with the first Skill the Spell lists; with ranks in one of them, with that one.
 
 ---
 

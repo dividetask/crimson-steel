@@ -17,6 +17,17 @@ RSpec.describe 'Creatures::Record validation', type: :model do
     }.to raise_error(ArgumentError, /attributes/)
   end
 
+  # proficiencies_design.md → Skills no longer in the catalog: ignored, never converted.
+  it 'ignores a Skill the catalog no longer has, without converting it' do
+    rec = Creatures::Record.normalize({
+      'id' => 1, 'name' => 'X', 'race' => 'human', 'attributes' => ATTRS,
+      'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand survival history nature] } } },
+      'skill_table' => %w[religion escape_artist acrobatics]
+    })
+    expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny survival])
+    expect(rec[:skill_table]).to eq(%w[acrobatics])
+  end
+
   it 'rejects unknown race' do
     expect {
       Creatures::Record.normalize({ 'id' => 1, 'name' => 'X', 'race' => 'merfolk',
@@ -40,6 +51,14 @@ RSpec.describe 'Creatures::Record validation', type: :model do
         'advancement' => { 'classes' => { 'homebrew_class' => 1 } }
       })
     }.to raise_error(ArgumentError, /unknown class/)
+  end
+
+  it 'reads the old `commoner` class key as `serf`' do
+    rec = Creatures::Record.normalize({
+      'id' => 1, 'name' => 'X', 'race' => 'human', 'attributes' => ATTRS,
+      'advancement' => { 'classes' => { 'commoner' => 2 } }
+    })
+    expect(rec[:classes].keys.map(&:to_s)).to eq(['serf'])
   end
 
   it 'rejects Archetype Exclusivity violations: parent + archetype' do

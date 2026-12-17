@@ -26,11 +26,27 @@ module Creatures
     end
 
     # True when the Class is flagged `npc_class: true` — an enemy/NPC-only
-    # Class (e.g. `warrior`, `commoner`) that should not be offered in the
+    # Class (e.g. `warrior`, `serf`) that should not be offered in the
     # player-character class picker.
     def npc_class?(key)
       entry = classes[key.to_s]
       !!(entry && entry['npc_class'])
+    end
+
+    # Catalog spells a Class picking by `filter` (a casting Skill prefix, or
+    # `any`) chooses from, by lowest Tier then name: [{ key:, label:, tier: }].
+    def spell_pool(filter)
+      filters = Array(filter).map(&:to_s)
+      Abilities.catalog.catalog.filter_map do |name, entry|
+        next unless entry['type'] == 'spell'
+        skills = Array(entry['skills'])
+        skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
+        next unless filters.empty? || filters.include?('any') ||
+                    skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
+
+        tier = entry['tier']
+        { key: name, label: name, tier: tier.is_a?(Array) ? tier.map(&:to_i).min : tier.to_i }
+      end.sort_by { |s| [s[:tier], s[:label]] }
     end
 
     # Class keys selectable by player characters: every Class except those
@@ -38,6 +54,41 @@ module Creatures
     def pc_class_keys
       classes.reject { |_k, entry| entry['npc_class'] }.keys
     end
+
+    # The Skill a Class casts its Spells with (creatures_design.md → Casting
+    # Skill): a Skill key, or a family of them (`perform_`). nil for a Class
+    # that names none.
+    def casting_skill(key)
+      class_key, sel, = spell_list(key)
+      skill = (sel && key.to_s.include?(LIST_MARK) ? sel['casting_skill'] : (look_up_class(class_key) || {})['casting_skill']).to_s
+      skill.empty? ? nil : skill
+    end
+
+    # Between a Class key and the name of a second spell list it keeps
+    # (`mystic_theurge@arcane`): a Mystic Theurge's arcane spells.
+    LIST_MARK = '@'.freeze
+    # A second list's selection block, and where its picks are kept.
+    EXTRA_LISTS = { 'arcane' => %w[arcane_selection arcane_spellcasting] }.freeze
+
+    # Every spell list a Class Entry keeps, [list key, selection, choices key]:
+    # its own (`spellcasting`), then any second one.
+    def spell_lists(class_key)
+      cls = look_up_class(class_key.to_s) || {}
+      own = [[class_key.to_s, cls['spell_selection'], 'spellcasting']]
+      own + EXTRA_LISTS.filter_map do |name, (field, choice)|
+        [class_key.to_s + LIST_MARK + name, cls[field], choice] if cls[field]
+      end
+    end
+
+    # [class key, selection, choices key] of a list key (`cleric`, `mystic_theurge@arcane`).
+    def spell_list(list_key)
+      class_key, name = list_key.to_s.split(LIST_MARK, 2)
+      spell_lists(class_key).find { |k, _, _| k == list_key.to_s }&.then { |_, sel, choice| [class_key, sel, choice] } ||
+        [class_key, name ? nil : (look_up_class(class_key) || {})['spell_selection'], 'spellcasting']
+    end
+
+    # The Class key of a list key or a `class:` source's key.
+    def class_of(key) = key.to_s.split(LIST_MARK, 2).first
 
     # Look up a Class key. Returns the resolved Class Catalog Entry,
     # applying Archetype merge when the entry declares `parent_class`.
@@ -61,7 +112,8 @@ module Creatures
       merged = parent.dup
       merged['parent_class'] = archetype['parent_class']
 
-      %w[martial_advancement saves bonus_skills mana_per_level granted_spells spell_selection].each do |f|
+      %w[martial_advancement saves bonus_skills mana_per_level granted_spells spell_selection arcane_selection
+         casting_skill].each do |f|
         merged[f] = archetype[f] if archetype.key?(f)
       end
 

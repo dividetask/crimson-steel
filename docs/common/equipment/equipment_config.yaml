@@ -52,6 +52,78 @@ Consumable Surcharge Divisor: 10
 Innately Usable Price Multiplier: 2.0
 
 # =====================================================================
+# LOOT ECONOMY
+# =====================================================================
+# Rules that keep looted magic worth more to use than to sell. See
+# "Loot Economy" in equipment_design.md.
+
+# Secondary Properties (Oathbound, Death Shatter, …) a Weapon or Armor
+# Stack may carry on top of its one primary Property.
+Max Secondary Properties: 1
+
+# Death Shatter: the killer is hit only when within this many feet of
+# the bearer at the moment of death.
+Death Shatter Range: 30
+
+# Death Shatter: dice rolled per Tier of the shattering item. Each
+# Success deals 1 Major force damage; a successful Dexterity save halves.
+Death Shatter Dice:
+  1: 4
+  2: 6
+  3: 8
+  4: 10
+  5: 12
+
+# Mana-Bound items: fraction of the magical portion of the price
+# (Tier Surcharge + primary Property cost) charged for the item.
+Mana Upkeep Price Fraction: 0.125
+
+# Mana-Bound items: Mana the bearer must spend each Game Day for the
+# item to be magical that day. Roughly half the Mana of an Intelligence
+# 12 Creature of the same Tier.
+Mana Upkeep Per Tier:
+  1: 3
+  2: 6
+  3: 12
+  4: 18
+  5: 24
+
+Mana Upkeep Display Word: Mana-Bound
+
+# Provenance Marks: share of the item's Unit Price paid by its rightful
+# owner when the item is returned.
+Provenance Return Reward: 0.1
+
+# Weapons at or above this Tier are Semi-Sentient.
+Sentience Tier: 3
+
+# Gold value of one Essence Shard, by the shard's Tier.
+Essence Shard Value:
+  1: 10
+  2: 40
+  3: 160
+  4: 640
+  5: 3200
+
+# Sunder Enchantment: share of the destroyed enchantment's value
+# (Tier Surcharge + every Property cost) recovered as Essence Shards.
+Salvage Ratio: 0.1
+
+# Reap Essence works only on a Creature with at least this Intelligence.
+Reaping Minimum Intelligence: 6
+
+# Reap Essence of this Tier or higher also works on a recent corpse.
+Reaping Corpse Minimum Tier: 2
+
+# Minutes a dead Creature's or destroyed magic item's essence lingers:
+# how long Reap Essence (corpse) and Sunder Enchantment (remnant) stay
+# possible after the death or destruction.
+Lingering Essence Window: 60
+
+# Turns a Charge Tattoo's effect lasts once activated.
+Charge Tattoo Duration: 10
+
+# =====================================================================
 # DISPLAY NAME
 # =====================================================================
 
@@ -70,6 +142,11 @@ Consumable Saturation:
   Minimum: [1, 2, 3, 4, 5, 6]
   Base:    [2, 4, 6, 8, 10, 12]
   Lower Tier Multiplier: 2
+
+# The least `rank` a Potion's Spell is cast with, as a Formula of the
+# Potion's Tier: whoever drinks it, the Spell lasts and reaches as if they
+# had this many ranks.
+Potion Minimum Rank: "tier + 1"
 
 # =====================================================================
 # SLOTS
@@ -118,6 +195,45 @@ Weapon Categories:
     base_damage: "str / 2"
     speed: 3
 
+# Competency penalty on every check and Saving Throw of a Creature wearing
+# Armor or a shield it is not proficient with, and on attacks made with a
+# weapon it is not proficient with (equipment_design.md → Armor and Weapon
+# Proficiency).
+Non-Proficient Armor Penalty: -2
+Non-Proficient Weapon Penalty: -2
+
+# Weapon groups, for the Feats that name one (Weapon Focus, Weapon
+# Specialization, Weapon Training). A weapon belongs to every group that
+# names it in `weapons`, whose `tag` it carries, or — `natural: true` — when
+# it is a natural weapon. The eleven groups are the weapon skills of
+# crimson-steel-rules docs/core-rules/SKILLS.md (2026-03-20); which weapon is
+# in which group was assigned on 2026-12-16. Polearms has no weapon in the
+# catalog yet.
+Weapon Groups:
+  Axes:
+    weapons: [Hand axe, Battleaxe, Great axe, Greataxe]
+  Heavy Blades:
+    weapons: [Great sword, Falchion]
+  Light Blades:
+    weapons: [Dagger, Short sword, Long sword, Rapier]
+  Bows:
+    weapons: [Longbow, Short bow, Shortbow, Crossbow, Hand crossbow]
+  Flails:
+    weapons: [Whip]
+  Hammers:
+    weapons: [Mace, Warhammer, Club]
+  Monk Weapons:
+    weapons: [Unarmed, Quarterstaff]
+  Natural:
+    natural: true
+  Polearms:
+    weapons: []
+  Spears:
+    weapons: [Spear, Javelin]
+  Thrown Weapons:
+    tag: thrown
+    weapons: [Sling]
+
 Weapon Tags:
   thrown:
     damage_formula: "str / 4 - 2"
@@ -148,6 +264,8 @@ Damage Type Defaults:
     bleed: 3
     threshold: 4
 
+# `proficiency`: simple or martial — the weapon group a Class's
+# `weapon_proficiencies` (class_descriptions.yaml) names. Natural weapons have none.
 Weapons:
   Unarmed:
     category: One Handed
@@ -204,33 +322,46 @@ Weapons:
     speed: 0
     natural: true
     base_price: 0
+  Gore:
+    category: One Handed
+    damage_type: Piercing
+    base_damage: "str / 2"
+    speed: 0
+    natural: true
+    base_price: 0
   Longbow:
+    proficiency: martial
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
     speed: 1
     base_price: 50
   Short bow:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
     base_price: 50
   Crossbow:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     ammo_type: Bolt
     base_price: 35
   Sling:
+    proficiency: simple
     category: Ranged
     damage_type: Bludgeoning
     ammo_type: Stone
     base_price: 1
   Javelin:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     tags: [thrown]
     base_price: 4
   Net:
+    proficiency: martial
     category: Ranged
     damage_type: Bludgeoning
     base_damage: 0
@@ -238,38 +369,46 @@ Weapons:
     tags: [thrown]
     base_price: 1
   Mace:
+    proficiency: simple
     category: One Handed
     damage_type: Bludgeoning
     base_price: 10
   Warhammer:
+    proficiency: martial
     category: One Handed
     damage_type: Bludgeoning
     base_price: 15
   Long sword:
+    proficiency: martial
     category: One Handed
     damage_type: [Slashing, Piercing]
     base_price: 35
   Short sword:
+    proficiency: martial
     category: One Handed
     damage_type: [Slashing, Piercing]
     tags: [light]
     base_price: 8
   Rapier:
+    proficiency: martial
     category: One Handed
     damage_type: Piercing
     base_price: 25
   Dagger:
+    proficiency: simple
     category: One Handed
     damage_type: [Slashing, Piercing]
     tags: [light]
     base_price: 2
   Hand crossbow:
+    proficiency: martial
     category: Ranged
     damage_type: Piercing
     ammo_type: Bolt
     tags: [light]
     base_price: 25
   Whip:
+    proficiency: martial
     category: One Handed
     damage_type: Slashing
     base_damage: 0
@@ -277,55 +416,66 @@ Weapons:
     threshold: null
     base_price: 4
   Spear:
+    proficiency: simple
     category: Two Handed
     damage_type: Piercing
     base_price: 5
   Great sword:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     tags: [heavy]
     base_price: 60
   Great axe:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     tags: [heavy]
     base_price: 50
   Quarterstaff:
+    proficiency: simple
     category: Two Handed
     damage_type: Bludgeoning
     tags: [double_weapon]
     base_price: 2
   Battleaxe:
+    proficiency: martial
     category: One Handed
     damage_type: Slashing
     base_price: 10
   # Primitive one-handed bludgeon — a wildmen / commoner sidearm.
   Club:
+    proficiency: simple
     category: One Handed
     damage_type: Bludgeoning
     tags: [light]
     base_price: 1
   # A light hatchet, balanced to throw as well as hack.
   Hand axe:
+    proficiency: simple
     category: One Handed
     damage_type: Slashing
     tags: [light, thrown]
     base_price: 6
   Greataxe:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     tags: [heavy]
     base_price: 20
   Falchion:
+    proficiency: martial
     category: Two Handed
     damage_type: Slashing
     base_price: 75
   Shortbow:
+    proficiency: simple
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
     base_price: 25
   Bola:
+    proficiency: martial
     category: Ranged
     damage_type: Bludgeoning
     base_damage: 0
@@ -357,12 +507,8 @@ Weapon Properties:
       Acid: { word: Corrosive }
       Electricity: { word: Shocking }
       Cold: { word: Freezing }
-    damage_rider:
-      dice: 4
-      on_success:
-        kind: damage
-        damage_type: from_subtype
-        amount: 1
+    flavor:
+      damage_type: from_subtype
   Emotional:
     min_tier: 1
     cost: 500
@@ -370,12 +516,8 @@ Weapon Properties:
     has_subtype: false
     display:
       word: Wrathful
-    damage_rider:
-      dice: 4
-      on_success:
-        kind: damage
-        damage_type: emotional
-        amount: 1
+    flavor:
+      damage_type: emotional
   Radiant:
     min_tier: 1
     cost: 500
@@ -383,12 +525,8 @@ Weapon Properties:
     has_subtype: false
     display:
       word: Radiant
-    damage_rider:
-      dice: 4
-      on_success:
-        kind: damage
-        damage_type: radiant
-        amount: 1
+    flavor:
+      damage_type: radiant
   Subdual:
     min_tier: 1
     cost: 250
@@ -396,12 +534,9 @@ Weapon Properties:
     has_subtype: false
     display:
       word: Merciful
-    damage_rider:
-      dice: 4
-      on_success:
-        kind: named_effect
-        name: shock
-        amount: 2
+    flavor:
+      effect: shock
+      amount: 2
     weapon_modifiers:
       threshold_delta: 5
   Glory:
@@ -411,8 +546,10 @@ Weapon Properties:
     has_subtype: false
     display:
       word: Glorious
-    tier_advantage:
-      amount: 1
+    flavor:
+      damage_type: from_weapon
+      multiplier: 2
+      only_vs_higher_tier: true
   Vicious:
     min_tier: 2
     cost: 2000
@@ -420,18 +557,12 @@ Weapon Properties:
     has_subtype: false
     display:
       word: Vicious
-    damage_rider:
-      dice: 4
-      on_success:
-        kind: damage
-        damage_type: from_weapon
-        amount: 1
-        severity: major
-      on_failure:
-        kind: self_damage
+    flavor:
+      damage_type: demonic
+      severity: major
+      self_damage_per_one:
         severity: minor
         amount: 1
-        minimum: 1
 
 # =====================================================================
 # AMMUNITION
@@ -585,6 +716,33 @@ Armor Properties:
       amount: 5
 
 # =====================================================================
+# SECONDARY PROPERTIES
+# =====================================================================
+# Properties that do not count against the one-Property limit. A Stack
+# may carry up to `Max Secondary Properties` of these on top of its
+# primary Property. `cost` is flat (not scaled by Tier).
+
+Secondary Properties:
+  Oathbound:
+    min_tier: 1
+    cost: 300
+    applies_to: [melee, ranged, all_armor]
+    has_subtype: false
+    secondary: true
+    display:
+      word: Oathbound
+    description: "Sworn to one bearer. In anyone else's hands the item is dormant: it works as a mundane item of its type."
+  Death Shatter:
+    min_tier: 1
+    cost: 750
+    applies_to: [melee, ranged, all_armor]
+    has_subtype: false
+    secondary: true
+    display:
+      word: Vengeful
+    description: "If the bearer dies while wielding or carrying the item, it bursts and is destroyed. The creature that landed the killing blow takes force damage if it is within the Death Shatter Range."
+
+# =====================================================================
 # GUIDANCE ITEMS
 # =====================================================================
 # Each entry lists parallel `guidance_bonus` and `tier` arrays — the
@@ -670,14 +828,22 @@ Currency:
 # consumables that do not follow the "Potion of X" naming.
 
 Consumables:
+  # Thrown: a thrown weapon used up on the throw (Martial, Dodge-able;
+  # at an object, as at a flat-footed creature — author, 2026-12-16).
   Alchemist's fire:
     category: Consumable
     base_price: 25
     innately_usable: true
+    thrown: true
+    damage_type: fire
+    tags: [thrown]
   Acid jar:
     category: Consumable
     base_price: 25
     innately_usable: true
+    thrown: true
+    damage_type: acid
+    tags: [thrown]
 
 Books:
   Ritual book:
@@ -702,6 +868,12 @@ Misc Items:
   Whetstone:
     category: Item
     base_price: 0.2
+  Essence shard:
+    category: Item
+    essence_shard: true
+    tier: [1, 2, 3, 4, 5]
+    no_store: true
+    description: "A splinter of condensed magical essence, faintly warm, glowing with the aura of its Tier. A crafting component for enchanting. As a rough guide, crafters reckon on somewhere around twenty to thirty shards of an item's own Tier for the enchantment itself, plus more for each property; the real count varies with the work and the crafter."
   Humanoid skull:
     category: Item
     base_price: 0
@@ -800,6 +972,13 @@ Misc Items:
 #   - granting (`grants` lists the Ability names conferred while borne —
 #     which, being permanent, is always).
 # The catalog is open; consuming projects add their own Tattoos.
+#
+# `subtype: Charged` marks a Charge Tattoo: its magic has `charges` uses.
+# Each use is a Free action (`activation_time: free`) and lasts Charge
+# Tattoo Duration turns. The effect is `effects` (Active Effects posted
+# for the duration), `grants_property` (a Property added to the bearer's
+# held weapon for the duration), or `spell`. When the last charge is
+# spent the ink fades: the Tattoo is removed and its slot freed.
 
 Tattoos:
   Tattoo of the Viper:
@@ -815,6 +994,27 @@ Tattoos:
     guidance_attribute: int
     no_store: true
     description: "A small fox inked in fine lines behind the ear and along the hairline, kept hidden beneath the wearer's hair. The fox's cunning sharpens the mind, granting a +1 Guidance Bonus to Intelligence."
+  Ember Brand:
+    category: Tattoo
+    subtype: Charged
+    slot: hands
+    charges: 1
+    activation_time: free
+    grants_property: { name: Elemental, subtype: Fire }
+    base_price: 75
+    description: "A coal-red brand across the knuckles. Clench the fist and the weapon in that hand bursts into flame for a short time. The ink burns away with it."
+  Ironhide Glyph:
+    category: Tattoo
+    subtype: Charged
+    slot: chest
+    charges: 3
+    activation_time: free
+    effects:
+      - target_key: damage_resilience
+        bonus_type: Guidance
+        amount: 1
+    base_price: 150
+    description: "Three interlocking plates inked over the heart. Each time one is spent the skin hardens like iron for a short time (+1 Guidance to Damage Resilience) and that plate fades."
 
 # =====================================================================
 # POISON VIALS

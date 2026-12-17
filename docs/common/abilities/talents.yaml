@@ -26,13 +26,13 @@ Rage:
   activation_time: free
   range: Self
   target: self
-  mana_cost: 1
-  duration: "10 + level turns"
+  mana_cost: 4
+  duration: "con / 2 + level turns"
   effects:
     - "rage"
   effect_hash:
     level: level
-  description: "You can spend a point of mana to enter a rage for 10 turns plus an additional turn per class level. At the end of your rage you are exhausted for 10 minutes. You can enter a rage as a free action but not if you are surprised. While raging you gain the following circumstantial bonuses: one point of damage reduction plus an additional point every 3 levels, and one point of damage resilience, plus an additional point every 2 levels. You also gain a number of rage powers based upon your level. You cannot enter a rage while fatigued or extend your rage unless a power specifically states otherwise."
+  description: "You can spend 4 mana to enter a rage for up to half your Constitution plus your class level in turns. At the end of your rage you are exhausted for 10 minutes. You can enter a rage as a free action but not if you are surprised. While raging you gain the following circumstantial bonuses: one point of damage reduction plus an additional point every 3 levels, and one point of damage resilience, plus an additional point every 2 levels. You also gain a number of rage powers based upon your level. You cannot enter a rage while fatigued or extend your rage unless a power specifically states otherwise."
 
 Channel Divinity:
   type: talent
@@ -60,11 +60,15 @@ Destroy Undead:
 
 Improved Healing:
   type: talent
-  description: "Your healing spells or rituals impose less magical saturation. Decrease the magical saturation of your spells by spell level times 2. Red spells (Cantrips) count as ½ level. Cannot reduce saturation below 1."
+  description: "Your healing spells and rituals cause less magic toxicity: each causes 2 × its Tier less (Tier 0 counts as ½), but never less than 1."
+
+Sacred Rites:
+  type: talent
+  description: "You can draw a Ritual for any spell that can be cast with Invocation and whose Tier is no higher than your own, without needing a Ritual book. Drawing it takes the usual Ritual time and gold, and you cast it with Invocation."
 
 Domain:
   type: talent
-  description: "You may choose 3 domains granted from your god. These domains cannot be anathema to your god. Each domain grants a number of spells known at each Tier. Choosing a domain in your deity's portfolio grants additional abilities. You may cast any Tier 0 or Tier 1 spells granted from your domain. At level 4 you may cast any Tier 2 spells granted by your domain. All spells gained through your domain must be cast using Invocation."
+  description: "Choose 2 domains from your god. These domains cannot be anathema to your god. Your class and each chosen domain offer a list of candidate spell series; pick 8 series from them. You know every Tier of each picked series up to your own Tier, (Tier + 1) x 8 spells. Choosing a domain in your deity's portfolio grants additional abilities. All your cleric spells must be cast using Invocation."
 
 Martial Devotion:
   type: talent
@@ -123,7 +127,8 @@ Karthak's Resolve:
   type: talent
   inherits_from: Channel Divinity
   mana_cost: 4
-  activation_time: reaction
+  # Free, so it is offered as damage lands even after a Block or Dodge (action_flow.md → Damage reactions).
+  activation_time: free
   range: Self
   target: self
   duration: "1 turn"
@@ -154,6 +159,8 @@ Sneak Attack:
 Reckless Attacks:
   type: talent
   required_condition: rage
+  # Only during a full round attack (encounter_design.md → Full round attack).
+  requires_weapon_attacks_only: true
   modifiers:
     - target: combat_pool
       type: Circumstance
@@ -217,7 +224,7 @@ Precise Poisoner:
 
 Poison Crafter:
   type: talent
-  description: "You may make Nature (Survival) checks to create a simple poison. These poisons last 1 week and may only be used by you. They deal minor Dexterity damage with an affliction frequency of 1/round. Each Nature success gives a single dose. At level 5 you can choose to make Strength poisons instead."
+  description: "You may make Survival or Craft (alchemy) checks to create a simple poison. These poisons last 1 week and may only be used by you. They deal minor Dexterity damage with an affliction frequency of 1/round. Each success gives a single dose. At level 5 you can choose to make Strength poisons instead."
 
 Danger Sense:
   type: talent
@@ -232,6 +239,51 @@ Danger Sense:
       add: 4
   description: "You can reflexively react to unseen dangers. When taking damage from any source, even when unaware, you can use your reaction to gain a +4 luck bonus to your damage resilience against that damage. Costs 4 mana."
 
+Winning Smile:
+  type: talent
+  activation_time: main
+  range: Close
+  target: "1"
+  mana_cost: 4
+  duration: "10 minutes"
+  save:
+    - attribute: wis
+      fail: won_over
+      success: "0"
+  description: "Out of combat, a creature willing to talk with you makes a Wisdom save or acts one step friendlier toward you for 10 minutes. This is not magic: a creature that succeeds does not turn hostile for the attempt."
+
+Bardic Knowledge:
+  type: talent
+  description: "You gain a Circumstance bonus equal to your Tier on Lore checks, and a +1 Luck bonus on each Lore check."
+
+Identify Weakness:
+  type: talent
+  description: "When you succeed on a Lore check to identify a monster, every ally gains a Circumstance bonus equal to your Tier on attacks against it for the rest of the combat."
+
+Mystic Theurgy:
+  type: talent
+  description: "You learn arcane spells as a Wizard does, with half a Wizard's Arcane Study Points, and cast them with Arcana. You keep every Cleric spell and ability."
+
+Foretold:
+  type: talent
+  activation_time: reaction
+  range: Close
+  target: "1"
+  description: "Each day you foretell a pool of luck equal to your class level. As a reaction, spend one point on a roll by another creature: it rerolls one die in that creature's favour — a 1 first, then another die that failed, never a success. Only one point can be spent on a roll. Dice can never be rerolled more than once. The pool refills once per day."
+
+Unflinching Gaze:
+  type: talent
+  activation_time: main
+  range: Close
+  target: "1"
+  mana_cost: 4
+  duration: concentration
+  save:
+    - attribute: wis
+      fail: guileless
+      success: "0"
+  description: "A creature that meets your gaze makes a Wisdom save or becomes guileless while you concentrate."
+
 Better Lucky Than Good:
   type: talent
   activation_time: reaction
@@ -243,19 +295,26 @@ Better Lucky Than Good:
 
 Magical Performance:
   type: talent
+  activation_time: main
   range: Self
   target: self
-  duration: concentration
+  mana_cost: 1
+  duration: "1 turn"
   skills: [perform_]
-  description: "Create a magical performance using any perform skill to create magical effects depending upon the type of performance. Magical performances cost a main action and a point of mana each turn. You can only use this ability with perform skills advanced with this class, and perform skills used for magical performance cannot be advanced by any other class."
+  luck_grant: check_successes
+  description: "Use a perform skill to give a magical performance and fill your own pool of luck. Roll a perform check and gain a point of luck for each success rolled; it lasts until the start of your next turn. Spend it with Bardic Inspiration (and Unsettling Words). You can only use this ability with perform skills advanced with this class, and perform skills used for magical performance cannot be advanced by any other class."
 
 Bardic Spellcasting:
   type: talent
-  description: "Learn a number of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. See the table for the number of spells known."
+  description: "You become a spontaneous caster of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. You start with 4 Spell Points and gain additional Spell Points equal to half your class level squared. You are limited to learning simple spells that use a Perform skill, and to Tier 1 spells until level 6."
+
+Arcane Study:
+  type: talent
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Half Intelligence plus 5 Arcane Study Points and gain an additional Arcane Study Points equal to your class level squared. You can learn any arcane spell including advanced spells."
 
 Arcane Spellcasting:
   type: talent
-  description: "Cast arcane spells."
+  description: "You become a spontaneous caster and can cast the spells you know without needing a ritual circle. You start with 5 Spell Points and gain additional Spell Points equal to your class level squared. You can learn any spell including advanced spells."
 
 Druidic Spellcasting:
   type: talent
@@ -263,37 +322,23 @@ Druidic Spellcasting:
 
 Bardic Inspiration:
   type: talent
-  activation_time: main
-  range: Self
-  target: self
-  mana_cost: 1
-  duration: "1 turn"
-  skills: [perform_]
-  description: "Use your magical performance to inspire your allies. Roll a perform check and gain a point of luck for each success rolled. Luck points gained in this manner last until the start of your next turn and can be spent to grant a luck bonus on another creature's check. You must decide how much luck you will spend on a check before the dice are rolled, and each point of luck will allow that creature to reroll a single die. Dice can never be rerolled more then once."
-  channel:
-    mode: reservoir
-    description: "Make a Performance check; each Success grants one point of luck."
-  reservoir:
-    fill:
-      source: check_successes
-      ratio: 1
-    discharge:
-      action: reaction
-      amount: "1..reservoir"
-      description: "Spend luck to allow target roll to reroll low rolls."
+  activation_time: reaction
+  range: Close
+  target: "1"
+  description: "As a reaction, spend luck from your Magical Performance on a single roll by another creature: from 1 up to the number of dice on that roll. Each point rerolls one die in the creature's favour — 1s first, then other dice that failed, never a success. Only one creature can inspire a given roll. Dice can never be rerolled more than once."
 
 Unsettling Words:
   type: talent
   inherits_from: Bardic Inspiration
-  description: "Use your magical performance to distract your enemies. You may use luck points gained from Bardic Inspiration to force enemies to reroll dice. You must decide how much luck you will spend on a check before the dice are rolled, and each point of luck will allow you to force a creature to reroll a single die of your choice. Dice can never be rerolled more then once."
+  description: "Your luck can also hamper. As a reaction, spend luck from your Magical Performance on a single roll by another creature to reroll its dice against it, one per point — Aces first, then other successes. Only one creature can unsettle a given roll. When one roll is both inspired and unsettled, the two cancel and the difference applies: 3 luck against 1 unsettling leaves 2 luck."
 
 Combat Trickery:
   type: talent
-  description: "Gain a number of arcane spells from the Trickery list as innate spells."
+  description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
 
-Mage Hand Legermain:
+Mage Hand Legerdemain:
   type: talent
-  description: "When you cast Mage Hand the hand can be invisible. Use it to stow or retrieve an item from a container worn or carried by another creature, or to use thieves' tools to pick locks and disarm traps at range."
+  description: "When you cast any Mage Hand spell the hand can be invisible and your hand can enter unwilling creature's square regardless of spell tier. The hand can use your Dexterity score and your skill ranks instead of the spell's but with a -1 Circumstance penalty."
 
 Thieves Cant:
   type: talent
@@ -347,6 +392,11 @@ Tail Slap:
   description: "Grants a lashing tail natural weapon."
   grants_equipment: ["Tail Slap"]
 
+Gore:
+  type: talent
+  description: "Grants a goring natural weapon: horns or tusks."
+  grants_equipment: ["Gore"]
+
 Acid Bite:
   type: talent
   description: "Grants the acid bite natural attack."
@@ -354,13 +404,7 @@ Acid Bite:
 
 Rend:
   type: talent
-  trigger:
-    on: on_hit
-    condition: attack_hits
-    effect:
-      kind: bonus_damage
-      damage: "tier"
-  description: "On a successful hit with two natural attacks against the same target on the same turn, deal additional damage equal to tier."
+  description: "Once per round, when the creature hits with a Claw it may follow at once with a second Claw attack on the same target. The two hits, each after its own Damage Reduction, land as one wound: one Threshold, one Bleed and poison, one Concentration save, one Healing Word. If the second claw misses or is not made, the first lands alone."
 
 # --- Trigger talents tied to monster bites/slams -----------------------
 

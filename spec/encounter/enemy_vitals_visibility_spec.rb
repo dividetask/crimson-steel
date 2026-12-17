@@ -18,7 +18,8 @@ RSpec.describe Encounter::Visibility do
       toxicity:    { value: 2, threshold: 8 },
       combat_pool: { remaining: 4, max: 6 },
       badges:      [{ kind: 'shock', label: '2 Shock' }],
-      is_pc:       is_pc
+      is_pc:       is_pc,
+      tier:        2
     }
   end
 
@@ -35,6 +36,13 @@ RSpec.describe Encounter::Visibility do
       expect(r[:mana]).to be_nil
       expect(r[:toxicity]).to be_nil
       expect(r[:badges]).to eq([])
+    end
+
+    it 'hides a non-PC Tier from a player, See Injury or not' do
+      [false, true].each do |sees|
+        out = described_class.redact_rows([row(is_pc: false)], viewer: :player, sees_injury: sees)
+        expect(out.first[:tier]).to be_nil
+      end
     end
 
     it 'keeps Combat Pool visible to players (not hidden)' do
@@ -93,7 +101,7 @@ RSpec.describe 'See Injury ability description' do
   it 'is on file in the abilities catalog' do
     entry = Abilities.lookup_modifier_ability('see_injury')
     expect(entry).not_to be_nil
-    expect(entry[:description]).to start_with('You can see injuries, afflictions, magical saturation')
+    expect(entry[:description]).to start_with('You can see injuries, afflictions, magic toxicity')
     expect(entry[:description]).to include('This ability does not work if you are blinded.')
   end
 end

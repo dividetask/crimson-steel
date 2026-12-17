@@ -177,7 +177,7 @@ characters:
       cleric:
         level: 4
         skills:
-        - religion
+        - lore_religion
         - intimidate
         - sense_motive
         - healing
@@ -215,7 +215,7 @@ characters:
       cleric:
         level: 4
         skills:
-        - religion
+        - lore_religion
         - athletics
         - perception
         - healing
@@ -438,7 +438,6 @@ characters:
         - perception
         - stealth
         - survival
-        - nature
         - intimidate
   group: npc
   tags:
@@ -465,8 +464,8 @@ characters:
       cleric:
         level: 4
         skills:
-        - religion
-        - nature
+        - lore_religion
+        - survival
         - healing
         - sense_motive
         choices:
@@ -505,8 +504,8 @@ characters:
         level: 1
         skills:
         - healing
-        - nature
-        - religion
+        - survival
+        - lore_religion
         - sense_motive
   group: enemy
   tags:
@@ -591,7 +590,7 @@ characters:
         - stealth
         - deception
         - acrobatics
-        - sleight_of_hand
+        - larceny
   group: enemy
   tags:
   - enemy_template

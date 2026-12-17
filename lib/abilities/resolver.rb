@@ -36,7 +36,9 @@ module Abilities
           parent = resolve(raw['inherits_from'], axis_index: 0, bindings: bindings, _stack: _stack + [key])
           child = deep_dup(raw)
           child.delete('inherits_from')
-          parent.merge(child)
+          # The parent's resolved name is its own: a child that declares none
+          # is named by its key.
+          parent.merge(child).tap { |merged| merged.delete('name') unless child.key?('name') }
         else
           deep_dup(raw)
         end
@@ -70,6 +72,12 @@ module Abilities
         { kind: :turns, turns: m[1].to_i }
       elsif (m = at.match(/\A(\d+)\s+minutes?\z/))
         { kind: :real_time, minutes: m[1].to_i }
+      elsif (m = at.match(/\A(\d+)d(\d+)\s+(turns?|minutes?)\z/))
+        # Random casting time (spirits arrive on their own schedule): the DM
+        # rolls it; the maximum stands in wherever a fixed length is needed.
+        most = m[1].to_i * m[2].to_i
+        dice = "#{m[1]}d#{m[2]}"
+        m[3].start_with?('turn') ? { kind: :turns, turns: most, dice: dice } : { kind: :real_time, minutes: most, dice: dice }
       else
         raise ArgumentError, "unknown activation_time #{at.inspect}"
       end
@@ -133,7 +141,10 @@ module Abilities
       raw = @catalog.ability(name)
       return nil unless raw
       resolved = resolve(name, axis_index: tier_axis_index(raw, tier))
-      { effects: consumption_effects(resolved), polarity: spell_polarity(resolved) }
+      hash = resolved['effect_hash'] || {}
+      # The Magic Toxicity the Spell leaves on its target (conditions_design.md → Magic Toxicity).
+      { effects: consumption_effects(resolved), polarity: spell_polarity(resolved),
+        saturation: hash['saturation'].to_f.floor, minimum_saturation: hash['minimum_saturation'].to_f.floor }
     end
 
     # The Spell's polarity: an explicit `polarity:` field when present,
@@ -257,6 +268,13 @@ module Abilities
       append_universal!(a)
 
       a['name'] = construct_name(name_part, prefix, suffix, key)
+
+      # Text shared by every Variant, written once: before and after its own.
+      shared = a.delete('description_prefix').to_s.strip
+      ending = a.delete('description_end').to_s.strip
+      unless shared.empty? && ending.empty?
+        a['description'] = [shared, a['description'].to_s.strip, ending].reject(&:empty?).join(' ')
+      end
 
       sub = substitution_context(a['effect_hash'], a['name'], aspect_label)
       a['description'] = substitute(a['description'], sub) if a['description']

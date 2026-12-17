@@ -5,6 +5,8 @@
       "creature_id": "3",
       "name": "",
       "initiative_string": "",
+      "initiative_preroll": "",
+      "joining": false,
       "combat_pool_spent": 0,
       "time_tick_schedule": [
         1
@@ -12,13 +14,28 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
     },
     {
       "id": 2,
       "creature_id": "2",
       "name": "",
       "initiative_string": "",
+      "initiative_preroll": "",
+      "joining": false,
       "combat_pool_spent": 0,
       "time_tick_schedule": [
         1
@@ -26,13 +43,28 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": 2
+      "drawn": [],
+      "main_actions_remaining": 2,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
     },
     {
       "id": 4,
       "creature_id": "4",
       "name": "",
       "initiative_string": "",
+      "initiative_preroll": "",
+      "joining": false,
       "combat_pool_spent": 0,
       "time_tick_schedule": [
         1
@@ -40,86 +72,53 @@
       "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
     },
     {
       "id": 1,
       "creature_id": "1",
       "name": "",
       "initiative_string": "",
+      "initiative_preroll": "",
+      "joining": false,
       "combat_pool_spent": 0,
       "time_tick_schedule": [
         1
       ],
       "luck_points": 0,
-      "concentration": [
-        {
-          "spell_name": "Shield of Faith",
-          "source": "spell:Shield of Faith",
-          "spell_tier": 1,
-          "cast_skill": "invocation",
-          "mode": "reservoir",
-          "reservoir": 6,
-          "reservoir_reset": "persistent",
-          "channeled_this_turn": false
-        },
-        {
-          "spell_name": "Spiritual Weapon",
-          "source": "spell:Spiritual Weapon",
-          "spell_tier": 2,
-          "cast_skill": "invocation",
-          "mode": "auto",
-          "reservoir": 4,
-          "reservoir_reset": "persistent",
-          "channeled_this_turn": false
-        }
-      ],
-      "casting": [],
-      "main_actions_remaining": -1
-    },
-    {
-      "id": 40,
-      "creature_id": "40",
-      "name": "",
-      "initiative_string": "",
-      "combat_pool_spent": 6,
-      "time_tick_schedule": [
-        1
-      ],
-      "luck_points": 0,
       "concentration": [],
       "casting": [],
-      "main_actions_remaining": -1
-    },
-    {
-      "id": 56,
-      "creature_id": "2025",
-      "name": "",
-      "initiative_string": "",
-      "combat_pool_spent": 0,
-      "time_tick_schedule": [
-        1,
-        2
-      ],
-      "luck_points": 0,
-      "concentration": [],
-      "casting": [],
-      "main_actions_remaining": -1
-    },
-    {
-      "id": 63,
-      "creature_id": "373",
-      "name": "",
-      "initiative_string": "",
-      "combat_pool_spent": 0,
-      "time_tick_schedule": [],
-      "luck_points": 0,
-      "concentration": [],
-      "casting": [],
-      "main_actions_remaining": -1
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
     }
   ],
   "next_combatant_id": 64,
+  "next_cast_id": 3,
   "excluded_pcs": [],
   "time_ticks_per_round": null,
   "time_tick": null,
@@ -128,5 +127,6 @@
   "acting_combatant_id": null,
   "granted_actions": [],
   "dm_luck_points": 0,
-  "phase": "downtime"
+  "phase": "combat",
+  "current_scene_id": null
 }

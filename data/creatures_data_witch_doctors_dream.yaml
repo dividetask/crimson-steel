@@ -1,0 +1,307 @@
+---
+characters:
+- id: 390
+  name: Tiger
+  race: tiger
+  attributes:
+    str: 14
+    dex: 14
+    con: 14
+    int: 10
+    wis: 14
+    cha: 10
+  advancement:
+    classes:
+      warrior:
+        level: 8
+        skills:
+        - athletics
+        - perception
+        - stealth
+        - acrobatics
+  group: enemy
+  tags:
+  - enemy_template
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Felines/sabertooth beast.png"
+- id: 391
+  name: Mother Bear
+  race: bear
+  attributes:
+    str: 10
+    dex: 10
+    con: 12
+    int: 10
+    wis: 14
+    cha: 10
+  advancement:
+    classes:
+      warrior:
+        level: 4
+        skills:
+        - athletics
+        - perception
+        - intimidate
+  group: enemy
+  tags:
+  - enemy_template
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 2
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Bears/bear 1.png"
+- id: 392
+  name: Boar
+  race: boar
+  attributes:
+    str: 14
+    dex: 10
+    con: 14
+    int: 10
+    wis: 12
+    cha: 10
+  advancement:
+    classes:
+      warrior:
+        level: 5
+        skills:
+        - athletics
+        - perception
+        - intimidate
+  group: enemy
+  tags:
+  - enemy_template
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 2
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Miscellaneous Beasts/feral boar.png"
+- id: 393
+  name: The Huntmaster
+  race: human
+  attributes:
+    str: 16
+    dex: 14
+    con: 14
+    int: 10
+    wis: 13
+    cha: 8
+  advancement:
+    classes:
+      barbarian:
+        level: 6
+        skills:
+        - athletics
+        - survival
+        - perception
+        - intimidate
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Humans/Humans Male/hunter with white bear skin.png"
+- id: 394
+  name: Yoked Ox
+  race: ox
+  attributes:
+    str: 12
+    dex: 8
+    con: 12
+    int: 10
+    wis: 10
+    cha: 10
+  advancement:
+    classes:
+      warrior:
+        level: 3
+        skills:
+        - athletics
+        - intimidate
+  group: enemy
+  tags:
+  - enemy_template
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 1
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Miscellaneous Beasts/water buffalo.png"
+- id: 395
+  name: Wolverine
+  race: wolverine
+  attributes:
+    str: 14
+    dex: 12
+    con: 14
+    int: 10
+    wis: 14
+    cha: 10
+  advancement:
+    classes:
+      barbarian:
+        level: 5
+        skills:
+        - athletics
+        - perception
+        - stealth
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 2
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Miscellaneous Beasts/feral beast.png"
+- id: 396
+  name: The Name-taker
+  race: sidhe
+  attributes:
+    str: 10
+    dex: 14
+    con: 16
+    int: 14
+    wis: 14
+    cha: 16
+  advancement:
+    classes:
+      sorcerer:
+        level: 6
+        skills:
+        - evocation
+        - deception
+        - persuasion
+        - sense_motive
+        - arcana
+        - intimidate
+        choices:
+          spellcasting:
+          - trivial_daze
+          - lesser_daze
+          - standard_daze
+          - trivial_lull
+          - lesser_lull
+          - distract
+          - misdirect
+          - blindside
+          - lesser_fear
+          - lingering_confusion
+          - confusion
+          - surface_thoughts
+          - cold_dart
+  group: enemy
+  tags:
+  - enemy_template
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Elves and Half-Elves/dusk elf.png"
+- id: 397
+  name: Fox
+  race: fox
+  attributes:
+    str: 12
+    dex: 14
+    con: 12
+    int: 12
+    wis: 14
+    cha: 14
+  advancement:
+    classes:
+      rogue:
+        level: 3
+        skills:
+        - stealth
+        - acrobatics
+        - deception
+        - perception
+        - sleight_of_hand
+        - survival
+  group: enemy
+  tags:
+  - enemy_template
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 1
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Felines/flourishing fox.png"
+- id: 398
+  name: The Fey Host
+  race: satyr
+  attributes:
+    str: 12
+    dex: 13
+    con: 14
+    int: 10
+    wis: 10
+    cha: 16
+  advancement:
+    classes:
+      bard:
+        level: 5
+        skills:
+        - perform_percussion
+        - perform_sing
+        - persuasion
+        - deception
+        - perception
+        - sense_motive
+        choices:
+          versatile_performance:
+          - sing
+          spellcasting:
+          - petty_mockery
+          - biting_words
+          - jingle
+          - lesser_lull
+          - lesser_beguiling_gift
+          - lesser_command
+          - lesser_healing_word
+          - hideous_laughter
+  group: enemy
+  tags:
+  - enemy_template
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Fey/Satyrs/satyr joyful.png"
+- id: 399
+  name: The Banshee
+  race: banshee
+  attributes:
+    str: 8
+    dex: 14
+    con: 10
+    int: 10
+    wis: 14
+    cha: 12
+  advancement:
+    classes:
+      warrior:
+        level: 4
+        skills:
+        - perception
+        - intimidate
+  group: enemy
+  tags:
+  - enemy_template
+  - undead
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares, etc/banshee.png"

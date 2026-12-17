@@ -36,7 +36,9 @@ module Encounter
     #   threshold         — Runtime Bucketing threshold (weapon/ability)
     #   damage_resilience — defender's Damage Resilience
     #   target_tags       — defender Creature tags (for upgrade_severity)
-    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [])
+    # +hit+ false is damage that is not a hit (Burning): the Damage Type's
+    # per-hit adjustment does not add to it.
+    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [], hit: true)
       resolved  = resolve_type(type)
       mechanics = resolved[:severity].is_a?(Hash) ? resolved[:mechanics] : resolved[:mechanics]
       mechanics = Array(resolved[:mechanics])
@@ -48,7 +50,7 @@ module Encounter
       mechanics.each do |m|
         case m['kind']
         when 'damage_per_hit'
-          amount += Integer(m['amount'] || 0)
+          amount += Integer(m['amount'] || 0) if hit
         when 'damage_multiplier'
           amount = (amount * (m['factor'] || m['amount'] || 1)).floor
         when 'upgrade_severity'

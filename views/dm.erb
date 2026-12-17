@@ -71,7 +71,7 @@
       <h2>Party</h2>
       <div class="pc-card-grid downtime-cards">
         <% @downtime_cards.each do |card| %>
-          <%= erb :_conditions_pc_card, locals: { creature: card, catalog: @conditions_catalog, viewer: :dm } %>
+          <%= erb :_conditions_pc_card, locals: { creature: card, catalog: @conditions_catalog } %>
         <% end %>
       </div>
     </section>
@@ -91,6 +91,22 @@
       <%# Multiple: a group action across several characters (skill or item). %>
       <button type="button" class="ce-btn dm-multiple-btn">Multiple</button>
     </div>
+    <% Array(@dm_casting).each do |cl| %>
+      <form method="post" action="/encounter/conditions/remove" class="ta-casting">
+        <input type="hidden" name="combatant_id" value="<%= cl[:combatant_id] %>">
+        <% unless cl[:condition] %><input type="hidden" name="kind" value="casting"><% end %>
+        <input type="hidden" name="name" value="<%= h(cl[:condition] || cl[:spell]) %>">
+        <span><strong><%= h(cl[:name]) %></strong> <%= h(cl[:text]) %></span>
+        <% if cl[:ready] %>
+          <button type="button" class="ce-btn ce-btn-tight ce-btn-primary dm-actor-btn" data-actor-id="<%= cl[:combatant_id] %>" data-open-action="cast">Finish</button>
+        <% end %>
+        <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
+      </form>
+    <% end %>
+    <%= erb :_spell_draws, locals: { draws: spell_draw_cards } %>
+    <%# Actions the players (and the DM tablet) asked for out of combat:
+        approved, each opens in its creature's panel above (T-08). %>
+    <%= erb :_action_flows, locals: { flows: ActionFlows.instance.active, acting_id: nil, anyone: !api_in_combat? } %>
     <div id="dm-actor-panel" class="dm-actor-panel"></div>
   </section>
 
@@ -222,3 +238,4 @@
     via document-level delegation, so the out-of-combat action panel above
     behaves exactly like the Combat one. %>
 <script type="module" src="/app.js"></script>
+<script type="module" src="/js/ui/flowsPanel.js"></script>

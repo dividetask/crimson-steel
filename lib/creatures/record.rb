@@ -1,6 +1,7 @@
 require_relative 'advancement'
 require_relative 'config'
 require_relative 'races'
+require_relative '../proficiencies'
 
 module Creatures
   # Validation + normalization for a single Creature Record. The
@@ -12,6 +13,12 @@ module Creatures
     module_function
 
     REQUIRED_ATTR_KEYS = Creatures::Config.attribute_keys.freeze
+
+    # Old class keys still found in saved campaign data, read as their new
+    # name; the next save writes the new name.
+    RENAMED_CLASSES = { 'commoner' => 'serf' }.freeze
+    # Feat Grants renamed since a Feat could be saved with them.
+    RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message
@@ -35,6 +42,7 @@ module Creatures
                              "#{source ? " (in #{source})" : ''}"
       end
 
+      out[:feats] = normalize_feats(r['feats'], r['race_choices'], out[:id], source)
       out[:attributes]  = normalize_attributes(r['attributes'], out[:id], source)
       out[:tier]        = normalize_tier(r['tier'], out[:id], source)
       # Display flag: when true the Creature's Tier is withheld from the
@@ -48,6 +56,9 @@ module Creatures
       # ammunition, pocket change. Distinct from `loot_table`, which
       # Collect Combat Loot rolls as extra drops on death.
       out[:equipment_table] = r['equipment_table']
+      # Optional Spell Loadout ID (spell_loadouts.yaml) rolled once at spawn
+      # time into the caster Class Entry's choices.
+      out[:spell_loadout] = r['spell_loadout']
       # Optional weighted race list rolled once at spawn time to pick the
       # spawn's `race` (e.g. a Slaver that is 50% orc, else human/elf/dwarf).
       # The template's own `race` is the default shown before a spawn.
@@ -108,13 +119,20 @@ module Creatures
         'attributes' => rec[:attributes].transform_keys(&:to_s),
         'advancement' => adv
       }
+      unless Array(rec[:feats]).empty?
+        out['feats'] = rec[:feats].map do |f|
+          { 'feat' => f[:name], 'grant' => f[:grant], 'choice' => f[:choice], 'skill' => f[:skill] }.compact
+        end
+      end
       out['player']       = rec[:player]                       unless rec[:player].nil?
       out['group']        = rec[:group]                        unless rec[:group].to_s.empty?
-      out['tags']         = rec[:tags]                         unless Array(rec[:tags]).empty?
+      # An absent `tags` reads back as [player_character], so an empty list is written.
+      out['tags']         = Array(rec[:tags])                  unless rec[:tags] == ['player_character']
       out['tier']         = rec[:tier]                         unless rec[:tier].nil?
       out['hide_tier']    = true                               if rec[:hide_tier]
       out['loot_table']   = rec[:loot_table]                   unless rec[:loot_table].nil?
       out['equipment_table'] = rec[:equipment_table]           unless rec[:equipment_table].nil?
+      out['spell_loadout']   = rec[:spell_loadout]             unless rec[:spell_loadout].nil?
       unless Array(rec[:race_table]).empty?
         out['race_table'] = rec[:race_table].map { |e| { 'race' => e[:race], 'chance' => e[:chance] } }
       end
@@ -172,6 +190,28 @@ module Creatures
       out
     end
 
+    # The Feats the Creature holds (feats_design.md): each with the Feat
+    # Grant whose Slot it spent and its Choice, if it has one. A pick saved
+    # under the old `race_choices.elven_study` is read as the Elven Study Feat.
+    def normalize_feats(list, race_choices, cid, source)
+      feats = Array(list).map do |e|
+        h = stringify_keys(e)
+        unless h.is_a?(Hash) && !h['feat'].to_s.empty? && !h['grant'].to_s.empty?
+          raise ArgumentError, "Creature #{cid}: each of `feats` needs `feat` and `grant`" \
+                               "#{source ? " (in #{source})" : ''}"
+        end
+        choice = h['choice'].is_a?(Array) ? h['choice'].map(&:to_s) : h['choice']&.to_s
+        held = { name: h['feat'].to_s, grant: RENAMED_GRANTS.fetch(h['grant'].to_s, h['grant'].to_s), choice: choice }
+        held[:skill] = h['skill'].to_s unless h['skill'].to_s.empty?
+        held
+      end
+      pick = (stringify_keys(race_choices) || {})['elven_study'].to_s
+      unless pick.empty? || feats.any? { |f| f[:name] == 'Elven Study' }
+        feats << { name: 'Elven Study', grant: 'bonus_racial_feat_elf', choice: pick }
+      end
+      feats
+    end
+
     def normalize_race_table(list, cid, source)
       return [] if list.nil?
       Array(list).map do |e|
@@ -198,7 +238,7 @@ module Creatures
           class:        class_key,
           chance:       h['chance'].to_f,
           level:        h.key?('level') ? Integer(h['level']) : 1,
-          skills:       (h['skills'] || []).map(&:to_s),
+          skills:       Proficiencies.known_keys(h['skills']),
           choices:      stringify_keys(h['choices'] || {}),
           domain_picks: normalize_domain_picks(h['domain_picks'])
         }
@@ -207,8 +247,7 @@ module Creatures
 
     def normalize_skill_table(list, cid, source)
       return [] if list.nil?
-      Array(list).map do |s|
-        key = s.to_s
+      Proficiencies.known_keys(list).map do |key|
         if key.end_with?('_')
           raise ArgumentError, "Creature #{cid}: `skill_table` entry #{key.inspect} is a bare " \
                                "Set Skill key (not allowed)#{source ? " (in #{source})" : ''}"
@@ -254,7 +293,7 @@ module Creatures
 
       out = {}
       raw_classes.each do |key, val|
-        class_key = key.to_s
+        class_key = RENAMED_CLASSES.fetch(key.to_s, key.to_s)
         unless Creatures::Advancement.classes.key?(class_key)
           raise ArgumentError, "Creature #{cid}: unknown class #{class_key.inspect}" \
                                "#{source ? " (in #{source})" : ''}"
@@ -264,7 +303,8 @@ module Creatures
         if level < 0
           raise ArgumentError, "Creature #{cid}: class #{class_key} has negative level"
         end
-        skills = (entry['skills'] || []).map(&:to_s)
+        # A Skill the catalog no longer has is ignored, never converted.
+        skills = Proficiencies.known_keys(entry['skills'])
         skills.each do |s|
           if s.end_with?('_')
             raise ArgumentError, "Creature #{cid}: class #{class_key} skills entry " \

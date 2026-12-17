@@ -1,30 +1,62 @@
-# Player-facing views: the Glossary, the Spell and Class lists, plus every
-# Explainer chapter. The DM additionally sees the DM-only "website design"
-# pages (DesignDocs).
-COMPENDIUM_PLAYER_VIEWS = (['glossary', 'spells', 'classes'] + ExplainerDocs.keys).freeze
+require_relative '../compendium'
 
+# The Compendium (docs/project/compendium.md).
+#
+# Player-facing: the Glossary, the Spell and Class lists, and every chapter
+# of the player's manual — a chapter being a concept under docs/common/
+# whose design doc carries an @chapter directive (see CommonDocs).
+#
+# DM-only, on top of that: the full Common Rules page for every concept
+# (player prose and implementer rules together, plus config and tests), a
+# coverage overview of the whole docs/common/ tree, and the website-design
+# pages under docs/website_design/ (DesignDocs).
 get '/compendium' do
-  # DesignDocs are DM-only. A player (or the DM viewing as a player) who
-  # requests one of their keys is treated as if the page did not exist and
-  # falls back to the default Glossary view.
-  allowed = COMPENDIUM_PLAYER_VIEWS + (dm_view? ? DesignDocs.keys : [])
-  @view = allowed.include?(params[:view]) ? params[:view] : 'glossary'
+  load_compendium_view(params[:view])
+  erb :compendium
+end
 
-  if @view == 'glossary'
-    @glossary_html = GlossaryDocs.render
-  elsif @view == 'spells'
-    @spells_list   = SpellList.rows
-    @spell_schools = @spells_list.map { |r| r[:school] }.reject(&:empty?).uniq.sort
-    @spell_skills  = @spells_list.flat_map { |r| r[:skills] }.uniq.sort
-  elsif @view == 'classes'
-    @classes_list = ClassList.rows
-  elsif DesignDocs.keys.include?(@view)
-    @explainer_html  = DesignDocs.render(@view)
-    @explainer_title = DesignDocs.title_for(@view)
-  else
-    @explainer_html  = ExplainerDocs.render(@view)
-    @explainer_title = ExplainerDocs.title_for(@view)
+helpers do
+  # Sets @view and what that view shows. Shared with /api/compendium, so
+  # the tablet shows what the page shows.
+  def load_compendium_view(requested)
+    @view = Compendium.resolve(requested, dm?)
+
+    case @view
+    when 'glossary'
+      @glossary_html = GlossaryDocs.render
+    when 'spells'
+      @spells_list   = SpellList.rows
+      @spell_schools = @spells_list.map { |r| r[:school] }.reject(&:empty?).uniq.sort
+      @spell_skills  = @spells_list.flat_map { |r| r[:skills] }.uniq.sort
+    when 'classes'
+      @classes_list = ClassList.rows
+    when Compendium::COVERAGE_KEY
+      # Same ordering as the nav: chapters first, then everything else.
+      @coverage = CommonDocs.in_nav_order
+    else
+      if @view.start_with?(Compendium::COMMON_PREFIX)
+        render_common_concept(@view.delete_prefix(Compendium::COMMON_PREFIX), :dm)
+      elsif CommonDocs.find(@view)
+        render_common_concept(@view, :player)
+      else
+        @explainer_html  = DesignDocs.render(@view)
+        @explainer_title = DesignDocs.title_for(@view)
+      end
+    end
   end
 
-  erb :compendium
+  # One concept page, for one audience. The player gets the chapter — the
+  # @player passages and the config values players are allowed to see. The
+  # DM gets the whole merged document (player passages marked as such), the
+  # full config table, and the canonical tests.
+  def render_common_concept(key, audience)
+    @concept = CommonDocs.find(key)
+    return unless @concept
+
+    @audience    = audience
+    @doc_html    = CommonDocs.render_design(@concept, audience: audience)
+    # Config tables are for the DM: the chapter itself names the values a player needs.
+    @config_html = audience == :dm ? CommonDocs.render_config(@concept, audience: audience) : ''
+    @tests_html  = audience == :dm ? CommonDocs.render_tests(@concept) : ''
+  end
 end

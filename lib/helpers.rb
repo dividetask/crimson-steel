@@ -32,8 +32,37 @@ helpers do
     nil
   end
 
+  # The server's own machine: always the DM, and the only place a device is
+  # made a DM device or stops being one.
   def dm_host?
-    LOOPBACK_ADDRS.include?(request.ip)
+    LOOPBACK_ADDRS.include?(remote_addr)
+  end
+
+  # The address the connection came from. Never `request.ip`: that believes
+  # an `X-Forwarded-For` header from a LAN address, so any phone could say it
+  # was the server's own machine.
+  def remote_addr
+    request.env['REMOTE_ADDR'].to_s
+  end
+
+  # All a player's browser is shown: who the device is, its id, and the
+  # Android app's download (docs/project/menu_layout.md → Players).
+  def player_status_page
+    cid = assigned_character_id
+    @player_character = cid && (Creatures.get(cid) rescue nil)
+    @device_short = assignment_short_id(current_device_id)
+    @app_release = AppRelease.latest
+    erb :status_player
+  end
+
+  # A device the DM made a DM device on the Status page
+  # (docs/project/device_assignment.md → DM devices).
+  def dm_device?
+    current_device['dm'] == true
+  end
+
+  def dm?
+    dm_host? || dm_device?
   end
 
   # The record for the device making this request. The server hands
@@ -43,6 +72,11 @@ helpers do
   def current_device
     @current_device ||= begin
       device_id = request.cookies[DeviceRegistry::COOKIE]
+      if device_id.to_s.match?(DeviceRegistry::APP_ID) && !DeviceRegistry.instance.find(device_id)
+        # The Android app's own per-phone id: never replaced by a random one,
+        # so a phone stays one device. Its old id, if any, carries over.
+        DeviceRegistry.instance.adopt(device_id, from: request.env['HTTP_X_CRIMSON_PREVIOUS_DEVICE'])
+      end
       unless device_id && DeviceRegistry.instance.find(device_id)
         device_id = SecureRandom.uuid
         response.set_cookie(DeviceRegistry::COOKIE,
@@ -59,10 +93,71 @@ helpers do
     current_device['device_id']
   end
 
-  # The Character id this device defaults to on the Character Sheets
-  # page, or nil when the device has no assignment.
+  # The Character id this device plays, or nil when the device has no
+  # assignment.
   def assigned_character_id
+    return shared_perspective_id if shared_device? || npcs_device?
     current_device['character_id']
+  end
+
+  # A Shared tablet (docs/project/device_assignment.md → Shared tablets).
+  def shared_device?
+    current_device['shared'] == true
+  end
+
+  # The Player Characters no device is assigned to: a Shared tablet plays them.
+  def shared_character_ids
+    assigned = DeviceRegistry.instance.list.filter_map { |d| d['character_id']&.to_i }
+    Creatures.player_controlled.map { |c| c[:id].to_i }.reject { |id| assigned.include?(id) }
+  rescue StandardError
+    []
+  end
+
+  # An NPCs tablet (docs/project/device_assignment.md → NPCs tablets).
+  def npcs_device?
+    current_device['npcs'] == true
+  end
+
+  # Every non-player Combatant's Creature while combat lasts: an NPCs tablet
+  # plays them. Out of combat it plays nobody (the app's waiting screen).
+  def npc_character_ids
+    es = encounter_state
+    return [] unless es.combat_active?
+    es.combatants.reject { |c| creature_is_pc?(c[:creature_id]) }.map { |c| c[:creature_id].to_i }.uniq
+  rescue StandardError
+    []
+  end
+
+  # The Creatures this multi-creature tablet (Shared or NPCs) plays.
+  def tablet_character_ids
+    npcs_device? ? npc_character_ids : shared_character_ids
+  end
+
+  # Whom the Shared tablet shows: the one picked on it (X-Crimson-As), else
+  # whichever of its Characters is acting, else one a step waits on, else the
+  # one it showed last.
+  def shared_perspective_id
+    return @shared_perspective_id if defined?(@shared_perspective_id)
+    ids = tablet_character_ids
+    # One that must be rebuilt or level up goes first: the tablet does nothing else until it has.
+    due = !npcs_device? && ids.find do |id|
+      acc = (Creatures.lookup(id) rescue nil)
+      acc && (Rebuilds.creating?(id) || owed_levels(acc).positive?)
+    end
+    return @shared_perspective_id = due if due
+    picked = request.env['HTTP_X_CRIMSON_AS'].to_i
+    return @shared_perspective_id = picked if ids.include?(picked)
+    es = encounter_state
+    acting = es.combat_active? && es.combatant(es.acting_combatant_id)
+    auto = acting && ids.find { |id| id.to_s == acting[:creature_id].to_s }
+    auto ||= ids.find do |id|
+      acc = (Creatures.lookup(id) rescue nil)
+      acc && my_prompts(acc).any? { |p| p[:status] == 'waiting' }
+    end
+    last = current_device['shared_last']
+    auto ||= (ids.include?(last) ? last : ids.first)
+    DeviceRegistry.instance.remember_shared(current_device_id, auto) if auto
+    @shared_perspective_id = auto
   end
 
   # Eight-character preview of a device id for the assignment stub —
@@ -88,14 +183,6 @@ helpers do
     iso.to_s
   end
 
-  def viewing_as_player?
-    dm_host? && session[:view_as_player]
-  end
-
-  def dm_view?
-    dm_host? && !session[:view_as_player]
-  end
-
   def server_address
     Socket.ip_address_list
           .find { |a| a.ipv4? && !a.ipv4_loopback? }
@@ -112,6 +199,13 @@ helpers do
      [:downtime,  'Downtime']]
   end
 
+  # The Initiative tab's title in the app, after the Phase (docs/project/android_app.md → Layout).
+  PHASE_TAB_TITLES = { combat: 'Initiative', social: 'Encounter', looting: 'Loot' }.freeze
+
+  def phase_tab_title(phase = current_encounter_phase)
+    PHASE_TAB_TITLES[phase] || encounter_phases.to_h[phase] || phase.to_s.capitalize
+  end
+
   # The actual (party) Phase — what players see and what the menu dropdown
   # sets. The DM's own view may diverge via a private override (below).
   def current_encounter_phase
@@ -120,32 +214,33 @@ helpers do
 
   # A DM-only, session-local Phase override. When set, the DM's Encounter
   # view renders this Phase instead of the party's, letting the DM prepare a
-  # Phase without changing what players see. Ignored for any non-DM viewer,
-  # and cleared whenever the actual (party) Phase changes. Returns the
-  # override symbol, or nil when the DM is following the party.
+  # Phase without changing what players see. Cleared whenever the actual
+  # (party) Phase changes. Returns the override symbol, or nil when the DM is
+  # following the party.
   def dm_phase_override
-    return nil unless dm_view?
     sym = session[:dm_phase_override].to_s
     sym = sym.empty? ? nil : sym.to_sym
     encounter_phases.any? { |val, _| val == sym } ? sym : nil
   end
 
-  # The Phase the current viewer should render: the DM's private override
-  # when one is set, otherwise the shared party Phase.
+  # The Phase the Encounter page renders: the DM's private override when one
+  # is set, otherwise the shared party Phase.
   def effective_encounter_phase
     dm_phase_override || Encounter.state.phase
   end
 
+  # The DM's menu. A player's browser gets none (docs/project/menu_layout.md → Players).
   def menu_items
     [
-      { label: 'Home',             href: '/',                 dm_only: false },
-      { label: 'Sheets',           href: '/character-sheets', dm_only: false },
-      { label: 'Encounter',        href: '/encounter',        dm_only: false },
-      { label: 'Store',            href: '/store',            dm_only: false },
-      { label: 'Notes',            href: '/notes',            dm_only: false },
-      { label: 'Compendium',       href: '/compendium',       dm_only: false },
-      { label: 'DM',               href: '/dm',               dm_only: true  },
-      { label: 'Status',           href: '/status',           dm_only: true  }
+      { label: 'Home',           href: '/' },
+      { label: 'Sheets',         href: '/character-sheets' },
+      { label: 'Encounter',      href: '/encounter' },
+      { label: 'Store',          href: '/store' },
+      { label: 'Notes',          href: '/notes' },
+      { label: 'Compendium',     href: '/compendium' },
+      { label: 'DM',             href: '/dm' },
+      { label: 'Pending Issues', href: '/pending-issues', dev_only: true },
+      { label: 'Status',         href: '/status' }
     ]
   end
 
@@ -160,9 +255,11 @@ helpers do
     table = accessor.equipment_table
     return if table.nil? || table.to_s.empty?
 
-    # Seed the roll with the spawn's resolved race so race-aware loadouts
-    # (e.g. the Slaver) can branch on `when: { race: orc }`.
-    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: { 'race' => accessor.race })
+    # Seed the roll with the spawn's resolved race and the spells it knows,
+    # so a loadout can branch on `when: { race: orc }` or
+    # `when: { spell: Fireball }`.
+    vars = { 'race' => accessor.race, 'spell' => Creatures::SpellLoadouts.known_names(accessor.record) }
+    rolled = Equipment.instance.roll_loot_table(table.to_s, vars: vars)
     return if rolled.equal?(Equipment::ERROR)
 
     owner = "creature:#{creature_id}"

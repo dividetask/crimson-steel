@@ -11,28 +11,57 @@ helpers do
   # Catch up every regenerating Creature's hourly Major Regeneration to the
   # given absolute game Round (day_index * rounds_per_day + round_of_day).
   # Suppressed Creatures still advance their schedule but mend nothing;
-  # see Conditions#regenerate_hourly_majors.
-  def advance_regeneration_to(abs_round)
+  # see Conditions#regenerate_hourly_majors. +except+: the Creatures in a
+  # fight, whose own turns catch them up. A Creature with no Conditions
+  # recorded has no damage to mend and no schedule to advance. +since+: where
+  # the clock stood before it moved.
+  def advance_regeneration_to(abs_round, except: [], since: abs_round)
     rounds_per_hour = Timekeeping.rounds_per_day / 24
+    skip = Array(except).map(&:to_s)
     Creatures::Dataset.all.each_value do |rec|
+      next if skip.include?(rec[:id].to_s) || !Conditions.store.state?(rec[:id])
       acc = (Creatures.lookup(rec[:id]) rescue nil) or next
       next unless acc.respond_to?(:has_ability) && acc.has_ability('regeneration')
-      Conditions.store.instance_for(rec[:id]).regenerate_hourly_majors(abs_round, rounds_per_hour)
+      Conditions.store.instance_for(rec[:id]).regenerate_hourly_majors(abs_round, rounds_per_hour, since: since)
+    end
+  end
+
+  # Where the game clock stands (an absolute Round) and whether a fight is
+  # on; nil when the clock cannot be read.
+  def clock_mark
+    es = encounter_state
+    round = es.current_abs_round
+    round && [round, es.combat_active?]
+  rescue StandardError
+    nil
+  end
+
+  # The clock moved +rounds+ Rounds, or a fight ended: every timed Effect it
+  # has passed is over (conditions_design.md → Pass Time), and Regeneration
+  # mends its Major for each hour gone by — a wait and a night's rest as much
+  # as a set time. In a fight a Combatant's end on its own turns, so only the
+  # Creatures outside it are swept; the Zones and timed channels wait for its
+  # casters' turns too.
+  def time_passed!(rounds)
+    es    = encounter_state
+    round = es.current_abs_round or return
+    fighting = es.combat_active? ? es.combatants.map { |c| c[:creature_id].to_s } : []
+    rounds = [rounds.to_i, 0].max
+    # First, so nothing that fails below can keep a pool empty (author, 2026-12-16).
+    es.reset_all_combat_pools if rounds.positive? && !es.combat_active?
+    Conditions.store.pass_time(current_round: round, rounds: rounds, except: fighting)
+    advance_regeneration_to(round, except: fighting, since: round - rounds)
+    unless es.combat_active?
+      Conditions.store.clear_expired_zone_effects(round).each do |z|
+        Atlas.state.remove_zone(z[:atlas_zone_id]) if z[:atlas_zone_id]
+      end
+      es.end_expired_channels
     end
     Conditions.store.persist!
   end
 
-  def viewer_role
-    dm_view? ? :dm : :player
-  end
-
-  def viewing_creature_id
-    return nil if viewer_role == :dm
-    Creatures.player_controlled.first&.dig(:id)
-  end
-
+  # The Character a player's device plays, for the nav of their Status page.
   def viewing_creature_name
-    return nil if viewer_role == :dm
     cid = assigned_character_id
     return nil unless cid
     info = (Creatures.get(cid) rescue nil)
@@ -72,7 +101,23 @@ helpers do
 end
 
 before '/chronicle/*' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
+end
+
+# Whatever moves the game clock, or ends a fight, lets time pass for the
+# timed Effects (time_passed!). Only a POST changes the game.
+before { @clock_mark = clock_mark if request.post? }
+
+after do
+  was = @clock_mark
+  now = was && clock_mark
+  if now && (now[0] != was[0] || (was[1] && !now[1]))
+    begin
+      time_passed!(now[0] - was[0])
+    rescue StandardError => e
+      warn "time_passed!: #{e.class}: #{e.message}"
+    end
+  end
 end
 
 post '/chronicle/advance-time' do
@@ -88,30 +133,33 @@ post '/chronicle/set-time' do
   )
   rod = Timekeeping.round_of_day_for(hour: params[:hour].to_i, minute: params[:minute].to_i)
   chronicle_store.set_time(day_index: di, round_of_day: rod)
-  # Advancing the game clock lets regenerating Creatures mend their 1 Major
-  # per elapsed hour, the same catch-up combat runs each turn — so downtime
-  # counts toward Regeneration too.
-  advance_regeneration_to(di * Timekeeping.rounds_per_day + rod)
   redirect(request.referer || '/encounter')
 end
 
 post '/chronicle/rest-night' do
-  Creatures.player_controlled.each do |pc|
-    acc  = (Creatures.lookup(pc[:id]) rescue nil) or next
-    inst = Conditions.store.instance_for(pc[:id])
-    inst.apply_natural_recovery(
-      recovery_ticks: 1,
-      mode: :fast,
-      character_tier: (acc.tier rescue 0) || 0,
-      mana_max: (acc.max_mana rescue 0) || 0,
-      magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
-    )
-  end
-  Conditions.store.persist!
-  ts = chronicle_store.timestamp
-  day_index = (ts[:day_index] || ts['day_index']).to_i + 1
-  chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+  rest_night!
   redirect(request.referer || '/encounter')
+end
+
+helpers do
+  # A night's rest: Natural Recovery for every Player Character, then 8 AM the next day.
+  def rest_night!
+    Creatures.player_controlled.each do |pc|
+      acc  = (Creatures.lookup(pc[:id]) rescue nil) or next
+      inst = Conditions.store.instance_for(pc[:id])
+      inst.apply_natural_recovery(
+        recovery_ticks: 1,
+        mode: :fast,
+        character_tier: (acc.tier rescue 0) || 0,
+        mana_max: (acc.max_mana rescue 0) || 0,
+        magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
+      )
+    end
+    Conditions.store.persist!
+    ts = chronicle_store.timestamp
+    day_index = (ts[:day_index] || ts['day_index']).to_i + 1
+    chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+  end
 end
 
 post '/chronicle/campaign-name' do
@@ -226,6 +274,11 @@ helpers do
       base[:image] = Uploads.store(params[:image])
     end
 
+    if type == 'scene'
+      base[:scene_creatures] = scene_creatures_from_params(params)
+      base[:map_id]          = parse_chapter(params[:map_id])
+    end
+
     if type == 'creature'
       base[:creature_id]    = parse_chapter(params[:creature_id])
       base[:creature_token] = params[:creature_token] ? Uploads.store(params[:creature_token]) : nil
@@ -256,6 +309,10 @@ helpers do
     end
     if params.key?(:tier)
       updates['tier'] = params[:tier].to_s.empty? ? nil : params[:tier].to_i
+    end
+    if params[:scene_form]
+      updates['scene_creatures'] = scene_creatures_from_params(params)
+      updates['map_id']          = parse_chapter(params[:map_id])
     end
     updates
   end

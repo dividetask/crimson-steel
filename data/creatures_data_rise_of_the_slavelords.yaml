@@ -131,7 +131,7 @@ characters:
       - { class: rogue,   chance: 0.1666 }
     # Candidate skills, shuffled at spawn; the spawn keeps the first N it can
     # train (Skill Pick Budget from its rolled class + Effective Intelligence).
-    skill_table: [athletics, perception, religion, restricted_magic, sense_motive, healing]
+    skill_table: [athletics, perception, lore_religion, restricted_magic, sense_motive, healing]
 
   # Tier-2 slaver lieutenant. Same rules as the Slaver (race rolled 50% orc
   # else human/elf/dwarf; race-aware slaver_loadout; worships Mortheth) but
@@ -169,4 +169,4 @@ characters:
       - { class: rogue,     chance: 0.25, level: 4 }
     # Tier 2 grants two chosen attribute bonuses; roll each onto one of these.
     tier_advancement_table: { count: 2, from: [str, con, cha, dex] }
-    skill_table: [athletics, perception, religion, restricted_magic, sense_motive, healing]
+    skill_table: [athletics, perception, lore_religion, restricted_magic, sense_motive, healing]

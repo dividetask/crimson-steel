@@ -14,11 +14,15 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 ## Variants
 
-**Ability Rank**: The Proficiency Ranks investing in the Skill used by the specified Ability. (See Proficiencies)
+**Spell-Like Ability**: A Spell gained through a Feat, Race or Class rather than learned from the Creature's own spell list. It costs mana as the Spell normally does unless its source says otherwise.
+
+**Ability Rank**: The Proficiency Ranks the Creature acts with in the Skill used by the specified Ability: its own, or the ranks an ability such as Jack of All Trades lets it act with when those are higher. (See Proficiencies)
 
 **Ability Skill**: The skill used with and associated with an Ability. Some Abilities may allow a Creature to choose from multiple Skills when using the Ability.
 
 **Spell School**: The magical discipline a Spell belongs to.
+
+**Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion), convergence (calling).
 
 **Variant Axis**: The dimension along which a Ability has multiple Variants.
 
@@ -56,6 +60,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Area Anchor**: Where an Area is centered.
 
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. Fully Illuminated light comes from everywhere inside the effect, so it casts no shadows.
+
 ## Channeling
 
 (Channeled Ability and Channeling: see common glossary.)
@@ -83,6 +89,14 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 **Polarity**: A Spell's Toxicity Source Kind — `positive` (a beneficial Spell, subject to the Toxicity Block) or `forced` (a harmful or involuntary Spell, whose Magic Toxicity always applies). Reported to Equipment at item-consumption time and used to sign the Spell's restorative vs. damaging Effects. See the Conditions glossary for Toxicity Source Kind.
 
 (Damage Type: see combat glossary.)
+
+## Roll Tables
+
+**Roll Table**: A named table of results an Ability rolls a die on. A row may send on to further tables.
+
+**Roll Table Draw**: One roll of each Roll Table a Spell names, and of the tables their rows send to. A Spell makes one per Success of its casting check.
+
+**Roll Table Draw Name**: What one Roll Table Draw is called when the players are told how many were made — a spirit, for *Town Spirits*. *(configurable)*
 
 ## Triggers
 

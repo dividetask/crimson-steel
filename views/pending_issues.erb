@@ -1,0 +1,49 @@
+<%# Pending Issues (docs/project/pending_issues.md). %>
+<div class="dm-page pending-issues">
+  <h1 class="dm-page-title">Pending Issues</h1>
+
+  <% if @notice %><p class="pending-issues-notice"><%= h @notice %></p><% end %>
+
+  <% if @issues.empty? %>
+    <p>No pending issues. Add a folder under <code>pending_issues/</code>.</p>
+  <% else %>
+    <table class="pending-issues-table">
+      <thead><tr><th>Issue</th><th>Session</th><th>Test</th><th></th></tr></thead>
+      <tbody>
+        <% @issues.each do |issue| %>
+          <tr>
+            <td>
+              <strong><%= h issue.title %></strong>
+              <div class="pending-issues-id"><%= h issue.id %><%= " · #{h issue.reference}" if issue.reference %></div>
+            </td>
+            <td><code><%= h issue.session %></code></td>
+            <td class="pending-issues-test"><%= h(issue.test.to_s).gsub("\n", '<br>') %></td>
+            <td>
+              <% if issue.data? %>
+                <form method="post" action="/pending-issues/<%= h issue.id %>/load"
+                      onsubmit="return confirm('Replace data/ with the data for <%= h issue.id %>? The current data/ is backed up first.');">
+                  <button type="submit" class="ce-btn ce-btn-primary">Load data</button>
+                </form>
+              <% else %>
+                No data folder
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <section class="pending-issues-backups">
+    <h2>Backups</h2>
+    <% if @backups.empty? %>
+      <p>None.</p>
+    <% else %>
+      <form method="post" action="/pending-issues/restore"
+            onsubmit="return confirm('Replace data/ with <%= h @backups.first %>?');">
+        <button type="submit" class="ce-btn">Restore <%= h @backups.first %></button>
+      </form>
+      <ul><% @backups.each do |b| %><li><code><%= h b %></code></li><% end %></ul>
+    <% end %>
+  </section>
+</div>
