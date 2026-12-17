@@ -14,6 +14,11 @@
 #         name: <short label>
 #         effect: <description>
 #
+# Every table is a d10 or a d100. A key is a face (`7`) or an inclusive range
+# of faces (`2-3`); together the keys cover 1..die exactly once. An entry may
+# carry `roll: [<Table Name>, ...]`, naming tables to roll next, and then needs
+# no `effect`. An entry that is its `name` alone (a spirit) needs neither.
+#
 # Entry text may reference **Channel Successes** — the Successes the
 # channeler rolls when firing the Ability. The Stub fills in the
 # concrete number beside the rolled entry; Combat does not yet apply
@@ -52,3 +57,140 @@ Kesser Reversal Table:
     10:
       name: Crit
       effect: "Channel Successes are added or subtracted, whichever is best for the channeler, to all checks."
+
+Spirit Interests:
+  die: 10
+  entries:
+    1:
+      name: Someone who came and went
+      effect: "The spirit talks about: someone who came and went."
+    2:
+      name: A place it will not go
+      effect: "The spirit talks about: a place it will not go."
+    3:
+      name: Something lost or taken
+      effect: "The spirit talks about: something lost or taken."
+    4:
+      name: Something it keeps hidden
+      effect: "The spirit talks about: something it keeps hidden."
+    5:
+      name: A death it witnessed
+      effect: "The spirit talks about: a death it witnessed."
+    6:
+      name: Work begun and abandoned
+      effect: "The spirit talks about: work begun and abandoned."
+    7:
+      name: Something it badly wanted
+      effect: "The spirit talks about: something it badly wanted."
+    8:
+      name: Something that frightened it
+      effect: "The spirit talks about: something that frightened it."
+    9:
+      name: Something out of place
+      effect: "The spirit talks about: something out of place."
+    10:
+      name: Something it could not understand
+      effect: "The spirit talks about: something it could not understand."
+
+Town Spirits:
+  die: 10
+  entries:
+    1:
+      name: Wilderness
+      roll: [Wilderness Spirits, Wild Agenda]
+    2-3:
+      name: City Animal
+      roll: [City Animal Spirits]
+    4-8:
+      name: Humanoid
+      roll: [Humanoid Spirits]
+    9-10:
+      name: Humanoid
+      roll: [Humanoid Spirits, Human Agenda]
+
+Wilderness Spirits:
+  die: 10
+  entries:
+    1-4:
+      name: Nature
+      roll: [Nature Spirits]
+    5-7:
+      name: Wild Animal
+      roll: [Wild Animal Spirits]
+    8:
+      name: Wild Animal
+      roll: [Wild Animal Spirits, Wild Agenda]
+    9:
+      name: City Animal
+      roll: [City Animal Spirits, Human Agenda]
+    10:
+      name: Druid
+      roll: [Druid Agenda]
+
+Humanoid Spirits:
+  die: 10
+  entries:
+    1:
+      name: Child
+    2:
+      name: Baker
+    3:
+      name: Smith
+    4:
+      name: Soldier
+    5:
+      name: Thief
+    6:
+      name: Midwife
+    7:
+      name: Sailor
+    8:
+      name: Priest
+    9:
+      name: Merchant
+    10:
+      name: Noble
+
+Nature Spirits:
+  die: 10
+  entries:
+    1-2:
+      name: Fire spirit
+    3-5:
+      name: Water spirit
+    6-8:
+      name: Wind spirit
+    9:
+      name: Fungus spirit
+    10:
+      name: Tree spirit
+
+Wild Animal Spirits:
+  die: 10
+  entries:
+    1-2:
+      name: Bird spirit
+    3-4:
+      name: Rodent spirit
+    5:
+      name: Grazing mammal spirit
+    6:
+      name: Reptile spirit
+    7-9:
+      name: Carnivore mammal spirit
+    10:
+      name: DM choice
+
+City Animal Spirits:
+  die: 10
+  entries:
+    1-4:
+      name: Dog spirit
+    5-7:
+      name: Cat spirit
+    8:
+      name: Rodent spirit
+    9:
+      name: Bird spirit
+    10:
+      name: DM choice

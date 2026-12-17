@@ -144,7 +144,7 @@ far_sight:
 # --- Passive sensory / flag-style (modifiers-pending) -------------------
 
 see_injury:
-  description: "You can see injuries, afflictions, magical saturation, and the life energy flowing through all creatures including the negative life energy of undead. The range of this ability starts at 10 feet and increases by 5 feet every two levels. All creatures can attempt to hide this aura from you and automatically attempt to do so whenever they make a stealth check. This will allow you to make a heal check to identify the details of an affliction affecting a creature within range. This ability does not work if you are blinded."
+  description: "You can see injuries, afflictions, magic toxicity, and the life energy flowing through all creatures including the negative life energy of undead. The range of this ability starts at 10 feet and increases by 5 feet every two levels. All creatures can attempt to hide this aura from you and automatically attempt to do so whenever they make a stealth check. This will allow you to make a heal check to identify the details of an affliction affecting a creature within range. This ability does not work if you are blinded."
 
 darkvision:
   description: "See in darkness as if it were dim light, up to 60 feet."
@@ -157,6 +157,9 @@ frost_breath:
 
 spit_acid:
   description: "Once per encounter the creature can spit a stream of acid at a target, dealing 10 acid damage plus its successes on the attack (a Dexterity save halves the damage)."
+
+pounce:
+  description: "Moving does not end the creature's full round attack: after a charge it can keep making weapon attacks for as long as its Combat Pool can pay for them."
 
 keen_smell:
   description: "Keen sense of smell grants a bonus on Perception checks that rely on scent, and lets the creature track by smell."
@@ -177,7 +180,7 @@ phantasms:
   description: "The creature weaves illusory duplicates of itself (the cloaker's shadow shift). Attacks against it may strike a phantasm instead, obscuring which shape is real."
 
 engulf:
-  description: "The creature can wrap itself around a Medium or smaller target it hits, enveloping and grappling it. An engulfed victim is blinded, restrained, and unable to breathe until it escapes with a Strength save."
+  description: "The creature can wrap itself around a Medium or smaller target it hits, enveloping and grappling it. An engulfed victim is blinded, held, and unable to breathe until it escapes with a Strength save."
 
 damage_transfer:
   description: "While it has a victim engulfed, the creature transfers half of any damage it takes to that victim instead of suffering it itself."
@@ -215,24 +218,8 @@ jack_of_all_trades:
   description: "You are considered trained with all skills and can act as though you have a number of ranks equal to half your level on skill checks without ranks except for restricted skills."
 
 versatile_performance:
-  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Deception, Disguise), Comedy (Deception, Intimidate), Dance (Acrobatics, Use Magic Device), Keyboard Instruments (Persuasion, Intimidate), Oratory (Persuasion, Sense Motive), Percussion (Handle Animal, Intimidate), Sing (Deception, Sense Motive), String (Deception, Persuasion), and Wind (Persuasion, Handle Animal)."
+  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), and Woodwind (Persuasion, Nature)."
 
 armor_proficiency_light:
   description: "Gain proficiency with light armor."
 
-# --- Feat slot grants (modifiers-pending) -------------------------------
-
-bonus_feat:
-  description: "Choose any 1st-level feat."
-
-bonus_racial_feat_halfling:
-  description: "Choose any halfling feat."
-
-bonus_racial_feat_gnome:
-  description: "Choose any gnome feat."
-
-performance_feat:
-  description: "Choose a single feat from the Magical Performance Feat list."
-
-combat_feat:
-  description: "Gain a combat feat as a bonus."

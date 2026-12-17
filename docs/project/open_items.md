@@ -1,0 +1,199 @@
+# Open Items
+
+Work that other threads own, or that a spell relies on before it is defined.
+
+Where each part of the work stands, the questions the author has not answered, and the state of the other branches: [thread_notes.md](thread_notes.md).
+
+Issues found while testing, with their status: [troubleshooting_issues.md](troubleshooting_issues.md).
+
+The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
+
+## Data
+
+- **Migrate `PRODUCTION`'s campaign data** for the spell rework when these rules are pushed there: [production_data_todo.md](production_data_todo.md) lists every change. Not done; no `data/` directory has been changed.
+- **Merged Skills** (author, 2026-12-09): Survival, Escape Artist, Sleight of Hand and Ride are gone, and seven Skills became Lore ([skills.yaml](../common/proficiencies/skills.yaml) → `Merged Skills`). Saved data that lists an old key loads with the new one and is written back so on that file's next save; the campaign's files were not edited. Animal Handling was merged into Nature the same way on 2026-12-10 (v0.160): Cottonballs listed both, so he trains one Skill fewer and is owed a pick. Handle Animal is its own Skill again (author, 2026-12-11; v0.209): Charisma, calming, training and directing animals and riding a mount, taken from Nature and Athletics; `ride` and `animal_handling` now load as `handle_animal`, so Cottonballs has Handle Animal back and is no longer owed the pick.
+- **`commoner` is now `serf`.** Saved data that still says `commoner` loads as `serf` and is written back as `serf` on its next save. `PRODUCTION` has one: the Slave enemy template (id 104).
+
+## Archetypes
+
+- **Gravewarden** (Cleric) has its aligned Perception and no Abilities yet (author, 2026-12-17). Its first ideas were dropped: Turn Undead already exists, and Release the Soul (pending) keeps a corpse from rising.
+- **Identify Weakness** (Loremaster) needs the app to track which monsters a Lore check has identified; until then the DM applies it.
+
+## Classes pending approval
+
+- **Monk** (out of the catalog) and **Druid** — two versions of each to merge: [pending_approval.md](pending_approval.md).
+
+## Rules to define elsewhere
+
+- **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
+- **Spirit Agenda tables** — the Human, Wild and Druid Agenda tables are still to be written; the spirit tables (`roll_tables.yaml`) already send rolls to them. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
+- **Mirrored** armor property — not yet defined.
+- **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
+
+## Feats
+
+Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats are catalogued; the rest wait for testing, and Skills other than the Magical Skills and the martial skill get no Feats until then.
+
+- **Gnome and Halfling Feats** — both Races grant a Feat but their lists are empty ([feat_lists.yaml](../common/feats/feat_lists.yaml)). Added after the first Feats are tested.
+- **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
+- **Feats are chosen and held** (author, 2026-12-10; v0.167): Slots from Race, Class and Skill ranks, Prerequisites, Choices, and the abilities and Spells a Feat grants ([feats.md](feats.md)). `race_choices` is gone; a saved Elven Study pick is read as the Feat. What a Feat does beyond that: *Feat effects*, below.
+- **Feat Skills** (author, 2026-12-10): Base Attack Bonus is an obsolete term, replaced everywhere by the martial skill and its ranks. Druidic was merged into Nature, and split back out on 2026-12-15 (below). Magical Performance is what a Bard does with Perform. The Magical Skills are Arcana, Restricted Magic, Evocation, Invocation, Druidic and Perform: anyone with the ranks earns a Magical Feat or a Ritual Magic Feat from each, and a Feat is used only with the Skill whose Slot it came from — or, for a Feat from a Class, with that Class's Skill. Healing earns Ritual Magic Feats only. A Feat is held once for each Skill it is bound to (Silent Spell for Invocation and again for Arcana). Invocation and Evocation are to get Feats of their own.
+- **Ritual Magic Feats** (author, 2026-12-16): Spend Thrift and Memorized Rituals, both repeatable, offered by the Magical Skills and Healing. Applied by their text. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
+- **Perform is a category, not a Skill** (author, 2026-12-10): each Perform skill (sing, dance, comedy) earns its own Feats from its own ranks, used only with that skill. A Feat the Bard Class grants works with every Perform skill.
+- **Feat effects** (author, 2026-12-10: all of them, in an order of the agent's choosing). The always-on ones are computed — which, and what every other Feat waits on, is listed in [feats.md](feats.md) → *What a Feat does*.
+- **Proficiency with Armor and weapons** (author, 2026-12-10; v0.170): −2 Competency on every check and Saving Throw in Armor worn without proficiency, −2 Competency on attacks with a weapon wielded without it ([equipment_design.md](../common/equipment/equipment_design.md) → *Armor and Weapon Proficiency*). Confirmed by the author (2026-12-10): the weapon penalty also lowers that weapon's bonus damage, as the martial Competency is both; the penalty does not add to the untrained −2 (same Bonus Type). A Creature whose Class lists no proficiencies (monsters, NPC Classes) is proficient with everything **for now — the author will change this later**.
+- **Weapon groups** (2026-12-16): the eleven groups come from crimson-steel-rules `docs/core-rules/SKILLS.md`; the agent assigned the weapons and the author checked them, moving Long sword to Light Blades (2026-12-17) ([equipment_design.md](../common/equipment/equipment_design.md) → *Weapon groups*). Polearms has no weapon yet. Weapon Focus, Weapon Specialization and Weapon Training are in play (2026-12-17); Weapon Training's "weapons of a race" and "exotic weapon" are not defined. In the rules repo the groups are also weapon *skills* Fighters gain ranks in; that is not built.
+- **Blind Fight** (author, 2026-12-10): attacking blind is full concealment; the Feat makes it partial concealment. Rapid Shot is confirmed: drawing ammunition costs 0 dice instead of 1.
+- **Power Attack** (author, 2026-12-10; v0.180): dice held back are paid for and not rolled, +2 damage each — with Speed 3 and 8 dice, 11 dice are spent, 6 rolled, +4 damage. Built in the DM's Attack builder; the app has no step for it yet.
+- **Awaiting the author** on Feats: choosing Feats in the app.
+- **Trapped spirit** — Creatures or Conditions has no state for a held spirit (its type, rolled in secret by the DM, and whether it has escaped). The 1d10-day capture and the summoned creature's "prefers the summoner" targeting (Encounter) are not modelled, and Bridled Spirit's opposed Charisma check uses the spirit's Charisma, which has no stat block yet.
+- **"Still being considered" Feats** (draft, not in effect) — Elven Magic, Fleet of Foot, Greater Nightvision, Rock Runner, Free Spirit, Quarter Blood, Tribal Tattoos, Natural Skill, Cooperative Nature, Sense Allies, Martial Training. Fleet of Foot, Rock Runner and Quarter Blood are catalogued from the Race lists. Several duplicate race Feats (Elven Magic vs. Fey Magic and arcane training; Greater Nightvision vs. superior low light). Trapfinding, Cleave, See Injury, Improved Healing and Saturation Resistance duplicate class Feats or General Feats; Saturation Resistance has two versions with different numbers.
+- **Feat bonuses are typed** (author, 2026-12-09; v0.159): no Feat gives an untyped bonus, and a Feat's Competency bonus raises the roll's own instead of competing with it ([feats_design.md](../common/feats/feats_design.md) → *What a Feat is*). Nine Feats were reworded for it. The *Feat Competency* rule is coded for Spell Focus and Shield Focus. Sunder now deals durability damage, which Equipment stores but nothing applies to armor.
+- **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
+- **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
+- **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
+- **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
+- **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
+- **Dwarven Magic's earth descriptor** (author, 2026-12-16): the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
+
+## Skills
+
+- **Versatile Performance** (author, 2026-12-10; v0.160): only the Perform a Bard chose stands in (`choices.versatile_performance` on its Class Entry, e.g. `[sing]`); with none recorded, the one Perform it has the most ranks in. Level Up asks for the pick, and offers the free swap, at the level that gives the ability ([level_up.md](level_up.md)). The pairs (author, 2026-12-10; v0.164): Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Survival, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), Woodwind (Persuasion, Handle Animal); no two share a pair, which a spec guards.
+- **Nature split** (author, 2026-12-15): Nature is gone. **Druidic** (Wisdom) casts druid spells: aligned for the Druid (and its Ranger), unaligned for the Wizard, opposed for every other Class, unaligned for Clerics of Drennar or Nyrene (`unaligned_proficiencies` on the deity, [deities.yaml](../common/creatures/deities.yaml)). **Survival** (Wisdom) is tracking and living in the wild; it takes Nature's place in every Class list and is aligned for the Fighter, Warrior and Feral too. Saved data is not translated: characters rebuild, and the campaign's files had `nature` swapped for `survival`. A Cleric picks Skills before a deity, so the picker shows Druidic as opposed until the deity is saved.
+- **Lore (Arcana) and Lore (Nature)** (author, 2026-12-09) hold what Arcana and Nature knew, without the casting and, for Lore (Nature), without Survival. Every Lore is aligned for a Wizard and a Bard; every other Class has only the Lore skills its list names. The limits are text: nothing in the app stops a tracking check made with Lore (Nature).
+- **A Bard casts with the Perform a Spell names** (author, 2026-12-09; v0.159), trained or not. Jack of All Trades counts for the cast's `rank` since v0.160: Cottonballs (Sing, Percussion) casts Lesser Illusion, Lesser Dimensional Painting (Act) and Modest Hearsay (Oratory) at a `rank` of 2, with no untrained penalty. Learning a Spell does not ask for its Perform.
+- **Bard spells and their Perform** (author, 2026-12-10; v0.168): each Bard performance Spell names one instrument and one performance, Bard-only or not. Set: Mockery (Sing, Comedy), Timely Inspiration (Brass, Dance), Grease (Percussion, Comedy), Resistance (Brass, Comedy), Blur (Sing, Dance); Jingle (Sing, Oratory) and Rending Chord (String, Dance) were moved in from `claude/wizardly-ride-tbxz4c`. Not in the catalog: Lullaby/Sleep; Dread Drums is a draft. Rending Chord is untested in combat: nothing reads the bonus over Spiritual Weapon's formula or the Durability Damage its text gives.
+
+## Engine
+
+- **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
+  - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
+  - A player's save takes no Luck: nobody is offered a reroll on it.
+  - The app's parts (the tablet's save list, the phone's **Automate saves**) were compiled by the build and not run on a device.
+- **The Action Builder on the server — what is left** (author, 2026-12-17; [action_flow.md](action_flow.md) → *On the server*). An action approved on the DM tablet runs with no web page. Not built for those actions:
+  - **Kesser's Gambit** (a Roll Table reaction) is not offered: its table is rolled and adjusted on the page, and the tablet has no screen for it.
+  - **An area Spell** catches the creatures the DM ticks; no Zone is drawn on the Map and nothing is measured.
+  - **A pick cannot be changed** once made; the DM cancels the action and asks again.
+  - An action approved or started on the DM's page still runs in that page's builder (`public/js/ui/actionBuilder.js`), so the rules of a step live in two places until the page's builder is removed.
+  - Checked by specs through the tablet's routes, not on a device.
+- **Phasing out the website** (author, 2026-12-17). Done: a player's device no longer reaches the website, and the pages have no player variant or **View As Player** ([menu_layout.md](menu_layout.md) → *Players*); combat runs from the DM tablet with no page open (above). Left, before the DM needs no browser:
+  - DM functions the tablet does not have: device assignment and the hotspot switch (Status); level targets; the Store; Chronicle, notes and scenes; the Atlas (tokens, fog, terrain); encounter set-up (adding and removing creatures, random encounters); HP, Mana, Combat Pool, Condition and initiative edits by hand; the clean-up after combat; monster creation; setting the date; the Sell Pile; Pending Issues.
+  - A new phone still downloads the app from the Status page in its browser ([app_updates.md](app_updates.md)).
+- **The app's inventory routes act on any Creature** (found 2026-12-17, not fixed): `POST /inventory/equip|unequip|discard|claim|claim_equip` take the Creature's id from the request and do not check it is the device's own Character (`manageable_creature?` in `lib/routes/inventory.rb`), so one player's device could change another's gear.
+- **Only spells up to Tier 3 are coded** (author, 2026-12-04). Tier 4 and 5 versions load and can be cast, but what is special about them is the DM's: the Elemental Ladder's Tier 4 re-roll each turn and Tier 5 re-attack every round, and Inferno's reach (below).
+- **Combat Maneuvers** (Bull Rush, Steal — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are not built; not yet (author, 2026-12-04).
+- **Spell fields left to the DM**, for now (author, 2026-12-04): `effect_range`, `hostile_penalty`, `reaction_trigger`, `resolution: dm`, `prerequisite`, `target_escape_save`. The engine reads none of them; the DM applies them from the spell's text.
+- **Quarter/Half Mod weapon damage** is in the docs' wording only: `equipment_config.yaml` still stores `str / 4`, `str / 2`. (`damage_mod` on spells is read.)
+- **Providence** bonuses have no engine behavior yet.
+- **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
+
+- **Attacks against a Condition** (author, 2026-12-10): prone and held change the attack rolls made against their creature; paralyzed, frozen, pinned and unconscious give no bonus of their own and are Helpless, the most an attacker gains ([encounter_design.md](../common/encounter/encounter_design.md) → *Attacks against a Condition*). An attack-roll Spell reads them too, and gains the Helpless bonus; it still gains nothing from Flatfooted or Unaware. A Spell answered by a Saving Throw is not an attack and takes none of it.
+- **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
+- **Rerolls from Conditions** (concealment, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
+- **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.
+- **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
+- **Light / Heavy** are named on the web builders' dice; the phone's dice picker shows plain counts.
+- **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
+- **Level up** ([level_up.md](level_up.md)): the DM levels any character, and a player their own once the DM has granted a level — in a new Class too, with its Archetype, attributes, Skills, deity and spells. Not built, and still changed in the Creature's data file:
+  - a new Skill from an **Intelligence item** worn for a week — nothing records how long an item has been worn;
+  - an **Archetype without a level** for an NPC (a Player Character takes one with **Choose Archetype**, [spot_check.md](spot_check.md));
+  - **Class picks**: the Bard's Versatile Performance subject and the free retraining that goes with it, the feat a level grants;
+  - a **Tier set by hand** (`tier:`), which a level leaves as it is;
+  - taking a level back.
+- **Casting Skills list** — whether to remove the limit on which skills cast spells (handoff decision 8).
+- **Lull, Daze, Glamour, Grasp, Surface Thoughts, Locate and Omen** load and cast. Still the DM's:
+  - **Hearsay**'s spirits are drawn by the app, one per Success, and shown to the DM alone: the players are told how many came and nothing more. The DM's card says when the casting check was a Critical; the yes-or-no answers and what the Critical adds are the DM's. A table a row sends to that is not written yet (the Agenda tables, above) reads *(no table yet)*.
+  - **Lull** lays `lulled` on a creature that fails ([encounter_design.md](../common/encounter/encounter_design.md) → *No aggressive actions*): its attacks and its aggressive Spells — an attack roll, damage, or a Save its targets roll — are closed, on the DM's panel and on the phone, and an attack or an aggressive Spell aimed at it or at its side ends it. Still the DM's: Special Abilities, which are not sorted into aggressive or not; "tries to persuade its allies not to attack"; and an NPC that fights beside the party, which counts on the monsters' side. The DM lifts the Condition on the Combat Tracker to let an action through.
+  - **Surface Thoughts**' cone is aimed by the app, at the cast and again each turn, and each creature rolls one Save per cast ([encounter_design.md](../common/encounter/encounter_design.md) → *An aimed cone*). Still the DM's: what the caster reads or hears; the Tier 2 and 3 Main Action spent searching a mind; and who feels the intrusion — the pane shows by how much each Save was made or failed and marks a Save that was a Critical (`Critical Ace Threshold` Aces on the Save and made by `Critical Success Threshold`, both in `dice_resolution_config.yaml`). The cone is `Cone Angle` degrees wide (`atlas_config.yaml`): a quarter circle.
+  - **Glamour, Grasp and Timely Inspiration are cast as Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *A Reaction Spell*): on anyone's turn, from the **Reaction** buttons of the turn panel or from the caster's phone. Still the DM's: what the Spell reacts to; the one Reaction a Combatant has in each Main Action, which is not counted; Grasp's retry and its bonus to climb checks; the Successes Timely Inspiration adds to its target's check.
+
+- **Held casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Channel a held Spell*): each cast of a Spell channeled by hand has its own channel. Still held one to a name: a conjured weapon or shield (`auto`, `reservoir`), and a Special. A channel that rolls the casting check (Heal) acts on the creatures its cast acted on and cannot be moved to another.
+- **Time passing** ([conditions_design.md](../common/conditions/conditions_design.md) → *Pass Time*): out of Combat a timed Effect ends as the clock passes it, and each Round the clock moves is a turn for a Condition counted in turns. Regeneration's Major per hour is caught up the same way, by a wait and a night's rest as by **Set time** (author, 2026-12-08).
+- **Concentration broken by damage** (author, 2026-12-07: to add later, not yet). Damage breaks only an untimed channel and Spiritual Weapon today: a "Concentrate:" spell with a duration (Phantasm, Illusion) goes on whatever damage its caster takes.
+- **A caster who cannot act channels nothing** (author, 2026-12-08): paralyzed, unconscious, Dying or Dead, everything it holds ends with the change that took its actions away ([encounter_design.md](../common/encounter/encounter_design.md) → *Concentration enforcement*). Every Long Cast it is in the middle of ends with them. A Long Cast is also maintained turn by turn — both Main Actions, the caster's own **Maintain** — or it ends with the turn (*Long Cast → Maintaining*).
+- **Silenced** is shown as a Condition but stops nothing (author, 2026-12-07: to add later). The DM keeps a silenced creature from casting.
+- **Bardic performance** (author, 2026-12-07: to add later). Bardic Spellcasting says a Spell cast outside a magical performance takes twice as long; nothing checks for the performance.
+- **Player-applied free actions.** Players must be able to apply these from their tablet as a free action, in reaction to the right event, rather than the DM applying them: Portent uses, Bless nudges, and similar banked or triggered effects. Done: a Spiritual Shield's block (free block included) is its caster's phone prompt, and a Spiritual Weapon's strike (free attack included) is asked for on the phone as an Attack, on the caster's own turn ([action_flow.md](action_flow.md)). Retargeting a conjured weapon or shield is asked for on the phone and applied by the DM's Approve ([action_flow.md](action_flow.md)).
+- **Long casts** ([encounter_design.md](../common/encounter/encounter_design.md) → *Long Cast*): a casting time longer than the turn is rolled as the cast is begun, the caster takes no actions and no Reactions while casting, and the Spell's check, targets and effects come when the caster finishes it, once the time is up. Still the DM's:
+  - The Mana is paid as the cast begins and is not given back when it is stopped.
+  - A cast that is ready waits: nothing finishes it but its caster (the DM's **Finish**, or the player's from the phone in Combat). Out of Combat only the DM finishes it.
+  - Damage does not interrupt a cast, or Concentration, by itself: nothing rolls the Concentration Damage Save yet. The DM stops the cast.
+  - Out of Combat the clock is the DM's to advance; a cast does not move it. A cast counted in turns (`2 turns`) holds nobody out of Combat: it is cast at once.
+  - A Scroll of a spell with a longer casting time begins the cast and is used up as it begins; a Potion is always drunk in one Main Action.
+  - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
+
+- **No Strength or Dexterity save without Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving Throws*) is not enforced yet: the Cast builder, an area Spell's saves and the start-of-turn saves still roll them for a Combatant that cannot react. Until it is, the DM counts such a save as failed.
+- **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
+- **Dodge without proficiency** (author, 2026-12-16) — **not built.** Dodging any attack, a spell attack included, takes a −2 Circumstance penalty unless the Creature has the Dodge Feat, which gives the proficiency. A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
+
+## Phone connection and hotspot
+
+- **Nothing of the Wi-Fi-only connection has run on a phone** ([android_app.md](android_app.md) → Wi-Fi only): what to try, and what the debug log should show, is in [thread_notes.md](thread_notes.md) → *Not tested*.
+- **A phone with a firewall app** still needs mobile data off, or staying connected, on a hotspot without internet: Android refuses the app the Wi-Fi there.
+- **What the hotspot does when the computer's own Wi-Fi drops and comes back** is not known; the record now has an entry for each change of the computer's internet ([hotspot.md](hotspot.md) → The keeper).
+- **Should the hotspot pass on the computer's internet at all?** Not asked, not built.
+- **The Wi-Fi card's PCIe errors** and its link's power saving: asked, not answered.
+
+## Items
+
+- **Loot Economy** (Oathbound, Death Shatter, Mana-Bound, Provenance Marks, Semi-Sentient weapons, Charge Tattoos, Essence Shards): designed in [equipment_design.md](../common/equipment/equipment_design.md) → *Loot Economy*, with its config, glossary and tests; no code reads any of it yet. The work list is in [loot_economy.md](loot_economy.md).
+- **Orb** item form (thrown, +1 physical damage on a hit, thrown-weapon rules): the catalog and generated items exist; the store does not sell Orbs yet and the attack flow does not throw them yet.
+- **Oil** takes 1 minute to apply: written into the item form; the engine does not enforce the time yet.
+- **Wands and Rings** have no minimum rank: a Potion alone has one, its Tier + 1. Every Item's Spell — a Potion's, a Scroll's, a Wand's, a Ring's — is cast with the Skill its user is best at, highest bonus then highest Prowess, and nobody is asked (author, 2026-12-08: [equipment_design.md](../common/equipment/equipment_design.md) → *Item Forms*).
+
+
+## Spells awaiting the author
+
+- **Mage Hand** needs strength values and the arcane trickster interaction; **Silent Portal** (Tier 0 only) and **Illusion of Calm** (tiers 0–1) need expanding; drafts are in [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml).
+- Spells still to convert to Tier 0–5 are listed in [spell_rework_context.md](spell_rework_context.md).
+
+## Creatures
+
+- **Large Recluse Spider** and the **Advanced** and **Dire** creature templates (Web: Spider Den, Regenerating Web, Cocoon) are not defined yet.
+- **Ghoul** and **Remnant** creatures (Harvest) are not defined yet.
+
+## Rules that disagree with each other
+
+Found while the rulebook chapters were brought up to date (2026-12-15). Each chapter follows its own design document's implementer text; none of these is decided. The longer list, with what the engine does, is [rulebook_index.md](../rulebook_index.md) → *Rules to settle*.
+
+**Equipment and items**
+
+- **Refusing a potion.** At or above the Toxicity Threshold ([equipment_design.md](../common/equipment/equipment_design.md) → *Consume Item*); strictly above it ([conditions_design.md](../common/conditions/conditions_design.md) → *Toxicity Block*).
+- **Oil and Orb.** `Item Forms` in `abilities_config.yaml` has an Orb that is thrown and an Oil applied over a minute; equipment_design.md → *Item Forms* has four forms and a thrown Oil, and no Orb rules. Whether an Orb adds magic toxicity is stated nowhere.
+- **A Wand's magic toxicity.** "Imposes no magic toxicity" (equipment_design.md → *Item Forms*); its Spell's own toxicity lands (the same document → *Item-Form Toxicity*).
+- **Scroll and Tier 0 prices.** Halved in the store (`lib/store_spell_items.rb`); the design says no price by form is defined.
+- **Slots.** One Item per Slot (equipment_design.md); two rings, any number of bags, and a ranged weapon counted among the two weapons (`lib/equipment/equip_rules.rb`, [android_app.md](android_app.md) T-07, which marks them as assumptions). The equip rules themselves are in no common design document.
+- **Vicious.** Per 1 on any die of the attack (equipment_design.md → *Enhancement and Enchantment*); only on a hit ([encounter_design.md](../common/encounter/encounter_design.md), `Encounter::State`).
+- **Flavored dice.** "A Critical deals the type's critical value" (equipment_design.md); the engine applies it per Ace.
+- **The Skill an Item's Spell is cast with.** Competency only (equipment_design.md → *Casting skill*); the engine also counts equipped gear.
+- **Semi-Sentient weapons** still name `damage_rider` and `tier_advantage`, which no longer exist.
+
+**Combat**
+
+- **A Creature that cannot act.** Passed over (encounter_design.md → *Conditions on a turn*, and the `cannot_act` comment in `conditions_effect_names.yaml`); keeps its turn, only the Dead are passed over (the same document → *Advance Turn*, `Encounter::State#advance_turn`).
+- **Unaware.** The design sets no condition on the Unaware Bonus and has Hidden grant it; the engine adds it only when no defense is declared, and has nothing for Hidden.
+- **Concentration Save** (encounter_design.md) or **Concentration Check** ([abilities_design.md](../common/abilities/abilities_design.md)): one roll, two names.
+- **Out of Combat,** every Combat Pool comes back when time passes (android_app.md, `Encounter::State#reset_all_combat_pools`); the common rules do not say so.
+
+**Magic**
+
+- **Reservoirs.** abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
+- **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
+- **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.
+
+**Characters and Skills**
+
+- **Domains.** "Each chosen domain's bonus spells" and "up to three domains" ([creatures_design.md](../common/creatures/creatures_design.md) → *Get Granted Abilities*, *Class Entry*); two domains that grant no Spells (the same document → *Level Up*, `creatures_advancement.yaml`, `deities.yaml`).
+- **A new character's Tier.** "Level-1 (Tier 0)" in the header of `character_creation.yaml`; Tier 1 by its player section and the Tier Breakpoints.
+- **Effective Attribute.** creatures_design.md → *Effective Attribute Computation* leaves out the Feat bonus that [feats_design.md](../common/feats/feats_design.md) → *Effects* and the engine add, and → *Attribute substitution* names the Combat Pool as a reader of Constitution, where `Combat Pool Attribute` is Wisdom.
+- **Level Up** in creatures_design.md has no Feat step; [level_up.md](level_up.md) fills open Slots after each level.
+- **Comments in `proficiencies_config.yaml`** say the Non-Proficiency Penalty is "applied to Prowess" and that Substitution reads "any source's target list"; [proficiencies_design.md](../common/proficiencies/proficiencies_design.md) says neither.
+
+**Glossary terms the chapters use and no glossary defines**
+
+- Characters: Spell series, spell version, deity, domain, anathema, Channel Divinity, Playable Races, chosen bonus, casting Skill, Starting Gear.
+- Skills: Competency Penalty.
+- Equipment: Tattoo, Orb, Potion Minimum Rank, natural weapon, extra dice, flavored dice.
+- Combat: Helpless, Break Free, full and partial concealment, Blind, Prone, Stunned, Distracted, Frozen, Pinned, Hampered, Burning, Full Round Attack.
+- Magic: Channeled, Reservoir, Discharge, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
+- The Map: aimed cone.

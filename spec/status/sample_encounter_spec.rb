@@ -14,15 +14,13 @@ RSpec.describe Status::SampleEncounter do
       expect(scenarios).not_to be_empty
       scenarios.each do |sc|
         expect(sc[:label]).to be_a(String).and(satisfy { |l| !l.empty? })
-        expect(sc).to include(:viewer, :combat_active, :round_label, :rows)
-        expect(%i[dm player]).to include(sc[:viewer])
+        expect(sc).to include(:combat_active, :round_label, :rows)
         expect([true, false]).to include(sc[:combat_active])
         expect(sc[:rows]).to be_an(Array)
       end
     end
 
-    it 'exercises both viewer roles and both Combat states' do
-      expect(scenarios.map { |s| s[:viewer] }.uniq).to contain_exactly(:dm, :player)
+    it 'exercises both Combat states' do
       expect(scenarios.map { |s| s[:combat_active] }.uniq).to contain_exactly(true, false)
     end
 

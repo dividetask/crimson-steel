@@ -26,9 +26,7 @@ RSpec.describe 'Creatures::Advancement Archetype Resolution', type: :model do
     expect(cls['ability_progression']['1']).to eq(%w[trapfinding sneak_attack thieves_cant])
     expect(cls['ability_progression']['2']).to eq(%w[danger_sense])
     # ...and the archetype's own features are added at level 3 (chosen then).
-    expect(cls['ability_progression']['3']).to eq(
-      %w[arcane_spellcasting combat_trickery mage_hand_legerdemain]
-    )
+    expect(cls['ability_progression']['3']).to eq(%w[combat_trickery mage_hand_legerdemain])
   end
 
   it 'merge appends when parent and archetype share a level (Berserker keeps its own)' do

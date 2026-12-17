@@ -122,6 +122,11 @@
     group_config[:base_tn]            = roll[:base_tn]            if roll[:base_tn]
     group_config[:bonus_penalty_list] = roll[:bonus_penalty_list] if roll[:bonus_penalty_list]
     group_config[:speed]              = roll[:speed]             if roll.key?(:speed)
+    # Extra dice rolled with another Roll (a weapon's +X dice) share its TN but
+    # never its Starting Value, which counts once per Check.
+    group_config[:extra_dice]         = true                     if roll[:extra_dice]
+    # A reroll the Roll starts with: a blind attacker's (encounter_design.md → Rerolls from Conditions).
+    group_config[:condition_reroll]   = roll[:condition_reroll]  if roll[:condition_reroll]
 
     # Computation line for the character-cell TN tooltip: "Base ±mods = TN n".
     # A Bonus lowers the TN, so it shows as a negative term ("−2 Competency");
@@ -158,6 +163,8 @@
         <span class="stub-line creature-name<%= ' has-tn-tip' if tn_breakdown %>"<%= tn_breakdown ? %( tabindex="0" data-tn-tip="#{tn_breakdown}") : '' %>><%= roll[:creature_name] %><% if tn_breakdown %><span class="tn-tip"><%= tn_breakdown %></span><% end %></span>
         <span class="stub-line params"><%= roll[:dice_count] %> dice @ TN <%= roll[:tn] %><%= starting_text %></span>
         <span class="stub-line roll-name"><em>(<%= roll[:roll_name] %>)</em></span>
+        <%# This Roll alone, as often as the DM likes. A player's own Roll has its button in the phone line under it (liveSync.js). %>
+        <button type="button" class="roll-one-btn">Roll</button>
       </td>
       <td class="mod-cell"></td>
       <td class="mod-cell"></td>

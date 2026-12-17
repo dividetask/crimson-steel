@@ -22,6 +22,8 @@
 // draggable so the caster can re-aim it — moving it recomputes which creatures
 // it catches — until the cast is committed.
 
+import { coneGeometry, halfAngleOf, inCone } from '../coneArea.js';
+
 const BASE_CELL = 28;          // CSS px per Map Unit at zoom factor 1.0.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
@@ -77,6 +79,8 @@ class AtlasCanvas {
     // The cast panel arms spell-area placement; we drop a local preview and
     // report the caught creatures back (nothing is persisted until commit).
     document.addEventListener('cast:arm-area', (e) => this.armArea(e.detail || {}));
+    // A cast that lets go of its targets takes its footprint off the Map.
+    document.addEventListener('cast:targets-cleared', () => this.clearArea());
     // A viewport resize changes the cover fit — re-clamp zoom and pan so the
     // Map keeps filling the viewport with no off-Map space showing.
     window.addEventListener('resize', () => {
@@ -333,6 +337,14 @@ class AtlasCanvas {
     (this.snapshot.zones || []).forEach((z) => {
       const el = this.zoneEl(z, defs);
       if (el) svg.appendChild(el);
+      // The DM drags an Area placed on a point or an object by its center, to
+      // follow the object (encounter_design.md → Aimed at a creature or a point).
+      if (this.viewer === 'dm' && z.id != null && z.anchor && z.anchor.type === 'point') {
+        const h = svgEl('circle', { cx: (z.anchor.x || 0) * BASE_CELL, cy: (z.anchor.y || 0) * BASE_CELL, r: BASE_CELL / 4 });
+        h.setAttribute('class', 'atlas-zone-handle');
+        h.dataset.zoneId = z.id;
+        svg.appendChild(h);
+      }
     });
     return svg;
   }
@@ -467,6 +479,7 @@ class AtlasCanvas {
     el.style.top = (t.y * BASE_CELL) + 'px';
     el.style.width = (t.size * BASE_CELL) + 'px';
     el.style.height = (t.size * BASE_CELL) + 'px';
+    if (t.ring) el.style.setProperty('--ring', t.ring);
     el.dataset.tokenId = t.id;
     el.dataset.creatureId = t.creature_id;
     if (t.combatant_id != null) el.dataset.combatantId = t.combatant_id;
@@ -482,6 +495,15 @@ class AtlasCanvas {
       // No icon — a `?` marker (atlas_stub.md).
       el.classList.add('atlas-token-noicon');
       el.appendChild(qmark());
+    }
+    // Taken out by damage: crossed out, so players see who is left to target.
+    if (t.down) {
+      el.classList.add('atlas-token-down');
+      const x = document.createElement('span');
+      x.className = 'atlas-token-x';
+      x.textContent = '\u2715';
+      x.style.fontSize = (t.size * BASE_CELL * 0.9) + 'px';
+      el.appendChild(x);
     }
     return el;
   }
@@ -606,6 +628,8 @@ class AtlasCanvas {
       if (noteEl && this.viewer === 'dm') return this.beginNoteDrag(e, noteEl);
       const tokenEl = e.target.closest('.atlas-token');
       if (tokenEl && this.viewer === 'dm') return this.beginTokenDrag(e, tokenEl);
+      const handle = e.target.closest && e.target.closest('.atlas-zone-handle');
+      if (handle && this.viewer === 'dm') return this.beginZoneDrag(e, handle);
       this.beginPan(e);
     });
 
@@ -667,6 +691,37 @@ class AtlasCanvas {
     };
     tokenEl.addEventListener('pointermove', onMove);
     tokenEl.addEventListener('pointerup', onUp);
+  }
+
+  // Drag a placed Area by its handle; on release it is moved on the server,
+  // snapped to the nearest grid intersection as when it was placed.
+  beginZoneDrag(e, handle) {
+    e.preventDefault();
+    this.hideTip();
+    const svg = handle.ownerSVGElement;
+    const shape = svg && svg.querySelector('.atlas-zone[data-zone-id="' + handle.dataset.zoneId + '"]');
+    const start = { x: e.clientX, y: e.clientY };
+    let moved = false;
+    handle.setPointerCapture(e.pointerId);
+    const shift = (dx, dy) => {
+      const t = 'translate(' + (dx / this.zoom) + ' ' + (dy / this.zoom) + ')';
+      handle.setAttribute('transform', t);
+      if (shape) shape.setAttribute('transform', t);
+    };
+    const onMove = (ev) => {
+      const dx = ev.clientX - start.x; const dy = ev.clientY - start.y;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (moved) shift(dx, dy);
+    };
+    const onUp = (ev) => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      if (!moved) return;
+      const p = this.snapToCorner(this.toUnits(ev.clientX, ev.clientY));
+      this.postRender('/atlas/move_zone', { zone_id: handle.dataset.zoneId, x: p[0], y: p[1] });
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
   }
 
   // ----- drawing (Annotations) -----
@@ -953,6 +1008,7 @@ class AtlasCanvas {
       const opt = e.target.selectedOptions[0];
       const id = e.target.value;
       if (!id) return;
+      if (id === 'none') { this.postReload('/atlas/set_active_map', { map_id: '' }, '/encounter'); return; }
       if (opt && opt.dataset.archived) { window.location = '/encounter?map=' + ENC(id); return; }
       this.postReload('/atlas/set_active_map', { map_id: id }, '/encounter');
     });
@@ -1063,11 +1119,30 @@ class AtlasCanvas {
 
   armArea(detail) {
     if (!this.world) return;
-    this.placingArea = { shape: (detail.shape || 'circle'), size: parseInt(detail.size, 10) || 0 };
+    const area = { shape: (detail.shape || 'circle'), size: parseInt(detail.size, 10) || 0 };
+    // A cone opens from its caster's Token toward the point clicked.
+    if (area.shape === 'cone') {
+      const t = (this.snapshot.tokens || []).find((k) => k.combatant_id != null && Number(k.combatant_id) === Number(detail.origin));
+      if (!t) return;
+      const half = (t.size || 1) / 2;
+      area.origin = { x: (t.x || 0) + half, y: (t.y || 0) + half, half: half, combatant_id: t.combatant_id };
+      area.halfAngle = halfAngleOf(detail.angle);
+    }
+    this.placingArea = area;
     this.placing = null;
     this.tool = 'select';
     this.viewport.classList.add('atlas-placing');
-    this.showPlaceHint('Click the map to place the spell effect — Esc to cancel');
+    this.showPlaceHint(area.shape === 'cone'
+      ? 'Click the map where the cone points — Esc to cancel'
+      : 'Click the map to place the spell effect — Esc to cancel');
+  }
+
+  clearArea() {
+    this.placingArea = null;
+    this._placedArea = null;
+    if (this._areaPreview) { this._areaPreview.remove(); this._areaPreview = null; }
+    this.viewport.classList.remove('atlas-placing');
+    this.hidePlaceHint();
   }
 
   placeArea(e) {
@@ -1076,8 +1151,10 @@ class AtlasCanvas {
     // Snap the footprint's center to the nearest grid intersection: the Zone is
     // drawn centered on its anchor, so the effect lands on the grid right where
     // it was clicked (no half-cell drift).
-    const x = Math.round(u[0]);
-    const y = Math.round(u[1]);
+    // A cone is aimed, not placed: the point clicked is kept as it is.
+    const cone = this.placingArea.shape === 'cone';
+    const x = cone ? u[0] : Math.round(u[0]);
+    const y = cone ? u[1] : Math.round(u[1]);
     const area = this.placingArea;
     this.placingArea = null;
     this.viewport.classList.remove('atlas-placing');
@@ -1085,7 +1162,7 @@ class AtlasCanvas {
     // caster can re-aim it; each move re-reports the caught creatures.
     this._placedArea = { x: x, y: y, area: area };
     this.renderAreaPreview(x, y, area);
-    this.showPlaceHint('Drag the spell effect to re-aim it before confirming');
+    this.showPlaceHint(cone ? 'Drag the cone to aim it again before confirming' : 'Drag the spell effect to re-aim it before confirming');
     this.emitAreaPlaced();
   }
 
@@ -1111,8 +1188,8 @@ class AtlasCanvas {
     const startY = this._placedArea.y;
     const moveTo = (cx, cy) => {
       const u = this.toUnits(cx, cy);
-      const x = Math.round(u[0]);
-      const y = Math.round(u[1]);
+      const x = area.shape === 'cone' ? u[0] : Math.round(u[0]);
+      const y = area.shape === 'cone' ? u[1] : Math.round(u[1]);
       if (x === this._placedArea.x && y === this._placedArea.y) return;
       this._placedArea.x = x;
       this._placedArea.y = y;
@@ -1142,10 +1219,25 @@ class AtlasCanvas {
     svg.setAttribute('class', 'atlas-zones atlas-zone-preview');
     svg.setAttribute('width', w); svg.setAttribute('height', h);
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    const el = this.zoneEl({ anchor: { type: 'point', x: x, y: y }, shape: area.shape, size: area.size });
+    const el = area.shape === 'cone'
+      ? this.coneEl(x, y, area)
+      : this.zoneEl({ anchor: { type: 'point', x: x, y: y }, shape: area.shape, size: area.size });
     if (el) svg.appendChild(el);
     this.world.appendChild(svg);
     this._areaPreview = svg;
+  }
+
+  coneEl(x, y, area) {
+    const g = coneGeometry(area.origin, x, y, area.size);
+    const at = (a) => ((g.ox + Math.cos(a) * g.reach) * BASE_CELL) + ' ' + ((g.oy + Math.sin(a) * g.reach) * BASE_CELL);
+    const r = g.reach * BASE_CELL;
+    const large = area.halfAngle * 2 > Math.PI ? 1 : 0;
+    const el = svgEl('path', {
+      d: 'M ' + (g.ox * BASE_CELL) + ' ' + (g.oy * BASE_CELL) + ' L ' + at(g.dir - area.halfAngle) +
+         ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + at(g.dir + area.halfAngle) + ' Z'
+    });
+    el.setAttribute('class', 'atlas-zone');
+    return el;
   }
 
   // Combatant Tokens whose center lies within the footprint, which is centered
@@ -1158,6 +1250,18 @@ class AtlasCanvas {
     const acy = y;
     const r = area.size;
     const out = [];
+    // A cone catches the Tokens whose center lies inside it; the caster
+    // stands behind it.
+    if (area.shape === 'cone') {
+      const g = coneGeometry(area.origin, x, y, area.size);
+      (this.snapshot.tokens || []).forEach((t) => {
+        if (t.combatant_id == null || t.combatant_id === area.origin.combatant_id) return;
+        const half = (t.size || 1) / 2;
+        if (!inCone(g, area.halfAngle, (t.x || 0) + half, (t.y || 0) + half)) return;
+        out.push({ combatant_id: t.combatant_id, creature_id: t.creature_id, label: t.label });
+      });
+      return out;
+    }
     (this.snapshot.tokens || []).forEach((t) => {
       if (t.combatant_id == null) return;
       const tcx = (t.x || 0) + (t.size || 1) / 2;

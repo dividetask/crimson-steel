@@ -16,7 +16,6 @@ module Status
     def store
       cs = cards
       {
-        viewer:       :dm,
         purchasable:  false,
         total_wealth: 128,
         buyers:       [{ id: 1, name: 'Bryn' }, { id: 2, name: 'Ash' }, { id: 3, name: 'Veyl' }],

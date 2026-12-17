@@ -8,6 +8,7 @@ Tests use the defaults from `atlas_config.yaml` unless noted:
 
 - Default Token Size = 1.
 - Default Grid Type = `square`.
+- Cone Angle = 90.
 
 The baseline state for each test (unless overridden) is: no Maps, no Tokens, `active_map_id = null`, `next_map_id = 1`, `next_token_id = 1`. Tests assume Atlas can resolve `creature_lookup` for any Creature ID referenced; Creature data shape is exercised in the Creatures tests, not here.
 
@@ -182,6 +183,22 @@ The baseline state for each test (unless overridden) is: no Maps, no Tokens, `ac
 **Clear Annotations On Map never removes Fog.** Fog is permanent map structure: after Clear Annotations On Map, the Map's Fog is untouched.
 
 **Erase Fog Box (the Reveal tool) subtracts a region from rect fog.** Erasing a box from the interior of one rect region replaces it with the remainder rectangles (a ring of up to four) and reports one region touched; a box covering a region entirely removes it; a box missing every region reports zero and changes nothing. (Mechanically identical to *Erase Terrain Box*.)
+
+## An aimed cone
+
+The caster's Token is at (10, 8), so its center is (10.5, 8.5). The Goblin's Token is at (13, 8), the Hyena's at (13, 6), the Gnoll's at (20, 8). The cone's `size` is 6.
+
+**It reaches its size past the caster's square.** Aimed due east, at (14.5, 8.5), it reaches 6.5 Map Units from the caster's center: a point at (17, 8.5) is inside, one at (17.1, 8.5) is not.
+
+**Aimed due east** it catches the Goblin (straight ahead) and the Hyena (about 34° off the aim), and not the Gnoll, which is 10 Map Units away.
+
+**Aimed to one side**, at (13.5, 10.5), it catches the Goblin (about 34° off) and lets go of the Hyena (about 67° off).
+
+**Its edge is inside.** Aimed due east, a point 45° off the aim at (12.5, 6.5) is caught; one at (12.5, 6.4) is not.
+
+**A narrower cone catches less.** With Cone Angle = 60, aimed due east, the Goblin is caught and the Hyena is not.
+
+**Aimed behind the caster**, at (5.5, 8.5), it catches none of them.
 
 ## Edge cases
 

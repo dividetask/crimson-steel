@@ -12,7 +12,7 @@ import { DiceConfig } from './config.js';
 // same length as `dice`.
 export class Nudge {
   // With a TN: standard targeting picks the die whose DoIS contribution
-  // changes most. Tie → the die with the larger change in Critical Count
+  // changes most. Tie → the die with the larger change in Ace Count
   // (a positive nudge prefers creating a Crit, a negative one prefers
   // removing a Crit); then the die that started lowest (positive) /
   // highest (negative); still tied → lowest index.

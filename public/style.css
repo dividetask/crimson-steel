@@ -29,8 +29,8 @@ body {
   list-style: none;
   display: flex;
   align-items: center;
-  /* Absorb the free space so the right-hand nav controls (Phase / View As /
-     player Character name / server address) always sit flush right. */
+  /* Absorb the free space so the right-hand nav controls (Phase / server
+     address, or a player's Character name) always sit flush right. */
   margin-right: auto;
 }
 /* Item spacing via margins rather than flexbox `gap`, so the menu items
@@ -48,7 +48,7 @@ body {
   text-decoration: underline;
 }
 
-/* Encounter Phase selector (nav, DM view only). Sits just before View As. */
+/* Encounter Phase selector (nav, DM only). */
 .phase-form {
   margin-right: 12px;
   display: flex;
@@ -89,11 +89,8 @@ body {
 .dm-phase-override .phase-label { color: #333; font-size: 13px; }
 .dm-phase-note { color: #8a5a00; font-size: 13px; }
 
-.view-as-form {
-  margin-right: 12px;
-}
-
-.view-as-btn {
+/* The Phase and Scene selectors' Set button, for a browser without JS. */
+.menu-btn {
   background: #222;
   color: #fff;
   border: 1px solid #555;
@@ -102,7 +99,7 @@ body {
   font-size: 11px;
 }
 
-.view-as-btn:hover {
+.menu-btn:hover {
   background: #333;
 }
 
@@ -111,8 +108,7 @@ body {
   font-family: monospace;
 }
 
-/* The player's Character name in the nav, where the DM's View-As control
-   sits. Shown to player viewers only. */
+/* The player's Character name in the nav of their Status page. */
 .player-creature {
   color: #fff;
   font-size: 12px;
@@ -421,6 +417,191 @@ body {
 
 .explainer a:hover { text-decoration: underline; }
 
+/* === Common Rules concept pages === */
+
+/* A passage the players see. Only rendered on the DM's view of a merged
+   design doc — the player's own chapter carries no marker. */
+.doc-player {
+  border-left: 3px solid #2c5fa0;
+  background: #f6f9fd;
+  padding: 6px 12px 2px 12px;
+  margin: 10px 0 14px 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.doc-player-tag {
+  margin: 0 0 4px 0;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #2c5fa0;
+  font-weight: 600;
+}
+
+.doc-player > *:last-child { margin-bottom: 6px; }
+
+.doc-crosslink {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #777;
+  border-bottom: 1px solid #e6e6e6;
+  padding-bottom: 6px;
+  margin: 0 0 14px 0;
+}
+
+.doc-crosslink a { color: #2c5fa0; text-decoration: none; }
+.doc-crosslink a:hover { text-decoration: underline; }
+
+/* A concept folder that is missing one of its files. Visible on purpose. */
+.doc-gap {
+  border: 1px dashed #c98a00;
+  background: #fffaf0;
+  color: #7a5200;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+
+.doc-section-h {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.doc-section-note {
+  font-size: 10px;
+  color: #777;
+  margin: -4px 0 10px 0;
+}
+
+/* A {{Config Key}} that does not resolve. Loud rather than silent. */
+.doc-missing-key {
+  background: #ffe9e9;
+  border: 1px solid #d99;
+  color: #a33;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-size: 10px;
+}
+
+/* === Config tables === */
+
+.config-table {
+  border-collapse: collapse;
+  margin: 8px 0 16px 0;
+  font-size: 11px;
+  width: 100%;
+}
+
+.config-table th,
+.config-table td {
+  border: 1px solid #ddd;
+  padding: 4px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.config-table thead th {
+  background: #fafafa;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #555;
+}
+
+.config-table tbody th { font-weight: 600; white-space: nowrap; }
+.config-value code { white-space: normal; }
+
+.config-section {
+  margin: 16px 0 4px 0;
+  font-size: 12px;
+  color: #444;
+}
+
+.config-dm-only { background: #fcfaf5; }
+
+.config-badge {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #7a5200;
+  color: #fff;
+  padding: 1px 4px;
+  border-radius: 2px;
+  margin-left: 4px;
+}
+
+.config-nested {
+  margin: 0;
+  font-size: 10px;
+  white-space: pre-wrap;
+  color: #444;
+}
+
+/* {{table: …}} in a chapter: inherits .explainer table. */
+.catalog-table th,
+.catalog-table td { vertical-align: top; }
+.catalog-table tbody th { font-weight: 600; white-space: nowrap; }
+/* {{chart: attribute prowess}}: side-by-side column pairs, parted by an empty
+   column so each pair reads as a table of its own. */
+.explainer .pairs-table th,
+.explainer .pairs-table td { text-align: center; }
+.explainer .pairs-table .pair-gap { border: none; background: transparent; padding: 0; width: 18px; }
+.catalog-table tfoot td { color: #555; font-style: italic; }
+.chart-note { font-size: 11px; color: #555; margin: -8px 0 14px 0; }
+
+/* === Coverage overview === */
+
+.coverage-table {
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.coverage-table th,
+.coverage-table td {
+  border: 1px solid #ddd;
+  padding: 4px 10px;
+  text-align: left;
+}
+
+.coverage-table thead th {
+  background: #fafafa;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #555;
+}
+
+.coverage-table a { color: #2c5fa0; text-decoration: none; }
+.coverage-table a:hover { text-decoration: underline; }
+.coverage-table .have    { color: #3a7a3a; }
+.coverage-table .missing { color: #b03030; background: #fff4f4; font-weight: 600; }
+
+/* === Chapter numbering in the nav === */
+
+.chapter-num {
+  color: #999;
+  font-size: 10px;
+}
+
+.compendium-nav li.active .chapter-num { color: #ddd; }
+
+/* Two chapters claiming the same number. */
+.chapter-dupe {
+  display: inline-block;
+  background: #b03030;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  line-height: 12px;
+  text-align: center;
+}
+
 /* === Rolls wrapper === */
 
 .rolls-wrapper {
@@ -484,6 +665,13 @@ body {
 .btn-confirm:hover {
   background: #1d4ed8;
 }
+
+/* The Damage Riders' Roll / Confirm (turnAttack.js) share the header slot:
+   same look as the builder's own Roll All / Confirm. */
+.ta-rider-roll { background: #1f1f1f; }
+.ta-rider-roll:hover { background: #000; }
+.ta-rider-confirm { background: #2563eb; }
+.ta-rider-confirm:hover { background: #1d4ed8; }
 
 /* === Roll table === */
 
@@ -637,6 +825,9 @@ body {
 .die.success  { background: #22c55e; color: #fff; }
 .die.neutral  { background: transparent; color: #111; }
 .die.empty    { background: transparent; color: transparent; min-width: 20px; }
+/* A die a reroll replaced: its new value sits under it in the reroll row. */
+.die.die-replaced { opacity: 0.5; text-decoration: line-through; outline: 1px dashed #555; }
+.dice-note { color: #6b7280; font-style: italic; font-size: 0.85em; }
 
 /* Starting Successes / Failures: rendered as small filled squares
    without a value before the rolled dice on the initial row. Green
@@ -693,6 +884,23 @@ body {
   filter: none;
   opacity: 1;
 }
+
+/* One Roll alone, in its own cell. A player's Roll has its button in the
+   phone line under it instead (liveSync.js sets data-lr-status). */
+.roll-one-btn {
+  display: block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  font-size: 11px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+.roll-one-btn:hover { background: #e8e8e8; }
+tbody.roll-group:has(.lock-btn.locked) .roll-one-btn { opacity: 0.4; cursor: not-allowed; } /* a locked Roll is kept */
+tbody.roll-group[data-lr-status] .roll-one-btn,
+tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* extra dice roll with the attack */
 
 /* === Conditions PC card === */
 
@@ -1915,6 +2123,11 @@ body {
 
 .initiative-controls { display: flex; gap: 6px; }
 .initiative-controls .initiative-ctl { margin: 0; }
+.initiative-fudge { background: #1f1d1b; color: #e7e5e4; border: 1px solid #57534e; border-radius: 8px; padding: 14px 18px; }
+.initiative-fudge::backdrop { background: rgba(0, 0, 0, 0.6); }
+.initiative-fudge table { margin: 8px 0 12px; }
+.initiative-fudge td { padding: 3px 10px 3px 0; }
+.initiative-fudge-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 
 .initiative-col-turn { width: 40px; }
 .initiative-set-form { margin: 0; }
@@ -1954,7 +2167,7 @@ body {
 }
 
 .initiative-col-init { width: 56px; }
-.initiative-init-editable { cursor: pointer; }
+.initiative-init-editable, .initiative-num-editable { cursor: pointer; }
 .initiative-init-input { width: 44px; font-family: inherit; }
 
 .initiative-row-acting {
@@ -1973,6 +2186,12 @@ body {
 .initiative-skip { color: #64748b; font-size: 0.85em; font-style: italic; }
 
 .initiative-dash { color: #94a3b8; }
+
+/* DM only: a Combatant's name in its Tier Color. Bold, and with a darker gold
+   for Tier 2 than the shared one, which is too faint on the highlighted rows. */
+.initiative-table { --tier-2: #a16207; }
+.initiative-name[class*="tier-"] { font-weight: bold; }
+.initiative-row-skipped .initiative-name[class*="tier-"] { opacity: 0.55; }
 
 /* HP bar */
 .hp-bar {
@@ -2011,7 +2230,39 @@ body {
 .cond-effect  { background: #ea580c; }
 .cond-luck    { background: #0891b2; }
 .cond-conc    { background: #0d9488; }
+.cond-ready   { background: #475569; }
 .cond-other   { background: #64748b; }
+
+/* DM only: take a Condition off (×) or lay one on (+) from the tracker. */
+.cond-x-form { display: inline; margin: 0; }
+.cond-x {
+  margin-left: 4px; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; line-height: 1; cursor: pointer; opacity: 0.8;
+}
+.cond-x:hover { opacity: 1; }
+.cond-add { display: inline-block; position: relative; vertical-align: middle; font-weight: normal; }
+.cond-add > summary {
+  list-style: none; cursor: pointer; width: 16px; text-align: center;
+  font-size: 12px; line-height: 14px; color: #475569;
+  border: 1px solid #cbd5e1; border-radius: 9px;
+}
+.cond-add > summary::-webkit-details-marker { display: none; }
+.cond-add[open] > summary { background: #e2e8f0; }
+.cond-add-form {
+  position: absolute; right: 0; top: 20px; z-index: 5;
+  display: flex; gap: 4px; align-items: center; margin: 0; padding: 6px;
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+.cond-add-form select, .cond-add-form input { font-size: 12px; }
+.cond-add-close {
+  padding: 0 2px; border: 0; background: none; cursor: pointer;
+  font-size: 16px; line-height: 1; color: #475569;
+}
+.cond-add-close:hover { color: #0f172a; }
+.cond-add-form input[type="number"] { width: 56px; }
+/* Burning's N: shown only while Burning is the Condition picked. */
+.cond-add-form:not(:has(option[value="burning"]:checked)) .cond-add-n { display: none; }
 
 /* Bardic Inspiration discharge panel (turn_action_stub.md → Special) */
 .inspiration-panel { margin: 12px 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
@@ -2538,10 +2789,10 @@ body {
   font-size: 13px;
 }
 
-/* Initiative / Perception / Speed row. */
+/* Initiative / Combat Pool / Perception / Speed row. */
 .cs-card .cs-ips-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-top: 1px solid #b9472c;
   padding: 8px 0 4px;
   margin-top: 12px;
@@ -2551,6 +2802,74 @@ body {
   color: #882f1f;
   font-variant: small-caps;
   margin-right: 6px;
+}
+/* The Combat Pool cell carries the two-stage math popup, reusing the
+   Attribute popup's .cs-attr-pop reveal (hover / focus / click-toggle). */
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop {
+  position: relative;
+  cursor: pointer;
+}
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop:hover strong,
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop:focus-within strong,
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop.cs-pop-open strong {
+  text-decoration: underline dotted;
+}
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop:hover .cs-attr-pop,
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop:focus-within .cs-attr-pop,
+.cs-card.cs-minimal .cs-ips-cell.cs-attr-has-pop.cs-pop-open .cs-attr-pop {
+  display: block;
+}
+/* The Combat Pool popup: two short Budget lines over the Buy stage's price
+   table (one row per block of Combat Pool Step dice). Wide enough that
+   neither Budget line wraps at realistic values. */
+.cs-card.cs-minimal .cs-pool-pop {
+  min-width: 288px;
+}
+/* Each stage of the Budget on its own line, so the formula reads as two
+   short steps instead of one long wrapped sentence. */
+.cs-card.cs-minimal .cs-pool-line + .cs-pool-line {
+  margin-top: 2px;
+}
+.cs-card.cs-minimal .cs-pool-table {
+  margin-top: 6px;
+}
+/* Ruled rows — without them the price blocks read as loose columns of text
+   rather than as a table. */
+.cs-card.cs-minimal .cs-pool-table tbody td,
+.cs-card.cs-minimal .cs-pool-table tbody th {
+  border-bottom: 1px solid #f0ddcb;
+  padding: 3px 6px;
+}
+/* The dice-range column is the row's label: left-aligned and given the room
+   a range like "13-16" needs, so the three numeric columns line up cleanly. */
+.cs-card.cs-minimal .cs-pool-table td:first-child,
+.cs-card.cs-minimal .cs-pool-table th:first-child {
+  width: 34%;
+  text-align: left;
+}
+/* Left runs the Budget down block by block, so it reads as a column of
+   figures rather than a per-row value — muted until the total row. */
+.cs-card.cs-minimal .cs-pool-table tbody td:last-child {
+  color: #6b4a36;
+}
+/* The total is where the eye should land: a heavier rule above, no rule
+   below, and the only bold figures in the table. */
+.cs-card.cs-minimal .cs-pool-total th,
+.cs-card.cs-minimal .cs-pool-total td {
+  border-top: 1px solid #b9472c;
+  border-bottom: none;
+  padding-top: 4px;
+  font-weight: bold;
+  color: #2b1a13;
+}
+.cs-card.cs-minimal .cs-pool-total th {
+  text-align: left;
+}
+/* Why the Buy stopped where it did — the next die's price vs. what is left. */
+.cs-card.cs-minimal .cs-pool-stop {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 /* Tables — actions, combat, attributes, skills, effects. */
@@ -2593,6 +2912,7 @@ body {
 .cs-card .cs-tier-label {
   margin-right: 4px;
 }
+.cs-card .cs-arcane-study.cs-over { color: #c0392b; }
 
 /* Items lines (minimal + full share). */
 .cs-card .cs-item-line {
@@ -2791,23 +3111,6 @@ body {
   align-items: start;
 }
 .cs-page-with-sidebar .cs-main { min-width: 0; }
-
-/* Player sheet paging arrows (hidden for the DM, who uses the sidebar). */
-.cs-sheet-nav {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.cs-sheet-arrow {
-  font-weight: bold;
-  text-decoration: none;
-  color: #4d2e1e;
-  background: #f4e5c4;
-  border: 1px solid #d9a98a;
-  border-radius: 4px;
-  padding: 4px 12px;
-}
-.cs-sheet-arrow:hover { background: #ecd5a8; }
 
 /* Roster Sidebar (creatures_roster_sidebar_stub.md). */
 .cs-roster-sidebar {
@@ -3390,6 +3693,27 @@ body {
 .inv-action { display: flex; align-items: center; gap: 6px; margin: 0; }
 .inv-qty { width: 52px; padding: 3px 5px; }
 
+/* Spell Study stub (views/_spell_study_stub.erb) */
+.spell-study-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.spell-study-form select { max-width: 100%; padding: 4px 6px; }
+
+/* Level Up stub (views/_level_up_stub.erb) */
+.level-up > summary { cursor: pointer; }
+.level-up > summary .inv-title { display: inline; }
+.level-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.level-up-row select { max-width: 100%; padding: 4px 6px; }
+.level-up-row input[type="text"] { max-width: 100%; padding: 4px 6px; }
+.level-up-summary { margin: 0 0 8px; padding-left: 18px; }
+.level-up-many { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; margin: 0 0 8px; }
+.level-up-group { grid-column: 1 / -1; margin-top: 6px; font-weight: 600; }
+.level-up-pick { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.feat-from { opacity: 0.7; }
+.feat-inactive { margin-left: 6px; font-style: italic; }
+.feat-remove { display: inline; margin-left: 8px; }
+.feat-details { margin: 8px 0 0; }
+.feat-details dt { font-weight: 600; margin-top: 6px; }
+.feat-details dd { margin: 0 0 0 12px; }
+
 /* Ritual book card: "(N rituals)" opens a scrollable modal (app.js). */
 .inv-ritual-open {
   display: inline-block;
@@ -3476,18 +3800,25 @@ body {
 .ta-pane-h { margin: 0 0 8px; }
 .ta-pane-lead { margin: 0 0 12px; color: #334155; }
 .ta-pane-lead.ta-staged { color: #64748b; font-style: italic; }
+.ta-conc-saves { margin: -6px 0 12px; color: #334155; }
 
 /* Active Spells concentration options (Attack / Refill / Retarget / End): keep
    each option <form> inline so the buttons sit together in one row. */
 .ta-conc-end-form,
 .ta-conc-refill-form,
-.ta-conc-retarget-form { display: inline; }
+.ta-conc-retarget-form,
+.ta-draw-form { display: inline; }
 .ta-conc-target { margin-right: 4px; vertical-align: middle; }
 .ta-conc-dice { width: 3.2em; margin-right: 4px; vertical-align: middle; }
 
 /* Next Turn control — page chrome between the Combat Tracker and the
    Turn Action stub (encounter_initiative_stub.md). */
 .encounter-next-turn { margin: 10px 0; display: flex; justify-content: flex-end; }
+.ta-start-turn { display: flex; gap: 10px; align-items: center; }
+.ta-save-row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0 0 8px; }
+.ta-save-name { font-weight: 600; min-width: 9em; }
+.ta-save-roll, .ta-save-wait { color: #475569; }
+.ta-save-field input[type="number"] { width: 4.5em; }
 .encounter-next-turn-btn { font-weight: 600; }
 
 /* Afflictions due this Round (turn_action_stub.md). Inset from the panel
@@ -3860,6 +4191,14 @@ body {
   /* Image fill is set inline (wins over this); keep the purple outline. */
   stroke: rgba(128, 90, 213, 0.85);
 }
+/* The DM's handle for moving an Area placed on a point or an object. */
+.atlas-zone-handle {
+  fill: rgba(128, 90, 213, 0.85);
+  stroke: #fff;
+  stroke-width: 2;
+  pointer-events: auto;
+  cursor: move;
+}
 /* Local, un-committed placement preview — dashed to read as provisional, and
    draggable so the caster can re-aim it before confirming (the .atlas-zones
    layer is click-through, so the shape itself re-enables pointer events). */
@@ -3898,24 +4237,30 @@ body {
 
 /* Combatant ring (in the active Combat roster); thicker animated ring for
    the Acting Combatant. */
-.atlas-token-combatant { box-shadow: 0 0 0 2px #f1c40f, 0 1px 3px rgba(0, 0, 0, 0.6); }
+.atlas-token-combatant { box-shadow: 0 0 0 3px var(--ring, #f1c40f), 0 1px 3px rgba(0, 0, 0, 0.6); }
+/* The ring is the player's dice colour (or the DM's); the Acting Combatant's pulses. */
 .atlas-token-acting {
-  box-shadow: 0 0 0 3px #fff, 0 0 10px 2px #f1c40f;
+  box-shadow: 0 0 0 3px var(--ring, #fff), 0 0 10px 2px #f1c40f;
   animation: atlas-acting-pulse 1.2s ease-in-out infinite;
 }
 @keyframes atlas-acting-pulse {
-  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 6px 1px #f1c40f; }
-  50%      { box-shadow: 0 0 0 3px #fff, 0 0 14px 4px #f1c40f; }
+  0%, 100% { box-shadow: 0 0 0 3px var(--ring, #fff), 0 0 6px 1px #f1c40f; }
+  50%      { box-shadow: 0 0 0 3px var(--ring, #fff), 0 0 14px 4px #f1c40f; }
 }
 
 /* Tier Color fills (ui_conventions.md). */
-.atlas-token.atlas-tier-0 { background: #e74c3c; }
-.atlas-token.atlas-tier-1 { background: #e67e22; }
-.atlas-token.atlas-tier-2 { background: #f1c40f; }
-.atlas-token.atlas-tier-3 { background: #2ecc71; }
-.atlas-token.atlas-tier-4 { background: #3498db; }
-.atlas-token.atlas-tier-5 { background: #9b59b6; }
+.atlas-token.atlas-tier-0 { background: #e74c3c; --tier: #e74c3c; }
+.atlas-token.atlas-tier-1 { background: #e67e22; --tier: #e67e22; }
+.atlas-token.atlas-tier-2 { background: #f1c40f; --tier: #f1c40f; }
+.atlas-token.atlas-tier-3 { background: #2ecc71; --tier: #2ecc71; }
+.atlas-token.atlas-tier-4 { background: #3498db; --tier: #3498db; }
+.atlas-token.atlas-tier-5 { background: #9b59b6; --tier: #9b59b6; }
 .atlas-token.atlas-tier-unknown { background: #7f8c8d; }
+/* Inner circle in the token's Tier colour, inside the player's ring. */
+.atlas-token::after {
+  content: ''; position: absolute; inset: 2px; border-radius: 50%;
+  border: 3px solid var(--tier, transparent); pointer-events: none;
+}
 
 /* --- Hover tooltip (atlas_token_tooltip.md) --- */
 .atlas-tooltip {
@@ -4012,12 +4357,6 @@ body {
   font-size: 14px;
   font-weight: 700;
 }
-
-/* Player arrow buttons carry their preset color as a left chip. */
-.atlas-tool.atlas-arrow-attack  { border-left: 4px solid #e74c3c; }
-.atlas-tool.atlas-arrow-move    { border-left: 4px solid #4aa3ff; }
-.atlas-tool.atlas-arrow-sneak   { border-left: 4px solid #9b59b6; }
-.atlas-tool.atlas-arrow-careful { border-left: 4px solid #f1c40f; }
 
 /* --- Terrain (painted walls / dirt / stone floor) --- */
 .atlas-terrain {
@@ -4941,3 +5280,152 @@ button.spell-school-badge { font-family: inherit; }
 .cs-class-feature-name { font-weight: bold; color: #33251a; }
 .cs-class-feature-sep { color: #8a6a3a; }
 .cs-class-feature-desc { font-size: 14px; color: #4a3a2c; }
+
+/* Player requests from the Android app, on the DM's turn panel (lib/player_requests.rb). */
+.ta-player-requests {
+  margin: 8px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid #d4a84a;
+  border-radius: 6px;
+  background: #fff8e6;
+}
+.ta-turn-start {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid #b71c1c;
+  background: #fdecea;
+}
+.ta-casting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid #5e35b1;
+  background: #f1ecfa;
+}
+.ta-cast-kept { color: #5e35b1; font-style: italic; }
+.ta-drawn { align-items: flex-start; }
+.ta-drawn-body { flex: 1; min-width: 0; }
+.ta-drawn ol { margin: 4px 0 0; padding-left: 22px; }
+.ta-player-requests-title { font-weight: bold; margin-bottom: 4px; }
+.ta-player-requests ul { list-style: none; margin: 0; padding: 0; }
+.ta-player-requests li { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+.ta-player-request-label { flex: 1; }
+.ta-player-request-cost { color: #666; font-size: 0.9em; }
+.ta-player-request-dismiss { margin: 0; }
+
+/* Player actions panel (views/_action_flows.erb). */
+.action-flows:empty { display: none; }
+.af-title { margin: 12px 0 6px; }
+.af-error { color: #b71c1c; font-weight: bold; }
+.af-flow { border: 1px solid #d4a84a; border-radius: 8px; background: #fffaf0; padding: 8px 10px; margin-bottom: 10px; }
+.af-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.af-what { flex: 1; }
+.af-stage { font-size: 0.85em; background: #5a0e14; color: #fff; border-radius: 10px; padding: 2px 8px; }
+.af-inline { display: inline; margin: 0; }
+.af-btn { padding: 3px 10px; border: 1px solid #999; border-radius: 4px; background: #fff; cursor: pointer; }
+.af-primary { background: #9f1d24; border-color: #9f1d24; color: #fff; }
+.af-cancel { color: #9f1d24; }
+.af-done { margin: 6px 0; padding-left: 18px; color: #555; font-size: 0.9em; }
+.af-tasks { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.af-tasks td { padding: 4px 6px; border-top: 1px solid #eadfc6; vertical-align: middle; }
+.af-step { font-weight: bold; white-space: nowrap; }
+.af-owner { white-space: nowrap; }
+.af-wait { color: #888; font-style: italic; }
+.af-submitted .af-answer { font-weight: bold; }
+.af-approved { color: #4a7c3a; }
+.af-roll-params { display: block; color: #777; font-size: 0.85em; }
+.af-dm-dice { display: block; font-weight: 600; }
+.af-dm-hidden { display: block; color: #8a6d00; font-size: 0.85em; font-style: italic; }
+/* The DM's hotspot switch (views/_hotspot.erb). */
+.hotspot { margin-bottom: 18px; }
+.hotspot p { margin: 6px 0; font-size: 13px; }
+.hotspot-switch { margin: 6px 0 10px; font-size: 15px; }
+.hotspot-switch input[type="checkbox"] { width: 16px; height: 16px; vertical-align: middle; margin-right: 6px; }
+/* While the switch is being acted on, a second click would be a second request. */
+.hotspot-busy { pointer-events: none; opacity: 0.6; }
+.hotspot-details { margin-bottom: 8px; font-size: 16px; }
+.hotspot-details th { text-align: left; font-weight: normal; color: #666; padding: 3px 16px 3px 0; }
+.hotspot-details td { font-weight: bold; padding: 3px 0; }
+.hotspot-command { display: inline-block; margin: 6px 0; padding: 6px 10px; background: #f3f3f3; border-radius: 4px; font-size: 14px; }
+.dice-colors td { padding: 4px 12px 4px 0; vertical-align: middle; }
+.dice-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #0003; vertical-align: middle; margin-right: 6px; }
+.af-actions { text-align: right; white-space: nowrap; }
+.af-select { max-width: 260px; }
+.af-resolve { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+.af-note { color: #666; font-size: 0.9em; }
+.af-prefill-note { background: #fff8e6; border: 1px solid #d4a84a; border-radius: 6px; padding: 6px 8px; }
+.af-prefill-warn { border-color: #b71c1c; color: #b71c1c; }
+/* Live builder (public/js/ui/liveSync.js): a Roll that belongs to a player's phone. */
+.lr-row td.lr-cell { padding: 4px 8px 6px; background: #f4f1fb; font-size: 0.88em; }
+.lr-status { color: #4b3f72; }
+.lr-row .af-btn { margin-left: 6px; }
+.lr-step-note { margin: 2px 0 6px; color: #4b3f72; font-size: 0.88em; font-style: italic; }
+/* The DM's notice (views/_dm_notices.erb). */
+.dm-notices { position: relative; margin-left: auto; margin-right: 10px; }
+.dm-notices-btn { background: #d4a84a; color: #1f1f1f; border: none; border-radius: 4px; padding: 5px 10px; font-weight: bold; cursor: pointer; }
+.dm-notices-btn b { background: #b71c1c; color: #fff; border-radius: 9px; padding: 0 6px; margin-left: 4px; }
+.dm-notices-list { position: absolute; right: 0; top: 110%; z-index: 1000; min-width: 380px; background: #fff; color: #1f1f1f;
+  border: 1px solid #d4a84a; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); padding: 6px 8px; }
+.dm-notice { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 0.92em; }
+.dm-notice:last-child { border-bottom: none; }
+.dm-notice-what { flex: 1 1 200px; }
+.af-fudge, .lr-fudge { font-size: 0.85em; margin-left: 6px; }
+.af-mod, .lr-mod { width: 4em; font-size: 0.85em; margin-left: 6px; }
+.assignment-cleanup { margin: 4px 0 10px; } .assignment-remove { display: inline-block; margin-left: 6px; }
+/* The Status page as a player sees it (views/status_player.erb). */
+.status-player { max-width: 640px; }
+.status-player-card { border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; margin: 10px 0 18px; background: #fafafa; }
+.status-player-row { display: flex; gap: 12px; padding: 4px 0; }
+.status-player-label { width: 90px; color: #666; }
+.status-player-download { display: inline-block; background: #2563eb; color: #fff; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+.status-player-steps li { margin: 4px 0; }
+
+/* A phone Roll not rolled yet when the DM pressed Confirm (liveSync.js). */
+@keyframes lr-flash { 0%, 100% { background: transparent; } 30% { background: #fecaca; } }
+tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
+.lr-wait-note { color: #b91c1c; font-weight: bold; margin: 6px 0; }
+/* A player ended their turn while the DM was typing: offered, not forced. */
+.lr-turn-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: 10px 16px; background: #1e3a8a; color: #fff; text-align: center;
+}
+
+/* Kesser's Gambit from a phone, in the DM's builder (liveSync.js). */
+.lr-reactions { margin-top: 10px; }
+.lr-react-line { margin: 4px 0; font-size: 0.9em; }
+
+/* Full round attack badge on the turn header (views/_turn_action.erb). */
+.ta-full-round { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 6px; font-weight: bold; }
+
+/* Attack damage screen: how the Damage was reached. */
+.ar-math { flex-basis: 100%; font-size: 12px; color: #64748b; margin-top: 2px; }
+.ar-field:has(.ar-math) { flex-wrap: wrap; }
+
+/* A Token taken out by damage (atlas_stub.md): a red X over it. */
+.atlas-token-down .atlas-token-img { opacity: 0.55; }
+.atlas-token-x {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #dc2626; font-weight: 900; line-height: 1;
+  text-shadow: 0 0 3px #000, 0 0 6px #000; pointer-events: none;
+}
+
+/* Character sheet: Afflictions (creatures_minimal_stub.md). */
+.cs-affliction { margin: 4px 0; padding-left: 6px; border-left: 3px solid #94a3b8; }
+.cs-aff-bleed { border-left-color: #dc2626; }
+.cs-aff-poison, .cs-aff-sickness { border-left-color: #16a34a; }
+.cs-aff-disease { border-left-color: #ca8a04; }
+.cs-aff-curse { border-left-color: #7c3aed; }
+.cs-aff-detail { font-size: 12px; color: #64748b; }
+
+/* Pending Issues (docs/project/pending_issues.md) */
+.pending-issues-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.pending-issues-table th, .pending-issues-table td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 1px solid #444; }
+.pending-issues-id { font-size: 0.85em; opacity: 0.7; }
+.pending-issues-test { white-space: normal; }
+.pending-issues-notice { padding: 0.4rem 0.6rem; border-left: 3px solid #c33; }
+
+/* A Scene's creatures and map (docs/project/scenes.md). */
+.ce-scene-meta { font-size: 13px; color: #555; padding: 4px 10px 8px; }
+.scene-creatures .ce-add-row { margin-bottom: 4px; }

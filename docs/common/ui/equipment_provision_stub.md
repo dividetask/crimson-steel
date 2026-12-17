@@ -11,7 +11,7 @@ in each recipient's Inventory (via Equipment's *Add Item*).
 sees a **Give** button. Give adds the same line to the cart but marks it as
 a free gift: at checkout a gifted line is handed to its recipient without
 spending any gold, even when the recipient is a Player Character. The gift
-flag is honored only on a DM (loopback) request — a player's line is always
+flag is honored only on a DM request — a player's line is always
 charged normally.
 
 See `ui_conventions.md` for shared rules.
@@ -32,8 +32,7 @@ the party's purse while provisioning.
 
 ## Viewer
 
-DM + Player. The Recipient dropdowns list every Creature for the DM;
-**enemies are hidden when a player views the page**.
+DM only, as its page is. The Recipient dropdowns list every Creature.
 
 ## Sections
 

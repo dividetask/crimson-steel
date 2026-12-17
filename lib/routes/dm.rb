@@ -2,13 +2,17 @@
 # Hosts the Roll Log (every player Skill Roll, so a player cannot silently
 # re-roll until they like the result) alongside the DM's out-of-combat tools.
 
-# Record a Roll. Reachable by players (they are not on the loopback address),
-# so this must NOT be DM-gated. The compact roll stub sends the rolled dice and
+# Record a Roll. Reachable by players, so this must NOT be DM-gated. The compact roll stub sends the rolled dice and
 # the computed result; the DM sees the actual dice on the DM Page.
 post '/dm/roll' do
   content_type :json
   payload = (JSON.parse(request.body.read) rescue nil)
   halt 400, { ok: false, error: 'invalid payload' }.to_json unless payload.is_a?(Hash)
+  # A throw at an object (downtime_api.rb): its line says what it did.
+  chk = payload['check_id'] && CheckRequests.instance.find(payload['check_id'])
+  if chk && chk['status'] == 'approved' && (th = chk.dig('roll', 'throw'))
+    payload['roll_name'] = object_throw_result!(th, payload['dois'].to_i)
+  end
 
   entry = RollLog.store.add(
     'creature_id'        => payload['creature_id'],
@@ -25,13 +29,13 @@ post '/dm/roll' do
     'critical_count'     => payload['critical_count'],
     'at'                 => Time.now.to_i
   )
+  # A public check the DM approved (lib/check_requests.rb) is done once rolled.
+  CheckRequests.instance.remove(payload['check_id']) if payload['check_id']
   { ok: true, id: entry['id'] }.to_json
 end
 
-# The DM Page — DM only. A player who reaches it is redirected like any other
-# DM-only page.
+# The DM Page.
 get '/dm' do
-  redirect '/character-sheets' unless dm_view?
   @entries     = RollLog.store.recent
   @timestamp   = Chronicle.store.timestamp
   @scene_round = SceneRound.store.round
@@ -43,18 +47,22 @@ get '/dm' do
   # (GET /dm/actor_panel) so picking a Character never reloads the page.
   reconcile_player_combatants!
   @dm_actors = dm_actor_options
+  # Characters in the middle of a Long Cast (encounter_design.md → While casting).
+  @dm_casting = @dm_actors.flat_map do |a|
+    casting_lines(a[:combatant_id]).map { |cl| cl.merge(combatant_id: a[:combatant_id], name: a[:name]) }
+  end
 
   # Party overview: the Downtime PC Card per Player Character (the compact
   # status cards shown at the top of the Encounter page during downtime).
   @conditions_catalog = Conditions::Catalog.load
-  @downtime_cards     = downtime_cards(:dm, nil)
+  @downtime_cards     = downtime_cards
   erb :dm
 end
 
 # The out-of-combat Turn Action panel for one Player Character, fetched by the
 # actor picker's JavaScript so selecting a Character never reloads the page.
 get '/dm/actor_panel' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   ctx = dm_actor_context(params[:actor_id].to_i)
   halt 404 unless ctx
@@ -65,7 +73,7 @@ end
 # Skill) multi-select target(s). The roll reuses the Check Resolution Stub via
 # /dm/skill_check with this one actor Supporting and the targets Opposing.
 get '/dm/skill_panel' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   actor = encounter_state.combatant(params[:actor_id].to_i)
   halt 404 unless actor && creature_is_pc?(actor[:creature_id])
@@ -83,7 +91,7 @@ end
 # then Skill or Item. This renders the selection panel; the roll / apply steps
 # are fetched from the sub-routes below.
 get '/dm/multiple' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   @combatants = dm_combatant_options
   @skills     = dm_all_skill_options
@@ -96,7 +104,7 @@ end
 # Rendered through the Check Resolution Stub; the host reads each side's
 # Successes and shows the best-vs-worst pairings.
 get '/dm/skill_check' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   skill = params[:skill].to_s
   opp   = opposed_skill_for(skill) || skill
@@ -110,7 +118,7 @@ end
 # for the Multiple group Item action. Only Potions / Scrolls whose spell needs
 # no roll (invisibility, disguise, …) are offered — not healing or combat items.
 get '/dm/multiple/items' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   @items = dm_group_item_options(Array(params[:actors]))
   erb :_dm_multiple_items, layout: false
@@ -120,7 +128,7 @@ end
 # Toxicity each Character will take (a Potion imposes Item-Form Toxicity; a
 # Scroll imposes none). Rendered with a Confirm button that commits the use.
 get '/dm/multiple/item_preview' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   reconcile_player_combatants!
   @item_type = params[:item_type].to_s
   @rows = Array(params[:actors]).filter_map { |cid| group_item_toxicity(cid.to_i, @item_type) }
@@ -131,7 +139,7 @@ end
 # copy (self, no roll) and one is subtracted. Reuses the same cast resolution
 # the single-character Item action uses, per Character.
 post '/dm/multiple/use_item' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   content_type :json
   reconcile_player_combatants!
   payload   = (JSON.parse(request.body.read) rescue {})
@@ -144,14 +152,15 @@ end
 helpers do
   # Opposed Skills: only these ask for a target (each maps to the Skill the
   # target rolls). A Skill that is not listed here is unopposed — the Skill
-  # action rolls it with no target (Heal, Nature, Athletics, …). The social /
-  # stealth contests are symmetric; Sleight of Hand is opposed by Perception.
+  # action rolls it with no target (Heal, Survival, Athletics, …). The social /
+  # stealth contests are symmetric; Larceny (a picked pocket, a palmed object)
+  # is opposed by Perception — the target step may be left empty (a lock).
   OPPOSED_SKILLS = {
     'deception'       => 'sense_motive',
     'sense_motive'    => 'deception',
     'stealth'         => 'perception',
     'perception'      => 'stealth',
-    'sleight_of_hand' => 'perception'
+    'larceny'         => 'perception'
   }.freeze
 
   def opposed_skill?(skill)
@@ -171,7 +180,7 @@ helpers do
 
   # Every concrete (rollable) Skill, humanized, for the group Skill picker.
   def dm_all_skill_options
-    Proficiencies.skills.keys.map(&:to_s).reject { |k| k.end_with?('_') }.sort.map do |key|
+    Proficiencies.concrete_keys.sort.map do |key|
       { key: key, name: CreatureSheet.pretty_skill_name(key) }
     end
   end
@@ -195,8 +204,8 @@ helpers do
   # self-buff. An *observer* Save (invisibility's Blindspot — onlookers roll a
   # Wisdom save later to see through it) is not a roll the drinker makes, so it
   # does not count. Mirrors the single-character Item action's own roll gate.
-  def item_cast_requires_roll?(spell)
-    v   = spell_variant_definition(spell)
+  def item_cast_requires_roll?(spell, tier = nil)
+    v   = spell_variant_definition(spell, tier)
     bname = (spell_base_axis(spell).first rescue nil)
     raw = (Abilities.catalog.ability(spell) rescue nil) ||
           (bname && (Abilities.catalog.ability(bname) rescue nil)) || {}
@@ -218,7 +227,7 @@ helpers do
   # (Heal, Ward) and combat items are excluded, matching the DM's request that
   # this is only for utility buffs, not healing or combat.
   def group_item_eligible?(spell, tier = nil)
-    return false if item_cast_requires_roll?(spell)
+    return false if item_cast_requires_roll?(spell, tier)
     resolved = (Abilities.resolve_spell(spell, tier: tier) rescue nil)
     return true unless resolved
     return false if resolved[:polarity] == :forced
@@ -254,7 +263,8 @@ helpers do
     acc = Creatures.lookup(c[:creature_id]) rescue nil
     tox =
       if it[:form].to_s == 'potion'
-        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil)) rescue 0)
+        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil),
+                                               saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0)
       else
         0
       end
@@ -279,10 +289,10 @@ helpers do
     }
     enrich_cast_payload!(payload)
     # enrich_cast_payload! only derives modifier / consumption / area Effects; a
-    # self-buff Spell's named Active Effect (Blur's `blurred`, an invisibility
-    # Potion's `blindspot`) is not built. Inject those onto the (self) target so
+    # self-buff Spell's named Active Effect (Blur's `partial_concealment`, an
+    # invisibility Potion's `unseen`) is not built. Inject those onto the (self) target so
     # resolve routes them through apply_named_effect like any other Effect.
-    buff = self_buff_effects(it[:spell])
+    buff = self_buff_effects(it[:spell], it[:tier])
     Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + buff } unless buff.empty?
     result = encounter_state.resolve_cast_payload(payload)
     consume_cast_item!(payload) if result[:committed]
@@ -293,17 +303,17 @@ helpers do
   end
 
   # The named Active Effects a no-roll self-buff Item confers on the drinker: a
-  # Spell's plain `effects:` list (Blur → `blurred`) plus the fail Effect of any
-  # Save its *observers* roll (an invisibility Potion → `blindspot`). A Save the
+  # Spell's plain `effects:` list (Blur → `partial_concealment`) plus the fail Effect of any
+  # Save its *observers* roll (an invisibility Potion → `unseen`). A Save the
   # drinker rolls is already excluded by group_item_eligible?, so only these
   # self-applied buffs remain. Returned as resolve-ready Effect Hashes.
-  def self_buff_effects(spell)
-    v = spell_variant_definition(spell)
+  def self_buff_effects(spell, tier = nil)
+    v = spell_variant_definition(spell, tier)
     names = Array(v['effects']).map(&:to_s)
     Array(v['save']).each do |s|
       next unless s.is_a?(Hash)
       next unless (s['save_target'] || s[:save_target]).to_s == 'observers'
-      names << (s['fail'] || s[:fail]).to_s
+      names.concat(Array(s['fail'] || s[:fail]).map(&:to_s))
     end
     names.reject { |n| n.empty? || n == '0' }.uniq.map { |n| { 'kind' => 'effect', 'name' => n } }
   end
@@ -311,16 +321,17 @@ helpers do
   # Player-Character Combatants, as { combatant_id:, creature_id:, name: },
   # for the out-of-combat action selector.
   def dm_actor_options
-    encounter_state.combatants.select { |c| creature_is_pc?(c[:creature_id]) }.map do |c|
+    # The NPCs in the encounter too, after the Player Characters: the DM acts for them out of combat (T-08).
+    encounter_state.combatants.sort_by { |c| creature_is_pc?(c[:creature_id]) ? 0 : 1 }.map do |c|
       { combatant_id: c[:id], creature_id: c[:creature_id], name: tracker_name(c) }
     end
   end
 
   # Assemble the locals the Turn Action panel needs to run a chosen Combatant's
-  # actions outside Combat. Returns nil for an unknown / non-PC Combatant.
+  # actions outside Combat. Returns nil for an unknown Combatant.
   def dm_actor_context(actor_id)
     combatant = encounter_state.combatant(actor_id)
-    return nil unless combatant && creature_is_pc?(combatant[:creature_id])
+    return nil unless combatant
 
     cid = combatant[:creature_id]
     {
@@ -329,16 +340,18 @@ helpers do
       saves:             (start_of_turn_saves(combatant) rescue []),
       main_actions:      (encounter_state.main_actions_remaining(actor_id) rescue -1),
       special_options:   (encounter_state.special_options(actor_id) rescue []),
-      has_spells:        dm_actor_has_spells?(cid),
+      has_spells:        dm_actor_has_spells?(cid, actor_id),
       has_items:         dm_actor_has_items?(cid),
       has_active_spells: (active_spell_strikes(combatant).any? rescue false)
     }
   end
 
-  def dm_actor_has_spells?(creature_id)
+  def dm_actor_has_spells?(creature_id, combatant_id = nil)
     acc = Creatures.lookup(creature_id) rescue nil
     knows = acc ? (CreatureSheet.spells(acc) rescue []).any? { |g| Array(g[:names]).any? } : false
-    knows || (granted_spell_items(creature_id).any? rescue false)
+    # A cast it holds is channeled from the Cast list, whoever drank or read it.
+    knows || (granted_spell_items(creature_id).any? rescue false) ||
+      (!combatant_id.nil? && (aimed_casts(combatant_id).any? rescue false))
   end
 
   def dm_actor_has_items?(creature_id)
@@ -349,7 +362,7 @@ end
 
 # Clear the whole Roll Log (DM only).
 post '/dm/clear' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   RollLog.store.clear!
   redirect '/dm'
 end
@@ -357,14 +370,14 @@ end
 # Scene Round tracker (out-of-combat "round like Combat"). Advancing a Round
 # also ticks the Chronicle clock forward one Round, matching a Combat Round.
 post '/dm/round/next' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   SceneRound.store.next!
   Chronicle.store.advance_time(rounds: SceneRound::ROUNDS_PER_STEP)
   redirect '/dm'
 end
 
 post '/dm/round/reset' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   SceneRound.store.reset!
   redirect '/dm'
 end

@@ -1,0 +1,121 @@
+# Feat Lists and Feat Grants
+# A Feat List is the set of Feats a Slot may choose from. A Feat Grant gives a
+# Creature Feat Slots and names the list they choose from. Race, Class and Skill
+# data refer to a Grant by its key. Schema in feats_design.md.
+#
+# List forms:
+#   feats:      explicit Feat names; `{feat: X, choice: Y}` fixes the Choice
+#   skill:      every Feat whose `skill` matches
+#   categories: with `skill`, only these categories
+#   any_generic: every Generic Feat, other races' Racial Feats included
+#   A list may combine `feats` with `any_generic`; it then offers both.
+#
+# Grant forms:
+#   list:   one list, or several; the Slot chooses from all of them
+#   skill:  source skill — the Skill whose ranks earn the Slot, and the Skill
+#           its Feats are bound to. A Set Skill (`perform_`) is a category: each
+#           instance the Creature has trained earns its own Slots and
+#           binds to itself.
+#           source class — the Skill its Feats are bound to; `casting` is the
+#           casting Skill of the Class that gives the Slot (a Bard's is
+#           `perform_`: every Perform skill).
+
+Feat Lists:
+  Martial Feats:
+    skill: martial
+  Magical Feats:
+    skill: magical
+  Ritual Magic Feats:
+    skill: ritual
+  Human Bonus Feats:
+    any_generic: true
+    feats: [Armor Training]
+  Dwarven Feats:
+    feats: [Dwarven Magic, Armor Training, Superior Low Light, Rock Runner]
+  Elven Feats:
+    feats: [Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study]
+  Gnomish Feats:
+    feats: []
+  Halfling Feats:
+    feats: []
+  Bard Performance Feats:
+    feats:
+      - Familiar
+      - Social Spell
+      - {feat: Spell Focus, choice: enchantment}
+      - {feat: Spell Focus, choice: illusion}
+
+Feat Grants:
+  # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.
+  martial_feat:
+    source: skill
+    skill: martial
+    list: Martial Feats
+  # The Magical Skills earn Magical Feats and Ritual Magic Feats. A Feat taken
+  # from one of these Slots works only on Spells and Rituals cast with that
+  # Skill. Invocation and Evocation are to get Feats of their own besides
+  # (author, 2026-12-10).
+  arcana_feat:
+    source: skill
+    skill: arcana
+    list: [Magical Feats, Ritual Magic Feats]
+  restricted_magic_feat:
+    source: skill
+    skill: restricted_magic
+    list: [Magical Feats, Ritual Magic Feats]
+  evocation_feat:
+    source: skill
+    skill: evocation
+    list: [Magical Feats, Ritual Magic Feats]
+  invocation_feat:
+    source: skill
+    skill: invocation
+    list: [Magical Feats, Ritual Magic Feats]
+  druidic_feat:
+    source: skill
+    skill: druidic
+    list: [Magical Feats, Ritual Magic Feats]
+  perform_feat:
+    source: skill
+    skill: perform_
+    list: [Magical Feats, Ritual Magic Feats]
+  # No Class casts Spells with Healing, but it casts Rituals (Surgery, Heal).
+  healing_feat:
+    source: skill
+    skill: healing
+    list: Ritual Magic Feats
+
+  # Race grants, taken at character creation. A Race with no Grant (Satyr)
+  # gets no starting Feat.
+  bonus_feat:
+    source: race
+    list: Human Bonus Feats
+  bonus_racial_feat_dwarf:
+    source: race
+    list: Dwarven Feats
+  bonus_racial_feat_elf:
+    source: race
+    list: Elven Feats
+  bonus_racial_feat_gnome:
+    source: race
+    list: Gnomish Feats
+  bonus_racial_feat_halfling:
+    source: race
+    list: Halfling Feats
+
+  # Class grants. Replace the placeholders of the same name in
+  # modifier_abilities.yaml. A Feat from a Class Slot is bound to the
+  # Class's Skill, as one from a Skill Slot is to that Skill.
+  combat_feat:
+    source: class
+    skill: martial
+    list: Martial Feats
+  performance_feat:
+    source: class
+    skill: casting
+    list: Bard Performance Feats
+  # The Cleric's: an Invocation Feat, as invocation_feat offers.
+  casting_feat:
+    source: class
+    skill: casting
+    list: [Magical Feats, Ritual Magic Feats]

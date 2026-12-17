@@ -24,6 +24,7 @@ characters:
         warrior:
           level: 1
           skills: [athletics, intimidate, perception]
+    equipment_table: gnoll_loadout
 
   - id: 701
     name: Gnoll Hunter
@@ -39,6 +40,7 @@ characters:
         rogue:
           level: 2
           skills: [athletics, perception, stealth, survival]
+    equipment_table: gnoll_hunter_loadout
 
   - id: 702
     name: Gnoll Pack Lord
@@ -54,6 +56,7 @@ characters:
         fighter:
           level: 3
           skills: [athletics, intimidate, perception, survival]
+    equipment_table: gnoll_pack_lord_loadout
 
   - id: 703
     name: Gnoll Fang
@@ -65,10 +68,12 @@ characters:
     tier: 2
     attributes: { str: 16, dex: 13, con: 14, int: 9, wis: 11, cha: 11 }
     advancement:
+      tier_attribute_advancement: [str, con]
       classes:
         barbarian:
           level: 5
           skills: [athletics, intimidate, perception, survival]
+    equipment_table: gnoll_fang_loadout
 
   - id: 704
     name: Hyena
@@ -97,6 +102,7 @@ characters:
         barbarian:
           level: 2
           skills: [athletics, intimidate, survival]
+    equipment_table: mountain_raider_loadout
 
   - id: 711
     name: Raider Scout
@@ -111,7 +117,8 @@ characters:
       classes:
         rogue:
           level: 2
-          skills: [acrobatics, perception, sleight_of_hand, stealth, survival]
+          skills: [acrobatics, perception, larceny, stealth, survival]
+    equipment_table: raider_scout_loadout
 
   - id: 712
     name: Raider Tracker
@@ -127,6 +134,7 @@ characters:
         ranger:
           level: 3
           skills: [athletics, perception, stealth, survival]
+    equipment_table: raider_tracker_loadout
 
   - id: 713
     name: Raider Chieftain
@@ -138,10 +146,12 @@ characters:
     tier: 2
     attributes: { str: 17, dex: 12, con: 15, int: 10, wis: 11, cha: 12 }
     advancement:
+      tier_attribute_advancement: [str, cha]
       classes:
         barbarian:
           level: 5
           skills: [athletics, intimidate, perception, survival]
+    equipment_table: raider_chieftain_loadout
 
   - id: 714
     name: Raider Shaman
@@ -156,4 +166,8 @@ characters:
       classes:
         cleric:
           level: 3
-          skills: [healing, nature, perception, survival]
+          skills: [healing, survival, perception]
+          choices:
+            domains: [Healing, War]
+            spellcasting: [Heal, Restoration, Spiritual Weapon, Divine Favor, Ward, Healing Word, Sacred Flame, Spiritual Shield]
+    equipment_table: raider_shaman_loadout

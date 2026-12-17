@@ -74,11 +74,11 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
   end
 
   describe 'warrior NPC class' do
-    it 'is flagged npc_class and excluded from the PC class picker (with commoner)' do
+    it 'is flagged npc_class and excluded from the PC class picker (with serf)' do
       expect(Creatures::Advancement.npc_class?('warrior')).to be(true)
-      expect(Creatures::Advancement.npc_class?('commoner')).to be(true)
+      expect(Creatures::Advancement.npc_class?('serf')).to be(true)
       expect(Creatures::Advancement.npc_class?('fighter')).to be(false)
-      expect(Creatures::Advancement.pc_class_keys).not_to include('warrior', 'commoner')
+      expect(Creatures::Advancement.pc_class_keys).not_to include('warrior', 'serf')
       expect(Creatures::Advancement.pc_class_keys).to include('fighter')
     end
 
@@ -203,7 +203,7 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
     end
 
     it 'Slaver spawns get random trained skills sized by class + Effective Intelligence' do
-      pool = %w[athletics perception religion restricted_magic sense_motive healing]
+      pool = %w[athletics perception lore_religion restricted_magic sense_motive healing]
       20.times do |seed|
         a = Creatures.lookup(Creatures.spawn_from_template(355, rng: Random.new(seed)))
         cls_key, = a.class_summary.first
@@ -223,7 +223,7 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
       expect(a.record[:class_table].map { |e| e[:class] }).to eq(%w[barbarian fighter cleric rogue])
       expect(a.record[:tier_advancement_table]).to eq(count: 2, from: %i[str con cha dex])
 
-      pool = %w[athletics perception religion restricted_magic sense_motive healing]
+      pool = %w[athletics perception lore_religion restricted_magic sense_motive healing]
       10.times do |seed|
         s = Creatures.lookup(Creatures.spawn_from_template(356, rng: Random.new(seed)))
         cls_key, level = s.class_summary.first
@@ -241,17 +241,16 @@ RSpec.describe 'Enemy templates: races, clamp, NPC class, loadout', type: :model
       end
     end
 
-    it 'cleric Slaver rolls 3 distinct domains (2 from Mortheth, 1 from the wider pool)' do
+    it 'cleric Slaver rolls 2 distinct domains from Mortheth and picks 8 series' do
       pool_a = %w[Artifice Death Earth Greed Ruin]
-      pool_b = %w[Plague Travel Vengeance Secrets Tempest Cunning Despair Knowledge]
       checked = 0
       (0..200).each do |s|
         a = Creatures.lookup(Creatures.spawn_from_template(355, rng: Random.new(s)))
         next unless a.class_summary.first.first == 'cleric'
         domains = a.record[:classes]['cleric'][:choices]['domains']
-        expect(domains.uniq.size).to eq(3)
+        expect(domains.uniq.size).to eq(2)
         expect((domains & pool_a).size).to eq(2)
-        expect((domains & pool_b).size).to eq(1)
+        expect(a.record[:classes]['cleric'][:choices]['spellcasting'].size).to eq(8)
         checked += 1
         break if checked >= 5
       end

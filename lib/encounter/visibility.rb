@@ -30,7 +30,7 @@ module Encounter
     end
 
     # Redact a single non-Player-Character row. Player-Character rows are
-    # returned unchanged. Mana and Conditions are always hidden from players
+    # returned unchanged. Mana, Conditions and the Tier are always hidden from players
     # (Combat Pool stays visible). The HP bar stays visible as a rough health
     # gauge, but its raw numbers are hidden unless the viewer has See Injury;
     # Magic Toxicity is hidden outright unless the viewer has See Injury. The
@@ -42,6 +42,7 @@ module Encounter
       hidden[:mana]        = nil
       hidden[:badges]      = []
       hidden[:can_act]     = true
+      hidden[:tier]        = nil
       unless sees_injury
         # Keep the HP hash (the bar reads its segment widths from it) but
         # flag it so the raw current/max numbers and tooltip are withheld.

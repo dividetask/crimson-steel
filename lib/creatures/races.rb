@@ -23,7 +23,8 @@ module Creatures
     end
 
     # Resolved Race entry: { race_key:, size:, speed:,
-    # attribute_adjustments: { str: int, ... }, abilities: [{name:, min_level:}] }
+    # attribute_adjustments: { str: int, ... }, attribute_substitution: { con: :cha },
+    # abilities: [{name:, min_level:}] }
     # Returns nil when race_key doesn't exist.
     def look_up(race_key)
       key = race_key.to_s
@@ -44,6 +45,8 @@ module Creatures
         size: first_non_null.call('size'),
         speed: first_non_null.call('speed'),
         attribute_adjustments: attr_adj,
+        attribute_substitution: (first_non_null.call('attribute_substitution') || {})
+          .to_h { |from, to| [from.to_sym, to.to_sym] },
         abilities: abilities
       }
     end

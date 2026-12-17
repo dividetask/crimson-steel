@@ -167,15 +167,16 @@ RSpec.describe 'Encounter::State start of turn' do
       s = state
       a = s.add_combatant('101'); b = s.add_combatant('102')
       s.start_combat
-      s.begin_turn_for(a[:id])         # a's turn begins, pool full
-      s.spend_combat_pool(a[:id], 2)   # a spends 2
       s.set_initiative(a[:id], '9'); s.set_initiative(b[:id], '7')
       s.set_acting_combatant(a[:id])
+      s.start_turn(a[:id])             # a's turn begins, pool full
+      s.spend_combat_pool(a[:id], 2)   # a spends 2
 
-      s.advance_turn # a ends; b's turn begins
+      s.advance_turn # a ends; b's turn waits to be started
       # a is the outgoing Combatant — its spend persists until a's next turn.
       expect(s.combatant(a[:id])[:combat_pool_spent]).to eq(2)
-      # b is the incoming Combatant — its turn began, so its pool is full.
+      expect(s.combat_pool_remaining(b[:id])).to eq(0)
+      s.start_turn(b[:id])
       expect(s.combat_pool_remaining(b[:id])).to eq(s.get_combat_pool(b[:id]))
     end
   end
@@ -207,14 +208,16 @@ RSpec.describe 'Encounter::State start of turn' do
       expect(s.main_actions_remaining(c[:id])).to eq(1)
     end
 
-    it 'grants the next Combatant its Main Actions on advance_turn' do
+    it 'grants the next Combatant its Main Actions when its turn is started' do
       s = state
       a = s.add_combatant('101'); b = s.add_combatant('102')
       s.start_combat
       s.set_initiative(a[:id], '9'); s.set_initiative(b[:id], '5')
       s.set_acting_combatant(a[:id])
-      s.advance_turn # -> b's turn begins
+      s.advance_turn
       expect(s.acting_combatant_id).to eq(b[:id])
+      expect(s.main_actions_remaining(b[:id])).to eq(-1)
+      s.start_turn(b[:id])
       expect(s.main_actions_remaining(b[:id])).to eq(2)
     end
   end

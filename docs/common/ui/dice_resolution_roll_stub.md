@@ -15,7 +15,7 @@ The stub renders one to four table rows for a single Roll, with seven columns:
 | Nudge | The Nudge modifier value as a small badge. Empty on the other modifier rows. |
 | Dice | The dice for this step (initial, post-reroll, post-mass-reroll, or post-nudge). One step per row. |
 | Result | A manual-override DoIS input. Spans every row of the Roll. |
-| Crits | A manual-override Critical Count input. Spans every row of the Roll. |
+| Crits | A manual-override Ace Count input. Spans every row of the Roll. |
 | Lock | A lock toggle (closed/open padlock icon) that freezes the Roll's result from further changes. Spans every row of the Roll. |
 
 There is **no** per-Roll action button column. The header action buttons (Roll / Roll All / Confirm) live on the Rolls wrapper itself and apply to every Roll inside — never duplicated per Roll.

@@ -21,10 +21,10 @@ RSpec.describe 'Encounter::Special — channel Check skills' do
     end.new({ classes: { 'bard' => { level: 1, skills: skills } } }, ranks, attrs)
   end
 
-  let(:bardic) { Abilities.catalog.ability('Bardic Inspiration') }
+  let(:bardic) { Abilities.catalog.ability('Magical Performance') }
 
   describe '.check_channel?' do
-    it 'is true for Bardic Inspiration (fills from check successes)' do
+    it 'is true for Magical Performance (fills from check successes)' do
       expect(Encounter::Special.check_channel?(bardic)).to be(true)
     end
 
@@ -36,8 +36,8 @@ RSpec.describe 'Encounter::Special — channel Check skills' do
 
   describe '.check_skills' do
     it "finds the bard's trained Performance skill with its Dice Cap + Competency" do
-      acc = creature(skills: %w[perform_dance persuasion], ranks: { 'perform_dance' => 4 }, attrs: { cha: 6 })
-      # perform_dance @ ranks 4, cha 6 → Dice Cap 8 (see compute_spec) — well
+      acc = creature(skills: %w[perform_dance persuasion], ranks: { 'perform_dance' => 4 }, attrs: { cha: 16 })
+      # perform_dance @ ranks 4, cha 16 → Dice Cap 8 (see compute_spec) — well
       # under the Combat-Pool-Remaining 11 the bug let through.
       expect(Encounter::Special.check_skills(acc, bardic)).to eq(
         [{ key: 'perform_dance', label: 'Perform (Dance)', dice_cap: 8, competency: ['Competency', 1] }]

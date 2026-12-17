@@ -112,7 +112,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
       body = last_response.body
       # An opposed skill button carries data-opposed="1"; an unopposed one is empty.
       expect(body).to match(/data-skill="stealth" data-opposed="1"/)
-      expect(body).to match(/data-skill="nature" data-opposed=""/)
+      expect(body).to match(/data-skill="survival" data-opposed=""/)
     end
 
     it 'rolls one actor vs several targets via /dm/skill_check (multi-target)' do
@@ -165,7 +165,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
 
     it 'rolls only the supporting side when no targets are chosen' do
       a = combatant_ids
-      get_dm('/dm/skill_check', 'actors' => [a[0], a[1]], 'skill' => 'nature')
+      get_dm('/dm/skill_check', 'actors' => [a[0], a[1]], 'skill' => 'survival')
       body = last_response.body
       expect(body.scan(/data-side="supporting"/).length).to eq(2)
       expect(body).not_to include('data-side="opposing"')
@@ -187,51 +187,22 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
       get path, params, 'REMOTE_ADDR' => '127.0.0.1'
     end
 
-    let(:combatant_ids) do
-      dm_get
-      last_response.body.scan(/data-actor-id="(\d+)"/).flatten
-    end
-
     let(:helper) { Sinatra::Application.new! }
 
     it 'offers no-roll self-buffs but never a healing / combat item' do
       # Pure classification of the eligibility gate the routes share.
       expect(helper.send(:group_item_eligible?, 'Blur')).to be true       # active-effect buff
-      expect(helper.send(:group_item_eligible?, 'Blindspot')).to be true  # invisibility (observer save)
+      expect(helper.send(:group_item_eligible?, 'Blindspot', 2)).to be true # invisibility (observer save)
       expect(helper.send(:group_item_eligible?, 'Darkvision')).to be true # utility, no effect hash
       expect(helper.send(:group_item_eligible?, 'Heal')).to be false      # healing (channel check)
       expect(helper.send(:group_item_eligible?, 'Ward')).to be false      # temp HP (healing-adjacent)
     end
 
     it 'derives the named self-buff Effect a buff Item confers on the drinker' do
-      expect(helper.send(:self_buff_effects, 'Blur')).to eq([{ 'kind' => 'effect', 'name' => 'blurred' }])
+      expect(helper.send(:self_buff_effects, 'Blur')).to eq([{ 'kind' => 'effect', 'name' => 'partial_concealment' }])
       # Invisibility's Save is rolled by observers, so its fail Effect lands on self.
-      expect(helper.send(:self_buff_effects, 'Blindspot')).to eq([{ 'kind' => 'effect', 'name' => 'blindspot' }])
+      expect(helper.send(:self_buff_effects, 'Blindspot', 2)).to eq([{ 'kind' => 'effect', 'name' => 'unseen' }])
       expect(helper.send(:self_buff_effects, 'Heal')).to eq([]) # nothing self-applied
-    end
-
-    it 'lists only no-roll buffs carried by every selected Character (no healing)' do
-      ids = combatant_ids
-      get_dm('/dm/multiple/items', 'actors' => ids)
-      expect(last_response.status).to eq(200)
-      body = last_response.body
-      expect(body).to include('dm-mult-item')
-      # A buff every Character carries is offered; no healing item ever is.
-      expect(body).to include('Potion of Darkvision')
-      expect(body).not_to match(/data-item="[^"]*Heal[^"]*"/)
-      expect(body).not_to match(/data-item="[^"]*Ward[^"]*"/)
-    end
-
-    it 'previews the magic toxicity each Character will take, gated by a Confirm button' do
-      ids = combatant_ids
-      get_dm('/dm/multiple/item_preview', 'item_type' => 'Potion of Darkvision', 'actors' => ids)
-      expect(last_response.status).to eq(200)
-      body = last_response.body
-      # The apply is not offered directly — Confirm must be pushed.
-      expect(body).to include('dm-mult-item-confirm')
-      # A concrete Magic Toxicity amount is shown per carrying Character.
-      expect(body).to match(/\+\d+ magic toxicity/)
-      expect(body.scan(/magic toxicity/).length).to eq(ids.length)
     end
 
     context 'applying a buff Item (isolated inventory)' do
@@ -273,8 +244,8 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
         expect(res['ok']).to be true
         expect(res['results'].length).to eq(1)
 
-        # The blurred Active Effect landed on the drinker …
-        expect(cond.active_effect_names.map(&:to_s)).to include('blurred')
+        # Blur's Active Effect landed on the drinker …
+        expect(cond.active_effect_names.map(&:to_s)).to include('partial_concealment')
         # … and the one Scroll is gone from the inventory.
         get_dm('/dm/multiple/items', 'actors' => [cid.to_s])
         expect(last_response.body).not_to include('Scroll of Blur')

@@ -8,58 +8,57 @@
 </head>
 <body>
   <nav class="menu">
-    <ul class="menu-items">
-      <% menu_items.each do |item| %>
-        <% next if item[:dm_only] && !dm_view? %>
-        <li><a href="<%= item[:href] %>"><%= item[:label] %></a></li>
-      <% end %>
-    </ul>
+    <%# The website is the DM's: a player's browser, on the Status page, gets
+        no menu and no controls (menu_layout.md → Players). %>
+    <% if dm? %>
+      <ul class="menu-items">
+        <% menu_items.each do |item| %>
+          <% next if item[:dev_only] && !ReleaseChannel.development? %>
+          <li><a href="<%= item[:href] %>"><%= item[:label] %></a></li>
+        <% end %>
+      </ul>
 
-    <% if dm_host? %>
-      <%# Encounter Phase selector: the DM's own view only. It is a pure
-          view-state control (it does not start/stop Combat), and players —
-          including the DM while Viewing As Player — must not change the
-          Phase, so it is hidden whenever the view is not the DM's. Auto
+      <%# A pure view-state control (it does not start/stop Combat). Auto
           submits on change; a Set button covers JS-disabled clients. %>
-      <% if dm_view? %>
-        <form class="phase-form" method="post" action="/encounter/set_phase">
-          <label class="phase-label">Phase
-            <select name="phase" class="phase-select" onchange="this.form.submit()">
-              <% encounter_phases.each do |val, label| %>
-                <option value="<%= val %>"<%= ' selected' if current_encounter_phase == val %>><%= label %></option>
+      <form class="phase-form" method="post" action="/encounter/set_phase">
+        <label class="phase-label">Phase
+          <select name="phase" class="phase-select" onchange="this.form.submit()">
+            <% encounter_phases.each do |val, label| %>
+              <option value="<%= val %>"<%= ' selected' if current_encounter_phase == val %>><%= label %></option>
+            <% end %>
+          </select>
+        </label>
+        <noscript><button type="submit" class="menu-btn phase-set">Set</button></noscript>
+      </form>
+      <% if current_encounter_phase == :social %>
+        <%# docs/project/scenes.md %>
+        <form class="phase-form" method="post" action="/encounter/set_scene">
+          <label class="phase-label">Scene
+            <select name="scene_id" class="phase-select" onchange="this.form.submit()">
+              <option value="none">None</option>
+              <% scene_choices.each do |s| %>
+                <option value="<%= s['id'] %>"<%= ' selected' if encounter_state.current_scene_id == s['id'] %>><%= h scene_label(s) %></option>
               <% end %>
             </select>
           </label>
-          <noscript><button type="submit" class="view-as-btn phase-set">Set</button></noscript>
+          <noscript><button type="submit" class="menu-btn phase-set">Set</button></noscript>
         </form>
       <% end %>
 
-      <form class="view-as-form" method="post" action="/view-as/toggle">
-        <button type="submit" class="view-as-btn">
-          <%= viewing_as_player? ? 'View As DM' : 'View As Player' %>
-        </button>
-      </form>
-    <% end %>
-
-    <%# A player viewer (a real player, or the DM while Viewing As Player)
-        sees the name of the Character they are playing where the DM's
-        View-As control sits. A device with no assigned Character shows its
-        device id instead (matching the Status page assignment table), rather
-        than borrowing the first Character's name. Players never get the Phase
-        selector. %>
-    <% if viewer_role == :player %>
+      <%# What the players are waiting on, on every DM page (live —
+          public/js/ui/dmNotices.js; docs/project/live_updates.md). %>
+      <%= erb :_dm_notices, layout: false %>
+      <span class="server-addr"><%= server_address %>:<%= request.port %></span>
+      <script type="module" src="/js/ui/dmNotices.js"></script>
+    <% else %>
+      <ul class="menu-items"></ul>
+      <%# The Character this device plays, or its device id (as in the DM's
+          device table) when it has none. %>
       <% if viewing_creature_name %>
         <span class="player-creature" title="You are playing this Character"><%= h(viewing_creature_name) %></span>
       <% else %>
         <span class="player-device" title="This device is not assigned a Character — ask the DM to assign one"><%= h(assignment_short_id(current_device_id)) %></span>
       <% end %>
-    <% end %>
-
-    <%# Server address is shown to the DM only (and hidden while the DM is
-        Viewing As Player, so the preview matches what a real player sees).
-        Players never see the server's IP. %>
-    <% if dm_view? %>
-      <span class="server-addr"><%= server_address %>:<%= request.port %></span>
     <% end %>
   </nav>
 

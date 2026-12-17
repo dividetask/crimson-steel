@@ -3,8 +3,8 @@ require 'encounter'
 require 'conditions'
 require 'tmpdir'
 
-# Spiritual Weapon is a TIMED channel (not true Concentration): it lasts
-# "rank turns", is immune to the damage-break Save, shows a condition on the
+# Spiritual Weapon is a timed channel that also needs Concentration: it lasts
+# "rank turns", breaks on a failed damage-break Save, shows a condition on the
 # caster, and is dropped by per-turn cleanup when its time runs out.
 RSpec.describe 'Encounter — Spiritual Weapon (timed)' do
   let(:tmpdir) { Dir.mktmpdir('enc-swt') }
@@ -16,7 +16,7 @@ RSpec.describe 'Encounter — Spiritual Weapon (timed)' do
     obj.define_singleton_method(:tier) { 2 }
     obj.define_singleton_method(:attribute_value) { |_a| 10 }
     obj.define_singleton_method(:ranks_for) { |_k| 4 }
-    obj.define_singleton_method(:total_level) { 3 } # rank = 3 → 3 turns
+    obj.define_singleton_method(:total_level) { 3 }
     obj.define_singleton_method(:max_hit_points) { 40 }
     obj.define_singleton_method(:max_mana) { 8 }
     obj.define_singleton_method(:tags) { ['player_character'] }
@@ -47,26 +47,24 @@ RSpec.describe 'Encounter — Spiritual Weapon (timed)' do
     )
   end
 
-  it 'casts with a turns-based expiry, a filled Reservoir, and a caster condition' do
+  it 'casts with a turns-based expiry and a caster condition' do
     s = state
     caster = s.add_combatant('1')
     cast_sw(s, caster)
 
     held = s.combatant(caster[:id])[:concentration].find { |e| e[:spell_name] == 'Spiritual Weapon' }
-    expect(held[:reservoir]).to eq(5)
-    expect(held[:expires_on_round]).to eq(s.current_round + 3) # rank (total_level) = 3
+    expect(held[:reservoir]).to eq(0)
+    expect(held[:expires_on_round]).to eq(s.current_round + 4) # rank = Invocation ranks
     expect(conditions[caster[:creature_id]].active_effect_names).to include('spiritual_weapon')
   end
 
-  it 'is immune to the damage-break Save (timed, not Concentration)' do
+  it 'ends on a failed damage-break Save (it needs Concentration)' do
     s = state
     caster = s.add_combatant('1')
     cast_sw(s, caster)
     c = s.combatant(caster[:id])
-    # A resolver that always fails would end a true Concentration; the timed
-    # entry must be skipped and survive.
     s.send(:trigger_concentration_saves, c, 99, ->(**) { false })
-    expect(s.combatant(caster[:id])[:concentration]).not_to be_empty
+    expect(s.combatant(caster[:id])[:concentration]).to be_empty
   end
 
   it 'is dropped by per-turn cleanup once its time runs out' do

@@ -77,6 +77,60 @@
       end
     %(<div class="cs-attr-pop cs-def-pop" role="tooltip"><div class="cs-attr-pop-title">#{Rack::Utils.escape_html(title.to_s)}</div><div class="cs-attr-pop-breakdown">#{body} = <strong>#{total}</strong></div></div>)
   end
+
+  # Click/hover popup showing the two stages behind the Combat Pool
+  # (encounter_design.md -> "Combat Pool computation"). Stage 1 sums martial
+  # ranks and the Combat Pool Attribute, then divides by the Tier's Turns Per
+  # Round, showing each step. Stage 2 is a purchase, not a sum, so it renders
+  # as a price table — one row per block of `Combat Pool Step` dice, the first
+  # block free and each later block a point dearer — closing with what the
+  # Pool cost against the Budget and why it stopped where it did.
+  # CreatureSheet supplies every number; the stub only formats.
+  pool_pop = lambda do |brk|
+    return '' unless brk
+    akey  = Rack::Utils.escape_html(brk[:attribute_key].to_s.upcase)
+    turns = brk[:turns]
+
+    # Budget over two short lines — the sum, then the division — so neither
+    # wraps inside the popup:
+    #   3 martial x 2 + 18 WIS = 24
+    #   24 / 1 turn per round = 24 Budget
+    # The division is shown even at 1 turn per round so the formula reads the
+    # same on every sheet and the Tier's role stays visible.
+    budget_sum = %(#{brk[:martial_ranks]} martial &times; 2 + #{brk[:attribute]} #{akey} = #{brk[:before_turns]})
+    budget_div = %(#{brk[:before_turns]} &divide; #{turns} #{turns == 1 ? 'turn' : 'turns'} per round ) +
+                 %(= <strong>#{brk[:budget]}</strong> <span class="cs-def-note">Budget</span>)
+
+    rows = Array(brk[:blocks]).map do |b|
+      dice  = b[:from] == b[:to] ? b[:from].to_s : %(#{b[:from]}&ndash;#{b[:to]})
+      price = b[:cost_each].zero? ? 'free' : b[:cost_each].to_s
+      %(<tr><td>#{dice}</td><td class="cs-num">#{price}</td>) +
+        %(<td class="cs-num">#{b[:spent]}</td><td class="cs-num">#{b[:left]}</td></tr>)
+    end.join
+
+    # Why the Buy stopped. The Left column already carries what remains, so
+    # this only has to name the price the remainder could not meet.
+    stop = %(Next die costs #{brk[:next_die_cost]})
+    feats = Array(brk[:feats])
+    unless feats.empty?
+      stop = %(#{brk[:size]} ) + feats.map { |p| %(+ #{p[:amount]} #{Rack::Utils.escape_html(p[:name])}) }.join(' ') +
+             %( = <strong>#{brk[:total]}</strong> dice. ) + stop
+    end
+
+    %(<div class="cs-attr-pop cs-def-pop cs-pool-pop" role="tooltip">) +
+      %(<div class="cs-attr-pop-title">Combat Pool</div>) +
+      %(<div class="cs-attr-pop-breakdown"><div class="cs-pool-line">#{budget_sum}</div>) +
+      %(<div class="cs-pool-line">#{budget_div}</div></div>) +
+      %(<table class="cs-attr-pop-table cs-pool-table">) +
+      %(<thead><tr><th>Dice</th><th class="cs-num">Each</th><th class="cs-num">Cost</th>) +
+      %(<th class="cs-num">Left</th></tr></thead>) +
+      %(<tbody>#{rows}) +
+      %(<tr class="cs-pool-total"><th>#{brk[:size]} dice</th><td></td>) +
+      %(<td class="cs-num">#{brk[:cost]}</td><td class="cs-num">#{brk[:remaining]}</td>) +
+      %(</tr></tbody></table>) +
+      %(<div class="cs-pool-stop cs-def-note">#{stop}</div>) +
+      %(</div>)
+  end
 %>
 
 <article class="cs-card cs-minimal tier-<%= h[:tier] %><%= ' cs-bare' unless chrome_on %>" data-creature-id="<%= demo[:id] %>">
@@ -98,11 +152,12 @@
           abonus = (demo[:attribute_bonuses] || {})[a].to_i
           # Grid shows the intrinsic Attribute (Effective minus the item
           # bonus) so the green "+X" reads as an addition on top.
+          adamage = (demo[:attribute_damage] || {})[a].to_i
           aval   = demo[:attributes][a].to_i - abonus
         %>
         <div class="cs-attr-cell<%= ' cs-attr-has-pop' if info %>"<% if info %> tabindex="0" role="button" aria-label="<%= label %> checks and saves"<% end %>>
           <span class="cs-attr-key"><%= attr_label[a] %></span>
-          <span class="cs-attr-value"><%= aval %><%= mod_tokens.call([{ amount: abonus }]) %></span>
+          <span class="cs-attr-value"><%= aval %><%= mod_tokens.call([{ amount: abonus }]) %><% if adamage.positive? %><span class="cs-mod-penalty" title="<%= adamage %> damage">*</span><% end %></span>
           <% if info %>
             <div class="cs-attr-pop" role="tooltip">
               <div class="cs-attr-pop-title"><%= label %></div>
@@ -110,6 +165,7 @@
                 # Breakdown line: "8 base + 2 racial + 1 inherent + 2 Guidance".
                 # The base leads unsigned; later components carry their sign.
                 bd = Array(info[:breakdown])
+                bd += [{ label: 'damage', amount: -adamage }] if adamage.positive?
               %>
               <% if bd.any? %>
                 <div class="cs-attr-pop-breakdown">
@@ -181,8 +237,16 @@
     </div>
   </section>
 
+  <%
+    # Combat Pool — the Creature's maximum spendable dice on one of its turns
+    # (encounter_glossary.md). Static demos carry only the scalar total in
+    # vitals, so the breakdown popup is omitted when no breakdown is supplied.
+    pool_brk  = v[:combat_pool_breakdown]
+    pool_size = pool_brk ? (pool_brk[:total] || pool_brk[:size]) : v[:combat_pool].to_i
+  %>
   <section class="cs-ips-row">
     <div class="cs-ips-cell"><strong>Initiative</strong> <%= demo[:initiative][:dice_count] %></div>
+    <div class="cs-ips-cell<%= ' cs-attr-has-pop' if pool_brk %>"<% if pool_brk %> tabindex="0" role="button" aria-label="Combat Pool breakdown"<% end %>><strong>Combat Pool</strong> <%= pool_size %><%= pool_pop.call(pool_brk) %></div>
     <div class="cs-ips-cell"><strong>Perception</strong> <%= sprintf('%+d', demo[:perception][:bonus]) %></div>
     <div class="cs-ips-cell"><strong>Speed</strong> <%= demo[:speed] %></div>
   </section>
@@ -211,7 +275,8 @@
     end
 
     items_have_content = it[:equipped].any? || it[:consumable].any? || it[:other].any?
-    right_has_content  = items_have_content || combined_spells.any? || demo[:rituals].any?
+    afflictions        = Array(demo[:afflictions])
+    right_has_content  = items_have_content || combined_spells.any? || demo[:rituals].any? || afflictions.any?
   %>
 
   <div class="cs-minimal-body<%= ' cs-no-right' unless right_has_content %>">
@@ -264,6 +329,15 @@
         <% if combined_spells.any? %>
           <section class="cs-section cs-spells-min">
             <h3 class="cs-section-h">Spells</h3>
+            <% Array(demo[:spell_points]).each do |sp| %>
+              <div class="cs-spell-line cs-arcane-study<%= ' cs-over' if sp[:spent] > sp[:budget] %>">
+                <em><%= sp[:mode] == 'arcane_study' ? 'Arcane Study' : 'Spell Points' %></em>
+                <%= sp[:spent] %> / <%= sp[:budget] %><%= ' AP' if sp[:mode] == 'arcane_study' %>
+                <% unless sp[:missing].empty? %> · needs <%= h(sp[:missing].join(', ')) %><% end %>
+                <% unless sp[:over_tier].empty? %> · above Tier <%= sp[:max_tier] %>: <%= h(sp[:over_tier].join(', ')) %><% end %>
+                <% unless sp[:not_allowed].empty? %> · not allowed: <%= h(sp[:not_allowed].join(', ')) %><% end %>
+              </div>
+            <% end %>
             <% combined_spells.each do |grp| %>
               <div class="cs-spell-line">
                 <em class="cs-tier-label tier-<%= grp[:tier] %>">Tier <%= grp[:tier] %>.</em>
@@ -278,7 +352,8 @@
             <h3 class="cs-section-h">Rituals</h3>
             <% demo[:rituals].each do |grp| %>
               <div class="cs-spell-line">
-                <em class="cs-tier-label tier-<%= grp[:tier] %>">Tier <%= grp[:tier] %>.</em>
+                <%# What drawing one takes: far longer than a Round (abilities_design.md → Rituals). %>
+                <em class="cs-tier-label tier-<%= grp[:tier] %>">Tier <%= grp[:tier] %><%= " (#{grp[:cost]})" unless grp[:cost].to_s.empty? %>.</em>
                 <%= spell_link.call(grp[:names]) %>
               </div>
             <% end %>
@@ -305,6 +380,20 @@
                 <%= comma_series.call(it[:other].map { |i|
                       label = i[:quantity].to_i > 1 ? "#{i[:name]} (#{i[:quantity]})" : i[:name].to_s
                       Rack::Utils.escape_html(label) }) %>
+              </div>
+            <% end %>
+          </section>
+        <% end %>
+
+        <% if afflictions.any? %>
+          <section class="cs-section cs-afflictions-min">
+            <h3 class="cs-section-h">Afflictions</h3>
+            <% afflictions.each do |a| %>
+              <div class="cs-affliction cs-aff-<%= h(a[:category]) %>">
+                <div><strong><%= h(a[:name]) %></strong>
+                  <% if a[:tier] %><span class="cs-tier-label tier-<%= a[:tier] %>">Tier <%= a[:tier] %></span><% end %>
+                  · Potency <%= a[:potency] %></div>
+                <div class="cs-aff-detail"><%= h(a[:save]) %><% unless a[:effect].to_s.empty? %>; a failed save: <%= h(a[:effect]) %><% end %><% if a[:next_round] %> · next at Round <%= a[:next_round] %><% end %></div>
               </div>
             <% end %>
           </section>

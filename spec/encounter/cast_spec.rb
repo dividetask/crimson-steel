@@ -38,6 +38,16 @@ RSpec.describe Encounter::Cast do
     end
   end
 
+  describe '.save_fumbled?' do
+    it 'is a Save whose own Roll has the Default Fumble Threshold of net failures' do
+      expect(described_class.save_fumbled?(save: { successes: -2 })).to be true
+      expect(described_class.save_fumbled?(save: { successes: -3 })).to be true
+      expect(described_class.save_fumbled?(save: { successes: -1 })).to be false
+      expect(described_class.save_fumbled?(save: { successes: 0 })).to be false
+      expect(described_class.save_fumbled?(save: nil)).to be false
+    end
+  end
+
   describe '.resolve_save' do
     let(:effects) { [{ kind: 'damage', amount: 6, damage_type: 'fire' }] }
 
@@ -50,6 +60,12 @@ RSpec.describe Encounter::Cast do
       out = described_class.resolve_save(effects: effects, caster_successes: 4,
                                          save: { successes: 2, on_success: 'halved' })
       expect(out).to eq(['failed_save', effects])
+    end
+
+    it 'is saved against when the caster is ahead by less than the Default Success Threshold' do
+      out = described_class.resolve_save(effects: effects, caster_successes: 3,
+                                         save: { successes: 2, on_success: 'none' })
+      expect(out).to eq(['saved_negated', []])
     end
 
     it 'floor-halves every Effect when the Save succeeds with on_success: halved' do
@@ -83,6 +99,12 @@ RSpec.describe Encounter::Cast do
       # 18/4 = 4, + tier 2 + Competency 3 + 6 successes = 15 (the Spiritual
       # Weapon example: 18 Wisdom, Invocation +3, Tier-2 spell, 6 successes).
       expect(described_class.default_spell_damage(casting_stat: 18, tier: 2, successes: 6, competency: 3)).to eq(15)
+    end
+
+    it 'adds Half Mod of the casting stat under damage_mod: half' do
+      # 14/2 = 7, + tier 2 + 3 successes = 12; `quarter` and absent are the same.
+      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3, damage_mod: 'half')).to eq(12)
+      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3, damage_mod: 'quarter')).to eq(8)
     end
 
     it 'treats Tier 0 as 0.5 and floors the total (with Competency)' do
@@ -252,13 +274,13 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     expect(cond.state.temporary_hit_points[:amount]).to eq(5)
   end
 
-  it 'applies Magic Toxicity, gating a positive contribution over threshold' do
+  it 'lands Magic Toxicity on the target, gating a positive contribution over threshold' do
     cond = build_instance
     s = state(cond, creature(cha: 10, tier: 0)) # threshold = floor(10 × 0.5) = 5
     caster = s.add_combatant('1')
     accepted = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
-      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: []
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: [{ id: caster[:id] }]
     )
     expect(accepted[:toxicity][:accepted]).to be true
     expect(cond.state.magic_toxicity).to eq(3)
@@ -266,10 +288,30 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     cond.state.magic_toxicity = 9 # now over the threshold of 5
     blocked = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
-      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: []
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 },
+      targets: [{ id: caster[:id], effects: [{ kind: 'heal', severity_map: { minor: 1 } }] }]
     )
     expect(blocked[:toxicity][:accepted]).to be false
+    expect(blocked[:targets].first).to include(toxicity_blocked: true, applied: [])
     expect(cond.state.magic_toxicity).to eq(9) # unchanged
+  end
+
+  it 'puts no Magic Toxicity on a caster that is not a target' do
+    caster_cond = build_instance
+    target_cond = build_instance
+    s = Encounter::State.new({}, data_path: data_path,
+                             creature_lookup: ->(_id) { creature(cha: 10, tier: 2) },
+                             conditions_for: ->(id) { id.to_s == '1' ? caster_cond : target_cond },
+                             current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
+                             rounds_per_day: 10_000)
+    caster = s.add_combatant('1'); tgt = s.add_combatant('2')
+    out = s.resolve_cast_payload(
+      caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 4 }, targets: [{ id: tgt[:id] }]
+    )
+    expect(out[:toxicity][:targets]).to eq([{ id: tgt[:id], requested: 4, accepted: true, charisma_damage: 0 }])
+    expect(target_cond.state.magic_toxicity).to eq(4)
+    expect(caster_cond.state.magic_toxicity).to eq(0)
   end
 
   it 'nets the caster Successes against a target Save (save-for-half / negates)' do
@@ -391,8 +433,8 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       sustain: { kind: 'concentration', mode: 'maintain', reservoir_reset: 'per_turn' }
     )
     # maintain-mode sustain seeds an empty Reservoir.
-    expect(out[:sustain]).to eq(kind: 'concentration', spell_name: 'Bless', reservoir: 0)
     held = s.combatant(caster[:id])[:concentration]
+    expect(out[:sustain]).to eq(kind: 'concentration', spell_name: 'Bless', reservoir: 0, id: held.first[:id])
     expect(held.map { |e| e[:spell_name] }).to include('Bless')
     expect(held.first[:cast_skill]).to eq('faith')
   end
