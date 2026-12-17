@@ -2,7 +2,7 @@
 
 How an action — an **Attack**, a **Spell**, an **Item** (Potion / Scroll), a **Special Ability** or a **Break Free** — runs between the DM's web controls and the players' phones ([android_app.md](android_app.md)). The DM's own Action Builder is the one set of controls ([turn_action_stub.md](../common/ui/turn_action_stub.md) → Attack, Cast, Item, Special, Break Free); every player with a part in the action answers on their phone, and their answers show up in the builder.
 
-**Move** and **Retarget** (an active Spell's — below) stay plain requests: the DM's **Approve** applies each (it spends its Combat Pool cost). **End Turn** and **Draw** are the player's own call: each happens at once, with no approval (below). An active Spell's **strike** (Spiritual Weapon) is an Attack like any other (below); its `<Spell> (conc)` request — refill or end it — is resolved by the DM by hand.
+**Move** and **Retarget** (an active Spell's — below) stay plain requests: the DM's **Approve** applies each (it spends its Combat Pool cost). **End Turn** and **Draw** are the player's own call: each happens at once, with no approval (below). An active Spell's **strike** (Spiritual Weapon) is an Attack like any other (below); its `End: <Spell>` request (`<Spell> (conc)` for a Spell that does not strike: refill or end it) is resolved by the DM by hand, and takes no Main Action unless it is a Refill.
 
 ## Two ways in
 

@@ -54,3 +54,18 @@ to an either/or: as for a player Character); (6) a waiting screen out of combat.
 
 **Done:** `skills` added to Cottonballs' `metadata.spot_check` in
 `data/creatures_data_pcs.yaml`, beside the pending `spells`.
+
+## 5. Spiritual Weapon's free attack held back by Main Actions (2026-12-17)
+
+**Asked:** Standard Spiritual Weapon's free attack needs no Main Action, but
+the concentration entry shown said Main Action and refused once none were left.
+
+**Found:** the phone's strike, *Standard Spiritual Weapon (channel)*, was
+already a Free action while the free attack is left. The separate
+*Standard Spiritual Weapon (conc)* tile (ask the DM to end it) was a Main
+Action, so it was blocked, and it read like the attack.
+
+**Done:** that entry now reads *End: Standard Spiritual Weapon* for a Spell
+that strikes, and is a Free action (ending a Spell takes no action); a
+Reservoir Spell's *(conc)* stays Main (a Refill is). Own turn only.
+Spec in `spec/api_strike_spec.rb`; android_app.md, action_flow.md updated.

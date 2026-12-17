@@ -90,8 +90,11 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
   it 'leaves the Spell\'s other uses to the DM' do
     conjure!
     conc = options.find { |o| o['key'] == "active:#{weapon}" }
-    expect(conc).to include('kind' => 'active_spell', 'label' => "#{weapon} (conc)")
+    # Ending takes no action, so it is never held back by the Main Actions.
+    expect(conc).to include('kind' => 'active_spell', 'label' => "End: #{weapon}", 'category' => 'free')
     expect(conc['detail']).to eq('Ask the DM to end this Spell.')
+    2.times { Encounter.state.spend_main_action(@mine[:id]) }
+    expect(options.find { |o| o['key'] == "active:#{weapon}" }).to include('disabled' => false)
   end
 
   it 'is a Main Action at one Combat Pool die per die once the round\'s free attack is used' do
