@@ -47,3 +47,10 @@ to an either/or: as for a player Character); (6) a waiting screen out of combat.
 - `claimed_combatant?` gives the NPCs to it while it was heard from in the last
   90 seconds; the DM tablet still answers them too. Initiative rolls on it.
 - `spec/npcs_tablet_spec.rb`; `device_assignment.md` → *NPCs tablets*.
+
+## 4. Spot check Skills for Cottonballs (2026-12-17)
+
+**Asked:** flag Cottonballs to spot check Skills.
+
+**Done:** `skills` added to Cottonballs' `metadata.spot_check` in
+`data/creatures_data_pcs.yaml`, beside the pending `spells`.
