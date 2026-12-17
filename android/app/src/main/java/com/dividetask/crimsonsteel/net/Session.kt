@@ -345,6 +345,18 @@ object Session {
         }); Unit
     }, done)
 
+    /**
+     * Throw a thrown item ([targetId] null: at an object) with [dice]. At an
+     * object it answers the check to wait on and roll, with what to roll.
+     */
+    fun throwItem(ref: Int, targetId: Int?, dice: Int, done: (Result<Pair<String, com.dividetask.crimsonsteel.dice.RollSpec>?>) -> Unit) = withApi({
+        val j = it.postJson(acting("/api/downtime/use_item"), JSONObject().put("ref", ref).put("dice", dice)
+            .put("target_id", targetId ?: "object"))
+        val id = j.optString("check_id")
+        val spec = com.dividetask.crimsonsteel.data.rollSpecFrom(j.optJSONObject("roll"))
+        if (id.isNotEmpty() && spec != null) Pair(id, spec) else null
+    }, done)
+
     /** Ask the DM to let this Character give [quantity] of an item to another creature in the encounter. */
     fun giveItem(ref: Int, combatantId: Int, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson(acting("/api/downtime/give"), JSONObject().put("ref", ref).put("combatant_id", combatantId).put("quantity", quantity)); Unit

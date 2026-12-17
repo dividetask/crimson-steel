@@ -8,6 +8,11 @@ post '/dm/roll' do
   content_type :json
   payload = (JSON.parse(request.body.read) rescue nil)
   halt 400, { ok: false, error: 'invalid payload' }.to_json unless payload.is_a?(Hash)
+  # A throw at an object (downtime_api.rb): its line says what it did.
+  chk = payload['check_id'] && CheckRequests.instance.find(payload['check_id'])
+  if chk && chk['status'] == 'approved' && (th = chk.dig('roll', 'throw'))
+    payload['roll_name'] = object_throw_result!(th, payload['dois'].to_i)
+  end
 
   entry = RollLog.store.add(
     'creature_id'        => payload['creature_id'],

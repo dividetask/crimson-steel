@@ -569,6 +569,23 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun confirmItem(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem, verb: String, targetId: Int?, who: String,
                             atObject: Boolean = false) {
         val line = if (who == "yourself") null else if (item.thrown) "At $who." else "On $who."
+        // Thrown: a thrown weapon's attack (author, 2026-12-16) — its dice, then the DM; at an object the roll window waits for the Approve.
+        if (item.thrown) {
+            val dice = item.throwDice.filter { it.affordable }
+            if (dice.isEmpty()) { toast("Not enough Combat Pool"); return }
+            AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setCustomTitle(itemTitle(item, "$verb ${item.name}?", listOfNotNull(line, "How many dice?").joinToString(" ")))
+                .setItems(dice.map { if (it.poolCost != it.dice) "${it.dice} dice (${it.poolCost} Combat Pool)" else "${it.dice} dice" }.toTypedArray()) { _, i ->
+                    busy = true
+                    Session.throwItem(item.ref, if (atObject) null else targetId, dice[i].dice) { r ->
+                        busy = false
+                        r.getOrNull()?.let { (id, spec) -> RollFlow.awaiting(ctx, spec, id) }
+                        afterChange(r.map { })
+                    }
+                }
+                .setNegativeButton("Cancel", null).show()
+            return
+        }
         // One that rolls goes to the DM as an action: it needs its dice, as in combat.
         val choices = if (item.rolls) d.options.find { it.key == "item:item:${item.ref}" }?.dice?.filter { it.affordable }.orEmpty() else emptyList()
         if (item.rolls && choices.isNotEmpty()) {

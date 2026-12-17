@@ -802,16 +802,22 @@ Currency:
 # consumables that do not follow the "Potion of X" naming.
 
 Consumables:
+  # Thrown: a thrown weapon used up on the throw (Martial, Dodge-able;
+  # at an object, as at a flat-footed creature — author, 2026-12-16).
   Alchemist's fire:
     category: Consumable
     base_price: 25
     innately_usable: true
     thrown: true
+    damage_type: fire
+    tags: [thrown]
   Acid jar:
     category: Consumable
     base_price: 25
     innately_usable: true
     thrown: true
+    damage_type: acid
+    tags: [thrown]
 
 Books:
   Ritual book:
