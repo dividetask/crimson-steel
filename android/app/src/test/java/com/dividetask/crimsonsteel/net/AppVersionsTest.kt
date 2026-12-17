@@ -22,12 +22,13 @@ class AppVersionsTest {
         assertFalse(AppVersions.needsUpdate(AppRelease("v0.040", "7bcaba1"), "v0.039 a (7bca)"))
     }
 
-    @Test fun neverAnOlderBuild() {
-        assertFalse(AppVersions.needsUpdate(AppRelease("v0.037", "3471632"), "v0.039 a (e040)"))
+    @Test fun anOlderBuildIsAnUpdateToo() {
+        assertTrue(AppVersions.needsUpdate(AppRelease("v0.037", "3471632"), "v0.039 a (e040)"))
     }
 
     @Test fun withoutCommitsComparesNumbers() {
         assertTrue(AppVersions.needsUpdate(AppRelease("v0.040", null), "v0.039 a (e040)"))
+        assertTrue(AppVersions.needsUpdate(AppRelease("v0.038", null), "v0.039 a (e040)"))
         assertFalse(AppVersions.needsUpdate(AppRelease("v0.039", null), "v0.039 a (e040)"))
         assertFalse(AppVersions.needsUpdate(null, "v0.039 a (e040)"))
     }

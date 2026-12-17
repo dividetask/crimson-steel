@@ -15,9 +15,10 @@ object AppVersions {
         versionName?.let { Regex("\\(([0-9a-f]{4,})\\)").find(it)?.groupValues?.get(1) }
 
     /**
-     * The server's build must be installed: it was built from another commit
-     * and is not an older version. A server-only commit still makes a new APK
-     * whose version name repeats the last number, so the commit decides.
+     * The server's build must be installed whenever it is not this build,
+     * older or newer: the phone runs what the server's branch has
+     * (docs/project/app_updates.md). A server-only commit still makes a new
+     * APK whose version name repeats the last number, so the commit decides.
      */
     fun needsUpdate(server: AppRelease?,
                     mine: String = runCatching { com.dividetask.crimsonsteel.BuildConfig.VERSION_NAME }.getOrDefault("")): Boolean {
@@ -25,10 +26,8 @@ object AppVersions {
         val own = parse(mine) ?: return false
         val myCommit = commitOf(mine)
         val serverCommit = server?.commit
-        if (myCommit != null && serverCommit != null) {
-            return !serverCommit.startsWith(myCommit) && compare(theirs, own) >= 0
-        }
-        return compare(theirs, own) > 0
+        if (myCommit != null && serverCommit != null) return !serverCommit.startsWith(myCommit)
+        return compare(theirs, own) != 0
     }
 }
 

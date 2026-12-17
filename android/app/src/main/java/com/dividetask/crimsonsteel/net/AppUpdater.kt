@@ -129,7 +129,12 @@ object AppUpdater {
                 DebugLog.i(TAG, "install did not finish: $msg")
                 // A session abandoned for the install now running answers too: that is not this install failing.
                 val stale = guard.current() != null && !guard.end(session)
-                if (stale) null else "Not installed: $msg"
+                when {
+                    stale -> null
+                    // The timestamp versionCode of an APK built earlier than this one: Android refuses it.
+                    msg.contains("DOWNGRADE") -> "Not installed: Android refuses a build older than this one. Uninstall the app, then install it from the server's Status page."
+                    else -> "Not installed: $msg"
+                }
             }
         }
     }

@@ -220,12 +220,14 @@ Notes:
 - Put the same line at the end of the commit message body, e.g.
   `Update: APK only` or `Update: server + APK`.
 
-### Build logs (`android/build-logs/`)
+### Never merge build output or device logs
 
-- Ignore build logs when merging: keep the target branch's
-  `android/build-logs/` as it is, whatever the other branch has. Each build
-  rewrites `build.log` on its own branch, so it conflicts on most merges —
-  resolve it this way without asking, and leave it out of the report.
+When merging another branch in, never take its `android/versions/`,
+`android/build-logs/` or `device-logs/`: keep the target branch's as they are,
+whatever the other branch has. Each branch's APKs, build log and device logs
+belong to that branch; another branch's APKs would be offered to the phones as
+this branch's build. Resolve this without asking, and leave it out of the
+report.
 
 ### Device logs (`device-logs/`)
 
@@ -237,8 +239,7 @@ commit) and the server's commit.
 - Whenever a new branch is made, empty `device-logs/` (delete everything but
   `.gitkeep`) in the branch's first commit — the logs belong to the branch they
   were taken on.
-- Never merge `device-logs/` into another branch: when merging, keep the
-  target branch's `device-logs/` as it is.
+- Never merge `device-logs/` (see *Never merge build output or device logs*).
 - To read a log the user mentions: `git pull`, then look in `device-logs/`
   (newest file name first; names start with the date and time).
 - Delete a log or screenshot once it is no longer needed: when the problem it

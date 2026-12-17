@@ -197,17 +197,14 @@ class SettingsActivity : Activity() {
             if (isFinishing || shown != updatesShown) return@latest
             val rel = r.getOrNull()
             val theirs = U.parse(rel?.version)
-            val mine = U.parse(Ui.versionName)
             when {
                 r.isFailure -> serverLine.text = "Server: could not check (${r.exceptionOrNull()?.message})"
                 rel == null || theirs == null -> serverLine.text = "Server: has no app build."
                 U.needsUpdate(rel, Ui.versionName) -> {
-                    serverLine.text = "Server: ${rel.version} \u2014 a newer build."
+                    serverLine.text = "Server: ${rel.version} \u2014 a different build."
                     box.addView(button("Update to ${rel.version}", primary = true) { startUpdate(rel.version) },
                         Ui.matchWidth(Ui.dp(this, 6)))
                 }
-                mine != null && U.compare(theirs, mine) < 0 ->
-                    serverLine.text = "Server: ${rel.version} \u2014 older than this app. Android cannot install an older build over a newer one; pull the server to get the newest."
                 else -> serverLine.text = "Server: ${rel.version} \u2014 up to date."
             }
         }
