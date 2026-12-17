@@ -73,6 +73,8 @@ helpers do
     cat   = Equipment.catalog
     owner = "creature:#{acc.id}"
     spelled = (consumable_spell_items(acc.id) rescue []).to_h { |it| [it[:ref], it] }
+    throws = attack_weapons(mine, acc).select { |w| w[:consumable] }.to_h { |w| [w[:item_type], w] }
+    pool = encounter_state.combat_pool_remaining(mine[:id]).to_i
     Equipment.instance.get_inventory(owner).each_with_index.filter_map do |s, i|
       next unless cat.category_of(s.item_type) == 'Consumable' && s.quantity.to_i.positive?
       defn = cat.definition_of(s.item_type) || {}
@@ -84,12 +86,77 @@ helpers do
         # A thrown one (Alchemist's fire, Acid jar) goes at another creature or
         # an object, never its thrower (author, 2026-12-16).
         form: form, verbs: defn['thrown'] ? ['Throw'] : ITEM_VERBS.fetch(form, ['Use']), thrown: !!defn['thrown'],
+        item_type: s.item_type,
+        # A throw's dice, as a thrown weapon's attack (Speed and Draw on top).
+        throw_dice: ((w = throws[s.item_type]) ? api_dice_choices(Encounter::Config.main_action_minimum..[w[:dice_cap].to_i, Encounter::Config.main_action_minimum].max, pool,
+                                                                  speed: w[:speed].to_i + encounter_state.draw_cost_for(mine[:id], w[:draw])) : []),
         self_only: form == 'potion', spell: sp && sp[:spell],
         # A Potion's or Scroll's Spell, as its tier reads, for the item's pop-up.
         spell_description: sp && api_spell_text(sp[:spell], sp[:tier]),
         # Whether using it on its user goes to the DM for a roll.
         rolls: !!(sp && downtime_item_rolls?(sp, mine[:creature_id])) }
     end
+  end
+
+  # A thrown Consumable is a thrown weapon (author, 2026-12-16): at a creature
+  # it is an attack for the DM to approve, Dodge-able like any; at an object
+  # the thrower rolls Martial as against a flat-footed creature, and the
+  # damage is only shown to the DM (nothing to apply it to).
+  def downtime_throw!(mine, acc, item, target, dice)
+    w = equipped_weapons(mine[:creature_id]).find { |x| x[:item_type] == item[:item_type] } or api_error(422, 'cannot throw that')
+    if target[:id]
+      flow, err = start_attack_flow(mine, item[:item_type], dice, target[:id])
+      api_error(422, err) if err
+      dm_auto_approve!(flow) if dm_device?
+      api_json(ok: true, flow: flow_status_view(flow))
+    end
+    roll = object_throw_roll(mine, acc, w, dice)
+    # Acting for a creature, the DM tablet rolls it here: nobody else is asked.
+    if dm_device?
+      roll['dice'] = Array.new(roll['dice_count']) { rand(1..ActionFlow.die_size) }
+      dois = ActionFlow.dois(roll['dice'], roll['tn'], roll['starting_value'])
+      text = object_throw_result!(roll['throw'], dois)
+      RollLog.store.add('creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],
+                        'bonus_penalty_list' => roll['bonus_penalty_list'], 'dice_count' => roll['dice_count'],
+                        'starting_value' => roll['starting_value'], 'dice' => roll['dice'], 'dois' => dois, 'at' => Time.now.to_i)
+      api_json(ok: true, used: text)
+    end
+    e = check_requests.add(creature_id: acc.id, creature_name: acc.name, roll: roll)
+    api_json(ok: true, check_id: e['id'], roll: roll)
+  end
+
+  # The Martial roll of a throw at an object, as an attack with that weapon
+  # rolls it; refused when the dice or the Combat Pool will not do.
+  def object_throw_roll(mine, acc, w, dice)
+    ri  = weapon_roll_inputs(acc, w)
+    min = Encounter::Config.main_action_minimum
+    n   = dice.to_i
+    api_error(422, "choose #{min} to #{ri[:dice_cap]} dice") unless n.between?(min, [ri[:dice_cap].to_i, min].max)
+    cost = n + w[:speed].to_i + encounter_state.draw_cost_for(mine[:id], w[:draw])
+    api_error(409, "needs #{cost} Combat Pool dice") if encounter_state.combat_pool_remaining(mine[:id]).to_i < cost
+    bpl = [ri[:competency_modifier], *Array(ri[:skill_modifiers])].compact.map { |t, v| [t.to_s, v.to_i] }
+    bpl << ['Guidance', w[:enhancement].to_i] if w[:enhancement].to_i.positive?
+    tn = DiceResolution.compute_target_number(bpl)
+    { 'name' => "#{w[:display_name]} at an object", 'dice_count' => n, 'tn' => tn[:tn], 'starting_value' => tn[:starting_value],
+      'base_tn' => DiceResolution.config.base_target_number,
+      'bonus_penalty_list' => bpl,
+      'throw' => { 'combatant_id' => mine[:id], 'creature_id' => mine[:creature_id], 'item_type' => w[:item_type], 'cost' => cost } }
+  end
+
+  # Rolled: the item and the dice are spent, and the line the DM sees says
+  # what the throw did — damage as against a flat-footed creature.
+  def object_throw_result!(th, dois)
+    cid = th['creature_id']
+    w   = equipped_weapons(cid).find { |x| x[:item_type] == th['item_type'] }
+    acc = (Creatures.lookup(cid) rescue nil)
+    encounter_state.spend_combat_pool(th['combatant_id'].to_i, th['cost'].to_i)
+    use_up_thrown!(cid, th['item_type'])
+    name = w ? w[:display_name] : th['item_type']
+    return "#{name} at an object: miss" unless w && DiceResolution.success?(dois)
+    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
+    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + w[:enhancement].to_i
+    dmg = [evaluate_weapon_damage(w[:damage_formula], acc) + bonus + dois, 0].max
+    "#{name} at an object: #{dmg} #{Array(w[:damage_types]).first || 'physical'} damage"
   end
 
   # A Healing Potion asks for a roll only to stop bleeding (T-08: the drinker
@@ -229,6 +296,7 @@ post '/api/downtime/use_item' do
            end
   api_error(422, 'choose a target') unless target
   api_error(422, 'throw it at someone else or an object') if item[:thrown] && target[:id] == mine[:id]
+  downtime_throw!(mine, acc, item, target, body['dice']) if item[:thrown]
   es = encounter_state
   cost = Encounter::Config.main_action_minimum
   api_error(409, "needs #{cost} Combat Pool dice") if es.combat_pool_remaining(mine[:id]).to_i < cost

@@ -345,6 +345,18 @@ object Session {
         }); Unit
     }, done)
 
+    /**
+     * Throw a thrown item ([targetId] null: at an object) with [dice]. At an
+     * object it answers the check to wait on and roll, with what to roll.
+     */
+    fun throwItem(ref: Int, targetId: Int?, dice: Int, done: (Result<Pair<String, com.dividetask.crimsonsteel.dice.RollSpec>?>) -> Unit) = withApi({
+        val j = it.postJson(acting("/api/downtime/use_item"), JSONObject().put("ref", ref).put("dice", dice)
+            .put("target_id", targetId ?: "object"))
+        val id = j.optString("check_id")
+        val spec = com.dividetask.crimsonsteel.data.rollSpecFrom(j.optJSONObject("roll"))
+        if (id.isNotEmpty() && spec != null) Pair(id, spec) else null
+    }, done)
+
     /** Ask the DM to let this Character give [quantity] of an item to another creature in the encounter. */
     fun giveItem(ref: Int, combatantId: Int, quantity: Int, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson(acting("/api/downtime/give"), JSONObject().put("ref", ref).put("combatant_id", combatantId).put("quantity", quantity)); Unit
@@ -474,10 +486,13 @@ object Session {
         withApi({ it.postJson("/api/dm/flows/$flowId/cancel"); Unit }, done)
 
     /** The DM tablet sets the Phase; Combat starts a fight with [places] (Combat ID → place) fudged. */
+    /** [scene]: a Social Encounter's Scene id, or null for none; [withScene] false leaves the Scene as it is. */
     /** [map]: Start Combat's Map; null sends none (the Map is left as it is), 0 clears it. */
-    fun dmPhase(phase: String, places: Map<Int, Int>, map: Int? = null, done: (Result<Unit>) -> Unit) = withApi({
+    fun dmPhase(phase: String, places: Map<Int, Int>, scene: Int? = null, withScene: Boolean = false,
+                map: Int? = null, done: (Result<Unit>) -> Unit) = withApi({
         val p = JSONObject().apply { places.forEach { (id, n) -> put(id.toString(), n) } }
         val body = JSONObject().put("phase", phase).put("places", p)
+        if (withScene) body.put("scene_id", scene ?: JSONObject.NULL)
         if (map != null) body.put("map_id", if (map == 0) JSONObject.NULL else map)
         it.postJson("/api/dm/phase", body); Unit
     }, done)

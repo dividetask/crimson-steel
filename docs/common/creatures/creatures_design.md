@@ -751,6 +751,7 @@ Reads the Creature Record. For each attribute `a`:
 3. `per_tier = Tier Minimum Inherent Bonus[tier]` — read directly from `creatures_config.yaml`'s per-Tier list.
 4. `chosen` = the sum, over Tiers `2..tier`, of what that Tier's picks of attribute key `a` add: `Per-Tier Inherent Chosen Bonus Amount` for the first pick of `a` at the Tier, and `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)` for each further pick of `a` at the same Tier. A Tier's picks are its slice of `tier_attribute_advancement`: the slice is built by walking the Tiers in order, taking `Tier Inherent Chosen Bonus Count[t]` entries from the head of the list for each Tier `t`. Tier 1 grants only the Per-Tier Inherent Bonus, not the Chosen Bonus — the Chosen Bonus begins at Tier 2.
 5. `effective = max(1, base + racial + per_tier + chosen)` — every Effective Attribute floors at 1, so racial penalties (notably beasts' -8 Int) never drive a score below 1.
+5a. Ability Damage: `effective = max(0, effective − damage)`, `damage` being Conditions' Ability Damage to `a`, all Severities summed. Every reader — Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold — gets the lowered score. The score before this step is the *Undamaged Attribute*.
 6. An attribute in the Race's `attribute_substitution` takes the effective value of the attribute it maps to (Undead: Constitution = Charisma). Its own `attributes` value is ignored.
 
 With the default `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`, step 3 produces +0 at Tier 0, +1 at Tier 1, +2 at Tier 2, and so on. Tier 1 is the first Tier with a non-zero Per-Tier Inherent Bonus; Tier 2 is the first Tier with chosen bonus picks (per `Tier Inherent Chosen Bonus Count: [0, 0, 2, 2, 2, 2]`).
@@ -759,7 +760,7 @@ With the default `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`, step 3 produ
 
 Undead have no Constitution score and use Charisma in its place (`creatures_race.yaml`: `attribute_substitution: { con: cha }`). Every reader of Constitution — Hit Points, saves, the Combat Pool — gets Charisma through step 6 of *Effective Attribute Computation*, and the attribute breakdown reads `base (cha)`.
 
-A substituted attribute has no score of its own, so the Accessor's *Scored Attributes* (the effective attributes less the substituted ones) is what Conditions is given for its attribute-at-zero and death checks: Ability Damage to an Undead's Constitution never drops or kills it.
+A substituted attribute has no score of its own, so the Accessor's *Scored Attributes* (the Undamaged Attributes less the substituted ones) is what Conditions is given for its attribute-at-zero and death checks: Ability Damage to an Undead's Constitution never drops or kills it.
 
 ### Tier Attribute Advancement Chunking
 

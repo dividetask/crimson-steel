@@ -9,6 +9,8 @@ module Chronicle
     ].freeze
 
     CREATURE_FIELDS = %w[creature_id creature_token tier].freeze
+    SCENE_FIELDS    = %w[scene_creatures map_id].freeze
+    ENTRY_TYPES     = %w[note creature scene].freeze
 
     module_function
 
@@ -31,14 +33,33 @@ module Chronicle
         'owner_id'           => h['owner_id'] && Integer(h['owner_id']),
         'active'             => h.fetch('active', false) ? true : false
       }
-      raise ArgumentError, "unknown entry_type: #{out['entry_type'].inspect}" unless %w[note creature].include?(out['entry_type'])
+      raise ArgumentError, "unknown entry_type: #{out['entry_type'].inspect}" unless ENTRY_TYPES.include?(out['entry_type'])
 
       if out['entry_type'] == 'creature'
         out['creature_id']    = Integer(h.fetch('creature_id'))
         out['creature_token'] = h['creature_token'] && h['creature_token'].to_s.then { |s| s.empty? ? nil : s }
         out['tier']           = h['tier'].nil? || h['tier'].to_s.empty? ? nil : Integer(h['tier'])
       end
+
+      if out['entry_type'] == 'scene'
+        out['scene_creatures'] = normalize_scene_creatures(h['scene_creatures'])
+        out['map_id']          = h['map_id'].nil? || h['map_id'].to_s.empty? ? nil : Integer(h['map_id'])
+      end
       out
+    end
+
+    # [{ creature_id, count }]: one row per Creature, counts of the same
+    # Creature added together; rows with no Creature or a count below 1 dropped.
+    def normalize_scene_creatures(rows)
+      totals = {}
+      Array(rows).each do |r|
+        r   = stringify_keys(r)
+        cid = (Integer(r['creature_id']) rescue nil) or next
+        n   = (Integer(r['count'] || 1) rescue 0)
+        next unless n.positive?
+        totals[cid] = totals.fetch(cid, 0) + n
+      end
+      totals.map { |cid, n| { 'creature_id' => cid, 'count' => n } }
     end
 
     # Merge an updates hash onto an existing normalized Entry. Only

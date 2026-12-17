@@ -107,7 +107,7 @@ Toughness:
 Weapon Focus:
   skill: martial
   category: General
-  status: pending   # waits on the weapon groups (author, 2026-12-10)
+  status: pending   # waits on the author's approval
   repeatable: true
   choice: weapon_group
   effects: [{target: weapon_damage, type: Competency, add: 1, weapon_group: choice}]
@@ -116,7 +116,7 @@ Weapon Focus:
 Weapon Specialization:
   skill: martial
   category: General
-  status: pending   # waits on the weapon groups (author, 2026-12-10)
+  status: pending   # waits on the author's approval
   prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
   choice: weapon_group
@@ -126,7 +126,7 @@ Weapon Specialization:
 Weapon Training:
   skill: martial
   category: General
-  status: pending   # waits on the weapon groups (author, 2026-12-10)
+  status: pending   # waits on the author's approval
   repeatable: true
   choice: weapon_group_or_weapon
   effects: [{target: weapon_proficiency}]
@@ -493,7 +493,8 @@ Arcane Training:
 
 Envoy:
   race: elf
-  description: "You learn Comprehend Languages as a spell-like ability."
+  grants: [Emergency Languages]
+  description: "You learn Emergency Languages as a spell-like ability."
 
 Drow Heritage:
   race: elf

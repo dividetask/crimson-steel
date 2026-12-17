@@ -1,0 +1,51 @@
+<%#
+  A Scene's Creatures (with counts) and Map, for the add and edit forms.
+  docs/project/scenes.md.
+
+  Locals:
+    entry — the Scene being edited, or nil when adding one.
+%>
+<%
+  rows    = entry ? Array(entry['scene_creatures']) : []
+  blanks  = [6 - rows.length, 2].max
+  options = scene_creature_options
+  map_id  = entry && entry['map_id']
+  maps    = Atlas.state.list_maps
+  maps   += [Atlas.state.get_map(map_id)].compact if map_id && maps.none? { |m| m[:id] == map_id }
+%>
+<fieldset class="ce-add-hidden scene-creatures">
+  <legend>NPCs &amp; monsters</legend>
+  <% (rows + [nil] * blanks).each do |row| %>
+    <div class="ce-add-row">
+      <label class="ce-field ce-field-grow">
+        <select name="scene_creature_id[]">
+          <option value="">—</option>
+          <% options.each do |label, list| %>
+            <% next if list.empty? %>
+            <optgroup label="<%= label %>">
+              <% list.each do |c| %>
+                <option value="<%= c[:id] %>"<%= ' selected' if row && row['creature_id'] == c[:id] %>><%= h c[:name] %></option>
+              <% end %>
+            </optgroup>
+          <% end %>
+          <% if row && options.none? { |_, l| l.any? { |c| c[:id] == row['creature_id'] } } %>
+            <option value="<%= row['creature_id'] %>" selected><%= h scene_creature_name(row['creature_id']) %></option>
+          <% end %>
+        </select>
+      </label>
+      <label class="ce-field ce-field-narrow">
+        <input type="number" name="scene_creature_count[]" min="1" value="<%= row ? row['count'] : 1 %>" aria-label="Count">
+      </label>
+    </div>
+  <% end %>
+</fieldset>
+
+<label class="ce-field">
+  <span>Map</span>
+  <select name="map_id">
+    <option value="">None</option>
+    <% maps.each do |m| %>
+      <option value="<%= m[:id] %>"<%= ' selected' if map_id == m[:id] %>><%= h m[:name] %></option>
+    <% end %>
+  </select>
+</label>

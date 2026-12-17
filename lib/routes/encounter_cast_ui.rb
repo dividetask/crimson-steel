@@ -117,10 +117,21 @@ helpers do
     spells = known_spell_castables(acc, pool, mana_left, ready: names) +
              granted_item_castables(caster, acc, pool, mana_left, ready: names)
     lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
-    spells = spells.flat_map { |sp| [sp, alt_aim_castable(sp)].compact }
-    channel_castables(caster, acc, pool) + spells + lost.map do |e|
+    spells = spells.flat_map { |sp| [sp, *alt_aim_castables(sp)] }
+    all = channel_castables(caster, acc, pool) + spells + lost.map do |e|
       castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
                           skill: e[:cast_skill], mana_cost: 0, finishing: true)
+    end
+    mark_suppressed(caster, acc, all)
+  end
+
+  # Each cast the creature's magic is held from (encounter_design.md →
+  # Suppressed magic) carries why, in `suppressed`.
+  def mark_suppressed(caster, acc, spells)
+    spells.each do |sp|
+      form = sp[:item] ? sp[:item][:form] : sp[:item_form]
+      why = Encounter::MagicSuppression.cast_barred(caster[:creature_id], acc, form: form, skill: sp[:skill])
+      sp[:suppressed] = why if why
     end
   end
 
@@ -128,16 +139,23 @@ helpers do
   ALT_AIM_KEY = /\A(.+)@(point|object)\z/.freeze
 
   # A Spell aimed at a creature or a point / an object (abilities_design.md →
-  # `alt_target`): a second entry in the Cast list, "Silence (at a point)",
-  # with no Save and no roll — the Action Minimum is spent.
-  def alt_aim_castable(sp)
-    alt = sp[:alt_aim] or return nil
-    return nil if sp[:channeling] || sp[:finishing] || sp[:begins]
-    sp.merge(key: "#{sp[:key]}@#{alt}", display: "#{sp[:display]} (#{ALT_AIM_LABELS[alt]})",
-             requires_roll: false, save: nil, attack_roll: false, burst: false, multi_max: nil,
-             creature_area: false, alt_aim: nil, aimed_at: alt,
-             skill_options: [Array(sp[:skill_options]).first].compact,
-             area: (alt == 'point' ? sp[:area] : nil), object_target: alt == 'object')
+  # `alt_target`): one more entry in the Cast list for each, "Silence (at a
+  # point)", with no Save and no roll — the Action Minimum is spent. On an
+  # object its Area is placed where the object is, like a point's, and the
+  # DM moves it with the object (encounter_design.md → Aimed at a creature or a point).
+  def alt_aim_castables(sp)
+    return [] if Array(sp[:alt_aim]).empty? || sp[:channeling] || sp[:finishing] || sp[:begins]
+    sp[:alt_aim].map do |alt|
+      sp.merge(key: "#{sp[:key]}@#{alt}", display: "#{sp[:display]} (#{ALT_AIM_LABELS[alt]})",
+               requires_roll: false, save: nil, attack_roll: false, burst: false, multi_max: nil,
+               creature_area: false, alt_aim: nil, aimed_at: alt,
+               skill_options: [Array(sp[:skill_options]).first].compact,
+               area: sp[:area], object_target: alt == 'object' && !sp[:area])
+    end
+  end
+
+  def alt_aims(variant)
+    Array(variant && variant['alt_target']).map(&:to_s).select { |a| ALT_AIM_LABELS.key?(a) }
   end
 
   # One channel per cast the Combatant holds, whatever it was cast from (a
@@ -312,8 +330,8 @@ helpers do
     mana_max   = (acc&.max_mana rescue nil)
     mana_spent = (Conditions.store.instance_for(actor[:creature_id]).state.mana_spent rescue 0)
     mana_left  = mana_max ? [mana_max - mana_spent, 0].max : nil
-    spells = consumable_castables(actor, acc, pool) +
-             granted_item_castables(actor, acc, pool, mana_left)
+    spells = mark_suppressed(actor, acc, consumable_castables(actor, acc, pool) +
+                                         granted_item_castables(actor, acc, pool, mana_left))
     build_cast_blob(caster: actor, acc: acc, spells: spells, pool: pool,
                     title: "#{tracker_name(actor)} uses an item", stub_id: "item-#{actor[:id]}",
                     spell_label: 'Item', cast_verb: 'Use')
@@ -344,7 +362,7 @@ helpers do
       cost = mana_cost_for_tier(it[:tier])
       castable_descriptor(acc, vname, it[:tier], pool, mana_left,
                           skill: best_item_skill(acc, v), mana_cost: cost,
-                          finishing: ready.include?(vname.to_s))
+                          finishing: ready.include?(vname.to_s)).merge(item_form: it[:form].to_s)
     end
   end
 
@@ -532,7 +550,7 @@ helpers do
       # A Spell that only rolls its tables, at nobody (Hearsay calls the spirits of a town).
       no_target: rolls_tables && v['target'].nil? && !area && Array(v['save']).empty? && !v['attack_roll'],
       # Aimed at a creature or at a point / an object (abilities_design.md → `alt_target`).
-      alt_aim: (ALT_AIM_LABELS.key?(v['alt_target'].to_s) ? v['alt_target'].to_s : nil) }
+      alt_aim: alt_aims(v).then { |a| a.empty? ? nil : a } }
     # Its creature-aimed cast: that creature saves, and the Area follows it.
     d[:creature_area] = true if d[:alt_aim] && area && anchor == 'target' && !d[:burst]
     return d.merge(finishing: true, mana_cost: 0, affordable: true, cast_time: nil) if finishing
@@ -579,6 +597,7 @@ helpers do
   end
 
   def granted_spell_items(creature_id)
+    return [] if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
     inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
     inv.each_with_index.flat_map do |s, i|
@@ -595,6 +614,7 @@ helpers do
   end
 
   def ring_parry_item(creature_id)
+    return nil if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
     inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
     inv.each_with_index do |s, i|
@@ -740,7 +760,7 @@ helpers do
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
         button = "#{button} (reaction)" if sp[:reaction]
-        barred = calm && sp[:hostile]
+        barred = (calm && sp[:hostile]) || sp[:suppressed]
         opt = { value: sp[:key], key: sp[:key], group: grp,
                 label: button, summary: sp[:display],
                 disabled: !sp[:affordable] || !!barred,
@@ -749,7 +769,7 @@ helpers do
                 spell_name: (sp[:channeling] ? sp[:key] : sp[:name]), spell_tier: sp[:tier],
                 cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
                 patch: patch }
-        opt[:title] = calm if barred
+        opt[:title] = sp[:suppressed] || calm if barred
         spell_opts << opt
       end
     end

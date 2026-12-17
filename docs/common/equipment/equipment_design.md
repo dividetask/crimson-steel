@@ -907,7 +907,21 @@ Both are Competency penalties, as Proficiencies' Non-Proficiency Penalty is: of 
 
 ### Weapon groups
 
-`Weapon Groups` in `equipment_config.yaml` names the groups the Feats choose from. A weapon belongs to every group that lists it in `weapons`, whose `tag` it carries, or — for a `natural: true` group — when it is a natural weapon. A weapon may be in several groups, or in none. No group is defined yet (author, 2026-12-10): the Feats that choose one are pending until the list is here.
+`Weapon Groups` in `equipment_config.yaml` names the groups the Feats choose from. A weapon belongs to every group that lists it in `weapons`, whose `tag` it carries, or — for a `natural: true` group — when it is a natural weapon. A weapon may be in several groups, or in none.
+
+| Group | Weapons |
+|---|---|
+| Axes | Hand axe, Battleaxe, Great axe, Greataxe |
+| Heavy Blades | Long sword, Great sword, Falchion |
+| Light Blades | Dagger, Short sword, Rapier |
+| Bows | Longbow, Short bow, Shortbow, Crossbow, Hand crossbow |
+| Flails | Whip |
+| Hammers | Mace, Warhammer, Club |
+| Monk Weapons | Unarmed, Quarterstaff |
+| Natural | every natural weapon |
+| Polearms | none yet |
+| Spears | Spear, Javelin |
+| Thrown Weapons | Sling, and every `thrown` weapon (Hand axe, Javelin, Net, Bola) |
 
 ### Stable Stack Key
 

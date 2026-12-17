@@ -83,6 +83,7 @@ Ability Damage works the same way as HP Damage but applied per attribute instead
 Two extra rules:
 
 - **Severity still applies.** A `+2 Major Strength` and a `+1 Moderate Strength` aren't the same counter — they live in different buckets and heal at different rates.
+- **It lowers the attribute.** Each point of Ability Damage, whatever its Severity, takes a point off the attribute's score, and so off everything read from it: Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold. When it heals, the score comes back. Being at zero and dying from it are still measured against the undamaged score (*Death Threshold* below).
 - **Within a Severity, healing pops FIFO.** If you took Major Strength damage and then Major Dexterity damage, a Major-targeted Ability heal recovers your Strength first. The rule preserves the order in which attributes were *first* affected at that Severity, which lines up with the intuition "you've been carrying this damage longer, it has had time to start closing."
 
 ## Mana
@@ -96,6 +97,8 @@ There are three knobs:
 - **Apply Mana Cost** increases `mana_spent`, capped at `mana_max`. You cannot spend more than you have.
 - **Restore Mana** decreases `mana_spent`, floored at zero.
 - **Set Mana Spent** clamps the value to `[0, mana_max]`.
+
+When Ability Damage lowers Mana Max, the Creature keeps the Mana it has, cut down to the new Mana Max if that is lower. Mana cut off this way does not come back when the damage heals: it is regained like spent Mana. Hit Points work the other way round, because what is stored is the damage taken: a lowered max HP lowers the remaining Hit Points by as much, and healing the Constitution damage gives them back.
 
 Mana doesn't have Severities. It doesn't cascade. It's just a number that goes up when you cast and down when you rest.
 
@@ -286,6 +289,7 @@ The full per-Creature state, sufficient to round-trip through serialization.
 | `ability_damage` | map of Severity → ordered map of attribute → integer | empty | Ability Damage per attribute per Severity. Insertion order across attributes is preserved so the Heal Cascade can pop FIFO. Entries with zero damage are pruned. |
 | `temporary_hit_points` | Temporary HP Grant or null | null | At most one grant. Null when no grant is active. |
 | `mana_spent` | integer | 0 | Mana the Creature has consumed since last at full. Non-negative; never exceeds the Creature's Mana Max (supplied by the caller). Current Mana is derived as `mana_max − mana_spent`. |
+| `mana_max_lost` | integer | 0 | How far Ability Damage had lowered Mana Max when *Follow Mana Max* last ran. |
 | `magic_toxicity` | integer | 0 | Magic Toxicity counter. Non-negative. |
 | `shock` | integer | 0 | Shock counter. Non-negative. |
 | `acid_counter` | integer | 0 | Acid Counter. Non-negative; zero means the counter is absent. |
@@ -413,6 +417,12 @@ Inputs: a Severity Map of healing.
 Behavior: Run the *Heal Cascade* over `hp_damage` — see Operations. Mutate counters in place. The Temporary HP grant is unaffected. *Apply Heal* never imposes Magic Toxicity — healing potions or magical healing that produce toxicity do so by calling *Apply Magic Toxicity* separately in the caller.
 
 Returns: a Severity Map of the amount actually healed at each Severity (post-cap, post-cascade).
+
+### Follow Mana Max
+
+Input: `mana_max` (with Ability Damage), `lost` (how far that is below the undamaged Mana Max).
+
+Behavior: When `lost` differs from `mana_max_lost`: `current = clamp(mana_max + lost − mana_max_lost − mana_spent, 0, mana_max)`; `mana_spent = mana_max − current`; `mana_max_lost = lost`. Current Mana is kept, capped at the new Mana Max. The caller runs it whenever it reads Mana Max.
 
 ### Apply Ability Damage (`APPLY_ABILITY_DAMAGE`)
 
@@ -900,7 +910,7 @@ A Creature is Dead when **any** of these is reached:
 
 A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller passes as zero (unknown) kills nobody.
 
-`Death Multiplier` is a number (integer or float). `max_hit_points`, attribute scores, and the Toxicity Threshold are read by the caller through the Creatures domain and passed in. A fractional `Death Multiplier` lets a consuming project tune lethality without altering any Creature-side maximum.
+`Death Multiplier` is a number (integer or float). `max_hit_points`, attribute scores, and the Toxicity Threshold are read by the caller through the Creatures domain and passed in. The attribute scores are the Undamaged Attributes (`../creatures/creatures_design.md` → *Effective Attribute Computation*); `max_hit_points` and the Toxicity Threshold are read with Ability Damage applied. A fractional `Death Multiplier` lets a consuming project tune lethality without altering any Creature-side maximum.
 
 ### Attributes at zero
 

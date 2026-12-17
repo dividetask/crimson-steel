@@ -2119,7 +2119,28 @@
       ],
       "owner_id": null,
       "active": false
+    },
+    {
+      "id": 123,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 124,
+      "scene_position": 97,
+      "title": "Mysterious Child",
+      "public_description": "A strange child appears lost in the woods. He looks strangely familiar like Lysander might have when he was younger. ",
+      "dm_description": "After the tiger the party found Orin wandering: a boy who looks like a young Lysander, with no tattoo on his neck. He asked whether they had seen his mother, and said the colorful one promised to set her free.",
+      "image": "/uploads/7466c01571b93fc8.jpg",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
     }
   ],
-  "next_id": 123
+  "next_id": 124
 }

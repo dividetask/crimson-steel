@@ -762,7 +762,7 @@ helpers do
 
   def equipped_weapons(creature_id)
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     rows = inv.select { |s| s.equipped && (it = cat.item_type(s.item_type)) && it[:category] == 'Weapon' }
               .map { |s| weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type) }
     # Race / Class Natural Attacks (e.g. a beast's Bite) — granted weapons
@@ -770,12 +770,37 @@ helpers do
     natural = (acc ? CreatureSheet.granted_natural_weapons(acc) : []).map do |name|
       weapon_row(Equipment::Details.weapon_details(Equipment::Stack.from_catalog(name, cat), cat), name)
     end
+    rows += thrown_consumables(inv, cat)
     # Everyone can attack Unarmed (Speed 0) — always offered, never carried.
     rows + natural + [weapon_row(Equipment::Details.weapon_details(Equipment::Stack.normalize('item' => 'Unarmed'), cat), 'Unarmed')]
   end
 
-  def weapon_row(wd, item_type)
-    ranged = (wd[:definition] && wd[:definition]['category'] == 'Ranged')
+  # Carried Consumables thrown as weapons (Alchemist's fire, Acid jar): one
+  # row per kind, used up by the attack (equipment_config.yaml → `thrown`).
+  def thrown_consumables(inv, cat)
+    inv.select { |s| s.quantity.to_i.positive? && cat.category_of(s.item_type) == 'Consumable' && (cat.definition_of(s.item_type) || {})['thrown'] }
+       .uniq(&:item_type)
+       .map { |s| weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type, ranged: true).merge(consumable: true) }
+  end
+
+  def thrown_consumable?(creature_id, item_type)
+    cat = Equipment.catalog
+    cat.category_of(item_type.to_s) == 'Consumable' && !!(cat.definition_of(item_type.to_s) || {})['thrown']
+  rescue StandardError
+    false
+  end
+
+  # One of a thrown Consumable used up by an attack or a throw at an object.
+  def use_up_thrown!(creature_id, item_type)
+    owner = equipment_owner(creature_id)
+    ref = Equipment.instance.get_inventory(owner).index { |s| s.item_type == item_type.to_s && s.quantity.to_i.positive? }
+    return unless ref
+    Equipment.instance.remove_item(owner, ref, quantity: 1)
+    Equipment.instance.cleanup(owner)
+  end
+
+  def weapon_row(wd, item_type, ranged: nil)
+    ranged = (wd[:definition] && wd[:definition]['category'] == 'Ranged') if ranged.nil?
     natural = !!(wd[:definition] && wd[:definition]['natural'])
     { item_type: item_type, display_name: wd[:display_name], ranged: ranged, natural: natural,
       groups: EquipmentTraining.weapon_groups(item_type, wd[:definition] || {}),
@@ -1548,6 +1573,9 @@ post '/encounter/resolve_attack' do
   if result[:committed]
     end_attacked_conditions!(ended)
     Conditions.store.persist!
+    if (atk = encounter_state.combatant(attacker_id)) && thrown_consumable?(atk[:creature_id], payload['weapon_type'])
+      use_up_thrown!(atk[:creature_id], payload['weapon_type'])
+    end
     # A spell's free attack (Spiritual Weapon) takes no Main Action.
     encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
     # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a
@@ -1681,6 +1709,10 @@ post '/encounter/resolve_cast' do
     c = encounter_state.combatant(caster_id)
     return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}")
   end
+  if (held = cast_suppressed_reason(payload))
+    c = encounter_state.combatant(caster_id)
+    return encounter_error(422, "#{c ? tracker_name(c) : 'That Combatant'}: #{held}")
+  end
   apply_cast_damage_reactions!(payload) if payload['commit'] != false
   enrich_cast_payload!(payload)
   down_before = downed_ids
@@ -1722,6 +1754,8 @@ post '/encounter/resolve_cast' do
     consumed = (consume_cast_item!(payload) rescue nil)
     result = result.merge(item_consumed: consumed) if consumed
     end_attacked_conditions!(ended)
+    nulled = Encounter::MagicSuppression.nullify_sweep!(encounter_state)
+    result = result.merge(nullified: nulled) unless nulled.empty?
     Conditions.store.persist!
     # An Item, a channel, or a Spell that is not a Bonus / Free / Reaction one,
     # is a Main Action and ends a full round attack.

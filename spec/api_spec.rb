@@ -139,7 +139,8 @@ RSpec.describe 'Android app JSON API', type: :request do
       acc = Creatures.lookup(pc[:id])
       j = api_get('/api/sheet')
       strength = j['attributes'].first
-      expect(strength['score']).to eq(acc.attribute_value(:str) - 5)
+      expect(strength['score']).to eq(acc.undamaged_attributes[:str] - 5)
+      expect(strength['score']).to eq(acc.attribute_value(:str))
       expect(strength['down']).to be(true)
       expect(strength['parts']).to end_with('- 5 damage')
       names = j['conditions'].map { |c| c['name'] }

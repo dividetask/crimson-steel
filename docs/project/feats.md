@@ -80,7 +80,8 @@ Feat is its text: the DM and the player apply it.
 | Quarter Blood, Magical Training, Dwarven Magic, Fey Magic, Arcane Training, Elven Study, Drow Heritage | The trait or Spell they give. |
 
 **Pending** (author, 2026-12-10) — Weapon Focus, Weapon Specialization and
-Weapon Training wait on the weapon groups. No Slot offers them. What they
+Weapon Training wait on the author's approval (the weapon groups are
+defined, 2026-12-16). No Slot offers them. What they
 will do is built: +1 Competency on damage, +1 on the attack, and proficiency
 with a group or one weapon.
 
@@ -123,8 +124,8 @@ The rule is [equipment_design.md](../common/equipment/equipment_design.md) →
   Creature with no Class, or with a Class that lists nothing (a monster, an
   NPC Class), is proficient with everything.
 
-**Weapon groups** are not defined: the author is looking for the list
-(2026-12-10). They go in
+**Weapon groups** (2026-12-16): the eleven weapon skills of the rules repo's
+`SKILLS.md`, with weapons assigned, in
 [equipment_config.yaml](../common/equipment/equipment_config.yaml) → `Weapon
 Groups`.
 

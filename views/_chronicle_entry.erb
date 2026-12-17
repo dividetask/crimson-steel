@@ -9,6 +9,7 @@
 %>
 <%
   is_creature = entry['entry_type'] == 'creature'
+  is_scene    = entry['entry_type'] == 'scene'
   resolved    = is_creature ? resolve_creature_for(entry) : nil
   title       = is_creature ? resolved[:full_title] : entry['title'].to_s
   tier        = is_creature ? resolved[:tier] : nil
@@ -22,7 +23,7 @@
   # condition guarding the .ce-body below.
   expandable  = (!pub.empty?) || (is_dm && !dm_text.empty?)
 %>
-<article class="ce-card <%= entry['active'] ? 'ce-active' : 'ce-inactive' %> <%= is_creature ? 'ce-creature' : 'ce-note' %> <%= expandable ? 'ce-expandable' : '' %>" data-entry-id="<%= entry['id'] %>">
+<article class="ce-card <%= entry['active'] ? 'ce-active' : 'ce-inactive' %> <%= is_creature ? 'ce-creature' : (is_scene ? 'ce-scene' : 'ce-note') %> <%= expandable ? 'ce-expandable' : '' %>" data-entry-id="<%= entry['id'] %>">
   <header class="ce-head">
     <div class="ce-title <%= tier ? "tier-#{tier}" : '' %>">
       <%= title.empty? ? '<em class="ce-no-title">(untitled)</em>' : Rack::Utils.escape_html(title) %>
@@ -42,6 +43,9 @@
         </span>
         <% if entry['active'] %>
           <span class="ce-tag ce-tag-active">Active</span>
+        <% end %>
+        <% if is_scene && encounter_state.current_scene_id == entry['id'] %>
+          <span class="ce-tag ce-tag-active">Current scene</span>
         <% end %>
       </div>
     <% end %>
@@ -77,6 +81,19 @@
       </div>
     <% end %>
   </div>
+
+  <% if is_scene && is_dm %>
+    <% crs = Array(entry['scene_creatures']) %>
+    <% map = entry['map_id'] && Atlas.state.get_map(entry['map_id']) %>
+    <% unless crs.empty? && !map %>
+      <div class="ce-scene-meta">
+        <% unless crs.empty? %>
+          <div><%= h crs.map { |r| (r['count'] > 1 ? "#{r['count']}× " : '') + scene_creature_name(r['creature_id']) }.join(', ') %></div>
+        <% end %>
+        <% if map %><div>Map: <%= h map[:name] %></div><% end %>
+      </div>
+    <% end %>
+  <% end %>
 
   <% if can_edit %>
     <footer class="ce-foot">
@@ -126,6 +143,11 @@
                 <span>GM only</span>
                 <textarea name="dm_description" rows="2"><%= Rack::Utils.escape_html(entry['dm_description'] || '') %></textarea>
               </label>
+
+              <% if is_scene %>
+                <input type="hidden" name="scene_form" value="1">
+                <%= erb :_scene_fields, locals: { entry: entry } %>
+              <% end %>
 
               <% if player_creatures && !player_creatures.empty? %>
                 <div class="ce-edit-row ce-edit-inline">

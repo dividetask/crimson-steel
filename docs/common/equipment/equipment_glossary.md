@@ -40,7 +40,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Material**: The material an item is primairly made from.
 
-**Weapon Group**: A named set of weapons a Feat may choose (Axes, Long Blades). A weapon may belong to several. *(configurable: Weapon Groups)*
+**Weapon Group**: A named set of weapons a Feat may choose (Axes, Heavy Blades). A weapon may belong to several. *(configurable: Weapon Groups)*
 
 **Proficient**: Trained to use an Armor category or a weapon: listed by one of the Creature's Classes, or added by a Feat. Wearing Armor or wielding a weapon without it costs a Competency penalty. *(configurable: Non-Proficient Armor Penalty, Non-Proficient Weapon Penalty)*
 

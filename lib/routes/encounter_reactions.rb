@@ -3,6 +3,7 @@
 # one. Extracted from routes/encounter.rb; a separate `helpers do` block.
 helpers do
   def equipped_granted_abilities(creature_id)
+    return [] if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
     inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
     inv.select(&:equipped).flat_map do |s|

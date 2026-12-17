@@ -1,0 +1,300 @@
+---
+characters:
+- id: 310
+  name: Kobold
+  race: kobold
+  attributes:
+    str: 9
+    dex: 13
+    con: 10
+    int: 10
+    wis: 10
+    cha: 8
+  advancement:
+    classes:
+      warrior:
+        level: 1
+        skills:
+        - athletics
+        - perception
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: kobold_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Kobolds/kobold with knife.png"
+- id: 311
+  name: Kobold Slinger
+  race: kobold
+  attributes:
+    str: 8
+    dex: 15
+    con: 10
+    int: 10
+    wis: 11
+    cha: 8
+  advancement:
+    classes:
+      rogue:
+        level: 1
+        skills:
+        - acrobatics
+        - perception
+        - stealth
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: kobold_slinger_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Kobolds/kobold rogue.png"
+- id: 312
+  name: Bandit
+  race: human
+  attributes:
+    str: 12
+    dex: 13
+    con: 12
+    int: 10
+    wis: 10
+    cha: 9
+  advancement:
+    classes:
+      rogue:
+        level: 1
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - stealth
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: bandit_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Humans/Humans Male/frowning bearded
+      man.png"
+- id: 313
+  name: Skeleton
+  race: undead
+  attributes:
+    str: 10
+    dex: 14
+    con: 10
+    int: 6
+    wis: 10
+    cha: 5
+  advancement:
+    classes:
+      warrior:
+        level: 1
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: skeleton_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Undead misc/Skeletons/skeleton knight.png"
+- id: 314
+  name: Zombie
+  race: undead
+  attributes:
+    str: 13
+    dex: 6
+    con: 16
+    int: 3
+    wis: 6
+    cha: 5
+  advancement:
+    classes:
+      warrior:
+        level: 2
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  metadata:
+    creature_token: "/images/icons/Collection/Undead misc/zombie 1.png"
+- id: 315
+  name: Giant Rat
+  race: small_beast
+  attributes:
+    str: 10
+    dex: 11
+    con: 12
+    int: 2
+    wis: 12
+    cha: 4
+  advancement:
+    classes:
+      feral:
+        level: 2
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Rodents/rat.png"
+- id: 316
+  name: Town Guard
+  race: human
+  attributes:
+    str: 13
+    dex: 12
+    con: 12
+    int: 10
+    wis: 11
+    cha: 10
+  advancement:
+    classes:
+      warrior:
+        level: 1
+        skills:
+        - athletics
+        - intimidate
+        - perception
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: town_guard_equipment
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/guard with halberd 2.png"
+- id: 317
+  name: Goblin Shaman
+  race: goblin
+  attributes:
+    str: 8
+    dex: 12
+    con: 10
+    int: 10
+    wis: 14
+    cha: 10
+  advancement:
+    classes:
+      cleric:
+        level: 1
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: goblin_shaman_loadout
+  spell_loadout: shaman_cleric_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Goblins- Goblinoids/goblin shaman.png"
+- id: 318
+  name: Wild Boar
+  race: medium_beast
+  attributes:
+    str: 13
+    dex: 10
+    con: 13
+    int: 2
+    wis: 13
+    cha: 4
+  advancement:
+    classes:
+      feral:
+        level: 3
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Miscellaneous Beasts/feral boar.png"
+- id: 319
+  name: Apprentice Wizard
+  race: human
+  attributes:
+    str: 9
+    dex: 12
+    con: 11
+    int: 15
+    wis: 12
+    cha: 10
+  advancement:
+    classes:
+      wizard:
+        level: 2
+        skills:
+        - arcana
+        - lore_history
+        - investigation
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: wizard_loadout
+  spell_loadout: apprentice_wizard_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Spellcasters varied/young mage apprentice.png"
+- id: 320
+  name: Wild Sorcerer
+  race: human
+  attributes:
+    str: 9
+    dex: 12
+    con: 12
+    int: 10
+    wis: 10
+    cha: 15
+  advancement:
+    classes:
+      sorcerer:
+        level: 2
+        skills:
+        - arcana
+        - deception
+        - intimidate
+        - persuasion
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: sorcerer_loadout
+  spell_loadout: wild_sorcerer_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Spellcasters varied/sorcerer in whirlwind.png"
+- id: 321
+  name: Wandering Minstrel
+  race: half_elf
+  attributes:
+    str: 10
+    dex: 13
+    con: 11
+    int: 11
+    wis: 10
+    cha: 15
+  advancement:
+    classes:
+      bard:
+        level: 2
+        skills:
+        - deception
+        - perception
+        - persuasion
+        - perform_sing
+        - perform_string
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_red_tier
+  tier: 0
+  equipment_table: bard_loadout
+  spell_loadout: minstrel_bard_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Elves and Half-Elves/half-elf bard.png"

@@ -31,6 +31,9 @@ object RollFlow {
     /** Tap a Skill: the window, nothing rolled yet. */
     fun start(ctx: Context, characterName: String, request: RollSpec) = open(ctx, request, null)
 
+    /** The window for a roll the server has already asked the DM about ([checkId]): it waits for the Approve. */
+    fun awaiting(ctx: Context, request: RollSpec, checkId: String) = open(ctx, request, null, checkId)
+
     /** The window, starting [visibility]'s roll at once: for a pop-up that has its own Test Roll / Public Roll buttons. */
     fun roll(ctx: Context, characterName: String, request: RollSpec, visibility: RollVisibility) =
         open(ctx, request, visibility)
@@ -48,7 +51,7 @@ object RollFlow {
     fun tnLine(tn: Int, bonus: Int): String =
         "TN $tn" + if (bonus != 0) ", Bonus ${if (bonus < 0) "-${-bonus}" else "+$bonus"}" else ""
 
-    private fun open(ctx: Context, request: RollSpec, first: RollVisibility?) {
+    private fun open(ctx: Context, request: RollSpec, first: RollVisibility?, askedId: String? = null) {
         val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
 
@@ -207,6 +210,14 @@ object RollFlow {
         badge(null)
         blank()
         show(testB, publicB)
+        if (askedId != null) {
+            checkId = askedId
+            badge("Waiting for DM", Ui.CRIMSON)
+            resultView.text = "Waiting for DM to calculate modifiers"
+            show()
+            handler.postDelayed(poll!!, POLL_MS)
+            return
+        }
         when (first) {
             RollVisibility.TEST -> if (request.loreAny) askPublic() else testRoll()
             RollVisibility.PUBLIC -> askPublic()

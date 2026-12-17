@@ -978,7 +978,18 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 
 An Area Spell whose `duration` is `instant` is over when it resolves and leaves no Zone.
 
-**Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing, on an object it places no Zone. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
+**Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing. On an object a Spell with an Area is placed the same way, where the object is, and the DM drags that Zone by its center handle to follow the object (`POST /atlas/move_zone`, DM only, a point-anchored Zone only); one with no Area places no Zone. A Spell whose `alt_target` lists both is offered three times. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
+
+**Suppressed magic.** A Zone whose Area carries `suppress` (`../abilities/abilities_design.md` → Area; the Silence series) holds the magic of every creature whose Token stands in it, read from where the Token is **now**: walking in holds it, walking out frees it, and a Zone that follows a creature holds it wherever it goes. The `silenced` Condition (Trivial Gag, Gag) holds like `silence`, wherever the creature stands. The strongest Zone a creature is in counts (`Encounter::MagicSuppression`):
+
+| Level | Spell | Holds |
+|---|---|---|
+| `silence` | Silence | Spells it knows (and casts it holds, and Long Casts it finishes), unless it holds Silent Spell for the Skill it casts with. Items still work. |
+| `items` | Improved Silence | As `silence`, and scrolls and wands. |
+| `spells` | Suppress Magic | Every Spell, from anything, Silent Spell or not. Potions and oils still work. |
+| `magic` | Nullify Magic | Every Spell and Item cast, potions and oils too, and every Special that costs Mana. Its magic items are mundane while it is inside: no Tier, Properties, Guidance, granted Spells or granted Abilities, so its weapons and armor count as +0 (`Equipment.magic_suppressed?`, `Stack#mundane`). |
+
+A held cast is greyed out in the Cast and Item lists with why ("Silence: silenced"), on the page and on the phone, and *Cast* refuses it (422). **Nullify Magic ends magic**: whenever a cast lands or a Token or Zone moves, every Spell a creature inside holds or is casting ends with what it laid, every spell Effect on it and every Effect of a Special that cost Mana ends, and the Zone of any other Spell centered inside it ends with the cast that keeps it — all but Nullify Magic's own.
 
 **A burst.** A Variant that makes an attack roll and carries an Area anchored on its target (the Elemental Ladder's Tier 2) is aimed at one creature and catches the creatures around it.
 

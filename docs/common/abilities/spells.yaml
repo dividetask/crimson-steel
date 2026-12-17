@@ -463,20 +463,22 @@ Hold Person:
 Silence:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  name: [Trivial Gag, Gag, Silence, Improved Silence, Suppress Magic, Nullify Magic]
   school: resonance
   items: [orb]
   domains: [War]
   range: Medium
   target: "1"
+  # Tier 2+: an Area centered on a creature (it saves; the Area follows it),
+  # a point or (Tier 3+) an object. Whoever stands in it is held by its
+  # `suppress` level, checked from where their Token stands
+  # (encounter_design.md → Suppressed magic).
   alt_target: point
   area:
     shape: circle
     size: 4
     anchor: target
-    on_enter:
-      - attribute: none
-        fail: silenced
+    suppress: silence
   save:
     - attribute: wis
       fail: silenced
@@ -485,31 +487,37 @@ Silence:
   skills: [perform_]
   variant_overrides:
     - range: Close
-      area: { shape: circle, size: 1, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      area: null
+      alt_target: null
       duration: "rank turns"
-      concentration: true
-      description: "No sound is made in or passes through a 5-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
+      channel:
+        mode: fire
+        apply_on_cast: true
+        save:
+          - attribute: wis
+            fail: silenced
+            success: "0"
+        description: "Make a casting check against the target's Wisdom save. If you win, the target is silenced until your next turn; if you lose, the spell ends."
+      description: "Concentrate on one creature within range. Each turn make a casting check against its Wisdom save: if you win it is silenced until your next turn; if you lose the spell ends."
     - range: Close
-      area: { shape: circle, size: 2, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
+      area: null
+      alt_target: null
       duration: "rank turns"
-      description: "No sound is made in or passes through a 10-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
-    - range: Medium
-      area: { shape: circle, size: 4, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
-      duration: "rank minutes"
-      description: "No sound is made in or passes through a 20-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it."
+      description: "One creature within range makes a Wisdom save or is silenced for rank turns: it cannot speak, or cast the spells it knows without Silent Spell."
+    - description: "Complete silence fills a 20-foot radius centered on a creature or point within range, for rank minutes. A creature target carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
-      area: { shape: circle, size: 6, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
-      duration: "rank minutes"
-      description: "No sound is made in or passes through a 30-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Main Action, and no spell can be cast inside."
+      alt_target: [point, object]
+      area: { shape: circle, size: 6, anchor: target, suppress: items }
+      description: "Complete silence fills a 30-foot radius centered on a creature, object or point within range, for rank minutes. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, and creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
     - range: Long
-      area: { shape: circle, size: 8, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
-      duration: "rank hours"
-      description: "No sound is made in or passes through a 40-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Main Action, and no magic works inside."
+      alt_target: [point, object]
+      area: { shape: circle, size: 8, anchor: target, suppress: spells }
+      description: "As Improved Silence, in a 40-foot radius, and no spell can be cast inside the area by any means. Potions and oils still work."
     - range: Long
-      area: { shape: circle, size: 12, anchor: target, on_enter: [{ attribute: none, fail: silenced }] }
-      duration: "rank hours"
-      description: "No sound is made in or passes through a 60-foot radius around a creature or point, and spells requiring verbal components cannot be cast inside. Centered on a creature, it moves with it, and the creature makes a save to negate it. You can move it 30 feet as a Main Action, no magic works inside, and you choose who inside is affected."
-  description: "Silence an area around a creature or point; spells requiring verbal components cannot be cast inside."
+      alt_target: [point, object]
+      area: { shape: circle, size: 12, anchor: target, suppress: magic }
+      description: "As Suppress Magic, in a 60-foot radius. Inside the area no ability that costs mana can be used, magic items lose their magical properties (potions and oils do nothing), and every spell and spell effect on a creature inside ends, except this one."
+  description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
 
 Message:
   type: spell
@@ -527,6 +535,33 @@ Message:
     - { range: Long, effect_range: 1 mile, description: "You and every target within 1 mile can speak mind to mind, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion, and a creature may withhold any knowledge without a save. While three or more of you are in combat with the same foes, each gains a +3 Circumstance bonus to combat checks." }
     - { range: Long, effect_range: 1 mile, description: "You and every target within 1 mile can speak mind to mind, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion, and a creature may withhold any knowledge without a save. While three or more of you are in combat with the same foes, each gains a +5 Circumstance bonus and a +1 minor Luck bonus to combat checks. You automatically succeed on saves against spells your allies cast." }
   description: "Link the minds of your allies."
+
+Languages:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Childish Speech, Emergency Languages, Comprehend Languages, Fluent Languages, Polyglot, Code Breaker]
+  school: augury
+  skills: [arcana]
+  range: Close
+  target: "1"
+  variant_overrides:
+    - duration: "rank*10 minutes"
+      description: "After 1d10 minutes of trying to communicate with a creature, you can speak with it in single one-word sentences and understand only very short sentences, with the fluency of a toddler (a 2 to 3 year old human). Each casting works for a single language."
+    - duration: "rank*10 minutes"
+      description: "After 1d10 minutes of trying to communicate with a creature, you can speak with it in simple short sentences built around phrases common to foreigners and traders, such as 'how much', 'where is' and 'help'. Your fluency is poor: wrong conjugations and the other mistakes of someone learning the language. Each casting works for a single language."
+    - duration: rank hours
+      description: "After trying to communicate for 1d10 minutes (roll two d10 and use the lower), you speak with more fluency and can telepathically convey mental images to get across harder concepts and less common words. A hostile creature may resist the mental link, which lowers the spell to Emergency Languages for it. Your words are inaccurate, but you convey the meaning of any non-technical concept accurately in about twice the time a native speaker would take. A non-technical concept is one understood by someone with zero ranks in every skill. Each casting works for several languages, but changing language needs the 1d10 minutes again, even to return to an earlier one."
+    - duration: rank days
+      description: "After 1 minute of trying to communicate with someone you speak their language as Emergency Languages; each further minute improves your fluency until, after five minutes, you speak like a native. You can telepathically convey simple images to willing creatures, and a willing creature can teach you to read the language through this bond with 10 minutes of dedicated tutoring. Switching to another language still takes time spent trying to communicate, but you do not forget the languages you have already learned."
+    - range: Medium
+      target: all
+      duration: rank days
+      description: "You understand every language except secret languages, written and spoken, with perfect fluency, non-verbal languages included. You can communicate telepathically with every creature within range, willing or not, so you can use languages your body cannot produce, such as pheromones."
+    - range: Long
+      target: all
+      duration: rank days
+      description: "You understand every language, secret languages included, written and spoken, with perfect fluency, non-verbal languages included. You can communicate telepathically with every creature within range, willing or not, so you can use languages your body cannot produce, such as pheromones. You can make Intelligence checks to decipher coded messages, with a +5 Guidance bonus."
+  description: "Speak with those whose language you do not share."
 
 Muffle:
   type: spell

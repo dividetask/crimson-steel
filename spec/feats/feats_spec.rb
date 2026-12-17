@@ -12,15 +12,9 @@ RSpec.describe Feats do
   def with(record, *feats) = acc(record.merge(feats: feats))
   def feat(name, grant, choice = nil) = { name: name, grant: grant, choice: choice }
 
-  # The weapon-group Feats are pending and no group is defined (author,
-  # 2026-12-10); their rules are tested with groups of the spec's own.
-  FEAT_WEAPON_GROUPS = { 'Long Blades' => { 'weapons' => ['Long sword', 'Rapier'] },
-                    'Axes' => { 'weapons' => ['Hand axe', 'Great axe'] },
-                    'Thrown' => { 'tag' => 'thrown' }, 'Natural' => { 'natural' => true } }.freeze
-
+  # The weapon-group Feats are pending until the author approves them.
   def with_weapon_groups
     allow(Feats).to receive(:pending?).and_return(false)
-    allow(Equipment.catalog).to receive(:weapon_groups).and_return(FEAT_WEAPON_GROUPS)
   end
 
   describe 'the catalog' do
@@ -201,10 +195,10 @@ RSpec.describe Feats do
     it 'checks a Feat Prerequisite, with the same Choice where the Feat asks for it' do
       with_weapon_groups
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Long Blades'))
-        .to eq('Weapon Specialization requires Weapon Focus (Long Blades).')
-      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'long blades'))
-      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Long Blades')).to be_nil
+      expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Heavy Blades'))
+        .to eq('Weapon Specialization requires Weapon Focus (Heavy Blades).')
+      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'heavy blades'))
+      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Heavy Blades')).to be_nil
       expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Axes'))
         .to eq('Weapon Specialization requires Weapon Focus (Axes).')
     end
@@ -214,8 +208,8 @@ RSpec.describe Feats do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       dodge = with(fighter, feat('Dodge', 'martial_feat'))
       expect(refused(dodge, 'martial_feat', 'Dodge')).to match(/has Dodge already/)
-      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Long Blades'))
-      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'long blades')).to match(/already/)
+      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Heavy Blades'))
+      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'heavy blades')).to match(/already/)
       expect(refused(focused, 'martial_feat', 'Weapon Focus', 'Axes')).to be_nil
     end
 
@@ -256,6 +250,9 @@ RSpec.describe Feats do
     it 'grants the Spell it chose as a spell-like ability, and the abilities it names' do
       study = with(F.vex, feat('Elven Study', 'bonus_racial_feat_elf', 'Light'))
       expect(study.granted_abilities).to include({ name: 'Light', source: 'feat:Elven Study' })
+      envoy = with(F.vex, feat('Envoy', 'bonus_racial_feat_elf'))
+      expect(envoy.granted_abilities).to include({ name: 'Emergency Languages', source: 'feat:Envoy' })
+      expect(Abilities.lookup('Languages', axis_index: 1)['name']).to eq('Emergency Languages')
       drow = with(F.record(race: 'human'), feat('Drow Heritage', 'bonus_feat'))
       expect(drow.granted_abilities).to include({ name: 'low_light_vision', source: 'feat:Drow Heritage' })
     end

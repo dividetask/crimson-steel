@@ -15,6 +15,7 @@ import com.dividetask.crimsonsteel.net.Session
  * The DM tablet sets the Phase by tapping the Initiative tab's title
  * (docs/project/android_app.md → Phase). Combat starts a fight after the
  * fudge pop-up; leaving Combat during a fight asks first, and ends it.
+ * Social Encounter then asks which Scene, or none (docs/project/scenes.md).
  */
 object PhaseDialog {
 
@@ -33,6 +34,7 @@ object PhaseDialog {
 
     private fun pick(ctx: Context, d: Initiative, phase: String, done: () -> Unit) {
         when {
+            phase == "social" && d.scenes.isNotEmpty() -> pickScene(ctx, d, done)
             phase == d.phase && (phase != "combat" || d.combatActive) -> Unit
             phase == "combat" && !d.combatActive -> fudge(ctx, d, done)
             d.combatActive -> AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -45,8 +47,30 @@ object PhaseDialog {
         }
     }
 
-    private fun send(ctx: Context, phase: String, places: Map<Int, Int>, done: () -> Unit, map: Int? = null) =
-        Session.dmPhase(phase, places, map) { r ->
+    /** None, or one of the active Scenes; the current one is ticked. */
+    private fun pickScene(ctx: Context, d: Initiative, done: () -> Unit) {
+        val choices = listOf<Int?>(null) + d.scenes.map { it.first }
+        val labels = listOf("None") + d.scenes.map { it.second }
+        val current = if (d.phase == "social") d.sceneId else -1
+        AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Scene")
+            .setItems(choices.mapIndexed { i, id -> if (id == current) "${labels[i]}  ✓" else labels[i] }.toTypedArray()) { _, i ->
+                val go = { send(ctx, "social", emptyMap(), done, scene = choices[i], withScene = true) }
+                if (d.combatActive) AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("End combat?")
+                    .setMessage("Changing the Phase ends the fight.")
+                    .setPositiveButton("End combat") { _, _ -> go() }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+                else go()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun send(ctx: Context, phase: String, places: Map<Int, Int>, done: () -> Unit,
+                     scene: Int? = null, withScene: Boolean = false, map: Int? = null) =
+        Session.dmPhase(phase, places, scene, withScene, map) { r ->
             r.onFailure { android.widget.Toast.makeText(ctx, "Not sent: ${it.message}", android.widget.Toast.LENGTH_SHORT).show() }
             done()
         }
@@ -107,7 +131,7 @@ object PhaseDialog {
         buttons.addView(Button(ctx).apply {
             text = "Start Combat"
             setTextColor(Ui.GOLD)
-            setOnClickListener { dialog.dismiss(); send(ctx, "combat", places, done, map) }
+            setOnClickListener { dialog.dismiss(); send(ctx, "combat", places, done, map = map) }
         })
         root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 10)))
         dialog.setContentView(root)
