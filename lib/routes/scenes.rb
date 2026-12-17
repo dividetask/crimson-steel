@@ -81,12 +81,15 @@ helpers do
     end
   end
 
-  # What a Scene can hold: NPCs, then monster templates, by name.
+  # What a Scene can hold: NPCs, then the monster templates grouped by their
+  # category (as on the roster sidebar), each by name.
   def scene_creature_options
     recs = Creatures::Dataset.ids_in_load_order.filter_map { |id| Creatures::Dataset.get(id) }
     npcs = recs.select { |r| r[:group] == 'npc' }
-    templates = recs.select { |r| Array(r[:tags]).include?('enemy_template') }
-    [['NPCs', npcs], ['Monsters', templates]].map do |label, list|
+    by_cat = recs.select { |r| Array(r[:tags]).include?('enemy_template') }
+                 .group_by { |r| LiveRoster.category_of(r) || 'other' }
+    groups = [['NPCs', npcs]] + by_cat.keys.sort.map { |k| [LiveRoster.humanize(k), by_cat[k]] }
+    groups.map do |label, list|
       [label, list.sort_by { |r| r[:name].to_s }.map { |r| { id: r[:id].to_i, name: r[:name].to_s } }]
     end
   end
