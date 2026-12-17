@@ -59,7 +59,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         const val BUTTON_ROOM_DP = 66
         /** The Attributes and side row's share of a fitted sheet; the description below has 1. */
         const val UPPER_WEIGHT = 1.4f
-        val RATE_ORDER = listOf("A", "U", "O")
         val CARD_COLORS = mapOf(
             "highlight" to Ui.YELLOW,
             "minor" to 0xFFF9A8D4.toInt(),
@@ -420,10 +419,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private fun skills(d: Sheet): View {
         val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
-        // Aligned, Unaligned, Opposed, each alphabetical; untrained after them.
-        val trained = d.skills.filter { it.trained }
-            .sortedWith(compareBy<SheetSkill>({ RATE_ORDER.indexOf(it.rate ?: "").let { i -> if (i < 0) RATE_ORDER.size else i } }, { it.name }))
-        val shown = if (allSkills) trained + d.skills.filterNot { it.trained }.sortedBy { it.name } else trained
+        // A–Z by name; untrained after them.
+        val trained = d.skills.filter { it.trained }.sortedBy { it.name.lowercase() }
+        val shown = if (allSkills) trained + d.skills.filterNot { it.trained }.sortedBy { it.name.lowercase() } else trained
         if (shown.isEmpty()) card.addView(faint("No trained skills").apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) })
         for (s in shown) {
             val color = if (s.trained) Ui.TEXT else Ui.TEXT_DIM

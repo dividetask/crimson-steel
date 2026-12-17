@@ -113,6 +113,11 @@ Skill Category Descriptions:
   unaligned: "Unaligned skills advance at an average rate."
   opposed: "Opposed skills do not synergize well with your class and advance at the slowest rate."
 
+# Shown above the Skill's description while a Class picks its Skills (New
+# Character, level up, Spot Check), by Class; an Archetype uses its parent's.
+Skill Choice Advice:
+  bard: "Choosing the right performance types is an important decision for Bards. It is recommended to choose at least two, with at least one not requiring an instrument. Some bard spells require a specific performance type to cast."
+
 # Gear every new level-1 Player Character starts with, on top of the armor
 # and weapons picked on the Equipment screen. `by_class` adds to `everyone`.
 # A ranged weapon that uses ammunition comes with `ammunition` of it.

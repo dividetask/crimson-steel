@@ -707,3 +707,41 @@ unlock notes) were missing; it is now served while a flag is up. The box beside
 Attributes is headed by the Confirm button's name, not `Level up`. Compared
 each question with its level-up twin: same kinds, flags and drawing; only the
 stage titles differ, and the Skills list offers every Skill (all re-picked).
+
+## 43. Archetype abilities — more answers (2026-12-17)
+
+**Asked / answered:** Inquisitor — Intimidate, Perception, Investigation
+aligned; *Unflinching Gaze* (main action, Close, 4 mana, concentration) gives
+the **Guileless** condition (defined in the conditions, not the ability: lies
+are hard and slow to invent, prepared unadjusted lies are fine, Deception
+bonuses suppressed, −2 Circumstance on all checks). Gravewarden — Perception
+aligned (not Survival); Turn Undead already exists, and the spell that stops a
+corpse rising is **Release the Soul** (pending, old_thread_project_summary.md),
+so neither suggestion stands. Loremaster — *Bardic Knowledge* (Circumstance
+bonus = Tier on Lore checks, +1 Luck = one reroll) and *Identify Weakness*
+(after a successful Lore check identifying a monster, all allies a
+Circumstance bonus = Tier on attacks against it for the rest of combat; not
+tracked by the app yet). Mountebank's ability: **Winning Smile**.
+
+**Left open:** Gravewarden's ability (Deathsense offered), the Prophet ability's
+name, and whether Mystic Theurge's half-Wizard points count all Cleric levels.
+
+## 44. Skills A–Z, Spot Check Confirm/Cancel, Bard advice (2026-12-17)
+
+**Asked:** every Skill list A–Z (Recommended, All, Trained, the sheet); a
+Spot Check has no Next but Confirm, which pops up the changes to confirm;
+Back reads Cancel; a Bard choosing Skills sees an advice box above the
+description, and a Perform type's description adds its spells (general
+description only) and its Versatile Performance Skills.
+
+**Answers:** with several questions, Cancel leaves from any of them, Next
+moves on and only the last reads Confirm; the pop-up lists changes per class
+or "No changes."; plain A–Z (the shade shows the category) and the player's
+own sheet too; the Bard details only when choosing Skills (New Character,
+level up, Spot Check).
+
+**Done:** [spot_check.md](../spot_check.md), [player_creation.md](../player_creation.md)
+→ Skills. Server: `question.last` and `changes` on `/api/spot_check`;
+catalog `skill_advice` (config *Skill Choice Advice*) and `perform_details`.
+App: A–Z lists and sheet, Cancel / Next / Confirm and the pop-up, the advice
+box and Perform details.

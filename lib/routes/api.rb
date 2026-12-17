@@ -725,9 +725,9 @@ post '/api/spot_check' do
     api_error(422, reason) if reason
     api_json(ok: true, done: true)
   end
-  walk = SpotCheckWizard.walk(acc.record, aspect, answers)
+  walk = SpotCheckWizard.view(acc.record, aspect, answers)
   api_json(ok: true, owed: 0, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
-           error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
+           error: walk[:error], changes: walk[:changes], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
 
 get '/api/inventory' do

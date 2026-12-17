@@ -38,9 +38,15 @@ only, titled `<name> — Spot Check`. Each screen is the level-up step's own —
 the same lists, description box and layout — save its title and the box beside
 Attributes, headed by the button's name in place of `Level up`. While a flag is
 up, the phone is served the creation catalog the screens take their text from
-(the Skills' descriptions, the Classes', the spell icons). Back on its first question returns to the
-sheet with nothing changed; the last button, named as the sheet's button,
-keeps the picks, clears that flag and takes its button away.
+(the Skills' descriptions, the Classes', the spell icons). **Cancel** (in place of
+Back) returns to the sheet with nothing changed, from any question. **Next**
+moves on while more questions follow; the last question's button reads
+**Confirm** (the server marks it `last`: answering it with the pick shown first
+would end the Spot Check). Confirm opens a pop-up titled after the sheet's
+button listing what changes, a line each (*Cleric — Added: Stealth; Removed:
+Appraisal*; spells learned and forgotten, a new deity or domains), or *No
+changes.* Its Confirm keeps the picks, clears that flag and takes the button
+away; its Back returns to the last question.
 
 - **Skills:** one Skills screen per Class, as many Skills as the Class trains
   now, the trained ones picked. Attributes are not asked.
@@ -66,6 +72,7 @@ level up.
 - `POST /player_spot_check` (DM) — flags everyone.
 - `GET /api/sheet` → `spot_checks` — the flags, on the player's own sheet only.
 - `POST /api/spot_check` `{aspect, answers}` — the next question, in
-  `/api/level_up`'s shape; with `commit: true` it keeps the picks (422 with the
+  `/api/level_up`'s shape, plus `question.last`, and `changes` once nothing is
+  left to ask; with `commit: true` it keeps the picks (422 with the
   reason if they don't add up). 403 `nothing to confirm` when the aspect isn't
   flagged.

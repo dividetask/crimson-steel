@@ -43,6 +43,8 @@ class SkillPicker(
     private val prowess: (String) -> Int? = { null },
     /** Versatile Performance: the trained Skills its Perform covers, no longer needed. */
     private val dropped: () -> List<String> = { emptyList() },
+    /** The Class picking the Skills (an Archetype by its parent): its advice, and a Bard's Perform details. */
+    private val classKey: () -> String? = { null },
 ) {
     /** Where the list was scrolled to: it is drawn anew on every tap. */
     private var listY = 0
@@ -68,21 +70,25 @@ class SkillPicker(
 
     // --- The list ----------------------------------------------------------------
 
+    /** Every Skill list is A–Z by its shown name; a Set Skill ("Lore (…)") by its own. */
+    fun alphabetical(keys: List<String>): List<String> =
+        keys.sortedBy { (if (it.endsWith("_")) skillObj(it)?.optString("label") ?: it else label(it)).lowercase() }
+
     /** Recommended, then All, in one box that scrolls on its own and keeps its place. */
     fun listBox(): View {
         val col = Ui.vertical(ctx).apply { setPadding(0, Ui.dp(ctx, 4), 0, Ui.dp(ctx, 4)) }
         val drop = dropped()
         if (drop.isNotEmpty()) {
             col.addView(listHeader("Recommended Dropped Skills"))
-            drop.forEach { col.addView(row(it, inRecommended = false), Ui.matchWidth()) }
+            alphabetical(drop).forEach { col.addView(row(it, inRecommended = false), Ui.matchWidth()) }
         }
         val rec = recommended()
         if (rec.isNotEmpty()) {
             col.addView(listHeader("Recommended"))
-            rec.forEach { col.addView(row(it, inRecommended = true), Ui.matchWidth()) }
+            alphabetical(rec).forEach { col.addView(row(it, inRecommended = true), Ui.matchWidth()) }
         }
         if (rec.isNotEmpty() || drop.isNotEmpty()) col.addView(listHeader("All"))
-        offered().forEach { (key, _) -> col.addView(row(key, inRecommended = false), Ui.matchWidth()) }
+        alphabetical(offered().map { it.first }).forEach { col.addView(row(it, inRecommended = false), Ui.matchWidth()) }
         val box = InnerScroll(ctx) { listY = it }.apply { addView(col) }
         box.post { box.scrollTo(0, listY) }
         return Ui.card(ctx).apply {
@@ -144,7 +150,7 @@ class SkillPicker(
     fun trainedCard(header: View, pending: List<View> = emptyList()): View {
         val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 8), Ui.dp(ctx, 8), Ui.dp(ctx, 4)) }
         card.addView(header)
-        for (key in trained.toList()) {
+        for (key in alphabetical(trained.toList())) {
             card.addView(trainedRow(key, label(key), math(key), trainedNow = true, locked = locked(key)) { untrain(key) })
         }
         pending.forEach { card.addView(it) }
@@ -180,6 +186,15 @@ class SkillPicker(
 
     /** The Skill's name, Attribute, category with its text, then "Description" and its text. */
     fun description(): View {
+        val advice = classKey()?.let { catalog().optJSONObject("skill_advice")?.optString(it) }?.takeIf { it.isNotBlank() }
+            ?: return skillCard()
+        val col = Ui.vertical(ctx)
+        col.addView(Ui.card(ctx).apply { addView(Ui.text(ctx, advice, 14f, CreationScreen.HIGHLIGHT)) }, Ui.matchWidth())
+        col.addView(skillCard(), Ui.matchWidth(Ui.dp(ctx, 8)))
+        return col
+    }
+
+    private fun skillCard(): View {
         val card = Ui.card(ctx)
         val focus = focused() ?: return card
         val s = skillObj(setFamily(focus)) ?: return card
@@ -198,7 +213,27 @@ class SkillPicker(
             subject?.optString("description")?.takeIf { it.isNotBlank() }).joinToString("\n\n")
         if (text.isNotEmpty()) card.addView(Ui.text(ctx, headed("Description", text, CreationScreen.SKILL_COLORS.getValue(group)), 14f, Ui.TEXT_DIM),
             Ui.matchWidth(Ui.dp(ctx, 8)))
+        performDetails(card, focus, CreationScreen.SKILL_COLORS.getValue(group))
         return card
+    }
+
+    /** A Bard's Perform type: the Skills Versatile Performance lets it stand in for, and its own spells. */
+    private fun performDetails(card: LinearLayout, key: String, color: Int) {
+        if (classKey() != "bard") return
+        val d = catalog().optJSONObject("perform_details")?.optJSONObject(key) ?: return
+        d.optJSONArray("versatile").strs().takeIf { it.isNotEmpty() }?.let {
+            card.addView(Ui.text(ctx, headed("Versatile Performance", it.joinToString(", "), color), 14f, Ui.TEXT_DIM),
+                Ui.matchWidth(Ui.dp(ctx, 8)))
+        }
+        val spells = d.optJSONArray("spells").objs()
+        if (spells.isEmpty()) return
+        card.addView(Ui.text(ctx, headed("Spells", "", color), 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 8)))
+        for (sp in spells) {
+            val line = SpannableStringBuilder(sp.optString("name"))
+            line.setSpan(StyleSpan(Typeface.BOLD), 0, line.length, 0)
+            sp.optString("description").takeIf { it.isNotBlank() }?.let { line.append(" — ").append(it) }
+            card.addView(Ui.text(ctx, line, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
     }
 
     /**

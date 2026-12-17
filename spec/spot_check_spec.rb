@@ -119,6 +119,25 @@ RSpec.describe 'Spot Check', type: :request do
       expect(sheet['spot_checks']).to eq(%w[feats spells])
     end
 
+    it 'marks the last question, and lists the changes once nothing is left to ask' do
+      q = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])['question']
+      expect(q['last']).to be(true)
+      held = q['suggested'].split(';')
+      unheld = q['options'].map { |o| o['value'] }.find { |v| !held.include?(v) && !v.end_with?('_') }
+      j = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [held.join(';')])
+      expect(j['question']).to be_nil
+      expect(j['changes']).to eq([])
+      swapped = held.drop(1) + [unheld]
+      j = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [swapped.join(';')])
+      label = ->(k) { Creatures::LevelUp.label(k) }
+      expect(j['changes']).to eq(["Cleric — Added: #{label[unheld]}; Removed: #{label[held.first]}"])
+    end
+
+    it 'does not mark a question last while more follow' do
+      first = post_json('/api/spot_check', 'aspect' => 'spells', 'answers' => [])['question']
+      expect(first).to include('kind' => 'deity', 'last' => false)
+    end
+
     it 'asks each Feat Slot in turn, one Feat at a time' do
       expect(Creatures::Dataset.get(thora)[:feats]).to eq([])
       answers, questions = kept('feats')

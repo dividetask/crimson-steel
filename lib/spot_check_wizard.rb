@@ -12,6 +12,7 @@ require_relative 'character_creation'
 module SpotCheckWizard
   SEPARATOR = WizardAsking::SEPARATOR
   SP = Creatures::SpellPoints
+  LU = Creatures::LevelUp
 
   module_function
 
@@ -25,6 +26,65 @@ module SpotCheckWizard
 
     # A step refused as a whole: ask its first question again.
     Walk.new(record, aspect.to_s, out[:answers]).run.merge(error: out[:error])
+  end
+
+  # The walk for the phone: its question marked `last` when answering it with
+  # the pick shown first (the one held, else the first offered) ends the walk,
+  # and once nothing is left to ask, the `changes` the answers make.
+  def view(record, aspect, answers)
+    out = walk(record, aspect, answers)
+    if (q = out[:question])
+      probe = q[:suggested] || Array(q[:options]).first&.dig(:value) || ''
+      out[:question] = q.merge(last: !!walk(record, aspect, out[:answers] + [probe.to_s])[:ready])
+    elsif out[:ready]
+      out[:changes] = changes(record, aspect, out[:work])
+    end
+    out
+  end
+
+  # What confirming would change, a line each: "Cleric — Added: Stealth; Removed: Appraisal".
+  def changes(record, aspect, work)
+    case aspect.to_s
+    when 'skills'
+      record[:classes].keys.filter_map do |key|
+        diff(LU.label(key), Array(record[:classes][key][:skills]).map { |k| LU.label(k) },
+             Array(work[:classes][key][:skills]).map { |k| LU.label(k) })
+      end
+    when 'feats'
+      [diff('Feats', feat_names(record), feat_names(work))].compact
+    else
+      record[:classes].keys.flat_map do |key|
+        was = record[:classes][key][:choices] || {}
+        now = work[:classes][key][:choices] || {}
+        lines = []
+        lines << "Deity: #{was['deity']} → #{now['deity']}" if now['deity'] && was['deity'] != now['deity']
+        was_doms = Array(was['domains']) + Array(was['domain'])
+        lines << diff("#{LU.label(key)} domains", was_doms, Array(now['domains'])) if now.key?('domains')
+        lines << diff("#{LU.label(key)} spells", Array(was['spellcasting']), Array(now['spellcasting']))
+        lines.compact
+      end
+    end
+  end
+
+  def feat_names(rec)
+    Array(rec[:feats]).map { |f| [f[:name], *Array(f[:choice])].then { |n, *c| c.empty? ? n.to_s : "#{n} (#{c.join(', ')})" } }
+  end
+
+  # "Label — Added: …; Removed: …", or nil when nothing changed.
+  def diff(label, was, now)
+    added = multiset_minus(now, was).sort
+    removed = multiset_minus(was, now).sort
+    return nil if added.empty? && removed.empty?
+
+    parts = []
+    parts << "Added: #{added.join(', ')}" unless added.empty?
+    parts << "Removed: #{removed.join(', ')}" unless removed.empty?
+    "#{label} — #{parts.join('; ')}"
+  end
+
+  def multiset_minus(a, b)
+    left = b.dup
+    a.reject { |x| (i = left.index(x)) && left.delete_at(i) }
   end
 
   # Keep what the answers add up to and clear the aspect's flag. Nil, or why not.

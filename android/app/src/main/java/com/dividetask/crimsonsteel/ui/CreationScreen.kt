@@ -778,12 +778,13 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             required = { requiredSkills().toSet() }, trained = st.skills, names = st.skillNames,
             getFocus = { st.focusSkill }, setFocus = { st.focusSkill = it },
             changed = { changed() }, redraw = { render() }, locked = { locked(it) }, math = { prowess(it) },
-            prowess = { key -> sheetSkill(preview?.optJSONObject("sheet"), key)?.optInt("prowess_value") })
+            prowess = { key -> sheetSkill(preview?.optJSONObject("sheet"), key)?.optInt("prowess_value") },
+            classKey = { st.cls })
     }
 
     private fun focusedSkill(): String? = picker.focused()
 
-    /** Every Skill the Class can train, Aligned first, each by label. */
+    /** Every Skill the Class can train, with its rate. */
     private fun offeredSkills(): List<Pair<String, String>> {
         val groups = classObj()?.optJSONObject("skill_groups") ?: return emptyList()
         return listOf("aligned", "unaligned", "opposed").flatMap { g ->

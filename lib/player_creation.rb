@@ -70,8 +70,25 @@ module PlayerCreation
       # The level each Tier opens at: a spell of a higher Tier says when it unlocks.
       tier_levels: Array(Creatures::Advancement.breakpoints['player_character']),
       prowess: prowess_text,
-      spell_icons: spell_icons
+      spell_icons: spell_icons,
+      skill_advice: config['Skill Choice Advice'] || {},
+      perform_details: perform_details
     }
+  end
+
+  # Each Perform type's own spells (general description only) and the Skills
+  # it stands in for with Versatile Performance, for a Bard picking Skills.
+  def perform_details
+    spells = Abilities.list(type: 'spell')
+    names = CharacterCreation.skill_catalog
+    keys = (skill_view['perform_'] || {})[:subjects].to_a.map { |s| s[:key] }
+    keys.to_h do |key|
+      own = spells.select { |sp| Array(sp['skills']).map(&:to_s).include?(key) }
+                  .map { |sp| { name: sp['name'].to_s, description: sp['description'].to_s } }
+                  .sort_by { |sp| sp[:name] }
+      versatile = Array(Proficiencies::Config.substitution_map[key]).map { |k| (names[k.to_s] || names[k.to_sym] || {})[:label] || k.to_s }.sort
+      [key, { spells: own, versatile: versatile }]
+    end
   end
 
   # Every spell's icon by any name it is listed under: the catalog Spell and each version.

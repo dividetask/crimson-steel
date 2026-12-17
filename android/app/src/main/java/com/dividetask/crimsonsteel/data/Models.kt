@@ -409,7 +409,9 @@ data class LevelUpQuestion(val title: String, val kind: String, val count: Int, 
                            /** Versatile Performance: the trained Skills its Perform covers, recommended to drop. */
                            val dropped: List<String> = emptyList(),
                            /** A "deity" question: the deities, domains and max_domains, as New Character has them. */
-                           val deitySel: JSONObject? = null)
+                           val deitySel: JSONObject? = null,
+                           /** A Spot Check: answering with the pick shown first ends it (its button reads Confirm). */
+                           val last: Boolean = false)
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -417,7 +419,9 @@ data class LevelUpQuestion(val title: String, val kind: String, val count: Int, 
  * [sheet] is the character as they leave it.
  */
 data class LevelUpStep(val answers: List<String>, val summary: List<String>, val question: LevelUpQuestion?,
-                       val error: String?, val owed: Int = 1, val sheet: JSONObject? = null) {
+                       val error: String?, val owed: Int = 1, val sheet: JSONObject? = null,
+                       /** A Spot Check with nothing left to ask: what confirming would change, a line each. */
+                       val changes: List<String>? = null) {
     companion object {
         fun from(j: JSONObject) = LevelUpStep(
             answers = j.optJSONArray("answers").stringList(),
@@ -442,11 +446,12 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1),
                     bonus = q.optInt("bonus", 0), again = q.optInt("again", 0),
                     dropped = q.optJSONArray("dropped").stringList(),
-                    deitySel = q.optJSONObject("deity_sel"))
+                    deitySel = q.optJSONObject("deity_sel"), last = q.optBoolean("last", false))
             },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),
             sheet = j.optJSONObject("sheet"),
+            changes = if (j.has("changes") && !j.isNull("changes")) j.optJSONArray("changes").stringList() else null,
         )
     }
 }

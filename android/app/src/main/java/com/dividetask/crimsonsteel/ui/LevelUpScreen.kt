@@ -76,7 +76,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         recommended = { recommendedSkills() }, required = { emptySet() }, trained = skillTicks, names = skillNames,
         getFocus = { focus }, setFocus = { focus = it }, changed = { skillsChanged() }, redraw = { redraw() },
         prowess = { key -> sheetSkill(step?.sheet, key)?.optInt("prowess_value") },
-        dropped = { question()?.dropped.orEmpty() })
+        dropped = { question()?.dropped.orEmpty() }, classKey = { question()?.classKey })
     private val spellPicker = SpellPicker(ctx, tierLevels = { catalog?.optJSONArray("tier_levels") },
         className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() },
         icons = { catalog?.optJSONObject("spell_icons") })
@@ -110,9 +110,14 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         })
         back.setOnClickListener {
             val answers = step?.answers.orEmpty()
-            if (answers.isNotEmpty()) ask(answers.dropLast(1)) else (embedded?.onBackFirst ?: confirm?.onLeave)?.invoke()
+            when {
+                confirm != null -> confirm.onLeave()
+                answers.isNotEmpty() -> ask(answers.dropLast(1))
+                else -> embedded?.onBackFirst?.invoke()
+            }
         }
         next.setOnClickListener { goNext() }
+        if (confirm != null) back.text = "Cancel"
         Session.creationCatalog { r -> r.onSuccess { catalog = it; redraw() } }
         ask(embedded?.start ?: emptyList())
     }
@@ -163,19 +168,34 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                 if (q?.skills == true) startSkills(q)
                 if (q?.spells == true) q.options.firstOrNull { it.value in ticked || it.value == focus }?.let { focusSpell(it) }
                 redraw(newQuestion = true)
+                if (q == null && confirm != null) confirmChanges(s)
             }.onFailure { fail(it) }
         }
     }
 
+    /** A Spot Check's last answer given: what it changes, to keep or go back from. */
+    private fun confirmChanges(s: LevelUpStep) {
+        val c = confirm ?: return
+        val lines = s.changes.orEmpty()
+        val backOne = { if (s.answers.isNotEmpty()) ask(s.answers.dropLast(1)) }
+        AlertDialog.Builder(ctx)
+            .setTitle("${c.label}?")
+            .setMessage(if (lines.isEmpty()) "No changes." else lines.joinToString("\n\n"))
+            .setPositiveButton("Confirm") { _, _ ->
+                setBusy(true)
+                c.take(s.answers) { r ->
+                    setBusy(false)
+                    r.onSuccess { onDone() }.onFailure { fail(it) }
+                }
+            }
+            .setNegativeButton("Back") { _, _ -> backOne() }
+            .setOnCancelListener { backOne() }
+            .show()
+    }
+
     private fun take() {
         val s = step ?: return
-        confirm?.let { c ->
-            setBusy(true)
-            return c.take(s.answers) { r ->
-                setBusy(false)
-                r.onSuccess { onDone() }.onFailure { fail(it) }
-            }
-        }
+        if (confirm != null) return confirmChanges(s)
         val levels = if (s.owed == 1) "this level" else "these ${s.owed} levels"
         AlertDialog.Builder(ctx)
             .setTitle("Level up")
@@ -238,7 +258,11 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         val ok = ready()
         next.isEnabled = !busy && ok
         next.alpha = if (busy || ok) 1f else 0.4f
-        next.text = if (step != null && step?.question == null && embedded == null) confirm?.label ?: "Level up" else "Next"
+        next.text = when {
+            confirm != null -> if (step?.question?.last != false) "Confirm" else "Next"
+            step != null && step?.question == null && embedded == null -> "Level up"
+            else -> "Next"
+        }
     }
 
     // --- Drawing -------------------------------------------------------------------
