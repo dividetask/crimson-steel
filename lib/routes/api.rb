@@ -750,6 +750,7 @@ get '/api/initiative' do
     initiative_roll: initiative_roll_view,
     initiative_waiting: initiative_waiting_names,
     initiative_rolled: initiative_rolled_view,
+    initiative_board: initiative_board_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     scene: api_scene_view(dm: false),
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),

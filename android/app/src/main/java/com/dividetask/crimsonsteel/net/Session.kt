@@ -464,10 +464,12 @@ object Session {
      * Approve a player's action; [fudge] lands their own roll in that band and
      * [circumstance], when set, replaces every Circumstance on that roll.
      */
-    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null) = withApi({
+    /** [hold]: the action's own Roll waits for its Approve, asked with its fudge and Circumstance then. */
+    fun dmApprove(flowId: String, fudge: String?, done: (Result<Unit>) -> Unit, circumstance: Int? = null, hold: Boolean = false) = withApi({
         it.postJson("/api/dm/flows/$flowId/approve", JSONObject().apply {
             if (fudge != null) put("fudge", fudge)
             if (circumstance != null) put("circumstance", circumstance)
+            if (hold) put("hold", true)
         }); Unit
     }, done)
 
@@ -485,11 +487,13 @@ object Session {
 
     /** The DM tablet sets the Phase; Combat starts a fight with [places] (Combat ID → place) fudged. */
     /** [scene]: a Social Encounter's Scene id, or null for none; [withScene] false leaves the Scene as it is. */
+    /** [map]: Start Combat's Map; null sends none (the Map is left as it is), 0 clears it. */
     fun dmPhase(phase: String, places: Map<Int, Int>, scene: Int? = null, withScene: Boolean = false,
-                done: (Result<Unit>) -> Unit) = withApi({
+                map: Int? = null, done: (Result<Unit>) -> Unit) = withApi({
         val p = JSONObject().apply { places.forEach { (id, n) -> put(id.toString(), n) } }
         val body = JSONObject().put("phase", phase).put("places", p)
         if (withScene) body.put("scene_id", scene ?: JSONObject.NULL)
+        if (map != null) body.put("map_id", if (map == 0) JSONObject.NULL else map)
         it.postJson("/api/dm/phase", body); Unit
     }, done)
 

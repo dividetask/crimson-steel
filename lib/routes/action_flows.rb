@@ -623,8 +623,8 @@ end
 # { "roll": { "dice": [...], "rerolled": [... or null], "final": [...] } }.
 post '/api/prompts/:flow_id/:task_id' do
   dm_tablet = dm_device?
-  # The DM tablet answers for every Combatant no phone plays (and the DM's own Luck).
-  acc = dm_tablet ? dm_combatant_ids + [nil] : api_character!
+  # The DM tablet answers for every Combatant no phone plays, the acting player too (and the DM's own Luck).
+  acc = dm_tablet ? dm_prompt_ids + [nil] : api_character!
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
   f = action_flows.find(params[:flow_id])
@@ -727,6 +727,9 @@ end
 post '/encounter/live/sync' do
   s = live_json!
   f = s['flow_id'].to_s.empty? ? nil : action_flows.find(s['flow_id'])
+  # Cancelled (on the DM tablet or the panel): the page clears its builder
+  # rather than start a new action from the old one's choices.
+  return JSON.generate(ok: true, flow_id: nil, cancelled: true) if f && f.status == 'cancelled'
   f = nil if f && !f.active?
   if f.nil?
     return JSON.generate(ok: true, flow_id: nil) if s['idle']

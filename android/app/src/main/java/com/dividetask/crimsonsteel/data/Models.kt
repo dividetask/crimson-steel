@@ -906,7 +906,8 @@ data class DmDamageLine(val amount: Int, val key: String, val label: String, val
 
 /** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
 /** A Character's Initiative rolled on this tablet: "Olga rolled XX21 for Initiative". */
-data class RolledInitiative(val name: String, val string: String, val dice: List<Int>, val color: Int? = null)
+data class RolledInitiative(val name: String, val string: String, val dice: List<Int>, val color: Int? = null,
+                            val rolled: Boolean = true, val diceCount: Int = 0)
 
 data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
                         val extras: List<DmResultLine>, val thresholdMath: String? = null) {
@@ -1034,6 +1035,9 @@ data class Initiative(
     val phase: String = "",
     /** The DM tablet: the Phases it can pick. */
     val phases: List<Pair<String, String>> = emptyList(),
+    /** DM tablet: the Maps Start Combat may pick (id, name), and the one shown now. */
+    val maps: List<Pair<Int, String>> = emptyList(),
+    val activeMapId: Int? = null,
     /** The DM tablet: Start Combat waits on the players' tablets (Roll All). */
     val initiativePending: Boolean = false,
     /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
@@ -1042,6 +1046,8 @@ data class Initiative(
     val initiativeWaiting: List<String> = emptyList(),
     /** Start Combat: this tablet's rolled Initiative while others still roll. */
     val initiativeRolled: List<RolledInitiative> = emptyList(),
+    /** Start Combat, on every tablet: who has rolled, first to last, then who has not. */
+    val initiativeBoard: List<RolledInitiative> = emptyList(),
     /** Out of combat (T-08): the actor's vitals, Consumables, Rituals and casts. */
     val downtime: Downtime? = null,
     /** The DM tablet, out of combat: the creatures it may act for (combatant id, name). */
@@ -1065,9 +1071,17 @@ data class Initiative(
                 tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
                 phase = j.optString("phase"),
                 phases = j.optJSONArray("phases").mapObjects { it.optString("key") to it.optString("label") },
+                maps = j.optJSONArray("maps").mapObjects { it.optInt("id") to it.optString("name") },
+                activeMapId = j.optIntOrNull("active_map_id"),
                 initiativePending = j.optBoolean("initiative_pending"),
                 initiativeRoll = j.optJSONObject("initiative_roll")?.optJSONArray("names")?.stringList(),
                 initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
+                initiativeBoard = j.optJSONArray("initiative_board").mapObjects { o ->
+                    val dice = o.optJSONArray("dice") ?: JSONArray()
+                    RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },
+                        com.dividetask.crimsonsteel.ui.Ui.parseHex(o.optStringOrNull("color")),
+                        o.optBoolean("rolled", true), o.optInt("dice_count"))
+                },
                 initiativeRolled = j.optJSONArray("initiative_rolled").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
                     RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },

@@ -695,6 +695,8 @@ class ActionFlow
     @request_fudge = FUDGES.include?(fudge.to_s) && fudge.to_s != 'none' ? fudge.to_s : nil
   end
 
+  attr_writer :hold_request_rolls
+
   # The Circumstance set with the request, for the same Roll (blank: none).
   def request_circumstance=(amount)
     @request_circumstance = Integer(amount.to_s.strip, exception: false)
@@ -919,8 +921,10 @@ class ActionFlow
     end
     # The weapon's extra dice are rolled with the attack, so only the attack waits.
     t['needs_release'] = !owner.nil? && !COMPANION.key?(rid) && @player_check&.call(owner) ? true : nil
-    # Approving the request approved the requester's own Rolls.
-    t['released'] ||= true if @request_approved && owner == @actor_id
+    # Approving the request approved the requester's own Rolls, unless the
+    # DM tablet approved it: there the Roll waits for its own Approve, with
+    # its fudge and Circumstance (action_flow.md → Fudging).
+    t['released'] ||= true if @request_approved && owner == @actor_id && !@hold_request_rolls
     t
   end
 

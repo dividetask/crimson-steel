@@ -400,6 +400,7 @@ function stepNote(root, res) {
 
 function apply(root, container, res) {
   if (!res || res.ok === false) return;
+  if (res.cancelled) { clearCancelled(root, container); return; }
   if (res.flow_id) container.dataset.flowId = res.flow_id;
   applyRolls(root, res.flow_id, res.rolls);
   applyReactions(root, res.reactions);
@@ -408,6 +409,18 @@ function apply(root, container, res) {
   runCommand(root, container, res.command);
   autoConfirm(root, container);
   applyEdits(container, res.edits);
+}
+
+// The action was cancelled: close its pane (the turn panel's Change, which
+// restarts every builder) so nothing chosen for it carries into the next one.
+function clearCancelled(root, container) {
+  delete container.dataset.flowId;
+  root._lrFlow = null;
+  root._lrSent = null;
+  const panel = container.closest('.turn-action');
+  const change = panel && panel.querySelector('.ta-change');
+  if (change) change.click();
+  else ActionBuilder.reset(root);
 }
 
 // Numbers the DM changed on the tablet's damage screen: into the same fields here.

@@ -84,6 +84,43 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     expect(get_json('/api/initiative', dmtab)[1]['initiative_waiting']).to eq([])
   end
 
+  it 'shows every tablet the rolls so far, first to last, then who still rolls with a blank die per die' do
+    other = 'eeeeffff00001111'
+    oenv = { 'REMOTE_ADDR' => '192.168.1.80', 'HTTP_COOKIE' => "crimson_device_id=#{other}" }
+    DeviceRegistry.instance.touch(other)
+    DeviceRegistry.instance.assign_character(other, pcs[1][:id])
+    post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    them = -> { es.combatants.find { |c| c[:creature_id].to_s == pcs[1][:id].to_s } }
+    _, dm = get_json('/api/initiative', dmtab)
+    expect(dm['initiative_board'].map { |b| b['rolled'] }).to eq([false, false])
+    expect(dm['initiative_board'].map { |b| b['dice_count'] })
+      .to match_array([mine, them.call].map { |c| c[:initiative_preroll].length })
+    post_json('/api/initiative/roll', {}, oenv)
+    _, init = get_json('/api/initiative', phone)
+    board = init['initiative_board']
+    expect(board.first).to include('rolled' => true, 'string' => them.call[:initiative_string])
+    expect(board.first['dice']).to eq(Encounter::Initiative.decode(them.call[:initiative_string]))
+    expect(board.last).to include('rolled' => false, 'dice' => [])
+    post_json('/api/initiative/roll', {}, phone)
+    expect(get_json('/api/initiative', dmtab)[1]['initiative_board']).to eq([])
+  end
+
+  it 'starts combat on the Map the DM picked, or with none' do
+    a = Atlas.state.add_map(name: 'Cave')
+    b = Atlas.state.add_map(name: 'Road')
+    Atlas.state.set_active_map(a)
+    _, dm = get_json('/api/initiative', dmtab)
+    expect(dm['maps'].map { |m| m['name'] }).to eq(%w[Cave Road])
+    expect(dm['active_map_id']).to eq(a)
+    expect(post_json('/api/dm/phase', { phase: 'combat', map_id: b }, dmtab)[0]).to eq(200)
+    expect(Atlas.state.active_map_id).to eq(b)
+    post_json('/api/dm/phase', { phase: 'downtime' }, dmtab)
+    post_json('/api/dm/phase', { phase: 'combat', map_id: nil }, dmtab)
+    expect(Atlas.state.active_map_id).to be_nil
+    post_json('/api/dm/phase', { phase: 'downtime' }, dmtab)
+    expect(post_json('/api/dm/phase', { phase: 'combat', map_id: 999 }, dmtab)[0]).to eq(422)
+  end
+
   it 'lets the DM roll everything still held back' do
     post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
     expect(es.initiative_pending?).to be(true)

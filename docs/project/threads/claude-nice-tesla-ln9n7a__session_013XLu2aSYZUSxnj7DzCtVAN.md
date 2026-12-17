@@ -112,3 +112,44 @@ encounter_design.md and android_app.md updated.
 **Open:** Silenced still stops nothing, and creatures entering a Zone still
 get its on-enter Effect only by hand (open_items.md; encounter_design.md →
 Area Spells place a Zone).
+
+## 7. Initiative board, map at Start Combat, DM steps in, one fudge ask (2026-12-16)
+
+**Asked:** (1) while players roll Initiative, show the rolls so far first to
+last (name, then dice), re-ordered as each rolls, and under them who has not
+rolled with greyed dice, one per die; (2) Start Combat asks for the Map, with
+*No map*; (3) approving a no-roll cast's Mana / dice reads *Approve Changes*,
+not *Approve rolls*; (4) Standard Spiritual Weapon's free attack was not
+offered in the round it was cast; (5) the DM tablet may act on the current
+player's turn with the player's options; (6) Lysander's Bow attack: the DM was
+asked approve + fudge, then fudge again (with the Wrathful dice), Lysander
+could roll before the DM answered, Approve after a Circumstance did nothing,
+and after Cancel the target's Dodge 2 stuck; (7) Initiative and whose turn
+always on top, the rolls under it.
+
+**Answers:** (1) the tablets only; the rolls are public, so every tablet
+shows them; (2) the DM tablet only; (3) yes; (5) the player's tablet can still
+act, the DM only steps in when needed; (6) keep the request's Approve, but
+with no fudge when it is not approving a roll; ask the fudge once; no rolling
+until fudge and Circumstance are answered; Cancel must clean up.
+
+**Done:**
+- `initiative_board` in `GET /api/initiative` (player and DM): rolled first
+  to last, then the rest with `dice_count`; drawn under the *Waiting for:* line.
+- Start Combat pop-up: **Map** (every Map, *No map*); `map_id` in
+  `POST /api/dm/phase`.
+- *Approve Changes* when the action has no Roll.
+- The DM tablet plays the acting Combatant on a player's turn too
+  (`dm_actor`), and answers that player's steps (`dm_prompt_ids`).
+- The tablet's Approve of an action sends `hold`: the requester's Roll stays
+  locked; fudge and Circumstance are asked only on a locked Roll, with its
+  Approve. A cancelled flow tells the DM's page, which closes the pane
+  (Change) instead of starting a new action from the old builder; a builder
+  reused for a new request starts over.
+- Initiative section moved to the top of the Initiative screen.
+- Specs in `spec/dm_tablet_spec.rb` and `spec/initiative_rolling_spec.rb`;
+  android_app.md, device_assignment.md and action_flow.md updated.
+
+**Open:** (4) not reproduced: a committed Standard Spiritual Weapon cast offers
+its free strike at once on the server; asked the author how it was cast and on
+which tablet it was missing.
