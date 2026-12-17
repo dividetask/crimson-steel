@@ -48,6 +48,8 @@ helpers do
       DeviceRegistry.instance.assign_new_character(device_id)
     elsif character_id == 'shared'
       DeviceRegistry.instance.assign_shared(device_id)
+    elsif character_id == 'npcs'
+      DeviceRegistry.instance.assign_npcs(device_id)
     elsif character_id.empty?
       DeviceRegistry.instance.unassign_character(device_id)
     else
@@ -60,6 +62,7 @@ helpers do
     return 'dm' if d['dm'] == true
     return 'new' if d['new_character'] == true
     return 'shared' if d['shared'] == true
+    return 'npcs' if d['npcs'] == true
     d['character_id'].to_s
   end
 end

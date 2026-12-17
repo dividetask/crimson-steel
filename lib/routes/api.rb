@@ -618,6 +618,14 @@ helpers do
     [own, creature.to_s].reject(&:empty?).uniq
   end
 
+  # The NPCs tablet's picker: each Combatant it plays, by its tracker name.
+  def npc_tablet_roster
+    ids = npc_character_ids
+    encounter_state.combatants.select { |c| ids.include?(c[:creature_id].to_i) }
+                   .uniq { |c| c[:creature_id].to_s }
+                   .map { |c| { id: c[:creature_id].to_i, name: tracker_name(c) } }
+  end
+
   def api_my_combatant(acc)
     encounter_state.combatants.find { |c| c[:creature_id].to_s == acc.id.to_s }
   end
@@ -671,11 +679,12 @@ get '/api/hello' do
            tab_title: phase_tab_title(encounter_state.phase),
            # A Shared tablet: the Characters it plays, for its picker (Current is the default).
            shared: (shared_device? ? Creatures.player_controlled.select { |c| shared_character_ids.include?(c[:id].to_i) }
-                                                                 .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
+                                                                 .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil) ||
+                   (npcs_device? ? npc_tablet_roster : nil),
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
            # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
-           levels_owed: (info && !dm_device? ? levels_owed(cid) : 0),
+           levels_owed: (info && !dm_device? && !npcs_device? ? levels_owed(cid) : 0),
            # The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md).
            rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
@@ -762,7 +771,9 @@ get '/api/initiative' do
   mine   = api_my_combatant(acc)
   rows = es.combatants.map { |c| build_tracker_row(c, acting) }
   rows = rows.sort_by { |r| [r[:initiative].to_s.empty? ? 1 : 0, invert_init(r[:initiative].to_s), r[:combatant_id]] }
-  rows = Encounter::Visibility.redact_rows(rows, viewer: :player, sees_injury: viewer_sees_injury?)
+  # An NPC played on the NPCs tablet sees its own row in full, as a player sees theirs.
+  injury = viewer_sees_injury?
+  rows = rows.map { |r| mine && r[:combatant_id] == mine[:id] ? r : Encounter::Visibility.redact_row(r, sees_injury: injury) }
   my_turn = !!(mine && api_in_combat? && acting == mine[:id])
 
   me = nil

@@ -96,7 +96,7 @@ helpers do
   # The Character id this device plays, or nil when the device has no
   # assignment.
   def assigned_character_id
-    return shared_perspective_id if shared_device?
+    return shared_perspective_id if shared_device? || npcs_device?
     current_device['character_id']
   end
 
@@ -113,14 +113,34 @@ helpers do
     []
   end
 
+  # An NPCs tablet (docs/project/device_assignment.md → NPCs tablets).
+  def npcs_device?
+    current_device['npcs'] == true
+  end
+
+  # Every non-player Combatant's Creature while combat lasts: an NPCs tablet
+  # plays them. Out of combat it plays nobody (the app's waiting screen).
+  def npc_character_ids
+    es = encounter_state
+    return [] unless es.combat_active?
+    es.combatants.reject { |c| creature_is_pc?(c[:creature_id]) }.map { |c| c[:creature_id].to_i }.uniq
+  rescue StandardError
+    []
+  end
+
+  # The Creatures this multi-creature tablet (Shared or NPCs) plays.
+  def tablet_character_ids
+    npcs_device? ? npc_character_ids : shared_character_ids
+  end
+
   # Whom the Shared tablet shows: the one picked on it (X-Crimson-As), else
   # whichever of its Characters is acting, else one a step waits on, else the
   # one it showed last.
   def shared_perspective_id
     return @shared_perspective_id if defined?(@shared_perspective_id)
-    ids = shared_character_ids
+    ids = tablet_character_ids
     # One that must be rebuilt or level up goes first: the tablet does nothing else until it has.
-    due = ids.find do |id|
+    due = !npcs_device? && ids.find do |id|
       acc = (Creatures.lookup(id) rescue nil)
       acc && (Rebuilds.creating?(id) || owed_levels(acc).positive?)
     end

@@ -26,3 +26,24 @@ its actions into the Spells area and rename that area Special.
 
 **Asked:** confirm whether the Special tiles also replace the Actions cards out
 of combat. **Answer:** yes. Already so since entry 1; no code change.
+
+## 3. NPCs tablets (2026-12-17)
+
+**Asked:** a new Status-page choice for tablets, **NPCs**: the tablet controls
+every NPC / monster in combat, without DM information.
+
+**Answers:** (1) every non-player Combatant; (2) everything as for a player
+Character: its actions go to the DM for approval; (3) it sees its NPC as a
+player sees their Character (full status, Sheet); (4) with a DM tablet,
+whichever answers first; (5) the DM starts each NPC's turn (read from "yes"
+to an either/or: as for a player Character); (6) a waiting screen out of combat.
+
+**Done:**
+- `npcs` mark on a device record (`DeviceRegistry#assign_npcs`), the **NPCs**
+  choice and *NPCs* label in the Status page's device table.
+- It plays every non-player Combatant's Creature while combat lasts, with the
+  Shared tablet's picker (`shared` in `/api/hello`, by tracker name), so the
+  app needs no change. Its own row is not redacted.
+- `claimed_combatant?` gives the NPCs to it while it was heard from in the last
+  90 seconds; the DM tablet still answers them too. Initiative rolls on it.
+- `spec/npcs_tablet_spec.rb`; `device_assignment.md` → *NPCs tablets*.

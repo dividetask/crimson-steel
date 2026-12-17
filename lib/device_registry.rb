@@ -104,6 +104,7 @@ class DeviceRegistry
       rec.delete('dm')
       rec.delete('new_character')
       rec.delete('shared')
+      rec.delete('npcs')
       persist!
       rec
     end
@@ -117,6 +118,7 @@ class DeviceRegistry
       rec['dm'] = true
       rec.delete('new_character')
       rec.delete('shared')
+      rec.delete('npcs')
       persist!
       rec
     end
@@ -130,6 +132,7 @@ class DeviceRegistry
       rec['character_id'] = nil
       rec.delete('dm')
       rec.delete('shared')
+      rec.delete('npcs')
       rec['new_character'] = true
       persist!
       rec
@@ -145,9 +148,30 @@ class DeviceRegistry
       rec.delete('dm')
       rec.delete('new_character')
       rec['shared'] = true
+      rec.delete('npcs')
       persist!
       rec
     end
+  end
+
+  # An NPCs tablet plays every non-player Combatant in combat, as a player
+  # plays their Character (docs/project/device_assignment.md → NPCs tablets).
+  def assign_npcs(device_id)
+    @lock.synchronize do
+      rec = find(device_id) || create(device_id)
+      rec['character_id'] = nil
+      rec.delete('dm')
+      rec.delete('new_character')
+      rec.delete('shared')
+      rec['npcs'] = true
+      persist!
+      rec
+    end
+  end
+
+  def npcs?(device_id)
+    rec = find(device_id)
+    !!(rec && rec['npcs'] == true)
   end
 
   def shared?(device_id)
@@ -219,7 +243,7 @@ class DeviceRegistry
     @lock.synchronize do
       before = @records.length
       @records.reject! do |r|
-        r['character_id'].nil? && r['dm'] != true && r['new_character'] != true && r['shared'] != true && r['device_id'] != keep
+        r['character_id'].nil? && r['dm'] != true && r['new_character'] != true && r['shared'] != true && r['npcs'] != true && r['device_id'] != keep
       end
       persist! if @records.length != before
       before - @records.length

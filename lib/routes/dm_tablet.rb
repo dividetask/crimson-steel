@@ -34,6 +34,16 @@ helpers do
     end
   end
 
+  # Same test for an NPCs tablet: while it is off, the DM plays the NPCs again.
+  def npcs_tablet_present?
+    return @npcs_tablet_present unless @npcs_tablet_present.nil?
+    cutoff = Time.now - DM_TABLET_SEEN_SECONDS
+    @npcs_tablet_present = DeviceRegistry.instance.list.any? do |d|
+      d['npcs'] == true && DeviceRegistry::APP_ID.match?(d['device_id'].to_s) &&
+        ((Time.iso8601(d['last_seen'].to_s) rescue Time.at(0)) > cutoff)
+    end
+  end
+
   # A step or Roll of +cid+ is asked on a device: their player's phone, or
   # the DM tablet for everyone else. nil is the DM's own Luck.
   def prompt_claimed?(cid)
@@ -41,9 +51,10 @@ helpers do
     claimed_combatant?(cid) || dm_tablet_present?
   end
 
-  # The Combatants the DM plays: every one no phone plays.
+  # The Combatants the DM plays: every one no player's phone plays. The NPCs
+  # tablet's are the DM tablet's too: whichever answers first (author, 2026-12-17).
   def dm_combatant_ids
-    encounter_state.combatants.reject { |c| claimed_combatant?(c[:id]) }.map { |c| c[:id] }
+    encounter_state.combatants.reject { |c| claimed_combatant?(c[:id]) && creature_is_pc?(c[:creature_id]) }.map { |c| c[:id] }
   end
 
   # The Acting Combatant: the DM plays it, or steps in on a player's turn
@@ -510,7 +521,7 @@ end
 helpers do
   # The Combatants this device rolls Initiative for.
   def initiative_device_combatants
-    creatures = if shared_device? then shared_character_ids
+    creatures = if shared_device? || npcs_device? then tablet_character_ids
                 elsif (cid = assigned_character_id) then [cid.to_i]
                 else []
                 end

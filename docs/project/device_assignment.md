@@ -24,6 +24,7 @@ The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and p
 | `character_id` | The assigned player Character's id, or `null` when unassigned.    |
 | `dm`           | `true` on a DM device; absent otherwise.                          |
 | `new_character` | `true` while the device builds a new Character ([player_creation.md](player_creation.md)); absent otherwise. |
+| `shared` / `npcs` | `true` on a Shared tablet / an NPCs tablet; absent otherwise. |
 | `last_seen`    | ISO-8601 timestamp of the device's most recent request. Kept in memory only, since the server started: not saved, so the committed `data/devices.json` does not change on every request. |
 | `user_agent`   | The browser User-Agent string from the device's most recent request, or `null` if none was sent. A diagnostic aid for device-specific display problems. |
 
@@ -41,7 +42,7 @@ The Status page's default landing pane ([menu_layout.md](menu_layout.md), Status
 
 The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*). **New character** has the device's player build a new Character in the app; once it is made, the device is assigned to it ([player_creation.md](player_creation.md)). The row then reads *new character*.
 
-**Shared** makes the device a Shared tablet (below); the row reads *shared*.
+**Shared** makes the device a Shared tablet (below); the row reads *shared*. **NPCs** makes it an NPCs tablet (below); the row reads *NPCs*.
 
 `POST /devices/assign` answers the DM only: a player device cannot reassign itself or anyone else. It takes a `device_id` and a `character_id` (empty = unassign, `dm` = make it a DM device), writes through the registry, and redirects back.
 
@@ -73,6 +74,16 @@ A DM device is recognized by its device cookie alone, sent over the LAN unencryp
 ## Shared tablets
 
 A device marked **Shared** plays every Player Character no device is assigned, for players who share one tablet. Under the app's top bar a second row reads **Current**, then each of those Characters (*Current, Olga, Stumpy*). Current is the default: the tablet shows whichever of them is acting, else one a step waits on (a defense), else the one it showed last. When it moves to another Character by itself, the name at the top flashes. Tapping a name shows that Character until Current is tapped again (the app sends `X-Crimson-As` with the Character's id; the server answers as them when the id is one the tablet plays). Its Characters' steps and Rolls are asked on it, as a phone is asked for its player's. Start Combat gives it one **Roll Initiative** button that rolls them all.
+
+## NPCs tablets
+
+A device marked **NPCs** (`npcs: true` in its record) plays every non-player Combatant — enemies and friendly NPCs alike — while combat lasts, exactly as a player's phone plays their Character (author, 2026-12-17):
+
+- **Who.** Every Combatant that is not a Player Character, from Start Combat (Initiative included) until combat ends. Out of combat it plays nobody and shows the waiting screen of an unassigned device.
+- **Picker.** The Shared tablet's row: **Current**, then each Combatant it plays by its tracker name (`shared` in `/api/hello`, `X-Crimson-As` with the Creature's id). Current follows the acting NPC, else one a step waits on.
+- **As a player.** Its actions are requests the DM approves; its Rolls are a player's (approved, with a fudge); its Initiative and Affliction saves are rolled on it; the DM starts each NPC's turn. It sees what a player sees — its own NPC in full (HP, Mana, Combat Pool, Conditions, the Sheet tab), every other non-player Combatant redacted — and no DM routes or DM information.
+- **With a DM tablet.** The NPCs' steps and Rolls are asked on both; whichever answers first.
+- **While it is off.** It counts as on while it has been heard from in the last 90 seconds, as the DM tablet does; after that the NPCs are the DM's again (the DM tablet, or the Encounter page's Roll All).
 
 ## Android app
 
