@@ -460,7 +460,7 @@ Two stages.
 
 **Stage 1 — Budget**:
 ```
-budget = floor(((martial_proficiency_ranks * 2) + combat_pool_attribute)
+budget = floor(((martial_proficiency_ranks * 4) + combat_pool_attribute)
                / Turns Per Round[tier])
 ```
 

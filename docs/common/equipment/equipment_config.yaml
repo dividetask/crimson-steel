@@ -208,6 +208,7 @@ Weapons:
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
+    speed: 1
     base_price: 50
   Short bow:
     category: Ranged
