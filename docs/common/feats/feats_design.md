@@ -163,7 +163,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 
 Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
 
-Weapon Focus, Weapon Specialization and Weapon Training are `pending`: they wait on the weapon groups ([equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*). The catalogued Feats are the Martial Feats, the Magical Feats (Metamagic Feats among them) and the Human, Dwarf and Elf Racial Feats.
+Weapon Focus, Weapon Specialization and Weapon Training are `pending` until the author approves them; their weapon groups are in [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*. The catalogued Feats are the Martial Feats, the Magical Feats (Metamagic Feats among them) and the Human, Dwarf and Elf Racial Feats.
 
 ## Effects
 

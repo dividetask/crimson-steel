@@ -209,7 +209,7 @@ On the DM tablet, the **Phase** button to the left of **History** (or tapping th
 - **Social Encounter** asks which Scene: *None* or an active Scene, the current one ticked; picking it again while in a Social Encounter switches Scene ([scenes.md](scenes.md)).
 - Any other Phase during a fight asks *End combat?* first; yes ends the fight and sets the Phase.
 
-In a Social Encounter with a Scene, the Initiative tab starts with the **Scene card** (`scene` in `GET /api/initiative`): its title, picture, player text and map, and on the DM tablet its DM text ([scenes.md](scenes.md)).
+In a Social Encounter with a Scene, the Initiative tab starts with the **Scene card** (`scene` in `GET /api/initiative`): its title; the picture as a small square on the left (a tap opens it full screen) with the player text (and, on the DM tablet, the DM text) on the right; then its map ([scenes.md](scenes.md)).
 
 ## Roll Initiative
 

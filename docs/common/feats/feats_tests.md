@@ -88,7 +88,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Power Attack.** Without the Feat, dice held back change nothing. Holding it, an Unarmed attack of 4 dice offers holding back 0 to 3; holding back 2 rolls 2 dice at Speed + 2, deals 4 more damage and costs 2 more Combat Pool dice than the same 2 dice rolled alone.
 
-**Weapon groups** (with the groups above). A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown, `weapon_attack` Competency 1 for one of Axes; 0 for Long Blades.
+**Weapon groups** (with the groups above). A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown Weapons, `weapon_attack` Competency 1 for one of Axes; 0 for Heavy Blades.
 
 **Temporary hit points.** Holding Extended Health: factor 2; temporary hit points due to end in 5 rounds end in 10.
 
