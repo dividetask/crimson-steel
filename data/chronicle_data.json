@@ -2275,7 +2275,86 @@
         }
       ],
       "map_id": null
+    },
+    {
+      "id": 130,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 131,
+      "scene_position": 104,
+      "title": "Stumpy's Dream (Road)",
+      "public_description": "A young dwarven child looking similar to Stumpy stands on the side of a desert road.",
+      "dm_description": "Narn is waiting to guide the party. He might mention the colorful one promised that he would fight alongside great warriors.",
+      "image": "/uploads/524a9a7a4a527a62.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+
+      ],
+      "map_id": null
+    },
+    {
+      "id": 131,
+      "entry_type": "scene",
+      "chapter": 6,
+      "notes_position": 132,
+      "scene_position": 105,
+      "title": "Stumy's Dream (Ox)",
+      "public_description": "An ox in a heavy yoke stands across the path, snorting and stamping",
+      "dm_description": "The slave Stumpy still is inside\r\nIt is angry and blocks the path. Three ways past:\r\n- Fight it.\r\n- Use the whip: it obeys whoever uses it and moves aside. The wolverine then knows who used it.\r\n- Calm it (Animal Handling) and free it from the yoke (Athletics).\r\nLeaving the whip alone keeps a peaceful outcome with the wolverine possible.",
+      "image": "/uploads/ef6cb97e375d969f.png",
+      "shared": false,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 394,
+          "count": 1
+        }
+      ],
+      "map_id": null
+    },
+    {
+      "id": 132,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 133,
+      "scene_position": 106,
+      "title": "Stumpy's Dream (Wolverine)",
+      "public_description": "A wolverine, scarred and furious, comes out of the dark snarling.",
+      "dm_description": "Stumpy's hate, and the wish to kill every slaver\r\nIt is not nearby when the party meets the ox, but it knows who used the whip and attacks them first.\r\n- If the whip was used, it cannot be won over and has to be fought.\r\n- Otherwise it can be fought, or won over by anyone who shows it they hate slavery as it does.\r\nWon over, it gives the party +1 Circumstance bonus on Wisdom saves against the name-taker.",
+      "image": "/uploads/4bf2f9747530e0ff.png",
+      "shared": true,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 133,
+      "entry_type": "note",
+      "chapter": 6,
+      "notes_position": 134,
+      "scene_position": 106,
+      "title": "Stumpy's Dream (Name Taker)",
+      "public_description": "A colorful fey stands on the side of the road with a smile on his face.",
+      "dm_description": "Stumpy's wish to forget. Hard.\r\nCreature: The Name-taker (#396). Sidhe sorcerer 6, 36 HP. Spells include Confusion, Blindside, Standard Daze, Lesser Fear, Lesser Lull.\r\n\r\nHe wants memories. He lets the party pass for a memory from each of them, or for one name that covers everyone. The players are not warned of the cost.\r\n- A memory: the player chooses the memory, you choose a related skill, and they lose ranks in it. Wisdom save: success loses 1 rank, failure 2, fumble 3 (suggested).\r\n- A name: that character forgets who they are. Wisdom save decides how much they remember: success keeps their name, failure keeps only their companions, fumble keeps nothing (suggested).\r\nWhatever he takes stays gone through all the dreams.",
+      "image": "/uploads/e9a736fa6eb58a41.png",
+      "shared": true,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
     }
   ],
-  "next_id": 130
+  "next_id": 134
 }
