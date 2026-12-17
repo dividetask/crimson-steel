@@ -46,6 +46,26 @@
         } %>
   <% end %>
 
+  <% if @viewer == :dm %>
+    <%# docs/project/scenes.md — web players see no Scenes. %>
+    <% scenes = visible_entries.select { |e| e['entry_type'] == 'scene' } %>
+    <h2>Scenes</h2>
+    <% if scenes.empty? %>
+      <p class="lead">No scenes<%= @selected_chapter ? " in this chapter" : '' %>.</p>
+    <% end %>
+    <div class="notes-list">
+      <% scenes.each do |e| %>
+        <%= erb :_chronicle_entry, locals: { entry: e, viewer: @viewer, viewing_id: @viewing_id, player_creatures: @player_creatures } %>
+      <% end %>
+    </div>
+
+    <h3>Add Scene</h3>
+    <%= erb :_chronicle_add_form, locals: {
+          kind: :scene, chapters: @chapters, current_chapter: @current_chapter,
+          player_creatures: @player_creatures, default_active: true
+        } %>
+  <% end %>
+
   <h2>Characters of Interest</h2>
   <% if creatures_shown.empty? %>
     <p class="lead">No creature references<%= @selected_chapter ? " active or in this chapter" : '' %>.</p>

@@ -119,7 +119,7 @@ helpers do
     # the Tier, so a Creature whose Tier is hidden gets none.
     explain = !h[:hide_tier]
     attributes = Array(d[:attributes_table]).map do |a|
-      score = a[:score].to_i - d[:attribute_damage].to_h[a[:key]].to_i
+      score = a[:score]
       parts = SheetLayout.attribute_parts(acc, a[:key], score)
       save_rate = SheetLayout.rate_letter(acc, "#{a[:key]}_save")
       row = { key: a[:key].to_s, label: a[:attr], score: score, description: SheetLayout.attribute_description(a[:attr]),
@@ -285,7 +285,7 @@ helpers do
               # themselves, an object, an area the DM places on the map,
               # nothing at all — or, for a channel, the creatures its cast
               # acted on (`held`: nothing is asked).
-              target: (if sp[:aimed_at] == 'point' then 'point'
+              target: (if sp[:aimed_at] == 'point' || (sp[:aimed_at] == 'object' && sp[:area]) then 'point'
                        elsif sp[:self_only] || own == [combatant[:id]] then 'self'
                        elsif !own.empty? then 'held'
                        elsif sp[:area] && !sp[:burst] && !sp[:creature_area] then 'area'
@@ -308,7 +308,8 @@ helpers do
       # Asked for on anyone's turn (encounter_design.md → A Reaction Spell).
       opt[:reacts] = true if sp[:reaction] && !sp[:own_trigger]
       opt[:hostile] = true if sp[:hostile]
-      opt[:disabled_reason] = 'not enough Mana' unless sp[:affordable]
+      opt[:disabled_reason] = sp[:suppressed]
+      opt[:disabled_reason] ||= 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       # Its Spell group, for the tablet's grid of groups (author, 2026-12-15).
       if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
@@ -322,7 +323,7 @@ helpers do
     spells = spell_castables(combatant, acc, pool, mana)
     spells.each { |sp| out << castable.call(sp, 'cast', 'cast') }
     finish_keys = spells.select { |sp| sp[:finishing] }.map { |sp| "cast:#{sp[:key]}" }
-    consumable_castables(combatant, acc, pool).each { |sp| out << castable.call(sp, 'item', 'item') }
+    mark_suppressed(combatant, acc, consumable_castables(combatant, acc, pool)).each { |sp| out << castable.call(sp, 'item', 'item') }
 
     Array((es.special_options(combatant[:id]) rescue [])).each do |s|
       cost = s[:action_cost].to_i
@@ -750,6 +751,7 @@ get '/api/initiative' do
     initiative_waiting: initiative_waiting_names,
     initiative_rolled: initiative_rolled_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
+    scene: api_scene_view(dm: false),
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone
     # (prompts), or without dice (POST /api/turn/saves/automate).
@@ -957,7 +959,9 @@ get '/api/scene' do
   acc = api_character!
   store = Chronicle.store
   current = store.list_chapters.find { |c| c[:number] == store.current_chapter }
-  active = store.list_entries(active_only: true, visible_to: acc.id).sort_by { |e| e['scene_position'] || 9999 }
+  active = store.list_entries(active_only: true, visible_to: acc.id)
+                .reject { |e| e['entry_type'] == 'scene' }
+                .sort_by { |e| e['scene_position'] || 9999 }
   api_json(
     ok: true, campaign: (store.campaign_name rescue nil),
     chapter: current && current[:name], time: api_time_label(store.timestamp),

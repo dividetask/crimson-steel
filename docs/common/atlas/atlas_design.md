@@ -50,7 +50,7 @@ Every Zone has a **shape** — square, circle, cone or line — and a **size** i
 
 Every Zone also has an **anchor**, which fixes its centre:
 
-- **A point.** The Zone stays where it was put.
+- **A point.** The Zone stays where it was put, until the DM drags it by its center (a spell laid on an object, moved with the object).
 - **A target or the caster.** The Zone is centred on that Creature's Token and moves whenever the Token moves. If the Token is taken off the Map, the Zone stays where it last was until the DM removes it.
 
 **Who is inside?** A Token is inside a Zone if any part of the Token overlaps any part of the Zone. Touching counts.
@@ -251,6 +251,7 @@ Fog of war is **disabled by default**: a Map with no Fog regions restricts nothi
 ### Manage Zones
 
 - **Place Zone** — creates a Zone on a Map. Inputs: `map_id`, `source_id`, `shape`, `size`, and an Anchor specification. The Map must exist; if the Anchor type is `target` or `caster`, the referenced Creature must have a Token on this Map (Atlas seeds the stored `x, y` from that Token). Atlas assigns the Zone ID. Returns the assigned ID.
+- **Move Zone** — moves a point-anchored Zone's anchor to `(x, y)`; refuses a Zone anchored on a Creature, which moves only with its Token. DM only (`POST /atlas/move_zone`).
 - **Remove Zone** — deletes a Zone by ID. Quiet no-op when the Zone is already gone.
 - **Get Zone** — returns a single Zone by ID.
 - **List Zones** — returns Zones filtered by `map_id` (optional) and `source_id` (optional). Filters combine conjunctively.

@@ -1,0 +1,340 @@
+---
+characters:
+- id: 503
+  name: Oni
+  race: oni
+  attributes:
+    str: 12
+    dex: 11
+    con: 12
+    int: 12
+    wis: 12
+    cha: 13
+  advancement:
+    classes:
+      fighter:
+        level: 6
+        skills:
+        - athletics
+        - deception
+        - intimidate
+        - perception
+    tier_attribute_advancement:
+    - str
+    - cha
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: oni_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Miscellaneous Monsters/Cyclops/enraged
+      horned cyclops.png"
+- id: 504
+  name: Medusa
+  race: medusa
+  attributes:
+    str: 10
+    dex: 15
+    con: 12
+    int: 12
+    wis: 13
+    cha: 14
+  advancement:
+    classes:
+      rogue:
+        level: 6
+        skills:
+        - acrobatics
+        - deception
+        - perception
+        - stealth
+        - sense_motive
+    tier_attribute_advancement:
+    - dex
+    - cha
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: medusa_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Miscellaneous Monsters/Medusas/medusa
+      with sword.png"
+- id: 505
+  name: Doppelganger
+  race: doppelganger
+  attributes:
+    str: 9
+    dex: 13
+    con: 11
+    int: 11
+    wis: 11
+    cha: 11
+  advancement:
+    classes:
+      rogue:
+        level: 5
+        skills:
+        - deception
+        - disguise
+        - perception
+        - sense_motive
+        - stealth
+    tier_attribute_advancement:
+    - dex
+    - cha
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: doppelganger_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Spellcasters varied/shadow figure.png"
+- id: 506
+  name: Hobgoblin Warlord
+  race: hobgoblin
+  attributes:
+    str: 15
+    dex: 12
+    con: 14
+    int: 12
+    wis: 12
+    cha: 14
+  advancement:
+    classes:
+      fighter:
+        level: 7
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - handle_animal
+        - sense_motive
+    tier_attribute_advancement:
+    - str
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: soldier_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Goblins- Goblinoids/hobgoblin vengeful.png"
+- id: 507
+  name: Ogre Chieftain
+  race: ogre
+  attributes:
+    str: 12
+    dex: 8
+    con: 12
+    int: 7
+    wis: 9
+    cha: 9
+  advancement:
+    classes:
+      barbarian:
+        level: 6
+        skills:
+        - athletics
+        - intimidate
+        - survival
+    tier_attribute_advancement:
+    - str
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: ogre_chieftain_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Giants/giant king.png"
+- id: 508
+  name: Wight
+  race: undead
+  attributes:
+    str: 14
+    dex: 13
+    con: 14
+    int: 10
+    wis: 12
+    cha: 14
+  advancement:
+    classes:
+      fighter:
+        level: 6
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - stealth
+    tier_attribute_advancement:
+    - str
+    - cha
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: wight_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Undead misc/Revenants/undead knight
+      token.png"
+- id: 510
+  name: War Priest
+  race: human
+  attributes:
+    str: 13
+    dex: 10
+    con: 13
+    int: 11
+    wis: 16
+    cha: 13
+  advancement:
+    classes:
+      cleric:
+        level: 6
+        skills:
+        - healing
+        - invocation
+        - lore_religion
+        - sense_motive
+    tier_attribute_advancement:
+    - wis
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: priest_loadout
+  spell_loadout: war_priest_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Humans/Humans Male/priest with beard.png"
+- id: 511
+  name: Knight
+  race: human
+  attributes:
+    str: 15
+    dex: 10
+    con: 14
+    int: 10
+    wis: 12
+    cha: 13
+  advancement:
+    classes:
+      fighter:
+        level: 7
+        skills:
+        - athletics
+        - intimidate
+        - lore_nobility
+        - handle_animal
+    tier_attribute_advancement:
+    - str
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: soldier_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers
+      e.t.c/knight of the silver order.png"
+- id: 512
+  name: Orc War Chief
+  race: orc
+  attributes:
+    str: 13
+    dex: 11
+    con: 12
+    int: 10
+    wis: 11
+    cha: 12
+  advancement:
+    classes:
+      fighter:
+        level: 6
+        skills:
+        - athletics
+        - intimidate
+        - perception
+        - survival
+    tier_attribute_advancement:
+    - str
+    - cha
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: orc_war_chief_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Orcs and Half-Orcs/orc warlord.png"
+- id: 513
+  name: Battle Mage
+  race: human
+  attributes:
+    str: 10
+    dex: 13
+    con: 14
+    int: 17
+    wis: 12
+    cha: 11
+  advancement:
+    classes:
+      wizard:
+        level: 7
+        skills:
+        - arcana
+        - lore_history
+        - investigation
+    tier_attribute_advancement:
+    - int
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: wizard_loadout
+  spell_loadout: battle_wizard_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Spellcasters varied/determined mage.png"
+- id: 514
+  name: Enchanter
+  race: high_elf
+  attributes:
+    str: 9
+    dex: 13
+    con: 12
+    int: 12
+    wis: 12
+    cha: 17
+  advancement:
+    classes:
+      sorcerer:
+        level: 6
+        skills:
+        - arcana
+        - deception
+        - intimidate
+        - persuasion
+    tier_attribute_advancement:
+    - cha
+    - dex
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: sorcerer_loadout
+  spell_loadout: enchanter_sorcerer_spell_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Elves and Half-Elves/elf sorcerer.png"

@@ -317,7 +317,7 @@ module CreatureSheet
   # Per-equipped-Armor Damage Reduction / Resilience contributions (with the
   # Resilience factors) for the math popup. Empty on any lookup failure.
   def equipment_defense_pieces(accessor)
-    stacks = Equipment.instance.get_inventory("creature:#{accessor.id}")
+    stacks = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
     Equipment::Details.defensive_components(stacks, Equipment.catalog)
   rescue StandardError
     []
@@ -359,7 +359,7 @@ module CreatureSheet
   # and the applied mitigation stay in agreement.
   def defensive_totals(accessor)
     cat    = Equipment.catalog
-    stacks = Equipment.instance.get_inventory("creature:#{accessor.id}")
+    stacks = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
     totals = Equipment::Details.defensive_totals(stacks, cat)
     if accessor.respond_to?(:damage_reduction)
       totals[:damage_reduction] += accessor.damage_reduction.to_i
@@ -747,14 +747,10 @@ module CreatureSheet
     end
   end
 
-  # Ability Damage per Attribute key, all Severities summed. The sheet
-  # shows the score less this; rolls still use the Effective Attribute.
+  # Ability Damage per Attribute key, for the sheet's red "*" (the scores
+  # already have it taken off).
   def attribute_damage(accessor)
-    st = conditions_for(accessor.id)&.state
-    return {} unless st
-    %i[major moderate minor].each_with_object(Hash.new(0)) do |sev, h|
-      st.ability_damage_at(sev).each { |k, n| h[k.to_sym] += n.to_i }
-    end.select { |_, n| n.positive? }
+    accessor.ability_damage.select { |_, n| n.positive? }
   rescue StandardError
     {}
   end
@@ -820,7 +816,7 @@ module CreatureSheet
 
   def equipped_weapons(accessor)
     cat = Equipment.catalog
-    carried = Equipment.instance.get_inventory("creature:#{accessor.id}")
+    carried = Equipment.instance.inventory_in_effect("creature:#{accessor.id}")
                        .select { |s| s.equipped && (it = cat.item_type(s.item_type)) && it[:category] == 'Weapon' }
                        .map { |s| Equipment::Details.weapon_details(s, cat) }
     carried + natural_weapon_details(accessor, cat)

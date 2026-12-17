@@ -6,7 +6,8 @@ module Conditions
     attr_accessor :hp_damage, :ability_damage, :temporary_hit_points,
                   :mana_spent, :magic_toxicity, :shock, :acid_counter,
                   :elemental_wound, :regen_major_round, :regen_turns,
-                  :afflictions, :effects, :named_effect_mechanics
+                  :afflictions, :effects, :named_effect_mechanics,
+                  :mana_max_lost
 
     def initialize(
       hp_damage: {},
@@ -21,7 +22,8 @@ module Conditions
       regen_turns: 0,
       afflictions: {},
       effects: [],
-      named_effect_mechanics: []
+      named_effect_mechanics: [],
+      mana_max_lost: 0
     )
       @hp_damage = normalize_hp_damage(hp_damage)
       @ability_damage = normalize_ability_damage(ability_damage)
@@ -36,6 +38,7 @@ module Conditions
       @afflictions = normalize_afflictions(afflictions)
       @effects = effects.map { |e| normalize_effect(e) }
       @named_effect_mechanics = named_effect_mechanics.map { |m| m.transform_keys(&:to_sym) }
+      @mana_max_lost = Integer(mana_max_lost)
       validate!
     end
 
@@ -55,7 +58,8 @@ module Conditions
         regen_turns:          data.fetch('regen_turns', 0),
         afflictions:          data['afflictions'] || {},
         effects:              data['effects'] || [],
-        named_effect_mechanics: data['named_effect_mechanics'] || []
+        named_effect_mechanics: data['named_effect_mechanics'] || [],
+        mana_max_lost:        data.fetch('mana_max_lost', 0)
       )
     end
 
@@ -77,6 +81,7 @@ module Conditions
       h['elemental_wound'] = @elemental_wound unless @elemental_wound.zero?
       h['regen_major_round'] = @regen_major_round unless @regen_major_round.nil?
       h['regen_turns'] = @regen_turns unless @regen_turns.zero?
+      h['mana_max_lost'] = @mana_max_lost unless @mana_max_lost.zero?
       if @afflictions.any?
         h['afflictions'] = @afflictions.each_with_object({}) do |(name, a), m|
           m[name] = a.transform_keys(&:to_s)

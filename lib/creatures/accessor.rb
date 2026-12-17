@@ -53,6 +53,21 @@ module Creatures
       @effective ||= compute_effective_attributes
     end
 
+    # Effective Attributes before Ability Damage: the scores Conditions'
+    # attribute-at-zero and death checks compare the damage against.
+    def undamaged_attributes
+      @undamaged ||= compute_effective_attributes(damaged: false)
+    end
+
+    # Ability Damage per attribute, all Severities summed.
+    def ability_damage
+      st = defined?(::Conditions) && (::Conditions.store.instance_for(id)&.state rescue nil)
+      return {} unless st
+      %i[major moderate minor].each_with_object(Hash.new(0)) do |sev, h|
+        st.ability_damage_at(sev).each { |k, n| h[k.to_sym] += n.to_i }
+      end
+    end
+
     # The attribute as the record alone gives it (creatures_design.md →
     # Effective Attribute Computation): no Aggregated Modifier, no Condition.
     def unmodified_attribute_value(attr)
@@ -71,7 +86,7 @@ module Creatures
     # The attributes the Creature has a score of its own in, for Conditions'
     # attribute-at-zero and death checks.
     def scored_attributes
-      effective_attributes.reject { |a, _| attribute_substitution.key?(a) }
+      undamaged_attributes.reject { |a, _| attribute_substitution.key?(a) }
     end
 
     def attribute_breakdown(attr)
@@ -163,8 +178,22 @@ module Creatures
         { class_key: key, level: entry[:level], per_level: per_level, amount: per_level * entry[:level] }
       end
       modifiers = stacked_modifiers('mana_bonus')
+      total = base + classes.sum { |c| c[:amount] } + modifiers
+      follow_mana_max(t, formulas, total)
       { tier: t, formula: formulas[t], vars: mana_formula_vars, base: base, classes: classes,
-        modifiers: modifiers, total: base + classes.sum { |c| c[:amount] } + modifiers }
+        modifiers: modifiers, total: total }
+    end
+
+    # Intelligence damage lowers Mana Max; Conditions keeps Current Mana
+    # across that (Instance#follow_mana_max).
+    def follow_mana_max(tier, formulas, total)
+      return unless defined?(::Conditions) && ::Conditions.store.state?(id)
+      ea = undamaged_attributes
+      vars = mana_formula_vars.merge(ea.slice(:str, :dex, :con, :int, :wis, :cha))
+      lost = [Creatures::Formula.eval(formulas[tier], vars) - Creatures::Formula.eval(formulas[tier], mana_formula_vars), 0].max
+      ::Conditions.store.instance_for(id).follow_mana_max(mana_max: total, lost: lost)
+    rescue StandardError
+      nil
     end
 
     def trained_skills
@@ -388,14 +417,16 @@ module Creatures
       best
     end
 
-    def compute_effective_attributes
+    def compute_effective_attributes(damaged: true)
       base = @record[:attributes]
+      damage = damaged ? ability_damage : {}
       out = Creatures::Config.attribute_keys.each_with_object({}) do |a, h|
         raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + Feats.attribute_bonus(self, a) + attribute_modifier(a)
         # Every Effective Attribute floors at 1 — racial penalties (notably
-        # beasts' -8 Int) never drop a score below 1 — before Conditions'
-        # fatigue / unconscious adjustments (which may set it to 0).
-        h[a] = condition_adjusted(a, [raw, 1].max)
+        # beasts' -8 Int) never drop a score below 1 — before Ability Damage
+        # and Conditions' fatigue / unconscious adjustments (which may take
+        # it to 0).
+        h[a] = condition_adjusted(a, [[raw, 1].max - damage.fetch(a, 0).to_i, 0].max)
       end
       attribute_substitution.each { |from, to| out[from] = out[to] }
       out

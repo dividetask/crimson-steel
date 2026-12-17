@@ -238,6 +238,10 @@ helpers do
                       rolls: dm_new_rolls_view },
       phase: es.phase.to_s, tab_title: phase_tab_title(es.phase),
       phases: encounter_phases.map { |k, label| { key: k.to_s, label: label } },
+      # The Scenes a Social Encounter can be in, and the one it is in.
+      scenes: scene_choices.map { |s| { id: s['id'], title: scene_label(s) } },
+      scene_id: encounter_state.current_scene_id,
+      scene: api_scene_view(dm: true),
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
       initiative_pending: es.initiative_pending?,
       initiative_waiting: initiative_waiting_names,
@@ -438,15 +442,20 @@ get '/api/dm/sheets' do
 end
 
 # The DM tablet sets the Phase (docs/project/android_app.md → Phase). Body:
-# { phase, places: { combat_id => place } }. Combat starts a fight, fudged
-# to +places+; any other Phase ends the fight under way.
+# { phase, places: { combat_id => place }, scene_id }. Combat starts a fight,
+# fudged to +places+; any other Phase ends the fight under way. Social with a
+# scene_id key (null for none) enters that Scene (docs/project/scenes.md); an
+# older app sends none, and the Scene is left as it is.
 post '/api/dm/phase' do
   api_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
   phase = body['phase'].to_s
   api_error(400, 'unknown phase') unless Encounter::State::PHASES.map(&:to_s).include?(phase)
   es = encounter_state
-  if phase == 'combat'
+  if phase == 'social' && body.key?('scene_id')
+    sid = body['scene_id']
+    api_error(404, 'no such active scene') unless enter_scene!(sid.nil? ? nil : sid.to_i)
+  elsif phase == 'combat'
     places = (body['places'] || {}).to_h.transform_keys(&:to_i).transform_values(&:to_i)
     es.combat_active? ? es.set_phase(:combat) : begin_combat!(places.select { |_, v| v.positive? })
   else

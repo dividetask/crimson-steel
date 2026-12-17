@@ -239,6 +239,19 @@ post '/atlas/move_token' do
   require_dm!
   result = atlas_state.move_token(params[:token_id].to_i, params[:x].to_f, params[:y].to_f)
   return atlas_error(404, 'unknown token') if result == Atlas::ERROR || result.nil?
+  Encounter::MagicSuppression.nullify_sweep!(encounter_state)
+  clear_player_drawings!
+  atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
+end
+
+# Move a Spell's Area placed on a point or an object, to follow the object
+# (encounter_design.md → Aimed at a creature or a point). DM only. Body:
+# { zone_id, x, y }.
+post '/atlas/move_zone' do
+  require_dm!
+  result = atlas_state.move_zone(params[:zone_id].to_i, params[:x].to_f, params[:y].to_f)
+  return atlas_error(404, 'unknown zone') if result == Atlas::ERROR || result.nil?
+  Encounter::MagicSuppression.nullify_sweep!(encounter_state)
   clear_player_drawings!
   atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
 end
@@ -261,6 +274,7 @@ post '/atlas/edit_token' do
   y = params[:y].to_s.empty? ? token[:y] : params[:y].to_f
   atlas_state.move_token(token[:id], x, y)
   atlas_state.edit_token(token[:id], size: params[:size].to_f) unless params[:size].to_s.empty?
+  Encounter::MagicSuppression.nullify_sweep!(encounter_state)
   clear_player_drawings!
   atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
 end

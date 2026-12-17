@@ -1,0 +1,58 @@
+---
+characters:
+- id: 500
+  name: Troll
+  race: troll
+  attributes:
+    str: 12
+    dex: 12
+    con: 14
+    int: 7
+    wis: 9
+    cha: 6
+  advancement:
+    classes:
+      feral:
+        level: 8
+    tier_attribute_advancement:
+    - str
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: troll_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Miscellaneous Monsters/Trolls/troll
+      warrior.png"
+- id: 501
+  name: Rock Troll
+  race: troll
+  attributes:
+    str: 14
+    dex: 10
+    con: 16
+    int: 7
+    wis: 9
+    cha: 6
+  advancement:
+    classes:
+      warrior:
+        level: 7
+        skills:
+        - athletics
+        - intimidate
+        - perception
+    tier_attribute_advancement:
+    - str
+    - con
+  group: enemy
+  tags:
+  - enemy_template
+  - category:general_yellow_tier
+  tier: 2
+  equipment_table: troll_loadout
+  metadata:
+    creature_token: "/images/icons/Collection/Miscellaneous Monsters/Trolls/aggressive
+      rock troll.png"

@@ -337,6 +337,14 @@ class AtlasCanvas {
     (this.snapshot.zones || []).forEach((z) => {
       const el = this.zoneEl(z, defs);
       if (el) svg.appendChild(el);
+      // The DM drags an Area placed on a point or an object by its center, to
+      // follow the object (encounter_design.md → Aimed at a creature or a point).
+      if (this.viewer === 'dm' && z.id != null && z.anchor && z.anchor.type === 'point') {
+        const h = svgEl('circle', { cx: (z.anchor.x || 0) * BASE_CELL, cy: (z.anchor.y || 0) * BASE_CELL, r: BASE_CELL / 4 });
+        h.setAttribute('class', 'atlas-zone-handle');
+        h.dataset.zoneId = z.id;
+        svg.appendChild(h);
+      }
     });
     return svg;
   }
@@ -620,6 +628,8 @@ class AtlasCanvas {
       if (noteEl && this.viewer === 'dm') return this.beginNoteDrag(e, noteEl);
       const tokenEl = e.target.closest('.atlas-token');
       if (tokenEl && this.viewer === 'dm') return this.beginTokenDrag(e, tokenEl);
+      const handle = e.target.closest && e.target.closest('.atlas-zone-handle');
+      if (handle && this.viewer === 'dm') return this.beginZoneDrag(e, handle);
       this.beginPan(e);
     });
 
@@ -681,6 +691,37 @@ class AtlasCanvas {
     };
     tokenEl.addEventListener('pointermove', onMove);
     tokenEl.addEventListener('pointerup', onUp);
+  }
+
+  // Drag a placed Area by its handle; on release it is moved on the server,
+  // snapped to the nearest grid intersection as when it was placed.
+  beginZoneDrag(e, handle) {
+    e.preventDefault();
+    this.hideTip();
+    const svg = handle.ownerSVGElement;
+    const shape = svg && svg.querySelector('.atlas-zone[data-zone-id="' + handle.dataset.zoneId + '"]');
+    const start = { x: e.clientX, y: e.clientY };
+    let moved = false;
+    handle.setPointerCapture(e.pointerId);
+    const shift = (dx, dy) => {
+      const t = 'translate(' + (dx / this.zoom) + ' ' + (dy / this.zoom) + ')';
+      handle.setAttribute('transform', t);
+      if (shape) shape.setAttribute('transform', t);
+    };
+    const onMove = (ev) => {
+      const dx = ev.clientX - start.x; const dy = ev.clientY - start.y;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (moved) shift(dx, dy);
+    };
+    const onUp = (ev) => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      if (!moved) return;
+      const p = this.snapToCorner(this.toUnits(ev.clientX, ev.clientY));
+      this.postRender('/atlas/move_zone', { zone_id: handle.dataset.zoneId, x: p[0], y: p[1] });
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
   }
 
   // ----- drawing (Annotations) -----
