@@ -394,6 +394,7 @@ module Feats
     have = held(accessor).select { |f| f[:name] == name.to_s && f[:skill] == slot[:skill] }
     with = slot[:skill] && %w[magical ritual].include?(entry['skill'].to_s) ? " for #{skill_label(slot[:skill])}" : ''
     return "#{accessor.name} has #{name}#{with} already." if have.any? && !entry['repeatable']
+    return "#{accessor.name} has #{name} already." if entry['once'] && held(accessor).any? { |f| f[:name] == name.to_s }
     if check_choice
       return "#{accessor.name} has #{name} (#{choice_label(choice)})#{with} already." if entry['choice'] && have.any? { |f| same_choice?(f[:choice], choice) }
       reason = choice_refused(accessor, name, choice, slot[:key]) and return reason
