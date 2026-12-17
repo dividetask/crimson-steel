@@ -83,6 +83,7 @@ characters:
   metadata:
     creature_token: /images/characters/Lysander.png
     spot_check:
+    - skills
     - spells
   race: high_elf
   attributes:

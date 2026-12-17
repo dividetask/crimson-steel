@@ -49,8 +49,14 @@ Appraisal*; spells learned and forgotten, a new deity or domains), or *No
 changes.* Its Confirm keeps the picks, clears that flag and takes the button
 away; its Back returns to the last question.
 
-- **Skills:** one Skills screen per Class, as many Skills as the Class trains
-  now, the trained ones picked. Attributes are not asked.
+- **Skills:** one Skills screen per Class, as many Skills as the rules give
+  the Class now (its Skill Pick Budget, as on a level up), not as many as it
+  holds: a Class holding too many or too few is put right. The trained ones
+  are picked (the first so many, when it holds more). The first Class also
+  keeps the free Optional Skill (one Craft, Game or Profession, character
+  creation config → *Optional Skill*) while it holds one, so it is asked for one
+  more; no more than the budget may be other Skills. A borrowed Class trains
+  none of its own and is not asked. Attributes are not asked.
 - **Feats:** each Feat Slot in turn, one Feat at a time, titled by its type
   (`Elven Feat · 2 Feats left`), the Feat held in that Slot picked — and its
   own choice (a spell, a Skill) with it.

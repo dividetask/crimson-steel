@@ -123,6 +123,14 @@ module SpotCheckWizard
     end
   end
 
+  # Character creation config → Optional Skill: a free Craft / Game /
+  # Profession pick on top of the Skill Pick Budget.
+  def optional_count = Integer((CharacterCreation.config['Optional Skill'] || {})['count'] || 0)
+
+  def optional_skill?(key)
+    Array((CharacterCreation.config['Optional Skill'] || {})['families']).any? { |f| key.to_s.start_with?(f.to_s) && key.to_s.length > f.to_s.length }
+  end
+
   def selection(key) = (Creatures::Advancement.look_up_class(key) || {})['spell_selection'] || {}
 
   # { tier => spells of that Tier } a tiered_count Class knows at its level.
@@ -168,14 +176,25 @@ module SpotCheckWizard
 
     private
 
-    # One Skills screen per Class, as many Skills as it trains now.
+    # One Skills screen per Class, as many Skills as the rules give it (its
+    # Skill Pick Budget, as on a level up) — not as many as it holds, so a
+    # Class holding too many or too few is put right. The first Class (the one
+    # the character was made with) also keeps its free Optional Skill (a Craft,
+    # Game or Profession) while it holds one. A borrowed Class Entry trains
+    # none of its own.
     def skills_steps
       stage 'Confirm Skills'
+      acc = Creatures::Accessor.new(@work)
+      first = @work[:classes].keys.find { |k| !@work[:classes][k][:borrowed] }
       @work[:classes].each do |key, entry|
-        held = entry[:skills]
-        count = held.length
+        next if entry[:borrowed]
+
+        budget = LU.skill_budget(acc, key)
+        free = key == first ? [entry[:skills].count { |s| SpotCheckWizard.optional_skill?(s) }, SpotCheckWizard.optional_count].min : 0
+        count = budget + free
         next if count.zero?
 
+        held = entry[:skills].first(count)
         picked = step do
           options = skill_options(key, [], selected: held)
           chosen = skill_pick("#{LU.label(key)}: #{count} Skill#{'s' unless count == 1}", count, options,
@@ -184,6 +203,9 @@ module SpotCheckWizard
         end
         refuse("#{LU.label(key)} cannot train #{picked.find { |s| !LU.skill?(s) }}.") unless picked.all? { |s| LU.skill?(s) }
         refuse('A Skill can be trained once.') unless picked.uniq.length == picked.length
+        if free.positive? && picked.count { |s| !SpotCheckWizard.optional_skill?(s) } > budget
+          refuse("#{LU.label(key)} trains #{budget} Skill#{'s' unless budget == 1} plus one Craft, Game or Profession.")
+        end
         entry[:skills] = picked
         @summary << "#{LU.label(key)} trains #{picked.map { |s| LU.label(s) }.join(', ')}"
       end
