@@ -9,6 +9,8 @@
 //    press). From there the builder runs as usual, with the other players'
 //    choices and dice coming from their phones (liveSync.js). The builder's
 //    payload carries the flow id so the commit closes the flow.
+import { ActionBuilder } from './actionBuilder.js';
+
 const PANEL = '#action-flows';
 const REFRESH_MS = 30000;
 
@@ -136,6 +138,7 @@ async function openBuilder(flowId, quiet) {
   }
   const container = react || strike || panel.querySelector(pane.container);
   if (!container) return fail('That action is not available on this turn panel.', quiet);
+  const prevFlow = container.dataset.flowId;
   container.dataset.flowId = flowId;
 
   if (kind === 'special') {
@@ -175,6 +178,11 @@ async function openBuilder(flowId, quiet) {
     }
   }
   container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // A builder left open from another action starts over, so none of its
+  // answers (a target's Dodge) carry into this one.
+  if (prevFlow !== flowId && root._cb.choices && Object.keys(root._cb.choices).length) {
+    ActionBuilder.reset(root);
+  }
 
   // Replay the choices in builder order. Each press activates the next step,
   // so the following step's buttons exist by the time it is pressed. A step

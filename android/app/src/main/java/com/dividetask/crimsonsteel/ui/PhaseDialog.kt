@@ -45,8 +45,8 @@ object PhaseDialog {
         }
     }
 
-    private fun send(ctx: Context, phase: String, places: Map<Int, Int>, done: () -> Unit) =
-        Session.dmPhase(phase, places) { r ->
+    private fun send(ctx: Context, phase: String, places: Map<Int, Int>, done: () -> Unit, map: Int? = null) =
+        Session.dmPhase(phase, places, map) { r ->
             r.onFailure { android.widget.Toast.makeText(ctx, "Not sent: ${it.message}", android.widget.Toast.LENGTH_SHORT).show() }
             done()
         }
@@ -59,6 +59,23 @@ object PhaseDialog {
             background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
         }
         root.addView(Ui.text(ctx, "Start Combat", 22f, Ui.GOLD, bold = true), Ui.matchWidth())
+        // The fight's Map, or none (0); the one shown now is picked to begin with.
+        val maps = listOf(0 to "No map") + d.maps
+        var map = d.activeMapId?.takeIf { id -> d.maps.any { it.first == id } } ?: 0
+        val mapRow = Ui.horizontal(ctx).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        mapRow.addView(Ui.text(ctx, "Map", 16f, Ui.TEXT), Ui.weighted())
+        val mapButton = Ui.text(ctx, maps.first { it.first == map }.second, 16f, Ui.GOLD, bold = true).apply {
+            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
+            background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 1))
+        }
+        Ui.makeTappable(mapButton, ctx) {
+            AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Map")
+                .setItems(maps.map { it.second }.toTypedArray()) { _, i -> map = maps[i].first; mapButton.text = maps[i].second }
+                .show()
+        }
+        mapRow.addView(mapButton)
+        root.addView(mapRow, Ui.matchWidth(Ui.dp(ctx, 8)))
         val list = Ui.vertical(ctx)
         val places = mutableMapOf<Int, Int>()
         val n = d.order.size
@@ -90,7 +107,7 @@ object PhaseDialog {
         buttons.addView(Button(ctx).apply {
             text = "Start Combat"
             setTextColor(Ui.GOLD)
-            setOnClickListener { dialog.dismiss(); send(ctx, "combat", places, done) }
+            setOnClickListener { dialog.dismiss(); send(ctx, "combat", places, done, map) }
         })
         root.addView(buttons, Ui.matchWidth(Ui.dp(ctx, 10)))
         dialog.setContentView(root)

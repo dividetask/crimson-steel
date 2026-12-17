@@ -749,6 +749,7 @@ get '/api/initiative' do
     initiative_roll: initiative_roll_view,
     initiative_waiting: initiative_waiting_names,
     initiative_rolled: initiative_rolled_view,
+    initiative_board: initiative_board_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone

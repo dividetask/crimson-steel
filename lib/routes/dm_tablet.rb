@@ -45,14 +45,21 @@ helpers do
     encounter_state.combatants.reject { |c| claimed_combatant?(c[:id]) }.map { |c| c[:id] }
   end
 
-  # The Acting Combatant when the DM plays it, or nil (a player's turn).
+  # The Acting Combatant: the DM plays it, or steps in on a player's turn
+  # (the player's tablet may act too; author, 2026-12-16).
   def dm_actor
     es = encounter_state
     # Out of combat the DM tablet acts for whichever creature it picked
     # (`actor_id` in the query), a player's or an NPC (T-08).
     return (params[:actor_id].to_s.empty? ? nil : es.combatant(params[:actor_id].to_i)) unless api_in_combat?
-    c = es.combatant(es.acting_combatant_id) or return nil
-    claimed_combatant?(c[:id]) ? nil : c
+    es.combatant(es.acting_combatant_id)
+  end
+
+  # Whose steps the DM tablet answers: every creature no phone plays, and the
+  # player whose turn it is.
+  def dm_prompt_ids
+    acting = api_in_combat? && encounter_state.acting_combatant_id
+    (dm_combatant_ids + [acting]).compact.uniq
   end
 
   def api_dm!
@@ -61,7 +68,7 @@ helpers do
 
   # Steps and Rolls waiting on the DM tablet, each headed by whose it is.
   def dm_prompts
-    ids = dm_combatant_ids
+    ids = dm_prompt_ids
     action_flows.active.select { |f| f.stage == 'builder' }.flat_map do |f|
       f.tasks.select do |t|
         next false unless t['owner_id'].nil? || ids.include?(t['owner_id'])
@@ -128,11 +135,12 @@ helpers do
         phone = r[:owner_id] && claimed_combatant?(r[:owner_id])
         { task_id: r[:task_id], owner: r[:owner], name: r[:name], status: r[:status], by: r[:by],
           successes: r[:successes], final: r[:final], tn: r[:tn], starting_value: r[:starting_value],
-          # A player's Roll not rolled yet: the DM may fudge it.
-          fudge: phone && r[:by] != 'player' && r[:status] != 'approved' ? (f.task(r[:task_id])['fudge'] || 'none') : nil,
+          # A player's Roll waiting for the DM's Approve: fudged there, once
+          # (one approved already, or rolled with the attack, is not asked again).
+          fudge: phone && r[:locked] ? (f.task(r[:task_id])['fudge'] || 'none') : nil,
           # The Roll's Circumstance, which the DM may set until the Roll is in
-          # (`modifier`: for an app from before v0.156).
-          **(if r[:by] != 'player' && r[:status] != 'approved' && !r[:rider] && !r[:extra]
+          # (`modifier`: for an app from before v0.156); a player's only while it waits.
+          **(if r[:by] != 'player' && r[:status] != 'approved' && !r[:rider] && !r[:extra] && (!phone || r[:locked])
                { circumstance: r[:circumstance], modifier: r[:modifier] }
              else
                { circumstance: nil, modifier: nil }
@@ -241,6 +249,10 @@ helpers do
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
       initiative_pending: es.initiative_pending?,
       initiative_waiting: initiative_waiting_names,
+      initiative_board: initiative_board_view,
+      # Start Combat's Map choice.
+      maps: atlas_state.list_maps.map { |m| { id: m[:id], name: m[:name].to_s } },
+      active_map_id: atlas_state.active_map_id,
       combat_active: api_in_combat?, round_label: es.round_label,
       acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
       # Any Combatant's turn, a player's too: the DM starts it.
@@ -290,7 +302,8 @@ post '/api/dm/automate_turn' do
   api_json(ok: true)
 end
 
-# Approve a player's request. Body: { fudge } for an action's own roll.
+# Approve a player's request. Body: { fudge } for an action's own roll, or
+# { hold: true } to leave that roll locked until its own Approve.
 post '/api/dm/flows/:id/approve' do
   api_dm!
   body = (JSON.parse(request.body.read) rescue nil) || {}
@@ -298,6 +311,8 @@ post '/api/dm/flows/:id/approve' do
   api_error(404, 'unknown action') unless f && f.active?
   decl = f.stage == 'declare' && f.stage_tasks('declare').first
   api_error(409, 'already approved') unless decl
+  # `hold`: the tablet asks fudge and Circumstance on the Roll itself, once.
+  action_flows.synchronize { f.hold_request_rolls = true } if body['hold']
   err = approve_flow!(f, decl['id'], body['fudge'], circumstance: body['circumstance'], modifier: body['modifier'])
   api_error(422, err) if err
   api_json(ok: true)
@@ -448,6 +463,12 @@ post '/api/dm/phase' do
   es = encounter_state
   if phase == 'combat'
     places = (body['places'] || {}).to_h.transform_keys(&:to_i).transform_values(&:to_i)
+    # Start Combat on the tablet picks the fight's Map, or none (author, 2026-12-16).
+    if body.key?('map_id') && !es.combat_active?
+      map_id = body['map_id'].nil? ? nil : body['map_id'].to_i
+      api_error(422, 'unknown map') if atlas_state.set_active_map(map_id) == Atlas::ERROR
+      clear_player_drawings!
+    end
     es.combat_active? ? es.set_phase(:combat) : begin_combat!(places.select { |_, v| v.positive? })
   else
     if es.combat_active?
@@ -500,6 +521,22 @@ helpers do
     initiative_device_combatants.reject { |c| c[:initiative_string].to_s.empty? }
                                 .map { |c| { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]),
                                              color: roll_color(c[:id]) } }
+  end
+
+  # While the tablets roll: who has rolled, first to last, then who has not
+  # with one blank die per die they roll. Public, so every tablet shows it.
+  def initiative_board_view
+    es = encounter_state
+    return [] unless es.initiative_pending?
+    names = flow_names
+    rollers = es.combatants.select { |c| claimed_combatant?(c[:id]) && !c[:initiative_preroll].to_s.empty? }
+    rolled, waiting = rollers.partition { |c| !c[:initiative_string].to_s.empty? }
+    rolled.sort_by { |c| es.send(:turn_sort_key, c) }.map do |c|
+      { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]),
+        color: roll_color(c[:id]), rolled: true }
+    end + waiting.map do |c|
+      { name: names[c[:id]].to_s, string: '', dice: [], dice_count: c[:initiative_preroll].to_s.length, color: roll_color(c[:id]), rolled: false }
+    end
   end
 
   # The Roll Initiative card, while this device has some to roll.

@@ -122,6 +122,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (historyOpen) return historyView()
         val col = Ui.vertical(ctx, 12)
         if (toTop) { toTop = false; scrollToTop(col) }
+        // Whose turn always comes first; Rolls and news go under it (author, 2026-12-16).
+        if (d.combatActive) initiativeSection(col, d)
         // What the DM just committed, for everyone — until the player closes it (or a couple of minutes pass).
         val news = d.news.filter { it.flowId !in closedNews }
         if (news.isNotEmpty()) {
@@ -165,7 +167,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(ctx, 14) })
             return col
         }
-        initiativeSection(col, d)
         if (d.awaitingStart) {
             if (d.dm != null) {
                 dmTurnSaves(col, d.turnSaves)
@@ -256,12 +257,20 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             if (names.size > 1) col.addView(Ui.text(ctx, andList(names), 14f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER },
                 Ui.matchWidth(Ui.dp(ctx, 4)))
         }
-        if (d.initiativeRolled.isEmpty()) return
+        // Every tablet's Rolls, first to last, then who still rolls (greyed dice); a server from before the board sends only its own.
+        val board = d.initiativeBoard.ifEmpty { d.initiativeRolled }
+        if (board.isEmpty()) return
         val card = Ui.card(ctx)
-        for (r in d.initiativeRolled) {
-            card.addView(Ui.text(ctx, "${r.name} rolled ${r.string} for Initiative", 15f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
-            card.addView(DiceView(ctx).apply { bodyColor = r.color ?: Session.diceColor; neutral = true; perRow = 10; show(r.dice, 1) },
-                Ui.matchWidth(Ui.dp(ctx, 2)))
+        for (r in board) {
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(Ui.text(ctx, r.name, 15f, if (r.rolled) Ui.TEXT else Ui.TEXT_DIM, bold = r.rolled),
+                LinearLayout.LayoutParams(Ui.dp(ctx, 130), LinearLayout.LayoutParams.WRAP_CONTENT))
+            row.addView(DiceView(ctx).apply {
+                neutral = true; perRow = 10
+                if (r.rolled) { bodyColor = r.color ?: Session.diceColor; show(r.dice, 1) }
+                else { bodyColor = Ui.SURFACE_HI; showBlank(r.diceCount) }
+            }, Ui.weighted())
+            card.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 10)))
     }
@@ -1063,8 +1072,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 Ui.makeTappable(this, ctx) { requestLore[r.id] = key; render() }
             }, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
-        if (r.fudge) {
-            // A check's roll is known, so the box starts at its Circumstance; an action's is not yet.
+        // An action's Roll is fudged when it comes up, on its own Approve (author, 2026-12-16): only a check's here.
+        if (r.fudge && !r.isAction) {
+            // A check's roll is known, so the box starts at its Circumstance.
             card.addView(rollControls(requestFudge[r.id] ?: "none", requestCircumstance[r.id] ?: r.circumstance, true,
                 { requestFudge[r.id] = it; render() }, { requestCircumstance[r.id] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
@@ -1081,7 +1091,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 when {
                     r.isCheck -> Session.dmCheck(r.id, true, fudge, done, circ, requestLore[r.id])
                     r.isGive -> Session.dmGive(r.id, true, done)
-                    r.isAction -> Session.dmApprove(r.id, fudge, done, circ)
+                    r.isAction -> Session.dmApprove(r.id, null, done, hold = true)
                     else -> Session.dmRequest(r.id, true, done)
                 }
                 Unit
@@ -1166,7 +1176,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         })
         // Approving the rolls shares them (the builder's Confirm); approving the result applies it (Commit).
         if (a.riderConfirm) buttons.add(Pair("Approve rider rolls") { command("confirm") })
-        else if (a.confirm) buttons.add(Pair("Approve rolls") { command("confirm") })
+        else if (a.confirm) buttons.add(Pair(if (a.rolls.isEmpty()) "Approve Changes" else "Approve rolls") { command("confirm") })
         val damage = a.result.any { it.label.startsWith("Damage") }
         if (a.commit) buttons.add(Pair(if (damage) "Approve damage" else "Approve") { command("commit") })
         buttons.add(Pair("Cancel", cancel))
