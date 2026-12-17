@@ -3878,7 +3878,7 @@ module Encounter
 
     def special_level_from_source(creature, source)
       if source.to_s.start_with?('class:')
-        key = source.to_s.split(':', 2)[1]
+        key = Creatures::Advancement.class_of(source.to_s.split(':', 2)[1])
         lvl = (creature.record[:classes][key][:level] rescue nil)
         return Integer(lvl) if lvl
       end

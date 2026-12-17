@@ -96,7 +96,7 @@ RSpec.describe 'Spot Check', type: :request do
     end
 
     it 'shows the aspects still to confirm' do
-      expect(sheet['spot_checks']).to eq(%w[skills feats spells])
+      expect(sheet['spot_checks']).to eq(%w[skills feats spells archetype])
     end
 
     it 'serves the creation catalog the screens draw their text from, until the last is confirmed' do
@@ -104,6 +104,9 @@ RSpec.describe 'Spot Check', type: :request do
       expect(last_response.status).to eq(200)
       expect(JSON.parse(last_response.body)['skills']).to include('healing')
       %w[skills feats spells].each { |a| SpotChecks.finish(thora, a) }
+      get '/api/creation', {}, phone
+      expect(last_response.status).to eq(200)
+      post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => kept('archetype').first, 'commit' => true)
       get '/api/creation', {}, phone
       expect(last_response.status).to eq(409)
     end
@@ -116,7 +119,7 @@ RSpec.describe 'Spot Check', type: :request do
       post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => answers, 'commit' => true)
       expect(last_response.status).to eq(200)
       expect(Creatures::Dataset.get(thora)[:classes].transform_values { |e| e[:skills] }).to eq(before)
-      expect(sheet['spot_checks']).to eq(%w[feats spells])
+      expect(sheet['spot_checks']).to eq(%w[feats spells archetype])
     end
 
     it 'marks the last question, and lists the changes once nothing is left to ask' do
@@ -178,6 +181,61 @@ RSpec.describe 'Spot Check', type: :request do
       SpotChecks.finish(thora, 'skills')
       post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])
       expect(last_response.status).to eq(403)
+    end
+  end
+
+  describe 'Choose Archetype' do
+    before { DeviceRegistry.instance.assign_character(phone_id, thora) }
+
+    it 'is open, with no flag, to a Player Character whose Class is past the Archetype Level without one' do
+      expect(SpotChecks.pending(thora)).to eq([])
+      expect(SpotChecks.open(thora)).to eq(%w[archetype])
+      expect(SpotChecks.open(ash)).to eq(%w[archetype])
+      expect(SpotChecks.open(garroth)).to eq(%w[archetype])
+      expect(sheet['spot_checks']).to eq(%w[archetype])
+    end
+
+    it 'asks the Archetype the way a level up does, then buys a Mystic Theurge its arcane spells' do
+      first = post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => [])['question']
+      expect(first).to include('title' => 'Cleric Archetype', 'stage' => 'Choose Archetype', 'last' => false)
+      expect(first['options'].map { |o| o['value'] }).to eq(%w[mystic_theurge paladin prophet inquisitor gravewarden])
+      buy = post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => ['mystic_theurge'])['question']
+      expect(buy).to include('kind' => 'buy', 'spells' => true, 'last' => true)
+      expect(buy['title']).to include('Arcane Study Points')
+    end
+
+    it 'renames the Class, keeps its level, Skills and spells, and closes once taken' do
+      held = Creatures::Dataset.get(thora)[:classes]['cleric']
+      j = post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => ['paladin'])
+      expect(j['question']).to be_nil
+      expect(j['changes']).to eq(['Cleric → Paladin'])
+      post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => ['paladin'], 'commit' => true)
+      expect(last_response.status).to eq(200)
+      classes = Creatures::Dataset.get(thora)[:classes]
+      expect(classes.keys).to eq(%w[paladin])
+      expect(classes['paladin']).to include(level: held[:level], skills: held[:skills], choices: held[:choices])
+      expect(sheet['spot_checks']).to eq([])
+    end
+
+    it 'gives a Mystic Theurge a second, arcane spell list cast with Arcana, counting every Cleric level' do
+      answers = kept('archetype').first
+      expect(answers.first).to eq('mystic_theurge')
+      post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => answers, 'commit' => true)
+      expect(last_response.status).to eq(200)
+      rec = Creatures::Dataset.get(thora)
+      bought = rec[:classes]['mystic_theurge'][:choices]['arcane_spellcasting']
+      expect(bought).not_to be_empty
+      acc = Creatures::Accessor.new(rec)
+      expect(acc.granted_abilities.select { |g| g[:source] == 'class:mystic_theurge@arcane' }.length).to eq(bought.length)
+      expect(Creatures::Advancement.casting_skill('mystic_theurge@arcane')).to eq('arcana')
+      arcane = acc.spell_points.find { |p| p[:class_key] == 'mystic_theurge@arcane' }
+      expect(arcane).to include(mode: 'arcane_study', missing: [], not_allowed: [])
+      expect(arcane[:budget]).to eq(14)
+    end
+
+    it 'is not offered to a Class with no Archetype' do
+      rec = { classes: { 'wizard' => { level: 5 } } }
+      expect(SpotChecks.archetypes_owed(rec)).to eq([])
     end
   end
 

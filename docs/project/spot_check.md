@@ -32,6 +32,7 @@ sheet shows a red button under each flagged part:
 | skills | Confirm Skills | Skills |
 | feats | Confirm Feats | Abilities |
 | spells | Confirm Spells | Spells (shown even when empty) |
+| *(none)* | Choose Archetype | Abilities |
 
 A button opens the level-up screen ([level_up.md](level_up.md)) for that part
 only, titled `<name> — Spot Check`. Each screen is the level-up step's own —
@@ -61,6 +62,14 @@ away; its Back returns to the last question.
     spell series;
   - a Class that knows a number of each Tier: one list, so many of each Tier.
 
+- **Archetype:** not a flag. The button is there while a Class of the
+  character is at the Archetype Level or higher, has Archetypes, and holds
+  none — Ash, Thora and Garroth when it was added. The question is the
+  level-up one (`<Class> Archetype`, with its description), then, for a
+  Mystic Theurge, its arcane spells bought with half a Wizard's points. Taking
+  it renames the Class: levels, Skills, feats and spells are kept, and the
+  button goes.
+
 Nothing is kept until the last button. The server checks every pick as on a
 level up.
 
@@ -70,7 +79,8 @@ level up.
   questions (the level-up wizard's, plus a `deity` question whose answer is
   `deity;domain;domain`).
 - `POST /player_spot_check` (DM) — flags everyone.
-- `GET /api/sheet` → `spot_checks` — the flags, on the player's own sheet only.
+- `GET /api/sheet` → `spot_checks` — the flags, plus `archetype` while one
+  is owed (`SpotChecks.open`), on the player's own sheet only.
 - `POST /api/spot_check` `{aspect, answers}` — the next question, in
   `/api/level_up`'s shape, plus `question.last`, and `changes` once nothing is
   left to ask; with `commit: true` it keeps the picks (422 with the

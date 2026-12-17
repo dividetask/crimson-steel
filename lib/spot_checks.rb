@@ -23,7 +23,22 @@ module SpotChecks
     Array((rec[:metadata] || {})[KEY]).map(&:to_s) & ASPECTS
   end
 
-  def pending?(id, aspect) = pending(id).include?(aspect.to_s)
+  def pending?(id, aspect) = open(id).include?(aspect.to_s)
+
+  # What the player's sheet offers to confirm: the flags, then `archetype`
+  # while a Class is past the Archetype Level without one (no flag holds it).
+  def open(id)
+    rec = Creatures::Dataset.get(id.to_i) or return []
+    pending(id) + (archetypes_owed(rec).empty? ? [] : %w[archetype])
+  end
+
+  # Class Entries at the Archetype Level or above whose Class offers Archetypes
+  # and that have taken none.
+  def archetypes_owed(rec)
+    return [] unless Array(rec[:tags]).map(&:to_s).include?('player_character')
+
+    rec[:classes].keys.map(&:to_s).select { |key| Creatures::LevelUp.archetypes(rec, key) }
+  end
 
   def finish(id, aspect)
     update(id) { |now| now - [aspect.to_s] }

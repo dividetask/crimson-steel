@@ -143,7 +143,7 @@ helpers do
       icon: acc.creature_token, portrait: acc.portrait,
       levels_to_take: owed_levels(acc),
       # The DM's Spot Check: what the player still confirms on their own sheet (docs/project/spot_check.md).
-      spot_checks: (!dm_device? && assigned_character_id.to_s == acc.id.to_s ? SpotChecks.pending(acc.id) : []),
+      spot_checks: (!dm_device? && assigned_character_id.to_s == acc.id.to_s ? SpotChecks.open(acc.id) : []),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],

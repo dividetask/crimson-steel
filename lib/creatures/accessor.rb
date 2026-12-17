@@ -270,6 +270,11 @@ module Creatures
           push.call(dcd, "class:#{key}") if dcd
         end
 
+        # A second list (a Mystic Theurge's arcane spells), cast with its own Skill.
+        Creatures::Advancement.spell_lists(key).drop(1).each do |list, _, choice|
+          Array(entry[:choices][choice]).each { |name| push.call(name, "class:#{list}") }
+        end
+
         casting_picks = Array(entry[:choices]['spellcasting'])
         next if casting_picks.empty?
         granted_so_far = progression.select { |lvl, _| Integer(lvl) <= entry[:level] }
@@ -301,11 +306,9 @@ module Creatures
     # (Arcane Study, or the Sorcerer's and Bard's Spell Points):
     # [{ class_key:, mode:, budget:, spent:, missing:, not_allowed:, over_tier:, max_tier: }].
     def spell_points
-      @record[:classes].filter_map do |key, entry|
-        sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
-        next unless Creatures::SpellPoints.mode?(sel)
-        chk = Creatures::SpellPoints.check(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: tier)
-        { class_key: key.to_s, mode: sel['mode'].to_s,
+      point_lists.map do |key, entry, sel, choice|
+        chk = Creatures::SpellPoints.check(sel, entry[:choices][choice], level: entry[:level], tier: tier)
+        { class_key: key, mode: sel['mode'].to_s,
           budget: Creatures::SpellPoints.budget(sel, level: entry[:level], int: attribute_value(:int)),
           spent: chk[:spent], missing: chk[:missing], not_allowed: chk[:not_allowed], over_tier: chk[:over_tier],
           max_tier: Creatures::SpellPoints.max_tier(sel, level: entry[:level], tier: tier) }
@@ -315,12 +318,20 @@ module Creatures
     # What each such Class may change about its picks now (creatures_design.md
     # → Study Spells): [{ class_key:, mode:, free:, forget: [...], learn: [...] }].
     def spell_study
-      @record[:classes].filter_map do |key, entry|
-        sel = (Creatures::Advancement.look_up_class(key) || {})['spell_selection']
-        next unless Creatures::SpellPoints.mode?(sel)
-        opts = Creatures::SpellPoints.study_options(sel, entry[:choices]['spellcasting'],
+      point_lists.map do |key, entry, sel, choice|
+        opts = Creatures::SpellPoints.study_options(sel, entry[:choices][choice],
                                                     level: entry[:level], tier: tier, int: attribute_value(:int))
-        opts.merge(class_key: key.to_s, mode: sel['mode'].to_s)
+        opts.merge(class_key: key, mode: sel['mode'].to_s)
+      end
+    end
+
+    # Each spell list bought with points: [list key, Class Entry, selection, choices key].
+    # A second list's key names it (`mystic_theurge@arcane`).
+    def point_lists
+      @record[:classes].flat_map do |key, entry|
+        Creatures::Advancement.spell_lists(key).filter_map do |list, sel, choice|
+          [list, entry, sel, choice] if Creatures::SpellPoints.mode?(sel)
+        end
       end
     end
 
@@ -362,7 +373,7 @@ module Creatures
       if g[:source] == 'race' || g[:source].start_with?('feat:')
         tier
       elsif g[:source].start_with?('class:')
-        class_key = g[:source].sub(/\Aclass:/, '')
+        class_key = Creatures::Advancement.class_of(g[:source].sub(/\Aclass:/, ''))
         level_for_class(class_key)
       else
         0

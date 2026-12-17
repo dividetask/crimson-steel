@@ -52,6 +52,15 @@ module SpotCheckWizard
       end
     when 'feats'
       [diff('Feats', feat_names(record), feat_names(work))].compact
+    when 'archetype'
+      (work[:classes].keys - record[:classes].keys).flat_map do |key|
+        was = (Creatures::Advancement.classes[key.to_s] || {})['parent_class']
+        lists = Creatures::Advancement.spell_lists(key).drop(1).filter_map do |list, _, choice|
+          names = Array(work[:classes][key][:choices][choice])
+          "#{LU.label(list)} spells: #{names.join(', ')}" unless names.empty?
+        end
+        ["#{LU.label(was)} → #{LU.label(key)}"] + lists
+      end
     else
       record[:classes].keys.flat_map do |key|
         was = record[:classes][key][:choices] || {}
@@ -96,7 +105,7 @@ module SpotCheckWizard
     key = aspect.to_s == 'feats' ? :feats : :classes
     rec[key] = out[:work][key]
     Creatures::Dataset.persist_source!(rec[:source]) if rec[:source]
-    SpotChecks.finish(creature_id, aspect)
+    SpotChecks.finish(creature_id, aspect) unless aspect.to_s == 'archetype'
     nil
   end
 
@@ -189,6 +198,45 @@ module SpotCheckWizard
         when 'domain' then domain_spells(key)
         when 'tiered_count' then tiered_spells(key, sel)
         end
+        second_lists(key, rebuy: true)
+      end
+    end
+
+    # The Archetype each Class past the Archetype Level takes, as on its level
+    # up; a Mystic Theurge then buys its arcane spells.
+    def archetype_steps
+      stage 'Choose Archetype'
+      SpotChecks.archetypes_owed(@work).each do |key|
+        choice = LU.archetypes(@work, key) or next
+        options = choice[:keys].map { |k| { value: k, label: LU.label(k) } }
+        picked = step { one("#{LU.label(key)} Archetype", options) }
+        arch = picked[:value]
+        @work[:classes] = @work[:classes].to_h { |k, entry| [k.to_s == key ? arch : k, entry] }
+        @summary << "Archetype: #{picked[:label]}"
+        second_lists(arch, rebuy: false)
+      end
+    end
+
+    # A Class Entry's second spell lists (a Mystic Theurge's arcane spells),
+    # each bought whole; `rebuy` asks again for one already held.
+    def second_lists(key, rebuy:)
+      entry = @work[:classes][key]
+      acc = Creatures::Accessor.new(@work)
+      Creatures::Advancement.spell_lists(key).drop(1).each do |list, sel, choice|
+        next unless SP.mode?(sel)
+        held = Array(entry[:choices][choice])
+        next unless rebuy || held.empty?
+
+        offer = SP.study_offer(sel, [], level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int))
+        next unless offer[:free].positive?
+
+        stage(rebuy ? 'Confirm Spells' : 'Buy Spells')
+        names = list_buy(list, sel, offer, suggested: held.join(SEPARATOR))
+        chk = SP.check(sel, names, level: entry[:level], tier: acc.tier)
+        refuse("Those cost #{chk[:spent]} points; #{offer[:free]} are there.") if chk[:spent] > offer[:free]
+        refuse("Learn #{chk[:missing].join(', ')} first.") unless chk[:missing].empty?
+        entry[:choices] = entry[:choices].merge(choice => names)
+        @summary << "#{LU.label(list)}: #{names.join(', ')}"
       end
     end
 

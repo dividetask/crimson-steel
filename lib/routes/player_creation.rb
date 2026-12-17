@@ -76,7 +76,7 @@ end
 get '/api/creation' do
   # Level up and the Spot Check draw their questions from it too.
   id = assigned_character_id.to_s
-  creation_device! unless levels_owed(id).positive? || (!dm_device? && SpotChecks.pending(id).any?)
+  creation_device! unless levels_owed(id).positive? || (!dm_device? && SpotChecks.open(id).any?)
   api_json(PlayerCreation.catalog)
 end
 
@@ -113,7 +113,7 @@ end
 get '/api/creation/spell_versions' do
   # Level up and the Spot Check draw their questions from it too.
   id = assigned_character_id.to_s
-  creation_device! unless levels_owed(id).positive? || (!dm_device? && SpotChecks.pending(id).any?)
+  creation_device! unless levels_owed(id).positive? || (!dm_device? && SpotChecks.open(id).any?)
   info  = CreatureSheet.spell_info(params[:name].to_s)
   entry = info && Abilities.catalog.ability(info[:base])
   count = entry ? Array(entry['tier']).size : 0

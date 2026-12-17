@@ -858,7 +858,8 @@ class MainActivity : Activity() {
 
     private companion object {
         const val KEY_TAB = "tab"
-        val SPOT_CHECK_TAKE = mapOf("skills" to "Confirm Skills", "feats" to "Confirm Feats", "spells" to "Confirm Spells")
+        val SPOT_CHECK_TAKE = mapOf("skills" to "Confirm Skills", "feats" to "Confirm Feats", "spells" to "Confirm Spells",
+            "archetype" to "Choose Archetype")
         val DM_TABS = listOf(Tab.INITIATIVE, Tab.SHEET, Tab.NOTES, Tab.COMPENDIUM)
         const val ASSIGNMENT_CHECK_MS = 4000L
         /** With live updates on: refresh by itself this rarely, just in case. */

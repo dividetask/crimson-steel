@@ -1,4 +1,5 @@
 require 'spec_helper'
+require_relative 'support/archetypes_before'
 require 'rack/test'
 require 'tmpdir'
 require 'json'
@@ -16,6 +17,8 @@ RSpec.describe 'Level Up stub', type: :request do
   let(:thora)   { 7 }  # Cleric 4, Tier 2 (set by hand)
   let(:garroth) { 8 }  # Barbarian 4, Tier 2
   let(:player_env) { { 'REMOTE_ADDR' => '192.168.1.50' } }
+  include ArchetypesBefore
+  before { keep_archetypes_as_before }
 
   around(:each) do |ex|
     Dir.mktmpdir('level-up-stub') do |dir|

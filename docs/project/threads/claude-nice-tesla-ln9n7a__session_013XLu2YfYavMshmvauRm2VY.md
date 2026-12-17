@@ -745,3 +745,28 @@ level up, Spot Check).
 catalog `skill_advice` (config *Skill Choice Advice*) and `perform_details`.
 App: A–Z lists and sheet, Cancel / Next / Confirm and the pop-up, the advice
 box and Perform details.
+
+## 45. Archetypes for Clerics and Bards; Choose Archetype (2026-12-17)
+
+**Asked:** a button under Abilities for a character without an Archetype —
+no flag, otherwise like the Spot Check buttons — and Archetypes for Clerics
+and Bards (entries 42–43).
+
+**Answers:** every Class with an Archetype takes one at level 3 (Archetype
+Required Count 1; one option is enough, as the games use Rogue, Bard, Cleric
+and Barbarian). The Prophet's luck ability is **Foretold**. The Mystic
+Theurge counts every Cleric level: once an Archetype is taken its levels and
+the Class's are one. The Gravewarden gains no ability for now (TODO).
+
+**Done:** Cleric — Mystic Theurge (Arcana and Lore aligned, a second arcane
+list bought as a Wizard with half the points, cast with Arcana, no medium
+armour), Paladin (martial aligned, Athletics and Intimidate, heavy armour,
+martial weapons), Prophet (Perform (Oratory), Foretold), Inquisitor
+(Intimidate, Perception, Investigation; Unflinching Gaze → Guileless),
+Gravewarden (Perception). Bard — Scoundrel (martial aligned, medium armour,
+martial weapons), Mountebank (Winning Smile), Loremaster (Bardic Knowledge,
+Identify Weakness). Conditions `guileless` and `won_over`. Level up and the
+red **Choose Archetype** button ask the Archetype, then any second list.
+[spot_check.md](../spot_check.md), [creatures_design.md](../../common/creatures/creatures_design.md)
+→ Archetypes, [open_items.md](../open_items.md) → Archetypes (Gravewarden's
+ability; Identify Weakness not tracked in combat).

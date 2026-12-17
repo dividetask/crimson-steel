@@ -153,6 +153,13 @@ An **Archetype** is a specialised form of a Class, its **Parent Class**. A Creat
 
 An Archetype keeps whatever its Parent Class sets unless it states its own value. Its class features are added to the parent's at each level, and any Skills it names adjust the parent's lists; neither replaces them.
 
+An Archetype may add a second spell list to its parent's (the Mystic Theurge's arcane spells). It is bought as its own `spell_selection` would be, with every level the Creature holds in the Class, and kept apart from the parent's spells.
+
+@implementation
+The second list is the Archetype's `arcane_selection` block (`creatures_advancement.yaml`), with its own `casting_skill`. Its picks are kept in the Class Entry's `choices['arcane_spellcasting']` and granted with source `class:<key>@arcane`; `Creatures::Advancement.spell_list('<key>@arcane')` reads the block, `class_of` gives back the Class. A level up asks it after the parent's spells (`extra_spells`), and so does taking the Archetype on a Spot Check.
+
+@player
+
 - A Creature cannot hold levels in both a Class and one of its Archetypes, nor in two Archetypes of the same Parent Class.
 - An Archetype may be combined freely with any Class that is not its parent.
 

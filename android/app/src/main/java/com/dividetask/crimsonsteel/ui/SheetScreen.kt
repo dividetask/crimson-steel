@@ -54,7 +54,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private companion object {
         const val SPELLBOOK_ICON = "/item_images/ritual_book.svg"
         const val PRAYERS_ICON = "/item_images/holy_symbol.svg"
-        val SPOT_CHECK_LABELS = mapOf("skills" to "Confirm Skills", "feats" to "Confirm Feats", "spells" to "Confirm Spells")
+        val SPOT_CHECK_LABELS = mapOf("skills" to "Confirm Skills", "feats" to "Confirm Feats", "spells" to "Confirm Spells",
+            "archetype" to "Choose Archetype")
         /** Room under a fitted sheet for the floating Back and Next. */
         const val BUTTON_ROOM_DP = 66
         /** The Attributes and side row's share of a fitted sheet; the description below has 1. */
@@ -210,7 +211,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         ), Ui.matchWidth())
         col.addView(columns(
             spotChecked(d, "skills", section("Skills", skills(d))),
-            spotChecked(d, "feats", section("Abilities", abilities(d))),
+            spotChecked(d, "feats", section("Abilities", abilities(d)), "archetype"),
         ), Ui.matchWidth())
 
         if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty() || d.prayers.isNotEmpty() || "spells" in d.spotChecks)
@@ -325,17 +326,18 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return row
     }
 
-    /** [content], with the red Confirm button under it while the Spot Check asks for [aspect]. */
-    private fun spotChecked(d: Sheet, aspect: String, content: View): View {
+    /** [content], with a red button under it for each of [aspects] the Spot Check asks for (Choose Archetype too). */
+    private fun spotChecked(d: Sheet, aspect: String, content: View, vararg more: String): View {
         val open = onSpotCheck ?: return content
-        if (aspect !in d.spotChecks) return content
+        val asked = (listOf(aspect) + more).filter { it in d.spotChecks }
+        if (asked.isEmpty()) return content
         val col = Ui.vertical(ctx)
         col.addView(content, Ui.matchWidth())
-        col.addView(Button(ctx).apply {
-            text = SPOT_CHECK_LABELS.getValue(aspect)
+        for (a in asked) col.addView(Button(ctx).apply {
+            text = SPOT_CHECK_LABELS.getValue(a)
             setTextColor(Ui.TEXT)
             background = Ui.rounded(Ui.DIE_FAIL, Ui.dpf(ctx, 8f))
-            setOnClickListener { open(aspect) }
+            setOnClickListener { open(a) }
         }, Ui.matchWidth(Ui.dp(ctx, 6)))
         return col
     }

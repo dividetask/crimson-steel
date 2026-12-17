@@ -239,6 +239,51 @@ Danger Sense:
       add: 4
   description: "You can reflexively react to unseen dangers. When taking damage from any source, even when unaware, you can use your reaction to gain a +4 luck bonus to your damage resilience against that damage. Costs 4 mana."
 
+Winning Smile:
+  type: talent
+  activation_time: main
+  range: Close
+  target: "1"
+  mana_cost: 4
+  duration: "10 minutes"
+  save:
+    - attribute: wis
+      fail: won_over
+      success: "0"
+  description: "Out of combat, a creature willing to talk with you makes a Wisdom save or acts one step friendlier toward you for 10 minutes. This is not magic: a creature that succeeds does not turn hostile for the attempt."
+
+Bardic Knowledge:
+  type: talent
+  description: "You gain a Circumstance bonus equal to your Tier on Lore checks, and a +1 Luck bonus on each Lore check."
+
+Identify Weakness:
+  type: talent
+  description: "When you succeed on a Lore check to identify a monster, every ally gains a Circumstance bonus equal to your Tier on attacks against it for the rest of the combat."
+
+Mystic Theurgy:
+  type: talent
+  description: "You learn arcane spells as a Wizard does, with half a Wizard's Arcane Study Points, and cast them with Arcana. You keep every Cleric spell and ability."
+
+Foretold:
+  type: talent
+  activation_time: reaction
+  range: Close
+  target: "1"
+  description: "Each day you foretell a pool of luck equal to your class level. As a reaction, spend one point on a roll by another creature: it rerolls one die in that creature's favour — a 1 first, then another die that failed, never a success. Only one point can be spent on a roll. Dice can never be rerolled more than once. The pool refills once per day."
+
+Unflinching Gaze:
+  type: talent
+  activation_time: main
+  range: Close
+  target: "1"
+  mana_cost: 4
+  duration: concentration
+  save:
+    - attribute: wis
+      fail: guileless
+      success: "0"
+  description: "A creature that meets your gaze makes a Wisdom save or becomes guileless while you concentrate."
+
 Better Lucky Than Good:
   type: talent
   activation_time: reaction

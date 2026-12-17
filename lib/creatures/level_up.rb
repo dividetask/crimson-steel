@@ -43,7 +43,7 @@ module Creatures
     # Returns nil once applied, or the reason it was refused — the record is
     # then left as it was.
     def apply(rec, class_key, tier_picks: [], purchases: [], archetype: nil, skills: {},
-              deity: nil, domains: [], spells: [], performance: nil, relearn: [])
+              deity: nil, domains: [], spells: [], performance: nil, relearn: [], extra_spells: {})
       draft = Draft.new(rec, class_key)
       return "#{rec[:name]} cannot take a level in #{label(class_key)}." unless draft.open?
 
@@ -55,6 +55,7 @@ module Creatures
       Array(purchases).reject { |p| p[:learn].to_s.strip.empty? }.each do |p|
         reason = draft.buy(p[:learn], p[:replace]) and return reason
       end
+      (extra_spells || {}).each { |list, names| reason = draft.fill_list(list, names) and return reason }
       draft.commit!
       nil
     end
@@ -116,8 +117,11 @@ module Creatures
       copy
     end
 
+    # "Mystic Theurge", and a second spell list as "Mystic Theurge (Arcane)".
     def label(key)
-      key.to_s.split('_').map(&:capitalize).join(' ')
+      cls, list = key.to_s.split('@', 2)
+      name = cls.split('_').map(&:capitalize).join(' ')
+      list ? "#{name} (#{list.capitalize})" : name
     end
 
     # A level being put together on a copy of the record, one step at a time
@@ -384,6 +388,35 @@ module Creatures
         return reason if reason
 
         entry[:choices] = entry[:choices].merge('spellcasting' => spells)
+        nil
+      end
+
+      # A second spell list the Class Entry keeps and holds nothing in yet
+      # (a new Mystic Theurge's arcane spells): [list key, selection, choices key].
+      def lists_owed
+        entry = @work[:classes][@key]
+        Advancement.spell_lists(@key).drop(1).select do |_, sel, choice|
+          SpellPoints.mode?(sel) && Array(entry[:choices][choice]).empty? &&
+            SpellPoints.budget(sel, level: entry[:level], int: Accessor.new(@work).attribute_value(:int)).positive?
+        end
+      end
+
+      # The whole of such a list, bought at once with its points.
+      def fill_list(list, names)
+        _, sel, choice = lists_owed.find { |k, _, _| k == list.to_s } || Advancement.spell_list(list)
+        return "#{LevelUp.label(@key)} keeps no such spell list." unless sel && SpellPoints.mode?(sel)
+
+        entry = @work[:classes][@key]
+        after = Accessor.new(@work)
+        names = clean(names)
+        chk = SpellPoints.check(sel, names, level: entry[:level], tier: after.tier)
+        budget = SpellPoints.budget(sel, level: entry[:level], int: after.attribute_value(:int))
+        return "Those cost #{chk[:spent]} points; #{budget} are there." if chk[:spent] > budget
+        return "Learn #{chk[:missing].join(', ')} first." unless chk[:missing].empty?
+        bad = chk[:not_allowed] + chk[:over_tier]
+        return "#{LevelUp.label(@key)} cannot learn #{bad.join(', ')}." unless bad.empty?
+
+        entry[:choices] = entry[:choices].merge(choice => names)
         nil
       end
 
