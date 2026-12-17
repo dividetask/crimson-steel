@@ -24,12 +24,21 @@
     %(<input type="hidden" name="detail" value="#{detail}">)
   end
 
+
   qty_input = lambda do |row|
     return '' unless row[:quantity] > 1
     %(<input type="number" name="quantity" class="inv-qty" value="#{row[:quantity]}" min="1" max="#{row[:quantity]}">)
   end
 
   esc = ->(s) { Rack::Utils.escape_html(s.to_s) }
+
+  # T-07: an Equip that breaks an equip rule asks which item to unequip first.
+  inv_names = (equipped + inventory).to_h { |r| [r[:index], r[:name]] }
+  equip_attrs = lambda do |row|
+    b = row[:equip_block] or next ''
+    names = b[:unequip].to_h { |i| [i, (inv_names[i] || "item #{i}")] }
+    %( data-block="#{esc.call(JSON.generate(message: b[:message], choose: b[:choose], unequip: b[:unequip], names: names))}" onsubmit="return equipAsk(this);")
+  end
 
   # The card's name line. For an inscribable book (row[:rituals] is a
   # list), append a clickable "(N rituals)" that opens a scrollable modal
@@ -96,16 +105,19 @@
           <%= name_block.call(row) %>
           <div class="provision-card-actions">
             <% if row[:equippable] %>
-              <form method="post" action="/inventory/equip" class="inv-action">
+              <form method="post" action="/inventory/equip" class="inv-action"<%= equip_attrs.call(row) %>>
                 <%= refs.call(row) %>
                 <button type="submit" class="ce-btn ce-btn-primary">Equip</button>
               </form>
             <% end %>
-            <form method="post" action="/inventory/discard" class="inv-action">
-              <%= refs.call(row) %>
-              <%= qty_input.call(row) %>
-              <button type="submit" class="ce-btn">Discard</button>
-            </form>
+            <% unless row[:category] == 'Tattoo' %>
+              <form method="post" action="/inventory/discard" class="inv-action" data-name="<%= esc.call(row[:name]) %>"
+                    onsubmit="return confirm('Discard ' + this.dataset.name + '?');">
+                <%= refs.call(row) %>
+                <%= qty_input.call(row) %>
+                <button type="submit" class="ce-btn">Discard</button>
+              </form>
+            <% end %>
           </div>
         </div>
       </div>
@@ -132,23 +144,40 @@
               <button type="submit" class="ce-btn">Claim</button>
             </form>
             <% if row[:equippable] %>
-              <form method="post" action="/inventory/claim_equip" class="inv-action">
+              <form method="post" action="/inventory/claim_equip" class="inv-action"<%= equip_attrs.call(row) %>>
                 <%= refs.call(row) %>
                 <button type="submit" class="ce-btn ce-btn-primary">Equip</button>
               </form>
             <% end %>
-            <%# DM-only: permanently throw the item away (destructive). %>
-            <% if dm_view? %>
-              <form method="post" action="/inventory/sell_delete" class="inv-action"
-                    onsubmit="return confirm('Permanently delete this from the sell pile?');">
-                <%= refs.call(row) %>
-                <%= qty_input.call(row) %>
-                <button type="submit" class="ce-btn ce-btn-delete">Delete</button>
-              </form>
-            <% end %>
+            <%# Permanently throw the item away (destructive). %>
+            <form method="post" action="/inventory/sell_delete" class="inv-action"
+                  onsubmit="return confirm('Permanently delete this from the sell pile?');">
+              <%= refs.call(row) %>
+              <%= qty_input.call(row) %>
+              <button type="submit" class="ce-btn ce-btn-delete">Delete</button>
+            </form>
           </div>
         </div>
       </div>
     <% end %>
   </div>
 </section>
+<script>
+  // Equip rules (T-07): unequip the blockers first, with the player's OK.
+  function equipAsk(form) {
+    const b = JSON.parse(form.dataset.block);
+    let pick = [];
+    if (b.choose) {
+      for (const i of b.unequip) {
+        if (confirm(b.message + '\n\nUnequip ' + b.names[i] + '?')) { pick = [i]; break; }
+      }
+    } else if (confirm(b.message + '\n\nUnequip ' + b.unequip.map(i => b.names[i]).join(' and ') + '?')) {
+      pick = b.unequip;
+    }
+    if (pick.length === 0) return false;
+    const f = document.createElement('input');
+    f.type = 'hidden'; f.name = 'unequip'; f.value = pick.join(',');
+    form.appendChild(f);
+    return true;
+  }
+</script>

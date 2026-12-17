@@ -1,4 +1,5 @@
 require 'abilities'
+require 'spell_icons'
 
 # Rows for the Compendium's Spell List page (docs/common/ui/abilities_spell_list_stub.md).
 # Every Spell is expanded into its individual Variants — a Tier-axis Spell
@@ -9,6 +10,8 @@ require 'abilities'
 module SpellList
   module_function
 
+  LEAD = 'Every spell in the catalog. Click a spell to see its full description. Use the filters to narrow the list.'.freeze
+
   def rows
     universal = Array((Abilities.catalog.config.universal_casting_skills rescue [])).map(&:to_s)
     (Abilities.list(type: 'spell') rescue []).flat_map do |e|
@@ -16,7 +19,7 @@ module SpellList
       next [] if base.empty?
       variant_indices(e).filter_map do |i|
         v = (Abilities.lookup(base, axis_index: i) rescue nil) or next nil
-        row_for(v, universal)
+        row_for(v, universal, base)
       end
     end.uniq { |r| r[:name] }.sort_by { |r| [r[:tier], r[:name]] }
   end
@@ -39,7 +42,7 @@ module SpellList
     (0...n).to_a
   end
 
-  def row_for(v, universal)
+  def row_for(v, universal, spell = nil)
     tier   = v['tier'].is_a?(Integer) ? v['tier'] : Array(v['tier']).map(&:to_i).min
     skills = base_skills(v).reject { |s| universal.include?(s) }
     saves  = Array(v['save']).filter_map { |s| s.is_a?(Hash) && s['attribute'] ? s['attribute'].to_s : nil }.uniq
@@ -52,7 +55,8 @@ module SpellList
       save:         saves.empty? ? nil : saves.map(&:upcase).join(' / '),
       range:        range_label(v['range']),
       duration:     v['duration'].to_s,
-      activation:   activation_label(v['activation_time'])
+      activation:   activation_label(v['activation_time']),
+      icon:         SpellIcons.web_path(v['name'].to_s.strip, spell)
     }
   end
 

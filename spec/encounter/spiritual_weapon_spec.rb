@@ -3,7 +3,7 @@ require 'encounter'
 require 'tmpdir'
 
 # Spiritual Weapon: an auto-channel Spell that fills a persistent Reservoir at
-# cast and strikes each turn with Reservoir dice — a free force attack.
+# cast and strikes from the Combat Pool — a force attack.
 RSpec.describe 'Encounter — Spiritual Weapon' do
   let(:tmpdir) { Dir.mktmpdir('enc-sw') }
   let(:data_path) { File.join(tmpdir, 'encounter_data.json') }
@@ -29,7 +29,7 @@ RSpec.describe 'Encounter — Spiritual Weapon' do
                          rounds_per_day: 10_000)
   end
 
-  it 'casting fills a persistent Reservoir with the cast dice' do
+  it 'casting keeps no Reservoir: the weapon strikes from the Combat Pool' do
     s = state
     caster = s.add_combatant('1')
     out = s.resolve_cast_payload(
@@ -37,10 +37,9 @@ RSpec.describe 'Encounter — Spiritual Weapon' do
       spell:  { name: 'Spiritual Weapon', tier: 2, cast_skill: 'invocation', mana_cost: 0 }, targets: [],
       sustain: { kind: 'concentration', mode: 'auto', reservoir_reset: 'persistent' }
     )
-    expect(out[:sustain][:reservoir]).to eq(5)
+    expect(out[:sustain][:reservoir]).to eq(0)
     held = s.combatant(caster[:id])[:concentration].find { |e| e[:spell_name] == 'Spiritual Weapon' }
-    expect(held[:reservoir]).to eq(5)
-    expect(held[:reservoir_reset]).to eq('persistent')
+    expect(held[:mode]).to eq('auto')
   end
 
   it "the strike deals force damage and costs no Combat Pool (Reservoir dice)" do

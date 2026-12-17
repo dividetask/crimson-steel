@@ -9,6 +9,7 @@ Unless a test specifies a different config, all tests use the values in `dice_re
 - Minimum Dice Count: 6, Dice Count Range: 5 (so Maximum Dice Count = 10)
 - Default Success Threshold: 2
 - Default Fumble Threshold: 2
+- Critical Ace Threshold: 3, Critical Success Threshold: 4
 - Default `failure_modifier`: -1, `critical_modifier`: 2
 
 Tests that depend on randomness (the actual values dice land on) state the *rolled* dice as input rather than calling the random source. An implementation should expose a seam (test-only injection or a deterministic random source) so tests can exercise specific dice patterns. Tests that don't depend on dice values use the input directly.
@@ -39,7 +40,7 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 - TN = 6 (Base, no modifiers).
 - Starting Value = 0.
 - DoIS = (+1) + (+1) + 0 + (-1) + 0 + (+1) = +2.
-- Critical Count = 0.
+- Ace Count = 0.
 - Roll Outcome = `success` (DoIS ≥ Default Success Threshold of 2).
 
 **Bonus and Penalty stacking.** Given a Roll with `bonus_penalty_list = [('A', +3), ('A', +1), ('A', -2), ('B', +2)]`:
@@ -63,7 +64,7 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 - TN = 6 (unchanged from Base).
 - Starting Value contribution = 0. No overflow despite the large individual values.
 
-**A Critical Success replaces the regular Success.** Given a Roll with one die landing on Die Size (10) and `critical_modifier = 2`: the die contributes +2 (the Critical contribution), not +3 (which would be Critical + regular Success stacking). Critical Count = 1.
+**An Ace replaces the regular Success.** Given a Roll with one die landing on Die Size (10) and `critical_modifier = 2`: the die contributes +2 (the Critical contribution), not +3 (which would be Critical + regular Success stacking). Ace Count = 1.
 
 **A Roll that ignores Failures cannot Fumble.** Given a Roll with `failure_modifier = 0` and dice that would Fumble at the default failure modifier — for example six 1s, worth −6 at `failure_modifier = -1`: with `failure_modifier = 0` each 1 contributes 0, so DoIS = 0 and the outcome is `failure`, never `fumble`. With Failures ignored, dice can never drive DoIS below the Starting Value, so a Fumble is unreachable from dice alone. (This is a guard for a state that shouldn't arise.)
 
@@ -75,9 +76,9 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 
 **Tied delta with a Failure prefers the lower-starting die.** Given a Roll with default `failure_modifier = -1`, `value_adjustment = (+1, false)`, TN 6, and dice `[5, 5, 5, 5, 5, 1]`: the 1→2 shift moves contribution from -1 (Failure) to 0 (Neutral), a delta of +1. The 5→6 shifts each have delta +1 as well (0 → +1). Per the design's tie-break rule, the die that started lowest wins for a positive nudge; the nudge targets the 1.
 
-**A tied nudge prefers creating a Critical Success.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 6, and dice `[9, 5]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into a Critical Success, the 5→6 turns a Neutral Result into a Success. The Critical wins the tie even though the 5 started lower. `nudge_changes = [10, null]`.
+**A tied nudge prefers creating an Ace.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 6, and dice `[9, 5]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into an Ace, the 5→6 turns a Neutral Result into a Success. The Critical wins the tie even though the 5 started lower. `nudge_changes = [10, null]`.
 
-**A tied nudge prefers creating a Critical Success.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 6, and dice `[9, 5]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into a Critical Success, the 5→6 turns a Neutral Result into a Success. The Critical wins the tie even though the 5 started lower. `nudge_changes = [10, null]`.
+**A tied nudge prefers creating an Ace.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 6, and dice `[9, 5]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into an Ace, the 5→6 turns a Neutral Result into a Success. The Critical wins the tie even though the 5 started lower. `nudge_changes = [10, null]`.
 
 **Max-mode nudge shifts every die.** Given a Roll with `value_adjustment = (+1, true)` and dice `[3, 5, 9, 10]`: `final_dice = [4, 6, 10, 10]` and `nudge_changes = [4, 6, 10, 10]`. Every position records its post-shift value, including the 10 that clamps in place — max mode has no null entries.
 
@@ -101,7 +102,7 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 
 **Reroll uses top-quartile threshold for negative.** The negative quartile threshold is `10 - floor(10/4) = 8`. A negative reroll only rerolls dice with value `≥ 8`. Given dice `[6, 7, 8, 9, 10, 5]` and `negative_reroll = (3, false)`: the 8, 9, and 10 are eligible.
 
-**Nudge favors making a Critical Success.** Given dice `[8, 9, 6, 4]` and `value_adjustment = (+1, false)`: positive nudge targets the die landing closest to Die Size (10). The 9 + 1 = 10 is exactly at Die Size; it wins. The 8 would land at 9 — also close, but 10 is closer.
+**Nudge favors making an Ace.** Given dice `[8, 9, 6, 4]` and `value_adjustment = (+1, false)`: positive nudge targets the die landing closest to Die Size (10). The 9 + 1 = 10 is exactly at Die Size; it wins. The 8 would land at 9 — also close, but 10 is closer.
 
 **Nudge tied closeness picks the die furthest from the extreme.** Given dice `[7, 9]` and `value_adjustment = (+3, false)`: both nudges produce values at or past Die Size. The 9 → 12 clamps to 10 (distance 0); the 7 → 10 lands exactly at 10 (distance 0). Tied closeness; the 7 (further from Die Size) wins. Final dice = `[10, 9]`.
 
@@ -122,6 +123,18 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 **`can_fumble = false` suppresses the Fumble outcome.** Given `value = -5` and `can_fumble = false`: outcome = `failure`, not `fumble`. The Fumble check is skipped entirely; only Success classification runs.
 
 **`can_fumble = false` still allows Success.** Given `value = 3` and `can_fumble = false`: outcome = `success`. The flag only suppresses Fumble; Success is unaffected.
+
+---
+
+## Tell a Critical
+
+**Both thresholds met.** Given `ace_count = 3` and `degree_of_success = 4`: a Critical. Given `ace_count = 4` and `degree_of_success = 7`: a Critical.
+
+**Aces short.** Given `ace_count = 2` and `degree_of_success = 9`: not a Critical.
+
+**Degree of Success short.** Given `ace_count = 5` and `degree_of_success = 3`: not a Critical.
+
+**The thresholds are the config's.** With `Critical Ace Threshold = 2`: `ace_count = 2` and `degree_of_success = 4` is a Critical.
 
 ---
 

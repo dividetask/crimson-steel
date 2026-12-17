@@ -43,8 +43,24 @@ module Conditions
       v.nil? ? true : v
     end
 
+    # The least a Toxicity Threshold can be, whatever its formula gives.
+    def toxicity_threshold_minimum
+      (@config.dig('Toxicity Threshold', 'Minimum') || 1).to_i
+    end
+
     def toxicity_damage_severity
       (@config.fetch('Toxicity Damage Severity', 'major')).to_sym
+    end
+
+    # attribute => the Named Effects a Creature has while that attribute is at zero.
+    def attributes_at_zero_effects
+      (@config['Attributes At Zero'] || {}).to_h { |attr, names| [attr.to_sym, Array(names).map(&:to_s)] }
+    end
+
+    def effect_flags(name)
+      Array((@effect_names[name.to_s] || {})['mechanics']).filter_map do |m|
+        m['flag'].to_s if m['kind'].to_s == 'flag'
+      end
     end
 
     # ---- Death ----

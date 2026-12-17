@@ -26,6 +26,16 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **Declaring both `tier` (as a list) and `aspects` is a validation error.** The two axes are mutually exclusive.
 
+**A shared description prefix leads every Variant's description.** `Hearsay` declares `description_prefix`; each of its Variants resolves to that text, a space, then the Variant's own `description`, and carries no `description_prefix` field.
+
+**A shared description ending closes every Variant's description.** `Hearsay` declares `description_end` too; each of its Variants resolves to the prefix, the Variant's own `description`, then the ending, a space between each, and carries no `description_end` field.
+
+**`damage_mod` is `quarter` or `half`.** Any other value, on the Ability or in a Variant Override, is a validation error at load time.
+
+**An Area's `linger` is `quarter` or `half`, on a circle or a square.** Any other value, or `linger` on a cone or a line, on the Ability's Area or a Variant Override's, is a validation error at load time. `Fire` at Tier 3 (Fireball) and `Sacred Flame` at Tier 3 (Sacred Pyre) resolve with `linger: quarter` on their Area; their Tier 4 Variants carry none.
+
+**An inheriting Ability keeps its own name.** `Unsettling Words` (`inherits_from: Bardic Inspiration`, no `name`) resolves with the name `Unsettling Words` and its parent's `activation_time`.
+
 **Looking up a name that doesn't exist returns null.**
 
 ---
@@ -47,6 +57,11 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 **Self range returns 0 regardless of rank.**
 
 **An inline per-rank range Formula evaluates against `rank`.** A Spell with `range: "50*rank"` resolves to 150 feet at `rank = 3` — no shared named Range is needed for a one-off per-rank range.
+
+**A list of ranges gives each Variant its own.** Given a Spell with `tier: [0, 1, 2]`, `range: [Close, Close, Long]` and `duration: ["1 minute", "rank*10 minutes", "rank hours"]`:
+- Lookup at `axis_index = 0` returns `range: Close`; at `axis_index = 2`, `range: Long`, which resolves at `rank = 4` to `80 + 20*4 = 160` feet.
+- Lookup at `axis_index = 2` returns `duration: "rank hours"`.
+- A list whose length differs from the Variant Axis is a validation error at load time, and each entry of a `range` list is checked as a range.
 
 **An unknown range is a validation error at load time** (not at resolution). A string that is neither a known named Range nor an evaluable Formula (e.g. a typo like `"Closee"`) is rejected at load.
 
@@ -71,6 +86,10 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **Explicit `"<N> minutes"` is parsed directly.**
 - `"5 minutes"` → `{ kind: 'real_time', minutes: 5 }`.
+
+**A random time carries its dice and uses the most it can be as its length.**
+- `"3d10 minutes"` → `{ kind: 'real_time', minutes: 30, dice: '3d10' }`.
+- `"1d10 turns"` → `{ kind: 'turns', turns: 10, dice: '1d10' }`.
 
 **Unknown aliases are a validation error at load time.**
 
@@ -132,6 +151,10 @@ modifiers:
 
 **Looking up a name that exists in no catalog returns an empty list.** This is distinct from null — `GET_ABILITY_MODIFIERS` always returns a list.
 
+**Resistance is weaker and shorter at Tier 0.** Resistance carries `{target: save, type: Guidance, add: "tier * 2"}` at every Tier. Its Tier 0 version (Trivial Resistance) reads a `duration` of `rank turns` and names a +1 Guidance bonus; its Tier 1 version (Lesser Resistance), `rank minutes` and +2.
+
+**Each attribute Spell lays the bonus its text names.** Might, Grace, Vigor, Wit, Insight and Presence each carry one Modifier Entry on their attribute (`str`, `dex`, `con`, `int`, `wis`, `cha`), of type `Guidance`: +1, +2, +4, +6, +8 and +10 at Tiers 0 to 5. The version's description names the same amount.
+
 ---
 
 ## Classify an Effect string
@@ -180,6 +203,22 @@ Given a Damage Object from a Spell `Scorching Ray` with:
 **Variant Overrides can replace or remove the entire Channel Block.** A variant override of `channel: null` removes the block from that Variant.
 
 **`{name}` and `{aspect}` substitution applies inside the Channel Block's `description`.** Same substitution rules as the top-level description.
+
+---
+
+## Who casts a Spell
+
+**No spellcasting ability from a Class, no Spell to cast.** A Barbarian of a Race that gives no Spell has no Spell, so none to cast. Carrying a Ritual book inscribed with Light and Mage Hand gives it those two as Rituals, and still no Spell to cast.
+
+**A Class's picks wait for its spellcasting ability.** An Arcane Trickster with picked Spells has them once its Class has given Combat Trickery, at level 3. At level 2 it has none of them.
+
+---
+
+## Rituals
+
+**Time and gold go by the Spell's Tier.** With the `Ritual` config's `cast_time` of 1, 10, 60, 360, 1440 and 10080 minutes and `gold` of 25, 50, 200, 800, 3000 and 12000 for Tiers 0 to 5: the Ritual of Light (Tier 0) takes 1 minute and 25 gold; of Lesser Disguise (Tier 1), 10 minutes and 50 gold; of a Tier 3 Spell, 6 hours and 800 gold; of a Tier 5 Spell, 7 days and 12000 gold.
+
+**The shortest Ritual is longer than a turn.** With a Round of 6 seconds, the Tier 0 Ritual's 1 minute is 10 Rounds.
 
 ---
 
@@ -260,3 +299,17 @@ Given a Damage Object from a Spell `Scorching Ray` with:
 **Returns the `item_only` flag.** `ITEM_ONLY?("Dragon Breath")` returns true for a Spell with `item_only: true`; a Spell without the flag returns false.
 
 **An unknown name returns false** (not null).
+
+---
+
+## Roll Tables
+
+**A Roll Table's keys cover its die once.** Given a table with `die: 10` and `entries` keyed `1`, `2-3`, `4-9` and `10`:
+- Faces 2 and 3 land on the `2-3` row; face 10 on the `10` row.
+- Without the `10` row the table is a validation error at load time (face 10 has no row). So is a second row keyed `3` (face 3 has two rows), a row keyed `11` or `0-2` (outside the die), and a row keyed `two` (neither a face nor a range).
+
+**A row is a name, with an effect or more tables to roll.** A row of `name` alone loads, as does one with `name` and `effect`, and one with `name` and `roll: [Wilderness Spirits, Wild Agenda]` — also when no table is named *Wild Agenda* yet. A row with no `name`, or with a `roll` that is not a list of table names, is a validation error at load time.
+
+**An Ability names one table, or several in order.** A Spell with `roll_table: [Town Spirits, Spirit Interests]` lists both tables, in that order, as its Roll Tables; a Talent with `roll_table: Kesser Reversal Table` lists the one. A `roll_table` naming a table that does not exist is a validation error at load time, in either form.
+
+**Only an Ability that is not a Spell fires on its table as a Reaction.** The Talent above answers with *Kesser Reversal Table*; the Spell has no such table: its caster rolls them.

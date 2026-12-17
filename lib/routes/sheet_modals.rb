@@ -1,6 +1,6 @@
 # Character-Sheet modal fragments: spell descriptions and the Skill list /
 # Skill Roll. Each returns a layout-less HTML fragment the sheet's JS injects
-# into a modal popup. Visible to both DM and players (the same reference data).
+# into a modal popup.
 
 # Spell Detail (abilities_spell_detail_stub.md) — clicking a spell on the
 # sheet opens its description. The clicked name may be a base Catalog name or

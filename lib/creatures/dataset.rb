@@ -1,3 +1,4 @@
+require_relative '../data_dir'
 require 'yaml'
 require 'fileutils'
 require_relative 'record'
@@ -15,7 +16,7 @@ module Creatures
   # restart instead of living only in memory.
   module Dataset
     EXAMPLE_DIR  = File.expand_path('../../docs/common/creatures', __dir__)
-    DEFAULT_DATA_DIR = File.expand_path('../../data', __dir__)
+    DEFAULT_DATA_DIR = DataDir.root
     PATTERN      = 'creatures_data_*.{yaml,yml,json}'.freeze
 
     module_function
@@ -77,25 +78,54 @@ module Creatures
       File.join(data_dir, basename)
     end
 
+    # An id in both a `data/` file and a shipped example: the campaign's own
+    # record wins (a Creature spawned there before the example gained that
+    # id), with a warning. Two `data/` files sharing an id is an error.
+    # Nothing is kept from a load that fails, so a half-read dataset can
+    # never be shown or written back.
     def load!
-      @records = {}
-      @order   = []
+      @records = nil
+      @order   = nil
+      found = []
       source_files.each do |basename|
         path = load_path_for(basename)
         next unless File.exist?(path)
+        own = path.start_with?(File.join(data_dir, ''))
         data = YAML.safe_load_file(path) || {}
         (data['characters'] || []).each do |raw|
           rec = Creatures::Record.normalize(raw, source: basename)
-          if @records.key?(rec[:id])
-            raise ArgumentError, "Creature id #{rec[:id]} appears in multiple " \
-                                 "creatures_data_* files (second sighting in #{basename})"
-          end
           rec[:source] = basename
-          @records[rec[:id]] = rec
-          @order << rec[:id]
+          found << [rec, own]
         end
       end
+      kept = {}
+      found.each do |rec, own|
+        prev = kept[rec[:id]]
+        if prev.nil? || (own && !prev[1])
+          warn "[creatures] id #{rec[:id]}: #{rec[:source]} replaces the example's #{prev[0][:name]}" if prev
+          kept[rec[:id]] = [rec, own]
+        elsif !own
+          warn "[creatures] id #{rec[:id]}: the example's #{rec[:name]} is skipped; #{prev[0][:source]} has that id"
+        else
+          raise ArgumentError, "Creature id #{rec[:id]} appears in multiple " \
+                               "creatures_data_* files (second sighting in #{rec[:source]})"
+        end
+      end
+      order = found.filter_map { |rec, _| rec[:id] if kept[rec[:id]][0].equal?(rec) }
+      @records = kept.transform_values(&:first)
+      @order = order
+      seed_campaign!
       self
+    end
+
+    # Once a campaign has a creature file of its own in `data/`, every shipped
+    # example still in use is copied there too, so the campaign stops reading
+    # `docs/`: a later change to an example never reaches it.
+    def seed_campaign!
+      return if Dir.glob(File.join(data_dir, PATTERN)).empty?
+      missing = @records.values.map { |r| r[:source] }.uniq.compact
+                        .reject { |b| File.exist?(data_path_for(b)) }
+      missing.each { |b| write_source(b) }
     end
 
     def reset!
@@ -127,6 +157,14 @@ module Creatures
       record
     end
 
+    # Rename a record and persist its source file.
+    def rename!(id, name)
+      rec = get(id) or return false
+      rec[:name] = name.to_s
+      persist_source!(rec[:source]) if rec[:source]
+      true
+    end
+
     def delete!(id)
       i = Integer(id)
       load! unless defined?(@records) && @records
@@ -143,6 +181,11 @@ module Creatures
     # order within the file.
     def persist_source!(basename)
       return if basename.nil?
+      write_source(basename)
+      seed_campaign!
+    end
+
+    def write_source(basename)
       characters = @order
                    .map { |id| @records[id] }
                    .select { |r| r && r[:source] == basename }

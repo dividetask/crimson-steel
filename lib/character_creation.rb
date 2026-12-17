@@ -28,9 +28,6 @@ module CharacterCreation
   CREATION_TIER  = 0
   # New PCs persist to the Player Character data file (data/ overlay).
   PC_SOURCE = 'creatures_data_pcs.yaml'.freeze
-  # A Cleric chooses this many of their deity's favored domains.
-  CLERIC_DOMAIN_PICKS = 3
-
   module_function
 
   def config
@@ -155,20 +152,28 @@ module CharacterCreation
   # Unaligned / Opposed groups (Proficiencies' Skill Rate Resolution).
   def skill_groups(class_key)
     groups = { aligned: [], unaligned: [], opposed: [] }
-    Proficiencies.skills.each_key do |skill_key|
+    pickable_skill_keys.each do |skill_key|
       cat = Proficiencies::Ranks.skill_rate(class_key, skill_key, trained: true)
       groups[cat] << skill_key if cat && groups.key?(cat)
     end
     groups
   end
 
-  # Display metadata for every Skill key, keyed by the catalog key.
+  # Every Skill a Class Entry can pick: each plain Skill, each Set Skill's
+  # Defined Skills, and the Set Skill itself for an instance typed by hand.
+  def pickable_skill_keys
+    Proficiencies.skills.keys.flat_map { |k| Proficiencies.defined_keys(k) + [k] }
+  end
+
+  # Display metadata for every pickable Skill key.
   def skill_catalog
-    Proficiencies.skills.each_with_object({}) do |(key, entry), h|
+    pickable_skill_keys.each_with_object({}) do |key, h|
+      entry  = Proficiencies.look_up(key)
+      family = Proficiencies.skills.key?(key) ? nil : Proficiencies.skills.keys.find { |k| k.end_with?('_') && key.start_with?(k) }
       h[key] = {
-        label:       humanize(key.to_s.chomp('_')),
+        label:       family ? "#{humanize(family.chomp('_'))} (#{humanize(key.delete_prefix(family))})" : humanize(key.chomp('_')),
         attribute:   entry['attribute'],
-        set:         key.to_s.end_with?('_'),
+        set:         key.end_with?('_'),
         description: entry['description']
       }
     end
@@ -184,8 +189,12 @@ module CharacterCreation
 
     case sel['mode']
     when 'domain'
-      { mode: 'domain', max_domains: CLERIC_DOMAIN_PICKS,
+      { mode: 'domain', max_domains: Integer(sel['domains'] || 2),
+        series_picks: Integer(sel['series_picks'] || 8),
+        class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
+    when 'arcane_study', 'points'
+      spell_points_blob(sel)
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
         spells: spell_pool(sel['filter']) }
@@ -201,50 +210,13 @@ module CharacterCreation
       else
         { mode: 'tiered_count', tier_caps: caps, spells: spell_pool(sel['filter']) }
       end
-    when 'points'
-      { mode: 'points', budget: eval_budget(sel['budget']),
-        spells: spell_pool(sel['filter'], cost_expr: sel['cost']) }
     else
       # `auto` (and any unknown mode): nothing to pick.
       nil
     end
   end
 
-  # Catalog spells matching `filter`, sorted by Tier then name. When a
-  # `cost_expr` is given (points mode) each entry carries its cost.
-  def spell_pool(filter, cost_expr: nil)
-    pool = []
-    Abilities.catalog.catalog.each do |name, entry|
-      next unless entry['type'] == 'spell'
-      skills = Array(entry['skills'])
-      skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
-      next unless spell_matches?(skills, filter)
-
-      tier = base_tier(entry['tier'])
-      item = { key: name, label: name, tier: tier }
-      # Cost is floored to an integer: a Tier 0 spell costs 1, not 1.5.
-      item[:cost] = Creatures::Formula.eval(cost_expr, tier: formula_tier(tier)).floor if cost_expr
-      pool << item
-    end
-    pool.sort_by { |s| [s[:tier], s[:label]] }
-  end
-
-  def spell_matches?(skills, filter)
-    return true if filter.nil? || filter.to_s == 'any'
-    skills.any? { |s| s.to_s.start_with?(filter.to_s) }
-  end
-
-  # Lowest Tier a spell can be learned at (scalar tier, or the minimum of
-  # a Tier-axis array).
-  def base_tier(tier)
-    return 0 if tier.nil?
-    tier.is_a?(Array) ? tier.map(&:to_i).min : tier.to_i
-  end
-
-  # Tier 0 is treated as 0.5 in all formulas (project convention).
-  def formula_tier(tier)
-    tier.zero? ? 0.5 : tier
-  end
+  def spell_pool(filter) = Creatures::Advancement.spell_pool(filter)
 
   def eval_budget(expr)
     Creatures::Formula.eval(expr, level: CREATION_LEVEL)
@@ -263,13 +235,14 @@ module CharacterCreation
   end
 
   # The global Domain catalog: every domain a Cleric may pick (subject to
-  # the chosen deity's anathema), with its bonus spells and whether it
+  # the chosen deity's anathema), with its candidate Spell series and whether it
   # carries a Channel Divinity ability (granted only for favored domains).
   def domains_blob
-    Creatures::Deities.domains.keys.map do |dom|
+    Creatures::Deities.domains.map do |dom, d|
       {
         name:    dom,
-        spells:  Creatures::Deities.domain_spells(dom),
+        description: (d || {})['description'].to_s.strip,
+        spells:  Creatures::Deities.domain_candidates(dom),
         channel: Creatures::Deities.domain_channel_divinity(dom)
       }
     end
@@ -283,7 +256,10 @@ module CharacterCreation
       {
         name:     dname,
         favored:  Array(d['domains']),
-        anathema: Array(d['anathema'])
+        anathema: Array(d['anathema']),
+        channel:  d['channel_divinity'],
+        description: d['description'].to_s.strip,
+        selectable: Creatures::Deities.selectable?(dname)
       }
     end
   end
@@ -301,7 +277,7 @@ module CharacterCreation
   #   'class'      — class key.
   #   'attributes' — { attr_key => integer } base scores.
   #   'skills'     — [concrete skill key, …] trained Skills.
-  #   'spells'     — [catalog spell name, …] for count/points casters.
+  #   'spells'     — [spell or spell version name, …] for casters who pick.
   #   'deity' / 'domain' — for the Cleric's domain mode.
   def create!(params)
     name = params['name'].to_s.strip
@@ -317,7 +293,7 @@ module CharacterCreation
       raise ArgumentError, "unknown class #{class_key.inspect}"
     end
 
-    skills = Array(params['skills']).map(&:to_s).reject(&:empty?)
+    skills = Array(params['skills']).map(&:to_s).reject(&:empty?).uniq
     skills.each do |s|
       raise ArgumentError, "incomplete Set Skill #{s.inspect}" if s.end_with?('_')
     end
@@ -340,6 +316,8 @@ module CharacterCreation
     }
     player = params['player'].to_s.strip
     loose['player'] = player unless player.empty?
+    feats = Array(params['feats'])
+    loose['feats'] = feats unless feats.empty?
 
     record = Creatures::Record.normalize(loose, source: PC_SOURCE)
     record[:source] = PC_SOURCE
@@ -369,13 +347,31 @@ module CharacterCreation
       domains = Array(params['domains']).map(&:to_s).reject(&:empty?)
       choices['deity']   = deity   unless deity.empty?
       choices['domains'] = domains unless domains.empty?
+      series = Array(params['spells']).map(&:to_s).reject(&:empty?)
+      choices['spellcasting'] = series unless series.empty?
       choices
-    when 'count', 'points', 'tiered_count'
+    when 'count', 'points', 'tiered_count', 'arcane_study'
       spells = Array(params['spells']).map(&:to_s).reject(&:empty?)
       spells.empty? ? {} : { 'spellcasting' => spells }
     else
       {}
     end
+  end
+
+  # The picker for a Class that buys spell versions with points: every
+  # version it can buy at creation, with its cost. Arcane Study budgets come
+  # by Effective Intelligence (the client knows the Intelligence). nil when
+  # the Class has no points at creation (Arcane Tricksters start at 3).
+  def spell_points_blob(sel)
+    points = Creatures::SpellPoints
+    by_int = (0..40).to_h { |i| [i, points.budget(sel, level: CREATION_LEVEL, int: i)] }
+    return nil if by_int.values.all?(&:zero?)
+    series = points.allowed_series(sel).sort.filter_map do |name|
+      vs = points.buyable_versions(sel, name, level: CREATION_LEVEL, tier: creation_tier)
+      next if vs.empty?
+      { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]) } } }
+    end
+    { mode: sel['mode'], budget_by_int: by_int, series: series }
   end
 
   # ---- helpers --------------------------------------------------------

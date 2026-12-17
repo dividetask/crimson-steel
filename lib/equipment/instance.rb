@@ -64,6 +64,13 @@ module Equipment
       read_inventory(owner_id)
     end
 
+    # The owner's Stacks as they work right now: mundane while its magic is
+    # suppressed (Equipment.magic_suppressed?). Read-only: never written back.
+    def inventory_in_effect(owner_id)
+      inv = read_inventory(owner_id)
+      Equipment.magic_suppressed?(owner_id) ? inv.map(&:mundane) : inv
+    end
+
     def add_item(owner_id, stack)
       stack = hydrate(Stack.normalize(stack))
       inv = read_inventory(owner_id)
@@ -160,7 +167,7 @@ module Equipment
       posted = []
       weapon_counts = Hash.new(0)
 
-      read_inventory(owner_id).each do |stack|
+      inventory_in_effect(owner_id).each do |stack|
         next unless effectively_equipped?(stack)
         category = @catalog.category_of(stack.item_type)
         index = 0
@@ -181,7 +188,7 @@ module Equipment
     end
 
     def equipped_effects(owner_id)
-      read_inventory(owner_id).select { |s| effectively_equipped?(s) }.flat_map { |s| stack_effects(s) }
+      inventory_in_effect(owner_id).select { |s| effectively_equipped?(s) }.flat_map { |s| stack_effects(s) }
     rescue StandardError
       []
     end

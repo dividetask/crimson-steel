@@ -1,7 +1,8 @@
 STATUS_VIEWS = %w[status dice check conditions creatures timekeeping chronicle encounter equipment].freeze
 
 get '/status' do
-  redirect '/character-sheets' unless dm_view?
+  # A player: who they are, their device id, and the Android app.
+  return player_status_page unless dm?
   @view = STATUS_VIEWS.include?(params[:view]) ? params[:view] : 'status'
   @check = Status::SampleCheck.check
   @rolls = Status::SampleRolls.rolls
@@ -13,6 +14,7 @@ get '/status' do
     # live player Characters that can be assigned to a device.
     @devices    = DeviceRegistry.instance.list
     @characters = Creatures.player_controlled
+    @hotspot    = Hotspot.instance.status if dm_host?
   elsif @view == 'conditions'
     @catalog = Conditions::Catalog.load
     @creatures = Status::SampleConditions.creatures

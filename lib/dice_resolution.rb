@@ -51,6 +51,36 @@ module DiceResolution
     end
   end
 
+  # A Check succeeds at the Default Success Threshold, never below it: an
+  # attack hits, a cast takes hold (check_resolution_design.md → From Degree
+  # of Success to Check Outcome).
+  def success?(degree_of_success, cfg: config)
+    degree_of_success.to_i >= cfg.default_success_threshold
+  end
+
+  # A Critical (dice_resolution_design.md → Tell a Critical).
+  def critical?(ace_count:, degree_of_success:, cfg: config)
+    ace_count.to_i >= cfg.critical_ace_threshold &&
+      degree_of_success.to_i >= cfg.critical_success_threshold
+  end
+
+  CIRCUMSTANCE = 'Circumstance'.freeze
+
+  # What a Roll's Circumstance amounts to: its highest Bonus and its worst
+  # Penalty, combined (the DM's box shows it —
+  # docs/project/action_flow.md → Fudging).
+  def circumstance_of(list)
+    amounts = Array(list).select { |type, _| type == CIRCUMSTANCE }.map { |_, amount| amount.to_i }
+    [amounts.select(&:positive?).max, amounts.select(&:negative?).min].compact.sum
+  end
+
+  # +list+ with every Circumstance entry replaced by one of +amount+ (none
+  # when zero): the DM set the Roll's Circumstance.
+  def with_circumstance(list, amount)
+    rest = Array(list).reject { |type, _| type == CIRCUMSTANCE }
+    amount.to_i.zero? ? rest : rest + [[CIRCUMSTANCE, amount.to_i]]
+  end
+
   def net_modifier(list)
     highest = {}
     lowest  = {}

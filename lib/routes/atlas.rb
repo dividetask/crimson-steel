@@ -4,10 +4,10 @@
 # Delete Map, Place Token (drop a Combatant's icon on the Active Map),
 # Move Token (drag), and Clear Tokens.
 #
-# Reads (DM + Player when Combat is active):
+# Reads:
 #   GET  /atlas/map[?map_id=]  — JSON snapshot of a Map (Active when omitted)
 #
-# Mutations (DM only; JSON-out, each returning a fresh snapshot):
+# Mutations (JSON-out, each returning a fresh snapshot):
 #   POST /atlas/place_token / move_token / remove_token / clear_tokens
 #   POST /atlas/set_active_map
 #   POST /atlas/add_map / edit_map / archive_map / unarchive_map / delete_map
@@ -30,7 +30,7 @@ helpers do
   # creature_id) so a click on the map can target it in the Attack builder.
   # `acting_id` is the Acting Combatant (for the Acting ring + tooltip badge);
   # `viewer` gates the tooltip subtitle per atlas_token_tooltip.md.
-  def atlas_token_view(token, acting_id, viewer)
+  def atlas_token_view(token, acting_id, viewer, assigned = [])
     creature = Creatures.lookup(token[:creature_id]) rescue nil
     name = if token[:label] && !token[:label].to_s.empty?
              token[:label]
@@ -60,6 +60,10 @@ helpers do
       combatant_id: combatant && combatant[:id],
       initiative:   combatant ? combatant[:initiative_string].to_s : nil,
       acting:       !!(combatant && combatant[:id] == acting_id),
+      # Taken out by damage: the Map crosses it out.
+      down:         !!(combatant && encounter_state.down_from_damage?(combatant[:id])),
+      # The ring: its player's dice colour, or the DM's (token_color, api.rb).
+      ring:         token_color(token[:creature_id], assigned),
       unknown:      creature.nil?
     }
   end
@@ -83,9 +87,10 @@ helpers do
     [race, *classes].reject { |s| s.nil? || s.empty? }.join(' ')
   end
 
-  # The render snapshot the canvas consumes. Players never see hidden Tokens
-  # and may only view the Active Map; the DM may view any Map (including an
-  # archived one, view-only). Returns map: nil when no Map is resolved.
+  # The render snapshot the canvas consumes: the website's as the DM, the
+  # app's (lib/routes/api.rb) as a player. Players never see hidden Tokens
+  # and only the Active Map; the DM may view any Map (including an archived
+  # one, view-only). Returns map: nil when no Map is resolved.
   def atlas_map_snapshot(viewer, map_id: nil)
     map = map_id ? atlas_state.get_map(map_id) : atlas_state.get_active_map
     return { ok: true, viewer: viewer.to_s, map: nil, tokens: [] } unless map
@@ -97,6 +102,7 @@ helpers do
     # never reaches the browser (defense in depth beyond the opaque overlay the
     # client paints). The DM sees through the fog, so their Tokens are untouched.
     tokens = tokens.reject { |t| atlas_token_under_fog?(t, fog) } if viewer != :dm
+    assigned = DeviceRegistry.instance.list.map { |d| d['character_id'].to_s }.reject(&:empty?)
     {
       ok:          true,
       viewer:      viewer.to_s,
@@ -104,7 +110,7 @@ helpers do
       map:         { id: map[:id], name: map[:name], image: map[:image],
                      width: map[:width], height: map[:height],
                      grid: map[:grid], archived: map[:archived] },
-      tokens:      tokens.map { |t| atlas_token_view(t, acting_id, viewer) },
+      tokens:      tokens.map { |t| atlas_token_view(t, acting_id, viewer, assigned) },
       # Annotations (drawings) are shared — but a dm_only drawing (a secret
       # text note) is stripped from a player's snapshot, like a hidden Token.
       annotations: atlas_state.list_annotations(map_id: map[:id])
@@ -164,13 +170,6 @@ helpers do
     end
   end
 
-  # Drawing is allowed for the DM always, and for a player while Combat is
-  # active (the same gate that lets a player see the map at all). A player
-  # may draw arrows only; the DM may draw any kind.
-  def atlas_can_draw?(viewer)
-    viewer == :dm || encounter_state.combat_active?
-  end
-
   # Player arrows are transient suggestions: any change the DM makes to the
   # map wipes every player-drawn Annotation on the Active Map. DM drawings
   # persist until the DM clears them. Called from every DM mutation.
@@ -203,12 +202,9 @@ helpers do
 end
 
 get '/atlas/map' do
-  viewer = viewer_role
-  halt 404 unless viewer == :dm || encounter_state.combat_active?
+  require_dm!
   map_id = params[:map_id].to_s.empty? ? nil : params[:map_id].to_i
-  # A player may only view the Active Map.
-  halt 404 if map_id && viewer != :dm && map_id != atlas_state.active_map_id
-  atlas_response(atlas_map_snapshot(viewer, map_id: map_id))
+  atlas_response(atlas_map_snapshot(:dm, map_id: map_id))
 end
 
 post '/atlas/place_token' do
@@ -234,6 +230,19 @@ post '/atlas/move_token' do
   require_dm!
   result = atlas_state.move_token(params[:token_id].to_i, params[:x].to_f, params[:y].to_f)
   return atlas_error(404, 'unknown token') if result == Atlas::ERROR || result.nil?
+  Encounter::MagicSuppression.nullify_sweep!(encounter_state)
+  clear_player_drawings!
+  atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
+end
+
+# Move a Spell's Area placed on a point or an object, to follow the object
+# (encounter_design.md → Aimed at a creature or a point). DM only. Body:
+# { zone_id, x, y }.
+post '/atlas/move_zone' do
+  require_dm!
+  result = atlas_state.move_zone(params[:zone_id].to_i, params[:x].to_f, params[:y].to_f)
+  return atlas_error(404, 'unknown zone') if result == Atlas::ERROR || result.nil?
+  Encounter::MagicSuppression.nullify_sweep!(encounter_state)
   clear_player_drawings!
   atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
 end
@@ -256,6 +265,7 @@ post '/atlas/edit_token' do
   y = params[:y].to_s.empty? ? token[:y] : params[:y].to_f
   atlas_state.move_token(token[:id], x, y)
   atlas_state.edit_token(token[:id], size: params[:size].to_f) unless params[:size].to_s.empty?
+  Encounter::MagicSuppression.nullify_sweep!(encounter_state)
   clear_player_drawings!
   atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
 end
@@ -331,59 +341,46 @@ end
 
 # ---- Drawing (Annotations) -------------------------------------------
 #
-# A player may draw arrows only; the DM may draw any kind. The author is
-# stamped from the viewer's role. JSON body: { type, points, color,
-# shape_kind, text }.
+# JSON body: { type, points, color, shape_kind, text, dm_only }.
 
 post '/atlas/add_annotation' do
-  viewer = viewer_role
-  return atlas_error(403, 'cannot draw here') unless atlas_can_draw?(viewer)
+  require_dm!
 
   payload = JSON.parse(request.body.read) rescue nil
   return atlas_error(400, 'invalid JSON payload') unless payload.is_a?(Hash)
   type = payload['type'].to_s
-  # Players are restricted to arrows; the DM may draw any supported kind.
-  allowed = viewer == :dm ? %w[arrow shape text] : %w[arrow]
-  return atlas_error(403, "players may only draw arrows") unless allowed.include?(type)
+  return atlas_error(400, 'unknown drawing type') unless %w[arrow shape text].include?(type)
 
   map = atlas_state.get_active_map
   return atlas_error(409, 'no active map') unless map
   points = Array(payload['points']).map { |p| [p[0].to_f, p[1].to_f] }
   return atlas_error(400, 'points are required') if points.empty?
 
-  # Only the DM may mark a drawing dm_only (a secret note); a player's
-  # drawings are always shared.
-  dm_only = viewer == :dm && !!payload['dm_only']
   id = atlas_state.add_annotation(
     map_id: map[:id], type: type, points: points,
     color: payload['color'], shape_kind: payload['shape_kind'],
-    text: payload['text'], author: viewer.to_s, dm_only: dm_only
+    text: payload['text'], author: 'dm', dm_only: !!payload['dm_only']
   )
   return atlas_error(409, 'could not add annotation') if id == Atlas::ERROR
-  clear_player_drawings! if viewer == :dm
-  atlas_response(ok: true, annotation_id: id, snapshot: atlas_map_snapshot(viewer))
+  clear_player_drawings!
+  atlas_response(ok: true, annotation_id: id, snapshot: atlas_map_snapshot(:dm))
 end
 
 post '/atlas/remove_annotation' do
-  viewer = viewer_role
-  return atlas_error(403, 'cannot draw here') unless atlas_can_draw?(viewer)
+  require_dm!
   ann = atlas_state.get_annotation(params[:annotation_id].to_i)
   return atlas_error(404, 'unknown annotation') unless ann
-  # A player may remove only their own annotations.
-  return atlas_error(403, 'not your annotation') if viewer != :dm && ann[:author] != 'player'
   atlas_state.remove_annotation(ann[:id])
-  atlas_response(ok: true, snapshot: atlas_map_snapshot(viewer))
+  atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
 end
 
 # Edit an Annotation in place — retext (the DM editing a note) and/or
 # reposition (dragging it). Body: { annotation_id, text?, points? } where
-# points is a JSON array of [x, y] pairs. Same authorship gate as removal.
+# points is a JSON array of [x, y] pairs.
 post '/atlas/edit_annotation' do
-  viewer = viewer_role
-  return atlas_error(403, 'cannot draw here') unless atlas_can_draw?(viewer)
+  require_dm!
   ann = atlas_state.get_annotation(params[:annotation_id].to_i)
   return atlas_error(404, 'unknown annotation') unless ann
-  return atlas_error(403, 'not your annotation') if viewer != :dm && ann[:author] != 'player'
 
   fields = {}
   fields[:text] = params[:text].to_s if params.key?('text')
@@ -394,19 +391,16 @@ post '/atlas/edit_annotation' do
   end
   return atlas_error(400, 'nothing to edit') if fields.empty?
   atlas_state.edit_annotation(ann[:id], **fields)
-  atlas_response(ok: true, snapshot: atlas_map_snapshot(viewer))
+  atlas_response(ok: true, snapshot: atlas_map_snapshot(:dm))
 end
 
 post '/atlas/clear_annotations' do
-  viewer = viewer_role
-  return atlas_error(403, 'cannot draw here') unless atlas_can_draw?(viewer)
+  require_dm!
   map = atlas_state.get_active_map
   return atlas_error(409, 'no active map') unless map
-  # The DM clears every drawing; a player clears only their own. Terrain is
-  # never touched here — it is permanent map structure, not a drawing.
-  author = viewer == :dm ? nil : 'player'
-  removed = atlas_state.clear_annotations_on_map(map[:id], author: author)
-  atlas_response(ok: true, removed: removed, snapshot: atlas_map_snapshot(viewer))
+  # Terrain is never touched here — it is permanent map structure, not a drawing.
+  removed = atlas_state.clear_annotations_on_map(map[:id])
+  atlas_response(ok: true, removed: removed, snapshot: atlas_map_snapshot(:dm))
 end
 
 # ---- Terrain (painted map structure) ---------------------------------

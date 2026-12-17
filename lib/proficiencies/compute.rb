@@ -5,7 +5,25 @@ module Proficiencies
   module Compute
     module_function
 
-    def roll_inputs(key:, creature:, attribute_override: nil)
+    def roll_inputs(key:, creature:, attribute_override: nil, extra_penalty: nil)
+      b = breakdown(key: key, creature: creature, attribute_override: attribute_override, extra_penalty: extra_penalty)
+      bonus_penalty = b[:bonus] + b[:penalty]
+      modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
+      out = { dice_cap: b[:dice_cap], competency_modifier: modifier }
+      skill_mods = skill_modifiers_for(creature, b[:key])
+      out[:skill_modifiers] = skill_mods unless skill_mods.empty?
+      out
+    end
+
+    # Every step behind roll_inputs, for showing the math: the winning Prowess
+    # source's ranks and attribute, then the translation into dice and bonus.
+    # `source_key` differs from `key` when the Substitution Ability's source
+    # won. `penalty` (the Non-Proficiency Penalty, or 0) is kept apart from
+    # `bonus`; roll_inputs' Competency Modifier is their sum. It is the worst of
+    # the Competency penalties on the roll, named by `penalty_source`: untrained,
+    # Armor worn without proficiency (Saving Throws too), and `extra_penalty`
+    # ([amount, source] — a weapon wielded without proficiency).
+    def breakdown(key:, creature:, attribute_override: nil, extra_penalty: nil)
       key = key.to_s
       raise ArgumentError, "bare Set Skill key #{key.inspect}" if key.end_with?('_')
 
@@ -15,22 +33,22 @@ module Proficiencies
       end
 
       driving_attr = (attribute_override || entry['attribute']).to_sym
-      direct_value, direct_trained = direct_prowess(key, entry, driving_attr, creature)
+      direct = direct_prowess(key, entry, driving_attr, creature)
       substituted = substituted_prowess(key, creature)
+      used = substituted && substituted[:prowess] > direct[:prowess] ? substituted : direct
 
-      prowess, trained = if substituted && substituted.first > direct_value
-                           substituted
-                         else
-                           [direct_value, direct_trained]
-                         end
+      dice_cap, bonus = DiceResolution.translate_prowess(used[:prowess])
+      penalties = [[armor_penalty(creature), 'Armor without proficiency']]
+      penalties << [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
+      penalties << extra_penalty if extra_penalty
+      penalty, source = penalties.select { |amount, _| amount.to_i.negative? }.min_by { |amount, _| amount.to_i }
+      used.merge(key: key, dice_cap: dice_cap, bonus: bonus, penalty: penalty.to_i, penalty_source: source)
+    end
 
-      dice_cap, bonus_penalty = DiceResolution.translate_prowess(prowess)
-      bonus_penalty += Config.non_proficiency_penalty if !trained && !key.end_with?('_save')
-      modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
-      out = { dice_cap: dice_cap, competency_modifier: modifier }
-      skill_mods = skill_modifiers_for(creature, key)
-      out[:skill_modifiers] = skill_mods unless skill_mods.empty?
-      out
+    def armor_penalty(creature)
+      creature.respond_to?(:armor_penalty) ? creature.armor_penalty.to_i : 0
+    rescue StandardError
+      0
     end
 
     def skill_modifiers_for(creature, key)
@@ -40,28 +58,37 @@ module Proficiencies
       []
     end
 
+    # What an attribute adds to Prowess. It is counted from the Attribute
+    # Baseline, so an attribute at the Baseline adds nothing and a lower one
+    # takes away: with the defaults, 10 gives 0, 15 gives +2 and 6 gives -2.
+    def attribute_contribution(value)
+      ((value - Config.attribute_baseline).to_f / Config.attribute_contribution_divisor).floor
+    end
+
     def untrained_roll_inputs(attribute:, creature:)
       effective_ranks = floor_ability_ranks(creature)
-      attr_contrib = (creature.attribute_value(attribute).to_f /
-                      Config.attribute_contribution_divisor).floor
-      prowess = effective_ranks + attr_contrib
+      prowess = effective_ranks + attribute_contribution(creature.attribute_value(attribute))
 
       dice_cap, bonus_penalty = DiceResolution.translate_prowess(prowess)
-      bonus_penalty += Config.non_proficiency_penalty if effective_ranks.zero?
+      bonus_penalty += [effective_ranks.zero? ? Config.non_proficiency_penalty : 0, armor_penalty(creature)].min
       modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
       { dice_cap: dice_cap, competency_modifier: modifier }
     end
 
     def direct_prowess(key, entry, driving_attr, creature)
-      base_ranks = creature.ranks_for(key)
-
+      base_ranks  = creature.ranks_for(key)
       floor_ranks = floor_lift(key, entry, creature)
-      effective_ranks = [base_ranks, floor_ranks].max
+      prowess_parts(key, driving_attr, creature, ranks: [base_ranks, floor_ranks].max,
+                                                 base_ranks: base_ranks, floor_ranks: floor_ranks)
+    end
 
-      attr_contrib = (creature.attribute_value(driving_attr).to_f /
-                      Config.attribute_contribution_divisor).floor
-
-      [effective_ranks + attr_contrib, effective_ranks.positive?]
+    # One Prowess source: its ranks plus the attribute's contribution.
+    def prowess_parts(source_key, attr, creature, ranks:, base_ranks:, floor_ranks:)
+      value   = creature.attribute_value(attr)
+      contrib = attribute_contribution(value)
+      { source_key: source_key, attribute: attr, attribute_value: value, attribute_contribution: contrib,
+        base_ranks: base_ranks, floor_ranks: floor_ranks, ranks: ranks,
+        prowess: ranks + contrib, trained: ranks.positive? }
     end
 
     def floor_lift(key, entry, creature)
@@ -82,9 +109,9 @@ module Proficiencies
       return nil unless ability
       return nil unless creature.has_ability(ability)
 
-      sources = Config.substitution_map.select do |_src, targets|
-        Array(targets).include?(key)
-      end.keys
+      sources = substitution_sources(ability, creature).select do |src|
+        Array(Config.substitution_map[src]).include?(key)
+      end
       return nil if sources.empty?
 
       sources.map do |source_key|
@@ -93,11 +120,22 @@ module Proficiencies
           unless source_entry
 
         source_ranks = creature.ranks_for(source_key)
-        source_attr  = source_entry['attribute'].to_sym
-        attr_contrib = (creature.attribute_value(source_attr).to_f /
-                        Config.attribute_contribution_divisor).floor
-        [source_ranks + attr_contrib, source_ranks.positive?]
-      end.max_by(&:first)
+        prowess_parts(source_key, source_entry['attribute'].to_sym, creature,
+                      ranks: source_ranks, base_ranks: source_ranks, floor_ranks: 0)
+      end.max_by { |p| p[:prowess] }
+    end
+
+    # proficiencies_design.md → Substituted Prowess
+    def substitution_sources(ability, creature)
+      map = Config.substitution_map
+      picks = creature.respond_to?(:ability_choices) ? Array(creature.ability_choices(ability)).map(&:to_s) : []
+      chosen = picks.filter_map { |p| map.key?(p) ? p : map.keys.find { |k| k.end_with?("_#{p}") } }
+      return chosen.uniq unless chosen.empty?
+
+      best = map.keys.each_with_index
+                .map { |src, i| [creature.ranks_for(src).to_i, -i, src] }
+                .select { |ranks, _, _| ranks.positive? }.max
+      best ? [best.last] : []
     end
   end
 

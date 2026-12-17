@@ -1,8 +1,69 @@
+@chapter 14 The Chronicle
+
 # Chronicle — Design
 
+@player
+The **Chronicle** is the campaign's memory: what the story is called, what day it is, how far the tale has come, and everything the table has written down along the way. At the table it is the DM's binder and the players' notebooks — and the rules below are what keep the two apart.
+
+@implementation
 Owns the Campaign's mutable state: the Campaign Name, the current Timestamp, the Current Chapter, the Chapter list, and the Entry collection. State is loaded from `data/chronicle_data.json` (or the example file in development mode) at startup and persisted on every mutation.
 
 Chronicle delegates calendar arithmetic to the Timekeeping domain and creature data to the Creatures domain. It does not perform calculations itself beyond the bookkeeping needed to manage its own state.
+
+## What the Chronicle holds
+
+@player
+One Chronicle belongs to one **Campaign** — the playthrough your table is on. It keeps four things:
+
+- the **Campaign Name**;
+- the **current date and time**, kept as described in the **Time and the Calendar** chapter;
+- the **Chapters** of the story so far;
+- the **Entries** — every note and every creature the table has recorded.
+
+## Chapters of the story
+
+@player
+A **Chapter** is a numbered, named stretch of the story. The campaign starts in Chapter 1, and the DM moves it on to the next Chapter when the story turns a corner.
+
+Every Entry belongs to one Chapter: the Chapter that was current when it was written, unless it was filed under another on purpose. It stays there until someone refiles it. Moving on to a new Chapter does not move old Entries; it only decides where *new* ones land. Removing a Chapter does not throw its Entries away either — they remain, to be filed elsewhere or deleted one by one.
+
+## Notes and creature entries
+
+@player
+An **Entry** is one record in the Chronicle. There are two kinds.
+
+- A **Note** is writing: a recap, a description of a place, a rumour, a plan.
+- A **Creature Reference** is a record of someone or something the party has met. It points at that Creature rather than copying it, so the name always matches the Creature's own. It may carry a smaller token picture, and it may show a different Tier from the Creature's real one.
+
+Every Entry, of either kind, may carry a picture, and has room for **two texts**: a **public description** that players may read, and a **DM description** that only the DM ever sees. One Entry can therefore hold both what the party knows and what is really going on.
+
+## Who sees an Entry
+
+@player
+The DM sees every Entry, always. For a player, work down this list and stop at the first line that applies:
+
+1. If the Entry is **hidden from** a Creature you control, you do not see it — whatever else is true of it.
+2. If the Entry is **shared**, you see it.
+3. If you are its **owner** — you wrote it — you see it.
+4. Otherwise you do not see it.
+
+Players may write Entries of their own. An Entry a player writes is private to that player and the DM until it is shared. An Entry the DM writes belongs to no player, so until it is shared only the DM sees it.
+
+Even when you can see an Entry, you read only its public description.
+
+## The Scene
+
+@player
+Most of what is in the Chronicle is history. The **Scene** is the part that matters right now — the room the party is standing in, the people in it, the note they just found. An Entry is put in the Scene by marking it **active**; taking the mark away files it back with the rest of its Chapter's notes without losing anything.
+
+Entries are kept in two orders, both set by hand: their order among the notes of their Chapter, and their order in the Scene. Placing an Entry at a position moves everything from that position onward down by one.
+
+The Scene is separate from the map on the table. Changing one does not change the other.
+
+## The rest of the book
+
+@player
+This is the last chapter of rules. What follows is reference: the **Spell** list, the **Class** list, and the **Glossary**, which gathers the terms of every chapter in one place.
 
 ## Common types
 
@@ -15,7 +76,7 @@ Shared fields (all Entries):
 | Field | Type | Description |
 |---|---|---|
 | `id` | integer | Unique within the Campaign. Assigned by Chronicle when the Entry is added. |
-| `entry_type` | `note` or `creature` | Discriminator for type-specific fields. |
+| `entry_type` | `note`, `creature` or `scene` | Discriminator for type-specific fields. |
 | `chapter` | integer | The Chapter this Entry belongs to. |
 | `notes_position` | integer | Order on the notes page within the Chapter. Always set. |
 | `scene_position` | integer | Order on the scene page among Active Entries. Always set. |
@@ -35,6 +96,13 @@ Creature-Reference-specific fields (when `entry_type = creature`):
 | `creature_id` | Creature ID | Reference to the Creatures domain. Required. |
 | `creature_token` | string or null | Path or URL of a smaller token-style image. |
 | `tier` | integer or null | Override for the referenced Creature's tier. When null, the tier is read from the Creatures domain. |
+
+Scene-specific fields (when `entry_type = scene`). A Scene is a note for a place or moment the Game Master brings the party to; what bringing them there does is the consuming project's to define.
+
+| Field | Type | Description |
+|---|---|---|
+| `scene_creatures` | list of `{ creature_id, count }` | The Creatures in the Scene, each with how many (at least 1). One row per Creature: rows for the same Creature are added together; a row with no Creature or a count below 1 is dropped. |
+| `map_id` | Map ID or null | The Scene's Map (Atlas domain). Optional. |
 
 ### Chapter
 
@@ -88,7 +156,7 @@ Returns: the new Timestamp.
 - **Get Entry** — returns a single Entry by ID.
 - **List Entries** — returns Entries filtered by the parameters below. All filters are optional and combine conjunctively.
   - `chapter` — restrict to Entries in this Chapter.
-  - `entry_type` — restrict to Notes or Creature References.
+  - `entry_type` — restrict to Notes, Creature References or Scenes.
   - `active_only` — when true, return only Entries with `active = true`.
   - `visible_to` — a Creature ID. Returns Entries the player controlling that Creature would see; that means: not hidden from them, not owned by another player, and either Public or owned by them. The Game Master sees everything regardless and does not need this filter.
 
@@ -122,5 +190,6 @@ Positions are not required to be densely packed; gaps are permitted but the shif
 
 - **Timekeeping** — Chronicle calls Timekeeping's Advance a Timestamp entry point. Timekeeping does not know about Chronicle; the Timestamp passed in is just two integers.
 - **Creatures** — Chronicle stores `creature_id` references and calls into Creatures when it needs creature data (name, tier). The Creatures domain owns those values; Chronicle never duplicates them. The `tier` field on a Creature Reference Entry is an optional override; when null, the value is read from the Creatures domain.
+- **Atlas** — a Scene stores a `map_id` reference; Chronicle never reads the Map itself.
 - Configuration: Chronicle has no static config. Tunables live on individual Entries and Chapters.
 - Persistence: state is loaded from `data/chronicle_data.json` at startup (or the example file in development mode) and written back on every mutation. Persistence mechanics are the consuming project's responsibility; Chronicle provides the in-memory shape.

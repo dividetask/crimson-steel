@@ -1,11 +1,18 @@
+require_relative 'feats'
 require_relative 'encounter/config'
+require_relative 'encounter/duration'
 require_relative 'encounter/combat_pool'
 require_relative 'encounter/time_ticks'
 require_relative 'encounter/initiative'
+require_relative 'encounter/initiative_fudge'
 require_relative 'encounter/severity'
 require_relative 'encounter/tier_mismatch'
 require_relative 'encounter/attack'
+require_relative 'encounter/draw'
 require_relative 'encounter/cast'
+require_relative 'encounter/lingering'
+require_relative 'encounter/spell_zones'
+require_relative 'encounter/magic_suppression'
 require_relative 'encounter/special'
 require_relative 'encounter/roll_table'
 require_relative 'encounter/state'
@@ -24,7 +31,9 @@ module Encounter
   module_function
 
   def state
-    @state ||= State.load
+    # Conditions are saved apart from the Combat State: a loaded state lays
+    # `casting` on whoever it finds in the middle of a Long Cast.
+    @state ||= State.load.sync_casting_conditions
   end
 
   # Test seam — swap the live state. Pass nil to lazy-reload.

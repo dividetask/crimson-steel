@@ -19,6 +19,14 @@ RSpec.describe 'Acid Counter' do
     expect(inst.state.hp_damage[:minor]).to eq(3)
   end
 
+  it 'clears the whole counter on Clear Acid Counter, dealing nothing' do
+    inst = build_instance(state: build_state(acid_counter: 7))
+    expect(inst.clear_acid_counter).to eq(7)
+    expect(inst.state.acid_counter).to eq(0)
+    expect(inst.state.hp_damage).to be_empty
+    expect(inst.clear_acid_counter).to eq(0)
+  end
+
   it 'clears the counter when it drops to zero' do
     inst = build_instance(state: build_state(acid_counter: 1))
     expect(inst.resolve_acid_turn_start).to eq(0)

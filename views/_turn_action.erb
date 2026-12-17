@@ -16,10 +16,10 @@
     special_options — usable non-Spell, non-Reaction Abilities, each carrying
                       its action `activation` (free/bonus/main). Defaults to [].
 
-  Layout (the refactored stub): the turn opens with any Afflictions due this
-  Round (one Save Resolution Stub each). The Combat Pool and Main Actions
-  refill automatically when the turn begins (server-side), so there is no
-  manual Start-of-Turn step. Below the afflictions the actions are grouped
+  Layout: until the DM starts the turn (turn_action_stub.md → Start Turn) the
+  panel holds the Affliction saves due (one row each), Roll or Start Turn,
+  and Automate Turn, nothing else. Once started the saves are gone
+  and the actions are grouped
   under Main / Bonus / Free Action headers (styled like the Cast builder's
   Tier headers): the generic actions (Attack, Move, Cast, Item, End Turn) plus
   one button per usable Special Ability under its own category. A generic
@@ -47,35 +47,68 @@
   pool = acting[:combat_pool]
   dash = '—'
 
+  # Break Free (encounter_design.md → Break Free): offered while the Combatant
+  # carries a Condition it can break free of; the only action left while that
+  # Condition says so (frozen, pinned). No Move while it cannot move.
+  break_free = (out_of_combat || incapacitated) ? nil : encounter_state.break_free_condition(acting[:combatant_id])
+  break_free_only = break_free && encounter_state.break_free_only?(acting[:combatant_id])
+  break_free_btn = break_free && { key: 'break_free', label: "Break Free (#{condition_label(break_free[:name])})" }
+  can_move = out_of_combat || incapacitated || encounter_state.can_move?(acting[:combatant_id])
+  # No aggressive actions (encounter_design.md): Attack and a Spell's strike
+  # are held back; the Cast and Item lists hold back their own.
+  calm = (out_of_combat || incapacitated) ? nil : aggression_barred_reason(acting[:combatant_id])
+
   # Generic Main-Action buttons. An incapacitated Combatant can only end its
   # turn, so it is offered no Main Actions. Cast is offered only when the
   # Combatant knows a spell (has_spells). Out of Combat, Attack and Move are
   # dropped (Combat-only) — only Cast / Active Spells / Item remain.
+  # A Long Cast holds its caster: nothing is left but to maintain it, to stop
+  # it, to end the turn or, once its time is up, to finish it
+  # (encounter_design.md → While casting).
+  casting_now = incapacitated ? [] : casting_lines(acting[:combatant_id])
+  casts_ready = casting_now.select { |cl| cl[:ready] }
   main_generic = if incapacitated
                    []
+                 elsif casting_now.any?
+                   casts_ready.empty? ? [] : [{ key: 'cast', label: (casts_ready.size == 1 ? "Finish #{casts_ready.first[:spell]}" : 'Finish casting') }]
+                 elsif break_free_only
+                   [break_free_btn]
                  else
-                   (out_of_combat ? [] : [{ key: 'attack', label: 'Attack' },
-                                          { key: 'move',   label: 'Move' }]) +
+                   [break_free_btn].compact +
+                     (out_of_combat ? [] : [{ key: 'attack', label: 'Attack', disabled: !!calm, title: calm }] +
+                                           (can_move ? [{ key: 'move', label: 'Move' }] : [])) +
                      (has_spells ? [{ key: 'cast', label: 'Cast' }] : []) +
-                     active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: "#{sw[:spell_name]} (conc)" } } +
+                     active_spells.map { |sw| { key: "active_spell:#{sw[:index]}", label: (sw[:channel] ? sw[:channel][:label] : "#{sw[:spell_name]} (conc#{sw[:free_note]})") } } +
                      (has_items ? [{ key: 'item', label: 'Item' }] : []) +
                      (out_of_combat ? [{ key: 'skill', label: 'Skill' }] : [])
                  end
   free_generic = out_of_combat ? [] : [{ key: 'end_turn', label: 'End Turn' }]
+  # Draw (encounter_design.md → Draw): one button per piece not in hand.
+  draw_cost = Encounter::Config.draw_cost
+  draw_from = (out_of_combat || incapacitated || break_free_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
+  draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
+  ready = draw_from && ready_draw_label(draw_from)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
-  specials = incapacitated ? [] : special_options
+  specials = (incapacitated || break_free_only || casting_now.any?) ? [] : special_options
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
+
+  # Reaction (turn_action_stub.md → Reaction): the other Combatants who can
+  # cast a Spell as a Reaction to this turn, one button each.
+  reactors = out_of_combat ? [] : reaction_casters(acting[:combatant_id])
+  react_generic = reactors.map { |r| { key: "react:#{r[:id]}", label: "#{r[:name]} reacts", title: r[:spells].join(', ') } }
 
   categories = [
     ['main',  'Main Action',  main_generic, special_by_cat['main']],
     ['bonus', 'Bonus Action', [],           special_by_cat['bonus']],
-    ['free',  'Free Action',  free_generic, special_by_cat['free']]
+    ['free',  'Free Action',  free_generic, special_by_cat['free']],
+    ['reaction', 'Reaction',  react_generic, []]
   ]
 
-  ma_label = main_actions.to_i.negative? ? dash : main_actions.to_i.to_s
+  awaiting_start = !out_of_combat && !encounter_state.turn_started?(acting[:combatant_id])
+  ma_label = (awaiting_start || main_actions.to_i.negative?) ? dash : main_actions.to_i.to_s
 %>
 <section class="turn-action" data-combatant-id="<%= acting[:combatant_id] %>">
   <header class="ta-header">
@@ -86,13 +119,106 @@
       <span class="ta-res"><span class="ta-res-label">Mana</span> <%= mana ? "#{mana[:remaining]}/#{mana[:max]}" : dash %></span>
       <span class="ta-res"><span class="ta-res-label">Combat Pool</span> <%= pool ? "#{pool[:remaining]}/#{pool[:max]}" : dash %></span>
       <span class="ta-res"><span class="ta-res-label">Main Actions</span> <%= ma_label %></span>
+      <%# Full round attack: only weapon attacks so far, so more of them need no Main Action (encounter_design.md). %>
+      <% if !out_of_combat && encounter_state.weapon_attacks_only?(acting[:combatant_id]) %>
+        <span class="ta-res ta-full-round" title="Only weapon attacks so far this turn: more attacks need no Main Action, only Combat Pool. A Move, a Main-action spell or an Item ends it.">Full round attack</span>
+      <% end %>
     </div>
   </header>
+  <% if awaiting_start %>
+    <%# One form: every button carries the numbers typed beside the rolled saves. %>
+    <% save_rows = turn_save_rows(encounter_state.combatant(acting[:combatant_id])) %>
+    <form method="post" action="/encounter/start_turn" class="ta-turn-start">
+      <%# Enter in a number box keeps the numbers; it does not start the turn. %>
+      <button type="submit" formaction="/encounter/turn_saves/set" hidden></button>
+      <% if save_rows.any? %>
+        <div class="ta-sot-section ta-saves">
+          <h5 class="ta-sot-h">Afflictions due</h5>
+          <% save_rows.each do |r| %>
+            <div class="ta-save-row" data-affliction="<%= h r[:name] %>">
+              <span class="ta-save-name"><%= h r[:label] %></span>
+              <% if r[:rolled] %>
+                <label class="ta-save-field"><input type="number" min="0" name="amount[<%= h r[:name] %>]" value="<%= r[:amount] %>"> <%= h r[:amount_label] %></label>
+                <label class="ta-save-field">Potency <%= r[:potency] %> &rarr; <input type="number" min="0" name="potency[<%= h r[:name] %>]" value="<%= r[:new_potency] %>"></label>
+              <% else %>
+                <span class="ta-save-roll"><%= h turn_save_roll_text(r) %></span>
+                <% if r[:phone] && !r[:approved] %>
+                  <select name="fudge[<%= h r[:name] %>]" aria-label="Fudge">
+                    <% ActionFlow::FUDGE_LABELS.each do |value, label| %><option value="<%= value %>"><%= h label %></option><% end %>
+                  </select>
+                  <label class="ta-save-field">Circumstance <input type="number" name="circumstance[<%= h r[:name] %>]" value="<%= r[:circumstance] %>"></label>
+                  <button type="submit" formaction="/encounter/turn_saves/approve" name="affliction" value="<%= h r[:name] %>" class="ce-btn">Approve <%= h r[:owner] %>&rsquo;s roll</button>
+                <% elsif r[:phone] %>
+                  <span class="ta-save-wait">Waiting for <%= h r[:owner] %> to roll</span>
+                <% end %>
+                <button type="submit" formaction="/encounter/turn_saves/roll" name="affliction" value="<%= h r[:name] %>" class="ce-btn"><%= r[:phone] ? "Roll for #{h r[:owner]}" : 'Roll' %></button>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="ta-start-turn">
+        <% if save_rows.any? { |r| !r[:rolled] } %>
+          <button type="submit" formaction="/encounter/turn_saves/roll" class="ce-btn ce-btn-primary ta-confirm ta-roll-saves">Roll</button>
+        <% else %>
+          <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
+        <% end %>
+        <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn"<% if acting[:is_pc] %>
+                onclick="return confirm(<%= h("Automate #{acting[:name]}'s turn? Their saves are rolled and their turn ends.".to_json) %>)"<% end %>>Automate Turn</button>
+      </div>
+    </form>
+  <% else %>
+  <% casting_now.each do |cl| %>
+    <form method="post" action="/encounter/conditions/remove" class="ta-casting">
+      <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+      <% unless cl[:condition] %><input type="hidden" name="kind" value="casting"><% end %>
+      <input type="hidden" name="name" value="<%= Rack::Utils.escape_html(cl[:condition] || cl[:spell]) %>">
+      <span><%= Rack::Utils.escape_html(cl[:text]) %></span>
+      <%# Maintaining (encounter_design.md → Long Cast): the turn's Main Actions, or the cast ends with the turn. %>
+      <% if cl[:maintained] %>
+        <span class="ta-cast-kept">maintained</span>
+      <% elsif cl.key?(:maintained) %>
+        <button type="submit" formaction="/encounter/long_cast/maintain" class="ce-btn ce-btn-tight ce-btn-primary"<%= ' disabled' if cl[:maintain_refusal] %>
+                title="<%= Rack::Utils.escape_html(cl[:maintain_refusal] ? cl[:maintain_refusal].sub(/\A./, &:upcase) : 'Takes both Main Actions. A cast not maintained ends with the turn.') %>">Maintain</button>
+      <% end %>
+      <button type="submit" class="ce-btn ce-btn-tight">Stop casting</button>
+    </form>
+  <% end %>
+  <%# What the start of this turn did by itself (encounter_design.md → Lingering Areas). %>
+  <% (out_of_combat ? [] : encounter_state.turn_start(acting[:combatant_id])).each do |n| %>
+    <div class="ta-turn-start">Started the turn in <%= Rack::Utils.escape_html(n[:spell]) %>: <%= n[:amount].to_i %> <%= Rack::Utils.escape_html(n[:damage_type]) %> damage</div>
+  <% end %>
+  <%# Actions the player asked for from the Android app this turn (lib/player_requests.rb).
+      They spend nothing; the DM resolves each with the normal actions below. %>
+  <% player_requests = out_of_combat ? [] : PlayerRequests.instance.for_turn(acting[:combatant_id], PlayerRequests.turn_key(encounter_state, acting[:combatant_id])) %>
+  <% unless player_requests.empty? %>
+    <div class="ta-player-requests">
+      <div class="ta-player-requests-title">Player requests</div>
+      <ul>
+        <% player_requests.each do |r| %>
+          <li>
+            <span class="ta-player-request-label"><%= Rack::Utils.escape_html(r['label']) %><% if r['dice'] %> &mdash; <%= r['dice'] %> dice<% end %></span>
+            <span class="ta-player-request-cost">pool <%= r['pool_cost'] %><% if r['mana_cost'].to_i.positive? %>, mana <%= r['mana_cost'] %><% end %></span>
+            <% if r['key'] == 'move' %>
+              <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="ta-player-request-dismiss">
+                <button type="submit">Approve (spend Move)</button>
+              </form>
+            <% elsif r['key'].to_s.start_with?('retarget:') %>
+              <form method="post" action="/encounter/player_requests/<%= r['id'] %>/apply" class="ta-player-request-dismiss">
+                <button type="submit">Approve (retarget)</button>
+              </form>
+            <% end %>
+            <form method="post" action="/encounter/player_requests/<%= r['id'] %>/dismiss" class="ta-player-request-dismiss">
+              <button type="submit">Dismiss</button>
+            </form>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
-  <%# Afflictions due this Round: one Conditions Save Resolution Stub each. The
-      DM rolls + Confirms each (POSTs to /encounter/resolve_affliction). The
-      Combat Pool was already refilled automatically when the turn began. %>
-  <% if saves.any? %>
+  <%# Out of Combat there is no Start Turn: the saves due stay with the actions. %>
+  <% if saves.any? && out_of_combat %>
     <div class="ta-sot-section ta-afflictions">
       <h5 class="ta-sot-h">Afflictions due this Round</h5>
       <% saves.each do |s| %>
@@ -113,12 +239,20 @@
         menu) and the confirm slot the Commit proxy lands in — so it reads in
         the same pattern as Target / Weapon / Defense. %>
     <% categories.each do |cat, heading, generics, specials_in_cat| %>
-      <% next if generics.empty? && specials_in_cat.empty? %>
+      <% next if generics.empty? && specials_in_cat.empty? && !(cat == 'free' && draws.any?) %>
       <div class="ta-cat-group">
         <div class="cb-tier-head ta-action-cat"><%= heading %></div>
         <div class="cb-line">
           <% generics.each do |a| %>
-            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"><%= a[:label] %></button>
+            <button type="button" class="cr-mod-btn cb-opt ta-menu-btn" data-ta-action="<%= a[:key] %>"<% if a[:title] %> title="<%= Rack::Utils.escape_html(a[:title]) %>"<% end %><%= ' disabled' if a[:disabled] %>><%= Rack::Utils.escape_html(a[:label]) %></button>
+          <% end %>
+          <% (cat == 'free' ? draws : []).each do |d| %>
+            <form method="post" action="/encounter/draw" class="ta-draw-form">
+              <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+              <input type="hidden" name="piece" value="<%= Rack::Utils.escape_html(d[:key]) %>">
+              <button type="submit" class="cr-mod-btn cb-opt"<%= ' disabled' if !pool || pool[:remaining] < draw_cost %>
+                      title="Held ready until it is used; only one is held."<% if ready %> data-confirm="Draw <%= Rack::Utils.escape_html(d[:label]) %> and put the <%= Rack::Utils.escape_html(ready) %> away?"<% end %>>Draw <%= Rack::Utils.escape_html(d[:label]) %> (<%= draw_cost %> <%= draw_cost == 1 ? 'die' : 'dice' %>)</button>
+            </form>
           <% end %>
           <% specials_in_cat.each do |opt| %>
             <button type="button" class="cr-mod-btn cb-opt ta-special-opt"
@@ -138,6 +272,16 @@
     <% unless incapacitated %>
       <% unless out_of_combat %>
         <div class="ta-pane" data-ta-pane="attack">
+          <% if (rend = encounter_state.rend_held(acting[:combatant_id])) %>
+            <% rend_target = encounter_state.combatant(rend[:target_id]) %>
+            <div class="ta-rend-note">
+              <p class="ta-pane-lead">Rend: the first claw's <strong><%= rend[:damage].to_i %></strong> damage to <strong><%= h(rend_target ? tracker_name(rend_target) : 'its target') %></strong> lands with this claw.</p>
+              <form method="post" action="/encounter/rend/land">
+                <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+                <button type="submit" class="ta-rend-land">Land it alone</button>
+              </form>
+            </div>
+          <% end %>
           <div class="ta-attack" data-attacker-id="<%= acting[:combatant_id] %>"
                data-pool-remaining="<%= pool ? pool[:remaining] : 0 %>">
             <p class="ta-attack-loading">Loading attack options…</p>
@@ -153,19 +297,33 @@
           additionally offers **Attack** — the strike flow. Attack reuses the
           Attack host — same Target / Defense / Ally Defense / Luck — pointed at
           /encounter/active_spells_builder for that Spell (data-strike-spell);
-          the strike rolls its full Reservoir, so the Weapon & dice step is
-          auto-applied and never asks for a count, and it resolves through the
-          same /encounter/resolve_attack. End posts to
+          the Weapon & dice step asks for the strike's dice (a free attack's
+          dice first), and it resolves through the same
+          /encounter/resolve_attack. End posts to
           /encounter/end_active_spell (confirm-guarded). %>
       <% retarget_cost = Encounter::Config.retarget_cost %>
       <% active_spells.each do |sw| %>
         <div class="ta-pane" data-ta-pane="active_spell:<%= sw[:index] %>">
           <div class="ta-conc" data-spell-name="<%= sw[:spell_name] %>">
             <% verb = sw[:can_strike] ? 'striking' : 'protecting' %>
-            <p class="ta-pane-lead">Concentrating on <strong><%= sw[:spell_name] %></strong><% if sw[:current_target] %> — <%= verb %> <strong><%= sw[:current_target] %></strong><% end %>.</p>
+            <% ch = sw[:channel] %>
+            <% if ch %>
+              <p class="ta-pane-lead">Holding <strong><%= h ch[:name] %></strong><% if ch[:on] %> on <strong><%= h ch[:on] %></strong><% end %>.</p>
+            <% else %>
+              <p class="ta-pane-lead">Concentrating on <strong><%= sw[:spell_name] %></strong><% if sw[:current_target] %> — <%= verb %> <strong><%= sw[:current_target] %></strong><% end %>.</p>
+            <% end %>
+            <% unless sw[:saves_text].to_s.empty? %>
+              <p class="ta-conc-saves"><%= Rack::Utils.escape_html(sw[:saves_text]) %></p>
+            <% end %>
             <div class="cb-line ta-conc-options">
+              <% if ch %>
+                <%# A cast kept up by hand (turn_action_stub.md → Active Spells →
+                    Channel): opens the Cast pane on its own channel — a cone is
+                    aimed at the creatures the new cone catches. %>
+                <button type="button" class="cr-mod-btn cb-opt ta-conc-aim" data-aim-spell="<%= h ch[:key] %>"<% if calm && hostile_spell?(sw[:spell_name], ch[:tier]) %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>><%= sw[:can_aim] ? 'Aim' : 'Channel' %></button>
+              <% end %>
               <% if sw[:can_strike] %>
-                <button type="button" class="cr-mod-btn cb-opt ta-conc-attack">Attack</button>
+                <button type="button" class="cr-mod-btn cb-opt ta-conc-attack"<% if calm %> title="<%= Rack::Utils.escape_html(calm) %>" disabled<% end %>>Attack</button>
               <% end %>
               <% if sw[:can_refill] %>
                 <%# Refill (turn_action_stub.md → Active Spells → Refill): channel
@@ -197,8 +355,9 @@
               <form method="post" action="/encounter/end_active_spell" class="ta-conc-end-form">
                 <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
                 <input type="hidden" name="spell_name" value="<%= sw[:spell_name] %>">
+                <% if ch %><input type="hidden" name="entry_id" value="<%= ch[:id] %>"><% end %>
                 <button type="submit" class="cr-mod-btn cb-opt ta-conc-end"
-                        data-confirm="End <%= sw[:spell_name] %>?">End</button>
+                        data-confirm="End <%= h(ch ? ch[:label] : sw[:spell_name]) %>?">End</button>
               </form>
             </div>
             <% if sw[:can_strike] %>
@@ -210,6 +369,15 @@
               </div>
             <% end %>
           </div>
+        </div>
+      <% end %>
+
+      <% if break_free %>
+        <div class="ta-pane" data-ta-pane="break_free">
+          <div class="ta-break-free" data-combatant-id="<%= acting[:combatant_id] %>"
+               data-condition="<%= h condition_label(break_free[:name]) %>"
+               data-needs="<%= Encounter::Config.break_free_successes %>"<% if break_free[:leaves] %>
+               data-leaves="<%= h condition_label(break_free[:leaves]) %>"<% end %>></div>
         </div>
       <% end %>
 
@@ -259,6 +427,16 @@
       <% end %>
     <% end %>
 
+    <%# Reaction (turn_action_stub.md → Reaction): the reactor's own Cast
+        builder, holding the Spells it casts as a Reaction. %>
+    <% reactors.each do |r| %>
+      <div class="ta-pane" data-ta-pane="react:<%= r[:id] %>">
+        <div class="ta-cast ta-react" data-caster-id="<%= r[:id] %>" data-reaction="1">
+          <p class="ta-attack-loading">Loading spells…</p>
+        </div>
+      </div>
+    <% end %>
+
     <% unless out_of_combat %>
       <div class="ta-pane" data-ta-pane="end_turn">
         <%= erb :_ta_action_row, locals: { label: 'End Turn' } %>
@@ -269,4 +447,5 @@
       </div>
     <% end %>
   </div>
+  <% end %>
 </section>

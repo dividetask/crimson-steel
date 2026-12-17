@@ -81,7 +81,8 @@ RSpec.describe 'Encounter::State special actions' do
   end
 
   let(:bard_abilities) do
-    [{ name: 'bardic_inspiration', source: 'class:bard' },
+    [{ name: 'magical_performance', source: 'class:bard' },
+     { name: 'bardic_inspiration', source: 'class:bard' }, # reaction — excluded
      { name: 'rage',              source: 'class:bard' },
      { name: 'primal_tenacity',   source: 'class:bard' }, # reaction — excluded
      { name: 'trapfinding',       source: 'class:bard' }, # passive — excluded
@@ -93,7 +94,7 @@ RSpec.describe 'Encounter::State special actions' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
       names = s.special_options(c[:id]).map { |o| o[:name] }
-      expect(names).to contain_exactly('Bardic Inspiration', 'Rage')
+      expect(names).to contain_exactly('Magical Performance', 'Rage')
     end
 
     it 'labels a specific Channel Divinity action by its own name and shows mana + dice' do
@@ -110,10 +111,10 @@ RSpec.describe 'Encounter::State special actions' do
       expect(tu[:summary]).to eq("Spend 1 mana and #{Encounter::Config.main_action_minimum} Combat Pool dice.")
     end
 
-    it 'flags Bardic Inspiration as a channeled Performance' do
+    it 'flags Magical Performance as a channeled Performance' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
-      bi = s.special_options(c[:id]).find { |o| o[:name] == 'Bardic Inspiration' }
+      bi = s.special_options(c[:id]).find { |o| o[:name] == 'Magical Performance' }
       expect(bi[:channeled]).to be true
       expect(bi[:performance]).to be true
       expect(bi[:activation]).to eq('main')
@@ -125,13 +126,13 @@ RSpec.describe 'Encounter::State special actions' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
       opts = s.special_options(c[:id])
-      # Rage is a free action (no Combat-Pool clause): "Spend 1 mana, gain the rage condition."
+      # Rage is a free action (no Combat-Pool clause): "Spend 4 mana, gain the rage condition."
       rage = opts.find { |o| o[:name] == 'Rage' }
-      expect(rage[:summary]).to eq('Spend 1 mana, gain the rage condition.')
-      # Bardic Inspiration is a channeled Performance — the channel dice are
-      # chosen in the roll builder, so the summary quotes no fixed pool number.
-      bi = opts.find { |o| o[:name] == 'Bardic Inspiration' }
-      expect(bi[:summary]).to eq('Spend 1 mana, begin Bardic Inspiration.')
+      expect(rage[:summary]).to eq('Spend 4 mana, gain the rage condition.')
+      # Magical Performance's dice are chosen in the roll builder, so the
+      # summary quotes no fixed pool number.
+      bi = opts.find { |o| o[:name] == 'Magical Performance' }
+      expect(bi[:summary]).to eq('Spend 1 mana, gain Luck.')
     end
 
     it 'disables an Ability the Combatant cannot pay the Mana for' do
@@ -146,113 +147,81 @@ RSpec.describe 'Encounter::State special actions' do
   end
 
   describe '#use_special_payload' do
-    it 'begins a Bardic Performance, spending the chosen channel dice and filling the Reservoir from the Successes' do
+    it "fills the Bard's own Luck pool: 1 Luck per Success, spending the chosen dice and its Mana" do
       cond = Conditions::Instance.new
       s = state(creature(bard_abilities), cond)
-      c = s.add_combatant('1')
-      # The DM channels 6 dice (the Performance check) and rolls 3 Successes.
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 6, successes: 3)
-
-      expect(out[:ok]).to be true
-      expect(out[:performance]).to eq('started')
-      expect(out[:reservoir]).to eq(3)
-      expect(out[:mana_spent]).to eq(1)
-      expect(out[:pool_spent]).to eq(6) # the chosen channel dice, not the Action Minimum
-      # Mana debited and the chosen channel dice spent from the Combat Pool.
+      bard = s.add_combatant('1')
+      out = s.use_special_payload(combatant_id: bard[:id], ability: 'Magical Performance', dice: 6, successes: 3)
+      expect(out).to include(ok: true, luck_gained: 3, luck_points: 3, mana_spent: 1, pool_spent: 6)
       expect(cond.state.mana_spent).to eq(1)
-      expect(s.combatant(c[:id])[:combat_pool_spent]).to eq(6)
-      # A Concentration entry now holds the Performance.
-      entry = s.combatant(c[:id])[:concentration].find { |e| e[:spell_name] == 'Bardic Inspiration' }
-      expect(entry[:mode]).to eq('reservoir')
-      expect(entry[:reservoir]).to eq(3)
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(3)
+      expect(s.combatant(bard[:id])[:concentration]).to be_empty
     end
 
-    it 'grants the inverse of negative Successes to the DM instead of draining the Reservoir' do
-      s = state(creature(bard_abilities))
+    it 'spends a Main Action for a Main-action Ability (Magical Performance), not for a Free one (Rage)' do
+      s = state(creature(bard_abilities), build_instance)
       c = s.add_combatant('1')
-      # A failed Performance check: -3 net Successes. The Reservoir stays at 0
-      # and the DM (player id null) gains 3 Luck.
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 6, successes: -3)
+      before = s.main_actions_remaining(c[:id])
+      expect(Abilities.resolve_activation(Abilities.catalog.ability('Magical Performance'))[:alias]).to eq('main')
+      s.use_special_payload(combatant_id: c[:id], ability: 'Magical Performance', dice: 6, successes: 3)
+      expect(s.main_actions_remaining(c[:id])).to eq(before - 1)
+      expect(Abilities.resolve_activation(Abilities.catalog.ability('Rage'))[:alias]).to eq('free')
+      s.use_special_payload(combatant_id: c[:id], ability: 'Rage')
+      expect(s.main_actions_remaining(c[:id])).to eq(before - 1)
+    end
 
-      expect(out[:ok]).to be true
-      expect(out[:reservoir]).to eq(0)
-      expect(out[:dm_luck_gained]).to eq(3)
-      expect(out[:dm_luck_points]).to eq(3)
+    it 'gives the DM the inverse of negative Successes, and the Bard nothing' do
+      s = state(creature(bard_abilities))
+      bard = s.add_combatant('1')
+      out = s.use_special_payload(combatant_id: bard[:id], ability: 'Magical Performance', dice: 6, successes: -3)
+      expect(out).to include(ok: true, dm_luck_gained: 3)
       expect(s.dm_luck_points).to eq(3)
-      entry = s.combatant(c[:id])[:concentration].find { |e| e[:spell_name] == 'Bardic Inspiration' }
-      expect(entry[:reservoir]).to eq(0)
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(0)
     end
 
-    it 'keeps DM Luck across a turn cleanup (it does not expire at end of turn/round)' do
+    it "keeps the Bard's Luck until the start of the Bard's next turn, and DM Luck past it" do
       s = state(creature(bard_abilities))
-      c = s.add_combatant('1')
+      bard = s.add_combatant('1')
+      s.add_combatant('2')
       s.grant_dm_luck(4)
-      s.grant_luck(c[:id], 3) # a Combatant's per-turn Luck, by contrast
-      s.apply_per_turn_cleanup(c[:id])
-      expect(s.dm_luck_points).to eq(4)          # DM Luck persists
-      expect(s.combatant(c[:id])[:luck_points]).to eq(0) # per-turn Luck cleared
+      s.use_special_payload(combatant_id: bard[:id], ability: 'Magical Performance', dice: 6, successes: 2)
+      s.apply_per_turn_cleanup(bard[:id])
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(2)
+      s.begin_turn_for(bard[:id])
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(0)
+      expect(s.dm_luck_points).to eq(4)
     end
 
-    it 'defaults the channel dice to Main Action Minimum when none is supplied' do
+    it "is spent from the Bard's own pool" do
+      s = state(creature(bard_abilities))
+      bard = s.add_combatant('1')
+      s.use_special_payload(combatant_id: bard[:id], ability: 'Magical Performance', dice: 6, successes: 3)
+      s.apply_luck_spends([{ source_id: bard[:id], amount: 2 }])
+      expect(s.combatant(bard[:id])[:luck_points]).to eq(1)
+    end
+
+    it 'defaults the dice to Main Action Minimum when none is supplied' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', successes: 1)
+      out = s.use_special_payload(combatant_id: c[:id], ability: 'Magical Performance', successes: 1)
       expect(out[:pool_spent]).to eq(Encounter::Config.main_action_minimum)
     end
 
-    it 'refuses channel dice below Main Action Minimum, spending nothing' do
+    it 'refuses dice below Main Action Minimum, spending nothing' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 2, successes: 1)
+      out = s.use_special_payload(combatant_id: c[:id], ability: 'Magical Performance', dice: 2, successes: 1)
       expect(out[:ok]).to be false
       expect(s.combatant(c[:id])[:combat_pool_spent]).to eq(0)
     end
 
-    it 'refuses channel dice beyond Combat Pool Remaining' do
+    it 'refuses dice beyond Combat Pool Remaining' do
       s = state(creature(bard_abilities))
       c = s.add_combatant('1')
       pool = s.combat_pool_remaining(c[:id])
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: pool + 1, successes: 1)
+      out = s.use_special_payload(combatant_id: c[:id], ability: 'Magical Performance', dice: pool + 1, successes: 1)
       expect(out[:ok]).to be false
       expect(s.combatant(c[:id])[:combat_pool_spent]).to eq(0)
-    end
-
-    it 'continues a running Performance, adding to the Reservoir' do
-      cond = Conditions::Instance.new
-      s = state(creature(bard_abilities), cond)
-      c = s.add_combatant('1')
-      s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 4, successes: 2)
-      out = s.use_special_payload(combatant_id: c[:id], ability: 'Bardic Inspiration', dice: 5, successes: 4)
-
-      expect(out[:performance]).to eq('continued')
-      expect(out[:reservoir]).to eq(6) # 2 + 4
-      expect(s.special_options(c[:id]).find { |o| o[:name] == 'Bardic Inspiration' }[:active]).to be true
-    end
-
-    it 'discharges the Bardic Inspiration Reservoir to grant Luck to a target' do
-      s = state(creature(bard_abilities))
-      bard = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 6, successes: 4)
-
-      out = s.discharge_luck_reservoir(bard[:id], ally[:id], 3)
-      expect(out[:ok]).to be true
-      expect(out[:granted]).to eq(3)
-      expect(out[:reservoir]).to eq(1) # 4 − 3 left in the Reservoir
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(3)
-      expect(s.combatant(bard[:id])[:concentration].first[:reservoir]).to eq(1)
-    end
-
-    it 'refuses to discharge more Luck than the Reservoir holds, granting nothing' do
-      s = state(creature(bard_abilities))
-      bard = s.add_combatant('1')
-      ally = s.add_combatant('2')
-      s.use_special_payload(combatant_id: bard[:id], ability: 'Bardic Inspiration', dice: 4, successes: 2)
-
-      out = s.discharge_luck_reservoir(bard[:id], ally[:id], 5)
-      expect(out[:ok]).to be false
-      expect(s.combatant(ally[:id])[:luck_points]).to eq(0)
-      expect(s.combatant(bard[:id])[:concentration].first[:reservoir]).to eq(2) # unchanged
     end
 
     it 'gives the rage Condition and its resolved Modifiers to the actor' do
@@ -263,7 +232,7 @@ RSpec.describe 'Encounter::State special actions' do
 
       expect(out[:ok]).to be true
       expect(out[:applied_effects]).to include('rage')
-      expect(out[:mana_spent]).to eq(1)
+      expect(out[:mana_spent]).to eq(4)
       # The rage Condition (the `raging` flag) is active...
       expect(cond.active_named_effect_mechanics.any? { |m| m[:data]['flag'] == 'raging' }).to be true
       # ...and its Modifiers resolve to concrete amounts at level 5:

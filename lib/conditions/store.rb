@@ -1,3 +1,4 @@
+require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 
@@ -12,7 +13,7 @@ module Conditions
   # resolves to a fresh empty State (full HP, no afflictions) and is
   # only written out once something mutates it.
   class Store
-    DATA_PATH    = File.expand_path('../../data/conditions_data.json', __dir__)
+    DATA_PATH    = DataDir.path('conditions_data.json')
     EXAMPLE_PATH = File.expand_path('../../docs/common/conditions/conditions_data.example.json', __dir__)
 
     attr_reader :data_path, :catalog
@@ -86,6 +87,23 @@ module Conditions
       end
       @zone_effects -= removable
       removable
+    end
+
+    # ---------- Time passing ----------
+
+    # The clock has moved to +current_round+, +rounds+ Rounds on, outside a
+    # fight (conditions_design.md → Pass Time): on every recorded Creature
+    # but +except+, an Effect whose end Round has come is over, and one timed
+    # in turns counts each Round as a turn. Returns { creature_id => removed }.
+    def pass_time(current_round:, rounds: 0, except: [])
+      skip = Array(except).map(&:to_s)
+      @states.keys.each_with_object({}) do |id, out|
+        next if skip.include?(id)
+        inst    = instance_for(id)
+        removed = inst.clear_expired_effects(current_round)
+        removed += inst.pass_turns(rounds) if rounds.positive?
+        out[id] = removed unless removed.empty?
+      end
     end
 
     # ---------- Reads ----------
