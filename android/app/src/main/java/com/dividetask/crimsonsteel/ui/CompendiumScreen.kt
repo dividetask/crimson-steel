@@ -7,11 +7,8 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
-import android.widget.Button
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
@@ -228,27 +225,7 @@ class CompendiumScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 /** The Compendium's pop-ups: a Spell, a School, a Class — what the web page's modals show. */
 object CompendiumPopups {
 
-    fun show(ctx: Context, fill: (LinearLayout, Dialog) -> Unit) {
-        val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val root = Ui.vertical(ctx, 18).apply {
-            background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
-        }
-        fill(root, dialog)
-        root.addView(Button(ctx).apply {
-            text = "Close"
-            setOnClickListener { dialog.dismiss() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.END
-            topMargin = Ui.dp(ctx, 14)
-        })
-        dialog.setContentView(ScrollView(ctx).apply { addView(root) })
-        dialog.setCanceledOnTouchOutside(true)
-        val width = minOf((ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(), Ui.dp(ctx, 640))
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
-    }
+    fun show(ctx: Context, fill: (LinearLayout, Dialog) -> Unit) = Popup.show(ctx, 640, fill)
 
     private fun failed(ctx: Context) =
         android.widget.Toast.makeText(ctx, "Could not reach the server", android.widget.Toast.LENGTH_SHORT).show()

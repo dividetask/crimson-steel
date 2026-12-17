@@ -35,7 +35,24 @@ helpers do
   # The server's own machine: always the DM, and the only place a device is
   # made a DM device or stops being one.
   def dm_host?
-    LOOPBACK_ADDRS.include?(request.ip)
+    LOOPBACK_ADDRS.include?(remote_addr)
+  end
+
+  # The address the connection came from. Never `request.ip`: that believes
+  # an `X-Forwarded-For` header from a LAN address, so any phone could say it
+  # was the server's own machine.
+  def remote_addr
+    request.env['REMOTE_ADDR'].to_s
+  end
+
+  # All a player's browser is shown: who the device is, its id, and the
+  # Android app's download (docs/project/menu_layout.md → Players).
+  def player_status_page
+    cid = assigned_character_id
+    @player_character = cid && (Creatures.get(cid) rescue nil)
+    @device_short = assignment_short_id(current_device_id)
+    @app_release = AppRelease.latest
+    erb :status_player
   end
 
   # A device the DM made a DM device on the Status page

@@ -118,9 +118,7 @@ RSpec.describe 'Level Up stub', type: :request do
       expect(html).not_to include('<form method="get"')
     end
 
-    it 'is not shown to a player without a level to take, nor for a template' do
-      as_player
-      expect(sheet(ash)).not_to include('level-up')
+    it 'is not shown for a template, and no player sets a level' do
       as_dm
       template = Creatures::Dataset.all.values.find { |r| r[:tags].include?('enemy_template') && !r[:classes].empty? }
       expect(sheet(template[:id])).not_to include('level-up')
@@ -253,37 +251,6 @@ RSpec.describe 'Level Up stub', type: :request do
 
   describe 'a player below their level' do
     before { LevelTargets.instance.set_player(ash, 4) }
-
-    it 'has the stub opened on their own sheet only, and every level owed asked in turn, then the Feat Slots' do
-      LevelTargets.instance.set_player(thora, 9)
-      as_player_of(ash)
-      html = stub_html(ash)
-      expect(html).to start_with('<details class="inv level-up" id="level-up" open>')
-      expect(html).to include('Level 4', 'Which Class gains the level?')
-      expect(sheet(thora)).not_to include('level-up')
-      expect(stub_html(ash, *ash_answers)).to include('Human Bonus Feat (3 Feats left)')
-    end
-
-    it 'takes every level together, and nothing before then' do
-      LevelTargets.instance.set_player(ash, 5)
-      out = LevelUpSeries.walk(Creatures::Dataset.get(ash), 2, ash_all)
-      expect(out[:summary]).to include('Level 4', 'Level 5')
-      expect(out[:question][:title]).to eq('Which Class gains the level?')
-      as_player_of(ash)
-      post '/character-sheets/level-up', creature_id: ash, lu: ash_all
-      expect(level(ash, 'bard')).to eq(3)
-      expect(last_response.headers['Location']).to include('lu')
-    end
-
-    it 'takes the level, with its Feats, and is then not asked again' do
-      as_player_of(ash)
-      post '/character-sheets/level-up', creature_id: ash, lu: ash_all
-      expect(level(ash, 'bard')).to eq(4)
-      expect(Creatures::Dataset.get(ash)[:feats].map { |f| f[:name] }).to include('Armor Training', 'Familiar')
-      expect(sheet(ash)).not_to include('id="level-up"')
-      post '/character-sheets/level-up', creature_id: ash, lu: %w[bard]
-      expect(last_response.status).to eq(403)
-    end
 
     it 'is taken one request at a time' do
       order  = []

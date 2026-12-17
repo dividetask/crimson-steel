@@ -54,8 +54,11 @@ RSpec.describe 'Compendium API', type: :request do
     expect(j['dm']).to be(false)
     expect(j['nav'].map { |g| g['title'] }).to eq([nil])
     expect(j['nav'].first['items'].last['key']).to eq('glossary')
-    expect(block_words(api('/api/compendium?view=dice_resolution')['page']['blocks']))
-      .to eq(web_words('dice_resolution'))
+    words = block_words(api('/api/compendium?view=dice_resolution')['page']['blocks'])
+    # The page's player view is the DM's View As Player.
+    as_dm
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_view?).and_return(false)
+    expect(words).to eq(web_words('dice_resolution'))
   end
 
   it 'gives the DM the same nav groups as the page' do

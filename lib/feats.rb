@@ -243,7 +243,8 @@ module Feats
     when 'spell'
       one(name, 'Spell', spell_options(entry, accessor, grant_key).reject { |o| taken.include?(o[:value]) }).merge(spells: true)
     when 'school'
-      schools = Abilities.list(type: 'spell').map { |sp| sp['school'].to_s }.reject(&:empty?).uniq.sort
+      # A Subschool is a choice too (feats_design.md → Feat Effects → `spell_check`).
+      schools = Abilities.list(type: 'spell').flat_map { |sp| [sp['school'].to_s, sp['subschool'].to_s] }.reject(&:empty?).uniq.sort
       one(name, 'School', schools.map { |s| { value: s, label: label(s) } }.reject { |o| taken.include?(o[:value]) })
     when 'attributes'
       n = Integer(entry['choice_count'] || 1)

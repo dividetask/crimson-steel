@@ -126,26 +126,6 @@ RSpec.describe 'Feats stub', type: :request do
   end
 
   describe 'a player' do
-    it 'fills the Slots of their own Character, open on their sheet' do
-      as_player_of(vessa)
-      get '/character-sheets', { creature_id: vessa }, player_env
-      html = last_response.body.force_encoding('UTF-8')[%r{<details class="inv level-up feats".*?</details>}m]
-      expect(html).to start_with('<details class="inv level-up feats" id="feats" open>')
-      expect(html).not_to include('feat/remove')
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['Fleet of Foot'] }, player_env
-      expect(feats(vessa).map { |f| f[:name] }).to eq(['Fleet of Foot'])
-    end
-
-    it 'sees no stub once nothing is left to choose, and none on another Character' do
-      as_player_of(vessa)
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['Fleet of Foot'] }, player_env
-      post '/character-sheets/feat', { creature_id: vessa, ft: ['Silent Spell'] }, player_env
-      expect(feats(vessa).last).to eq(name: 'Silent Spell', grant: 'evocation_feat', choice: nil)
-      get '/character-sheets', { creature_id: vessa }, player_env
-      expect(last_response.body).not_to include('id="feats"')
-      get '/character-sheets', { creature_id: ash }, player_env
-      expect(last_response.body).not_to include('id="feats"')
-    end
 
     it 'cannot take a Feat for another Character, nor remove one' do
       as_player_of(vessa)

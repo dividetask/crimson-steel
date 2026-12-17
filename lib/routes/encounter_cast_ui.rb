@@ -684,7 +684,8 @@ helpers do
       next unless %w[potion scroll].include?(form)
       { ref: i, owner_id: owner, item_type: s.item_type,
         display: item_display_with_variant(s, cat, spell, s.tier),
-        spell: spell, tier: s.tier, form: form, quantity: s.quantity }
+        spell: spell, tier: s.tier, form: form, quantity: s.quantity,
+        icon: (stack_icon_web_path(s) rescue nil) }
     end
   end
 

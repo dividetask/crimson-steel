@@ -55,14 +55,8 @@ RSpec.describe "The Acting Combatant's sheet on the Encounter page", type: :requ
     expect(sheet.index(Creatures.lookup(enemy_id).name)).to be < sheet.index('class="scene-section"')
   end
 
-  it "never shows a player an enemy's sheet" do
-    act!(enemy_id)
-    expect(sheet_for(player)).to be_nil
-  end
-
-  it "shows a Player Character's sheet to the DM and to players" do
+  it "shows the DM a Player Character's sheet" do
     act!(pc[:id])
     expect(sheet_for(dm)).to include(pc[:name])
-    expect(sheet_for(player)).to include(pc[:name])
   end
 end

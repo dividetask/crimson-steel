@@ -124,6 +124,65 @@ object Ui {
     fun weighted(weight: Float = 1f) =
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight)
 
+    fun wrap(topMarginPx: Int = 0) =
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = topMarginPx }
+
+    /**
+     * [cells], [across] to a row, each the same width and [gapDp] apart; a short
+     * last row keeps that width. [equalHeight]: every cell as tall as the
+     * tallest in its row (tiles).
+     */
+    fun grid(ctx: Context, across: Int, cells: List<View>, gapDp: Int = 6, equalHeight: Boolean = false): LinearLayout {
+        val grid = vertical(ctx)
+        val gap = dp(ctx, gapDp)
+        for (chunk in cells.chunked(across)) {
+            val row = horizontal(ctx).apply { gravity = Gravity.TOP }
+            for (i in 0 until across) {
+                val end = if (i < across - 1) gap else 0
+                val cell = chunk.getOrNull(i)
+                if (cell == null) filler(ctx, end).let { (v, lp) -> row.addView(v, lp) }
+                else row.addView(cell, LinearLayout.LayoutParams(0,
+                    if (equalHeight) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = end })
+            }
+            grid.addView(row, matchWidth(gap))
+        }
+        return grid
+    }
+
+    /**
+     * A wide button drawn as text: gold-filled ([filled]) for the one thing to
+     * do next or the choice that is on, outlined in gold otherwise.
+     */
+    fun bigButton(ctx: Context, label: CharSequence, filled: Boolean = false, sizeSp: Float = 14f, padDp: Int = 12,
+                  onTap: () -> Unit): TextView =
+        text(ctx, label, sizeSp, if (filled) BG else GOLD, bold = true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(if (filled) GOLD else SURFACE_HI, dpf(ctx, 10f), GOLD, dp(ctx, 1))
+            setPadding(dp(ctx, 6), dp(ctx, padDp), dp(ctx, 6), dp(ctx, padDp))
+            makeTappable(this, ctx, onTap)
+        }
+
+    /** A small rounded text button ("History", "Back", "Claim"). */
+    fun pill(ctx: Context, label: String, onTap: () -> Unit): TextView =
+        text(ctx, label, 13f, GOLD, bold = true).apply {
+            background = rounded(SURFACE_HI, dpf(ctx, 16f), GOLD, dp(ctx, 1))
+            setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8))
+            makeTappable(this, ctx, onTap)
+        }
+
+    /** A choice among several: crimson with a gold edge when [on], faint and dead when not [enabled]. */
+    fun chip(ctx: Context, label: String, on: Boolean, enabled: Boolean = true, color: Int = TEXT, edge: Int = SURFACE_HI,
+             onTap: () -> Unit): TextView =
+        text(ctx, label, 14f, if (enabled) color else TEXT_FAINT, bold = on).apply {
+            setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10))
+            background = rounded(if (on) CRIMSON else BG, dpf(ctx, 8f), if (on) GOLD else edge, dp(ctx, 1))
+            if (enabled) makeTappable(this, ctx, onTap)
+        }
+
+    /** "1 success", "3 successes", "-1 success". */
+    fun successes(n: Int): String = "$n ${if (kotlin.math.abs(n) == 1) "success" else "successes"}"
+
     /**
      * An empty weighted cell that keeps a short row's buttons their width. Its
      * height is fixed at 0: a bare View asked to wrap its content takes all

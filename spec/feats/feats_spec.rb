@@ -228,6 +228,7 @@ RSpec.describe Feats do
 
     it 'holds a list to the Choice it fixes' do
       expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'enchantment')).to be_nil
+      expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'illusion')).to be_nil
       expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'resonance')).to match(/only for enchantment or illusion/)
     end
 

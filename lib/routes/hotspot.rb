@@ -3,7 +3,7 @@
 # waits for it, and the page it returns to shows the result.
 
 # Counts what reaches the server over the hotspot, for the card.
-before { Hotspot.instance.heard(:requests, request.ip) }
+before { Hotspot.instance.heard(:requests, remote_addr) }
 
 # The checkbox: the choice is remembered, and the server acts on it now and
 # every time it starts. `move` asks for the start that first moves the

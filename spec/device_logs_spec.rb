@@ -64,9 +64,9 @@ RSpec.describe 'Device logs and the player Status page', type: :request do
     expect(body).to include('href="/api/app/apk"') if AppRelease.latest
   end
 
-  it 'lists Status in the menu for players' do
+  it 'shows a player no menu' do
     get '/status', {}, PLAYER
-    expect(last_response.body).to match(%r{<a[^>]+href="/status"})
+    expect(last_response.body).not_to match(%r{<li><a[^>]+href="/})
   end
 
   it 'reads the phone model from an Android user agent' do

@@ -5,8 +5,18 @@
 # it is seen and has its last_seen stamped on return. Identity is purely
 # the per-device cookie; the DM is the server's own machine or a device
 # marked as a DM device here (see lib/helpers.rb).
+
+# What a player's device may ask for: the app's routes, the two website routes
+# the app still posts to, and the Status page a new phone downloads the app
+# from (docs/project/menu_layout.md → Players).
+PLAYER_PATHS = %r{\A/(?:api/|status\z|inventory/(?:equip|unequip|discard|claim|claim_equip)\z|dm/roll\z)}.freeze
+
 before do
   current_device
+  next if dm? || request.path_info.match?(PLAYER_PATHS)
+  redirect '/status' if request.path_info == '/'
+  # A page answers with the Status page, so a browser still finds the app.
+  halt 403, (request.get? ? player_status_page : '')
 end
 
 helpers do

@@ -1480,7 +1480,7 @@ Harm:
   save:
     - attribute: cha
       fail: full
-      success: half
+      success: halved
   # Heal's ladder as damage. The magic toxicity lands on the target.
   effect_hash:
     minor_damage: [2, 4, 8, 16, 32, 64]
@@ -1827,9 +1827,11 @@ Disguise:
       target: "rank/2"
       description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
     - school: transmutation
+      subschool: null
       duration: rank days
       description: "Your body physically changes to a new appearance and voice, within one size category of your own."
     - school: transmutation
+      subschool: null
       range: Touch
       target: "rank/2"
       duration: permanent

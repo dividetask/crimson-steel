@@ -18,8 +18,12 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
   end
 
+  # The website's player view: the DM, viewing as a player (a player's own
+  # browser gets the Status page only).
   def as_player
-    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(false)
+    as_dm
+    allow_any_instance_of(Sinatra::Application).to receive(:viewing_as_player?).and_return(true)
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_view?).and_return(false)
   end
 
   def visit(path)

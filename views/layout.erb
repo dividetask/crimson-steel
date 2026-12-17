@@ -8,8 +8,10 @@
 </head>
 <body>
   <nav class="menu">
+    <%# The website is the DM's: a player's browser gets no menu (menu_layout.md → Players). %>
     <ul class="menu-items">
       <% menu_items.each do |item| %>
+        <% next unless dm? %>
         <% next if item[:dm_only] && !dm_view? %>
         <% next if item[:dev_only] && !ReleaseChannel.development? %>
         <li><a href="<%= item[:href] %>"><%= item[:label] %></a></li>

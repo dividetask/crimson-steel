@@ -80,11 +80,6 @@ RSpec.describe 'Spell Study stub', type: :request do
       as_dm
       expect(stub_html(GARROTH)).to be_nil
     end
-
-    it 'is not shown to a player' do
-      as_player
-      expect(sheet(LIRA)).not_to include('spell-study')
-    end
   end
 
   describe 'POST /character-sheets/study' do

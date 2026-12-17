@@ -299,6 +299,8 @@ helpers do
                                                     saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0).to_i
         opt[:toxicity] = tox if tox.positive?
       end
+      # A Consumable's tile on the tablet: its picture and how many are carried.
+      opt.merge!(icon: sp[:item][:icon], quantity: sp[:quantity].to_i) if kind == 'item' && sp[:item]
       # A Bard picks which Perform Skill casts it; the first is the default.
       if rolled && Array(sp[:skill_options]).size > 1
         opt[:skills] = sp[:skill_options].map do |so|
@@ -313,9 +315,9 @@ helpers do
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       # Its Spell group, for the tablet's grid of groups (author, 2026-12-15).
       if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
-        entry = (Abilities.catalog.catalog[info[:base]] rescue nil) || {}
-        opt.merge!(group: info[:base].to_s, group_name: (CreatureSheet.send(:titleize_ability, info[:base]) rescue info[:base].to_s),
-                   group_description: entry['description'].to_s.strip, meta: api_spell_card(sp[:name])[:meta].to_s,
+        group = api_spell_group(info[:base])
+        opt.merge!(group: group[:key], group_name: group[:name], group_description: group[:description],
+                   meta: api_spell_card(sp[:name])[:meta].to_s,
                    icon: SpellIcons.web_path(sp[:name], info[:base]), group_icon: spell_group_icon(info[:base], []))
       end
       opt
@@ -502,11 +504,17 @@ helpers do
     end
     groups.map do |base, vs|
       vs = vs.sort_by { |_, t| t }
-      entry = (Abilities.catalog.catalog[base] rescue nil) || {}
-      { key: base.to_s, name: vs.size == 1 ? vs.first[0] : (CreatureSheet.send(:titleize_ability, base) rescue base.to_s),
-        tier: vs.first[1], icon: spell_group_icon(base, vs.map(&:first)), description: entry['description'].to_s.strip.then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
+      group = api_spell_group(base)
+      { key: group[:key], name: vs.size == 1 ? vs.first[0] : group[:name],
+        tier: vs.first[1], icon: spell_group_icon(base, vs.map(&:first)), description: group[:description].then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
         versions: vs.map { |n, t| api_spell_card(n).merge(tier: t).merge(extra ? extra.call(n, t) : {}) } }
     end.sort_by { |g| [g[:tier], g[:name]] }
+  end
+
+  # A Spell group as its tile names it: the catalog Spell its versions belong to.
+  def api_spell_group(base)
+    entry = (Abilities.catalog.catalog[base] rescue nil) || {}
+    { key: base.to_s, name: (CreatureSheet.send(:titleize_ability, base) rescue base.to_s), description: entry['description'].to_s.strip }
   end
 
   # A Spell group's icon (docs/common/abilities/spell_icons.yaml): a lone
@@ -642,7 +650,7 @@ end
 get '/api/hello' do
   cid = assigned_character_id
   info = cid && (Creatures.get(cid) rescue nil)
-  hotspot = Hotspot.instance.join_for(request.ip) || {}
+  hotspot = Hotspot.instance.join_for(remote_addr) || {}
   api_json(ok: true, service: LanDiscovery::SERVICE, version: LanDiscovery::VERSION,
            campaign: (Chronicle.store.campaign_name rescue nil),
            device: assignment_short_id(current_device_id),
@@ -1025,7 +1033,7 @@ post '/api/logs' do
     'Received' => Time.now.strftime('%Y-%m-%d %H:%M:%S %z'),
     'Character' => name || '(not assigned)',
     'Device id' => current_device_id,
-    'IP' => request.ip,
+    'IP' => remote_addr,
     'User agent' => request.user_agent.to_s,
     'App version' => app['version'] || '?',
     'Server commit' => DeviceLogs.server_commit
@@ -1060,7 +1068,7 @@ post '/api/screenshots' do
     'Received' => Time.now.strftime('%Y-%m-%d %H:%M:%S %z'),
     'Character' => name || (record['dm'] == true ? 'DM' : '(not assigned)'),
     'Device id' => current_device_id,
-    'IP' => request.ip,
+    'IP' => remote_addr,
     'User agent' => request.user_agent.to_s,
     'App version' => app['version'] || '?',
     'Server commit' => DeviceLogs.server_commit,

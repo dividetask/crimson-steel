@@ -7,7 +7,6 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.NumberPicker
@@ -385,7 +384,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                         if (a.effect.isNotBlank()) append("\nA failed save: ").append(a.effect)
                         a.nextRound?.let { append("\nNext at Round ").append(it) }
                     }
-                    AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    Popup.alert(ctx)
                         .setTitle("${a.name} — Potency ${a.potency}")
                         .setMessage(detail)
                         .setPositiveButton("Close", null)
@@ -475,7 +474,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             row.addView(Ui.text(ctx, ab.name, 15f, if (ab.pending) Ui.DIE_FAIL else Ui.TEXT, bold = ab.pending), Ui.weighted())
             if (ab.description.isNotBlank()) {
                 Ui.makeTappable(row, ctx) {
-                    AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    Popup.alert(ctx)
                         .setTitle(ab.name)
                         .setMessage(ab.description)
                         .setPositiveButton("Close", null)
@@ -581,26 +580,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private fun bonusOf(spec: RollSpec?) = spec?.bonusPenaltyList?.sumOf { it.second } ?: 0
 
-    private fun popup(fill: (LinearLayout, Dialog) -> Unit) {
-        val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val root = Ui.vertical(ctx, 18).apply {
-            background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
-        }
-        fill(root, dialog)
-        val close = Button(ctx).apply {
-            text = "Close"
-            setOnClickListener { dialog.dismiss() }
-        }
-        root.addView(close, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { gravity = Gravity.END; topMargin = Ui.dp(ctx, 12) })
-        dialog.setContentView(ScrollView(ctx).apply { addView(root) })
-        dialog.setCanceledOnTouchOutside(true)
-        val width = minOf((ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(), Ui.dp(ctx, 520))
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
-    }
+    private fun popup(fill: (LinearLayout, Dialog) -> Unit) = Popup.show(ctx, 520, fill)
 
     private fun h1(s: CharSequence) = Ui.text(ctx, s, 22f, Ui.TEXT, bold = true)
     private fun h3(s: String) = Ui.text(ctx, s, 15f, Ui.GOLD, bold = true)
@@ -796,7 +776,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
      */
     private fun confirmMove(row: InventoryRow, verb: String, ask: Boolean = true, then: (Int) -> Unit) {
         if (row.quantity <= 1 && !ask) return then(1)
-        val b = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        val b = Popup.alert(ctx)
         if (row.quantity > 1) {
             val picker = NumberPicker(ctx).apply {
                 minValue = 1
@@ -819,7 +799,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private fun equip(inv: Inventory, action: String, row: InventoryRow) {
         val b = row.equipBlock ?: return act(inv, action, row, null)
         val names = (inv.equipped + inv.carried).associate { it.index to it.name }
-        val d = AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Equip ${row.name}?")
+        val d = Popup.alert(ctx).setTitle("Equip ${row.name}?")
         if (b.choose) {
             d.setMessage(b.message)
             b.unequip.take(2).forEachIndexed { i, idx ->

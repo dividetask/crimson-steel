@@ -6,11 +6,9 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import com.dividetask.crimsonsteel.data.FamilyVersion
 import com.dividetask.crimsonsteel.data.SpellFamily
 
@@ -20,18 +18,7 @@ import com.dividetask.crimsonsteel.data.SpellFamily
  */
 object Tiles {
     /** [tiles], [across] to a row; every tile in a row as tall as the tallest. */
-    fun grid(ctx: Context, across: Int, tiles: List<View>): View {
-        val grid = Ui.vertical(ctx)
-        for (chunk in tiles.chunked(across)) {
-            val line = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-            for (t in chunk) line.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                .apply { marginEnd = Ui.dp(ctx, 6) })
-            // Height 0: a bare View asked to match or wrap takes all the height on offer.
-            repeat(across - chunk.size) { Ui.filler(ctx, Ui.dp(ctx, 6)).let { (v, lp) -> line.addView(v, lp) } }
-            grid.addView(line, Ui.matchWidth(Ui.dp(ctx, 6)))
-        }
-        return grid
-    }
+    fun grid(ctx: Context, across: Int, tiles: List<View>): View = Ui.grid(ctx, across, tiles, equalHeight = true)
 
     /**
      * One tile: the icon ([icon] null: an empty frame where one will go), its
@@ -93,30 +80,13 @@ object Tiles {
                 tiers = f.versions.map { it.tier }) { onTap(f) }
         })
 
-    /** A pop-up as the sheet's: rounded, scrolling, closed by Close or a tap outside. */
-    fun popup(ctx: Context, fill: (LinearLayout, Dialog) -> Unit) {
-        val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val root = Ui.vertical(ctx, 18).apply { background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1)) }
-        fill(root, dialog)
-        root.addView(Button(ctx).apply { text = "Close"; setOnClickListener { dialog.dismiss() } },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { gravity = Gravity.END; topMargin = Ui.dp(ctx, 12) })
-        dialog.setContentView(ScrollView(ctx).apply { addView(root) })
-        dialog.setCanceledOnTouchOutside(true)
-        val width = minOf((ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(), Ui.dp(ctx, 620))
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
-    }
-
     /**
      * A Spell group's versions, each as the sheet's spell cards show it. With
      * [actionLabel], each version has that button ([action]); a version not
      * [FamilyVersion.allowed] has it greyed.
      */
     fun familyPopup(ctx: Context, f: SpellFamily, actionLabel: String? = null, detail: ((FamilyVersion) -> String)? = null,
-                    action: ((FamilyVersion, Dialog) -> Unit)? = null) = popup(ctx) { root, dialog ->
+                    action: ((FamilyVersion, Dialog) -> Unit)? = null) = Popup.show(ctx) { root, dialog ->
         root.addView(Ui.text(ctx, f.name, 22f, Ui.tierColor(f.tier), bold = true))
         if (f.description.isNotBlank() && f.versions.size > 1)
             root.addView(Ui.text(ctx, f.description, 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))

@@ -556,15 +556,17 @@ data class TurnOption(
     val notTargets: List<Int> = emptyList(),
     /** A Bard's spell: the Perform Skills it may be cast with (the first is the default); empty when there is no choice. */
     val skills: List<SkillChoice> = emptyList(),
-    /** Spells: the Spell group it is a version of, for the out-of-combat grid ([groupName], [groupDescription]). */
+    /** Spells: the Spell group it is a version of, for the grid of Spell tiles ([groupName], [groupDescription]). */
     val group: String? = null,
     val groupName: String = "",
     val groupDescription: String = "",
-    /** Spells: its own icon and its Spell group's (spell_icons.yaml); null when it has none. */
+    /** Spells: its own icon and its Spell group's (spell_icons.yaml); Consumables: the item's; null when it has none. */
     val icon: String? = null,
     val groupIcon: String? = null,
-    /** Spells: "Range 30 ft · Duration 1 minute · Save Wisdom", for the out-of-combat versions. */
+    /** Spells: "Range 30 ft · Duration 1 minute · Save Wisdom", under each version of a Spell group. */
     val meta: String = "",
+    /** Consumables: how many are carried (the tile's ×N). */
+    val quantity: Int = 1,
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -1143,6 +1145,7 @@ data class Initiative(
                         icon = o.optStringOrNull("icon"),
                         groupIcon = o.optStringOrNull("group_icon"),
                         meta = o.optString("meta"),
+                        quantity = o.optInt("quantity", 1),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),

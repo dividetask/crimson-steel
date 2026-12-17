@@ -100,6 +100,15 @@ RSpec.describe 'A Potion or a Scroll', type: :request do
       expect(phone_items.values.map { |o| o['category'] }.uniq).to eq(['main'])
     end
 
+    # android_app.md → Initiative screen → Consumables.
+    it 'carries its picture and how many are carried, for its tile' do
+      Equipment.instance.get_inventory("creature:#{pc[:id]}").find { |st| st.item_type == 'Potion of Heal' }.quantity = 3
+      potion = phone_items.values.find { |o| o['name'].include?('Heal') }
+      expect(potion['quantity']).to eq(3)
+      expect(potion['icon']).to eq(helpers.send(:item_icon_web_path, 'Potion of Heal'))
+      expect(phone_items.values.map { |o| o['quantity'] }).to all(be >= 1)
+    end
+
     it 'spends a Main Action' do
       before = es.main_actions_remaining(@mine[:id])
       use('Scroll of Divine Favor', dice: main_min)

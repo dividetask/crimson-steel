@@ -2,6 +2,20 @@
 
 Defines the website's top navigation menu and the set of pages it links to. The DM/player split is the identification rule described in `CLAUDE.md` (a loopback request or a DM device = DM, anything else = player).
 
+## Players
+
+The website is the DM's (author, 2026-12-17): players play in the Android app ([android_app.md](android_app.md)), and the website is being phased out. A player's device — any request that is not the DM's — reaches only:
+
+- the app's routes, `/api/…` (the APK download `/api/app/apk` among them);
+- the two website routes the app still posts to: `POST /inventory/equip|unequip|discard|claim|claim_equip` and `POST /dm/roll`;
+- **Status** (`/status`): which Character the device is, its device id and **Download the app**, with no menu. This is how a new phone gets the app ([app_updates.md](app_updates.md)). `/` sends a player there.
+
+Every other page answers 403 with that same Status page, and every other change is refused (403) — one rule, in the `before` filter of `lib/routes/devices.rb` (`PLAYER_PATHS`), ahead of every route's own check.
+
+The address a request is judged by is the connection's own (`REMOTE_ADDR`), never a forwarded one: a phone that sends `X-Forwarded-For: 127.0.0.1` is still a player (`remote_addr` in `lib/helpers.rb`).
+
+Where this document says a page or a control is for players, read: for the DM while viewing as a player. **View As Player** still shows the pages' player variants; they are no longer what a player sees, and go when the pages do.
+
 ## Menu bar
 
 The menu bar sits at the top of every page. It matches the page content's width (centered, with the same maximum width as `.page`) and has a solid black background. Its contents lay out in a single horizontal row.
@@ -31,6 +45,8 @@ Listed in display order. Each item links to the page named in the next section.
 | 7 | DM                | `/dm`              | DM only    |
 | 8 | Pending Issues    | `/pending-issues`  | DM only, development only ([pending_issues.md](pending_issues.md)) |
 | 9 | Status            | `/status`          | Everyone (players see their own page) |
+
+A player's own browser is shown no menu items (*Players*, above).
 
 `Home` always points at the website root (`/`). The root is not a page in its own right — it immediately redirects to `/character-sheets`, which is the default landing page. Clicking `Home` therefore lands the viewer on Character Sheets.
 

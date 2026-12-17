@@ -1,11 +1,8 @@
 package com.dividetask.crimsonsteel.ui
 
-import android.app.Dialog
 import android.content.Context
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.view.Window
 import android.widget.Button
 import android.widget.LinearLayout
 import com.dividetask.crimsonsteel.dice.RollSpec
@@ -52,12 +49,7 @@ object RollFlow {
         "TN $tn" + if (bonus != 0) ", Bonus ${if (bonus < 0) "-${-bonus}" else "+$bonus"}" else ""
 
     private fun open(ctx: Context, request: RollSpec, first: RollVisibility?, askedId: String? = null) {
-        val dialog = Dialog(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-
-        val root = Ui.vertical(ctx, 18).apply {
-            background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 14f), Ui.SURFACE_HI, Ui.dp(ctx, 1))
-        }
+        val (dialog, root) = Popup.shell(ctx)
 
         // The name at the left, the TN and Bonus in the centre, the roll's kind and state at the right.
         val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -199,13 +191,7 @@ object RollFlow {
             checkId?.let { Session.cancelCheck(it) }
         }
 
-        dialog.setContentView(root)
-        dialog.window?.setLayout(
-            (ctx.resources.displayMetrics.widthPixels * 0.94f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        )
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.show()
+        Popup.present(ctx, dialog, root)
 
         badge(null)
         blank()

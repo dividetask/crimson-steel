@@ -70,7 +70,7 @@ RSpec.describe 'Pending Issues', type: :request do
     it 'sends a player away' do
       header 'Host', 'localhost'
       get '/pending-issues', {}, 'REMOTE_ADDR' => '192.168.1.50'
-      expect(last_response).to be_redirect
+      expect(last_response.status).to eq(403)
     end
   end
 

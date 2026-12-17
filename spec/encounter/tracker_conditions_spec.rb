@@ -133,14 +133,6 @@ RSpec.describe 'Conditions on the Combat Tracker', type: :request do
     expect(body).not_to include('<option value="regenerating">')
   end
 
-  it 'shows a player the badge without either control' do
-    add(name: 'stunned', turns: '2')
-    get '/encounter', {}, player
-    body = last_response.body
-    expect(body).to include('Stunned (2 turns)')
-    expect(body).not_to include('cond-x', 'cond-add', '/encounter/conditions/')
-  end
-
   it 'refuses a player' do
     add({ name: 'stunned' }, player)
     expect(last_response.status).to eq(403)
