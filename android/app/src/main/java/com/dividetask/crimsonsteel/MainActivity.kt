@@ -530,7 +530,13 @@ class MainActivity : Activity() {
             return
         }
         if (!h.dm && c != null && h.levelsOwed > 0) {
-            if (levelUp == null) showLevelUp(c.name)
+            if (levelUp == null || spotCheck) showLevelUp(c.name)
+            handler.removeCallbacks(poll)
+            handler.postDelayed(poll, pollDelay())
+            return
+        }
+        // A Spot Check stays open until it is confirmed or left.
+        if (!h.dm && c != null && levelUp != null && spotCheck) {
             handler.removeCallbacks(poll)
             handler.postDelayed(poll, pollDelay())
             return
@@ -615,6 +621,7 @@ class MainActivity : Activity() {
         screen = null
         creation = null
         levelUp = null
+        spotCheck = false
         if (title != lastMessage) DebugLog.i(TAG, "screen: $title")
         lastMessage = title
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -672,6 +679,7 @@ class MainActivity : Activity() {
         screen = null
         DebugLog.i(TAG, "screen: new character")
         levelUp = null
+        spotCheck = false
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val flow = if (rebuild != null) "Rebuild Character" else "New Character"
@@ -693,19 +701,28 @@ class MainActivity : Activity() {
 
     /** The levels the character owes, on screen until they are taken; nothing else can be reached. */
     private var levelUp: com.dividetask.crimsonsteel.ui.LevelUpScreen? = null
+    /** [levelUp] is a Spot Check (docs/project/spot_check.md), not a level. */
+    private var spotCheck = false
 
-    private fun showLevelUp(characterName: String) {
+    private fun showLevelUp(characterName: String, aspect: String? = null) {
         playing = false
         screen = null
         creation = null
-        DebugLog.i(TAG, "screen: level up")
+        DebugLog.i(TAG, "screen: " + (aspect?.let { "spot check $it" } ?: "level up"))
         lastMessage = null
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val (bar, title) = Ui.topBar(this, "$characterName — Level Up", ::openSettings)
+        val heading = if (aspect != null) "$characterName — Spot Check" else "$characterName — Level Up"
+        val (bar, title) = Ui.topBar(this, heading, ::openSettings)
         page.addView(bar, Ui.matchWidth())
+        val leave: () -> Unit = { levelUp = null; spotCheck = false; Session.sheet = null; checkAssignment() }
         val l = com.dividetask.crimsonsteel.ui.LevelUpScreen(this,
-            onDone = { levelUp = null; Session.sheet = null; checkAssignment() }, onError = { onApiError(it) },
-            onStage = { title.text = "$characterName — Level Up — $it" })
+            onDone = leave, onError = { onApiError(it) },
+            onStage = { title.text = "$heading — $it" },
+            source = { a, done -> if (aspect == null) Session.levelUpStep(a, done) else Session.spotCheckStep(aspect, a, done) },
+            confirm = aspect?.let {
+                com.dividetask.crimsonsteel.ui.LevelUpScreen.Confirm(com.dividetask.crimsonsteel.ui.SPOT_CHECK_LABELS.getValue(it),
+                    take = { a, done -> Session.spotCheckTake(it, a, done) }, onLeave = leave)
+            })
         page.addView(l.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -713,6 +730,7 @@ class MainActivity : Activity() {
         headerName = null
         content = null
         levelUp = l
+        spotCheck = aspect != null
     }
 
     // --- Playing -------------------------------------------------------------------------
@@ -724,6 +742,7 @@ class MainActivity : Activity() {
         playing = true
         creation = null
         levelUp = null
+        spotCheck = false
         // The DM's Sheet tab views other creatures' sheets, and rolls are sent as Session.sheet.
         if (playingDm != dm) Session.sheet = null
         playingDm = dm
@@ -815,7 +834,9 @@ class MainActivity : Activity() {
         }
         val onError: (Throwable) -> Unit = { onApiError(it) }
         val s: LiveScreen<*> = when (tab) {
-            Tab.SHEET -> SheetScreen(this, onError)
+            Tab.SHEET -> SheetScreen(this, onError, onSpotCheck = { aspect ->
+                headerName?.text?.toString()?.let { showLevelUp(it, aspect) }
+            })
             Tab.INITIATIVE -> InitiativeScreen(this, onError)
             Tab.NOTES -> NotesScreen(this, onError)
             Tab.SCENE -> SceneScreen(this, onError)

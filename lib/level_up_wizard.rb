@@ -73,10 +73,12 @@ module LevelUpWizard
       deity, domains, series = deity_step(draft)
       spells = spell_step(draft)
       buys = purchase_step(draft)
+      lists = list_step(draft)
 
       { ready: { class_key: chosen[:value],
                  picks: { archetype: archetype, tier_picks: attributes, skills: skills, performance: performance,
-                          relearn: relearn, deity: deity, domains: domains, spells: series || spells, purchases: buys } } }
+                          relearn: relearn, deity: deity, domains: domains, spells: series || spells, purchases: buys,
+                          extra_spells: lists } } }
     end
 
     def class_options
@@ -318,6 +320,41 @@ module LevelUpWizard
     # ---- a rebuilt character's old picks ----
 
     def suggest(value) = value.to_s.empty? ? {} : { suggested: value.to_s }
+
+    # A second spell list the level opens (a new Mystic Theurge's arcane
+    # spells): bought whole, as a Wizard's first spells are. { list => names }.
+    def list_step(draft)
+      draft.lists_owed.to_h do |list, sel, choice|
+        stage 'Buy Spells'
+        entry = draft.work[:classes][draft.key]
+        acc = Creatures::Accessor.new(draft.work)
+        offer = Creatures::SpellPoints.study_offer(sel, [], level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int))
+        old = @old && @old[:classes].values.flat_map { |e| Array((e[:choices] || {})[choice]) }
+        names = list_buy(list, sel, offer, suggested: Array(old).join(SEPARATOR))
+        refuse(draft.fill_list(list, names))
+        @summary << "#{LU.label(list)}: #{names.join(', ')}"
+        [list, names]
+      end
+    end
+
+    # One "buy" question for a whole list: { free:, learn: } from study_offer.
+    def list_buy(list, sel, offer, suggested: '')
+      options = offer[:learn].map { |e| { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series] } }
+      arcane = Creatures::SpellPoints.lower_versions_needed?(sel)
+      points = arcane ? 'Arcane Study Point' : 'Spell Point'
+      class_key = Creatures::Advancement.class_of(list)
+      step do
+        picked = ask("#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}", 'buy', 0, options,
+                     points: offer[:free], spells: true, class_key: base(class_key), lower_first: arcane,
+                     **suggest(options.select { |o| suggested.split(SEPARATOR).map { |n| norm(n) }.include?(norm(o[:value])) }
+                                      .map { |o| o[:value] }.join(SEPARATOR))) do |answer|
+          values = answer.split(SEPARATOR)
+          found = values.map { |v| options.find { |o| o[:value] == v } }
+          found unless found.include?(nil) || values.uniq.length != values.length
+        end
+        picked.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o[:label] }
+      end
+    end
 
     # What the spell screen needs for "(Unlocked Cleric Level 4)": the Class and the level being taken.
     def spell_extra(draft)

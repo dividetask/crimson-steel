@@ -417,7 +417,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             pickedLine()?.let { col.addView(it, Ui.matchWidth()) }
             when (st.step) {
                 CreationStep.FEATS -> { featsStep(col); featDetail(detail) }
-                CreationStep.DEITY -> spellSel()?.let { deityStep(col, it, detail) }
+                CreationStep.DEITY -> { deityPicker.picks(col); deityPicker.detail(detail) }
                 CreationStep.EQUIPMENT -> equipmentStep(col)
                 CreationStep.NAME -> textStep(col, "Character’s name", st.name) { st.name = it }
                 else -> {}
@@ -778,12 +778,13 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             required = { requiredSkills().toSet() }, trained = st.skills, names = st.skillNames,
             getFocus = { st.focusSkill }, setFocus = { st.focusSkill = it },
             changed = { changed() }, redraw = { render() }, locked = { locked(it) }, math = { prowess(it) },
-            prowess = { key -> sheetSkill(preview?.optJSONObject("sheet"), key)?.optInt("prowess_value") })
+            prowess = { key -> sheetSkill(preview?.optJSONObject("sheet"), key)?.optInt("prowess_value") },
+            classKey = { st.cls })
     }
 
     private fun focusedSkill(): String? = picker.focused()
 
-    /** Every Skill the Class can train, Aligned first, each by label. */
+    /** Every Skill the Class can train, with its rate. */
     private fun offeredSkills(): List<Pair<String, String>> {
         val groups = classObj()?.optJSONObject("skill_groups") ?: return emptyList()
         return listOf("aligned", "unaligned", "opposed").flatMap { g ->
@@ -820,21 +821,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     /** The Set Skill (`lore_`) a Defined or custom instance belongs to, or the key itself. */
     private fun setFamily(key: String): String = picker.setFamily(key)
-
-    /** A card of [cells] in [n] columns, read top to bottom. */
-    private fun columns(cells: List<View>, n: Int): View {
-        val card = Ui.card(ctx).apply { setPadding(0, Ui.dp(ctx, 6), 0, Ui.dp(ctx, 6)) }
-        val row = Ui.horizontal(ctx).apply { isBaselineAligned = false }
-        val per = maxOf((cells.size + n - 1) / n, 1)
-        for (chunk in cells.chunked(per)) {
-            val column = Ui.vertical(ctx)
-            chunk.forEach { column.addView(it, Ui.matchWidth()) }
-            row.addView(column, Ui.weighted())
-        }
-        repeat(n - (cells.size + per - 1) / per) { row.addView(View(ctx), Ui.weighted()) }
-        card.addView(row, Ui.matchWidth())
-        return card
-    }
 
     // --- Feats ------------------------------------------------------------------------
 
@@ -1096,105 +1082,10 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /** The Cleric: a deity and its domains (none it forbids); the spell series come on the next step. */
-    private fun deityStep(col: LinearLayout, sel: JSONObject, detail: LinearLayout) {
-        val deities = sel.optJSONArray("deities").objs()
-        val domains = sel.optJSONArray("domains").objs()
-        col.addView(Ui.sectionHeader(ctx, "Deity"))
-        col.addView(columns(deities.map { d ->
-            val nm = d.optString("name")
-            val open = d.optBoolean("selectable", true)
-            choiceRow(nm, st.deity == nm, if (open) DOMAIN_UNALIGNED else PENALTY, bold = st.deity == nm, mark = open, strike = !open) {
-                st.deityFocus = "deity:$nm"
-                if (!open) return@choiceRow render()
-                st.deity = nm
-                st.domains.removeAll(d.optJSONArray("anathema").strs().toSet())
-                st.spells.retainAll(domainCandidates(sel).toSet())
-                render()
-            }
-        }, DEITY_COLUMNS), Ui.matchWidth())
-
-        val deity = deities.find { it.optString("name") == st.deity }
-        val favored = deity?.optJSONArray("favored").strs().toSet()
-        val forbidden = deity?.optJSONArray("anathema").strs().toSet()
-        val max = sel.optInt("max_domains")
-        // Favored first and bold, then the rest, then the forbidden in red (shown, never picked).
-        val ordered = domains.sortedBy { when (it.optString("name")) { in favored -> 0; in forbidden -> 2; else -> 1 } }
-        col.addView(Ui.sectionHeader(ctx, "Domains" + progress(st.domains.size, max)))
-        col.addView(columns(ordered.map { dom ->
-            val nm = dom.optString("name")
-            val on = nm in st.domains
-            val color = when (nm) { in favored -> DOMAIN_FAVORED; in forbidden -> PENALTY; else -> DOMAIN_UNALIGNED }
-            choiceRow(nm, on, color, bold = nm in favored, mark = nm !in forbidden, sub = domainAbility(dom, nm in favored)) {
-                st.deityFocus = "domain:$nm"
-                if (nm !in forbidden) {
-                    if (on) st.domains.remove(nm) else if (st.domains.size < max) st.domains.add(nm)
-                    st.spells.retainAll(domainCandidates(sel).toSet())
-                }
-                render()
-            }
-        }, DEITY_COLUMNS), Ui.matchWidth())
-
-        val focus = st.deityFocus ?: return
-        val card = detailCard(detail)
-        val (kind, nm) = focus.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-        if (kind == "deity") {
-            val d = deities.find { it.optString("name") == nm } ?: return
-            deityLines(card, d)
-            para(card, d.optString("description"), 14f, Ui.TEXT_DIM, top = 8)
-        } else {
-            val dom = domains.find { it.optString("name") == nm } ?: return
-            // The chosen deity first, so its favored and forbidden domains are in view.
-            deity?.let { deityLines(card, it); card.addView(View(ctx), LinearLayout.LayoutParams(1, Ui.dp(ctx, 10))) }
-            para(card, nm, 17f, Ui.TEXT, bold = true, top = 0)
-            when (nm) {
-                in favored -> para(card, "Favored by ${st.deity}", 14f, DOMAIN_FAVORED, top = 2)
-                in forbidden -> para(card, "Forbidden by ${st.deity}", 14f, PENALTY, top = 2)
-            }
-            domainAbility(dom, nm in favored)?.let {
-                card.addView(Ui.text(ctx, android.text.SpannableStringBuilder("Domain ability: ").append(it), 14f, Ui.TEXT_DIM),
-                    Ui.matchWidth(Ui.dp(ctx, 4)))
-            }
-            para(card, dom.optString("description"), 14f, Ui.TEXT_DIM, top = 6)
-            dom.optJSONArray("spells").strs().takeIf { it.isNotEmpty() }
-                ?.let { para(card, "Spells: " + it.joinToString(", "), 14f, Ui.TEXT_DIM, top = 6) }
-        }
-    }
-
-    /** A deity's name, favored and forbidden domains, and its own Channel Divinity. */
-    private fun deityLines(card: LinearLayout, d: JSONObject) {
-        para(card, d.optString("name"), 17f, Ui.TEXT, bold = true, top = 0)
-        para(card, "Favored: " + d.optJSONArray("favored").strs().joinToString(", "), 14f, DOMAIN_FAVORED, top = 4)
-        para(card, "Forbidden: " + d.optJSONArray("anathema").strs().joinToString(", "), 14f, PENALTY, top = 2)
-        d.optString("channel").takeIf { it.isNotBlank() && it != "null" }
-            ?.let { para(card, "Unique ability (level 4): $it", 14f, HIGHLIGHT, top = 2) }
-    }
-
-    /** A domain's Channel Divinity, struck through unless the chosen deity favors the domain. */
-    private fun domainAbility(dom: JSONObject, granted: Boolean): CharSequence? {
-        val name = dom.optString("channel").takeIf { it.isNotBlank() && it != "null" } ?: return null
-        val out = android.text.SpannableString(name)
-        if (!granted) out.setSpan(android.text.style.StrikethroughSpan(), 0, name.length, 0)
-        return out
-    }
-
-    /** A compact pick: a mark and a name, with [sub] under it; [onTap] for the whole row. No mark when it can't be picked. */
-    private fun choiceRow(label: String, on: Boolean, color: Int, bold: Boolean, mark: Boolean = true,
-                          sub: CharSequence? = null, strike: Boolean = false, onTap: () -> Unit): View {
-        val row = Ui.horizontal(ctx).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 2))
-        }
-        row.addView(Ui.text(ctx, if (!mark) "" else if (on) "◉" else "○", 18f, if (on) Ui.GOLD else Ui.TEXT_FAINT).apply {
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(Ui.dp(ctx, 30), Ui.dp(ctx, 36)))
-        val text = Ui.vertical(ctx)
-        text.addView(Ui.text(ctx, label, 15f, color, bold = bold || on).apply {
-            if (strike) paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
-        })
-        sub?.let { text.addView(Ui.text(ctx, it, 12f, Ui.TEXT_FAINT)) }
-        row.addView(text, Ui.weighted())
-        Ui.makeTappable(row, ctx, onTap)
-        return row
+    private val deityPicker by lazy {
+        DeityPicker(ctx, sel = { spellSel() }, getDeity = { st.deity }, setDeity = { st.deity = it },
+            domains = st.domains, getFocus = { st.deityFocus }, setFocus = { st.deityFocus = it },
+            changed = { spellSel()?.let { st.spells.retainAll(domainCandidates(it).toSet()) } }, redraw = { render() })
     }
 
     private fun domainSpells(head: MutableList<View>, sel: JSONObject): List<View> {
@@ -1309,14 +1200,11 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     companion object {
         const val EQUIPMENT_COLUMNS = 3
-        const val DEITY_COLUMNS = 4
         const val SPELL_COLUMNS = 3
         /** The most of the screen a list may take before it scrolls; a Feat's choice list less, to keep the description in view. */
         const val CAP = 0.45f
         const val CHOICE_CAP = 0.3f
         const val FEAT_SPELL_COLUMNS = 3
-        val DOMAIN_FAVORED = 0xFFF4EDE0.toInt()
-        val DOMAIN_UNALIGNED = 0xFFDCDFE4.toInt()
         val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")
         /** Steps that show the server's numbers, asked for again on the way in. */
         val PREVIEWED = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)

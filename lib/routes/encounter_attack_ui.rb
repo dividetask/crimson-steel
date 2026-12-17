@@ -115,7 +115,7 @@ helpers do
   FREE_USE_KEYS = { attack: 'free_attacks', block: 'free_blocks' }.freeze
 
   # A spell version's free attacks or blocks per round (spells.yaml
-  # free_attacks / free_blocks: { per_round:, kind: light|heavy }), or nil.
+  # free_attacks: { per_turn:, kind: light|heavy } / free_blocks: { per_round:, … }), or nil.
   def spell_free_spec(spell_name, kind)
     info = CreatureSheet.spell_info(spell_name.to_s) or return nil
     v = Abilities.lookup(info[:base] || info[:name], axis_index: info[:axis].to_i) or return nil
@@ -128,8 +128,10 @@ helpers do
   # "every attack"), 0 when the spell grants none.
   def free_uses_left(combatant_id, spell_name, kind)
     spec = spell_free_spec(spell_name, kind) or return 0
-    return Float::INFINITY if spec['per_round'].to_s == 'all'
-    [spec['per_round'].to_i - encounter_state.free_used(combatant_id, spell_name, kind), 0].max
+    # Attacks are counted per the caster's turn, blocks per round (author, 2026-12-17).
+    per = spec['per_turn'] || spec['per_round']
+    return Float::INFINITY if per.to_s == 'all'
+    [per.to_i - encounter_state.free_used(combatant_id, spell_name, kind), 0].max
   end
 
   # The dice a free attack or block rolls at no cost: a light one the Main

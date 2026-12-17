@@ -1374,7 +1374,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // On another creature's turn: Free actions and the Spells cast as a Reaction, nothing else.
         val offTurn = d.combatActive && !d.myTurn
         // A cast under way (Finish) and a held cast's channel are actions of their own, not versions to pick.
-        val spells = d.options.filter { it.kind == "cast" && it.group != null && !it.label.startsWith("Finish") }
+        // A conjured weapon's strike is on its Spell's tile, activated like a channeled Spell (author, 2026-12-17).
+        val spells = d.options.filter {
+            (it.kind == "cast" || it.key.startsWith("strike:")) && it.group != null && !it.label.startsWith("Finish")
+        }
         val items = d.options.filter { it.kind == "item" }
         val others = d.options.filter { it !in spells && it !in items }
         if (openTile != null && spells.none { it.group == openTile } && items.none { it.key == openTile }) openTile = null

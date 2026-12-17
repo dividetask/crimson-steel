@@ -75,9 +75,11 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
   it 'is offered as an attack: a target, then dice, the free attack\'s dice at no cost' do
     conjure!
     opt = strike
-    # A melee force weapon (turn_action_stub.md → Active Spells): listed with the Melee attacks.
-    expect(opt).to include('kind' => 'attack', 'name' => weapon, 'label' => "Attack: #{weapon}", 'tier' => 2,
+    # Activated like a channeled Spell: the app lists it on its Spell's tile (author, 2026-12-17).
+    expect(opt).to include('kind' => 'attack', 'name' => weapon, 'label' => "#{weapon} (channel)", 'tier' => 2,
                            'category' => 'free', 'speed' => 0, 'ranged' => false)
+    base = CreatureSheet.spell_info(weapon)[:base]
+    expect(opt).to include('group' => base.to_s, 'group_name' => 'Spiritual Weapon')
     expect(opt['skill']).to include('name' => 'Invocation')
     expect(opt['detail']).to start_with("Free attack: #{minimum} dice free")
     expect(opt['dice'].first).to eq('dice' => minimum, 'pool_cost' => 0, 'affordable' => true)

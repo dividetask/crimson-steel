@@ -107,3 +107,32 @@ played through the tablet's routes once. Nothing was run on a device.
   check that the Creature is the device's own Character.
 - The DM-only screens with no tablet version, and the review's other 31
   findings, as before.
+
+## 3 — 2026-12-17 — Merge `claude/nice-tesla-ln9n7a` again
+
+**Asked:** pull `claude/nice-tesla-ln9n7a` again, get its recent commits and
+merge them as before.
+
+**Done:** merged its commits since `0e76ed8c` (through `08285dc8`, v0.292):
+the `once` Feat field (Familiar), free attacks per turn, the Spiritual
+Weapon's strike listed as a channel, the Scene form's monsters by category,
+Spot Check, the Dream scenes, Skills A–Z, the Cleric and Bard archetypes with
+Choose Archetype.
+
+- *Conflicts.* `spec/level_up_stub_spec.rb`: its changes were to the web
+  player-view examples this branch removed; they stay removed.
+  `android_app.md`: this branch's action panel text kept. The APKs both
+  branches numbered v0.284–v0.286 stay this branch's; build logs too.
+- *Fitted to the action panel.* Its strike change put the strike in a "Spell"
+  group this branch's panel does not have, which would have hidden it. The
+  strike now carries its Spell's group (`api_spell_tile_fields`, shared with the
+  cast options) and shows on that Spell's tile as *\<Spell\> (channel)*.
+- *Server-run builder.* The Cast builder's new strike entries open another
+  builder on the page; `ServerBuilder` leaves them out of its steps.
+- *Consolidated.* The Spot Check button labels were written twice
+  (`MainActivity`, `SheetScreen`): one `SPOT_CHECK_LABELS` now.
+
+**Checked:** `bundle exec rspec`: 2732 examples, 0 failures. Kotlin
+type-checked here; nothing run on a device.
+
+**Open:** nothing new.

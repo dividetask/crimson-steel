@@ -25,6 +25,10 @@ import com.dividetask.crimsonsteel.dice.RollSpec
 import com.dividetask.crimsonsteel.dice.RollVisibility
 import com.dividetask.crimsonsteel.net.Session
 
+/** A Spot Check aspect's button: on the sheet, and the title of its last screen (spot_check.md). */
+internal val SPOT_CHECK_LABELS = mapOf("skills" to "Confirm Skills", "feats" to "Confirm Feats", "spells" to "Confirm Spells",
+    "archetype" to "Choose Archetype")
+
 /**
  * Character sheet (docs/project/android_app.md → Sheet): name and Tier, the
  * vitals, Attributes beside Conditions, Skills beside Abilities, Spells, and
@@ -39,7 +43,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                   /** Added under a [preview] (its equipment). */
                   private val previewExtra: (() -> View)? = null,
                   /** New Character's own content in the sheet's places; the rest of the sheet is left out. */
-                  private val slots: SheetSlots? = null) : LiveScreen<Sheet>(ctx, onError) {
+                  private val slots: SheetSlots? = null,
+                  /** The player's own sheet: a Spot Check aspect's Confirm button opens it (spot_check.md). */
+                  private val onSpotCheck: ((String) -> Unit)? = null) : LiveScreen<Sheet>(ctx, onError) {
 
     /** Shows [s] in place of the last preview, keeping the scroll unless [fromTop]. */
     fun showPreview(s: Sheet, fromTop: Boolean = false) {
@@ -55,7 +61,6 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         const val BUTTON_ROOM_DP = 66
         /** The Attributes and side row's share of a fitted sheet; the description below has 1. */
         const val UPPER_WEIGHT = 1.4f
-        val RATE_ORDER = listOf("A", "U", "O")
         val CARD_COLORS = mapOf(
             "highlight" to Ui.YELLOW,
             "minor" to 0xFFF9A8D4.toInt(),
@@ -206,11 +211,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             section("Conditions", conditions(d)),
         ), Ui.matchWidth())
         col.addView(columns(
-            section("Skills", skills(d)),
-            section("Abilities", abilities(d)),
+            spotChecked(d, "skills", section("Skills", skills(d))),
+            spotChecked(d, "feats", section("Abilities", abilities(d)), "archetype"),
         ), Ui.matchWidth())
 
-        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty() || d.prayers.isNotEmpty()) col.addView(spellsRow(d), Ui.matchWidth())
+        if (d.spells.isNotEmpty() || d.spellbooks.isNotEmpty() || d.prayers.isNotEmpty() || "spells" in d.spotChecks)
+            col.addView(spotChecked(d, "spells", spellsRow(d)), Ui.matchWidth())
         d.inventory?.let { col.addView(section("Items", items(it)), Ui.matchWidth()) }
         previewExtra?.let { col.addView(it(), Ui.matchWidth()) }
         return col
@@ -321,6 +327,22 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         return row
     }
 
+    /** [content], with a red button under it for each of [aspects] the Spot Check asks for (Choose Archetype too). */
+    private fun spotChecked(d: Sheet, aspect: String, content: View, vararg more: String): View {
+        val open = onSpotCheck ?: return content
+        val asked = (listOf(aspect) + more).filter { it in d.spotChecks }
+        if (asked.isEmpty()) return content
+        val col = Ui.vertical(ctx)
+        col.addView(content, Ui.matchWidth())
+        for (a in asked) col.addView(Button(ctx).apply {
+            text = SPOT_CHECK_LABELS.getValue(a)
+            setTextColor(Ui.TEXT)
+            background = Ui.rounded(Ui.DIE_FAIL, Ui.dpf(ctx, 8f))
+            setOnClickListener { open(a) }
+        }, Ui.matchWidth(Ui.dp(ctx, 6)))
+        return col
+    }
+
     private fun section(title: String, body: View): View {
         val col = Ui.vertical(ctx)
         col.addView(Ui.sectionHeader(ctx, title))
@@ -400,10 +422,9 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
     private fun skills(d: Sheet): View {
         val card = Ui.card(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 4)) }
-        // Aligned, Unaligned, Opposed, each alphabetical; untrained after them.
-        val trained = d.skills.filter { it.trained }
-            .sortedWith(compareBy<SheetSkill>({ RATE_ORDER.indexOf(it.rate ?: "").let { i -> if (i < 0) RATE_ORDER.size else i } }, { it.name }))
-        val shown = if (allSkills) trained + d.skills.filterNot { it.trained }.sortedBy { it.name } else trained
+        // A–Z by name; untrained after them.
+        val trained = d.skills.filter { it.trained }.sortedBy { it.name.lowercase() }
+        val shown = if (allSkills) trained + d.skills.filterNot { it.trained }.sortedBy { it.name.lowercase() } else trained
         if (shown.isEmpty()) card.addView(faint("No trained skills").apply { setPadding(0, Ui.dp(ctx, 7), 0, Ui.dp(ctx, 7)) })
         for (s in shown) {
             val color = if (s.trained) Ui.TEXT else Ui.TEXT_DIM

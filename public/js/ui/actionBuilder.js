@@ -307,6 +307,11 @@ export class ActionBuilder {
     }
     const opt = ActionBuilder._optionsFor(root, step).find((o) => String(o.value) === optEl.dataset.value);
     if (!opt) return;
+    // A conjured weapon's strike listed with the Spells: its own builder runs it (app.js).
+    if (opt.strike) {
+      root.dispatchEvent(new CustomEvent('cast:strike', { bubbles: true, detail: { spell: opt.strike } }));
+      return;
+    }
     cb.choices[key] = { value: opt.value, label: opt.label, key: opt.key != null ? opt.key : opt.value };
     ActionBuilder._applyPatch(root, opt.patch);
     // A Spell option carries whether casting it rolls a check. A no-roll Spell

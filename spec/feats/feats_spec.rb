@@ -218,6 +218,13 @@ RSpec.describe Feats do
       expect(refused(both, 'casting_feat', 'Spell Focus', 'enchantment')).to match(/for Invocation already/)
     end
 
+    it 'holds a Feat marked once only once, whatever Skill it is bound to' do
+      cleric = F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation arcana] }))
+      held = with(cleric, feat('Familiar', 'invocation_feat'))
+      expect(refused(acc(cleric), 'arcana_feat', 'Familiar')).to be_nil
+      expect(refused(held, 'arcana_feat', 'Familiar')).to eq("#{held.name} has Familiar already.")
+    end
+
     it 'asks for the Choice the Feat names, from its own options' do
       expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study')).to match(/choose 1/)
       expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Fireball')).to eq('Elven Study cannot take Fireball.')
@@ -340,7 +347,7 @@ RSpec.describe Feats do
     it 'asks for one Slot at a time, named by its kind, then the Feat\'s Choice' do
       rec = F.vex
       feats = walk(rec)
-      expect(feats[:question]).to include(title: 'Elven Feat (2 Feats left)', kind: 'one')
+      expect(feats[:question]).to include(title: 'Elven Feat · 2 Feats left', kind: 'one')
       expect(feats[:summary]).to eq(['Elven Feat'])
       expect(feats[:question][:options].map { |o| o[:value] }).to include('Elven Study', 'Envoy')
       expect(feats[:question][:options].first).to include(:detail, group: 'Elf Feats')

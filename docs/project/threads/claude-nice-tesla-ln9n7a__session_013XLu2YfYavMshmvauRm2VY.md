@@ -641,3 +641,132 @@ familiar a spell-like ability), so it is still offered; asked the author. The
 Review (Confirm) step is the full sheet and still scrolls. "-2 of 11 points"
 on a rebuild is the old spells ticked to start with, costing more than the
 level gives.
+
+## 39. Familiar only once (2026-12-17)
+
+**Asked:** "Familiar only once" — answering entry 38's open question.
+
+**Done:** Familiar is no longer Repeatable and its text drops the second-pick
+spell-like ability. A new Feat field `once` holds a Feat once in total,
+whatever Skill it would be bound to (a plain non-Repeatable Feat is held once
+per Bound Skill); Familiar has it (feats_design.md, feat_review.md). No
+character held Familiar twice.
+
+## 40. Spot Check (2026-12-17)
+
+**Asked:** a **Spot Check** button on Status that flags each character's
+skills, feats and spells (+ domain); the sheet then shows red **Confirm
+Skills / Feats / Spells** buttons under Skills, Abilities and Spells, each
+opening the creator for that one part and clearing its flag when done. A
+Cleric's spells need the god and domain first; the spells flag only for
+classes with spells.
+
+**Answers:** every Player Character (no DM creatures or NPCs); the player on
+their own sheet only, app only; one Skills screen per Class; each Feat re-picked
+one at a time with the current one selected; the whole spell list on one
+screen, class spells only; deity and domains together, as on New Character;
+attributes left out; pressing again sets every flag again, no DM clear.
+
+**Done:** [spot_check.md](../spot_check.md). Server: `SpotChecks` (flags in
+`metadata: spot_check`), `SpotCheckWizard` (Skills, Feat Slots, spells by
+mode, a new `deity` question), `POST /player_spot_check`, `POST
+/api/spot_check`, `spot_checks` on the player's own sheet. App: the red
+buttons; the level-up screen runs a Spot Check (Back leaves, the last button
+confirms); the deity and domains picker is shared with New Character. The Feat
+title's count now reads `Elven Feat · 2 Feats left`.
+
+## 41. Archetype button and new archetypes — design (2026-12-17)
+
+**Asked:** a Spot Check–style button under Abilities for a character with no
+Archetype (no flag); Archetypes for Clerics (Mystic Theurge, Paladin, Prophet)
+and Bards (a martial one, a charmer). Asked to suggest one more of each.
+
+**Answers so far:** every Class picks an Archetype at level 3 (one option per
+Class is enough while archetypes are still being written; the games use Rogue,
+Bard, Cleric and Barbarian); switching keeps Skills, Feats and spells; Mystic
+Theurge buys arcane spells as a Wizard with half the points and keeps its
+Cleric spells and abilities, all Lore aligned; Paladin is proficiencies only;
+Prophet's luck (class level a day) spends on others' checks like Bardic
+Inspiration, never against; Bard archetypes Scoundrel (martial) and Mountebank
+(charm: Close, main action, out of combat with a willing talker, 10 minutes);
+Inquisitor, Gravewarden and Loremaster wanted, with other abilities than first
+suggested.
+
+**Left open:** the new abilities for Inquisitor, Gravewarden and Loremaster,
+and the Mountebank ability's name (options offered). Nothing built yet.
+
+## 42. Spot Check screens look like level up (2026-12-17)
+
+**Asked:** the Spot Check must use the level-up and creation displays exactly;
+Skills showed no description. Verify every screen matches its level-up step
+save the title.
+
+**Done:** the server refused the creation catalog to a phone with a Spot Check
+but no level owed, so the descriptions (Skills, Classes, spell icons and
+unlock notes) were missing; it is now served while a flag is up. The box beside
+Attributes is headed by the Confirm button's name, not `Level up`. Compared
+each question with its level-up twin: same kinds, flags and drawing; only the
+stage titles differ, and the Skills list offers every Skill (all re-picked).
+
+## 43. Archetype abilities — more answers (2026-12-17)
+
+**Asked / answered:** Inquisitor — Intimidate, Perception, Investigation
+aligned; *Unflinching Gaze* (main action, Close, 4 mana, concentration) gives
+the **Guileless** condition (defined in the conditions, not the ability: lies
+are hard and slow to invent, prepared unadjusted lies are fine, Deception
+bonuses suppressed, −2 Circumstance on all checks). Gravewarden — Perception
+aligned (not Survival); Turn Undead already exists, and the spell that stops a
+corpse rising is **Release the Soul** (pending, old_thread_project_summary.md),
+so neither suggestion stands. Loremaster — *Bardic Knowledge* (Circumstance
+bonus = Tier on Lore checks, +1 Luck = one reroll) and *Identify Weakness*
+(after a successful Lore check identifying a monster, all allies a
+Circumstance bonus = Tier on attacks against it for the rest of combat; not
+tracked by the app yet). Mountebank's ability: **Winning Smile**.
+
+**Left open:** Gravewarden's ability (Deathsense offered), the Prophet ability's
+name, and whether Mystic Theurge's half-Wizard points count all Cleric levels.
+
+## 44. Skills A–Z, Spot Check Confirm/Cancel, Bard advice (2026-12-17)
+
+**Asked:** every Skill list A–Z (Recommended, All, Trained, the sheet); a
+Spot Check has no Next but Confirm, which pops up the changes to confirm;
+Back reads Cancel; a Bard choosing Skills sees an advice box above the
+description, and a Perform type's description adds its spells (general
+description only) and its Versatile Performance Skills.
+
+**Answers:** with several questions, Cancel leaves from any of them, Next
+moves on and only the last reads Confirm; the pop-up lists changes per class
+or "No changes."; plain A–Z (the shade shows the category) and the player's
+own sheet too; the Bard details only when choosing Skills (New Character,
+level up, Spot Check).
+
+**Done:** [spot_check.md](../spot_check.md), [player_creation.md](../player_creation.md)
+→ Skills. Server: `question.last` and `changes` on `/api/spot_check`;
+catalog `skill_advice` (config *Skill Choice Advice*) and `perform_details`.
+App: A–Z lists and sheet, Cancel / Next / Confirm and the pop-up, the advice
+box and Perform details.
+
+## 45. Archetypes for Clerics and Bards; Choose Archetype (2026-12-17)
+
+**Asked:** a button under Abilities for a character without an Archetype —
+no flag, otherwise like the Spot Check buttons — and Archetypes for Clerics
+and Bards (entries 42–43).
+
+**Answers:** every Class with an Archetype takes one at level 3 (Archetype
+Required Count 1; one option is enough, as the games use Rogue, Bard, Cleric
+and Barbarian). The Prophet's luck ability is **Foretold**. The Mystic
+Theurge counts every Cleric level: once an Archetype is taken its levels and
+the Class's are one. The Gravewarden gains no ability for now (TODO).
+
+**Done:** Cleric — Mystic Theurge (Arcana and Lore aligned, a second arcane
+list bought as a Wizard with half the points, cast with Arcana, no medium
+armour), Paladin (martial aligned, Athletics and Intimidate, heavy armour,
+martial weapons), Prophet (Perform (Oratory), Foretold), Inquisitor
+(Intimidate, Perception, Investigation; Unflinching Gaze → Guileless),
+Gravewarden (Perception). Bard — Scoundrel (martial aligned, medium armour,
+martial weapons), Mountebank (Winning Smile), Loremaster (Bardic Knowledge,
+Identify Weakness). Conditions `guileless` and `won_over`. Level up and the
+red **Choose Archetype** button ask the Archetype, then any second list.
+[spot_check.md](../spot_check.md), [creatures_design.md](../../common/creatures/creatures_design.md)
+→ Archetypes, [open_items.md](../open_items.md) → Archetypes (Gravewarden's
+ability; Identify Weakness not tracked in combat).

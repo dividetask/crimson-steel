@@ -71,8 +71,10 @@ list. Spells and Items are not shown.
    with every Attribute equal, neither applies). The list follows the
    Attributes as they change. A Set Skill there reads *Lore (any)* and opens
    its list; a Set Skill brought in by the Attribute is listed once, as
-   *Profession (any)*, never by each of its subjects. Under it, **All**: every Skill the class can train, Aligned
-   first. Each Skill's shade shows its category for the class: Aligned a
+   *Profession (any)*, never by each of its subjects. Under it, **All**: every Skill the class can train. Every
+   Skill list — Recommended, All, the Trained Skills, and the sheet's own
+   Skills — is A–Z by name (a Set Skill by its own name, *Lore (History)* under
+   L); the category shows only in the shade. Each Skill's shade shows its category for the class: Aligned a
    little brighter and bold, Opposed a little dimmer and smaller. The toggle
    before a Skill trains it; more may be trained than allowed (Remaining goes
    negative). Under the Attributes: *5 Remaining (3 Class + 2
@@ -88,7 +90,14 @@ list. Spells and Items are not shown.
    is worked out, in words read from the formulas (*Prowess 4   (5 × level / 3,
    rounded down) + ((Wisdom − 10) / 2, rounded down)*; catalog → `prowess`),
    then *Description*,
-   a heading in the same style, before the Skill's description; its Attribute is tinted. A Set Skill (Craft, Game, Lore,
+   a heading in the same style, before the Skill's description; its Attribute is tinted.
+   A Class with advice (character creation config → *Skill Choice Advice*:
+   the Bard's on choosing performance types) shows it in a box above the
+   description, here, on level up and on a Spot Check — nowhere else. A Bard
+   looking at a Perform type also sees, under its description, the Skills it
+   stands in for with **Versatile Performance** and its own **Spells** (those
+   that name that performance), each with its general description, not each
+   Tier's (catalog → `perform_details`). A Set Skill (Craft, Game, Lore,
    Perform, Profession) has one row; its toggle lists its Defined Skills not
    yet taken plus **Custom…**, which asks for any subject. A Class's required
    Skills (character creation config → *Required Skills*: Wizard Arcana,
@@ -186,7 +195,7 @@ tiles to a row, so a series no longer takes a row of its own.
 
 | File | Provides |
 |---|---|
-| `creatures/character_creation.yaml` | `Player Attribute Allocation` (starts at 9, 15 points, 7–16), `Required Skills`, `Recommended Skills`, `Optional Skill`, `Skill Category Descriptions`, `Starting Gear`, `Instruments`. |
+| `creatures/character_creation.yaml` | `Player Attribute Allocation` (starts at 9, 15 points, 7–16), `Required Skills`, `Recommended Skills`, `Optional Skill`, `Skill Category Descriptions`, `Skill Choice Advice`, `Starting Gear`, `Instruments`. |
 | `creatures/race_descriptions.yaml` | Each playable race's description. |
 | `creatures/class_descriptions.yaml` | `armor_proficiencies`, `weapon_proficiencies`; an Archetype's `summary`. |
 | `equipment/equipment_config.yaml` | Each weapon's `proficiency` (simple or martial). |

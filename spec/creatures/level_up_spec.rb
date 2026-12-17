@@ -1,4 +1,5 @@
 require 'spec_helper'
+require_relative '../support/archetypes_before'
 require 'tmpdir'
 require 'creature_modifiers'
 require_relative 'fixtures'
@@ -8,6 +9,8 @@ RSpec.describe 'Level Up', type: :model do
   include CreaturesFixtures
 
   let(:level_up) { Creatures::LevelUp }
+  include ArchetypesBefore
+  before { keep_archetypes_as_before }
   let(:bard_picks) { %w[biting_words lesser_charm light detect_overt_magic sift faint_illusion] }
 
   # A Bard 3 on the Player Character breakpoints: Tier 1, with every one of
@@ -303,7 +306,6 @@ RSpec.describe 'Level Up', type: :model do
     end
 
     it 'has to be taken when the Class offers the Archetype Required Count' do
-      expect(Creatures::Config.archetype_required_count).to eq(3)
       expect(option(brenna)[:archetypes]).to eq(required: true, keys: %w[berserker weretouched_barbarian bloodrager])
       rec = brenna
       expect(level_up.apply(rec, 'barbarian')).to eq('Choose an Archetype for Barbarian.')

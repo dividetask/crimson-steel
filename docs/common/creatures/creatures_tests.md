@@ -362,7 +362,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Level Up
 
-The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion]`: `2 + 2 + 1 + 1 + 1 + 1 = 8` of its 8 Spell Points. Bard 4 is Total Class Level 4, so Tier 2, with 12 Spell Points. Its Base Intelligence is 12 — 13 at Tier 1, 14 at Tier 2 — so its Skill Pick Budget stays `floor(13 / 4) + 4 = floor(14 / 4) + 4 = 7` unless a case says otherwise. `Archetype Level` and `Archetype Required Count` are both 3, and the `Multiclass Skill Pick Formula` is the `Skill Pick Formula`.
+The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting Words, Lesser Charm, Light, Detect Overt Magic, Sift, Faint Illusion]`: `2 + 2 + 1 + 1 + 1 + 1 = 8` of its 8 Spell Points. Bard 4 is Total Class Level 4, so Tier 2, with 12 Spell Points. Its Base Intelligence is 12 — 13 at Tier 1, 14 at Tier 2 — so its Skill Pick Budget stays `floor(13 / 4) + 4 = floor(14 / 4) + 4 = 7` unless a case says otherwise. `Archetype Level` is 3; these cases keep the rules they were written under — `Archetype Required Count` 3, and no Archetype for the Bard or the Cleric (`spec/support/archetypes_before.rb`) — and the `Multiclass Skill Pick Formula` is the `Skill Pick Formula`.
 
 **Level-up options name what the level brings.** For the Bard: `bard`, level 3, Tier 1 → 2, gaining `versatile_performance`. A Class Entry flagged `borrowed` beside it is not listed.
 

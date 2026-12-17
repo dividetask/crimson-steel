@@ -72,9 +72,9 @@ RSpec.describe 'Spiritual free attacks and blocks', type: :request do
 
   def spent = Encounter.state.combatant(@caster[:id])[:combat_pool_spent].to_i
 
-  it 'reads one light free attack a round from Standard Spiritual Weapon' do
+  it 'reads one light free attack a turn from Standard Spiritual Weapon' do
     helper = Sinatra::Application.new!
-    expect(helper.send(:spell_free_spec, 'Standard Spiritual Weapon', :attack)).to eq('per_round' => 1, 'kind' => 'light')
+    expect(helper.send(:spell_free_spec, 'Standard Spiritual Weapon', :attack)).to eq('per_turn' => 1, 'kind' => 'light')
     expect(helper.send(:spell_free_spec, 'Lesser Spiritual Weapon', :attack)).to be_nil
     expect(helper.send(:spell_free_spec, 'Superior Spiritual Shield', :block)).to eq('per_round' => 'all', 'kind' => 'heavy')
   end
@@ -109,5 +109,28 @@ RSpec.describe 'Spiritual free attacks and blocks', type: :request do
     expect(helper.send(:free_uses_note, @caster[:id], 'Standard Spiritual Weapon', :attack)).to eq(' · 1 free')
     strike!(4)
     expect(helper.send(:free_uses_note, @caster[:id], 'Standard Spiritual Weapon', :attack)).to eq('')
+  end
+
+  # Author, 2026-12-17: free attacks are counted per the caster's turn.
+  it "gives the free attack back on the caster's next turn, in the same round too" do
+    conjure!
+    helper = Sinatra::Application.new!
+    strike!(4)
+    expect(helper.send(:free_uses_left, @caster[:id], 'Standard Spiritual Weapon', :attack)).to eq(0)
+    Encounter.state.instance_variable_set(:@time_tick, Encounter.state.time_tick.to_i + 1)
+    expect(helper.send(:free_uses_left, @caster[:id], 'Standard Spiritual Weapon', :attack)).to eq(1)
+  end
+
+  # Author, 2026-12-17: the strike is activated like a channeled Spell.
+  it 'lists the strike with the Spells in the Cast builder, free while a free attack is left, greyed with its reason' do
+    Encounter.state.start_combat
+    conjure!
+    get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
+    spell = builder_blob(last_response.body)['steps'].find { |st| st['key'] == 'spell' }
+    opt = spell['options'].find { |o| o['value'] == 'strike:Standard Spiritual Weapon' }
+    expect(opt).to include('label' => 'Standard Spiritual Weapon (channel) (free)', 'strike' => 'Standard Spiritual Weapon',
+                           'group' => 'tier-2')
+    # Greyed with the reason the tablets give (this stand-in creature has no Dice Cap).
+    expect(opt).to include('disabled' => true, 'title' => 'Dice Cap 0 is below the 4-dice minimum')
   end
 end

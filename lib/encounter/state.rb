@@ -1821,17 +1821,23 @@ module Encounter
     # Free attacks / blocks a spell has used this round (spells.yaml
     # free_attacks / free_blocks): counted on the Spiritual Weapon's
     # concentration entry or the Spiritual Shield's defend-action, and reset
-    # when the round changes.
+    # when the caster's turn (attacks) or the round (blocks) changes.
     def free_used(combatant_id, spell_name, kind)
       e = free_use_holder(combatant_id, spell_name, kind)
-      e && e[:free_round] == current_abs_round ? e[:free_used].to_i : 0
+      e && e[:free_round] == free_use_stamp(kind) ? e[:free_used].to_i : 0
     end
 
     def record_free_use!(combatant_id, spell_name, kind)
       e = free_use_holder(combatant_id, spell_name, kind) or return
-      round = current_abs_round
-      e[:free_used] = (e[:free_round] == round ? e[:free_used].to_i : 0) + 1
-      e[:free_round] = round
+      stamp = free_use_stamp(kind)
+      e[:free_used] = (e[:free_round] == stamp ? e[:free_used].to_i : 0) + 1
+      e[:free_round] = stamp
+    end
+
+    # A free attack is made on its caster's own turn and counted per turn
+    # (a turn: its Round and Time Tick); a free block per Round.
+    def free_use_stamp(kind)
+      kind == :attack ? "#{current_abs_round}|#{@time_tick}" : current_abs_round
     end
 
     def free_use_holder(combatant_id, spell_name, kind)
@@ -3872,7 +3878,7 @@ module Encounter
 
     def special_level_from_source(creature, source)
       if source.to_s.start_with?('class:')
-        key = source.to_s.split(':', 2)[1]
+        key = Creatures::Advancement.class_of(source.to_s.split(':', 2)[1])
         lvl = (creature.record[:classes][key][:level] rescue nil)
         return Integer(lvl) if lvl
       end

@@ -326,6 +326,18 @@ object Session {
         it.postJson("/api/level_up", JSONObject().put("answers", org.json.JSONArray(answers)).put("commit", true)); Unit
     }, done)
 
+    /** A Spot Check's next question for [aspect] (docs/project/spot_check.md). */
+    fun spotCheckStep(aspect: String, answers: List<String>, done: (Result<com.dividetask.crimsonsteel.data.LevelUpStep>) -> Unit) = withApi({
+        com.dividetask.crimsonsteel.data.LevelUpStep.from(it.postJson("/api/spot_check",
+            JSONObject().put("aspect", aspect).put("answers", org.json.JSONArray(answers))))
+    }, done)
+
+    /** Keep the picks [answers] add up to; the aspect's button goes. */
+    fun spotCheckTake(aspect: String, answers: List<String>, done: (Result<Unit>) -> Unit) = withApi({
+        it.postJson("/api/spot_check", JSONObject().put("aspect", aspect).put("answers", org.json.JSONArray(answers))
+            .put("commit", true)); Unit
+    }, done)
+
     /** The DM tablet, out of combat: the creature it acts for (T-08); sent with every request below that acts. */
     @Volatile var dmActorId: Int? = null
 

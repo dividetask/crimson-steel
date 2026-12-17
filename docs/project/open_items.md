@@ -14,6 +14,11 @@ The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_c
 - **Merged Skills** (author, 2026-12-09): Survival, Escape Artist, Sleight of Hand and Ride are gone, and seven Skills became Lore ([skills.yaml](../common/proficiencies/skills.yaml) → `Merged Skills`). Saved data that lists an old key loads with the new one and is written back so on that file's next save; the campaign's files were not edited. Animal Handling was merged into Nature the same way on 2026-12-10 (v0.160): Cottonballs listed both, so he trains one Skill fewer and is owed a pick. Handle Animal is its own Skill again (author, 2026-12-11; v0.209): Charisma, calming, training and directing animals and riding a mount, taken from Nature and Athletics; `ride` and `animal_handling` now load as `handle_animal`, so Cottonballs has Handle Animal back and is no longer owed the pick.
 - **`commoner` is now `serf`.** Saved data that still says `commoner` loads as `serf` and is written back as `serf` on its next save. `PRODUCTION` has one: the Slave enemy template (id 104).
 
+## Archetypes
+
+- **Gravewarden** (Cleric) has its aligned Perception and no Abilities yet (author, 2026-12-17). Its first ideas were dropped: Turn Undead already exists, and Release the Soul (pending) keeps a corpse from rising.
+- **Identify Weakness** (Loremaster) needs the app to track which monsters a Lore check has identified; until then the DM applies it.
+
 ## Classes pending approval
 
 - **Monk** (out of the catalog) and **Druid** — two versions of each to merge: [pending_approval.md](pending_approval.md).
@@ -91,7 +96,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Spell study** ([creatures_spell_study_stub.md](../common/ui/creatures_spell_study_stub.md)) is the DM's alone: players cannot change their own picks. It does not advance the clock by the day a Prepared Caster studies.
 - **Level up** ([level_up.md](level_up.md)): the DM levels any character, and a player their own once the DM has granted a level — in a new Class too, with its Archetype, attributes, Skills, deity and spells. Not built, and still changed in the Creature's data file:
   - a new Skill from an **Intelligence item** worn for a week — nothing records how long an item has been worn;
-  - an **Archetype without a level**, for a character already at the Archetype Level;
+  - an **Archetype without a level** for an NPC (a Player Character takes one with **Choose Archetype**, [spot_check.md](spot_check.md));
   - **Class picks**: the Bard's Versatile Performance subject and the free retraining that goes with it, the feat a level grants;
   - a **Tier set by hand** (`tier:`), which a level leaves as it is;
   - taking a level back.

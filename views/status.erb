@@ -141,6 +141,9 @@
       <form method="post" action="/player_rebuild" class="af-inline">
         <button type="submit" class="ce-btn" data-confirm="Prompt each player to rebuild their characters?">Rebuild characters</button>
       </form>
+      <form method="post" action="/player_spot_check" class="af-inline">
+        <button type="submit" class="ce-btn" data-confirm="Ask each player to confirm their Skills, Feats and Spells?">Spot Check</button>
+      </form>
       <table class="dice-colors">
         <tr><th></th><th>Level</th><th>Dice colour</th></tr>
         <% ([[DiceColors::DM, 'DM (you)']] + @characters.map { |c| [c[:id].to_s, c[:name]] }).each do |who, name| %>

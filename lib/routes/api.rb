@@ -142,6 +142,8 @@ helpers do
       title: SheetLayout.header(acc, (h[:hide_tier] ? nil : h[:tier])),
       icon: acc.creature_token, portrait: acc.portrait,
       levels_to_take: owed_levels(acc),
+      # The DM's Spot Check: what the player still confirms on their own sheet (docs/project/spot_check.md).
+      spot_checks: (!dm_device? && assigned_character_id.to_s == acc.id.to_s ? SpotChecks.open(acc.id) : []),
       tier: (h[:hide_tier] ? nil : h[:tier]),
       vitals: {
         hp: v[:hp], temp_hp: v[:temp_hp].to_i, mana: v[:mana], toxicity: v[:toxicity],
@@ -313,13 +315,7 @@ helpers do
       opt[:disabled_reason] = sp[:suppressed]
       opt[:disabled_reason] ||= 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
-      # Its Spell group, for the tablet's grid of groups (author, 2026-12-15).
-      if kind == 'cast' && !sp[:channeling] && (info = (CreatureSheet.spell_info(sp[:name]) rescue nil))
-        group = api_spell_group(info[:base])
-        opt.merge!(group: group[:key], group_name: group[:name], group_description: group[:description],
-                   meta: api_spell_card(sp[:name])[:meta].to_s,
-                   icon: SpellIcons.web_path(sp[:name], info[:base]), group_icon: spell_group_icon(info[:base], []))
-      end
+      opt.merge!(api_spell_tile_fields(sp[:name])) if kind == 'cast' && !sp[:channeling]
       opt
     end
     spells = spell_castables(combatant, acc, pool, mana)
@@ -456,12 +452,14 @@ helpers do
       aim   = sw[:target_id] && es.combatant(sw[:target_id])
       parts = [free.positive? ? "Free attack: #{free} dice free, 1 Combat Pool die per die above them" : '1 Combat Pool die per die']
       parts << "aimed at #{tracker_name(aim)}" if aim
-      opt = { key: "strike:#{name}", label: "Attack: #{name}", name: name, kind: 'attack',
+      # Activated like a channeled Spell, listed with the Spells (author, 2026-12-17):
+      # on its Spell's tile.
+      opt = { key: "strike:#{name}", label: "#{name} (channel)", name: name, kind: 'attack',
               category: free.positive? ? 'free' : 'main', tier: sw[:spell_tier]&.to_i, ranged: false,
               skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
               detail: parts.join(" \u00b7 "),
               dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
-              pool_cost: nil, mana_cost: 0 }
+              pool_cost: nil, mana_cost: 0 }.merge(api_spell_tile_fields(name))
       opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
       # No weapon attack, so a full round attack does not carry it past the Main Actions.
       left = (es.main_actions_remaining(combatant[:id]) rescue nil)
@@ -512,6 +510,16 @@ helpers do
   end
 
   # A Spell group as its tile names it: the catalog Spell its versions belong to.
+  # What puts an option on its Spell's tile in the tablet's grid of Spell
+  # groups (author, 2026-12-15): the group, the Spell's line and the icons.
+  def api_spell_tile_fields(name)
+    info = (CreatureSheet.spell_info(name) rescue nil) or return {}
+    group = api_spell_group(info[:base])
+    { group: group[:key], group_name: group[:name], group_description: group[:description],
+      meta: api_spell_card(name)[:meta].to_s,
+      icon: SpellIcons.web_path(name, info[:base]), group_icon: spell_group_icon(info[:base], []) }
+  end
+
   def api_spell_group(base)
     entry = (Abilities.catalog.catalog[base] rescue nil) || {}
     { key: base.to_s, name: (CreatureSheet.send(:titleize_ability, base) rescue base.to_s), description: entry['description'].to_s.strip }
@@ -714,6 +722,25 @@ post '/api/level_up' do
   walk = LevelUpSeries.walk(acc.record, owed, answers)
   api_json(ok: true, owed: owed, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
            error: walk[:error], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
+end
+
+# A Spot Check from the player's own sheet (docs/project/spot_check.md): the
+# question the answers so far lead to, or — with `commit` — the aspect kept.
+post '/api/spot_check' do
+  acc = api_character!
+  body = (JSON.parse(request.body.read) rescue nil)
+  api_error(400, 'invalid payload') unless body.is_a?(Hash)
+  aspect = body['aspect'].to_s
+  api_error(403, 'nothing to confirm') unless !dm_device? && SpotChecks.pending?(acc.id, aspect)
+  answers = Array(body['answers']).map(&:to_s)
+  if body['commit']
+    reason = SpotCheckWizard.apply(acc.id, aspect, answers)
+    api_error(422, reason) if reason
+    api_json(ok: true, done: true)
+  end
+  walk = SpotCheckWizard.view(acc.record, aspect, answers)
+  api_json(ok: true, owed: 0, answers: walk[:answers], summary: walk[:summary], question: walk[:question],
+           error: walk[:error], changes: walk[:changes], sheet: api_sheet(Creatures::Accessor.new(walk[:work])))
 end
 
 get '/api/inventory' do

@@ -74,7 +74,9 @@ end
 
 # Also read by a player levelling up, for the Classes' descriptions.
 get '/api/creation' do
-  creation_device! unless levels_owed(assigned_character_id.to_s).positive?
+  # Level up and the Spot Check draw their questions from it too.
+  id = assigned_character_id.to_s
+  creation_device! unless levels_owed(id).positive? || (!dm_device? && SpotChecks.open(id).any?)
   api_json(PlayerCreation.catalog)
 end
 
@@ -109,7 +111,9 @@ end
 # Every version of a spell series, lowest Tier first: a Cleric knows each
 # version of a series it picks (docs/common/creatures/deities.yaml).
 get '/api/creation/spell_versions' do
-  creation_device! unless levels_owed(assigned_character_id.to_s).positive?
+  # Level up and the Spot Check draw their questions from it too.
+  id = assigned_character_id.to_s
+  creation_device! unless levels_owed(id).positive? || (!dm_device? && SpotChecks.open(id).any?)
   info  = CreatureSheet.spell_info(params[:name].to_s)
   entry = info && Abilities.catalog.ability(info[:base])
   count = entry ? Array(entry['tier']).size : 0

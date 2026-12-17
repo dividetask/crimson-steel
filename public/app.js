@@ -767,6 +767,22 @@ document.addEventListener('mouseover', function (e) {
   });
 
 
+  // A conjured weapon's strike picked in the Cast builder, like a channeled
+  // Spell: open its Active Spells pane and press Attack.
+  document.addEventListener('cast:strike', function (e) {
+    var panel = e.target.closest && e.target.closest('.turn-action');
+    if (!panel) return;
+    var conc = Array.prototype.find.call(panel.querySelectorAll('.ta-conc'), function (c) {
+      return c.getAttribute('data-spell-name') === e.detail.spell;
+    });
+    var pane = conc && conc.closest('.ta-pane');
+    var btn = pane && panel.querySelector('.ta-menu-btn[data-ta-action="' + pane.getAttribute('data-ta-pane') + '"]');
+    var atk = conc && conc.querySelector('.ta-conc-attack');
+    if (!btn || !atk || atk.disabled) return;
+    btn.click();
+    atk.click();
+  });
+
   // Active Spells → Attack: reveal and lazily build the strike flow for the
   // channelled Spell whose options step this button belongs to. (End is a
   // plain confirm-guarded <form> POST, handled by LootPile.handleConfirmSubmit.)

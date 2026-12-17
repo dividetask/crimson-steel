@@ -148,7 +148,8 @@ class ServerBuilder
 
   def map_key(by, part) = by.map { |s| @choices[s] ? @choices[s][part].to_s : '' }.join('|')
 
-  def interactive(st) = options_for(st).reject { |o| o['header_only'] || o['kind'] == 'info' }
+  # A conjured weapon's strike listed with the Spells opens another builder: not this one's to pick.
+  def interactive(st) = options_for(st).reject { |o| o['header_only'] || o['kind'] == 'info' || o['strike'] }
 
   def choose(st, opt)
     @choices[st['key']] = { 'value' => opt['value'], 'label' => opt['label'],

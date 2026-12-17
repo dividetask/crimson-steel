@@ -1,4 +1,5 @@
 require 'spec_helper'
+require_relative 'support/archetypes_before'
 require 'tmpdir'
 require_relative '../app'
 
@@ -22,6 +23,8 @@ RSpec.describe LevelUpWizard do
   end
 
   before { Creatures::Dataset.load! }
+  include ArchetypesBefore
+  before { keep_archetypes_as_before }
 
   def walk(id, *answers) = described_class.walk(Creatures::Dataset.get(id), answers)
   def values(out) = out[:question][:options].map { |o| o[:value] }
@@ -82,7 +85,7 @@ RSpec.describe LevelUpWizard do
     expect(out[:summary].last).to eq('Buys Lesser Illusion in place of Faint Illusion')
     expect(out[:ready]).to eq(class_key: 'bard',
                               picks: { archetype: nil, tier_picks: %w[cha dex], skills: { 'bard' => %w[stealth] },
-                                       performance: 'perform_dance', relearn: relearn.split(';'), deity: nil, domains: [], spells: [],
+                                       performance: 'perform_dance', relearn: relearn.split(';'), deity: nil, domains: [], spells: [], extra_spells: {},
                                        purchases: [{ learn: 'Lesser Illusion', replace: 'Faint Illusion' }] })
   end
 

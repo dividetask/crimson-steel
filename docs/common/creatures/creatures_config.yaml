@@ -40,9 +40,9 @@ Multiclass Skill Pick Formula: "floor(int / 4) + bonus_skills"
 
 # Class Level at which a Class Entry may take one of its Class's
 # Archetypes, and how many Archetypes a Class must offer before one has to
-# be taken at that level.
+# be taken at that level: every Class with one takes one.
 Archetype Level: 3
-Archetype Required Count: 3
+Archetype Required Count: 1
 
 # Each creature gains an inherent bonus to all of their stats
 # equal to Tier Minimum Inherent Bonus based upon their tier

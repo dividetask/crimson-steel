@@ -122,15 +122,14 @@ module Creatures
   # Returns nil once applied and persisted, or the reason it was refused.
   def study_spells(id, class_key, forget: nil, learn: nil, replace: nil)
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
-    key = class_key.to_s
+    key, sel, choice = Advancement.spell_list(class_key)
     entry = rec[:classes][key] or raise ArgumentError, "Creature does not have class #{key.inspect}"
-    sel = (Advancement.look_up_class(key) || {})['spell_selection']
-    raise ArgumentError, "class #{key.inspect} buys no spell versions" unless SpellPoints.mode?(sel)
+    raise ArgumentError, "class #{class_key.to_s.inspect} buys no spell versions" unless SpellPoints.mode?(sel)
     a = Accessor.new(rec)
-    picks, reason = SpellPoints.study(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: a.tier,
+    picks, reason = SpellPoints.study(sel, entry[:choices][choice], level: entry[:level], tier: a.tier,
                                       int: a.attribute_value(:int), forget: forget, learn: learn, replace: replace)
     return reason if reason
-    entry[:choices] = entry[:choices].merge('spellcasting' => picks)
+    entry[:choices] = entry[:choices].merge(choice => picks)
     Dataset.persist_source!(rec[:source]) if rec[:source]
     nil
   end

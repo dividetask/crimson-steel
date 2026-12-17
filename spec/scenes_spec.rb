@@ -175,6 +175,13 @@ RSpec.describe 'Scenes', type: :request do
     expect(last_response.body).to include('Docks', 'Add Scene')
   end
 
+  it 'offers the monsters grouped by their category' do
+    header 'Host', 'localhost'
+    get '/notes', {}, host
+    expect(last_response.body).to include('<optgroup label="Slave Lords Caravan">', '<optgroup label="General">')
+    expect(last_response.body).not_to include('<optgroup label="Monsters">')
+  end
+
   it 'is not on the web Notes page for players' do
     store.edit_entry(scene_id, 'shared' => true)
     get '/notes', {}, phone

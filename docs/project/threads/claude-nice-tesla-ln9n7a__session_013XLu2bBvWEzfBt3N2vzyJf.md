@@ -25,3 +25,9 @@
 **Asked:** make the Scene card's picture a fixed size and much smaller, about a quarter of the screen, with the player and DM text on its right; a tap on the picture expands it with the usual controls.
 
 **Done:** the picture is a fixed square a quarter of the card's width (cropped to fit), the text beside it on the right; a tap opens it full screen as the Sheet's portrait does (pinch to zoom, drag to pan, a tap closes it). Docs: [scenes.md](../scenes.md), [android_app.md](../android_app.md).
+
+## 2026-12-17 — Scene monsters by category
+
+**Asked:** when choosing monsters for a Scene, organise them by their category.
+
+**Done:** the Scene form's creature list has NPCs first, then one group per monster category (the `category:` tag, named as on the roster sidebar; untagged under *Other*), each sorted by name. Doc: [scenes.md](../scenes.md). Spec added to `spec/scenes_spec.rb`.

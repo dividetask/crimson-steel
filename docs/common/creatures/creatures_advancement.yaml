@@ -182,6 +182,20 @@ Classes:
     opposed_proficiencies:
       - druidic
 
+  scoundrel:
+    parent_class: bard
+    martial_advancement: aligned
+
+  mountebank:
+    parent_class: bard
+    ability_progression:
+      "3": [winning_smile]
+
+  loremaster:
+    parent_class: bard
+    ability_progression:
+      "3": [bardic_knowledge, identify_weakness]
+
   cleric:
     martial_advancement: unaligned
     bonus_skills: 2
@@ -214,6 +228,55 @@ Classes:
       - sense_motive
     opposed_proficiencies:
       - druidic
+
+  mystic_theurge:
+    parent_class: cleric
+    ability_progression:
+      "3": [mystic_theurgy]
+    aligned_proficiencies:
+      - arcana
+      - lore_
+    # Arcane spells beside the Cleric's own, bought as a Wizard buys them with
+    # half the Wizard's Arcane Study Points (every Cleric level counts), kept
+    # in `choices.arcane_spellcasting` and cast with Arcana.
+    arcane_selection:
+      mode: arcane_study
+      starts_at_level: 1
+      budget: "(int / 2 + level * level + 5) / 2"
+      costs: [1, 2, 4, 8, 16, 32]
+      skill: arcana
+      schools: [any]
+      advanced: true
+      casting_skill: arcana
+
+  paladin:
+    parent_class: cleric
+    martial_advancement: aligned
+    aligned_proficiencies:
+      - athletics
+      - intimidate
+
+  prophet:
+    parent_class: cleric
+    ability_progression:
+      "3": [foretold]
+    aligned_proficiencies:
+      - perform_oratory
+
+  inquisitor:
+    parent_class: cleric
+    ability_progression:
+      "3": [unflinching_gaze]
+    aligned_proficiencies:
+      - intimidate
+      - perception
+      - investigation
+
+  # Abilities to come (docs/project/open_items.md).
+  gravewarden:
+    parent_class: cleric
+    aligned_proficiencies:
+      - perception
 
   druid:
     martial_advancement: unaligned

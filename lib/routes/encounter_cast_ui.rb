@@ -22,7 +22,9 @@ helpers do
     finishing = spells.select { |sp| sp[:finishing] }
     spells = finishing unless finishing.empty?
 
-    build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool,
+    # A conjured weapon's strike, activated like a channeled Spell (author, 2026-12-17).
+    strikes = finishing.empty? && encounter_state.combat_active? ? api_strike_options(caster, acc, pool) : []
+    build_cast_blob(caster: caster, acc: acc, spells: spells, pool: pool, strikes: strikes,
                     title: "#{tracker_name(caster)} #{finishing.empty? ? 'casts' : 'finishes casting'}",
                     stub_id: "cast-#{caster[:id]}")
   end
@@ -700,7 +702,7 @@ helpers do
     ''
   end
 
-  def build_cast_blob(caster:, acc:, spells:, pool:, title:, stub_id:, spell_label: 'Spell', cast_verb: 'Cast')
+  def build_cast_blob(caster:, acc:, spells:, pool:, title:, stub_id:, spell_label: 'Spell', cast_verb: 'Cast', strikes: [])
     die     = DiceResolution.config.die_size
     base_tn = DiceResolution.config.base_target_number
 
@@ -742,7 +744,9 @@ helpers do
     cond_mods   = ->(sp) { CreatureModifiers.stack_pairs(spell_mods + (sp[:attack_roll] ? attack_mods : [])) }
     calm = aggression_barred_reason(caster[:id])
     spell_opts = []
-    spells.group_by { |sp| sp[:tier].to_i }.sort_by { |tier, _| tier }.each_with_index do |(tier, group_spells), gi|
+    by_tier = spells.group_by { |sp| sp[:tier].to_i }
+    strikes.each { |o| by_tier[o[:tier].to_i] ||= [] }
+    by_tier.sort_by { |tier, _| tier }.each_with_index do |(tier, group_spells), gi|
       hdr = "tier-#{tier}-h"
       grp = "tier-#{tier}"
       br  = gi.zero? ? '' : '<br>'
@@ -772,6 +776,13 @@ helpers do
                 patch: patch }
         opt[:title] = sp[:suppressed] || calm if barred
         spell_opts << opt
+      end
+      # Picking it opens the Spell's strike (Active Spells → Attack) in its own builder.
+      strikes.select { |o| o[:tier].to_i == tier }.each do |o|
+        free = o[:category] == 'free' ? ' (free)' : ''
+        why = o[:disabled_reason] || calm
+        spell_opts << { value: o[:key], key: o[:key], group: grp, label: "#{o[:label]}#{free}", summary: o[:label],
+                        strike: o[:name], disabled: !why.nil?, title: (why || o[:detail]).to_s }
       end
     end
     spell_step = { key: 'spell', label: spell_label, options: spell_opts }
