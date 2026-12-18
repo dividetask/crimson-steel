@@ -156,8 +156,7 @@ helpers do
   end
 
   # The attacker's equipped weapons (plus natural attacks and Unarmed), each
-  # with its Martial Dice Cap and Competency — Dexterity drives a ranged
-  # weapon's Martial, Strength a melee one. Shared by the DM's Attack builder
+  # with its Martial Dice Cap and Competency (Dexterity). Shared by the DM's Attack builder
   # and the Android app's turn options (lib/routes/api.rb).
   # Roll inputs with their Competency raised by a Feat's (Feat Competency).
   def feat_competency_inputs(inputs, bonus)
@@ -176,11 +175,11 @@ helpers do
     end
   end
 
-  # Martial with this weapon: Dexterity drives a ranged weapon, Strength a
-  # melee one, and one wielded without proficiency takes its penalty.
+  # Martial with this weapon: Dexterity, as for every Martial Roll (author,
+  # 2026-12-18); one wielded without proficiency takes its penalty.
   def weapon_roll_inputs(acc, w)
     penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:item_type]) : 0
-    roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str),
+    roll_inputs_for(acc, 'martial', attribute_override: :dex,
                                     extra_penalty: penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
   end
 
@@ -337,7 +336,7 @@ helpers do
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
         tier: (tacc&.tier rescue 0) || 0,
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
-        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :str)),
+        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
         block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         parry_weapons: equipped_melee_weapons(c[:creature_id]),
@@ -770,6 +769,7 @@ helpers do
     # damage (equipment_design.md → Enhancement and Enchantment).
     mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
     focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
+    focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
@@ -777,6 +777,38 @@ helpers do
                           'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           'enchantment' => w[:enchantment] }
+  end
+
+  # Sneak Attack (talents.yaml): a Competency Bonus to weapon damage against a
+  # flat-footed target — one that declares no defense and has no Uncanny Dodge.
+  # Competency Bonuses do not stack, so it raises the damage only by what it
+  # beats the Martial Competency Bonus by. The 30-foot limit is the DM's call.
+  def sneak_attack_raise(acc, payload)
+    sneak = sneak_attack_bonus(acc)
+    return 0 unless sneak.positive? && flatfooted_target?(payload)
+    martial = Proficiencies::Compute.breakdown(key: 'martial', creature: acc, attribute_override: :dex)[:bonus].to_i
+    [sneak - martial, 0].max
+  rescue StandardError
+    0
+  end
+
+  def sneak_attack_bonus(acc)
+    g = acc && acc.granted_abilities.find { |x| x[:name].to_s == 'sneak_attack' } or return 0
+    cls   = g[:source].to_s[/\Aclass:(.+)\z/, 1]
+    level = cls ? acc.level_for_class(cls) : acc.total_level
+    formula = (Abilities.catalog.ability('Sneak Attack') || {}).dig('trigger', 'effect', 'damage') || '1'
+    Abilities::Formula.evaluate(formula.to_s, 'level' => level).to_i
+  rescue StandardError
+    0
+  end
+
+  def flatfooted_target?(payload)
+    choice = (payload['defense'] || {})['choice'].to_s
+    return false unless choice.empty? || choice == 'none'
+    target = encounter_state.combatant(payload['target_id'].to_i) or return false
+    !flatfooted_immune?(Creatures.lookup(target[:creature_id]))
+  rescue StandardError
+    false
   end
 
   # "Strength" for a formula such as "str / 4": the DM tablet's damage card

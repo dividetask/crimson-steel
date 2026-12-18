@@ -429,19 +429,14 @@ module CreatureSheet
     rows
   end
 
-  # As the Attack builder rolls it (Encounter#weapon_roll_inputs): the
-  # weapon's attribute, its proficiency penalty, and its weapon groups.
+  # As the Attack builder rolls it (Encounter#weapon_roll_inputs): Dexterity,
+  # the weapon's proficiency penalty, and its weapon groups.
   def weapon_roll_inputs(accessor, weapon)
     penalty = (EquipmentTraining.weapon_penalty(accessor, weapon[:item_type]) rescue 0)
-    ri = roll_inputs(accessor, 'martial', ranged_weapon?(weapon) ? :dex : :str,
+    ri = roll_inputs(accessor, 'martial', :dex,
                      penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
     groups = (EquipmentTraining.weapon_groups(weapon[:item_type], weapon[:definition] || {}) rescue [])
     [ri, groups]
-  end
-
-  def ranged_weapon?(weapon)
-    defn = weapon[:definition]
-    defn.is_a?(Hash) && defn['category'] == 'Ranged'
   end
 
   # Proficiencies *Compute Roll inputs*, tolerant of a creature with no

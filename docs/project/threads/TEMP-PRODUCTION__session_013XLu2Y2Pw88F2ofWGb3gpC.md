@@ -196,3 +196,17 @@ Tier, so the Tier 1 bows are +1; both confirmations given.
 
 **Open:** whether the Tier gap should roll over as well as armor (applied for
 now); whether melee Martial rolls on Strength (code) or Dexterity (docs).
+
+## 15. 2026-12-18 — Martial on Dexterity; automatic Sneak Attack
+
+**Asked:** Martial is Dexterity, not Strength; fix anything that rolls it on
+Strength. Add Sneak Attack damage against a flat-footed target automatically.
+
+**Done:** every Martial Roll (weapon attacks, parries, blocks, the sheet's
+weapon rows) now uses Dexterity. Sneak Attack (`1 + (level − 1) / 2`, from the
+Class that grants it) is added to a weapon attack's damage when the target
+declares no defense and has no Uncanny Dodge; as a Competency Bonus it counts
+only by what it beats the Martial Competency Bonus by. The 30-foot limit is
+not checked. Spec `spec/encounter/sneak_attack_spec.rb`; doc line in
+`encounter_design.md`. The Tier gap rolling over onto enchantment damage is
+still open.

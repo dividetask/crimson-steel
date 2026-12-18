@@ -243,7 +243,7 @@ Damage is never less than 0.
 - **Damage Reduction** is what the target's armor, abilities and conditions stop outright; a Reaction can add to it for one attack.
 - **Inherent damage reduction** applies only against a higher-Tier target (see *Fighting above or below your Tier*).
 
-Some Feats and abilities add bonus damage to a hit; their descriptions say when. Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
+Some Feats and abilities add bonus damage to a hit; their descriptions say when. **Sneak Attack** is added for you when the target is flat-footed (it declared no defense and has no Uncanny Dodge). It is a Competency Bonus, so it replaces your Martial Competency Bonus when it is higher rather than adding to it; the 30-foot limit is the DM's call (author, 2026-12-18). Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
 
 ### Severity of physical damage
 
