@@ -1,6 +1,6 @@
 # Android App
 
-A native Android client for Crimson Steel DM Tools. It has its own GUI (not a WebView) and gets everything from the Ruby server over the local Wi-Fi network. It is a **player** device: it shows one Character, the one the DM assigned to it.
+A native Android client for Crimson Steel DM Tools. It has its own GUI (not a WebView) and gets everything from the Ruby server over the local Wi-Fi network. It is a **player** device: it shows one Character, the one picked on it.
 
 The Gradle project lives in `android/` and is built by `build_branches.sh` (see the claude-basics repository). Built APKs are committed to `android/versions/`.
 
@@ -62,7 +62,7 @@ The server and the phone must be on the same network. Guest networks with "clien
 
 ## Which Character the app shows
 
-The app is identified exactly like a browser, by the server-issued `crimson_device_id` cookie ([device_assignment.md](device_assignment.md)), which it saves and sends on every request. Until the DM assigns the device a Character on the web **Status** page, the app shows *Waiting for the DM to assign this device a character* with the device's short id. It re-checks every few seconds. A device the DM marked **New character** shows the New Character screen instead ([player_creation.md](player_creation.md)). While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM assigns the device another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
+The app is identified by the `crimson_device_id` cookie, which it sends on every request: its own per-phone id ([device_assignment.md](device_assignment.md) → Android app). While it plays nobody it shows **Who plays on this tablet?**: each Player Character, **DM** (while no tablet is the DM), **New Character** and **Shared** ([device_assignment.md](device_assignment.md) → Picking on the tablet). A pick is confirmed, takes effect at once, and is the DM's to change afterwards. It re-checks every few seconds. A device set to **New character** shows the New Character screen instead ([player_creation.md](player_creation.md)). While playing, it checks again whenever the server says something changed (every 4 seconds without live updates): when the DM sets the device to another Character, the app switches to them by itself (*You are now \<name\>*), on the same tab — no restart needed.
 
 A request from the app is a player's unless the DM has made that tablet a **DM device** ([device_assignment.md](device_assignment.md)). Then `/api/hello` answers `dm: true` and the app is the **DM tablet**: the Initiative screen played as the DM, a Sheet tab that opens any creature's sheet ([device_assignment.md](device_assignment.md) → The DM tablet), a **Notes** tab with every note and its DM text (shown when the note is opened; `GET /api/notes` sends `dm_body`, read only), and the Compendium with its DM pages. Taking the role away brings back the waiting or player screens at the next check.
 
@@ -78,7 +78,7 @@ A request from the app is a player's unless the DM has made that tablet a **DM d
 
 Settings has the app version, the player's **Dice colour** ([dice_colors.md](dice_colors.md)), the connection, and the debug log: **Save debug log** (a file in Downloads) and **Copy log to clipboard** (to paste into a message; a very long log keeps its newest 2,000 lines).
 
-The gear is also on the *Looking for the server*, *No server found*, *Can't reach the server* and *Waiting for the DM* screens, so the debug log can be saved when the app can't connect.
+The gear is also on the *Looking for the server*, *No server found*, *Can't reach the server* and *Who plays on this tablet?* screens, so the debug log can be saved when the app can't connect.
 
 The screen on display is refreshed when the server says something changed ([live_updates.md](live_updates.md)), and every 30 seconds just in case. Without a live connection (e.g. an older server) it falls back to polling: Initiative every 2 seconds, Sheet / Scene every 5, Notes every 10. The Compendium is read when the tab or one of its pages is opened, not on every change. A screen is only rebuilt when the server's answer changed.
 
@@ -364,11 +364,13 @@ The saved file starts with a header: the version, Android release and phone mode
 
 ## API
 
-All endpoints answer JSON for the device's assigned Character, or `409 {"error":"unassigned"}` before the DM assigns one. Implemented in `lib/routes/api.rb`.
+All endpoints answer JSON for the device's Character, or `409 {"error":"unassigned"}` while it plays nobody. Implemented in `lib/routes/api.rb`.
 
 | Endpoint | Returns / does |
 |---|---|
-| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`; and `levels_owed`, the levels the Character is below the DM's (0 for a DM device or a Shared tablet), which opens Level up; and `rebuild`, true while the DM's rebuild waits on the character's New Character steps ([rebuild_characters.md](rebuild_characters.md)). |
+| `POST /api/assignment` | `{ choice }`: a tablet that plays nobody picks for itself, one of the keys in `/api/hello`'s `choices` ([device_assignment.md](device_assignment.md) → Picking on the tablet). 409 once it plays someone, 422 for a choice not offered. |
+| `GET /api/dm/devices`, `POST /api/dm/devices/:id` | The DM tablet's **Devices**: every tablet with what it plays, and `{ choice }` to change one ([device_assignment.md](device_assignment.md) → DM tools). |
+| `GET /api/hello` | Server identity, campaign name, the device's short id, the assigned Character (or `null`), `choices` (what a tablet that plays nobody may pick: `[{ key, label, taken }]`, else `null`), and `hotspot`, `hotspot_password`, `hotspot_bssid`: the server's hotspot by name and what rejoins it, when the request came in over it ([hotspot.md](hotspot.md)), else `null`; and `levels_owed`, the levels the Character is below the DM's (0 for a DM device or a Shared tablet), which opens Level up; and `rebuild`, true while the DM's rebuild waits on the character's New Character steps ([rebuild_characters.md](rebuild_characters.md)). |
 | `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the Character is below the DM's ([level_up.md](level_up.md)). |
 | `POST /api/level_up` | Body `{ "answers": [...] }`, the answers for every level owed in one list: where they lead — `owed`, `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options, attributes }`, or `null` once the levels can be taken), `error` and `sheet` (the Character as the answers leave it). With `"commit": true` it takes every level owed. `403` with none owed ([level_up.md](level_up.md)). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
@@ -384,7 +386,6 @@ All endpoints answer JSON for the device's assigned Character, or `409 {"error":
 
 ## Not yet decided
 
-- How a device is assigned to the DM, so the DM can use the app (see [device_assignment.md](device_assignment.md)).
 - Images for notes and scene entries.
 - Rerolls and Nudges.
 - What the player sees after the DM resolves a request (for example the result).

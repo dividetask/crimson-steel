@@ -18,10 +18,10 @@ When a rule in `docs/project/` conflicts with a rule in `docs/common/`, the `doc
 The website identifies viewers by where their HTTP request originates:
 
 - A request whose remote address is the same machine as the server (loopback addresses such as `127.0.0.1` and `::1`) is treated as the **DM**.
-- A request from a device the DM has made a **DM device** on the Status page is treated as the **DM** too (see `docs/project/device_assignment.md`). Only the server's own machine makes a device a DM device or takes that away, and the hotspot switch stays on the server's own machine.
-- Every other request — anyone connecting from another device on the LAN — is treated as a **player**. A player plays in the Android app: their device reaches the app's `/api` routes and the Status page (to download the app), and no other page of the website (see `docs/project/menu_layout.md` → Players).
+- A request from the **DM device** is treated as the **DM** too (see `docs/project/device_assignment.md`). There is one DM device. A tablet that plays nobody makes itself the DM device in the app, with no approval, while there is none; after that the DM changes it, on the Status page or the DM tablet. The hotspot switch stays on the server's own machine.
+- Every other request — anyone connecting from another device on the LAN — is treated as a **player**. A player plays in the Android app, on the Character picked on their tablet: their device reaches the app's `/api` routes and the Status page (to download the app), and no other page of the website (see `docs/project/menu_layout.md` → Players). A browser is not a device: only the app is listed and plays a Character.
 
-There is no login, password, or account selection. Identity is based on whether the request comes from the server host, or from a DM device (recognized by its device cookie).
+There is no login, password, or account selection. Identity is based on whether the request comes from the server host, or from the DM device (recognized by its device cookie).
 
 ## Critical Rules
 

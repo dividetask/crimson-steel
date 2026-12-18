@@ -22,3 +22,33 @@ ever dropped. Nothing changed in the code yet.
 a Character another device has does, whether a player can change Character
 later, whether a player's browser stays a device, and for `data/devices.json`
 to confirm the count.
+
+## 2. Answers; tablets pick for themselves; forced updates checked (2026-12-18)
+
+**Answers:**
+
+1. The keystore of v0.101–v0.103 is committed (`debug.keystore` at the repo root, "please move that to a subfolder").
+2. A device that takes a Character kicks out any device that has it.
+3. After the first pick only the DM's Status page and the DM tablet change it; the DM tablet gets that function.
+4. No NPCs option (it does not work as expected). New Character and Shared are options.
+5. Browsers are not listed; a player's browser only offers the APK. The tablet always has an option to install the server's APK, because the forced update did not reach tablets with a higher number.
+
+Also asked: verify the server forces the update whenever the version differs, a higher one on the tablet included.
+
+**Done:**
+
+- Keystore moved to `android/keystore/`; `build.gradle` signs every build with it ([app_updates.md](../app_updates.md) → Signing).
+- Picker in the app in place of the waiting screen; `POST /api/assignment`; one Character per device, one DM device ([device_assignment.md](../device_assignment.md) → Picking on the tablet).
+- DM tablet: **Devices** in the DM tools (`/api/dm/devices`).
+- NPCs tablets removed (option, server code, spec). Decided here: the whole device kind goes, not only the option.
+- A browser gets no device record; old browser rows are dropped once at start. Decided here: a browser that is already a DM device keeps its row.
+- Decided here: the host-only rule for DM devices is gone, since a tablet makes itself DM with no approval (`CLAUDE.md` → DM vs. player identification).
+- Settings → App updates always offers the server's build.
+- Forced updates: the comparison is in the app. The builds the tablets ran on 2026-12-17 (`v0.294`, shipped here as `v0.100.apk`) only asked when the server's number was higher. v0.101 and later ask for any other number. Now exact: the server reads the version name from the APK itself and the app asks whenever it is not its own.
+- [troubleshooting_issues.md](../troubleshooting_issues.md) → 10 updated.
+
+**Open:**
+
+- Android still refuses an APK built earlier than the installed one, whatever the app asks for (uninstall first). A fixed `versionCode` would end that; it is against `CLAUDE.md` → Android build versioning, so it is the author's call.
+- `NetTest.kt` does not compile (`hasMath` is gone from the app); not touched.
+- The app was compiled on the JVM against the Android 15 framework jar, not with the Android SDK: the first real build is the author's.

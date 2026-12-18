@@ -31,8 +31,9 @@ import com.dividetask.crimsonsteel.ui.Ui
 /**
  * Single-activity app with three states:
  *  1. Searching — looking for the server on the Wi-Fi network (no IP to type).
- *  2. Waiting — connected, but the DM has not assigned this device a Character
- *     yet (Status page on the web). Re-checks every few seconds.
+ *  2. Picking — connected, but the tablet plays nobody yet: it picks its
+ *     Character, DM, New Character or Shared (docs/project/device_assignment.md
+ *     → Picking on the tablet). Re-checks every few seconds.
  *  3. Playing — the Character's name at the top and five tabs, each refreshed
  *     from the server while it is on screen.
  */
@@ -517,12 +518,12 @@ class MainActivity : Activity() {
         }
         if (h.dm) {
             if (!playing || !playingDm) { playingId = null; showPlaying("DM", dm = true) }
+        } else if (c == null && h.choices != null) {
+            if (h.choices != picking) showPicker(h.choices)
+        } else if (c == null && h.shared != null) {
+            showMessage("Shared tablet", "Every Character is on a tablet of its own.")
         } else if (c == null) {
-            playing = false
-            showMessage("Connected to ${h.campaign.ifBlank { "Crimson Steel" }}",
-                "Waiting for the DM to assign this device a character.\n\n" +
-                    "DM: open the Status page on the server and assign this device:",
-                big = h.device)
+            showMessage("Connected to ${h.campaign.ifBlank { "Crimson Steel" }}", "This tablet plays nobody yet.")
         } else if (!playing || playingDm || sharedChanged) {
             playingId = c.id
             showPlaying(c.name)
@@ -587,11 +588,69 @@ class MainActivity : Activity() {
         }
     }
 
-    /** [big]: shown large under the body (the device id the DM assigns by). */
-    private fun showMessage(title: String, body: String, action: String? = null, big: String? = null,
+    /** The choices the picker on screen shows; null while another screen is up. */
+    private var picking: List<com.dividetask.crimsonsteel.data.DeviceChoice>? = null
+
+    /**
+     * The tablet plays nobody: it picks for itself, with no approval. After
+     * that only the DM changes it (docs/project/device_assignment.md → Picking on the tablet).
+     */
+    private fun showPicker(choices: List<com.dividetask.crimsonsteel.data.DeviceChoice>) {
+        playing = false
+        screen = null
+        creation = null
+        levelUp = null
+        spotCheck = false
+        if (picking == null) DebugLog.i(TAG, "screen: picking who plays")
+        lastMessage = null
+        picking = choices
+        val col = Ui.vertical(this, 20)
+        col.addView(Ui.text(this, "Who plays on this tablet?", 20f, Ui.GOLD, bold = true).apply { gravity = Gravity.CENTER },
+            Ui.matchWidth(Ui.dp(this, 8)))
+        var roles = false
+        for (choice in choices) {
+            // Characters first; DM, New Character and Shared set apart below them.
+            val role = choice.key.toIntOrNull() == null
+            val gap = if (role && !roles) 28 else 10
+            roles = roles || role
+            val label = if (choice.taken) "${choice.label}  (on another tablet)" else choice.label
+            col.addView(Ui.bigButton(this, label, filled = !role, sizeSp = 18f, padDp = 16) { confirmPick(choice) },
+                Ui.matchWidth(Ui.dp(this, gap)))
+        }
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(Ui.topBar(this, "Crimson Steel", ::openSettings).first, Ui.matchWidth())
+        page.addView(android.widget.ScrollView(this).apply { addView(col) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        attachAudioBar()
+        tabViews.clear()
+        headerName = null
+        content = null
+    }
+
+    /** One tap too many is the DM's to undo, so every pick is confirmed. */
+    private fun confirmPick(choice: com.dividetask.crimsonsteel.data.DeviceChoice) {
+        val note = if (choice.taken) "${choice.label} is on another tablet, which will pick again." else null
+        com.dividetask.crimsonsteel.ui.Popup.confirm(this, "This tablet: ${choice.label}?", note, choice.label) {
+            DebugLog.i(TAG, "picked ${choice.label} (${choice.key})")
+            Session.pick(choice.key) { r ->
+                r.onFailure { e ->
+                    val why = (e as? ApiException)?.error
+                    android.widget.Toast.makeText(this, if (why == null) "Connection problem" else "Not available any more",
+                        android.widget.Toast.LENGTH_SHORT).show()
+                }
+                picking = null
+                checkAssignment()
+            }
+        }
+    }
+
+    private fun showMessage(title: String, body: String, action: String? = null,
                             second: Pair<String, () -> Unit>? = null, third: Pair<String, () -> Unit>? = null,
                             onAction: (() -> Unit)? = null) {
         playing = false
+        picking = null
         screen = null
         creation = null
         levelUp = null
@@ -606,13 +665,6 @@ class MainActivity : Activity() {
             Ui.matchWidth())
         col.addView(Ui.text(this, body, 15f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER },
             Ui.matchWidth(Ui.dp(this, 10)))
-        if (big != null) {
-            col.addView(Ui.text(this, big, 44f, Ui.TEXT, bold = true).apply {
-                gravity = Gravity.CENTER
-                typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD)
-                setTextIsSelectable(true)
-            }, Ui.matchWidth(Ui.dp(this, 14)))
-        }
         if (action != null && onAction != null) {
             col.addView(Button(this).apply { text = action; setOnClickListener { onAction() } },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -649,6 +701,7 @@ class MainActivity : Activity() {
 
     private fun showCreation(rebuild: Int? = null) {
         playing = false
+        picking = null
         screen = null
         DebugLog.i(TAG, "screen: new character")
         levelUp = null
@@ -679,6 +732,7 @@ class MainActivity : Activity() {
 
     private fun showLevelUp(characterName: String, aspect: String? = null) {
         playing = false
+        picking = null
         screen = null
         creation = null
         DebugLog.i(TAG, "screen: " + (aspect?.let { "spot check $it" } ?: "level up"))
@@ -713,6 +767,7 @@ class MainActivity : Activity() {
 
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
+        picking = null
         creation = null
         levelUp = null
         spotCheck = false

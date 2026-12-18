@@ -606,7 +606,7 @@ helpers do
   # before they can play (docs/project/app_updates.md).
   def api_app_release
     rel = AppRelease.latest
-    rel && { version: rel[:version], commit: rel[:commit] }
+    rel && { version: rel[:version], commit: rel[:commit], build: rel[:build] }
   end
 
   # A token's ring: the dice colour of the player whose phone has that
@@ -645,14 +645,6 @@ helpers do
                  acc && ((acc.portrait rescue nil) || (acc.creature_token rescue nil))
                end
     [own, creature.to_s].reject(&:empty?).uniq
-  end
-
-  # The NPCs tablet's picker: each Combatant it plays, by its tracker name.
-  def npc_tablet_roster
-    ids = npc_character_ids
-    encounter_state.combatants.select { |c| ids.include?(c[:creature_id].to_i) }
-                   .uniq { |c| c[:creature_id].to_s }
-                   .map { |c| { id: c[:creature_id].to_i, name: tracker_name(c) } }
   end
 
   def api_my_combatant(acc)
@@ -720,12 +712,13 @@ get '/api/hello' do
            tab_title: phase_tab_title(encounter_state.phase),
            # A Shared tablet: the Characters it plays, for its picker (Current is the default).
            shared: (shared_device? ? Creatures.player_controlled.select { |c| shared_character_ids.include?(c[:id].to_i) }
-                                                                 .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil) ||
-                   (npcs_device? ? npc_tablet_roster : nil),
+                                                                 .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
+           # A tablet that plays nobody yet picks for itself (docs/project/device_assignment.md → Picking on the tablet).
+           choices: device_choices,
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
            # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
-           levels_owed: (info && !dm_device? && !npcs_device? ? levels_owed(cid) : 0),
+           levels_owed: (info && !dm_device? ? levels_owed(cid) : 0),
            # The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md).
            rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
@@ -1079,7 +1072,8 @@ end
 # docs/project/app_updates.md). Any device: an unassigned phone may update too.
 get '/api/app/latest' do
   rel = AppRelease.latest
-  api_json(ok: true, version: rel && rel[:version], commit: rel && rel[:commit], size: rel && rel[:size], url: rel && '/api/app/apk')
+  api_json(ok: true, version: rel && rel[:version], commit: rel && rel[:commit], build: rel && rel[:build],
+           size: rel && rel[:size], url: rel && '/api/app/apk')
 end
 
 # The APK itself, for Settings → App updates on the phone.

@@ -3,6 +3,7 @@
 # server offers it to the phones, so a phone's app matches the server it
 # talks to — whatever branch the server has checked out and pulled.
 require 'shellwords'
+require 'zlib'
 
 module AppRelease
   DIR = File.expand_path('../android/versions', __dir__).freeze
@@ -61,12 +62,52 @@ module AppRelease
     nil
   end
 
-  # { version: "v0.036", path:, size:, commit: } for the newest APK, or nil.
+  BUILD = /v\d+\.\d+ [a-z]+ \((?:[0-9a-f]{4,}|unknown)\)/
+
+  # The version name an APK calls itself ("v0.103 a (21d4b)"), read from its
+  # manifest: what the installed app reports as its own. It names the build
+  # whatever the file is called and whoever committed it, so the app compares
+  # it with its own to know whether it runs this very build. nil if unread.
+  def build_name(path)
+    key = [path, File.mtime(path).to_i]
+    (@builds ||= {})[key] ||= begin
+      xml = zip_entry(path, 'AndroidManifest.xml').to_s
+      # The manifest's strings are UTF-16 or UTF-8, as the build tools chose.
+      [xml.dup.force_encoding('UTF-16LE').encode('UTF-8', invalid: :replace, undef: :replace),
+       xml.dup.force_encoding('UTF-8').scrub].filter_map { |text| text[BUILD] }.first || ''
+    end
+    @builds[key].empty? ? nil : @builds[key]
+  rescue StandardError
+    nil
+  end
+
+  # One file out of a zip (an APK), without a gem: the central directory at
+  # the end of the file says where each entry starts.
+  def zip_entry(path, name)
+    data = File.binread(path)
+    eocd = data.rindex("PK\x05\x06".b) or return nil
+    count, _size, at = data[eocd + 10, 10].unpack('vVV')
+    count.times do
+      method, _crc, packed, = data[at + 10, 14].unpack('vx4VVV')
+      n, extra, comment = data[at + 28, 6].unpack('vvv')
+      local = data[at + 42, 4].unpack1('V')
+      if data[at + 46, n] == name.b
+        ln, le = data[local + 26, 4].unpack('vv')
+        body = data[local + 30 + ln + le, packed]
+        return method.zero? ? body : Zlib::Inflate.new(-Zlib::MAX_WBITS).inflate(body)
+      end
+      at += 46 + n + extra + comment
+    end
+    nil
+  end
+
+  # { version: "v0.036", path:, size:, commit:, build: } for the newest APK, or nil.
   def latest
     files = Dir.exist?(DIR) ? Dir.children(DIR).grep(NAME) : []
     best = files.max_by { |f| parse(f) }
     return nil unless best
     path = File.join(DIR, best)
-    { version: best.delete_suffix('.apk'), path: path, size: File.size(path), commit: source_commit(path) }
+    { version: best.delete_suffix('.apk'), path: path, size: File.size(path), commit: source_commit(path),
+      build: build_name(path) }
   end
 end

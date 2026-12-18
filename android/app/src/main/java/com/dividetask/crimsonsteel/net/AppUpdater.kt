@@ -42,7 +42,9 @@ object AppUpdater {
     fun latest(done: (Result<com.dividetask.crimsonsteel.data.AppRelease?>) -> Unit) = Session.withApiPublic({ api ->
         api.get("/api/app/latest").let {
             if (it.isNull("version")) null
-            else com.dividetask.crimsonsteel.data.AppRelease(it.optString("version"), if (it.isNull("commit")) null else it.optString("commit"))
+            else com.dividetask.crimsonsteel.data.AppRelease(it.optString("version"),
+                if (it.isNull("commit")) null else it.optString("commit"),
+                if (it.isNull("build")) null else it.optString("build"))
         }
     }, done)
 
@@ -132,7 +134,10 @@ object AppUpdater {
                 when {
                     stale -> null
                     // The timestamp versionCode of an APK built earlier than this one: Android refuses it.
-                    msg.contains("DOWNGRADE") -> "Not installed: Android refuses a build older than this one. Uninstall the app, then install it from the server's Status page."
+                    msg.contains("DOWNGRADE") -> "Not installed: Android refuses a build older than this one. Uninstall the app, then install it from the server's address in the browser."
+                    // Built on a machine without the repo's keystore (docs/project/app_updates.md → Signing).
+                    msg.contains("signatures do not match") || msg.contains("UPDATE_INCOMPATIBLE") ->
+                        "Not installed: the server's build is signed with another key. Uninstall the app, then install it from the server's address in the browser."
                     else -> "Not installed: $msg"
                 }
             }

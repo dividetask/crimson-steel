@@ -798,8 +798,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /**
      * The DM's own corrections (docs/project/device_assignment.md → DM tools): a creature's
-     * numbers set by hand, and Back a Turn while there is a turn to give back. Back a Turn
-     * undoes nobody's actions and End Turn returns from it, so it asks nothing.
+     * numbers set by hand, Back a Turn while there is a turn to give back, and what each
+     * tablet plays. Back a Turn undoes nobody's actions and End Turn returns from it, so it
+     * asks nothing.
      */
     private fun dmTools(col: LinearLayout, d: Initiative, dm: com.dividetask.crimsonsteel.data.DmView) {
         val buttons = mutableListOf<Pair<String, () -> Unit>>()
@@ -815,7 +816,34 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val back: () -> Unit = { send { Session.dmBackTurn(it) } }
             buttons.add(Pair("Back to $name's turn", back))
         }
-        if (buttons.isNotEmpty()) col.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
+        buttons.add(Pair("Devices", ::openDevices))
+        col.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
+    }
+
+    /** Every tablet and what it plays; picking one, then what it plays, changes it. */
+    private fun openDevices() {
+        if (busy) return
+        busy = true
+        Session.dmDevices { r ->
+            busy = false
+            r.onSuccess { list ->
+                val rows = list.devices.map { d ->
+                    d.label + " \u00B7 " + d.short + (if (d.mine) " (this tablet)" else "") + (if (d.on) "" else " \u00B7 off")
+                }
+                Popup.pick(ctx, "Devices", rows) { i -> pickForDevice(list.devices[i], list.options) }
+            }.onFailure { e -> toast((e as? com.dividetask.crimsonsteel.net.ApiException)?.error ?: "Connection problem") }
+        }
+    }
+
+    private fun pickForDevice(d: com.dividetask.crimsonsteel.data.DmDevice, options: List<com.dividetask.crimsonsteel.data.DeviceChoice>) {
+        val others = options.filter { it.key != d.value }
+        Popup.pick(ctx, d.label + " \u00B7 " + d.short, others.map { it.label }) { i ->
+            val set: () -> Unit = { send { Session.dmSetDevice(d.id, others[i].key, it) } }
+            // There is one DM tablet: changing this one, or making another the DM, puts the list out of reach.
+            if (d.mine || others[i].key == "dm") {
+                Popup.confirm(ctx, "${d.short}: ${others[i].label}?", "This tablet stops being the DM tablet.", others[i].label, set)
+            } else set()
+        }
     }
 
     private fun openAdjust(combatantId: Int) {

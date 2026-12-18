@@ -55,12 +55,12 @@ RSpec.describe 'Device logs and the player Status page', type: :request do
     expect(Dir.children(dir).grep(/\.(log|png)\z/)).to be_empty
   end
 
-  it 'shows a player who they are, their device id and the app download' do
+  it 'shows a player’s browser the app download and nothing else' do
     get '/status', {}, PLAYER
     expect(last_response.status).to eq(200)
     body = last_response.body
-    expect(body).to include('Device id', 'not assigned yet')
-    expect(body).not_to include('Device Assignment')
+    expect(body).to include('status-player')
+    expect(body).not_to include('Device id', 'Character Assignment')
     expect(body).to include('href="/api/app/apk"') if AppRelease.latest
   end
 

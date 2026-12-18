@@ -16,14 +16,17 @@ object AppVersions {
 
     /**
      * The server's build must be installed whenever it is not this build,
-     * older or newer: the phone runs what the server's branch has
-     * (docs/project/app_updates.md). A server-only commit still makes a new
-     * APK whose version name repeats the last number, so the commit decides.
+     * older or newer, higher number or lower: the phone runs what the
+     * server's branch has (docs/project/app_updates.md). The version name the
+     * server's APK calls itself decides: it is this app's own only for the
+     * same build. A server that does not send it: the commit decides, else
+     * the numbers.
      */
     fun needsUpdate(server: AppRelease?,
                     mine: String = runCatching { com.dividetask.crimsonsteel.BuildConfig.VERSION_NAME }.getOrDefault("")): Boolean {
         val theirs = parse(server?.version) ?: return false
         val own = parse(mine) ?: return false
+        server?.build?.let { return it != mine }
         val myCommit = commitOf(mine)
         val serverCommit = server?.commit
         if (myCommit != null && serverCommit != null) return !serverCommit.startsWith(myCommit)

@@ -53,13 +53,6 @@
       <script type="module" src="<%= asset_path('/js/ui/dmNotices.js') %>"></script>
     <% else %>
       <ul class="menu-items"></ul>
-      <%# The Character this device plays, or its device id (as in the DM's
-          device table) when it has none. %>
-      <% if viewing_creature_name %>
-        <span class="player-creature" title="You are playing this Character"><%= h(viewing_creature_name) %></span>
-      <% else %>
-        <span class="player-device" title="This device is not assigned a Character — ask the DM to assign one"><%= h(assignment_short_id(current_device_id)) %></span>
-      <% end %>
     <% end %>
   </nav>
 

@@ -533,6 +533,17 @@ object Session {
     fun dmAutomateTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/automate_turn"); Unit }, done)
 
+    /** This tablet, playing nobody, picks [choice] for itself (a key of Hello.choices). */
+    fun pick(choice: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/assignment", JSONObject().put("choice", choice)); Unit }, done)
+
+    /** The DM tablet's Devices: every tablet, and what the DM may set one to. */
+    fun dmDevices(done: (Result<com.dividetask.crimsonsteel.data.DmDevices>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.DmDevices.from(it.get("/api/dm/devices")) }, done)
+
+    fun dmSetDevice(id: String, choice: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/devices/$id", JSONObject().put("choice", choice)); Unit }, done)
+
     /** Back a Turn: the turn goes back to the creature whose turn ended last. */
     fun dmBackTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/back_turn"); Unit }, done)

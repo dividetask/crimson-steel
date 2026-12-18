@@ -57,12 +57,9 @@ helpers do
     request.env['REMOTE_ADDR'].to_s
   end
 
-  # All a player's browser is shown: who the device is, its id, and the
-  # Android app's download (docs/project/menu_layout.md → Players).
+  # All a player's browser is shown: the Android app's download
+  # (docs/project/menu_layout.md → Players).
   def player_status_page
-    cid = assigned_character_id
-    @player_character = cid && (Creatures.get(cid) rescue nil)
-    @device_short = assignment_short_id(current_device_id)
     @app_release = AppRelease.latest
     erb :status_player
   end
@@ -77,28 +74,38 @@ helpers do
     dm_host? || dm_device?
   end
 
-  # The record for the device making this request. The server hands
-  # every device a random UUID in a long-lived cookie and remembers it
-  # in the DeviceRegistry; this resolves (and lazily creates) that
-  # record, stamping last_seen. Memoized per request.
+  # The record for the tablet making this request, by the id in its cookie.
+  # Only the app is a device: a record is made on its first `/api` request.
+  # A browser gets none, and an unsaved blank one here
+  # (docs/project/device_assignment.md → Device identity). Memoized per request.
   def current_device
     @current_device ||= begin
-      device_id = request.cookies[DeviceRegistry::COOKIE]
-      if device_id.to_s.match?(DeviceRegistry::APP_ID) && !DeviceRegistry.instance.find(device_id)
-        # The Android app's own per-phone id: never replaced by a random one,
-        # so a phone stays one device. Its old id, if any, carries over.
-        DeviceRegistry.instance.adopt(device_id, from: request.env['HTTP_X_CRIMSON_PREVIOUS_DEVICE'])
+      registry = DeviceRegistry.instance
+      device_id = request.cookies[DeviceRegistry::COOKIE].to_s
+      known = !registry.find(device_id).nil?
+      if !known && app_request?
+        if device_id.match?(DeviceRegistry::APP_ID)
+          # The Android app's own per-phone id: never replaced by a random one,
+          # so a phone stays one device. Its old id, if any, carries over.
+          registry.adopt(device_id, from: request.env['HTTP_X_CRIMSON_PREVIOUS_DEVICE'])
+        else
+          device_id = SecureRandom.uuid
+          response.set_cookie(DeviceRegistry::COOKIE,
+                              value:    device_id,
+                              path:     '/',
+                              httponly: true,
+                              expires:  Time.now + (60 * 60 * 24 * 365 * 5))
+        end
+        known = true
       end
-      unless device_id && DeviceRegistry.instance.find(device_id)
-        device_id = SecureRandom.uuid
-        response.set_cookie(DeviceRegistry::COOKIE,
-                            value:    device_id,
-                            path:     '/',
-                            httponly: true,
-                            expires:  Time.now + (60 * 60 * 24 * 365 * 5))
-      end
-      DeviceRegistry.instance.touch(device_id, request.user_agent)
+      known ? registry.touch(device_id, request.user_agent) : DeviceRegistry.blank
     end
+  end
+
+  # The app's own routes; the APK's download is the browser's too.
+  def app_request?
+    path = request.path_info
+    path.start_with?('/api/') && !path.start_with?('/api/app/')
   end
 
   def current_device_id
@@ -108,7 +115,7 @@ helpers do
   # The Character id this device plays, or nil when the device has no
   # assignment.
   def assigned_character_id
-    return shared_perspective_id if shared_device? || npcs_device?
+    return shared_perspective_id if shared_device?
     current_device['character_id']
   end
 
@@ -125,34 +132,14 @@ helpers do
     []
   end
 
-  # An NPCs tablet (docs/project/device_assignment.md → NPCs tablets).
-  def npcs_device?
-    current_device['npcs'] == true
-  end
-
-  # Every non-player Combatant's Creature while combat lasts: an NPCs tablet
-  # plays them. Out of combat it plays nobody (the app's waiting screen).
-  def npc_character_ids
-    es = encounter_state
-    return [] unless es.combat_active?
-    es.combatants.reject { |c| creature_is_pc?(c[:creature_id]) }.map { |c| c[:creature_id].to_i }.uniq
-  rescue StandardError
-    []
-  end
-
-  # The Creatures this multi-creature tablet (Shared or NPCs) plays.
-  def tablet_character_ids
-    npcs_device? ? npc_character_ids : shared_character_ids
-  end
-
   # Whom the Shared tablet shows: the one picked on it (X-Crimson-As), else
   # whichever of its Characters is acting, else one a step waits on, else the
   # one it showed last.
   def shared_perspective_id
     return @shared_perspective_id if defined?(@shared_perspective_id)
-    ids = tablet_character_ids
+    ids = shared_character_ids
     # One that must be rebuilt or level up goes first: the tablet does nothing else until it has.
-    due = !npcs_device? && ids.find do |id|
+    due = ids.find do |id|
       acc = (Creatures.lookup(id) rescue nil)
       acc && (Rebuilds.creating?(id) || owed_levels(acc).positive?)
     end

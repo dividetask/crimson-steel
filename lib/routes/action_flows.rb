@@ -114,8 +114,7 @@ helpers do
   def claimed_combatant?(combatant_id)
     c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i }
     return false unless c
-    # A non-player Combatant is the NPCs tablet's while it is on.
-    return npcs_tablet_present? unless creature_is_pc?(c[:creature_id])
+    return false unless creature_is_pc?(c[:creature_id])
     DeviceRegistry.instance.list.any? { |d| d['character_id'].to_s == c[:creature_id].to_s } ||
       (DeviceRegistry.instance.any_shared? && shared_character_ids.include?(c[:creature_id].to_i))
   end

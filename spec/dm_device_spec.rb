@@ -3,8 +3,8 @@ require 'rack/test'
 require 'tmpdir'
 require_relative '../app'
 
-# docs/project/device_assignment.md → DM devices: the DM makes a device a DM
-# device on the Status page, and its browser then gets the DM's controls.
+# docs/project/device_assignment.md → DM devices: the DM device is the DM, as
+# the server's own machine is. There is one.
 RSpec.describe 'DM devices', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -55,7 +55,7 @@ RSpec.describe 'DM devices', type: :request do
       expect(last_response.body).to include('name="remove[', 'action="/devices/save"')
     end
 
-    it 'leaves a DM device alone when saved from a DM tablet' do
+    it 'changes nothing when a player’s device posts it' do
       make_tablet_dm
       post '/devices/save', { assign: { TABLET => '' }, remove: { TABLET => '1' } }, phone
       expect(registry.find(TABLET)).to include('dm' => true)
@@ -70,13 +70,14 @@ RSpec.describe 'DM devices', type: :request do
       expect(JSON.parse(File.read(File.join(tmp, 'devices.json'))).find { |d| d['device_id'] == TABLET }['dm']).to be(true)
     end
 
-    it 'offers DM on a browser’s row and the app’s, not on its own' do
+    it 'offers DM on every row; the server’s own machine has none' do
       get '/status', {}, host
       rows = last_response.body.scan(%r{<tr class="[^"]*">.*?</tr>}m)
       row = ->(id) { rows.find { |r| r.include?(%(title="#{id}")) } }
       expect(row.call(TABLET)).to include('<option value="dm">DM</option>')
       expect(row.call(APP)).to include('<option value="dm">DM</option>')
-      expect(rows.find { |r| r.include?('this device') }).not_to include('<option value="dm"')
+      expect(rows.length).to eq(3)
+      expect(last_response.body).not_to include('this device')
     end
 
     it 'shows a DM device as DM, with DM selected' do
@@ -131,21 +132,20 @@ RSpec.describe 'DM devices', type: :request do
       expect(registry.find(APP)).to be_nil
     end
 
-    it 'cannot make a DM device, nor change or remove one' do
-      expect(assign(PHONE, 'dm', tablet)).to eq(403)
-      expect(registry.dm?(PHONE)).to be(false)
-      expect(assign(TABLET, '', tablet)).to eq(403)
-      post '/devices/remove', { device_id: TABLET }, tablet
-      expect(last_response.status).to eq(403)
-      expect(registry.dm?(TABLET)).to be(true)
+    it 'hands the role on: the device it makes DM is the only one' do
+      expect(assign(PHONE, 'dm', tablet)).to eq(302)
+      expect(registry.dm?(PHONE)).to be(true)
+      expect(registry.dm?(TABLET)).to be(false)
     end
 
-    it 'is offered no DM choice and no controls on a DM device’s row' do
+    it 'cannot remove itself with the table’s Save' do
+      post '/devices/save', { remove: { TABLET => '1', APP => '1' } }, tablet
+      expect(registry.dm?(TABLET)).to be(true)
+      expect(registry.find(APP)).to be_nil
       get '/status', {}, tablet
-      expect(last_response.body).not_to include('<option value="dm"')
       row = last_response.body.scan(%r{<tr class="[^"]*">.*?</tr>}m).find { |r| r.include?(%(title="#{TABLET}")) }
-      expect(row).to include('<strong>DM</strong>')
-      expect(row).not_to include('<form')
+      expect(row).to include('this device', '<strong>DM</strong>')
+      expect(row).not_to include('name="remove[')
     end
 
     it 'does not get the hotspot switch, which changes the server computer’s Wi-Fi' do

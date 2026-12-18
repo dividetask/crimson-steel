@@ -23,8 +23,31 @@ private fun JSONArray?.stringList(): List<String> =
 
 data class CharacterRef(val id: Int, val name: String)
 
-/** The newest app build on the server: its version ("v0.040") and the commit it was built from. */
-data class AppRelease(val version: String, val commit: String?)
+/** What a tablet that plays nobody may pick (docs/project/device_assignment.md → Picking on the tablet). */
+data class DeviceChoice(val key: String, val label: String,
+                        /** A Character on another tablet that is on: picking it takes it away. */
+                        val taken: Boolean = false)
+
+/** A tablet in the DM tablet's Devices list, and what it plays. */
+data class DmDevice(val id: String, val short: String, val label: String, val value: String, val on: Boolean, val mine: Boolean)
+
+data class DmDevices(val devices: List<DmDevice>, val options: List<DeviceChoice>) {
+    companion object {
+        fun from(j: JSONObject) = DmDevices(
+            j.optJSONArray("devices").mapObjects {
+                DmDevice(it.optString("id"), it.optString("short"), it.optString("label"), it.optString("value"),
+                    it.optBoolean("on", false), it.optBoolean("mine", false))
+            },
+            j.optJSONArray("options").mapObjects { DeviceChoice(it.optString("key"), it.optString("label")) })
+    }
+}
+
+/**
+ * The newest app build on the server: its file's version ("v0.040"), the commit it was built
+ * from when the build automation committed it, and [build], the version name that APK calls
+ * itself ("v0.040 a (7bca)"): this app's own when it is that very build.
+ */
+data class AppRelease(val version: String, val commit: String?, val build: String? = null)
 
 data class Hello(val campaign: String, val device: String, val character: CharacterRef?, val diceColor: Int? = null,
                  /** A DM device: the app shows the website's DM pages. */
@@ -43,9 +66,14 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
                  val tabTitle: String = "Initiative",
                  /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
-                 val shared: List<CharacterRef>? = null) {
+                 val shared: List<CharacterRef>? = null,
+                 /** The tablet plays nobody yet: what it may pick. Null once it plays someone. */
+                 val choices: List<DeviceChoice>? = null) {
     companion object {
         fun from(j: JSONObject) = Hello(
+            choices = j.optJSONArray("choices")?.let { a ->
+                a.mapObjects { DeviceChoice(it.optString("key"), it.optString("label"), it.optBoolean("taken", false)) }
+            },
             tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
             shared = j.optJSONArray("shared")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name")) } },
             campaign = j.optString("campaign"),
@@ -60,7 +88,7 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             hotspotPassword = j.optStringOrNull("hotspot_password"),
             hotspotBssid = j.optStringOrNull("hotspot_bssid"),
             app = j.optJSONObject("app")?.let { a ->
-                a.optStringOrNull("version")?.let { AppRelease(it, a.optStringOrNull("commit")) }
+                a.optStringOrNull("version")?.let { AppRelease(it, a.optStringOrNull("commit"), a.optStringOrNull("build")) }
             },
         )
     }

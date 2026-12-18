@@ -542,8 +542,9 @@ RSpec.describe 'Android app JSON API', type: :request do
       with_session(:other) do
         header 'Host', '192.168.1.10:4567'
         get '/api/hello', {}, 'REMOTE_ADDR' => '192.168.1.51'
-        device = last_response.headers['set-cookie'].to_s[/crimson_device_id=([^;]+)/, 1]
-        DeviceRegistry.instance.assign_character(device, other_pc[:id])
+        # Issued on the first request only.
+        @other_device ||= last_response.headers['set-cookie'].to_s[/crimson_device_id=([^;]+)/, 1]
+        DeviceRegistry.instance.assign_character(@other_device, other_pc[:id])
         yield
       end
     end

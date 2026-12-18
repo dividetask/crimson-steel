@@ -169,9 +169,9 @@ class SettingsActivity : Activity() {
 
     /**
      * This app's version next to the server's (the newest build in its
-     * checkout). When the server's is newer, Update downloads it from the
-     * server and hands it to Android's installer; the app never updates by
-     * itself.
+     * checkout). The button downloads the server's build and hands it to
+     * Android's installer, whether or not it differs from this one; the app
+     * never updates by itself.
      */
     /** Bumped on every redraw: an answer for an older one is dropped (it would add a second button). */
     private var updatesShown = 0
@@ -205,7 +205,12 @@ class SettingsActivity : Activity() {
                     box.addView(button("Update to ${rel.version}", primary = true) { startUpdate(rel.version) },
                         Ui.matchWidth(Ui.dp(this, 6)))
                 }
-                else -> serverLine.text = "Server: ${rel.version} \u2014 up to date."
+                else -> {
+                    serverLine.text = "Server: ${rel.version} \u2014 up to date."
+                    // Always on offer, whatever the comparison says (author, 2026-12-18).
+                    box.addView(button("Install ${rel.version} from the server") { startUpdate(rel.version) },
+                        Ui.matchWidth(Ui.dp(this, 6)))
+                }
             }
         }
     }

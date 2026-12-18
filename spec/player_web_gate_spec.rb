@@ -23,20 +23,20 @@ RSpec.describe 'A player on the website', type: :request do
     FileUtils.remove_entry(tmp) if File.exist?(tmp)
   end
 
-  it 'is sent from the front page to Status, which says who the device is' do
+  it 'is sent from the front page to Status, which offers the app' do
     get '/', {}, player
     expect(last_response).to be_redirect
     expect(last_response.headers['Location']).to end_with('/status')
     get '/status', {}, player
     expect(last_response.status).to eq(200)
-    expect(last_response.body).to include('Device id')
+    expect(last_response.body).to include('status-player')
   end
 
   it 'gets the Status page, refused, for every other page' do
     %w[/character-sheets /encounter /store /notes /compendium /atlas/map /spell-detail /dm].each do |path|
       get path, {}, player
       expect(last_response.status).to eq(403), path
-      expect(last_response.body).to include('Device id'), path
+      expect(last_response.body).to include('status-player'), path
     end
   end
 

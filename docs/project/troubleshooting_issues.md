@@ -184,12 +184,16 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** all tablets, session of 2026-12-17 (apps v0.100 to v0.103, server `de17319`)
 - **What happened:** "We only had 5 tablets total, yet we saw something like 15 listed. When updating a tablet, on one of the updates, it seemed like the tablet got a new id."
 - **Logs:** [20261217-205613-device-a026e713.log](../../device-logs/20261217-205613-device-a026e713.log) (a tablet that kept its id from v0.101 to v0.103). `data/devices.json` is not in git, so the rows themselves were not read.
-- **Status:** cause found; fix waits on the author's answers (thread log `TEMP-PRODUCTION__session_013XLu2YfEVPVHMqk1nx9FvR.md`).
+- **Status:** fix pushed, awaiting test (APK v0.104).
 - **Cause:** up to three rows per tablet, and no row is ever dropped by itself.
   - **Two signing keys.** The build automation's APKs (`v0.100.apk`, `latest.apk`, every `claude/*` build) are signed with one debug key (certificate from 2026-06-30, SHA-256 `05:5E:3F:4C…`). `v0.101.apk` to `v0.103.apk`, built on 2026-12-17, are signed with another (certificate from 2020-01-17, SHA-256 `76:56:95:A3…`): each machine signs with its own `~/.android/debug.keystore`. Android refuses to install one over the other, so the app is uninstalled first. On Android 8 and later the app's own id (`ANDROID_ID`, the device id since the per-phone id) depends on the signing key, so the reinstalled app has a new id; the uninstall also wiped the old id, so nothing carried the assignment over. On Android 5 (Fire 7) the id is the tablet's own and stays.
   - **The browser is a device too.** The app is installed from the Status page in the tablet's browser. That browser gets a random id of its own (and the page shows it, not the app's). The id is a cookie kept per server address, so the same browser is one device at `192.168.1.18` and another at the hotspot's `10.42.0.1`; both were used that evening.
   - **Nothing is forgotten.** Old rows stay in `data/devices.json` until the DM removes them.
-- **Fix:** none yet. Until then: build every APK on one machine, and **Remove unassigned devices** on the Status page.
+- **Fix:** v0.104 u:
+  - Every build is signed with `android/keystore/debug.keystore`, the key of v0.101–v0.103 ([app_updates.md](app_updates.md) → Signing), so a tablet keeps its id through any update or reinstall. A `claude/*` branch signs with it once it has this change.
+  - A browser is no device any more, and the browsers' old rows are dropped when the server starts ([device_assignment.md](device_assignment.md) → Device identity).
+  - A tablet picks what it plays, and a Character is on one device: a tablet with a new id takes its Character back by picking it, which leaves the old row unassigned for **Remove unassigned devices**.
+  - To get it: server update, then build and install the APK. The tablets' old rows (the ids from before v0.101) are still listed until removed.
 
 ## Earlier issues (T-01 to T-15)
 
