@@ -26,20 +26,15 @@ characters:
           domains:
           - War
           - Healing
-          - Glory
           spellcasting:
-          - sacred_flame
-          - magic_vestments
-          - healing_word
-          - command
-          - divine_favor
-          - magic_weapon
-          - spiritual_weapon
-          - hold_person
-          - silence
-          - blind
-          - protection_from_poison
-          - standard_surgery
+          - Ward
+          - Magic Vestments
+          - Command
+          - Healing Word
+          - Spiritual Shield
+          - Spiritual Weapon
+          - Silence
+          - Heal
     tier_attribute_advancement:
     - wis
     - con
@@ -48,7 +43,6 @@ characters:
     creature_token: "/images/characters/Stumpy.png"
     spot_check:
     - skills
-    - spells
 - id: 2
   name: Olga
   race: human
@@ -141,16 +135,12 @@ characters:
           versatile_performance:
           - sing
           spellcasting:
-          - detect_magic
-          - friends
-          - create_illusionary_sound
-          - sift
-          - vacuous_vessel
-          - vicious_mockery
-          - biting_words
-          - ears_of_the_city
-          - create_illusionary_image
-          - timely_inspiration
+          - Detect Stationary Magic
+          - Grease
+          - Heal Lesser Wounds
+          - Lesser Rending Chord
+          - Lesser Restoration
+          - Minor Recharge
     tier_attribute_advancement:
     - dex
     - cha
@@ -159,4 +149,3 @@ characters:
     creature_token: "/images/characters/Cottonballs.png"
     spot_check:
     - skills
-    - spells

@@ -1,47 +1,62 @@
 {
   "creatures": {
-    "3": {
-      "hp_damage": {
-        "minor": 1
-      }
-    },
     "2": {
       "hp_damage": {
-        "minor": 9,
-        "moderate": 4
+        "moderate": 9,
+        "minor": 15,
+        "major": 1
       },
-      "magic_toxicity": 4
-    },
-    "1": {
-      "hp_damage": {
-        "moderate": 5
+      "afflictions": {
+        "bleeding": {
+          "potency": 27,
+          "inflicting_tier": 3,
+          "next_resolution_round": 26601
+        }
       },
-      "mana_spent": 4,
-      "magic_toxicity": 4
-    },
-    "2025": {
       "named_effect_mechanics": [
         {
-          "source_id": "encounter:cast:Blindspot:0",
-          "kind": "flag",
-          "data": {
-            "kind": "flag",
-            "flag": "unseen"
-          },
-          "ends_on_round": null,
-          "effect_name": "blindspot"
-        },
-        {
-          "source_id": "encounter:cast:Blindspot:1",
+          "source_id": "shield:Standard Spiritual Shield:0",
           "kind": "display",
           "data": {
             "kind": "display",
-            "text": "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
+            "text": "The shielding caster may block attacks against this creature with Reservoir dice (an Ally Defense)."
           },
           "ends_on_round": null,
-          "effect_name": "blindspot"
+          "effect_name": "shielded"
         }
       ]
+    },
+    "4": {
+      "mana_spent": 1
+    },
+    "1": {
+      "mana_spent": 12,
+      "named_effect_mechanics": [
+        {
+          "source_id": "encounter:cast:Standard Spiritual Weapon@1:active:0",
+          "kind": "display",
+          "data": {
+            "kind": "display",
+            "text": "As a Main Action the creature may channel the weapon to attack, spending its own Combat Pool dice. It fades when its time runs out."
+          },
+          "ends_on_round": 26606,
+          "effect_name": "spiritual_weapon"
+        }
+      ]
+    },
+    "2037": {
+      "hp_damage": {
+        "moderate": 18,
+        "minor": 16,
+        "major": 2
+      },
+      "afflictions": {
+        "bleeding": {
+          "potency": 24,
+          "inflicting_tier": 2,
+          "next_resolution_round": 26601
+        }
+      }
     }
   }
 }

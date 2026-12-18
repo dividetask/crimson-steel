@@ -101,7 +101,6 @@ characters:
         - survival
         - perception
         - intimidate
-        - survival
   group: enemy
   tags:
   - enemy_template
@@ -109,7 +108,8 @@ characters:
   - category:witch_doctors_dream
   tier: 3
   metadata:
-    creature_token: "/images/icons/Collection/Humans/Humans Male/hunter with white bear skin.png"
+    creature_token: "/images/icons/Collection/Humans/Humans Male/hunter with white
+      bear skin.png"
 - id: 394
   name: Yoked Ox
   race: ox
@@ -227,7 +227,6 @@ characters:
         - acrobatics
         - deception
         - perception
-        - sleight_of_hand
         - survival
   group: enemy
   tags:
@@ -304,4 +303,33 @@ characters:
   - category:witch_doctors_dream
   tier: 3
   metadata:
-    creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares, etc/banshee.png"
+    creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares,
+      etc/banshee.png"
+- id: 2037
+  name: Tiger
+  race: tiger
+  attributes:
+    str: 14
+    dex: 14
+    con: 14
+    int: 10
+    wis: 14
+    cha: 10
+  advancement:
+    classes:
+      warrior:
+        level: 8
+        skills:
+        - athletics
+        - perception
+        - stealth
+        - acrobatics
+  group: enemy
+  tags:
+  - beast
+  - dream_aspect
+  - category:witch_doctors_dream
+  tier: 3
+  metadata:
+    creature_token: "/images/icons/Collection/Beasts/Felines/sabertooth beast.png"
+  spawned_from: 390

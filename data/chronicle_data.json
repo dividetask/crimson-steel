@@ -2,7 +2,7 @@
   "campaign_name": "",
   "timestamp": {
     "day_index": 1,
-    "round_of_day": 12200
+    "round_of_day": 12201
   },
   "current_chapter": 5,
   "chapters": [
@@ -1871,7 +1871,7 @@
       "public_description": "A large menacing tiger stands before you.",
       "dm_description": "",
       "image": "/uploads/7696628154b12e62.jpg",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
