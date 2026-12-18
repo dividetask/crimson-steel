@@ -88,7 +88,34 @@
       "turn_saves": {}
     },
     {
-      "id": 68,
+      "id": 69,
+      "creature_id": "2",
+      "name": "",
+      "initiative_string": "",
+      "initiative_preroll": "",
+      "joining": false,
+      "combat_pool_spent": 0,
+      "time_tick_schedule": [],
+      "luck_points": 0,
+      "concentration": [],
+      "casting": [],
+      "drawn": [],
+      "main_actions_remaining": -1,
+      "weapon_attacks_only": false,
+      "rend_held": null,
+      "rend_round": null,
+      "ready_draw": null,
+      "thrown": [],
+      "turn_start": [],
+      "turn_started": true,
+      "upkeep_done": false,
+      "started_tick": null,
+      "upkeep_tick": null,
+      "ended_tick": null,
+      "turn_saves": {}
+    },
+    {
+      "id": 75,
       "creature_id": "2037",
       "name": "",
       "initiative_string": "",
@@ -115,11 +142,9 @@
       "turn_saves": {}
     }
   ],
-  "next_combatant_id": 69,
+  "next_combatant_id": 76,
   "next_cast_id": 7,
-  "excluded_pcs": [
-    "2"
-  ],
+  "excluded_pcs": [],
   "time_ticks_per_round": null,
   "time_tick": null,
   "combat_anchor": null,
@@ -130,5 +155,5 @@
   "granted_actions": [],
   "dm_luck_points": 0,
   "phase": "social",
-  "current_scene_id": 116
+  "current_scene_id": 121
 }

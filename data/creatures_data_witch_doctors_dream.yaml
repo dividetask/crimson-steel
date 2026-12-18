@@ -306,30 +306,31 @@ characters:
     creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares,
       etc/banshee.png"
 - id: 2037
-  name: The Huntmaster
-  race: human
+  name: Fox
+  race: fox
   attributes:
-    str: 16
+    str: 12
     dex: 14
-    con: 14
-    int: 10
-    wis: 13
-    cha: 8
+    con: 12
+    int: 12
+    wis: 14
+    cha: 14
   advancement:
     classes:
-      barbarian:
-        level: 6
+      rogue:
+        level: 3
         skills:
-        - athletics
-        - survival
+        - stealth
+        - acrobatics
+        - deception
         - perception
-        - intimidate
+        - survival
   group: enemy
   tags:
+  - beast
   - dream_aspect
   - category:witch_doctors_dream
-  tier: 3
+  tier: 1
   metadata:
-    creature_token: "/images/icons/Collection/Humans/Humans Male/hunter with white
-      bear skin.png"
-  spawned_from: 393
+    creature_token: "/images/icons/Collection/Beasts/Felines/flourishing fox.png"
+  spawned_from: 397

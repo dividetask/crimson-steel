@@ -2051,7 +2051,7 @@
       "public_description": "A young dwarven child looking similar to Stumpy stands on the side of a desert road.\r\n",
       "dm_description": "Narn is waiting to guide the party. He might mention the colorful one promised that he would fight alongside great warriors.",
       "image": "/uploads/524a9a7a4a527a62.png",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
@@ -2072,7 +2072,7 @@
       "public_description": "An ox in a heavy yoke stands across the path, snorting and stamping\r\n",
       "dm_description": "The slave Stumpy still is inside\r\nIt is angry and blocks the path. Three ways past:\r\n- Fight it.\r\n- Use the whip: it obeys whoever uses it and moves aside. The wolverine then knows who used it.\r\n- Calm it (Animal Handling) and free it from the yoke (Athletics).\r\nLeaving the whip alone keeps a peaceful outcome with the wolverine possible.",
       "image": "/uploads/ef6cb97e375d969f.png",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
@@ -2096,7 +2096,7 @@
       "public_description": "An angry dwarf stands before you snarling with an axe raised to attack. Your guide mentions that he has been wronged and seeks his revenge.",
       "dm_description": "",
       "image": "/uploads/268fdabe43e3ed74.jpg",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
@@ -2117,7 +2117,7 @@
       "public_description": "A smiling fey creature stands before you his clothing jingling in the breeze. Behind him are several manacled forms with glowing red skulls above their heads.\r\n\r\nHe wants memories. He lets the party pass for a memory from each of them",
       "dm_description": "Stumpy's wish to forget",
       "image": "/uploads/e9a736fa6eb58a41.png",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
@@ -2141,7 +2141,7 @@
       "public_description": "A fey glade at the tail end of a revel.\r\n\r\nA boy who looks like a young Cottonballs offers to guide the party. As he leads he keeps pulling out food and offering it, but never eats any himself.\r\nA girl of nine or ten wants attention and pulls masks from nowhere. Some of the faces are unnervingly familiar.\r\n\r\nA table stands in the middle of the glade. On it lie a drum, a set of pan pipes and a broken fiddle.",
       "dm_description": "They will guide you down a path, while she will keep insisting you stop and look around. Despite traveling every time you stop they will see the table nearby, but items will start to go missing. This will cause Cottonballs to become distressed as some items he needs.",
       "image": "/uploads/b469cb9867d9ede0.png",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
@@ -2165,7 +2165,7 @@
       "public_description": "A drunken satyr revels at the table to a band that is not there. He pours from a jug that never empties and offers everyone a drink.",
       "dm_description": "Cottonballs' love of a revel. Medium.\r\nCreature: The Fey Host (#398). Satyr bard 5, 32 HP. Wine Jug (club) 8d+1. Spells include Lesser Beguiling Gift, Lesser Lull, Hideous Laughter, Lesser Command.\r\n\r\n\r\nAnyone who drinks feels a strong desire to stay and drink, and slowly forgets why they wanted to leave. Each time a drinker tries to leave, a Wisdom save against his Persuasion; they must overcome the compulsion or lose.\r\nAnyone who refuses has to fight him, and the party must defeat him.\r\nThe drink dulls the banshee's keening: anyone who drank with him can bear to go near her.\r\nGoat hint option: he offers the goat a drink like any other guest.",
       "image": "/uploads/e16c5bbe3c4a1e4c.png",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
@@ -2189,7 +2189,7 @@
       "public_description": "A pale woman keens. The sound hurts, and drowns out everything else.",
       "dm_description": "A grief Cottonballs cannot explain. Medium.\r\nCreature: The Banshee (#399). Undead warrior 4, 36 HP. Claw 7d+1, 5 damage. Moan.\r\n\r\nHer keening: anyone within 60 feet who did not drink with the fey host makes a Wisdom save each round or is frightened and cannot approach her.\r\nShe can be fought. Otherwise the party has to help her finish mourning. A false name quiets her only for a moment.\r\nSuggestion: mourning ends when someone plays her a lament, on the broken fiddle once it is mended or on any instrument.",
       "image": "/uploads/2f7eb5932bc40351.jpg",
-      "shared": false,
+      "shared": true,
       "hidden_from": [
 
       ],
