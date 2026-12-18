@@ -38,6 +38,9 @@ characters:
     tier_attribute_advancement:
     - wis
     - con
+  feats:
+  - feat: Armor Training
+    grant: bonus_racial_feat_dwarf
   player: Jarett
   metadata:
     creature_token: "/images/characters/Stumpy.png"

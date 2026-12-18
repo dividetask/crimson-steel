@@ -42,3 +42,26 @@ TN 9 against TN 7 on 10 dice, about an 8% chance to take hold.
 
 **Open:** heavy armor for Stumpy (a Feat, or no penalty on casting); the
 helping-roll rule; who the Defending Roll is under it; Grease's target.
+
+## 3. Helping should be a good bet, not harmless (2026-12-18)
+
+**Asked:** the author corrected the aim: help may hurt (all 1s should), but
+it must be more likely to help than hurt.
+
+**Found:** without Starting Failures a helper is always the better bet, even at
+TN 9 (2 dice: helps 34%, hurts 15%). So the author's rule meets the aim.
+
+**Open:** whether helpers keep Starting Successes, and whether the Defending
+Roll is left out of the rule.
+
+## 4. Stumpy's heavy armor; Spiritual Weapon damage mod (2026-12-18)
+
+**Asked:** give Stumpy the heavy armor Feat. Spiritual Weapon should add
+Quarter Mod at Tier 0 and Half Mod at Tier 2.
+
+**Done:** Stumpy holds Armor Training from his Hill Dwarf bonus Feat Slot
+(Dwarven Feats). A Cleric has Light and Medium, so it gives Heavy: the −2 for
+Plate mail is gone, and Invocation is Competency +2.
+
+**Open:** the Spiritual Weapon mod at Tiers 1 and 3–5; nothing changed for it
+yet.
