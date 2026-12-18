@@ -290,6 +290,7 @@ Damage from Spells and abilities is reduced and split by the same rules.
 
 - On a weapon with no enchantment the extra dice are plain: their Successes add damage like any others.
 - On an **enchanted** weapon — a Flaming one, say — the extra dice take the enchantment's Damage Type, and so does all the bonus damage, your Competency Modifier and the +X together. Their Successes still count toward the attack, but add nothing to the weapon's own damage. When the attack hits, each extra die that rolled a Success deals 1 damage of the enchantment's Type, and an Ace more. That damage is a wound of its own, given its Severity separately (see **Equipment**).
+- **Reductions take the physical damage first.** Damage Reduction and the Tier gap come off the weapon's own damage; whatever they have left over comes off the enchantment's damage (author, 2026-12-18).
 
 ### Bleeding and venom
 

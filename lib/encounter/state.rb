@@ -1345,7 +1345,11 @@ module Encounter
         # Primal Tenacity's one-shot Damage Reduction is subtracted here, like
         # the Tier-Mismatch Inherent DR, before the Severity split (floored at 0).
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
-        computed = hit ? [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max : 0
+        reductions = inherent_dr + passive_dr + extra_reduce
+        computed = hit ? [base + phys_net - reductions, 0].max : 0
+        # Reductions take the physical damage first; what is left of them
+        # comes off the enchantment's damage (author, 2026-12-18).
+        ench_reduce = hit && enchantment ? [reductions - (base + phys_net), 0].max : 0
         # Each claw's own reductions are taken before the two are added.
         computed += rend_held[:damage].to_i if rend_held
         # The DM's damage box shows the hit before Primal Tenacity, which is
@@ -1361,7 +1365,7 @@ module Encounter
                      bleed: weapon[:bleed].to_i, poison_name: poison_name,
                      poison_potency: weapon[:affliction_potency].to_i, extra_resilience: extra_resil)
           ench_out = enchantment && apply_enchantment_damage(
-            p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
+            p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
           return { ok: true, hit: true, rend_held: true, damage: damage, severity_map: {}, net_dos: net,
                    damage_type: dtype, threshold: threshold, damage_resilience: resil, bleed: 0, poison: 0,
                    enchantment: ench_out, damage_math: math, pool_spends: pool_spends, committed: true }
@@ -1395,7 +1399,7 @@ module Encounter
           sev = preview_severity(p[:target_id], damage, dtype, threshold, extra_resilience: extra_resil)
         end
         ench_out = hit && enchantment && apply_enchantment_damage(
-          p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
+          p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
         { ok: true, hit: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
@@ -1742,7 +1746,7 @@ module Encounter
     # The DM may override `enchant_damage`, `shock` and `self_damage`.
     DEFAULT_ACE = 2
 
-    def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit)
+    def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit, reduce: 0)
       dtype = ench[:damage_type].to_s
       tn    = roll[:tn].to_i
       faces = Array(roll[:faces]).map(&:to_i)
@@ -1755,11 +1759,12 @@ module Encounter
                  end
       mult = [ench[:multiplier].to_i, 1].max
       flavored *= mult
-      amount = bonus_dmg.to_i + flavored
+      amount = [bonus_dmg.to_i + flavored - reduce.to_i, 0].max
       # The DM tablet's damage card: what the Damage Type adds for an Ace over
       # an ordinary Ace (critical_modifier 2, dice_resolution_design.md) apart.
       aces = faces.any? && tn.positive? ? faces.count(size) * [crit - DEFAULT_ACE, 0].max * mult : 0
-      out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces } }
+      out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces,
+                                           reduced: reduce.to_i } }
 
       if ench[:effect].to_s == 'shock'
         shock = over.key?(:shock) ? over[:shock].to_i : amount * ench[:amount].to_i

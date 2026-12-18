@@ -177,3 +177,22 @@ are unchanged. The damage breakdown was worked out in chat from the code. Found
 there: melee Martial rolls on Strength and ranged on Dexterity in the code, but
 the docs say Dexterity; Sneak Attack is not applied by the server; an enchanted
 weapon's Competency and +X skip Damage Reduction and the Tier gap.
+
+## 14. 2026-12-18 — All bites Speed 2; reductions roll over to flavored damage
+
+**Asked:** every Bite gets Speed 2, not only the Jaws. Noted the bow carries no
+number. Confirm Lysander's 2 Emotional assumed neither Success came from the
+Emotional die, and that Tier 0's 0.5 rounds to nothing. New rule: Damage
+Reduction takes physical damage first and rolls the rest over onto the
+flavored damage. Show the damage breakdown again.
+
+**Done:** Bite (Fangs), Bite (Jaws) and Bite (Acid) have `speed: 2`. Reductions
+(armor, Inherent damage reduction, a Reaction's) come off the physical part of
+an enchanted weapon's hit first; the leftover comes off the enchantment's
+damage, floored at 0 (`Encounter::State#apply_enchantment_damage` `reduce:`;
+the DM tablet card shows it). Spec in `spec/encounter/attack_spec.rb`; docs in
+`encounter_design.md` and `equipment_design.md`. In chat: a weapon's +X is its
+Tier, so the Tier 1 bows are +1; both confirmations given.
+
+**Open:** whether the Tier gap should roll over as well as armor (applied for
+now); whether melee Martial rolls on Strength (code) or Dexterity (docs).

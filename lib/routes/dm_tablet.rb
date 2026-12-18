@@ -195,8 +195,10 @@ helpers do
     if ench.is_a?(Hash)
       em = ench['math'] || {}
       out[:lines] << damage_line(ench['damage'], ench['damage_type'], 'enchant_damage',
-                                 [[em['bonus'], 'Bonus'], [em['successes'], nil], [em['aces'], 'Ace']], [],
-                                 em['bonus'].to_i + em['successes'].to_i + em['aces'].to_i, ench['severity'])
+                                 [[em['bonus'], 'Bonus'], [em['successes'], nil], [em['aces'], 'Ace']],
+                                 [[em['reduced'], 'reduction left over']],
+                                 [em['bonus'].to_i + em['successes'].to_i + em['aces'].to_i - em['reduced'].to_i, 0].max,
+                                 ench['severity'])
     end
     out[:threshold] = card['threshold'].to_i
     out[:threshold_math] = threshold_math(card['threshold_math'], out[:threshold])
