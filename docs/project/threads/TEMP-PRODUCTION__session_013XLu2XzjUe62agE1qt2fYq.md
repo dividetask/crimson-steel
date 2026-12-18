@@ -47,3 +47,9 @@ Ability's icon and `icon_ended`; the app shows it greyed. `end_rage.png` is
 off the list.
 
 **Open:** grey is a first pick of colour; the author may want another.
+
+## 4. Grey kept (2026-12-18)
+
+**Asked:** "Yes" to keeping grey for an ended Ability's icon.
+
+**Done:** nothing changed; grey stays. Settles item 3's open question.
