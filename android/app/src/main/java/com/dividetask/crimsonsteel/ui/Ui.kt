@@ -138,17 +138,20 @@ object Ui {
         val gap = dp(ctx, gapDp)
         for (chunk in cells.chunked(across)) {
             val row = horizontal(ctx).apply { gravity = Gravity.TOP }
-            for (i in 0 until across) {
+            if (equalHeight) {
+                // A LinearLayout sizes a row of MATCH_PARENT cells only when every child is one: a
+                // blank filler collapses a short row to nothing (Olga's lone Rage tile), and a
+                // MATCH_PARENT filler stretches it down the screen. So no fillers: weightSum keeps
+                // each cell a full row's width, the end padding stands for the missing gaps.
+                row.weightSum = across.toFloat()
+                if (chunk.size < across) row.setPaddingRelative(0, 0, (across - 1 - chunk.size) * gap, 0)
+                for ((i, cell) in chunk.withIndex()) row.addView(cell, LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = if (i < across - 1) gap else 0 })
+            } else for (i in 0 until across) {
                 val end = if (i < across - 1) gap else 0
                 val cell = chunk.getOrNull(i)
-                // An equal-height row is sized only when every cell asks for the row's height, so its
-                // fillers must too: else a short row (one Special tile) collapses to nothing.
-                if (cell == null) filler(ctx, end).let { (v, lp) ->
-                    if (equalHeight) lp.height = ViewGroup.LayoutParams.MATCH_PARENT
-                    row.addView(v, lp)
-                }
-                else row.addView(cell, LinearLayout.LayoutParams(0,
-                    if (equalHeight) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = end })
+                if (cell == null) filler(ctx, end).let { (v, lp) -> row.addView(v, lp) }
+                else row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = end })
             }
             grid.addView(row, matchWidth(gap))
         }

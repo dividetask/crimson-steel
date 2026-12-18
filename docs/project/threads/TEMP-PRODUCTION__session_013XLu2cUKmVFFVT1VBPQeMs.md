@@ -58,3 +58,14 @@ The fillers now take the row's height.
 
 **Open:** check on the tablet; then delete
 `device-logs/20261217-203837-olga-*`.
+
+## 7. Other buttons gone after the Rage fix (2026-12-18)
+
+**Asked:** "Now I can't see the other buttons" (DM tablet, Android 16,
+`v0.103 a`).
+
+**Done:** the full-height fillers stretched a short row down the screen. An
+equal-height row now has no fillers: `weightSum` keeps each tile a full row's
+width and end padding stands in for the missing gaps.
+
+**Open:** check on the Kindle (Olga) and the DM tablet.
