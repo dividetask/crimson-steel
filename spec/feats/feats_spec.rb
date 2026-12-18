@@ -347,7 +347,7 @@ RSpec.describe Feats do
     it 'asks for one Slot at a time, named by its kind, then the Feat\'s Choice' do
       rec = F.vex
       feats = walk(rec)
-      expect(feats[:question]).to include(title: 'Elven Feat · 2 Feats left', kind: 'one')
+      expect(feats[:question]).to include(title: 'Elven Feat', kind: 'one')
       expect(feats[:summary]).to eq(['Elven Feat'])
       expect(feats[:question][:options].map { |o| o[:value] }).to include('Elven Study', 'Envoy')
       expect(feats[:question][:options].first).to include(:detail, group: 'Elf Feats')

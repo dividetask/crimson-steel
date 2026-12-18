@@ -415,7 +415,7 @@ Rules:
 - A Creature may multi-class across unrelated Classes (e.g. Rogue + Fighter), and may multi-class across an Archetype and any Class that is *not* its parent (e.g. Arcane Trickster + Fighter, Arcane Trickster + Cleric).
 - An Archetype Class Entry inherits absent top-level fields from its parent: `martial_advancement`, `saves`, `bonus_skills`, `mana_per_level`, `granted_spells`, `spell_selection`, `casting_skill`, `aligned_proficiencies`, `unaligned_proficiencies`, `opposed_proficiencies`. When the Archetype declares one of those fields, it replaces the parent's.
 - An Archetype's `ability_progression` extends the parent's: at each Class Level, the Archetype's list is appended to the parent's. The parent and Archetype must not name the same Ability at the same Level (validator rejects).
-- For proficiency-list inheritance: the parent's lists are taken verbatim. The Archetype's lists, if present, are *additive adjustments* — `aligned_proficiencies` entries are added to the Aligned-rate set, `unaligned_proficiencies` entries are added to the Unaligned-rate set (and removed from Aligned if present there), `opposed_proficiencies` entries are added to the Opposed-rate set.
+- For proficiency-list inheritance: the parent's lists are taken as the baseline, and the parent's form (inclusion or inverse) is kept. The Archetype's lists, if present, move each named Skill to that rate and out of the others: an `aligned_proficiencies` entry leaves `opposed_proficiencies` and, for an inverse-form parent, leaves `unaligned_proficiencies` (so it falls to the inverse-form default, Aligned) — it does *not* turn the parent into an inclusion-form Class; an `unaligned_proficiencies` entry leaves `opposed_proficiencies` and the Aligned set; an `opposed_proficiencies` entry joins `opposed_proficiencies` and leaves the Aligned set.
 
 This means a Creature with `arcane_trickster: 4` (and no explicit rogue entry) gets the merged level-1 / level-2 progressions of both Rogue and Arcane Trickster at Class Level 1 and 2 respectively — the Archetype's level count is what drives the lookup, not the parent's.
 
@@ -801,7 +801,7 @@ Given a queried Skill key `k` and a resolved Class entry (Archetype-merged when 
 4. Otherwise, if the resolved Class effectively declares `unaligned_proficiencies` (inverse form): if `k` (or its prefix) appears in the list, the rate is `unaligned`; otherwise `aligned` (the inverse-form default).
 5. Otherwise (the resolved Class declares neither inclusion nor inverse form): the rate is `unaligned`.
 
-For an Archetype, the effective proficiency lists are computed per *Archetype* in Common Types: the parent's lists are taken as the baseline and the Archetype's additive adjustments are applied. A Skill the Archetype adds to `aligned_proficiencies` is treated as Aligned even if the parent did not categorize it.
+For an Archetype, the effective proficiency lists are computed per *Archetype* in Common Types: the parent's lists and form are the baseline and the Archetype's lists move the Skills they name. A Skill the Archetype names in `aligned_proficiencies` is Aligned even if the parent did not categorize it; every Skill it does not name keeps the parent's rate.
 
 The Set Skill prefix resolution reuses Proficiencies' *Prefix Match* rule: a bare Set Skill key (e.g. `perform_`) in any of the three lists matches every Set Instance (`perform_sing`) the Creature could train.
 
