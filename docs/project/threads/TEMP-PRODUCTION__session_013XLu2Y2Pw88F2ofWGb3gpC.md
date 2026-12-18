@@ -100,3 +100,16 @@ Athletics, Dexterity, Strength or even Sense Motive.
 **Open:** Combat Maneuvers have no code yet. `pending_issues_spec` fails on
 this branch because `config/release_channel` is `production` (not from this
 change).
+
+## 7. Tiger fight reviewed under the new rules (2026-12-18)
+
+**Asked:** TNs and damage ranges, with full Bonus lists, for: the Tiger on Olga
+undefended and with Stumpy's block; Olga on the Tiger undefended and dodging;
+Lysander's bow, Cottonballs' bow and Spiritual Weapon each with and without a
+Dodge; Cottonballs' Grease; Lysander's Fire Bolt.
+
+**Done:** worked out in chat, no code change. Found: the attack builder gives
+a Spiritual Weapon strike the Flatfooted bonus, which the rules keep for weapon
+attacks only. Lysander knows Fire Dart, not Fire Bolt.
+
+**Open:** Spiritual Weapon and Flatfooted.
