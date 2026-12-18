@@ -103,3 +103,13 @@ change after 0.15 s instead of 0.36 s. Done under instruction 1 (minimize the
 lag), in its own commit (v0.101 l) so it can be taken out alone.
 
 **Not done:** nothing tested on a phone or the author's server.
+
+## 4. Keep notice fix (2026-12-18)
+
+**Asked:** "Keep notice fix", in answer to "Keep the extra fix that sends each
+notice 0.2 s sooner (not something you asked for)?"
+
+**Decisions:** the author's: the uncorked event stream of entry 3 (v0.101 l,
+commit `3bdedf3`) stays.
+
+**Done:** nothing in the code; this entry.
