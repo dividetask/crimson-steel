@@ -207,3 +207,21 @@ action.
 
 **Left open:** entry 5's other questions (this branch's APK, the strike's
 place, Superior's weapons, items not given back by Back a Turn).
+
+## 7. Keep own tile (2026-12-18)
+
+**Asked:** "Keep own tile", in answer to "Keep the strike as a tile of its
+own, or put it back on the Spell's tile?"
+
+**Decisions:** the author's: on the tablets a conjured weapon's strike stays a
+tile of its own under Special. This replaces the answer of 2026-12-17 that put
+it in the Spell group, and settles what entry 5 lists as decided by me.
+
+**Done:** nothing in the code or the rules
+([android_app.md](../android_app.md) → Spells and
+[action_flow.md](../action_flow.md) already say so); this entry.
+
+**Left open:** this branch's APK, Superior's weapons, items not given back by
+Back a Turn. Found since: inventories are kept in a store of their own
+(`equipment_data.yaml`), so Back a Turn could put them back like the rest;
+asked of the author.
