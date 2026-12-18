@@ -97,6 +97,15 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     expect(options.find { |o| o['key'] == "active:#{weapon}" }).to include('disabled' => false)
   end
 
+  it 'shares one tile with the Spell\'s other actions, under the Spell\'s icon' do
+    conjure!(target: nil)
+    mine = options.select { |o| o['tile_spell'] == weapon }
+    expect(mine.map { |o| o['key'] }).to include("strike:#{weapon}", "active:#{weapon}")
+    icon = SpellIcons.web_path(weapon, CreatureSheet.spell_info(weapon)[:base])
+    expect(icon).not_to be_nil
+    expect(mine.map { |o| o['icon'] }.uniq).to eq([icon])
+  end
+
   it 'is a Main Action at one Combat Pool die per die once the round\'s free attack is used' do
     conjure!
     Encounter.state.send(:record_free_use!, @mine[:id], weapon, :attack)

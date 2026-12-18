@@ -316,6 +316,7 @@ helpers do
       opt[:disabled_reason] ||= 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt.merge!(api_spell_tile_fields(sp[:name])) if kind == 'cast' && !sp[:channeling]
+      opt[:tile_spell] = sp[:name].to_s if kind == 'cast' && sp[:channeling]
       opt
     end
     spells = spell_castables(combatant, acc, pool, mana)
@@ -329,7 +330,7 @@ helpers do
       # builder's dice counts (its Performance Dice Cap / Combat Pool bound).
       channel = s[:channeled] ? special_dice_counts(combatant, s[:name]) : []
       opt = { key: "special:#{s[:name]}", label: s[:label].to_s, name: s[:label].to_s, kind: 'special', category: s[:activation].to_s,
-              detail: s[:summary].to_s, mana_cost: s[:mana_cost].to_i,
+              detail: s[:summary].to_s, mana_cost: s[:mana_cost].to_i, icon: SpellIcons.web_path(s[:name]),
               dice: channel.map { |n| { dice: n, pool_cost: n, affordable: n <= pool } },
               pool_cost: s[:channeled] ? nil : cost }
       opt[:category] = 'main' unless %w[main bonus free minute].include?(opt[:category])
@@ -340,7 +341,8 @@ helpers do
     # End Rage: only while raging; takes 1 minute, approved by the DM.
     if (es.raging?(combatant[:creature_id]) rescue false)
       out << { key: 'special:End Rage', label: 'End Rage', name: 'End Rage', kind: 'special', category: 'minute',
-               detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0 }
+               detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0,
+               icon: SpellIcons.web_path('End Rage') }
     end
 
     # A conjured weapon's strike is an attack of its own (action_flow.md): a
@@ -360,7 +362,7 @@ helpers do
       # Whom the picker leaves out (retarget_refusal).
       skip = [r[:aim_id], (combatant[:id] unless r[:protects])].compact.uniq
       out << { key: "retarget:#{r[:spell_name]}", label: "Retarget: #{r[:spell_name]}", name: "Retarget #{r[:spell_name]}",
-               kind: 'retarget', category: 'main', target: 'creature', not_targets: skip,
+               kind: 'retarget', category: 'main', target: 'creature', not_targets: skip, tile_spell: r[:spell_name].to_s,
                detail: [now, "costs #{retarget_cost} Combat Pool dice"].compact.join(" · "),
                dice: [], pool_cost: retarget_cost, mana_cost: 0 }
     end
@@ -374,7 +376,7 @@ helpers do
       refill = e[:mode].to_s == 'reservoir'
       name = strike ? "End: #{e[:spell_name]}" : "#{e[:spell_name]} (conc)"
       out << { key: "active:#{e[:spell_name]}", label: strike ? name : "#{name.delete_suffix(')')}#{e[:free_note]})", name: name,
-               kind: 'active_spell', category: refill ? 'main' : 'free',
+               kind: 'active_spell', category: refill ? 'main' : 'free', tile_spell: e[:spell_name].to_s,
                detail: "Ask the DM to #{'refill or ' if refill}end this Spell.",
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
@@ -390,6 +392,7 @@ helpers do
       roll  = break_free_roll(combatant) || {}
       comp  = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
       out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
+                    icon: SpellIcons.web_path('Break Free'),
                     skill: api_skill_view('Athletics', roll[:dice_count], comp), speed: 0,
                     detail: "1 Combat Pool die per die rolled · #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
                     dice: break_free_dice(roll[:dice_count].to_i, pool), pool_cost: nil, mana_cost: 0 })
@@ -413,14 +416,15 @@ helpers do
       # Maintaining (encounter_design.md → Long Cast): not offered once the turn is given.
       if cl[:maintained] == false
         held << { key: "maintain_cast:#{cl[:spell]}", label: "Maintain: #{cl[:spell]}", name: "Maintain #{cl[:spell]}",
-                  kind: 'maintain_cast', category: 'main', detail: 'Takes both Main Actions.',
+                  kind: 'maintain_cast', category: 'main', detail: 'Takes both Main Actions.', tile_spell: cl[:spell],
                   dice: [], pool_cost: 0, mana_cost: 0, disabled_reason: cl[:maintain_refusal] }.compact
         end_turn[:detail] = "#{cl[:spell]} is not maintained: it ends with your turn."
       end
       label = ['Stop casting', cl[:spell]].compact.join(': ')
       # `condition`: a `casting` laid by hand, which stopping takes off.
       held << { key: "stop_cast:#{cl[:spell] || cl[:condition]}", label: label, name: label, condition: cl[:condition],
-                kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }.compact
+                kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0,
+                tile_spell: cl[:spell] }.compact
     end
     out.concat(held)
 
@@ -434,6 +438,9 @@ helpers do
       end
     end
     out.each { |o| o[:disabled] = !o[:disabled_reason].nil? }
+    # Everything one active Spell offers (its strike, Retarget, channel, End…)
+    # is one tile on the tablets, under the Spell's icon (android_app.md → Spells).
+    out.each { |o| o[:icon] ||= api_spell_icon(o[:tile_spell]) if o[:tile_spell] }
     # A sound tied to the action (config/action_sounds.yml): the app offers a
     # button to play it on the device.
     out.each do |o|
@@ -469,7 +476,7 @@ helpers do
               skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
               detail: parts.join(" \u00b7 "),
               dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
-              pool_cost: nil, mana_cost: 0 }.merge(api_spell_tile_fields(name))
+              pool_cost: nil, mana_cost: 0, tile_spell: name }.merge(api_spell_tile_fields(name))
       # A weapon already aimed strikes its target: the picker offers no one else,
       # and the app picks it by itself (android_app.md → Spells).
       opt[:not_targets] = es.combatants.map { |c| c[:id] } - [aim[:id]] if aim
@@ -531,6 +538,10 @@ helpers do
     { group: group[:key], group_name: group[:name], group_description: group[:description],
       meta: api_spell_card(name)[:meta].to_s,
       icon: SpellIcons.web_path(name, info[:base]), group_icon: spell_group_icon(info[:base], []) }
+  end
+
+  def api_spell_icon(name)
+    SpellIcons.web_path(name, (CreatureSheet.spell_info(name) rescue nil)&.dig(:base))
   end
 
   def api_spell_group(base)

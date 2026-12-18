@@ -25,8 +25,8 @@ import com.dividetask.crimsonsteel.net.Session
  *  - **Initiative**: "<name>'s Turn" with that Combatant's Combat Pool dice
  *    under it; tap for the whole order, tap again to close;
  *  - the action panel, the same in combat and out of it ([actionPanel]):
- *    **Special**: a tile per Spell group and one per other special action (an
- *    Ability, a Retarget, a held Spell's channel…), **Actions** (in combat
+ *    **Special**: a tile per Spell group, one per active Spell (its strike,
+ *    Retarget, channel, End…) and one per Ability or other special action, **Actions** (in combat
  *    grouped as Melee, Ranged, Move and End Turn) and **Consumables** as tiles.
  *
  * Picking an action and its dice sends a *request* to the DM (it appears on
@@ -1520,12 +1520,16 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     dim = opts.none { blocker(d, it, null) == null }, tiers = opts.mapNotNull { it.tier }, onTap = tap)
             }
         }
-        // A special action that is no Spell: a tile of its own, opening straight onto its card.
-        val specialTiles = specials.map { o ->
-            OptionTile(specialTileKey(o), listOf(o)) { tap ->
-                Tiles.tile(ctx, o.icon, o.name, o.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT,
-                    o.detail.ifBlank { o.description }, subLines = 2, iconDp = 40,
-                    dim = blocker(d, o, null) != null, onTap = tap)
+        // A special action: a tile of its own, opening straight onto its card. What one active Spell
+        // offers (its strike, Retarget, channel, End…) is one tile opening onto all of them (author, 2026-12-18).
+        val specialTiles = specials.groupBy { specialTileKey(it) }.map { (key, opts) ->
+            val o = opts.first()
+            OptionTile(key, opts) { tap ->
+                val spell = o.tileSpell
+                val tier = opts.firstNotNullOfOrNull { it.tier }
+                Tiles.tile(ctx, opts.firstNotNullOfOrNull { it.icon }, spell ?: o.name, tier?.let { Ui.tierColor(it) } ?: Ui.TEXT,
+                    if (spell != null) "Active" else o.detail.ifBlank { o.description }, subLines = 2, iconDp = 40,
+                    dim = opts.all { blocker(d, it, null) != null }, onTap = tap)
             }
         }
         val ritualTile = if (dt == null || rituals.isEmpty()) null else
@@ -1533,8 +1537,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         tilePicker(col, d, tiles + specialTiles, 3, listOfNotNull(ritualTile), meta = true)
     }
 
-    /** The Special section's tile for a special action that is no Spell. */
-    private fun specialTileKey(o: TurnOption) = "special:${o.key}"
+    /** The Special section's tile for a special action: its active Spell's, else its own. */
+    private fun specialTileKey(o: TurnOption) = o.tileSpell?.let { "active:$it" } ?: "special:${o.key}"
 
     /** What the player has asked for and what is under way. */
     private fun actionMenuStatus(col: LinearLayout, d: Initiative) {

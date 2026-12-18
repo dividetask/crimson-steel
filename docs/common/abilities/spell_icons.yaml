@@ -1,6 +1,7 @@
 # Spell Icon Map
 #
-# Maps a Spell to its icon file under public/spell_images/. Keys are the
+# Maps a Spell, or an Ability used as a special action, to its icon file
+# under public/spell_images/. An entry whose file is not there yet has no icon. Keys are the
 # catalog names from spells.yaml; a Variant's own name (e.g. "Acid Dart")
 # may be listed too and is looked up first, so the aspects of one catalog
 # Spell can each have their own icon. Several Spells may share one file.
@@ -99,3 +100,15 @@ icons:
   Charm: swirling_heart.png
   Distract: spark_burst.png
   Diagnose: magnifier.png
+  # Special actions (Abilities and the actions every Creature has).
+  Rage: rage.png
+  End Rage: end_rage.png
+  Turn Undead: turn_undead.png
+  Martial Devotion: martial_devotion.png
+  Strength Devotion: strength_devotion.png
+  Glorious Charge: glorious_charge.png
+  Karthak's Resolve: karthaks_resolve.png
+  Winning Smile: winning_smile.png
+  Unflinching Gaze: unflinching_gaze.png
+  Magical Performance: magical_performance.png
+  Break Free: break_free.png

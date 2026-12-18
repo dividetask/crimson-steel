@@ -578,6 +578,8 @@ data class TurnOption(
     val meta: String = "",
     /** Consumables: how many are carried (the tile's ×N). */
     val quantity: Int = 1,
+    /** An active Spell's own actions (strike, Retarget, channel, End…): that Spell, whose one tile they share. */
+    val tileSpell: String? = null,
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -1174,6 +1176,7 @@ data class Initiative(
                         groupIcon = o.optStringOrNull("group_icon"),
                         meta = o.optString("meta"),
                         quantity = o.optInt("quantity", 1),
+                        tileSpell = o.optStringOrNull("tile_spell"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
