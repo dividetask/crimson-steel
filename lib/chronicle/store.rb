@@ -22,6 +22,8 @@ module Chronicle
       @chapters         = (raw['chapters'] || []).map { |c| normalize_chapter(c) }
       @entries          = (raw['entries'] || []).map { |e| Entry.normalize(e) }
       @next_id          = Integer(raw['next_id'] || (max_entry_id + 1))
+      @sessions         = (raw['sessions'] || []).map { |x| Session.normalize(x) }
+      @next_session_id  = Integer(raw['next_session_id'] || ((@sessions.map { |x| x['id'] }.max || 0) + 1))
       backfill_positions!
     end
 
@@ -32,7 +34,9 @@ module Chronicle
         'current_chapter' => @current_chapter,
         'chapters'        => @chapters.map { |c| { 'number' => c[:number], 'name' => c[:name] } },
         'entries'         => @entries,
-        'next_id'         => @next_id
+        'next_id'         => @next_id,
+        'sessions'        => @sessions,
+        'next_session_id' => @next_session_id
       }
     end
 
@@ -158,8 +162,46 @@ module Chronicle
       removed = @entries.find { |e| e['id'] == id }
       return nil unless removed
       @entries.delete(removed)
+      @sessions.each do |x|
+        x['entry_ids'].delete(id)
+        x['summary_entry_id'] = nil if x['summary_entry_id'] == id
+      end
       persist!
       removed
+    end
+
+    def list_sessions
+      @sessions.sort_by { |x| [x['date'], x['id']] }.map { |x| x.merge('entry_ids' => x['entry_ids'].dup) }
+    end
+
+    # The Sessions an Entry is filed under, or is the Session Summary of.
+    def sessions_for_entry(id)
+      list_sessions.select { |x| x['entry_ids'].include?(id) || x['summary_entry_id'] == id }
+    end
+
+    # Record a Session (chronicle_design.md → Record a Session): apply
+    # +entry_updates+ ({ id => fields }), file +entry_ids+ under a new Session
+    # and make them inactive, and add its Session Summary note. One write.
+    # Unknown Entry IDs are skipped. Returns the new Session.
+    def record_session(date:, entry_ids: [], entry_updates: {}, summary_public: '', summary_dm: '')
+      date = Session.parse_date(date)
+      entry_updates.each do |id, updates|
+        idx = @entries.index { |e| e['id'] == Integer(id) } or next
+        @entries[idx] = Entry.merge(@entries[idx], updates)
+      end
+      filed = entry_ids.map { |id| Integer(id) }.uniq.select { |id| get_entry(id) }
+      filed.each { |id| get_entry(id)['active'] = false }
+      summary = build_and_append_entry(
+        entry_type: 'note', title: Session.summary_title(date),
+        public_description: summary_public.to_s, dm_description: summary_dm.to_s,
+        shared: true, active: false
+      )
+      session = { 'id' => @next_session_id, 'date' => date.iso8601,
+                  'entry_ids' => filed, 'summary_entry_id' => summary['id'] }
+      @next_session_id += 1
+      @sessions << session
+      persist!
+      session.merge('entry_ids' => filed.dup)
     end
 
     def get_entry(id)

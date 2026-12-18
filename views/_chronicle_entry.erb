@@ -42,6 +42,9 @@
       <% if is_scene && encounter_state.current_scene_id == entry['id'] %>
         <span class="ce-tag ce-tag-active">Current scene</span>
       <% end %>
+      <% entry_sessions(entry).each do |s| %>
+        <span class="ce-tag ce-tag-session">Session: <%= h Chronicle::Session.readable_date(s['date']) %></span>
+      <% end %>
     </div>
   </header>
 

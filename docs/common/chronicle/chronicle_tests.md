@@ -86,6 +86,20 @@ Unless a test specifies otherwise, tests start from a baseline state with: `camp
 
 ---
 
+## Manage Sessions
+
+**The Session Summary title.** For the date `2023-11-03`: `Session Summary Friday November 3rd`. Days 1, 2, 3, 21, 22, 23 and 31 end in `st`, `nd`, `rd`; 11, 12 and 13 end in `th`.
+
+**Record a Session.** With an active private Note A and an active Note B, recording `date = 2026-12-18`, `entry_ids = [B]` and `entry_updates = {A: {shared: true}}`: A is shared and still active; B is inactive; the Session is `{id: 1, date: 2026-12-18, entry_ids: [B]}`; its Session Summary is a Note in the Current Chapter with `shared = true`, `active = false` and the supplied descriptions. Sessions for an Entry returns the Session for B and for the Session Summary, and nothing for A.
+
+**Unknown Entry IDs are skipped.** An ID in `entry_ids` or `entry_updates` that matches no Entry is ignored; the rest is recorded.
+
+**A bad date changes nothing.** Recording with `date = "soon"` is refused; no Entry changes and no Session is added.
+
+**Deleting an Entry removes it from its Sessions.** After deleting a filed Entry and the Session Summary, the Session remains with `entry_ids = []` and `summary_entry_id = null`. The next Session recorded gets the next ID.
+
+---
+
 ## Edge cases
 
 **Add Entry to a non-existent Chapter is permitted.** Adding an Entry with `chapter = 99` when Chapter 99 doesn't exist: the Entry is created and stored. List Entries with `chapter = 99` returns it. List Chapters does not return Chapter 99.
