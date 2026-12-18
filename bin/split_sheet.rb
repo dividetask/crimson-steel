@@ -191,7 +191,11 @@ sheets.each do |src|
       ch = [bh + pad * 2, h - cy].min
 
       cmd = [IM, "#{src}[0]", '-crop', "#{cw}x#{ch}+#{cx}+#{cy}", '+repage']
-      cmd += ['-fuzz', "#{opts[:fuzz]}%", '-transparent', bg] if opts[:transparent]
+      # Flood from the corners, so white inside the art (a sun's core, a flame) stays opaque.
+      if opts[:transparent]
+        cmd += ['-alpha', 'set', '-fuzz', "#{opts[:fuzz]}%", '-fill', 'none']
+        [[0, 0], [cw - 1, 0], [0, ch - 1], [cw - 1, ch - 1]].each { |px, py| cmd += ['-draw', "color #{px},#{py} floodfill"] }
+      end
       if opts[:trim]
         cmd += ['-background', 'none', '-trim', '+repage']
         cmd += ['-bordercolor', 'none', '-border', "#{pad}x#{pad}"] if pad > 0

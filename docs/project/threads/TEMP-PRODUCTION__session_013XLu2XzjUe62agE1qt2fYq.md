@@ -70,3 +70,24 @@ answered.
 
 **Done:** nothing. They go in `public/spell_images/` under the names in
 `spell_icons.yaml` → *Special actions*.
+
+## 7. Sort the exported icons (2026-12-18)
+
+**Asked:** look at the 40 icons the author cut into `spell-icons/` (with
+`bin/split_sheet.rb`), rename and move them to the right folder, delete those
+too like existing icons, pick the best for each Ability and say which fit
+badly.
+
+**Done:**
+- `split_sheet.rb` cleared every near-white pixel, punching holes in bright
+  centres (the sun, a flame, the lantern). It now floods from the tile's
+  corners. The icons were cut again from the sheets the author posted, except
+  the lute, grappling hook and bear trap, whose enclosed white the flood keeps.
+- 21 kept in `public/spell_images/` under picture names; the 10 Abilities
+  mapped in `spell_icons.yaml`. 19 deleted as near-duplicates (bow, potions,
+  spiral, silenced bell, lightning, winged boot, rune shield, anvil, skull key,
+  campfire, compass, horn, hourglass, crown, lantern, chalice, feather,
+  padlock); `spell-icons/` removed.
+- Weak fits reported: Magical Performance (lute, as Rending Chord), Winning
+  Smile (mask, like Hideous Laughter), Unflinching Gaze (one more eye, like
+  Omen's), Break Free (chains, like Cleanse).

@@ -103,13 +103,13 @@ icons:
   Distract: spark_burst.png
   Diagnose: magnifier.png
   # Special actions (Abilities and the actions every Creature has).
-  Rage: rage.png
-  Turn Undead: turn_undead.png
-  Martial Devotion: martial_devotion.png
-  Strength Devotion: strength_devotion.png
-  Glorious Charge: glorious_charge.png
-  Karthak's Resolve: karthaks_resolve.png
-  Winning Smile: winning_smile.png
-  Unflinching Gaze: unflinching_gaze.png
-  Magical Performance: magical_performance.png
-  Break Free: break_free.png
+  Rage: flaming_skull_axe.png
+  Turn Undead: sun_and_wraith.png
+  Martial Devotion: crossed_swords_shield.png
+  Strength Devotion: gauntlet_hammer.png
+  Glorious Charge: charging_knight.png
+  Karthak's Resolve: pierced_breastplate.png
+  Winning Smile: smiling_mask.png
+  Unflinching Gaze: sunburst_eye.png
+  Magical Performance: golden_lute.png
+  Break Free: shattered_chain.png
