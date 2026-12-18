@@ -22,3 +22,23 @@ not apply to a Spiritual Weapon strike (spell attack).
 **Open:** the app's own figures were not given, so where it went wrong is not
 yet pinned down. The device log shows Cottonballs, not Lysander, shooting the
 Tiger. Spiritual Weapon damage has two formulas in encounter_design.md.
+
+## 2. Stumpy's Competency, helping rolls, Cottonballs and Grease (2026-12-18)
+
+**Asked:** Stumpy's block often does more harm than good. The author says
+Stumpy has a Competency bonus from Invocation. Proposed rule: only the
+Initiating Roll gains Starting Successes or Failures, so helping never makes
+things worse. The shot was Cottonballs', not Lysander's: work out both, and
+Cottonballs' Grease.
+
+**Found:** Stumpy's Invocation Competency is +2. His Plate mail (Heavy armor,
+which Clerics aren't proficient with, and no Feat recorded) takes −2 off every
+roll, so the net is 0. Even at +2 his block starts at TN 9 with −1. Without
+Starting Failures a 6-die helper at TN 9 still goes below 0 17% of the time
+(from rolled 1s), so the proposed rule alone doesn't stop help from hurting.
+Suggested instead: a helper's DoIS counts only when positive. Cottonballs'
+Shortbow vs the flatfooted Tiger: TN 8. Grease vs the Tiger's Dexterity save:
+TN 9 against TN 7 on 10 dice, about an 8% chance to take hold.
+
+**Open:** heavy armor for Stumpy (a Feat, or no penalty on casting); the
+helping-roll rule; who the Defending Roll is under it; Grease's target.
