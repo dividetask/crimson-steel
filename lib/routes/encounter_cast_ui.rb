@@ -719,6 +719,7 @@ helpers do
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        flatfooted_immune: flatfooted_immune?(tacc),
         against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
     end
@@ -950,8 +951,11 @@ helpers do
           # encounter_design.md → Helpless, Attacks against a Condition.
           caster_bpl += t[:against][sp[:touch] ? 'melee' : 'ranged'] +
                         Encounter::Attack.attacker_bonuses(flatfooted: false, unaware: false, helpless: t[:helpless])
-          # No defense: the target does not roll, so nothing propagates
+          # No defense: the target does not roll, so nothing propagates, and it
+          # is Flatfooted against a Spell's attack as against any attack
+          # (author, 2026-12-18) — unless Helpless, which supersedes it.
           none_bpl = caster_bpl + def_inh.map { |type, amt| [type, -amt] }
+          none_bpl += Encounter::Attack.attacker_bonuses(flatfooted: true, unaware: false) unless t[:helpless] || t[:flatfooted_immune]
           opts << { value: 'none', group: 'none', summary: 'No defense',
                     label: (t[:no_reactions] ? 'No defense (no reactions)' : 'No defense'),
                     patch: { set_bpl: [{ id: 'caster', bonus_penalty_list: none_bpl }],

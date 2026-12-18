@@ -113,3 +113,15 @@ a Spiritual Weapon strike the Flatfooted bonus, which the rules keep for weapon
 attacks only. Lysander knows Fire Dart, not Fire Bolt.
 
 **Open:** Spiritual Weapon and Flatfooted.
+
+## 8. 2026-12-18 — Flatfooted on Spell attacks
+
+**Asked:** "Flatfooted is for all attacks including spells".
+
+**Done:** an attack-roll Spell whose target declares no defense now gains the
+Flatfooted bonus (+1 Circumstance), unless the target is Helpless or immune
+(Uncanny Dodge). The Spiritual Weapon strike already had it. `encounter_design.md`
+now says Flatfooted and Helpless apply to every attack.
+
+**Open:** whether Unaware (+2) also applies to Spell attacks; it stays
+weapon-only for now.
