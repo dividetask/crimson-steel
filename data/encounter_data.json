@@ -53,9 +53,9 @@
       "turn_start": [],
       "turn_started": true,
       "upkeep_done": false,
-      "started_tick": 0,
-      "upkeep_tick": 0,
-      "ended_tick": 0,
+      "started_tick": 2,
+      "upkeep_tick": 2,
+      "ended_tick": 2,
       "turn_saves": {}
     },
     {
@@ -65,7 +65,7 @@
       "initiative_string": "844321",
       "initiative_preroll": "844321",
       "joining": false,
-      "combat_pool_spent": 16,
+      "combat_pool_spent": 4,
       "time_tick_schedule": [
         1
       ],
@@ -73,7 +73,7 @@
       "concentration": [],
       "casting": [],
       "drawn": [],
-      "main_actions_remaining": 0,
+      "main_actions_remaining": 1,
       "weapon_attacks_only": false,
       "rend_held": null,
       "rend_round": null,
@@ -82,8 +82,8 @@
       "turn_start": [],
       "turn_started": true,
       "upkeep_done": false,
-      "started_tick": 0,
-      "upkeep_tick": 0,
+      "started_tick": 2,
+      "upkeep_tick": 2,
       "ended_tick": 0,
       "turn_saves": {}
     },
@@ -94,7 +94,7 @@
       "initiative_string": "X75543211",
       "initiative_preroll": "X75543211",
       "joining": false,
-      "combat_pool_spent": 2,
+      "combat_pool_spent": 12,
       "time_tick_schedule": [
         1
       ],
@@ -118,12 +118,28 @@
           "free_used": 1,
           "free_round": "26601|1",
           "target_id": 64
+        },
+        {
+          "id": 4,
+          "spell_name": "Heal Simple Wounds",
+          "source": "encounter:cast:Heal Simple Wounds@1#4",
+          "spell_tier": 2,
+          "cast_skill": "invocation",
+          "mode": "fire",
+          "reservoir": 0,
+          "reservoir_reset": "per_turn",
+          "channeled_this_turn": false,
+          "expires_on_round": 26607,
+          "targets": [
+            2
+          ],
+          "zones": []
         }
       ],
       "casting": [],
       "drawn": [],
-      "main_actions_remaining": 2,
-      "weapon_attacks_only": true,
+      "main_actions_remaining": 0,
+      "weapon_attacks_only": false,
       "rend_held": null,
       "rend_round": null,
       "ready_draw": null,
@@ -133,7 +149,7 @@
       "upkeep_done": false,
       "started_tick": 2,
       "upkeep_tick": 2,
-      "ended_tick": 0,
+      "ended_tick": 2,
       "turn_saves": {}
     },
     {
@@ -143,7 +159,7 @@
       "initiative_string": "666331",
       "initiative_preroll": "666331",
       "joining": false,
-      "combat_pool_spent": 9,
+      "combat_pool_spent": 20,
       "time_tick_schedule": [
         1,
         2
@@ -168,7 +184,7 @@
     }
   ],
   "next_combatant_id": 65,
-  "next_cast_id": 4,
+  "next_cast_id": 5,
   "excluded_pcs": [],
   "time_ticks_per_round": 2,
   "time_tick": 1,
@@ -177,14 +193,16 @@
     "round_of_day": 12200
   },
   "elapsed_time_ticks": 2,
-  "acting_combatant_id": 1,
+  "acting_combatant_id": 4,
   "ended_turns": [
     1,
     2,
     4,
     3,
     64,
-    64
+    64,
+    1,
+    2
   ],
   "turn_returns": [],
   "granted_actions": [

@@ -2,17 +2,54 @@
   "creatures": {
     "2": {
       "hp_damage": {
-        "moderate": 9,
-        "minor": 15,
+        "moderate": 5,
+        "minor": 7,
         "major": 1
       },
+      "temporary_hit_points": {
+        "amount": 6,
+        "source_id": "encounter:cast:Standard Ward@1",
+        "ends_on_round": 27201
+      },
+      "mana_spent": 4,
+      "magic_toxicity": 6,
       "afflictions": {
         "bleeding": {
-          "potency": 27,
+          "potency": 16,
           "inflicting_tier": 3,
-          "next_resolution_round": 26601
+          "next_resolution_round": 26602
         }
       },
+      "effects": [
+        {
+          "target_key": [
+            "damage_reduction"
+          ],
+          "bonus_type": "Circumstance",
+          "amount": 2,
+          "ends_on_round": 26613,
+          "source_id": "special:2:Rage:rage:0",
+          "metadata": {
+            "level": 4,
+            "formula": "1 + level / 3",
+            "effect_name": "rage"
+          }
+        },
+        {
+          "target_key": [
+            "damage_resilience"
+          ],
+          "bonus_type": "Circumstance",
+          "amount": 3,
+          "ends_on_round": 26613,
+          "source_id": "special:2:Rage:rage:1",
+          "metadata": {
+            "level": 4,
+            "formula": "1 + level / 2",
+            "effect_name": "rage"
+          }
+        }
+      ],
       "named_effect_mechanics": [
         {
           "source_id": "shield:Standard Spiritual Shield:0",
@@ -23,14 +60,37 @@
           },
           "ends_on_round": null,
           "effect_name": "shielded"
+        },
+        {
+          "source_id": "encounter:cast:Standard Ward@1:cond:0",
+          "kind": "display",
+          "data": {
+            "kind": "display",
+            "text": "Has temporary hit points from Ward; they and this condition fade together when the spell expires."
+          },
+          "ends_on_round": 27201,
+          "effect_name": "ward"
+        },
+        {
+          "source_id": "special:2:Rage:rage:2",
+          "kind": "flag",
+          "data": {
+            "kind": "flag",
+            "flag": "raging"
+          },
+          "ends_on_round": 26613,
+          "effect_name": "rage",
+          "metadata": {
+            "level": 4
+          }
         }
       ]
     },
     "4": {
-      "mana_spent": 1
+      "mana_spent": 5
     },
     "1": {
-      "mana_spent": 12,
+      "mana_spent": 24,
       "named_effect_mechanics": [
         {
           "source_id": "encounter:cast:Standard Spiritual Weapon@1:active:0",
@@ -46,13 +106,13 @@
     },
     "2037": {
       "hp_damage": {
-        "moderate": 18,
-        "minor": 16,
+        "moderate": 25,
+        "minor": 24,
         "major": 2
       },
       "afflictions": {
         "bleeding": {
-          "potency": 24,
+          "potency": 46,
           "inflicting_tier": 2,
           "next_resolution_round": 26601
         }
