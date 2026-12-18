@@ -65,3 +65,38 @@ Plate mail is gone, and Invocation is Competency +2.
 
 **Open:** the Spiritual Weapon mod at Tiers 1 and 3–5; nothing changed for it
 yet.
+
+## 5. Spiritual Weapon mod above Tier 2; kinds of Check (2026-12-18)
+
+**Asked:** Half Mod for Tier 3 and up. Redefine Checks for the Starting Value
+change, which strips both Starting Successes and Failures from all but the
+primary roller. Kinds: Individual Checks; Saving Throws (the saver is primary,
+alone or opposed by a caster, a Combat Maneuver or a trap; an area Spell makes
+one Check per creature, the caster rolling once); Opposed Skill Checks (both
+primary).
+
+## 6. Answers on the kinds of Check (2026-12-18)
+
+**Answers:** Spiritual Weapon Tier 1 adds Quarter Mod. Attack Rolls are a kind
+of Check, the attacker primary. A caster loses its Starting Value against a
+save, as intended. An Individual Check with helpers needs its own name (taken:
+**Assisted Check**). Combat Maneuvers are answered by a save, which may be
+Athletics, Dexterity, Strength or even Sense Motive.
+
+**Done:**
+- Spiritual Weapon: `damage_mod: half` on Tiers 2–5 in spells.yaml; the strike
+  deals the default Spell damage (Quarter Mod at Tiers 0–1, Half Mod from 2,
+  + Tier + Competency). encounter_design.md's two formulas now agree.
+- Check Resolution: *Kinds of Check and the primary roller*. Only primary
+  rollers keep a Starting Value. Rolls carry an optional `primary` flag
+  (`set_primary` patch); otherwise the Initiating Roll is primary, or every
+  Opposer in a Spread Check. Built into check.js / tnComputation.js (website)
+  and ServerBuilder (phones); the Cast builder marks a save primary and the
+  casting check not; the DM's opposed skill check zeroes all but the first
+  Roll on each side. Glossary, tests, Proficiencies' *Working together* and
+  Abilities' saves updated.
+- Specs: spiritual_weapon_damage_spec, server_builder_primary_spec.
+
+**Open:** Combat Maneuvers have no code yet. `pending_issues_spec` fails on
+this branch because `config/release_channel` is `production` (not from this
+change).

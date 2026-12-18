@@ -345,6 +345,7 @@ class ServerBuilder
     each.call('set_speed') { |r, p| r['speed'] = p['speed'] }
     each.call('set_bpl') { |r, p| r['bonus_penalty_list'] = p['bonus_penalty_list'] || [] }
     each.call('set_no_propagate') { |r, p| r['no_propagate'] = p['types'] || [] }
+    each.call('set_primary') { |r, p| r['primary'] = !!p['primary'] }
     each.call('set_condition_reroll') do |r, p|
       p['clear'] ? r.delete('condition_reroll') : r['condition_reroll'] = { 'scope' => p['scope'], 'label' => p['label'] }
     end
@@ -375,8 +376,17 @@ class ServerBuilder
       tn = DiceResolution.compute_target_number(lists[r['id'].to_s])
       r['tn'] = tn[:tn]
       # A weapon's extra dice share the TN, not the Starting Value: it counts once per Check.
-      r['starting_value'] = r['extra_dice'] ? 0 : tn[:starting_value]
+      r['starting_value'] = r['extra_dice'] || !primary?(r, supporting, opposing) ? 0 : tn[:starting_value]
     end
+  end
+
+  # check_resolution_design.md → Primary rollers; mirrors CheckResolution.isPrimary
+  # (public/js/check.js). A Roll's own flag wins; in a Spread Check each Opposer
+  # is a separate saver; otherwise only the Initiating Roll keeps its Starting Value.
+  def primary?(r, supporting, opposing)
+    return r['primary'] if [true, false].include?(r['primary'])
+    return opposing.include?(r) if @spread
+    supporting.first.equal?(r)
   end
 
   # { roll id => its list after propagation }. The initiating Roll takes from

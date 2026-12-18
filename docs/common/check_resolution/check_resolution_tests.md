@@ -31,6 +31,18 @@ Tests that depend on randomness state the *rolled* dice as input; an implementat
 
 ---
 
+## Primary rollers
+
+**A helper keeps no Starting Value.** Given an Initiating Roll `[('A', +1)]` and a Defending Roll `[('B', +2), ('C', -6)]`, no `primary` flags: the Defending Roll's list after propagation is `[('B', +2), ('C', -6), ('A', -1)]`, Net −5, TN 11, clamped to 9. It is not primary, so its Starting Value is 0, not −2.
+
+**The Initiating Roll keeps its own.** Given an Initiating Roll `[('A', +6)]` and no Opposing Roll: TN 0, clamped to 3, Starting Value +3.
+
+**A save is primary, the casting check is not.** Given a casting Roll `[('A', +6)]` with `primary: false` and a save `[('B', -6)]` with `primary: true`: the casting Roll's TN is clamped to 3 with Starting Value 0; the save's TN is clamped to 9 with its own overflow as Starting Failures.
+
+**A Spread Check: every save is primary, the caster is not.** Given `spread: true`, a casting Roll and two saves, none flagged: the casting Roll takes Starting Value 0 and each save keeps its own.
+
+**An Opposed Skill Check: both leads are primary.** Given an Initiating Roll and a Defending Roll with `primary: true`, each pushed past a TN limit: both keep their Starting Values; any further Roll on either side takes 0.
+
 ## Ascendancy
 
 All four examples name the participants: Adam is the Initiating Roll, Ben a second Supporting Roll, Dawn the Defending Roll, Carol a second Opposing Roll. Each carries only its own `('Inherent', +n)` entry before preparation; no Roll carries a Tier.

@@ -795,11 +795,12 @@ helpers do
     [held, held * per]
   end
 
-  # Base damage for a Spiritual Weapon strike: a +N one-handed weapon (N = the
-  # Spell's Tier) using the casting stat instead of Strength — the One Handed
-  # formula on the casting stat, + N Guidance, + the casting Skill's Competency
-  # (which, like a weapon's Martial Competency, rides both roll and damage).
-  # Net Successes are added by resolve_attack_payload. 0 when the entry is gone.
+  # Base damage for a Spiritual Weapon strike: the default Spell damage
+  # (Encounter::Cast.default_spell_damage) — Quarter Mod of the casting stat,
+  # or Half Mod where the version declares `damage_mod: half` (Tier 2 and up),
+  # + the Spell's Tier + the casting Skill's Competency, which rides both roll
+  # and damage. Net Successes are added by resolve_attack_payload. 0 when the
+  # entry is gone.
   def spiritual_weapon_base_damage(combatant_id:, spell_name:)
     combatant = encounter_state.combatant(combatant_id) or return 0
     entry = Array(combatant[:concentration]).find do |e|
@@ -811,10 +812,9 @@ helpers do
     attr  = (Proficiencies.attribute_for(skill) || :cha)
     cstat = (acc&.attribute_value(attr) rescue 0).to_i
     comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
-    one_handed = (Equipment.catalog.weapon_categories['One Handed'] rescue nil)
-    formula    = (one_handed && one_handed['base_damage']) || 'str / 4 - 2'
-    weapon_dmg = [(Abilities::Formula.evaluate(formula.to_s, 'str' => cstat).floor rescue 0), 0].max
-    weapon_dmg + entry[:spell_tier].to_i + (comp ? comp[1].to_i : 0)
+    variant = (spell_variant_definition(spell_name, entry[:spell_tier]) rescue nil) || {}
+    Encounter::Cast.default_spell_damage(casting_stat: cstat, tier: entry[:spell_tier], successes: 0,
+                                         competency: comp ? comp[1].to_i : 0, damage_mod: variant['damage_mod'])
   end
 
   POST_ROLL_REACTIONS = {

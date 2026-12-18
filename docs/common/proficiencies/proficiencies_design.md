@@ -135,7 +135,7 @@ There is no difficulty number to roll against. The bar never moves: a Check need
 
 ### Opposed Skill Checks
 
-When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
+When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
 
 - **Deception** is opposed by the listener's **Sense Motive**.
 - **Persuasion** is opposed by the listener's **Persuasion** or **Sense Motive**, whichever serves the listener better.
@@ -144,7 +144,7 @@ A Skill Roll carries no Inherent Bonus, so a difference in Tier is *not* amplifi
 
 ### Working together
 
-Allies who can genuinely contribute add their own Rolls to your side of the Check as Supporting Rolls. Each helper rolls their own Skill with their own numbers, and their Degree of Individual Success — good or bad — is added to the side's total. A clumsy helper can sink the attempt.
+Allies who can genuinely contribute add their own Rolls to your side as Supporting Rolls, making it an **Assisted Check**. Each helper rolls their own Skill with their own numbers, but takes no Starting Successes or Starting Failures: only you, the one attempting, keep yours (see *Kinds of Check and the primary roller* in **Check Resolution**). Their Degree of Individual Success, good or bad, is added to the side's total. A helper rolling 1s can still cost you, but help is always the better bet.
 
 ## Common types
 

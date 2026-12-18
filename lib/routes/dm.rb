@@ -188,14 +188,18 @@ helpers do
   # A Skill Roll (Check Resolution Stub shape) per Combatant id in `ids`, each
   # rolling `skill`. Rolls are given unique ids (`<prefix>-<combatant_id>`) and
   # the given side so the aggregate net nets Supporting against Opposing.
+  # An opposed skill check has a primary roller on each side: the first. Those
+  # who join them help, and keep no Starting Value
+  # (check_resolution_design.md → Primary rollers).
   def combatant_skill_rolls(ids, skill, side:, prefix:)
-    Array(ids).filter_map do |cid|
+    rolls = Array(ids).filter_map do |cid|
       c   = encounter_state.combatant(cid.to_i) or next
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       sr  = acc && (CreatureSheet.skill_roll(acc, skill) rescue nil)
       next unless sr
       sr.merge(id: "#{prefix}-#{c[:id]}", side: side)
     end
+    rolls.each_with_index.map { |r, i| i.zero? ? r : r.merge(starting_value: 0) }
   end
 
   # A consumable's spell needs a roll to use — an attack roll, a Save the

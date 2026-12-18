@@ -40,6 +40,38 @@ Each Roll uses the structure defined by the dice resolution domain. Check Resolu
 @implementation
 A single Roll's resolved result, as returned by dice resolution's roll-with-TN entry point: `tn`, `starting_value`, `initial_dice`, `reroll_changes`, `nudge_changes`, `final_dice`, `degree_of_individual_success`, `critical_count`, `outcome`. Check Resolution does not interpret these fields; it just collects and forwards them.
 
+## Kinds of Check and the primary roller
+
+@player
+Every Check has one or more **primary rollers**: the creatures whose own attempt or resistance the Check is about. Only a primary roller keeps its **Starting Value** — the free Successes or Starting Failures that Bonuses and Penalties past the TN limits turn into (see the **Dice Resolution** chapter). Every other Roll in the Check is a **helper**: it rolls at its Target Number like any Roll, but starts from zero. A helper's own 1s can still cost the side, but helping is always more likely to help than to hurt.
+
+There are five kinds of Check:
+
+| Kind | Who rolls | Primary roller |
+|---|---|---|
+| **Individual Check** | One creature, nobody else | That creature |
+| **Assisted Check** | One creature attempts; allies add their Rolls to its side | The creature attempting |
+| **Saving Throw** | The creature saving, sometimes against an opposing Roll | The creature saving |
+| **Attack Roll** | The attacker, against the target's defense | The attacker |
+| **Opposed Skill Check** | Two creatures, each working against the other | Both |
+
+**Saving Throws.** A save is an Individual Check when nothing rolls against it — Bleeding, a poison, a lingering Spell. It is opposed when a hostile caster targets you (their casting check), when someone uses a Combat Maneuver on you (their Athletics or Martial), or when a trap rolls against you. Either way the creature saving is the primary roller, and the caster, attacker or trap is not. A save is usually named for an Attribute — a Dexterity save, a Strength save — but some Checks are answered with a Skill, such as Athletics or Sense Motive; it is still a Saving Throw.
+
+A Spell that catches several creatures makes one separate Saving Throw for each of them, each its own Check with that creature as its primary roller. The caster rolls only once: the same dice are scored against each creature's save, at the Target Number that creature's save gives the caster.
+
+**Attack Rolls.** Weapon attacks, Spells with an attack roll and a Spiritual Weapon's strike. The target's own Dodge, Block or Parry, an ally's shield blocking for it and any other Roll that joins the defense are helpers.
+
+**Opposed Skill Checks.** The first Roll on each side is a primary roller; anyone who joins either side helps.
+
+@implementation
+A Roll may carry an optional boolean **`primary`**. After cross-side propagation each Roll is marked primary by this rule, and TN computation gives a Roll with `primary: false` a Starting Value of 0 — its `starting_contribution` and the overflow past the TN bounds both drop. Its TN is unchanged.
+
+1. A Roll's own `primary` flag wins.
+2. Otherwise, in a Spread Check every Opposing Roll is primary and no Supporting Roll is.
+3. Otherwise only the Initiating Roll is primary.
+
+So an Attack Roll and an Individual or Assisted Check need no flag. A builder sets it where the rule differs: the casting check a save answers is `primary: false` and the save `primary: true` (`set_primary` patch); an Opposed Skill Check's Defending Roll is primary. Implemented in `CheckResolution.prepare` / `isPrimary` (`public/js/check.js`), `TnComputation.compute`, and `ServerBuilder#primary?` for the phones; the DM's opposed skill check (`combatant_skill_rolls`) zeroes every Roll after the first on each side. A weapon's extra dice never take a Starting Value either.
+
 ## Solo Checks — one Roll, no opposition
 
 @player

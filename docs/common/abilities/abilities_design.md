@@ -123,7 +123,7 @@ Best is the highest bonus on the Roll, an equipped instrument's or other gear's 
 ### Saves and spell attacks
 
 @player
-A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ.
+A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ. The creature saving is the primary roller: your casting check keeps no Starting Successes or Starting Failures against a save (see *Kinds of Check and the primary roller* in **Check Resolution**).
 
 - If the cast succeeds, the target has **failed** its save and takes the Spell's *fail* result.
 - Otherwise the target has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.

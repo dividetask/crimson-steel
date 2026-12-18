@@ -752,8 +752,11 @@ helpers do
       br  = gi.zero? ? '' : '<br>'
       spell_opts << { kind: 'info', group: hdr, value: "#{hdr}|label", label: %(#{br}<span class="cb-tier-head tier-#{tier}">Tier #{tier}</span>) }
       group_spells.each do |sp|
+        # Against a save the saver is the primary roller, not the caster
+        # (check_resolution_design.md → Primary rollers).
         patch = { set_speed: [{ id: 'caster', speed: 0 }],
-                  set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }] }
+                  set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }],
+                  set_primary: [{ id: 'caster', primary: !(sp[:save] && !sp[:attack_roll]) }] }
         unless has_skill_step
           bpl = []
           bpl << sp[:competency] if sp[:competency]
@@ -1005,6 +1008,7 @@ helpers do
                  # A Dodge's Competency stays on the dodger's Roll (encounter_design.md → Defensive Actions).
                  set_no_propagate: [{ id: 'target', types: key == 'dodge' ? ['Competency'] : [] }],
                  set_dice: [{ id: 'target', count: dice }],
+                 set_primary: [{ id: 'target', primary: save }, { id: 'caster', primary: !save }],
                  set_speed: [{ id: 'target', speed: speed }],
                  set_name: [{ id: 'target', roll_name: name }],
                  set_excluded: [{ id: 'target', excluded: false }] } }
