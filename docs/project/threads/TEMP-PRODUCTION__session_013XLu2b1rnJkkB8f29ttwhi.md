@@ -184,3 +184,26 @@ screens: no Gradle build (no Android SDK here) and nothing run on a tablet.
 **Left open (asked of the author):** how this branch's APK gets built; Stumpy's
 Spells Spot Check; one strike button or two, and where; Superior's weapons;
 items not given back by Back a Turn.
+
+## 6. Keep Spot Check (2026-12-18)
+
+**Asked:** "Keep Spot Check", in answer to "Stumpy gets no free attack until
+his Spells Spot Check is confirmed. Leave it to that?"
+
+**Decisions:** the author's: spell picks in the old form stay unread as series
+(the rule of 2026-12-17 stands); Stumpy gets his free attack by confirming his
+Spells.
+
+**Done:** nothing in the code; this entry. Run on a copy of the campaign's
+data, his **Confirm Spells** asks:
+- his deity and domains first: Karthak gives two and he holds three (War,
+  Healing, Glory). Spiritual Weapon is a War series, so War has to stay;
+- then 8 spell series, none picked beforehand (his old picks are not read as
+  series).
+
+Confirmed with Spiritual Weapon among them, he holds its Trivial, Lesser and
+Standard versions, and the Standard weapon's strike is offered as a Free
+action.
+
+**Left open:** entry 5's other questions (this branch's APK, the strike's
+place, Superior's weapons, items not given back by Back a Turn).
