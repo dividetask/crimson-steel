@@ -62,3 +62,9 @@ Also asked: verify the server forces the update whenever the version differs, a 
 **Done:** nothing but this entry.
 
 **Open:** the four files in `device-logs/` (`20261217-203837-olga-…`, `20261217-205613-device-a026e713…`): asked whether they are still needed, no answer yet.
+
+## 4. Delete the device logs (2026-12-18)
+
+**Asked:** answer to the open question in entry 3: "Delete device logs".
+
+**Done:** deleted the four files in `device-logs/` (`20261217-203837-olga-d3acda71-kfauwi` log and screenshot, `20261217-205613-device-a026e713` log and screenshot). `.gitkeep` stays.
