@@ -60,4 +60,17 @@ The specs work the expected pool out from the config, and they passed with the
 multiplier set to both 4 and 3.
 
 **Open:** a search for other config values written as literals, scheduled for
-2026-12-19.
+2026-12-19 (run early, see 6).
+
+## 6. Search for hard-coded values now (2026-12-18)
+
+**Asked:** do the search for hard-coded values now instead of tomorrow.
+
+**Done:** cancelled the scheduled search. Searched `lib/`, `views/`, `public/`,
+`android/` and `docs/`, spot-checked the serious findings, and wrote them to
+[hardcoded_values_audit.md](../hardcoded_values_audit.md). Nothing was changed.
+Wrong today: Base TN 6 in two tests files (YAML 8), the Android Critical fudge
+(1 Ace vs 3), a literal d10/d6 in website JS, the Bleeding example, the
+Toxicity attribute ignored in code.
+
+**Open:** which findings to fix.
