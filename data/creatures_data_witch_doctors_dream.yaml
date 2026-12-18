@@ -306,31 +306,29 @@ characters:
     creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares,
       etc/banshee.png"
 - id: 2037
-  name: Fox
-  race: fox
+  name: The Banshee
+  race: banshee
   attributes:
-    str: 12
+    str: 8
     dex: 14
-    con: 12
-    int: 12
+    con: 10
+    int: 10
     wis: 14
-    cha: 14
+    cha: 12
   advancement:
     classes:
-      rogue:
-        level: 3
+      warrior:
+        level: 4
         skills:
-        - stealth
-        - acrobatics
-        - deception
         - perception
-        - survival
+        - intimidate
   group: enemy
   tags:
-  - beast
+  - undead
   - dream_aspect
   - category:witch_doctors_dream
-  tier: 1
+  tier: 3
   metadata:
-    creature_token: "/images/icons/Collection/Beasts/Felines/flourishing fox.png"
-  spawned_from: 397
+    creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares,
+      etc/banshee.png"
+  spawned_from: 399

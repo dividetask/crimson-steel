@@ -3,94 +3,16 @@
     "2": {
       "hp_damage": {
         "moderate": 7,
-        "minor": 10,
-        "major": 1
+        "minor": 10
       },
       "mana_spent": 4,
-      "magic_toxicity": 17,
-      "effects": [
-        {
-          "target_key": [
-            "damage_reduction"
-          ],
-          "bonus_type": "Circumstance",
-          "amount": 2,
-          "ends_on_round": 26613,
-          "source_id": "special:2:Rage:rage:0",
-          "metadata": {
-            "level": 4,
-            "formula": "1 + level / 3",
-            "effect_name": "rage"
-          }
-        },
-        {
-          "target_key": [
-            "damage_resilience"
-          ],
-          "bonus_type": "Circumstance",
-          "amount": 3,
-          "ends_on_round": 26613,
-          "source_id": "special:2:Rage:rage:1",
-          "metadata": {
-            "level": 4,
-            "formula": "1 + level / 2",
-            "effect_name": "rage"
-          }
-        }
-      ],
-      "named_effect_mechanics": [
-        {
-          "source_id": "shield:Standard Spiritual Shield:0",
-          "kind": "display",
-          "data": {
-            "kind": "display",
-            "text": "The shielding caster may block attacks against this creature with Reservoir dice (an Ally Defense)."
-          },
-          "ends_on_round": null,
-          "effect_name": "shielded"
-        },
-        {
-          "source_id": "encounter:cast:Standard Ward@1:cond:0",
-          "kind": "display",
-          "data": {
-            "kind": "display",
-            "text": "Has temporary hit points from Ward; they and this condition fade together when the spell expires."
-          },
-          "ends_on_round": 27201,
-          "effect_name": "ward"
-        },
-        {
-          "source_id": "special:2:Rage:rage:2",
-          "kind": "flag",
-          "data": {
-            "kind": "flag",
-            "flag": "raging"
-          },
-          "ends_on_round": 26613,
-          "effect_name": "rage",
-          "metadata": {
-            "level": 4
-          }
-        }
-      ]
+      "magic_toxicity": 17
     },
     "4": {
       "mana_spent": 9
     },
     "1": {
-      "mana_spent": 30,
-      "named_effect_mechanics": [
-        {
-          "source_id": "encounter:cast:Standard Spiritual Weapon@1:active:0",
-          "kind": "display",
-          "data": {
-            "kind": "display",
-            "text": "As a Main Action the creature may channel the weapon to attack, spending its own Combat Pool dice. It fades when its time runs out."
-          },
-          "ends_on_round": 26606,
-          "effect_name": "spiritual_weapon"
-        }
-      ]
+      "mana_spent": 30
     },
     "2037": {
       "hp_damage": {
