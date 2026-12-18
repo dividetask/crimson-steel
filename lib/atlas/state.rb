@@ -76,6 +76,22 @@ module Atlas
       File.rename(tmp, @data_path)
     end
 
+    # What a turn moves and places — the Tokens and the Zones — to take back
+    # later (TurnUndo). The Maps, their fog and the DM's notes are not a turn's.
+    def turn_snapshot
+      JSON.parse(JSON.generate('tokens' => @tokens.map { |t| stringify_token(t) },
+                               'zones'  => @zones.map  { |z| stringify_zone(z) }))
+    end
+
+    # Go back to what +turn_snapshot+ returned, on the Maps that still exist.
+    def restore_turn!(raw)
+      maps = @maps.map { |m| m[:id] }
+      @tokens = Array(raw['tokens']).map { |t| normalize_token(t) }.select { |t| maps.include?(t[:map_id]) }
+      @zones  = Array(raw['zones']).map  { |z| normalize_zone(z) }.select  { |z| maps.include?(z[:map_id]) }
+      persist!
+      self
+    end
+
     # ---------- Manage Maps ----------
 
     # `grid` defaults to a fresh Grid of the configured Default Grid Type;

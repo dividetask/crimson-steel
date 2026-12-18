@@ -246,6 +246,14 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Set Mana Spent clamps to `[0, mana_max]`.** Given `mana_spent = 5`. *Set Mana Spent* with `amount = 100, mana_max = 12`: `mana_spent` becomes 12. *Set Mana Spent* with `amount = -3, mana_max = 12`: `mana_spent` becomes 0.
 
+**Set Magic Toxicity sets the counter as written.** Given `magic_toxicity = 2` and a Toxicity Threshold of 5. *Set Magic Toxicity* with `amount = 9`: `magic_toxicity` becomes 9 and no Charisma Ability Damage is inflicted. With `amount = -4`: `magic_toxicity` becomes 0.
+
+**Set Hit Point Damage sets one Severity as written.** Given `hp_damage = {minor: 3, major: 1}` and a Temporary HP grant of 5. *Set Hit Point Damage* with `moderate, 2`: `hp_damage = {minor: 3, moderate: 2, major: 1}` and the grant still holds 5. With `minor, 0`: the Minor counter is gone. With `major, -2`: the Major counter is gone. An unknown Severity raises.
+
+**Set Affliction Potency changes an active Affliction and keeps its schedule.** Given `bleeding` at Potency 2, `inflicting_tier = 1`, `next_resolution_round = 7`. *Set Affliction Potency* with `bleeding, 5`, inflicter Tier 3: Potency 5, `inflicting_tier` still 1, `next_resolution_round` still 7. With `bleeding, 0`: the entry is removed.
+
+**Set Affliction Potency inflicts what was not there.** No `bleeding` entry. *Set Affliction Potency* with `bleeding, 3`, inflicter Tier 2, `current_round = 4`: an entry at Potency 3 with `inflicting_tier = 2`, scheduled as *Inflict Affliction* schedules it from Round 4.
+
 ---
 
 ## Apply Natural Recovery

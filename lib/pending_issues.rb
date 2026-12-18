@@ -85,5 +85,6 @@ module PendingIssues
     CheckRequests.instance = nil
     PlayerRequests.instance = nil
     TurnSaveFeed.instance = nil
+    TurnUndo.reset!
   end
 end

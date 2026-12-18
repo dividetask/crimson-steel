@@ -573,24 +573,30 @@ helpers do
   # +strike+: the phone's option for an active Spell's attack (Spiritual
   # Weapon), which runs in that Spell's own builder; nil for a weapon.
   def start_attack_flow(combatant, weapon_type, dice, target_id, strike: nil)
-    blob = strike ? attack_builder_blob(combatant, active_spells: true, strike_spell: strike[:name]) : attack_builder_blob(combatant)
+    blob = if strike
+             attack_builder_blob(combatant, active_spells: true, strike_spell: strike[:spell],
+                                 free_asked: free_attacks_asked(combatant[:id], strike[:spell]))
+           else
+             attack_builder_blob(combatant)
+           end
     action_value = "#{weapon_type}|#{dice.to_i}"
     action = Array(blob[:steps].find { |s| s[:key] == 'action' }&.dig(:options))
              .find { |o| o[:value].to_s == action_value && !o[:auto] }
     return [nil, 'choose a weapon and dice count'] unless action
     return [nil, 'not enough Combat Pool'] if action[:disabled]
+    choice = strike && strike[:dice].find { |d| d[:dice] == dice.to_i }
     targets = Array(blob[:steps].find { |s| s[:key] == 'target' }&.dig(:options))
     unless targets.any? { |o| o[:value].to_s == target_id.to_s }
       # A conjured weapon already aimed at someone strikes only that target.
       aimed = strike && targets.length == 1 && targets.first[:auto] && targets.first[:label]
-      return [nil, aimed ? "#{strike[:name]} is aimed at #{aimed}: retarget it first" : 'choose a target']
+      return [nil, aimed ? "#{strike[:spell]} is aimed at #{aimed}: retarget it first" : 'choose a target']
     end
 
     flow = ActionFlow.new(attacker_id: combatant[:id], attacker_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
                           target_id: target_id.to_i, action_value: action_value, names: flow_names,
-                          strike_spell: strike && strike[:name], category: strike && strike[:category],
-                          pool_cost: strike && strike[:dice].find { |d| d[:dice] == dice.to_i }&.dig(:pool_cost))
+                          strike_spell: strike && strike[:spell], category: strike && strike[:category],
+                          pool_cost: choice && choice[:pool_cost])
     [action_flows.add(flow), nil]
   end
 end

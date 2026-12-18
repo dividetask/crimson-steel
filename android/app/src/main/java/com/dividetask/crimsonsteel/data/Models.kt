@@ -581,6 +581,9 @@ data class TurnOption(
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
+    /** A conjured weapon's attack (Spiritual Weapon): the Spell it strikes with, or null. */
+    val strikeSpell: String? get() = key.takeIf { it.startsWith("strike:") }?.removePrefix("strike:")
+
     /** Needs a creature picked in the app: an Attack, or a Spell / Item aimed at someone. */
     val needsTarget: Boolean get() = kind == "attack" || target == "creature"
 
@@ -937,12 +940,25 @@ data class DmDamageCard(val title: String, val detail: String, val lines: List<D
     }
 }
 
+/** A number the DM may set on a creature by hand; [max] null where there is no upper limit. */
+data class AdjustField(val key: String, val label: String, val value: Int, val max: Int?)
+
+/** A creature's numbers as the DM may set them (GET /api/dm/adjust/<combatant id>). */
+data class AdjustView(val combatantId: Int, val name: String, val fields: List<AdjustField>) {
+    companion object {
+        fun from(j: JSONObject) = AdjustView(j.optInt("combatant_id"), j.optString("name"),
+            j.optJSONArray("fields").mapObjects { AdjustField(it.optString("key"), it.optString("label"), it.optInt("value"), it.optIntOrNull("max")) })
+    }
+}
+
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
 data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                   /** Out of combat: the group checks panel, and the checks made with it. */
                   val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList(),
                   /** The players' public rolls the DM has yet to close (flow id "roll-<id>"). */
-                  val rolls: List<HistoryEntry> = emptyList()) {
+                  val rolls: List<HistoryEntry> = emptyList(),
+                  /** Back a Turn: the creature whose ended turn it returns to; null when there is none. */
+                  val backTurn: String? = null) {
     companion object {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
@@ -977,6 +993,7 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                         })
                 },
                 rolls = HistoryEntry.list(d.optJSONArray("rolls")),
+                backTurn = d.optJSONObject("back_turn")?.optString("name"),
             )
         }
     }

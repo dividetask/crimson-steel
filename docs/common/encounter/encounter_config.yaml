@@ -39,6 +39,10 @@ Move Cost: 4
 # Retargeting is a Main Action.
 Retarget Cost: 4
 
+# @dm
+# End Turns the Game Master can take back, one after the other (Back A Turn).
+Turns Kept: 10
+
 Flatfooted Bonus:
   type: Circumstance
   amount: 1

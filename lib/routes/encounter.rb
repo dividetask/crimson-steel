@@ -1094,28 +1094,16 @@ post '/encounter/set_initiative' do
 end
 
 # The DM sets what a Combatant has left by hand (encounter_initiative_stub.md
-# → Editing): field is pool, mana (what remains of each) or toxicity.
+# → Editing): field is pool, mana (what remains of each), toxicity, or any
+# other the DM tablet sets (lib/routes/dm_adjust.rb).
 post '/encounter/set_resource' do
   require_dm!
   c = encounter_state.combatant(params[:combatant_id].to_i)
   value = Integer(params[:value].to_s.strip, 10, exception: false)
   halt 422, 'unknown combatant or value' unless c && value
-  inst = Conditions.store.instance_for(c[:creature_id])
-  case params[:field]
-  when 'pool'
-    encounter_state.set_combat_pool_remaining(c[:id], value)
-  when 'mana'
-    max = Creatures.lookup(c[:creature_id]).max_mana.to_i
-    inst.set_mana_spent(amount: max - value, mana_max: max)
-    Conditions.store.persist!
-  when 'toxicity'
-    inst.set_magic_toxicity(value)
-    Conditions.store.persist!
-    # Enough to kill is the one thing a typed value does by itself.
-    encounter_state.end_channels_and_casts_of_those_who_cannot_act
-  else
-    halt 422, 'unknown field'
-  end
+  err = adjust!(c, params[:field], [value, 0].max)
+  halt 422, err if err
+  adjusted!
   redirect back || '/encounter'
 end
 
@@ -1169,8 +1157,10 @@ end
 # instant they are taken, so nothing extra is replayed here.
 post '/encounter/end_turn' do
   require_dm!
+  # Before the saves: they are part of what this End Turn does.
+  keep_turn!
   roll_due_saves!
-  end_turn! if encounter_state.combat_active?
+  end_turn!(keep: false) if encounter_state.combat_active?
   action_flows.clear_table!
   redirect back || '/encounter'
 end

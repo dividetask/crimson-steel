@@ -529,6 +529,20 @@ object Session {
     fun dmAutomateTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/automate_turn"); Unit }, done)
 
+    /** Back a Turn: the fight as it was just before the last End Turn. */
+    fun dmBackTurn(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/back_turn"); Unit }, done)
+
+    /** A creature's numbers as the DM may set them by hand. */
+    fun dmAdjustFields(combatantId: Int, done: (Result<com.dividetask.crimsonsteel.data.AdjustView>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.AdjustView.from(it.get("/api/dm/adjust/$combatantId")) }, done)
+
+    /** Set them: [values] holds only the ones the DM changed (the field's key to its new value). */
+    fun dmAdjust(combatantId: Int, values: Map<String, Int>, done: (Result<Unit>) -> Unit) = withApi({
+        val v = JSONObject().apply { values.forEach { (key, n) -> put(key, n) } }
+        it.postJson("/api/dm/adjust/$combatantId", JSONObject().put("values", v)); Unit
+    }, done)
+
     /** Roll, without dice, the saves due before the turn starts: the one named, or all of them. */
     fun dmRollSaves(affliction: String?, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/dm/turn_saves/roll", JSONObject().apply { if (affliction != null) put("affliction", affliction) })

@@ -113,3 +113,74 @@ notice 0.2 s sooner (not something you asked for)?"
 commit `3bdedf3`) stays.
 
 **Done:** nothing in the code; this entry.
+
+## 5. Spiritual Weapon verified; DM tools: Adjust a creature, Back a Turn (2026-12-18)
+
+**Asked:** verify Spiritual Weapon works correctly. The free attack some Tiers
+give each turn should be a button, pushed as a Free action, that makes the
+attack and lets the target dodge as normal; further attacks, as a Main Action,
+are again a button. Add a button on the DM tablet to adjust by hand a
+creature's damage, mana, Combat Pool, remaining Main Actions, bleeding and
+toxicity, and one to go back to the last creature's turn, undoing an End Turn.
+Both are buttons shown to the DM.
+
+**Verified** (through the phone's and the DM tablet's routes, on the example
+data; `spec/strike_flow_spec.rb`):
+- A Standard weapon's free attack is a Free action: its free dice cost no
+  Combat Pool and it takes no Main Action. The target is asked for its defense
+  (its phone, or the DM tablet for a creature the DM plays) and may Dodge.
+- Further attacks are Main Actions at a Combat Pool die per die, refused once
+  no Main Action is left. The free attack is back on the caster's next turn.
+- By Tier: Trivial and Lesser none (Main Action only), Standard one, Improved
+  two, Advanced two heavy.
+
+**Found and fixed:** two strikes asked before the first was resolved were both
+told they were free, and the second was then charged a Main Action and its
+dice. A free attack asked for now counts as used: the next strike is offered,
+and asked, as the Main Action it will be (`free_attacks_asked`).
+
+**Found, not changed:**
+- The campaign's Cleric, Stumpy, still lists his spells in the old form
+  (`spiritual_weapon`) and has his Spells Spot Check open. Read that way he
+  has Trivial Spiritual Weapon only, which gives no free attack.
+- Superior's weapon for each enemy is not built: it acts as Advanced, with one
+  weapon.
+
+**Decided by me, not by the author:**
+- The strike is a tile of its own under Special on the tablets, named
+  *\<Spell\> (channel)* and saying *Free attack* or *Main Action*: one button,
+  the free attack first and the Main Action attack after. The answer of
+  2026-12-17 had put it on its Spell's tile; "a button" is the author's word,
+  the place is mine.
+- Adjust: damage is three fields (Minor, Moderate, Major); Mana and Combat
+  Pool are what is left; Main Actions only for the creature whose turn is
+  under way; Bleeding is its Potency (0 ends it; new bleeding takes the
+  creature's own Tier). What is typed lands as written; the one thing it does
+  by itself is end the channels and casts of a creature left unable to act.
+  Offered out of combat too.
+- Back a Turn: a copy of the fight (Combat State, Conditions, Tokens and
+  Zones, the clock) is kept at every End Turn, `Turns Kept` (10) of them, in
+  memory. One press goes back one turn; actions in progress are cancelled;
+  inventories and the roll history are not put back. Also a button on the
+  DM's Encounter page.
+
+**Done:** `lib/routes/dm_adjust.rb` (`GET`/`POST /api/dm/adjust/:combatant_id`,
+`POST /api/dm/back_turn`, `POST /encounter/back_turn`), `lib/turn_undo.rb`,
+`dm.back_turn` in `GET /api/initiative`, `POST /encounter/set_resource` takes
+every Adjust field; the app's `InitiativeScreen#dmTools`. Rules:
+[device_assignment.md](../device_assignment.md) → DM tools,
+[encounter_design.md](../../common/encounter/encounter_design.md) → *Back A
+Turn* and *Set Main Actions Remaining*,
+[conditions_design.md](../../common/conditions/conditions_design.md) → *Set
+Hit Point Damage*, *Set Affliction Potency*. Specs: `spec/dm_tools_spec.rb`,
+`spec/strike_flow_spec.rb`, `spec/api_strike_spec.rb`.
+
+**Checked:** the whole suite (2876 examples; the one failure,
+`spec/pending_issues_spec.rb:88`, expects `development` where this branch says
+`production`). The app's Kotlin was compiled with kotlinc 2.0.21 against a
+framework jar, and its model classes read the server's own JSON for these
+screens: no Gradle build (no Android SDK here) and nothing run on a tablet.
+
+**Left open (asked of the author):** how this branch's APK gets built; Stumpy's
+Spells Spot Check; one strike button or two, and where; Superior's weapons;
+items not given back by Back a Turn.

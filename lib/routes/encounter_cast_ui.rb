@@ -782,7 +782,7 @@ helpers do
         free = o[:category] == 'free' ? ' (free)' : ''
         why = o[:disabled_reason] || calm
         spell_opts << { value: o[:key], key: o[:key], group: grp, label: "#{o[:label]}#{free}", summary: o[:label],
-                        strike: o[:name], disabled: !why.nil?, title: (why || o[:detail]).to_s }
+                        strike: o[:spell], disabled: !why.nil?, title: (why || o[:detail]).to_s }
       end
     end
     spell_step = { key: 'spell', label: spell_label, options: spell_opts }

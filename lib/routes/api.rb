@@ -367,7 +367,7 @@ helpers do
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
       # A cast kept up by hand has its own channel option, and ends when it is not channeled.
       next if e[:channel] || aimed_spell?(e[:spell_name].to_s)
-      strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
+      strike = strikes.any? { |o| o[:spell] == e[:spell_name].to_s }
       # What has no option of its own is asked of the DM, who does it by hand.
       # Ending a Spell takes no action; only a Refill does (turn_action_stub.md → Active Spells).
       # A strike Spell's attack is its "(channel)", so this one only ends it.
@@ -453,13 +453,18 @@ helpers do
       ri    = skill.empty? ? {} : roll_inputs_for(acc, skill)
       cap   = ri[:dice_cap].to_i
       min   = Encounter::Config.main_action_minimum
-      free  = free_uses_left(combatant[:id], name, :attack).positive? ? free_use_dice(name, :attack, cap) : 0
+      frees = free_uses_left(combatant[:id], name, :attack) - free_attacks_asked(combatant[:id], name)
+      free  = frees.positive? ? free_use_dice(name, :attack, cap) : 0
       aim   = sw[:target_id] && es.combatant(sw[:target_id])
-      parts = [free.positive? ? "Free attack: #{free} dice free, 1 Combat Pool die per die above them" : '1 Combat Pool die per die']
+      parts = [if free.positive?
+                 "Free attack#{" (#{frees} left)" if frees > 1 && !frees.infinite?}: #{free} dice free, 1 Combat Pool die per die above them"
+               else
+                 'Main Action: 1 Combat Pool die per die'
+               end]
       parts << "aimed at #{tracker_name(aim)}" if aim
-      # Activated like a channeled Spell, listed with the Spells (author, 2026-12-17):
-      # on its Spell's tile.
-      opt = { key: "strike:#{name}", label: "#{name} (channel)", name: name, kind: 'attack',
+      # Activated like a channeled Spell (author, 2026-12-17) and named so; +spell+
+      # is the Spell it strikes with. A tile of its own on the tablets (android_app.md → Spells).
+      opt = { key: "strike:#{name}", label: "#{name} (channel)", name: "#{name} (channel)", spell: name, kind: 'attack',
               category: free.positive? ? 'free' : 'main', tier: sw[:spell_tier]&.to_i, ranged: false,
               skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
               detail: parts.join(" \u00b7 "),

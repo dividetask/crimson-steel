@@ -618,6 +618,34 @@ module Conditions
       @state.magic_toxicity = [amount.to_i, 0].max
     end
 
+    # ===== Set Hit Point Damage =====
+    # One Severity's counter, set by hand: no Temporary Hit Points absorb it
+    # and nothing a hit does (Shock, a Concentration save) follows.
+    def set_hit_point_damage(severity, amount)
+      sev = severity.to_sym
+      raise ArgumentError, "unknown severity: #{severity}" unless SEVERITIES.include?(sev)
+      set_hp_counter(sev, [amount.to_i, 0].max)
+      @state.hp_damage[sev] || 0
+    end
+
+    # ===== Set Affliction Potency =====
+    # An Affliction's Potency, set by hand: 0 ends it, and one the Creature
+    # does not have is inflicted at that Potency (its first save scheduled
+    # from +current_round+, as *Inflict Affliction* does). Returns the Potency.
+    def set_affliction_potency(name, potency, inflicter_tier: 0, current_round: nil)
+      name = name.to_s
+      potency = [potency.to_i, 0].max
+      entry = @state.afflictions[name]
+      if potency.zero?
+        @state.afflictions.delete(name)
+      elsif entry
+        entry[:potency] = potency
+      else
+        inflict_affliction(name, inflicter_tier: inflicter_tier, delta: potency, current_round: current_round)
+      end
+      potency
+    end
+
     # ===== Apply Natural Recovery =====
     def apply_natural_recovery(recovery_ticks:, mode:, character_tier:, mana_max:, magic_toxicity_attribute_score:)
       mode = mode.to_sym

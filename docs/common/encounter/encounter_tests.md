@@ -120,6 +120,22 @@ Cases:
 
 **Advance Time Tick wrapping the Round triggers Per-Round Cleanup.** Per-Round Cleanup runs cleanly with no Concentration housekeeping (per-turn channel tracking is handled by Per-Turn Cleanup).
 
+## Back A Turn
+
+**Nothing to go back to before a turn has ended.** A Combat that has just started: *Back A Turn* changes nothing and says there is no turn to go back to.
+
+**Back A Turn returns to the turn that ended, as it was left.** A has spent 5 Combat Pool dice and one Main Action. *Advance Turn* passes the turn to B; B's turn is started, B takes 3 Minor damage and spends 4 dice. *Back A Turn*: `acting_combatant_id` = A with its turn started, its pool short the same 5 dice and one Main Action left; B's turn is not started, its pool and its damage are what they were before A's turn ended; `time_tick`, the Round and Chronicle's Timestamp are what they were.
+
+**It goes back over the end of a Round.** The last Acting Combatant of the last Time Tick ends its turn: the Round and Chronicle's Timestamp move on. *Back A Turn*: both are what they were, and that Combatant acts again.
+
+**One End Turn at a time.** A, then B, end their turns. The first *Back A Turn* returns to B's turn, the second to A's, the third changes nothing.
+
+**No more than `Turns Kept` are held.** After `Turns Kept + 2` turns have ended, *Back A Turn* succeeds `Turns Kept` times and then changes nothing.
+
+**A Combat that ended leaves nothing.** A ends its turn; *End Combat*, then *Start Combat*: *Back A Turn* changes nothing.
+
+**What was asked since is dropped.** After A's turn ended, B asks for an attack that is not yet resolved. *Back A Turn* cancels it. A Token moved since is back where it stood.
+
 ## Is Stale?
 
 **Is Stale returns false when expected and actual Round agree.** `combat_anchor.round_of_day = 100`, `elapsed_time_ticks = 8`, `time_ticks_per_round = 4`. Expected Round = `100 + floor(8 / 4) = 102`. Chronicle's Current Round = 102. Result: `false`.
@@ -336,6 +352,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.
 
 **Start of Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): the *Start of Turn* action sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
+
+**Set Main Actions Remaining sets them as written.** The Acting Combatant, its turn started, has 2 Main Actions left and its full round attack. *Set Main Actions Remaining* with 0: `main_actions_remaining` = 0 and `weapon_attacks_only` is unchanged. With 3: 3. With -1: 0.
 
 **Apply Per-Turn Cleanup leaves combat_pool_spent untouched.** Outgoing Combatant had `combat_pool_spent` = 5. After cleanup, `combat_pool_spent` is still 5 — the pool is not refilled at end of turn; it refills at the start of the Combatant's next turn.
 

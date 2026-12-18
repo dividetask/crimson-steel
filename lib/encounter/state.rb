@@ -66,6 +66,11 @@ module Encounter
       @current_timestamp_fn = current_timestamp_fn
       @rounds_per_day      = rounds_per_day
       @round_elapsed_fn    = round_elapsed_fn
+      load_raw(raw)
+    end
+
+    # What a saved state holds (to_h), read into this one.
+    def load_raw(raw)
       @combatants          = (raw['combatants'] || []).map { |c| normalize_combatant(c) }
       @next_combatant_id   = Integer(raw['next_combatant_id'] || ((@combatants.map { |c| c[:id] }.max || 0) + 1))
       # Each Concentration Entry has an id of its own (encounter_design.md →
@@ -89,7 +94,19 @@ module Encounter
       @current_scene_id    = raw['current_scene_id'] && Integer(raw['current_scene_id'])
     end
 
+    private :load_raw
+
     # ---------- Snapshot / persistence ----------
+
+    # The whole state as it would be saved, to take back later (TurnUndo).
+    def snapshot = JSON.parse(JSON.generate(to_h))
+
+    # Go back to what +snapshot+ returned. The collaborators stay as they are.
+    def restore!(raw)
+      load_raw(raw)
+      persist!
+      self
+    end
 
     def to_h
       {
@@ -267,10 +284,15 @@ module Encounter
 
     # ---------- Combat lifecycle ----------
 
+    # Counts this state's Combats as they start and end, so what was kept of
+    # one (TurnUndo) is not taken for another's. Not saved.
+    def combat_serial = @combat_serial.to_i
+
     # Enter Combat mode. Computes Time Ticks Per Round from the
     # Combatants' Tiers and each Combatant's Time Tick Schedule, resets
     # per-Combatant turn state, and captures the Combat Anchor.
     def start_combat
+      @combat_serial = combat_serial + 1
       tiers = @combatants.map { |c| tier_of(c[:creature_id]) }
       @time_ticks_per_round = TimeTicks.ticks_per_round(tiers)
       @time_tick = 1
@@ -301,6 +323,7 @@ module Encounter
     # Leave Combat mode. Combat-mode fields clear; the roster and PC
     # exclusions persist (the roster survives End Combat by design).
     def end_combat
+      @combat_serial = combat_serial + 1
       @time_ticks_per_round = nil
       @time_tick = nil
       @combat_anchor = nil
@@ -2148,6 +2171,15 @@ module Encounter
     def spend_main_action(combatant_id)
       c = combatant_for(combatant_id) or return nil
       c[:main_actions_remaining] = c[:main_actions_remaining].to_i - 1
+      persist!
+      c[:main_actions_remaining]
+    end
+
+    # The DM sets the Main Actions left by hand: as written, never below 0.
+    # The full round attack is left as it stands. Returns what is left.
+    def set_main_actions_remaining(combatant_id, remaining)
+      c = combatant_for(combatant_id) or return nil
+      c[:main_actions_remaining] = [remaining.to_i, 0].max
       persist!
       c[:main_actions_remaining]
     end

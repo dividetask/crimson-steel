@@ -652,6 +652,22 @@ For a Combatant that does nothing with its turn — one that is incapacitated, m
 
 **Ending a turn.** A turn is ended only once it has been started: until then the Game Master is offered *Start Turn* and *Automate Turn*, and no way to end the turn.
 
+### Back A Turn
+
+Inputs: none.
+
+The Game Master takes back the last *Advance Turn*: the Combat is put back as it stood just before that turn was ended, with that turn's Combatant acting again.
+
+**What is kept.** Each time a turn is ended, and before anything that ending it does, a copy is taken of: the whole Combat State; every Creature's Conditions State, and the Zone Effects; each Map's Tokens and Zones; Chronicle's current Timestamp. The last {{Turns Kept}} copies are held, newest last, in memory only: a restart of the server forgets them, as it forgets the actions in progress.
+
+**Going back.** The newest copy is taken off the pile and put back in full, so everything that happened since that turn was ended is undone — the Per-Turn Cleanup, the next Combatant's upkeep and Saves, whatever it then did, a Time Tick or Round that passed. The actions in progress are cancelled, and what was asked and not yet answered is dropped. Going back again returns to the turn before that one, and so on until the pile is empty.
+
+**What is not put back.** Inventories — an item used, ammunition spent — and the rolls already shown stay as they are.
+
+**Nothing to go back to.** The pile is emptied when a Combat starts or ends, and holds nothing from another Combat. A copy naming a Creature that no longer exists is dropped and nothing is changed.
+
+This is not the Game Master naming the Acting Combatant by hand (*Start Turn* → Once a turn): that moves the turn and undoes nothing.
+
 ### Turns Before
 
 Input: Combat ID.
@@ -697,6 +713,14 @@ Behavior: Set the Combatant's `combat_pool_spent` to 0 — refilling the pool. I
 Inputs: a Combat ID, the dice that are left.
 
 Behavior: The Game Master sets what is left of a Combat Pool by hand. The value is held between 0 and *Get Combat Pool*; `combat_pool_spent` becomes the pool less that value. Persist.
+
+### Set Main Actions Remaining
+
+Inputs: a Combat ID, the Main Actions that are left.
+
+Behavior: The Game Master sets by hand the Main Actions a Combatant has left in the turn under way: `main_actions_remaining` becomes that value, never below 0. It may be more than a turn gives. The full round attack (`weapon_attacks_only`) is left as it stands. Persist.
+
+Offered only for the Acting Combatant once its turn has been started: nobody else has Main Actions to set, and *Start Turn* sets them afresh.
 
 ### Draw
 
@@ -1055,7 +1079,7 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **A ranged weapon draws before it attacks.** `enrich_attack_payload!` adds the Draw Cost to the attacker's Speed when the weapon's piece is not in hand, and the commit uses the piece up (`Encounter::State#use_draw`). See *Draw*.
 
-**Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and in the Spell group on the tablets — a Free action while a free attack is left, a Main Action after (author, 2026-12-17).
+**Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and as a button of its own on the tablets (author, 2026-12-18) — a Free action while a free attack is left, a Main Action after (author, 2026-12-17). A free attack asked for on a tablet and not resolved yet counts as used when the next strike is offered.
 
 **Healing Word answers a hit after its damage is rolled.** When an attack's preview lands damage, the result screen offers a Healing Word step: every Combatant on the target's side (the target included) who knows a Healing Word version and can pay its Mana. The DM picks the caster and enters the dice spent and Successes rolled; the commit prevents the version's damage per Success, up to its cap, before Bleed and the Severity split (`Encounter::State#apply_healing_word`). Advanced and Superior turn what the hit did not use into temporary hit points. The caster pays the dice from their Combat Pool and the Mana for the version's Tier.
 

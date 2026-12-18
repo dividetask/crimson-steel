@@ -58,8 +58,8 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
   end
 
   # Mirrors a committed cast: the weapon is conjured and concentrated on.
-  def conjure!(name = weapon, target: nil)
-    Encounter.state.send(:begin_concentration, @mine[:id], spell_name: name, source: 'x', spell_tier: 2,
+  def conjure!(name = weapon, target: nil, tier: 2)
+    Encounter.state.send(:begin_concentration, @mine[:id], spell_name: name, source: 'x', spell_tier: tier,
                          cast_skill: 'invocation', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
     Encounter.state.set_concentration_target(@mine[:id], name, target) if target
   end
@@ -75,9 +75,9 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
   it 'is offered as an attack: a target, then dice, the free attack\'s dice at no cost' do
     conjure!
     opt = strike
-    # Activated like a channeled Spell: the app lists it on its Spell's tile (author, 2026-12-17).
-    expect(opt).to include('kind' => 'attack', 'name' => weapon, 'label' => "#{weapon} (channel)", 'tier' => 2,
-                           'category' => 'free', 'speed' => 0, 'ranged' => false)
+    # Activated like a channeled Spell and named so (author, 2026-12-17); +spell+ is the Spell it strikes with.
+    expect(opt).to include('kind' => 'attack', 'name' => "#{weapon} (channel)", 'label' => "#{weapon} (channel)",
+                           'spell' => weapon, 'tier' => 2, 'category' => 'free', 'speed' => 0, 'ranged' => false)
     base = CreatureSheet.spell_info(weapon)[:base]
     expect(opt).to include('group' => base.to_s, 'group_name' => 'Spiritual Weapon')
     expect(opt['skill']).to include('name' => 'Invocation')
@@ -102,7 +102,7 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     Encounter.state.send(:record_free_use!, @mine[:id], weapon, :attack)
     opt = strike
     expect(opt['category']).to eq('main')
-    expect(opt['detail']).to eq('1 Combat Pool die per die')
+    expect(opt['detail']).to eq('Main Action: 1 Combat Pool die per die')
     expect(opt['dice'].map { |d| d['pool_cost'] }).to eq(opt['dice'].map { |d| d['dice'] })
   end
 
@@ -146,6 +146,31 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     prefill = JSON.parse(last_response.body)
     expect(prefill).to include('kind' => 'attack', 'strike_spell' => weapon)
     expect(prefill['choices']).to eq([['target', @foe[:id].to_s], ['action', "spiritual_weapon|#{minimum + 1}"]])
+  end
+
+  it 'offers the next strike as a Main Action while its free attack is asked for and not resolved' do
+    conjure!
+    api_post('/api/turn/requests', key: strike['key'], dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(200)
+    opt = strike
+    expect(opt).to include('category' => 'main', 'detail' => start_with('Main Action: 1 Combat Pool die per die'))
+    expect(opt['dice'].first).to include('dice' => minimum, 'pool_cost' => minimum)
+    api_post('/api/turn/requests', key: opt['key'], dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(200)
+    first, second = ActionFlows.instance.active.last(2)
+    expect(first).to have_attributes(category: 'free', declared_pool_cost: 0)
+    expect(second).to have_attributes(category: 'main', declared_pool_cost: minimum)
+  end
+
+  it 'counts every free attack of a Tier that has two' do
+    conjure!('Improved Spiritual Weapon', tier: 3)
+    key = 'strike:Improved Spiritual Weapon'
+    find = -> { options.find { |o| o['key'] == key } }
+    expect(find.call).to include('category' => 'free', 'detail' => start_with("Free attack (2 left): #{minimum} dice free"))
+    api_post('/api/turn/requests', key: key, dice: minimum, target_id: @foe[:id])
+    expect(find.call).to include('category' => 'free', 'detail' => start_with("Free attack: #{minimum} dice free"))
+    api_post('/api/turn/requests', key: key, dice: minimum, target_id: @foe[:id])
+    expect(find.call).to include('category' => 'main')
   end
 
   it 'needs a target and a dice count the Spell offers' do

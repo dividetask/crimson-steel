@@ -123,6 +123,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (toTop) { toTop = false; scrollToTop(col) }
         // Whose turn always comes first; Rolls and news go under it (author, 2026-12-16).
         if (d.combatActive) initiativeSection(col, d)
+        d.dm?.let { dmTools(col, d, it) }
         // What the DM just committed, for everyone — until the player closes it (or a couple of minutes pass).
         val news = d.news.filter { it.flowId !in closedNews }
         if (news.isNotEmpty()) {
@@ -814,6 +815,67 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
     }
 
+    /**
+     * The DM's own corrections (docs/project/device_assignment.md → DM tools): a creature's
+     * numbers set by hand, and Back a Turn while there is an End Turn to take back.
+     */
+    private fun dmTools(col: LinearLayout, d: Initiative, dm: com.dividetask.crimsonsteel.data.DmView) {
+        val buttons = mutableListOf<Pair<String, () -> Unit>>()
+        if (d.order.isNotEmpty()) {
+            val adjust: () -> Unit = {
+                // The creature whose turn it is leads the list.
+                val creatures = d.order.sortedByDescending { it.acting }
+                Popup.pick(ctx, "Adjust", creatures.map { it.name }) { i -> openAdjust(creatures[i].combatantId) }
+            }
+            buttons.add(Pair("Adjust a creature", adjust))
+        }
+        dm.backTurn?.let { name ->
+            val back: () -> Unit = {
+                Popup.confirm(ctx, "Go back to $name's turn?",
+                    "What happened since that turn ended is undone. Items used since are not given back.", "Go back") {
+                    send { Session.dmBackTurn(it) }
+                }
+            }
+            buttons.add(Pair("Back to $name's turn", back))
+        }
+        if (buttons.isNotEmpty()) col.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
+    }
+
+    private fun openAdjust(combatantId: Int) {
+        if (busy) return
+        busy = true
+        Session.dmAdjustFields(combatantId) { r ->
+            busy = false
+            r.onSuccess { adjustDialog(it) }
+                .onFailure { e -> toast((e as? com.dividetask.crimsonsteel.net.ApiException)?.error ?: "Connection problem") }
+        }
+    }
+
+    /** A creature's numbers, one field each; Set sends the ones that were changed. */
+    private fun adjustDialog(a: com.dividetask.crimsonsteel.data.AdjustView) {
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 20), 0)
+        }
+        val inputs = a.fields.map { f ->
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(android.widget.TextView(ctx).apply { text = f.label + (f.max?.let { " (of $it)" } ?: "") }, Ui.weighted())
+            val field = numberField(f.value)
+            row.addView(field, LinearLayout.LayoutParams(Ui.dp(ctx, 96), LinearLayout.LayoutParams.WRAP_CONTENT))
+            box.addView(row)
+            Pair(f, field)
+        }
+        AlertDialog.Builder(ctx).setTitle(a.name).setView(android.widget.ScrollView(ctx).apply { addView(box) })
+            .setPositiveButton("Set") { _, _ ->
+                val changed = inputs.mapNotNull { (f, field) ->
+                    val n = field.text.toString().trim().toIntOrNull()
+                    if (n == null || n == f.value) null else Pair(f.key, if (f.max != null) minOf(n, f.max) else n)
+                }.toMap()
+                if (changed.isNotEmpty()) send { Session.dmAdjust(a.combatantId, changed, it) }
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
     /** The fudge and the Circumstance picked for a player's save before it is approved (Affliction -> value). */
     private val saveFudge = mutableMapOf<String, String>()
     private val saveCircumstance = mutableMapOf<String, Int>()
@@ -1378,14 +1440,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // On another creature's turn: Free actions and the Spells cast as a Reaction, nothing else.
         val offTurn = d.combatActive && !d.myTurn
         // A cast under way (Finish) and a held cast's channel are actions of their own, not versions to pick.
-        // A conjured weapon's strike is on its Spell's tile, activated like a channeled Spell (author, 2026-12-17).
-        val spells = d.options.filter {
-            (it.kind == "cast" || it.key.startsWith("strike:")) && it.group != null && !it.label.startsWith("Finish")
-        }
+        val spells = d.options.filter { it.kind == "cast" && it.group != null && !it.label.startsWith("Finish") }
         val items = d.options.filter { it.kind == "item" }
         // The special actions (Abilities, Retarget, a held Spell's channel, Break Free…) are tiles
         // beside the Spells, under Special; there is no Special group of actions (author, 2026-12-17).
-        val specials = d.options.filter { it !in spells && it !in items && groupOf(it) == "Special" }
+        // So is a conjured weapon's strike: a button of its own, not a card on its Spell's tile (author, 2026-12-18).
+        val specials = d.options.filter {
+            it !in spells && it !in items && (groupOf(it) == "Special" || it.strikeSpell != null)
+        }
         val others = d.options.filter { it !in spells && it !in items && it !in specials }
         if (openTile != null && spells.none { it.group == openTile } && specials.none { specialTileKey(it) == openTile } &&
             items.none { it.key == openTile }) openTile = null
@@ -1668,7 +1730,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 text = when {
                     needsTarget -> "Choose a target"
                     needsDice -> "Choose dice"
-                    opt.kind == "attack" -> "Attack $targetName with ${opt.name}"
+                    opt.kind == "attack" -> "Attack $targetName with ${opt.strikeSpell ?: opt.name}"
                     opt.kind == "retarget" -> "${opt.name} to ${targetWord(d)}"
                     opt.needsTarget -> "${opt.actionText} on ${targetWord(d)}"
                     else -> opt.actionText

@@ -126,6 +126,14 @@
   </form>
 <% end %>
 
+<%# Back a Turn (encounter_design.md → Back A Turn): the fight as it was just before the last End Turn. %>
+<% if phase == :combat && @combat_active && (back_to = back_turn_view) %>
+  <form method="post" action="/encounter/back_turn" class="encounter-next-turn"
+        onsubmit="return confirm('Go back to this turn? What happened since it ended is undone. Items used since are not given back.');">
+    <button type="submit" class="ce-btn">◀ Back to <%= h back_to[:name] %>&rsquo;s turn</button>
+  </form>
+<% end %>
+
 <%# Player actions (docs/project/action_flow.md): attacks players started from
     the Android app, waiting on the DM's approval. %>
 <%= erb :_action_flows, locals: { flows: ActionFlows.instance.active, acting_id: @encounter_state.acting_combatant_id } %>

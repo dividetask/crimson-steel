@@ -633,6 +633,36 @@ Returns: the new `mana_spent`.
 
 Callers wanting to set Mana in terms of current value (e.g. "set Mana to 7") compute `mana_max − desired_current` and pass that.
 
+### Set Magic Toxicity
+
+Inputs: `amount` (integer).
+
+Behavior: The Game Master sets `magic_toxicity` by hand, to `max(amount, 0)`. Nothing of the *Magic Toxicity Update* follows: no Toxicity Block, no Toxicity Damage.
+
+Returns: the new `magic_toxicity`.
+
+### Set Hit Point Damage
+
+Inputs: a Severity, `amount` (integer).
+
+Behavior: The Game Master sets one Severity's `hp_damage` counter by hand, to `max(amount, 0)`. The other Severities are left alone: Temporary Hit Points absorb none of it (*Damage Absorption*) and nothing cascades (*Heal Cascade*). An unknown Severity raises.
+
+Returns: the counter's new value.
+
+### Set Affliction Potency
+
+Inputs: Affliction name, `potency` (integer), inflicter Tier (integer), optional `current_round` (integer).
+
+Behavior: The Game Master sets an Affliction's Potency by hand.
+
+- A `potency` of 0 or less removes the entry.
+- An active entry takes the `potency`. Its `inflicting_tier` and `next_resolution_round` are left as they were.
+- With no entry, one is created at that `potency` as *Inflict Affliction* does, with the Tier and `current_round` given.
+
+No Saving Throw is rolled and the Affliction's per-Severity effect is not applied.
+
+Returns: the new Potency.
+
 ### Apply Natural Recovery (`APPLY_NATURAL_RECOVERY`)
 
 Inputs:

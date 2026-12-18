@@ -141,6 +141,13 @@ helpers do
     spec['kind'].to_s == 'heavy' ? dice_cap.to_i : Encounter::Config.main_action_minimum
   end
 
+  # Free attacks a player has asked for and the DM has not resolved yet: they
+  # are spoken for, so the next strike is offered as what it will be when it
+  # is made (a Main Action once none is left).
+  def free_attacks_asked(combatant_id, spell_name)
+    action_flows.active.count { |f| f.actor_id == combatant_id && f.strike_spell == spell_name.to_s && f.category == 'free' }
+  end
+
   # " · 1 free" (or " · free" when unlimited) for a label, or "".
   def free_uses_note(combatant_id, spell_name, kind)
     left = free_uses_left(combatant_id, spell_name, kind)
@@ -245,7 +252,8 @@ helpers do
     a.merge(b) { |_k, x, y| Array(x) + Array(y) }
   end
 
-  def attack_builder_blob(attacker, active_spells: false, strike_spell: nil)
+  # +free_asked+: free attacks already asked for (a new request's builder).
+  def attack_builder_blob(attacker, active_spells: false, strike_spell: nil, free_asked: 0)
     acc      = Creatures.lookup(attacker[:creature_id]) rescue nil
     die      = DiceResolution.config.die_size
     base_tn  = DiceResolution.config.base_target_number
@@ -302,7 +310,7 @@ helpers do
         # casting Skill's Dice Cap.
         strike_skill = sw[:cast_skill].to_s
         strike_in    = strike_skill.empty? ? {} : roll_inputs_for(acc, strike_skill)
-        free = free_uses_left(attacker[:id], sw[:spell_name], :attack).positive? ?
+        free = (free_uses_left(attacker[:id], sw[:spell_name], :attack) - free_asked).positive? ?
                  free_use_dice(sw[:spell_name], :attack, strike_in[:dice_cap]) : 0
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
                      speed: 0, damage_types: ['force'], threshold: 0, bleed: 0, base_damage: 0,
