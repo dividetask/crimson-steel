@@ -52,3 +52,13 @@ Also asked: verify the server forces the update whenever the version differs, a 
 - Android still refuses an APK built earlier than the installed one, whatever the app asks for (uninstall first). A fixed `versionCode` would end that; it is against `CLAUDE.md` → Android build versioning, so it is the author's call.
 - `NetTest.kt` does not compile (`hasMath` is gone from the app); not touched.
 - The app was compiled on the JVM against the Android 15 framework jar, not with the Android SDK: the first real build is the author's.
+
+## 3. Keep the timestamp `versionCode` (2026-12-18)
+
+**Asked:** answer to the open question in entry 2: "Keep timestamp code".
+
+**Decided by the author:** `versionCode` stays the build minute. An APK built earlier than the installed one keeps needing an uninstall first; [app_updates.md](../app_updates.md) already says so.
+
+**Done:** nothing but this entry.
+
+**Open:** the four files in `device-logs/` (`20261217-203837-olga-…`, `20261217-205613-device-a026e713…`): asked whether they are still needed, no answer yet.
