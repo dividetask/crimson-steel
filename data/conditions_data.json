@@ -2,24 +2,12 @@
   "creatures": {
     "2": {
       "hp_damage": {
-        "moderate": 5,
-        "minor": 7,
+        "moderate": 7,
+        "minor": 10,
         "major": 1
       },
-      "temporary_hit_points": {
-        "amount": 6,
-        "source_id": "encounter:cast:Standard Ward@1",
-        "ends_on_round": 27201
-      },
       "mana_spent": 4,
-      "magic_toxicity": 6,
-      "afflictions": {
-        "bleeding": {
-          "potency": 16,
-          "inflicting_tier": 3,
-          "next_resolution_round": 26602
-        }
-      },
+      "magic_toxicity": 17,
       "effects": [
         {
           "target_key": [
@@ -87,10 +75,10 @@
       ]
     },
     "4": {
-      "mana_spent": 5
+      "mana_spent": 9
     },
     "1": {
-      "mana_spent": 24,
+      "mana_spent": 30,
       "named_effect_mechanics": [
         {
           "source_id": "encounter:cast:Standard Spiritual Weapon@1:active:0",
@@ -107,14 +95,14 @@
     "2037": {
       "hp_damage": {
         "moderate": 25,
-        "minor": 24,
+        "minor": 29,
         "major": 2
       },
       "afflictions": {
         "bleeding": {
-          "potency": 46,
+          "potency": 43,
           "inflicting_tier": 2,
-          "next_resolution_round": 26601
+          "next_resolution_round": 26602
         }
       }
     }

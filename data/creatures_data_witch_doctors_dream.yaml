@@ -306,30 +306,30 @@ characters:
     creature_token: "/images/icons/Collection/Undead misc/Ghosts, Specters, Nightmares,
       etc/banshee.png"
 - id: 2037
-  name: Tiger
-  race: tiger
+  name: The Huntmaster
+  race: human
   attributes:
-    str: 14
+    str: 16
     dex: 14
     con: 14
     int: 10
-    wis: 14
-    cha: 10
+    wis: 13
+    cha: 8
   advancement:
     classes:
-      warrior:
-        level: 8
+      barbarian:
+        level: 6
         skills:
         - athletics
+        - survival
         - perception
-        - stealth
-        - acrobatics
+        - intimidate
   group: enemy
   tags:
-  - beast
   - dream_aspect
   - category:witch_doctors_dream
   tier: 3
   metadata:
-    creature_token: "/images/icons/Collection/Beasts/Felines/sabertooth beast.png"
-  spawned_from: 390
+    creature_token: "/images/icons/Collection/Humans/Humans Male/hunter with white
+      bear skin.png"
+  spawned_from: 393
