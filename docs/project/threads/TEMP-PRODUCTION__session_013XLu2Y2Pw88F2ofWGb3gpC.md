@@ -125,3 +125,27 @@ now says Flatfooted and Helpless apply to every attack.
 
 **Open:** whether Unaware (+2) also applies to Spell attacks; it stays
 weapon-only for now.
+
+## 9. 2026-12-18 — Olga's Martial Competency
+
+**Asked:** why Olga has only +1 Competency with 19 Strength, when Martial
+should be Aligned.
+
+**Done:** worked out in chat. Martial is Aligned for a Barbarian (6 ranks) but
+runs on Dexterity (17, +3), giving Prowess 9 and Competency +1. Her Strength is
+20. The author confirmed Dexterity is correct.
+
+## 10. 2026-12-18 — Competency of each primary skill
+
+**Asked:** the Competency of Olga (Martial), Stumpy (Invocation), Lysander
+(Larceny) and Cottonballs (Perform Drums).
+
+**Done:** worked out in chat: Stumpy +2, Olga +1, Lysander +1, Cottonballs +2
+(plus +1 Guidance from the Drums). Found that an Arcane Trickster's added
+`aligned_proficiencies` turns the Rogue's inverse list into an inclusion list,
+so Larceny drops to Unaligned (4 ranks).
+
+## 11. 2026-12-18 — Skill issue handled elsewhere
+
+**Asked:** drop the Arcane Trickster skill-rate issue; the author is handling
+it on another thread. Nothing changed here.
