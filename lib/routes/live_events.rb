@@ -16,7 +16,11 @@ helpers do
     headers 'Cache-Control' => 'no-cache', 'X-Accel-Buffering' => 'no'
     # Tests ask for a short-lived stream.
     max = params[:max].to_s.match?(/\A\d+(\.\d+)?\z/) ? [params[:max].to_f, ChangeFeed::MAX_SECONDS].min : ChangeFeed::MAX_SECONDS
-    stream { |out| ChangeFeed.instance.stream(out, max: max, gap: gap) }
+    connection = env['puma.socket']
+    stream do |out|
+      ChangeFeed.send_at_once(connection)
+      ChangeFeed.instance.stream(out, max: max, gap: gap)
+    end
   end
 end
 

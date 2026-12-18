@@ -95,4 +95,11 @@ simulated phones, twenty changes in five seconds: 8 phones 264 requests instead
 of 480 and up to date 0.6 s after the last change instead of 1.2 s; 6 phones
 198 instead of 342, 0.5 s (0.4 s before).
 
+**Also done, not asked for:** measuring the above showed every live notice
+leaving the server 0.2 s late (the web server corks a connection while it
+writes a response; an event stream is one long response). Its connection is now
+uncorked (`ChangeFeed.send_at_once`): a phone and the DM's page hear of a
+change after 0.15 s instead of 0.36 s. Done under instruction 1 (minimize the
+lag), in its own commit (v0.101 l) so it can be taken out alone.
+
 **Not done:** nothing tested on a phone or the author's server.

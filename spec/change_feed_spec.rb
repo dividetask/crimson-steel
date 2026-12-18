@@ -44,6 +44,29 @@ RSpec.describe ChangeFeed do
     expect(Time.now - started).to be < 2
   end
 
+  # docs/project/live_updates.md → How it works (Sent at once).
+  describe 'a corked connection', if: defined?(Socket::TCP_CORK) do
+    def corked? = connection.getsockopt(Socket::IPPROTO_TCP, Socket::TCP_CORK).int == 1
+
+    let(:listener)   { TCPServer.new('127.0.0.1', 0) }
+    let(:client)     { TCPSocket.new('127.0.0.1', listener.addr[1]) }
+    let(:connection) { client && listener.accept }
+
+    before { connection.setsockopt(Socket::IPPROTO_TCP, Socket::TCP_CORK, 1) }
+    after  { [connection, client, listener].each { |io| io.close unless io.closed? } }
+
+    it 'is uncorked, so a notice leaves when it is written' do
+      expect { described_class.send_at_once(connection) }.to change { corked? }.from(true).to(false)
+    end
+
+    it 'does nothing without a connection, or with one that has gone' do
+      expect(described_class.send_at_once(nil)).to be_nil
+      expect(described_class.send_at_once(StringIO.new)).to be_nil
+      connection.close
+      expect(described_class.send_at_once(connection)).to be_nil
+    end
+  end
+
   # The app's stream (docs/project/live_updates.md → How it works).
   describe 'a stream with a least time between notices' do
     let(:feed) { described_class.new }
@@ -161,6 +184,18 @@ RSpec.describe ChangeFeed do
       header 'Host', 'localhost'
       get '/encounter/events', { max: '0.2' }, 'REMOTE_ADDR' => '127.0.0.1'
       expect(ChangeFeed::APP_NOTICE_GAP).to eq(0.5)
+    end
+
+    it 'uncorks the connection of an event stream', if: defined?(Socket::TCP_CORK) do
+      listener = TCPServer.new('127.0.0.1', 0)
+      client = TCPSocket.new('127.0.0.1', listener.addr[1])
+      connection = listener.accept
+      connection.setsockopt(Socket::IPPROTO_TCP, Socket::TCP_CORK, 1)
+      get '/api/events', { max: '0.1' }, 'REMOTE_ADDR' => '192.168.1.50', 'puma.socket' => connection
+      expect(last_response.body).to include('event: changed')
+      expect(connection.getsockopt(Socket::IPPROTO_TCP, Socket::TCP_CORK).int).to eq(0)
+    ensure
+      [connection, client, listener].compact.each(&:close)
     end
 
     it 'serves the DM page its own, and no one else' do

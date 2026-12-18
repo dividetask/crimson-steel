@@ -1,5 +1,6 @@
 require 'monitor'
 require 'securerandom'
+require 'socket'
 
 # "Something changed" notices for the Android app and the DM's Encounter
 # page (docs/project/live_updates.md), so they fetch only when there is
@@ -61,6 +62,20 @@ class ChangeFeed
         previous.call if previous.respond_to?(:call)
       end
     end
+  end
+
+  # The web server (Puma) corks a connection while it writes a response, and
+  # Linux holds a corked connection's small writes back for up to 0.2 s. An
+  # event stream is only small writes with a wait after each, so every notice
+  # left 0.2 s late. Uncorked, a notice leaves when it is written
+  # (docs/project/live_updates.md → How it works).
+  def self.send_at_once(socket)
+    return unless socket && defined?(Socket::TCP_CORK)
+    io = socket.respond_to?(:to_io) ? socket.to_io : socket
+    io.setsockopt(Socket::IPPROTO_TCP, Socket::TCP_CORK, 0) if io.respond_to?(:setsockopt)
+    nil
+  rescue IOError, SystemCallError
+    nil # the listener has gone, or this is not a TCP connection
   end
 
   def initialize

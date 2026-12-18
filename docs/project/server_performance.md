@@ -23,12 +23,14 @@ The requests a change sets off are the ones to keep cheap. Measured on the devel
 |---|------:|------:|
 | Phones up to date after the last one, before | 6.7 s | 9.0 s |
 | rules kept | 0.4 s | 1.2 s |
-| and notices half a second apart | 0.5 s | 0.6 s |
+| and notices half a second apart, sent at once | 0.3 s | 0.4 s |
 | Most requests waiting on one phone, before | 35 | 35 |
 | rules kept | 5 | 15 |
 | and notices half a second apart | 3 | 3 |
 | Requests in all, rules kept | 342 | 480 |
 | and notices half a second apart | 198 | 264 |
+
+A listener hears of a change 0.15 s after it, where it was 0.36 s: the web server held every notice back 0.2 s ([live_updates.md](live_updates.md) → A notice leaves at once). The times for one change start when the phones have heard.
 
 ## One phone at a time
 
