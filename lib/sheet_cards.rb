@@ -151,6 +151,10 @@ module SheetCards
 
   def glossary_entry(concept, term)
     path = CommonDocs.find(concept)&.glossary_path or return nil
+    CommonDocs.kept([:glossary_entry, path, term], path) { read_glossary_entry(path, term) }
+  end
+
+  def read_glossary_entry(path, term)
     File.foreach(path, encoding: 'UTF-8') do |l|
       return plain(Regexp.last_match(1)) if l =~ /\A\*\*#{Regexp.escape(term)}\*\*:\s*(.+)/
     end
@@ -161,6 +165,12 @@ module SheetCards
   # section; tables, code, quotes and the implementer half are skipped.
   def player_paragraph(spec)
     concept = CommonDocs.find(spec[:concept]) or return nil
+    CommonDocs.kept([:player_paragraph, concept.design_path, spec], concept.design_path) do
+      read_player_paragraph(concept, spec)
+    end
+  end
+
+  def read_player_paragraph(concept, spec)
     lines = File.readlines(concept.design_path, chomp: true, encoding: 'UTF-8')
     start = lines.index { |l| l =~ /\A#+\s+#{Regexp.escape(spec[:heading])}\s*\z/ } or return nil
     body = lines[(start + 1)..].take_while { |l| !l.start_with?('#') }

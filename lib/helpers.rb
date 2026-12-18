@@ -15,6 +15,18 @@ helpers do
     Rack::Utils.escape_html(text.to_s)
   end
 
+  # The versioned URL of a file under public/ ("/style.css" ->
+  # "/assets/<version>/style.css", lib/static_assets.rb), which a browser keeps
+  # instead of asking again. For display only: store and post the plain path.
+  def asset_path(path)
+    StaticAssets.url(path, asset_bundle)
+  end
+
+  # One bundle version for the whole page, even if a file changes mid-render.
+  def asset_bundle
+    @asset_bundle ||= StaticAssets.bundle
+  end
+
   # For an image URL path that points at a WebP file, return the URL of a
   # sibling JPG/PNG fallback if one exists on disk (same basename), else
   # nil. Older browsers (Safari 12 / iOS 12) cannot decode WebP, so the

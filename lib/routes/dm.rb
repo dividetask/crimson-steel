@@ -54,7 +54,7 @@ get '/dm' do
 
   # Party overview: the Downtime PC Card per Player Character (the compact
   # status cards shown at the top of the Encounter page during downtime).
-  @conditions_catalog = Conditions::Catalog.load
+  @conditions_catalog = Conditions::Catalog.shared
   @downtime_cards     = downtime_cards
   erb :dm
 end

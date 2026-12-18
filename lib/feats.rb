@@ -24,7 +24,7 @@ module Feats
   end
 
   def reset!
-    @config = @catalog = @lists_file = nil
+    @config = @catalog = @lists_file = @kept_lists = nil
   end
 
   def feat(name)  = catalog[name.to_s]
@@ -39,7 +39,25 @@ module Feats
 
   # The Feats a Feat List offers: [{ name:, choice: }], `choice` set where the
   # list fixes it (Spell Focus: enchantment).
-  def offered(list_name)
+  def offered(list_name) = live(kept_offered(list_name)).map(&:dup)
+
+  # A list as the Feat files give it, before its pending Feats are left out
+  # (`live`): worked out once and kept until the files are loaded again
+  # (docs/project/server_performance.md → Rules files). The kept lists are
+  # frozen: what leaves this module is a copy.
+  def kept_offered(list_name)
+    key = list_name.to_s
+    return read_offered(key) unless lists.key?(key)
+    kept_lists[[:list, key]] ||= read_offered(key)
+  end
+
+  def kept_lists
+    kept = @kept_lists
+    return kept[:lists] if kept && kept[:file].equal?(lists_file) && kept[:catalog].equal?(catalog)
+    (@kept_lists = { file: lists_file, catalog: catalog, lists: {} })[:lists]
+  end
+
+  def read_offered(list_name)
     list = lists[list_name.to_s] || {}
     out = Array(list['feats']).map do |f|
       f.is_a?(Hash) ? { name: f['feat'].to_s, choice: f['choice']&.to_s } : { name: f.to_s, choice: nil }
@@ -53,18 +71,25 @@ module Feats
       end
     end
     catalog.each { |name, e| out << { name: name, choice: nil } unless e['skill'] } if list['any_generic']
-    out.uniq.reject { |o| pending?(o[:name]) }
+    out.uniq.each(&:freeze).freeze
   end
+
+  def live(list) = list.reject { |o| pending?(o[:name]) }
 
   # A Grant may name several lists (a Magical Skill: Magical Feats and Ritual
   # Magic Feats); its Slots choose from all of them.
   def grant_lists(grant_entry) = Array(grant_entry['list']).map(&:to_s)
-  def grant_offered(grant_entry) = grant_lists(grant_entry).flat_map { |l| offered(l) }.uniq
+  def grant_offered(grant_entry) = live(kept_grant_offered(grant_entry)).map(&:dup)
+
+  def kept_grant_offered(grant_entry)
+    names = grant_lists(grant_entry)
+    kept_lists[[:grant, names]] ||= names.flat_map { |l| kept_offered(l) }.uniq.freeze
+  end
 
   # The Grant's lists in words, leaving out one that has no Feat yet.
   def list_label(grant_entry)
     names = grant_lists(grant_entry)
-    live  = names.reject { |l| offered(l).empty? }
+    live  = names.select { |l| kept_offered(l).any? { |o| !pending?(o[:name]) } }
     (live.empty? ? names : live).join(' and ')
   end
 
@@ -360,8 +385,10 @@ module Feats
   # Prerequisites met, not held already for its Skill unless Repeatable.
   def selectable(accessor, grant_key, skill = nil)
     g = grant(grant_key.to_s.split('@').first) or return []
+    slot = nil # boxed, and looked up once: every Feat on the list is taken from the same Slot
     grant_offered(g).select do |o|
-      refused(accessor, grant_key, o[:name], o[:choice], skill: skill, check_choice: !o[:choice].nil?).nil?
+      slot ||= [open_slot(accessor, grant_key, skill)] if feat(o[:name])
+      refused(accessor, grant_key, o[:name], o[:choice], skill: skill, check_choice: !o[:choice].nil?, slot: slot).nil?
     end
   end
 
@@ -376,14 +403,15 @@ module Feats
 
   # Why the Creature cannot take the Feat from a Slot of the Grant, or nil.
   # `grant_key` is a Grant or a Slot row's key; `skill` picks the row of a
-  # Class Grant several of the Creature's Classes give.
-  def refused(accessor, grant_key, name, choice = nil, skill: nil, check_choice: true)
+  # Class Grant several of the Creature's Classes give. `slot` is the open
+  # Slot in a one-element Array, when the caller has looked it up already.
+  def refused(accessor, grant_key, name, choice = nil, skill: nil, check_choice: true, slot: nil)
     g = grant(grant_key.to_s.split('@').first) or return "#{grant_key} is not a Feat Grant."
     entry = feat(name) or return "#{name} is not a Feat."
-    slot = open_slot(accessor, grant_key, skill)
+    slot = slot ? slot.first : open_slot(accessor, grant_key, skill)
     return "#{accessor.name} has no open Feat Slot from #{label(grant_key.to_s.split('@').first)}." unless slot
 
-    on_list = grant_offered(g).select { |o| o[:name] == name.to_s }
+    on_list = kept_grant_offered(g).select { |o| o[:name] == name.to_s && !pending?(o[:name]) }
     return "#{name} is not on the #{list_label(g)} list." if on_list.empty?
     fixed = on_list.map { |o| o[:choice] }
     if check_choice && !fixed.include?(nil) && fixed.none? { |c| same_choice?(c, choice) }

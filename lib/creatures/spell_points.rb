@@ -51,7 +51,7 @@ module Creatures
       end
       (by_rule + Array(sel['extra_spells']).map(&:to_s) - Array(sel['excluded_spells']).map(&:to_s))
         .uniq.select { |n| Abilities.catalog.ability?(n) }
-        .select { |n| sel['advanced'] || versions(n).any? { |v| !v[:advanced] } }
+        .select { |n| sel['advanced'] || version_entry(n)[:list].any? { |v| !v[:advanced] } }
     end
 
     def in_pool?(sel, spell)
@@ -73,17 +73,42 @@ module Creatures
     # Electricity Dart, Cold Dart) at its one Tier; aspects sharing a name
     # (Grease on an object or an area) are one version.
     def versions(series)
+      version_entry(series)[:list].map { |v| own_copy(v) }
+    end
+
+    # A series' versions are read from the Abilities catalog once and kept
+    # until it is loaded again (docs/project/server_performance.md → Rules
+    # files): { list: versions, norms: their names as `norm` writes them }.
+    # Both are frozen; what leaves this module is a copy (`own_copy`).
+    def version_entry(series)
+      catalog = Abilities.catalog
+      kept = @version_entries
+      kept = @version_entries = { catalog: catalog, series: {} } unless kept && kept[:catalog].equal?(catalog)
+      kept[:series][series] || begin
+        list  = read_versions(series)
+        entry = { list: list, norms: list.map { |v| norm(v[:name]).freeze }.freeze }.freeze
+        kept[:series][series] = entry if catalog.ability?(series) # an unknown name is not worth keeping
+        entry
+      end
+    end
+
+    def read_versions(series)
       Array.new(Abilities.catalog.variant_count(series)) do |i|
         v = Abilities.lookup(series, axis_index: i) or next
-        { name: v['name'].to_s, tier: v['tier'].to_i, axis: i, advanced: v['advanced'] == true }
-      end.compact.uniq { |v| v[:name] }
+        { name: v['name'].to_s.dup.freeze, tier: v['tier'].to_i, axis: i, advanced: v['advanced'] == true }.freeze
+      end.compact.uniq { |v| v[:name] }.freeze
+    end
+
+    def own_copy(version)
+      version.merge(name: version[:name].dup)
     end
 
     # The versions the Class can buy at this level and Tier: no advanced
     # version unless the Class learns them, none above its Tier limit.
     def buyable_versions(sel, series, level:, tier:)
       cap = max_tier(sel, level: level, tier: tier)
-      versions(series).select { |v| v[:tier] <= cap && (sel['advanced'] || !v[:advanced]) }
+      version_entry(series)[:list].select { |v| v[:tier] <= cap && (sel['advanced'] || !v[:advanced]) }
+                                  .map { |v| own_copy(v) }
     end
 
     # Map a picked name (display name or snake_case key) to
@@ -91,9 +116,9 @@ module Creatures
     def locate(pick, allowed)
       key = norm(pick)
       allowed.each do |series|
-        versions(series).each do |v|
-          return v.merge(series: series) if norm(v[:name]) == key
-        end
+        entry = version_entry(series)
+        at = entry[:norms].index(key)
+        return own_copy(entry[:list][at]).merge(series: series) if at
       end
       # A bare series key (detect_magic) means its lowest version.
       series = allowed.find { |s| norm(s) == key }

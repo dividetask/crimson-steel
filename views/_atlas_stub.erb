@@ -95,7 +95,7 @@
         <% terrain.each do |t| %>
           <button type="button" class="atlas-tool-btn atlas-tool atlas-terrain-brush" data-tool="terrain"
                   data-texture="<%= t[:texture] %>"<%= ' disabled' unless map %>
-                  style="background-image:url('/images/terrain/<%= t[:texture] %>')"
+                  style="background-image:url('<%= asset_path("/images/terrain/#{t[:texture]}") %>')"
                   title="Paint <%= t[:label].downcase %>"><%= t[:label] %></button>
         <% end %>
         <button type="button" class="atlas-tool-btn atlas-tool atlas-terrain-erase" data-tool="terrain-erase"<%= ' disabled' unless map %> title="Drag a box to erase terrain">Erase</button>

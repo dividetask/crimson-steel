@@ -135,20 +135,32 @@ module Equipment
 
     # ---- Item Type lookup ----------------------------------------------
 
+    # Resolved once per Catalog and shared between callers, so it is frozen.
     def item_type(name, _seen = [])
+      return resolve_item_type(name, _seen) unless _seen.empty?
+
+      key = name.to_s
+      cache = (@item_types ||= {})
+      cache[key] ||= begin
+        found = resolve_item_type(key, _seen) or return nil
+        found.freeze
+      end
+    end
+
+    def resolve_item_type(name, _seen)
       found = raw_item_type(name.to_s) or return nil
       base_name = found[:definition]['inherits_from']
       return found if base_name.nil? || base_name.to_s.empty? || _seen.include?(base_name.to_s)
       base = item_type(base_name.to_s, _seen + [name.to_s]) or return found
       # Borrow the base's traits (slot, category, and — via the icon resolver
       inherited = base[:definition].reject { |k, _| k == 'base_price' }
-      merged = inherited.merge(found[:definition])
+      merged = inherited.merge(found[:definition]).freeze
       { definition: merged, category: (found[:definition]['category'] || found[:category] || base[:category]).to_s }
     end
 
     def raw_item_type(name)
       name = name.to_s
-      return { definition: {}, category: 'Gem' } if name == 'Gem'
+      return { definition: {}.freeze, category: 'Gem' } if name == 'Gem'
 
       CLOSED_BLOCKS.each do |block, category|
         entries = @data[block]

@@ -147,7 +147,7 @@ get '/encounter' do
   end
 
   if @phase != :combat
-    @conditions_catalog = Conditions::Catalog.load
+    @conditions_catalog = Conditions::Catalog.shared
     @downtime_cards     = downtime_cards
     @relief_groups      = affliction_relief_groups
   else

@@ -3609,11 +3609,11 @@ module Encounter
         req = defn['required_condition']
         next 0 if req && !active.include?(req.to_s)
         next 0 if defn['requires_weapon_attacks_only'] && !full_round
+        modifiers = Array(defn['modifiers']).select { |m| m['target'].to_s == 'combat_pool' }
+        next 0 if modifiers.empty? # most abilities: skip resolving their level
         binds = { 'level' => (creature.level_for_ability(name) rescue 0),
                   'tier'  => (creature.tier rescue 0) }
-        Array(defn['modifiers'])
-          .select { |m| m['target'].to_s == 'combat_pool' }
-          .sum { |m| eval_modifier_amount(m['add'], binds) || 0 }
+        modifiers.sum { |m| eval_modifier_amount(m['add'], binds) || 0 }
       end + feats
     rescue StandardError
       0

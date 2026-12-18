@@ -154,6 +154,28 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - Creatures hit in the current data, among others: Tiger, Mother Bear, Boar, Yoked Ox (#390–394), Carnivorous Ape, Winter Wolf, Ankheg, Troll, Rock Troll, Cloaker, Ogre, Ogre Brute, The Executioner (natural armor); every orc, the Boar and the Wolverine (Ferocity); every fighter NPC, e.g. Fort Commander Icar (Armor Training).
 - **Fix:** none yet.
 
+### 9 — App very slow; a "waiting for server" message keeps popping up
+- **Reported:** 2026-12-17
+- **Device / version:** not stated; the server on `TEMP-PRODUCTION`. Checked against commit `3c56f86` (v0.101 g).
+- **What happened:** "The app is very slow. The message waiting for server is constantly popping up and taking a long time to resolve."
+- **Logs:** none sent.
+- **Status:** fix pushed, awaiting test (server at v0.101 h). Measured on the development machine only, with simulated phones: no phone, tablet or the author's server was tested.
+- **Cause:**
+  - *Slow.* Every POST that succeeds wakes every phone ([live_updates.md](live_updates.md)), the DM's builder posting its state on each click included. Each phone then sends three requests (its tab, `/api/hello`, `/api/prompts`), and the app drops none of them when the next notice comes. In a fight of 18 combatants one phone's `/api/initiative` took 110–120 ms and its `/api/sheet` 150–215 ms, and Ruby works them out one thread at a time: one change kept the server busy 0.6 s with 4 phones, 0.8 s with 6 and 1.0 s with 8, and the DM's Encounter page took 0.55–0.95 s in that time instead of 0.1 s. Twenty changes in five seconds left 6 phones 6.7 s behind and 8 phones 9.0 s behind after the last one, each with up to 35 requests queued, ahead of anything the player tapped. A slower laptop takes longer still.
+  - *Where the time went.* The same rules were worked out again for every request: every version of every Spell series resolved from the catalog (over half of a spell-point caster's sheet), the open Feat Slots looked up once for each Feat on a list, Granted Abilities, the six Effective Attributes each reading the equipment, the glossary and rules files read from disk for each sheet card, the Conditions catalog and Loot Tables parsed on each page. The website also compiled its templates on every request and asked the server about each script and image on every page view (64 requests for the Encounter page).
+  - *The message.* Not identified. No screen says "waiting for server". The nearest is the app's *Looking for the Crimson Steel server…* (`MainActivity.search`), shown when a request fails or gets no answer within 8 seconds (`readTimeout` in `Api.kt`). No answer took that long in the measurements (the slowest was 1.5 s), so either the author's server is much slower than the development machine, or the message comes from the network (issue 1). A device log taken when it shows would settle it.
+- **Fix:** v0.101 h, server only ([server_performance.md](server_performance.md)). To get it: server update (pull, restart `ruby app.rb` — a restart drops any action in progress). The installed app keeps working: no `/api` answer changed.
+  - What the rules files say is worked out once and kept until a file changes; nothing about one Creature is kept between requests.
+  - The app's reads are answered one at a time, so the DM's page shares the processor with one phone instead of all (`ApiQueue`).
+  - Scripts, stylesheets and images are kept by the browser (versioned URLs); templates are compiled once; pages are gzipped for a browser on another device.
+  - Measured after, same fight: `/api/initiative` 34–35 ms, `/api/sheet` 24–29 ms. One change: phones up to date after 0.16 s (4 phones), 0.22 s (6), 0.32 s (8); the DM's Encounter page 0.09–0.10 s in that time. Twenty changes in five seconds: 6 phones 0.4 s behind after the last one, 8 phones 1.2 s. Encounter page 102 → 23 ms, a caster's sheet page 230 → 16 ms, and 7 requests instead of 64 after the first visit. With 12 clients asking at once: 93 answers a second instead of 15.
+  - Checked: 793 pages and `/api` answers (DM, four phones, an unassigned device) are the same before and after; the specs pass except `pending_issues_spec.rb:88`, which fails without this change too (it expects the `development` channel; this branch says `production`).
+- **Still open:**
+  - Which message the author sees, and why (above).
+  - Changes are not merged: every notice still makes every phone send three requests, so a server slower than the development machine can still fall behind during a run of quick changes. Merging them, on the server or in the app, is not decided.
+  - The app treats one slow answer as a lost server and replaces the whole screen (not changed: the app cannot be built or tested from this branch).
+  - The Notes page is 1.7 MB of HTML and the attack builder up to 1.3 MB.
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

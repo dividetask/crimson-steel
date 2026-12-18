@@ -75,7 +75,7 @@
     <% equipped.each do |row| %>
       <div class="provision-card">
         <div class="provision-pic<%= ' provision-pic-empty' unless row[:icon] %>" title="<%= esc.call(row[:name]) %>">
-          <% if row[:icon] %><img src="<%= row[:icon] %>" alt="" loading="lazy"><% end %>
+          <% if row[:icon] %><img src="<%= asset_path(row[:icon]) %>" alt="" loading="lazy"><% end %>
         </div>
         <div class="provision-card-body">
           <%= name_block.call(row) %>
@@ -99,7 +99,7 @@
     <% inventory.each do |row| %>
       <div class="provision-card">
         <div class="provision-pic<%= ' provision-pic-empty' unless row[:icon] %>" title="<%= esc.call(row[:name]) %>">
-          <% if row[:icon] %><img src="<%= row[:icon] %>" alt="" loading="lazy"><% end %>
+          <% if row[:icon] %><img src="<%= asset_path(row[:icon]) %>" alt="" loading="lazy"><% end %>
         </div>
         <div class="provision-card-body">
           <%= name_block.call(row) %>
@@ -133,7 +133,7 @@
     <% sell.each do |row| %>
       <div class="provision-card">
         <div class="provision-pic<%= ' provision-pic-empty' unless row[:icon] %>" title="<%= esc.call(row[:name]) %>">
-          <% if row[:icon] %><img src="<%= row[:icon] %>" alt="" loading="lazy"><% end %>
+          <% if row[:icon] %><img src="<%= asset_path(row[:icon]) %>" alt="" loading="lazy"><% end %>
         </div>
         <div class="provision-card-body">
           <%= name_block.call(row) %>

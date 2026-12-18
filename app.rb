@@ -41,6 +41,33 @@ end
 require 'item_icons'
 require 'spell_icons'
 require 'uploads'
+require 'rack/deflater'
+require 'static_assets'
+require 'view_reloader'
+require 'api_queue'
+
+# docs/project/server_performance.md
+# Compiled templates are kept until a file under views/ changes.
+set :reload_templates, proc { ViewReloader.changed?(views) }
+
+# gzip the website's pages for a browser on another device. The server's own
+# (loopback) browser has no network to save, and what the app's own requests
+# fetch (its /api answers, the files it downloads) stays as it was.
+use Rack::Deflater,
+    include: %w[text/html text/css text/javascript application/javascript
+                application/json image/svg+xml],
+    if: lambda { |env, status, _headers, _body|
+      status == 200 && !LOOPBACK_ADDRS.include?(env['REMOTE_ADDR']) &&
+        !env['PATH_INFO'].to_s.start_with?('/api/') &&
+        env['HTTP_USER_AGENT'].to_s.include?('Mozilla') # every browser, not the app
+    }
+
+# Versioned URLs a browser may keep for good (`asset_path` in the views).
+use StaticAssets::Server
+
+# The phones' reads are answered in turn, so a change that wakes them all
+# leaves the DM's page room.
+use ApiQueue
 
 require_relative 'lib/dice_resolution/config_js_generator'
 # Regenerate the JS config from the YAML so the browser modules always

@@ -16,6 +16,28 @@ module Creatures
       arcane_study combat_trickery domain
     ].freeze
 
+    GRANTED_CACHE_LIMIT = 2_000
+
+    class << self
+      # Started again whenever a rules file it was read from is loaded again.
+      def granted_cache
+        sources = [Creatures::Races.data, Creatures::Advancement.data, Creatures::Deities.data, Abilities.catalog]
+        cache = @granted_cache
+        unless cache && cache[:sources].each_with_index.all? { |src, i| src.equal?(sources[i]) }
+          cache = @granted_cache = { sources: sources, entries: {} }
+        end
+        cache[:entries]
+      end
+
+      def deep_freeze(value)
+        case value
+        when Hash  then value.each { |k, v| deep_freeze(k); deep_freeze(v) }
+        when Array then value.each { |v| deep_freeze(v) }
+        end
+        value.freeze
+      end
+    end
+
     def initialize(record)
       @record = record
     end
@@ -227,6 +249,55 @@ module Creatures
     end
 
     def granted_abilities(source: nil)
+      list = rules_granted_abilities.map(&:dup)
+      seen = list.to_h { |g| [g[:name], true] }
+      # What the Feats it holds grant (feats_design.md → Spells from Feats).
+      Feats.granted_abilities(self).each do |g|
+        next if seen[g[:name]]
+        list << { name: g[:name], source: g[:source] }
+        seen[g[:name]] = true
+      end
+
+      filter_by_source(list, source)
+    end
+
+    # What the Race and the Classes grant. The same for every Creature with
+    # this Race, Tier and Class Entries, and asked for dozens of times a page,
+    # so each is worked out once (docs/project/server_performance.md →
+    # Creature values).
+    def rules_granted_abilities
+      key = granted_key or return derive_rules_granted_abilities
+      cache = Accessor.granted_cache
+      cache[key] || remember_granted(cache, key)
+    end
+
+    # nil for a record the key cannot be read from: the list is then worked
+    # out as before, with whatever error that raises.
+    def granted_key
+      classes = @record[:classes]
+      [@record[:race], tier, classes.keys, classes]
+    rescue StandardError
+      nil
+    end
+
+    # The record may change later, or right now on another request's thread:
+    # the key kept is a copy made before the record is read, and nothing is
+    # kept from a record that changed meanwhile. The list is shared: frozen.
+    def remember_granted(cache, key)
+      kept = begin
+        Accessor.deep_freeze(Marshal.load(Marshal.dump(key)))
+      rescue TypeError
+        return derive_rules_granted_abilities
+      end
+      list = Accessor.deep_freeze(Marshal.load(Marshal.dump(derive_rules_granted_abilities)))
+      if kept == granted_key
+        cache.clear if cache.size >= GRANTED_CACHE_LIMIT
+        cache[kept] = list
+      end
+      list
+    end
+
+    def derive_rules_granted_abilities
       list = []
       seen = {}
       push = lambda do |name, src|
@@ -290,11 +361,9 @@ module Creatures
         end
       end
 
-      # What the Feats it holds grant (feats_design.md → Spells from Feats).
-      Feats.granted_abilities(self).each { |g| push.call(g[:name], g[:source]) }
-
-      filter_by_source(list, source)
+      list
     end
+    private :rules_granted_abilities, :granted_key, :remember_granted, :derive_rules_granted_abilities
 
     # The Feats the Creature holds: [{ name:, grant:, choice: }].
     def feats = Array(@record[:feats])
@@ -438,8 +507,10 @@ module Creatures
     def compute_effective_attributes(damaged: true)
       base = @record[:attributes]
       damage = damaged ? ability_damage : {}
-      out = Creatures::Config.attribute_keys.each_with_object({}) do |a, h|
-        raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + Feats.attribute_bonus(self, a) + attribute_modifier(a)
+      keys = Creatures::Config.attribute_keys
+      modifiers = attribute_modifiers(keys)
+      out = keys.each_with_object({}) do |a, h|
+        raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + Feats.attribute_bonus(self, a) + modifiers[a]
         # Every Effective Attribute floors at 1 — racial penalties (notably
         # beasts' -8 Int) never drop a score below 1 — before Ability Damage
         # and Conditions' fatigue / unconscious adjustments (which may take
@@ -471,11 +542,13 @@ module Creatures
         Creatures::Config.chosen_bonuses(@record[:tier_attribute_advancement], tier)
     end
 
-    def attribute_modifier(attr)
-      return 0 unless defined?(::CreatureModifiers)
-      ::CreatureModifiers.attribute_bonus(self, attr)
+    # attribute key => its Aggregated Modifier, the Creature's equipment and
+    # abilities read once for all of them.
+    def attribute_modifiers(keys)
+      return keys.to_h { |a| [a, 0] } unless defined?(::CreatureModifiers)
+      ::CreatureModifiers.attribute_bonuses(self, keys)
     rescue StandardError
-      0
+      keys.to_h { |a| [a, 0] }
     end
 
     def attribute_modifier_tokens(attr)
