@@ -477,10 +477,11 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private fun pointsLeft(q: LevelUpQuestion): Int = q.points - q.options.filter { it.value in ticked }.sumOf { it.cost ?: 0 }
 
     /**
-     * The spell screen (SpellPicker.groups). A "buy" lists each series' versions,
-     * picked one at a time, or with Arcane Study a version with its lower ones
-     * (see [buy]); otherwise an option is a whole group: a Cleric's series or a
-     * Bloodrager's spell, every version shown, any of them picking it.
+     * The spell screen (SpellPicker.groups). A "buy" lists each series' versions:
+     * a Spontaneous Caster picks one at a time, a Prepared Caster a version with
+     * its lower ones (see [buy]). Otherwise an option is a whole group: a Divine
+     * Caster's series or a Bloodrager's spell, every version shown, any of them
+     * picking it.
      */
     private fun spellsView(q: LevelUpQuestion): View {
         val head = mutableListOf<View>()

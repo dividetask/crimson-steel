@@ -160,14 +160,17 @@ picked (*Forest Gnome Sorcerer*).
      A spell that takes a minute or longer to cast says in red: *You can
      already cast this spell using a ritual. Choosing this spell will allow
      you to cast it without spending gold*.
-   - Tapping a spell picks by the class's rule:
-     - **Cleric** (a series): any version picks or drops the whole series.
-       A Mystic Theurge picks twice: as a Cleric, then its arcane spells as a
-       Wizard.
-     - **Wizard** (Arcane Study): a version and every lower version of its
-       series; dropping one drops it and every higher version.
-     - **Spontaneous casters** (Bard, Sorcerer, and a Class that knows a
-       number of each Tier, the Bloodrager): just that spell.
+   - Tapping a spell picks by the caster type
+     ([creatures_glossary.md](../common/creatures/creatures_glossary.md)):
+     - **Divine Caster** (Cleric): any version picks or drops the whole
+       series.
+     - **Prepared Caster** (Wizard, Arcane Trickster): a version and every
+       lower version of its series; dropping one drops it and every higher
+       version.
+     - **Spontaneous Caster** (Sorcerer, Bard, and the Bloodrager, which
+       knows a number of each Tier): just that spell.
+     - A Mystic Theurge picks twice: as a Divine Caster, then its arcane
+       spells as a Prepared Caster.
    - A Feat's spell choice keeps its own tiles (Feats, above).
 7. **Levels**, when the character starts above level 1: the party's level
    (Status → Player options), or a rebuilt character's own level if higher

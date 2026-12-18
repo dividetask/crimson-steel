@@ -1034,9 +1034,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     /**
-     * Spell versions bought with points, one at a time (Bard, Sorcerer); Arcane
-     * Study (Wizard) takes a version's lower versions with it, and dropping one
-     * drops its higher versions.
+     * Spell versions bought with points: a Spontaneous Caster one at a time; a
+     * Prepared Caster (Arcane Study) a version with its lower versions, and
+     * dropping one drops its higher versions.
      */
     private fun pointSpells(head: MutableList<View>, sel: JSONObject, arcane: Boolean): List<SpellPicker.Group> {
         val left = spellPointsLeft(sel)
@@ -1077,7 +1077,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             changed = { spellSel()?.let { st.spells.retainAll(domainCandidates(it).toSet()) } }, redraw = { render() })
     }
 
-    /** A Cleric knows every version of a series: tapping any version picks or drops the series. */
+    /** A Divine Caster knows every version of a series: tapping any version picks or drops the series. */
     private fun domainSpells(head: MutableList<View>, sel: JSONObject): List<SpellPicker.Group> {
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
         head += spells.counter("${picks - st.spells.size} of $picks spells remaining", picks - st.spells.size)

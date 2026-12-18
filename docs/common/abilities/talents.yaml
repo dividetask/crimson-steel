@@ -262,7 +262,7 @@ Identify Weakness:
 
 Mystic Theurgy:
   type: talent
-  description: "You learn arcane spells as a Wizard does, with half a Wizard's Arcane Study Points, and cast them with Arcana. You keep every Cleric spell and ability."
+  description: "You learn arcane spells as a Prepared Caster does, with half a Wizard's Arcane Study Points, and cast them with Arcana. You keep every Cleric spell and ability."
 
 Foretold:
   type: talent

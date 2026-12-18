@@ -122,14 +122,14 @@ class SpellPicker(
 
     // --- The spell screen: spell groups above, the focused group's spells below --------
 
-    /** One spell of a group the class picks on its own (a Bard's or a Wizard's version). */
+    /** One spell of a group picked version by version (a Spontaneous or a Prepared Caster's). */
     class Spell(val name: String, val tier: Int?, val detail: String, val on: Boolean,
                 val enabled: Boolean, val onTap: () -> Unit)
 
     /**
      * A spell group (a series). [spells] are its versions the class picks one by
-     * one; null when the group is one pick (a Cleric's series, a Bloodrager's
-     * spell): every version is then fetched and shown, and tapping any of them
+     * one; null when the group is one pick (a Divine Caster's series, a
+     * Bloodrager's spell): every version is then fetched and shown, and tapping any of them
      * calls [onTap], [on] and [enabled] being the group's.
      */
     class Group(val key: String, val label: String, val tier: Int?, val picked: Boolean,

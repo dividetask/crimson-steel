@@ -237,7 +237,7 @@ Classes:
     aligned_proficiencies:
       - arcana
       - lore_
-    # Arcane spells beside the Cleric's own, bought as a Wizard buys them with
+    # Arcane spells beside the Cleric's own, bought as a Prepared Caster buys them with
     # half the Wizard's Arcane Study Points (every Cleric level counts), kept
     # in `choices.arcane_spellcasting` and cast with Arcana.
     arcane_selection:

@@ -31,3 +31,25 @@ picks twice: as a Cleric, then as a Wizard. A Feat's spell choice stays as is.
   "long time to cast" warning is replaced by the red note.
 - Docs: player_creation.md → Spells, level_up.md.
 - The website's DM New Character page is unchanged.
+
+## 2. Caster types; Druid; a Beguiler-like Rogue Archetype (2026-12-18)
+
+**Asked:** never call casters "wizard-like" etc.: there are three caster
+types, **Divine** (Cleric), **Spontaneous** (Sorcerer, Bard) and **Prepared**
+(Wizard, Arcane Trickster), and docs and code use those terms. Druid is
+undecided (Wisdom-based, so maybe Divine, though it picks no deity; untested).
+Also asked for thoughts on a new Rogue Archetype modelled on D&D 3.5's
+beguiler: a Spontaneous Caster with a fixed spell list, how to build it and
+what to call it.
+
+**Done:**
+- Glossary: added **Divine Caster**; Prepared Caster names its Classes.
+- Replaced wording that used a Class to mean a caster type: player_creation.md
+  → Spells (the tap rules), the spell screen's code comments, level_up_wizard.rb,
+  the Mystic Theurge's comment in creatures_advancement.yaml and its Mystic
+  Theurgy description in talents.yaml.
+
+**Open:** Druid's caster type (it is `mode: auto` today: it knows every
+druidic spell and picks none); whether to rename the `spell_selection` mode
+keys (`domain` / `points` / `arcane_study`); the Rogue Archetype's design and
+name.

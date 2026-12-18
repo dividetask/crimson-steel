@@ -322,7 +322,7 @@ module LevelUpWizard
     def suggest(value) = value.to_s.empty? ? {} : { suggested: value.to_s }
 
     # A second spell list the level opens (a new Mystic Theurge's arcane
-    # spells): bought whole, as a Wizard's first spells are. { list => names }.
+    # spells): bought whole, as a Prepared Caster's first spells are. { list => names }.
     def list_step(draft)
       draft.lists_owed.to_h do |list, sel, choice|
         stage 'Buy Spells'
