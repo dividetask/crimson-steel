@@ -52,3 +52,14 @@ class. Skill count = `floor(int / 4) + bonus_skills` (Intelligence = base +
 racial + inherent), plus 1 optional Craft/Game/Profession skill. Answered in
 chat. Stumpy trains 6 skills but is owed 5 and has no Craft/Game/Profession
 skill: left for the author to decide.
+
+## 5. Skill feats, Bonus Types, splitting Competency; Stumpy spot check (2026-12-18)
+
+**Asked:** (a) at least 4 generic feats every skill grants, one being Skill
+Focus (+1 Competency); (b) list every Bonus Type with its description; (c)
+opinion on splitting Competency into Competency (Prowess), (Class) and
+(Feats) so they stack; (d) find the new archetype ability or spell that grants
+a Competency bonus; (e) flag Stumpy's skills for a spot check.
+
+**Done:** (e) Stumpy already has `spot_check: [skills]`, so nothing changed.
+(a)–(d) answered in chat with proposals and questions. No rules changed yet.
