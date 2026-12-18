@@ -33,7 +33,8 @@ Tier Breakpoints:
 # (proficiencies_design.md → Saving Throws).
 #
 # Archetypes (a Class with `parent_class:`) inherit absent fields
-# from their parent and override or extend the per-category lists.
+# from their parent. Their proficiency lists move the named Skills to
+# that rate; the parent's form (inclusion or inverse) is kept.
 # A Creature cannot hold levels in both a parent Class and one of
 # its Archetypes simultaneously — see Archetype Exclusivity in the
 # design.
@@ -367,12 +368,12 @@ Classes:
       "1": [trapfinding, sneak_attack, thieves_cant]
       "2": [danger_sense]
     unaligned_proficiencies:
-      - arcana
       - healing
       - survival
       - lore_religion
       - restricted_magic
     opposed_proficiencies:
+      - arcana
       - druidic
 
   arcane_trickster:
@@ -382,7 +383,7 @@ Classes:
     casting_skill: arcana
     ability_progression:
       "3": [combat_trickery, mage_hand_legerdemain]
-    aligned_proficiencies:
+    unaligned_proficiencies:
       - arcana
     spell_selection:
       mode: arcane_study

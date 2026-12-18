@@ -226,13 +226,13 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 
-**Archetype extension to `aligned_proficiencies` lifts ranks.** Vex (Arcane Trickster 4) trains `arcana`. The merged Arcane Trickster effective aligned-rate skills include `arcana` (added by the Archetype). Rate = `aligned`. Ranks = `floor(4 × 5 / 3) = 6`.
+**An Archetype's `unaligned_proficiencies` lifts an Opposed Skill.** Rogue lists `arcana` in `opposed_proficiencies`; Arcane Trickster lists it in `unaligned_proficiencies`. Vex (Arcane Trickster 4) trains `arcana`. Rate = `unaligned`. Ranks = `4`.
 
-**`game_chess` is unaligned for Arcane Trickster.** Vex trains `game_chess`. The merged Arcane Trickster `aligned_proficiencies` does not include `game_` or `game_chess`. Default (inclusion-form fallback) = `unaligned`. Ranks = `4`.
+**An Archetype keeps its parent's inverse form.** Vex trains `game_chess` and `stealth`. Rogue is inverse-form and lists neither, so Arcane Trickster inherits the inverse-form default. Rate = `aligned`. Ranks = `floor(4 × 5 / 3) = 6` each.
 
 **An Opposed Skill the Creature trains advances at the `opposed` rate.** A hypothetical Wizard 6 with `opposed_proficiencies: [athletics]` (no such declaration in the shipped data — for illustration) who trains `athletics`: rate = `opposed = floor(2 × level / 3)`. Ranks = `floor(6 × 2 / 3) = 4`.
 
-**Multiple Classes sum their per-Class contribution.** A hypothetical Creature with `advancement.classes = { fighter: { level: 3, skills: [athletics] }, rogue: { level: 2, skills: [athletics, stealth] } }`. Both classes list `athletics` in their `aligned_proficiencies`. Ranks = `floor(3 × 5 / 3) + floor(2 × 5 / 3) = 5 + 3 = 8`.
+**Multiple Classes sum their per-Class contribution.** A hypothetical Creature with `advancement.classes = { fighter: { level: 3, skills: [athletics] }, rogue: { level: 2, skills: [athletics, stealth] } }`. Fighter lists `athletics` in `aligned_proficiencies`; Rogue is inverse-form and does not list it in `unaligned_proficiencies`, so both rate it `aligned`. Ranks = `floor(3 × 5 / 3) + floor(2 × 5 / 3) = 5 + 3 = 8`.
 
 **Bare Set Skill key is invalid.** Calling `ranks_for("perform_")` is invalid input — Creatures does not store ranks under bare Set Skill keys.
 
