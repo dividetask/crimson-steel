@@ -77,3 +77,22 @@ changed for it.
 **Left open:** whether to space the notices on the server (no new APK), merge
 in the app (needs an APK this branch cannot build), or neither: asked of the
 author.
+
+## 3. Space notices 0.5 s (2026-12-18)
+
+**Asked:** "Space notices 0.5 s", in answer to "Space the phones' change
+notices 0.5 s apart on the server (no new APK)?"
+
+**Decisions:** the author's: half a second, on the server, for the app. Mine:
+the DM's page is still told every time (not asked); a change after a quiet
+moment is told as fast as before; the wait is cut short when the server stops.
+
+**Done:** `ChangeFeed::APP_NOTICE_GAP`, used by `GET /api/events`
+([live_updates.md](../live_updates.md),
+[server_performance.md](../server_performance.md) → What a change costs,
+[troubleshooting_issues.md](../troubleshooting_issues.md) → 9). Measured with
+simulated phones, twenty changes in five seconds: 8 phones 264 requests instead
+of 480 and up to date 0.6 s after the last change instead of 1.2 s; 6 phones
+198 instead of 342, 0.5 s (0.4 s before).
+
+**Not done:** nothing tested on a phone or the author's server.

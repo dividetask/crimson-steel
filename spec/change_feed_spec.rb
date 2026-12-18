@@ -44,6 +44,91 @@ RSpec.describe ChangeFeed do
     expect(Time.now - started).to be < 2
   end
 
+  # The app's stream (docs/project/live_updates.md → How it works).
+  describe 'a stream with a least time between notices' do
+    let(:feed) { described_class.new }
+    let(:out) do
+      Class.new do
+        attr_reader :writes
+
+        def initialize = @writes = []
+
+        def <<(chunk)
+          @writes << [Process.clock_gettime(Process::CLOCK_MONOTONIC), chunk]
+          self
+        end
+      end.new
+    end
+
+    def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    # [when, version] of each notice after the one sent on connect.
+    def notices
+      out.writes.filter_map { |at, chunk| (m = chunk.match(/\Aevent: changed\ndata: (\{.*?\})/)) && [at, JSON.parse(m[1])['v']] }.drop(1)
+    end
+
+    def listening(gap)
+      t = Thread.new { feed.stream(out, max: 30, heartbeat: 20, gap: gap) }
+      yield
+    ensure
+      feed.close!
+      t.join(3)
+    end
+
+    it 'tells a change after a quiet moment as soon as a stream without one' do
+      listening(0.5) do
+        sleep 0.6
+        changed = clock
+        feed.bump!
+        sleep 0.45
+        expect(notices.map(&:last)).to eq([1])
+        expect(notices.first.first - changed).to be_between(0.14, 0.45)
+      end
+    end
+
+    it 'holds a change that follows a notice until that time has passed' do
+      listening(0.5) do
+        sleep 0.6
+        feed.bump!
+        sleep 0.25
+        feed.bump!
+        sleep 0.2
+        expect(notices.map(&:last)).to eq([1]) # the second is still held
+        sleep 0.45
+        expect(notices.map(&:last)).to eq([1, 2])
+        expect(notices[1].first - notices[0].first).to be >= 0.49
+      end
+    end
+
+    it 'makes a run of changes a few notices, the last change among them' do
+      listening(0.2) do
+        sleep 0.3
+        15.times do
+          feed.bump!
+          sleep 0.04
+        end
+        sleep 0.45
+        times = notices.map(&:first)
+        expect(notices.last.last).to eq(15)
+        expect(notices.size).to be_between(2, 6)
+        expect(times.each_cons(2).map { |a, b| b - a }.min).to be >= 0.19
+      end
+    end
+
+    it 'ends at once when the server is stopping, a held change or not' do
+      t = Thread.new { feed.stream(out, max: 30, heartbeat: 20, gap: 20) }
+      sleep 0.1
+      feed.bump!
+      sleep 0.1
+      started = clock
+      feed.close!
+      t.join(3)
+      expect(t.alive?).to be false
+      expect(clock - started).to be < 1
+      expect(notices).to eq([])
+    end
+  end
+
   describe 'routes' do
     include Rack::Test::Methods
     def app = Sinatra::Application
@@ -67,6 +152,15 @@ RSpec.describe ChangeFeed do
       get '/api/events', { max: '0.2' }, 'REMOTE_ADDR' => '192.168.1.50'
       expect(last_response.content_type).to start_with('text/event-stream')
       expect(last_response.body).to include("event: changed\ndata: {\"v\":0,\"boot\":\"#{ChangeFeed::BOOT}\"}")
+    end
+
+    it 'spaces the notices to the app, not those to the DM page' do
+      expect(ChangeFeed.instance).to receive(:stream).with(anything, hash_including(gap: ChangeFeed::APP_NOTICE_GAP)).ordered
+      get '/api/events', { max: '0.2' }, 'REMOTE_ADDR' => '192.168.1.50'
+      expect(ChangeFeed.instance).to receive(:stream).with(anything, hash_including(gap: 0)).ordered
+      header 'Host', 'localhost'
+      get '/encounter/events', { max: '0.2' }, 'REMOTE_ADDR' => '127.0.0.1'
+      expect(ChangeFeed::APP_NOTICE_GAP).to eq(0.5)
     end
 
     it 'serves the DM page its own, and no one else' do

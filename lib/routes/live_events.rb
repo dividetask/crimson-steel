@@ -10,19 +10,20 @@ after do
 end
 
 helpers do
-  def event_stream
+  # +gap+: the least time between two notices on this stream.
+  def event_stream(gap: 0)
     content_type 'text/event-stream'
     headers 'Cache-Control' => 'no-cache', 'X-Accel-Buffering' => 'no'
     # Tests ask for a short-lived stream.
     max = params[:max].to_s.match?(/\A\d+(\.\d+)?\z/) ? [params[:max].to_f, ChangeFeed::MAX_SECONDS].min : ChangeFeed::MAX_SECONDS
-    stream { |out| ChangeFeed.instance.stream(out, max: max) }
+    stream { |out| ChangeFeed.instance.stream(out, max: max, gap: gap) }
   end
 end
 
 # The Android app: any device (one waiting to be assigned a Character too,
 # so it hears the moment the DM assigns it).
 get '/api/events' do
-  event_stream
+  event_stream(gap: ChangeFeed::APP_NOTICE_GAP)
 end
 
 # The DM's Encounter page.

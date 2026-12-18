@@ -22,6 +22,13 @@ class ChangeFeed
   # A connection is closed after this long; the listener reconnects at once.
   # Keeps a lost listener from holding a thread for long.
   MAX_SECONDS = 600
+  # Changes this close together become one notice.
+  GATHER_SECONDS = 0.15
+  # The least time between two notices to the app. A phone sends three
+  # requests for every notice and drops none, so a run of quick changes (the
+  # DM clicking through a builder) must not be a notice each
+  # (docs/project/live_updates.md → How it works).
+  APP_NOTICE_GAP = 0.5
 
   def self.instance = (@instance ||= new)
   def self.instance=(feed)
@@ -96,19 +103,24 @@ class ChangeFeed
 
   # The Server-Sent Events body: "changed" each time the version moves
   # (several quick changes become one notice), a heartbeat comment between.
+  # +gap+: the least time between two notices; a change that comes sooner is
+  # told when it has passed, with whatever else changed meanwhile.
   # Ends after +max+ seconds, or when the listener has gone away.
-  def stream(out, max: MAX_SECONDS, heartbeat: HEARTBEAT_SECONDS)
+  def stream(out, max: MAX_SECONDS, heartbeat: HEARTBEAT_SECONDS, gap: 0)
     seen = version
     out << "retry: 3000\n"
     out << "event: changed\ndata: {\"v\":#{seen},\"boot\":\"#{BOOT}\"}\n\n" # connected: fetch once
     started = Time.now
+    told = clock
     while Time.now - started < max && !@closing
       now = wait_past(seen, [heartbeat, max - (Time.now - started)].min)
       break if @closing
       if now > seen
-        sleep 0.15 # gather a burst of changes into one notice
+        pause([GATHER_SECONDS, told + gap - clock].max)
+        break if @closing
         seen = version
         out << "event: changed\ndata: {\"v\":#{seen}}\n\n"
+        told = clock
       else
         out << ": ping\n\n"
       end
@@ -116,4 +128,21 @@ class ChangeFeed
   rescue IOError, Errno::EPIPE, Errno::ECONNRESET
     # The listener went away.
   end
+
+  private
+
+  # Wait +seconds+; only the server stopping cuts it short.
+  def pause(seconds)
+    deadline = clock + seconds
+    @lock.synchronize do
+      until @closing
+        left = deadline - clock
+        break if left <= 0
+        @moved.wait(left)
+      end
+    end
+  end
+
+  # Not the time of day: setting the machine's clock must not stretch a gap.
+  def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 end

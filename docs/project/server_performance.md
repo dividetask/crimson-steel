@@ -8,15 +8,27 @@ Nothing here changes what a page or the app shows. Every value that is kept is e
 
 Every POST that succeeds is a change ([live_updates.md](live_updates.md)), the DM's builder posting its state on each click included. Each phone then sends three requests, one after another: the tab it shows (`/api/initiative` or `/api/sheet` most often), `/api/hello` and `/api/prompts`. The DM's page fetches its notice and its open builders. One change costs those requests once for every phone.
 
-The app sends its three requests for every notice and drops none. When changes come faster than the answers, each phone's queue grows, and the server is still answering it after the changes have stopped: the phones show an old state, and a player's tap waits behind the queue. The app also gives a request 8 seconds (`readTimeout` in `android/…/net/Api.kt`); one that takes longer counts as a lost server and the tablet shows *Looking for the Crimson Steel server…* ([troubleshooting_issues.md](troubleshooting_issues.md) → 9).
+The app sends its three requests for every notice and drops none. When notices come faster than the answers, each phone's queue grows, and the server is still answering it after the changes have stopped: the phones show an old state, and a player's tap waits behind the queue. So the server tells the app at most once every half second (`ChangeFeed::APP_NOTICE_GAP`, [live_updates.md](live_updates.md)): however fast the changes come, a phone has at most one round of requests waiting. The app also gives a request 8 seconds (`readTimeout` in `android/…/net/Api.kt`); one that takes longer counts as a lost server and the tablet shows *Looking for the Crimson Steel server…* ([troubleshooting_issues.md](troubleshooting_issues.md) → 9).
 
-So the requests a change sets off are the ones to keep cheap. Measured on the development machine with a fight of 18 combatants and every phone on the Initiative tab:
+The requests a change sets off are the ones to keep cheap. Measured on the development machine with a fight of 18 combatants and every phone on the Initiative tab:
 
-| Phones | One change: DM's page, before | after | Phones up to date, before | after | 20 changes in 5 s: phones up to date after the last one, before | after |
-|-------:|------:|------:|------:|------:|------:|------:|
-| 4 | 0.56 s | 0.09 s | 0.59 s | 0.16 s | | |
-| 6 | 0.73 s | 0.09 s | 0.78 s | 0.22 s | 6.7 s | 0.4 s |
-| 8 | 0.96 s | 0.10 s | 1.02 s | 0.32 s | 9.0 s | 1.2 s |
+| One change | 4 phones | 6 phones | 8 phones |
+|---|------:|------:|------:|
+| DM's Encounter page during it, before | 0.56 s | 0.73 s | 0.96 s |
+| after | 0.09 s | 0.09 s | 0.10 s |
+| Phones up to date, before | 0.59 s | 0.78 s | 1.02 s |
+| after | 0.16 s | 0.22 s | 0.32 s |
+
+| 20 changes in 5 seconds | 6 phones | 8 phones |
+|---|------:|------:|
+| Phones up to date after the last one, before | 6.7 s | 9.0 s |
+| rules kept | 0.4 s | 1.2 s |
+| and notices half a second apart | 0.5 s | 0.6 s |
+| Most requests waiting on one phone, before | 35 | 35 |
+| rules kept | 5 | 15 |
+| and notices half a second apart | 3 | 3 |
+| Requests in all, rules kept | 342 | 480 |
+| and notices half a second apart | 198 | 264 |
 
 ## One phone at a time
 
