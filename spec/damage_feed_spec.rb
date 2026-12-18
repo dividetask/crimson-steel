@@ -78,11 +78,12 @@ RSpec.describe DamageFeed do
       .to eq([["C#{caster[:id]}", "C#{tgt[:id]}", [{ amount: 6, type: 'fire' }]]]) # fire adds 1 per hit
   end
 
-  it 'events older than a minute are gone' do
+  it 'events older than an hour are gone' do
     s = build('1' => 1, '2' => 1)
     atk = s.add_combatant('1'); dfn = s.add_combatant('2')
     attack(s, atk, dfn, successes: 4, commit: true)
-    expect(DamageFeed.recent(Time.now + 61)).to be_empty
+    expect(DamageFeed.recent(Time.now + 61)).not_to be_empty
+    expect(DamageFeed.recent(Time.now + 3601)).to be_empty
   end
 
   it 'the attack result carries the damage math' do

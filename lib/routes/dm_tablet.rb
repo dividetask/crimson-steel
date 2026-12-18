@@ -268,6 +268,8 @@ helpers do
       scene: api_scene_view(dm: true),
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
       initiative_pending: es.initiative_pending?,
+      # Every roll is up: Start Combat hands the first turn over.
+      initiative_ready: es.initiative_ready?,
       initiative_waiting: initiative_waiting_names,
       initiative_board: initiative_board_view,
       # Start Combat's Map choice.
@@ -282,7 +284,8 @@ helpers do
       order: rows.map do |r|
         { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
           # The bar at the bottom follows the Acting Combatant.
-          is_you: r[:combatant_id] == acting, initiative: r[:initiative] }.merge(api_status_view(r, es, dm: true))
+          is_you: r[:combatant_id] == acting, initiative: r[:initiative],
+          initiative_dice: Encounter::Initiative.decode(r[:initiative].to_s) }.merge(api_status_view(r, es, dm: true))
       end,
       options: offered,
       # Out of combat: the creature the DM acts for (T-08), and whom it may pick.
@@ -296,6 +299,7 @@ helpers do
       shared: [],
       news: api_in_combat? ? news_view(ids) : [],
       actions: [],
+      latest: latest_view(ids, dm: true),
       table_clears: action_flows.clears,
       requests: actor ? PlayerRequests.instance.for_turn(actor[:id], key).map { |r| api_request_view(r) } : []
     }
@@ -303,8 +307,12 @@ helpers do
 
   # What the DM tablet asks for an NPC is approved at once: an action opens
   # in its builder on the DM's page; a plain request is applied.
-  def dm_auto_approve!(flow)
+  # Every action is approved as it is asked for and runs on the server
+  # (author, 2026-12-18). +hold+: a player's own Roll still waits for the DM
+  # tablet's Approve, with its fudge and Circumstance (action_flow.md → Fudging).
+  def dm_auto_approve!(flow, hold: false)
     decl = flow.stage_tasks('declare').first
+    action_flows.synchronize { flow.hold_request_rolls = true } if hold
     err = decl && approve_flow!(flow, decl['id'], server: true)
     api_error(422, err) if err
   end
@@ -511,6 +519,12 @@ post '/api/dm/roll_all_initiative' do
   api_json(ok: true)
 end
 
+post '/api/dm/start_first_turn' do
+  api_dm!
+  start_first_turn!
+  api_json(ok: true)
+end
+
 # A tablet rolls its Initiative, held back since Start Combat: a player's own,
 # or every Character a Shared tablet plays. Answers the dice to throw.
 post '/api/initiative/roll' do
@@ -548,19 +562,23 @@ helpers do
                                              color: roll_color(c[:id]) } }
   end
 
-  # While the tablets roll: who has rolled, first to last, then who has not
-  # with one blank die per die they roll. Public, so every tablet shows it.
+  # From Start Combat until the first turn: every roll shown so far, in turn
+  # order, then who still rolls on a tablet with one blank die per die. Each
+  # with its HP bar (numbers on the DM tablet only). Public, so every tablet shows it.
   def initiative_board_view
     es = encounter_state
-    return [] unless es.initiative_pending?
+    return [] unless es.initiative_open?
     names = flow_names
-    rollers = es.combatants.select { |c| claimed_combatant?(c[:id]) && !c[:initiative_preroll].to_s.empty? }
-    rolled, waiting = rollers.partition { |c| !c[:initiative_string].to_s.empty? }
+    numbers = dm_device?
+    bar = ->(c) { hp_bar_view(build_tracker_row(c, nil)[:hp], numbers: numbers) }
+    rolled = es.combatants.reject { |c| c[:initiative_string].to_s.empty? }
+    waiting = es.combatants.select { |c| es.initiative_pending_for?(c[:id]) && claimed_combatant?(c[:id]) }
     rolled.sort_by { |c| es.send(:turn_sort_key, c) }.map do |c|
       { name: names[c[:id]].to_s, string: c[:initiative_string].to_s, dice: Encounter::Initiative.decode(c[:initiative_string]),
-        color: roll_color(c[:id]), rolled: true }
+        color: roll_color(c[:id]), rolled: true, hp_bar: bar.call(c) }
     end + waiting.map do |c|
-      { name: names[c[:id]].to_s, string: '', dice: [], dice_count: c[:initiative_preroll].to_s.length, color: roll_color(c[:id]), rolled: false }
+      { name: names[c[:id]].to_s, string: '', dice: [], dice_count: c[:initiative_preroll].to_s.length, color: roll_color(c[:id]),
+        rolled: false, hp_bar: bar.call(c) }
     end
   end
 

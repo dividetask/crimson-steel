@@ -262,10 +262,11 @@ post '/api/downtime/give' do
   api_error(422, 'that is you') if to[:id].to_s == acc.id.to_s
   qty = b['quantity'].to_i.clamp(1, stack.quantity.to_i)
   item = (downtime_items(mine, acc).find { |it| it[:ref] == ref } || {})[:name] || stack.item_type
-  GIVE_REQUESTS << { 'id' => SecureRandom.hex(4), 'from_id' => acc.id.to_s, 'from_name' => acc.name, 'to_id' => to[:id].to_s,
-                     'to_name' => to[:name], 'ref' => ref, 'item_type' => stack.item_type, 'tier' => stack.tier,
-                     'item' => item, 'quantity' => qty }
-  api_json(ok: true)
+  # Given at once: nothing to roll, so nothing for the DM to approve (author, 2026-12-18).
+  from = "creature:#{acc.id}"
+  Equipment.instance.transfer_stack(from, "creature:#{to[:id]}", ref, quantity: qty)
+  Equipment.instance.cleanup(from)
+  api_json(ok: true, item: item)
 end
 
 post '/api/dm/gives/:id/approve' do

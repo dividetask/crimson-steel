@@ -87,12 +87,12 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     expect(opt['dice'].last['dice']).to eq(opt['skill']['dice'])
   end
 
-  it 'leaves the Spell\'s other uses to the DM' do
+  it 'ends the Spell at once, and leaves its Refill to the DM' do
     conjure!
     conc = options.find { |o| o['key'] == "active:#{weapon}" }
     # Ending takes no action, so it is never held back by the Main Actions.
     expect(conc).to include('kind' => 'active_spell', 'label' => "End: #{weapon}", 'category' => 'free')
-    expect(conc['detail']).to eq('Ask the DM to end this Spell.')
+    expect(conc['detail']).to eq('Ends this Spell.')
     2.times { Encounter.state.spend_main_action(@mine[:id]) }
     expect(options.find { |o| o['key'] == "active:#{weapon}" }).to include('disabled' => false)
   end
@@ -154,7 +154,10 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     get "/encounter/flows/#{flow.id}/prefill", {}, dm_env
     prefill = JSON.parse(last_response.body)
     expect(prefill).to include('kind' => 'attack', 'strike_spell' => weapon)
-    expect(prefill['choices']).to eq([['target', @foe[:id].to_s], ['action', "spiritual_weapon|#{minimum + 1}"]])
+    expect(prefill['choices'].first(2)).to eq([['target', @foe[:id].to_s], ['action', "spiritual_weapon|#{minimum + 1}"]])
+    # The target has no Combat Pool to defend with: No defense is taken for it, and every screen says why.
+    expect(prefill['choices']).to include(%w[defense none])
+    expect(flow.runner[:cannot]).to end_with('cannot defend (no dice)')
   end
 
   it 'offers the next strike as a Main Action while its free attack is asked for and not resolved' do
@@ -164,11 +167,11 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     opt = strike
     expect(opt).to include('category' => 'main', 'detail' => start_with('Main Action: 1 Combat Pool die per die'))
     expect(opt['dice'].first).to include('dice' => minimum, 'pool_cost' => minimum)
-    api_post('/api/turn/requests', key: opt['key'], dice: minimum, target_id: @foe[:id])
-    expect(last_response.status).to eq(200)
-    first, second = ActionFlows.instance.active.last(2)
-    expect(first).to have_attributes(category: 'free', declared_pool_cost: 0)
-    expect(second).to have_attributes(category: 'main', declared_pool_cost: minimum)
+    expect(ActionFlows.instance.active.last).to have_attributes(category: 'free', declared_pool_cost: 0)
+    # Its Roll waits on the player now: nothing more is asked for until it is rolled.
+    j = api_post('/api/turn/requests', key: opt['key'], dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(409)
+    expect(j['error']).to start_with('roll your dice first')
   end
 
   it 'counts every free attack of a Tier that has two' do
@@ -178,7 +181,11 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     expect(find.call).to include('category' => 'free', 'detail' => start_with("Free attack (2 left): #{minimum} dice free"))
     api_post('/api/turn/requests', key: key, dice: minimum, target_id: @foe[:id])
     expect(find.call).to include('category' => 'free', 'detail' => start_with("Free attack: #{minimum} dice free"))
+    # The first strike is over (its Roll no longer waits on the player).
+    ActionFlows.instance.active.last.cancel!
+    Encounter.state.send(:record_free_use!, @mine[:id], 'Improved Spiritual Weapon', :attack)
     api_post('/api/turn/requests', key: key, dice: minimum, target_id: @foe[:id])
+    expect(last_response.status).to eq(200), last_response.body
     expect(find.call).to include('category' => 'main')
   end
 

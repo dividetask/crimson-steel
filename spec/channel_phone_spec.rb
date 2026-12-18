@@ -89,7 +89,9 @@ RSpec.describe 'Channeling a held Spell on the phone', type: :request do
 
   describe 'held as Concentration' do
     before do
-      expect(dm_commits('Mage Hand', flow: flow_of(ask(dice: 4)))).to include('sustain' => a_hash_including('kind' => 'concentration'))
+      # A Spell that rolls nothing is cast as it is asked for: no approval (author, 2026-12-18).
+      expect(flow_of(ask(dice: 4)).status).to eq('done')
+      expect(held('Mage Hand').size).to eq(1)
       next_turn
       @key = channel_of(held('Mage Hand').first)
     end

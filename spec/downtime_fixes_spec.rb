@@ -63,15 +63,15 @@ RSpec.describe 'Out-of-combat requests', type: :request do
     expect(mine[:combat_pool_spent].to_i).to eq(0)
   end
 
-  it 'casts a Spell that rolls nothing as soon as the DM accepts it, with no fudge' do
+  it 'casts a Spell that rolls nothing as soon as it is asked for, with no approval' do
     api_get('/api/initiative')
     opt = helpers.send(:api_turn_options, mine).find { |o| o[:kind] == 'cast' && o[:dice].empty? && %w[self creature].include?(o[:target].to_s) }
     skip 'the Character knows no Spell that rolls nothing' unless opt
     r = api_post('/api/turn/requests', key: opt[:key], target_id: mine[:id])
-    flow = ActionFlows.instance.active.last
+    flow = ActionFlows.instance.find(r.dig('flow', 'flow_id'))
     expect(flow).not_to be_nil, [opt[:key], r].inspect
     expect(helpers.send(:plain_cast_flow?, flow)).to be(true)
-    expect(helpers.send(:approve_flow!, flow, flow.stage_tasks('declare').first['id'])).to be_nil
+    expect(flow.status).to eq('done')
     expect(flow.outcome.to_s).to start_with("#{pc[:name] || Creatures.lookup(pc[:id]).name} cast")
   end
 

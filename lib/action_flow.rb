@@ -1123,6 +1123,9 @@ class ActionFlows
   # off the screen when this moves on.
   attr_reader :clears
 
+  # When the table was last cleared (a turn ended): what came before is gone from the screens.
+  def cleared_at = @mutex.synchronize { @cleared_at }
+
   # A turn ended: the dice shared so far leave every phone, so the next
   # Combatant's screen shows whose turn it is (docs/project/action_flow.md →
   # In play). An action still open in a builder stays.

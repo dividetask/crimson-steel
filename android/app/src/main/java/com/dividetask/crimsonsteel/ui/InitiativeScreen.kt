@@ -124,17 +124,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // Whose turn always comes first; Rolls and news go under it (author, 2026-12-16).
         if (d.combatActive) initiativeSection(col, d)
         d.dm?.let { dmTools(col, d, it) }
-        // What the DM just committed, for everyone — until the player closes it (or a couple of minutes pass).
-        val news = d.news.filter { it.flowId !in closedNews }
-        if (news.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "Just happened"))
-            val card = Ui.card(ctx)
-            val lines = Ui.vertical(ctx)
-            for (n in news.reversed()) lines.addView(Ui.text(ctx, n.text, 15f, if (n.yours) Ui.GOLD else Ui.TEXT, bold = n.yours),
-                Ui.matchWidth(Ui.dp(ctx, 3)))
-            card.addView(withClose(lines) { closedNews += news.map { it.flowId }; render() })
-            col.addView(card, Ui.matchWidth())
-        }
+        latestCard(col, d)
         if (d.dm != null && d.initiativePending) {
             // Start Combat waits on the players' tablets (the "Waiting for:" line); Roll All rolls the rest
             // (encounter_design.md → Rolling Initiative).
@@ -147,19 +137,15 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }, Ui.wrap())
             col.addView(card, Ui.matchWidth())
         }
+        if (d.dm != null && d.initiativeReady) {
+            // Every roll is up and stays on every screen until the DM hands the first turn over.
+            col.addView(Ui.bigButton(ctx, "Start Combat", filled = true, sizeSp = 18f, padDp = 14) {
+                send { Session.dmStartFirstTurn(it) }
+            }, Ui.matchWidth(Ui.dp(ctx, 10)))
+        }
         d.dm?.let { dmSections(col, it) }
         // Steps of an action waiting on this player — on anyone's turn.
         if (d.prompts.isNotEmpty()) promptsSection(col, d)
-        // Every other action with dice on the table: everyone sees it, rolling or not.
-        val asked = d.prompts.map { it.flowId }.toSet()
-        val watching = d.actions.filter { it.flowId !in asked && it.rolls.isNotEmpty() && it.flowId !in closedActions }
-        if (watching.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "In play"))
-            // A finished action (the DM committed it) may be closed; one still under way stays.
-            for (a in watching) col.addView(
-                rollCard(viewOf(a), onClose = if (a.done) ({ closedActions += a.flowId; render() }) else null),
-                Ui.matchWidth(Ui.dp(ctx, 6)))
-        }
         d.scene?.let { col.addView(sceneCard(it), Ui.matchWidth()) }
         if (!d.combatActive) {
             historyShown = false
@@ -237,12 +223,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         for (r in board) {
             val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(Ui.text(ctx, r.name, 15f, if (r.rolled) Ui.TEXT else Ui.TEXT_DIM, bold = r.rolled),
-                LinearLayout.LayoutParams(Ui.dp(ctx, 130), LinearLayout.LayoutParams.WRAP_CONTENT))
+                LinearLayout.LayoutParams(Ui.dp(ctx, 120), LinearLayout.LayoutParams.WRAP_CONTENT))
             row.addView(DiceView(ctx).apply {
                 neutral = true; perRow = 10
                 if (r.rolled) { bodyColor = r.color ?: Session.diceColor; show(r.dice, 1) }
                 else { bodyColor = Ui.SURFACE_HI; showBlank(r.diceCount) }
             }, Ui.weighted())
+            r.hpBar?.let { row.addView(HpBarView.row(ctx, it), Ui.wrap().apply { leftMargin = Ui.dp(ctx, 8) }) }
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 10)))
@@ -254,6 +241,22 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         RollTable.clear()
         for (r in rolls)
             RollTable.throwDice(act, "initiative", zones, "init:${r.name}", r.dice, null, r.dice, 1, 0, title = "Initiative")
+    }
+
+    /**
+     * What just happened, for everyone (action_flow.md → Latest): the newest action with its dice — under
+     * way or done — or roll, or damage, until something newer replaces it or the turn ends. Nothing to close.
+     * The player's own roll card (a prompt) already shows its action.
+     */
+    private fun latestCard(col: LinearLayout, d: Initiative) {
+        val l = d.latest ?: return
+        if (d.prompts.any { it.flowId == l.action.flowId }) return
+        val card = if (l.action.rolls.isNotEmpty()) rollCard(viewOf(l.action)) as LinearLayout
+                   else Ui.card(ctx)
+        l.text?.takeIf { it.isNotEmpty() }?.let {
+            card.addView(Ui.text(ctx, it, 16f, if (l.yours) Ui.GOLD else Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
     }
 
     /** "Olga", "Olga and Stumpy", "Olga, Lysander, and Stumpy". */
@@ -268,11 +271,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun outOfCombat(col: LinearLayout, d: Initiative) {
         if (dmMode) {
             d.dm?.groupPanel?.let { groupPanel(col, it) }
-            d.dm?.groupChecks?.let { checks -> for (g in checks.reversed()) col.addView(dmGroupCheckCard(g), Ui.matchWidth(Ui.dp(ctx, 6))) }
+            // The newest check only, until the next replaces it.
+            d.dm?.groupChecks?.lastOrNull()?.let { col.addView(dmGroupCheckCard(it), Ui.matchWidth(Ui.dp(ctx, 6))) }
             timeControls(col)
             actorPicker(col, d)
         }
-        val asked = d.groupChecks.filter { it.id !in closedGroupChecks }
+        // Every check still to roll, else the newest one rolled.
+        val asked = d.groupChecks.filter { it.dice == null }.ifEmpty { listOfNotNull(d.groupChecks.lastOrNull()) }
         // A check the DM asked for and not yet rolled: the vitals, the check, and nothing else (author, 2026-12-16).
         val mustRoll = asked.any { it.dice == null }
         val dt = d.downtime
@@ -436,7 +441,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 busy = true
                 Session.giveItem(item.ref, to.combatantId, q) { r ->
                     busy = false
-                    if (r.isSuccess) toast("Asked the DM to give ${to.name} ${if (q > 1) "$q \u00d7 " else ""}${item.name}")
                     afterChange(r)
                 }
             }
@@ -585,7 +589,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
             body.addView(pill("Replay") { dv.roll(dice, g.tn) }, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
         }
-        card.addView(if (dice == null) body else withClose(body) { closedGroupChecks += g.id; render() })
+        card.addView(body)
         return card
     }
 
@@ -684,7 +688,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             body.addView(Ui.text(ctx, text, 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
-        card.addView(withClose(body) { Session.dmCloseGroupCheck(g.id) { r -> afterChange(r) } })
+        card.addView(body)
         return card
     }
 
@@ -759,24 +763,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
     }
 
-    /** [content] with a close button to its right: a finished card the player may put away. */
-    private fun withClose(content: View, onClose: () -> Unit): View = Ui.horizontal(ctx).apply {
-        gravity = Gravity.TOP
-        addView(content, Ui.weighted())
-        addView(Ui.text(ctx, "\u2715", 18f, Ui.TEXT_DIM, bold = true).apply {
-            contentDescription = "Close"
-            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 10))
-            Ui.makeTappable(this, ctx, onClose)
-        })
-    }
-
     private companion object {
         val SEVERITY_COLORS = mapOf("Minor" to 0xFFFCA5A5.toInt(), "Moderate" to 0xFFEF4444.toInt(), "Major" to 0xFFB91C1C.toInt())
-        // Kept for as long as the app runs, so a closed card stays closed when the tab is left and reopened.
-        /** "Just happened" lines the player closed (flow ids). */
-        val closedNews = mutableSetOf<String>()
-        /** Finished "In play" cards the player closed (flow ids). */
-        val closedActions = mutableSetOf<String>()
         // The screen is built again on every tab change: what was thrown stays thrown.
         /** Shared Rolls already thrown ("task id:final dice"). */
         val thrownShared = mutableSetOf<String>()
@@ -785,8 +773,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         const val RITUAL_ICON = "/item_images/ritual_book.svg"
         /** The tile opened onto its action cards: a Spell group's key, or a Consumable's option key. */
         var openTile: String? = null
-        /** Group checks the player closed (ids). */
-        val closedGroupChecks = mutableSetOf<String>()
         /** The DM's group checks panel: Silent / Public, the players picked (none: All), the NPCs picked, the Circumstance. */
         var gcPublic = false
         val gcPlayers = mutableSetOf<String>()
@@ -807,11 +793,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (dm.actions.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Being resolved"))
             for (a in dm.actions) col.addView(dmActionCard(a), Ui.matchWidth(Ui.dp(ctx, 6)))
-        }        // A player's public roll, once rolled (author, 2026-12-16).
-        if (dm.rolls.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "Rolled"))
-            for (h in dm.rolls) col.addView(rollCard(pastView(h), past = true,
-                onClose = { Session.dmCloseRoll(h.flowId.removePrefix("roll-")) { r -> afterChange(r) } }), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
     }
 
@@ -1396,8 +1377,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             names.addView(Ui.text(ctx, if (e.isPc) "Player character" else "Enemy", 12f,
                 if (e.isPc) Ui.TEXT_DIM else Ui.DIE_FAIL))
             card.addView(names, Ui.weighted())
-            card.addView(Ui.text(ctx, if (e.acting) "Turn" else if (e.acted) "Acted" else "Waiting", 13f,
-                if (e.acting) Ui.GOLD else Ui.TEXT_DIM, bold = e.acting))
+            if (e.initiativeDice.isNotEmpty()) card.addView(DiceView(ctx).apply {
+                neutral = true; perRow = e.initiativeDice.size; bodyColor = Ui.SURFACE_HI; show(e.initiativeDice, 1)
+            }, LinearLayout.LayoutParams(Ui.dp(ctx, 20) * e.initiativeDice.size, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = Ui.dp(ctx, 8) })
+            val side = Ui.vertical(ctx).apply { gravity = Gravity.END }
+            side.addView(Ui.text(ctx, if (e.acting) "Turn" else if (e.acted) "Acted" else "Waiting", 13f,
+                if (e.acting) Ui.GOLD else Ui.TEXT_DIM, bold = e.acting), Ui.wrap())
+            e.hpBar?.let { side.addView(HpBarView.row(ctx, it), Ui.wrap(Ui.dp(ctx, 4))) }
+            card.addView(side, Ui.wrap())
             Ui.makeTappable(card, ctx) { orderOpen = false; render() }
             col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
@@ -1529,7 +1516,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 val tier = opts.firstNotNullOfOrNull { it.tier }
                 Tiles.tile(ctx, opts.firstNotNullOfOrNull { it.icon }, spell ?: o.name, tier?.let { Ui.tierColor(it) } ?: Ui.TEXT,
                     if (spell != null) "Active" else o.detail.ifBlank { o.description }, subLines = 2, iconDp = 40,
-                    dim = opts.all { blocker(d, it, null) != null }, onTap = tap)
+                    dim = opts.all { blocker(d, it, null) != null }, iconEnded = spell == null && o.iconEnded, onTap = tap)
             }
         }
         val ritualTile = if (dt == null || rituals.isEmpty()) null else
@@ -2103,15 +2090,13 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
     private fun rollCard(p: com.dividetask.crimsonsteel.data.Prompt,
                          own: List<com.dividetask.crimsonsteel.data.Prompt> = listOf(p),
                          /** From the History: its dice are only drawn, never thrown again. */
-                         past: Boolean = false,
-                         /** A finished action: a close button beside its header. */
-                         onClose: (() -> Unit)? = null): View {
+                         past: Boolean = false): View {
         val ownById = own.associateBy { it.taskId }
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.CRIMSON_DARK, Ui.dpf(ctx, 10f), if (p.waiting) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 2))
         }
         val head = Ui.text(ctx, p.headline ?: p.title, 19f, Ui.GOLD, bold = true)
-        card.addView(if (onClose != null) withClose(head, onClose) else head)
+        card.addView(head)
         val waitingFor = own.firstNotNullOfOrNull { it.waitingFor }
         if (!past) waitingFor?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4))) }
         val tnUnknown = own.any { it.roll?.tnUnknown == true }

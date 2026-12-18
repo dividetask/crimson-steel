@@ -41,6 +41,20 @@ class ServerBuilder
   def summary(key) = @summaries[key.to_s]
   def choice_values = @choices.transform_values { |c| c['value'] }
 
+  # A defense with nothing to pick: why ("flatfooted", "no dice") and the
+  # No defense option to answer it with; nil when there is a defense to pick.
+  def cannot_defend
+    st = active_step
+    return nil unless st && st['key'] == 'defense'
+    opts = interactive(st)
+    none = opts.find { |o| o['group'].to_s == 'none' } or return nil
+    real = opts.reject { |o| o['group'].to_s == 'none' }
+    why = if real.empty? then 'flatfooted'
+          elsif real.all? { |o| o['disabled'] } then 'no dice'
+          end
+    why && { why: why, value: none["value"] }
+  end
+
   # Answer the step +key+ with +value+. False when it is not the step being
   # asked, or not one of its options.
   def pick(key, value)

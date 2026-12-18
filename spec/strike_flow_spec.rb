@@ -125,7 +125,7 @@ RSpec.describe "A Spell's strike run on the server", type: :request do
       expect(strike(phone)).to include('category' => 'free', 'disabled' => false)
       f = ask(phone, wolf)
       expect(f).to have_attributes(kind: 'attack', category: 'free', declared_pool_cost: 0)
-      expect(post_json("/api/dm/flows/#{f.id}/approve", {}, tab)[0]).to eq(200)
+      # Run on the server as it is asked for: no Approve (author, 2026-12-18).
       expect(f).to be_server_run
 
       defense = defend(tab, f) { |o| o['value'].start_with?('dodge') }
@@ -147,7 +147,6 @@ RSpec.describe "A Spell's strike run on the server", type: :request do
       expect(strike(phone)).to include('category' => 'main', 'disabled' => false)
       f = ask(phone, wolf)
       expect(f).to have_attributes(category: 'main', declared_pool_cost: minimum)
-      post_json("/api/dm/flows/#{f.id}/approve", {}, tab)
       defend(tab, f)
       roll(phone, f, 'attacker', 10)
       commit(f)
@@ -162,7 +161,6 @@ RSpec.describe "A Spell's strike run on the server", type: :request do
       first = ask(phone, wolf)
       second = ask(phone, wolf)
       [first, second].each do |f|
-        post_json("/api/dm/flows/#{f.id}/approve", {}, tab)
         defend(tab, f)
         roll(phone, f, 'attacker', 10)
         commit(f)
@@ -189,8 +187,9 @@ RSpec.describe "A Spell's strike run on the server", type: :request do
       expect(defense['title']).to eq('Choose your defense')
       roll(tab, f, 'attacker', 1)
       roll(lira_phone, f, 'defender', 10)
-      commit(f)
 
+      # A miss applies by itself: only a hit waits for the DM's commit (author, 2026-12-18).
+      expect(f.status).to eq('done')
       expect(f.outcome).to include('missed Lira Duskmoor')
       expect(spent(shaman)).to eq(before)
       expect(strike(tab)).to include('category' => 'main', 'detail' => 'Main Action: 1 Combat Pool die per die · aimed at Lira Duskmoor')
