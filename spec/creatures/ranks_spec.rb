@@ -62,6 +62,15 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       end
     end
 
+    it 'Game is aligned for Wizard, Rogue and Bard (and their Archetypes), unaligned for every other Class' do
+      rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'game_chess', trained: true) }
+      Creatures::Advancement.classes.each_key do |c|
+        family = [c, Creatures::Advancement.classes[c]['parent_class']]
+        want = (family & %w[wizard rogue bard]).any? ? :aligned : :unaligned
+        expect(rate.call(c)).to eq(want), c
+      end
+    end
+
     it 'a Cleric of Drennar or Nyrene advances Druidic at the unaligned rate' do
       rate = ->(d) { Proficiencies::Ranks.skill_rate('cleric', 'druidic', trained: true, deity: d) }
       expect([rate.call('Drennar'), rate.call('Nyrene'), rate.call('Karthak'), rate.call(nil)])

@@ -31,3 +31,24 @@ Trickster should have it unaligned.
   `creatures_tests.md` and the specs. With Arcana at 4 ranks instead of 6, Vex
   (fixture) no longer earns an Arcana Feat slot. Lysander holds no feats, so he
   loses nothing he had picked.
+
+## 3. PC skill list with Prowess and rate (2026-12-18)
+
+**Asked:** list each player character's skills, their Prowess, and whether
+each is aligned, unaligned or opposed.
+
+**Done:** answered in chat, from the server's own rules code. No trained skill
+on any PC is opposed.
+
+## 4. Game aligned only for Wizard, Rogue, Bard; skill-count math (2026-12-18)
+
+**Asked:** make Game unaligned for most classes, and aligned for Wizard, Rogue
+and Bard. Show the math for how many skills each character gets.
+
+**Done:** Rogue and Bard (and their archetypes) already had Game aligned, as
+inverse-form classes. Every other class already had it unaligned. Added
+`game_` to Wizard's `aligned_proficiencies`, plus a spec that checks every
+class. Skill count = `floor(int / 4) + bonus_skills` (Intelligence = base +
+racial + inherent), plus 1 optional Craft/Game/Profession skill. Answered in
+chat. Stumpy trains 6 skills but is owed 5 and has no Craft/Game/Profession
+skill: left for the author to decide.
