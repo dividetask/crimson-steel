@@ -330,7 +330,7 @@ helpers do
       # builder's dice counts (its Performance Dice Cap / Combat Pool bound).
       channel = s[:channeled] ? special_dice_counts(combatant, s[:name]) : []
       opt = { key: "special:#{s[:name]}", label: s[:label].to_s, name: s[:label].to_s, kind: 'special', category: s[:activation].to_s,
-              detail: s[:summary].to_s, mana_cost: s[:mana_cost].to_i, icon: SpellIcons.web_path(s[:name]),
+              detail: s[:summary].to_s, mana_cost: s[:mana_cost].to_i, **api_ability_icon(s[:name].to_s),
               dice: channel.map { |n| { dice: n, pool_cost: n, affordable: n <= pool } },
               pool_cost: s[:channeled] ? nil : cost }
       opt[:category] = 'main' unless %w[main bonus free minute].include?(opt[:category])
@@ -342,7 +342,7 @@ helpers do
     if (es.raging?(combatant[:creature_id]) rescue false)
       out << { key: 'special:End Rage', label: 'End Rage', name: 'End Rage', kind: 'special', category: 'minute',
                detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0,
-               icon: SpellIcons.web_path('End Rage') }
+               **api_ability_icon('End Rage') }
     end
 
     # A conjured weapon's strike is an attack of its own (action_flow.md): a
@@ -538,6 +538,14 @@ helpers do
     { group: group[:key], group_name: group[:name], group_description: group[:description],
       meta: api_spell_card(name)[:meta].to_s,
       icon: SpellIcons.web_path(name, info[:base]), group_icon: spell_group_icon(info[:base], []) }
+  end
+
+  # An Ability's icon; an action that ends one ("End Rage") shows the
+  # Ability's icon greyed (`icon_ended`) unless it has its own (author, 2026-12-18).
+  def api_ability_icon(name)
+    own = SpellIcons.web_path(name)
+    return { icon: own } if own || !name.start_with?('End ')
+    { icon: SpellIcons.web_path(name.delete_prefix('End ')), icon_ended: true }
   end
 
   def api_spell_icon(name)

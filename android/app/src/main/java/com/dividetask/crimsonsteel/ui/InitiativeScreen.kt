@@ -1529,7 +1529,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 val tier = opts.firstNotNullOfOrNull { it.tier }
                 Tiles.tile(ctx, opts.firstNotNullOfOrNull { it.icon }, spell ?: o.name, tier?.let { Ui.tierColor(it) } ?: Ui.TEXT,
                     if (spell != null) "Active" else o.detail.ifBlank { o.description }, subLines = 2, iconDp = 40,
-                    dim = opts.all { blocker(d, it, null) != null }, onTap = tap)
+                    dim = opts.all { blocker(d, it, null) != null }, iconEnded = spell == null && o.iconEnded, onTap = tap)
             }
         }
         val ritualTile = if (dt == null || rituals.isEmpty()) null else

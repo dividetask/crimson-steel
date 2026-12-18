@@ -27,3 +27,23 @@ Special tile down the screen. The fix needs the next APK.
 
 **Open:** the images to make (listed in `spell_icons.yaml` under *Special
 actions*); check the tiles on the Kindle and the DM tablet.
+
+## 2. Review of the icon sheet (2026-12-18)
+
+**Asked:** whether a 20-icon sheet looked good (rows 1–2 the Abilities, rows
+3–4 others).
+
+**Done:** answered: the subjects fit, but the icons are framed and bright
+where the spell icons are transparent and muted; End Rage had none; rows 3–4
+are not needed for the Abilities. Nothing changed.
+
+## 3. End Rage shares Rage's icon (2026-12-18)
+
+**Asked:** End Rage uses Rage's icon in another colour, and other Abilities
+follow the same pattern.
+
+**Done:** an `End <Ability>` action with no icon of its own gets the
+Ability's icon and `icon_ended`; the app shows it greyed. `end_rage.png` is
+off the list.
+
+**Open:** grey is a first pick of colour; the author may want another.
