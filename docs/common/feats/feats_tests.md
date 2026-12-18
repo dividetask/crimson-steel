@@ -80,7 +80,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Dodge.** Brenna: `dex_save`. Holding Dodge: `martial`, as 6 ranks exceed 2.
 
-**Initiative.** One Improved Initiative on dice `[9, 7, 3]`: `[10, 7, 3]`; on `[10, 7, 3]`: `[10, 8, 3]`. Two on `[9, 7, 3]`: `[10, 7, 3]` (both on one die, capped at 10). Two on `[10, 10]`: unchanged.
+**Initiative.** One Improved Initiative on dice `[9, 7, 3]`: `[10, 7, 3]`; on `[10, 7, 3]`: `[10, 8, 3]`. Two on `[9, 7, 3]`: `[10, 7, 3]` (both on one die, capped at 10). Two on `[10, 10]`: unchanged. With Initiative Luck 1 on `[5, 5]`, the Luck reroll comes first: a reroll of 9 gives `[9, 5]`, then the raise gives `[10, 5]`.
 
 **Blind Fight.** A Fighter with Wisdom 14 holding Blind Fight: its own `blind` reroll of every Success becomes a reroll of every Ace. Without the Feat, with Wisdom 10 (the Feat inactive), or for `full_concealment` on its target, the reroll is unchanged.
 

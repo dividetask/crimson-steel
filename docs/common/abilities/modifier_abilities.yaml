@@ -152,6 +152,10 @@ darkvision:
 low_light_vision:
   description: "See twice as far as a human in dim light."
 
+elven_weapon_training:
+  description: "Elves are proficient with the Longbow and the Rapier."
+  weapon_proficiencies: [Longbow, Rapier]
+
 frost_breath:
   description: "Once per encounter the creature can exhale a 30-foot cone of freezing air, dealing cold damage to everything caught in it (a Dexterity save halves the damage)."
 

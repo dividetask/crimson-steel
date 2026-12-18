@@ -11,7 +11,7 @@
 %>
 <% if spell.nil? %>
   <div class="cs-spell-detail">
-    <div class="ce-modal-text-title"><%= requested_name %></div>
+    <div class="ce-modal-text-title"><%= Rack::Utils.escape_html(requested_name.to_s) %></div>
     <p>No reference is on file for this spell.</p>
   </div>
 <% else %>

@@ -1,3 +1,4 @@
+require_relative 'input_cleaning'
 require_relative 'data_dir'
 require 'json'
 require 'time'
@@ -71,6 +72,7 @@ class DeviceRegistry
     @lock.synchronize do
       rec = find(device_id) || create(device_id)
       rec['last_seen'] = Time.now.iso8601
+      user_agent = InputCleaning.text(user_agent, max: USER_AGENT_MAX) unless user_agent.nil?
       unless user_agent.nil? || user_agent.to_s.empty? || rec['user_agent'] == user_agent
         rec['user_agent'] = user_agent
         persist!
@@ -188,11 +190,15 @@ class DeviceRegistry
   # server-issued id (+from+, if the app still had one) is renamed to it, so
   # its Character assignment carries over; otherwise a fresh record.
   APP_ID = /\A[0-9a-f]{16}\z/
+  USER_AGENT_MAX = 300
 
   def adopt(device_id, from: nil)
     @lock.synchronize do
       return find(device_id) if find(device_id)
-      old = from && find(from.to_s)
+      # Only an id the server once issued is taken over. Another app's own id
+      # is not: it is printed in every log that device sends, and its record
+      # may be a DM device's.
+      old = from && !from.to_s.match?(APP_ID) && find(from.to_s)
       if old
         old['device_id'] = device_id
         persist!

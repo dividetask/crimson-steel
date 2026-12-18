@@ -20,7 +20,7 @@ RSpec.describe SheetCards do
                    { from: 9, to: 12, cost_each: 2, spent: 8 }, { from: 13, to: 16, cost_each: 3, spent: 12 }],
           remaining: 1, next_die_cost: 4 }
     expect(texts(described_class.combat_pool(b))).to eq(
-      ['16 Dice', 'Budget 25 (6 martial prowess × 2 + 13 Wisdom)',
+      ['16 Dice', 'Budget 25 (6 martial ranks × 2 + 13 Wisdom)',
        '16 dice = 4 (free) + 4 (costs 4) + 4 (costs 8) + 4 (costs 12)',
        '1 Remaining with the next die costing 4'])
   end

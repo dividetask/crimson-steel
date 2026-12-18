@@ -255,21 +255,15 @@ helpers do
   end
 
   # The Magic Toxicity a Character would take from one no-roll Item, for the
-  # confirm preview: a Potion imposes its Item-Form Toxicity (scaled down when
-  # the drinker's Tier is below the Item's), a Scroll imposes none. Nil when the
+  # confirm preview: a Potion imposes its Item-Form Toxicity and its Spell's
+  # (item_toxicity_on), a Scroll imposes none. Nil when the
   # Character does not carry the Item.
   def group_item_toxicity(combatant_id, item_type)
     c  = encounter_state.combatant(combatant_id) or return nil
     it = (consumable_spell_items(c[:creature_id]) rescue []).find { |x| x[:item_type] == item_type }
     return nil if it.nil? || !group_item_eligible?(it[:spell], it[:tier])
     acc = Creatures.lookup(c[:creature_id]) rescue nil
-    tox =
-      if it[:form].to_s == 'potion'
-        (Equipment.instance.item_form_toxicity(item_tier: it[:tier].to_i, target_tier: (acc&.tier rescue nil),
-                                               saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0)
-      else
-        0
-      end
+    tox = item_toxicity_on(it[:form], it[:tier], it[:spell], acc)
     { name: (acc&.name rescue "Creature ##{c[:creature_id]}"), toxicity: tox.to_i }
   end
 

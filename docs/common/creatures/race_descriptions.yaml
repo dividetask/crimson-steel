@@ -1,5 +1,5 @@
 # Race descriptions — shown when a race is picked on the app's New Character
-# screen (docs/project/player_creation.md). Keyed by the playable race keys
+# screen. Keyed by the playable race keys
 # in character_creation.yaml. Stat changes, size, speed and abilities come
 # from creatures_race.yaml, not from here.
 

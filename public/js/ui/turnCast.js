@@ -268,9 +268,14 @@ export class TurnCast {
     const notes = [{
       label: res.spell || 'Spell',
       value: (res.cast_skill || '') +
-        (tox.requested ? ` · Toxicity ${num(tox.requested)}${tox.accepted === false ? ' (blocked)' : ''}` : '')
+        (tox.requested ? ` · Toxicity ${num(tox.requested)}` : '')
     }];
     (res.targets || []).forEach((t) => {
+      // A positive Spell refused by the target's toxicity lands nothing on it.
+      if (t.toxicity_blocked) {
+        notes.push({ label: nameOf(t.id), value: 'Failed: too much magic toxicity' });
+        return;
+      }
       // Heal Severities and damage amounts show as editable fields above, so
       // drop them from the read-only outcome note here.
       const fx = (t.applied || []).filter((a) => a.kind !== 'heal' && a.kind !== 'damage')

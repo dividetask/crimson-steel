@@ -54,9 +54,11 @@ module Encounter
 
     # Apply Initiative Luck, then Initiative Insight, then encode the
     # final dice as a Dice Result String. `roller` rerolls dice during
-    # Luck. Returns the Dice Result String.
+    # Luck. A block is given the dice once Luck has rerolled them and answers
+    # the dice to go on with (Improved Initiative). Returns the Dice Result String.
     def resolve(dice, luck: 0, insight: 0, roller: method(:default_roll))
       dice = apply_luck(dice, luck, roller)
+      dice = yield(dice) if block_given?
       dice = apply_insight(dice, insight)
       DiceResolution.dice_result_string(dice)
     end

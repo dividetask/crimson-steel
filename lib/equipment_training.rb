@@ -1,6 +1,7 @@
 require_relative 'equipment'
 require_relative 'class_list'
 require_relative 'feats'
+require_relative 'abilities'
 
 # Proficiency with Armor and weapons, and the weapon groups
 # (docs/common/equipment/equipment_design.md → Armor and Weapon Proficiency).
@@ -80,11 +81,19 @@ module EquipmentTraining
     end.keys
   end
 
+  # Proficiencies an Ability gives (`weapon_proficiencies`), an elf's say.
+  def ability_weapons(accessor)
+    return [] unless accessor.respond_to?(:granted_abilities)
+    accessor.granted_abilities.flat_map do |a|
+      Array((Abilities.catalog.modifier_ability(a[:name]) || {})['weapon_proficiencies']).map(&:to_s)
+    end
+  end
+
   def weapon_proficient?(accessor, item_type)
     definition = weapon_definition(item_type)
     return true if definition.empty? || definition['natural']
     texts = class_texts(accessor) or return true
-    rules = texts.flat_map { |t| Array(t['weapon_proficiencies']).map(&:to_s) }
+    rules = texts.flat_map { |t| Array(t['weapon_proficiencies']).map(&:to_s) } + ability_weapons(accessor)
     return true if rules.include?(definition['proficiency'].to_s) || rules.include?(item_type.to_s)
     trained = Feats.effects(accessor, 'weapon_proficiency').flat_map { |f, _| Array(f[:choice]) }.map { |c| Feats.normal(c) }
     ([item_type, *weapon_groups(item_type, definition)].map { |n| Feats.normal(n) } & trained).any?

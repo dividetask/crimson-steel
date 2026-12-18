@@ -145,8 +145,11 @@ helpers do
       spell['min_rank'] = rank if rank.positive?
       if %w[potion oil].include?(item['form'].to_s)
         # The drinker's own reducer (Saturation Resistance) is taken off on
-        # them, with the Spell's own toxicity (Encounter::State).
-        args = { item_tier: item['tier'].to_i, target_tier: (cacc&.tier rescue nil) }
+        # them, with the Spell's own toxicity (Encounter::State). The Item's
+        # part goes by the Tier of whoever it lands on (Item-Form Toxicity).
+        tcomb = (encounter_state.combatant(Array(payload['targets']).first.to_h['id'].to_i) rescue nil)
+        tacc  = tcomb ? (Creatures.lookup(tcomb[:creature_id]) rescue nil) : cacc
+        args = { item_tier: item['tier'].to_i, target_tier: ((tacc || cacc)&.tier rescue nil) }
         item_toxicity = [(Equipment.instance.item_form_toxicity(**args) rescue 0).to_i,
                          (Equipment.instance.item_form_toxicity(**args, saturation_reducer: 10**6) rescue 0).to_i]
       end
@@ -236,6 +239,25 @@ helpers do
     spell['toxicity_minimum'] = minimum
   end
 
+  # What a Potion or Oil of +spell_name+ lands on +target+: its own toxicity
+  # and its Spell's, less the target's reducer, as set_cast_toxicity! and
+  # Encounter::State#target_toxicity reckon it. For the numbers shown before
+  # the Item is used.
+  def item_toxicity_on(form, item_tier, spell_name, target)
+    return 0 unless %w[potion oil].include?(form.to_s)
+    args    = { item_tier: item_tier.to_i, target_tier: (target&.tier rescue nil) }
+    amount  = Equipment.instance.item_form_toxicity(**args).to_i
+    minimum = Equipment.instance.item_form_toxicity(**args, saturation_reducer: 10**6).to_i
+    hash    = (spell_variant_definition(spell_name, item_tier) || {})['effect_hash'] || {}
+    spell   = hash['saturation'].to_f.floor
+    amount += spell
+    minimum += [hash['minimum_saturation'].to_f.floor, spell].min
+    reducer = target ? Feats.toxicity_reduction(target).to_i : 0
+    reducer.positive? ? [amount - reducer, [minimum, amount].min].max : amount
+  rescue StandardError
+    0
+  end
+
   def improved_healing?(payload)
     ccomb = (encounter_state.combatant(payload.dig('caster', 'id').to_i) rescue nil)
     cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
@@ -306,7 +328,7 @@ helpers do
     save_meta = variant && Array(variant['save']).first
     save_meta = nil if payload['aimed_at']
     if save_meta
-      on_success = spell['default_damage'] ? 'halved' : (save_meta['success'].to_s == 'halved' ? 'halved' : 'none')
+      on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
       # The Conditions the Save itself names (abilities_design.md → Save
       # Spec): `fail` for a target that fails it, `success` for one that makes
       # it. Only where the Spell's targets are the ones who roll: a Save its

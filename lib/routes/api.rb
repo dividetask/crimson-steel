@@ -295,10 +295,9 @@ helpers do
                        elsif sp[:object_target] then 'object'
                        else 'creature'
                        end) }
-      # Magic toxicity it adds to the user: a potion (or oil) item.
-      if kind == 'item' && sp[:item] && %w[potion oil].include?(sp[:item][:form].to_s)
-        tox = (Equipment.instance.item_form_toxicity(item_tier: sp[:item][:tier].to_i, target_tier: (acc.tier rescue nil),
-                                                    saturation_reducer: Feats.toxicity_reduction(acc)) rescue 0).to_i
+      # Magic toxicity it adds to the user: a potion's (or oil's) own and its Spell's.
+      if kind == 'item' && sp[:item]
+        tox = item_toxicity_on(sp[:item][:form], sp[:item][:tier], sp[:name], acc)
         opt[:toxicity] = tox if tox.positive?
       end
       # A Bard picks which Perform Skill casts it; the first is the default.
@@ -1069,6 +1068,7 @@ post '/api/screenshots' do
   api_error(400, 'expected a JSON object') unless body.is_a?(Hash)
   list = body['images'].is_a?(Array) ? body['images'].select { |i| i.is_a?(Hash) } : []
   api_error(400, 'no images') if list.empty?
+  api_error(413, "at most #{DeviceLogs::MAX_IMAGES} images at once") if list.size > DeviceLogs::MAX_IMAGES
   images = list.map { |i| (Base64.strict_decode64(i['data'].to_s) rescue Base64.decode64(i['data'].to_s)) }
   api_error(400, 'only PNG, JPEG, GIF or WebP images') if images.any? { |b| DeviceLogs.image_ext(b).nil? }
   api_error(413, 'an image is over 12 MB') if images.any? { |b| b.bytesize > DeviceLogs::MAX_PNG_BYTES }

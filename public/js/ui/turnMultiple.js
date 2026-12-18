@@ -78,8 +78,14 @@ export class TurnMultiple {
       body: JSON.stringify({ item_type: itemType, actors: Array.from(container._actors) })
     })
       .then((r) => r.json()).then((res) => {
-        const lines = (res && res.results || []).map((x) => x.name + ' used ' + x.item).join('<br>');
-        if (box) box.innerHTML = '<div class="dm-mult-net">' + (lines || 'No one carried that item.') + '</div>';
+        const lines = (res && res.results || []).map((x) => x.name + ' used ' + x.item);
+        if (box) {
+          const net = document.createElement('div');
+          net.className = 'dm-mult-net';
+          // Names are text, not markup.
+          net.innerText = lines.join('\n') || 'No one carried that item.';
+          box.replaceChildren(net);
+        }
       })
       .catch(() => { if (box) box.innerHTML = '<p class="ta-warn">Could not use the item.</p>'; });
   }

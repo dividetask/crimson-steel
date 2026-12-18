@@ -125,7 +125,7 @@ module SheetCards
   def combat_pool(b)
     guard do
       next nil unless b
-      budget = "#{b[:martial_ranks]} martial prowess × 2 + #{b[:attribute]} #{attribute_name(b[:attribute_key])}"
+      budget = "#{b[:martial_ranks]} martial ranks × 2 + #{b[:attribute]} #{attribute_name(b[:attribute_key])}"
       budget = "(#{budget}) ÷ #{b[:turns]} turns" if b[:turns].to_i > 1
       blocks = Array(b[:blocks]).map do |k|
         "#{k[:count] || (k[:to] - k[:from] + 1)} (#{k[:cost_each].zero? ? 'free' : "costs #{k[:spent]}"})"

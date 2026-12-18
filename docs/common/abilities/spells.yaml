@@ -1480,7 +1480,7 @@ Harm:
   save:
     - attribute: cha
       fail: full
-      success: half
+      success: halved
   # Heal's ladder as damage. The magic toxicity lands on the target.
   effect_hash:
     minor_damage: [2, 4, 8, 16, 32, 64]

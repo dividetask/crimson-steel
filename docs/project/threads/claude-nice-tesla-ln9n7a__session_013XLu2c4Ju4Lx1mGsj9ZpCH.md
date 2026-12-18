@@ -442,3 +442,86 @@ Records and data
   creature's saves all read Good Save on the DM tablet.
 - Record-keeping commits without a version bump; three doc comments moved
   onto the wrong method.
+
+## 27. Rulings after the review; sanitize all inputs; the other findings (2026-12-18)
+
+**Asked** (after entry 26's report):
+
+1. "Stumpy has taken a racial feat granting him heavy armor proficiency. I
+   know that isn't recorded, but we need to record it"
+2. "Elves gain proficiency with longbows and rapiers. This is a racial trait,
+   and as a result he can use them"
+3. "Healing potions are supposed to land the toxicity of the potion + the
+   toxicity of healing, so that is desired. Please correct the UI so it
+   properly displays this"
+4. "Please add a message indicating when a heal failed. This message should go
+   to both the DM and players"
+5. "Please correct harm to be halved not negated"
+6. "Making a save should negate the toxicity. I assume you are referring to
+   Harm here as Harm is the only spell that inflicts toxicity and requires a
+   save"
+7. "Please make improved initiative take effect after luck rerolls"
+8. "Remind me what Intuitive Caster does?"
+9. "Please sanitize all inputs"
+10. "Please correct any other issues you found"
+
+Then: "Something went wrong while you were working. Please continue from
+where you left off." Nothing had been saved; the work was started again.
+
+**Done** (v0.293 a):
+
+1. Already recorded by another thread (`0e76ed8c`: Armor Training from the
+   dwarf's bonus racial Feat). Checked by running: Stumpy's Plate mail gives
+   no penalty.
+2. `elven_weapon_training`, a racial Ability of every elf
+   (`creatures_race.yaml`, `modifier_abilities.yaml` with
+   `weapon_proficiencies: [Longbow, Rapier]`), read by
+   `EquipmentTraining.weapon_proficient?`. Checked by running: Lysander's
+   Longbow gives no penalty.
+3. The phone's item card and the DM's item list show the item's toxicity plus
+   its Spell's (`item_toxicity_on`); the item's part goes by its target's
+   Tier, as equipment_design.md already said, not its user's.
+4. The outcome line of an action ends "It failed on <name>: too much magic
+   toxicity." (DM's result, every tablet's news, History); the DM's result
+   lists the target as *Failed: too much magic toxicity*. A refused target
+   gets nothing of the Spell: its bleeding is no longer reduced.
+5. Harm's save read `half`, which the cast read as negated: now `halved`, and
+   both spellings are accepted.
+6. A target that made its Save takes none of the cast's toxicity.
+7. `Initiative.resolve` hands the dice to Improved Initiative after Luck.
+8. Answered in chat.
+9. [input_cleaning.md](../input_cleaning.md): a filter before every route
+   cleans what a player's device sends (one line of plain text, no `<` `>` or
+   control characters, bounded lengths, a JSON body must be an object, 1 MB);
+   New Character name rule (40 characters; letters, numbers, spaces,
+   apostrophes, hyphens, periods), Skills and domains checked; the Roll Log
+   and roll requests bring every field to its type; log headers, the
+   User-Agent, screenshots per upload bounded; another app's id can no longer
+   be taken over with `X-Crimson-Previous-Device`; loot forms take a ground
+   pile only and only the DM gives more than a pile holds; names and JSON
+   attributes escaped in eleven views and one script.
+10. Shield Focus's Resilience against a failed Block now widens the weapon
+    hit's Severity buckets, as the result already reported. Intuitive Caster
+    (any Feat) is not offered while its Choice has nothing to choose. Each
+    Creature id is handed out once. The app's Glossary is parsed once (0.94 s,
+    then 0.07 s). Four devices with no browser name removed from
+    `data/devices.json` (two more had been added since the review). Dead log
+    links in the issues file made plain names. `docs/common` no longer points
+    into `docs/project` (three files). `feats_spec.rb` runs by itself. "martial
+    ranks" on the Combat Pool card. Stray comments moved or removed (two
+    Ruby, one Kotlin). App: a Lore subject shows its own rate
+    (`skill_rates`), only the newest preview reply is shown, no Good Save tag
+    on a Creature without a Class.
+
+**Not changed, reported:**
+
+- Stumpy's Battleaxe takes the −2: a Cleric is trained with simple weapons
+  and its deity's favored weapon, and no deity names one.
+- A refused heal still costs its Mana, and a refused Potion is still used up.
+- Lesser Harm's damage is bucketed like a weapon hit with Threshold 0
+  (1 minor / 1 moderate / 4 major of 6), not dealt as minor damage.
+- The sheet's Skill rows show the Skill's own ranks, not borrowed ones.
+- The tablets' slow first fetches: the logs that showed them are gone.
+- The gaps listed in input_cleaning.md → *Known gaps*.
+
+Checks: `bundle exec rspec` 2733 examples, 0 failures; `npm test` 92 pass.

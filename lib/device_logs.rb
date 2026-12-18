@@ -2,6 +2,7 @@ require 'fileutils'
 require 'time'
 require 'shellwords'
 require 'base64'
+require_relative 'input_cleaning'
 
 # Logs the phones send to the server (docs/project/device_logs.md): the app's
 # debug log (Settings → Send log to server) and screenshots taken while the
@@ -17,6 +18,8 @@ module DeviceLogs
   DIR = File.expand_path('../device-logs', __dir__).freeze
   MAX_LOG_BYTES = 2_000_000
   MAX_PNG_BYTES = 12_000_000
+  MAX_IMAGES = 10
+  HEADER_MAX = 40
   PNG_MAGIC = "\x89PNG\r\n\x1a\n".b
 
   module_function
@@ -42,6 +45,9 @@ module DeviceLogs
 
   # The header at the top of each .log: +info+ is a Hash of label => value.
   def header(info)
+    # What a device says of itself is kept to one line each, so it cannot
+    # write header lines of its own.
+    info  = info.first(HEADER_MAX).to_h { |k, v| [InputCleaning.text(k, max: 40), InputCleaning.text(v, max: 200)] }
     width = info.keys.map { |k| k.to_s.length }.max.to_i
     lines = info.map { |k, v| "#{k.to_s.ljust(width)} : #{v}" }
     (['=' * 60, *lines, '=' * 60, '']).join("\n")

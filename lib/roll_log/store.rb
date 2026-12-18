@@ -1,3 +1,4 @@
+require_relative '../input_cleaning'
 require_relative '../data_dir'
 require 'json'
 require 'fileutils'
@@ -57,23 +58,29 @@ module RollLog
 
     private
 
+    NAME_MAX = 200
+
+    # A Roll can be posted by any device (POST /dm/roll), so every field is
+    # brought to its type and the names to one bounded line.
     def normalize(entry)
       e = stringify(entry)
+      int = InputCleaning.method(:int)
+      cid = e['creature_id']
       {
         'id'                 => (e['id'] ? Integer(e['id']) : nil),
-        'creature_id'        => e['creature_id'],
-        'creature_name'      => (e['creature_name'] || '').to_s,
-        'roll_name'          => (e['roll_name'] || '').to_s,
-        'ranks'              => e['ranks'].to_i,
-        'tn'                 => e['tn'].to_i,
-        'base_tn'            => (e['base_tn'].nil? ? nil : e['base_tn'].to_i),
+        'creature_id'        => (cid.is_a?(Integer) || (cid.is_a?(String) && cid.match?(/\A[\w:-]{1,40}\z/)) ? cid : nil),
+        'creature_name'      => InputCleaning.text(e['creature_name'], max: NAME_MAX),
+        'roll_name'          => InputCleaning.text(e['roll_name'], max: NAME_MAX),
+        'ranks'              => int.(e['ranks']),
+        'tn'                 => int.(e['tn']),
+        'base_tn'            => (e['base_tn'].nil? ? nil : int.(e['base_tn'])),
         'bonus_penalty_list' => normalize_bpl(e['bonus_penalty_list']),
-        'dice_count'         => e['dice_count'].to_i,
-        'starting_value'     => e['starting_value'].to_i,
-        'dice'               => Array(e['dice']).map { |d| d.nil? ? nil : d.to_i },
-        'dois'               => e['dois'].to_i,
-        'critical_count'     => e['critical_count'].to_i,
-        'at'                 => (e['at'] || 0).to_i
+        'dice_count'         => int.(e['dice_count']),
+        'starting_value'     => int.(e['starting_value']),
+        'dice'               => (e['dice'].is_a?(Array) ? e['dice'].first(200) : []).map { |d| d.nil? ? nil : int.(d) },
+        'dois'               => int.(e['dois']),
+        'critical_count'     => int.(e['critical_count']),
+        'at'                 => int.(e['at'])
       }
     end
 
@@ -85,10 +92,10 @@ module RollLog
     # amount Integer) — the shape DiceResolution.with_ascendancy expects when
     # the Log page rebuilds the TN math. Anything malformed is dropped.
     def normalize_bpl(list)
-      Array(list).filter_map do |pair|
+      (list.is_a?(Array) ? list.first(50) : []).filter_map do |pair|
         type, amount = pair
-        next if type.nil? || amount.nil?
-        [type.to_s, amount.to_i]
+        next if !pair.is_a?(Array) || type.nil? || amount.nil?
+        [InputCleaning.text(type, max: 40), InputCleaning.int(amount)]
       end
     end
 

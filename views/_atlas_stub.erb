@@ -174,7 +174,7 @@
         <p class="atlas-place-hint">Pick a combatant to drop on the map:</p>
         <div class="atlas-place-list">
           <% placeable.each do |c| %>
-            <button type="button" class="atlas-place-chip" data-creature-id="<%= c[:creature_id] %>"><%= c[:name] %></button>
+            <button type="button" class="atlas-place-chip" data-creature-id="<%= c[:creature_id] %>"><%= Rack::Utils.escape_html(c[:name].to_s) %></button>
           <% end %>
         </div>
       <% end %>

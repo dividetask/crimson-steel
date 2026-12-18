@@ -48,8 +48,11 @@ post '/api/checks' do
   body = (JSON.parse(request.body.read) rescue nil)
   roll = body.is_a?(Hash) && body['roll'].is_a?(Hash) ? body['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'bonus_penalty_list', 'lore_any') : nil
   api_error(400, 'invalid payload') unless roll && !roll['name'].to_s.empty?
-  roll['bonus_penalty_list'] = Array(roll['bonus_penalty_list']).select { |x| x.is_a?(Array) && x.size >= 2 }
-                                                                 .map { |type, v| [type.to_s, v.to_i] }
+  roll['name'] = InputCleaning.text(roll['name'], max: 120)
+  %w[dice_count tn starting_value].each { |k| roll[k] = InputCleaning.int(roll[k]) if roll.key?(k) }
+  roll['lore_any'] = roll['lore_any'] == true if roll.key?('lore_any')
+  roll['bonus_penalty_list'] = Array(roll['bonus_penalty_list']).first(50).select { |x| x.is_a?(Array) && x.size >= 2 }
+                                                                 .map { |type, v| [InputCleaning.text(type, max: 40), InputCleaning.int(v)] }
   e = check_requests.add(creature_id: acc.id, creature_name: acc.name, roll: roll)
   api_json(ok: true, id: e['id'])
 end

@@ -51,8 +51,8 @@ Playable Races:
   - satyr
 
 # ---------------------------------------------------------------------
-# Player Character Creation (the app's New Character flow,
-# docs/project/player_creation.md). Separate from the DM's wizard above.
+# Player Character Creation (the app's New Character flow). Separate from
+# the DM's wizard above.
 # ---------------------------------------------------------------------
 
 # Point Buy for the app's flow. Same shape as Attribute Allocation; a new

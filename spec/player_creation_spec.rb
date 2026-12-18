@@ -163,6 +163,33 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       post_json('/api/creation', 'choices' => choices.merge('skills' => %w[athletics]))
       expect(last_response.status).to eq(422)
     end
+
+    it 'refuses a name with markup or past 40 characters, and never shows it' do
+      ['<img src=x onerror=alert(1)>', 'Bob" onfocus="x', 'B' * 41].each do |name|
+        j = post_json('/api/creation/preview', 'choices' => choices.merge('name' => name))
+        expect(j['errors']).to have_key('name'), name
+        expect(j['sheet']['name']).to eq('Unnamed')
+        post_json('/api/creation', 'choices' => choices.merge('name' => name))
+        expect(last_response.status).to eq(422)
+      end
+      ok = post_json('/api/creation/preview', 'choices' => choices.merge('name' => "D’Arcy O'Neil-Smith Jr."))
+      expect(ok['errors'] || {}).not_to have_key('name')
+      expect(ok['sheet']['name']).to eq("D’Arcy O'Neil-Smith Jr.")
+    end
+
+    it 'answers a malformed Skill, domain or list with an error, not a failure' do
+      bad = { 'skills' => ['craft_', 'craft_<b>', 'lore_nonsense', 'Athletics'], 'domains' => 'War', 'spells' => { 'a' => 1 },
+              'feats' => 'x', 'equipment' => [], 'attributes' => [1, 2] }
+      bad.each do |key, value|
+        j = post_json('/api/creation/preview', 'choices' => choices.merge(key => value))
+        expect(last_response.status).to eq(200), "#{key}: #{last_response.body[0, 200]}"
+        expect(j['ok']).to be(true)
+      end
+      j = post_json('/api/creation/preview', 'choices' => choices.merge('skills' => %w[craft_ lore_nonsense athletics]))
+      expect(j['errors']['skills'].join).to include('Unknown skills: craft_, lore_nonsense')
+      cleric = choices.merge('class' => 'cleric', 'deity' => 'Karthak', 'domains' => %w[War Nonsense], 'equipment' => {})
+      expect(post_json('/api/creation/preview', 'choices' => cleric)['errors']['spells'].join).to include('Not a domain: Nonsense')
+    end
   end
 
   describe 'the sheet before a race and class are chosen' do
@@ -201,6 +228,17 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       berserker = barbarian[:archetypes].find { |a| a[:key] == 'berserker' }
       expect(berserker[:summary]).not_to be_empty
       expect(berserker[:features].flat_map { |l| l[:abilities].map { |a| a[:key] } }).to eq(%w[reckless_attacks mindless_rage])
+    end
+
+    it 'gives each Set Skill subject its own rate for the Class' do
+      cat[:classes].each do |c|
+        rates = c[:skill_rates]
+        expect(rates.keys).to all(satisfy { |k| !Proficiencies.skills.key?(k) })
+        expect(rates.values - %w[aligned unaligned opposed]).to eq([])
+      end
+      cleric = cat[:classes].find { |c| c[:key] == 'cleric' }
+      expect(cleric[:skill_rates]['lore_religion']).to eq('aligned')
+      expect(cleric[:skill_rates].values.uniq.size).to be > 1
     end
 
     it 'gives each Class its recommended Skills, and the Rogue requires Perception' do

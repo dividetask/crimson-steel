@@ -1,5 +1,6 @@
 require 'kramdown'
 require 'cgi'
+require 'digest'
 
 # The Compendium page's HTML, as blocks the Android app draws natively
 # (docs/project/compendium.md → The tablet's Compendium tab).
@@ -22,10 +23,22 @@ require 'cgi'
 module DocBlocks
   module_function
 
+  CACHE = {}
+  CACHE_LOCK = Mutex.new
+  CACHE_MAX = 200
+
+  # Parsing a long page (the Glossary) takes most of a second, so the blocks
+  # of a page are kept for as long as its HTML stays the same.
   def from_html(html)
     return [] if html.nil? || html.strip.empty?
-    root = Kramdown::Document.new(protect_mermaid(html), input: 'html').root
-    blocks(root.children)
+    key = Digest::SHA1.hexdigest(html)
+    hit = CACHE_LOCK.synchronize { CACHE[key] }
+    return hit if hit
+    out = blocks(Kramdown::Document.new(protect_mermaid(html), input: 'html').root.children)
+    CACHE_LOCK.synchronize do
+      CACHE.clear if CACHE.size >= CACHE_MAX
+      CACHE[key] = out
+    end
   end
 
   # The HTML parser would read a diagram's arrows as markup: turn each

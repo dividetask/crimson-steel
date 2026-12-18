@@ -109,6 +109,7 @@ Your Classes list the Armor and the weapons you are **proficient** with (see **C
 - **Armor** is listed by category — Light, Medium, Heavy or Shield — and sometimes only that category's Armor that is not Metal Armor. Clothing needs no proficiency.
 - **Weapons** are listed by their proficiency — simple or martial, in the `Weapons` table — or one weapon by name. A natural weapon needs no proficiency.
 - A Creature with no Class, or whose Class lists nothing — a monster's Class, say — is proficient with everything.
+- **Race.** A racial trait can add weapons: an elf is proficient with the Longbow and the Rapier whatever its Class.
 - **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**. No Weapon Group is defined yet, so the Feats that choose one wait on that list.
 
 Without proficiency you can still use the gear, at a price:
@@ -897,6 +898,8 @@ A Creature is **proficient** with the Armor categories and the weapons its Class
 - **No list.** A Creature with no Class, or with a Class that has no entry (a monster's Class, an NPC Class), is proficient with everything.
 
 Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): each `armor_proficiency` step adds the next of Light, Medium, Heavy after the last category the Classes give in full; a `weapon_proficiency` Feat adds the weapons of its Choice, a weapon group or one weapon.
+
+An Ability adds the weapons its `weapon_proficiencies` lists ([modifier_abilities.yaml](../abilities/modifier_abilities.yaml)), by `proficiency` or by name: `elven_weapon_training`, a racial Ability of every elf, lists the Longbow and the Rapier.
 
 **Without proficiency** (author, 2026-12-10):
 

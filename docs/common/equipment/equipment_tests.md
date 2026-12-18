@@ -450,7 +450,7 @@ With `Non-Proficient Armor Penalty = -2` and `Non-Proficient Weapon Penalty = -2
 
 **The worst Competency penalty.** The same Wizard's untrained `stealth` takes −2, not −4.
 
-**Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
+**Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0. An elf Wizard (High Elf, Wood Elf or Eladrin): Longbow 0, Rapier 0, Long sword −2; a Wizard who is no elf: Longbow −2.
 
 **Weapon Training.** A Wizard holding Weapon Training (Light Blades): Long sword 0, Great axe −2. Holding Weapon Training (Whip): Whip 0.
 

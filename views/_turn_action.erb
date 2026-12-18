@@ -113,7 +113,7 @@
 <section class="turn-action" data-combatant-id="<%= acting[:combatant_id] %>">
   <header class="ta-header">
     <h3 class="ta-title">
-      <%= acting[:name] %>&rsquo;s Turn<% if state_suffix %> <span class="ta-state ta-state-<%= state_suffix.downcase %>">(<%= state_suffix %>)</span><% end %>
+      <%= Rack::Utils.escape_html(acting[:name].to_s) %>&rsquo;s Turn<% if state_suffix %> <span class="ta-state ta-state-<%= state_suffix.downcase %>">(<%= state_suffix %>)</span><% end %>
     </h3>
     <div class="ta-resources">
       <span class="ta-res"><span class="ta-res-label">Mana</span> <%= mana ? "#{mana[:remaining]}/#{mana[:max]}" : dash %></span>
@@ -345,7 +345,7 @@
                   <input type="hidden" name="spell_name" value="<%= sw[:spell_name] %>">
                   <select name="target_id" class="ta-conc-target">
                     <% roster.each do |r| %>
-                      <option value="<%= r[:id] %>"<%= ' selected' if sw[:current_target] == r[:name] %>><%= r[:name] %></option>
+                      <option value="<%= r[:id] %>"<%= ' selected' if sw[:current_target] == r[:name] %>><%= Rack::Utils.escape_html(r[:name].to_s) %></option>
                     <% end %>
                   </select>
                   <button type="submit" class="cr-mod-btn cb-opt ta-conc-retarget"

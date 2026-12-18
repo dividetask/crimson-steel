@@ -107,6 +107,22 @@ RSpec.describe 'A Potion or a Scroll', type: :request do
     end
   end
 
+  describe 'a Potion\'s toxicity' do
+    it 'reads on the phone as what the Potion lands: its own and its Spell\'s' do
+      sp = items.fetch('Potion of Heal')
+      it = sp[:item]
+      post '/encounter/resolve_cast', JSON.generate(
+        commit: false, spell_name: it[:spell], spell: { name: it[:spell], tier: it[:tier], cast_skill: sp[:skill] },
+        item: { ref: it[:ref], owner_id: it[:owner_id], form: it[:form], tier: it[:tier], item_type: it[:item_type], display: it[:display] },
+        caster: { id: @mine[:id], dice: 0, speed: 0, successes: 0 }, targets: [{ id: @mine[:id] }]
+      ), dm_env
+      landed = JSON.parse(last_response.body).dig('toxicity', 'requested')
+      own = Equipment.instance.item_form_toxicity(item_tier: it[:tier], target_tier: Creatures.lookup(pc[:id]).tier)
+      expect(landed).to be > own
+      expect(phone_items.fetch(sp[:display])['toxicity']).to eq(landed)
+    end
+  end
+
   describe 'a Scroll of a Spell with a longer casting time' do
     it 'is offered, as a cast to begin' do
       expect(items.fetch('Scroll of Hearsay')).to include(begins: true, cast_time: '3d10 minutes')

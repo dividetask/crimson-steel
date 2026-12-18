@@ -272,7 +272,7 @@ Classes:
       - perception
       - investigation
 
-  # Abilities to come (docs/project/open_items.md).
+  # Abilities to come.
   gravewarden:
     parent_class: cleric
     aligned_proficiencies:

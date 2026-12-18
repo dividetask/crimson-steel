@@ -17,6 +17,10 @@ module PlayerCreation
   RACE_TEXT_PATH = File.expand_path('../docs/common/creatures/race_descriptions.yaml', __dir__)
   DRAFT_ID = -1
   UNNAMED = 'Unnamed'
+  NAME_MAX = 40
+  NAME_OK = /\A[\p{L}\p{M}\p{N} .'’-]+\z/
+  TEXT_MAX = 80
+  LIST_MAX = 100
   # The sheet's top numbers, each the lowest a race or class not chosen yet can give.
   TOP_FIELDS = %i[hp mana toxicity damage_reduction damage_resilience combat_pool speed initiative_dice perception].freeze
   module_function
@@ -171,6 +175,7 @@ module PlayerCreation
       features: features(cls),
       archetypes: archetypes(c[:key]),
       skill_groups: family_groups(c[:skill_groups]),
+      skill_rates: subject_rates(c[:skill_groups]),
       spell_selection: c[:spell_selection],
       equipment: equipment_options(c[:key]),
       starting_gear: starting_gear(c[:key], nil)
@@ -209,6 +214,14 @@ end
       fams = keys.map { |k| skill_family(k.to_s) || k.to_s }.uniq - seen
       seen += fams
       [g, fams]
+    end
+  end
+
+  # The rate of each Set Skill subject, which its Set Skill's one row cannot
+  # show: a Class may have Lore (Religion) Aligned and the other Lores not.
+  def subject_rates(groups)
+    groups.each_with_object({}) do |(g, keys), h|
+      keys.each { |k| h[k.to_s] = g.to_s unless Proficiencies.skills.key?(k.to_s) }
     end
   end
 
@@ -292,8 +305,27 @@ end
   #   skills [key], spells [name], deity, domains [name],
   #   equipment {armor, shield, melee, ranged, instrument}
 
-  def str(c, k) = c[k].to_s.strip
-  def list(c, k) = Array(c[k]).map { |v| v.to_s.strip }.reject(&:empty?)
+  # Whatever a device sends is cut down before it is used: one line, no
+  # control characters, a bounded length and count.
+  def clean(v) = v.to_s.scrub('').gsub(/[[:cntrl:]]+/, ' ').strip[0, TEXT_MAX]
+  def str(c, k) = clean(c[k])
+  def list(c, k) = Array(c[k]).first(LIST_MAX).map { |v| clean(v) }.reject(&:empty?)
+
+  def name_errors(name)
+    out = []
+    out << "The name is at most #{NAME_MAX} characters." if name.length > NAME_MAX
+    out << 'The name takes letters, numbers, spaces, apostrophes, hyphens and periods only.' unless name.empty? || name.match?(NAME_OK)
+    out
+  end
+
+  # A Skill a new character can train: a catalog Skill, or a subject of a Set
+  # Skill — one of its defined subjects when it has any.
+  def trainable?(key)
+    return false unless Creatures::LevelUp.skill?(key)
+    fam = skill_family(key) or return false
+    defined = fam.end_with?('_') ? Proficiencies.defined_keys(fam) : []
+    defined.empty? || defined.include?(key)
+  end
 
   def base_attributes(c)
     raw = c['attributes'].is_a?(Hash) ? c['attributes'] : {}
@@ -363,7 +395,7 @@ end
     left = a[:pool] - points_spent(attrs)
     e['skills'] << "Spend every attribute point (#{left} left)." unless left.zero?
     skills = list(c, 'skills')
-    unknown = skills.reject { |s| skill_family(s) && s != 'martial' }
+    unknown = skills.reject { |s| trainable?(s) && s != 'martial' }
     e['skills'] << "Unknown skills: #{unknown.join(', ')}." if unknown.any?
     if cls
       budget = skill_budget(c)
@@ -378,6 +410,7 @@ end
     e['spells'].concat(spell_errors(c, cls)) if cls
     e['equipment'].concat(equipment_errors(c, cls)) if cls
     e['name'] << 'Enter the character’s name.' if str(c, 'name').empty?
+    e['name'].concat(name_errors(str(c, 'name')))
     e.reject { |_, v| v.empty? }
   end
 
@@ -399,6 +432,8 @@ end
       out << 'Choose a deity.' unless deity
       out << "#{deity[:name]} cannot be chosen yet." if deity && !deity[:selectable]
       domains = list(c, 'domains').uniq
+      unknown = domains - sel[:domains].map { |d| d[:name] }
+      out << "Not a domain: #{unknown.join(', ')}." if unknown.any?
       out << "Choose #{sel[:max_domains]} domains." unless domains.size == sel[:max_domains]
       if deity && (domains & deity[:anathema]).any?
         out << "#{deity[:name]} forbids #{(domains & deity[:anathema]).join(', ')}."
@@ -430,12 +465,12 @@ end
 
   def payload(c)
     {
-      'name' => str(c, 'name').empty? ? UNNAMED : str(c, 'name'),
-      'player' => str(c, 'player'),
+      'name' => str(c, 'name').empty? || name_errors(str(c, 'name')).any? ? UNNAMED : str(c, 'name'),
+      'player' => name_errors(str(c, 'player')).any? ? '' : str(c, 'player'),
       'race' => str(c, 'race'),
       'class' => str(c, 'class'),
       'attributes' => base_attributes(c),
-      'skills' => list(c, 'skills').uniq,
+      'skills' => list(c, 'skills').uniq.select { |s| trainable?(s) },
       'spells' => list(c, 'spells').uniq,
       'deity' => str(c, 'deity'),
       'domains' => list(c, 'domains').uniq,

@@ -721,8 +721,10 @@ module Encounter
         next unless creature
         count = Initiative.dice_count_for(creature)
         luck, insight = luck_insight[c[:id]] || [0, 0]
-        dice = Feats.raise_initiative(creature, roller.call(count), Initiative.die_size)
-        c[:initiative_string] = Initiative.resolve(dice, luck: luck, insight: insight, roller: roller)
+        # Improved Initiative raises a die of the roll as Luck left it.
+        c[:initiative_string] = Initiative.resolve(roller.call(count), luck: luck, insight: insight, roller: roller) do |dice|
+          Feats.raise_initiative(creature, dice, Initiative.die_size)
+        end
       end
       persist!
       self
@@ -1212,8 +1214,9 @@ module Encounter
       threshold = weapon[:threshold].to_i
       # Danger Sense's one-shot Damage Resilience adds to the bucketing for this
       # attack only (it is not a lingering Condition).
+      # Shield Focus: Damage Resilience against a hit the Block did not stop.
+      extra_resil += failed_block_resilience(p[:target_id]) if declared && choice == 'block'
       resil = defender_resilience(p[:target_id]) + extra_resil
-      resil += failed_block_resilience(p[:target_id]) if declared && choice == 'block'
       # The DM may set the whole bucket (Threshold + Damage Resilience) on the
       # damage screen; one-shot Reaction Resilience still adds to it.
       threshold = over[:threshold].to_i - defender_resilience(p[:target_id]) if over.key?(:threshold)
@@ -3060,9 +3063,11 @@ module Encounter
     # (conditions_design.md → Magic Toxicity), less the target's own reducer
     # (Saturation Resistance) but not below `floor`. Returns the totals, each
     # target's own (`targets`), and the ids a positive Spell was refused on
-    # (`blocked`): those take none of its Effects.
+    # (`blocked`): those take none of its Effects. A target that made its Save
+    # takes none of the toxicity.
     def cast_toxicity(targets, amount, floor, polarity, commit:)
-      rows = amount.to_i.positive? ? targets.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, polarity, commit) } : []
+      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved') }
+      rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, polarity, commit) } : []
       { requested: rows.sum { |r| r[:requested].to_i },
         accepted: rows.all? { |r| r[:accepted] },
         charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
@@ -3229,6 +3234,7 @@ module Encounter
     def apply_bleed_reduction!(targets, amount, commit:)
       return if amount.to_i <= 0
       targets.each do |t|
+        next if t[:toxicity_blocked]
         if commit
           inst = target_conditions(t[:id])
           removed = inst ? inst.reduce_affliction_potency('bleeding', amount) : 0
@@ -3354,8 +3360,6 @@ module Encounter
       nil
     end
 
-    # The absolute Round a buff expires on; nil for an instant or open-ended
-    # duration, which the DM clears.
     # When temporary hit points end on this Creature: a Feat may stretch the
     # time they last (Extended Health).
     def temp_hp_ends_on_round(target_id, ends_on_round)
@@ -3366,6 +3370,8 @@ module Encounter
       now + ((ends_on_round - now) * factor)
     end
 
+    # The absolute Round a buff expires on; nil for an instant or open-ended
+    # duration, which the DM clears.
     def modifier_ends_on_round(duration, binds)
       turns = duration_turns(duration, binds)
       turns ? current_abs_round + turns : nil
