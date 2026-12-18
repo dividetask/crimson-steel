@@ -62,8 +62,6 @@ object CreationState {
     var focusSkill: String? = null
     /** The deity or domain whose description shows on the Deity step. */
     var deityFocus: String? = null
-    /** The spell whose description shows on the Spells step. */
-    var spellFocus: String? = null
     /** The Archetype whose Abilities show on the Class step (looked at, never chosen). */
     var archetypeFocus: String? = null
     /** The Feats step's description: "feat:Name" or "spell:Name". */
@@ -86,7 +84,7 @@ object CreationState {
 
     fun reset() {
         catalog = null; step = CreationStep.RACE; name = ""; race = null; cls = null
-        attrs.clear(); skills.clear(); autoSkills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null; spellFocus = null
+        attrs.clear(); skills.clear(); autoSkills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null
         archetypeFocus = null; featFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
         feats.clear(); featSlots = emptyList()
@@ -891,7 +889,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun featDetail(col: LinearLayout) {
         val focus = st.featFocus ?: return
         val (kind, nm) = focus.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-        if (kind == "spell") return col.addView(spells.card(nm, allVersions = false), Ui.matchWidth(Ui.dp(ctx, 12)))
+        if (kind == "spell") return col.addView(spells.card(nm), Ui.matchWidth(Ui.dp(ctx, 12)))
         val o = st.featSlots.flatMap { it.optJSONArray("options").objs() }.find { it.optString("name") == nm } ?: return
         val card = detailCard(col)
         para(card, nm, 17f, Ui.TEXT, bold = true, top = 0)
@@ -1004,27 +1002,22 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             redraw = { render() }, icons = { cat.optJSONObject("spell_icons") })
     }
 
-    /** The Spells step: its spells in columns in a box that scrolls, the description fixed below. */
+    /** The Spells step: the spell groups, then the spells of the group in view (SpellPicker.groups). */
     private fun spellsLayout(): View {
         val sel = spellSel() ?: return View(ctx)
         val head = mutableListOf<View>()
         pickedLine()?.let { head += it }
-        val cells = when (spellMode()) {
+        val groups = when (spellMode()) {
             "points", "arcane_study" -> pointSpells(head, sel, sel.optString("mode") == "arcane_study")
             "domain" -> domainSpells(head, sel)
             "count" -> countSpells(head, sel)
             else -> emptyList()
         }
-        val focus = st.spellFocus?.let { spells.card(it, allVersions = spellMode() == "domain") }
-        return spells.layout(head, cells, SPELL_COLUMNS, focus)
+        return spells.groups(head, groups, atLevel = 1)
     }
 
-    /** Fetches what the description of [name] needs; a Feat's Spell choice is one version. */
-    private fun focusSpell(name: String) {
-        val onSpells = st.step == CreationStep.SPELLS
-        if (onSpells) st.spellFocus = name
-        spells.fetch(name, allVersions = onSpells && spellMode() == "domain")
-    }
+    /** A Feat's Spell choice: one version's description. */
+    private fun focusSpell(name: String) = spells.fetch(name, allVersions = false)
 
     private fun toggleRow(label: String, detail: String, on: Boolean, enabled: Boolean = true,
                           onInspect: (() -> Unit)? = null, color: Int? = null, onTap: () -> Unit): View {
@@ -1040,39 +1033,35 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return row
     }
 
-    /** Spell versions bought with points; Arcane Study buys a version's lower versions with it. */
-    private fun pointSpells(head: MutableList<View>, sel: JSONObject, arcane: Boolean): List<View> {
+    /**
+     * Spell versions bought with points, one at a time (Bard, Sorcerer); Arcane
+     * Study (Wizard) takes a version's lower versions with it, and dropping one
+     * drops its higher versions.
+     */
+    private fun pointSpells(head: MutableList<View>, sel: JSONObject, arcane: Boolean): List<SpellPicker.Group> {
         val left = spellPointsLeft(sel)
         head += spells.counter("$left of ${spellBudget(sel)} spell points remaining", left)
-        val cells = mutableListOf<View>()
-        // By Tier, so each row of tiles is full.
-        val all = sel.optJSONArray("series").objs().flatMap { series ->
+        return sel.optJSONArray("series").objs().map { series ->
             val versions = series.optJSONArray("versions").objs()
-            versions.mapIndexed { i, v -> Triple(versions, i, v) }
-        }.sortedBy { it.third.optInt("tier") }
-        var tier = -1
-        for ((versions, i, v) in all) {
-            if (v.optInt("tier") != tier) {
-                tier = v.optInt("tier")
-                cells += spells.header("Tier $tier")
-            }
-            val nm = v.optString("name")
-            val on = nm in st.spells
-            val cost = v.optInt("cost")
-            cells += spells.row(nm, "$cost point" + if (cost == 1) "" else "s", on, v.optInt("tier")) {
-                focusSpell(nm)
-                val names = versions.map { it.optString("name") }
-                if (on) {
-                    st.spells.remove(nm)
-                    if (arcane) st.spells.removeAll(names.drop(i + 1))
-                } else {
-                    if (arcane) names.take(i).forEach { n -> if (n !in st.spells) st.spells.add(n) }
-                    st.spells.add(nm)
+            val names = versions.map { it.optString("name") }
+            val list = versions.mapIndexed { i, v ->
+                val nm = names[i]
+                val on = nm in st.spells
+                val cost = v.optInt("cost")
+                SpellPicker.Spell(nm, v.optInt("tier"), "$cost point" + if (cost == 1) "" else "s", on, enabled = true) {
+                    if (on) {
+                        st.spells.remove(nm)
+                        if (arcane) st.spells.removeAll(names.drop(i + 1))
+                    } else {
+                        if (arcane) names.take(i).forEach { n -> if (n !in st.spells) st.spells.add(n) }
+                        st.spells.add(nm)
+                    }
+                    render()
                 }
-                render()
             }
-        }
-        return cells
+            SpellPicker.Group(series.optString("series"), series.optString("series"), versions.minOfOrNull { it.optInt("tier") },
+                picked = list.any { it.on }, spells = list)
+        }.sortedBy { it.tier ?: 0 }
     }
 
     private fun domainCandidates(sel: JSONObject): List<String> {
@@ -1088,29 +1077,26 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             changed = { spellSel()?.let { st.spells.retainAll(domainCandidates(it).toSet()) } }, redraw = { render() })
     }
 
-    private fun domainSpells(head: MutableList<View>, sel: JSONObject): List<View> {
+    /** A Cleric knows every version of a series: tapping any version picks or drops the series. */
+    private fun domainSpells(head: MutableList<View>, sel: JSONObject): List<SpellPicker.Group> {
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
         head += spells.counter("${picks - st.spells.size} of $picks spells remaining", picks - st.spells.size)
         return domainCandidates(sel).map { nm ->
             val on = nm in st.spells
-            spells.row(nm, "", on, null, enabled = st.spells.size < picks, onInspect = { focusSpell(nm); render() }) {
-                focusSpell(nm)
+            SpellPicker.Group(nm, nm, null, on, on = on, enabled = st.spells.size < picks) {
                 if (on) st.spells.remove(nm) else st.spells.add(nm)
                 render()
             }
         }
     }
 
-    private fun countSpells(head: MutableList<View>, sel: JSONObject): List<View> {
+    private fun countSpells(head: MutableList<View>, sel: JSONObject): List<SpellPicker.Group> {
         val budget = sel.optInt("budget")
         head += spells.counter("${budget - st.spells.size} of $budget spells remaining", budget - st.spells.size)
         return sel.optJSONArray("spells").objs().map { s ->
             val key = s.optString("key")
             val on = key in st.spells
-            val label = s.optString("label")
-            spells.row(label, "Tier ${s.optInt("tier")}", on, s.optInt("tier"), enabled = st.spells.size < budget,
-                onInspect = { focusSpell(label); render() }) {
-                focusSpell(label)
+            SpellPicker.Group(key, s.optString("label"), s.optInt("tier"), on, on = on, enabled = st.spells.size < budget) {
                 if (on) st.spells.remove(key) else st.spells.add(key)
                 render()
             }
@@ -1200,7 +1186,6 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     companion object {
         const val EQUIPMENT_COLUMNS = 3
-        const val SPELL_COLUMNS = 3
         /** The most of the screen a list may take before it scrolls; a Feat's choice list less, to keep the description in view. */
         const val CAP = 0.45f
         const val CHOICE_CAP = 0.3f

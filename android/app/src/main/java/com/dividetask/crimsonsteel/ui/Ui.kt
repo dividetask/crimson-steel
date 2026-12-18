@@ -22,6 +22,7 @@ object Ui {
     const val TEXT_FAINT = 0xFF6B7280.toInt()
     const val GOLD = 0xFFD4A84A.toInt()
     const val AMBER = 0xFFF59E0B.toInt()
+    const val RED = 0xFFEF4444.toInt()
 
     /** Combat Pool dice the selected action would spend. */
     const val POOL_SELECTED = 0xFFFACC15.toInt()

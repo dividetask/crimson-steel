@@ -166,7 +166,6 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                     }
                 }
                 if (q?.skills == true) startSkills(q)
-                if (q?.spells == true) q.options.firstOrNull { it.value in ticked || it.value == focus }?.let { focusSpell(it) }
                 redraw(newQuestion = true)
                 if (q == null && confirm != null) confirmChanges(s)
             }.onFailure { fail(it) }
@@ -477,12 +476,12 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
 
     private fun pointsLeft(q: LevelUpQuestion): Int = q.points - q.options.filter { it.value in ticked }.sumOf { it.cost ?: 0 }
 
-    /** The spell's name for its description; a series (no Tier) shows every version. */
-    private fun focusSpell(o: LevelUpOption) {
-        focus = o.value
-        spellPicker.fetch(o.label, allVersions = o.tier == null)
-    }
-
+    /**
+     * The spell screen (SpellPicker.groups). A "buy" lists each series' versions,
+     * picked one at a time, or with Arcane Study a version with its lower ones
+     * (see [buy]); otherwise an option is a whole group: a Cleric's series or a
+     * Bloodrager's spell, every version shown, any of them picking it.
+     */
     private fun spellsView(q: LevelUpQuestion): View {
         val head = mutableListOf<View>()
         (notice ?: step?.error)?.let { head += Ui.text(ctx, it, 14f, Ui.AMBER, bold = true) }
@@ -492,35 +491,32 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             q.kind == "buy" -> pointsLeft(q).let { left -> head += spellPicker.counter("$left of ${q.points} points remaining", left) }
             !one -> head += spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
         }
-        val cells = mutableListOf<View>()
-        // A buy's versions by Tier, so each row is full; each tile names its version.
-        val options = if (q.kind == "buy") q.options.sortedBy { it.tier ?: 0 } else q.options
-        var tier: Int? = null
-        for (o in options) {
-            if (q.kind == "buy" && o.tier != null && o.tier != tier) cells += spellPicker.header("Tier ${o.tier}")
-            tier = o.tier
-            val on = if (one) o.value == focus else o.value in ticked
-            val detail = listOfNotNull(
-                o.tier?.takeIf { q.kind != "buy" }?.let { "Tier $it" },
-                o.cost?.let { "$it point" + if (it == 1) "" else "s" },
-                o.replaces?.let { "in place of $it" },
-                spellPicker.unlockNote(o.tier, q.classLevel),
-            ).joinToString(" · ")
-            val open = on || one || q.kind == "buy" || ticked.size < q.count
-            cells += spellPicker.row(o.label, detail, on, o.tier, enabled = open, onInspect = { focusSpell(o); redraw() }) {
-                focusSpell(o)
-                when {
-                    one -> {}
-                    q.kind == "buy" -> buy(q, o)
-                    on -> ticked.remove(o.value)
-                    else -> ticked.add(o.value)
+        val groups = if (q.kind == "buy") {
+            q.options.groupBy { it.series ?: it.label }.map { (series, opts) ->
+                val list = opts.map { o ->
+                    val on = o.value in ticked
+                    val detail = listOfNotNull(
+                        o.cost?.let { "$it point" + if (it == 1) "" else "s" },
+                        o.replaces?.let { "in place of $it" },
+                    ).joinToString(" · ")
+                    SpellPicker.Spell(o.label, o.tier, detail, on, enabled = true) { buy(q, o); redraw() }
                 }
-                redraw()
+                SpellPicker.Group(series, series, opts.mapNotNull { it.tier }.minOrNull(), list.any { it.on }, spells = list)
+            }.sortedBy { it.tier ?: 0 }
+        } else {
+            q.options.map { o ->
+                val on = if (one) o.value == focus else o.value in ticked
+                SpellPicker.Group(o.value, o.label, o.tier, on, on = on, enabled = on || one || ticked.size < q.count) {
+                    when {
+                        one -> focus = o.value
+                        on -> ticked.remove(o.value)
+                        else -> ticked.add(o.value)
+                    }
+                    redraw()
+                }
             }
         }
-        val focused = q.options.find { it.value == focus }
-        val description = focused?.let { spellPicker.card(it.label, allVersions = it.tier == null, atLevel = q.classLevel) }
-        return spellPicker.layout(head, cells, SPELL_COLUMNS, description)
+        return spellPicker.groups(head, groups, atLevel = q.classLevel)
     }
 
     /** The deity and its domains on one screen, as on New Character. */
@@ -636,7 +632,6 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         /** Between the values of a "many" answer (WizardAsking::SEPARATOR on the server). */
         const val SEPARATOR = ";"
         const val CLASS_QUESTION = "Which Class gains the level?"
-        const val SPELL_COLUMNS = 3
         /** The most of the screen an option list may take before it scrolls. */
         const val LIST_CAP = 0.45f
         val LEVEL_LINE = Regex("Level \\d+")

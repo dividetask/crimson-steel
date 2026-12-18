@@ -54,8 +54,9 @@ Rules the author added (2026-12-15):
   ([player_creation.md](player_creation.md) → Skills): the Attributes and the
   trained Skills on the left, the Skills box on the right, the description
   below. A Set Skill is trained for its subject there (`lore_history`).
-- **Spells** are picked on New Character's spell screen: three columns in a
-  box that scrolls, the description fixed below. Buying is one question
+- **Spells** are picked on New Character's spell screen
+  ([player_creation.md](player_creation.md) → Spells): the spell groups, then
+  the spells of the group in view. Buying is one question
   (kind `buy`): every version on offer, each with its cost, and *X in place of
   Y* as its own line for a version that replaces a lower one; tick any, the
   points left shown above. Where the level buys the lower versions first
@@ -85,9 +86,11 @@ Rules the author added (2026-12-16, later):
 - **A Tier-Up's attributes** read *score (base +N Tier +M Chosen)*: the base
   without any Tier bonus, the whole Tier bonus after the level, and every
   chosen bonus with the picks so far.
-- **Spells** everywhere are tiles, three to a row: the spell's icon, its
-  name under it, highlighted once picked. A Feat's spell choice is asked on
-  the spell screen too.
+- **Spells** ~~everywhere are tiles, three to a row: the spell's icon, its
+  name under it, highlighted once picked~~ — the spell screen shows spell
+  groups as tiles and their spells below (author, 2026-12-18;
+  [player_creation.md](player_creation.md) → Spells). A Feat's spell choice
+  keeps its spell tiles.
 - On a rebuild, the sheet keeps the character's portrait, token and Items on
   every level's question too.
 
@@ -104,8 +107,9 @@ Rules the author added (2026-12-16, second round):
 
 - **Feats** are asked one at a time, for each open Slot in turn, each named
   by its kind (`Arcana Feat`) — see [feats.md](feats.md).
-- **Buy Spells** lists the versions by Tier (`Tier 0`, `Tier 1`, …), three
-  tiles to a row. On a rebuild the old spells start ticked even when they
+- **Buy Spells** ~~lists the versions by Tier (`Tier 0`, `Tier 1`, …), three
+  tiles to a row~~ lists the versions under their spell group (author,
+  2026-12-18). On a rebuild the old spells start ticked even when they
   cost more than this level's points; the counter then shows a negative
   number until enough are unticked.
 - **No page scrolling** — see [player_creation.md](player_creation.md).
