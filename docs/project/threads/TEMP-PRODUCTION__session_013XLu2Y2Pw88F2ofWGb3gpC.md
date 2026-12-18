@@ -210,3 +210,12 @@ only by what it beats the Martial Competency Bonus by. The 30-foot limit is
 not checked. Spec `spec/encounter/sneak_attack_spec.rb`; doc line in
 `encounter_design.md`. The Tier gap rolling over onto enchantment damage is
 still open.
+
+## 16. 2026-12-18 — All damage reduction works alike
+
+**Asked:** no mechanical difference between damage reduction from one source
+and another; the source only decides whether they stack.
+
+**Done:** settles entry 14's open question: the Tier gap rolls over onto
+enchantment damage like armor does, which the code already did. The rule is
+now stated in `encounter_design.md`.
