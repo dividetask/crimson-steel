@@ -237,7 +237,7 @@ module CreatureSheet
       attribute_key: attr_key, attribute: attribute, turns: turns, step: step,
       # The sum before the Turns Per Round division, so the popup can split
       # the Budget across two short lines instead of one that wraps.
-      before_turns: (martial * Encounter::CombatPool::MARTIAL_MULTIPLIER) + attribute,
+      before_turns: (martial * Encounter::Config.combat_pool_martial_multiplier) + attribute,
       cost: cost, blocks: combat_pool_blocks(size, step, budget),
       # What stopped the Buy where it did: the price of the next die, and the
       # Budget left over (too little to pay it).

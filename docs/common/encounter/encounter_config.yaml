@@ -12,6 +12,7 @@ Initiative Divisor: 2
 
 Combat Pool Attribute: wis
 Combat Pool Step: 5
+Combat Pool Martial Multiplier: 4
 
 # Turns per round indexed by Tier (Tier 0 → index 0)
 # Tier Reference  0  1  2  3  4  5

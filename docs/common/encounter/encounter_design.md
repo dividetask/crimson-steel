@@ -61,7 +61,7 @@ Your **Combat Pool** is the dice you have for one turn, and for reacting to othe
 @player
 First find your **Budget**:
 
-> Budget = floor((Martial ranks × 4 + Combat Pool Attribute score) / your Turns Per Round)
+> Budget = floor((Martial ranks × {{Combat Pool Martial Multiplier}} + Combat Pool Attribute score) / your Turns Per Round)
 
 The Combat Pool Attribute is {{Combat Pool Attribute}}; Martial ranks come from your Classes (see **Characters**). A Creature with several turns per Round has a smaller pool, refilled on every turn. Then spend the Budget on dice, {{Combat Pool Step}} at a time:
 
@@ -1176,7 +1176,7 @@ Two stages.
 
 **Stage 1 — Budget**:
 ```
-budget = floor(((martial_proficiency_ranks * 4) + combat_pool_attribute)
+budget = floor(((martial_proficiency_ranks * {{Combat Pool Martial Multiplier}}) + combat_pool_attribute)
                / Turns Per Round[tier])
 ```
 

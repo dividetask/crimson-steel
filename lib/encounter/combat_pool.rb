@@ -4,16 +4,14 @@ module Encounter
   # martial ranks + a scaled attribute, then a tiered Buy where each
   # successive block of `Step` points costs one more Budget point each.
   module CombatPool
-    # Budget points each Martial rank is worth. Display strings read it too.
-    MARTIAL_MULTIPLIER = 4
-
     module_function
 
     # Stage 1 — Budget.
-    #   budget = floor((martial_ranks*MARTIAL_MULTIPLIER + attribute) / Turns Per Round[tier])
+    #   budget = floor((martial_ranks * Combat Pool Martial Multiplier + attribute)
+    #                  / Turns Per Round[tier])
     def budget(martial_ranks:, attribute:, tier:)
       turns = Config.turns_for_tier(tier)
-      raw = (martial_ranks * MARTIAL_MULTIPLIER) + attribute
+      raw = (martial_ranks * Config.combat_pool_martial_multiplier) + attribute
       raw / turns
     end
 

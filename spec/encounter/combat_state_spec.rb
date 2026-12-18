@@ -10,8 +10,11 @@ RSpec.describe 'Encounter::State combat mode' do
   let(:data_path) { File.join(tmpdir, 'encounter_data.json') }
   after { FileUtils.remove_entry(tmpdir) if File.exist?(tmpdir) }
 
-  # Minimal Creature double. martial ranks 4, wis 12, tier 0 → Combat
-  # Pool budget 28 → pool 19.
+  # The default Creature double's pool, worked out from the config so these
+  # specs survive a retune.
+  def full_pool = Encounter::CombatPool.buy(Encounter::CombatPool.budget(martial_ranks: 4, attribute: 12, tier: 0))
+
+  # Minimal Creature double: martial ranks 4, wis 12, tier 0.
   def creature(tier: 0, wis: 12, martial: 4, max_hp: 20, tags: [])
     obj = Object.new
     obj.define_singleton_method(:tier) { tier }
@@ -36,15 +39,15 @@ RSpec.describe 'Encounter::State combat mode' do
     it 'Get returns the computed pool size' do
       s = state
       c = s.add_combatant('101')
-      expect(s.get_combat_pool(c[:id])).to eq(19)
+      expect(s.get_combat_pool(c[:id])).to eq(full_pool)
     end
 
     it 'Spend increments combat_pool_spent and refuses overdraft' do
       s = state
       c = s.add_combatant('101')
-      expect(s.spend_combat_pool(c[:id], 3)).to eq(16)  # 19 - 3
+      expect(s.spend_combat_pool(c[:id], 3)).to eq(full_pool - 3)
       expect(s.spend_combat_pool(c[:id], 100)).to be_nil # overdraft refused
-      expect(s.combat_pool_remaining(c[:id])).to eq(16)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool - 3)
     end
 
     it 'Reset zeroes the spend' do
@@ -52,7 +55,7 @@ RSpec.describe 'Encounter::State combat mode' do
       c = s.add_combatant('101')
       s.spend_combat_pool(c[:id], 5)
       s.reset_combat_pool(c[:id])
-      expect(s.combat_pool_remaining(c[:id])).to eq(19)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool)
     end
   end
 
@@ -76,7 +79,7 @@ RSpec.describe 'Encounter::State combat mode' do
                                conditions_for: ->(_id) { cond },
                                current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } })
       c = s.add_combatant('9')
-      base = Encounter::CombatPool.size_for(crit) # martial 4, wis 12, tier 2 → 19
+      base = Encounter::CombatPool.size_for(crit)
       expect(s.get_combat_pool(c[:id])).to eq(base)
       raging[:on] = true
       expect(s.get_combat_pool(c[:id])).to eq(base) # not on a full round attack yet
@@ -135,7 +138,7 @@ RSpec.describe 'Encounter::State combat mode' do
       c = s.add_combatant('101')
       out = s.set_value_spend(c[:id], dice_cap: 7, preroll_count: 4)
       expect(out).to eq(dice_count: 3, preroll: 4)
-      expect(s.combat_pool_remaining(c[:id])).to eq(15) # 19 - 4 (ratio 1)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool - 4) # ratio 1
     end
 
     it 'refuses a preroll exceeding the Dice Cap' do
