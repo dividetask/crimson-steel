@@ -53,3 +53,20 @@ off the list.
 **Asked:** "Yes" to keeping grey for an ended Ability's icon.
 
 **Done:** nothing changed; grey stays. Settles item 3's open question.
+
+## 5. Second icon sheets (2026-12-18)
+
+**Asked:** two more sheets, unlabelled: 20 new icons, and the 20 earlier ones
+remade in muted gold without frames.
+
+**Done:** answered: the remade Abilities match the spell icons; both sheets
+are JPGs on white, so the icons need a transparent background; Break Free
+looks like Cleanse's broken chains. Asked what the first sheet is for: not
+answered.
+
+## 6. The author exports the icons (2026-12-18)
+
+**Asked:** "I'll export them": the author makes the transparent PNGs.
+
+**Done:** nothing. They go in `public/spell_images/` under the names in
+`spell_icons.yaml` → *Special actions*.
