@@ -58,12 +58,22 @@ optimizations were wanted applied, not only listed.
 
 **Asked:** "Why so many requests? Wouldn't it be better to batch them?"
 
-**Done:** answered, and measured with simulated phones. Three requests per
-phone for every change, none dropped when the next notice comes; two of the
-three cost about 2 ms, so one combined request would save little. Merging the
-changes (one round of requests for a run of changes) is what bounds the lag:
-with 8 phones and twenty changes in five seconds the phones were 1.2 s behind
-after the last one, 0.5 s when they merged.
+**Done:** answered, and measured with simulated phones; nothing in the code
+changed for it.
 
-**Left open:** whether to merge on the server (no new APK), in the app, or
-both: asked of the author.
+- Why: a notice only says "changed", so each phone fetches again: three
+  requests for every notice (its tab, `/api/hello`, `/api/prompts`), none
+  dropped when the next notice comes. Every POST that succeeds is a notice,
+  the DM's builder posting its state on each click included.
+- One combined request instead of three would save little: two of the three
+  cost about 2 ms each. It needs a new route and a new APK.
+- Merging the changes is what bounds the lag. Tried on a copy of the server,
+  not committed: a phone told at most once every 0.5 s. With 8 phones and
+  twenty changes in five seconds: 264 requests instead of 480, at most one
+  round waiting on a phone instead of 15 requests, the phones up to date 0.6 s
+  after the last change instead of 1.2 s. With 6 phones it changes little
+  (0.6 s against 0.4 s). A single change is told as fast as now.
+
+**Left open:** whether to space the notices on the server (no new APK), merge
+in the app (needs an APK this branch cannot build), or neither: asked of the
+author.
