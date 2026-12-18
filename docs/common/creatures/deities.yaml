@@ -72,6 +72,15 @@ Domains:
       - Heal Moderate Wounds
       - Heal Advanced Wounds
       - Heal Extreme Wounds
+      - Healing Word
+      - Standard Surgery
+      - Protection from Poison
+      - Trivial Resistance
+      - Lesser Resistance
+      - Simple Resistance
+      - Improved Resistance
+      - Advanced Resistance
+      - Superior Resistance
   Hearth: {}
   Hope: {}
   Humility: {}
