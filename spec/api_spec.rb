@@ -321,6 +321,13 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.content_type).to include('audio/mpeg')
     end
 
+    it 'shows an action ending an Ability with the Ability\'s icon, greyed' do
+      app = Sinatra::Application.new!
+      allow(SpellIcons).to receive(:web_path) { |n, *| n == 'Rage' ? '/spell_images/rage.png' : nil }
+      expect(app.send(:api_ability_icon, 'Rage')).to eq(icon: '/spell_images/rage.png')
+      expect(app.send(:api_ability_icon, 'End Rage')).to eq(icon: '/spell_images/rage.png', icon_ended: true)
+    end
+
     it 'says how many creatures act before the player' do
       mine = start_combat_on_my_turn!
       expect(api_get('/api/initiative')['me']['creatures_before']).to eq(0)

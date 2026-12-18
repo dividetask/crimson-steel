@@ -27,14 +27,17 @@ object Tiles {
      */
     fun tile(ctx: Context, icon: String?, title: String, titleColor: Int = Ui.TEXT, sub: String? = null,
              subLines: Int = 3, count: String? = null, iconDp: Int = 40, dim: Boolean = false,
-             tiers: List<Int> = emptyList(), onTap: () -> Unit): View {
+             tiers: List<Int> = emptyList(), iconEnded: Boolean = false, onTap: () -> Unit): View {
         val t = Ui.vertical(ctx, 6).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f))
             if (dim) alpha = 0.5f
         }
         val pic = FrameLayout(ctx)
-        if (icon != null) pic.addView(remoteImage(ctx, icon), FrameLayout.LayoutParams(Ui.dp(ctx, iconDp), Ui.dp(ctx, iconDp), Gravity.CENTER))
+        if (icon != null) pic.addView(remoteImage(ctx, icon).apply {
+            // Ending an Ability: its own icon, greyed (author, 2026-12-18).
+            if (iconEnded) colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) })
+        }, FrameLayout.LayoutParams(Ui.dp(ctx, iconDp), Ui.dp(ctx, iconDp), Gravity.CENTER))
         else pic.addView(View(ctx).apply { background = Ui.rounded(Ui.BG, Ui.dpf(ctx, 6f), Ui.SURFACE_HI, Ui.dp(ctx, 1)) },
             FrameLayout.LayoutParams(Ui.dp(ctx, iconDp), Ui.dp(ctx, iconDp), Gravity.CENTER))
         count?.let {

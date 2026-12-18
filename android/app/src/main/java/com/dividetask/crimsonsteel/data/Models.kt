@@ -580,6 +580,8 @@ data class TurnOption(
     val quantity: Int = 1,
     /** An active Spell's own actions (strike, Retarget, channel, End…): that Spell, whose one tile they share. */
     val tileSpell: String? = null,
+    /** An action ending an Ability (End Rage): [icon] is the Ability's, shown greyed. */
+    val iconEnded: Boolean = false,
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
 
@@ -1204,6 +1206,7 @@ data class Initiative(
                         meta = o.optString("meta"),
                         quantity = o.optInt("quantity", 1),
                         tileSpell = o.optStringOrNull("tile_spell"),
+                        iconEnded = o.optBoolean("icon_ended"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
