@@ -205,6 +205,7 @@ helpers do
     return if es.acting_combatant_id
     first = es.acting_combatants.first
     es.set_acting_combatant(first[:id]) if first
+    auto_start_turn!
   end
 
   # A tablet rolled: once no tablet is left to roll, the rest are shown.
@@ -1126,6 +1127,7 @@ end
 post '/encounter/set_acting' do
   require_dm!
   encounter_state.set_acting_combatant(params[:combatant_id].to_i)
+  auto_start_turn!
   action_flows.clear_table!
   redirect back || '/encounter'
 end

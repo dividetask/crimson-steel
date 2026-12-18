@@ -776,6 +776,8 @@ helpers do
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
+                          # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
+                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
                           'enchantment' => w[:enchantment] }
   end
 

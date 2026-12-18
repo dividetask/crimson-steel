@@ -57,6 +57,27 @@ RSpec.describe DamageFeed do
     expect(ev[0][:afflictions]).to eq(['Bleed 9'])
   end
 
+  it 'a hit that deals no physical damage opens no wound: Bleed 0, and the reckoning says how Bleed is reached' do
+    s = build('1' => 1, '2' => 1)
+    atk = s.add_combatant('1'); dfn = s.add_combatant('2')
+    res = attack(s, atk, dfn, successes: 4, commit: false,
+                 weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
+    expect([res[:bleed], res[:damage_math][:bleed]]).to eq([9, { weapon: 2, damage: 7 }])
+    allow(s).to receive(:defender_reduction).and_return(50)
+    res = attack(s, atk, dfn, successes: 4, commit: false,
+                 weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
+    expect([res[:damage], res[:bleed]]).to eq([0, 0])
+  end
+
+  it 'names the bonus damage: Competency and Guidance' do
+    s = build('1' => 1, '2' => 1)
+    atk = s.add_combatant('1'); dfn = s.add_combatant('2')
+    res = attack(s, atk, dfn, successes: 3, commit: false,
+                 weapon: { base_damage: 3, bonus_damage: 3, bonus_parts: { 'competency' => 2, 'guidance' => 1 },
+                           damage_types: ['slashing'] })
+    expect(res[:damage_math]).to include(bonus: 3, bonus_parts: { 'competency' => 2, 'guidance' => 1 })
+  end
+
   it 'a preview, a miss or no damage makes none' do
     s = build('1' => 1, '2' => 1)
     atk = s.add_combatant('1'); dfn = s.add_combatant('2')

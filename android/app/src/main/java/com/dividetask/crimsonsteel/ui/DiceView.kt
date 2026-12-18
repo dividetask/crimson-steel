@@ -78,6 +78,9 @@ class DiceView(context: Context) : View(context) {
     /** Dice per row; the dice are sized to fit. */
     var perRow = 5
 
+    /** Rows start at the left edge instead of being centred. */
+    var alignStart = false
+
     /** The Roll's Starting Value: small dice before the first die (StartingDice). */
     var startingValue = 0
         set(v) { field = v; requestLayout(); invalidate() }
@@ -265,7 +268,7 @@ class DiceView(context: Context) : View(context) {
             val col = if (placed) d.col else if (rest < 0) i else rest % perRow
             // Center each row, including a short last row (and the starting dice before the first).
             val besideW = if (!placed && !ownRow && row == 0) startW else 0f
-            val restX = (w - inRow * cell - besideW) / 2f + besideW + cell * (col + 0.5f)
+            val restX = (if (alignStart) 0f else (w - inRow * cell - besideW) / 2f) + besideW + cell * (col + 0.5f)
             val restY = top + cell * 0.65f + row * cell * 1.1f
 
             val local = if (d.still) 1f else ((progress - d.delay) / (1f - d.delay)).coerceIn(0f, 1f)

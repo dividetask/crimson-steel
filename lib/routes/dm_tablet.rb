@@ -176,7 +176,7 @@ helpers do
 
     m = card['math'] || {}
     ench = card['enchantment']
-    terms = [[m['base'], m['base_label'] || 'Base'], [m['bonus'], 'Bonus'], [m['successes'], nil]]
+    terms = [[m['base'], m['base_label'] || 'Base'], *bonus_terms(m), [m['successes'], nil]]
     terms << [m['rend_first'], 'first claw (Rend)'] if m['rend_first']
     reduce = [[m['inherent_dr'], 'tier mismatch'], [m['passive_dr'], 'armor'], [m['reaction_dr'], 'reaction']]
     out[:lines] << damage_line(card['damage'], ench ? card['damage_type'] : nil, 'damage', terms, reduce,
@@ -184,7 +184,7 @@ helpers do
     if ench.is_a?(Hash)
       em = ench['math'] || {}
       out[:lines] << damage_line(ench['damage'], ench['damage_type'], 'enchant_damage',
-                                 [[em['bonus'], 'Bonus'], [em['successes'], nil], [em['aces'], 'Ace']],
+                                 [*bonus_terms(em), [em['successes'], nil], [em['aces'], 'Ace']],
                                  [[em['reduced'], 'reduction left over']],
                                  [em['bonus'].to_i + em['successes'].to_i + em['aces'].to_i - em['reduced'].to_i, 0].max,
                                  ench['severity'])
@@ -195,6 +195,14 @@ helpers do
       { label: l['label'].to_s, value: l['value'].to_s, key: (l['key'].to_s if l['editable']) }
     end
     out
+  end
+
+  # The weapon's bonus damage by what it is: "2 Competency + 1 Guidance"; a
+  # payload from before the split reads "3 Bonus".
+  def bonus_terms(m)
+    parts = m['bonus_parts']
+    return [[m['bonus'], 'Bonus']] unless parts.is_a?(Hash) && !parts.empty?
+    [[parts['competency'], 'Competency'], [parts['guidance'], 'Guidance']]
   end
 
   # "30 Damage (8 Strength + 4 Bonus + 13 successes)"; a DM-set total keeps the

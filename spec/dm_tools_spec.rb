@@ -171,7 +171,11 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
       expect(post_json('/api/turn/requests', { key: key }, env)[0]).to eq(200)
     end
 
-    def start! = expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(200)
+    # A turn with no save due starts by itself (server_flows.rb auto_start_turn!).
+    def start!
+      post_json('/api/dm/start_turn', {}, tab)
+      expect(es.turn_started?(es.acting_combatant_id)).to be(true)
+    end
 
     # What a turn leaves of its creature.
     def left(id) = [es.combat_pool_remaining(id), es.main_actions_remaining(id), es.turn_started?(id), es.round_label, es.time_tick]
@@ -317,6 +321,10 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
     end
 
     it 'takes back an Automate Turn: the turn waits to be started again' do
+      # Only a turn with a save due waits to be started, and so can be automated.
+      nxt = es.combatant(next_after(es.acting_combatant_id))
+      Conditions.store.instance_for(nxt[:creature_id])
+                .inflict_affliction('bleeding', inflicter_tier: 1, delta: 3, current_round: es.current_abs_round - 1)
       end_turn!
       automated = es.acting_combatant_id
       expect(post_json('/api/dm/automate_turn', {}, tab)[0]).to eq(200)

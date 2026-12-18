@@ -225,7 +225,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             row.addView(Ui.text(ctx, r.name, 15f, if (r.rolled) Ui.TEXT else Ui.TEXT_DIM, bold = r.rolled),
                 LinearLayout.LayoutParams(Ui.dp(ctx, 120), LinearLayout.LayoutParams.WRAP_CONTENT))
             row.addView(DiceView(ctx).apply {
-                neutral = true; perRow = 10
+                neutral = true; perRow = 10; alignStart = true
                 if (r.rolled) { bodyColor = r.color ?: Session.diceColor; show(r.dice, 1) }
                 else { bodyColor = Ui.SURFACE_HI; showBlank(r.diceCount) }
             }, Ui.weighted())

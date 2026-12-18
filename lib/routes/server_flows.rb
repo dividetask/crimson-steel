@@ -335,7 +335,9 @@ helpers do
         fields << { key: 'self_damage', label: 'Self damage (wielder)', value: self_damage['amount'].to_i, suffix: self_damage['severity'] }
       end
     end
-    fields << { key: 'bleed', label: 'Bleed', value: res['bleed'].to_i }
+    bm = res.dig('damage_math', 'bleed') || {}
+    fields << { key: 'bleed', label: 'Bleed', value: res['bleed'].to_i,
+                after: ("(#{bm['weapon'].to_i} weapon Bleed + #{bm['damage'].to_i} damage)" if res['bleed'].to_i.positive?) }
     fields << { key: 'poison', label: 'Poison', value: res['poison'].to_i, suffix: res['poison_name'] } if res['poison_name']
     r[:fields] = fields + server_pool_fields(f, res)
     r[:notes] = server_ends_notes(res)

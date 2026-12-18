@@ -49,3 +49,27 @@ picks (an NPC's defense, an area's creatures) stay on the DM tablet.
 - Docs: `android_app.md`, `action_flow.md`, `encounter_design.md`.
 
 **Open:** a Refill of an active Spell still goes to the DM by hand.
+
+## 3. After the first test fight (2026-12-18)
+
+**Asked:**
+- Left-align the Initiative dice shown while Initiative is rolled.
+- Skip Start Turn for a creature with no Afflictions.
+- Lysander's +1 bow on the banshee read *3 Bonus + 1 success* for the
+  Emotional damage: name the parts (+1 Guidance, +2 Competency).
+- The hit showed 3 Bleed with no work shown: show it; no physical damage
+  means no Bleed; Undead are immune to Bleed.
+- "The display is not working at all, and looks terrible": rework it.
+
+**Done:**
+- Roll board dice are left-aligned (`DiceView.alignStart`).
+- A turn owing no Affliction save starts by itself, as part of the End Turn
+  (Back a Turn still takes it back), at the first turn, and when the DM
+  names who acts (`auto_start_turn!`).
+- The damage card names bonus damage *Competency* (martial Competency with a
+  Feat's or Sneak Attack's raise) and *Guidance* (the weapon's +X).
+- Bleed is 0 when the hit deals no physical damage; the card shows
+  *Bleed N (W weapon Bleed + D damage)*.
+
+**Open (asked):** which display to rework and how; how Undead immunity to
+Bleed is recorded.

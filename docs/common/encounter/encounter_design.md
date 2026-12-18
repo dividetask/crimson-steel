@@ -295,7 +295,7 @@ Damage from Spells and abilities is reduced and split by the same rules.
 ### Bleeding and venom
 
 @player
-A weapon hit also opens a wound: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has.
+A weapon hit that deals physical damage also opens a wound — one whose physical damage is all taken off, or all turned into its enchantment's damage, opens none: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has.
 
 ### Worked example — a hit, start to finish
 

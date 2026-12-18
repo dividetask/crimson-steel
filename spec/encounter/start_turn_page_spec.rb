@@ -94,12 +94,20 @@ RSpec.describe "The DM's Encounter page", type: :request do
       expect(panel).not_to include('action="/encounter/start_turn"')
     end
 
-    it 'is asked when the DM picks a Combatant that has not acted' do
+    it 'is asked when the DM picks a Combatant that has not acted and owes a save' do
       post '/encounter/start_turn'
+      bleed(lira)
       post '/encounter/set_acting', combatant_id: lira[:id]
       expect(es.turn_started?(lira[:id])).to be false
       expect(es.combat_pool_remaining(lira[:id])).to eq(0)
       expect(panel).to include('action="/encounter/start_turn"')
+    end
+
+    it 'is not asked when the Combatant picked owes no save: its turn starts by itself' do
+      post '/encounter/start_turn'
+      post '/encounter/set_acting', combatant_id: lira[:id]
+      expect(es.turn_started?(lira[:id])).to be true
+      expect(panel).not_to include('action="/encounter/start_turn"')
     end
 
     it 'stops on a creature that cannot act: its saves wait for its turn to be started or automated' do
@@ -128,7 +136,8 @@ RSpec.describe "The DM's Encounter page", type: :request do
       expect(save_rolled?(wolf)).to be true
       expect(es.combat_pool_remaining(wolf[:id])).to eq(es.get_combat_pool(wolf[:id]))
       expect(es.acting_combatant_id).to eq(lira[:id])
-      expect(es.turn_started?(lira[:id])).to be false
+      # Lira owes no save: her turn starts by itself.
+      expect(es.turn_started?(lira[:id])).to be true
     end
 
     it 'does nothing to a turn that has been started' do

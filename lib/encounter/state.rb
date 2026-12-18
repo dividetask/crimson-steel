@@ -1376,7 +1376,9 @@ module Encounter
         # answered afterwards (action_flow.md → Damage reactions).
         damage = over.key?(:damage) ? [over[:damage].to_i - extra_reduce, 0].max : computed
         # The DM's damage screen shows how `computed` was reached.
+        parts = (weapon[:bonus_parts] || {}).to_h { |k, v| [k.to_s, v.to_i] }
         math = { base: enchantment ? base : base - bonus_dmg, bonus: enchantment ? 0 : bonus_dmg,
+                 bonus_parts: enchantment ? {} : parts,
                  base_label: weapon[:base_label], successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
                  reaction_dr: extra_reduce, computed: computed }
         math[:rend_first] = rend_held[:damage].to_i if rend_held
@@ -1398,7 +1400,12 @@ module Encounter
           damage, out = apply_healing_word(hw, p[:target_id], damage, commit)
           hw_list << out if out
         end
-        bleed  = over.key?(:bleed)  ? over[:bleed].to_i  : weapon[:bleed].to_i + damage
+        # No physical damage, no wound: nothing bleeds (author, 2026-12-18).
+        bleed  = if over.key?(:bleed) then over[:bleed].to_i
+                 elsif damage.positive? then weapon[:bleed].to_i + damage
+                 else 0
+                 end
+        math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
         # by the DM. Only weapons carrying an Affliction offer it.
@@ -1420,6 +1427,7 @@ module Encounter
         end
         ench_out = hit && enchantment && apply_enchantment_damage(
           p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
+        ench_out[:math][:bonus_parts] = parts if ench_out
         { ok: true, hit: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,

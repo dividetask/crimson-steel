@@ -574,9 +574,21 @@ helpers do
     roll_due_saves_of!(id) if unstarted
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(id) if unstarted
+    # Part of the End Turn, so Back a Turn still takes it back whole.
+    auto_start_turn!
     Conditions.store.persist!
     TurnUndo.close!(kept)
     new_id
+  end
+
+  # A turn with no Affliction save due starts by itself: Start Turn is only
+  # for a turn whose saves are rolled first (author, 2026-12-18).
+  def auto_start_turn!
+    es = encounter_state
+    return false unless es.combat_active?
+    c = es.combatant(es.acting_combatant_id) or return false
+    return false if es.turn_started?(c[:id]) || start_of_turn_saves(c).any?
+    start_turn!
   end
 
   def grant_defend_reaction!(payload)
