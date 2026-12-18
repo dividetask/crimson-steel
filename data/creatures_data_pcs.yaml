@@ -2,11 +2,6 @@
 characters:
 - id: 1
   name: Stumpy
-  metadata:
-    creature_token: /images/characters/Stumpy.png
-    spot_check:
-    - skills
-    - spells
   race: hill_dwarf
   attributes:
     str: 10
@@ -16,9 +11,6 @@ characters:
     wis: 12
     cha: 9
   advancement:
-    tier_attribute_advancement:
-    - wis
-    - con
     classes:
       cleric:
         level: 4
@@ -48,13 +40,17 @@ characters:
           - blind
           - protection_from_poison
           - standard_surgery
+    tier_attribute_advancement:
+    - wis
+    - con
   player: Jarett
-  tags:
-  - player_character
+  metadata:
+    creature_token: "/images/characters/Stumpy.png"
+    spot_check:
+    - skills
+    - spells
 - id: 2
   name: Olga
-  metadata:
-    creature_token: /images/characters/Olga.png
   race: human
   attributes:
     str: 14
@@ -64,9 +60,6 @@ characters:
     wis: 10
     cha: 7
   advancement:
-    tier_attribute_advancement:
-    - str
-    - con
     classes:
       barbarian:
         level: 4
@@ -75,16 +68,14 @@ characters:
         - survival
         - sense_motive
         - stealth
+    tier_attribute_advancement:
+    - str
+    - con
   player: Candace
-  tags:
-  - player_character
+  metadata:
+    creature_token: "/images/characters/Olga.png"
 - id: 3
   name: Lysander
-  metadata:
-    creature_token: /images/characters/Lysander.png
-    spot_check:
-    - skills
-    - spells
   race: high_elf
   attributes:
     str: 7
@@ -94,9 +85,6 @@ characters:
     wis: 13
     cha: 11
   advancement:
-    tier_attribute_advancement:
-    - dex
-    - cha
     classes:
       arcane_trickster:
         level: 4
@@ -108,6 +96,7 @@ characters:
         - persuasion
         - perception
         - game_chess
+        - acrobatics
         choices:
           spellcasting:
           - fire_dart
@@ -118,16 +107,16 @@ characters:
           - hideous_laughter
           - illusion_of_calm
           - auditory_hallucination
+    tier_attribute_advancement:
+    - dex
+    - cha
   player: Zack
-  tags:
-  - player_character
+  metadata:
+    creature_token: "/images/characters/Lysander.png"
+    spot_check:
+    - spells
 - id: 4
   name: Cottonballs
-  metadata:
-    creature_token: /images/characters/Cottonballs.png
-    spot_check:
-    - skills
-    - spells
   race: satyr
   attributes:
     str: 9
@@ -137,9 +126,6 @@ characters:
     wis: 11
     cha: 12
   advancement:
-    tier_attribute_advancement:
-    - dex
-    - cha
     classes:
       bard:
         level: 4
@@ -165,6 +151,12 @@ characters:
           - ears_of_the_city
           - create_illusionary_image
           - timely_inspiration
+    tier_attribute_advancement:
+    - dex
+    - cha
   player: Dave
-  tags:
-  - player_character
+  metadata:
+    creature_token: "/images/characters/Cottonballs.png"
+    spot_check:
+    - skills
+    - spells
