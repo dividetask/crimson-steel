@@ -162,3 +162,18 @@ Longbow penalty (−2 Competency) is gone. Spec in `spec/equipment/training_spec
 The Thresholds and the raging / not raging numbers were worked out in chat:
 Rage at Barbarian 4 adds Damage Reduction 2 and Damage Resilience 3 to Olga,
 and changes nothing on her own attacks.
+
+## 13. 2026-12-18 — Rapier, Claw and Bite, Fire Dart, damage by type
+
+**Asked:** Elves are proficient with the Rapier too. Give Claw and Bite
+different damage: Bite Speed 1 and Half Mod, Claw Quarter Mod. Lysander's fire
+spell is the Tier 0 one (Fire Dart); use it from now on. Show each attack's
+damage and range split by Damage Type, term by term.
+
+**Done:** Elf `weapon_proficiencies: [Longbow, Rapier]`. In
+`equipment_config.yaml`, Claw `base_damage` is `str / 4`, and Bite (Jaws) has
+`speed: 1` (it was already `str / 2`). Bite (Acid) and the other natural bites
+are unchanged. The damage breakdown was worked out in chat from the code. Found
+there: melee Martial rolls on Strength and ranged on Dexterity in the code, but
+the docs say Dexterity; Sneak Attack is not applied by the server; an enchanted
+weapon's Competency and +X skip Damage Reduction and the Tier gap.

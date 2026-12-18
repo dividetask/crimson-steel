@@ -108,7 +108,7 @@ Your Classes list the Armor and the weapons you are **proficient** with (see **C
 
 - **Armor** is listed by category — Light, Medium, Heavy or Shield — and sometimes only that category's Armor that is not Metal Armor. Clothing needs no proficiency.
 - **Weapons** are listed by their proficiency — simple or martial, in the `Weapons` table — or one weapon by name. A natural weapon needs no proficiency.
-- **Your Race** can add weapons too: every Elf is proficient with the Longbow.
+- **Your Race** can add weapons too: every Elf is proficient with the Longbow and the Rapier.
 - A Creature with no Class, or whose Class lists nothing — a monster's Class, say — is proficient with everything.
 - **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**. No Weapon Group is defined yet, so the Feats that choose one wait on that list.
 

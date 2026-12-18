@@ -67,7 +67,7 @@ mountain_dwarf:
 
 elf:
   parent: humanoid
-  weapon_proficiencies: [Longbow]
+  weapon_proficiencies: [Longbow, Rapier]
   abilities:
     - name: enchantment_resistance
       min_level: 0

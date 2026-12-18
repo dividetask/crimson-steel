@@ -361,7 +361,7 @@ The schema for entries in `creatures_race.yaml`. Looked up by the `race` key. Ra
 | `attribute_adjustments` | map of attribute key → integer | `{}` | Adjustments to attributes contributed by this Race entry. `all: N` is shorthand for `+N` to every attribute and is mutually exclusive with per-attribute entries on the same entry. Adjustments accumulate down the chain (root + intermediate + leaf). |
 | `attribute_substitution` | map of attribute key → attribute key | `{}` (first-in-chain wins) | An attribute the Race has no score in, mapped to the attribute used everywhere in its place. Undead: `{ con: cha }`. See *Attribute substitution*. |
 | `abilities` | list of Race Ability Entry | `[]` | Race Granted Abilities. Concatenates down the chain with child-wins dedup on ability name. |
-| `weapon_proficiencies` | list of string | `[]` | Weapons the Race is proficient with, as in a Class's list: a `proficiency` or one weapon's name. Concatenates down the chain. Elf: `[Longbow]` (author, 2026-12-18). |
+| `weapon_proficiencies` | list of string | `[]` | Weapons the Race is proficient with, as in a Class's list: a `proficiency` or one weapon's name. Concatenates down the chain. Elf: `[Longbow, Rapier]` (author, 2026-12-18). |
 
 #### Race Ability Entry
 

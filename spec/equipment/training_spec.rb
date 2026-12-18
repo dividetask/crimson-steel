@@ -104,9 +104,10 @@ RSpec.describe EquipmentTraining do
       expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Whip')), 'Whip')).to eq(0)
     end
 
-    it 'counts the Race: every Elf is proficient with the Longbow (author, 2026-12-18)' do
+    it 'counts the Race: every Elf is proficient with the Longbow and the Rapier (author, 2026-12-18)' do
       elf = ->(race) { acc(FT.record(id: 9305, race: race, classes: { wizard: { level: 6, skills: %w[arcana] } })) }
       expect(described_class.weapon_penalty(elf.('high_elf'), 'Longbow')).to eq(0)
+      expect(described_class.weapon_penalty(elf.('high_elf'), 'Rapier')).to eq(0)
       expect(described_class.weapon_penalty(elf.('high_elf'), 'Long sword')).to eq(-2)
       expect(described_class.weapon_penalty(elf.('human'), 'Longbow')).to eq(-2)
     end
