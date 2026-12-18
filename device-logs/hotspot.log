@@ -1455,3 +1455,329 @@ Dec 17 20:21:11 tardis wpa_supplicant[1071]: crimson0: AP-STA-DISCONNECTED xx:xx
 
 # the Wi-Fi card's PCIe link logged 1928 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
 
+=== 2026-12-17 20:54:43 -0800 devices on the hotspot: 3 to 4: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	4470 ms
+	rx bytes:	685355
+	rx packets:	4242
+	tx bytes:	17329876
+	tx packets:	12905
+	tx retries:	1526
+	tx failed:	6
+	rx drop misc:	4
+	signal:  	-47 [-72, -47] dBm
+	signal avg:	-45 [-71, -45] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	3297754 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	416521 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	4196 seconds
+	associated at [boottime]:	24230.048s
+	associated at:	1797565485815 ms
+	current time:	1797569681659 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	8601 ms
+	rx bytes:	1595398
+	rx packets:	13610
+	tx bytes:	18955007
+	tx packets:	15470
+	tx retries:	1380
+	tx failed:	5
+	rx drop misc:	10
+	signal:  	-36 [-69, -36] dBm
+	signal avg:	-36 [-69, -36] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	3198783 us
+	rx bitrate:	72.2 MBit/s MCS 7 short GI
+	rx duration:	1643024 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	4172 seconds
+	associated at [boottime]:	24253.929s
+	associated at:	1797565509696 ms
+	current time:	1797569681659 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	5876 ms
+	rx bytes:	1011477
+	rx packets:	9510
+	tx bytes:	11078321
+	tx packets:	8895
+	tx retries:	1390
+	tx failed:	0
+	rx drop misc:	11
+	signal:  	-42 [-85, -42] dBm
+	signal avg:	-43 [-85, -43] dBm
+	tx bitrate:	65.0 MBit/s MCS 6 short GI
+	tx duration:	2116008 us
+	rx bitrate:	52.0 MBit/s MCS 5
+	rx duration:	1470557 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	2602 seconds
+	associated at [boottime]:	25823.854s
+	associated at:	1797567079620 ms
+	current time:	1797569681659 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	1157 ms
+	rx bytes:	1143
+	rx packets:	8
+	tx bytes:	502
+	tx packets:	4
+	tx retries:	0
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-29 [-70, -29] dBm
+	signal avg:	-26 [-64, -26] dBm
+	tx bitrate:	1.0 MBit/s
+	tx duration:	4952 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	3048 us
+	airtime weight: 256
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		no
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	2 seconds
+	associated at [boottime]:	28423.570s
+	associated at:	1797569679336 ms
+	current time:	1797569681659 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 250628 errors corrected since the computer started (RxErr 244951, BadDLLP 5895); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 17 20:54:39 tardis wpa_supplicant[1071]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 17 20:54:39 tardis wpa_supplicant[1071]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 1948 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
+
+=== 2026-12-17 20:55:31 -0800 devices on the hotspot: 4 to 5: ok
+
+$ iw dev crimson0 station dump
+[ok, 0.0s]
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	5862 ms
+	rx bytes:	687345
+	rx packets:	4255
+	tx bytes:	17335406
+	tx packets:	12917
+	tx retries:	1528
+	tx failed:	6
+	rx drop misc:	4
+	signal:  	-49 [-67, -49] dBm
+	signal avg:	-45 [-70, -45] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	3298990 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	417649 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	4244 seconds
+	associated at [boottime]:	24230.048s
+	associated at:	1797565485814 ms
+	current time:	1797569729465 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	17020 ms
+	rx bytes:	1597256
+	rx packets:	13622
+	tx bytes:	18961569
+	tx packets:	15480
+	tx retries:	1380
+	tx failed:	5
+	rx drop misc:	10
+	signal:  	-32 [-67, -32] dBm
+	signal avg:	-36 [-69, -36] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	3199907 us
+	rx bitrate:	72.2 MBit/s MCS 7 short GI
+	rx duration:	1644087 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	short
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	4220 seconds
+	associated at [boottime]:	24253.929s
+	associated at:	1797565509696 ms
+	current time:	1797569729465 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	506 ms
+	rx bytes:	1041784
+	rx packets:	9717
+	tx bytes:	11097099
+	tx packets:	8949
+	tx retries:	1409
+	tx failed:	0
+	rx drop misc:	11
+	signal:  	-52 [-84, -52] dBm
+	signal avg:	-52 [-84, -52] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	2127460 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	1512893 us
+	airtime weight: 256
+	expected throughput:	30.669Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	2650 seconds
+	associated at [boottime]:	25823.854s
+	associated at:	1797567079620 ms
+	current time:	1797569729465 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	217 ms
+	rx bytes:	106898
+	rx packets:	998
+	tx bytes:	2520350
+	tx packets:	1737
+	tx retries:	46
+	tx failed:	0
+	rx drop misc:	0
+	signal:  	-35 [-61, -35] dBm
+	signal avg:	-28 [-65, -28] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	363886 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	70260 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		no
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	50 seconds
+	associated at [boottime]:	28423.570s
+	associated at:	1797569679336 ms
+	current time:	1797569729465 ms
+Station xx:xx:xx:xx:xx:xx (on crimson0)
+	inactive time:	171 ms
+	rx bytes:	21253
+	rx packets:	188
+	tx bytes:	67158
+	tx packets:	89
+	tx retries:	2
+	tx failed:	0
+	rx drop misc:	1
+	signal:  	-44 [-74, -44] dBm
+	signal avg:	-45 [-74, -45] dBm
+	tx bitrate:	72.2 MBit/s MCS 7 short GI
+	tx duration:	24896 us
+	rx bitrate:	65.0 MBit/s MCS 7
+	rx duration:	40804 us
+	airtime weight: 256
+	expected throughput:	34.148Mbps
+	authorized:	yes
+	authenticated:	yes
+	associated:	yes
+	preamble:	long
+	WMM/WME:	yes
+	MFP:		yes
+	TDLS peer:	no
+	DTIM period:	2
+	beacon interval:100
+	short slot time:yes
+	connected time:	12 seconds
+	associated at [boottime]:	28461.973s
+	associated at:	1797569717739 ms
+	current time:	1797569729465 ms
+
+$ nmcli networking connectivity
+[ok, 0.1s]
+full
+
+# Wi-Fi card PCIe link: 252120 errors corrected since the computer started (RxErr 246405, BadDLLP 5934); power saving: L0s on, L1 on
+
+# system log, lines about the Wi-Fi:
+Dec 17 20:54:39 tardis wpa_supplicant[1071]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 17 20:54:39 tardis wpa_supplicant[1071]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 17 20:54:47 tardis dnsmasq-dhcp[57262]: DHCPACK(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+Dec 17 20:54:47 tardis dnsmasq-dhcp[57262]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 17 20:54:47 tardis dnsmasq-dhcp[57262]: DHCPOFFER(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+Dec 17 20:54:47 tardis dnsmasq-dhcp[57262]: DHCPREQUEST(crimson0) 10.42.0.191 xx:xx:xx:xx:xx:xx
+Dec 17 20:55:17 tardis wpa_supplicant[1071]: crimson0: AP-STA-CONNECTED xx:xx:xx:xx:xx:xx
+Dec 17 20:55:17 tardis wpa_supplicant[1071]: crimson0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPACK(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPDISCOVER(crimson0) xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPOFFER(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPOFFER(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPOFFER(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+Dec 17 20:55:21 tardis dnsmasq-dhcp[57262]: DHCPREQUEST(crimson0) 10.42.0.210 xx:xx:xx:xx:xx:xx
+
+# the Wi-Fi card's PCIe link logged 1942 errors in the last 1 min (severity=Correctable, type=Physical Layer; severity=Correctable, type=Data Link Layer); their lines are left out
+
