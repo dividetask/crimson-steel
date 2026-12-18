@@ -19,7 +19,7 @@ import com.dividetask.crimsonsteel.ui.Ui
 /**
  * Settings, reached from the gear at the top of every screen (as in the
  * Sudoku Trainer): the app version, the player's dice colour, the
- * connection, and the debug log — which can be saved as a file to the
+ * connection, what each tablet plays (on the DM tablet), and the debug log — which can be saved as a file to the
  * phone's Downloads folder.
  */
 class SettingsActivity : Activity() {
@@ -88,6 +88,14 @@ class SettingsActivity : Activity() {
         col.addView(Ui.text(this,
             "Forgets the server used last time and searches the Wi-Fi network again.",
             12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(this, 2)))
+
+        // --- Devices (the DM tablet only) ---------------------------------------------
+        if (Session.dm) {
+            col.addView(Ui.sectionHeader(this, "Devices"))
+            devicesBox = Ui.vertical(this, 0).also { it.addView(Ui.text(this, "Loading\u2026", 13f, Ui.TEXT_FAINT)) }
+            col.addView(devicesBox, Ui.matchWidth())
+            showDevices()
+        }
 
         // --- Debug log -------------------------------------------------------------
         col.addView(Ui.sectionHeader(this, "Debug log"))
@@ -164,6 +172,46 @@ class SettingsActivity : Activity() {
             "This phone" to phone.joinToString("\n").ifBlank { "no network" },
         )), Ui.matchWidth())
     }
+
+    private var devicesBox: LinearLayout? = null
+
+    /** A button per tablet, saying what it plays (docs/project/device_assignment.md → The DM tablet → Devices). */
+    private fun showDevices() {
+        val box = devicesBox ?: return
+        Session.dmDevices { r ->
+            if (isFinishing) return@dmDevices
+            box.removeAllViews()
+            val list = r.getOrElse {
+                box.addView(Ui.text(this, "Could not load the devices: ${apiError(it)}", 13f, Ui.TEXT_FAINT))
+                return@dmDevices
+            }
+            list.devices.forEach { d ->
+                val label = d.label + " \u00B7 " + d.short + (if (d.mine) " (this tablet)" else "") + (if (d.on) "" else " \u00B7 off")
+                box.addView(button(label) { pickForDevice(d, list.options) }, Ui.matchWidth(Ui.dp(this, 4)))
+            }
+        }
+    }
+
+    private fun pickForDevice(d: com.dividetask.crimsonsteel.data.DmDevice, options: List<com.dividetask.crimsonsteel.data.DeviceChoice>) {
+        val others = options.filter { it.key != d.value }
+        com.dividetask.crimsonsteel.ui.Popup.pick(this, d.label + " \u00B7 " + d.short, others.map { it.label }) { i ->
+            val choice = others[i]
+            // There is one DM tablet: changing this one, or making another the DM, takes the role from this one.
+            val leaves = d.mine || choice.key == "dm"
+            val set: () -> Unit = {
+                Session.dmSetDevice(d.id, choice.key) { r ->
+                    r.onFailure { e -> toast("Not sent: ${apiError(e)}") }
+                    // The main screen asks the server what this tablet is now.
+                    if (r.isSuccess && leaves) finish() else if (!isFinishing) showDevices()
+                }
+            }
+            if (leaves) {
+                com.dividetask.crimsonsteel.ui.Popup.confirm(this, "${d.short}: ${choice.label}?", "This tablet stops being the DM tablet.", choice.label, set)
+            } else set()
+        }
+    }
+
+    private fun apiError(e: Throwable) = (e as? com.dividetask.crimsonsteel.net.ApiException)?.error ?: "Connection problem"
 
     private var updateBox: LinearLayout? = null
 

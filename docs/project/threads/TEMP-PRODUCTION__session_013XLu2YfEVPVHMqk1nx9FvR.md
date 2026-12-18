@@ -68,3 +68,17 @@ Also asked: verify the server forces the update whenever the version differs, a 
 **Asked:** answer to the open question in entry 3: "Delete device logs".
 
 **Done:** deleted the four files in `device-logs/` (`20261217-203837-olga-d3acda71-kfauwi` log and screenshot, `20261217-205613-device-a026e713` log and screenshot). `.gitkeep` stays.
+
+## 5. Devices moves from Initiative to Settings (2026-12-18)
+
+**Asked:** the button to adjust devices should not be on the Encounter page; put it in the settings somewhere.
+
+**Done:**
+
+- The **Devices** button is gone from the DM tools on Initiative.
+- Settings has a **Devices** section on the DM tablet only, between Connection and Debug log: a button per tablet, saying what it plays; tapping one lists what it may be set to. Giving the DM role away still asks first, then closes Settings.
+- Decided here: the list is shown in the section itself, not behind one more button.
+- The server is unchanged (`/api/dm/devices`).
+- [device_assignment.md](../device_assignment.md) → The DM tablet and [android_app.md](../android_app.md) → Settings updated.
+
+**Open:** compiled on the JVM only, as before.

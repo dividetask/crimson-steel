@@ -38,6 +38,10 @@ object Session {
     /** This player's dice colour (from /api/hello; changed in Settings). */
     var diceColor: Int = com.dividetask.crimsonsteel.ui.Ui.DICE_DEFAULT
 
+    /** This tablet is the DM tablet (from /api/hello): Settings then has Devices. */
+    var dm: Boolean = false
+        private set
+
     /** Last sheet fetched — used for the character name and to label public rolls. */
     var sheet: Sheet? = null
 
@@ -166,6 +170,7 @@ object Session {
     private fun adopt(a: Api): Hello {
         val h = Hello.from(a.get("/api/hello"))
         h.diceColor?.let { diceColor = it }
+        dm = h.dm
         // The server has seen the phone's own id (and carried over the old one): stop sending the old one.
         if (phoneId != null && prefs.contains(KEY_COOKIE)) {
             DebugLog.i(TAG, "device id is now this phone's own (${phoneId!!.take(8)})")
@@ -258,7 +263,7 @@ object Session {
     private fun SharedPreferences.Editor.put(key: String, value: String?): SharedPreferences.Editor =
         if (value != null) putString(key, value) else remove(key)
 
-    fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c } } }, done)
+    fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c }; dm = h.dm } }, done)
 
     /** This player's dice colour and every colour on offer (Settings). */
     fun diceColors(done: (Result<com.dividetask.crimsonsteel.data.DiceColors>) -> Unit) =
