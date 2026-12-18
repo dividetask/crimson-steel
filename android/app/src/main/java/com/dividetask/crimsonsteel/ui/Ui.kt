@@ -141,7 +141,12 @@ object Ui {
             for (i in 0 until across) {
                 val end = if (i < across - 1) gap else 0
                 val cell = chunk.getOrNull(i)
-                if (cell == null) filler(ctx, end).let { (v, lp) -> row.addView(v, lp) }
+                // An equal-height row is sized only when every cell asks for the row's height, so its
+                // fillers must too: else a short row (one Special tile) collapses to nothing.
+                if (cell == null) filler(ctx, end).let { (v, lp) ->
+                    if (equalHeight) lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                    row.addView(v, lp)
+                }
                 else row.addView(cell, LinearLayout.LayoutParams(0,
                     if (equalHeight) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = end })
             }
