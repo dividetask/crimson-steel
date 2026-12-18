@@ -408,7 +408,7 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
-| `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else. |
+| `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else — not while a turn given back goes on (*Back A Turn*). |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
@@ -477,6 +477,8 @@ One entry per Long Cast a Combatant is currently performing (*Long Cast*, under 
 | `combat_anchor` | Chronicle Timestamp or null | The Timestamp captured at *Start Combat*. `null` when no Combat is active. |
 | `elapsed_time_ticks` | integer | Cumulative Time Ticks completed since *Start Combat*. Used for the Stale Combat check. Reset to 0 at *Start Combat*. |
 | `acting_combatant_id` | integer or null | Combat ID of the Combatant whose turn it currently is. `null` when no Combat is active. Storing the Combat ID rather than a list index keeps the pointer stable across mid-Time Tick list reorderings (add/remove Combatant). |
+| `ended_turns` | list of Combat ID | The Combatants whose turns have ended, oldest first: the last {{Turns Kept}} (*Back A Turn*). Emptied at *Start Combat* and *End Combat*. |
+| `turn_returns` | list of `{ id, started }` | Who waits while a turn given back goes on (*Back A Turn*), the last to wait at the end: the Combat ID that was acting, null when nobody was, and whether its turn was started. Emptied at *Start Combat* and *End Combat*. |
 | `combatants` | list of Combatant | |
 | `granted_actions` | list of Granted Action | |
 | `dm_luck_points` | integer | Cleared only at *End Combat*. |
@@ -496,7 +498,7 @@ Behavior:
 2. Allocate Combat IDs and create one Combatant per input. Each Combatant starts with empty `initiative_string`.
 3. Compute Time Ticks Per Round = `max(Turns Per Round[tier])` across the Combatants (read each Tier through `creature_lookup`).
 4. Compute each Combatant's Time Tick Schedule.
-5. Reset `time_tick` to 1; `elapsed_time_ticks` to 0; `acting_combatant_id` to null; `dm_luck_points` to 0; per-Combatant `luck_points` to 0, `concentration` to empty. `casting` is left as it is: a Long Cast goes on into the fight. Each Combatant's Combat Pool starts **empty** (`combat_pool_spent` is set to the full pool size); the pool refills when the Combatant's turn is started (*Start Turn*).
+5. Reset `time_tick` to 1; `elapsed_time_ticks` to 0; `acting_combatant_id` to null; `ended_turns` and `turn_returns` to empty; `dm_luck_points` to 0; per-Combatant `luck_points` to 0, `concentration` to empty. `casting` is left as it is: a Long Cast goes on into the fight. Each Combatant's Combat Pool starts **empty** (`combat_pool_spent` is set to the full pool size); the pool refills when the Combatant's turn is started (*Start Turn*).
 6. Persist.
 
 #### Player Characters always belong in active Combat
@@ -516,7 +518,7 @@ Returns: the resulting Combat State.
 Inputs: none.
 
 Behavior:
-1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string` (Initiative is per-fight).
+1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string` (Initiative is per-fight).
 2. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
 3. Persist.
 
@@ -542,7 +544,7 @@ A Combatant added while Combat is active is **joining**: it has no turn (it is l
 
 Inputs: Combat ID.
 
-Behavior: Drop the Combatant from the list. Recompute Time Ticks Per Round; if it dropped, recompute every remaining Combatant's Time Tick Schedule and clamp `time_tick` to the new range if needed. Clear any Granted Actions that referenced the removed Combatant as actor or eligible target. Notify each of the removed Combatant's Concentration sources that the spell has ended; notify each of their Casting sources via *Cancel Long Cast* with `reason: caller`. If `acting_combatant_id` matched the removed Combatant, set it to null (the caller is expected to call *Advance Turn* to find the next one). Persist.
+Behavior: Drop the Combatant from the list. Recompute Time Ticks Per Round; if it dropped, recompute every remaining Combatant's Time Tick Schedule and clamp `time_tick` to the new range if needed. Clear any Granted Actions that referenced the removed Combatant as actor or eligible target. Notify each of the removed Combatant's Concentration sources that the spell has ended; notify each of their Casting sources via *Cancel Long Cast* with `reason: caller`. If `acting_combatant_id` matched the removed Combatant, set it to null (the caller is expected to call *Advance Turn* to find the next one). Take the Combatant off `ended_turns` (*Back A Turn*). Persist.
 
 *Remove Combatant* only removes the Combatant from this Combat — the underlying Creature record is untouched. Deleting the Creature itself (e.g., when cleaning up a spawned enemy after looting) is Creatures' *Delete Creature*; the consuming loot stub composes the two in sequence.
 
@@ -602,7 +604,7 @@ The Game Master may pick a place in the turn order for any Combatant before Comb
 Inputs: none.
 
 Behavior:
-1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice.
+1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice. Nor is a turn that was given back (*Back A Turn* → Ending a turn given back), which also takes the place of steps 2–5. Either way the outgoing Combatant is added to `ended_turns`.
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick (a joining Combatant excepted: *Add Combatant*), sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
 4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
@@ -640,7 +642,7 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 - **A player rolls their own.** A Player Character's Saves go to that player's phone. They are rolled like any other check: the Game Master approves each Roll first, with a fudge and the Roll's Circumstance if they want either, and the dice are thrown for every player to see. The player may instead have all of them rolled without dice, for nobody to watch; so may the Game Master, for them.
 - **A rolled Save lands when the turn starts.** Rolling works out what the Save does — the Magnitude of the Affliction's effect (its damage) and the Potency the Affliction is left at — and keeps it on the Combatant (`turn_saves`). The Game Master may change either number until the turn starts. *Start Turn* then applies each Save with the numbers as they stand, through Conditions' *Resolve Affliction*: an effect of 0 does nothing, a Potency of 0 ends the Affliction. A Save nobody rolled is rolled then.
 - **Once every Save is rolled the turn can be started.** Until then the Game Master is offered to roll them, or to automate the turn (*Automate Turn*), which needs nothing more from anyone.
-- A roll is forgotten when the turn passes to another Combatant before it was started.
+- A roll is forgotten when the turn passes to another Combatant before it was started. A turn given back meanwhile (*Back A Turn*) is not that: the rolls are kept.
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
 
@@ -656,23 +658,29 @@ For a Combatant that does nothing with its turn — one that is incapacitated, m
 
 Inputs: none.
 
-The Game Master takes back the last *Advance Turn*: the Combat is put back as it stood just before that turn was ended, with that turn's Combatant acting again.
+For an *Advance Turn* made by mistake. The Game Master gives the turn back to the Combatant whose turn ended last, so it can go on acting. Nothing any Creature has done is undone.
 
-**What is kept.** Each time a turn is ended, and before anything that ending it does, a copy is taken of: the whole Combat State; every Creature's Conditions State, and the Zone Effects; each Map's Tokens and Zones; Chronicle's current Timestamp. The last {{Turns Kept}} copies are held, newest last, in memory only: a restart of the server forgets them, as it forgets the actions in progress.
+**Whose turn.** `ended_turns` lists the Combatants whose turns have ended, oldest first: each *Advance Turn* adds the outgoing Combatant, and only the last {{Turns Kept}} are held. *Back A Turn* gives the turn to the last one listed and takes it off the list, so doing it again goes back one turn more. With the list empty there is no turn to give back.
 
-**Going back.** The newest copy is taken off the pile and put back in full, so everything that happened since that turn was ended is undone — the Per-Turn Cleanup, the next Combatant's upkeep and Saves, whatever it then did, a Time Tick or Round that passed. The actions in progress are cancelled, and what was asked and not yet answered is dropped. Going back again returns to the turn before that one, and so on until the pile is empty.
+**Nothing has happened since.** Each turn that ends is kept twice: a copy taken before anything that ending it does, and one taken once all of it is done. A copy holds the whole Combat State; every Creature's Conditions State, and the Zone Effects; each Map's Tokens and Zones; Chronicle's current Timestamp. While all of these are exactly what the last ended turn left, *Back A Turn* takes that *Advance Turn* back whole: the copy from before it is put back, as if the turn had never been ended — what its Per-Turn Cleanup ended is held again, a Time Tick or Round that passed with it has not passed, and nothing is added to `turn_returns`. The last {{Turns Kept}} pairs of copies are held, in memory only: after a restart of the server the turn is given back as below.
 
-**What is not put back.** Inventories — an item used, ammunition spent — and the rolls already shown stay as they are.
+**Something has happened since.** Nothing is put back. There is then no turn to give back to a Combatant that is dead (*Creature Dead?*), nor to one whose next turn is under way already — it is the Acting Combatant with its turn started, or it waits in `turn_returns` with its turn started — since it is acting as it is. Otherwise:
+1. Take the Combatant off `ended_turns`.
+2. Add the Acting Combatant to the end of `turn_returns`, with whether its turn was started (null when nobody was acting).
+3. `acting_combatant_id` = the Combatant given the turn; its `turn_started` = true. Its Combat Pool, its Main Actions and everything else stand as they are: nothing is refilled, and no *Start Turn* is asked.
+4. Persist.
 
-**Nothing to go back to.** The pile is emptied when a Combat starts or ends, and holds nothing from another Combat. A copy naming a Creature that no longer exists is dropped and nothing is changed.
+What that turn's *Advance Turn* ended stays ended — a Concentration that was not channeled, a cast that was not kept up — and a Time Tick or Round that passed with it has passed.
 
-This is not the Game Master naming the Acting Combatant by hand (*Start Turn* → Once a turn): that moves the turn and undoes nothing.
+**Ending a turn given back.** While `turn_returns` is not empty the Acting Combatant's turn is one given back, and *Advance Turn* does not end it a second time: no Per-Turn Cleanup runs, so nothing ends or counts down again, and no Time Tick passes. A Rend held since then lands (*Rend*), and `channeled_this_turn` and `committed_this_turn` are cleared. The Combatant goes on `ended_turns` again. The turn then returns to the last entry of `turn_returns`, taken off it, with its turn as it was left: under way if it had been started; waiting for *Start Turn* if not, the Saves already rolled for it kept (`turn_saves`). One that has left the Combat is skipped. One that has died is passed over for the entry before it, and *Apply Per-Turn Setup* runs for it as in *Advance Turn* step 4 when its turn had not been started. When no entry is left, steps 2–5 of *Advance Turn* find the next Combatant, counting from the last one passed over — or, when none was, from the Combatant whose turn just ended.
+
+**Forgotten.** *Start Combat* and *End Combat* empty `ended_turns` and `turn_returns`. The Game Master naming another Acting Combatant by hand (*Start Turn* → Once a turn) empties `turn_returns`: the turn order carries on from the Combatant named. *Remove Combatant* takes the Combatant off `ended_turns`.
 
 ### Turns Before
 
 Input: Combat ID.
 
-Returns: the Combat IDs whose turns come before that Combatant's next one, in order, starting with the Acting Combatant. These are the turns *Advance Turn* would step through: the rest of the current Time Tick's Acting Combatants, then each following Time Tick's, on into the next Round. The Dead are left out, as *Advance Turn* passes over them. A Combatant with more than one turn in that stretch appears once per turn. Empty on the Combatant's own turn. Null when there is no Acting Combatant, or the Combatant has no turn scheduled.
+Returns: the Combat IDs whose turns come before that Combatant's next one, in order, starting with the Acting Combatant. These are the turns *Advance Turn* would step through: the rest of the current Time Tick's Acting Combatants, then each following Time Tick's, on into the next Round. While a turn given back goes on (*Back A Turn*), the Combatants waiting in `turn_returns` come right after the Acting Combatant, the last to wait first, and the order carries on from the last of them. The Dead are left out, as *Advance Turn* passes over them. A Combatant with more than one turn in that stretch appears once per turn. Empty on the Combatant's own turn. Null when there is no Acting Combatant, or the Combatant has no turn scheduled.
 
 A read: nothing changes.
 

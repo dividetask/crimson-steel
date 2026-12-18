@@ -957,7 +957,7 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                   val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList(),
                   /** The players' public rolls the DM has yet to close (flow id "roll-<id>"). */
                   val rolls: List<HistoryEntry> = emptyList(),
-                  /** Back a Turn: the creature whose ended turn it returns to; null when there is none. */
+                  /** Back a Turn: the creature the turn goes back to; null when there is none. */
                   val backTurn: String? = null) {
     companion object {
         fun from(j: JSONObject?): DmView? = j?.let { d ->

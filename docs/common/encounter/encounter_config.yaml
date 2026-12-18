@@ -40,7 +40,7 @@ Move Cost: 4
 Retarget Cost: 4
 
 # @dm
-# End Turns the Game Master can take back, one after the other (Back A Turn).
+# Ended turns the Game Master can go back to, one after the other (Back A Turn).
 Turns Kept: 10
 
 Flatfooted Bonus:

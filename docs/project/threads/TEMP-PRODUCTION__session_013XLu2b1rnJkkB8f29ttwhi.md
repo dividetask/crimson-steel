@@ -225,3 +225,67 @@ it in the Spell group, and settles what entry 5 lists as decided by me.
 Back a Turn. Found since: inventories are kept in a store of their own
 (`equipment_data.yaml`), so Back a Turn could put them back like the rest;
 asked of the author.
+
+## 8. Back a Turn undoes no actions; is there an android directory, are APKs built? (2026-12-18)
+
+**Asked:** "Back a turn won't undo actions just let the creature take actions"
+and "Do we have an android directory and is apks being generated for your
+commits?"; then, while that was being worked on: "Sometimes end turn is hit on
+accident. That is the only reason I want a back a turn button".
+
+**Decisions:** the author's: Back a Turn is only for an End Turn hit by
+accident. It undoes no actions; the creature whose turn ended takes actions
+again. This corrects entry 5, where it put the whole fight back as it stood
+before that End Turn, and the question left open since then (items not given
+back) falls away.
+
+Mine, not the author's:
+- **Nothing has happened since the End Turn:** the End Turn itself is taken
+  back whole. What it ended is held again (a Concentration not yet channeled,
+  a cast not yet kept up), and the Round and the clock are what they were. No
+  action is undone, since none was taken.
+- **Something has happened since:** nothing is put back. The creature has the
+  turn again with the Combat Pool and Main Actions it has left, and asks for
+  no Start Turn. What its End Turn ended stays ended. Ending that turn again
+  is not a second End Turn (nothing ends or counts down twice, no time
+  passes): the turn returns to whoever was up, their turn as they left it.
+- One press with no confirmation, on the tablet and on the DM's page: End
+  Turn returns from it.
+- An action in progress stays in progress. What the creature that was up had
+  asked for, and the DM had not answered, is asked again.
+- No turn is given back to a dead creature, or to one whose next turn is
+  under way already.
+- One turn a press, `Turns Kept` (10) deep; End Turn then comes forward
+  through the same turns. The ended turns and who waits are saved with the
+  Combat State. The copies that let an End Turn be taken back whole are in
+  memory: after a restart the turn is given back the second way.
+
+**Done:** `Encounter::State#back_turn`, `back_turn_to`, `ended_turns` and
+`turn_returns`, and *Advance Turn* returning from a turn given back
+(`lib/encounter/state.rb`); `lib/turn_undo.rb` keeps each End Turn's before
+and after; `back_turn!` cancels no action (`lib/routes/dm_adjust.rb`); the
+confirmation is gone from the app (`InitiativeScreen#dmTools`) and from the
+DM's page. Rules:
+[encounter_design.md](../../common/encounter/encounter_design.md) → *Back A
+Turn* (rewritten) and *Turns Before*,
+[encounter_tests.md](../../common/encounter/encounter_tests.md) → Back A Turn,
+[device_assignment.md](../device_assignment.md) → DM tools. Specs:
+`spec/encounter/back_turn_spec.rb` (new), `spec/dm_tools_spec.rb`.
+
+**Checked:** the whole suite (2893 examples; the one failure is still
+`spec/pending_issues_spec.rb:88`). A server run on a copy of the campaign's
+data: the DM page's routes, the tablet's API, and the page's button clicked in
+a browser. The app's Kotlin compiled with kotlinc against a framework jar: no
+Gradle build, and nothing run on a tablet.
+
+**Answered:** `android/` is on this branch. The build automation has made no
+APK here: it has never committed to `TEMP-PRODUCTION` (it builds `claude/*`
+branches), so none of this thread's commits was built by it. The two APKs here
+are the author's own commits: `v0.100.apk` (`021b040c`; its version name reads
+`v0.294 a (f948)`, a build of another branch) and `v0.101.apk` (`8fd080c6`,
+committed while this entry was being worked on; it reads `v0.101 q (e82be)`,
+so it was built from this thread's last push and has the DM tools and the
+strike tile, with the old confirmation on Back a Turn).
+
+**Left open (asked of the author):** whether this branch's APKs stay built by
+hand; Superior's weapons.

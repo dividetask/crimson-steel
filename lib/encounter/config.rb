@@ -55,7 +55,7 @@ module Encounter
     # Faith) to a new target for a flat Combat Pool cost.
     def retarget_cost           = Integer(data['Retarget Cost'] || 4)
 
-    # Back A Turn (encounter_design.md): End Turns the DM can take back.
+    # Back A Turn (encounter_design.md): ended turns the DM can go back to.
     def turns_kept              = Integer(data['Turns Kept'] || 10)
 
     # Draw (encounter_design.md → Draw): Combat Pool dice to draw a ranged

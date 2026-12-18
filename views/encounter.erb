@@ -126,10 +126,9 @@
   </form>
 <% end %>
 
-<%# Back a Turn (encounter_design.md → Back A Turn): the fight as it was just before the last End Turn. %>
+<%# Back a Turn (encounter_design.md → Back A Turn): an End Turn made by mistake. %>
 <% if phase == :combat && @combat_active && (back_to = back_turn_view) %>
-  <form method="post" action="/encounter/back_turn" class="encounter-next-turn"
-        onsubmit="return confirm('Go back to this turn? What happened since it ended is undone. Items used since are not given back.');">
+  <form method="post" action="/encounter/back_turn" class="encounter-next-turn">
     <button type="submit" class="ce-btn">◀ Back to <%= h back_to[:name] %>&rsquo;s turn</button>
   </form>
 <% end %>

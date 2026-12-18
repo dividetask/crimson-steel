@@ -1158,9 +1158,9 @@ end
 post '/encounter/end_turn' do
   require_dm!
   # Before the saves: they are part of what this End Turn does.
-  keep_turn!
+  kept = TurnUndo.open!
   roll_due_saves!
-  end_turn!(keep: false) if encounter_state.combat_active?
+  end_turn!(kept) if encounter_state.combat_active?
   action_flows.clear_table!
   redirect back || '/encounter'
 end

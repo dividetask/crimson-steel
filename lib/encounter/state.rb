@@ -84,6 +84,10 @@ module Encounter
       @combat_anchor       = raw['combat_anchor']
       @elapsed_time_ticks  = Integer(raw['elapsed_time_ticks'] || 0)
       @acting_combatant_id = raw['acting_combatant_id']
+      # Back A Turn: the Combatants whose turns ended, oldest first, and who
+      # waits while a turn given back goes on ({ id, started }).
+      @ended_turns         = Array(raw['ended_turns']).map { |id| Integer(id) }
+      @turn_returns        = Array(raw['turn_returns']).map { |r| symbolize(r) }
       @granted_actions     = (raw['granted_actions'] || []).map { |g| symbolize(g) }
       @dm_luck_points      = Integer(raw['dm_luck_points'] || 0)
       # The Encounter Phase: a pure DM-set view selector (it does not drive
@@ -119,6 +123,8 @@ module Encounter
         'combat_anchor'        => @combat_anchor,
         'elapsed_time_ticks'   => @elapsed_time_ticks,
         'acting_combatant_id'  => @acting_combatant_id,
+        'ended_turns'          => @ended_turns.dup,
+        'turn_returns'         => @turn_returns.map { |r| stringify(r) },
         'granted_actions'      => @granted_actions.map { |g| stringify(g) },
         'dm_luck_points'       => @dm_luck_points,
         'phase'                => @phase.to_s,
@@ -149,6 +155,8 @@ module Encounter
     def combatant(id)            = @combatants.find { |c| c[:id] == id }&.dup
     def excluded_pcs             = @excluded_pcs.dup
     def acting_combatant_id      = @acting_combatant_id
+    def ended_turns              = @ended_turns.dup
+    def turn_returns             = @turn_returns.map(&:dup)
     # Absolute Round number (day_index * rounds_per_day + round_of_day), or nil
     # outside any timeline. Public so the route can expire timed Zones.
     def current_round            = current_abs_round
@@ -194,6 +202,7 @@ module Encounter
       sync_casting_condition(removed[:creature_id])
       clear_granted_for(combatant_id)
       @acting_combatant_id = nil if @acting_combatant_id == combatant_id
+      @ended_turns.delete(combatant_id)
       recompute_schedules! if combat_active?
       persist!
       removed.dup
@@ -284,20 +293,17 @@ module Encounter
 
     # ---------- Combat lifecycle ----------
 
-    # Counts this state's Combats as they start and end, so what was kept of
-    # one (TurnUndo) is not taken for another's. Not saved.
-    def combat_serial = @combat_serial.to_i
-
     # Enter Combat mode. Computes Time Ticks Per Round from the
     # Combatants' Tiers and each Combatant's Time Tick Schedule, resets
     # per-Combatant turn state, and captures the Combat Anchor.
     def start_combat
-      @combat_serial = combat_serial + 1
       tiers = @combatants.map { |c| tier_of(c[:creature_id]) }
       @time_ticks_per_round = TimeTicks.ticks_per_round(tiers)
       @time_tick = 1
       @elapsed_time_ticks = 0
       @acting_combatant_id = nil
+      @ended_turns = []
+      @turn_returns = []
       ts = current_timestamp
       @combat_anchor = { 'day_index' => ts[:day_index], 'round_of_day' => ts[:round_of_day] }
       @dm_luck_points = 0
@@ -323,12 +329,13 @@ module Encounter
     # Leave Combat mode. Combat-mode fields clear; the roster and PC
     # exclusions persist (the roster survives End Combat by design).
     def end_combat
-      @combat_serial = combat_serial + 1
       @time_ticks_per_round = nil
       @time_tick = nil
       @combat_anchor = nil
       @elapsed_time_ticks = 0
       @acting_combatant_id = nil
+      @ended_turns = []
+      @turn_returns = []
       @granted_actions = []
       @dm_luck_points = 0
       # Initiative is per-fight — clear every Combatant's roll so the
@@ -819,7 +826,11 @@ module Encounter
 
     def set_acting_combatant(combatant_id)
       return nil unless @combatants.any? { |c| c[:id] == combatant_id }
-      hand_turn_to(combatant_id) unless @acting_combatant_id == combatant_id
+      unless @acting_combatant_id == combatant_id
+        hand_turn_to(combatant_id)
+        # The DM names who acts: nobody waits for a turn given back any more.
+        @turn_returns = []
+      end
       @acting_combatant_id = combatant_id
       persist!
       combatant_id
@@ -879,35 +890,69 @@ module Encounter
       start_turn(@acting_combatant_id) if @acting_combatant_id
       end_channels_and_casts_of_those_who_cannot_act
       out = @acting_combatant_id && combatant_for(@acting_combatant_id)
+      if out && !@turn_returns.empty?
+        end_turn_given_back(out)
       # A turn the DM stepped back to has been ended once already.
-      if out && out[:ended_tick] != @elapsed_time_ticks
+      elsif out && out[:ended_tick] != @elapsed_time_ticks
         apply_per_turn_cleanup(out[:id])
         out[:ended_tick] = @elapsed_time_ticks
       end
-      guard = 0
-      loop do
-        guard += 1
-        break if guard > (@combatants.length + 1) * (@time_ticks_per_round || 1) + 2
-        order = acting_combatants
-        idx = order.index { |c| c[:id] == @acting_combatant_id }
-        nxt = idx ? order[idx + 1] : order.first
-        if nxt.nil?
-          advance_time_tick
-          nxt = acting_combatants.first
+      note_ended_turn(out[:id]) if out
+      unless resume_waiting_turn
+        guard = 0
+        loop do
+          guard += 1
+          break if guard > (@combatants.length + 1) * (@time_ticks_per_round || 1) + 2
+          order = acting_combatants
+          idx = order.index { |c| c[:id] == @acting_combatant_id }
+          nxt = idx ? order[idx + 1] : order.first
+          if nxt.nil?
+            advance_time_tick
+            nxt = acting_combatants.first
+          end
+          if nxt.nil?
+            @acting_combatant_id = nil
+            break
+          end
+          @acting_combatant_id = nxt[:id]
+          break unless creature_dead?(nxt[:id])
+          # Its turn has come round all the same: what lasts until the start
+          # of its next turn (its Luck) ends here.
+          apply_per_turn_setup(nxt[:id])
         end
-        if nxt.nil?
-          @acting_combatant_id = nil
-          break
-        end
-        @acting_combatant_id = nxt[:id]
-        break unless creature_dead?(nxt[:id])
-        # Its turn has come round all the same: what lasts until the start
-        # of its next turn (its Luck) ends here.
-        apply_per_turn_setup(nxt[:id])
+        hand_turn_to(@acting_combatant_id) if @acting_combatant_id
       end
-      hand_turn_to(@acting_combatant_id) if @acting_combatant_id
       persist!
       @acting_combatant_id
+    end
+
+    # ---------- Back A Turn ----------
+
+    # The Combatant Back A Turn gives the turn back to: the one whose turn
+    # ended last. Nil when none has ended, when it is dead, or when its next
+    # turn is under way already (it is acting as it is).
+    def back_turn_to
+      return nil unless combat_active?
+      id = @ended_turns.last
+      return nil unless id && combatant_for(id)
+      return nil if id == @acting_combatant_id && turn_started?(id)
+      return nil if @turn_returns.any? { |r| r[:id] == id && r[:started] }
+      (creature_dead?(id) rescue false) ? nil : id
+    end
+
+    # The turn goes back to that Combatant as it stands now: nothing is
+    # refilled, started or undone. Who was up waits, and has the turn again
+    # when this one ends (advance_turn). Returns the Combat ID, or nil.
+    def back_turn
+      id = back_turn_to or return nil
+      @ended_turns.pop
+      up = @acting_combatant_id && combatant_for(@acting_combatant_id)
+      # Pushed with nobody up too: it is what marks the turn as given back.
+      @turn_returns << { id: up && up[:id], started: !up.nil? && up[:turn_started] != false }
+      @acting_combatant_id = id
+      combatant_for(id)[:turn_started] = true
+      persist!
+      id
     end
 
     # The Combatants whose turns come before this Combatant's next one, in
@@ -920,8 +965,17 @@ module Encounter
       return nil unless combat_active? && @acting_combatant_id
       return [] if @acting_combatant_id == combatant_id
       ahead = [@acting_combatant_id]
+      from  = @acting_combatant_id
+      # While a turn given back goes on (back_turn), who waits acts next and
+      # the order carries on from them.
+      @turn_returns.reverse_each do |waiting|
+        next unless combatant_for(waiting[:id])
+        return ahead if waiting[:id] == combatant_id
+        from = waiting[:id]
+        ahead << from unless (creature_dead?(from) rescue false)
+      end
       order = acting_combatants(@time_tick)
-      at    = order.index { |c| c[:id] == @acting_combatant_id }
+      at    = order.index { |c| c[:id] == from }
       queue = at ? order[(at + 1)..] : order
       tick  = @time_tick
       (@time_ticks_per_round + 1).times do
@@ -3001,6 +3055,34 @@ module Encounter
     # ---------- Internal ----------
 
     private
+
+    def note_ended_turn(combatant_id)
+      @ended_turns << combatant_id
+      @ended_turns.shift while @ended_turns.size > Config.turns_kept
+    end
+
+    # A turn given back (back_turn) was ended once already: nothing ends or
+    # counts down again. A Rend held since then still lands.
+    def end_turn_given_back(c)
+      land_rend!(c[:id])
+      c[:concentration].each { |e| e[:channeled_this_turn] = false }
+      c[:casting].each { |e| e[:committed_this_turn] = false }
+    end
+
+    # The turn returns to who was up when it was given back, their own turn
+    # as they left it. The Dead are passed over. False when nobody waits.
+    def resume_waiting_turn
+      while (waiting = @turn_returns.pop)
+        c = combatant_for(waiting[:id]) or next
+        @acting_combatant_id = c[:id]
+        unless creature_dead?(c[:id])
+          c[:turn_started] = waiting[:started]
+          return true
+        end
+        apply_per_turn_setup(c[:id]) unless waiting[:started]
+      end
+      false
+    end
 
     # End Concentration for every Entry +c+ holds. Does not persist.
     # A Spell's Effect, or one of an Ability that cost Mana.

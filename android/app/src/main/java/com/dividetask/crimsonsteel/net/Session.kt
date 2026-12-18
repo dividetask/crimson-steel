@@ -529,7 +529,7 @@ object Session {
     fun dmAutomateTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/automate_turn"); Unit }, done)
 
-    /** Back a Turn: the fight as it was just before the last End Turn. */
+    /** Back a Turn: the turn goes back to the creature whose turn ended last. */
     fun dmBackTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/back_turn"); Unit }, done)
 

@@ -817,7 +817,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /**
      * The DM's own corrections (docs/project/device_assignment.md → DM tools): a creature's
-     * numbers set by hand, and Back a Turn while there is an End Turn to take back.
+     * numbers set by hand, and Back a Turn while there is a turn to give back. Back a Turn
+     * undoes nobody's actions and End Turn returns from it, so it asks nothing.
      */
     private fun dmTools(col: LinearLayout, d: Initiative, dm: com.dividetask.crimsonsteel.data.DmView) {
         val buttons = mutableListOf<Pair<String, () -> Unit>>()
@@ -830,12 +831,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             buttons.add(Pair("Adjust a creature", adjust))
         }
         dm.backTurn?.let { name ->
-            val back: () -> Unit = {
-                Popup.confirm(ctx, "Go back to $name's turn?",
-                    "What happened since that turn ended is undone. Items used since are not given back.", "Go back") {
-                    send { Session.dmBackTurn(it) }
-                }
-            }
+            val back: () -> Unit = { send { Session.dmBackTurn(it) } }
             buttons.add(Pair("Back to $name's turn", back))
         }
         if (buttons.isNotEmpty()) col.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))

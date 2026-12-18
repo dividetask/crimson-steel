@@ -124,17 +124,37 @@ Cases:
 
 **Nothing to go back to before a turn has ended.** A Combat that has just started: *Back A Turn* changes nothing and says there is no turn to go back to.
 
-**Back A Turn returns to the turn that ended, as it was left.** A has spent 5 Combat Pool dice and one Main Action. *Advance Turn* passes the turn to B; B's turn is started, B takes 3 Minor damage and spends 4 dice. *Back A Turn*: `acting_combatant_id` = A with its turn started, its pool short the same 5 dice and one Main Action left; B's turn is not started, its pool and its damage are what they were before A's turn ended; `time_tick`, the Round and Chronicle's Timestamp are what they were.
+**An Advance Turn made by mistake is taken back whole.** A has spent 5 Combat Pool dice and one Main Action, and holds a Concentration it has not channeled this turn. *Advance Turn* ends the Concentration and passes the turn to B. Nothing else happens; the Combat is only read. *Back A Turn*: `acting_combatant_id` = A with its turn started, its pool short the same 5 dice, one Main Action left and the Concentration held again; B is as it was before A's turn ended; `ended_turns` and `turn_returns` are empty.
 
-**It goes back over the end of a Round.** The last Acting Combatant of the last Time Tick ends its turn: the Round and Chronicle's Timestamp move on. *Back A Turn*: both are what they were, and that Combatant acts again.
+**It is taken back over the end of a Round.** The last Acting Combatant of the last Time Tick ends its turn: the Round and Chronicle's Timestamp move on. *Back A Turn* with nothing else done: both are what they were, and that Combatant acts again.
 
-**One End Turn at a time.** A, then B, end their turns. The first *Back A Turn* returns to B's turn, the second to A's, the third changes nothing.
+**Whatever that Advance Turn did is taken back.** A's *Advance Turn* leaves A dead, and nothing else happens. *Back A Turn*: A is the Acting Combatant, with the damage it had before.
 
-**No more than `Turns Kept` are held.** After `Turns Kept + 2` turns have ended, *Back A Turn* succeeds `Turns Kept` times and then changes nothing.
+**An Automate Turn is taken back the same way.** B's turn is automated. *Back A Turn* with nothing else done: B is the Acting Combatant and its turn waits to be started.
 
-**A Combat that ended leaves nothing.** A ends its turn; *End Combat*, then *Start Combat*: *Back A Turn* changes nothing.
+**Once something has happened, nothing is undone.** A has spent 5 Combat Pool dice and one Main Action. *Advance Turn*; B's turn is started, B spends 3 dice, A takes damage. *Back A Turn*: `acting_combatant_id` = A, `turn_started` true, A's pool still short those 5 dice and one Main Action left; A's damage, B's pool and B's `turn_started` are unchanged; `time_tick`, the Round and the Timestamp are unchanged; `turn_returns` = [B, started]. A Token moved since stays where it is.
 
-**What was asked since is dropped.** After A's turn ended, B asks for an attack that is not yet resolved. *Back A Turn* cancels it. A Token moved since is back where it stood.
+**Ending the turn given back returns to who was up.** A holds two Concentrations, both channeled before its turn ended. After the *Back A Turn* above, A channels one of them again. *Advance Turn*: Conditions' end of turn has run once for A, not twice; both Concentrations are still held, neither marked channeled; `time_tick` and the Round have not moved; `acting_combatant_id` = B, its turn under way with the pool it had; `ended_turns` = [A]; `turn_returns` is empty.
+
+**Who was up had not started.** *Advance Turn* passes the turn to B, and a Save is rolled for B's turn. *Back A Turn*, then *Advance Turn*: B is the Acting Combatant, its turn still waits for *Start Turn*, and the Save is still rolled.
+
+**The turn that ended closed the Round.** C, last in the Round, ends its turn; A's turn in the new Round is started and A spends 2 dice. *Back A Turn* gives the turn to C; *Advance Turn* returns it to A with the pool it had: the Round and `elapsed_time_ticks` move neither time. Later in that Round C's own turn waits for *Start Turn* like any new turn.
+
+**Its own next turn is the one waiting.** A Combatant with two turns in a row has ended the first; the second waits to be started, and something else has happened. *Back A Turn*: it acts, its turn started, its Combat Pool as it stands. *Advance Turn*: it is still the Acting Combatant, waiting for *Start Turn* again, and no Time Tick has passed. Once that turn is started there is no turn to give back.
+
+**One turn a press.** A, then B, end their turns, and C's is started. *Back A Turn* gives the turn to B, a second to A, a third changes nothing. *Advance Turn* then gives it to B, then to C, each with its turn started.
+
+**No more than `Turns Kept` are held.** With `Turns Kept` = 2, after three turns have ended `ended_turns` holds the last two.
+
+**The Dead.** No turn is given back to a Combatant that has died since its turn ended. A Combatant waiting in `turn_returns` that has died is passed over when the turn given back ends: the next Combatant in the order acts. One removed from the Combat is skipped the same way, and the Combatant whose turn was given back is still not ended twice.
+
+**A Rend held during the turn given back lands when it ends.**
+
+**Forgotten.** *End Combat*, and *Start Combat*, empty `ended_turns` and `turn_returns`. With a turn given back, the Game Master names a third Combatant by hand: `turn_returns` is empty, and that Combatant's *Advance Turn* carries the order on from it.
+
+**Saved.** A Combat State saved with a turn given back and loaded again returns the turn, when it ends, to who was up.
+
+**Turns Before counts who waits.** W and G act in both Time Ticks of a Round, S after them in the first only. G closes the Round; W's turn in the new Round is started; *Back A Turn* gives the turn to G. *Turns Before* for W = [G]; for S = [G, W, G]: G's turn given back, W, then G's own turn.
 
 ## Is Stale?
 

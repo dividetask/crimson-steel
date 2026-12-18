@@ -186,51 +186,119 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
       expect(back!).to eq([409, { 'ok' => false, 'error' => 'no turn to go back to' }])
     end
 
-    it 'returns to the turn that ended, as it was left, and undoes what happened since' do
+    def next_after(id)
+      order = es.acting_combatants.map { |c| c[:id] }
+      order[order.index(id) + 1]
+    end
+
+    def held(id) = es.combatant(id)[:concentration].map { |e| e[:spell_name] }
+    def clock = [es.round_label, es.elapsed_time_ticks, Chronicle.store.timestamp]
+
+    it 'takes the End Turn back whole while nothing has happened since' do
       first = es.acting_combatant_id
       es.spend_combat_pool(first, 5)
       es.spend_main_action(first)
       conditions(es.combatant(first)).set_hit_point_damage(:minor, 4)
+      # Not channeled this turn: the End Turn ends it.
+      es.begin_concentration(first, spell_name: 'Bless', source: 'x', spell_tier: 1, cast_skill: 'invocation',
+                                    mode: 'reservoir', reservoir_reset: 'per_turn')
+      es.send(:combatant_for, first)[:concentration].each { |e| e[:channeled_this_turn] = false }
       before = left(first)
-      order = es.acting_combatants.map { |c| c[:id] }
-      second = order[order.index(first) + 1]
+      second = next_after(first)
       waiting = left(second)
 
       end_turn!
       expect(es.acting_combatant_id).to eq(second)
+      expect(held(first)).to be_empty
       expect(back_turn).to eq('combatant_id' => first, 'name' => Sinatra::Application.new!.send(:tracker_name, es.combatant(first)))
-      start!
-      es.spend_combat_pool(second, 3)
-      conditions(es.combatant(first)).set_hit_point_damage(:minor, 9)
-      conditions(es.combatant(second)).inflict_affliction('bleeding', inflicter_tier: 1, delta: 2)
+      # Screens being read is not something happening.
+      get_json('/api/initiative', phone)
+      header 'Host', 'localhost'
+      get '/encounter', {}, 'REMOTE_ADDR' => '127.0.0.1'
+      expect(last_response.status).to eq(200)
+      header 'Host', '192.168.1.10:4567'
 
       expect(back!).to eq([200, { 'ok' => true }])
       expect(es.acting_combatant_id).to eq(first)
       expect(left(first)).to eq(before)
+      expect(held(first)).to eq(['Bless'])
       expect(conditions(es.combatant(first)).state.hp_damage).to eq(minor: 4)
-      expect(conditions(es.combatant(second)).state.afflictions).to be_empty
       expect(left(second)).to eq(waiting)
+      expect(es.turn_returns).to be_empty
       expect(back_turn).to be_nil
       # The turn goes on: its creature has its actions again.
       expect(get_json('/api/initiative', tab)[1]).to include('awaiting_start' => false, 'acting_combatant_id' => first)
     end
 
-    it 'goes back over the end of a Round: the clock and the Round are what they were' do
+    it 'takes back the end of a Round: the clock and the Round are what they were' do
       order = es.acting_combatants.map { |c| c[:id] }
       (order.size - 1).times do
         end_turn!
         start!
       end
       expect(es.acting_combatant_id).to eq(order.last)
-      label, time = es.round_label, Chronicle.store.timestamp
+      was = clock
       end_turn!
-      expect(es.round_label).not_to eq(label)
-      expect(Chronicle.store.timestamp).not_to eq(time)
+      expect(clock).not_to eq(was)
       back!
-      expect([es.acting_combatant_id, es.round_label, Chronicle.store.timestamp]).to eq([order.last, label, time])
+      expect([es.acting_combatant_id, clock]).to eq([order.last, was])
     end
 
-    it 'goes back one End Turn at a time' do
+    it 'takes back an End Turn that left its creature dead' do
+      first = es.acting_combatant_id
+      dying = conditions(es.combatant(first))
+      # What ending the turn does to it (a Zone it stands in, say).
+      allow(es).to receive(:advance_turn).and_wrap_original do |ending|
+        ending.call.tap { dying.set_hit_point_damage(:major, 10_000) }
+      end
+      end_turn!
+      expect(es.creature_dead?(first)).to be true
+      expect(back_turn['combatant_id']).to eq(first)
+      expect(back!).to eq([200, { 'ok' => true }])
+      expect([es.acting_combatant_id, es.creature_dead?(first)]).to eq([first, false])
+      expect(conditions(es.combatant(first)).state.hp_damage).to eq({})
+
+      # Dead by something else since: no turn to give it.
+      allow(es).to receive(:advance_turn).and_call_original
+      end_turn!
+      start!
+      conditions(es.combatant(first)).set_hit_point_damage(:major, 10_000)
+      expect(back_turn).to be_nil
+      expect(back!.first).to eq(409)
+    end
+
+    it 'gives the turn back and undoes nothing once something has happened since' do
+      first = es.acting_combatant_id
+      es.spend_combat_pool(first, 5)
+      es.spend_main_action(first)
+      stood = [es.combat_pool_remaining(first), es.main_actions_remaining(first)]
+      second = next_after(first)
+      end_turn!
+      start!
+      es.spend_combat_pool(second, 3)
+      conditions(es.combatant(first)).set_hit_point_damage(:minor, 9)
+      conditions(es.combatant(second)).inflict_affliction('bleeding', inflicter_tier: 1, delta: 2)
+      under_way = left(second)
+      time = clock
+
+      expect(back!).to eq([200, { 'ok' => true }])
+      expect(get_json('/api/initiative', tab)[1]).to include('awaiting_start' => false, 'acting_combatant_id' => first)
+      # As it stands: nothing is refilled.
+      expect([es.combat_pool_remaining(first), es.main_actions_remaining(first)]).to eq(stood)
+      expect(conditions(es.combatant(first)).state.hp_damage).to eq(minor: 9)
+      expect(conditions(es.combatant(second)).state.afflictions).to have_key('bleeding')
+      expect(left(second)).to eq(under_way)
+      expect(clock).to eq(time)
+
+      # Ending it again returns to the turn that was under way, as it was left.
+      end_turn!
+      expect(get_json('/api/initiative', tab)[1]).to include('awaiting_start' => false, 'acting_combatant_id' => second)
+      expect(left(second)).to eq(under_way)
+      expect(clock).to eq(time)
+      expect(back_turn['combatant_id']).to eq(first)
+    end
+
+    it 'goes back one End Turn a press, and End Turn comes forward again' do
       first = es.acting_combatant_id
       end_turn!
       start!
@@ -243,6 +311,8 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
       back!
       expect(es.acting_combatant_id).to eq(first)
       expect(back_turn).to be_nil
+      end_turn!
+      expect([es.acting_combatant_id, es.turn_started?(second)]).to eq([second, true])
     end
 
     it 'takes back an Automate Turn: the turn waits to be started again' do
@@ -255,14 +325,13 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
       expect(get_json('/api/initiative', tab)[1]).to include('awaiting_start' => true)
     end
 
-    it 'cancels what was asked since, and puts the Tokens back' do
+    it 'leaves the action in progress and the Tokens as they are; what who was up had asked is asked again' do
       map = Atlas.state.add_map(name: 'Field')
       token = Atlas.state.place_token(map_id: map, creature_id: wolf[:creature_id], x: 1, y: 1)
+      turn_of(lira)
       end_turn!
-      start!
+      turn_of(wolf)
       Atlas.state.move_token(token, 5, 5)
-      es.set_acting_combatant(wolf[:id])
-      es.begin_turn_for(wolf[:id])
       bite = get_json('/api/initiative', tab)[1]['options'].find { |o| o['kind'] == 'attack' && !o['disabled'] }
       post_json('/api/turn/requests', { key: bite['key'], dice: bite['dice'].first['dice'], target_id: lira[:id] }, tab)
       flow = ActionFlows.instance.active.last
@@ -270,10 +339,11 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
       key = PlayerRequests.turn_key(es, wolf[:id])
       PlayerRequests.instance.add(combatant_id: wolf[:id], turn_key: key, key: 'move', label: 'Move')
 
-      back!
-      expect(flow.status).to eq('cancelled')
+      expect(back!).to eq([200, { 'ok' => true }])
+      expect(es.acting_combatant_id).to eq(lira[:id])
+      expect(flow).to be_active
+      expect(Atlas.state.get_token(token)).to include(x: 5, y: 5)
       expect(PlayerRequests.instance.for_turn(wolf[:id], key)).to be_empty
-      expect(Atlas.state.get_token(token)).to include(x: 1, y: 1)
     end
 
     it 'keeps no more turns than Turns Kept' do
@@ -282,7 +352,7 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
         end_turn!
         start!
       end
-      expect(TurnUndo.stack.size).to eq(2)
+      expect([es.ended_turns.size, TurnUndo.stack.size]).to eq([2, 2])
     end
 
     it 'forgets the turns of a Combat that has ended' do
@@ -300,6 +370,9 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
       expect(back!(phone)[0]).to eq(403)
       expect(es.acting_combatant_id).not_to eq(first)
       header 'Host', 'localhost'
+      get '/encounter', {}, 'REMOTE_ADDR' => '127.0.0.1'
+      # One press: it asks nothing first.
+      expect(last_response.body).to include('<form method="post" action="/encounter/back_turn" class="encounter-next-turn">')
       post '/encounter/back_turn', {}, 'REMOTE_ADDR' => '127.0.0.1'
       expect(es.acting_combatant_id).to eq(first)
     end

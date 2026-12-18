@@ -565,23 +565,17 @@ helpers do
     true
   end
 
-  # The fight as it stands, kept so the DM can come back to this turn
-  # (encounter_design.md → Back A Turn).
-  def keep_turn!
-    id = encounter_state.acting_combatant_id or return
-    TurnUndo.record!(id, tracker_name(encounter_state.combatant(id)))
-  end
-
   # A turn ended before it was started is started first (Encounter::State#advance_turn).
-  # +keep+: false when the caller kept the turn already (keep_turn!).
-  def end_turn!(keep: true)
+  # +kept+: the fight before this End Turn did anything, when the caller
+  # took it earlier (encounter_design.md → Back A Turn).
+  def end_turn!(kept = TurnUndo.open!)
     id = encounter_state.acting_combatant_id
     unstarted = id && !encounter_state.turn_started?(id)
-    keep_turn! if keep
     roll_due_saves_of!(id) if unstarted
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(id) if unstarted
     Conditions.store.persist!
+    TurnUndo.close!(kept)
     new_id
   end
 
