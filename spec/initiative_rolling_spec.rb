@@ -57,7 +57,7 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
   def mine = es.combatants.find { |c| c[:creature_id].to_s == pcs.first[:id].to_s }
   def wolf = es.combatants.find { |c| c[:creature_id].to_s == '2003' }
 
-  it 'holds every roll back until the players with a tablet have rolled, then shows the rest and starts the first turn' do
+  it 'holds every roll back until the players with a tablet have rolled, then shows the rest until the DM starts combat' do
     _, j = post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
     expect(j['phase']).to eq('combat')
     expect(es.combat_active?).to be(true)
@@ -80,8 +80,26 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     # Only tablet players roll by hand: the wolf and the other PCs are shown now.
     expect(wolf[:initiative_string]).not_to be_empty
     expect(es.initiative_pending?).to be(false)
+    expect(es.acting_combatant_id).to be_nil
+    _, dm = get_json('/api/initiative', dmtab)
+    expect(dm['initiative_waiting']).to eq([])
+    expect(dm['initiative_ready']).to be(true)
+    expect(dm['initiative_board'].map { |b| b['name'] }).to include(wolf[:name].to_s.empty? ? 'Wolf' : wolf[:name])
+    post_json('/api/dm/start_first_turn', {}, dmtab)
     expect(es.acting_combatant_id).to eq(es.acting_combatants.first[:id])
-    expect(get_json('/api/initiative', dmtab)[1]['initiative_waiting']).to eq([])
+    expect(get_json('/api/initiative', dmtab)[1]['initiative_board']).to eq([])
+  end
+
+  it 'shows HP as a bar only to players, with the numbers on the DM tablet' do
+    post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    post_json('/api/initiative/roll', {}, phone)
+    _, init = get_json('/api/initiative', phone)
+    bar = init['initiative_board'].first['hp_bar']
+    expect(bar.keys).to match_array(%w[current minor moderate major])
+    expect(get_json('/api/initiative', dmtab)[1]['initiative_board'].first['hp_bar']).to include('hp', 'max')
+    post_json('/api/dm/start_first_turn', {}, dmtab)
+    _, init = get_json('/api/initiative', phone)
+    expect(init['order'].map { |o| o['hp_bar']&.keys }.compact).to all(match_array(%w[current minor moderate major]))
   end
 
   it 'shows every tablet the rolls so far, first to last, then who still rolls with a blank die per die' do
@@ -102,7 +120,9 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     expect(board.first['dice']).to eq(Encounter::Initiative.decode(them.call[:initiative_string]))
     expect(board.last).to include('rolled' => false, 'dice' => [])
     post_json('/api/initiative/roll', {}, phone)
-    expect(get_json('/api/initiative', dmtab)[1]['initiative_board']).to eq([])
+    board = get_json('/api/initiative', dmtab)[1]['initiative_board']
+    expect(board.map { |b| b['rolled'] }).to all(be(true))
+    expect(board.length).to eq(es.combatants.length)
   end
 
   it 'starts combat on the Map the DM picked, or with none' do
@@ -126,6 +146,8 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     expect(es.initiative_pending?).to be(true)
     post_json('/api/dm/roll_all_initiative', {}, dmtab)
     expect(es.initiative_pending?).to be(false)
+    expect(es.acting_combatant_id).to be_nil
+    post_json('/api/dm/start_first_turn', {}, dmtab)
     expect(es.acting_combatant_id).not_to be_nil
   end
 

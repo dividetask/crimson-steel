@@ -178,6 +178,7 @@ RSpec.describe 'The DM tablet\'s tools', type: :request do
 
     before do
       post_json('/api/dm/roll_all_initiative', {}, tab)
+      post_json('/api/dm/start_first_turn', {}, tab)
       start!
     end
 

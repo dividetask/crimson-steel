@@ -5,8 +5,8 @@ require 'json'
 require_relative '../app'
 
 # docs/project/action_flow.md → Retarget: a player asks from the phone to
-# point an active Spell at someone else; the DM's Approve applies it
-# (turn_action_stub.md → Active Spells → Retarget).
+# point an active Spell at someone else; it is applied at once, with no
+# approval (author, 2026-12-18; turn_action_stub.md → Active Spells → Retarget).
 RSpec.describe 'Retargeting an active Spell from the phone', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -119,9 +119,12 @@ RSpec.describe 'Retargeting an active Spell from the phone', type: :request do
       expect(retarget('Trivial Spiritual Shield')).to be_nil
     end
 
-    it 'leaves only ending the Spell to be asked by hand' do
+    it 'leaves ending the Spell to an option of its own, which ends it at once' do
       conjure!(target: @foe[:id])
-      expect(options.find { |o| o['key'] == "active:#{weapon}" }['detail']).to eq('Ask the DM to end this Spell.')
+      expect(options.find { |o| o['key'] == "active:#{weapon}" }).to include('detail' => 'Ends this Spell.', 'category' => 'free')
+      out = api_post('/api/turn/requests', key: "active:#{weapon}")
+      expect(last_response.status).to eq(200), out.inspect
+      expect(es.combatant(@mine[:id])[:concentration].map { |e| e[:spell_name] }).not_to include(weapon)
     end
   end
 
@@ -135,24 +138,10 @@ RSpec.describe 'Retargeting an active Spell from the phone', type: :request do
       expect(requests).to be_empty
     end
 
-    it 'waits for the DM, spending nothing' do
+    it 'is applied at once: the Retarget Cost and a Main Action' do
       before = pool
       out = ask(@other)
       expect(last_response.status).to eq(200), out.inspect
-      expect(out['requests'].last).to include('key' => "retarget:#{weapon}", 'pool_cost' => cost, 'category' => 'main',
-                                              'label' => "Retarget #{weapon} → #{name_of(@other)}")
-      expect([aim, pool, es.main_actions_remaining(@mine[:id])]).to eq([@foe[:id], before, 2])
-      get '/encounter', {}, dm_env
-      expect(last_response.body.force_encoding('UTF-8'))
-        .to include("Retarget #{weapon} → #{CGI.escapeHTML(name_of(@other))}", 'Approve (retarget)')
-      get '/dm/notices', {}, dm_env
-      expect(last_response.body).to include('Approve (retarget)')
-    end
-
-    it 'is applied by the DM\'s Approve: the Retarget Cost and a Main Action' do
-      before = pool
-      id = ask(@other)['requests'].last['id']
-      expect(dm_post("/encounter/player_requests/#{id}/apply").status).to eq(302)
       expect([aim, pool, es.main_actions_remaining(@mine[:id])]).to eq([@other[:id], before - cost, 1])
       expect(requests).to be_empty
       # The weapon now strikes its new target, and nobody else.
@@ -162,51 +151,20 @@ RSpec.describe 'Retargeting an active Spell from the phone', type: :request do
       expect(JSON.parse(last_response.body)['error']).to eq("#{weapon} is aimed at #{name_of(@other)}: retarget it first")
     end
 
-    it 'is refused at the Approve when the Combat Pool can no longer pay, and says so' do
-      id = ask(@other)['requests'].last['id']
+    it 'is refused when the Combat Pool cannot pay, and says so' do
       es.spend_combat_pool(@mine[:id], pool - (cost - 1))
-      dm_post("/encounter/player_requests/#{id}/apply")
+      out = ask(@other)
+      expect(out['error'].to_s).to include('not enough Combat Pool')
       expect([aim, pool, es.main_actions_remaining(@mine[:id])]).to eq([@foe[:id], cost - 1, 2])
-      header 'Host', 'localhost'
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body.force_encoding('UTF-8'))
-        .to include("Retarget #{weapon} → #{CGI.escapeHTML(name_of(@other))}: not enough Combat Pool")
-    end
-
-    it 'is refused when the DM has aimed it there meanwhile' do
-      id = ask(@other)['requests'].last['id']
-      es.set_concentration_target(@mine[:id], weapon, @other[:id])
-      before = pool
-      dm_post("/encounter/player_requests/#{id}/apply")
-      expect([pool, es.main_actions_remaining(@mine[:id])]).to eq([before, 2])
-      header 'Host', 'localhost'
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body.force_encoding('UTF-8'))
-        .to include("#{weapon} is already aimed at #{CGI.escapeHTML(name_of(@other))}")
-    end
-
-    it 'is refused when the Spell has ended meanwhile' do
-      id = ask(@other)['requests'].last['id']
-      es.end_concentration(@mine[:id], weapon)
-      before = pool
-      dm_post("/encounter/player_requests/#{id}/apply")
-      expect([pool, es.main_actions_remaining(@mine[:id])]).to eq([before, 2])
-    end
-
-    it 'keeps the Approve DM-only' do
-      id = ask(@other)['requests'].last['id']
-      post "/encounter/player_requests/#{id}/apply", {}, player_env
-      expect(last_response.status).to eq(403)
-      expect(aim).to eq(@foe[:id])
+      expect(requests).to be_empty
     end
   end
 
   describe 'a shield' do
-    it 'guards the new ally once approved' do
+    it 'guards the new ally at once' do
       shield!(shield, @other)
       expect(ask(@other, shield)['error']).to eq("#{shield} is already protecting #{name_of(@other)}")
-      id = ask(@foe, shield)['requests'].last['id']
-      dm_post("/encounter/player_requests/#{id}/apply")
+      ask(@foe, shield)
       expect(guarded).to eq(@foe[:id])
       expect(retarget(shield)['detail']).to start_with("Now protecting #{name_of(@foe)}")
     end
@@ -215,7 +173,6 @@ RSpec.describe 'Retargeting an active Spell from the phone', type: :request do
       shield!(shield, @other)
       out = ask(@mine, shield)
       expect(last_response.status).to eq(200), out.inspect
-      dm_post("/encounter/player_requests/#{out['requests'].last['id']}/apply")
       expect(guarded).to eq(@mine[:id])
       expect(retarget(shield)).to include('detail' => a_string_starting_with("Now protecting #{name_of(@mine)}"),
                                           'not_targets' => [@mine[:id]])

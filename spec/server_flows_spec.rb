@@ -96,7 +96,11 @@ RSpec.describe 'Actions run on the server', type: :request do
   def press(f, action) = post_json("/api/dm/flows/#{f.id}/command", { action: action }, tab)
 
   describe 'a weapon attack' do
-    before { turn_of(wolf) }
+    # Lira's Combat Pool fills on her own turn: with none she could not defend, and is not asked.
+    before do
+      turn_of(lira)
+      turn_of(wolf)
+    end
 
     def bite = ask(tab, target: lira) { |o| o['kind'] == 'attack' && o['label'].include?('Bite') }
 
@@ -128,9 +132,6 @@ RSpec.describe 'Actions run on the server', type: :request do
     end
 
     it "rolls the defender's Dodge against it: both Rolls in before the outcome shows" do
-      # Her Combat Pool fills on her own turn.
-      turn_of(lira)
-      turn_of(wolf)
       f = bite
       choose(phone, f, 'defense') { |o| o['value'].start_with?('dodge') }
       expect(f.roll_tasks.map { |t| t['roll']['roll_id'] }).to contain_exactly('attacker', 'defender')
@@ -157,6 +158,22 @@ RSpec.describe 'Actions run on the server', type: :request do
       expect(last_response.body).not_to include('af-open-builder')
     end
 
+    it 'takes No defense for a target with nothing to defend with, and says why' do
+      es.spend_combat_pool(lira[:id], es.combat_pool_remaining(lira[:id]))
+      f = bite
+      expect(prompt(phone, f, 'defense')).to be_nil
+      expect(f.runner[:builder].choice_values).to include('defense' => 'none')
+      expect(get_json('/api/initiative', phone)[1]['latest']).to include('flow_id' => f.id, 'text' => 'Lira Duskmoor cannot defend (no dice)')
+    end
+
+    it 'applies a miss by itself; only a hit waits for the commit' do
+      f = bite
+      choose(phone, f, 'defense', 'none')
+      roll(tab, f, 'attacker', 1)
+      expect(f.status).to eq('done')
+      expect(f.outcome).to include('missed Lira Duskmoor')
+    end
+
     it 'can be cancelled on the tablet before anything is spent' do
       pool = es.combat_pool_remaining(wolf[:id])
       f = bite
@@ -177,15 +194,17 @@ RSpec.describe 'Actions run on the server', type: :request do
     end
   end
 
-  describe "a player's request the tablet approves" do
-    before { turn_of(lira) }
+  describe "a player's request, run on the server as it is asked for" do
+    # The Wolf's Combat Pool fills on its own turn, so it can defend.
+    before do
+      turn_of(wolf)
+      turn_of(lira)
+    end
 
     it 'runs a Spell: the target defends on the tablet, the caster rolls on the phone, Mana is spent on Approve' do
       mana = -> { Creatures.lookup('3').then { |a| app.new.helpers.combatant_mana_left('3', a) } }
       before = mana.call
       f = ask(phone, target: wolf) { |o| o['kind'] == 'cast' && o['name'] == 'Fire Bolt' }
-      expect(f.stage).to eq('declare')
-      expect(post_json("/api/dm/flows/#{f.id}/approve", { hold: true }, tab)[0]).to eq(200)
       expect(f).to have_attributes(stage: 'builder', server_run?: true)
       choose(tab, f, 'defense', 'none')
       cast = f.roll_tasks.find { |t| t['roll']['roll_id'] == 'caster' }
@@ -203,20 +222,15 @@ RSpec.describe 'Actions run on the server', type: :request do
       expect(mana.call).to be < before
     end
 
-    it 'runs a Spell that rolls nothing: one Confirm on the tablet applies it' do
-      f = ask(phone, target: lira) { |o| o['kind'] == 'cast' && o['name'] == 'Light' }
-      post_json("/api/dm/flows/#{f.id}/approve", {}, tab)
-      action = dm_action(f)
-      expect(action).to include('confirm' => true, 'commit' => false)
-      expect(action['rolls']).to be_empty
-      expect(press(f, 'confirm')[0]).to eq(200)
+    it 'runs a Spell that rolls nothing: it applies at once' do
+      ask(phone, target: lira) { |o| o['kind'] == 'cast' && o['name'] == 'Light' }
+      f = ActionFlows.instance.history.first
       expect(f.status).to eq('done')
       expect(f.outcome).to include('cast Light')
     end
 
     it 'has the DM name who an area Spell catches, on the tablet' do
       f = ask(phone) { |o| o['kind'] == 'cast' && o['target'] == 'area' }
-      post_json("/api/dm/flows/#{f.id}/approve", {}, tab)
       pr = prompt(tab, f, 'target')
       expect(pr['options'].map { |o| o['label'] }).to include('Wolf', 'Done')
       choose(tab, f, 'target') { |o| o['label'] == 'Wolf' }
@@ -225,18 +239,16 @@ RSpec.describe 'Actions run on the server', type: :request do
       expect(prompt(tab, f, 'target')).to be_nil
     end
 
-    it 'runs Break Free: the pool it costs and whether it worked' do
+    it 'runs Break Free: it applies by itself once rolled' do
       es.add_condition(lira[:id], 'held')
+      pool = es.combat_pool_remaining(lira[:id])
       f = ask(phone) { |o| o['kind'] == 'break_free' }
-      post_json("/api/dm/flows/#{f.id}/approve", {}, tab)
       t = f.roll_tasks.find { |x| x['roll']['roll_id'] == 'break_free' }
-      post_json("/api/dm/flows/#{f.id}/rolls/#{t['id']}/release", {}, tab) if f.locked?(t)
+      expect(f.locked?(t)).to be(true)
+      post_json("/api/dm/flows/#{f.id}/rolls/#{t['id']}/release", {}, tab)
       roll(phone, f, 'break_free', 10)
-      action = dm_action(f)
-      expect(line(action, 'Result')['value']).to eq('No longer Held')
-      expect(line(action, 'Successes')['key']).to be_nil
-      expect(press(f, 'commit')[0]).to eq(200)
       expect(f.status).to eq('done')
+      expect(es.combat_pool_remaining(lira[:id])).to be < pool
       expect(Conditions.store.instance_for('3').active_conditions.map { |c| c[:name] }).not_to include('held')
     end
   end
@@ -246,16 +258,14 @@ RSpec.describe 'Actions run on the server', type: :request do
       turn_of(ash)
       f = ask(tab) { |o| o['kind'] == 'special' }
       roll(tab, f, 'performance', 10)
-      action = dm_action(f)
-      gained = line(action, 'Luck')['value'][/\d+/].to_i
-      expect(gained).to be_positive
-      press(f, 'commit')
+      # Not a hit: it applies by itself.
       expect(f.status).to eq('done')
-      expect(ash[:luck_points]).to eq(gained)
+      gained = ash[:luck_points]
+      expect(gained).to be_positive
 
       turn_of(lira)
       f = ask(tab, target: wolf) { |o| o['kind'] == 'attack' }
-      choose(tab, f, 'defense', 'none')
+      # The Wolf has no Combat Pool yet: No defense is taken for it.
       luck = prompt(tab, f, "luck:#{ash[:id]}")
       spend = luck['options'].reject { |o| o['disabled'] }.find { |o| o['value'] =~ /\|pos\|1\|/ } ||
               luck['options'].reject { |o| o['disabled'] }.find { |o| !o['value'].end_with?('|none') }
@@ -268,6 +278,7 @@ RSpec.describe 'Actions run on the server', type: :request do
   end
 
   it 'shows why an action stopped, and lets the DM cancel it' do
+    turn_of(lira)
     turn_of(wolf)
     f = ask(tab, target: lira) { |o| o['kind'] == 'attack' }
     choose(phone, f, 'defense', 'none')
@@ -277,13 +288,5 @@ RSpec.describe 'Actions run on the server', type: :request do
     expect(action).to include('commit' => false, 'confirm' => false)
     expect(line(action, 'Stopped')['value']).to eq('No such weapon.')
     expect(post_json("/api/dm/flows/#{f.id}/cancel", {}, tab)[0]).to eq(200)
-  end
-
-  it "leaves an action approved on the DM's page to that page's builder" do
-    turn_of(lira)
-    f = ask(phone, target: wolf) { |o| o['kind'] == 'attack' }
-    header 'Host', 'localhost'
-    post "/encounter/flows/#{f.id}/tasks/#{f.tasks.first['id']}/approve", {}, host
-    expect(f).to have_attributes(stage: 'builder', server_run?: false, needs_open: true)
   end
 end

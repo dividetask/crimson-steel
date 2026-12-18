@@ -78,7 +78,17 @@ helpers do
       r[:circumstances] = b.circumstances = set
       return true
     end
-    server_flow_answer!(f) || server_flow_command!(f) || server_flow_edits!(f) || server_flow_auto!(f)
+    server_cannot_defend!(f) || server_flow_answer!(f) || server_flow_command!(f) || server_flow_edits!(f) || server_flow_auto!(f)
+  end
+
+  # A target with no defense to pick is not asked: No defense is taken for it,
+  # and every screen says why (author, 2026-12-18).
+  def server_cannot_defend!(f)
+    b = f.runner[:builder]
+    c = b.cannot_defend or return false
+    return false unless b.pick('defense', c[:value])
+    f.runner[:cannot] = "#{f.name_of(f.target_id)} cannot defend (#{c[:why]})"
+    true
   end
 
   def server_flow_sync!(f)
@@ -164,10 +174,31 @@ helpers do
   def server_flow_auto!(f)
     r = f.runner
     b = r[:builder]
-    return false if r[:phase] == :result || !b.dice_up?
+    return server_auto_commit!(f) if r[:phase] == :result
+    return false unless b.dice_up?
     return false unless b.no_roll || server_flow_ui(f)['confirm']
     server_confirm!(f, auto: b.no_roll)
     true
+  end
+
+  # The outcome applies by itself unless it is a hit: the DM approves a hit's
+  # damage, Threshold, Bleed and the rest on the tablet; anything else (a
+  # miss, a heal, a buff, Break Free) needs no approval (author, 2026-12-18).
+  def server_auto_commit!(f)
+    r = f.runner
+    return false if r[:error] || r[:ask] || r[:auto_committed] || !(r[:commit] || r[:confirm]) || server_hit?(f)
+    r[:auto_committed] = true
+    server_commit!(f)
+    true
+  end
+
+  def server_hit?(f)
+    res = f.runner[:res] || {}
+    case f.kind
+    when 'attack' then !!res['hit']
+    when 'cast', 'item' then Array(f.runner[:fields]).any? { |x| x[:key].to_s.start_with?('damage:') && x[:value].to_i.positive? }
+    else false
+    end
   end
 
   # Confirm: the Rolls are shared, and the outcome is worked out without

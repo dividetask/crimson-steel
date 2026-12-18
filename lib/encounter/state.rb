@@ -84,6 +84,9 @@ module Encounter
       @combat_anchor       = raw['combat_anchor']
       @elapsed_time_ticks  = Integer(raw['elapsed_time_ticks'] || 0)
       @acting_combatant_id = raw['acting_combatant_id']
+      # Initiative stays on every screen from Start Combat until the DM hands
+      # the first turn over (encounter_design.md → Rolling Initiative).
+      @initiative_open     = !!raw['initiative_open']
       # Back A Turn: the Combatants whose turns ended, oldest first, and who
       # waits while a turn given back goes on ({ id, started }).
       @ended_turns         = Array(raw['ended_turns']).map { |id| Integer(id) }
@@ -123,6 +126,7 @@ module Encounter
         'combat_anchor'        => @combat_anchor,
         'elapsed_time_ticks'   => @elapsed_time_ticks,
         'acting_combatant_id'  => @acting_combatant_id,
+        'initiative_open'      => @initiative_open,
         'ended_turns'          => @ended_turns.dup,
         'turn_returns'         => @turn_returns.map { |r| stringify(r) },
         'granted_actions'      => @granted_actions.map { |g| stringify(g) },
@@ -302,6 +306,7 @@ module Encounter
       @time_tick = 1
       @elapsed_time_ticks = 0
       @acting_combatant_id = nil
+      @initiative_open = false
       @ended_turns = []
       @turn_returns = []
       ts = current_timestamp
@@ -334,6 +339,7 @@ module Encounter
       @combat_anchor = nil
       @elapsed_time_ticks = 0
       @acting_combatant_id = nil
+      @initiative_open = false
       @ended_turns = []
       @turn_returns = []
       @granted_actions = []
@@ -771,6 +777,7 @@ module Encounter
         c[:initiative_string]  = ''
         c[:initiative_preroll] = rolls[c[:id]] ? DiceResolution.dice_result_string(rolls[c[:id]]) : ''
       end
+      @initiative_open = true
       persist!
       self
     end
@@ -778,6 +785,17 @@ module Encounter
     # Combat has started and someone's rolled Initiative is still held back.
     def initiative_pending?
       combat_active? && @combatants.any? { |c| c[:initiative_string].to_s.empty? && !c[:initiative_preroll].to_s.empty? }
+    end
+
+    # From Start Combat until the DM starts the first turn: the rolls stay on screen.
+    def initiative_open? = combat_active? && @initiative_open
+
+    # Every roll is shown and the first turn waits on the DM's Start Combat.
+    def initiative_ready? = initiative_open? && !initiative_pending?
+
+    def close_initiative!
+      @initiative_open = false
+      persist!
     end
 
     def initiative_pending_for?(combatant_id)
@@ -826,6 +844,8 @@ module Encounter
 
     def set_acting_combatant(combatant_id)
       return nil unless @combatants.any? { |c| c[:id] == combatant_id }
+      # Naming who acts starts the fight: Initiative comes off the screens.
+      @initiative_open = false
       unless @acting_combatant_id == combatant_id
         hand_turn_to(combatant_id)
         # The DM names who acts: nobody waits for a turn given back any more.

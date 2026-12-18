@@ -376,8 +376,8 @@ helpers do
       refill = e[:mode].to_s == 'reservoir'
       name = strike ? "End: #{e[:spell_name]}" : "#{e[:spell_name]} (conc)"
       out << { key: "active:#{e[:spell_name]}", label: strike ? name : "#{name.delete_suffix(')')}#{e[:free_note]})", name: name,
-               kind: 'active_spell', category: refill ? 'main' : 'free', tile_spell: e[:spell_name].to_s,
-               detail: "Ask the DM to #{'refill or ' if refill}end this Spell.",
+               kind: 'active_spell', category: 'free', tile_spell: e[:spell_name].to_s,
+               detail: "Ends this Spell.#{' The DM refills it.' if refill}",
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
@@ -663,9 +663,21 @@ helpers do
       acted: !r[:acting] && !es.turn_pending_this_round?(r[:combatant_id]),
       pool: r[:combat_pool],
       hp: hp && (hp[:hide_numbers] ? { hidden: true } : { current: hp[:current], max: hp[:max] }),
+      # The turn order's bar: players never see the numbers (author, 2026-12-18).
+      hp_bar: hp_bar_view(hp, numbers: dm),
       mana: r[:is_pc] || dm ? r[:mana] : { hidden: true },
       conditions: r[:is_pc] || dm ? Array(r[:badges]).map { |b| b[:label].to_s } : nil
     }
+  end
+
+  # The HP bar as the Combat Tracker draws it: what is left, then Minor,
+  # Moderate and Major damage, each a percent of max HP. +numbers+ adds HP.
+  def hp_bar_view(hp, numbers:)
+    max = hp && hp[:max].to_i
+    return nil unless max&.positive?
+    pct = ->(v) { (100.0 * v.to_i / max).clamp(0, 100).round(1) }
+    bar = { current: pct.call(hp[:current]), minor: pct.call(hp[:minor]), moderate: pct.call(hp[:moderate]), major: pct.call(hp[:major]) }
+    numbers ? bar.merge(hp: hp[:current].to_i, max: max) : bar
   end
 
   # Whose dice colour this device sets: the DM's on a DM tablet, else its Character's.
@@ -835,7 +847,8 @@ get '/api/initiative' do
     group_checks: group_checks_for_player(acc.id),
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
-        is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative] }.merge(api_status_view(r, es))
+        is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative],
+          initiative_dice: Encounter::Initiative.decode(r[:initiative].to_s) }.merge(api_status_view(r, es))
     end,
     # On their turn everything; on anyone else's, Free actions only.
     options: (offered = api_available_options(mine, my_turn)),
@@ -853,6 +866,7 @@ get '/api/initiative' do
     news: api_in_combat? ? news_view(acc) : [],
     # Every action with Rolls on the table, whether or not this player rolls in it.
     actions: api_in_combat? ? action_views(acc) : [],
+    latest: latest_view(my_combatant_ids(acc)),
     # Moves on when a turn ends: the phone takes its thrown dice off the screen.
     table_clears: action_flows.clears,
     requests: mine ? PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) } : []
@@ -898,7 +912,7 @@ post '/api/turn/requests' do
                   start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
                 end
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   # Spells, Potions / Scrolls and Special Abilities run the same way
@@ -906,19 +920,19 @@ post '/api/turn/requests' do
   if %w[cast item].include?(opt[:kind])
     flow, err = start_cast_flow(mine, opt, body['dice'], body['target_id'], skill: body['skill'])
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'special'
     flow, err = start_special_flow(mine, opt, body['dice'])
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'break_free'
     flow, err = start_break_free_flow(mine, opt, body['dice'])
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   # End Turn is the player's own call: it happens at once, with no DM approval
@@ -984,11 +998,10 @@ post '/api/turn/requests' do
   PlayerRequests.instance.add({ combatant_id: mine[:id], creature_id: acc.id, turn_key: key,
                                 key: opt[:key], label: opt[:label], category: opt[:category],
                                 dice: dice, pool_cost: cost, mana_cost: opt[:mana_cost] }.merge(retarget || {}))
-  if dm_tablet
-    req = PlayerRequests.instance.for_turn(mine[:id], key).last
-    err = req && apply_player_request!(mine[:id], req)
-    api_error(422, err) if err
-  end
+  # Nothing to roll: it happens at once, for a player as for the DM (author, 2026-12-18).
+  req = PlayerRequests.instance.for_turn(mine[:id], key).last
+  err = req && apply_player_request!(mine[:id], req)
+  api_error(422, err) if err
   api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) })
 end
 

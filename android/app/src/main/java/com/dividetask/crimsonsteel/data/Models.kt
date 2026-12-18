@@ -740,6 +740,9 @@ data class HistoryEntry(val flowId: String, val text: String, val actionLine: St
  * An action whose Rolls the DM just shared (Confirm): every phone in combat
  * throws them once. [version] goes up each time the DM shares again.
  */
+/** What just happened (docs/project/action_flow.md → Latest): an action and its dice, and what it did once committed. */
+data class Latest(val action: SharedAction, val text: String?, val yours: Boolean)
+
 data class SharedAction(val flowId: String, val version: Int, val actionLine: String, val rolls: List<RollLine>,
                         val headline: String? = null,
                         /** The DM committed it: nothing more will happen in it (its card may be closed). */
@@ -821,7 +824,24 @@ data class InitiativeEntry(
     val pool: Stat? = null, val hp: Stat? = null, val mana: Stat? = null,
     /** Conditions, or null when they are hidden from players. */
     val conditions: List<String>? = null,
+    val hpBar: HpBar? = null,
+    val initiativeDice: List<Int> = emptyList(),
 )
+
+/**
+ * The Combat Tracker's HP bar: what is left, then Minor, Moderate and Major
+ * damage, each a percent of max HP. [hp] / [max] only on the DM tablet.
+ */
+data class HpBar(val current: Float, val minor: Float, val moderate: Float, val major: Float,
+                 val hp: Int? = null, val max: Int? = null) {
+    companion object {
+        fun from(j: JSONObject?): HpBar? = j?.let {
+            HpBar(it.optDouble("current").toFloat(), it.optDouble("minor").toFloat(),
+                it.optDouble("moderate").toFloat(), it.optDouble("major").toFloat(),
+                it.optIntOrNull("hp"), it.optIntOrNull("max"))
+        }
+    }
+}
 
 /** A value on a Status row; [hidden] when players may not see it (shown as "?"). */
 data class Stat(val current: Int, val max: Int, val hidden: Boolean = false) {
@@ -925,7 +945,7 @@ data class DmDamageLine(val amount: Int, val key: String, val label: String, val
 /** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
 /** A Character's Initiative rolled on this tablet: "Olga rolled XX21 for Initiative". */
 data class RolledInitiative(val name: String, val string: String, val dice: List<Int>, val color: Int? = null,
-                            val rolled: Boolean = true, val diceCount: Int = 0)
+                            val rolled: Boolean = true, val diceCount: Int = 0, val hpBar: HpBar? = null)
 
 data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
                         val extras: List<DmResultLine>, val thresholdMath: String? = null) {
@@ -1057,6 +1077,8 @@ data class Initiative(
     val actions: List<SharedAction> = emptyList(),
     /** What the DM committed lately. */
     val news: List<NewsItem> = emptyList(),
+    /** The one thing shown under whose turn it is: the newest action, roll or damage; null after a turn ends. */
+    val latest: Latest? = null,
     /** How many creatures act before the player's next turn; null when the server cannot say. */
     val creaturesBefore: Int? = null,
     /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
@@ -1072,6 +1094,8 @@ data class Initiative(
     val activeMapId: Int? = null,
     /** The DM tablet: Start Combat waits on the players' tablets (Roll All). */
     val initiativePending: Boolean = false,
+    /** The DM tablet: every Initiative is shown; Start Combat hands the first turn over. */
+    val initiativeReady: Boolean = false,
     /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
     val initiativeRoll: List<String>? = null,
     /** Start Combat: the Characters whose tablets have yet to roll Initiative. */
@@ -1106,13 +1130,14 @@ data class Initiative(
                 maps = j.optJSONArray("maps").mapObjects { it.optInt("id") to it.optString("name") },
                 activeMapId = j.optIntOrNull("active_map_id"),
                 initiativePending = j.optBoolean("initiative_pending"),
+                initiativeReady = j.optBoolean("initiative_ready"),
                 initiativeRoll = j.optJSONObject("initiative_roll")?.optJSONArray("names")?.stringList(),
                 initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
                 initiativeBoard = j.optJSONArray("initiative_board").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
                     RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },
                         com.dividetask.crimsonsteel.ui.Ui.parseHex(o.optStringOrNull("color")),
-                        o.optBoolean("rolled", true), o.optInt("dice_count"))
+                        o.optBoolean("rolled", true), o.optInt("dice_count"), HpBar.from(o.optJSONObject("hp_bar")))
                 },
                 initiativeRolled = j.optJSONArray("initiative_rolled").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
@@ -1139,7 +1164,9 @@ data class Initiative(
                         tier = it.optIntOrNull("tier"), acted = it.optBoolean("acted"),
                         pool = Stat.from(it.optJSONObject("pool")), hp = Stat.from(it.optJSONObject("hp")),
                         mana = Stat.from(it.optJSONObject("mana")),
-                        conditions = it.optJSONArray("conditions")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } })
+                        conditions = it.optJSONArray("conditions")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } },
+                        hpBar = HpBar.from(it.optJSONObject("hp_bar")),
+                        initiativeDice = it.optJSONArray("initiative_dice")?.let { a -> (0 until a.length()).map { i -> a.optInt(i) } } ?: emptyList())
                 },
                 options = j.optJSONArray("options").mapObjects { o ->
                     TurnOption(
@@ -1200,6 +1227,11 @@ data class Initiative(
                     SkillCategory(c.optString("name"), c.optJSONArray("skills").mapObjects { sheetSkillFrom(it) })
                 },
                 news = NewsItem.list(j.optJSONArray("news")),
+                latest = j.optJSONObject("latest")?.let { a ->
+                    Latest(SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),
+                        a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"), a.optBoolean("done")),
+                        a.optStringOrNull("text"), a.optBoolean("yours"))
+                },
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),
                         a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"), a.optBoolean("done"))

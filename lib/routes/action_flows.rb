@@ -194,6 +194,46 @@ helpers do
     end
   end
 
+  # The one thing every screen shows under whose turn it is (action_flow.md →
+  # Latest): the newest of an action with dice (under way or committed), an
+  # action committed without dice, a public roll, damage no action dealt
+  # (Burning, a fall) and a turn's saves. A newer one replaces it; a turn
+  # ending clears it. +mine+: the viewer's Combatant ids. nil when nothing.
+  def latest_view(mine, dm: false)
+    since = action_flows.cleared_at
+    found = []
+    flows = action_flows.active.select { |f| f.stage == 'builder' && f.roll_tasks.any? } + action_flows.recent_done(3600)
+    flows.uniq(&:id).each do |f|
+      at = [f.created_at, f.shared_at, f.finished_at].compact.max.to_f
+      next if at <= since
+      rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
+      done = f.status == 'done'
+      next if rolls.empty? && !done
+      text = [f.runner && f.runner[:cannot], (f.outcome if done)].compact.join("\n")
+      found << [at, { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls,
+                      done: done, text: text.empty? ? nil : text, yours: mine.include?(f.actor_id) }]
+    end
+    RollLog.store.recent(20).each do |e|
+      next if e['at'].to_f <= since
+      v = history_check_view(e, mine.include?(e['creature_id'].to_i), dm: dm)
+      found << [e['at'].to_f, v.merge(action_line: v[:text], headline: v[:text], done: true, text: nil)]
+    end
+    DamageFeed.recent.each do |e|
+      # An action's damage is in its own line.
+      next if e[:by_id] || e[:at].to_f <= since
+      amounts = e[:damage].map { |d| "#{d[:amount]} #{d[:type]}".strip }.join(' + ')
+      text = "#{e[:by]} did #{amounts} damage to #{e[:target]}"
+      text += " (#{e[:afflictions].join(', ')})" if e[:afflictions].any?
+      found << [e[:at].to_f, { flow_id: "damage-#{e[:id]}", action_line: '', headline: '', rolls: [], done: true, text: text,
+                               yours: mine.include?(e[:target_id]) }]
+    end
+    turn_save_feed.recent(action_flows.clears).each do |e|
+      found << [e[:at].to_f, { flow_id: e[:flow_id], action_line: e[:action_line], headline: e[:action_line],
+                               rolls: e[:rolls], done: true, text: nil, yours: false }]
+    end
+    found.max_by(&:first)&.last
+  end
+
   # Damage dealt in the last minute, for every phone's damage cards
   # (action_flow.md → Damage cards): "Garroth Vask did 7 slashing damage to Wolf".
   def damage_view(acc)
@@ -670,6 +710,9 @@ helpers do
     elsif req['key'].to_s.start_with?('retarget:')
       result = retarget_active_spell!(acting, req['spell_name'], req['target_id'], strict: true)
       err = "#{req['label']}: #{result[:error]}" unless result[:ok]
+    elsif req['key'].to_s.start_with?('active:')
+      # Ending a Spell needs no approval (author, 2026-12-18); a Refill stays the DM's.
+      end_active_spell!(acting, req['key'].to_s.delete_prefix('active:')) or err = "#{req['label']}: not active"
     end
     PlayerRequests.instance.remove(req['id'])
     err

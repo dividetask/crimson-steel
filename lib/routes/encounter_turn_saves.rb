@@ -6,7 +6,7 @@
 # The players' own save Rolls, for every phone's dice table: kept while the
 # turn they were rolled in lasts (in memory, like the actions in progress).
 class TurnSaveFeed
-  SECONDS = 120
+  SECONDS = 3600
 
   def self.instance = (@instance ||= new)
   def self.instance=(feed)

@@ -512,6 +512,10 @@ object Session {
     fun dmRollAllInitiative(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/roll_all_initiative"); Unit }, done)
 
+    /** Start Combat once every Initiative is shown: the first turn begins. */
+    fun dmStartFirstTurn(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/start_first_turn"); Unit }, done)
+
     /** Roll this tablet's Initiative: each Character it rolls for, with its dice and its dice colour. */
     fun rollInitiative(done: (Result<List<com.dividetask.crimsonsteel.data.RolledInitiative>>) -> Unit) = withApi({ api ->
         val a = api.postJson("/api/initiative/roll").optJSONArray("rolls") ?: org.json.JSONArray()

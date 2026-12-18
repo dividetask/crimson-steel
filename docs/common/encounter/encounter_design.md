@@ -593,7 +593,7 @@ While any held-back roll is not shown, Initiative is **pending** and there is no
 
 #### Rolling Initiative
 
-At Start Combat the consuming project seeds Initiative, then asks each player who plays a Player Character on a tablet to roll (a **Roll Initiative** card). Their own roll is shown on their tablet only. Once every one of them has rolled, the rest are shown at once, unseen, and the first Acting Combatant's turn waits for *Start Turn*. The Game Master may show all the rest at any time (**Roll All**). With no tablet player, everything is shown at Start Combat.
+At Start Combat the consuming project seeds Initiative, then asks each player who plays a Player Character on a tablet to roll (a **Roll Initiative** card). Their own roll is shown on their tablet only. Once every one of them has rolled, the rest are shown at once. The Game Master may show all the rest at any time (**Roll All**). With no tablet player, everything is shown at Start Combat. Every roll then stays on every screen until the Game Master starts the fight (**Start Combat**): only then is there a first Acting Combatant, whose turn waits for *Start Turn*.
 
 #### Fudged Initiative
 

@@ -93,15 +93,16 @@ RSpec.describe 'The NPCs tablet', type: :request do
     expect(own['hp']).to include('current')
   end
 
-  it "asks the DM to approve its actions, as a player's" do
+  it "runs its actions on the server at once, as a player's, its own Roll waiting for the DM's Approve" do
     fight!
     _, init = get_json('/api/initiative', tab)
     opt = init['options'].find { |o| o['kind'] == 'attack' }
     expect(post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: lira[:id] }, tab)[0])
       .to eq(200)
     f = ActionFlows.instance.active.first
-    expect(f.tasks.first['status']).to eq('submitted')
-    expect(f.stage).to eq('declare')
+    expect(f.stage).to eq('builder')
+    expect(f.server_run?).to be(true)
+    expect(f.instance_variable_get(:@hold_request_rolls)).to be(true)
   end
 
   it "has the NPCs' steps while it is on, and leaves them to the DM tablet too" do
