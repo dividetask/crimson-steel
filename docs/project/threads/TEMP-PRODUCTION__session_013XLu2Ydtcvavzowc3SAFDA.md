@@ -63,3 +63,23 @@ a Competency bonus; (e) flag Stumpy's skills for a spot check.
 
 **Done:** (e) Stumpy already has `spot_check: [skills]`, so nothing changed.
 (a)–(d) answered in chat with proposals and questions. No rules changed yet.
+
+## 6. Generic Skill Feats chosen; Competency follow-ups (2026-12-18)
+
+**Asked / decided:** keep Skill Focus. Keep the Luck reroll feat under a
+better name. Add a feat that raises the Fumble Threshold to 3. Add
+Multidisciplinary (the skill advances, in every Class the Creature holds, at
+the fastest rate among those Classes). No to Instinct, Mentor and
+Cross-Training. Quick Work to be judged skill by skill later. Weapon Training
+is meant to stack with Prowess and with weapon-group Feats. Two class sources
+do not stack. Abilities that grant Fighter Weapon Training should add
+effective Fighter levels that stack with real ones, capped at character level.
+The ability in question is probably the Prophet's.
+
+**Done:** answered in chat. The Prophet's Foretold and the Loremaster's
+Bardic Knowledge are Luck, not Competency. They interact with the reroll feat.
+Gave the exact Competency wording of Intuitive Caster and Selective Spell, and
+the Competency penalties (untrained, armor and weapon without proficiency,
+Affliction Potency, low Prowess). Fighter Weapon Training is not in the code
+yet. Martial Devotion is the only grant of it found, and it uses the full
+Cleric level. Proposed names; nothing built until the questions are answered.
