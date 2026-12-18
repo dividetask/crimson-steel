@@ -149,3 +149,16 @@ so Larceny drops to Unaligned (4 ranks).
 
 **Asked:** drop the Arcane Trickster skill-rate issue; the author is handling
 it on another thread. Nothing changed here.
+
+## 12. 2026-12-18 — Elves and the Longbow; Rage; damage Thresholds
+
+**Asked:** Lysander is trained with the Longbow because Elves gain Longbow
+proficiency; fix that. Consider Olga raging and not raging, and show the
+Threshold of each damaging effect with its math.
+
+**Done:** Races can now list `weapon_proficiencies` (joined down the race
+chain, counted with the Classes' lists); Elf lists `[Longbow]`. Lysander's
+Longbow penalty (−2 Competency) is gone. Spec in `spec/equipment/training_spec.rb`.
+The Thresholds and the raging / not raging numbers were worked out in chat:
+Rage at Barbarian 4 adds Damage Reduction 2 and Damage Resilience 3 to Olga,
+and changes nothing on her own attacks.

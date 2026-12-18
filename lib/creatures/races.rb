@@ -73,7 +73,8 @@ module Creatures
         attribute_adjustments: attr_adj,
         attribute_substitution: (first_non_null.call('attribute_substitution') || {})
           .to_h { |from, to| [from.to_sym, to.to_sym] },
-        abilities: abilities
+        abilities: abilities,
+        weapon_proficiencies: chain.flat_map { |e| Array(e['weapon_proficiencies']).map(&:to_s) }.uniq
       }
     end
 

@@ -108,6 +108,7 @@ Your Classes list the Armor and the weapons you are **proficient** with (see **C
 
 - **Armor** is listed by category — Light, Medium, Heavy or Shield — and sometimes only that category's Armor that is not Metal Armor. Clothing needs no proficiency.
 - **Weapons** are listed by their proficiency — simple or martial, in the `Weapons` table — or one weapon by name. A natural weapon needs no proficiency.
+- **Your Race** can add weapons too: every Elf is proficient with the Longbow.
 - A Creature with no Class, or whose Class lists nothing — a monster's Class, say — is proficient with everything.
 - **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**. No Weapon Group is defined yet, so the Feats that choose one wait on that list.
 
@@ -893,7 +894,7 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 A Creature is **proficient** with the Armor categories and the weapons its Classes list ([class_descriptions.yaml](../creatures/class_descriptions.yaml): `armor_proficiencies`, `weapon_proficiencies`; an archetype without an entry reads its parent Class's). The lists of all of its Classes count together.
 
 - **Armor.** An entry is an Armor category (`Light`, `Medium`, `Heavy`, `Shield`), or `{category, metal: false}` for that category's non-metal Armor only. Clothing needs no proficiency.
-- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency.
+- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency. The Race's `weapon_proficiencies` ([creatures_race.yaml](../creatures/creatures_race.yaml), joined down its chain) count with the Classes' lists (author, 2026-12-18).
 - **No list.** A Creature with no Class, or with a Class that has no entry (a monster's Class, an NPC Class), is proficient with everything.
 
 Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): each `armor_proficiency` step adds the next of Light, Medium, Heavy after the last category the Classes give in full; a `weapon_proficiency` Feat adds the weapons of its Choice, a weapon group or one weapon.
