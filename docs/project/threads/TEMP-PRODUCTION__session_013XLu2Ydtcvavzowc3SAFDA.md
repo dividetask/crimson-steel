@@ -83,3 +83,22 @@ the Competency penalties (untrained, armor and weapon without proficiency,
 Affliction Potency, low Prowess). Fighter Weapon Training is not in the code
 yet. Martial Devotion is the only grant of it found, and it uses the full
 Cleric level. Proposed names; nothing built until the questions are answered.
+
+## 7. Competency split into Prowess / Ability / Focus; feat names (2026-12-18)
+
+**Decided:** the reroll feat is **Fortune's Favor**, a +1 Luck bonus that
+rerolls one die. The fumble feat is **Methodical**. Competency splits into
+three Bonus Types, written in the data: **Prowess**, **Ability** (from
+Abilities, not Classes) and **Focus** (from Feats). Selective Spell uses the
+total Competency (Prowess + Ability + Focus), for its effect and its
+prerequisite. Untrained and weapon-without-proficiency penalties become Focus,
+and do not stack with each other. Armor without proficiency may be
+Circumstance. Affliction Potency penalty: keep it, typed Focus, and re-examine
+what changes Potency. Martial Devotion at the full Cleric level needs no cap
+rule. Every skill earns Feat Slots. Skill Focus is repeatable; the other feats
+are to be evaluated. Luck does not stack. Multidisciplinary uses the fastest
+rate among held Classes. The ability remembered was Foretold.
+
+**Done:** answered in chat with the full Intuitive Caster text, what changes
+Potency, and opinions on the names and assignments. Nothing built yet; waiting
+on the remaining questions.
