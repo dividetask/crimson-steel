@@ -30,6 +30,16 @@ Feat Lists:
     skill: ritual
   Skill Feats:
     skill: any_skill
+  Athletics Feats:
+    skill: athletics
+  Acrobatics Feats:
+    skill: acrobatics
+  Appraisal Feats:
+    skill: appraisal
+  Craft Feats:
+    skill: craft_
+  Disguise Feats:
+    skill: disguise
   Human Bonus Feats:
     any_generic: true
     feats: [Armor Training]
@@ -82,6 +92,27 @@ Feat Grants:
     source: skill
     skill: perform_
     list: [Magical Feats, Ritual Magic Feats, Skill Feats]
+  # A Skill with Feats of its own offers them with the Skill Feats.
+  athletics_feat:
+    source: skill
+    skill: athletics
+    list: [Athletics Feats, Skill Feats]
+  acrobatics_feat:
+    source: skill
+    skill: acrobatics
+    list: [Acrobatics Feats, Skill Feats]
+  appraisal_feat:
+    source: skill
+    skill: appraisal
+    list: [Appraisal Feats, Skill Feats]
+  craft_feat:
+    source: skill
+    skill: craft_
+    list: [Craft Feats, Skill Feats]
+  disguise_feat:
+    source: skill
+    skill: disguise
+    list: [Disguise Feats, Skill Feats]
   # No Class casts Spells with Healing, but it casts Rituals (Surgery, Heal).
   healing_feat:
     source: skill

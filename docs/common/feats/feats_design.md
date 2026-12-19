@@ -34,7 +34,7 @@ You earn Feat Slots from three places:
 
 - **Race.** Most races give a Feat when you create your character. A race that gives no Feat says so by not granting one.
 - **Class.** Some classes give a Feat at set levels.
-- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in any skill, the martial skill included. Every skill's Slots offer the **Skill Feats** (Skill Focus, Fortune's Favor, Methodical, Multidisciplinary); the martial skill, the Magical Skills and healing offer their own lists as well.
+- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in any skill, the martial skill included. Every skill's Slots offer the **Skill Feats** (Skill Focus, Fortune's Favor, Methodical, Multidisciplinary); the martial skill, the Magical Skills, healing, athletics, acrobatics, appraisal, craft and disguise offer their own lists as well.
 
 Each Slot is filled from a list that depends on where the Slot came from, described next.
 
@@ -43,7 +43,7 @@ Every Slot has a Source and a Feat List. Sources:
 
 - **Race:** the Race grants a Feat Grant ability. A Race without that ability has no starting Slot; absence is not an error, and a Race never gets a Slot by default.
 - **Class level:** the Class advancement table lists a Feat Grant at that level.
-- **Skill:** a Skill produces `floor(Ranks / Skill Ranks Per Feat)` Slots in total. Ranks that make the count rise are the only trigger; later ranks never remove a Slot. The martial skill, the Magical Skills and healing have Feat Grants of their own; the `skill_feat` Grant (`skill: any`) covers every other trained Skill, so each trained Skill produces Slots once. Anyone with the ranks earns the Slot, whatever its Class. A Set Skill (perform) is a category, not a Skill: each instance the Creature has trained is a Skill of its own and earns its own Slots from its own ranks.
+- **Skill:** a Skill produces `floor(Ranks / Skill Ranks Per Feat)` Slots in total. Ranks that make the count rise are the only trigger; later ranks never remove a Slot. The martial skill, the Magical Skills, healing, athletics, acrobatics, appraisal, craft and disguise have Feat Grants of their own; the `skill_feat` Grant (`skill: any`) covers every other trained Skill, so each trained Skill produces Slots once. Anyone with the ranks earns the Slot, whatever its Class. A Set Skill (perform) is a category, not a Skill: each instance the Creature has trained is a Skill of its own and earns its own Slots from its own ranks.
 
 A Feat Grant gives `Default Feat Grant Count` Slots unless it names another count. A Slot is spent by choosing one Feat from its list; an empty Slot is kept until spent. The Slot records its Source so the sheet can show where each Feat came from.
 
@@ -147,7 +147,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 
 | Field | Meaning |
 |---|---|
-| `skill` | The Skill whose ranks offer it: `martial`, `magical` (a Magical Feat) or `ritual` (a Ritual Magic Feat). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
+| `skill` | The Skill whose ranks offer it: `martial`, `magical` (a Magical Feat), `ritual` (a Ritual Magic Feat), `any_skill` (a Skill Feat), a Skill's key (`athletics`, `craft_`: that Skill's own list), or `unassigned` (offered by no list until it is placed). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic, Ritual). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
@@ -207,7 +207,7 @@ An untyped `add` sums over every time the Feat is held. A `type: Focus` effect f
 @implementation
 A Feat Grant is named as an ability in a Race's `abilities` or at a level of a Class's `ability_progression`; `feat_lists.yaml` defines every one. Each time a Class's progression names a Grant up to the Creature's level in that Class, the Grant gives its Slots again.
 
-A Skill Grant names its Skill by its key in the Skill catalog: `martial`, `arcana`, `restricted_magic`, `evocation`, `invocation`, `druidic`, `healing`, and the Set Skill `perform_`.
+A Skill Grant names its Skill by its key in the Skill catalog: `martial`, `arcana`, `restricted_magic`, `evocation`, `invocation`, `druidic`, `healing`, `athletics`, `acrobatics`, `appraisal`, `disguise`, and the Set Skills `perform_` and `craft_`.
 
 ## What is computed
 

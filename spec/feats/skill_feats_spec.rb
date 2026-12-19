@@ -21,6 +21,18 @@ RSpec.describe 'Skill Feats' do
     expect(Feats.grant_offered(Feats.grant('arcana_feat')).map { |o| o[:name] }).to include('Skill Focus')
   end
 
+  it 'a Skill with Feats of its own offers them with the Skill Feats' do
+    names = ->(grant) { Feats.grant_offered(Feats.grant(grant)).map { |o| o[:name] } }
+    expect(names.call('athletics_feat')).to include('Trip', 'Knock Back', 'Grab', 'Swift Climber', 'Skill Focus')
+    expect(names.call('martial_feat')).not_to include('Trip', 'Knock Back', 'Grab', 'Saturation Resistance')
+    expect(names.call('acrobatics_feat')).to include('Sure-Footed')
+    expect(names.call('appraisal_feat')).to include('Arcane Touch')
+    expect(names.call('craft_feat')).to include('Thrifty')
+    expect(names.call('disguise_feat')).to include('Quick Change', 'Mimic')
+    offered = Feats.grants.keys.flat_map { |g| names.call(g) }
+    expect(offered).not_to include('Saturation Resistance')
+  end
+
   it 'Skill Focus adds +1 Focus to its Skill for each time it is held' do
     base = comp(acc(vex), 'stealth')
     one  = vex.merge(feats: [{ name: 'Skill Focus', grant: 'skill_feat', skill: 'stealth' }])

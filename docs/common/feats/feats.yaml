@@ -90,7 +90,7 @@ Improved Initiative:
   description: "You gain a +1 minor Providence bonus to all initiative checks. You may take this feat multiple times, each time improving your Providence bonus by another point. This benefit stacks with spells such as Anticipate Peril."
 
 Saturation Resistance:
-  skill: martial
+  skill: unassigned
   category: General
   prerequisites: [{attribute: cha}]
   repeatable: true
@@ -138,7 +138,7 @@ Charged Strike:
   description: "As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, it ignores 3 points of the target's magical damage reduction (including from being a higher tier)."
 
 Grab:
-  skill: martial
+  skill: athletics
   category: Active Attack
   description: "After hitting a creature with a natural attack you can reuse the same dice to make a free grapple check against that creature without provoking an attack of opportunity."
 
@@ -164,7 +164,7 @@ Riposte:
   description: "Whenever you parry an attack you can interrupt their attack with a riposte. In order to use this ability you must have at least 2 net successes on your parry check. You must spend dice as normal on your riposte but the target is unable to defend against it. Other creatures still get their reactions to the attack."
 
 Knock Back:
-  skill: martial
+  skill: athletics
   category: Active Attack
   description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target gains a Strength save to resist the movement."
 
@@ -192,7 +192,7 @@ Sunder:
   description: "You can attempt to sunder a creature's armor even if that armor is natural, such as a shell or tough hide. Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do deals 1 point of durability damage to their armor, reducing it by 1. Durability damage to natural armor is healed by 1 for every point of moderate healing the creature receives."
 
 Trip:
-  skill: martial
+  skill: athletics
   category: Active Attack
   description: "After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an Athletics check. They gain a free Athletics check to oppose you using the same number of dice they used to defend the attack, if any."
 
@@ -451,6 +451,40 @@ Multidisciplinary:
   skill: any_skill
   category: Skill
   description: "Each of your classes advances this skill at the fastest rate offered by any class you have at least 1 level in."
+
+# --- Skill-specific Feats ---------------------------------------------
+# Each Skill's own list (feat_lists.yaml), offered with the Skill Feats.
+
+Swift Climber:
+  skill: athletics
+  category: Skill
+  description: "Each check to climb moves you half your speed instead of a quarter."
+
+Sure-Footed:
+  skill: acrobatics
+  category: Skill
+  description: "You can take a 5 foot step in difficult terrain."
+
+Arcane Touch:
+  skill: appraisal
+  category: Skill
+  repeatable: true
+  description: "By physically examining an object for 1 minute you feel the magic bound into it, as though you had cast Detect Overt Magic on it. Each time you take this feat the effect moves one step up: Detect Stationary Magic, Detect Magic Signatures, See Magic, Identify Magic, then Read Magic."
+
+Thrifty:
+  skill: craft_
+  category: Skill
+  description: "Mundane materials for your crafting cost 20% less."
+
+Quick Change:
+  skill: disguise
+  category: Skill
+  description: "You can don a disguise in 1 minute instead of 10."
+
+Mimic:
+  skill: disguise
+  category: Skill
+  description: "You can copy the voice of a creature you have heard speak."
 
 # --- Racial: Human ------------------------------------------------------
 

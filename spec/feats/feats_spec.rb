@@ -74,7 +74,9 @@ RSpec.describe Feats do
       expect(grants).to eq('martial_feat' => 'martial', 'arcana_feat' => 'arcana',
                            'restricted_magic_feat' => 'restricted_magic', 'evocation_feat' => 'evocation',
                            'invocation_feat' => 'invocation', 'druidic_feat' => 'druidic',
-                           'perform_feat' => 'perform_', 'healing_feat' => 'healing', 'skill_feat' => 'any')
+                           'perform_feat' => 'perform_', 'healing_feat' => 'healing', 'skill_feat' => 'any',
+                           'athletics_feat' => 'athletics', 'acrobatics_feat' => 'acrobatics',
+                           'appraisal_feat' => 'appraisal', 'craft_feat' => 'craft_', 'disguise_feat' => 'disguise')
       per = described_class.config['Skill Ranks Per Feat']
       korth = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation arcana] })))
       expect(described_class.slots(korth).map { |s| s.values_at(:grant, :count) })
