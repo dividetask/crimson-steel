@@ -15,6 +15,7 @@ post '/dm/roll' do
   end
 
   entry = RollLog.store.add(
+    'scene_id'           => encounter_state.current_scene_id,
     'creature_id'        => payload['creature_id'],
     'creature_name'      => payload['creature_name'],
     'roll_name'          => payload['roll_name'],

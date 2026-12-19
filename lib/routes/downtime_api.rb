@@ -116,7 +116,7 @@ helpers do
       roll['dice'] = Array.new(roll['dice_count']) { rand(1..ActionFlow.die_size) }
       dois = ActionFlow.dois(roll['dice'], roll['tn'], roll['starting_value'])
       text = object_throw_result!(roll['throw'], dois)
-      RollLog.store.add('creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],
+      RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],
                         'bonus_penalty_list' => roll['bonus_penalty_list'], 'dice_count' => roll['dice_count'],
                         'starting_value' => roll['starting_value'], 'dice' => roll['dice'], 'dois' => dois, 'at' => Time.now.to_i)
       api_json(ok: true, used: text)

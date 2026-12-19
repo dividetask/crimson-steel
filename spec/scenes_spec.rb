@@ -147,6 +147,20 @@ RSpec.describe 'Scenes', type: :request do
     expect(es.combat_active?).to be(false)
   end
 
+  it "shows no Recent Action from before the Scene, nor a Roll from another Scene" do
+    log = RollLog::Store.new({}, data_path: File.join(tmp, 'roll_log.json'))
+    allow(RollLog).to receive(:store).and_return(log)
+    log.add('creature_id' => 3, 'creature_name' => 'Lysander', 'roll_name' => 'Arcana check', 'at' => Time.now.to_i - 5)
+    post_json('/api/dm/phase', { phase: 'social', scene_id: scene_id }, tab)
+    expect(get_json('/api/initiative', phone)[1]['latest']).to be_nil
+
+    log.add('creature_id' => 3, 'creature_name' => 'Lysander', 'roll_name' => 'Arcana check', 'at' => Time.now.to_i + 5)
+    expect(get_json('/api/initiative', phone)[1]['latest']).to be_nil
+    log.add('scene_id' => scene_id, 'creature_id' => 3, 'creature_name' => 'Lysander', 'roll_name' => 'Lore check',
+            'at' => Time.now.to_i + 5)
+    expect(get_json('/api/initiative', phone)[1]['latest']['headline']).to include('Lore check')
+  end
+
   it 'is picked from the web menu bar, and listed there only in a Social Encounter' do
     header 'Host', 'localhost'
     get '/notes', {}, host

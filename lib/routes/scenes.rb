@@ -39,10 +39,9 @@ helpers do
       return false unless scene && scene['entry_type'] == 'scene' &&
                           (scene['active'] || scene['id'] == es.current_scene_id)
     end
-    if es.combat_active?
-      es.end_combat
-      action_flows.clear_table!
-    end
+    # Ending a fight, or a new Scene, starts with no Recent Action.
+    action_flows.clear_table! if es.combat_active? || scene_id.to_i != es.current_scene_id.to_i
+    es.end_combat if es.combat_active?
     es.set_phase(:social)
     es.set_current_scene(scene && scene['id'])
     return true unless scene

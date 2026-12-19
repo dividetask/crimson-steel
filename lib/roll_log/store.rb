@@ -75,7 +75,9 @@ module RollLog
         'critical_count'     => e['critical_count'].to_i,
         # Methodical's (feats.yaml); nil is the Default Fumble Threshold.
         'fumble_threshold'   => (e['fumble_threshold'].nil? ? nil : e['fumble_threshold'].to_i),
-        'at'                 => (e['at'] || 0).to_i
+        'at'                 => (e['at'] || 0).to_i,
+        # The Scene it was rolled in: a Recent Action from another Scene is not shown.
+        'scene_id'           => (e['scene_id'].nil? ? nil : e['scene_id'].to_i)
       }
     end
 
