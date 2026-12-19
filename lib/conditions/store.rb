@@ -136,6 +136,17 @@ module Conditions
       @states.key?(creature_id.to_s)
     end
 
+    # A deleted Creature's Conditions go with it: its id is handed out again
+    # to the next spawn, which would otherwise inherit them.
+    def forget!(creature_id)
+      return false unless @states.delete(creature_id.to_s)
+      persist!
+      true
+    end
+
+    # Creature ids that hold Conditions, as strings.
+    def creature_ids = @states.keys
+
     # A Conditions::Instance pairing this Creature's State with the
     # shared Catalog, for running the documented operations.
     def instance_for(creature_id)
