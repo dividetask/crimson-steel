@@ -99,6 +99,7 @@ helpers do
     s['step'] = s['step'].merge('dm' => true) if s['step']
     action_flows.synchronize do
       f.sync!(s, claimed: ->(_) { true }, player: ->(cid) { claimed_combatant?(cid) }, traits: flow_traits)
+      f.note_hidden!(hidden_combatant_ids)
     end
   end
 

@@ -184,11 +184,14 @@ module Encounter
 
     # ---------- Roster mutations ----------
 
-    def add_combatant(creature_id, name_override: nil)
+    # +hidden+: kept from the players' tablets (docs/project/scenes.md → Hidden creatures).
+    def add_combatant(creature_id, name_override: nil, hidden: false)
       cid = creature_id.to_s
       raise ArgumentError, 'creature_id is required' if cid.empty?
 
       entry = blank_combatant(@next_combatant_id, cid, (name_override || '').to_s)
+      # A fight has nobody hidden (#start_combat).
+      entry[:hidden] = hidden == true && !combat_active?
       # Joining a fight under way: no turn until the Round ends.
       entry[:joining] = true if combat_active?
       @next_combatant_id += 1
@@ -211,6 +214,18 @@ module Encounter
       persist!
       removed.dup
     end
+
+    # Hide a Combatant from the players' tablets, or show it again. Only out
+    # of a fight: Start Combat shows everyone. Returns the flag, or nil for an
+    # unknown Combatant.
+    def set_hidden(combatant_id, hidden)
+      c = combatant_for(combatant_id) or return nil
+      c[:hidden] = hidden == true && !combat_active?
+      persist!
+      c[:hidden]
+    end
+
+    def hidden_combatant_ids = @combatants.select { |c| c[:hidden] }.map { |c| c[:id] }
 
     def remove_last_combatant_by_creature_id(creature_id)
       cid = creature_id.to_s
@@ -313,6 +328,8 @@ module Encounter
       @combat_anchor = { 'day_index' => ts[:day_index], 'round_of_day' => ts[:round_of_day] }
       @dm_luck_points = 0
       @combatants.each do |c|
+        # Whoever is in the fight is in the turn order: nobody stays hidden.
+        c[:hidden]              = false
         c[:luck_points]         = 0
         c[:concentration]       = []
         # A Long Cast goes on into the fight: `casting` is left as it is.
@@ -4192,6 +4209,7 @@ module Encounter
         # Rolled at Start Combat, shown when its player rolls (encounter_design.md → Rolling Initiative).
         initiative_preroll:  (c['initiative_preroll'] || '').to_s,
         joining:             c['joining'] == true,
+        hidden:              c['hidden'] == true,
         combat_pool_spent:   Integer(c['combat_pool_spent'] || 0),
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
@@ -4221,6 +4239,7 @@ module Encounter
         'id' => c[:id], 'creature_id' => c[:creature_id], 'name' => c[:name],
         'initiative_string' => c[:initiative_string], 'initiative_preroll' => c[:initiative_preroll].to_s,
         'joining' => c[:joining] == true,
+        'hidden' => c[:hidden] == true,
         'combat_pool_spent' => c[:combat_pool_spent],
         'time_tick_schedule' => c[:time_tick_schedule], 'luck_points' => c[:luck_points],
         'concentration' => c[:concentration].map { |e| stringify(e) },

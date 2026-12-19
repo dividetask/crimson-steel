@@ -1993,6 +1993,7 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 }
 .ce-field-grow { flex: 1 1 200px; }
 .ce-field-narrow { flex: 0 0 70px; }
+.ce-field-shown { flex: 0 0 100px; }
 
 .ce-field > span {
   display: block;
@@ -2116,6 +2117,8 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 
 .initiative-col-turn { width: 40px; }
 .initiative-set-form { margin: 0; }
+.initiative-hide-form { display: inline-block; margin-left: 6px; }
+.hidden-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
 .initiative-acting-marker { color: #b45309; font-weight: bold; }
 .hp-inline { display: flex; align-items: center; gap: 6px; }
 .hp-inline .hp-bar { width: 90px; }

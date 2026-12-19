@@ -107,6 +107,21 @@ class ActionFlow
   end
 
   def dm_started? = @dm_started
+
+  # A hidden creature acted in it, or was its target (docs/project/scenes.md →
+  # Hidden creatures). It sticks: showing the creature later brings nothing
+  # back, and hiding one leaves its earlier actions as they were.
+  def unseen? = !!@unseen
+
+  def note_hidden!(hidden_ids)
+    @unseen ||= hidden_ids.include?(@actor_id) || hidden_ids.include?(target_id)
+    self
+  end
+
+  # Whether a viewer playing +viewer_ids+ has a part in it: acts, is aimed at, or is asked something.
+  def part_of?(viewer_ids)
+    viewer_ids.include?(@actor_id) || viewer_ids.include?(target_id) || @tasks.any? { |t| viewer_ids.include?(t['owner_id']) }
+  end
   def attacker_id = @actor_id
   def attacker_name = @actor_name
 

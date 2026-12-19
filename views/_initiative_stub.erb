@@ -124,7 +124,13 @@
                 <%= "data-combatant-id=\"#{row[:combatant_id]}\" data-init=\"#{row[:initiative]}\" title=\"Double-click to set initiative\"" if editable %>><%= row[:initiative] || dash %></td>
             <%# A Combatant's Tier is the colour of its name (Tier Colors, ui_conventions.md). %>
             <% tier = row[:tier] if Creatures::Config.tiers.include?(row[:tier]) %>
-            <td class="initiative-col-name"><span class="initiative-name<%= " tier-#{tier}" if tier %>"<%= %( title="Tier #{tier}") if tier %>><%= row[:name] %></span><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %></td>
+            <td class="initiative-col-name"><span class="initiative-name<%= " tier-#{tier}" if tier %>"<%= %( title="Tier #{tier}") if tier %>><%= row[:name] %></span><% if row[:skipped] %> <span class="initiative-skip">(skip)</span><% end %><% if row[:hidden] %> <span class="initiative-skip">(hidden)</span><% end %><% if editable && !combat_active && !row[:is_pc] %>
+                <form method="post" action="/encounter/set_hidden" class="initiative-set-form initiative-hide-form">
+                  <input type="hidden" name="combatant_id" value="<%= row[:combatant_id] %>">
+                  <input type="hidden" name="hidden" value="<%= row[:hidden] ? 0 : 1 %>">
+                  <button type="submit" class="ce-btn ce-btn-tight" title="<%= row[:hidden] ? 'Show it to the players' : 'Hide it from the players' %>"><%= row[:hidden] ? 'Show' : 'Hide' %></button>
+                </form>
+              <% end %></td>
 
             <td class="initiative-col-hp">
               <% if row[:hp] %>

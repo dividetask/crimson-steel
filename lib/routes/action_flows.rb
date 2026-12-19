@@ -20,6 +20,11 @@ helpers do
     encounter_state.combatants.select { |c| c[:creature_id].to_s == acc.id.to_s }.map { |c| c[:id] }
   end
 
+  # A hidden creature's action stays off the tablets of the players with no
+  # part in it (docs/project/scenes.md → Hidden creatures). The DM tablet
+  # plays the creature, so it always has one.
+  def flow_unseen?(flow, mine) = flow.unseen? && !flow.part_of?(mine)
+
   # A prompt for a phone: what is asked, the options (grouped), or the roll.
   def flow_prompt_view(flow, t, viewer_ids = [t['owner_id']])
     what = "#{flow.actor_name} #{flow_verb(flow)}: #{flow.summary}."
@@ -237,7 +242,7 @@ helpers do
   # What the DM committed lately, for every phone: shown once each.
   def news_view(acc)
     mine = my_combatant_ids(acc)
-    action_flows.recent_done.map do |f|
+    action_flows.recent_done.reject { |f| flow_unseen?(f, mine) }.map do |f|
       { flow_id: f.id, text: f.outcome, yours: mine.include?(f.actor_id) }
     end
   end
@@ -253,7 +258,7 @@ helpers do
     flows = action_flows.active.select { |f| f.stage == 'builder' && f.roll_tasks.any? } + action_flows.recent_done(3600)
     flows.uniq(&:id).each do |f|
       at = [f.created_at, f.shared_at, f.finished_at].compact.max.to_f
-      next if at <= since
+      next if at <= since || flow_unseen?(f, mine)
       rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       done = f.status == 'done'
       next if rolls.empty? && !done
@@ -262,6 +267,7 @@ helpers do
                       done: done, text: text.empty? ? nil : text, yours: mine.include?(f.actor_id) }]
     end
     scene = encounter_state.current_scene_id
+    unseen = hidden_combatant_ids
     RollLog.store.recent(20).each do |e|
       next if e['at'].to_f <= since || e['scene_id'] != scene
       v = history_check_view(e, mine.include?(e['creature_id'].to_i), dm: dm)
@@ -270,6 +276,7 @@ helpers do
     DamageFeed.recent.each do |e|
       # An action's damage is in its own line.
       next if e[:by_id] || e[:at].to_f <= since
+      next if !dm && unseen.include?(e[:target_id])
       amounts = e[:damage].map { |d| "#{d[:amount]} #{d[:type]}".strip }.join(' + ')
       text = "#{e[:by]} did #{amounts} damage to #{e[:target]}"
       text += " (#{e[:afflictions].join(', ')})" if e[:afflictions].any?
@@ -302,7 +309,7 @@ helpers do
   # shared stays out — the commit does not reveal it.
   def history_view(acc)
     mine = my_combatant_ids(acc)
-    flows = action_flows.history.map do |f|
+    flows = action_flows.history.reject { |f| flow_unseen?(f, mine) }.map do |f|
       rolls = f.public_roll_overview(mine).select { |r| r[:final] }
                .map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       [f.finished_at.to_f, { flow_id: f.id, text: f.outcome, action_line: f.title_line(mine), round: f.round,
@@ -412,6 +419,7 @@ helpers do
     flows = action_flows.active.select { |f| f.stage == 'builder' && f.roll_tasks.any? } + action_flows.recent_shared
     # An action with no dice (a no-roll Cast such as Standard Spiritual Shield) is left out.
     flows.uniq(&:id).filter_map do |f|
+      next if flow_unseen?(f, mine)
       rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       next if rolls.empty?
       # done: committed — nothing more happens in it, so the phone lets its card be closed.
@@ -424,6 +432,7 @@ helpers do
   def shared_actions(acc)
     mine = my_combatant_ids(acc)
     action_flows.recent_shared.filter_map do |f|
+      next if flow_unseen?(f, mine)
       rolls = f.public_roll_overview(mine).select { |r| r[:final] }.map do |r|
         r.except(:claimed, :by).merge(color: roll_color(r[:owner_id]))
       end
@@ -567,7 +576,7 @@ helpers do
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
                           declare: [['spell', spell[:value]], ['dice', dice_opt[:value]], (['target', target] if target)].compact,
                           summary: "#{opt[:name]}#{n_text}#{where}", pool_cost: n, names: flow_names)
-    [action_flows.add(flow), nil]
+    [action_flows.add(flow.note_hidden!(hidden_combatant_ids)), nil]
   end
 
   # Create a Special Ability flow. A channeled Ability (Bardic Performance)
@@ -594,7 +603,7 @@ helpers do
     flow = ActionFlow.new(kind: 'special', category: opt[:category], actor_id: combatant[:id], actor_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
                           declare: declare, summary: summary, pool_cost: cost, ability: name, names: flow_names)
-    [action_flows.add(flow), nil]
+    [action_flows.add(flow.note_hidden!(hidden_combatant_ids)), nil]
   end
 
   # Create a Break Free flow from a player's request: its Athletics check is
@@ -609,7 +618,7 @@ helpers do
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
                           declare: [['dice', choice[:dice]]], summary: "#{opt[:name]} — #{choice[:dice]} dice",
                           pool_cost: choice[:pool_cost], ability: opt[:name], names: flow_names)
-    [action_flows.add(flow), nil]
+    [action_flows.add(flow.note_hidden!(hidden_combatant_ids)), nil]
   end
 
   # An action with a die roll still waiting on this player (theirs to roll
@@ -683,7 +692,7 @@ helpers do
                           target_id: target_id.to_i, action_value: action_value, names: flow_names,
                           strike_spell: strike && strike[:spell], category: strike && strike[:category],
                           pool_cost: choice && choice[:pool_cost])
-    [action_flows.add(flow), nil]
+    [action_flows.add(flow.note_hidden!(hidden_combatant_ids)), nil]
   end
 end
 
@@ -848,6 +857,7 @@ post '/encounter/live/sync' do
   end
   action_flows.synchronize do
     f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) }, player: ->(cid) { claimed_combatant?(cid) }, traits: flow_traits)
+    f.note_hidden!(hidden_combatant_ids)
     offer_reactions!(f) unless s['idle']
   end
   # A builder the DM closed without committing: nothing was spent.

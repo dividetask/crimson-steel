@@ -55,6 +55,7 @@ helpers do
   # Everyone but the Player Characters leaves; a monster cloned from a
   # template is deleted with its Combatant (as the roster's − does). Then each
   # of the Scene's Creatures joins, +count+ times: a template spawns that many.
+  # A row marked hidden joins hidden from the players (scenes.md → Hidden creatures).
   def replace_roster_with_scene!(scene)
     es = encounter_state
     pcs = Creatures.player_controlled.map { |c| c[:id].to_s }
@@ -68,13 +69,14 @@ helpers do
       cid = row['creature_id']
       rec = (Creatures::Dataset.get(cid) rescue nil) or next
       next if pcs.include?(cid.to_s)
+      hidden = row['hidden'] == true
       row['count'].to_i.times do
         if Array(rec[:tags]).include?('enemy_template')
           spawned = (Creatures.spawn_from_template(Integer(cid)) rescue nil) or next
           equip_spawned_creature(spawned)
-          es.add_combatant(spawned)
+          es.add_combatant(spawned, hidden: hidden)
         else
-          es.add_combatant(cid)
+          es.add_combatant(cid, hidden: hidden)
         end
       end
     end
@@ -98,11 +100,33 @@ helpers do
   end
 
   # The Scene's rows from the form's parallel scene_creature_id[] /
-  # scene_creature_count[] fields.
+  # scene_creature_count[] / scene_creature_hidden[] fields.
   def scene_creatures_from_params(params)
     ids    = Array(params[:scene_creature_id])
     counts = Array(params[:scene_creature_count])
-    ids.each_with_index.map { |id, i| { 'creature_id' => id, 'count' => counts[i] } }
+    hidden = Array(params[:scene_creature_hidden])
+    ids.each_with_index.map { |id, i| { 'creature_id' => id, 'count' => counts[i], 'hidden' => hidden[i].to_s == '1' } }
+  end
+
+  # ---- Hidden creatures (docs/project/scenes.md → Hidden creatures) ---------
+
+  def hidden_combatant_ids = encounter_state.hidden_combatant_ids
+
+  # The Combatants this viewer is told of: a player's tablet gets none of the
+  # hidden ones (+keep+: its own, should that be one).
+  def seen_combatants(keep: nil)
+    list = encounter_state.combatants
+    return list if request.nil? || dm?
+    list.reject { |c| c[:hidden] && c[:id] != keep }
+  end
+
+  # A Combatant's name where only the DM reads it.
+  def dm_name(c) = c[:hidden] ? "#{tracker_name(c)} (hidden)" : tracker_name(c)
+
+  # A player's tablet may not aim at a creature it was never told of.
+  def refuse_hidden_target!(target_id)
+    return if dm? || target_id.to_s.empty?
+    api_error(422, 'choose a target') if hidden_combatant_ids.include?(target_id.to_i)
   end
 
   # The Initiative tab's Scene card (docs/project/android_app.md → Scene card):
@@ -114,6 +138,13 @@ helpers do
       dm_body: (dm ? s['dm_description'].to_s : nil),
       map: (s['map_id'] ? api_target_map : nil) }
   end
+end
+
+# The Combat Tracker's Hide / Show beside a creature's name.
+post '/encounter/set_hidden' do
+  require_dm!
+  encounter_state.set_hidden(params[:combatant_id].to_i, params[:hidden].to_s == '1')
+  redirect back || '/encounter'
 end
 
 # The web menu bar's Scene picker: Social Encounter with this Scene, or none.

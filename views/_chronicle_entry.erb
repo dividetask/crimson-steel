@@ -85,7 +85,7 @@
     <% unless crs.empty? && !map %>
       <div class="ce-scene-meta">
         <% unless crs.empty? %>
-          <div><%= h crs.map { |r| (r['count'] > 1 ? "#{r['count']}× " : '') + scene_creature_name(r['creature_id']) }.join(', ') %></div>
+          <div><%= h crs.map { |r| (r['count'] > 1 ? "#{r['count']}× " : '') + scene_creature_name(r['creature_id']) + (r['hidden'] ? ' (hidden)' : '') }.join(', ') %></div>
         <% end %>
         <% if map %><div>Map: <%= h map[:name] %></div><% end %>
       </div>

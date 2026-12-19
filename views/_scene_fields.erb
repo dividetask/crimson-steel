@@ -36,6 +36,12 @@
       <label class="ce-field ce-field-narrow">
         <input type="number" name="scene_creature_count[]" min="1" value="<%= row ? row['count'] : 1 %>" aria-label="Count">
       </label>
+      <label class="ce-field ce-field-shown">
+        <select name="scene_creature_hidden[]" aria-label="Shown to the players, or hidden">
+          <option value="0">Shown</option>
+          <option value="1"<%= ' selected' if row && row['hidden'] %>>Hidden</option>
+        </select>
+      </label>
     </div>
   <% end %>
 </fieldset>

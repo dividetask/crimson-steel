@@ -280,7 +280,7 @@ helpers do
       # The saves due before that turn starts (encounter_turn_saves.rb).
       turn_saves: turn_saves_view(turn_save_combatant, dm: true),
       order: rows.map do |r|
-        { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
+        { combatant_id: r[:combatant_id], name: (r[:hidden] ? "#{r[:name]} (hidden)" : r[:name]), is_pc: r[:is_pc], acting: r[:acting],
           # The bar at the bottom follows the Acting Combatant.
           is_you: r[:combatant_id] == acting, initiative: r[:initiative],
           initiative_dice: Encounter::Initiative.decode(r[:initiative].to_s) }.merge(api_status_view(r, es, dm: true))
@@ -288,7 +288,9 @@ helpers do
       options: offered,
       # Out of combat: the creature the DM acts for (T-08), and whom it may pick.
       downtime: (actor && !api_in_combat? ? downtime_view(actor, Creatures.lookup(actor[:creature_id])) : nil),
-      dm_actors: (api_in_combat? ? [] : dm_actor_options.map { |a| { combatant_id: a[:combatant_id], name: a[:name] } }),
+      dm_actors: (api_in_combat? ? [] : dm_actor_options.map do |a|
+        { combatant_id: a[:combatant_id], name: hidden_combatant_ids.include?(a[:combatant_id]) ? "#{a[:name]} (hidden)" : a[:name] }
+      end),
       loot: tablet_loot_view(actor && actor[:creature_id]),
       busy: !!(actor && blocking_flow(actor)),
       targets: offered.empty? ? [] : api_targets(actor),

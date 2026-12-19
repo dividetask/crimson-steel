@@ -124,6 +124,7 @@ require_relative 'lib/action_sounds'
 require_relative 'lib/data_migrations'
 require_relative 'lib/app_release'
 require_relative 'lib/device_logs'
+require_relative 'lib/effect_log'
 require_relative 'lib/release_channel'
 require_relative 'lib/pending_issues'
 require_relative 'lib/turn_undo'
@@ -138,6 +139,14 @@ end
 if Sinatra::Application.run?
   # One-time changes to the campaign data in data/ (lib/data_migrations.rb).
   DataMigrations.run!
+  # From here on, what changes on a creature is logged (lib/effect_log.rb).
+  EffectLog.namer = ->(id) { (Creatures.get(id) || {})[:name] }
+  EffectLog.context = lambda do
+    es = Encounter.state
+    [es.phase.to_s, ("scene #{es.current_scene_id}" if es.current_scene_id),
+     (es.combat_active? ? es.round_label : 'no combat')].compact.join(' · ')
+  end
+  EffectLog.enabled = true
   # Still waiting for the build automation's APK? Say so in the console.
   (w = AppRelease.pending_warning) && warn("\n#{w}\n\n")
   LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name },

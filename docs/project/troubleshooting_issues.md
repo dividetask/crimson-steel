@@ -2,7 +2,7 @@
 
 Betatest notes, recorded as the author reports them. Whoever addresses an issue adds its status, cause and fix, with the commit that holds the fix.
 
-Device logs: [device_logs.md](device_logs.md).
+Device logs: [device_logs.md](device_logs.md). Effects log (damage, Conditions and spell effects as they happen): [effect_log.md](effect_log.md).
 
 ## Build under test
 

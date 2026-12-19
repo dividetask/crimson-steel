@@ -103,6 +103,22 @@
   </section>
 <% end %>
 
+<%# Who the players' tablets are told of (docs/project/scenes.md → Hidden creatures). %>
+<% shown_npcs = phase == :social ? @tracker_rows.reject { |r| r[:is_pc] } : [] %>
+<% if shown_npcs.any? %>
+  <section class="ar-panel">
+    <h3 class="ar-h">Creatures <span class="ar-dm">(DM only)</span></h3>
+    <% shown_npcs.each do |r| %>
+      <form method="post" action="/encounter/set_hidden" class="hidden-toggle">
+        <input type="hidden" name="combatant_id" value="<%= r[:combatant_id] %>">
+        <input type="hidden" name="hidden" value="<%= r[:hidden] ? 0 : 1 %>">
+        <span><%= h r[:name] %><% if r[:hidden] %> <span class="initiative-skip">(hidden)</span><% end %></span>
+        <button type="submit" class="ce-btn ce-btn-tight"><%= r[:hidden] ? 'Show' : 'Hide' %></button>
+      </form>
+    <% end %>
+  </section>
+<% end %>
+
 <%# Initiative stub: Combat Phase only. The Start/End Combat
     buttons inside it still drive the actual Combat mechanics. %>
 <% if phase == :combat %>

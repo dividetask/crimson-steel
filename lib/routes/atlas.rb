@@ -108,6 +108,11 @@ helpers do
     # never reaches the browser (defense in depth beyond the opaque overlay the
     # client paints). The DM sees through the fog, so their Tokens are untouched.
     tokens = tokens.reject { |t| atlas_token_under_fog?(t, fog) } if viewer != :dm
+    # Nor the Token of a hidden creature (docs/project/scenes.md → Hidden creatures).
+    if viewer != :dm
+      unseen = encounter_state.combatants.select { |c| c[:hidden] }.map { |c| c[:creature_id].to_s }
+      tokens = tokens.reject { |t| unseen.include?(t[:creature_id].to_s) }
+    end
     assigned = DeviceRegistry.instance.list.map { |d| d['character_id'].to_s }.reject(&:empty?)
     {
       ok:          true,

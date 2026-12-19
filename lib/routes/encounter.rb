@@ -362,7 +362,8 @@ helpers do
       hp:           nil, mana: nil, toxicity: nil,
       badges:       [],
       is_pc:        false,
-      tier:         nil
+      tier:         nil,
+      hidden:       combatant[:hidden] == true
     }
     return row unless creature
 

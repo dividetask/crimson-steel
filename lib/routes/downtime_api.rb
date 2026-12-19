@@ -254,7 +254,7 @@ end
 post '/api/downtime/give' do
   mine, acc = downtime_actor!
   b = (JSON.parse(request.body.read) rescue {}) || {}
-  if b['combatant_id'] && (c = encounter_state.combatant(b['combatant_id'].to_i))
+  if b['combatant_id'] && (c = seen_combatants.find { |x| x[:id] == b['combatant_id'].to_i })
     b['creature_id'] = c[:creature_id]
   end
   ref = b['ref'].to_i
@@ -291,6 +291,7 @@ post '/api/downtime/use_item' do
   mine, acc = downtime_actor!
   body = (JSON.parse(request.body.read) rescue {}) || {}
   ref = body['ref'].to_i
+  refuse_hidden_target!(body['target_id'])
   item = downtime_items(mine, acc).find { |it| it[:ref] == ref } or api_error(404, 'no such item')
   target = if item[:thrown] && body['target_id'].to_s == 'object' then { id: nil, creature_id: nil }
            elsif body['target_id'].to_s.empty? || item[:self_only] then mine

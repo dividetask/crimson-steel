@@ -92,6 +92,7 @@ The API answers only for the assigned Character:
 
 - The initiative list carries names, turn order, whether each has acted this Round, and the vitals a player may see (`Encounter::Visibility`): a Player Character's HP, Mana, Combat Pool and Conditions; for anyone else only the Combat Pool — their HP, Mana and Conditions are marked hidden and the app shows "?". Tier (for the name's colour) is sent for Player Characters only.
 - Notes and scene entries are filtered per Character (`visible_to`). Only the public text is sent, never `dm_description`.
+- A hidden creature is never sent ([scenes.md](scenes.md) → Hidden creatures).
 
 ## Character sheet
 

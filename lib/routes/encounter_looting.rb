@@ -59,7 +59,7 @@ helpers do
 
   def combat_creature_options
     seen = {}
-    encounter_state.combatants.each do |c|
+    seen_combatants.each do |c|
       next if seen.key?(c[:creature_id])
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       next unless acc

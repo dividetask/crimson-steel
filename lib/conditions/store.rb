@@ -37,6 +37,8 @@ module Conditions
         @states[id.to_s] = State.load(state_hash)
       end
       @zone_effects = (raw['zone_effects'] || []).map { |z| normalize_zone_effect(z) }
+      # What the effects log compares the next save with (lib/effect_log.rb).
+      @logged = to_h['creatures']
     end
     private :load_raw
 
@@ -45,7 +47,10 @@ module Conditions
 
     # Go back to what +snapshot+ returned.
     def restore!(raw)
+      was = @logged
       load_raw(raw)
+      # The effects log reads a turn taken back as the changes it undoes.
+      @logged = was
       persist!
       self
     end
@@ -169,8 +174,11 @@ module Conditions
     def persist!
       FileUtils.mkdir_p(File.dirname(@data_path))
       tmp = "#{@data_path}.tmp"
-      File.write(tmp, JSON.pretty_generate(to_h))
+      saved = to_h
+      File.write(tmp, JSON.pretty_generate(saved))
       File.rename(tmp, @data_path)
+      EffectLog.record(@logged || {}, saved['creatures']) if defined?(EffectLog)
+      @logged = saved['creatures']
     end
 
     private

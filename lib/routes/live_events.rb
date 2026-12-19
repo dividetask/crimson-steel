@@ -9,6 +9,15 @@ after do
   ChangeFeed.instance.bump! if request.post? && response.status < 400 && !@reads_only
 end
 
+# The effects log names the request behind each change (lib/effect_log.rb).
+# Worked out only when a change is written.
+before do
+  EffectLog.request = lambda do
+    who = dm_host? ? 'DM page' : (dm_device? ? 'DM tablet' : "tablet of ##{assigned_character_id || '?'}")
+    "#{request.request_method} #{request.path_info} (#{who})"
+  end
+end
+
 helpers do
   # +gap+: the least time between two notices on this stream.
   def event_stream(gap: 0)

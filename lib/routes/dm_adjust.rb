@@ -21,7 +21,13 @@ helpers do
     end
     out << { key: 'bleeding', label: 'Bleeding', value: (st.afflictions['bleeding'] || {})[:potency].to_i, max: nil }
     out << { key: 'toxicity', label: 'Magic toxicity', value: st.magic_toxicity.to_i, max: nil }
+    # Hide it from the players or show it again (docs/project/scenes.md → Hidden
+    # creatures): a number like the rest, so the tablet needs no field of its own.
+    out << { key: 'hidden', label: 'Hidden from players (0 no, 1 yes)', value: c[:hidden] ? 1 : 0, max: nil } if adjust_hidden?(c)
+    out
   end
+
+  def adjust_hidden?(c) = !encounter_state.combat_active? && !creature_is_pc?(c[:creature_id])
 
   def adjust_main_actions?(c)
     es = encounter_state
@@ -46,6 +52,9 @@ helpers do
       inst.set_affliction_potency('bleeding', value, inflicter_tier: tier,
                                                      current_round: es.bleed_first_resolution_round(c[:id]))
     when 'toxicity' then inst.set_magic_toxicity(value)
+    when 'hidden'
+      return 'not during a fight' unless adjust_hidden?(c)
+      es.set_hidden(c[:id], value.positive?)
     else return 'unknown field'
     end
     nil

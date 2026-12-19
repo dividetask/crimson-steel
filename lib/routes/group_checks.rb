@@ -11,6 +11,9 @@
 #   Skill); the NPCs are rolled here at once. Each player is matched against
 #   each NPC: the initiator's DoIS minus the other's, a success at the Default
 #   Success Threshold (check_resolution_design.md → Opposed Checks).
+# - A hidden NPC (docs/project/scenes.md → Hidden creatures) is never named to
+#   the players, nor is how they fared against it: with only hidden NPCs a
+#   public check reads as a plain one (*Perception check*).
 #
 # The Circumstance applies to the players' rolls only.
 GROUP_CHECKS = []
@@ -40,12 +43,13 @@ helpers do
   def group_check_npcs
     pcs = Creatures.player_controlled.map { |c| c[:id].to_s }
     encounter_state.combatants.reject { |c| pcs.include?(c[:creature_id].to_s) }
-                   .map { |c| { combatant_id: c[:id], creature_id: c[:creature_id], name: tracker_name(c) } }
+                   .map { |c| { combatant_id: c[:id], creature_id: c[:creature_id], name: tracker_name(c), hidden: c[:hidden] == true } }
   end
 
   # What the DM tablet's panel offers.
   def group_check_panel
-    { players: group_check_players, npcs: group_check_npcs,
+    { players: group_check_players,
+      npcs: group_check_npcs.map { |n| n.except(:hidden).merge(name: n[:hidden] ? "#{n[:name]} (hidden)" : n[:name]) },
       skills: GROUP_CHECK_SKILLS.map { |k| { key: k, name: k == 'lore' ? 'Lore' : Proficiencies.pretty_name(k) } },
       pairs: GROUP_CHECK_PAIRS.each_with_index.map { |(label, *), i| { key: i.to_s, name: label } },
       lore_types: Proficiencies.defined('lore_').map { |k, v| { key: k, name: v['label'] || k.split('_').map(&:capitalize).join(' ') } },
@@ -78,17 +82,19 @@ helpers do
     dois.nil? ? nil : DiceResolution.outcome_label(dois, fumble_threshold)
   end
 
-  # Each player against each NPC: [player name, NPC name, net, whether the player's side won].
+  # Each player against each NPC: { player, npc, net, player_wins (whether the
+  # player's side won), npc_hidden }.
   def group_check_matches(gc)
     return [] unless gc['opposed']
     players = gc['rolls'].select { |r| r['side'] == 'players' }
     npcs = gc['rolls'].select { |r| r['side'] == 'npcs' }
     players.product(npcs).map do |p, n|
-      next({ player: p['name'], npc: n['name'], net: nil, player_wins: nil }) unless p['dois'] && n['dois']
+      m = { player: p['name'], npc: n['name'], net: nil, player_wins: nil, npc_hidden: n['hidden'] == true }
+      next m unless p['dois'] && n['dois']
       init, other = gc['initiator'] == 'players' ? [p, n] : [n, p]
       net = init['dois'] - other['dois']
       init_wins = net >= DiceResolution.config.default_success_threshold
-      { player: p['name'], npc: n['name'], net: net, player_wins: gc['initiator'] == 'players' ? init_wins : !init_wins }
+      m.merge(net: net, player_wins: gc['initiator'] == 'players' ? init_wins : !init_wins)
     end
   end
 
@@ -100,7 +106,7 @@ helpers do
           starting_value: r['starting_value'], bonus: r['bonus'], dice: r['dice'], dois: r['dois'],
           outcome: group_check_outcome(r['dois'], r['fumble_threshold']) }
       end,
-      matches: group_check_matches(gc) }
+      matches: group_check_matches(gc).map { |m| m.except(:npc_hidden) } }
   end
 
   # "TN 7, Bonus +1" (no Bonus when it is 0).
@@ -109,9 +115,10 @@ helpers do
   end
 
   # "Deception check", "Deception check against Kael and Bran" (author, 2026-12-16).
+  # What the players read: a hidden NPC is left out.
   def group_check_title(gc, r)
     title = gc['lore'] ? 'Lore check' : "#{r['skill']} check"
-    npcs = gc['rolls'].select { |x| x['side'] == 'npcs' }.map { |x| x['name'] }
+    npcs = gc['rolls'].select { |x| x['side'] == 'npcs' && !x['hidden'] }.map { |x| x['name'] }
     return title if npcs.empty?
     against = npcs.size == 1 ? npcs[0] : "#{npcs[0..-2].join(', ')}#{npcs.size > 2 ? ',' : ''} and #{npcs[-1]}"
     "#{title} against #{against}"
@@ -130,7 +137,7 @@ helpers do
     GROUP_CHECKS.select { |gc| gc['public'] }.filter_map do |gc|
       r = gc['rolls'].find { |x| x['side'] == 'players' && x['creature_id'] == creature_id.to_s } or next
       lore = gc['lore']
-      mine = group_check_matches(gc).select { |m| m[:player] == r['name'] }
+      mine = group_check_matches(gc).select { |m| m[:player] == r['name'] && !m[:npc_hidden] }
       { id: gc['id'], title: group_check_title(gc, r), lore: lore,
         dice_count: r['dice_count'], tn: r['tn'], starting_value: (lore ? 0 : r['starting_value']),
         params: (lore ? nil : group_check_tn_line(r)),
@@ -181,6 +188,8 @@ post '/api/dm/group_check' do
   npcs.each do |n|
     acc = (Creatures.lookup(n[:creature_id]) rescue nil) or next
     r = group_check_roll(acc, n_skill, 0, side: 'npcs', name: n[:name], creature_id: n[:creature_id], combatant_id: n[:combatant_id]) or next
+    # As it stood when the check was made: showing the creature later changes no earlier roll.
+    r['hidden'] = true if n[:hidden]
     group_check_throw!(r)
     rolls << r
   end

@@ -48,8 +48,10 @@ module Chronicle
       out
     end
 
-    # [{ creature_id, count }]: one row per Creature, counts of the same
-    # Creature added together; rows with no Creature or a count below 1 dropped.
+    # [{ creature_id, count, hidden }]: one row per Creature, shown or hidden
+    # (docs/project/scenes.md → Hidden creatures), counts of the same row added
+    # together; rows with no Creature or a count below 1 dropped. `hidden` is
+    # only written when true.
     def normalize_scene_creatures(rows)
       totals = {}
       Array(rows).each do |r|
@@ -57,9 +59,10 @@ module Chronicle
         cid = (Integer(r['creature_id']) rescue nil) or next
         n   = (Integer(r['count'] || 1) rescue 0)
         next unless n.positive?
-        totals[cid] = totals.fetch(cid, 0) + n
+        key = [cid, [true, 'true', '1', 1].include?(r['hidden'])]
+        totals[key] = totals.fetch(key, 0) + n
       end
-      totals.map { |cid, n| { 'creature_id' => cid, 'count' => n } }
+      totals.map { |(cid, hidden), n| { 'creature_id' => cid, 'count' => n }.merge(hidden ? { 'hidden' => true } : {}) }
     end
 
     # Merge an updates hash onto an existing normalized Entry. Only

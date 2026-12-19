@@ -497,7 +497,7 @@ helpers do
               pool_cost: nil, mana_cost: 0, tile_spell: name }.merge(api_spell_tile_fields(name))
       # A weapon already aimed strikes its target: the picker offers no one else,
       # and the app picks it by itself (android_app.md → Spells).
-      opt[:not_targets] = es.combatants.map { |c| c[:id] } - [aim[:id]] if aim
+      opt[:not_targets] = seen_combatants(keep: combatant[:id]).map { |c| c[:id] } - [aim[:id]] if aim
       opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
       # No weapon attack, so a full round attack does not carry it past the Main Actions.
       left = (es.main_actions_remaining(combatant[:id]) rescue nil)
@@ -643,13 +643,15 @@ helpers do
   # Attack targets for the player's target picker: every other Combatant,
   # enemies (the other side of the PC / non-PC line) first.
   # The player's own entry (self: true) comes last; it is offered for Spells
-  # and Items (e.g. a heal), never for an Attack.
+  # and Items (e.g. a heal), never for an Attack. A player's tablet is offered
+  # no hidden creature (scenes.md → Hidden creatures).
   def api_targets(mine)
     mine_pc = creature_is_pc?(mine[:creature_id])
-    encounter_state.combatants.map do |c|
+    seen_combatants(keep: mine[:id]).map do |c|
       pc = creature_is_pc?(c[:creature_id])
       me = c[:id] == mine[:id]
-      { combatant_id: c[:id], name: me ? "#{tracker_name(c)} (you)" : tracker_name(c), enemy: !me && pc != mine_pc,
+      name = dm_device? ? dm_name(c) : tracker_name(c)
+      { combatant_id: c[:id], name: me ? "#{name} (you)" : name, enemy: !me && pc != mine_pc,
         self: me, dying: !!(encounter_state.creature_dying?(c[:id]) rescue false) }
     end.sort_by { |t| [t[:self] ? 2 : (t[:enemy] ? 0 : 1), t[:name]] }
   end
@@ -865,7 +867,7 @@ get '/api/initiative' do
   reconcile_player_combatants!
   acting = es.acting_combatant_id
   mine   = api_my_combatant(acc)
-  rows = es.combatants.map { |c| build_tracker_row(c, acting) }
+  rows = seen_combatants(keep: mine && mine[:id]).map { |c| build_tracker_row(c, acting) }
   rows = rows.sort_by { |r| [r[:initiative].to_s.empty? ? 1 : 0, invert_init(r[:initiative].to_s), r[:combatant_id]] }
   # An NPC played on the NPCs tablet sees its own row in full, as a player sees theirs.
   injury = viewer_sees_injury?
@@ -955,6 +957,7 @@ post '/api/turn/requests' do
   my_turn = api_in_combat? && es.acting_combatant_id == mine[:id]
   body = (JSON.parse(request.body.read) rescue nil)
   api_error(400, 'invalid payload') unless body.is_a?(Hash)
+  refuse_hidden_target!(body['target_id'])
 
   # A die roll waiting on this player comes first.
   if (busy = blocking_flow(mine))
