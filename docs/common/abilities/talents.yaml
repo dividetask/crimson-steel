@@ -336,6 +336,10 @@ Combat Trickery:
   type: talent
   description: "You become a prepared caster and can cast memorized spells without needing a ritual circle. You start with Quarter Intelligence plus 4 Arcane Study Points and gain an additional 2 Arcane Study Points each level. You are limited to learning simple arcane spells from the enchantment school, illusion subschool, or the following list: Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace and Latchwork."
 
+Beguiler Spellcasting:
+  type: talent
+  description: "You become a spontaneous caster and cast with Evocation. You know every spell on the Beguiler list, every version up to your Tier (no higher than Tier 1 before Beguiler level 6), and learn no others: Beguiling Gift, Charm, Command, Confusion, Daze, Distract, Fear, Hideous Laughter, Hold Person, Lull, Phantasm, Blindspot, Blur, Dazzle, Disguise, Glamour and Illusion of Calm."
+
 Mage Hand Legerdemain:
   type: talent
   description: "When you cast any Mage Hand spell the hand can be invisible and your hand can enter unwilling creature's square regardless of spell tier. The hand can use your Dexterity score and your skill ranks instead of the spell's but with a -1 Circumstance penalty."

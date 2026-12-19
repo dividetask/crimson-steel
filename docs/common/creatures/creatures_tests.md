@@ -330,7 +330,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A Sorcerer's pool is the spells cast with Arcana.** `Healing Word` (no Arcana) is reported as not allowed for a Sorcerer; `Charm` (Arcana and Perform) and `Fire` (Arcana and Druidic) are in its pool, `Heal`, `Entangle` and `Mockery` are not.
 
-**`filter` takes one casting skill or a list.** A `points` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
+**`filter` takes one casting skill or a list.** A `spontaneous` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
 
 **The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Cutting Words` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
 

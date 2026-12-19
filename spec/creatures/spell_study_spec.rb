@@ -235,7 +235,7 @@ RSpec.describe 'Study Spells', type: :model do
 
     it 'lists, per Class, what the Creature could change' do
       study = Creatures.lookup(3).spell_study
-      expect(study.map { |b| b.values_at(:class_key, :mode) }).to eq([%w[wizard arcane_study]])
+      expect(study.map { |b| b.values_at(:class_key, :mode) }).to eq([%w[wizard prepared]])
       expect(study.first[:forget].map { |f| f[:name] }).to include('Fire Bolt')
       expect(study.first[:forget].map { |f| f[:name] }).not_to include('Fire Dart')
     end

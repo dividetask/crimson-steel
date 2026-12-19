@@ -70,7 +70,7 @@ RSpec.describe CharacterCreation, type: :model do
 
     it 'gives Wizards Arcane Study: half Intelligence + level^2 + 5 AP, any arcana spell' do
       sel = by_key['wizard'][:spell_selection]
-      expect(sel[:mode]).to eq('arcane_study')
+      expect(sel[:mode]).to eq('prepared')
       expect(sel[:budget_by_int][20]).to eq(16) # 20 / 2 + 1 * 1 + 5 at level 1
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
       expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
@@ -79,7 +79,7 @@ RSpec.describe CharacterCreation, type: :model do
 
     it 'gives Sorcerers level^2 + 5 Spell Points on Arcana spell versions up to Tier 1' do
       sel = by_key['sorcerer'][:spell_selection]
-      expect(sel[:mode]).to eq('points')
+      expect(sel[:mode]).to eq('spontaneous')
       expect(sel[:budget_by_int].values.uniq).to eq([6]) # 1 * 1 + 5, whatever the Intelligence
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
       expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
@@ -93,7 +93,7 @@ RSpec.describe CharacterCreation, type: :model do
 
     it 'gives Bards level^2 / 2 + 4 Spell Points on Perform spells' do
       sel = by_key['bard'][:spell_selection]
-      expect(sel[:mode]).to eq('points')
+      expect(sel[:mode]).to eq('spontaneous')
       expect(sel[:budget_by_int].values.uniq).to eq([4])
       names = sel[:series].map { |s| s[:series] }
       expect(names).to include('Mockery', 'Charm')
@@ -121,7 +121,7 @@ RSpec.describe CharacterCreation, type: :model do
 
     it 'has the Cleric pick a deity and domains (any but anathema)' do
       sel = by_key['cleric'][:spell_selection]
-      expect(sel[:mode]).to eq('domain')
+      expect(sel[:mode]).to eq('divine')
       expect(sel[:max_domains]).to eq(2)
       expect(sel[:series_picks]).to eq(8)
       expect(sel[:class_candidates]).to include('Sacred Flame', 'Spiritual Shield')
@@ -183,7 +183,7 @@ RSpec.describe CharacterCreation, type: :model do
       bard = Creatures.lookup(id)
       expect(bard.granted_abilities.map { |g| g[:name] })
         .to include('Petty Mockery', 'Trivial Charm', 'Light', 'Detect Overt Magic')
-      expect(bard.spell_points.first).to include(mode: 'points', budget: 4, spent: 4, not_allowed: [], over_tier: [])
+      expect(bard.spell_points.first).to include(mode: 'spontaneous', budget: 4, spent: 4, not_allowed: [], over_tier: [])
     end
 
     it 'records a deity / domains for the Cleric domain flow' do

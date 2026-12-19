@@ -43,7 +43,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
     it 'spends AP per version and reports missing lower versions' do
       out = sheet_line(:arcane_trickster, ['Message', 'Hideous Laughter', 'Lesser Phantasm'], level: 4)
-      expect(out).to include(mode: 'arcane_study', spent: 5)
+      expect(out).to include(mode: 'prepared', spent: 5)
       expect(out[:missing]).to contain_exactly('Giggles', 'Faint Phantasm')
     end
 
@@ -86,7 +86,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
       vessa = ['Fire Burst', 'Standard Charm', 'Hideous Laughter', 'Giggles', 'Lesser Illusion', 'Lesser Disguise',
                'Detect Stationary Magic', 'Message', 'Light', 'Mage Hand', 'Sift']
       expect(sheet_line(:sorcerer, vessa, level: 4))
-        .to include(mode: 'points', budget: 21, spent: 21, missing: [], not_allowed: [], over_tier: [])
+        .to include(mode: 'spontaneous', budget: 21, spent: 21, missing: [], not_allowed: [], over_tier: [])
     end
 
     it 'charges the difference for swapping a version for a higher one' do

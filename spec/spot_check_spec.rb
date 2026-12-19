@@ -264,7 +264,7 @@ RSpec.describe 'Spot Check', type: :request do
       expect(acc.granted_abilities.select { |g| g[:source] == 'class:mystic_theurge@arcane' }.length).to eq(bought.length)
       expect(Creatures::Advancement.casting_skill('mystic_theurge@arcane')).to eq('arcana')
       arcane = acc.spell_points.find { |p| p[:class_key] == 'mystic_theurge@arcane' }
-      expect(arcane).to include(mode: 'arcane_study', missing: [], not_allowed: [])
+      expect(arcane).to include(mode: 'prepared', missing: [], not_allowed: [])
       expect(arcane[:budget]).to eq(14)
     end
 

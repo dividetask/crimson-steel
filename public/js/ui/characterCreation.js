@@ -51,7 +51,7 @@ function slug(text) {
 
 // Modes that buy individual spell versions from a point pool.
 function isPointMode(sel) {
-  return sel.mode === 'points' || sel.mode === 'arcane_study';
+  return sel.mode === 'spontaneous' || sel.mode === 'prepared';
 }
 
 class CharacterCreator {
@@ -176,7 +176,7 @@ class CharacterCreator {
     return this.state.attrs.int + this.raceAdj('int') + (this.blob.inherent_bonus || 0);
   }
 
-  // Point modes (points, arcane_study): the pool for the current
+  // Point modes (spontaneous, prepared): the pool for the current
   // Intelligence (only Arcane Study reads it), and the points spent on picks.
   pointsBudget(sel) {
     return sel.budget_by_int[Math.max(0, Math.min(40, this.effectiveInt()))] || 0;
@@ -220,7 +220,7 @@ class CharacterCreator {
 
   spellsValid() {
     const sel = this.currentClass().spell_selection;
-    if (sel.mode === 'domain') {
+    if (sel.mode === 'divine') {
       return !!this.state.deity && this.state.domains.length === this.requiredDomainCount(sel) &&
         this.checkedSpells().length === this.requiredSeriesCount(sel);
     }
@@ -501,9 +501,9 @@ class CharacterCreator {
       const sel = cls.spell_selection;
       if (sel) {
         let label;
-        if (sel.mode === 'domain') label = 'Spells: deity & domains';
-        else if (sel.mode === 'points') label = 'Spells: ' + this.pointsBudget(sel) + ' Spell Points';
-        else if (sel.mode === 'arcane_study') label = 'Spells: Arcane Study points';
+        if (sel.mode === 'divine') label = 'Spells: deity & domains';
+        else if (sel.mode === 'spontaneous') label = 'Spells: ' + this.pointsBudget(sel) + ' Spell Points';
+        else if (sel.mode === 'prepared') label = 'Spells: Arcane Study points';
         else if (sel.mode === 'tiered_count') label = 'Spells: ' + this.tierCapList(sel).join(' / ') + ' by tier';
         else label = 'Spells: ' + sel.budget + ' known';
         props.appendChild(el('div', { class: 'cc-prop cc-prop-spell', text: label }));
@@ -600,7 +600,7 @@ class CharacterCreator {
 
   buildSpells() {
     const sel = this.currentClass().spell_selection;
-    if (sel.mode === 'domain') return this.buildDomain(sel);
+    if (sel.mode === 'divine') return this.buildDomain(sel);
     if (isPointMode(sel)) return this.buildPointPicker(sel);
     return this.buildSpellPicker(sel);
   }
@@ -609,7 +609,7 @@ class CharacterCreator {
   // version ticks every lower-Tier one, unticking it unticks every
   // higher-Tier one. Spell Points buy each version on its own.
   buildPointPicker(sel) {
-    const study = sel.mode === 'arcane_study';
+    const study = sel.mode === 'prepared';
     const wrap = el('div', { class: 'cc-section cc-spells' });
     const counter = el('div', { class: 'cc-counter' });
     const list = el('div', { class: 'cc-spell-list' });
@@ -821,7 +821,7 @@ class CharacterCreator {
     addRow('Attributes', this.blob.attributes.map((a) => a.toUpperCase() + ' ' + this.shownAttr(a)).join('  '));
     addRow('Skills', this.collectSkills().map((k) => this.summaryLabel(k)).join(', ') || 'none');
     const sel = cls && cls.spell_selection;
-    if (sel && sel.mode === 'domain') {
+    if (sel && sel.mode === 'divine') {
       addRow('Deity', this.state.deity || '—');
       addRow('Domains', this.state.domains.join(', ') || '—');
       addRow('Spells', this.checkedSpells().join(', ') || 'none');

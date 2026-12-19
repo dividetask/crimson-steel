@@ -92,6 +92,8 @@ bloodrager:
   summary: "Rage awakens innate magic: casts arcane spells with Evocation."
 arcane_trickster:
   summary: "A rogue who studies illusion and enchantment and plies magic for sleight of hand."
+beguiler:
+  summary: "A rogue born with a knack for charm and deceit, whose spells strike hardest at a foe caught off guard."
 poisoner:
   summary: "Brews poisons and lands them where a sneak attack does the most harm."
 ranger:

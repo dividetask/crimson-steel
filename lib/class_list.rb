@@ -184,19 +184,19 @@ module ClassList
     sp ? Array(sp['tiers']) : nil
   end
 
-  # The `points` spell_selection block when the Class buys spell versions
+  # The `spontaneous` spell_selection block when the Class buys spell versions
   # with a pool set by level alone (Sorcerer, Bard) — the table shows it per
   # level. Arcane Study pools also depend on Intelligence, so they get none.
   def point_pool(cls)
     sel = cls['spell_selection']
-    (sel.is_a?(Hash) && sel['mode'].to_s == 'points') ? sel : nil
+    (sel.is_a?(Hash) && sel['mode'].to_s == 'spontaneous') ? sel : nil
   end
 
   # Levels 1–N (N is the deepest level with authored Spell data, at least 5),
   # each with per-level Mana, the ranks/save-bonus gained at each of the three
   # Proficiency Rates (Aligned / Unaligned / Opposed), the Special Abilities
   # gained, and — for a `tiered_count` Class — the Spells known at each tracked
-  # Tier, or — for a `points` Class — its Spell Points. The rate values come
+  # Tier, or — for a `spontaneous` Class — its Spell Points. The rate values come
   # straight from the game's own rate formulas
   # (Proficiencies::Ranks): an Aligned Skill or Save advances at 5·level/3, an
   # Unaligned one at level, and an Opposed one at 2·level/3.
@@ -259,18 +259,22 @@ module ClassList
     scope   = (filters.empty? || filters.include?('any')) ? 'any spell' : "#{filters.map { |f| titleize(f) }.join(' and ')} spells"
     case sel['mode'].to_s
     when 'count'  then "Learns #{scope}."
-    when 'points'
+    when 'spontaneous'
       "Spends Spell Points on #{scope}#{', advanced ones included' if sel['advanced']}; " \
         "a version costs #{Array(sel['costs']).join(' / ')} by Tier and needs no lower version.#{tier_limit_note(sel)}"
-    when 'domain' then 'Picks spell series from its class and domain candidates.'
-    when 'arcane_study'
+    when 'divine' then 'Picks spell series from its class and domain candidates.'
+    when 'prepared'
       skill  = sel['skill'] || 'arcana'
       kinds  = (Array(sel['schools']) + Array(sel['subschools'])).join(' and ')
       pool   = Array(sel['schools']).include?('any') ? "any #{skill} spell" : "#{skill} #{kinds} spells"
       extras = Array(sel['extra_spells'])
       "Spends Arcane Study points from level #{sel['starts_at_level'] || 1} on " \
         "#{pool}#{extras.empty? ? '' : ", plus #{extras.join(', ')}"}.#{tier_limit_note(sel)}"
-    when 'auto'   then "Automatically knows every #{scope}."
+    when 'auto'
+      listed = Array(sel['spells'])
+      if listed.empty? then "Automatically knows every #{scope}."
+      else "From level #{sel['starts_at_level'] || 1}, knows every version up to its Tier of: #{listed.join(', ')}.#{tier_limit_note(sel)}"
+      end
     else ''
     end
   end

@@ -96,8 +96,8 @@ RSpec.describe 'Compendium Classes', type: :request do
   end
 
   describe 'Rogue archetypes' do
-    it 'lists both Arcane Trickster and Poisoner on the Rogue page' do
-      expect(ClassList.detail('rogue')[:archetypes].map { |a| a[:key] }).to contain_exactly('arcane_trickster', 'poisoner')
+    it 'lists Arcane Trickster, Beguiler and Poisoner on the Rogue page' do
+      expect(ClassList.detail('rogue')[:archetypes].map { |a| a[:key] }).to contain_exactly('arcane_trickster', 'beguiler', 'poisoner')
     end
 
     it 'describes Arcane Trickster Arcane Study instead of per-Tier spell counts' do

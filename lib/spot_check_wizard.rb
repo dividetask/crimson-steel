@@ -115,8 +115,8 @@ module SpotCheckWizard
     record[:classes].keys.select do |key|
       sel = selection(key)
       case sel['mode'].to_s
-      when 'points', 'arcane_study' then SP.budget(sel, level: record[:classes][key][:level], int: acc.attribute_value(:int)).positive?
-      when 'domain' then true
+      when 'spontaneous', 'prepared' then SP.budget(sel, level: record[:classes][key][:level], int: acc.attribute_value(:int)).positive?
+      when 'divine' then true
       when 'tiered_count' then tier_caps(sel, record[:classes][key][:level]).values.sum.positive?
       else false
       end
@@ -216,8 +216,8 @@ module SpotCheckWizard
       SpotCheckWizard.spell_classes(@work).each do |key|
         sel = SpotCheckWizard.selection(key)
         case sel['mode'].to_s
-        when 'points', 'arcane_study' then bought_spells(key, sel)
-        when 'domain' then domain_spells(key)
+        when 'spontaneous', 'prepared' then bought_spells(key, sel)
+        when 'divine' then domain_spells(key)
         when 'tiered_count' then tiered_spells(key, sel)
         end
         second_lists(key, rebuy: true)

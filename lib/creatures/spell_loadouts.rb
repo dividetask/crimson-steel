@@ -30,7 +30,7 @@ module Creatures
     def caster_class(classes)
       (classes || {}).each do |key, entry|
         sel = (Advancement.look_up_class(key) || {})['spell_selection']
-        return [key, entry, sel] if SpellPoints.mode?(sel) || (sel && sel['mode'].to_s == 'domain')
+        return [key, entry, sel] if SpellPoints.mode?(sel) || (sel && sel['mode'].to_s == 'divine')
       end
       nil
     end
@@ -41,7 +41,7 @@ module Creatures
     def roll(loadout_id, choices:, sel:, level:, tier:, int: 0, rng: Random.new)
       spec = all[loadout_id.to_s] or raise ArgumentError, "unknown spell_loadout #{loadout_id.inspect}"
       choices = (choices || {}).dup
-      return roll_cleric(spec, choices, sel, rng) if sel['mode'].to_s == 'domain'
+      return roll_cleric(spec, choices, sel, rng) if sel['mode'].to_s == 'divine'
 
       choices.merge('spellcasting' => roll_points(spec, choices['spellcasting'], sel, level: level, tier: tier, int: int, rng: rng))
     end

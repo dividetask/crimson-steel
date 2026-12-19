@@ -46,7 +46,7 @@ List). The page mirrors the design document's per-Class layout:
     progression, e.g. the Bloodrager) — one column per tracked Spell Tier,
     giving the number of spells of that Tier known at each level. This is
     the same data character creation uses for the per-Tier spell picks.
-  - **Spell Points** (only for a `points` Class — Sorcerer, Bard) — the
+  - **Spell Points** (only for a `spontaneous` Class — Sorcerer, Bard) — the
     pool at each level, from the Class's `budget` formula. Arcane Study
     pools also depend on Intelligence, so those Classes get no column.
     No counts are invented for other casters; they carry only a one-line

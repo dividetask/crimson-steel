@@ -326,6 +326,7 @@ module Creatures
         end
 
         Array(cls['granted_spells']).each { |name| push.call(name, "class:#{key}") }
+        listed_spells(cls['spell_selection'], entry[:level]).each { |name| push.call(name, "class:#{key}") }
 
         deity = entry[:choices]['deity']
         chosen_domains = Array(entry[:choices]['domains'])
@@ -352,7 +353,7 @@ module Creatures
         granted_so_far = progression.select { |lvl, _| Integer(lvl) <= entry[:level] }
                                    .values.flatten
         next unless granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
-        series_picks = (cls['spell_selection'] || {})['mode'] == 'domain'
+        series_picks = (cls['spell_selection'] || {})['mode'] == 'divine'
         casting_picks.each do |name|
           if series_picks && Creatures::Deities.candidate_series?(name)
             series_versions(name).each { |v| push.call(v, "class:#{key}") }
@@ -417,6 +418,18 @@ module Creatures
     def known_spell?(name)
       require_relative '../creature_sheet' unless defined?(CreatureSheet)
       !CreatureSheet.spell_info(name.to_s).nil?
+    end
+
+    # An `auto` selection's `spells` list (the Beguiler): every version of each
+    # listed spell up to the Tier the Class allows (creatures_advancement.yaml).
+    def listed_spells(sel, level)
+      return [] unless sel.is_a?(Hash) && sel['mode'].to_s == 'auto' && level.to_i >= (sel['starts_at_level'] || 1).to_i
+
+      cap = Creatures::SpellPoints.max_tier(sel, level: level, tier: tier)
+      Array(sel['spells']).map(&:to_s).select { |s| Abilities.catalog.ability?(s) }.flat_map do |s|
+        count = Array(Abilities.catalog.ability(s)['tier']).size
+        Array.new(count) { |i| Abilities.lookup(s, axis_index: i) }.select { |v| v && v['tier'].to_i <= cap }.map { |v| v['name'] }
+      end
     end
 
     def series_versions(series)

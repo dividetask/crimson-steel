@@ -2,22 +2,22 @@ require_relative '../abilities'
 require_relative 'formula'
 
 module Creatures
-  # Spell versions bought with points: the `points` spell_selection mode
-  # (Sorcerer, Bard) and `arcane_study` (Wizard, Arcane Trickster). A version
+  # Spell versions bought with points: the `spontaneous` spell_selection mode
+  # (Sorcerer, Bard) and `prepared` (Wizard, Arcane Trickster). A version
   # costs `costs[tier]`. Arcane Study also needs every lower version of the
-  # series learned; `points` does not, so swapping a version for a higher one
+  # series learned; `spontaneous` does not, so swapping a version for a higher one
   # costs the difference. See creatures_advancement.yaml.
   module SpellPoints
     module_function
 
-    MODES = %w[points arcane_study].freeze
+    MODES = %w[spontaneous prepared].freeze
 
     def mode?(sel)
       sel.is_a?(Hash) && MODES.include?(sel['mode'].to_s)
     end
 
     def lower_versions_needed?(sel)
-      sel['mode'].to_s == 'arcane_study'
+      sel['mode'].to_s == 'prepared'
     end
 
     def cost(sel, tier)

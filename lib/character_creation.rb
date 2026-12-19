@@ -188,12 +188,12 @@ module CharacterCreation
     return nil unless sel
 
     case sel['mode']
-    when 'domain'
-      { mode: 'domain', max_domains: Integer(sel['domains'] || 2),
+    when 'divine'
+      { mode: 'divine', max_domains: Integer(sel['domains'] || 2),
         series_picks: Integer(sel['series_picks'] || 8),
         class_candidates: Creatures::Deities.candidate_series(cls, []),
         domains: domains_blob, deities: deities_blob }
-    when 'arcane_study', 'points'
+    when 'prepared', 'spontaneous'
       spell_points_blob(sel)
     when 'count'
       { mode: 'count', budget: eval_budget(sel['budget']),
@@ -278,7 +278,7 @@ module CharacterCreation
   #   'attributes' — { attr_key => integer } base scores.
   #   'skills'     — [concrete skill key, …] trained Skills.
   #   'spells'     — [spell or spell version name, …] for casters who pick.
-  #   'deity' / 'domain' — for the Cleric's domain mode.
+  #   'deity' / 'domain' — for the Cleric's `divine` mode.
   def create!(params)
     name = params['name'].to_s.strip
     raise ArgumentError, 'a character name is required' if name.empty?
@@ -341,7 +341,7 @@ module CharacterCreation
     return {} unless sel
 
     case sel['mode']
-    when 'domain'
+    when 'divine'
       choices = {}
       deity = params['deity'].to_s
       domains = Array(params['domains']).map(&:to_s).reject(&:empty?)
@@ -350,7 +350,7 @@ module CharacterCreation
       series = Array(params['spells']).map(&:to_s).reject(&:empty?)
       choices['spellcasting'] = series unless series.empty?
       choices
-    when 'count', 'points', 'tiered_count', 'arcane_study'
+    when 'count', 'spontaneous', 'tiered_count', 'prepared'
       spells = Array(params['spells']).map(&:to_s).reject(&:empty?)
       spells.empty? ? {} : { 'spellcasting' => spells }
     else
