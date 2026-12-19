@@ -18,7 +18,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 ## Dice
 
-**Target Number**: The number each die in a roll is compared against to determine it's effect. Abbreviated **TN**.
+**Target Number**: The number each die in a roll is compared against to determine its effect. Abbreviated **TN**.
 
 **Minimum Target Number**: Lowest possible TN.
 
@@ -28,7 +28,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Penalty**: A negative modifier that increases the Target Number of a Roll.
 
-**Bonus/Penalty Type**: The label attached to each Bonus or Penalty identifying its stacking category. Bonuses or Penalties of the same type do not stack only the highest Bonus and Lowest Penalty (absolute value of each) is counted.
+**Bonus/Penalty Type**: The label attached to each Bonus or Penalty identifying its stacking category. Bonuses or Penalties of the same Type do not stack: only the highest Bonus and the lowest Penalty (the largest of each by absolute value) are counted.
 
 **TN Net Modifier**: The combined effect of all Bonuses and Penalties on a Roll, after per-Type stacking. When applying the Net Modifier would push the Target Number past the Minimum or Maximum, the overflow becomes a Starting Value.
 
@@ -46,7 +46,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Neutral Result**: A die result between Failure and the Target Number. They do not contribute to the DoIS.
 
-**Ace**: A die that rolled the highest result. Typically counts as two successes rather then one.
+**Ace**: A die that rolled the highest result. Typically counts as two Successes rather than one.
 
 ## Checks
 

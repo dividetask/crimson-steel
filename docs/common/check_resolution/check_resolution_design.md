@@ -38,7 +38,7 @@ Each Roll uses the structure defined by the dice resolution domain. Check Resolu
 ### Per-Roll Result
 
 @implementation
-A single Roll's resolved result, as returned by dice resolution's roll-with-TN entry point: `tn`, `starting_value`, `initial_dice`, `reroll_changes`, `nudge_changes`, `final_dice`, `degree_of_individual_success`, `critical_count`, `outcome`. Check Resolution does not interpret these fields; it just collects and forwards them.
+A single Roll's resolved result, as returned by dice resolution's roll-with-TN entry point: `tn`, `starting_value`, `initial_dice`, `reroll_changes`, `nudge_changes`, `final_dice`, `dois`, `critical_count`, `outcome`. Check Resolution does not interpret these fields; it just collects and forwards them.
 
 ## Kinds of Check and the primary roller
 

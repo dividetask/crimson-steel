@@ -24,7 +24,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Durability Damage**: A counter recording damage an Item has taken.
 
-**Stored Spell**: The single spell currently held in a item.
+**Stored Spell**: The single spell currently held in an item.
 
 **Inscribed Spells**: The ordered list of spell names written into a Ritual book.
 
@@ -38,11 +38,11 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Slot**: The body location an Item or piece of Armor occupies.
 
-**Material**: The material an item is primairly made from.
+**Material**: The material an item is primarily made from.
 
 **Weapon Group**: A named set of weapons a Feat may choose (Axes, Heavy Blades). A weapon may belong to several. *(configurable: Weapon Groups)*
 
-**Proficient**: Trained to use an Armor category or a weapon: listed by one of the Creature's Classes, or added by a Feat. Wearing Armor without it costs a Circumstance penalty; wielding a weapon without it, a Focus penalty. *(configurable: Non-Proficient Armor Penalty, Non-Proficient Weapon Penalty)*
+**Proficient**: Trained to use an Armor category or a weapon: listed by one of the Creature's Classes, or added by a Feat. Wearing Armor without it costs a Circumstance penalty; wielding a weapon without it, a Competency (Training) penalty. *(configurable: Non-Proficient Armor Penalty, Non-Proficient Weapon Penalty)*
 
 **Weapon Tag**: A mundane structural attribute of a Weapon — distinct from a magical Weapon Property.
 
@@ -52,7 +52,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Default Tier Surcharge**: The default additional cost of enchanting an Item to a specific Tier. *(configurable)*
 
-**Tier Surcharge**: The actual additional cost of enchanting a specific Item to it's Tier.
+**Tier Surcharge**: The actual additional cost of enchanting a specific Item to its Tier.
 
 **Default Bonus Surcharge**: The default additional cost of adding an amount of Guidance bonus for a defined range of Checks to an item. *(configurable)*
 
@@ -69,7 +69,6 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 **Property Subtype**: A variant of a Magical Property — for example the elemental kinds (Fire, Acid, Electricity, Cold) of an Elemental Property.
 
 **Enchantment**: A weapon's one typed Property (`flavor:`). Its +X extra dice become flavored, and its bonus damage converts to the enchantment's type. See equipment_design.md → *Enhancement and Enchantment*.
-
 
 **Generated Display Name**: The Item name composed from the Tier prefix, Property affixes, and Item Type when no Name Override is set. The Tier prefix is omitted at Tier 0 and for any Item Category listed under Tier Hidden For.
 
@@ -177,9 +176,9 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 
 **Item Consumption**: Invoking a spell held by a Potion, Oil, Scroll, Wand, or other spell-storing Item. Consume Item applies the spell's effects to the target's Conditions, imposes Magic Toxicity per Item-form rules (Potion and Oil only), and decrements the Stack's Quantity by one for Consumables.
 
-**Consumable Saturation Base**: The per-Tier saturation imposed by Potions and Oils, indexed by the Item's Tier. *(configurable)*
+**Consumable Saturation Base**: The per-Tier magic toxicity imposed by Potions and Oils, indexed by the Item's Tier. *(configurable)*
 
-**Consumable Saturation Minimum**: The per-Tier floor below which caller-supplied reducers cannot push the imposed saturation. *(configurable)*
+**Consumable Saturation Minimum**: The per-Tier floor below which caller-supplied reducers cannot push the imposed magic toxicity. *(configurable)*
 
 **Lower Tier Multiplier**: The multiplier applied to both Consumable Saturation Base and Consumable Saturation Minimum when the target Creature's Tier is strictly lower than the Item's Tier. *(configurable)*
 
@@ -209,7 +208,7 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 
 **Semi-Sentient**: A weapon of Sentience Tier or higher. For a bearer it does not trust, its bonuses become penalties of the same size. *(configurable)*
 
-**Charge Tattoo**: A Tattoo whose magic has a limited number of charges, each used as a Free action. It fades when the last charge is spent.
+**Charge Tattoo**: A Tattoo whose magic has a limited number of charges, each used as a Free Action. It fades when the last charge is spent.
 
 **Essence Shard**: A Tiered crafting component made of condensed magic. Made by Sunder Enchantment, Condense Essence, or the restricted Reap Essence.
 

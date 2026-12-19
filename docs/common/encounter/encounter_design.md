@@ -243,7 +243,7 @@ Damage is never less than 0.
 - **Damage Reduction** is what the target's armor, abilities and conditions stop outright; a Reaction can add to it for one attack.
 - **Inherent damage reduction** applies only against a higher-Tier target (see *Fighting above or below your Tier*).
 
-Some Feats and abilities add bonus damage to a hit; their descriptions say when. **Sneak Attack** is added for you when the target is flat-footed (it declared no defense and has no Uncanny Dodge). It is a Competency Bonus, so it replaces your Martial Competency Bonus when it is higher rather than adding to it; the {{Sneak Attack Range Feet}}-foot limit is the DM's call (author, 2026-12-18). Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
+Some Feats and abilities add bonus damage to a hit; their descriptions say when. **Sneak Attack** is added for you when the target is Flatfooted (it declared no defense and has no Uncanny Dodge). It is a Competency Bonus, so it replaces your Martial Competency Bonus when it is higher rather than adding to it; the {{Sneak Attack Range Feet}}-foot limit is the DM's call (author, 2026-12-18). Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
 
 ### Severity of physical damage
 
@@ -520,7 +520,7 @@ Inputs: none.
 
 Behavior:
 1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string` (Initiative is per-fight).
-2. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
+2. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `../ui/equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
 3. Persist.
 
 Concentration Entries are **not** terminated by End Combat — a caster may continue holding a spell into the post-combat window. They become subject to the wider system's out-of-combat handling, which is out of scope here. A Casting Entry on the clock goes on as well; one counted in turns is ready at once (`turns_remaining` 0), since no turn is left to count it by — its caster finishes it out of Combat.
@@ -608,7 +608,7 @@ Behavior:
 1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice. Nor is a turn that was given back (*Back A Turn* → Ending a turn given back), which also takes the place of steps 2–5. Either way the outgoing Combatant is added to `ended_turns`.
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick (a joining Combatant excepted: *Add Combatant*), sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
-4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
+4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Is Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
 5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: it waits for *Start Turn* unless it was started already in this Time Tick.
 6. Persist.
 
@@ -631,7 +631,7 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 6. **Shock.** Call Conditions' *Consume Shock* with the size of the pool (*Get Combat Pool*) and add what it returns to `combat_pool_spent`: the turn starts that many dice short, and Shock the pool could not cover stays for the next turn. It comes after the upkeep, so an Effect that has just run out no longer shrinks the pool it is measured against.
 7. Grant the Main Actions.
 8. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
-8. Persist.
+9. Persist.
 
 **Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
 
@@ -665,7 +665,7 @@ For an *Advance Turn* made by mistake. The Game Master gives the turn back to th
 
 **Nothing has happened since.** Each turn that ends is kept twice: a copy taken before anything that ending it does, and one taken once all of it is done. A copy holds the whole Combat State; every Creature's Conditions State, and the Zone Effects; each Map's Tokens and Zones; Chronicle's current Timestamp. While all of these are exactly what the last ended turn left, *Back A Turn* takes that *Advance Turn* back whole: the copy from before it is put back, as if the turn had never been ended — what its Per-Turn Cleanup ended is held again, a Time Tick or Round that passed with it has not passed, and nothing is added to `turn_returns`. The last {{Turns Kept}} pairs of copies are held, in memory only: after a restart of the server the turn is given back as below.
 
-**Something has happened since.** Nothing is put back. There is then no turn to give back to a Combatant that is dead (*Creature Dead?*), nor to one whose next turn is under way already — it is the Acting Combatant with its turn started, or it waits in `turn_returns` with its turn started — since it is acting as it is. Otherwise:
+**Something has happened since.** Nothing is put back. There is then no turn to give back to a Combatant that is dead (*Creature Is Dead?*), nor to one whose next turn is under way already — it is the Acting Combatant with its turn started, or it waits in `turn_returns` with its turn started — since it is acting as it is. Otherwise:
 1. Take the Combatant off `ended_turns`.
 2. Add the Acting Combatant to the end of `turn_returns`, with whether its turn was started (null when nobody was acting).
 3. `acting_combatant_id` = the Combatant given the turn; its `turn_started` = true. Its Combat Pool, its Main Actions and everything else stand as they are: nothing is refilled, and no *Start Turn* is asked.
@@ -919,7 +919,7 @@ Returns: boolean. Delegates to Conditions: false if the Combatant is Dying or De
 
 Input: Combat ID.
 
-Returns: boolean. False when *Creature Can Act?* is false, when one of the Creature's Conditions carries the `cannot_react` flag (distracted, casting), and while the Combatant is in the middle of a Long Cast (*Long Cast → While casting*). See *Defensive Actions → No reactions*.
+Returns: boolean. False when *Creature Can Act?* is false, when one of the Creature's Conditions carries the `cannot_react` flag (distracted, frozen, pinned, casting), and while the Combatant is in the middle of a Long Cast (*Long Cast → While casting*). See *Defensive Actions → No reactions*.
 
 ### Cast Only?
 
@@ -972,7 +972,7 @@ Returns: the integer `critical_modifier` to put on the attacker's Roll for a Rol
 
 ### Tier Mismatch modifiers
 
-When two Creatures of different Tiers oppose each other, the higher-Tier Creature gains advantages scaled by the Tier difference `Δ = higher.tier − lower.tier` (Tier 0 counts as {{Tier Zero Value}}). The two Bonus Types involved — **Inherent** and **Ascendancy** — are defined in `abilities/abilities_config.yaml`'s `Bonus Types List`.
+When two Creatures of different Tiers oppose each other, the higher-Tier Creature gains advantages scaled by the Tier difference `Δ = higher.tier − lower.tier` (Tier 0 counts as {{Tier Zero Value}}). The two Bonus Types involved — **Inherent** and **Ascendancy** — are defined in `../abilities/abilities_config.yaml`'s `Bonus Types List`.
 
 - **Inherent damage reduction.** Against the lower-Tier Creature's attacks, the higher-Tier Creature gains `Inherent Damage Reduction Per Tier × Δ` damage reduction (`encounter_config.yaml`, default {{Inherent Damage Reduction Per Tier}}, the product floored) — an Inherent Bonus reflecting its own elevated Tier.
 - **Ascendancy on checks.** On an opposed **combat** check between the two — a weapon attack or a spell cast (the attacker/caster Roll versus the defender's Defensive Action or Saving Throw; for an area Spell, the caster versus **each** caught creature's Saving Throw) — each Roll carries its Inherent Bonus, the opponent's Inherent crosses onto it as an Inherent Penalty via propagation, and **TN computation** (Roll Resolution) amplifies the imbalance into an **Ascendancy** entry of `floor(2 × gap)` — a Bonus for the side whose Inherent is stronger, a Penalty for the weaker. Because the Inherent Bonus comes straight from the per-Tier table, the gap *is* the Tier difference: the higher-Tier Creature ends with `+2 × Δ` and the lower with `−2 × Δ`. Ascendancy fires wherever a Roll carries an Inherent **Penalty** — combat Rolls, and the one-sided Affliction save (saver Inherent vs inflicter Inherent); opposed *skill* check Rolls carry no Inherent entries, so they derive none.
@@ -982,9 +982,9 @@ These modifiers are computed from the two Combatants' Tiers at resolution time; 
 - **Ascendancy (the Check half) is owned by Roll Resolution (TN computation)**, not by Combat or Check Resolution. It is a dice-resolution operation — see `../dice_resolution/dice_resolution_design.md` → *Ascendancy* — derived per Roll from its Inherent imbalance, after Check Resolution's cross-side Propagation has supplied the opponent's crossed Inherent. Combat's only role is to supply the input: an `Inherent` entry on each combat Roll's `bonus_penalty_list` (the attacker's and each defender's Tier Inherent from the attack builder; the caster's and the target's Tier Inherents from the cast builder — the Spell's Tier rides separately as a Guidance Bonus and stays out of the Ascendancy; and, for an area Spell, each caught creature's Tier Inherent on its Save Roll from `GET /encounter/cast_area_rolls`). These Inherent entries are emitted even at Tier 0 (a `0`), so a Tier-0 Creature's Inherent still crosses and the gate (which needs a present Inherent Penalty, `0` included) fires. No Tier is passed anywhere — Rolls carry no `tier` field; the skill-check builders put no Inherent entries on their Rolls, so they derive no Ascendancy.
 - **Inherent damage reduction (the damage half) stays server-side**, since damage is applied server-side. `Encounter::TierMismatch.inherent_damage_reduction` is subtracted from the dealt damage of both weapon attacks (`Encounter::State#resolve_attack_payload`, reported as `inherent_dr`) and damaging spells (`#resolve_cast_payload`, subtracted from each resolved damage Effect after Save halving so preview and commit agree).
 
-**Effective Tier overrides.** An Ability may raise a Creature's *effective* Tier for a single resolution, shrinking `Δ`. The Glory domain Channel Divinity **Glorious Charge** (`abilities/talents.yaml`) raises the channeler's effective Tier by 1 for one attack: against a foe exactly one Tier higher this drives `Δ` to 0 — fully negating both that attack's Ascendancy Penalty and the foe's Inherent damage reduction against it — and against a foe more than one Tier higher it reduces both by one step. On the damage side the bump is plumbed through the attack payload's `attacker.tier_bonus`; on the Check side it is applied by lifting the attacker Roll's Inherent Bonus to the raised Tier's table value before resolution.
+**Effective Tier overrides.** An Ability may raise a Creature's *effective* Tier for a single resolution, shrinking `Δ`. The Glory domain Channel Divinity **Glorious Charge** (`../abilities/talents.yaml`) raises the channeler's effective Tier by 1 for one attack: against a foe exactly one Tier higher this drives `Δ` to 0 — fully negating both that attack's Ascendancy Penalty and the foe's Inherent damage reduction against it — and against a foe more than one Tier higher it reduces both by one step. On the damage side the bump is plumbed through the attack payload's `attacker.tier_bonus`; on the Check side it is applied by lifting the attacker Roll's Inherent Bonus to the raised Tier's table value before resolution.
 
-A weapon's **Glory** Property no longer shifts the Tier gap: a Glorious weapon instead rolls its +X flavored dice only against a higher-Tier target and doubles their damage (`equipment/equipment_design.md` → *Enhancement and Enchantment*).
+A weapon's **Glory** Property no longer shifts the Tier gap: a Glorious weapon instead rolls its +X flavored dice only against a higher-Tier target and doubles their damage (`../equipment/equipment_design.md` → *Enhancement and Enchantment*).
 
 ### Attack / Cast / Use Item *(partially implemented)*
 
@@ -1027,15 +1027,15 @@ A held cast is greyed out in the Cast and Item lists with why ("Silence: silence
 **A burst.** A Variant that makes an attack roll and carries an Area anchored on its target (the Elemental Ladder's Tier 2) is aimed at one creature and catches the creatures around it.
 
 - **The creature it is aimed at** makes a Combat Save: it defends as against any attack-roll Spell (no defense, Dodge or Block), and its Successes are subtracted from the caster's. Whatever it rolls, it takes **at least half damage**: half, rounded down, of what the cast would have dealt it undefended — the default Spell damage on all of the caster's Successes. A hit that nets less is raised to that half. An attack that is stopped, or a cast that rolls no Successes, deals exactly that half and reports the outcome `half_damage`; it carries the damage alone, none of the Spell's other Effects. The half is taken before the Tier Mismatch and armor reductions, which then apply as to any damage.
-- **Every other creature within {{Burst Radius Feet}} feet** — a Token whose square touches the aimed-at creature's Token, diagonals included — rolls the Variant's Save against the caster's Successes: full damage when it fails, half when it saves. The Save costs no Combat Pool. The Dead are passed over. When the aimed-at creature has no Token on the active Map there is nothing to read them from: the Game Master names the creatures within 5 feet of it, any of the other living Combatants or none.
+- **Every other creature within {{Burst Radius Feet}} feet** — a Token whose square touches the aimed-at creature's Token, diagonals included — rolls the Variant's Save against the caster's Successes: full damage when it fails, half when it saves. The Save costs no Combat Pool. The Dead are passed over. When the aimed-at creature has no Token on the active Map there is nothing to read them from: the Game Master names the creatures within {{Burst Radius Feet}} feet of it, any of the other living Combatants or none.
 
 In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a `defense` is the creature the burst is aimed at, and a target sent with a `save` is one of the others. `GET /encounter/cast_area_rolls` with `around` (the aimed-at creature) returns the others' Save Rolls; the creatures named by hand are sent as `near[]` and are read only when that creature has no Token.
 
 **The Skill a Spell is cast with.** Where its caster has the Spell from decides it (`../creatures/creatures_design.md` → *Casting Skill*): a Spell a Class gave is cast with that Class's Skill, any other with the one its caster is best at of the Skills the Spell lists and the Universal Spell Casting Skills. *Cast* sets the Skill itself as the cast is resolved. A Skill sent with the cast is kept in two cases only: it is one of the choices the caster's Class gives for that Spell, or the caster has the Spell from neither a Class nor an Item (a cast the Game Master makes for it by hand). A channel keeps its entry's Skill, and a Long Cast being finished its own.
 
-**A Bard's casting Skill.** A Class that casts with a family of Skills (the Bard, `perform_`) casts a Spell that names Skills of that family with one of those, trained or not, and any other of its Spells with any Skill of the family the caster has trained (creatures_design.md → Casting Skill). The Skill is picked at the cast: the builder's Dice step on the DM's page lists each Skill's dice, **Which skill?** on the phone. The Skill the caster is best at comes first and is the one used when none is picked. Each may carry its own bonus (an instrument that helps one Perform Skill).
+**A Bard's casting Skill.** A Class that casts with a family of Skills (the Bard, `perform_`) casts a Spell that names Skills of that family with one of those, trained or not, and any other of its Spells with any Skill of the family the caster has trained (`../creatures/creatures_design.md` → *Casting Skill*). The Skill is picked at the cast: the builder's Dice step on the DM's page lists each Skill's dice, **Which skill?** on the phone. The Skill the caster is best at comes first and is the one used when none is picked. Each may carry its own bonus (an instrument that helps one Perform Skill).
 
-**Channel a held Spell.** A cast is never a channel. Casting a Spell does what the Spell does, at once, whatever else its caster holds: Heal heals at every cast. Each cast of a Spell whose channel is `fire` or `maintain` (abilities_design.md → Channel Block) — of a Spell the caster knows, from a Potion or from a Scroll — begins a Concentration Entry of its own, and the cast counts as that entry's channel for the turn.
+**Channel a held Spell.** A cast is never a channel. Casting a Spell does what the Spell does, at once, whatever else its caster holds: Heal heals at every cast. Each cast of a Spell whose channel is `fire` or `maintain` (`../abilities/abilities_design.md` → *Channel Block*) — of a Spell the caster knows, from a Potion or from a Scroll — begins a Concentration Entry of its own, and the cast counts as that entry's channel for the turn.
 
 - **Its own channel.** While the entry is held, the caster's Cast list offers it as a channel beside the Spell: a Main Action, for no Mana, which keeps that cast going for the turn. Several casts of one Spell are several channels, each kept up or let go on its own. A caster who knows no Spell (the drinker of a Potion) has the Cast list for its channels alone.
 - **What it does** depends on the Spell: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again, at a target picked anew (Elemental Dart); a channel whose effect scales with the casting check rolls it and applies only that effect, to the creatures its cast acted on (`targets`) that are still Combatants and nobody else — with none of them left it acts on nobody, and still keeps the cast going: Heal reduces their bleeding and heals nothing again, and the drinker of a Potion of Heal channels it on themselves; any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm).
@@ -1092,8 +1092,7 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **Healing Word answers a hit after its damage is rolled.** When an attack's preview lands damage, the result screen offers a Healing Word step: every Combatant on the target's side (the target included) who knows a Healing Word version and can pay its Mana. The DM picks the caster and enters the dice spent and Successes rolled; the commit prevents the version's damage per Success, up to its cap, before Bleed and the Severity split (`Encounter::State#apply_healing_word`). Advanced and Superior turn what the hit did not use into temporary hit points. The caster pays the dice from their Combat Pool and the Mana for the version's Tier.
 
-**A weapon's +X and enchantment ride the attack.** The Attack builder adds an `enchant` Roll beside the attacker's: the weapon's X extra dice (plain, or flavored for an enchanted weapon) at the attacker's TN — its Bonus Types never cross to the defender and it never takes the Starting Value. Its Successes add to the attack's. On a hit `resolve_attack_payload` splits the damage: physical = base + the non-flavored net Successes (+ the bonus damage for an untyped weapon); the enchantment's typed damage (converted bonus + flavored dice, from the rolled faces) lands as its own Severity Calculation via `apply_enchantment_damage`, with Merciful's Shock and Vicious's wielder damage. The DM may edit each in the result screen (`override.enchant_damage` / `shock` / `self_damage`). See `equipment/equipment_design.md` → *Enhancement and Enchantment*.
-
+**A weapon's +X and enchantment ride the attack.** The Attack builder adds an `enchant` Roll beside the attacker's: the weapon's X extra dice (plain, or flavored for an enchanted weapon) at the attacker's TN — its Bonus Types never cross to the defender and it never takes the Starting Value. Its Successes add to the attack's. On a hit `resolve_attack_payload` splits the damage: physical = base + the non-flavored net Successes (+ the bonus damage for an untyped weapon); the enchantment's typed damage (converted bonus + flavored dice, from the rolled faces) lands as its own Severity Calculation via `apply_enchantment_damage`, with Merciful's Shock and Vicious's wielder damage. The DM may edit each in the result screen (`override.enchant_damage` / `shock` / `self_damage`). See `../equipment/equipment_design.md` → *Enhancement and Enchantment*.
 
 **Spell Tier and damage.** A Spell's Tier adds a **Guidance** Bonus to the casting-check Roll — magical potency, deliberately not typed `Inherent` so it shifts the TNs (and crosses onto the target like any Bonus) without feeding the Ascendancy; the caster's own Tier Inherent rides the Roll alongside it. A damage-dealing Spell that states no damage formula of its own deals the **default Spell damage**: `casting stat mod + Spell Tier + casting-skill Competency + Successes rolled`, where the casting stat is the attribute backing the Spell's casting skill and its mod is Half Mod when the Spell declares `damage_mod: half`, otherwise Quarter Mod (Tier 0 counts as 0.5, floored total). Combat computes this default in `resolve_cast_payload` (`Encounter::Cast.default_spell_damage`).
 
@@ -1157,7 +1156,7 @@ Only an attack roll is an attack (author, 2026-12-10). A Spell that rolls to hit
 A Saving Throw is the defender's response to an effect that targets a Save Attribute (a spell with a `save:` block, an environmental hazard, etc.). Construction:
 
 1. Resolve the Save Attribute (`str`, `dex`, `con`, `int`, `wis`, `cha`) named by the triggering effect.
-2. Call Proficiencies' *Compute Roll inputs for a Proficiency* with `key = "<attr>_save"`, `attribute_override = "<attr>"`. Creatures supplies the per-key ranks (every Class trains every Save per `creatures/creatures_design.md`).
+2. Call Proficiencies' *Compute Roll inputs for a Proficiency* with `key = "<attr>_save"`, `attribute_override = "<attr>"`. Creatures supplies the per-key ranks (every Class trains every Save per `../creatures/creatures_design.md`).
 3. Build the Roll with `dice_count = dice_cap` (Saving Throws always spend the defender's full Dice Cap; the defender does not choose a smaller value). Add the returned Competency Modifier and any Modifiers the consuming domain layers on top.
 4. Resolve through Dice / Check Resolution as a standalone Roll or an Opposing Roll within a larger Check.
 
@@ -1191,14 +1190,14 @@ This formula assumes `T` divides cleanly into `R`. Mixes that don't divide clean
 
 Initiative has no Target Number, so Dice Resolution's generic Reroll Operation (which classifies dice against a TN) does not apply. Combat's variant:
 
-- **Positive Luck**: sort dice ascending. Reroll up to `|luck|` of the lowest values, **skipping any die already at Critical (`Die Size`)** — re-rolling a Critical might produce a worse value, defeating the bonus's intent.
+- **Positive Luck**: sort dice ascending. Reroll up to `|luck|` of the lowest values, **skipping any die that is already an Ace (`Die Size`)** — rerolling an Ace might produce a worse value, defeating the bonus's intent.
 - **Negative Luck**: sort dice descending. Reroll up to `|luck|` of the highest values, **skipping any die already at Failure (1)**.
 
 Each die is rerolled at most once per Luck application.
 
 ### Initiative Insight (combat-specific Value Adjustment)
 
-- **Positive Insight**: look for "crit-capable" dice — non-Critical dice whose value plus `insight` would meet or exceed Die Size. If any qualify, pick the **lowest** of them. If none qualify, fall back to the **highest** non-Critical die.
+- **Positive Insight**: look for "Ace-capable" dice — non-Ace dice whose value plus `insight` would meet or exceed Die Size. If any qualify, pick the **lowest** of them. If none qualify, fall back to the **highest** non-Ace die.
 - **Negative Insight**: pick the **highest** die and lower it (clamped at 1).
 
 Magnitudes greater than 1 repeat the operation; the chosen die may differ between iterations as values change.
@@ -1253,7 +1252,7 @@ When a Combatant chooses to preroll N dice on a Roll with Dice Cap D:
 
 1. Spend `N × Set Value Spend Ratio` extra dice from `combat_pool_spent` via *Spend Combat Pool*.
 2. Build the Roll with `dice_count = D - N` and `preroll = +N`.
-3. Hand to Dice Resolution. The Preroll field (per `dice_resolution_glossary.md`) folds N dice at Die Size into scoring — each prerolled die is a Critical. When `dice_count = 0`, Dice Resolution rolls nothing and scores the prerolled dice alone.
+3. Hand to Dice Resolution. The Preroll field (per `dice_resolution_glossary.md`) folds N dice at Die Size into scoring — each prerolled die is an Ace. When `dice_count = 0`, Dice Resolution rolls nothing and scores the prerolled dice alone.
 
 Combat does not store Die Size — it queries Dice Resolution's config at the point of use. There is no combat-side Set Value override.
 
@@ -1299,7 +1298,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`). As everywhere, the count is tracked, not enforced.
 
-A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is passed over instead.
+A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) keeps its turn as well (*A Creature that cannot act still has its turn*, above): only the Dead are passed over.
 
 **No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 

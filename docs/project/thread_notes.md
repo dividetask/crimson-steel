@@ -14,7 +14,7 @@ Backlog: [open_items.md](open_items.md). Issues from play, numbered `T-NN`: [tro
 
 ## 2. Phone connection and hotspot
 
-Design: [android_app.md](android_app.md) → Connecting, [hotspot.md](hotspot.md).
+Design: [app_connecting.md](app_connecting.md), [hotspot.md](hotspot.md).
 
 ### What happened
 

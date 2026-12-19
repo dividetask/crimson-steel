@@ -74,7 +74,7 @@ The Feats concept owns every list and every Feat Grant's definition; Race, Class
 Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are four kinds:
 
 - **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
-- **Feat.** Another Feat you already have. Agile requires 14+ Dexterity.
+- **Feat.** Another Feat you already have. Agile requires {{Default Attribute Prerequisite}}+ Dexterity.
 - **Race.** Some Feats are only for a subrace, such as Elven Study for high elves.
 - **Skill bonus.** Some Feats need a minimum total Competency bonus (Prowess + Training + Focus) in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
 
@@ -148,12 +148,12 @@ The five groups are category labels. Martial Feats are `skill: martial`; Combat 
 |---|---|
 | `skill` | The Skill whose ranks offer it: `martial`, `combat` (a Combat Feat: Class Slots only), `magical` (a Magical Feat), `ritual` (a Ritual Magic Feat), `any_skill` (a Skill Feat), a Skill's key (`athletics`, `craft_`: that Skill's own list), or `unassigned` (offered by no list until it is placed). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
-| `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic, Ritual). |
+| `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic, Ritual, Skill). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
 | `minimum_skill_bonus` | Minimum total Competency bonus (Prowess + Training + Focus) in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `once` | Default false. Held once in total, whatever Skill it would be bound to (Familiar). |
-| `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes`, `racial_trait`, `weapon_group` and `weapon_group_or_weapon` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races; the weapon groups; the weapon groups and every weapon that is not natural). Any other value is written in. |
+| `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes`, `racial_trait`, `weapon_group` and `weapon_group_or_weapon` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools and subschools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races; the weapon groups; the weapon groups and every weapon that is not natural). Any other value is written in. |
 | `choice_count` | How many are chosen. Default 1. |
 | `choice_filter` | For `choice: spell`, the Spell versions offered: `tier`, `max_tier`, `skill` (a casting Skill the Spell lists), `school` and `names`. All optional; without it every Spell is offered. `skill: grant` is the Bound Skill of the Slot the Feat is taken from; `max_tier: half_competency` is `floor(Competency bonus / 2)` of that Skill, or of the Creature's best Magical Skill when the Slot has no Skill; `school: school_specialization` is the Spells of a school or subschool the Creature holds School Specialization for at least once per Tier of the Spell (at least once), counted for one Bound Skill. A Feat whose Choice has nothing to choose (no Spell passes the filter, say) is not offered until it has. |
 | `grants` | Abilities the Feat gives while it is active. |
@@ -195,7 +195,7 @@ A Feat's `effects` list says what it changes. Each entry names a `target`; only 
 | `weapon_damage` | `type`, `add`, `weapon_group` | A Bonus on the damage of a weapon of the group (`choice` is the Feat Choice). No Feat uses it now. |
 | `weapon_attack` | `type`, `add`, `weapon_group` | A Bonus on every check made with a weapon of the group, its attacks and parries (Weapon Specialization). |
 | `weapon_proficiency` | | The Creature is proficient with the weapons of the Feat Choice: a weapon group, or one weapon (Weapon Proficiency). |
-| `armor_proficiency` | `add` | The Creature is proficient with that many more Armor categories, in the order light, medium, heavy, starting after the last one its Classes give it in full (Armor Training). |
+| `armor_proficiency` | `add` | The Creature is proficient with that many more Armor categories, in the order light, medium, heavy, starting after the last one its Classes give it in full (Armor Proficiency). |
 | `failed_block_resilience` | `type`, `add` | Damage Resilience against a hit the Creature's Block did not stop. As a typed Bonus it adds only what it exceeds the same Type the Creature's Conditions already give (Shield Focus). |
 
 An untyped `add` sums over every time the Feat is held. A `type: Focus` effect follows *Feat Competency*: the highest among the Feats that apply is added to the roll's own Competency entry.

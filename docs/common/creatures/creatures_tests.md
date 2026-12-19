@@ -49,7 +49,7 @@ When a scenario refers to one of these named fixtures, the relevant attributes, 
 
 **Exact match returns the Accessor.** Given `name = "Korth"`: returns the Accessor for Creature 1.
 
-**Case mismatch returns null.** Given `name = "stumpy"`: returns null. Case-sensitive.
+**Case mismatch returns null.** Given `name = "korth"`: returns null. Case-sensitive.
 
 **Unknown name returns null.** Given `name = "Nobody"`: returns null.
 
@@ -65,7 +65,7 @@ When a scenario refers to one of these named fixtures, the relevant attributes, 
 
 **Multiple matching tags take the maximum.** A Creature tagged `[player_character, noble]` at Total Level 5: `player_character` produces Tier 2 (`breakpoints[2] = 4 ≤ 5`); `noble` produces Tier 2 (`breakpoints[2] = 5 ≤ 5`). Tier = max = 2.
 
-**No matching tag takes the minimum across every list.** A Creature with tags that match none of `Tier Breakpoints`' keys at Total Level 12: every per-list Tier is computed and the minimum is returned. With the shipped lists, `animal: breakpoints[2] = 8 ≤ 12` → Tier 2; `commoner: breakpoints[1] = 4 ≤ 12, breakpoints[2] = 12 ≤ 12` → Tier 2; `noble: breakpoints[3] = 9 ≤ 12` → Tier 3; `player_character: breakpoints[3] = 8 ≤ 12` → Tier 3. The minimum is 2.
+**No matching tag takes the minimum across every list.** A Creature with tags that match none of `Tier Breakpoints`' keys at Total Level 12: every per-list Tier is computed and the minimum is returned. With the shipped lists, `animal: breakpoints[3] = 12 ≤ 12` → Tier 3; `commoner: breakpoints[1] = 4 ≤ 12, breakpoints[2] = 12 ≤ 12` → Tier 2; `noble: breakpoints[4] = 12 ≤ 12` → Tier 4; `player_character: breakpoints[3] = 8 ≤ 12` → Tier 3. The minimum is 2.
 
 **Tier Override bypasses the computation.** After *Set Tier Override* on Korth to `4`: *Get Tier* returns 4, regardless of Total Level or tags.
 
@@ -300,7 +300,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **Long list stores future picks.** *Set Tier Attribute Advancement* on a Tier-2 Creature with `[str, con, wis, dex]` (length 4): Tier 2's chunk consumes `[str, con]`. Tier 3's chunk `[wis, dex]` is stored but inactive at Tier 2; once the Creature reaches Tier 3 the picks apply automatically.
 
-**Duplicate picks within the same Tier's chunk are accepted.** *Set Tier Attribute Advancement* with `[str, str]` on a Tier 2 Creature stores the list as-is; the Per-Tier Inherent Chosen Bonus to `str` is `2 × 2 = 4` at Tier 2.
+**Duplicate picks within the same Tier's chunk are accepted.** *Set Tier Attribute Advancement* with `[str, str]` on a Tier 2 Creature stores the list as-is; the Per-Tier Inherent Chosen Bonus to `str` is `2 + floor(2 / 2) = 3` at Tier 2.
 
 **Empty list clears all chosen bonuses.** *Set Tier Attribute Advancement* on Korth with `[]`: subsequent *Get Effective Attributes* shows no Chosen Bonus contributions.
 
@@ -374,7 +374,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **The chosen bonuses owed are those the list does not hold.** The Bard with an empty `tier_attribute_advancement` is owed 2 on reaching Tier 2; holding `[str, con]` it is owed 0. With a Tier Override of 2 and an empty list it is owed 2 at its next level, Tier-Up or not; holding `[cha]`, 1.
 
-**The level needs exactly the bonuses owed.** The Bard given no attribute, or one, is refused: `Choose 2 attributes to raise.` Given `[cha, cha]` it becomes Bard 4, Tier 2, with the list `[cha, cha]`; its Effective Charisma rises by `(2 − 1) + 2 × 2 = 5`. `[cha, luck]` is refused: `Unknown attribute luck.` Brenna (Barbarian 4, Tier 2, holding `[str, con]`) taking `berserker` and given `[str]` is refused: `No attribute bonus is owed.` A Fighter 4 at Tier 2 holding `[str, con]`, given none, becomes Fighter 5 with its list unchanged.
+**The level needs exactly the bonuses owed.** The Bard given no attribute, or one, is refused: `Choose 2 attributes to raise.` Given `[cha, cha]` it becomes Bard 4, Tier 2, with the list `[cha, cha]`; its Effective Charisma rises by `(2 − 1) + 2 + floor(2 / 2) = 4`. `[cha, luck]` is refused: `Unknown attribute luck.` Brenna (Barbarian 4, Tier 2, holding `[str, con]`) taking `berserker` and given `[str]` is refused: `No attribute bonus is owed.` A Fighter 4 at Tier 2 holding `[str, con]`, given none, becomes Fighter 5 with its list unchanged.
 
 **A Tier Override reaches no new Tier.** The Bard with `tier: 1` is offered Tier 1 → 1 with nothing owed, its options naming Tier 2 as the Tier its level would give, and becomes Bard 4 at Tier 1.
 
@@ -460,7 +460,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 ---
 
-### Roll Spell Loadout
+## Roll Spell Loadout
 
 **A Prepared Caster's loadout buys whole ladders.** A Wizard template of a Tier that reaches Tier 2 spells, with a loadout whose `always` is `[Fire]`: every spawn holds Fire Dart, Fire Bolt and Fire Burst.
 
@@ -479,6 +479,8 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 **The spawn does not keep the field.** After any spawn, the new record's `spell_loadout` is null; the template's is unchanged.
 
 **Every shipped template names a known loadout.** Each `spell_loadout` on a shipped template is an ID in `spell_loadouts.yaml`.
+
+---
 
 ## Delete Creature
 

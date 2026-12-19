@@ -14,6 +14,10 @@ UI specs are an optional layer. Some implementations of a domain (e.g., a C# ser
 
 These apply to all UI specs regardless of kind.
 
+### Viewer role
+
+A spec may take a viewer role, `dm` or `player`, and say what each sees. Which roles are drawn is the project's choice: where players have no pages, a spec's `player` behaviour is unused.
+
 ### Dice highlighting
 
 In any spec that displays dice values, individual dice are highlighted by category:
@@ -22,7 +26,7 @@ In any spec that displays dice values, individual dice are highlighted by catego
 |---|---|
 | Failure (value = 1) | red |
 | Ace (value = Die Size) | blue |
-| Success (value ≥ TN, not Critical) | green |
+| Success (value ≥ TN, not an Ace) | green |
 | Neutral Result | unhighlighted |
 
 The categories are defined by the dice resolution domain. The colors are a UI convention.

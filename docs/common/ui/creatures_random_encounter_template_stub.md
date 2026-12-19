@@ -1,8 +1,8 @@
-# Creatures Encounter Template Stub
+# Creatures Random Encounter Template Stub
 
 A read-only viewer for a single Random Encounter Table from `random_encounter_tables.yaml`. Shows the table's name plus a row-by-row breakdown of what the table could roll — the row probability (`Always`, `60%`, etc.), any `when` gate, the spawn list (template name and count), and any name/loot overrides per Spawn Ref.
 
-Surfaced from the Roster Sidebar (`creatures_roster_sidebar_stub.md`): clicking an Random Encounter Table's name in the sidebar opens this stub in the page's main panel, in place of the character sheet. The `Roll` button next to the name in the sidebar is a separate path that produces a `creatures_random_encounter_roll_result_stub.md` panel above the sheet instead.
+Surfaced from the Roster Sidebar (`creatures_roster_sidebar_stub.md`): clicking a Random Encounter Table's name in the sidebar opens this stub in the page's main panel, in place of the character sheet. The `Roll` button next to the name in the sidebar is a separate path that produces a `creatures_random_encounter_roll_result_stub.md` panel above the sheet instead.
 
 See `ui_conventions.md` for shared rules.
 

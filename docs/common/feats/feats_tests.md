@@ -15,9 +15,9 @@ Tests use the values in `feats_config.yaml`:
 
 **Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Proficiency, which it names. It does not offer Weapon Specialization, School Specialization or Saturation Resistance (`skill: unassigned`).
 
-**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers none yet.
+**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers Spend Thrift and Memorized Rituals.
 
-**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `nature_feat`, `perform_feat`) names `Magical Feats` and `Ritual Magic Feats`; `healing_feat` names `Ritual Magic Feats` alone.
+**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`.
 
 **A fixed Choice.** `Bard Performance Feats` offers School Specialization twice, for enchantment and for illusion, and for no other school.
 
@@ -37,7 +37,7 @@ Tests use the values in `feats_config.yaml`:
 
 **Except.** `martial_feat` offers the Skill Feats but Skill Specialization.
 
-**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` with nothing to choose: it is not offered.
+**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` offering Spend Thrift, Memorized Rituals, Skill Specialization, Methodical and Multidisciplinary.
 
 **A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to `perform_`. Brenna's `bonus_feat` Slot is bound to none.
 
@@ -103,7 +103,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Draw.** Holding Rapid Shot with `Draw Cost = 1`: ammunition costs 0, a thrown weapon 1.
 
-**Feat Competency.** Korth holding School Specialization (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding School Specialization (illusion) from `performance_feat`: +1 for a Spell of subschool illusion cast with any Skill. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
+**Feat Competency.** Korth holding School Specialization (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding School Specialization (illusion) from `performance_feat`: +1 for a Spell of subschool illusion cast with any Perform skill. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
 
 **Failed Block.** Holding Shield Focus: +1 Damage Resilience against a hit a Block did not stop; +0 while a Condition already gives a Circumstance +1 or more to Damage Resilience.
 

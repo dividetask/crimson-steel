@@ -80,7 +80,7 @@ Worst-first matches the idea that you'd rather close a sucking chest wound than 
 
 Ability Damage works the same way as HP Damage but applied per attribute instead of to a shared HP pool. A drained-of-Strength fighter and a sleep-poisoned scholar both carry Ability Damage, but in different attributes.
 
-Two extra rules:
+Three extra rules:
 
 - **Severity still applies.** A `+2 Major Strength` and a `+1 Moderate Strength` aren't the same counter — they live in different buckets and heal at different rates.
 - **It lowers the attribute.** Each point of Ability Damage, whatever its Severity, takes a point off the attribute's score, and so off everything read from it: Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold. When it heals, the score comes back. Being at zero and dying from it are still measured against the undamaged score (*Death Threshold* below).
@@ -330,7 +330,7 @@ In addition to per-Creature Conditions State, Conditions tracks one module-level
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `target_key` | string | required | Opaque key naming what the Effect adjusts. |
-| `bonus_type` | string | required | Drawn from the Modifiers domain's Bonus Types List. Opaque to Conditions. |
+| `bonus_type` | string | required | Drawn from the Abilities domain's Bonus Types List. Opaque to Conditions. |
 | `amount` | signed integer | required | Magnitude of the modifier. A positive value is a Bonus; a negative value is a Penalty; zero is legal but has no mechanical effect. |
 | `ends_on_round` | integer or null | null | Expiry sweep clears the entry when `Current Round ≥ ends_on_round`. Null means permanent until explicitly removed. |
 | `source_id` | string | required | Opaque caller-supplied identifier. Re-applying the same `source_id` overwrites in place. |
@@ -353,7 +353,7 @@ One non-Modifier Mechanic of an applied Effect Name.
 
 ### Zone Effect
 
-A Zone Effect lives at the Conditions module level, not on any single Creature's Conditions State. The paired spatial record lives in Atlas (see `atlas/atlas_design.md`).
+A Zone Effect lives at the Conditions module level, not on any single Creature's Conditions State. The paired spatial record lives in Atlas (see `../atlas/atlas_design.md`).
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -863,7 +863,7 @@ The result is never less than `Toxicity Threshold.Minimum`: the floor of the Tie
 
 `Resolve Affliction` runs one resolution of one Active Affliction. The order matters:
 
-1. **Potency Save Penalty.** Append a `("Competency", −floor(potency_before / Potency Divisor))` entry to the Save Input's `modifiers` list rather than overwriting any existing Competency entry. Dice Resolution's per-type stacking handles "lowest Penalty of each type wins."
+1. **Potency Save Penalty.** Append a `("Focus", −floor(potency_before / Potency Divisor))` entry to the Save Input's `modifiers` list rather than overwriting any existing Focus entry. Dice Resolution's per-type stacking handles "lowest Penalty of each type wins."
 2. **Roll the save** via Dice Resolution. `successes = max(0, dois)`; `failures = max(0, −dois)`.
 3. **Compute Magnitude.** `magnitude = Base Affliction Magnitude + floor(potency_before / Potency Divisor)` (Base Affliction Magnitude = {{Base Affliction Magnitude}}). The base makes a fresh Potency-1 Affliction still produce a magnitude.
 4. **Apply the effect** at `net_magnitude = max(0, magnitude − successes)`. A fully-saved resolution lands at net magnitude 0, which short-circuits to a no-op. Effect dispatch:
@@ -977,7 +977,7 @@ True when *Creature Can Act?* is false, or when the Creature carries an Effect f
 - Bulk removal by Source ID prefix.
 - Acid Counter: per-Creature accumulation, divide-and-deal-Minor at turn start, automatic removal at zero.
 - Mana operations: cost, restore, set.
-- Natural Recovery: rolls HP, Ability Damage, Mana, Magic Toxicity forward by N Periods; Temporary HP clears.
+- Natural Recovery: rolls HP, Ability Damage, Mana, Magic Toxicity forward by N Recovery Ticks; Temporary HP clears.
 - Named Effect dispatch with per-Mechanic Source IDs; raise on unknown names.
 - Expiry sweep (*Clear Expired Effects*), and time passing outside a fight (*Pass Time*).
 - Death Threshold check.

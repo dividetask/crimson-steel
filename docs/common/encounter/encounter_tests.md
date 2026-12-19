@@ -86,19 +86,19 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 **`prerolled_initiatives` wins over `missing_only`.** Combatant 1 has `initiative_string = "X8"`. Reroll Initiative with `missing_only = true, prerolled_initiatives = {1: "987"}`. Combatant 1's `initiative_string` becomes `"987"` — the explicit preroll overrides the missing-only filter.
 
-**Positive Initiative Luck rerolls the lowest non-Critical dice.** Initial dice `[10, 6, 5, 2]`, `luck = 2`. The lowest two non-Critical dice (5 and 2) are rerolled. The 10 is skipped (already Critical). If the rerolls produce 7 and 9, the resulting sorted dice are `[10, 9, 7, 6]`.
+**Positive Initiative Luck rerolls the lowest non-Ace dice.** Initial dice `[10, 6, 5, 2]`, `luck = 2`. The lowest two non-Ace dice (5 and 2) are rerolled. The 10 is skipped (already an Ace). If the rerolls produce 7 and 9, the resulting sorted dice are `[10, 9, 7, 6]`.
 
 **Negative Initiative Luck rerolls the highest non-Failure dice.** Initial dice `[9, 8, 1]`, `luck = -2`. The two highest non-Failure dice (9 and 8) are rerolled. The 1 is skipped (already Failure). If the rerolls produce 4 and 3, the resulting sorted dice are `[4, 3, 1]`.
 
-**Positive Initiative Insight prefers a die that becomes Critical.** Initial dice `[6, 4]`, `insight = 4`. Both dice could reach 10 (4 + 4 = 8, no; 6 + 4 = 10, yes). Pick the *lowest* qualifying die — the 4 fails the qualifier, the 6 succeeds. Result: `[10, 4]`. (When `insight = 4` and both dice would qualify, lowest qualifying wins.)
+**Positive Initiative Insight prefers a die that becomes an Ace.** Initial dice `[6, 4]`, `insight = 4`. Both dice could reach 10 (4 + 4 = 8, no; 6 + 4 = 10, yes). Pick the *lowest* qualifying die — the 4 fails the qualifier, the 6 succeeds. Result: `[10, 4]`. (When `insight = 4` and both dice would qualify, lowest qualifying wins.)
 
-**Positive Initiative Insight with no crit-capable dice falls back to the highest non-Critical die.** Initial dice `[10, 5, 3]`, `insight = 1`. None of `5+1`, `3+1` reach 10; the 10 is already Critical. Fallback: raise the highest non-Critical, which is 5. Result: `[10, 6, 3]`.
+**Positive Initiative Insight with no Ace-capable dice falls back to the highest non-Ace die.** Initial dice `[10, 5, 3]`, `insight = 1`. None of `5+1`, `3+1` reach 10; the 10 is already an Ace. Fallback: raise the highest non-Ace die, which is 5. Result: `[10, 6, 3]`.
 
 **Negative Initiative Insight lowers the highest die, clamped at 1.** Initial dice `[7, 4]`, `insight = -3`. Highest is 7; lower to 4. Result: `[4, 4]`. With `insight = -8`: 7 lowered, clamped to `max(1, 7-8) = 1`; result `[4, 1]`.
 
 ## Round label for the Combat Tracker UI
 
-`encounter_initiative_stub.md` shows a `Round N` label (with an `s/TPR` sub-tick suffix when Time Ticks Per Round > 1). The label is derived from `time_ticks_per_round` and a cumulative tick count `cumulative = elapsed_time_ticks + 1` (1-based — `cumulative = 1` is the very first tick of Round 1).
+`../ui/encounter_initiative_stub.md` shows a `Round N` label (with an `s/TPR` sub-tick suffix when Time Ticks Per Round > 1). The label is derived from `time_ticks_per_round` and a cumulative tick count `cumulative = elapsed_time_ticks + 1` (1-based — `cumulative = 1` is the very first tick of Round 1).
 
 Formula:
 
@@ -173,7 +173,7 @@ Cases:
 
 ## Resolve Attack payload
 
-`Combat.resolve_attack_payload(payload)` consumes the JSON the JS turn flow emits to `/combat/resolve_attack` (shape in `../ui/turn_action_stub.md` under *Confirm payload*). The handler spends Combat Pool for every participant, sums Supporting DoIS minus Opposing DoIS (per *Check Resolution*), and applies damage when the net DoS reaches the Default Success Threshold (the attack hits). With that threshold at 2, a net DoS of 1 is a miss: no damage, bleed or poison, `hit: false`.
+`Encounter::State#resolve_attack_payload` consumes the JSON the JS turn flow emits to `/encounter/resolve_attack` (shape in `../ui/turn_action_stub.md` under *Confirm payload*). The handler spends Combat Pool for every participant, sums Supporting DoIS minus Opposing DoIS (per *Check Resolution*), and applies damage when the net DoS reaches the Default Success Threshold (the attack hits). With that threshold at 2, a net DoS of 1 is a miss: no damage, bleed or poison, `hit: false`.
 
 **Spend reaches every participant.** Payload picks attacker dice = 4 with weapon Speed 2, defender dice = 3 with defense Speed 1, two ally reactions of 2 dice each (Reaction Speed 1). The Combat Pool cost of a Roll is the flat Speed surcharge plus one per die rolled — `Speed + dice`, not `Speed × dice`. After resolve:
 - Attacker's `combat_pool_spent` increments by `2 + 4 = 6`.
@@ -190,7 +190,7 @@ Cases:
 
 ### Weapon enhancement and enchantment
 
-The attack carries an `enchant` Roll (the weapon's X extra dice) and the weapon its `bonus_damage` (Competency + X) and `enchantment` (equipment_design.md → *Enhancement and Enchantment*). Examples: base 2, bonus 3, attacker 2 Successes, extra dice faces `[7, 10]` at TN 6 (3 Successes).
+The attack carries an `enchant` Roll (the weapon's X extra dice) and the weapon its `bonus_damage` (Competency + X) and `enchantment` (`../equipment/equipment_design.md` → *Enhancement and Enchantment*). Examples: base 2, bonus 3, attacker 2 Successes, extra dice faces `[7, 10]` at TN 6 (3 Successes).
 
 **Untyped: everything is physical.** Net 5; damage `2 + 3 + 5 = 10`; no `enchantment` outcome.
 
@@ -378,7 +378,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.
 
-**Start of Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): the *Start of Turn* action sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
+**Start Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): *Start Turn* sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
 
 **Set Main Actions Remaining sets them as written.** The Acting Combatant, its turn started, has 2 Main Actions left and its full round attack. *Set Main Actions Remaining* with 0: `main_actions_remaining` = 0 and `weapon_attacks_only` is unchanged. With 3: 3. With -1: 0.
 
@@ -390,7 +390,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A piece held ready costs the attack nothing.** The same Combatant first takes *Draw* for an Arrow: 1 die is spent and `ready_draw` holds the Arrow. The 4-dice attack then spends 2 + 4 = 6, and `ready_draw` is empty afterwards. A second attack spends 7 again.
 
-**Held ready across turns.** An Arrow drawn on one turn is still held ready after *Advance Turn* and the Combatant's next *Begin Turn*.
+**Held ready across turns.** An Arrow drawn on one turn is still held ready after *Advance Turn* and the Combatant's next *Start Turn*.
 
 **One piece at a time.** With an Arrow held ready, *Draw* for a Bolt holds the Bolt ready; a Longbow attack draws again.
 
@@ -605,8 +605,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 2. Builds a Roll with `dice_count = 7 - 4 = 3`, `preroll = +4`.
 3. Hands to Dice Resolution.
 
-**Set-Value Spend with all dice prerolled.** Dice Cap = 5, preroll =
-5. Combat builds a Roll with `dice_count = 0`, `preroll = +5`. Dice Resolution rolls nothing and scores 5 prerolled Criticals.
+**Set-Value Spend with all dice prerolled.** Dice Cap = 5, preroll = 5. Combat builds a Roll with `dice_count = 0`, `preroll = +5`. Dice Resolution rolls nothing and scores 5 prerolled Aces.
 
 **Set-Value Spend bounded by Dice Cap.** Attempting to preroll N > Dice Cap fails — Combat rejects the request before any Spend Combat Pool call. *(Combat enforces the cap; Dice Resolution does not need to know about it.)*
 
@@ -712,7 +711,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Damage Type with critical_value Mechanic.** A Damage Type with `critical_value: 4` mechanic returns 4. The attacker's Roll is built with `critical_modifier = 4`.
 
-**Damage Type without critical_value.** Returns the Roll struct default of 2 (per `dice_resolution_design.md`).
+**Damage Type without critical_value.** Returns the Roll struct default of 2 (per `../dice_resolution/dice_resolution_design.md`).
 
 ## Tier Mismatch
 

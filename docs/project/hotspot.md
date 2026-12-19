@@ -92,7 +92,7 @@ A phone that has another Wi-Fi network in range saved may move to that one by it
 
 - **The app puts the phone back, and holds it there** (Android 10 and up; see *The hold* below).
 - **On the phone, as before:** Wi-Fi settings → the other network → turn off **Auto-connect** (or forget it) while playing over the hotspot.
-- **The app says so** ([android_app.md](android_app.md) → Connecting): *Not on the hotspot*, naming the hotspot to rejoin, with **Join "\<name\>"**, **Wi-Fi settings** and **Search again**; it reconnects by itself once the phone is back on it.
+- **The app says so** ([app_connecting.md](app_connecting.md)): *Not on the hotspot*, naming the hotspot to rejoin, with **Join "\<name\>"**, **Wi-Fi settings** and **Search again**; it reconnects by itself once the phone is back on it.
 - **The record says which side ended it:** the keeper's *a device joined or left* entry has the system's own lines from that minute, where the access point dropping a device and a device leaving read differently.
 
 ### The hold
@@ -111,7 +111,7 @@ When the server the phone last reached over the hotspot stops answering, the sea
 - **Android's dialog closes by itself** when the phone gets back on the hotspot without it (on it 3 seconds with no answer from the request); the app then connects.
 - **While it lasts** Android does not move the phone to another network, and Settings has a **Hotspot** row: the name, *held by the app until it closes*. The hold ends when the hotspot stops, when the app is closed, or with **Forget server**; the phone then goes back to its own Wi-Fi by itself.
 - **Only the app uses that connection.** Android gives such a connection to the app that asked for it and to nothing else, so the rest of the phone uses mobile data, if it has any, or has no internet while the app is open.
-- **It goes around a VPN or firewall app.** The app's connections go straight over the hotspot and not through such an app's tunnel ([android_app.md](android_app.md) → VPNs and firewall apps). Android does not allow that when the firewall app captures Crimson Steel's traffic; the app then says so, lets go of the hotspot, and the phone is joined in Wi-Fi settings as before.
+- **It goes around a VPN or firewall app.** The app's connections go straight over the hotspot and not through such an app's tunnel ([app_connecting.md](app_connecting.md) → VPNs and firewall apps). Android does not allow that when the firewall app captures Crimson Steel's traffic; the app then says so, lets go of the hotspot, and the phone is joined in Wi-Fi settings as before.
 - **Before Android 10** there is no such request: those devices keep the screen and the Wi-Fi settings button.
 
 The password and the access point's address are not written to the app's debug log.
@@ -124,9 +124,9 @@ Why: with the computer's internet shared, the hotspot's internet came and went w
 
 How a phone treats a Wi-Fi without internet:
 
-- **The app holds it** (see *The hold*), so Android does not leave it. The app's own connections always go over the Wi-Fi ([android_app.md](android_app.md) → Wi-Fi only).
+- **The app holds it** (see *The hold*), so Android does not leave it. The app's own connections always go over the Wi-Fi ([app_connecting.md](app_connecting.md) → Wi-Fi only).
 - **A browser on a phone with mobile data uses mobile data**, where the server is not. Turn mobile data off, or choose to stay connected when Android says the Wi-Fi has no internet. The card says so.
-- **A firewall app may apply its rule for mobile data.** An app allowed there on Wi-Fi only is then blocked ([android_app.md](android_app.md) → VPNs and firewall apps).
+- **A firewall app may apply its rule for mobile data.** An app allowed there on Wi-Fi only is then blocked ([app_connecting.md](app_connecting.md) → VPNs and firewall apps).
 
 The keeper still records `nmcli networking connectivity` (the computer's own internet) with every start and change: the computer's Wi-Fi coming and going can move its channel, and with it the hotspot's.
 

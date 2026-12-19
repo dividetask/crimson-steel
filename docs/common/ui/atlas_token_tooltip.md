@@ -14,7 +14,7 @@ A small panel with the following rows, top to bottom. Rows with no data are omit
    - the viewer is the DM, OR
    - the viewer is a player and the Token's `owner_id` matches the viewer's Creature ID.
 4. **Conditions row** — a short list of active condition labels on the Creature (e.g., `Prone`, `Concentrating`). Visible to the DM and to the Token's owner; hidden from other players.
-5. **Combat status** — when a Combat roster is supplied to the parent stub and the referenced Creature is a Combatant, shows the Combatant's Initiative String and a *Acting now* badge when the Combatant is the `acting_combatant_id`.
+5. **Combat status** — when a Combat roster is supplied to the parent stub and the referenced Creature is a Combatant, shows the Combatant's Initiative String and an *Acting now* badge when the Combatant is the `acting_combatant_id`.
 
 When the referenced Creature does not exist (the Token references a deleted Creature ID), the tooltip shows a single line: `Unknown creature (#<creature_id>)`.
 

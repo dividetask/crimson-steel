@@ -24,18 +24,18 @@ Picking a Scene:
 1. ends any fight under way and sets the Phase to Social Encounter;
 2. makes the Scene **public** (`shared` true) — it stays public afterwards;
 3. **replaces the encounter's creatures**: every Combatant but the Player Characters is removed (a monster spawned from a template is deleted with it, as the roster's − does), then each of the Scene's creatures joins *count* times — a monster template spawns that many, an NPC is added that many times;
-4. makes the Scene's map the **Active Map**, when it has one.
-5. clears the **Recent Action** on every tablet, as a turn ending does; a public roll made in another Scene is never shown as one (author, 2026-12-19).
+4. makes the Scene's map the **Active Map**, when it has one;
+5. clears the **Recent Action** on every tablet, as a turn ending does. A public roll made in another Scene is never shown as one.
 
 If combat is then started, those creatures are in it.
 
-Picking **None** clears the current Scene and the Recent Action, and changes nothing else: the Social Encounter is then just like Downtime. Moving to another Phase clears nothing: the Scene, creatures and map stay as they were, and the Scene shows again when the Phase is back to Social Encounter (an older app that sends no Scene leaves it as it is).
+Picking **None** clears the current Scene and the Recent Action, and changes nothing else: the Social Encounter then has no Scene card. Moving to another Phase clears nothing: the Scene, creatures and map stay as they were, and the Scene shows again when the Phase is back to Social Encounter (an older app that sends no Scene leaves it as it is).
 
 ## What the tablets show
 
-In a Social Encounter with a Scene, the **Initiative** tab (titled *Encounter*) of every tablet starts with the Scene card: the title; under it the picture, a fixed square a quarter of the card's width (cropped to fit; a tap opens it full screen — pinch to zoom, drag to pan, a tap closes it), with the player text beside it on the right; then the map under them (the Active Map as players see it, [android_app.md](android_app.md) → Picking a target). The DM tablet's card also has the DM text, under the player text beside the picture. Everything a Downtime screen has follows under the card.
+In a Social Encounter with a Scene, the first tab (titled *Encounter*) of every tablet shows the Scene card under the Sky bar ([app_layout.md](app_layout.md) → Social Encounter): the title; under it the picture, a fixed square a quarter of the card's width (cropped to fit; a tap opens it full screen — pinch to zoom, drag to pan, a tap closes it), with the player text beside it on the right; then the map under them (the Active Map as players see it, [app_layout.md](app_layout.md) → Picking a target). The DM tablet's card also has the DM text, under the player text beside the picture. The Recent Action and the second box follow under the card.
 
-Scenes are left off the tablet's **Scene** tab (it lists the other active entries). Once public, a Scene is listed on the tablet's **Notes** tab like any other note.
+Once public, a Scene is listed on the tablet's **Notes** tab like any other note.
 
 ## Data
 

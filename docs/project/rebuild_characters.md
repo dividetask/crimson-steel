@@ -14,8 +14,8 @@ character asked again while it is being rebuilt keeps the record it had when
 first asked. There is no cancel.
 
 Kept on the character itself, in its own data file
-(`data/creatures_data_pcs.yaml`), as `metadata: rebuild: { stage, old }`: how
-that it is being rebuilt (`create`) and its record as it was. Nothing else
+(`data/creatures_data_pcs.yaml`), as `metadata: rebuild: { stage, old }`: that
+it is being rebuilt (`create`) and its record as it was. Nothing else
 holds it, so putting that file back (e.g. `git checkout` / `git stash`) undoes a
 rebuild.
 

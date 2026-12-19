@@ -75,7 +75,7 @@ The scores you bought are your **Base Attributes**. The rules use the **Effectiv
 3. Add the **Inherent bonus** for your Tier, which every Attribute receives.
 4. Add your **chosen bonuses** in that Attribute: {{Per-Tier Inherent Chosen Bonus Amount}} for each Tier at which you picked it, and a smaller amount for a second pick at the same Tier (both bonuses are explained under *Tier*).
 5. Add what any Feat that raises Attributes of your choice gives to that one (the **Feats** chapter).
-6. A total below 1 becomes 1.
+6. A total below {{Minimum Attribute Score}} becomes {{Minimum Attribute Score}}.
 
 A base Strength of 14, a Race that adds 2, and Strength picked once as a chosen bonus make an Effective Strength of 14 + 2 + the Tier's Inherent bonus + {{Per-Tier Inherent Chosen Bonus Amount}}.
 
@@ -345,7 +345,7 @@ The value under a key in `advancement.classes`.
 |---|---|---|---|
 | `level` | integer | required | Class Level (≥ 0). |
 | `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. A Merged Skill's key (Proficiencies) is read as the Skill it was merged into, listed once; the same holds for a `class_table` entry's `skills` and for `skill_table`. |
-| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `versatile_performance: [<Perform suffix or key>, ...]` (the Perform Skill a Bard chose for Versatile Performance: `[sing]`), `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — up to three domains; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
+| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `versatile_performance: [<Perform suffix or key>, ...]` (the Perform Skill a Bard chose for Versatile Performance: `[sing]`), `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — as many domains as the Class's `spell_selection.domains`; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
 
 A bare integer in place of a Class Entry is shorthand: `fighter: 1` is equivalent to `fighter: { level: 1 }`.
 
@@ -448,11 +448,11 @@ The schema for entries in `random_encounter_tables.yaml`. Looked up by table key
 
 ### Random Encounter Row
 
-Shares Equipment's Loot Roll Row shape — the same Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice variants, the same `when` filter, the same `as` publishing of a Roll Variable. The only difference is the row payload: an Random Encounter Row produces a list of Spawn Refs instead of Item Stacks. A Roll Variable published by an Random Encounter Row may be referenced in later rows' `when` filters identically to Equipment's behavior.
+Shares Equipment's Loot Roll Row shape — the same Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice variants, the same `when` filter, the same `as` publishing of a Roll Variable. The only difference is the row payload: a Random Encounter Row produces a list of Spawn Refs instead of Item Stacks. A Roll Variable published by a Random Encounter Row may be referenced in later rows' `when` filters identically to Equipment's behavior.
 
 ### Spawn Ref
 
-One instruction inside an Random Encounter Row payload. Each Spawn Ref expands into one or more new Creature records via *Spawn Creature From Template*.
+One instruction inside a Random Encounter Row payload. Each Spawn Ref expands into one or more new Creature records via *Spawn Creature From Template*.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -538,8 +538,7 @@ Behavior: Concatenate:
 - For each Class Entry the Creature holds: when the Class is an Archetype, the merged `ability_progression` is the parent's progression with the Archetype's appended at each Class Level. For non-Archetype Classes, the Class's own progression. Take entries whose Class Level ≤ the Creature's Class Level in that entry.
 - For each Class Entry, the resolved Class's `granted_spells` (the parent's, when the Class is an Archetype that does not override; the Archetype's, when it declares its own).
 - For each Class Entry, every entry in `choices.spellcasting` (the spells the player picked for the Class's Spellcasting-type ability). Only counted when the Class's progression actually granted a Spellcasting-type ability at or before the Creature's Class Level. A name the spell Catalog no longer has (no spell, and no per-Tier variant of one) is ignored, never converted into another spell; the same holds for a second spell list (a Mystic Theurge's arcane spells). A Cleric's picked spell series is expanded as usual.
-- For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: each chosen domain's bonus spells; the Channel Divinity Talent of each chosen domain that is one of the deity's own domains; and, at Cleric Level ≥ 4, the deity's own Channel Divinity Talent. (The legacy single `choices.domain` is treated as a one-element domain list.)
-
+- For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: the Channel Divinity Talent of each chosen domain that is one of the deity's own domains; and, at Cleric Level ≥ `Deity Channel Divinity Level` ({{Deity Channel Divinity Level}}), the deity's own Channel Divinity Talent. (The legacy single `choices.domain` is treated as a one-element domain list.)
 - What the Creature's active Feats grant: a Feat's `grants`, and its Feat Choice where the Feat has `grants_choice` (a Spell as a spell-like ability). An inactive Feat grants nothing.
 
 Deduplicate while preserving first-encounter order. Filter by `source` when supplied.
@@ -595,7 +594,7 @@ Per-Bonus-Type stacking is the consumer's concern (Combat folds these into Rolls
 
 Input: Creature ID (or Accessor).
 
-Behavior: Evaluate `HP Formula[tier]` from `creatures_config.yaml` against the Creature's Effective Constitution. Add `hp_bonus` Aggregated Modifier amounts (per-Bonus-Type stacking applied here — see Operations).
+Behavior: Evaluate `HP Formula[tier]` from `creatures_advancement.yaml` against the Creature's Effective Constitution. Add `hp_bonus` Aggregated Modifier amounts (per-Bonus-Type stacking applied here — see Operations).
 
 Returns: integer ≥ 0.
 
@@ -685,7 +684,7 @@ The spawn deep-copies the template's `equipment_table` (when present). Creatures
 
 ### Roll Spell Loadout
 
-A template's `spell_loadout` names a **Spell Loadout** (`spell_loadouts.yaml`). *Spawn Creature From Template* rolls it last, with the same `rng`, once the spawn's race, Class, skills and Tier picks are settled; the spawn's `spell_loadout` is then cleared. The loadout fills the first Class Entry whose `spell_selection.mode` is `arcane_study`, `points` or `domain`. A spawn with no such Class Entry keeps its choices as they are.
+A template's `spell_loadout` names a **Spell Loadout** (`spell_loadouts.yaml`). *Spawn Creature From Template* rolls it last, with the same `rng`, once the spawn's race, Class, skills and Tier picks are settled; the spawn's `spell_loadout` is then cleared. The loadout fills the first Class Entry whose `spell_selection.mode` is `prepared`, `spontaneous` or `divine`. A spawn with no such Class Entry keeps its choices as they are.
 
 | Field | Type | Meaning |
 |-------|------|---------|
@@ -758,7 +757,7 @@ Reads the Creature Record. For each attribute `a`:
 2. `racial = racial_adjustment_for(race)[a]` — see *Racial Adjustment Resolution*.
 3. `per_tier = Tier Minimum Inherent Bonus[tier]` — read directly from `creatures_config.yaml`'s per-Tier list.
 4. `chosen` = the sum, over Tiers `2..tier`, of what that Tier's picks of attribute key `a` add: `Per-Tier Inherent Chosen Bonus Amount` for the first pick of `a` at the Tier, and `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)` for each further pick of `a` at the same Tier. A Tier's picks are its slice of `tier_attribute_advancement`: the slice is built by walking the Tiers in order, taking `Tier Inherent Chosen Bonus Count[t]` entries from the head of the list for each Tier `t`. Tier 1 grants only the Per-Tier Inherent Bonus, not the Chosen Bonus — the Chosen Bonus begins at Tier 2.
-5. `effective = max(1, base + racial + per_tier + chosen)` — every Effective Attribute floors at 1, so racial penalties (notably beasts' -8 Int) never drive a score below 1.
+5. `effective = max(Minimum Attribute Score, base + racial + per_tier + chosen)` — every Effective Attribute floors at `Minimum Attribute Score` ({{Minimum Attribute Score}}), so racial penalties (notably beasts' -8 Int) never drive a score below it.
 5a. Ability Damage: `effective = max(0, effective − damage)`, `damage` being Conditions' Ability Damage to `a`, all Severities summed. Every reader — Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold — gets the lowered score. The score before this step is the *Undamaged Attribute*.
 6. An attribute in the Race's `attribute_substitution` takes the effective value of the attribute it maps to (Undead: Constitution = Charisma). Its own `attributes` value is ignored.
 

@@ -28,7 +28,7 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Direct Prowess**: A Creature's Prowess in a specific Skill which does not account for Prowess in Skills that can be Substituted for the relevant Skill.
 
-**Substituted Prowess**: A Creature's Prowess in a Skill that can be substitued for the relevant Skill.
+**Substituted Prowess**: A Creature's Prowess in a Skill that can be substituted for the relevant Skill.
 
 **Proficiency Prowess**: A Creature's Prowess for a Skill when accounting for Direct Prowess and Substituted Prowess.
 

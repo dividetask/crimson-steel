@@ -4,17 +4,17 @@ Defines the website's top navigation menu and the set of pages it links to. The 
 
 ## Players
 
-The website is the DM's (author, 2026-12-17): players play in the Android app ([android_app.md](android_app.md)), and the website is being phased out. A player's device — any request that is not the DM's — reaches only:
+The website is the DM's: players play in the Android app ([android_app.md](android_app.md)), and the website is being phased out. A player's device — any request that is not the DM's — reaches only:
 
 - the app's routes, `/api/…` (the APK download `/api/app/apk` among them);
 - the two website routes the app still posts to: `POST /inventory/equip|unequip|discard|claim|claim_equip` (only for a Character the device plays; any other is refused with 403) and `POST /dm/roll`;
-- **Status** (`/status`): **Download the app** and nothing else, with no menu. This is how a new phone gets the app ([app_updates.md](app_updates.md)). `/` sends a player there. A browser is not a device: it is not listed and plays nobody ([device_assignment.md](device_assignment.md) → Device identity).
+- **Status** (`/status`): **Download the app** and nothing else, with no menu. This is how a new device gets the app ([app_updates.md](app_updates.md)). `/` sends a player there. A browser is not a device: it is not listed and plays nobody ([device_assignment.md](device_assignment.md) → Device identity).
 
 Every other page answers 403 with that same Status page, and every other change is refused (403) — one rule, in the `before` filter of `lib/routes/devices.rb` (`PLAYER_PATHS`), ahead of every route's own check.
 
-The address a request is judged by is the connection's own (`REMOTE_ADDR`), never a forwarded one: a phone that sends `X-Forwarded-For: 127.0.0.1` is still a player (`remote_addr` in `lib/helpers.rb`).
+The address a request is judged by is the connection's own (`REMOTE_ADDR`), never a forwarded one: a device that sends `X-Forwarded-For: 127.0.0.1` is still a player (`remote_addr` in `lib/helpers.rb`).
 
-The pages have no player variant (author, 2026-12-17): **View As Player** and what it showed are gone, so every page but a player's Status page is drawn for the DM alone. What a player sees of the game is the app's to decide ([android_app.md](android_app.md)). Where a stub's document under `docs/common/ui/` gives the stub a `player` viewer role, this website does not build it: each stub is drawn as its `dm` role describes.
+The pages have no player variant: **View As Player** and what it showed are gone, so every page but a player's Status page is drawn for the DM alone. What a player sees of the game is the app's to decide ([android_app.md](android_app.md)). Where a stub's document under `docs/common/ui/` gives the stub a `player` viewer role, this website does not build it: each stub is drawn as its `dm` role describes.
 
 ## Menu bar
 
@@ -103,6 +103,6 @@ The Status page has its own internal left-hand navigation that switches the righ
 
 The currently-selected nav entry is visually highlighted.
 
-Navigation between the three sub-views happens within `/status` — the global menu's `Status` link returns the DM to the default sub-view. The sub-views may be addressed by an implementation-chosen mechanism (query string, sub-path, fragment, etc.); the rule is that the global URL remains under `/status`.
+Navigation between the sub-views happens within `/status` — the global menu's `Status` link returns the DM to the default sub-view. The sub-views may be addressed by an implementation-chosen mechanism (query string, sub-path, fragment, etc.); the rule is that the global URL remains under `/status`.
 
-Both stubs are supplied with dummy data for now; the stubs themselves are the deliverable. Real data wiring is out of scope for this page. The Rolls wrapper's Roll All button populates the dice in every embedded Roll. Its Confirm All button is intentionally a no-op at this layer — parent stubs that embed these are responsible for capturing the confirmed output.
+The inspection stubs are supplied with dummy data; the stubs themselves are the deliverable. Real data wiring is out of scope for this page. The Rolls wrapper's Roll All button populates the dice in every embedded Roll. Its Confirm All button is intentionally a no-op at this layer — parent stubs that embed these are responsible for capturing the confirmed output.

@@ -4,12 +4,9 @@ Betatest notes, recorded as the author reports them. Whoever addresses an issue 
 
 Device logs: [device_logs.md](device_logs.md).
 
-## Build under test
+## Builds
 
-Every entry below was seen on this build, as the device logs report it. If the author tests a different build, this section changes and the old values move into the entries they apply to.
-
-- **App:** `v0.171 b (3013)`, installed from `android/versions/v0.172.apk`, built from commit `3013113` ("Stumpy Log").
-- **Server:** `f177023` (branch `tesla-f177023d`).
+The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on `claude/nice-tesla-ln9n7a` (v0.107–v0.296); issues 9 and later on `TEMP-PRODUCTION` and `claude/temp-main`, whose numbering restarted at v0.100. A commit hash from the first series may not be reachable from `main`.
 
 ## Entry format
 
@@ -148,11 +145,11 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** website character sheet, branch `claude/nice-tesla-ln9n7a` (v0.242 a)
 - **What happened:** "The tiger has natural armor 2, but it shows 0 damage reduction. … I see the same issue with the other animals."
 - **Logs:** none; reproduced from the data.
-- **Status:** open
+- **Status:** fix pushed (`6526774e`, v0.101 b), awaiting test
 - **Cause:** an always-on ability's `damage_reduction` and `damage_resilience` Modifiers (`modifier_abilities.yaml`) are aggregated (`Creatures::Accessor#aggregated_modifiers`, which Speed already reads) but never added to either total. The sheet (`CreatureSheet#vitals`) and combat (`Encounter::State#equipped_defensive_totals`) count only armor, Feats, active effects and Tier, so combat applies the same wrong values the sheet shows. These are race and class abilities, not Feats.
   - Abilities lost: `natural_armor`, `natural_armor_2`, `natural_armor_4`, `ferocity`, `scaled_hide`, and `armor_training` (whose Modifiers apply only while armor is worn, descriptor `wearing_armor`).
   - Creatures hit in the current data, among others: Tiger, Mother Bear, Boar, Yoked Ox (#390–394), Carnivorous Ape, Winter Wolf, Ankheg, Troll, Rock Troll, Cloaker, Ogre, Ogre Brute, The Executioner (natural armor); every orc, the Boar and the Wolverine (Ferocity); every fighter NPC, e.g. Fort Commander Icar (Armor Training).
-- **Fix:** none yet.
+- **Fix:** the sheet and combat add the stacked ability Modifiers (`CreatureSheet#ability_defense_totals`, `Encounter::State#equipped_defensive_totals`).
 
 ### 9 — App very slow; a "waiting for server" message keeps popping up
 - **Reported:** 2026-12-17
@@ -183,7 +180,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Reported:** 2026-12-18
 - **Device / version:** all tablets, session of 2026-12-17 (apps v0.100 to v0.103, server `de17319`)
 - **What happened:** "We only had 5 tablets total, yet we saw something like 15 listed. When updating a tablet, on one of the updates, it seemed like the tablet got a new id."
-- **Logs:** [20261217-205613-device-a026e713.log](../../device-logs/20261217-205613-device-a026e713.log) (a tablet that kept its id from v0.101 to v0.103). `data/devices.json` is not in git, so the rows themselves were not read.
+- **Logs:** `20261217-205613-device-a026e713.log` (deleted once read; in git history on `TEMP-PRODUCTION`; a tablet that kept its id from v0.101 to v0.103). `data/devices.json` is not in git, so the rows themselves were not read.
 - **Status:** fix pushed, awaiting test (APK v0.104).
 - **Cause:** up to three rows per tablet, and no row is ever dropped by itself.
   - **Two signing keys.** The build automation's APKs (`v0.100.apk`, `latest.apk`, every `claude/*` build) are signed with one debug key (certificate from 2026-06-30, SHA-256 `05:5E:3F:4C…`). `v0.101.apk` to `v0.103.apk`, built on 2026-12-17, are signed with another (certificate from 2020-01-17, SHA-256 `76:56:95:A3…`): each machine signs with its own `~/.android/debug.keystore`. Android refuses to install one over the other, so the app is uninstalled first. On Android 8 and later the app's own id (`ANDROID_ID`, the device id since the per-phone id) depends on the signing key, so the reinstalled app has a new id; the uninstall also wiped the old id, so nothing carried the assignment over. On Android 5 (Fire 7) the id is the tablet's own and stays.
@@ -209,7 +206,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - Remove the text "character of interest"; put "(NPC)" after the name instead.
 
 ### T-02 — Notes: tap to enlarge, show attached images
-- **Status:** fix pushed, awaiting test (v0.235 b) — [android_app.md](android_app.md) → Layout → Notes. The sheet's portrait and token open with the same zoom.
+- **Status:** fix pushed, awaiting test (v0.235 b) — [app_layout.md](app_layout.md) → Notes tab. The sheet's portrait and token open with the same zoom.
 - **Where:** tablet, Notes
 - **Wanted:**
   - Tapping a note makes its text larger, with zoom and pan gestures.
@@ -224,7 +221,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Decided (author, 2026-12-10):** the map token is the icon; add a second field. Built: `metadata.portrait` ([creatures_design.md](../common/creatures/creatures_design.md)), shown at the sheet's top left, the token at its right. No creature has a portrait yet; set it in the creature's data.
 
 ### T-04 — Items tab layout
-- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([android_app.md](android_app.md) → Items)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([app_sheet.md](app_sheet.md) → Items)
 - **Where:** tablet, Items tab
 - **Wanted:** look like the website's items page: icons, several columns.
 
@@ -242,7 +239,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
 ### T-07 — Equip rules not enforced
-- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [android_app.md](android_app.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
+- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [app_sheet.md](app_sheet.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
 - **Where:** server (`/inventory/equip`); seen on the tablet, and the web page has the same hole
 - **Found while recording:** the tablet equips through the web route, which checks none of this: `set_equipped` in `lib/equipment/instance.rb` only marks the Item. [equipment_design.md](../common/equipment/equipment_design.md) already gives Creatures the one-Item-per-Slot rule at equip time; it was never built. The fix is on the server, then the tablet's question.
 - **Wanted rules:**
@@ -252,7 +249,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - An equip that breaks a rule asks whether to unequip the blocking item.
 
 ### T-08 — Out-of-combat tablet view
-- **Status:** built (v0.237 b), to be tested — see [android_app.md](android_app.md) → Out of combat.
+- **Status:** built (v0.237 b), to be tested — see [app_layout.md](app_layout.md) → Social Encounter.
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
   - the character's vitals: health, mana, magic toxicity, afflictions;
@@ -282,7 +279,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Unclear:** the message ended with a stray line, "perception, stealth, sense motive.animal handling, evocation, knowledge,". Not recorded as a rule.
 
 ### T-10 — Survival merged into Nature
-- **Status:** fixed (v0.156)
+- **Status:** fixed (v0.156), then reversed (2026-12-15): Nature is split into Druidic, Survival and Lore (Nature), and `Merged Skills` is gone ([open_items.md](open_items.md) → Skills). The other three merges stand.
 - **Where:** tablet, Lysander's sheet
 - **What happened:** Survival was merged into Nature, but the sheet still listed Survival: `survival` was still a Skill in [skills.yaml](../common/proficiencies/skills.yaml), and a sheet lists every Skill, trained or not.
 - **Decided (author, 2026-12-09):** there is no Survival; anyone who had it has Nature. Also merged: Escape Artist into Acrobatics, Sleight of Hand into Larceny, Ride into Athletics.

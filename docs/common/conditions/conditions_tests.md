@@ -147,7 +147,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **A fully-saved resolution is a no-op for the effect.** Given Magnitude 1 and `successes = 3`: Net Magnitude = 0. No HP damage, no Ability Damage, no Named Effect — but Potency still evolves.
 
-**Potency Save Penalty is appended as a Competency entry.** Given `bleeding = {potency: 25}`. Conditions appends `("Competency", −2)` (per the Potency Divisor of 10) to the Save Input's `modifiers` list **alongside** any existing Competency entry — Dice Resolution's per-type stacking handles "lowest negative wins."
+**Potency Save Penalty is appended as a Focus entry.** Given `bleeding = {potency: 25}`. Conditions appends `("Focus", −2)` (per the Potency Divisor of 10) to the Save Input's `modifiers` list **alongside** any existing Focus entry — Dice Resolution's per-type stacking handles "lowest negative wins."
 
 **Resolution reschedules a survivor when current_round is supplied.** Given a Tier-1 Creature with `common_venom = {potency: 5, next_resolution_round: 100}` and a save resolving to `dois = -1`. Potency evolves to 5 (decay = 1, +1 failure). The Affliction survives. *Resolve Affliction* with `current_round = 100`: `next_resolution_round = 100 + 1 = 101` (round frequency).
 
@@ -289,7 +289,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ## Apply Named Effect
 
-**Modifier mechanics are stored as Active Effects with per-mechanic Source IDs.** *Apply Named Effect* with `name = "dazzled", source_id = "spell:glitterdust:7", ends_on_round = 12`: looks up `dazzled` in `conditions_effect_names.yaml`, finds one `modifier` Mechanic (Circumstance Bonus Type, amount −1, applies to `[dex_checks, wis_checks, casting_checks]`). One Active Effect is appended (or replaced) with `bonus_type = "Circumstance"`, `amount = −1`, `source_id = "spell:glitterdust:7:0"`. The `applies_to` tag list is stored on the entry as the Target Key context.
+**Modifier mechanics are stored as Active Effects with per-mechanic Source IDs.** *Apply Named Effect* with `name = "dazzled", source_id = "spell:glitterdust:7", ends_on_round = 12`: looks up `dazzled` in `conditions_effect_names.yaml`, finds one `modifier` Mechanic (Circumstance Bonus Type, amount −1, applies to `[attack_checks, wis_skill_checks]`). One Active Effect is appended (or replaced) with `bonus_type = "Circumstance"`, `amount = −1`, `source_id = "spell:glitterdust:7:0"`. The `applies_to` tag list is stored on the entry as the Target Key context.
 
 **Unknown Effect Names raise.** *Apply Named Effect* with `name = "not_a_real_effect"`: raises an error. No Active Effects are added.
 

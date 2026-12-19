@@ -146,4 +146,4 @@ The per-file rules are in [`../common/file_conventions.md`](../common/file_conve
 1. A new concept folder needs no code change — it appears on the next reload.
 2. A new chapter needs only an `@chapter` line in its design doc.
 3. Check the Coverage page after adding a concept: an unexpected "missing" is either a file you still owe or a filename that does not match the convention.
-4. Any Mermaid block should be confirmed in a browser — the CDN fails silently, so a broken diagram simply does not appear.
+4. Any Mermaid block should be confirmed in a browser — the renderer fails silently, so a broken diagram simply does not appear.

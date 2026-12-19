@@ -22,7 +22,7 @@ A **Map** is a named backdrop for a scene — a drawing, a printed floor plan, o
 
 A Map may carry a **Grid**: square cells, hexes, or none. New Maps start with a `{{Default Grid Type}}` Grid unless the DM chooses otherwise.
 
-Positions on a Map are measured in **Map Units**, and one Map Unit is one Grid cell. How much ground a cell stands for is your campaign's decision. The rest of this book counts the areas of spells in 5-foot squares, so a table that wants those areas to drop straight onto the mat uses a 5-foot cell.
+Positions on a Map are measured in **Map Units**, and one Map Unit is one Grid cell. How much ground a cell stands for is your campaign's decision. The rest of this book counts the areas of spells in {{Feet Per Square}}-foot squares, so a table that wants those areas to drop straight onto the mat uses a {{Feet Per Square}}-foot cell.
 
 Only one Map is the **Active Map** at a time — the one on the table. A Map that is not needed for now can be **archived**: it is put away with everything on it and can be brought back unchanged. Deleting a Map is final, and takes its Tokens, its painted terrain and its Fog with it.
 
@@ -225,7 +225,7 @@ Fog of war is **disabled by default**: a Map with no Fog regions restricts nothi
 - **Edit Map** — updates one or more fields of an existing Map by ID. Width and height may be changed at any time; existing Token positions are not adjusted (positions outside the new extent remain valid, per the *Map Width* glossary entry).
 - **Archive Map** — sets `archived = true` on the Map. If the Map was the Active Map, `active_map_id` is set to null. Tokens belonging to the Map are retained.
 - **Unarchive Map** — sets `archived = false` on the Map.
-- **Delete Map** — removes the Map by ID and removes every Token and Terrain fill whose `map_id` matches. If the Map was the Active Map, `active_map_id` is set to null. Distinct from Archive — destructive and not reversible.
+- **Delete Map** — removes the Map by ID and removes every Token, Terrain fill and Fog region whose `map_id` matches. If the Map was the Active Map, `active_map_id` is set to null. Distinct from Archive — destructive and not reversible.
 - **Get Map** — returns a single Map by ID, regardless of archive state. Returns nothing for an unknown ID.
 - **List Maps** — returns Maps filtered by the parameters below. Filters combine conjunctively.
   - `include_archived` — boolean, default false. When false, archived Maps are excluded.
@@ -266,7 +266,7 @@ Fog of war is **disabled by default**: a Map with no Fog regions restricts nothi
 - **List Annotations** — returns Annotations filtered by `map_id`, `type`, and `author` (all optional). Filters combine conjunctively.
 - **Clear Annotations On Map** — removes Annotations on a Map. With an optional `author` filter, removes only that author's Annotations (e.g. a player clearing only their own arrows); without it, clears every Annotation on the Map.
 
-Annotations are independent of Tokens and Zones: *Delete Map* cascades to Tokens and Terrain only, so a consumer that wants a Map's Annotations gone calls *Clear Annotations On Map* (mirroring *Clear Zones On Map*).
+Annotations are independent of Tokens and Zones: *Delete Map* cascades to Tokens, Terrain and Fog only, so a consumer that wants a Map's Annotations gone calls *Clear Annotations On Map* (mirroring *Clear Zones On Map*).
 
 ### Manage Terrain
 
@@ -363,12 +363,12 @@ The point aimed at is kept as it is; it is not moved onto the Grid.
 
 For a Token's display data, Atlas exposes only the stored fields. UI surfaces look up the referenced Creature through `creature_lookup` to obtain the Creature's name, Tier, and (if the Token's `image` is null) any token-style image associated with the Creature.
 
-When a referenced Creature does not exist (deleted from the Creatures domain after the Token was placed), Atlas still returns the Token. The UI presents a placeholder per `atlas_stub.md`.
+When a referenced Creature does not exist (deleted from the Creatures domain after the Token was placed), Atlas still returns the Token. The UI presents a placeholder per `../ui/atlas_stub.md`.
 
 ## Cross-domain interactions
 
 - **Creatures** — Tokens reference `creature_id`. Atlas never stores Creature data directly; the consuming UI calls Creatures for name and Tier.
-- **Combat** — Atlas does not subscribe to Combat. The consuming application is the integration point: it may call *Place Tokens For Combat* at *Start Combat* and *Clear Tokens On Map* at *End Combat*, or place Tokens manually as Combatants arrive. Atlas works fine outside Combat (exploration scenes, downtime maps). Combat is the typical recipient of Atlas's Movement Notifications and surfaces Zone Events to the GM (see `combat/combat_design.md`).
+- **Combat** — Atlas does not subscribe to Combat. The consuming application is the integration point: it may call *Place Tokens For Combat* at *Start Combat* and *Clear Tokens On Map* at *End Combat*, or place Tokens manually as Combatants arrive. Atlas works fine outside Combat (exploration scenes, downtime maps). Combat is the typical recipient of Atlas's Movement Notifications and surfaces Zone Events to the GM (see `../encounter/encounter_design.md`).
 - **Conditions** — Conditions owns the lifecycle and triggers of Zone Effects. Atlas pairs each Zone Effect with a spatial Zone record by shared `source_id`. *Place Zone* and *Remove Zone* are called by Conditions during *Create Zone Effect* and *Remove Zone Effect*.
 - **Chronicle** — independent. A scene can have an Active Map and Active Chronicle Entries with no required correlation.
 

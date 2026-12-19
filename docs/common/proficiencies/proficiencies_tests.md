@@ -110,7 +110,7 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **A Defined Skill returns its own description.** Given `key = "lore_history"`: returns attribute `int` (from `lore_`) and the description `lore_` gives `history`.
 
-**List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_` (which defines none).
+**List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_`.
 
 **Only a chosen source substitutes.** A Creature with `versatile_performance`, `ranks_for("perform_dance") = 8`, `ranks_for("perform_sing") = 6` and `ability_choices = ["sing"]`: `deception` is rolled through `perform_sing`; `acrobatics` is not substituted. With no choice recorded, `perform_dance` (the most ranks) is its one source: `acrobatics` is substituted and `deception` is not. With ranks in no source, nothing is substituted.
 

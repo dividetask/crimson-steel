@@ -114,7 +114,6 @@ Your Classes list the Armor and the weapons you are **proficient** with (see **C
 
 {{table: Weapon Groups | columns: weapons=Weapons | label: Weapon Group}}
 
-
 Without proficiency you can still use the gear, at a price:
 
 - **Armor** you are not proficient with puts a penalty on every Check and every Saving Throw you make — the Dodge included — for as long as you wear it: {{Non-Proficient Armor Penalty > Light}} for Light armor, {{Non-Proficient Armor Penalty > Medium}} for Medium, {{Non-Proficient Armor Penalty > Heavy}} for Heavy.
@@ -226,7 +225,7 @@ The `Tattoos` table lists each Tattoo by its place and what it grants; a Tattoo 
 {{table: Tattoos | columns: slot=Place, grants=Grants, guidance_attribute=Raises, charges=Charges, base_price=Price in Gold | label: Tattoo}}
 
 A **Charge Tattoo** — one with a figure under Charges — holds a few charges of
-magic instead of a permanent power. Activating one is a **Free action**, so it costs you nothing in the action
+magic instead of a permanent power. Activating one is a **Free Action**, so it costs you nothing in the action
 economy. Its effect — setting your weapon alight, hardening your skin, casting a
 spell — lasts {{Charge Tattoo Duration}} turns. When the last charge is spent the
 ink fades and the skin is bare again, ready for a new tattoo. Like every tattoo,
@@ -564,7 +563,8 @@ list can still be a Scroll or Wand but never a Potion or Oil.
 
 **Casting skill.** When a spell is cast from an item — drinking a Potion,
 throwing/applying an Oil, reading a Scroll, or casting through a Wand — the
-casting check uses a skill defined on the spell (or evocation): the spell's
+casting check uses a skill defined on the spell (or a Universal Spell Casting
+Skill, {{Universal Spell Casting Skills}}): the spell's
 `skills:` list in `abilities/spells.yaml`, a family of skills (`perform_`)
 standing for each of its skills the user has trained. The consumer need not be
 a caster; the item supplies the spell and the spell supplies the skill.
@@ -573,7 +573,7 @@ An item's spell is always cast with the one of those skills its user is best
 at, whatever the item — a Potion, a Scroll, a Wand, a Ring; nobody picks. Best
 is the highest bonus — the Competency the skill's roll carries, so an untrained
 skill counts its Non-Proficiency Penalty — then the highest Prowess; of equals,
-the one the spell lists first, with evocation last. Dice Cap is not weighed: a
+the one the spell lists first, with the Universal Spell Casting Skills last. Dice Cap is not weighed: a
 skill with the higher bonus is taken even where it rolls fewer dice. Whatever a
 page sends in its place is dropped. The skill decides the casting check, the
 spell's `rank`, and the skill its channel is rolled with afterwards. A spell
@@ -863,7 +863,7 @@ A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — on
 
 - **+X (any weapon).** +X Guidance on the attack Roll (it lowers the TN) and +X bonus damage. The attack also rolls **X extra dice**, at the attack's TN. They are free: no Combat Pool, not limited by the Dice Cap, and they never get the attack's Starting Value. Their Successes count toward the attack.
 - **Untyped weapon.** The extra dice are plain: their Successes add physical damage like any other.
-- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (a Critical deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0 (author, 2026-12-18).
+- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (an Ace deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0 (author, 2026-12-18).
 
 The typed damage is its **own** Severity Calculation, separate from the weapon's physical damage.
 
@@ -1062,8 +1062,8 @@ can sit alongside it, but never more than {{Max Secondary Properties}}.
 
 @implementation
 A Weapon or Armor Stack holds at most one primary Property (any entry of
-`Weapon Properties` / `Armor Properties`) plus at most {{Max Secondary
-Properties}} entries of `Secondary Properties`. *Add Item* and every Property
+`Weapon Properties` / `Armor Properties`) plus at most
+{{Max Secondary Properties}} entries of `Secondary Properties`. *Add Item* and every Property
 mutation reject a Stack that breaks either limit. Secondary Property cost is
 flat — never scaled by Tier — and is never reduced by Mana-Bound pricing.
 Charge Tattoo `grants_property` effects are temporary and ignore the limit.

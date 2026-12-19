@@ -27,9 +27,9 @@ with its text below the list — and the Feat's Choice. The question and the
 level-up title name the kind of Feat being taken: `Arcana Feat`, `Perform
 (Sing) Feat`, a Class Slot with its Class (`Invocation Feat (Cleric)`), a Race
 Slot by its list (`Human Bonus Feat`), with `· N Feats left` while more are
-open. A Slot whose list has no Feat to take (Gnome, Halfling; healing, until a
-Ritual Magic Feat is written) is not shown. The Cleric's level 2 Feat is an
-Invocation Feat: Magical and Ritual Magic Feats, bound to Invocation.
+open. A Slot whose list has no Feat to take (Gnome, Halfling) is not shown.
+The Cleric's level 2 Feat is an Invocation Feat: Magical and Ritual Magic
+Feats, bound to Invocation.
 
 ## On the sheet
 

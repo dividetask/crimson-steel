@@ -101,7 +101,7 @@ Rules the author added (2026-12-14):
   Classes, so each Class adds its own. A Class levelled again keeps the
   Skills it picked before.
 - ~~An Archetype re-picks its Skills~~ — dropped (author, 2026-12-16).
-- **Versatile Performance** — see 2026-12-16 below.
+- **Versatile Performance** — see *2026-12-16, later* above.
 
 Rules the author added (2026-12-16, second round):
 

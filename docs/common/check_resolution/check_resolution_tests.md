@@ -29,7 +29,7 @@ Tests that depend on randomness state the *rolled* dice as input; an implementat
 
 **Non-lead Opposing Rolls receive only the Initiator's inversion.** Symmetric to the above: a non-Defending Opposing Roll's effective list contains only the inverted entries from the Initiating Roll.
 
-**Inherent crosses sides keeping its name, and drives the Ascendancy.** Given a Supporting Roll `[('Inherent', +1)]` and an Opposing Roll `[('Inherent', +2)]`: the Supporting Roll's effective list is `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]` — the opponent's Inherent is inverted (keeping its name) and the one-point deficit is amplified into an Ascendancy Penalty. TN Net Modifier = +1 − 2 − 2 = −4; TN = 8 − (−4) = 12, clamped to the Maximum TN 9, with the overflow as Starting Failures (Starting Value −3). The Opposing Roll's effective list is `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]`; Net = +3; TN = 8 − 3 = 5 (no overflow). Every Bonus Type keeps its name when it crosses.
+**Inherent crosses sides keeping its name, and drives the Ascendancy.** Given a Supporting Roll `[('Inherent', +1)]` and an Opposing Roll `[('Inherent', +2)]`: the Supporting Roll's effective list is `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]` — the opponent's Inherent is inverted (keeping its name) and the one-point deficit is amplified into an Ascendancy Penalty. TN Net Modifier = +1 − 2 − 2 = −3; TN = 8 − (−3) = 11, clamped to the Maximum TN 9, with the overflow as Starting Failures (Starting Value −2). The Opposing Roll's effective list is `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]`; Net = +3; TN = 8 − 3 = 5 (no overflow). Every Bonus Type keeps its name when it crosses.
 
 ---
 
