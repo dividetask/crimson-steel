@@ -298,7 +298,7 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'is open once the Class has the Archetype Level, and not before' do
       expect(Creatures::Config.archetype_level).to eq(3)
-      expect(option(rogue, 'rogue')[:archetypes]).to eq(required: true, keys: %w[arcane_trickster beguiler poisoner])
+      expect(option(rogue, 'rogue')[:archetypes]).to eq(required: false, keys: %w[arcane_trickster poisoner])
       expect(option(record(tier: 1, classes: { rogue: 1 }))[:archetypes]).to be_nil
       expect(option(record(tier: 1, classes: { fighter: 5 }))[:archetypes]).to be_nil
       expect(level_up.apply(record(name: 'Sly', tier: 1, classes: { rogue: 1 }), 'rogue', archetype: 'poisoner'))
@@ -314,10 +314,10 @@ RSpec.describe 'Level Up', type: :model do
     end
 
     it 'may be left for a later level when the Class offers fewer' do
-      rec = record(name: 'Fern', tier: 1, classes: { druid: { level: 2, skills: %w[survival], choices: {} } })
-      expect(level_up.apply(rec, 'druid')).to be_nil
-      expect(rec[:classes]['druid'][:level]).to eq(3)
-      expect(option(rec, 'druid')[:archetypes]).to eq(required: false, keys: %w[ranger])
+      rec = rogue
+      expect(level_up.apply(rec, 'rogue')).to be_nil
+      expect(rec[:classes]['rogue'][:level]).to eq(3)
+      expect(option(rec, 'rogue')[:archetypes]).to eq(required: false, keys: %w[arcane_trickster poisoner])
     end
 
     it 'takes the Class Entry over: its place, level, Skills and choices' do

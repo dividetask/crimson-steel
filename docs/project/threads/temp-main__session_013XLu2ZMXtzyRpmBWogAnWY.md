@@ -63,3 +63,18 @@ penalises today.
 
 **Done:** the Beguiler's `unaligned_proficiencies: [evocation]` lowered
 Evocation from the Rogue's Aligned to Unaligned; removed, spec added.
+
+## 5. Beguiler discarded; Bloodrager is Spontaneous (2026-12-19)
+
+**Asked:** discard the Beguiler: Evocation Aligned would make it stronger
+than the Arcane Trickster, whose Arcana is Unaligned. The Bloodrager is a
+Spontaneous Caster. Asked for a name for the Druid's casting type, if it
+simply gets every spell.
+
+**Done:** removed the Beguiler (class, talent, summary, the `auto` `spells`
+list support it needed, its specs) and restored the Rogue's two-Archetype
+specs. Glossary: Spontaneous Caster now names the Sorcerer, the Bard and the
+Bloodrager, without the Beguiler.
+
+**Open:** the Druid's casting type name (suggestions in chat); the Druid
+still gets no spells (entry 3).
