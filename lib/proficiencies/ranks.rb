@@ -35,7 +35,7 @@ module Proficiencies
       if aligned
         # Inclusion form (also the merged form for an Archetype that
         # declares aligned_proficiencies on top of an inverse-form
-        # parent — see creatures_tests.md `game_chess` case).
+        # parent — see creatures_tests.md `game_board` case).
         return matches_any?(skill_key, aligned) ? :aligned : :unaligned
       elsif unaligned
         # Inverse form.

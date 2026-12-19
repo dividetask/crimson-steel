@@ -150,3 +150,13 @@ skills.
 
 **Open:** building Skill Specialization (how a roll names its part); the
 Spell Focus / Spell Specialization review; the parts not yet confirmed.
+
+## 11. Game skills by kind (2026-12-19)
+
+**Asked:** the Game skills become dice, cards, board and verbal; Skill
+Specialization then applies to one game (poker, or a former Game skill).
+
+**Done:** `skills.yaml` `game_` defines dice, cards, board, verbal (former
+chess, draughts, tafl → board; knucklebones → dice). `game_chess` →
+`game_board` in data, pending-issue data, examples and specs. The Game row of
+*Skill Specialization (planned)* names one game.

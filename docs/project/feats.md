@@ -171,6 +171,7 @@ Skill only; a penalty on a whole Skill (untrained, an Affliction) is Training.
 | Handle Animal | Riding · Training · Calming wild animals |
 | Healing | First aid and stabilizing · Poisons · Diseases · Long-term care · Healing rituals and drinking potions |
 | Craft | One item, chosen: longswords, arrows, wagons, acid flasks… |
+| Game (dice, cards, board, verbal) | One game, chosen: poker, chess, draughts, tafl, knucklebones, riddles… |
 | Arcana, Restricted Magic, Druidic, Invocation | One spell school (Spell Focus) · Rituals |
 | Evocation | One spell school · Wands · Scrolls · Other magic items |
 
@@ -179,7 +180,6 @@ someone · Staying hidden after an attack), Investigation (Searching a place ·
 Bodies and causes of death · Research · Codes and ciphers · Deduction),
 Intimidate (Interrogation · Demoralizing foes · Coercion · Cowing crowds),
 Persuasion (Haggling and negotiation · Diplomacy · Rallying and inspiring ·
-Courtly etiquette), Game (Openings and strategy · Reading opponents ·
-Cheating · Wagering), Lore (one subject within the field), Profession (one
+Courtly etiquette), Lore (one subject within the field), Profession (one
 task of the trade), Perform (one style or repertoire · Spellcasting through
 it · Crowds).

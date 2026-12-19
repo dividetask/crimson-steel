@@ -234,7 +234,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **An Archetype's `unaligned_proficiencies` lifts an Opposed Skill.** Rogue lists `arcana` in `opposed_proficiencies`; Arcane Trickster lists it in `unaligned_proficiencies`. Vex (Arcane Trickster 4) trains `arcana`. Rate = `unaligned`. Ranks = `4`.
 
-**An Archetype keeps its parent's inverse form.** Vex trains `game_chess` and `stealth`. Rogue is inverse-form and lists neither, so Arcane Trickster inherits the inverse-form default. Rate = `aligned`. Ranks = `floor(4 × 5 / 3) = 6` each.
+**An Archetype keeps its parent's inverse form.** Vex trains `game_board` and `stealth`. Rogue is inverse-form and lists neither, so Arcane Trickster inherits the inverse-form default. Rate = `aligned`. Ranks = `floor(4 × 5 / 3) = 6` each.
 
 **An Opposed Skill the Creature trains advances at the `opposed` rate.** A hypothetical Wizard 6 with `opposed_proficiencies: [athletics]` (no such declaration in the shipped data — for illustration) who trains `athletics`: rate = `opposed = floor(2 × level / 3)`. Ranks = `floor(6 × 2 / 3) = 4`.
 

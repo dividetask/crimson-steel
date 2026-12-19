@@ -146,13 +146,13 @@ RSpec.describe 'Spot Check', type: :request do
     it 'keeps the free Optional Skill on top of the budget, and no more' do
       budget = thora_at_budget!
       rec = Creatures::Dataset.get(thora)
-      rec[:classes]['cleric'][:skills] += ['game_chess']
+      rec[:classes]['cleric'][:skills] += ['game_board']
       q = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])['question']
       expect(q['title']).to include("#{budget + 1} Skills")
       held = q['suggested'].split(';')
-      expect(held).to include('game_chess')
+      expect(held).to include('game_board')
       other = q['options'].map { |o| o['value'] }.find { |v| !held.include?(v) && !v.end_with?('_') && !v.start_with?('craft_', 'game_', 'profession_') }
-      j = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [(held - ['game_chess'] + [other]).join(';')])
+      j = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [(held - ['game_board'] + [other]).join(';')])
       expect(j['error']).to include('plus one Craft, Game or Profession')
     end
 

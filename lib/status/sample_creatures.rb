@@ -355,7 +355,7 @@ module Status
     def veyl_aetheris
       attrs = { str: 7, dex: 17, con: 11, int: 17, wis: 11, cha: 13 }
       classes = [{ key: 'arcane_trickster', level: 4,
-                   trained_skills: %w[arcana stealth larceny deception persuasion perception game_chess] }]
+                   trained_skills: %w[arcana stealth larceny deception persuasion perception game_board] }]
       base_data(
         id: 9,
         label: 'Veyl Aetheris — Tier 2 Arcane Trickster (Archetype demo)',

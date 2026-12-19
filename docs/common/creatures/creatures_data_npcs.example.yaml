@@ -166,7 +166,7 @@ characters:
             - deception
             - persuasion
             - perception
-            - game_chess
+            - game_board
 
   - id: 10
     name: Pippin Hoofstride

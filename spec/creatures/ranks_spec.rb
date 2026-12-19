@@ -63,7 +63,7 @@ RSpec.describe 'Creatures ranks_for', type: :model do
     end
 
     it 'Game is aligned for Wizard, Rogue and Bard (and their Archetypes), unaligned for every other Class' do
-      rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'game_chess', trained: true) }
+      rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'game_board', trained: true) }
       Creatures::Advancement.classes.each_key do |c|
         family = [c, Creatures::Advancement.classes[c]['parent_class']]
         want = (family & %w[wizard rogue bard]).any? ? :aligned : :unaligned
@@ -98,7 +98,7 @@ RSpec.describe 'Creatures ranks_for', type: :model do
     it 'archetype keeps the inverse-form parent default: Vex stealth → aligned' do
       a = Creatures::Accessor.new(vex)
       expect(a.ranks_for('stealth')).to eq(6)
-      expect(Proficiencies::Ranks.skill_rate('arcane_trickster', 'game_chess', trained: true)).to eq(:aligned)
+      expect(Proficiencies::Ranks.skill_rate('arcane_trickster', 'game_board', trained: true)).to eq(:aligned)
     end
 
     it 'multi-class summation: Fighter 3 + Rogue 2 trained in athletics on both' do

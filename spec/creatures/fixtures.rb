@@ -84,7 +84,7 @@ module CreaturesFixtures
       attributes: { str: 9, dex: 19, con: 13, int: 14, wis: 15, cha: 15 },
       classes: { arcane_trickster: { level: 4,
                                        skills: %w[arcana stealth larceny
-                                                  deception persuasion perception game_chess] } },
+                                                  deception persuasion perception game_board] } },
       tier_attribute_advancement: %i[dex int]
     )
   end
