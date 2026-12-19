@@ -86,7 +86,7 @@ Every name resolves to a catalog version. Both point budgets add up. Each issue 
 - Channel text "by Tier + 1 per success" reads better as "by (Tier + 1) per success".
 
 ### Adept Healing Manual (ritual book)
-- Surgery, Cleanse, Restoration and Diagnose resolve. `trivial_heal`, `lesser_heal` and `standard_heal` don't. The catalog names are `heal_petty_wounds`, `heal_lesser_wounds`, `heal_simple_wounds`. Already listed in [production_data_todo.md](../production_data_todo.md).
+- Surgery, Cleanse, Restoration and Diagnose resolve. `trivial_heal`, `lesser_heal` and `standard_heal` don't. The catalog names are `heal_petty_wounds`, `heal_lesser_wounds`, `heal_simple_wounds`. Migrated with the rest of the campaign data on 2026-12-09.
 
 ## 3. Lysander
 

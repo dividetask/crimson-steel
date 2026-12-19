@@ -57,7 +57,7 @@ Picking a Character makes the tablet behave exactly as that Character's own tabl
 | **Notes** | The Chronicle notes this Character can see (*Notes tab*, below). |
 | **Compendium** | The rules ([compendium.md](compendium.md) → The tablet's Compendium tab). |
 
-**The first tab turns red while something waits on this tablet**: a step of an action, or, on the DM tablet, an Approval Request. From another tab the app also says *Your move: …* once. There is no count or badge.
+**The first tab turns red while something waits on this tablet**: a step of an action, or, on the DM tablet, an Approval Request. From another tab the app also says *Your move: …* once, naming the first tab by the title it has then (*Initiative* or *Encounter*). There is no count or badge.
 
 A Scene has no tab of its own: it shows on the first tab.
 
@@ -314,8 +314,9 @@ The DM tablet has the same layout. What it adds:
 | Title bar | **Phase**. |
 | Character bar | **DM**, then every Player Character to view as. |
 | Combat, top of the tab | **DM tools**: **Adjust a creature** and **Back to \<name\>'s turn** ([device_assignment.md](device_assignment.md) → *The DM tablet* → DM tools). |
+| Social Encounter, top of the second box | **Adjust a creature**, whenever the encounter has creatures. |
 | Active Box | **Approval Request** first; the saves' **Roll** / **Start Turn** / **Automate Turn**; the actions of whichever creature is acting. |
-| Social Encounter, top of the second box | **Group checks**, the newest group check, **Pass time**, **Act for**. |
+| Social Encounter, under it | **Group checks**, the newest group check, **Pass time**, **Act for**. |
 | Settings | **Devices**. |
 
 ### Phase
@@ -385,7 +386,8 @@ What the server sends for each part. Routes are listed in [android_app.md](andro
 
 ## Not built yet
 
-- **Adjust a creature out of combat.** It is meant to be there whenever the encounter has creatures ([device_assignment.md](device_assignment.md) → DM tools), but the app draws the DM tools in Combat only.
+- **Adjust a creature in a Social Encounter**. The app draws the DM tools in Combat only.
+- **The *Your move* notice names the tab by its title.** It says *(Initiative tab)* whatever the tab is titled.
 - **Recent Action wording.** Some lines still use the server's older text rather than the short form above (*… you cannot dodge (Flatfooted)*, *critically hit … (2 major damage)*).
 - **Five-foot step.** Not offered.
 - **Fire's bleeding reduction** is not in the Damage Type data, so the Fire dice note does not mention it.

@@ -10,12 +10,52 @@ The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not buil
 
 | Commit | Branch | What | Its docs |
 |---|---|---|---|
-| `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). `claude/temp-main` does not have it. | Brought over. |
-| `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)). |
-| `e78e9809` | `claude/practical-hypatia-9ewapj` | Healing domain Spells in `deities.yaml`. | YAML only; not brought. |
-| — | `claude/friendly-mendel-yarzhf` | Scenario documents (`docs/project/scenarios/`). | Not brought. |
+| `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). `claude/temp-main` does not have it. | Brought over. The code is to be ported. |
+| `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)). The code is to be ported. |
+| `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | **Cannot be applied:** on `claude/temp-main` a domain has a description and no Spell list (*a Cleric's domains grant no Spells*). It needs the author's ruling first. |
+| — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)). The code is to be ported. |
 
-The first two rows' documents describe code that is on neither `main` nor `claude/temp-main`: port the code, or take the text out.
+## YAML and JSON: what `main` can take now
+
+Tested on `main`'s code with `bundle exec rspec` (1235 examples; 3 fail on `main` as it is) and a request to every page: each changed file alone, then the safe ones together.
+
+**Brought over, 37 files.** With all of them in place `main` gives the same 3 failures and every page answers as before.
+
+- The 16 new files: `spell_icons.yaml`, `tier_words.yaml`, `combat_maneuvers_config.yaml`, the four `creatures_data_bestiary_tier_*.example.yaml`, `race_descriptions.yaml`, `spell_loadouts.yaml`, `template_categories.yaml`, `feat_lists.yaml`, `feats.yaml`, `feats_config.yaml`, `hotspot.example.json`, and the two draft files in `spell_review/`.
+- 21 changed files: `stateful_abilities.yaml`; `atlas_config.yaml`, `atlas_data.example.json`; `conditions_afflictions.yaml`, `conditions_config.yaml`; `character_creation.yaml`, `class_descriptions.yaml`, `creatures_config.yaml`, `creatures_race.yaml`, and the `combat_example`, four `general_*_tier`, `humanoids` and `pcs` example files; `dice_resolution_config.yaml`; `equipment_data.example.yaml`, `item_icons.yaml`, `loot_tables.yaml`; `timekeeping_config.yaml`.
+
+**Held back, 16 files.** Each breaks `main` until its code and specs come with it.
+
+| File | New failures alone | What breaks |
+|---|---|---|
+| `abilities_config.yaml`, `modifier_abilities.yaml`, `spells.yaml`, `talents.yaml`, `roll_tables.yaml` | 124 each | They are one set: the Casting Skill `druidic`, the Bonus Type `Training` and the Item Form `orb` are each named in one file and defined in another, so any one alone stops the Abilities catalog loading, and every page that reads a Spell fails. Together, `main`'s validator still refuses two things: **Hearsay**'s `activation_time: "3d10 minutes"` and its list of roll tables, and the shape of the new spirit tables in `roll_tables.yaml`. |
+| `creatures_advancement.yaml` | 67 | Example creatures name Classes the new file no longer has; 44 are crashes. |
+| `creatures_data_enemies.example.yaml`, `creatures_data_npcs.example.yaml` | 49 each | They name Classes `main`'s `creatures_advancement.yaml` does not have (*unknown class*). They go with it. |
+| `creatures_data_rise_of_the_slavelords.example.yaml` | 2 | Slaver spawns: trained Skills and the number of domains. |
+| `deities.yaml` | 3 | `main`'s code reads a Spell list on each domain; the new file has none. |
+| `skills.yaml` | 3 | One crash: `main` needs `attribute_override` for a Skill the new file adds (`history`). |
+| `proficiencies_config.yaml` | 2 | Substituted Prowess (Versatile Performance) values. |
+| `conditions_effect_names.yaml` | 3 | A spec expects the old `dazzled` targets and the Condition `blurred`. |
+| `encounter_config.yaml`, `encounter_data.example.json` | 5, 1 | Combat Pool sizes (the new multiplier and step); the example encounter's roster. |
+| `equipment_config.yaml` | 5 | Two crashes in weapon details (Damage Riders are gone). |
+
+With all 53 files but Hearsay and the new roll tables in place, `main` has 80 new failures: 12 crashes, and 68 specs that expect the old catalog (Shield of Faith, a Monk, the old Combat Pool). So the 16 are rules data that `main`'s `lib/` and `spec/` have to follow, not files that can go ahead of them.
+
+### Files that could be merged
+
+None is merged yet: every one but the first needs a change in the code that reads it, so it belongs with the code.
+
+| Merge | Into | Lines | Read by |
+|---|---|---|---|
+| `spell_review/spells_proposed_next_session.yaml` | `spell_review/spells_not_approved.yaml` (one drafts file; 25 of its 40 Spells are in the catalog already and could go) | 59 + 717 | Nothing. |
+| `creatures/creatures_data.example.json` | Delete: six stub creatures, read by nothing. | 11 | Nothing. |
+| `abilities/tier_words.yaml` | `abilities_config.yaml` → `Tier Words` | 13 | One `{{table:}}` in abilities_design.md. |
+| `creatures/template_categories.yaml` | `creatures_config.yaml` → `Template Categories` | 12 | 1 file. |
+| `feats/feats_config.yaml` | Keep; or fold `feat_lists.yaml` into it | 18 + 166 | 1 file each. |
+| `abilities/stateful_abilities.yaml` | `talents.yaml` | 22 | 2 files. |
+| `creatures/class_descriptions.yaml`, `race_descriptions.yaml` | `creatures_advancement.yaml`, `creatures_race.yaml` (a `description` on each entry) | 124, 60 | 1 file each. |
+| `abilities/spell_icons.yaml`, `equipment/item_icons.yaml` | One `icons.yaml`, or a field on each Spell and Item | 115, 101 | 3 and 2 files. |
+| The four `creatures_data_general_*_tier` and four `creatures_data_bestiary_tier_*` example files | One file each, with the `category:` tag the templates already carry | 247, 840 | Loaded by pattern; no code change. |
 
 ## Changed in this pass without a ruling
 
@@ -109,34 +149,23 @@ Each follows the code. Say if the other reading was meant.
 - **The portability rule** ("no routes, pages or UI" in a design document) is broken throughout the implementer half of encounter_design.md and by most stubs. Either the rule or the text should give.
 - **Cross-references** in `docs/common` are backticked file names, not the relative links `CLAUDE.md` asks for: about 215 against 22. The Compendium does not rewrite `.md` links, so this may be deliberate.
 
-## Notes that have served their purpose
+## Notes removed and notes kept
 
-Nothing was deleted. Recommended:
+Removed on the author's word (2026-12-19), after what was still open in them went to [open_items.md](open_items.md): `TODO.md`, `hardcoded_values_audit.md`, `production_data_todo.md`, `feat_review.md`, `thread_notes.md`, `spell_rework_handoff.md`, `spell_rework_other_threads.md`, `spell_priority_next_session.md`, `spell_review/spells_review_notes.md`, `docs/review/arcane_trickster_spells_review.md`, `docs/review/cleric_spells_review.md`. [spell_rework_context.md](spell_rework_context.md) keeps the author's rulings only. They remain in the history of `claude/temp-main`.
 
-| File | Recommend | Why |
-|---|---|---|
-| `TODO.md` | Delete | 139 unticked boxes from the 2026-12-17 merge; the line numbers point nowhere and ten sampled at random no longer matter. |
-| [hardcoded_values_audit.md](hardcoded_values_audit.md) | Delete | 12 of 12 sampled are fixed. |
-| [production_data_todo.md](production_data_todo.md) | Delete | Done 2026-12-09. One leftover, now in open_items.md → Data. |
-| [feat_review.md](feat_review.md) | Delete or generate | Ten Feats missing, four descriptions differ; the Compendium prints the catalog. |
-| [thread_notes.md](thread_notes.md) | Delete once carried | A 2026-12-04 handoff; three of its four branches are gone. |
-| [spell_rework_context.md](spell_rework_context.md), [spell_rework_handoff.md](spell_rework_handoff.md), [spell_rework_other_threads.md](spell_rework_other_threads.md), [spell_priority_next_session.md](spell_priority_next_session.md), `spell_review/`, `docs/review/*_spells_review.md` | Archive or delete | They track `claude/wizardly-ride-tbxz4c` and `claude/wizardly-allen-y2tj56`, which are not on the remote; the catalog has none of ride's series. Keep the Rulings and Terms sections of the first. |
-| [pending_approval.md](pending_approval.md) | Keep | The only copy of the Monk and Druid drafts from `claude/gracious-feynman-MMfgh`. Its two "Live" snapshots are wrong against the catalog. |
-| [spell_feat_ability_review.md](../review/spell_feat_ability_review.md) | Keep | 11 of 13 sampled findings still stand. |
-| [troubleshooting_issues.md](troubleshooting_issues.md) | Trim | 18 entries are "fix pushed, awaiting test". |
-| `threads/` (38 logs) | Author's call | `CLAUDE.md` requires them; they name branches and builds `main` never had. |
-| [level_up.md](level_up.md):49–115 | Rewrite | A dated changelog with three struck-through rules, not the current rule. |
-| common/ui/action_builder_stub.md | Merge | Into website_design/combat/action_builder_stub.md; the two overlap almost entirely. |
+| Kept | Why |
+|---|---|
+| `threads/` | The author's word. |
+| [pending_approval.md](pending_approval.md) | The only copy of the Monk and Druid drafts from `claude/gracious-feynman-MMfgh`. Its two "Live" snapshots are wrong against the catalog. |
+| [spell_review/old_thread_project_summary.md](spell_review/old_thread_project_summary.md) | The author asked for it to be kept; it calls itself outdated. |
+| [spell_review/pc_spells_review.md](spell_review/pc_spells_review.md) | 21 questions in it are not answered. |
+| [spell_feat_ability_review.md](../review/spell_feat_ability_review.md) | 11 of 13 sampled findings still stand. |
+| [troubleshooting_issues.md](troubleshooting_issues.md) | 18 entries are "fix pushed, awaiting test". |
 
-## Open questions in the notes above
+Still to do, not notes:
 
-To carry into [open_items.md](open_items.md) before a file is dropped:
-
-- The Druid knows no Spell (`mode: attuned`); Repair's Tiers 1–5 read "TBD"; Skill Specialization can be picked and does nothing; `bloodrager_spellcasting` is not a spellcasting Ability in the code.
-- thread_notes.md → Questions 2–6, 9, 11, 13 (Lull's sides; a Critical at 2 or 3 Aces; the toxicity threshold; the Skill budget of a new Class; an Intelligence item worn a week; Spiritual Weapon; ASPM), and whether the app's History should survive a restart.
-- spell_rework_handoff.md → §4 items 2, 5, 8; spell_priority_next_session.md → §11.
-- troubleshooting_issues.md → 1 (why Android never matches the hotspot), 7 (the channel move failed its test), 9, T-01.
-- A Saving Throw in the middle of a Long Cast (encounter_design.md:1171).
+- [level_up.md](level_up.md):49–115 is a dated changelog with three struck-through rules; it should state the current rule once.
+- common/ui/action_builder_stub.md and website_design/combat/action_builder_stub.md overlap almost entirely; merge them.
 
 ## Not checked
 

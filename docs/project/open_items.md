@@ -2,17 +2,15 @@
 
 Work that other threads own, or that a spell relies on before it is defined.
 
-Where each part of the work stands, the questions the author has not answered, and the state of the other branches: [thread_notes.md](thread_notes.md).
-
 Issues found while testing, with their status: [troubleshooting_issues.md](troubleshooting_issues.md).
 
 What the review of the whole document set found (2026-12-19), and the work that is on no branch `main` will get: [docs_review.md](docs_review.md).
 
-The spell rework keeps its own tracker: [spell_rework_context.md](spell_rework_context.md) (rulings and status) and [spell_rework_handoff.md](spell_rework_handoff.md) (what to implement, and the open decisions), [spell_rework_other_threads.md](spell_rework_other_threads.md) (rulings and duplicated drafts from the allen branch).
+The author's rulings on how Spells are written and resolved: [spell_rework_context.md](spell_rework_context.md). Drafts the author has not approved: [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml) and [spell_review/spells_proposed_next_session.yaml](spell_review/spells_proposed_next_session.yaml); the server loads neither.
 
 ## Data
 
-- **Migrate `PRODUCTION`'s campaign data** for the spell rework when these rules are pushed there: [production_data_todo.md](production_data_todo.md) lists every change. Done on `claude/nice-tesla-ln9n7a` (2026-12-09), and the migrated `data/` is what `claude/temp-main` carries. One leftover: `data/equipment_data.yaml` still lists `detect_magic` in a ritual book (the Spell is now `detect_overt_magic`).
+- **`data/equipment_data.yaml` still lists `detect_magic`** in a ritual book; the Spell is now `detect_overt_magic`. The rest of the campaign data was migrated for the spell rework on 2026-12-09.
 - **No automatic Skill or spell conversion** (author, 2026-12-17): the `Merged Skills` table is gone. A Skill or spell a character lists that no longer exists is ignored, never read as another one. The campaign's files in `data/` were updated by hand: `nature` became `survival` (Druids and Rangers also train `druidic`), and the old keys `Merged Skills` mapped (`sleight_of_hand`, `animal_handling`, `religion`, `local_lore`, `linguistics`) were rewritten as their new Skills. Characters whose Skill or spell count is now wrong carry a Spot Check flag ([spot_check.md](spot_check.md)).
 - **`commoner` is now `serf`.** Saved data that still says `commoner` loads as `serf` and is written back as `serf` on its next save. `PRODUCTION` has one: the Slave enemy template (id 104).
 
@@ -129,11 +127,16 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Phone connection and hotspot
 
-- **Nothing of the Wi-Fi-only connection has run on a phone** ([app_connecting.md](app_connecting.md) → Wi-Fi only): what to try, and what the debug log should show, is in [thread_notes.md](thread_notes.md) → *Not tested*.
+- **Nothing of the Wi-Fi-only connection has run on a phone** ([app_connecting.md](app_connecting.md) → Wi-Fi only). What a test should show on a phone with a firewall app (NetGuard), the hotspot up and the computer offline:
+  1. **Firewall off, mobile data on:** the app connects. Settings → Connection has a **Route** row: *Straight over Wi-Fi, which has no internet…*
+  2. **Firewall on, mobile data on:** *Can't reach the server*, with the two things to do. The debug log has a `[route]` line *Android would not open a connection on the Wi-Fi itself (… EPERM …)*. A timeout *from /10.1.10.1* there instead means the app did not take the Wi-Fi.
+  3. **Then mobile data off:** the app searches again by itself and connects.
+  4. **Or staying connected** on Android's notice: the same.
 - **A phone with a firewall app** still needs mobile data off, or staying connected, on a hotspot without internet: Android refuses the app the Wi-Fi there.
 - **What the hotspot does when the computer's own Wi-Fi drops and comes back** is not known; the record now has an entry for each change of the computer's internet ([hotspot.md](hotspot.md) → The keeper).
 - **Should the hotspot pass on the computer's internet at all?** Not asked, not built.
-- **The Wi-Fi card's PCIe errors** and its link's power saving: asked, not answered.
+- **The Wi-Fi card's PCIe errors.** On 2026-12-04 the `ath9k` card logged 51 corrected errors in 5 seconds, which usually comes from the link's power saving (ASPM); the kernel option `pcie_aspm=off` is worth trying. Asked, not answered: should the hotspot switch the link's power saving off while it runs?
+- **An emulator whose only network is mobile data** can no longer connect. Nobody has used one.
 
 ## Items
 
@@ -146,12 +149,42 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 ## Spells awaiting the author
 
 - **Mage Hand** needs the arcane trickster interaction (its strength values are in the catalog); **Illusion of Calm** (tiers 0–1) needs expanding (Silent Portal is done: the Muffle series, Tiers 0–4); drafts are in [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml).
-- Spells still to convert to Tier 0–5 are listed in [spell_rework_context.md](spell_rework_context.md).
+- **Sacred Bolt** (Sacred Flame Tier 1) has no rider yet. Offered: outlined in light, so it cannot hide or be invisible until its next turn; dazzled until the end of its next turn; an adjacent ally heals Minor damage equal to the net Successes; an undead or demon hit cannot react until its next turn.
+- **Riders for the attribute Spells:** Grace (+10/+20 ft Speed, ignore difficult terrain, or move through enemy spaces), Vigor (Temporary HP, or bleeding does not worsen), Wit (recall a fact a scholar of the Tier would know, or +1 die on Knowledge), Insight (cannot be surprised, senses lies), Presence (allies in Close range gain +1/+2 Morale to saves against fear and charm).
+- **Rally and Jeer** are drafted ([spell_review/spells_proposed_next_session.yaml](spell_review/spells_proposed_next_session.yaml)) and not approved. **Search** is not written: the author has not approved merging Sift into it.
+- **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
+- **Signature Spell** halves a Spell's Mana cost; the mana code does not, and with `floor()` a Tier 0 Spell would be free.
+- **Skill Specialization** can be picked and does nothing.
+- **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
 ## Creatures
 
 - **Large Recluse Spider** and the **Advanced** and **Dire** creature templates (Web: Spider Den, Regenerating Web, Cocoon) are not defined yet.
 - **Ghoul** and **Remnant** creatures (Harvest) are not defined yet.
+
+## Questions the author has not answered
+
+Asked 2026-12-04 to 2026-12-08:
+
+- **Lull's sides.** The app knows two sides, Player Characters and everyone else, so an NPC fighting beside the party counts with the monsters. Should the Combat Tracker's NPC group count as the party's side, or should each Combatant have a side switch?
+- **Critical.** The docs say 3 Aces and the author remembered 2. `Critical Ace Threshold` is 3.
+- **Magic toxicity.** The threshold is Charisma × Tier, at least 1. Was Charisma alone meant?
+- **A new Class's Skills.** Its first level trains the full budget, `floor(int / 4)` plus the Class's bonus Skills. Right, or fewer?
+- **A rise in the Skill budget.** Every Class the character has trains a new Skill, so a Bard/Fighter gets 2. Or one for the character?
+- **An Intelligence item worn a week.** Nothing records when an item was put on. A DM **Train a Skill** button, or should the app track the week?
+- **Spiritual Weapon +0 and +1.** Their text does not say they change targets, but the app offers it.
+- **Should the app's History survive a server restart?**
+- **Should the DM page's dice get the result border the app's dice got?**
+- **Should `main` track `data/`?** `claude/temp-main` does; `main` tracks none.
+
+Found and told to the author, not changed. Not re-checked since 2026-12-09 unless it says so:
+
+- **A damage card hides the other news of the same poll** on the tablet (`MainActivity.kt`): an unrelated action's notice that arrives with it is not shown.
+- **Two Bards on tablets** can each take the same side of one roll: the live sync does not apply the one-inspirer rule the Action Builder applies.
+- **A Healing Word can be counted twice,** in the DM's own box and on the caster's tablet.
+- **The tracker's *Set* button** (`/encounter/set_acting`) points the turn at a Combatant without beginning it: no Combat Pool is refilled, no Luck cleared, no Main Actions granted.
+- **The Afflictions section counts in absolute Rounds** (*next at Round 173101* beside the tracker's *Round 1*): `views/_creature_minimal.erb`, `SheetScreen.kt`. Checked 2026-12-19.
+- **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts, a Cloaker's Darkvision): a spell-like Ability, not a Class's Spell.
 
 ## Rules that disagree with each other
 

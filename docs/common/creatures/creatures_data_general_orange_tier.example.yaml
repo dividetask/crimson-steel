@@ -37,6 +37,7 @@ characters:
         warrior:
           level: 2
           skills: [athletics, intimidate]
+    equipment_table: ogre_loadout
 
   - id: 402
     name: Ogre Brute
@@ -52,3 +53,4 @@ characters:
         barbarian:
           level: 3
           skills: [athletics, intimidate, survival]
+    equipment_table: ogre_loadout

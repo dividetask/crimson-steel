@@ -3,6 +3,9 @@
 # Real-world seconds that one in-game Round represents.
 Round Length: 6
 
+# Resting a night ends at this hour the next morning.
+Rest Wake Hour: 8
+
 # The Year corresponding to Day Index 0.
 Default Starting Year: 4710
 

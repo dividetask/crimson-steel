@@ -45,3 +45,47 @@ ten changes made without one, the notes recommended for deletion (nothing was
 deleted), and the three commits to port. What "Version 0.2" names. How the code
 is to be split into the next pieces. The branch has no `android/`, so no version
 was bumped and the build automation has nothing to build.
+
+## 2. Answers: YAML too, notes removed, interface rulings (2026-12-19)
+
+**Decided:**
+
+1. **Version 0.2** is the APK's version number once everything is migrated to
+   `main`.
+2. The YAML moves with the `.md`, as far as it can without breaking `main`;
+   report where it breaks. Consider merging YAML files where it fits.
+3. Remove the notes that have served their purpose. The thread logs stay.
+4. Bring the stranded work.
+5. Vitals come before Skill checks. **Adjust a creature** is in a Social
+   Encounter too. Fix the tab title in the *Your move* notice.
+6. The "(author, date)" stamps: the author asked what they are. Explained; not
+   decided.
+7. Still on the docs until the author has them on `main`.
+
+**Done:**
+
+- **YAML.** Each of the 53 changed or new YAML and JSON files was tested on
+  `main`'s code, alone and together. 37 came over (`main`: the same 3 failing
+  specs, every page answering as before). 16 are held back: they break `main`
+  until `lib/` and `spec/` follow. Which, and why:
+  [docs_review.md](../docs_review.md) → *YAML and JSON*. Merge candidates are
+  listed there; none is merged, since all but two need a code change.
+- **Notes.** Removed: `TODO.md`, `hardcoded_values_audit.md`,
+  `production_data_todo.md`, `feat_review.md`, `thread_notes.md`,
+  `spell_rework_handoff.md`, `spell_rework_other_threads.md`,
+  `spell_priority_next_session.md`, `spell_review/spells_review_notes.md` and
+  the two generated spell reviews under `docs/review/`. What was still open in
+  them is in `open_items.md` (*Questions the author has not answered*, *Spells
+  awaiting the author*, *Phone connection and hotspot*).
+  `spell_rework_context.md` keeps the author's rulings only.
+- **Stranded work.** The scenario documents of `claude/friendly-mendel-yarzhf`
+  are in `docs/project/scenarios/`, marked as describing a harness `main` does
+  not have. `e78e9809` (nine Spells for the Healing domain) could not be
+  applied: `deities.yaml` no longer has a Spell list on a domain.
+- **Interface.** `app_layout.md` and `device_assignment.md` state the two
+  rulings; both are under *Not built yet*, since the app is not on this branch.
+- `CLAUDE.md` → *Build versioning* names Version 0.2.
+
+**Open:** whether domains grant Spells again (for `e78e9809`); the stamps;
+whether 0.2 is written `v0.200`; the 16 YAML files and the three code ports wait
+for the code pieces; the two app fixes wait for the app piece.
