@@ -34,3 +34,21 @@ damage / spell-effect log. Its design answers (entry 2) were followed.
 **Open:** the Fox (#397) in *Cottonball's Dream (Fey Glade)* (#121) is not yet
 set Hidden in `data/` or the save points — thread
 `claude-temp-main__session_013XLu2Ze1rGPePSsfxb7DzU` is waiting on this.
+
+## 2. Hide the Fox; Fey Glade replay (2026-12-19)
+
+**Build:** `Build v0.103.apk (from 6c98cff)` — entry 1 compiled.
+
+**Asked:** hide the Fox and add a Fey Glade replay.
+
+**Done:**
+- The Fox (#397) row of *Cottonball's Dream (Fey Glade)* (#121) is Hidden in
+  `data/` and in save points 001–003.
+- `pending_issues/004-cottonballs-dream-fey-glade`: save point 001's data
+  with that Scene picked through `/encounter/set_scene` (start-up migrations
+  run first): Social Encounter, the Fox spawned as #2037, hidden. Loading it
+  was checked: a player's `/api/initiative` has no Fox; the DM page shows it
+  *(hidden)*.
+
+**Open:** entry 5 of `claude-temp-main__session_013XLu2Ze1rGPePSsfxb7DzU`
+(waiting on this) is now done here.

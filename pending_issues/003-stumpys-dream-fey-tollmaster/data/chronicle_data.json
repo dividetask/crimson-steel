@@ -2150,7 +2150,8 @@
       "scene_creatures": [
         {
           "creature_id": 397,
-          "count": 1
+          "count": 1,
+          "hidden": true
         }
       ],
       "map_id": null
