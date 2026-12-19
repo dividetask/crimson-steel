@@ -108,7 +108,7 @@ Three kinds of Skill differ:
 - **Magical Skills** have four Uses besides their own. Spellcasting is never narrowed as a whole, only by spell school, through School Specialization.
 - **Martial** is narrowed by weapon group, through Weapon Specialization.
 
-A **Combat Maneuver** is a Use of Athletics of its own, for the one attempting it and the one resisting it.
+Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a Steal. Raw force with no technique to it, such as forcing a door, is no Use of any Skill: it is a Strength Attribute Check.
 
 **Magical Skills**
 

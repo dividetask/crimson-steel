@@ -55,7 +55,7 @@ There are five kinds of Check:
 | **Attack Roll** | The attacker, against the target's defense | The attacker |
 | **Opposed Skill Check** | Two creatures, each working against the other | Both |
 
-**Saving Throws.** A save is an Individual Check when nothing rolls against it — Bleeding, a poison, a lingering Spell. It is opposed when a hostile caster targets you (their casting check), when someone uses a Combat Maneuver on you (their Athletics or Martial), or when a trap rolls against you. Either way the creature saving is the primary roller, and the caster, attacker or trap is not. A save is usually named for an Attribute — a Dexterity save, a Strength save — but some Checks are answered with a Skill, such as Athletics or Sense Motive; it is still a Saving Throw.
+**Saving Throws.** A save is an Individual Check when nothing rolls against it — Bleeding, a poison, a lingering Spell. It is opposed when a hostile caster targets you (their casting check), when someone uses a Combat Maneuver on you (their Athletics, or their Larceny for a Steal), or when a trap rolls against you. Either way the creature saving is the primary roller, and the caster, attacker or trap is not. A save is usually named for an Attribute — a Dexterity save, a Strength save — but some Checks are answered with a Skill, such as Athletics or Sense Motive; it is still a Saving Throw.
 
 A Spell that catches several creatures makes one separate Saving Throw for each of them, each its own Check with that creature as its primary roller. The caster rolls only once: the same dice are scored against each creature's save, at the Target Number that creature's save gives the caster.
 

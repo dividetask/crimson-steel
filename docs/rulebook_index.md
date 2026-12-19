@@ -65,7 +65,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Injury and death, healing | PHB 8 | 8 | ch. 4, ch. 10 | Partly — Dying has no written rule, no way to stabilise |
 | Movement, position and distance | PHB 8 | 8 | Speed (ch. 7), Move (ch. 10), ch. 13 | Partly — a Move has a cost and no distance |
 | Cover, concealment, flanking | PHB 8 | 8 | Concealment and blindness, ch. 10 | Partly — no cover, no flanking |
-| Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | ch. 5; held and Break Free, ch. 10 | Partly — Bull Rush and Steal designed, not built; no grapple, trip, charge or mounted rules |
+| Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | ch. 5; held and Break Free, ch. 10 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
 | Delay and ready | PHB 8 | 8 | — | Not designed |
 | Overland movement, travel | PHB 9 | 7 | "Traveling" phase named, ch. 10 | Not designed |
 | Vision and light | PHB 9 | 7 | Light Level scale and abilities named, no rules | Not designed |

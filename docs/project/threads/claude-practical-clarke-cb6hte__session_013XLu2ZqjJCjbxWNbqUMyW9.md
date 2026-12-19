@@ -211,6 +211,40 @@ Set Skills).
 - The category is called a **Use**: "Skill Category" and "Action" already
   mean other things.
 
-**Open:** the ten rulings in `skill_uses.md`, the first being whether Combat
+**Open:** the rulings in `skill_uses.md`, the first being whether Combat
 Maneuvers are Athletics (as the rules have it) or Martial. Nothing reads the
 catalog; a Roll does not name its Use yet.
+
+## 9. Maneuvers, Steal, Disarm, raw force (2026-12-19)
+
+**Asked:** what "keep Athletics" meant (nothing removes the Skill; the question
+was which Skill a Maneuver is rolled with). What a feat of strength would be,
+and whether Athletics is overloaded and Maneuvers should be a Skill of their
+own; Steal might be Larceny.
+
+**Answered back:** a feat of strength is the plain Strength check; Maneuvers
+are better left in Athletics (everyone must resist them, Trip and Grab are
+Feats already, Athletics is thin without them); taking fits Larceny, knocking
+away fits Athletics as Disarm.
+
+**Decided:**
+
+- Maneuvers stay in Athletics, except Steal. Never Martial.
+- Steal is Larceny. Disarm is added to Athletics.
+- Athletics is encroaching on Strength checks: scale it back, no *feats of
+  strength*.
+
+**Asked, open:** whether one Skill per Attribute should let Skill
+Specialization improve the Attribute Check instead of the Skill check.
+
+**Done:**
+
+- `skill_uses.yaml`: Athletics loses *feats of strength* and *steal*, gains
+  *disarm*; Break Free is under *grappling*. Larceny gains *steal*.
+- Combat Maneuvers (design, config, glossary, tests): Steal is a Larceny
+  check that takes the item; Disarm is an Athletics check that knocks it away,
+  with the +2 knocking had (`Steal Knock Bonus` → `Disarm Bonus`). The target
+  resists either with Athletics.
+- `encounter_design.md`, `check_resolution_design.md` ("Athletics or Martial"
+  is gone), `rulebook_index.md`, `proficiencies_design.md` aligned.
+- `skill_uses.md`: a *Ruled* section; the open rulings renumbered.

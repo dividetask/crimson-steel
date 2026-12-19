@@ -18,9 +18,9 @@ our own.
 
 | Skill | 3.5 skills it takes in | Also drawn on |
 |---|---|---|
-| Athletics | Climb, Jump, Swim | Pathfinder 2e Athletics (Force Open, Grapple, Shove, Trip); this game's Combat Maneuvers |
+| Athletics | Climb, Jump, Swim | Pathfinder 2e Athletics (Grapple, Shove, Trip, Disarm); this game's Combat Maneuvers |
 | Acrobatics | Balance, Tumble, Escape Artist | Pathfinder 1e Fly; Pathfinder 2e Squeeze |
-| Larceny | Open Lock, Disable Device, Sleight of Hand | Pathfinder 2e Thievery |
+| Larceny | Open Lock, Disable Device, Sleight of Hand | Pathfinder 2e Thievery (Steal) |
 | Stealth | Hide, Move Silently | Pathfinder 2e Conceal an Object, Avoid Notice |
 | Martial | Base attack bonus | — |
 | Appraisal | Appraise; Forgery (spotting one) | This game's sensing of magic in objects |
@@ -42,21 +42,29 @@ our own.
 
 ## No Skill covers these
 
+- **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics. The Attribute Check is on the sheet and in the code but has no rule text in `docs/common/`.
 - **Tying up and knots** (3.5 Use Rope).
 - **Making a forgery** (3.5 Forgery). Spotting one is Appraisal's.
 - **Endurance:** a forced march, holding your breath. The other games use Constitution, not a skill.
 - **Cheating at a game.** Spotting it is the Game's.
-- **Disarm** and **mounted combat** are not designed.
+- **Mounted combat** is not designed.
+
+## Ruled
+
+- **Combat Maneuvers are Athletics, never Martial**, and not a Skill of their own. Each is a Use of its own: grappling, Bull Rush, Disarm, Trip.
+- **Steal is Larceny.** It only takes the item; knocking it away is the new **Disarm**, on Athletics. Combat Maneuvers and the rules that named Athletics for them are changed to match.
+- **Athletics has no Use for raw force.** Break Free, an Athletics Check in the rules, is under *grappling*.
 
 ## To rule
 
-1. **Combat Maneuvers: Athletics or Martial?** The rules roll them with Athletics ([combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)), and the catalog follows. Pathfinder 1e rolled them on base attack, which here is Martial; [check_resolution_design.md](../common/check_resolution/check_resolution_design.md) says "their Athletics or Martial".
-2. **Each Maneuver is a Use of its own** (grappling, Bull Rush, Steal, Trip), as the earlier parts had it, so Athletics has eight Uses. One Use for all Maneuvers would make its specialization worth four.
-3. **Breaking a hold.** Break Free is Athletics in the rules, so it is under *feats of strength*; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
-4. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
-5. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).
-6. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
-7. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
-8. **Concentration** is a Use, so Skill Specialization can be taken for it.
-9. **Profession** has one list of three Uses for every profession, in place of a list each.
-10. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.
+1. **Attribute Checks and specialization.** Whether a Feat should improve an Attribute Check, and whether that is Skill Specialization of one Skill per Attribute or a Feat of its own. Constitution has no Skill.
+2. **Disarm keeps the +2** that knocking an item away had under Steal (`Disarm Bonus`).
+3. **A Steal is resisted with Athletics**, as every Maneuver is: the target keeps its grip.
+4. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
+5. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
+6. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).
+7. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
+8. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
+9. **Concentration** is a Use, so Skill Specialization can be taken for it.
+10. **Profession** has one list of three Uses for every profession, in place of a list each.
+11. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.
