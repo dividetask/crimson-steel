@@ -117,7 +117,7 @@
       "turn_saves": {}
     },
     {
-      "id": 76,
+      "id": 77,
       "creature_id": "2037",
       "name": "",
       "initiative_string": "",
@@ -144,7 +144,7 @@
       "turn_saves": {}
     }
   ],
-  "next_combatant_id": 77,
+  "next_combatant_id": 78,
   "next_cast_id": 7,
   "excluded_pcs": [],
   "time_ticks_per_round": null,
@@ -158,5 +158,5 @@
   "granted_actions": [],
   "dm_luck_points": 0,
   "phase": "social",
-  "current_scene_id": 123
+  "current_scene_id": 126
 }

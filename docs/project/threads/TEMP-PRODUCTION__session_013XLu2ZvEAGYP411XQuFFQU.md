@@ -82,3 +82,20 @@ Asked: build the Pending Roll card left open in entry 3.
 **Left open:** Fire's bleeding reduction is not in the Damage Type data, so its
 note reads only what the data says; flavour colours were chosen without the
 author; Recent Action wording and the Five-foot step are still open.
+
+## 5. Stale Recent Action and its size (2026-12-19)
+
+Asked (with the screenshot `device-logs/20261218-181649-lysander.png`): Lysander's
+old Arcana check still showed as the Recent Action in the new Test Scene;
+switching Scenes should reset it; the Recent Action should be much smaller and
+match the one-line form described in entry 1 (*Banshee hit Lysander for 8
+damage*).
+
+**Done (v0.107 a):**
+- Roll Log entries keep the `scene_id` they were rolled in; Latest shows a
+  public roll only from the current Scene (older entries have none, so they no
+  longer show once a Scene is current). Picking another Scene (or None) clears
+  the table, so Recent Action starts empty.
+- App: Recent Action is one bold line in a small card — no dice, no Repeat.
+- Docs: android_app.md, action_flow.md (*Latest*), scenes.md. Spec in
+  scenes_spec.rb. Screenshot deleted.

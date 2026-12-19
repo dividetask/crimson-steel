@@ -261,8 +261,9 @@ helpers do
       found << [at, { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls,
                       done: done, text: text.empty? ? nil : text, yours: mine.include?(f.actor_id) }]
     end
+    scene = encounter_state.current_scene_id
     RollLog.store.recent(20).each do |e|
-      next if e['at'].to_f <= since
+      next if e['at'].to_f <= since || e['scene_id'] != scene
       v = history_check_view(e, mine.include?(e['creature_id'].to_i), dm: dm)
       found << [e['at'].to_f, v.merge(action_line: v[:text], headline: v[:text], done: true, text: nil)]
     end

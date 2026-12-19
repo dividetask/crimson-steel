@@ -208,7 +208,7 @@ post '/api/group_checks/:id/roll' do
   api_error(409, 'already rolled') if r['dice']
   group_check_throw!(r)
   # Into the Roll Log, so the DM Page and every tablet's History show it.
-  GROUP_CHECK_LOG_IDS << RollLog.store.add('creature_id' => r['creature_id'], 'creature_name' => r['name'],
+  GROUP_CHECK_LOG_IDS << RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => r['creature_id'], 'creature_name' => r['name'],
                     'roll_name' => group_check_title(gc, r), 'tn' => r['tn'], 'dice_count' => r['dice_count'],
                     'starting_value' => r['starting_value'], 'dice' => r['dice'], 'dois' => r['dois'],
                     'bonus_penalty_list' => r['bonus'].to_i.zero? ? [] : [['Bonus', r['bonus']]],

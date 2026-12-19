@@ -294,18 +294,15 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     /**
-     * What just happened, for everyone (action_flow.md → Latest): the newest action with its dice — under
-     * way or done — or roll, or damage, until something newer replaces it or the turn ends. Nothing to close.
-     * The player's own roll card (a prompt) already shows its action.
+     * Recent Action (android_app.md → Combat): one line saying what just happened — no dice; History
+     * has those. The player's own roll card (a prompt) already shows its action.
      */
     private fun latestCard(col: LinearLayout, d: Initiative) {
         val l = d.latest ?: return
         if (d.prompts.any { it.flowId == l.action.flowId }) return
-        val card = if (l.action.rolls.isNotEmpty()) rollCard(viewOf(l.action)) as LinearLayout
-                   else Ui.card(ctx)
-        l.text?.takeIf { it.isNotEmpty() }?.let {
-            card.addView(Ui.text(ctx, it, 16f, if (l.yours) Ui.GOLD else Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 6)))
-        }
+        val line = listOf(l.text, l.action.headline, l.action.actionLine).firstOrNull { !it.isNullOrBlank() } ?: return
+        val card = Ui.vertical(ctx, 8).apply { background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f)) }
+        card.addView(Ui.text(ctx, line, 15f, if (l.yours) Ui.GOLD else Ui.TEXT, bold = true), Ui.matchWidth())
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
     }
 

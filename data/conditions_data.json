@@ -13,20 +13,6 @@
     },
     "1": {
       "mana_spent": 30
-    },
-    "2037": {
-      "hp_damage": {
-        "moderate": 25,
-        "minor": 29,
-        "major": 2
-      },
-      "afflictions": {
-        "bleeding": {
-          "potency": 43,
-          "inflicting_tier": 2,
-          "next_resolution_round": 26602
-        }
-      }
     }
   }
 }
