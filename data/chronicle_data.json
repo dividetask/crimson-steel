@@ -2236,9 +2236,33 @@
       ],
       "owner_id": null,
       "active": false
+    },
+    {
+      "id": 126,
+      "entry_type": "scene",
+      "chapter": 5,
+      "notes_position": 125,
+      "scene_position": 86,
+      "title": "Test Scene",
+      "public_description": "Testing stuff",
+      "dm_description": "DM STuff",
+      "image": "/uploads/b469cb9867d9ede0.png",
+      "shared": true,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": true,
+      "scene_creatures": [
+        {
+          "creature_id": 390,
+          "count": 1
+        }
+      ],
+      "map_id": null
     }
   ],
-  "next_id": 126,
+  "next_id": 127,
   "sessions": [
     {
       "id": 1,
