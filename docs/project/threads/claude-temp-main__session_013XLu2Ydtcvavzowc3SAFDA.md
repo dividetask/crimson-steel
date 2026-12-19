@@ -1,6 +1,6 @@
 # Thread log
 
-- **Branch:** `temp-main`
+- **Branch:** `claude/temp-main` (was `temp-main`)
 - **Session:** `session_013XLu2Ydtcvavzowc3SAFDA`
 
 Continues [TEMP-PRODUCTION__session_013XLu2Ydtcvavzowc3SAFDA.md](TEMP-PRODUCTION__session_013XLu2Ydtcvavzowc3SAFDA.md)
@@ -212,3 +212,9 @@ profession probably has its own list.
 updated; the unconfirmed list removed.
 
 **Open:** each profession's own parts.
+
+## 15. Branch renamed (2026-12-19)
+
+**Asked:** the branch is renamed to `claude/temp-main`; use the new name.
+
+**Done:** work moves to `claude/temp-main`; this log renamed to match.
