@@ -1401,11 +1401,14 @@ module Encounter
           hw_list << out if out
         end
         # No physical damage, no wound: nothing bleeds (author, 2026-12-18).
-        bleed  = if over.key?(:bleed) then over[:bleed].to_i
+        bleed_immune = bleed_immunity(p[:target_id])
+        bleed  = if bleed_immune then 0
+                 elsif over.key?(:bleed) then over[:bleed].to_i
                  elsif damage.positive? then weapon[:bleed].to_i + damage
                  else 0
                  end
         math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
+        math[:bleed][:immune] = bleed_immune if bleed_immune
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
         # by the DM. Only weapons carrying an Affliction offer it.
@@ -1880,12 +1883,22 @@ module Encounter
     # The first tick is scheduled to the victim's *next turn* — this Round if
     # the victim still has a turn coming, next Round if it has already acted.
     def apply_weapon_bleed(target_id, attacker_id, amount)
+      return nil if bleed_immunity(target_id)
       tc = combatant_creature(attacker_id)
       tier = (tc&.tier rescue 0) || 0
       conditions_for(combatant_for(target_id)[:creature_id])
         .inflict_affliction('bleeding', inflicter_tier: tier, delta: amount,
                             current_round: bleed_first_resolution_round(target_id))
       DamageFeed.affliction(target_id, "Bleed #{amount}")
+    rescue StandardError
+      nil
+    end
+
+    # Undead never bleed: the Ability that makes the target immune, or nil
+    # (stateful_abilities.yaml → undead_traits).
+    def bleed_immunity(target_id)
+      acc = combatant_creature(target_id)
+      acc && defined?(Abilities) ? Abilities.immunity_source(acc, 'bleeding')&.to_s : nil
     rescue StandardError
       nil
     end

@@ -73,3 +73,16 @@ picks (an NPC's defense, an area's creatures) stay on the DM tablet.
 
 **Open (asked):** which display to rework and how; how Undead immunity to
 Bleed is recorded.
+
+## 4. Undead immune to Bleed (2026-12-19)
+
+**Asked:** make Undead immunity to Bleed an ability the Undead race grants.
+The display rework is handled in another thread.
+
+**Done:**
+- The Undead race's existing `undead_traits` ability gains an `immunity`
+  Modifier for `bleeding` (`stateful_abilities.yaml`).
+- `Abilities.immunity_source` names the granted ability that gives an
+  immunity. Weapon Bleed (including Rend) is 0 on an immune target, and the
+  DM card reads *Bleed 0 (immune: Undead Traits)*. The DM's own Bleeding
+  adjustment is not blocked.
