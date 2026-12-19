@@ -105,7 +105,6 @@ module DiceResolution
     highest.values.sum + lowest.values.sum
   end
 
-  ASCENDANCY_PER_POINT = 2
 
   # The list with its derived Ascendancy entry appended (or unchanged when no
   # Inherent imbalance is present).
@@ -118,7 +117,8 @@ module DiceResolution
   # Derived only when an Inherent *Penalty* (value <= 0; 0 counts — the
   # injected Tier-0 opponent) is present, so a Roll with an Inherent Bonus but
   # no opposing creature derives nothing. Magnitude is
-  # `floor(PER_POINT x gap)`, the gap measured on effective (0 -> 0.5) values.
+  # `floor(Ascendancy Per Point x gap)`, the gap measured on effective values
+  # (0 -> Tier Zero Value).
   # The Ruby twin of `ascendancy.js`.
   def ascendancy_modifier(list)
     bonus = 0.0
@@ -136,17 +136,18 @@ module DiceResolution
     return nil unless penalty_present
     gap = ascendancy_effective(bonus) - ascendancy_effective(-penalty)
     return nil if gap.zero?
-    magnitude = (ASCENDANCY_PER_POINT * gap.abs).floor
+    magnitude = (config.ascendancy_per_point * gap.abs).floor
     return nil if magnitude.zero?
     ['Ascendancy', gap.negative? ? -magnitude : magnitude]
   end
 
   # Tier 0 -> 0.5: a zero side of the comparison reads as the Tier-0 value.
   def ascendancy_effective(value)
-    value.zero? ? 0.5 : value
+    value.zero? ? Creatures::Config.tier_zero_value : value
   end
 end
 
 require_relative 'dice_resolution/config'
+require_relative 'creatures/config'
 require_relative 'dice_resolution/roll'
 require_relative 'dice_resolution/translate'

@@ -720,7 +720,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         col.addView(Ui.grid(ctx, 3, steps.map { (label, step) ->
             Ui.bigButton(ctx, label) {
                 val go = { send { Session.dmTime(step.first, step.second, it) } }
-                if (step.first == "night") Popup.confirm(ctx, "Rest the night?", "Every Character recovers, and the clock moves to 8 AM tomorrow.", "Rest", go)
+                if (step.first == "night") Popup.confirm(ctx, "Rest the night?", "Every Character recovers, and the clock moves to ${com.dividetask.crimsonsteel.data.GameRules.restWakeText()} tomorrow.", "Rest", go)
                 else go()
             }
         }), Ui.matchWidth())
@@ -1327,7 +1327,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val mana = if (e.isYou) d.mana?.let { Stat(manaLeft(d) ?: it.current, it.max) } ?: e.mana else e.mana
             line("Mana", shown(mana))
             line("Combat Pool", shown(pool))
-            if (e.isYou) mainLeft(d)?.let { line("Main Actions", "$it / 2") }
+            if (e.isYou) mainLeft(d)?.let { line("Main Actions", "$it / ${com.dividetask.crimsonsteel.data.GameRules.mainActionsPerTurn}") }
             line("Conditions", e.conditions?.ifEmpty { listOf("None") }?.joinToString(", ") ?: "?")
             if (e.isYou && pending(d) > 0) {
                 stats.addView(Ui.text(ctx, "Combat Pool and Mana leave out what this turn's requests would spend (${pending(d)} dice).",

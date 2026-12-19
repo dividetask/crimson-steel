@@ -55,6 +55,17 @@ Toxicity Damage Severity: major
 # the canonical 1× and 2× thresholds).
 Death Multiplier: 2
 
+# An Affliction's magnitude: Base + floor(Potency / Potency Divisor).
+Base Affliction Magnitude: 1
+
+# Each turn an acid counter is divided by this (rounded down).
+Acid Counter Decay Divisor: 2
+
+# Regeneration heals Tier + this many minor wounds per turn, and one
+# moderate wound every Interval turns.
+Regeneration Minor Per Turn Bonus: 1
+Regeneration Moderate Interval Turns: 5
+
 # ---- Attributes at zero ----
 #
 # An attribute is at zero once the Ability Damage to it reaches its

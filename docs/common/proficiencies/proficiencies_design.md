@@ -101,7 +101,7 @@ A rule that names a family applies to every member of it. The members the catalo
 
 Two abilities bend the arithmetic above.
 
-**The Floor Ability** (`{{Floor Ability}}`). A Creature with it counts as having at least `floor(level ÷ 2)` ranks in every Skill, where *level* is its level in the Class that granted the ability. If the Creature's real ranks are higher, the real ranks are used. The floor does not reach the **Restricted Skills** (`{{Restricted Skills}}`), and it never changes a Skill's driving Attribute.
+**The Floor Ability** (`{{Floor Ability}}`). A Creature with it counts as having at least `floor(level ÷ {{Floor Ability Level Divisor}})` ranks in every Skill, where *level* is its level in the Class that granted the ability. If the Creature's real ranks are higher, the real ranks are used. The floor does not reach the **Restricted Skills** (`{{Restricted Skills}}`), and it never changes a Skill's driving Attribute.
 
 **The Substitution Ability** (`{{Substitution Ability}}`). A Creature with it may answer certain Checks with a different Skill altogether. The **Substitution Map** lists, for each *source* Skill, the Skills it can stand in for. On gaining the ability you choose one source from those you have trained, and only that source ever substitutes — never another, however many ranks you have in it. When a Check calls for one of the Skills your source stands in for, work out your Prowess both ways — the called-for Skill, and the source Skill with *its own* ranks and *its own* driving Attribute — and use the higher. On a tie, use the Skill that was called for.
 
@@ -274,7 +274,7 @@ Rules:
 Reads the queried key, the resolved catalog entry, the queried key's driving attribute, the Creature accessor, and the Floor Ability configuration.
 
 - `base_ranks = creature.ranks_for(key)`.
-- `floor_ranks`: when **all** of the following hold, the floor lift is `floor(creature.level_for_ability(Floor Ability) / 2)`; otherwise zero.
+- `floor_ranks`: when **all** of the following hold, the floor lift is `floor(creature.level_for_ability(Floor Ability) / Floor Ability Level Divisor)` (Floor Ability Level Divisor = {{Floor Ability Level Divisor}}); otherwise zero.
   - `creature.has_ability(Floor Ability)` is true.
   - The resolved catalog entry is not null (the call did not use `attribute_override` against an unknown key).
   - The resolved entry's key does not appear in `Restricted Skills`.
@@ -309,7 +309,7 @@ The Proficiency Prowess is fed to dice resolution's translator. *Compute Roll in
 
 ### Non-Proficiency Penalty
 
-A flat penalty (default `-2`) for acting **untrained** — using a Skill in which the winning Prowess source has zero effective ranks. Two rules govern it:
+A flat penalty (default `{{Non-Proficiency Penalty Value}}`) for acting **untrained** — using a Skill in which the winning Prowess source has zero effective ranks. Two rules govern it:
 
 - **It adjusts the Target Number, never the dice.** The penalty is added to the translated `bonus_penalty` (the Competency Modifier), *after* Prowess has set the dice count. Dice come only from ranks + attribute, so being untrained costs you accuracy, not dice. (This is the general rule for every bonus and penalty: only ranks and attribute move dice. A bonus *to an attribute* — a Belt of Strength, say — does change dice because it raises the attribute; a bonus *to the roll* never does.)
 - **It does not add to another Focus penalty.** It is a Focus penalty, as is the penalty for a weapon wielded without proficiency, which the caller of *Compute Roll inputs* may pass (`extra_penalty`: the amount and what it is for); only the worst of the two counts. The Armor penalty ([equipment_design.md](../equipment/equipment_design.md) → *Armor and Weapon Proficiency*) is a Circumstance penalty from the Creature accessor (`armor_penalty`, zero when it has none) and is added as well. It falls on Saving Throws too, and on a pure Attribute Check.
@@ -320,5 +320,5 @@ A flat penalty (default `-2`) for acting **untrained** — using a Skill in whic
 - **Dice resolution.** Proficiencies calls *Translate Skill Prowess into Roll inputs* and labels the resulting bonus/penalty `Competency`: the Prowess bonus with the Roll's Focus bonus and penalties and the Armor penalty folded in (one entry, so callers pass one value). Proficiencies never assembles full Rolls; that is the caller's responsibility.
 - **Modifiers.** Proficiencies emits exactly one Bonus/Penalty entry — `Competency`. Training bonuses and other Types come from other producers and are aggregated into the Roll's `bonus_penalty_list` outside this domain.
 - **Creatures.** Proficiencies depends on the Creature accessor. Concrete rank storage, level-per-class computation, and ability membership are Creatures concerns.
-- **Abilities.** Two abilities are referenced by configured name: the Floor Ability (default `jack_of_all_trades`) and the Substitution Ability (default `versatile_performance`). Proficiencies queries `creature.has_ability` rather than parsing ability data directly. When the Abilities domain lands, the Substitution Map may move there; Proficiencies will read it from the new location.
+- **Abilities.** Two abilities are referenced by configured name: the Floor Ability (default `{{Floor Ability}}`) and the Substitution Ability (default `{{Substitution Ability}}`). Proficiencies queries `creature.has_ability` rather than parsing ability data directly. When the Abilities domain lands, the Substitution Map may move there; Proficiencies will read it from the new location.
 - **Configuration.** Loaded from `proficiencies_config.yaml` and `skills.yaml` at boot.

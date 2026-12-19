@@ -129,10 +129,11 @@ per **Buy** (or **Give**), for the section's **Recipient** dropdown (no
 quantity box). Because the Spell list is already filtered to the Form, every
 combination is buyable (no option is disabled).
 
-**Pricing.** A Potion or Oil costs the full Consumable price; a **Scroll is
-half** that. **Tier 0** has no Tier Surcharge, so — per the project's "Tier 0
-is treated as 0.5" rule — a Tier-0 Consumable costs **half the Tier-1 price**
-rather than nothing. The card's shown price updates client-side from the
+**Pricing.** A Potion or Oil costs the full Consumable price; a **Scroll
+costs {{Scroll Price Fraction}}** of that (`Scroll Price Fraction`). **Tier 0**
+has no Tier Surcharge, so — Tier 0 counting as {{Tier Zero Value}} — a Tier-0
+Consumable costs **the Tier-1 price × {{Tier Zero Value}}** rather than
+nothing (`equipment_design.md` → *What things cost*). The card's shown price updates client-side from the
 per-Spell/Tier/Form prices embedded on it.
 
 At checkout the client sends the chosen `item` (`Scroll of X` / `Potion of X`

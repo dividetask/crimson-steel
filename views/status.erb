@@ -133,7 +133,7 @@
         <label>Party level
           <select name="party" onchange="this.form.submit()">
             <option value="">None</option>
-            <% (1..LevelTargets::MAX).each do |n| %><option value="<%= n %>" <%= 'selected' if targets.party == n %>><%= n %></option><% end %>
+            <% (1..LevelTargets.max).each do |n| %><option value="<%= n %>" <%= 'selected' if targets.party == n %>><%= n %></option><% end %>
           </select>
         </label>
       </form>
@@ -156,7 +156,7 @@
                   <input type="hidden" name="who" value="<%= h who %>">
                   <select name="level" onchange="this.form.submit()">
                     <option value="">Party level</option>
-                    <% (1..LevelTargets::MAX).each do |n| %><option value="<%= n %>" <%= 'selected' if targets.player(who) == n %>><%= n %></option><% end %>
+                    <% (1..LevelTargets.max).each do |n| %><option value="<%= n %>" <%= 'selected' if targets.player(who) == n %>><%= n %></option><% end %>
                   </select>
                 </form>
                 <% if acc %>

@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import com.dividetask.crimsonsteel.data.GameRules
 import com.dividetask.crimsonsteel.data.Hello
+import com.dividetask.crimsonsteel.dice.DiceConfig
 import com.dividetask.crimsonsteel.debug.DebugLog
 import com.dividetask.crimsonsteel.data.Initiative
 import com.dividetask.crimsonsteel.data.Notes
@@ -166,9 +168,15 @@ object Session {
         })
     }
 
+    private fun helloFrom(j: JSONObject): Hello {
+        DiceConfig.update(j.optJSONObject("dice_rules"))
+        GameRules.update(j.optJSONObject("rules"))
+        return Hello.from(j)
+    }
+
     /** Confirm [a] answers /api/hello, then make it the current server and remember it. */
     private fun adopt(a: Api): Hello {
-        val h = Hello.from(a.get("/api/hello"))
+        val h = helloFrom(a.get("/api/hello"))
         h.diceColor?.let { diceColor = it }
         dm = h.dm
         // The server has seen the phone's own id (and carried over the old one): stop sending the old one.
@@ -263,7 +271,7 @@ object Session {
     private fun SharedPreferences.Editor.put(key: String, value: String?): SharedPreferences.Editor =
         if (value != null) putString(key, value) else remove(key)
 
-    fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c }; dm = h.dm } }, done)
+    fun hello(done: (Result<Hello>) -> Unit) = withApi({ helloFrom(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c }; dm = h.dm } }, done)
 
     /** This player's dice colour and every colour on offer (Settings). */
     fun diceColors(done: (Result<com.dividetask.crimsonsteel.data.DiceColors>) -> Unit) =

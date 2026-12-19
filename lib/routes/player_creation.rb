@@ -40,7 +40,7 @@ def lowest_sheet(choices)
   race = CharacterCreation.playable_race?(choices['race'].to_s) ? CharacterCreation.race_entry(choices['race'].to_s)[:label] : nil
   cls = PlayerCreation.class_entry(choices)&.dig(:label)
   s.merge(
-    title: ["Tier #{PlayerCreation.tier}, Level #{CharacterCreation::CREATION_LEVEL}", race, cls].compact.join(' '),
+    title: ["Tier #{PlayerCreation.tier}, Level #{CharacterCreation.creation_level}", race, cls].compact.join(' '),
     summary: '', abilities: [], spells: [], skills: [], inventory: nil,
     vitals: s[:vitals].merge(hp: { current: n[:hp], max: n[:hp] }, mana: { current: n[:mana], max: n[:mana], regen: 0 },
                              toxicity: { current: 0, threshold: n[:toxicity] },

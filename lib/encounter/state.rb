@@ -23,10 +23,10 @@ module Encounter
     PHASES         = %i[combat looting traveling social downtime].freeze
     DEFAULT_PHASE  = :downtime
 
-    # Main Actions a Combatant is granted at the start of each turn. We do not
-    # enforce the cap (the counter may go negative); it is tracked so the DM
-    # can see how many a Combatant has used.
-    MAIN_ACTIONS_PER_TURN = 2
+    # Main Actions a Combatant is granted at the start of each turn (Main
+    # Actions Per Turn). We do not enforce the cap (the counter may go
+    # negative); it is tracked so the DM can see how many a Combatant has used.
+    def self.main_actions_per_turn = Config.main_actions_per_turn
     # The natural weapon Rend pairs (talents.yaml → Rend).
     RENDING_WEAPON = "Claw"
 
@@ -1176,7 +1176,7 @@ module Encounter
     # Apply Falling Damage per encounter_design.md.
     def apply_falling_damage(combatant_id, fall_distance, modifier: 0, acrobatics_successes: 0)
       per10 = [Config.falling_damage_per_10_feet + modifier, 0].max
-      raw = (fall_distance / 10) * per10
+      raw = (fall_distance / Config.falling_damage_distance_step) * per10
       raw = [raw - acrobatics_successes, 0].max
       DamageFeed.from(label: 'Falling') do
         apply_damage(combatant_id, raw, 'physical', threshold: Config.falling_damage_threshold)
@@ -1775,7 +1775,6 @@ module Encounter
     #   * Merciful: 2 Shock per point of that damage instead;
     #   * Vicious: each 1 rolled on any attack die deals 1 minor to the wielder.
     # The DM may override `enchant_damage`, `shock` and `self_damage`.
-    DEFAULT_ACE = 2
 
     def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit, reduce: 0)
       dtype = ench[:damage_type].to_s
@@ -1792,8 +1791,8 @@ module Encounter
       flavored *= mult
       amount = [bonus_dmg.to_i + flavored - reduce.to_i, 0].max
       # The DM tablet's damage card: what the Damage Type adds for an Ace over
-      # an ordinary Ace (critical_modifier 2, dice_resolution_design.md) apart.
-      aces = faces.any? && tn.positive? ? faces.count(size) * [crit - DEFAULT_ACE, 0].max * mult : 0
+      # an ordinary Ace (Critical Modifier, dice_resolution_design.md) apart.
+      aces = faces.any? && tn.positive? ? faces.count(size) * [crit - DiceResolution.config.critical_modifier, 0].max * mult : 0
       out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces,
                                            reduced: reduce.to_i } }
 
@@ -2112,7 +2111,7 @@ module Encounter
       # Granted after the upkeep: an Effect that has just run out limits nothing.
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       # A Condition that limits the Main Actions leaves no full round attack.
-      c[:weapon_attacks_only] = c[:main_actions_remaining] >= MAIN_ACTIONS_PER_TURN
+      c[:weapon_attacks_only] = c[:main_actions_remaining] >= State.main_actions_per_turn
       persist!
       upkeep
     end
@@ -2212,11 +2211,11 @@ module Encounter
     # (stunned).
     def main_actions_for(creature_id)
       inst = conditions_for(creature_id)
-      return MAIN_ACTIONS_PER_TURN unless inst.respond_to?(:flag?)
+      return State.main_actions_per_turn unless inst.respond_to?(:flag?)
       return 0 if inst.flag?('no_main_actions')
-      inst.flag?('single_main_action') ? 1 : MAIN_ACTIONS_PER_TURN
+      inst.flag?('single_main_action') ? 1 : State.main_actions_per_turn
     rescue StandardError
-      MAIN_ACTIONS_PER_TURN
+      State.main_actions_per_turn
     end
 
     # The Creature's turn is over, taken or passed over: its Effects timed in
@@ -2229,8 +2228,9 @@ module Encounter
     end
 
     # If the Combatant's Creature has the Regeneration ability, mend damage
-    # at the start of its turn: Tier + 1 Minor (Tier 0 counts as 0.5, rounded
-    # down), 1 Moderate on every fifth turn (so faster, higher-Tier creatures
+    # at the start of its turn: Tier + Regeneration Minor Per Turn Bonus Minor
+    # (Tier 0 counts as Tier Zero Value, rounded down), 1 Moderate every
+    # Regeneration Moderate Interval Turns turns (so faster, higher-Tier creatures
     # with multiple turns per round heal more), plus 1 Major for every whole
     # hour of game time that has elapsed. All are suppressed while the
     # Creature carries unhealed acid/fire damage. Also stamps the visible
@@ -2242,7 +2242,7 @@ module Encounter
       inst = conditions_for(creature_id)
       stamp_regenerating_condition(inst)
       tier = (creature.tier rescue 0).to_i
-      turn = inst.regenerate_turn(((tier.zero? ? 0.5 : tier) + 1).floor)
+      turn = inst.regenerate_turn((Creatures::Config.tier_multiplier(tier) + inst.catalog.regeneration_minor_per_turn_bonus).floor)
       major = round ? inst.regenerate_hourly_majors(round, rounds_per_day / 24) : { healed_major: 0 }
       { turn: turn, major: major }
     rescue StandardError
@@ -2324,14 +2324,16 @@ module Encounter
     # current Mana and Combat Pool. Already-running Bardic Performances are
     # marked `active`. Returns [] for an unknown Combatant or a Creature
     # that exposes no Granted Abilities.
-    # Exhausted (conditions_effect_names.yaml → fatigue track) lasts this many
-    # Rounds after a rage ends (10 minutes).
-    EXHAUSTED_ROUNDS = 100
+    # Exhausted (conditions_effect_names.yaml → fatigue track) lasts Rage
+    # Exhaustion Minutes after a rage ends.
+    def exhausted_rounds
+      Config.rage_exhaustion_minutes * Conditions::Catalog.shared.frequency_rounds('minute')
+    end
 
     def raging?(creature_id) = active_condition_names(creature_id).include?('rage')
 
     # End Rage (docs/common/abilities/talents.yaml → Rage): the rage's Effects
-    # end and the Creature is exhausted for 10 minutes.
+    # end and the Creature is exhausted for Rage Exhaustion Minutes.
     def end_rage(combatant_id)
       c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
       cid = c[:creature_id]
@@ -2341,7 +2343,7 @@ module Encounter
       inst.remove_effects_by_prefix("special:#{cid}:Rage:")
       base = current_abs_round
       inst.apply_named_effect('exhausted', source_id: "special:#{cid}:End Rage:exhausted",
-                              ends_on_round: base && base + EXHAUSTED_ROUNDS)
+                              ends_on_round: base && base + exhausted_rounds)
       { ok: true }
     end
 
@@ -3018,7 +3020,7 @@ module Encounter
       entry = c[:casting].find { |e| e[:spell_name].to_s == spell_name.to_s } or return "not casting #{spell_name}"
       return 'not its turn' unless combat_active? && @acting_combatant_id == c[:id]
       return 'maintained this turn' if entry[:committed_this_turn]
-      return 'needs both Main Actions' if c[:main_actions_remaining].to_i < MAIN_ACTIONS_PER_TURN
+      return 'needs both Main Actions' if c[:main_actions_remaining].to_i < State.main_actions_per_turn
       nil
     end
 
@@ -3237,7 +3239,7 @@ module Encounter
       return { id: id, requested: amount, accepted: true, charisma_damage: 0 } unless inst
       reducer = defined?(Feats) && creature ? (Feats.toxicity_reduction(creature) rescue 0).to_i : 0
       amount = [amount - reducer, [floor, amount].min].max if reducer.positive?
-      cha  = (creature&.attribute_value(:cha) rescue 0).to_i
+      cha  = (creature&.attribute_value(inst.catalog.toxicity_threshold_attribute) rescue 0).to_i
       tier = (creature&.tier rescue 0)
       out = commit ? apply_cast_toxicity(inst, amount, polarity, cha, tier) : preview_cast_toxicity(inst, amount, polarity, cha, tier)
       out.merge(id: id)
@@ -4158,7 +4160,7 @@ module Encounter
     end
 
     def tox_threshold(inst, creature)
-      cha = (creature.attribute_value(:cha) rescue 0)
+      cha = (creature.attribute_value(inst.catalog.toxicity_threshold_attribute) rescue 0)
       tier = (creature.tier rescue 0)
       inst.toxicity_threshold(cha, tier)
     rescue StandardError

@@ -184,7 +184,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 st.catalog = it
                 val alloc = it.optJSONObject("allocation")
                 if (st.attrs.isEmpty()) for (a in it.optJSONArray("attributes").objs()) {
-                    st.attrs[a.optString("key")] = alloc?.optInt("starting", 9) ?: 9
+                    st.attrs[a.optString("key")] = alloc?.optInt("starting") ?: 0
                 }
                 if (rebuild != null) prefill() else render()
             }.onFailure(onError)
@@ -233,8 +233,15 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private fun skillPicks(): Int {
         val c = classObj() ?: return 0
-        val int = effective("int").coerceIn(0, 40)
-        return c.optJSONObject("skill_picks_by_int")?.optInt(int.toString(), 0) ?: 0
+        return byInt(c.optJSONObject("skill_picks_by_int"))
+    }
+
+    /** A by-Intelligence table's entry, Intelligence clamped to the table's own range. */
+    private fun byInt(table: JSONObject?): Int {
+        table ?: return 0
+        val keys = table.keys().asSequence().mapNotNull { it.toIntOrNull() }.toList()
+        if (keys.isEmpty()) return 0
+        return table.optInt(effective("int").coerceIn(keys.min(), keys.max()).toString(), 0)
     }
 
     /** Free Craft / Game / Profession Skills taken, up to the Optional Skill count. */
@@ -985,7 +992,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             .associate { it.optString("name") to it.optInt("cost") }
 
     private fun spellBudget(sel: JSONObject): Int =
-        sel.optJSONObject("budget_by_int")?.optInt(effective("int").coerceIn(0, 40).toString(), 0) ?: 0
+        byInt(sel.optJSONObject("budget_by_int"))
 
     private fun spellPointsLeft(sel: JSONObject): Int {
         val costs = spellCosts(sel)

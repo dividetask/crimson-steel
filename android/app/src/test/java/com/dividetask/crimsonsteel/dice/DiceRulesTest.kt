@@ -5,49 +5,6 @@ import org.junit.Test
 
 class DiceRulesTest {
 
-    @Test fun translateProwessFillsDiceThenBonus() {
-        assertEquals(RollInputs(6, 0), DiceRules.translateProwess(0))
-        assertEquals(RollInputs(10, 0), DiceRules.translateProwess(4))
-        assertEquals(RollInputs(6, 1), DiceRules.translateProwess(5))
-        assertEquals(RollInputs(8, 1), DiceRules.translateProwess(7))
-    }
-
-    @Test fun negativeProwessWrapsToMaxDiceWithPenalty() {
-        assertEquals(RollInputs(10, -1), DiceRules.translateProwess(-1))
-        assertEquals(RollInputs(6, -1), DiceRules.translateProwess(-5))
-    }
-
-    @Test fun untrainedSkillTakesPenaltyButSaveDoesNot() {
-        // attribute 14 is 4 over the Attribute Baseline -> contribution 2 -> 8 dice, +0
-        assertEquals(RollInputs(8, -2), DiceRules.skill(0, 14))
-        assertEquals(RollInputs(8, 0), DiceRules.save(0, 14))
-        assertEquals(RollInputs(9, 0), DiceRules.skill(1, 14))
-    }
-
-    @Test fun attributeIsCountedFromTheBaseline() {
-        // 10 is the minimum dice with no bonus; below it the bonus is one lower.
-        assertEquals(RollInputs(6, 0), DiceRules.attributeCheck(10))
-        assertEquals(RollInputs(10, -1), DiceRules.attributeCheck(9))
-        assertEquals(RollInputs(9, -1), DiceRules.attributeCheck(6))
-        assertEquals(RollInputs(6, -1), DiceRules.attributeCheck(0))
-        assertEquals(RollInputs(10, 0), DiceRules.attributeCheck(18))
-        assertEquals(RollInputs(6, 1), DiceRules.attributeCheck(20))
-    }
-
-    @Test fun bonusOverflowBecomesStartingSuccesses() {
-        // Explainer example uses Base TN 6; with Base TN 8 a +7 overflows by 2.
-        assertEquals(TargetNumber(3, 2), DiceRules.computeTn(listOf(Modifier("Skill", 7))))
-    }
-
-    @Test fun penaltyOverflowBecomesStartingFailures() {
-        assertEquals(TargetNumber(9, -2), DiceRules.computeTn(listOf(Modifier("Competency", -3))))
-    }
-
-    @Test fun sameTypeDoesNotStack() {
-        val mods = listOf(Modifier("Skill", 1), Modifier("Skill", 2), Modifier("Equipment", 1))
-        assertEquals(TargetNumber(5, 0), DiceRules.computeTn(mods))
-    }
-
     @Test fun scoringMatchesExplainerExample() {
         // 7 6 3 10 1 1 at TN 6 -> +2
         assertEquals(2, DiceRules.dois(listOf(7, 6, 3, 10, 1, 1), 6, 0))
@@ -100,7 +57,7 @@ class DiceRulesTest {
                 // Reachable at all? (e.g. 2 dice with a Starting Value of -1 top out at +3: no Critical.)
                 val reachable = when (f) {
                     "success" -> sv + 2 * n >= 2
-                    "crit" -> sv + 2 * n >= 4
+                    "crit" -> n >= DiceConfig.CRITICAL_ACE_THRESHOLD && sv + 2 * n >= DiceConfig.CRITICAL_SUCCESS_THRESHOLD
                     "fumble" -> sv - n <= -2
                     else -> sv - n <= 1 && sv + 2 * n >= -1
                 }

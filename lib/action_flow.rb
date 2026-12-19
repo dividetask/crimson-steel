@@ -575,15 +575,18 @@ class ActionFlow
                                                             'hw_roll' => o[:hw_roll])
       end
       next unless o[:karthak] && @tasks.none? { |x| x['step'] == "karthak:#{o[:id]}" }
-      new_task('builder', "karthak:#{o[:id]}", o[:id], 'kind' => 'choice', 'options' => KARTHAK_OPTIONS)
+      new_task('builder', "karthak:#{o[:id]}", o[:id], 'kind' => 'choice', 'options' => karthak_options)
     end
   end
 
-  KARTHAK_OPTIONS = [
-    { value: 'none', label: 'No', summary: "Karthak's Resolve: no", group: 'none', group_label: 'No', dice: nil, disabled: false },
-    { value: 'yes', label: "Karthak's Resolve", summary: "Karthak's Resolve (+5 damage resilience)",
-      group: 'karthak', group_label: "Karthak's Resolve", dice: nil, disabled: false }
-  ].freeze
+  def karthak_options
+    mod = Array((Abilities.catalog.ability("Karthak's Resolve") rescue nil)&.dig('modifiers')).first || {}
+    [
+      { value: 'none', label: 'No', summary: "Karthak's Resolve: no", group: 'none', group_label: 'No', dice: nil, disabled: false },
+      { value: 'yes', label: "Karthak's Resolve", summary: "Karthak's Resolve (+#{mod['add'].to_i} damage resilience)",
+        group: 'karthak', group_label: "Karthak's Resolve", dice: nil, disabled: false }
+    ]
+  end
 
   def clear_damage_offers!
     @damage_offers = nil
@@ -855,12 +858,12 @@ class ActionFlow
     end
   end
 
-  # +failure_modifier+: what a 1 counts for (−1; 0 for a Damage Rider, whose
-  # 1s never take damage away).
-  def self.dois(final, tn, starting_value, failure_modifier = -1)
+  # +failure_modifier+: what a 1 counts for (Failure Modifier; 0 for a Damage
+  # Rider, whose 1s never take damage away).
+  def self.dois(final, tn, starting_value, failure_modifier = DiceResolution.config.failure_modifier)
     size = die_size
     starting_value.to_i + final.sum do |v|
-      if v == size then 2
+      if v == size then DiceResolution.config.critical_modifier
       elsif v == 1 then failure_modifier.to_i
       elsif v >= tn then 1
       else 0

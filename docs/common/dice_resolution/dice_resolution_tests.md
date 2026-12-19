@@ -4,13 +4,14 @@ Tests for the public entry points of the dice resolution domain. Multi-Roll beha
 
 Unless a test specifies a different config, all tests use the values in `dice_resolution_config.yaml`:
 - Die Size: 10
-- Base Target Number: 6
+- Base Target Number: 8
 - Minimum/Maximum Target Number: 3 / 9
 - Minimum Dice Count: 6, Dice Count Range: 5 (so Maximum Dice Count = 10)
 - Default Success Threshold: 2
 - Default Fumble Threshold: 2
 - Critical Ace Threshold: 3, Critical Success Threshold: 4
-- Default `failure_modifier`: -1, `critical_modifier`: 2
+- Failure Modifier: -1, Critical Modifier: 2 (the defaults for a Roll's `failure_modifier` / `critical_modifier`)
+- No TN Reroll Divisor: 4
 
 Tests that depend on randomness (the actual values dice land on) state the *rolled* dice as input rather than calling the random source. An implementation should expose a seam (test-only injection or a deterministic random source) so tests can exercise specific dice patterns. Tests that don't depend on dice values use the input directly.
 
@@ -36,32 +37,32 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 
 ## Resolve a Roll with a Target Number
 
-**A Roll with no modifiers and middling dice.** Given a Roll with `dice_count = 6`, no bonuses or penalties, no rerolls, no nudge, and dice that land as `[6, 6, 5, 1, 3, 7]`:
-- TN = 6 (Base, no modifiers).
+**A Roll with no modifiers and middling dice.** Given a Roll with `dice_count = 6`, no bonuses or penalties, no rerolls, no nudge, and dice that land as `[8, 8, 5, 1, 3, 9]`:
+- TN = 8 (Base, no modifiers).
 - Starting Value = 0.
 - DoIS = (+1) + (+1) + 0 + (-1) + 0 + (+1) = +2.
 - Ace Count = 0.
 - Roll Outcome = `success` (DoIS ≥ Default Success Threshold of 2).
 
-**Bonus and Penalty stacking.** Given a Roll with `bonus_penalty_list = [('A', +3), ('A', +1), ('A', -2), ('B', +2)]`:
-- Per-Type stacking for Type A: highest positive is +3, lowest negative is -2. Both contribute. Type B contributes +2.
-- TN Net Modifier = +3 − 2 + 2 = +3.
-- TN = 6 − 3 = 3 (clamps at Minimum, no overflow).
+**Bonus and Penalty stacking.** Given a Roll with `bonus_penalty_list = [('A', +5), ('A', +1), ('A', -2), ('B', +2)]`:
+- Per-Type stacking for Type A: highest positive is +5, lowest negative is -2. Both contribute. Type B contributes +2.
+- TN Net Modifier = +5 − 2 + 2 = +5.
+- TN = 8 − 5 = 3 (clamps at Minimum, no overflow).
 - Starting Value contribution from this list = 0 (TN clamped exactly at the boundary).
 
-**Bonus overflow into Starting Successes.** Given a Roll with `bonus_penalty_list = [('A', +5)]` and `starting_contribution = 1`:
-- TN Net Modifier = +5.
-- Candidate TN = 6 − 5 = 1, below Minimum of 3. Clamped to 3, with 2 points of overflow.
+**Bonus overflow into Starting Successes.** Given a Roll with `bonus_penalty_list = [('A', +7)]` and `starting_contribution = 1`:
+- TN Net Modifier = +7.
+- Candidate TN = 8 − 7 = 1, below Minimum of 3. Clamped to 3, with 2 points of overflow.
 - Starting Value = 1 + 2 = 3.
 
-**Penalty overflow into Starting Failures.** Given a Roll with `bonus_penalty_list = [('A', -5)]` and `starting_contribution = 0`:
-- TN Net Modifier = −5.
-- Candidate TN = 6 − (−5) = 11, above Maximum of 9. Clamped to 9, with 2 points of overflow.
+**Penalty overflow into Starting Failures.** Given a Roll with `bonus_penalty_list = [('A', -3)]` and `starting_contribution = 0`:
+- TN Net Modifier = −3.
+- Candidate TN = 8 − (−3) = 11, above Maximum of 9. Clamped to 9, with 2 points of overflow.
 - Starting Value = 0 − 2 = −2.
 
 **Bonus and Penalty cancel out.** Given a Roll with `bonus_penalty_list = [('A', +20), ('B', -20)]`:
 - TN Net Modifier = +20 − 20 = 0.
-- TN = 6 (unchanged from Base).
+- TN = 8 (unchanged from Base).
 - Starting Value contribution = 0. No overflow despite the large individual values.
 
 **An Ace replaces the regular Success.** Given a Roll with one die landing on Die Size (10) and `critical_modifier = 2`: the die contributes +2 (the Critical contribution), not +3 (which would be Critical + regular Success stacking). Ace Count = 1.
@@ -72,13 +73,11 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 
 **A reroll changes a Failure into a Success.** Given a Roll with `dice_count = 6`, `positive_reroll = (1, false)`, dice that land as `[1, 4, 5, 5, 5, 5]`, and the rerolled die landing on `8`: `final_dice = [8, 4, 5, 5, 5, 5]`. The Failure was the lowest non-Success and was selected.
 
-**A nudge promotes a near-Success.** Given a Roll with `failure_modifier = 0`, `value_adjustment = (+1, false)`, and dice `[5, 5, 5, 5, 5, 1]`: the nudge targets a 5 (which becomes a Success at +1), not the 1 (which would still be 2 — a Neutral Result, no contribution change). Because Failures are ignored on this Roll, the 1→2 shift produces a delta of 0 (0 → 0); only the 5→6 shifts produce a positive delta (+1). Tie among the 5s → lowest index wins.
+**A nudge promotes a near-Success.** Given a Roll with `failure_modifier = 0`, `value_adjustment = (+1, false)`, and dice `[7, 7, 7, 7, 7, 1]`: the nudge targets a 7 (which becomes a Success at +1), not the 1 (which would still be 2 — a Neutral Result, no contribution change). Because Failures are ignored on this Roll, the 1→2 shift produces a delta of 0 (0 → 0); only the 7→8 shifts produce a positive delta (+1). Tie among the 7s → lowest index wins.
 
-**Tied delta with a Failure prefers the lower-starting die.** Given a Roll with default `failure_modifier = -1`, `value_adjustment = (+1, false)`, TN 6, and dice `[5, 5, 5, 5, 5, 1]`: the 1→2 shift moves contribution from -1 (Failure) to 0 (Neutral), a delta of +1. The 5→6 shifts each have delta +1 as well (0 → +1). Per the design's tie-break rule, the die that started lowest wins for a positive nudge; the nudge targets the 1.
+**Tied delta with a Failure prefers the lower-starting die.** Given a Roll with default `failure_modifier = -1`, `value_adjustment = (+1, false)`, TN 8, and dice `[7, 7, 7, 7, 7, 1]`: the 1→2 shift moves contribution from -1 (Failure) to 0 (Neutral), a delta of +1. The 7→8 shifts each have delta +1 as well (0 → +1). Per the design's tie-break rule, the die that started lowest wins for a positive nudge; the nudge targets the 1.
 
-**A tied nudge prefers creating an Ace.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 6, and dice `[9, 5]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into an Ace, the 5→6 turns a Neutral Result into a Success. The Critical wins the tie even though the 5 started lower. `nudge_changes = [10, null]`.
-
-**A tied nudge prefers creating an Ace.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 6, and dice `[9, 5]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into an Ace, the 5→6 turns a Neutral Result into a Success. The Critical wins the tie even though the 5 started lower. `nudge_changes = [10, null]`.
+**A tied nudge prefers creating an Ace.** Given a Roll with default modifiers, `value_adjustment = (+1, false)`, TN 8, and dice `[9, 7]`: both shifts raise DoIS by +1 — the 9→10 turns a Success into an Ace, the 7→8 turns a Neutral Result into a Success. The Critical wins the tie even though the 7 started lower. `nudge_changes = [10, null]`.
 
 **Max-mode nudge shifts every die.** Given a Roll with `value_adjustment = (+1, true)` and dice `[3, 5, 9, 10]`: `final_dice = [4, 6, 10, 10]` and `nudge_changes = [4, 6, 10, 10]`. Every position records its post-shift value, including the 10 that clamps in place — max mode has no null entries.
 
@@ -88,9 +87,9 @@ Tests that depend on randomness (the actual values dice land on) state the *roll
 
 **Floor reroll strips a natural 1.** Given a Roll with `dice_count = 6`, `floor_reroll = (2, false)`, dice `[1, 5, 1, 8, 1, 4]`, and the rerolled dice landing on `6` and `7`: only dice equal to 1 are eligible (indices 0, 2, 4). Lowest index first selects indices 0 and 2: `final_dice = [6, 5, 7, 8, 1, 4]`. The third 1 at index 4 remains because `count = 2`.
 
-**Extreme-value slots claim their dice before negative/positive.** Given a Roll at TN 6 with both `negative_reroll = (1, false)` and `critical_reroll = (1, false)`, and dice `[10, 7, 6, 2, 3, 4]`: the single Crit (index 0) is claimed by `critical_reroll`; `negative_reroll` then selects from the remaining Successes (the 7 at index 1, the 6 at index 2), taking the highest — the 7. No die is rerolled twice; both the 10 and the 7 are rerolled.
+**Extreme-value slots claim their dice before negative/positive.** Given a Roll at TN 8 with both `negative_reroll = (1, false)` and `critical_reroll = (1, false)`, and dice `[10, 9, 8, 2, 3, 4]`: the single Crit (index 0) is claimed by `critical_reroll`; `negative_reroll` then selects from the remaining Successes (the 9 at index 1, the 8 at index 2), taking the highest — the 9. No die is rerolled twice; both the 10 and the 9 are rerolled.
 
-**Nudge changes report only the affected position.** Given a Roll with default `failure_modifier = -1`, `value_adjustment = (+1, false)`, and dice `[5, 5, 5, 1]` at TN 6: the nudge targets index 3 (the 1). The 1→2 shift moves contribution from -1 (Failure) to 0 (Neutral) — a +1 delta, the same as the 5→6 shifts (0 → +1). Per the design's tie-break rule, the die that started lowest wins for a positive nudge. `nudge_changes = [null, null, null, 2]`. Other positions stay null.
+**Nudge changes report only the affected position.** Given a Roll with default `failure_modifier = -1`, `value_adjustment = (+1, false)`, and dice `[7, 7, 7, 1]` at TN 8: the nudge targets index 3 (the 1). The 1→2 shift moves contribution from -1 (Failure) to 0 (Neutral) — a +1 delta, the same as the 7→8 shifts (0 → +1). Per the design's tie-break rule, the die that started lowest wins for a positive nudge. `nudge_changes = [null, null, null, 2]`. Other positions stay null.
 
 ---
 

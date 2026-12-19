@@ -95,7 +95,7 @@ module Creatures
     def unmodified_attribute_value(attr)
       attr = attr.to_sym
       attr = attribute_substitution.fetch(attr, attr)
-      [@record[:attributes][attr].to_i + racial_adjustment(attr) + inherent_bonus(attr) + Feats.attribute_bonus(self, attr), 1].max
+      [@record[:attributes][attr].to_i + racial_adjustment(attr) + inherent_bonus(attr) + Feats.attribute_bonus(self, attr), Creatures::Config.minimum_attribute_score].max
     end
 
     # attribute => the attribute the Race uses in its place (undead: con => cha).
@@ -161,7 +161,7 @@ module Creatures
     def speed
       race = Creatures::Races.look_up(@record[:race])
       base = race && race[:speed]
-      base ||= Creatures::Config.data['Default Base Speed'] || 30
+      base ||= Creatures::Config.default_base_speed
 
       bonus = stacked_modifiers('speed', active_effects: true)
       condition_adjusted(:speed, [Feats.speed(self, base) + bonus, 0].max)
@@ -337,7 +337,7 @@ module Creatures
             push.call(cd, "class:#{key}") if cd
           end
         end
-        if deity && entry[:level] >= 4
+        if deity && entry[:level] >= Creatures::Config.deity_channel_divinity_level
           dcd = Creatures::Deities.deity_channel_divinity(deity)
           push.call(dcd, "class:#{key}") if dcd
         end
@@ -516,7 +516,7 @@ module Creatures
         # beasts' -8 Int) never drop a score below 1 — before Ability Damage
         # and Conditions' fatigue / unconscious adjustments (which may take
         # it to 0).
-        h[a] = condition_adjusted(a, [[raw, 1].max - damage.fetch(a, 0).to_i, 0].max)
+        h[a] = condition_adjusted(a, [[raw, Creatures::Config.minimum_attribute_score].max - damage.fetch(a, 0).to_i, 0].max)
       end
       attribute_substitution.each { |from, to| out[from] = out[to] }
       out

@@ -69,7 +69,7 @@ module ItemMechanics
     end
     type  = e[:damage_type].to_s.downcase
     info  = damage_type(type)
-    crit  = info[:critical] || 2
+    crit  = info[:critical] || DiceResolution.config.critical_modifier
     each  = e[:multiplier].to_i > 1 ? "#{e[:multiplier]} #{type} damage" : "1 #{type} damage"
     text  = "#{name} (#{type}): the bonus damage becomes #{type}"
     if x.positive?

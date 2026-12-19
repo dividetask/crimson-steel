@@ -60,6 +60,9 @@ Destroy Undead:
 
 Improved Healing:
   type: talent
+  # A healing spell's magic toxicity drops by floor(per Tier x Tier), never below the minimum.
+  toxicity_reduction_per_tier: 2
+  toxicity_minimum: 1
   description: "Your healing spells and rituals cause less magic toxicity: each causes 2 × its Tier less (Tier 0 counts as ½), but never less than 1."
 
 Sacred Rites:
@@ -136,6 +139,10 @@ Karthak's Resolve:
     - target: damage_resilience
       type: Morale
       add: 5
+  # "Surrounded": at least this many enemies adjacent and no ally within this many feet.
+  surrounded:
+    adjacent_enemies: 2
+    no_allies_within_feet: 15
   description: "Gain a +5 Morale bonus to damage resilience. Usable only when fighting a higher-Tier creature, or when surrounded by multiple enemies with no allies within 15 feet."
 
 Kesser's Gambit:
@@ -291,6 +298,8 @@ Better Lucky Than Good:
   target: self
   duration: "1 turn"
   mana_cost: 4
+  # The attack rolls floor(dice x numerator / denominator) dice, never fewer than minimum.
+  scale_dice: { numerator: 1, denominator: 2, minimum: 3 }
   description: "Can be activated while unaware. Spend 4 mana to cause an attack or spell against you to roll with half as many dice."
 
 Magical Performance:

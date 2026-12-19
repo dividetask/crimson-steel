@@ -46,6 +46,7 @@ module Encounter
     def bonus_action_minimum    = Integer(data['Bonus Action Minimum'] || 2)
     def reaction_action_minimum = Integer(data['Reaction Action Minimum'] || 2)
     def free_action_minimum     = Integer(data['Free Action Minimum'] || 0)
+    def main_actions_per_turn   = Integer(data['Main Actions Per Turn'] || 2)
 
     # Move (turn_action_stub.md → Move): a flat Combat Pool cost, no other effect.
     def move_cost               = Integer(data['Move Cost'] || 4)
@@ -73,12 +74,17 @@ module Encounter
     def falling_damage_per_10_feet  = Integer(data['Falling Damage Per 10 Feet'] || 2)
     def falling_damage_threshold    = Integer(data['Falling Damage Threshold'] || 5)
     def falling_damage_bleed_constant = Integer(data['Falling Damage Bleed Constant'] || 0)
+    def falling_damage_distance_step  = Integer(data['Falling Damage Distance Step'] || 10)
 
     # ---- Tier Mismatch ----
     # Inherent damage reduction a higher-Tier defender gets per Tier of the
     # gap (Tier 0 counts as 0.5; the product is floored). Applies to every
     # damaging effect — weapon attacks, spells, and abilities.
     def inherent_damage_reduction_per_tier = Integer(data['Inherent Damage Reduction Per Tier'] || 5)
+
+    def burst_radius_feet        = Integer(data['Burst Radius Feet'] || 5)
+    def sneak_attack_range_feet  = Integer(data['Sneak Attack Range Feet'] || 30)
+    def rage_exhaustion_minutes  = Integer(data['Rage Exhaustion Minutes'] || 10)
 
     # ---- Damage Types ----
     def damage_types = (data['damage_types'] || {})

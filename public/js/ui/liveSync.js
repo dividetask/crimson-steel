@@ -1,4 +1,5 @@
 import { ActionBuilder } from './actionBuilder.js';
+import { DiceConfig } from '../config.js';
 import { DiceRenderer } from './diceRenderer.js';
 import { TurnRollTable } from './turnRollTable.js';
 import { TurnAttack } from './turnAttack.js';
@@ -270,7 +271,7 @@ function fillDice(g, r) {
   const c = cfgOf(g);
   const tn = c.tn;
   const sv = c.starting_value || 0;
-  const size = c.die_size || 10;
+  const size = c.die_size || DiceConfig.default().dieSize;
   const initial = g.querySelector('.row-initial .dice-cell');
   const reroll = g.querySelector('.row-reroll .dice-cell');
   const inputs = g.querySelectorAll('.result-input');
@@ -468,7 +469,7 @@ function applyReactions(root, list) {
     const line = stub.querySelector('.lr-react-line');
     const who = esc(r.owner) + ' uses ' + esc(r.ability) + ' (' + r.dice + ' dice, their reaction): ';
     line.innerHTML = '<span class="lr-phone">📱</span> ' + who + (r.rolled
-      ? 'Channel check ' + DiceRenderer.renderDice(r.final, r.tn, 10, r.starting_value || 0) + ' → ' + r.successes + ' successes. ' +
+      ? 'Channel check ' + DiceRenderer.renderDice(r.final, r.tn, r.die_size || DiceConfig.default().dieSize, r.starting_value || 0) + ' → ' + r.successes + ' successes. ' +
         '<button type="button" class="af-btn af-primary lr-react-roll">Roll the table</button>'
       : 'waiting for their Channel check.');
   });

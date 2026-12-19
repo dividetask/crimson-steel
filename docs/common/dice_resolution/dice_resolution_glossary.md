@@ -44,7 +44,7 @@ Defines the vocabulary used by `dice_resolution_design.md` and `dice_resolution_
 
 **Major Providence**: A *+X major Providence bonus* nudges every die of the roll by X. A huge effect, granted sparingly.
 
-**Ascendancy**: The Tier-mismatch amplification derived during TN computation from a Roll's Inherent imbalance — `floor(2 × gap)` between its strongest Inherent Bonus and strongest Inherent Penalty, a Bonus when the former leads and a Penalty when the latter does. Gated on a present Inherent Penalty (value ≤ 0, a 0 counts); a zero side reads as 0.5 (Tier 0). See `dice_resolution_design.md` → *Ascendancy*.
+**Ascendancy**: The Tier-mismatch amplification derived during TN computation from a Roll's Inherent imbalance — `floor(Ascendancy Per Point × gap)` ({{Ascendancy Per Point}}) between its strongest Inherent Bonus and strongest Inherent Penalty, a Bonus when the former leads and a Penalty when the latter does. Gated on a present Inherent Penalty (value ≤ 0, a 0 counts); a zero side reads as {{Tier Zero Value}} (Tier 0). See `dice_resolution_design.md` → *Ascendancy*.
 
 ## Encoding
 

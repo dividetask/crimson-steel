@@ -2,6 +2,8 @@
 // populates the dice: Net Magnitude, effect amount, and the Potency
 // delta. Reads the DoIS the DM accepted (or overrode) and the static
 // preview_data the stub was rendered with.
+import { DiceConfig } from '../config.js';
+
 export class SavePreview {
   static recompute(save) {
     const data = JSON.parse(save.dataset.preview);
@@ -11,7 +13,7 @@ export class SavePreview {
 
     const divisor = data.potency_divisor;
     const potencyBefore = data.potency_before;
-    const magnitude = 1 + Math.floor(potencyBefore / divisor);
+    const magnitude = data.base_magnitude + Math.floor(potencyBefore / divisor);
     const netMagnitude = Math.max(0, magnitude - successes);
 
     save.querySelector('.sp-net-mag').value = netMagnitude;
@@ -29,15 +31,12 @@ export class SavePreview {
     //                    + floor(failures*per_failure)
     const tier = data.creature_tier;
     function subTier(v) {
-      if (v === 'tier' || v === '"tier"') return tier <= 0 ? 0.5 : tier;
+      if (v === 'tier' || v === '"tier"') return tier <= 0 ? DiceConfig.default().tierZeroValue : tier;
       return Number(v);
     }
-    // Affliction rule overrides aren't part of preview_data; this is a
-    // rough preview using defaults (1, 1, "tier"). The DM can override
-    // the New Potency input directly.
-    const decay = subTier('tier');
-    const perS = 1;
-    const perF = 1;
+    const decay = subTier(data.potency_decay);
+    const perS = subTier(data.potency_per_success);
+    const perF = subTier(data.potency_per_failure);
     const delta = -Math.floor(decay) - Math.floor(successes * perS) + Math.floor(failures * perF);
     const newPot = Math.max(0, potencyBefore + delta);
     save.querySelector('.sp-new-potency').value = newPot;

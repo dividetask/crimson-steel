@@ -156,7 +156,7 @@ module Creatures
       cls = Creatures::Advancement.look_up_class(key) || {}
       bonus = cls['bonus_skills'] || 0
       eff_int = Creatures::Accessor.new(copy).attribute_value(:int)
-      budget = (eff_int / 4) + bonus
+      budget = Creatures::Formula.eval(Creatures::Config.skill_pick_formula, int: eff_int, bonus_skills: Integer(bonus))
       budget = 0 if budget.negative?
 
       pool = Array(copy[:skill_table]).shuffle(random: rng)

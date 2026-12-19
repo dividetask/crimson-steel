@@ -22,6 +22,8 @@ Restricted Skills:
 # Pathfinder "Jack of All Trades" ability; rename or replace as
 # needed.
 Floor Ability: jack_of_all_trades
+# The Floor Ability raises an untrained Skill to floor(level / divisor) ranks.
+Floor Ability Level Divisor: 2
 
 # A Set Skill key stands for each Skill of that set the Creature has.
 Skill Categories:

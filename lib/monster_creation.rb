@@ -21,7 +21,7 @@ module MonsterCreation
   # Custom monsters file under their own category so they group together in
   # the Roster's enemy list.
   CATEGORY = 'custom'.freeze
-  DEFAULT_ATTRIBUTE = 10
+  def self.default_attribute = Proficiencies::Config.attribute_baseline
 
   module_function
 
@@ -33,7 +33,7 @@ module MonsterCreation
       classes:    classes,
       skills:     skills,
       attributes: attribute_keys,
-      default_attribute: DEFAULT_ATTRIBUTE
+      default_attribute: default_attribute
     }
   end
 
@@ -128,7 +128,7 @@ module MonsterCreation
     raw = raw.is_a?(Hash) ? raw : {}
     attribute_keys.each_with_object({}) do |k, h|
       v = raw[k] || raw[k.to_sym]
-      h[k] = v.to_s.strip.empty? ? DEFAULT_ATTRIBUTE : Integer(v)
+      h[k] = v.to_s.strip.empty? ? MonsterCreation.default_attribute : Integer(v)
     end
   end
 

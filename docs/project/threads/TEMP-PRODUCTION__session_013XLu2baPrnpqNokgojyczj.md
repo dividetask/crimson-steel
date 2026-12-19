@@ -74,3 +74,26 @@ Wrong today: Base TN 6 in two tests files (YAML 8), the Android Critical fudge
 Toxicity attribute ignored in code.
 
 **Open:** which findings to fix.
+
+## 7. Fix all of them (2026-12-19)
+
+**Asked:** fix every finding in
+[hardcoded_values_audit.md](../hardcoded_values_audit.md).
+
+**Answers:** gods are never built, so code handles only `Tiers` (0–5) while the
+compendium still mentions Tier 6; shop refresh rolls d`{{Die Size}}`, not d2;
+scrolls stay half price (`Scroll Price Fraction: 0.5`) and the doc says so; the
+server sends the dice rules to the app, and the app's dead Prowess/TN functions
+are deleted.
+
+**Done:** new config keys (dice, creatures, encounter, conditions,
+proficiencies, equipment, timekeeping, atlas) set to today's values, and talent
+and spell numbers moved onto their catalog entries. `lib/`, `views/` and
+`public/js` read them, including the Toxicity attribute and Tier Zero Value.
+Docs use `{{Key}}`, and the dice and check tests were reworked for Base TN 8.
+`/api/hello` sends `dice_rules` and `rules`; the app fills `DiceConfig` and
+`GameRules` from them. The one behaviour change: the app's Critical fudge needs
+the Critical Ace Threshold (3 Aces). Shop refresh: d10 at or under half removes
+the line, otherwise the quantity scales by the roll.
+
+**Open:** the items listed as left on purpose in the audit's status note.

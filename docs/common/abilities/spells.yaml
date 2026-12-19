@@ -66,6 +66,9 @@ Heal:
     description: "Make a casting check; reduce the bleeding of each healed creature by Tier + 1 per success rolled."
     effect_hash:
       bleed_reduction: "(tier+1)*success"
+      # Out of combat, channeled against an Affliction: Potency drops by
+      # floor(successes x Tier x this) (Tier 0 counts as Tier Zero Value).
+      affliction_potency_per_tier: 2
   description: "Heals damage."
 
 Mockery:
@@ -1127,6 +1130,8 @@ Healing Word:
   effect_hash:
     prevented_per_success: [1, 2, 3, 4, 5, 6]
     prevention_cap: [4, 8, 16, 0, 0, 0]
+    # Grants temporary hit points before the damage instead of preventing it after.
+    temp_hp: [false, false, false, false, true, true]
   variant_overrides:
     - { description: "Prevent 1 damage per success after damage is rolled, up to 4." }
     - { description: "Prevent 2 damage per success after damage is rolled, up to 8." }

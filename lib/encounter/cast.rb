@@ -63,16 +63,16 @@ module Encounter
     # the total is floored. A Spell that states its own damage formula overrides
     # this default.
     # `damage_mod: none` adds no attribute. `damage_successes: aces` counts
-    # 2 per Ace instead of the Successes (abilities_design.md → damage_successes).
+    # Critical Modifier per Ace instead of the Successes (abilities_design.md → damage_successes).
     def default_spell_damage(casting_stat:, tier:, successes:, competency: 0, damage_mod: nil,
                              aces: 0, damage_successes: nil)
-      tier_value = tier.to_i.zero? ? 0.5 : tier.to_i
+      tier_value = Creatures::Config.tier_multiplier(tier)
       mod = case damage_mod.to_s
             when 'none' then 0
             when 'half' then casting_stat.to_i / 2
             else casting_stat.to_i / 4
             end
-      rolled = damage_successes.to_s == 'aces' ? aces.to_i * 2 : successes.to_i
+      rolled = damage_successes.to_s == 'aces' ? aces.to_i * DiceResolution.config.critical_modifier : successes.to_i
       (mod + tier_value + competency.to_i + rolled).floor
     end
 

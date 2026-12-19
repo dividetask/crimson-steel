@@ -22,6 +22,7 @@ Free Action Minimum: 0
 Reaction Action Minimum: 2
 Bonus Action Minimum: 2
 Main Action Minimum: 4
+Main Actions Per Turn: 2
 
 # Combat Pool dice to draw a ranged weapon's ammunition, or a thrown weapon
 # that is not in hand. Added to the weapon's Speed when drawn as part of the
@@ -62,9 +63,17 @@ Flatfooted Suppressors:
 # the damage (Tier 0 counts as 0.5; the product is rounded down).
 Inherent Damage Reduction Per Tier: 5
 
+# Reach of a burst centred on its caster, and the range of a Sneak Attack, in feet.
+Burst Radius Feet: 5
+Sneak Attack Range Feet: 30
+
+# How long a Rage leaves its Creature Exhausted.
+Rage Exhaustion Minutes: 10
+
 Set Value Spend Ratio: 1   #DELETE ME
 
 Falling Damage Per 10 Feet: 2
+Falling Damage Distance Step: 10
 Falling Damage Threshold: 5
 Falling Damage Bleed Constant: 0
 

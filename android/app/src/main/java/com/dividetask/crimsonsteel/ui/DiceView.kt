@@ -366,7 +366,7 @@ class DiceView(context: Context) : View(context) {
             outlinePaint.color = c; outlinePaint.strokeWidth = w
         }
         numberPaint.color = if (settled && !neutral) Ui.numberColor(value, tn) else Ui.NUM_NEUTRAL
-        val label = if (value == DiceConfig.DIE_SIZE) "10" else value.toString()
+        val label = value.toString()
         val textY = r * 0.05f - (numberPaint.descent() + numberPaint.ascent()) / 2f
         if (label.length > 1) numberPaint.textScaleX = 0.8f else numberPaint.textScaleX = 1f
         canvas.drawText(label, 0f, textY, numberPaint)

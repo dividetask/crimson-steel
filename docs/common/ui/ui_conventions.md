@@ -55,7 +55,7 @@ A stub that uses localStorage names its key in its own spec; this section catalo
 
 ### Tier Colors
 
-Creatures have a Tier from 0 through 5. UI specs that color content based on Tier use this mapping:
+Creatures have a Tier, one of {{Tiers}}. UI specs that color content based on Tier use this mapping:
 
 | Tier | Color |
 |---|---|

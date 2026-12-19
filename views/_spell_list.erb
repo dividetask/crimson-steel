@@ -30,7 +30,7 @@
     <label>Tier
       <select data-filter="tier">
         <option value="">All</option>
-        <% (0..5).each do |t| %><option value="<%= t %>"><%= t %></option><% end %>
+        <% Creatures::Config.tiers.each do |t| %><option value="<%= t %>"><%= t %></option><% end %>
       </select>
     </label>
     <label>Skill

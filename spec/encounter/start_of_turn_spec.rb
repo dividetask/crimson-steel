@@ -187,7 +187,7 @@ RSpec.describe 'Encounter::State start of turn' do
       c = s.add_combatant('101')
       expect(s.main_actions_remaining(c[:id])).to eq(-1) # before the first turn
       s.begin_turn_for(c[:id])
-      expect(s.main_actions_remaining(c[:id])).to eq(Encounter::State::MAIN_ACTIONS_PER_TURN)
+      expect(s.main_actions_remaining(c[:id])).to eq(Encounter::Config.main_actions_per_turn)
     end
 
     it 'decrement as Main Actions are spent, unenforced (may go negative)' do

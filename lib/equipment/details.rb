@@ -132,7 +132,7 @@ module Equipment
         damage_reduction: cat_defaults['damage_reduction'],
         material: material,
         base_hardness: base_hardness,
-        effective_hardness: (base_hardness.nil? ? nil : base_hardness + 2 * stack.tier),
+        effective_hardness: (base_hardness.nil? ? nil : base_hardness + catalog.hardness_per_tier * stack.tier),
         hit_points_formula: mat['hit_points'],
         thickness: cat_defaults['thickness'],
         resilience_increment: increment,

@@ -359,7 +359,7 @@ helpers do
     # End Rage: only while raging; takes 1 minute, approved by the DM.
     if (es.raging?(combatant[:creature_id]) rescue false)
       out << { key: 'special:End Rage', label: 'End Rage', name: 'End Rage', kind: 'special', category: 'minute',
-               detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0,
+               detail: "Ends your rage. You are exhausted for #{Encounter::Config.rage_exhaustion_minutes} minutes.", dice: [], pool_cost: 0, mana_cost: 0,
                **api_ability_icon('End Rage') }
     end
 
@@ -737,6 +737,16 @@ helpers do
       end }
   end
 
+  # DiceConfig.update in the app (android dice/DiceRules.kt).
+  def api_dice_rules
+    c = DiceResolution.config
+    { die_size: c.die_size, base_target_number: c.base_target_number,
+      minimum_target_number: c.minimum_target_number, maximum_target_number: c.maximum_target_number,
+      default_success_threshold: c.default_success_threshold, default_fumble_threshold: c.default_fumble_threshold,
+      critical_ace_threshold: c.critical_ace_threshold, critical_success_threshold: c.critical_success_threshold,
+      failure_modifier: c.failure_modifier, critical_modifier: c.critical_modifier }
+  end
+
   def api_request_view(r)
     r.slice('id', 'key', 'label', 'category', 'dice', 'pool_cost', 'mana_cost', 'at')
   end
@@ -771,7 +781,11 @@ get '/api/hello' do
            rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
            hotspot: hotspot[:ssid], hotspot_password: hotspot[:password], hotspot_bssid: hotspot[:bssid],
-           app: api_app_release)
+           app: api_app_release,
+           dice_rules: api_dice_rules,
+           rules: { main_actions_per_turn: Encounter::Config.main_actions_per_turn,
+                    rest_wake_hour: Timekeeping.config.rest_wake_hour,
+                    deity_channel_divinity_level: Creatures::Config.deity_channel_divinity_level })
 end
 
 # The player's dice colour and every colour on offer, with who has each

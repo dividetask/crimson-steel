@@ -208,7 +208,9 @@ helpers do
   def bless_weapon(w, blessing)
     key, tier = blessing
     ench = if key == 'glorious_weapon'
-             { property: 'Glory', label: 'Glorious', multiplier: 2, only_vs_higher_tier: true,
+             glory = Equipment.catalog.weapon_properties.dig('Glory', 'flavor') || {}
+             { property: 'Glory', label: 'Glorious', multiplier: glory['multiplier'].to_i,
+               only_vs_higher_tier: glory['only_vs_higher_tier'] ? true : false,
                damage_type: (Array(w[:damage_types]).first || 'physical').to_s.downcase }
            else
              { property: 'Radiant', label: 'Radiant', damage_type: 'radiant', multiplier: 1 }
@@ -381,7 +383,7 @@ helpers do
           res ? res[:reservoir].to_i : 0
         end
       free_left = free_uses_left(g[:combatant_id], g[:spell_name], :block)
-      next unless available >= 2 || free_left.positive?
+      next unless available >= Encounter::Config.reaction_action_minimum || free_left.positive?
       cacc = Creatures.lookup(cc[:creature_id]) rescue nil
       # The Skill the shield was cast with; an older grant kept none.
       shield_skill = g[:cast_skill].to_s
@@ -548,10 +550,10 @@ helpers do
             next
           end
           name_label = "#{b[:name]} (speed #{dspd})"
-          aff_max = (2..cap).select { |n| dspd + n <= t[:pool] }.max
+          aff_max = (Encounter::Config.reaction_action_minimum..cap).select { |n| dspd + n <= t[:pool] }.max
           opts << mk.call(aff_max || cap, name_label, aff_max.nil?)
-          names = b[:key] == 'block' ? light_heavy_names(2, cap) : nil
-          (2..cap).each { |n| opts << mk.call(n, dice_count_label(n, names), dspd + n > t[:pool]) }
+          names = b[:key] == 'block' ? light_heavy_names(Encounter::Config.reaction_action_minimum, cap) : nil
+          (Encounter::Config.reaction_action_minimum..cap).each { |n| opts << mk.call(n, dice_count_label(n, names), dspd + n > t[:pool]) }
           hmin = Encounter::Config.reaction_action_minimum
           headers << { value: "#{b[:key]}|#{hmin}", label: b[:name],
                        disabled: (hmin > cap || dspd + hmin > t[:pool]) }
@@ -560,13 +562,14 @@ helpers do
         end
         if t[:abilities].include?('Better Lucky Than Good') && !t[:no_reactions]
           bl_cost = reaction_mana_cost('Better Lucky Than Good')
-          bl_cost = 4 if bl_cost.zero?
+          bl_scale = (Abilities.catalog.ability('Better Lucky Than Good')&.dig('scale_dice') rescue nil) || {}
           bl_afford = t[:mana_left].nil? || t[:mana_left] >= bl_cost
           opts << { value: 'better_lucky', group: 'better_lucky',
                     label: "Better Lucky Than Good (#{bl_cost} mana)",
                     summary: 'Better Lucky Than Good', disabled: !bl_afford,
                     patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_none_bpl }],
-                                         scale_dice: [{ id: 'attacker', num: 1, den: 2, min: 3 }],
+                                         scale_dice: [{ id: 'attacker', num: bl_scale['numerator'].to_i, den: bl_scale['denominator'].to_i,
+                                                       min: bl_scale['minimum'].to_i }],
                                          set_excluded: [{ id: 'defender', excluded: true }] },
                                        enchant_patch(w, atk_tier, t[:tier], atk_none_bpl)) }
           headers << { value: 'better_lucky', label: 'Better Lucky', disabled: !bl_afford }
@@ -599,12 +602,12 @@ helpers do
       end
       bonus_note = sh[:bonus].to_i.positive? ? " (+#{sh[:bonus].to_i})" : ''
       free_note = free.positive? ? " (#{free} free)" : ''
-      g = dice_count_group(prefix: "shield:#{sh[:caster_id]}", group: 'shield', min: [2, free].max, max: cap,
+      g = dice_count_group(prefix: "shield:#{sh[:caster_id]}", group: 'shield', min: [Encounter::Config.reaction_action_minimum, free].max, max: cap,
                            aff: ->(_n) { true }, patch: shield_patch, header_label: sh[:spell_name] + free_note,
                            summary: ->(n) { "#{sh[:spell_name]} (#{sh[:caster_name]}) — #{n} dice#{free_note}" },
                            lead_label: "#{sh[:spell_name]} (#{sh[:caster_name]})#{free.positive? ? ' — free block' : ''}",
                            info: "#{sh[:spell_name]}#{bonus_note} by #{sh[:caster_name]} — up to #{cap} #{dice_word} dice",
-                           names: light_heavy_names(2, dcap))
+                           names: light_heavy_names(Encounter::Config.reaction_action_minimum, dcap))
       ally_defense_map["#{target_id}"] =
         [{ value: 'none', group: 'none', label: 'No defense', summary: 'No defense',
            patch: { set_excluded: [{ id: 'shield', excluded: true }] } }] + g[:body]
@@ -869,7 +872,7 @@ helpers do
     avail = POST_ROLL_REACTIONS.filter_map do |key, name|
       next unless abilities.include?(name)
       next if name == 'Primal Tenacity' && !raging
-      cost = reaction_mana_cost(name); cost = 4 if cost.zero?
+      cost = reaction_mana_cost(name)
       next unless mana_left.nil? || mana_left >= cost
       mod = Array((Abilities.catalog.ability(name) rescue nil)&.dig('modifiers')).first || {}
       { key: key, name: name, mana_cost: cost, label: "#{name} (#{cost} mana)",
@@ -915,7 +918,7 @@ helpers do
     l = Abilities.lookup('Healing Word', axis_index: best[:axis]) || {}
     eh = l['effect_hash'] || {}
     { spell_name: best[:name], tier: best[:tier], per_success: eh['prevented_per_success'].to_i,
-      cap: eh['prevention_cap'].to_i, temp_hp: best[:tier] >= 4, mana_cost: mana_cost_for_tier(best[:tier]) }
+      cap: eh['prevention_cap'].to_i, temp_hp: eh['temp_hp'] ? true : false, mana_cost: mana_cost_for_tier(best[:tier]) }
   rescue StandardError
     nil
   end
@@ -967,7 +970,7 @@ helpers do
     dfn = payload['defense']
     if dfn.is_a?(Hash) && dfn['choice'].to_s == 'better_lucky'
       cost = reaction_mana_cost('Better Lucky Than Good')
-      dfn['mana_cost'] = cost.zero? ? 4 : cost
+      dfn['mana_cost'] = cost
     end
     keys = Array(payload['defender_reactions'])
     return if keys.empty?
@@ -975,7 +978,7 @@ helpers do
       name = POST_ROLL_REACTIONS[key.to_s] or next
       mod  = Array((Abilities.catalog.ability(name) rescue nil)&.dig('modifiers')).first || {}
       cost = reaction_mana_cost(name)
-      { 'key' => key.to_s, 'name' => name, 'mana_cost' => (cost.zero? ? 4 : cost),
+      { 'key' => key.to_s, 'name' => name, 'mana_cost' => cost,
         'target' => mod['target'].to_s, 'type' => mod['type'].to_s, 'amount' => mod['add'].to_i }
     end
   end

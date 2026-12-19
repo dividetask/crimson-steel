@@ -32,3 +32,14 @@ Default Fumble Threshold: 2
 # Degree of Success.
 Critical Ace Threshold: 3
 Critical Success Threshold: 4
+
+# What a die counts for in the Degree of Success: an Ace (a roll of Die Size)
+# and a Failure (a roll of 1). Every other success counts 1.
+Critical Modifier: 2
+Failure Modifier: -1
+
+# Ascendancy: bonus per point of Tier gap, floor(Ascendancy Per Point x gap).
+Ascendancy Per Point: 2
+
+# A reroll with no TN may pick dice in the worst floor(Die Size / divisor) faces.
+No TN Reroll Divisor: 4

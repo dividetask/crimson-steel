@@ -99,3 +99,11 @@ damage*).
 - App: Recent Action is one bold line in a small card — no dice, no Repeat.
 - Docs: android_app.md, action_flow.md (*Latest*), scenes.md. Spec in
   scenes_spec.rb. Screenshot deleted.
+
+## 6. Switch to temp-main (2026-12-19)
+
+Asked: work on `temp-main` from now on instead of TEMP-PRODUCTION, and verify
+the last commit (`1c0f62dd`, v0.107 a) is merged there. It was (through
+`5c3c68e7`). On the author's yes, merged the two newer TEMP-PRODUCTION commits
+(`9e58fc03` config values, `348f8a06`) into temp-main as v0.101 d, temp-main's
+own numbering. This log keeps its name; later entries are on temp-main.

@@ -28,7 +28,9 @@
 <section class="atlas-stub" data-viewer="dm"
          data-min-zoom="<%= Atlas::Config.minimum_zoom %>"
          data-max-zoom="<%= Atlas::Config.maximum_zoom %>"
-         data-initial-zoom="<%= Atlas::Config.suggested_initial_zoom %>">
+         data-initial-zoom="<%= Atlas::Config.suggested_initial_zoom %>"
+         data-cone-angle="<%= Atlas::Config.cone_angle %>"
+         data-default-token-size="<%= Atlas::Config.default_token_size %>">
   <header class="atlas-toolbar">
     <h3 class="atlas-title">Map<% if map %> &mdash; <%= map[:name] %><% if archived_view %> <em>(archived)</em><% end %><% end %></h3>
 

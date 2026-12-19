@@ -78,6 +78,11 @@ module Conditions
       @config.fetch('Death Multiplier', 2.0)
     end
 
+    def base_affliction_magnitude = Integer(@config.fetch('Base Affliction Magnitude', 1))
+    def acid_counter_decay_divisor = Integer(@config.fetch('Acid Counter Decay Divisor', 2))
+    def regeneration_minor_per_turn_bonus = Integer(@config.fetch('Regeneration Minor Per Turn Bonus', 1))
+    def regeneration_moderate_interval_turns = Integer(@config.fetch('Regeneration Moderate Interval Turns', 5))
+
     # ---- Potency evolution defaults ----
     def default_potency_per_success
       @config.fetch('Default Potency Per Success', 1)

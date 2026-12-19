@@ -5,13 +5,18 @@ Tests for the public entry points of the Conditions domain.
 Unless a test specifies otherwise, all tests use the values in `conditions_config.yaml`:
 - Potency Divisor: 10
 - Death Multiplier: 2.0
-- Toxicity Threshold: Attribute `cha`, Tier Scaled `true`
+- Toxicity Threshold: Attribute `cha`, Tier Scaled `true`, Minimum 1
 - Toxicity Damage Severity: `major`
 - Default Potency Per Success: 1
 - Default Potency Per Failure: 1
 - Default Potency Decay: `"tier"`
+- Base Affliction Magnitude: 1
+- Acid Counter Decay Divisor: 2
+- Regeneration Minor Per Turn Bonus: 1, Regeneration Moderate Interval Turns: 5
+- Attributes At Zero: `str`, `dex`, `con` → `prone`, `paralyzed`; `int`, `wis`, `cha` → `unconscious`
 - Frequency Rounds: `{round: 1, minute: 10, hour: 600, day: 14400, month: 432000, year: 5256000}`
-- Recovery Tick: 14400 rounds (one Day)
+- Recovery Tick: 14400 rounds (one Day); Mana Per Recovery Tick Divisor: 4; Magic Toxicity Per Recovery Tick Divisor: 4
+- Tier Zero Value: 0.5 (`creatures_config.yaml`)
 - Natural Recovery rates as configured (Slow/Fast tables for HP Heal Rate and Ability Heal Rate)
 
 And the catalogs in `conditions_afflictions.yaml` and `conditions_effect_names.yaml` as shipped.
