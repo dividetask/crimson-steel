@@ -1,6 +1,6 @@
 # Thread log
 
-- **Branch:** `temp-main`
+- **Branch:** `claude/temp-main` (was `temp-main` until entry 7)
 - **Session:** `session_013XLu2ZMXtzyRpmBWogAnWY`
 
 Entries 1–2 of this thread were on `TEMP-PRODUCTION`:
@@ -89,3 +89,10 @@ spec, docs); glossary entry **Attuned Caster**. The `auto` of a spell's
 `channel` and of concentration is unrelated and unchanged.
 
 **Open:** an attuned Class still knows no spell (waiting on the author).
+
+## 7. Branch renamed to claude/temp-main (2026-12-19)
+
+**Asked:** the branch is renamed to `claude/temp-main`; use the new name.
+
+**Done:** switched to `claude/temp-main` (it held all of this thread's work);
+this log moved from `temp-main__…` to `claude-temp-main__…`.
