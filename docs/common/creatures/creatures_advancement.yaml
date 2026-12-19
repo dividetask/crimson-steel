@@ -75,12 +75,10 @@ Tier Breakpoints:
 #                       with `skill` in `schools` (`any` for every school) or
 #                       `subschools` qualify, less `excluded_spells`,
 #                       plus `extra_spells`; drafts do not.
-#               auto    the Creature picks nothing and the Spell Selection
-#                       step is skipped. With `spells` (the Beguiler), every
-#                       version of each listed spell is known up to the
-#                       Creature's Tier (and `tier_limit`), from
-#                       `starts_at_level`. With only `filter` (the Druid),
-#                       nothing is granted yet.
+#               attuned every spell matching `filter` is known (Attuned
+#                       Caster, Druid); the Creature picks nothing and the
+#                       Spell Selection step is skipped. Not granted yet:
+#                       an attuned Class knows no spell until it is built.
 #   budget  — formula giving the point pool (spontaneous, prepared) or the
 #             number of spells (count). Evaluated at the Creature's level.
 #   costs   — spontaneous and prepared: the cost of one version, by its Tier.
@@ -293,7 +291,7 @@ Classes:
     ability_progression:
       "1": [druidic_spellcasting]
     spell_selection:
-      mode: auto
+      mode: attuned
       filter: druidic
     aligned_proficiencies:
       - druidic
@@ -398,23 +396,6 @@ Classes:
       subschools: [illusion]
       extra_spells: [Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
       tier_limit: { max_tier: 1, below_level: 6 }
-
-  # A Spontaneous Caster (Charisma, Evocation) that knows its whole list.
-  beguiler:
-    parent_class: rogue
-    bonus_skills: 4
-    mana_per_level: 2
-    casting_skill: evocation
-    ability_progression:
-      "3": [beguiler_spellcasting]
-    unaligned_proficiencies:
-      - evocation
-    spell_selection:
-      mode: auto
-      starts_at_level: 3
-      tier_limit: { max_tier: 1, below_level: 6 }
-      spells: [Beguiling Gift, Charm, Command, Confusion, Daze, Distract, Fear, Hideous Laughter, Hold Person,
-               Lull, Phantasm, Blindspot, Blur, Dazzle, Disguise, Glamour, Illusion of Calm]
 
   poisoner:
     parent_class: rogue

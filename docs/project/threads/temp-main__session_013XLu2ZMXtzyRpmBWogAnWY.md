@@ -47,3 +47,45 @@ Asked for thoughts on further differences.
 
 **Open:** Beguiler abilities (proposed in chat, not built); other names;
 whether the Arcane Trickster's pool should narrow so the two differ.
+
+## 4. Questions on entry 3's proposals (2026-12-19)
+
+**Asked:** what "Flatfooted, Unaware and Helpless never affect a saved-against
+spell" means; whether Deception and Sense Motive are not already Aligned;
+whether *Cloaked Spell* does anything if it copies Sneak Attack's save penalty.
+
+**Answers given:** those bonuses only help attack rolls, so a saved-against
+spell gains nothing from a Flatfooted target (the target is not immune).
+Deception and Sense Motive are already Aligned for the Rogue (it aligns every
+Skill it does not list); the proposal is dropped. Cloaked Spell reuses Sneak
+Attack's *kind* of penalty on a new roll, the spell's save, which nothing
+penalises today.
+
+**Done:** the Beguiler's `unaligned_proficiencies: [evocation]` lowered
+Evocation from the Rogue's Aligned to Unaligned; removed, spec added.
+
+## 5. Beguiler discarded; Bloodrager is Spontaneous (2026-12-19)
+
+**Asked:** discard the Beguiler: Evocation Aligned would make it stronger
+than the Arcane Trickster, whose Arcana is Unaligned. The Bloodrager is a
+Spontaneous Caster. Asked for a name for the Druid's casting type, if it
+simply gets every spell.
+
+**Done:** removed the Beguiler (class, talent, summary, the `auto` `spells`
+list support it needed, its specs) and restored the Rogue's two-Archetype
+specs. Glossary: Spontaneous Caster now names the Sorcerer, the Bard and the
+Bloodrager, without the Beguiler.
+
+**Open:** the Druid's casting type name (suggestions in chat); the Druid
+still gets no spells (entry 3).
+
+## 6. Attuned Caster (2026-12-19)
+
+**Asked:** the Druid's casting type is **Attuned Caster**. Granting the Druid
+its spells waits until the author is ready.
+
+**Done:** `spell_selection.mode: auto` → `attuned` (Druid; server, class page,
+spec, docs); glossary entry **Attuned Caster**. The `auto` of a spell's
+`channel` and of concentration is unrelated and unchanged.
+
+**Open:** an attuned Class still knows no spell (waiting on the author).

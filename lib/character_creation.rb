@@ -182,7 +182,7 @@ module CharacterCreation
   # ---- Spell Selection ------------------------------------------------
 
   # Resolve a Class's spell_selection block into the client view. Returns
-  # nil for non-casters and for `auto` casters (no pick → step skipped).
+  # nil for non-casters and for `attuned` casters (no pick → step skipped).
   def spell_selection_blob(cls)
     sel = cls['spell_selection']
     return nil unless sel
@@ -211,7 +211,7 @@ module CharacterCreation
         { mode: 'tiered_count', tier_caps: caps, spells: spell_pool(sel['filter']) }
       end
     else
-      # `auto` (and any unknown mode): nothing to pick.
+      # `attuned` (and any unknown mode): nothing to pick.
       nil
     end
   end
@@ -335,7 +335,7 @@ module CharacterCreation
   end
 
   # Translate the wizard's spell / deity picks into the Class's
-  # `choices` map. Non-casters (and `auto` casters) contribute nothing.
+  # `choices` map. Non-casters (and `attuned` casters) contribute nothing.
   def build_choices(class_key, params)
     sel = (Creatures::Advancement.look_up_class(class_key) || {})['spell_selection']
     return {} unless sel

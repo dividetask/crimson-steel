@@ -61,7 +61,7 @@ is disabled until the current step is valid.
    - **divine** (Cleric) — pick a deity, the Class's number of domains
      (any but the deity's anathema), then its number of spell series from
      the candidates. A favored domain also grants its ability.
-   Classes with `mode: auto` (Druid) or no block (non-casters) skip this
+   Classes with `mode: attuned` (Druid) or no block (non-casters) skip this
    step entirely.
 6. **Confirmation.** A character-name field (required) and an optional
    player-name field, plus a summary of every choice. **Create Character**

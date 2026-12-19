@@ -134,7 +134,7 @@ RSpec.describe CharacterCreation, type: :model do
       expect(karthak[:anathema]).to include('Humility')
     end
 
-    it 'skips the step for auto casters (Druid) and non-casters (Fighter)' do
+    it 'skips the step for attuned casters (Druid) and non-casters (Fighter)' do
       expect(by_key['druid'][:spell_selection]).to be_nil
       expect(by_key['fighter'][:spell_selection]).to be_nil
     end

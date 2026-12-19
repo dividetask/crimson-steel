@@ -74,9 +74,11 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Arcane Study Points (AP)**: The budget for Arcane Study, set per Class from Effective Intelligence and Class Level. A version costs 1 AP at Tier 0, doubling each Tier (2, 4, 8, 16, 32). *(configurable)*
 
-**Spontaneous Caster**: A caster who casts without preparing, with Charisma, through Evocation or Perform (Sorcerer, Bard, Beguiler). The Sorcerer and the Bard buy spell versions with Spell Points; a version needs no lower version of its spell, and advanced spells cannot be learned unless the Class says so. The Beguiler buys nothing: it knows every version of every spell on its fixed list, up to its Tier.
+**Spontaneous Caster**: A caster who casts without preparing, with Charisma, through Evocation or Perform (Sorcerer, Bard, Bloodrager). The Sorcerer and the Bard buy spell versions with Spell Points; a version needs no lower version of its spell, and advanced spells cannot be learned unless the Class says so. The Bloodrager picks a number of spells of each Tier.
 
 **Divine Caster**: A caster who knows every version of each spell series it picks (Cleric). Its series come from its Class and the domains of its deity.
+
+**Attuned Caster**: A caster who knows every spell of its Class's list without picking any (Druid).
 
 **Spell Points**: The budget a Spontaneous Caster spends on spell versions, set per Class from Class Level. A version costs the same as it does in Arcane Study Points. Points spent always equal the cost of the versions held, so swapping a version for a higher version of the same spell costs the difference; a caster who wants both pays for both. *(configurable)*
 
