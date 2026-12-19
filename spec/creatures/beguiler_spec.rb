@@ -13,8 +13,9 @@ RSpec.describe 'The Beguiler' do
   end
 
 
-  it 'casts with Evocation' do
+  it 'casts with Evocation, trained at the Rogue\'s Aligned rate' do
     expect(Creatures::Advancement.casting_skill('beguiler')).to eq('evocation')
+    expect(Proficiencies::Ranks.skill_rate('beguiler', 'evocation', trained: true)).to eq(:aligned)
   end
 
   it 'knows nothing of its list before level 3' do

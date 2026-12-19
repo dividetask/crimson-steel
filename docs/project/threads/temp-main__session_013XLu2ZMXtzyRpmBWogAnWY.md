@@ -47,3 +47,19 @@ Asked for thoughts on further differences.
 
 **Open:** Beguiler abilities (proposed in chat, not built); other names;
 whether the Arcane Trickster's pool should narrow so the two differ.
+
+## 4. Questions on entry 3's proposals (2026-12-19)
+
+**Asked:** what "Flatfooted, Unaware and Helpless never affect a saved-against
+spell" means; whether Deception and Sense Motive are not already Aligned;
+whether *Cloaked Spell* does anything if it copies Sneak Attack's save penalty.
+
+**Answers given:** those bonuses only help attack rolls, so a saved-against
+spell gains nothing from a Flatfooted target (the target is not immune).
+Deception and Sense Motive are already Aligned for the Rogue (it aligns every
+Skill it does not list); the proposal is dropped. Cloaked Spell reuses Sneak
+Attack's *kind* of penalty on a new roll, the spell's save, which nothing
+penalises today.
+
+**Done:** the Beguiler's `unaligned_proficiencies: [evocation]` lowered
+Evocation from the Rogue's Aligned to Unaligned; removed, spec added.

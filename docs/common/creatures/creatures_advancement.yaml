@@ -407,8 +407,6 @@ Classes:
     casting_skill: evocation
     ability_progression:
       "3": [beguiler_spellcasting]
-    unaligned_proficiencies:
-      - evocation
     spell_selection:
       mode: auto
       starts_at_level: 3
