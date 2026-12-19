@@ -2,7 +2,7 @@
 
 What a read of every document found when the docs were brought from `claude/temp-main` to `main`. Nothing here is decided; each line is for the author to rule on, fix or drop. Line numbers are as of that date. "The code" is `claude/temp-main` (`ce97cca3`), which `main` does not have yet.
 
-What the same pass fixed is not listed: typos, dead paths, old names (a die's *Critical* is an *Ace*; *phone* is *tablet*), and literals that have a config key.
+What the same pass fixed is not listed: typos, dead paths, old names (a die's *Critical* is an *Ace*; *phone* is *tablet*), literals that have a config key, and the "(author, date)" stamps, which the thread logs make unnecessary.
 
 The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not built yet*.
 
@@ -12,7 +12,7 @@ The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not buil
 |---|---|---|---|
 | `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). `claude/temp-main` does not have it. | Brought over. The code is to be ported. |
 | `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)). The code is to be ported. |
-| `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | Not applied as written: a domain opens Spells to pick and grants none (author, 2026-12-19), and `deities.yaml` has no Spell lists. To do with `spells.yaml`: [open_items.md](open_items.md) → *Spells awaiting the author*. |
+| `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | Not applied as written: a domain opens whole Spell series to pick and grants none, and `deities.yaml` has no Spell lists. To do with `spells.yaml`: [open_items.md](open_items.md) → *Spells awaiting the author*. |
 | — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)). The code is to be ported. |
 
 ## YAML and JSON: what `main` can take now
@@ -21,7 +21,7 @@ Tested on `main`'s code with `bundle exec rspec` (1235 examples; 3 fail on `main
 
 **Brought over, 37 files.** With all of them in place `main` gives the same 3 failures and every page answers as before.
 
-- The 16 new files: `spell_icons.yaml`, `tier_words.yaml`, `combat_maneuvers_config.yaml`, the four `creatures_data_bestiary_tier_*.example.yaml`, `race_descriptions.yaml`, `spell_loadouts.yaml`, `template_categories.yaml`, `feat_lists.yaml`, `feats.yaml`, `feats_config.yaml`, `hotspot.example.json`, and the two draft files in `spell_review/`.
+- The 16 new files: `spell_icons.yaml`, `tier_words.yaml`, `combat_maneuvers_config.yaml`, the four `creatures_data_bestiary_tier_*.example.yaml` (since merged into one), `race_descriptions.yaml`, `spell_loadouts.yaml`, `template_categories.yaml`, `feat_lists.yaml`, `feats.yaml`, `feats_config.yaml`, `hotspot.example.json`, and the two draft files in `spell_review/`.
 - 21 changed files: `stateful_abilities.yaml`; `atlas_config.yaml`, `atlas_data.example.json`; `conditions_afflictions.yaml`, `conditions_config.yaml`; `character_creation.yaml`, `class_descriptions.yaml`, `creatures_config.yaml`, `creatures_race.yaml`, and the `combat_example`, four `general_*_tier`, `humanoids` and `pcs` example files; `dice_resolution_config.yaml`; `equipment_data.example.yaml`, `item_icons.yaml`, `loot_tables.yaml`; `timekeeping_config.yaml`.
 
 **Held back, 16 files.** Each breaks `main` until its code and specs come with it.
@@ -43,7 +43,7 @@ With all 53 files but Hearsay and the new roll tables in place, `main` has 80 ne
 
 ### Files that could be merged
 
-Only the first is done. Each of the others needs a change in the code that reads it, or in the campaign's `data/`, so it belongs with the code.
+The first and the last are done. Each of the others needs a change in the code that reads it, or in the campaign's `data/`, so it belongs with the code.
 
 | Merge | Into | Lines | Read by |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Only the first is done. Each of the others needs a change in the code that reads
 | `abilities/stateful_abilities.yaml` | `talents.yaml` | 22 | 2 files. |
 | `creatures/class_descriptions.yaml`, `race_descriptions.yaml` | `creatures_advancement.yaml`, `creatures_race.yaml` (a `description` on each entry) | 124, 60 | 1 file each. |
 | `abilities/spell_icons.yaml`, `equipment/item_icons.yaml` | One `icons.yaml`, or a field on each Spell and Item | 115, 101 | 3 and 2 files. |
-| The four `creatures_data_general_*_tier` and four `creatures_data_bestiary_tier_*` example files | One file each, with the `category:` tag the templates already carry. **Not safe by itself:** the campaign's `data/creatures_data_general_red_tier.yaml` replaces the example of the same name, so after a merge both would load and every Red Tier creature would be there twice. It needs the campaign's file renamed in the same step. | 247, 840 | Loaded by pattern. |
+| The four `creatures_data_general_*_tier` and four `creatures_data_bestiary_tier_*` example files | **Done:** `creatures_data_general.example.yaml` and `creatures_data_bestiary.example.yaml`, the records unchanged. The campaign's `data/creatures_data_general_red_tier.yaml` still holds the eight Red Tier templates: the new loader lets the campaign's copy win, with a warning for each. Fold it into `data/creatures_data_general.yaml` when `data/` is brought. | 230, 827 | Loaded by pattern. |
 
 ## Changed in this pass without a ruling
 
@@ -125,7 +125,6 @@ Each follows the code. Say if the other reading was meant.
 - **The config table for players:** never (compendium.md:90, the code) or on both pages ([file_conventions.md](../common/file_conventions.md):31, 88; [menu_layout.md](menu_layout.md):81).
 - **Player prose with no `@player` marker:** proficiencies_design.md:100–149 is written to the player and is absent from chapter 8.
 - **"For the DM — Adjudicating Magic"** (abilities_design.md:307) is marked `@player`.
-- **Two author stamps print in the manual:** encounter_design.md:246, 293.
 - **check_resolution_glossary.md and combat_maneuvers_glossary.md are never shown:** they are not in the `**Term**: definition` form `lib/glossary_docs.rb` reads. `{{…}}` is not substituted in any glossary.
 - **Chronicle:** a *Scene* is the Active Entries (glossary:39) and an Entry type (design:105, [scenes.md](scenes.md)); an Entry's chapter is "fixed at creation" (glossary:19) and refiled (design:28).
 - **Turn start** in website_design/combat/combat_encounter_stub.md:26–41 against turn_action_stub.md:29–38 and the code.

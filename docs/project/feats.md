@@ -57,7 +57,7 @@ carries `effects`, `grants` or `grants_choice`
 ([feats_design.md](../common/feats/feats_design.md) → *Effects*). Every other
 Feat is its text: the DM and the player apply it.
 
-**Computed** (author, 2026-12-10):
+**Computed**:
 
 | Feat | Where it shows |
 |---|---|
@@ -80,7 +80,7 @@ Feat is its text: the DM and the player apply it.
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
 | Quarter Blood, Magical Training, Dwarven Magic, Fey Magic, Arcane Training, Elven Study, Drow Heritage | The trait or Spell they give. |
 
-**Weapon Feats** (author, 2026-12-19) — Weapon Specialization: +1 Focus on
+**Weapon Feats** — Weapon Specialization: +1 Focus on
 every check with the group (attacks and parries), +1 more per copy up to the
 Tier. Weapon Proficiency: proficiency with a group or one weapon. Its "weapons of a race"
 and "one exotic weapon" are not defined yet.
@@ -110,9 +110,9 @@ and "one exotic weapon" are not defined yet.
 ## Proficiency with Armor and weapons
 
 The rule is [equipment_design.md](../common/equipment/equipment_design.md) →
-*Armor and Weapon Proficiency* (author, 2026-12-10):
+*Armor and Weapon Proficiency*:
 
-- **Armor worn without proficiency** (author, 2026-12-19): a Circumstance
+- **Armor worn without proficiency**: a Circumstance
   penalty by its category — Light −1, Medium −2, Heavy −4
   (`equipment_config.yaml` → `Non-Proficient Armor Penalty`) — on every check
   and every Saving Throw, the Dodge included. It is part of the roll's
@@ -121,7 +121,7 @@ The rule is [equipment_design.md](../common/equipment/equipment_design.md) →
 - **A weapon wielded without proficiency:** −2 Competency (Training) on its attacks and
   parries, and — as the martial Competency is also the weapon's bonus damage —
   on its damage.
-- **A shield** is treated as a weapon (author, 2026-12-19): without
+- **A shield** is treated as a weapon: without
   proficiency, −2 Competency (Training) on its Blocks and nothing else.
 - What a Creature is proficient with is what its Classes list in
   [class_descriptions.yaml](../common/creatures/class_descriptions.yaml). A
@@ -149,7 +149,7 @@ Groups`.
   (School Specialization) counts only for Spells cast with its Skill. The Feats that
   are their text are the DM's to hold to their Skill.
 
-## Skill Specialization (planned, author 2026-12-19)
+## Skill Specialization (planned)
 
 **Skill Specialization** (was Skill Focus): each copy names one part of its
 Skill and is to give a +1 Competency (Focus) bonus on checks with that part,

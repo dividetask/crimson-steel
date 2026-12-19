@@ -72,8 +72,7 @@ Feat Grants:
     except: [Skill Specialization]
   # The Magical Skills earn Magical Feats and Ritual Magic Feats. A Feat taken
   # from one of these Slots works only on Spells and Rituals cast with that
-  # Skill. Invocation and Evocation are to get Feats of their own besides
-  # (author, 2026-12-10).
+  # Skill. Invocation and Evocation are to get Feats of their own besides.
   arcana_feat:
     source: skill
     skill: arcana
@@ -124,7 +123,7 @@ Feat Grants:
     source: skill
     skill: healing
     list: [Ritual Magic Feats, Skill Feats]
-  # Every other trained Skill earns Skill Feats (author, 2026-12-19).
+  # Every other trained Skill earns Skill Feats.
   skill_feat:
     source: skill
     skill: any

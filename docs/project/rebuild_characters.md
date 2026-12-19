@@ -2,7 +2,7 @@
 
 The rules changed a great deal after the first characters were made, so the DM
 can have every Player Character remade from scratch, keeping what its player
-chose before as the starting point (author, 2026-12-15).
+chose before as the starting point.
 
 ## Asking for it
 

@@ -144,7 +144,7 @@ picked (*Forest Gnome Sorcerer*).
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard), or spell series from the class and the
    chosen domains (Cleric). Next needs every point or pick spent. The same
-   screen serves level up and the Spot Check (author, 2026-12-18):
+   screen serves level up and the Spot Check:
    - At the top, what is left to spend (*3 of 5 spell points remaining*).
    - Below, a box that scrolls on its own holding every **spell group** (a
      series: *Healing Word*) as a tile, three to a row: its icon (catalog →
@@ -204,7 +204,7 @@ picked (*Forest Gnome Sorcerer*).
 ## No page scrolling
 
 From the first step to Equipment, and on every level-up question, the screen
-itself never scrolls (author, 2026-12-16). It is held to the screen's height:
+itself never scrolls. It is held to the screen's height:
 each box that can run long (a list, the Attributes, a Feat's spells, the
 description) scrolls on its own, with ▲ / ▼ while there is more, and the
 description box keeps a fixed place at the bottom, whatever is picked above

@@ -652,7 +652,7 @@ The Channel Block's `attack_roll` and `save` (in fire mode) and the Discharge's 
 
 **Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
 
-**Rule: a caster who cannot act channels nothing** (author, 2026-12-08). Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and every Long Cast it is in the middle of, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
+**Rule: a caster who cannot act channels nothing**. Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and every Long Cast it is in the middle of, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
 
 ### Elemental Ladder
 
@@ -784,7 +784,7 @@ A Save outcome may be a list of Effect Names, and a Spell's description may dres
 
 A Save Spec may carry a `condition` field (`on_fail` or `on_fumble`) that gates whether the save is offered. The Abilities module reports conditional saves verbatim; **dispatch is the caller's job** — the Abilities module never inspects prior save results.
 
-`fumble` outcome dispatch is also caller-side: when the cast took hold and the save's own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled (author, 2026-12-15).
+`fumble` outcome dispatch is also caller-side: when the cast took hold and the save's own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled.
 
 A save made later against a lasting Spell, with no new casting check against it, is an unopposed Check: Success at the Default Success Threshold, Fumble at −Default Fumble Threshold.
 

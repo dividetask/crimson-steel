@@ -863,7 +863,7 @@ A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — on
 
 - **+X (any weapon).** +X Guidance on the attack Roll (it lowers the TN) and +X bonus damage. The attack also rolls **X extra dice**, at the attack's TN. They are free: no Combat Pool, not limited by the Dice Cap, and they never get the attack's Starting Value. Their Successes count toward the attack.
 - **Untyped weapon.** The extra dice are plain: their Successes add physical damage like any other.
-- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (an Ace deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0 (author, 2026-12-18).
+- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (an Ace deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0.
 
 The typed damage is its **own** Severity Calculation, separate from the weapon's physical damage.
 
@@ -898,12 +898,12 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 A Creature is **proficient** with the Armor categories and the weapons its Classes list ([class_descriptions.yaml](../creatures/class_descriptions.yaml): `armor_proficiencies`, `weapon_proficiencies`; an archetype without an entry reads its parent Class's). The lists of all of its Classes count together.
 
 - **Armor.** An entry is an Armor category (`Light`, `Medium`, `Heavy`, `Shield`), or `{category, metal: false}` for that category's non-metal Armor only. Clothing needs no proficiency.
-- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency. The Race's `weapon_proficiencies` ([creatures_race.yaml](../creatures/creatures_race.yaml), joined down its chain) count with the Classes' lists (author, 2026-12-18).
+- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency. The Race's `weapon_proficiencies` ([creatures_race.yaml](../creatures/creatures_race.yaml), joined down its chain) count with the Classes' lists.
 - **No list.** A Creature with no Class, or with a Class that has no entry (a monster's Class, an NPC Class), is proficient with everything.
 
 Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): each `armor_proficiency` step adds the next of Light, Medium, Heavy after the last category the Classes give in full; a `weapon_proficiency` Feat adds the weapons of its Choice, a weapon group or one weapon.
 
-**Without proficiency** (author, 2026-12-10):
+**Without proficiency**:
 
 - A Creature wearing Armor it is not proficient with takes `Non-Proficient Armor Penalty` for that Armor's category as a Circumstance penalty on **every check and every Saving Throw**, the Dodge included, for as long as it wears it; of several such Armors the worst counts.
 - An attack or parry made with a weapon the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Competency (Training) penalty.

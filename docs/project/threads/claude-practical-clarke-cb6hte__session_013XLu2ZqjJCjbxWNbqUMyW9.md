@@ -119,3 +119,28 @@ for the code pieces; the two app fixes wait for the app piece.
 
 **Open:** the stamps; Surgery for the Healing domain (the whole series, or the
 Standard version alone, as the commit had it); the other merges, with the code.
+
+## 4. Stamps out, whole series, the creature files (2026-12-19)
+
+**Decided:**
+
+1. Remove the stamps.
+2. A domain always opens the entire Spell series, never single versions.
+3. The creature YAML files may be fixed as needed.
+
+**Done:**
+
+- The 90 "(author, date)" stamps are out of 16 documents (the thread logs keep
+  theirs). Where a stamp carried words of its own, the words stay.
+- `open_items.md` → *Spells awaiting the author* says whole series for the
+  Healing domain; the rules already spoke of series.
+- The four General and four Bestiary template files are
+  `creatures_data_general.example.yaml` and
+  `creatures_data_bestiary.example.yaml`, the 63 records unchanged. `main`: the
+  same 3 failing specs. On `claude/temp-main`'s loader with the campaign's
+  `data/`: the same 157 creatures before and after, with a warning for each of
+  the eight Red Tier templates the campaign holds a copy of.
+
+**Open:** fold `data/creatures_data_general_red_tier.yaml` into
+`data/creatures_data_general.yaml`, in `data/` and in `pending_issues/*/data/`,
+when those are brought (`open_items.md` → *Data*).

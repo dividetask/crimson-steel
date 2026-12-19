@@ -2,7 +2,7 @@
 
 The DM can ask every player to look over one part of their character at a
 time — Skills, Feats or Spells — and pick it again, with what they hold now
-already picked (author, 2026-12-17).
+already picked.
 
 ## Asking for it
 
