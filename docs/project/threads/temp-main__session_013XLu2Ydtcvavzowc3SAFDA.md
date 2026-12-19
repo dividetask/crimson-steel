@@ -197,3 +197,18 @@ spell (minimum 1).
 sums its copies up to the Tier. Signature Spell offers a Spell only when the
 school (or subschool) is held at least max(Tier of the Spell, 1) times for
 one Bound Skill. Descriptions, docs and specs updated.
+
+## 14. Skill Specialization parts confirmed (2026-12-19)
+
+**Asked:** the parts for Stealth (hiding, moving silently, shadowing
+someone), Intimidate (demoralizing foes, coercion, cowing crowds),
+Persuasion (haggling, diplomacy, rallying and inspiring, gathering
+information), Investigation (secret doors/mechanisms, deduction, finding
+clues, interrogation), Perform (one instrument, story, song or act, or a
+bardic performance), Lore (one subject). Profession: none for now, as each
+profession probably has its own list.
+
+**Done:** docs/project/feats.md → *Skill Specialization (planned)* table
+updated; the unconfirmed list removed.
+
+**Open:** each profession's own parts.

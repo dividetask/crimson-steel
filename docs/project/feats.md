@@ -179,12 +179,11 @@ Weapon Specialization it is held up to the Tier (at least once) for one part.
 | Game (dice, cards, board, verbal) | One game, chosen: poker, chess, draughts, tafl, knucklebones, riddles… |
 | Arcana, Restricted Magic, Druidic, Invocation | One spell school (School Specialization) · Rituals |
 | Evocation | One spell school · Wands · Scrolls · Other magic items |
+| Stealth | Hiding · Moving silently · Shadowing someone |
+| Investigation | Secret doors and mechanisms · Deduction · Finding clues · Interrogation |
+| Intimidate | Demoralizing foes · Coercion · Cowing crowds |
+| Persuasion | Haggling · Diplomacy · Rallying and inspiring · Gathering information |
+| Perform | One instrument, story, song or act, or one bardic performance |
+| Lore | One subject |
 
-Proposed, not yet confirmed: Stealth (Hiding · Moving silently · Shadowing
-someone · Staying hidden after an attack), Investigation (Searching a place ·
-Bodies and causes of death · Research · Codes and ciphers · Deduction),
-Intimidate (Interrogation · Demoralizing foes · Coercion · Cowing crowds),
-Persuasion (Haggling and negotiation · Diplomacy · Rallying and inspiring ·
-Courtly etiquette), Lore (one subject within the field), Profession (one
-task of the trade), Perform (one style or repertoire · Spellcasting through
-it · Crowds).
+Profession has no list here: each profession is to have its own parts.
