@@ -458,6 +458,12 @@ Arcane Touch:
   repeatable: true
   description: "By physically examining an object for 1 minute you feel the magic bound into it, as though you had cast Detect Overt Magic on it. Each time you take this feat the effect moves one step up: Detect Stationary Magic, Detect Magic Signatures, See Magic, Identify Magic, then Read Magic."
 
+Tinker's Touch:
+  skill: craft_
+  category: Skill
+  repeatable: true
+  description: "You can cast Trivial Repair as a spell-like ability. Each time you take this feat you can cast the next Tier of Repair instead: Lesser, Standard, Improved, Advanced, then Superior Repair."
+
 Thrifty:
   skill: craft_
   category: Skill

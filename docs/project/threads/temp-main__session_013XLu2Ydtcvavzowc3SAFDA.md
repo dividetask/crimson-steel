@@ -118,3 +118,35 @@ plus shield should work.
 
 **Open:** Skill Focus subsections per skill; whether Focus penalties
 (untrained) are narrowed too; Tier 0 cap for Weapon Specialization.
+
+## 9. Craft feats; Focus covers part of a skill; Skill Specialization parts (2026-12-19)
+
+**Asked:** Craft gets a feat to cast Repair, repeatable for the next Tier each
+time, and a Skill Specialization for one item (longswords, arrows, wagons,
+acid flasks). Focus penalties should apply to part of a skill too, so
+Affliction Potency moves off Focus. List each skill (not martial) split into 4+
+parts for Skill Specialization (the new name for Skill Focus).
+
+**Answered back:** questions on Repair's Tiers, the Affliction type, the
+untrained penalty and Spell Focus; proposed parts for each skill.
+
+## 10. Repair Tiers, Training penalties, the parts (2026-12-19)
+
+**Decided:** Repair gets Tier names, descriptions TBD; the feat is **Tinker's
+Touch**. The Affliction penalty and the untrained penalty are **Training**.
+Spell Focus becomes the casting skills' Skill Specialization; Spell Focus and
+Spell Specialization to be reviewed. The author corrected the parts for most
+skills.
+
+**Done:**
+- `spells.yaml`: Repair is Tier 0–5 (Trivial … Superior Repair); Tiers 1–5
+  read "TBD".
+- `feats.yaml`: Tinker's Touch (craft, repeatable, the next Repair Tier each
+  time).
+- Untrained → Training penalty, adding to the Focus weapon/shield penalty and
+  the Circumstance armor penalty. The Potency Save Penalty → Training.
+- docs/project/feats.md → *Skill Specialization (planned)*: the parts.
+- Docs and specs updated.
+
+**Open:** building Skill Specialization (how a roll names its part); the
+Spell Focus / Spell Specialization review; the parts not yet confirmed.

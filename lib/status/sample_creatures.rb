@@ -283,7 +283,7 @@ module Status
           { name: 'Versatile Performance',   description: 'No description yet.' }
         ],
         spells: [
-          { tier: 0, names: ['Repair'] },
+          { tier: 0, names: ['Trivial Repair'] },
           { tier: 1, names: ['Lesser Charm', 'Lesser Healing Word'] },
           { tier: 2, names: ['Standard Charm'] }
         ],

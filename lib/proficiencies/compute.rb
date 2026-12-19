@@ -40,14 +40,14 @@ module Proficiencies
       used = substituted && substituted[:prowess] > direct[:prowess] ? substituted : direct
 
       dice_cap, bonus = DiceResolution.translate_prowess(used[:prowess])
-      # Untrained and a weapon without proficiency are Focus penalties: only
-      # the worst counts. Armor without proficiency is Circumstance and adds.
-      focus_penalties = []
-      focus_penalties << [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
-      focus_penalties << extra_penalty if extra_penalty
-      worst = focus_penalties.select { |amount, _| amount.to_i.negative? }.min_by { |amount, _| amount.to_i }
+      # Untrained is a Training penalty, a weapon or shield without
+      # proficiency a Focus penalty, Armor without proficiency Circumstance:
+      # three types, so they add.
+      untrained = [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
+      focus = extra_penalty if extra_penalty && extra_penalty[0].to_i.negative?
       armor = armor_penalty(creature)
-      parts = [worst, (armor.negative? ? [armor, 'Armor without proficiency'] : nil)].compact
+      parts = [untrained, focus, (armor.negative? ? [armor, 'Armor without proficiency'] : nil)].compact
+      parts = parts.select { |amount, _| amount.to_i.negative? }
       penalty = parts.sum { |amount, _| amount.to_i }
       source  = parts.empty? ? nil : parts.map(&:last).join(' + ')
       used.merge(key: key, dice_cap: dice_cap, bonus: bonus + skill_focus(creature, key),

@@ -169,8 +169,8 @@ Bonus Types List:
   # Competency is the sum of Prowess, Training and Focus: three Types, so
   # each stacks with the others.
   Prowess: "A creature's skill, from its ranks and Attributes."
-  Training: "What a creature's Abilities train it to do — class and archetype features, spells."
-  Focus: "A creature's dedication to one pursuit, from its Feats; or the lack of it — untrained, a weapon it is not proficient with, an Affliction wearing it down."
+  Training: "What a creature's Abilities train it to do — class and archetype features, spells; or the lack of it across a whole skill — untrained, an Affliction wearing it down."
+  Focus: "A creature's dedication to one part of a skill, from its Feats; or the lack of it — a weapon or shield it is not proficient with."
   Circumstance: "Environmental conditions or other external factors."
   Morale: "A creature's emotional state, effects from alchemical substances, or natural body chemistry."
   Guidance: "Magical assistance directing a creature's actions or providing additional force."

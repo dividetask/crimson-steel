@@ -50,10 +50,10 @@ Dice Cap   = {{Minimum Dice Count}} + (Prowess mod {{Dice Count Range}})
 ## Acting untrained
 
 @player
-A Skill you have no ranks in is **untrained**. You may still attempt it, but with a {{Non-Proficiency Penalty Value}} Focus penalty on top of any bonus or penalty from your Prowess. A weapon you are not proficient with gives the same Focus penalty, and the two do not stack: only the worst Focus penalty counts.
+A Skill you have no ranks in is **untrained**. You may still attempt it, but with a {{Non-Proficiency Penalty Value}} Training penalty on top of any bonus or penalty from your Prowess. A weapon or shield you are not proficient with gives a Focus penalty instead; the two are different types, so they add.
 
 @implementation
-The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (equipment_design.md) is a Circumstance penalty on every Check and Saving Throw, the Dodge included, and adds to the untrained penalty. Of the untrained and weapon penalties (both Focus) only the worst counts. All are added to the Prowess bonus in the Competency Modifier.
+The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (equipment_design.md) is a Circumstance penalty on every Check and Saving Throw, the Dodge included, and adds to the untrained penalty. The untrained penalty (Training) and the weapon penalty (Focus) add too. All are added to the Prowess bonus in the Competency Modifier.
 
 ## Required Skills
 
@@ -312,7 +312,7 @@ The Proficiency Prowess is fed to dice resolution's translator. *Compute Roll in
 A flat penalty (default `{{Non-Proficiency Penalty Value}}`) for acting **untrained** — using a Skill in which the winning Prowess source has zero effective ranks. Two rules govern it:
 
 - **It adjusts the Target Number, never the dice.** The penalty is added to the translated `bonus_penalty` (the Competency Modifier), *after* Prowess has set the dice count. Dice come only from ranks + attribute, so being untrained costs you accuracy, not dice. (This is the general rule for every bonus and penalty: only ranks and attribute move dice. A bonus *to an attribute* — a Belt of Strength, say — does change dice because it raises the attribute; a bonus *to the roll* never does.)
-- **It does not add to another Focus penalty.** It is a Focus penalty, as is the penalty for a weapon wielded without proficiency, which the caller of *Compute Roll inputs* may pass (`extra_penalty`: the amount and what it is for); only the worst of the two counts. The Armor penalty ([equipment_design.md](../equipment/equipment_design.md) → *Armor and Weapon Proficiency*) is a Circumstance penalty from the Creature accessor (`armor_penalty`, zero when it has none) and is added as well. It falls on Saving Throws too, and on a pure Attribute Check.
+- **It is a Training penalty.** It covers the whole Skill, so it is not a Focus penalty (Focus covers a part of a Skill). The penalty for a weapon or shield used without proficiency, which the caller of *Compute Roll inputs* may pass (`extra_penalty`: the amount and what it is for), is Focus and adds to it. The Armor penalty ([equipment_design.md](../equipment/equipment_design.md) → *Armor and Weapon Proficiency*) is a Circumstance penalty from the Creature accessor (`armor_penalty`, zero when it has none) and is added as well. It falls on Saving Throws too, and on a pure Attribute Check.
 - **Saving Throws never take it.** A Saving Throw key (`*_save`) is exempt regardless of ranks: an untrained Save rolls its full ranks-plus-attribute Prowess with no Competency penalty. The penalty applies only to untrained Skill checks (including the Floor Ability's *untrained Skill* row).
 
 ## Cross-domain interactions

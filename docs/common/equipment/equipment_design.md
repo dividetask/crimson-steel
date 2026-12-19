@@ -121,7 +121,7 @@ Without proficiency you can still use the gear, at a price:
 - **A weapon** you are not proficient with puts the Non-Proficient Weapon Penalty, {{Non-Proficient Weapon Penalty}}, on the checks you make with it: its attacks and parries.
 - **A shield** is treated as a weapon: one you are not proficient with puts the Non-Proficient Weapon Penalty on the Blocks you make with it, and nothing else. An attack's Competency Modifier is added to its damage, so the damage falls too.
 
-The Armor penalty is a Circumstance penalty: the armor is in your way, whatever your skill. The weapon penalty is a Focus penalty, like the penalty for an untrained Skill (see **Skills**), and does not add to it: only the worst Focus penalty on a Roll counts. A Circumstance and a Focus penalty are different types, so they stack.
+The Armor penalty is a Circumstance penalty: the armor is in your way, whatever your skill. The weapon penalty is a Focus penalty and the untrained penalty a Training penalty (see **Skills**). Circumstance, Focus and Training are different types, so all three stack.
 
 ## Magical gear
 
@@ -909,7 +909,7 @@ Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): eac
 - An attack or parry made with a weapon the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Focus penalty.
 - A shield is treated as a weapon: a Block made with one the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Focus penalty (`EquipmentTraining.shield_penalty`). A shield puts no penalty on any other roll. The weapon's bonus damage is the attack's Competency, so it falls with it.
 
-The weapon penalty is a Focus penalty, as Proficiencies' Non-Proficiency Penalty is: of the two only the worst counts. The Armor penalty is a Circumstance penalty and adds to it. Both are summed with the roll's Prowess and Focus bonuses into the one Competency Modifier ([proficiencies_design.md](../proficiencies/proficiencies_design.md) → *Non-Proficiency Penalty*). The Armor penalty also falls on Saving Throws.
+The weapon penalty is a Focus penalty; Proficiencies' Non-Proficiency Penalty is a Training penalty, and the two add. The Armor penalty is a Circumstance penalty and adds as well. All are summed with the roll's Prowess and Focus bonuses into the one Competency Modifier ([proficiencies_design.md](../proficiencies/proficiencies_design.md) → *Non-Proficiency Penalty*). The Armor penalty also falls on Saving Throws.
 
 ### Weapon groups
 

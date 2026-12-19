@@ -148,3 +148,38 @@ Groups`.
 - **A Skill's Feat applied to its Spells.** A Magical Feat that is computed
   (Spell Focus) counts only for Spells cast with its Skill. The Feats that
   are their text are the DM's to hold to their Skill.
+
+## Skill Specialization (planned, author 2026-12-19)
+
+Skill Focus is to become **Skill Specialization**: each copy names one part of
+its Skill and gives +1 Focus on checks with that part, as Weapon
+Specialization does for a weapon group. Martial has none (Weapon
+Specialization is its own). Focus bonuses and penalties apply to a part of a
+Skill only; a penalty on a whole Skill (untrained, an Affliction) is Training.
+
+| Skill | Parts |
+|---|---|
+| Athletics | Jumping · Swimming · Climbing · Grappling · each combat maneuver |
+| Acrobatics | Balancing · Tumbling · Escaping bonds and grapples · Falling · Flying |
+| Larceny | Locks · Traps · Sleight of hand · Sabotage (rigging something to fail) |
+| Appraisal | Each Craft's goods · Forgeries |
+| Perception | Sight · Hearing · Smell · Taste · Feeling |
+| Sense Motive | Spotting lies · Reading mood · Spotting charm or compulsion · Anticipating feints · Sizing people up |
+| Survival | Tracking · Foraging and hunting · Navigation · Shelter and weather |
+| Deception | Lying · Feinting in combat · Hidden messages · Distraction and feigning weakness or strength |
+| Disguise | Impersonating a person · Hiding your identity · Posing as another race · Posing as another station or trade |
+| Handle Animal | Riding · Training · Calming wild animals |
+| Healing | First aid and stabilizing · Poisons · Diseases · Long-term care · Healing rituals and drinking potions |
+| Craft | One item, chosen: longswords, arrows, wagons, acid flasks… |
+| Arcana, Restricted Magic, Druidic, Invocation | One spell school (Spell Focus) · Rituals |
+| Evocation | One spell school · Wands · Scrolls · Other magic items |
+
+Proposed, not yet confirmed: Stealth (Hiding · Moving silently · Shadowing
+someone · Staying hidden after an attack), Investigation (Searching a place ·
+Bodies and causes of death · Research · Codes and ciphers · Deduction),
+Intimidate (Interrogation · Demoralizing foes · Coercion · Cowing crowds),
+Persuasion (Haggling and negotiation · Diplomacy · Rallying and inspiring ·
+Courtly etiquette), Game (Openings and strategy · Reading opponents ·
+Cheating · Wagering), Lore (one subject within the field), Profession (one
+task of the trade), Perform (one style or repertoire · Spellcasting through
+it · Crowds).

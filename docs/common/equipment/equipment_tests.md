@@ -450,7 +450,7 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 **Every check and Saving Throw.** A Wizard trained in `arcana`, in Chain mail: the Competency Modifier of `arcana` and of `dex_save` are each 2 lower than in Robes; the breakdown names the penalty's source as Armor without proficiency.
 
-**Untrained and Armor.** The same Wizard's untrained `stealth` takes −4: the untrained −2 (Focus) and the Armor −2 (Circumstance).
+**Untrained and Armor.** The same Wizard's untrained `stealth` takes −4: the untrained −2 (Training) and the Armor −2 (Circumstance).
 
 **Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
 

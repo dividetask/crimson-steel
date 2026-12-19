@@ -1104,7 +1104,8 @@ Benign Transposition:
 
 Repair:
   type: spell
-  tier: 0
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: transmutation
   activation_time: 5 minutes
   range: Touch
@@ -1112,6 +1113,13 @@ Repair:
   duration: 1 hour
   skills: [craft_]
   resolution: dm
+  variant_overrides:
+    - { description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object." }
+    - { description: "TBD" }
+    - { description: "TBD" }
+    - { description: "TBD" }
+    - { description: "TBD" }
+    - { description: "TBD" }
   description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object."
 
 Healing Word:

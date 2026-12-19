@@ -169,7 +169,7 @@ flowchart LR
   R -->|no| Del[Delete Affliction]
 ```
 
-**The Potency Save Penalty** is a Focus Penalty equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
+**The Potency Save Penalty** is a Training Penalty equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
 
 **Magnitude** is `{{Base Affliction Magnitude}} + floor(potency / Potency Divisor)` — the base ensures a fresh Potency-1 Affliction still produces magnitude {{Base Affliction Magnitude}}. **Net Magnitude** is `max(0, magnitude − successes)` — every Success on the save shaves a point off how much damage you take. A fully-saved resolution lands at Net Magnitude 0 and applies nothing.
 

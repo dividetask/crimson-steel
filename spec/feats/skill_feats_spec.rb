@@ -27,7 +27,7 @@ RSpec.describe 'Skill Feats' do
     expect(names.call('martial_feat')).not_to include('Trip', 'Knock Back', 'Grab', 'Saturation Resistance')
     expect(names.call('acrobatics_feat')).to include('Sure-Footed')
     expect(names.call('appraisal_feat')).to include('Arcane Touch')
-    expect(names.call('craft_feat')).to include('Thrifty')
+    expect(names.call('craft_feat')).to include('Thrifty', "Tinker's Touch")
     expect(names.call('disguise_feat')).to include('Quick Change', 'Mimic')
     offered = Feats.grants.keys.flat_map { |g| names.call(g) }
     expect(offered).not_to include('Saturation Resistance')

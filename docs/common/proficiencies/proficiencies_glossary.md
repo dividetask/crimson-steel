@@ -32,6 +32,6 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Proficiency Prowess**: A Creature's Prowess for a Skill when accounting for Direct Prowess and Substituted Prowess.
 
-**Competency Modifier**: The bonus or penalty a Skill's Roll carries from Prowess and Focus: the Prowess bonus or penalty, the best Focus bonus from Feats, and the worst Focus penalty (untrained, or a weapon without proficiency). Training bonuses ride the Roll as their own entries.
+**Competency Modifier**: The bonus or penalty a Skill's Roll carries from Prowess, Training and Focus: the Prowess bonus or penalty, the best Focus bonus from Feats, the untrained Training penalty and the Focus penalty for a weapon or shield without proficiency. Training bonuses ride the Roll as their own entries.
 
 **Competency**: The sum of a Creature's Prowess, Training and Focus bonuses with a Skill. Three Bonus Types, so they stack with each other.
