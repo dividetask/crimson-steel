@@ -416,9 +416,9 @@ module CreatureSheet
     atk_mod = cond ? (condition_modifier_total(cond, 'attack') rescue 0) : 0
     rows = equipped_weapons(accessor).map do |w|
       ri, groups = weapon_roll_inputs(accessor, w)
-      attack = competency_bonus(ri) + Feats.competency(accessor, 'weapon_attack', weapon_groups: groups)
+      attack = competency_bonus(ri) + Feats.focus_over(Feats.competency(accessor, 'weapon_attack', weapon_groups: groups), ri[:focus])
       damage = weapon_damage(w, accessor)
-      damage += Feats.competency(accessor, 'weapon_damage', weapon_groups: groups) if damage
+      damage += Feats.focus_over(Feats.competency(accessor, 'weapon_damage', weapon_groups: groups), ri[:focus]) if damage
       { name: w[:display_name], speed: w[:speed], roll: "#{ri[:dice_cap]}d",
         attack_bonus: attack + atk_mod, dmg_bonus: damage,
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }

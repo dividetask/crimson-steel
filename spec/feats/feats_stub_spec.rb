@@ -61,14 +61,14 @@ RSpec.describe 'Feats stub', type: :request do
       as_dm
       html = stub_html(ash)
       expect(html).to start_with('<details class="inv level-up feats" id="feats">')
-      expect(html).to include('Feats — 3 to choose', 'Human Bonus Feat · 3 Feats left')
+      expect(html).to include('Feats — 5 to choose', 'Human Bonus Feat · 5 Feats left')
       expect(html).not_to include('Which Feat Slot?')
     end
 
     it 'asks for the Feat, with what each one does, then for its Choice' do
       as_dm
       html = stub_html(vessa)
-      expect(html).to include('<h3 class="inv-section-title">Human Bonus Feat · 2 Feats left</h3>', '<option value="Prodigy">Prodigy</option>',
+      expect(html).to include('<h3 class="inv-section-title">Human Bonus Feat · 5 Feats left</h3>', '<option value="Prodigy">Prodigy</option>',
                               '<dt>Prodigy</dt>', 'Choose any two attributes')
       html = stub_html(vessa, 'Prodigy')
       expect(html).to include('Prodigy: 2 attributes', 'name="ftpick[]" value="str"', 'data-count="2"')
@@ -121,7 +121,7 @@ RSpec.describe 'Feats stub', type: :request do
       expect(feats(vessa).length).to eq(1)
       post '/character-sheets/feat/remove', { creature_id: vessa, index: 0 }
       expect(feats(vessa)).to eq([])
-      expect(stub_html(vessa)).to include('Feats — 2 to choose')
+      expect(stub_html(vessa)).to include('Feats — 5 to choose')
     end
   end
 

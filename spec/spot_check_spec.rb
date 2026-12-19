@@ -179,7 +179,7 @@ RSpec.describe 'Spot Check', type: :request do
     it 'asks each Feat Slot in turn, one Feat at a time' do
       expect(Creatures::Dataset.get(thora)[:feats]).to eq([])
       answers, questions = kept('feats')
-      expect(questions.first['title']).to eq('Dwarven Feat · 4 Feats left')
+      expect(questions.first['title']).to eq('Dwarven Feat · 5 Feats left')
       post_json('/api/spot_check', 'aspect' => 'feats', 'answers' => answers, 'commit' => true)
       expect(last_response.status).to eq(200)
       held = Creatures::Dataset.get(thora)[:feats].map { |f| f[:name] }

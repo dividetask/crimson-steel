@@ -13,7 +13,7 @@ RSpec.describe 'Spell-attack defenses', type: :request do
   end
 
   it "keeps a Dodge's Competency off the caster" do
-    expect(no_cross('dodge')).to eq([[{ id: 'target', types: ['Competency'] }]])
+    expect(no_cross('dodge')).to eq([[{ id: 'target', types: %w[Competency Prowess Training Focus] }]])
   end
 
   it "lets a Block's Competency cross to the caster" do

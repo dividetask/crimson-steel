@@ -19,10 +19,8 @@ RSpec.describe 'Sneak Attack damage' do
 
   def raise_for(defense) = helpers.sneak_attack_raise(rogue, { 'target_id' => 77, 'defense' => defense })
 
-  it 'raises the damage by what it beats the Martial Competency Bonus by, when the target does not defend' do
-    martial = Proficiencies::Compute.breakdown(key: 'martial', creature: rogue, attribute_override: :dex)[:bonus].to_i
-    expect(raise_for({ 'choice' => 'none' })).to eq(3 - martial)
-    expect(3 - martial).to be_positive
+  it 'adds its whole Training bonus, stacking with Martial Competency, when the target does not defend' do
+    expect(raise_for({ 'choice' => 'none' })).to eq(3)
   end
 
   it 'adds nothing when the target dodges' do

@@ -201,9 +201,10 @@ helpers do
     if spell['cast_competency'].nil? && caster['id']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
-      comp  = cacc ? roll_inputs_for(cacc, spell['cast_skill'])[:competency_modifier] : nil
+      cri   = cacc ? roll_inputs_for(cacc, spell['cast_skill']) : {}
+      comp  = cri[:competency_modifier]
       spell['cast_competency'] = (comp ? comp[1].to_i : 0) +
-                                 spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
+                                 Feats.focus_over(spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier'])), cri[:focus])
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
   end

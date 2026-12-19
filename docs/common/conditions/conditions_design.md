@@ -169,7 +169,7 @@ flowchart LR
   R -->|no| Del[Delete Affliction]
 ```
 
-**The Potency Save Penalty** is a Competency Penalty equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
+**The Potency Save Penalty** is a Focus Penalty equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
 
 **Magnitude** is `1 + floor(potency / Potency Divisor)` — the `+1` ensures a fresh Potency-1 Affliction still produces magnitude 1. **Net Magnitude** is `max(0, magnitude − successes)` — every Success on the save shaves a point off how much damage you take. A fully-saved resolution lands at Net Magnitude 0 and applies nothing.
 
@@ -191,7 +191,7 @@ So Affliction Rules tune how the Potency moves over time: some shrink slowly und
 
 `bleeding` is defined as `category: "bleed", potency_per_success: "tier", potency_per_failure: 0`, with a `hit_point_damage` effect at `minor` Severity. The literal `"tier"` substitutes the Creature's Tier at resolution time.
 
-A Tier 2 Creature carries Bleeding at Potency 3 and resolves it. The save Roll (with a `-floor(3 / Potency Divisor)` Competency Penalty already merged) produces DoIS = +1, so successes = 1, failures = 0. Magnitude = `1 + floor(3 / Potency Divisor)`. Net Magnitude = magnitude − 1. The Creature takes that many Minor HP. Then Potency evolves: `−floor(potency_decay) − floor(1 × 2) + floor(0 × 0) = −potency_decay − 2`. With the default `potency_decay = 0`, Potency drops from 3 to 1. Bleeding survives; it gets rescheduled to the next round.
+A Tier 2 Creature carries Bleeding at Potency 3 and resolves it. The save Roll (with a `-floor(3 / Potency Divisor)` Focus Penalty already merged) produces DoIS = +1, so successes = 1, failures = 0. Magnitude = `1 + floor(3 / Potency Divisor)`. Net Magnitude = magnitude − 1. The Creature takes that many Minor HP. Then Potency evolves: `−floor(potency_decay) − floor(1 × 2) + floor(0 × 0) = −potency_decay − 2`. With the default `potency_decay = 0`, Potency drops from 3 to 1. Bleeding survives; it gets rescheduled to the next round.
 
 ## Active Effects
 

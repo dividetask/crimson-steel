@@ -195,10 +195,10 @@ Weapon Categories:
     base_damage: "str / 2"
     speed: 3
 
-# Competency penalty on every check and Saving Throw of a Creature wearing
-# Armor or a shield it is not proficient with, and on attacks made with a
-# weapon it is not proficient with (equipment_design.md → Armor and Weapon
-# Proficiency).
+# Armor or a shield worn without proficiency: a Circumstance penalty on every
+# check and Saving Throw. A weapon wielded without proficiency: a Focus
+# penalty on its attacks, which does not stack with the untrained penalty
+# (equipment_design.md → Armor and Weapon Proficiency).
 Non-Proficient Armor Penalty: -2
 Non-Proficient Weapon Penalty: -2
 

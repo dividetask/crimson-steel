@@ -240,8 +240,9 @@ module Creatures
     def rank_sources(key)
       key = key.to_s
       always = key == 'martial' || key.end_with?('_save')
+      best = multidisciplinary?(key) ? fastest_category(key) : nil
       leveling_classes.map do |class_key, entry|
-        category = proficiency_category(class_key, key)
+        category = best || proficiency_category(class_key, key)
         rate = always || trained?(class_key, key) ? category : nil
         { class_key: class_key, level: entry[:level], category: category, rate: rate,
           ranks: Proficiencies::Ranks.apply_rate(entry[:level], rate || :_none) }
@@ -561,6 +562,22 @@ module Creatures
     # The Proficiency Category a Class gives a key: Martial from
     # `martial_advancement`, a Save from the Class's `saves` lists, a Skill by
     # Skill Rate Resolution (as if trained). nil for a Skill of an unknown Class.
+    RATE_ORDER = %i[opposed unaligned aligned].freeze
+
+    # Multidisciplinary (feats.yaml): the Skill it is bound to advances in
+    # every Class at the fastest rate any of the Creature's Classes gives it.
+    # Read from the record, not Feats.held, which can ask for ranks.
+    def multidisciplinary?(key)
+      Array(@record[:feats]).any? do |f|
+        f[:name].to_s == 'Multidisciplinary' && (bound = Feats.bound_skill(f).to_s) != '' &&
+          (bound == key || (bound.end_with?('_') && key.start_with?(bound)))
+      end
+    end
+
+    def fastest_category(key)
+      leveling_classes.keys.map { |c| proficiency_category(c, key) }.compact.max_by { |r| RATE_ORDER.index(r).to_i }
+    end
+
     def proficiency_category(class_key, key)
       cls = Creatures::Advancement.look_up_class(class_key) || {}
       if key == 'martial'

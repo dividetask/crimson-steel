@@ -161,7 +161,7 @@ helpers do
   # Roll inputs with their Competency raised by a Feat's (Feat Competency).
   def feat_competency_inputs(inputs, bonus)
     return inputs if bonus.to_i.zero?
-    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus))
+    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus, inputs[:focus]))
   end
 
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
@@ -171,7 +171,7 @@ helpers do
       ri = weapon_roll_inputs(acc, w)
       w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i,
               competency: Feats.raise_competency(ri[:competency_modifier],
-                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups])))
+                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups]), ri[:focus]))
     end
   end
 
@@ -218,7 +218,7 @@ helpers do
 
   # Bonus Types that never cross from the enchantment-dice Roll to the
   # defender: the attacker's own Roll already carries the same list.
-  ENCHANT_NO_CROSS = %w[Competency Guidance Inherent Ascendancy Circumstance Morale Racial Luck].freeze
+  ENCHANT_NO_CROSS = %w[Competency Prowess Training Focus Guidance Inherent Ascendancy Circumstance Morale Racial Luck].freeze
 
   # The weapon's +X extra dice against this target, rolled with the attack
   # at the attacker's TN (equipment_design.md → Enhancement and Enchantment):
@@ -524,7 +524,7 @@ helpers do
           # applies only to the No-defense option (atk_none_bpl above).
           atk_branch_bpl = comp + atk_tier_def + against + Encounter::Attack.attacker_bonuses(
             flatfooted: false, unaware: false, helpless: t[:helpless])
-          def_no_prop = b[:key] == 'dodge' ? ['Competency'] : []
+          def_no_prop = b[:key] == 'dodge' ? %w[Competency Prowess Training Focus] : []
           mk = lambda do |dice, label, disabled|
             { value: "#{b[:key]}|#{dice}", group: b[:group], label: label,
               summary: "#{b[:name]} — #{dice} dice", disabled: disabled,
@@ -767,8 +767,9 @@ helpers do
     # applies to both the attack Roll and the damage. It is kept apart from
     # the base damage because a typed weapon converts it to its enchantment's
     # damage (equipment_design.md → Enhancement and Enchantment).
-    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
-    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
+    wri   = acc ? weapon_roll_inputs(acc, w) : {}
+    mcomp = wri[:competency_modifier]
+    focus = acc ? Feats.focus_over(Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]), wri[:focus]) : 0
     focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
@@ -781,15 +782,13 @@ helpers do
                           'enchantment' => w[:enchantment] }
   end
 
-  # Sneak Attack (talents.yaml): a Competency Bonus to weapon damage against a
+  # Sneak Attack (talents.yaml): a Training Bonus to weapon damage against a
   # flat-footed target — one that declares no defense and has no Uncanny Dodge.
-  # Competency Bonuses do not stack, so it raises the damage only by what it
-  # beats the Martial Competency Bonus by. The 30-foot limit is the DM's call.
+  # Training stacks with the Martial Prowess and Focus bonuses. The 30-foot
+  # limit is the DM's call.
   def sneak_attack_raise(acc, payload)
     sneak = sneak_attack_bonus(acc)
-    return 0 unless sneak.positive? && flatfooted_target?(payload)
-    martial = Proficiencies::Compute.breakdown(key: 'martial', creature: acc, attribute_override: :dex)[:bonus].to_i
-    [sneak - martial, 0].max
+    sneak.positive? && flatfooted_target?(payload) ? sneak : 0
   rescue StandardError
     0
   end

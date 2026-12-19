@@ -8,7 +8,7 @@ module Feats
     chosen_attributes trained_skill dodge temp_hp_duration draw
     spell_check block failed_block_resilience attack_reroll
     weapon_attack weapon_damage weapon_proficiency armor_proficiency
-    power_attack
+    power_attack skill_check
   ].freeze
 
   module_function
@@ -82,7 +82,7 @@ module Feats
   # `school` / `weapon_group` (`choice` stands for the Feat's Choice).
   def competency(accessor, target, skill: nil, **context)
     effects(accessor, target, skill: skill).filter_map do |f, e|
-      next unless e['type'].to_s == 'Competency' && effect_matches?(f, e, context)
+      next unless e['type'].to_s == 'Focus' && effect_matches?(f, e, context)
       e['add'].to_i
     end.max.to_i
   end
@@ -99,10 +99,27 @@ module Feats
   def normal(word) = word.to_s.downcase.strip.sub(/s\z/, '')
 
   # A roll's Competency entry raised by the Feats': one Competency entry, or
-  # the Feat's own when the roll has none.
-  def raise_competency(entry, bonus)
-    return entry if bonus.to_i.zero?
-    entry ? [entry[0], entry[1].to_i + bonus.to_i, *entry[2..]] : ['Competency', bonus.to_i]
+  # the Feat's own when the roll has none. `already` is the Focus the entry
+  # carries (Skill Focus): Focus bonuses do not stack, so only what `bonus`
+  # beats it by is added.
+  def raise_competency(entry, bonus, already = 0)
+    add = bonus.to_i - already.to_i
+    return entry unless add.positive?
+    entry ? [entry[0], entry[1].to_i + add, *entry[2..]] : ['Competency', add]
+  end
+
+  # What a Feat's Focus `bonus` adds over the Focus a roll already carries.
+  def focus_over(bonus, already) = [bonus.to_i - already.to_i, 0].max
+
+  # Skill Focus: +1 Focus for each time it is held for the Skill (or its Set
+  # Skill). Read from the record: Feats.held can ask for ranks, which ask for this.
+  def skill_focus(accessor, key)
+    key = key.to_s
+    Array(accessor.record[:feats]).sum do |f|
+      bound = f[:name].to_s == 'Skill Focus' ? bound_skill(f).to_s : ''
+      next 0 if bound.empty?
+      bound == key || (bound.end_with?('_') && key.start_with?(bound)) ? effect_entries('Skill Focus', 'skill_check').sum { |e| e['add'].to_i } : 0
+    end
   end
 
   # ---- Initiative -------------------------------------------------------------

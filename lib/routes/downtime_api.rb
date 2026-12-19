@@ -153,8 +153,9 @@ helpers do
     use_up_thrown!(cid, th['item_type'])
     name = w ? w[:display_name] : th['item_type']
     return "#{name} at an object: miss" unless w && DiceResolution.success?(dois)
-    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
-    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + w[:enhancement].to_i
+    wri   = acc ? weapon_roll_inputs(acc, w) : {}
+    mcomp = wri[:competency_modifier]
+    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.focus_over(Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]), wri[:focus]) : 0) + w[:enhancement].to_i
     dmg = [evaluate_weapon_damage(w[:damage_formula], acc) + bonus + dois, 0].max
     "#{name} at an object: #{dmg} #{Array(w[:damage_types]).first || 'physical'} damage"
   end

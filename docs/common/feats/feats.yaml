@@ -5,8 +5,9 @@
 #
 # Fields:
 #   skill          Skill whose ranks offer it: `martial`, `magical` (a Magical
-#                  Feat, for the Magical Skills) or `ritual` (a Ritual Magic
-#                  Feat). Omitted for a Generic Feat.
+#                  Feat, for the Magical Skills), `ritual` (a Ritual Magic
+#                  Feat) or `any_skill` (a Skill Feat, for every Skill).
+#                  Omitted for a Generic Feat.
 #                  A Race's list may still name a Skill Feat (Armor Training).
 #   race           Race it is a Racial Feat of. Omitted otherwise.
 #   category       Grouping inside its Skill's list.
@@ -17,7 +18,7 @@
 #                  another held Feat's `grants`.
 #                  `feat: <name>` asks for that Feat; `same_choice: true`
 #                  asks for its Choice to be the same.
-#   minimum_skill_bonus  Competency bonus the Skill must give: to take the Feat
+#   minimum_skill_bonus  Total Competency bonus (Prowess + Training + Focus) the Skill must give: to take the Feat
 #                  (the Skill that offers it) and to use it on a Spell (the
 #                  Skill the Spell is cast with).
 #   repeatable     true if it may be taken more than once. Default false.
@@ -30,7 +31,7 @@
 #                  `skill` (a casting Skill the Spell lists), `school` and
 #                  `names`, all optional. `skill: grant` is the Skill whose
 #                  Slot the Feat is taken from, `max_tier: half_competency`
-#                  half that Skill's Competency bonus, `school: spell_focus`
+#                  half that Skill's total Competency bonus, `school: spell_focus`
 #                  the schools held with Spell Focus.
 #   grants         Abilities the Feat gives while it is active.
 #   grants_choice  true if the Choice itself is given as an Ability (a Spell
@@ -109,8 +110,8 @@ Weapon Focus:
   category: General
   repeatable: true
   choice: weapon_group
-  effects: [{target: weapon_damage, type: Competency, add: 1, weapon_group: choice}]
-  description: "Choose one weapon group and gain a +1 Competency bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat."
+  effects: [{target: weapon_damage, type: Focus, add: 1, weapon_group: choice}]
+  description: "Choose one weapon group and gain a +1 Focus bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat."
 
 Weapon Specialization:
   skill: martial
@@ -118,8 +119,8 @@ Weapon Specialization:
   prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
   choice: weapon_group
-  effects: [{target: weapon_attack, type: Competency, add: 1, weapon_group: choice}]
-  description: "The +1 Competency bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group."
+  effects: [{target: weapon_attack, type: Focus, add: 1, weapon_group: choice}]
+  description: "The +1 Focus bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group."
 
 Weapon Training:
   skill: martial
@@ -218,7 +219,7 @@ Cleave:
 Duel Wielding:
   skill: martial
   category: Passive Attack
-  description: "When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Competency bonus to damage instead."
+  description: "When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Focus bonus to damage instead."
 
 Longshot:
   skill: martial
@@ -228,7 +229,7 @@ Longshot:
 Multiattack:
   skill: martial
   category: Passive Attack
-  description: "When alternating attacks with natural weapons you gain a +1 Competency bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses."
+  description: "When alternating attacks with natural weapons you gain a +1 Focus bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses."
 
 Precise Throw:
   skill: martial
@@ -280,13 +281,13 @@ Deflect Arrow:
   skill: martial
   category: Passive Defense
   prerequisites: [{feat: Dodge}]
-  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Competency bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
+  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Focus bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
 
 Shield Focus:
   skill: martial
   category: Passive Defense
-  effects: [{target: block, type: Competency, add: 1}, {target: failed_block_resilience, type: Circumstance, add: 1}]
-  description: "Shields under your control gain a +1 Competency bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
+  effects: [{target: block, type: Focus, add: 1}, {target: failed_block_resilience, type: Circumstance, add: 1}]
+  description: "Shields under your control gain a +1 Focus bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
 
 # --- Magical -------------------------------------------------------------
 
@@ -301,8 +302,8 @@ Spell Focus:
   category: Magical
   repeatable: true
   choice: school
-  effects: [{target: spell_check, type: Competency, add: 1, school: choice}]
-  description: "You gain a +1 Competency bonus when casting spells of the chosen school."
+  effects: [{target: spell_check, type: Focus, add: 1, school: choice}]
+  description: "You gain a +1 Focus bonus when casting spells of the chosen school."
 
 Spirit Trapper:
   skill: magical
@@ -331,7 +332,7 @@ Intuitive Caster:
   choice: spell
   choice_filter: {skill: grant, max_tier: half_competency}
   grants_choice: true
-  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your Competency bonus."
+  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your total Competency bonus (Prowess + Training + Focus) in the skill."
 
 Practiced Caster:
   skill: magical
@@ -360,7 +361,7 @@ Spell Specialization:
 Uncanny Concentration:
   skill: magical
   category: Magical
-  description: "You gain a +2 Competency bonus to Concentration Checks."
+  description: "You gain a +2 Focus bonus to Concentration Checks."
 
 # --- Metamagic ----------------------------------------------------------
 # Taking more than one in a cast requires a Concentration Check; see
@@ -390,7 +391,7 @@ Selective Spell:
   skill: magical
   category: Metamagic
   minimum_skill_bonus: 2
-  description: "You can exclude a number of targets from the area of effect equal to your Competency bonus minus 1."
+  description: "You can exclude a number of targets from the area of effect equal to your total Competency bonus (Prowess + Training + Focus) in the casting skill."
 
 Social Spell:
   skill: magical
@@ -425,6 +426,31 @@ Memorized Rituals:
   category: Ritual
   repeatable: true
   description: "You have memorized a number of rituals equal to quarter your Intelligence modifier and no longer require a ritual book to perform them. Each time you take this feat it increases the number of rituals memorized by quarter your Intelligence modifier."
+
+# --- Skill Feats ---------------------------------------------------------
+# Offered by every Skill's Slots (`skill: any_skill`); bound to that Skill.
+
+Skill Focus:
+  skill: any_skill
+  category: Skill
+  repeatable: true
+  effects: [{target: skill_check, type: Focus, add: 1}]
+  description: "You gain a +1 Focus bonus on checks with this skill. Each time you take this feat for the same skill, the bonus increases by 1."
+
+Fortune's Favor:
+  skill: any_skill
+  category: Skill
+  description: "You gain a +1 Luck bonus on checks with this skill: reroll one die that is not a Success. It does not stack with other Luck bonuses."
+
+Methodical:
+  skill: any_skill
+  category: Skill
+  description: "Your checks with this skill fumble only at 3 or more net failures."
+
+Multidisciplinary:
+  skill: any_skill
+  category: Skill
+  description: "Each of your classes advances this skill at the fastest rate offered by any class you have at least 1 level in."
 
 # --- Racial: Human ------------------------------------------------------
 

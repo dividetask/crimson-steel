@@ -102,3 +102,32 @@ rate among held Classes. The ability remembered was Foretold.
 **Done:** answered in chat with the full Intuitive Caster text, what changes
 Potency, and opinions on the names and assignments. Nothing built yet; waiting
 on the remaining questions.
+
+## 8. Build the Competency split and the Skill Feats (2026-12-19)
+
+**Decided:** Fortune's Favor is not repeatable; Skill Focus gives +1 per time
+taken. Every skill earns Feat Slots at 5 ranks. The class-ability type is
+**Training** (not Ability). Armor without proficiency is Circumstance.
+Frenzied's penalty is Focus; Monk fast movement and Barkskin are Training.
+Every feat that reads "your Competency bonus" uses the total (Prowess +
+Training + Focus). The ability remembered was Foretold.
+
+**Done:**
+- Bonus Types List: Competency replaced by **Prowess**, **Training** and
+  **Focus**; Competency is their sum. Retyped: Weapon Training, Armor
+  Training, Silver Tongue, Trapfinding, Sneak Attack, Martial Devotion →
+  Training; every Feat effect, Frenzied, untrained, weapon without
+  proficiency, Affliction Potency → Focus; armor without proficiency →
+  Circumstance.
+- Rolls keep one merged Competency entry: Prowess + Skill Focus + best other
+  Focus feat (only what beats Skill Focus) + worst Focus penalty + the armor
+  penalty. Sneak Attack now adds its whole bonus. A Dodge keeps all three
+  types off the attacker.
+- Selective Spell, Intuitive Caster and `minimum_skill_bonus` use total
+  Competency.
+- New Skill Feats: Skill Focus (+1 Focus per copy), Fortune's Favor,
+  Methodical, Multidisciplinary (ranks use the fastest rate among held
+  Classes). A `skill_feat` Grant gives every other trained skill its Slots;
+  the existing skill Grants offer Skill Feats too.
+- Fortune's Favor and Methodical are applied from their text (by the DM) for
+  now.

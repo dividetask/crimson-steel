@@ -248,7 +248,7 @@ module Conditions
 
       # 1. Potency Save Penalty (appended, not merged).
       modifiers = (save_input[:modifiers] || save_input['modifiers'] || []).dup
-      modifiers << ['Competency', -(potency_before / divisor)]
+      modifiers << ['Focus', -(potency_before / divisor)]
       modified_input = save_input.merge(modifiers: modifiers)
 
       outcome = affliction_outcome(name, dois: dois, creature_tier: creature_tier)

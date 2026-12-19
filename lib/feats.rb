@@ -175,10 +175,19 @@ module Feats
   # The Creature's Skills a Skill Grant counts ranks in. A Set Skill
   # (`perform_`) is a category: each instance the Creature has trained is a
   # Skill of its own, earning its own Slots.
+  # `any` is every trained Skill no other Skill Grant counts (the Skill Feats).
   def skill_instances(accessor, key)
     key = key.to_s
+    return other_skills(accessor) if key == ANY_SKILL
     return [key] unless key.end_with?('_')
     accessor.trained_skills.select { |s| s.start_with?(key) }.sort
+  end
+
+  ANY_SKILL = 'any'
+
+  def other_skills(accessor)
+    own = grants.values.select { |g| g['source'].to_s == 'skill' && g['skill'].to_s != ANY_SKILL }.map { |g| g['skill'].to_s }
+    accessor.trained_skills.reject { |s| own.any? { |o| s == o || (o.end_with?('_') && s.start_with?(o)) } }.sort
   end
 
   # The Skill a Slot's Feat is saved with: nil when the Grant alone says it.
@@ -194,10 +203,21 @@ module Feats
     accessor.trained_skills.select { |s| s.start_with?(key) }.max_by { |s| [accessor.ranks_for(s), s] }
   end
 
+  # Total Competency in a Skill: Prowess + Training + Focus bonuses, no
+  # penalties (feats_design.md → Prerequisites, Skill bonus).
   def skill_competency(accessor, name)
     skill = trained_skill(accessor, name) or return 0
-    mod = Proficiencies::Compute.roll_inputs(key: skill, creature: accessor)[:competency_modifier]
-    mod ? mod[1].to_i : 0
+    Proficiencies::Compute.breakdown(key: skill, creature: accessor)[:bonus].to_i + training_bonus(accessor, skill)
+  rescue StandardError
+    0
+  end
+
+  # The highest Training bonus the Creature's Abilities give to checks with the Skill.
+  def training_bonus(accessor, skill)
+    accessor.aggregated_modifiers(target: 'skill').filter_map do |m|
+      next unless m[:type] == 'Training' && m[:amount].positive?
+      m[:amount] if m[:descriptors].empty? || m[:descriptors].include?(skill.to_s)
+    end.max.to_i
   rescue StandardError
     0
   end
@@ -431,7 +451,7 @@ module Feats
 
     min = entry['minimum_skill_bonus']
     if min && slot[:skill] && skill_competency(accessor, slot[:skill]) < min.to_i
-      return "#{name} requires a +#{min} Competency bonus in #{skill_label(slot[:skill])}."
+      return "#{name} requires a +#{min} total Competency bonus in #{skill_label(slot[:skill])}."
     end
     need = unmet(accessor, name, check_choice ? choice : nil)
     need ? "#{name} requires #{need}." : nil

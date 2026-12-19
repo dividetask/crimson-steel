@@ -135,10 +135,10 @@ mystic_strike:
 
 ```yaml
 unarmored_movement:
-  description: "+5 feet base walking speed, increasing by +5 every 2 levels after L1 (+5 at L1, +10 at L3, +15 at L5, ...). Competency-typed, distinct from the Barbarian's Morale-typed fast_movement."
+  description: "+5 feet base walking speed, increasing by +5 every 2 levels after L1 (+5 at L1, +10 at L3, +15 at L5, ...). Training-typed, distinct from the Barbarian's Morale-typed fast_movement."
   modifiers:
     - target: speed
-      type: Competency
+      type: Training
       add: "5 + 5 * ((level - 1) / 2)"
 ```
 
@@ -351,9 +351,9 @@ Bark Skin:
   skills: [nature]
   modifiers:
     - target: damage_reduction
-      type: Competency
+      type: Training
       add: "1 + tier"
-  description: "The target's skin hardens like bark, granting a Competency bonus to damage reduction for rank*10 minutes."
+  description: "The target's skin hardens like bark, granting a Training bonus to damage reduction for rank*10 minutes."
 
 Regeneration:
   type: spell

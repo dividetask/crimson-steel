@@ -488,7 +488,7 @@ helpers do
     candidate_skills = ['evocation'] if candidate_skills.empty?
     skopts = candidate_skills.uniq.map do |sk|
       r = roll_inputs_for(acc, sk)
-      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v))
+      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v), r[:focus])
       { skill: sk, label: Encounter::Special.pretty_skill(sk),
         dice_cap: r[:dice_cap].to_i, competency: comp, bonus: (comp ? comp[1].to_i : 0) }
     end
@@ -1010,7 +1010,7 @@ helpers do
       { value: "#{key}|#{dice}", group: key, label: label, summary: "#{name} — #{dice} dice", disabled: disabled,
         patch: { set_bpl: set_bpl,
                  # A Dodge's Competency stays on the dodger's Roll (encounter_design.md → Defensive Actions).
-                 set_no_propagate: [{ id: 'target', types: key == 'dodge' ? ['Competency'] : [] }],
+                 set_no_propagate: [{ id: 'target', types: key == 'dodge' ? %w[Competency Prowess Training Focus] : [] }],
                  set_dice: [{ id: 'target', count: dice }],
                  set_primary: [{ id: 'target', primary: save }, { id: 'caster', primary: !save }],
                  set_speed: [{ id: 'target', speed: speed }],

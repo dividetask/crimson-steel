@@ -14,12 +14,12 @@ Sibling concepts:
 @player
 A Feat is a permanent choice that makes your character better at something. You take a Feat once, when you earn the chance to, and keep it for good. A Feat is worth about one benefit from raising an Attribute by {{Feat Power Attribute Equivalent}}, or a single benefit of a +{{Feat Power Item Equivalent}} Item. It is meant to be a meaningful choice, not a large one.
 
-A Competency bonus from a Feat raises the Competency bonus you already have on that roll instead of competing with it. If several of your Feats give a Competency bonus to the same roll, only the highest of them raises it. Every other bonus a Feat gives names its type and stacks as that type does. A Feat never gives a bonus without a type: one that adds damage for dice you give up, or changes what an attack does, says so in plain words.
+A Feat's bonus to a roll is a **Focus** bonus. It stacks with your Prowess and Training bonuses. If several of your Feats give a Focus bonus to the same roll, only the highest counts — except Skill Focus, which adds +1 for each time you have taken it. Every other bonus a Feat gives names its type and stacks as that type does. A Feat never gives a bonus without a type: one that adds damage for dice you give up, or changes what an attack does, says so in plain words.
 
 @implementation
 A Feat is a Catalog entry with a name, a description, an optional Prerequisite list, a Repeatable flag, an optional Feat Choice, and the Modifiers, Talents or Spells it grants. The power guideline is a review aid for authors; the engine never evaluates it.
 
-**Feat Competency.** Before a roll's Bonus/Penalty list goes to Dice Resolution, the highest Competency Bonus among the Feats that apply to the roll is added to the roll's own Competency Bonus, and the sum is given as one Competency entry. A roll with no Competency of its own (damage) carries the Feat's as its Competency entry. No Feat Modifier has a type outside the Bonus Types List.
+**Feat Competency.** Before a roll's Bonus/Penalty list goes to Dice Resolution, the highest Focus Bonus among the Feats that apply to the roll is added to the roll's own Competency entry (Proficiencies → *Competency Modifier*), and the sum is given as one Competency entry. A Feat's Focus bonus is the sum over every time it is held when it is `repeatable` (Skill Focus), its `add` otherwise. A roll with no Competency of its own (damage) carries the Feat's as its Competency entry. No Feat Modifier has a type outside the Bonus Types List.
 
 ## Earning Feats
 
@@ -28,7 +28,7 @@ You earn Feat Slots from three places:
 
 - **Race.** Most races give a Feat when you create your character. A race that gives no Feat says so by not granting one.
 - **Class.** Some classes give a Feat at set levels.
-- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in the martial skill, in a Magical Skill, or in healing.
+- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in any skill, the martial skill included. Every skill's Slots offer the **Skill Feats** (Skill Focus, Fortune's Favor, Methodical, Multidisciplinary); the martial skill, the Magical Skills and healing offer their own lists as well.
 
 Each Slot is filled from a list that depends on where the Slot came from, described next.
 
@@ -37,7 +37,7 @@ Every Slot has a Source and a Feat List. Sources:
 
 - **Race:** the Race grants a Feat Grant ability. A Race without that ability has no starting Slot; absence is not an error, and a Race never gets a Slot by default.
 - **Class level:** the Class advancement table lists a Feat Grant at that level.
-- **Skill:** a Skill produces `floor(Ranks / Skill Ranks Per Feat)` Slots in total. Ranks that make the count rise are the only trigger; later ranks never remove a Slot. Only a Skill with a Feat Grant produces Slots: the martial skill, the Magical Skills and healing. Anyone with the ranks earns the Slot, whatever its Class. A Set Skill (perform) is a category, not a Skill: each instance the Creature has trained is a Skill of its own and earns its own Slots from its own ranks.
+- **Skill:** a Skill produces `floor(Ranks / Skill Ranks Per Feat)` Slots in total. Ranks that make the count rise are the only trigger; later ranks never remove a Slot. The martial skill, the Magical Skills and healing have Feat Grants of their own; the `skill_feat` Grant (`skill: any`) covers every other trained Skill, so each trained Skill produces Slots once. Anyone with the ranks earns the Slot, whatever its Class. A Set Skill (perform) is a category, not a Skill: each instance the Creature has trained is a Skill of its own and earns its own Slots from its own ranks.
 
 A Feat Grant gives `Default Feat Grant Count` Slots unless it names another count. A Slot is spent by choosing one Feat from its list; an empty Slot is kept until spent. The Slot records its Source so the sheet can show where each Feat came from.
 
@@ -71,7 +71,7 @@ Some Feats have Prerequisites. You must meet them to take the Feat. If you later
 - **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
 - **Feat.** Another Feat you already have. Weapon Specialization requires Weapon Focus.
 - **Race.** Some Feats are only for a subrace, such as Elven Study for high elves.
-- **Skill bonus.** Some Feats need a minimum Competency bonus in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
+- **Skill bonus.** Some Feats need a minimum total Competency bonus (Prowess + Training + Focus) in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
 
 @implementation
 Prerequisites are checked when the Feat is taken and again whenever the Creature's Attributes or Feats change. A Feat whose Prerequisites are no longer met is **inactive**: it stays on the Creature, with its Slot spent, but grants nothing until the Prerequisites are met again. An Attribute Prerequisite without its own value uses `Default Attribute Prerequisite`. Attribute scores include Racial, Tier and Inherent bonuses. All of a Feat's Prerequisites are required. A Feat that requires another Feat is inactive while that Feat is.
@@ -145,7 +145,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 | `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic, Ritual). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
-| `minimum_skill_bonus` | Minimum Competency bonus in the Skill, to take the Feat and to use it on a Spell. |
+| `minimum_skill_bonus` | Minimum total Competency bonus (Prowess + Training + Focus) in the Skill, to take the Feat and to use it on a Spell. |
 | `repeatable` | Default false. |
 | `once` | Default false. Held once in total, whatever Skill it would be bound to (Familiar). |
 | `choice` | What is chosen when taking it, if anything. `spell`, `school`, `skill`, `attributes`, `racial_trait`, `weapon_group` and `weapon_group_or_weapon` are picked from a list (the Spell versions `choice_filter` allows; the Spell schools; the Skills the Creature has not trained; the six Attributes; the abilities of the other playable Races; the weapon groups; the weapon groups and every weapon that is not natural). Any other value is written in. |
@@ -191,9 +191,10 @@ A Feat's `effects` list says what it changes. Each entry names a `target`; only 
 | `weapon_attack` | `type`, `add`, `weapon_group` | A Bonus on the attack roll made with a weapon of the group (Weapon Specialization). |
 | `weapon_proficiency` | | The Creature is proficient with the weapons of the Feat Choice: a weapon group, or one weapon (Weapon Training). |
 | `armor_proficiency` | `add` | The Creature is proficient with that many more Armor categories, in the order light, medium, heavy, starting after the last one its Classes give it in full (Armor Training). |
+| `skill_check` | `type`, `add` | A Bonus on every roll made with the Feat's Bound Skill, part of its Competency entry; each time the Feat is held adds `add` (Skill Focus). |
 | `failed_block_resilience` | `type`, `add` | Damage Resilience against a hit the Creature's Block did not stop. As a typed Bonus it adds only what it exceeds the same Type the Creature's Conditions already give (Shield Focus). |
 
-An untyped `add` sums over every time the Feat is held. A `type: Competency` effect follows *Feat Competency*: the highest among the Feats that apply is added to the roll's own Competency entry.
+An untyped `add` sums over every time the Feat is held. A `type: Focus` effect follows *Feat Competency*: the highest among the Feats that apply is added to the roll's own Competency entry.
 
 ## Granted abilities
 

@@ -41,7 +41,7 @@ weapon_training:
   description: "+1 attack bonus with all weapons in a chosen category, increasing by +1 every 4 levels."
   modifiers:
     - target: attack
-      type: Competency
+      type: Training
       descriptors: [chosen_weapon_category]
       add: "1 + level / 4"
 
@@ -49,11 +49,11 @@ armor_training:
   description: "+1 to damage reduction and resilience while wearing armor, increasing by +1 every 4 levels."
   modifiers:
     - target: damage_reduction
-      type: Competency
+      type: Training
       descriptors: [wearing_armor]
       add: "1 + level / 4"
     - target: damage_resilience
-      type: Competency
+      type: Training
       descriptors: [wearing_armor]
       add: "1 + level / 4"
 
@@ -98,10 +98,10 @@ scaled_hide:
 # --- Skill / save modifiers --------------------------------------------
 
 silver_tongue:
-  description: "You gain a +1 competency bonus to persuasion and deception checks. This bonus applies when using versatile performance."
+  description: "You gain a +1 Training bonus to persuasion and deception checks. This bonus applies when using versatile performance."
   modifiers:
     - target: skill
-      type: Competency
+      type: Training
       descriptors: [persuasion, deception]
       add: 1
 
