@@ -56,8 +56,11 @@ helpers do
       # Everyone's roll in this action, so the player sees the whole picture
       # (and each phone can show the others' dice rolling as they arrive).
       # A roll the DM has not approved is shown as not rolled.
+      flavor = nil
       view[:all_rolls] = flow.public_roll_overview(viewer_ids).map do |r|
-        r.except(:claimed, :by).merge(color: roll_color(r[:owner_id]))
+        r = r.except(:claimed, :by).merge(color: roll_color(r[:owner_id]))
+        # A weapon's extra dice: flavored by its enchantment, plain (Enhancement) without one.
+        r[:extra] ? r.merge(flavor: (flavor ||= weapon_flavor_view(flow))) : r
       end
       view[:headline] = flow.headline(viewer_ids)
     else
@@ -71,6 +74,41 @@ helpers do
       end
     end
     view
+  end
+
+  # The enchantment of the weapon an attack declared, for its extra dice on the Pending Roll card:
+  # { type:, label:, note: } — note says what the Damage Type does. An unenchanted weapon's extra
+  # dice are Enhancement dice: { type: nil, label: 'Enhancement', note: nil }.
+  def weapon_flavor_view(flow)
+    c = encounter_state.combatant(flow.actor_id)
+    type = flow.declared_weapon_type
+    w = c && type && attack_weapons(c).find { |x| x[:item_type].to_s == type }
+    ench = w && w[:enchantment]
+    return { type: nil, label: 'Enhancement', note: nil } unless ench
+    dt = ench[:damage_type].to_s.downcase
+    # Glorious dice keep the weapon's own type: they go by the enchantment's name.
+    label = ench[:only_vs_higher_tier] ? ench[:label].to_s : dt.capitalize
+    { type: dt, label: label, note: damage_type_note(dt, ench) }
+  rescue StandardError
+    { type: nil, label: 'Enhancement', note: nil }
+  end
+
+  # A Damage Type's rules in a line, from its mechanics (encounter_config.yaml → damage_types).
+  def damage_type_note(dt, ench = {})
+    name = dt.capitalize
+    parts = Encounter::Severity.resolve_type(dt)[:mechanics].filter_map do |m|
+      case m['kind']
+      when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
+      when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
+      when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
+      when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
+      when 'bonus_successes_from' then "#{name} gains Successes from the target's metal armor"
+      when 'upgrade_severity' then "#{name} damage is #{m['to'].to_s.capitalize} against #{m['when'].to_s.split(':').last}"
+      end
+    end
+    parts << "the dice are rolled only against a higher Tier" if ench[:only_vs_higher_tier]
+    parts << "their damage is multiplied by #{ench[:multiplier]}" if ench[:multiplier].to_i > 1
+    parts.empty? ? nil : parts.join('; ').then { |t| t[0].upcase + t[1..] }
   end
 
   # "Wolf hits Lira Duskmoor for 7." — the damage a damage reaction answers.

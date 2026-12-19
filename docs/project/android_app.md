@@ -247,6 +247,17 @@ Top to bottom (author, 2026-12-19):
 
 The turn's saves ([action_flow.md](action_flow.md) → *Saves before a turn*) are rolled from the Active Box; each save already rolled reads what it will do (*Bleeding: 3 minor damage · Potency 9 → 7*), and **Automate saves** rolls the ones left without dice (`turn_saves` in `GET /api/initiative`; `POST /api/turn/saves/automate`). No action is offered until the DM starts the turn (`awaiting_start`).
 
+#### Pending Roll
+
+A roll waiting on this tablet (author, 2026-12-19), top to bottom:
+
+1. **H1** — what the roll is for: *Attacking The Banshee with Greataxe*.
+2. **H2** — the weapon or check and its TN: *Gary Axe (TN 4)*; then *Bonus +4* with its parts small after it: *(+1 Competency +1 Guidance +2 Circumstance)*. The weapon's name is the attacker roll's `title`; its parts are `bonuses` (each Bonus or Penalty but Circumstance, which is shown from the roll's own Circumstance). No bonus at all shows no Bonus.
+3. Rerolls, small, when there are any (a Condition's, Luck's).
+4. **The weapon's extra dice**, one line each, in the flavour's colour: *1 Additional Enhancement Die* for unflavoured dice (Gary Axe); *2 Additional Fire Dice (Fire does 1 more damage on a hit)*; *1 Additional Emotional Die (Emotional dice deal 3 damage on an Ace instead of 2)*. The weapon has one or the other: no choice. The flavour is the declared weapon's enchantment (`flavor { type, label, note }` on the extra line); the note is written from the Damage Type's `mechanics` in `encounter_config.yaml`, so a rule that is not in that data is not shown.
+5. **The dice** — the player's dice and the extra dice in one row: the player's in their colour, the extra dice in the flavour's (fire orange, cold ice blue, electricity yellow, acid lime, emotional pink, radiant pale gold, demonic dark red, force violet, other flavours lavender; unflavoured dice in the player's colour).
+6. **Roll** — rolls every line of it at once.
+
 ### Social Encounter
 
 Top to bottom (author, 2026-12-19):

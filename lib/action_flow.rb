@@ -227,6 +227,12 @@ class ActionFlow
 
   def name_of(cid) = cid.nil? ? 'DM' : (@names[cid.to_i] || "Combatant ##{cid}")
 
+  # The item type of the weapon an attack declared, or nil.
+  def declared_weapon_type
+    v = @declare.to_h['action'].to_s
+    v.empty? ? nil : v.split('|').first
+  end
+
   # A choice task's options, for the phone: a flat list of
   # { value, label, summary, group, group_label, dice, disabled }.
   def options_for(t) = Array(t['options'])
@@ -251,6 +257,7 @@ class ActionFlow
       v = t['value'] || {}
       { task_id: t['id'], owner: t['owner_name'], owner_id: t['owner_id'], name: r['name'],
         what: r['what'], bonus: r['bonus'].to_i, dice_count: r['dice_count'], tn: r['tn'],
+        title: r['title'], bonuses: Array(r['bonuses']),
         starting_value: r['starting_value'], positive_reroll: r['positive_reroll'], negative_reroll: r['negative_reroll'],
         condition_reroll: r['condition_reroll'], condition_reroll_label: r['condition_reroll_label'],
         failure_modifier: r.fetch('failure_modifier', -1),
@@ -928,6 +935,9 @@ class ActionFlow
              # For the roll prompt: what is rolled in words and its own bonus,
              # e.g. "Arcana" +3, "Dodging" +2, "Wisdom save" +1.
              'what' => roll_what(r), 'bonus' => competency_of(r['bonus_penalty_list']),
+             # The Pending Roll card's weapon line and its Bonus breakdown (android_app.md → Pending Roll);
+             # the Circumstance is shown from its own field.
+             'title' => roll_title(r), 'bonuses' => roll_bonuses(r['bonus_penalty_list']),
              'circumstance' => r['circumstance'].to_i,
              'failure_modifier' => r.key?('failure_modifier') && !r['failure_modifier'].nil? ? r['failure_modifier'].to_i : -1 }
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
@@ -1065,6 +1075,21 @@ class ActionFlow
   end
 
   # The Roll's own Competency bonus (before anything crosses from the other side).
+  # The weapon an attack declared ("Gary Axe"), for the attacker's Roll; nil for any other Roll.
+  def roll_title(r)
+    return nil unless r['id'].to_s == 'attacker'
+    opt = raw_options('action').find { |o| o[:value].to_s == @declare.to_h['action'].to_s }
+    opt && clean(opt[:summary] || opt[:label]).split(' — ').first
+  end
+
+  # Every Bonus and Penalty but Circumstance, by Type: [[Type, amount], …].
+  def roll_bonuses(list)
+    Array(list).filter_map do |type, amount|
+      n = amount.to_i
+      [type.to_s, n] unless n.zero? || type.to_s == 'Circumstance'
+    end
+  end
+
   def competency_of(list)
     entry = Array(list).find { |type, _| type.to_s == 'Competency' }
     entry ? entry[1].to_i : 0

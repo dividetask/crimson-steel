@@ -731,9 +731,18 @@ data class RollLine(
     val circumstance: Int = 0,
     /** The DM has yet to approve it (and set its modifiers). */
     val locked: Boolean = false,
+    /** The weapon an attack's Roll is made with ("Gary Axe"); null for other Rolls. */
+    val title: String? = null,
+    /** Its Bonuses and Penalties but Circumstance, by Type, for the Pending Roll card's breakdown. */
+    val bonuses: List<Pair<String, Int>> = emptyList(),
+    /** A weapon's extra dice: their flavor (an enchantment's Damage Type), or Enhancement when plain. */
+    val flavor: DiceFlavor? = null,
 ) {
     val rolled: Boolean get() = final != null
 }
+
+/** [type] null: Enhancement dice (no enchantment). [note]: what the Damage Type does, in a line. */
+data class DiceFlavor(val type: String?, val label: String, val note: String?)
 
 private fun JSONArray?.ints(): List<Int>? = this?.let { a -> (0 until a.length()).map { a.optInt(it) } }
 private fun JSONArray?.intsOrNull(): List<Int?>? = this?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.optInt(it) } }
@@ -749,7 +758,12 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
     rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
     conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"),
-    circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"))
+    circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"),
+    title = it.optStringOrNull("title"),
+    bonuses = it.optJSONArray("bonuses")?.let { a ->
+        (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.let { p -> p.optString(0) to p.optInt(1) } }
+    } ?: emptyList(),
+    flavor = it.optJSONObject("flavor")?.let { f -> DiceFlavor(f.optStringOrNull("type"), f.optString("label"), f.optStringOrNull("note")) })
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {

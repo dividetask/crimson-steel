@@ -224,7 +224,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val first = d.prompts.firstOrNull { it.waiting } ?: d.prompts.first()
         if (first in rolls) {
             val own = rolls.filter { it.flowId == first.flowId }
-            col.addView(rollCard(own.firstOrNull { it.waiting } ?: own.last(), own), Ui.matchWidth())
+            val primary = own.firstOrNull { it.waiting } ?: own.last()
+            col.addView(pendingRollCard(primary, own) ?: rollCard(primary, own), Ui.matchWidth())
         } else col.addView(promptCard(first), Ui.matchWidth())
         return true
     }
@@ -805,6 +806,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val FUDGES = listOf("none" to "No fudge", "success" to "Success", "failure" to "Failure", "crit" to "Critical", "fumble" to "Fumble")
         /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
         const val EXTRA_MARK = "\u2726"
+        /** Flavored dice by Damage Type (android_app.md → Pending Roll). */
+        val FLAVOR_COLORS = mapOf(
+            "fire" to 0xFFF97316.toInt(), "cold" to 0xFF7DD3FC.toInt(), "electricity" to 0xFFFACC15.toInt(),
+            "acid" to 0xFF84CC16.toInt(), "emotional" to 0xFFEC4899.toInt(), "radiant" to 0xFFFDE68A.toInt(),
+            "demonic" to 0xFF991B1B.toInt(), "force" to 0xFF8B5CF6.toInt(),
+        )
+        val FLAVOR_DEFAULT = 0xFFA78BFA.toInt()
     }
 
     // --- DM tablet (docs/project/device_assignment.md → DM devices) ------------------
@@ -2114,7 +2122,7 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
 
     /** Each roller's own dice colour, as the server sends it (the same on every phone). */
     private fun diceColorOf(p: com.dividetask.crimsonsteel.data.Prompt, r: com.dividetask.crimsonsteel.data.RollLine, i: Int): Int =
-        r.color ?: if (r.taskId in myRollTasks || r.taskId == p.taskId) com.dividetask.crimsonsteel.net.Session.diceColor else RollTable.colorFor(i)
+        flavorColor(r) ?: r.color ?: if (r.taskId in myRollTasks || r.taskId == p.taskId) com.dividetask.crimsonsteel.net.Session.diceColor else RollTable.colorFor(i)
 
     /**
      * The roll card: the action as a header ("Casting Fire Dart"), then each
@@ -2129,6 +2137,115 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         summary = null, options = emptyList(), roll = null, allRolls = a.rolls, headline = a.headline ?: a.actionLine,
         actionLine = a.actionLine,
     )
+
+    /** A weapon's flavored extra dice take their Damage Type's colour; Enhancement dice the roller's own. */
+    private fun flavorColor(r: com.dividetask.crimsonsteel.data.RollLine): Int? =
+        r.flavor?.type?.let { FLAVOR_COLORS[it] ?: FLAVOR_DEFAULT }.takeIf { r.extra }
+
+    /**
+     * Pending Roll (android_app.md → Pending Roll): this player's own Roll of an action, e.g.
+     *
+     *   Ash attacks The Banshee with Gary Axe                     (the action)
+     *   Gary Axe (TN 4)          Bonus +4 (+1 Competency +1 Guidance +2 Circumstance)
+     *   2 Additional Fire Dice (Fire does 1 more damage on a hit)
+     *   [dice in the player's colour][dice in Fire's colour]
+     *   [ Roll ]
+     *
+     * Null when the action has no Roll of this player's but its extra dice (the old card shows it).
+     */
+    private fun pendingRollCard(p: com.dividetask.crimsonsteel.data.Prompt,
+                                own: List<com.dividetask.crimsonsteel.data.Prompt>): View? {
+        val ownIds = own.map { it.taskId }.toSet()
+        val lines = p.allRolls.filter { it.taskId in ownIds }
+        val main = lines.firstOrNull { !it.extra } ?: return null
+        val extras = lines.filter { it.extra && it.diceCount > 0 }
+        val ownById = own.associateBy { it.taskId }
+        val card = Ui.vertical(ctx, 14).apply {
+            background = Ui.rounded(Ui.CRIMSON_DARK, Ui.dpf(ctx, 10f), if (p.waiting) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 2))
+        }
+        card.addView(Ui.text(ctx, p.actionLine ?: p.headline ?: p.title, 22f, Ui.GOLD, bold = true))
+        own.firstNotNullOfOrNull { it.waitingFor }?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4))) }
+
+        val tnUnknown = own.any { it.roll?.tnUnknown == true }
+        val head = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
+        val name = main.title ?: main.what.ifBlank { main.name }
+        head.addView(Ui.text(ctx, "$name (TN ${if (tnUnknown) "?" else main.tn})", 18f, Ui.TEXT, bold = true),
+            Ui.wrap().apply { marginEnd = Ui.dp(ctx, 24) })
+        val parts = main.bonuses + listOf("Circumstance" to main.circumstance).filter { it.second != 0 }
+        val total = parts.sumOf { it.second }
+        val bonus = android.text.SpannableStringBuilder("${if (total < 0) "Penalty" else "Bonus"} ${Ui.signed(total)}")
+        if (parts.isNotEmpty()) {
+            val at = bonus.length
+            bonus.append("  (" + parts.joinToString(" ") { (type, n) -> "${Ui.signed(n)} $type" } + ")")
+            bonus.setSpan(android.text.style.RelativeSizeSpan(0.75f), at, bonus.length, 0)
+            bonus.setSpan(android.text.style.ForegroundColorSpan(Ui.TEXT_DIM), at, bonus.length, 0)
+        }
+        if (parts.isNotEmpty()) head.addView(Ui.text(ctx, "", 16f, Ui.TEXT, bold = true).apply { text = bonus }, Ui.weighted())
+        card.addView(head, Ui.matchWidth(Ui.dp(ctx, 10)))
+        if (main.positiveReroll > 0 || main.negativeReroll > 0 || main.conditionReroll != null) {
+            card.addView(Ui.text(ctx, (conditionText(main) + luckText(main.positiveReroll, main.negativeReroll)).removePrefix(", "), 12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        for (x in extras) {
+            val f = x.flavor
+            val label = f?.label ?: x.what.ifBlank { x.name }.removeSuffix(" dice")
+            val line = android.text.SpannableStringBuilder(
+                "${x.diceCount} Additional $label ${if (x.diceCount == 1) "Die" else "Dice"}")
+            f?.note?.let {
+                val at = line.length
+                line.append("  ($it)")
+                line.setSpan(android.text.style.ForegroundColorSpan(Ui.TEXT_DIM), at, line.length, 0)
+                line.setSpan(android.text.style.RelativeSizeSpan(0.85f), at, line.length, 0)
+            }
+            card.addView(Ui.text(ctx, "", 15f, flavorColor(x) ?: Ui.TEXT, bold = true).apply { text = line },
+                Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+
+        // Both sets of dice in one row, each die the same size.
+        val row = Ui.horizontal(ctx)
+        val result = Ui.text(ctx, "", 14f, Ui.TEXT_DIM)
+        val toRoll = mutableListOf<() -> Unit>()
+        val locked = own.any { it.roll?.locked == true }
+        val shown = listOf(main) + extras
+        val across = maxOf(8, shown.sumOf { it.diceCount })
+        for (line in shown) {
+            val dice = DiceView(ctx).apply {
+                perRow = line.diceCount.coerceAtLeast(1); alignStart = true; startingValue = line.startingValue
+                bodyColor = diceColorOf(p, line, 0)
+            }
+            row.addView(dice, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, line.diceCount.coerceAtLeast(1).toFloat()))
+            val fin = line.final
+            if (fin != null) {
+                inFlightRolls -= line.taskId
+                dice.colorByResult = true
+                dice.showHistory(line.dice ?: fin, line.rerolled, fin, line.tn)
+                if (line === main) result.text = resultText(line, fin)
+                continue
+            }
+            dice.showBlank(line.diceCount)
+            val mineP = ownById[line.taskId]
+            val inFlight = line.taskId in inFlightRolls
+            if (!inFlight) shownRolling -= line.taskId
+            if (line === main) result.text = when {
+                inFlight -> "Rolling\u2026"
+                locked -> "Waiting for DM to calculate modifiers"
+                else -> ""
+            }
+            if (mineP != null && mineP.waiting && !inFlight && !locked) {
+                val out = if (line === main) result else Ui.text(ctx, "", 1f, Ui.TEXT_DIM)
+                toRoll += { dice.colorByResult = true; rollMine(mineP, line, dice, out) }
+            }
+        }
+        val used = shown.sumOf { it.diceCount.coerceAtLeast(1) }
+        if (across > used) row.addView(View(ctx), LinearLayout.LayoutParams(0, 0, (across - used).toFloat()))
+        card.addView(row, Ui.matchWidth(Ui.dp(ctx, 10)))
+        card.addView(result, Ui.matchWidth(Ui.dp(ctx, 2)))
+        if (toRoll.isNotEmpty() || (p.waiting && locked)) card.addView(Button(ctx).apply {
+            text = "Roll"
+            isEnabled = !busy && toRoll.isNotEmpty()
+            setOnClickListener { isEnabled = false; toRoll.forEach { it() } }
+        }, Ui.matchWidth(Ui.dp(ctx, 8)))
+        return card
+    }
 
     private fun rollCard(p: com.dividetask.crimsonsteel.data.Prompt,
                          own: List<com.dividetask.crimsonsteel.data.Prompt> = listOf(p),

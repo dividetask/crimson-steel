@@ -63,3 +63,22 @@ and bonus breakdown, the extra-dice lines with the flavour's rule text, both dic
 sets in one row coloured by flavour) and the Recent Action's wording (*you
 cannot dodge (Flatfooted)*, *critically hit … (2 major damage)*) still use the
 existing roll card and server text; there is no Five-foot step option yet.
+
+## 4. Build Pending Roll card (2026-12-19)
+
+Asked: build the Pending Roll card left open in entry 3.
+
+**Done (v0.106 f):**
+- Server: the attacker roll carries `title` (the declared weapon's name) and
+  `bonuses` (Bonus/Penalty parts but Circumstance); an extra line carries
+  `flavor { type, label, note }` from the declared weapon's enchantment
+  (*Enhancement* when it has none), with a note written from the Damage Type's
+  `mechanics`.
+- App: `pendingRollCard` — H1 action, H2 weapon (TN) with *Bonus +X* and its
+  parts, rerolls, one line per extra-dice set, all dice in one row (extra dice
+  in the flavour's colour), Roll.
+- Docs: android_app.md → *Pending Roll*.
+
+**Left open:** Fire's bleeding reduction is not in the Damage Type data, so its
+note reads only what the data says; flavour colours were chosen without the
+author; Recent Action wording and the Five-foot step are still open.
