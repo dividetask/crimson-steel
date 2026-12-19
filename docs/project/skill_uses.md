@@ -42,7 +42,7 @@ our own.
 
 ## No Skill covers these
 
-- **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics. The Attribute Check is on the sheet and in the code but has no rule text in `docs/common/`.
+- **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics ([Proficiencies → Attribute Checks](../common/proficiencies/proficiencies_design.md)).
 - **Tying up and knots** (3.5 Use Rope).
 - **Making a forgery** (3.5 Forgery). Spotting one is Appraisal's.
 - **Endurance:** a forced march, holding your breath. The other games use Constitution, not a skill.
@@ -57,7 +57,7 @@ our own.
 
 ## To rule
 
-1. **Attribute Checks and specialization.** Whether a Feat should improve an Attribute Check, and whether that is Skill Specialization of one Skill per Attribute or a Feat of its own. Constitution has no Skill.
+1. **No Feat improves an Attribute Check** (ruled: the idea is dropped).
 2. **Disarm keeps the +2** that knocking an item away had under Steal (`Disarm Bonus`).
 3. **A Steal is resisted with Athletics**, as every Maneuver is: the target keeps its grip.
 4. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.

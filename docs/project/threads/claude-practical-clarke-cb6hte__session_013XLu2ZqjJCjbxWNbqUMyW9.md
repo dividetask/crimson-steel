@@ -248,3 +248,28 @@ Specialization improve the Attribute Check instead of the Skill check.
 - `encounter_design.md`, `check_resolution_design.md` ("Athletics or Martial"
   is gone), `rulebook_index.md`, `proficiencies_design.md` aligned.
 - `skill_uses.md`: a *Ruled* section; the open rulings renumbered.
+
+## 10. No attribute Feat; the Attribute Check; "Initiating Roll" retired (2026-12-19)
+
+**Decided:**
+
+- Forget the Feat that would improve an Attribute Check.
+- "Initiating Roll" is retired for the primary roller. Casting a Spell usually
+  makes its target the primary roller; a Spell cast like a weapon attack makes
+  the caster primary.
+
+**Asked:** how to fix the gap that the Attribute Check has no rule text.
+
+**Done:**
+
+- `proficiencies_design.md` → *Attribute Checks*, written from what the code
+  does (Prowess is the Attribute Contribution alone; no ranks, no untrained
+  penalty, no Floor Ability); glossary and two tests.
+- The retired wording is out of `abilities_design.md` (the cast), three
+  passages of `encounter_design.md` and the closing line of Dice Resolution
+  (design and explainer).
+
+**Asked back, open:** in the Check Resolution chapter "Initiating Roll" also
+names the first Roll of the Supporting side, which is not always primary (a
+casting check a save answers). 60 uses there, and "Defending Roll", wait for
+the author's ruling on what replaces the position's name.

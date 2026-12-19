@@ -149,7 +149,7 @@ Only the Dead are passed over. A Creature that cannot act — Dying, Paralyzed, 
 ## Making an attack
 
 @player
-An attack is an opposed Check (see **Check Resolution**): your attack is the Initiating Roll and the target's defense, if it makes one, is the Defending Roll.
+An attack is an Attack Roll (see **Check Resolution**): you are its primary roller, and the target's defense, if it makes one, opposes your Roll.
 
 1. **Choose a target and a weapon.** The weapon makes the attack **melee** or **ranged** and sets its Speed and damage (see **Equipment**). A Spell that makes an attack roll is a third kind, a **spell** attack.
 2. **Choose your dice**, up to your Dice Cap with the **Martial** Skill, and pay Speed + dice.
@@ -192,7 +192,7 @@ The rule covers weapon attacks, the extra dice a magical weapon throws with them
 ## Defending yourself
 
 @player
-A **Defensive Action** is a Reaction you declare when you are attacked, before the dice are thrown. Your Roll becomes the Defending Roll, so each Success you score cancels one of the attacker's.
+A **Defensive Action** is a Reaction you declare when you are attacked, before the dice are thrown. Your Roll opposes the attack, so each Success you score cancels one of the attacker's.
 
 | Defense | You need | Works against | Uses | Cost |
 |---|---|---|---|---|
@@ -326,7 +326,7 @@ A **Saving Throw** resists an effect aimed at one of your Attributes — a Spell
 - Add the save's Competency Modifier and anything else that applies. An untrained save takes no penalty (see **Skills**).
 - A Creature **without Reactions** (see *Defending yourself*) rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always — a Pinned Creature does not save against a burst of fire, and does save against Bleeding.
 
-Against a Spell, your save is the Defending Roll against the caster's casting Check; when a Spell catches several Creatures, each saves separately against the same casting Roll (see **Magic and Abilities**).
+Against a Spell, you are the primary roller: the caster's casting Roll opposes your save; when a Spell catches several Creatures, each saves separately against the same casting Roll (see **Magic and Abilities**).
 
 The **Concentration save** is something else, despite its name. If you take damage while sustaining a Spell, or in the middle of a Long Cast, make a Check with that Spell's casting Skill — one for each such Spell — at a Circumstance Penalty equal to the Spell's Tier plus the damage just taken. Fail, and a sustained Spell ends with whatever is left in its Reservoir, or the unfinished casting is wasted.
 

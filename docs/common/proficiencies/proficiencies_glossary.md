@@ -32,6 +32,8 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Non-Proficiency Penalty**: Penalty applied to Skill Checks for Skills a Creature has no Proficiency Ranks in. *(configurable, default {{Non-Proficiency Penalty Value}})*
 
+**Attribute Check**: A Check on an Attribute alone, for a task no Skill covers. Its Prowess is the Attribute Contribution, with no ranks and no Non-Proficiency Penalty.
+
 **Direct Prowess**: A Creature's Prowess in a specific Skill which does not account for Prowess in Skills that can be Substituted for the relevant Skill.
 
 **Substituted Prowess**: A Creature's Prowess in a Skill that can be substituted for the relevant Skill.

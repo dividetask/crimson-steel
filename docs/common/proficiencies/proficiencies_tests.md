@@ -31,6 +31,12 @@ Test creatures are described by what their accessor returns. A `creature` named 
 
 **Martial.** `martial` has no Use; it names what narrows it.
 
+## Attribute Checks
+
+**No ranks, no penalty.** Strength 14: Prowess = `floor((14 − 10) / 2) = 2`, translated to `dice_cap = 8, bonus_penalty = 0`. The same Creature rolling an untrained Strength Skill has the same dice and the `-2` Non-Proficiency Penalty.
+
+**The Floor Ability does not lift it.** A Creature with `jack_of_all_trades` rolls the same Attribute Check as one without.
+
 ---
 
 ## Compute Roll inputs for a Proficiency

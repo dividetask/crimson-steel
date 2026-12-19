@@ -386,4 +386,4 @@ Modifiers apply in this fixed order on each Roll:
 ## What lives in the next chapter
 
 @player
-This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, Defender versus Initiator. The single-Roll mechanics above don't change; Check Resolution just composes them.
+This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, primary rollers and their helpers. The single-Roll mechanics above don't change; Check Resolution just composes them.

@@ -92,7 +92,7 @@ A Feat, a Race or a Class can also hand you a single Spell outright, as a **spel
 @player
 You can cast a Spell at its activation time only when something gives it to you: a Class's spellcasting ability, a spell-like ability, or an item that holds it. Knowing of a Spell is not enough; without one of those you cast it only as a Ritual (see *Long Casts and Rituals*).
 
-A cast is a Check (see **Check Resolution**): your casting Roll is the Initiating Roll, and the target's resistance is the Defending Roll.
+A cast is a Check (see **Check Resolution**). The target of your Spell is usually its primary roller: the Check is the target's save, and your casting Roll opposes it. A Spell with an attack roll is cast like a weapon attack, and then you are the primary roller.
 
 1. **Pay the Mana.** A Spell costs Mana by its Tier — the **Mana Cost Per Tier** table under this list. Without the Mana you cannot cast.
 2. **Find your casting Skill.** Where you have the Spell from decides it, not you (see *The casting Skill* below). It supplies your Dice Cap, Competency and Rank for this cast.

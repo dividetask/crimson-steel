@@ -55,6 +55,14 @@ A Skill you have no ranks in is **untrained**. You may still attempt it, but wit
 @implementation
 The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (`../equipment/equipment_design.md`) is a Circumstance penalty on every Check and Saving Throw, the Dodge included, and adds to the untrained penalty. Of the untrained and weapon penalties (both Training) only the worst counts. All are added to the Prowess bonus in the Competency Modifier.
 
+## Attribute Checks
+
+@player
+When a task rests on an Attribute alone and no Skill covers it — forcing a stuck door on Strength — the DM calls for an **Attribute Check**. Your Prowess is what the Attribute adds, with no ranks, and gives your Dice Cap and Competency as for a Skill. An Attribute Check is never untrained, so it takes no {{Non-Proficiency Penalty Value}} penalty; and nothing that belongs to a Skill, its Feats among them, counts on it.
+
+@implementation
+`Prowess = Attribute Contribution` of the Effective Attribute, translated like any Prowess (*From Prowess to dice*). No ranks, no Non-Proficiency Penalty, no Floor Ability, no substitution, no Skill Use. Modifiers on the Attribute's own checks count as on any Roll. An Attribute Check is not a Saving Throw: a save has ranks of its own.
+
 ## Required Skills
 
 @player
@@ -108,7 +116,7 @@ Three kinds of Skill differ:
 - **Magical Skills** have four Uses besides their own. Spellcasting is never narrowed as a whole, only by spell school, through School Specialization.
 - **Martial** is narrowed by weapon group, through Weapon Specialization.
 
-Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a Steal. Raw force with no technique to it, such as forcing a door, is no Use of any Skill: it is a Strength Attribute Check.
+Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a Steal. Raw force with no technique to it, such as forcing a door, is no Use of any Skill: it is a Strength Attribute Check (*Attribute Checks*).
 
 **Magical Skills**
 

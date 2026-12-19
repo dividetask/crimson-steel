@@ -109,4 +109,4 @@ If a Roll has both, Reroll happens first.
 
 ## What lives in the next chapter
 
-This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, Defender versus Initiator. The single-Roll mechanics above don't change; Check Resolution just composes them.
+This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, primary rollers and their helpers. The single-Roll mechanics above don't change; Check Resolution just composes them.
