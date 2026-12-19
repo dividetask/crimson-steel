@@ -76,7 +76,7 @@ helpers do
     r = CreatureSheet.skill_roll(acc, s[:key])
     s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
                          base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks],
-                         prowess: r[:prowess], luck: r[:luck], fumble_threshold: r[:fumble_threshold] })
+                         prowess: r[:prowess], fumble_threshold: r[:fumble_threshold] })
   end
 
   # docs/project/android_app.md → Initiative

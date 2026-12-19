@@ -206,15 +206,19 @@ Weapon Categories:
     base_damage: "str / 2"
     speed: 3
 
-# Armor or a shield worn without proficiency: a Circumstance penalty on every
-# check and Saving Throw. A weapon wielded without proficiency: a Focus
-# penalty on its attacks, which does not stack with the untrained penalty
+# Armor worn without proficiency: a Circumstance penalty on every check and
+# Saving Throw, by the Armor's category. A weapon wielded without proficiency:
+# a Focus penalty on its checks, which does not stack with the untrained
+# penalty; a shield is treated as a weapon, its penalty on its Blocks only
 # (equipment_design.md → Armor and Weapon Proficiency).
-Non-Proficient Armor Penalty: -2
+Non-Proficient Armor Penalty:
+  Light: -1
+  Medium: -2
+  Heavy: -4
 Non-Proficient Weapon Penalty: -2
 
-# Weapon groups, for the Feats that name one (Weapon Focus, Weapon
-# Specialization, Weapon Training). A weapon belongs to every group that
+# Weapon groups, for the Feats that name one (Weapon Specialization, Weapon
+# Proficiency). A weapon belongs to every group that
 # names it in `weapons`, whose `tag` it carries, or — `natural: true` — when
 # it is a natural weapon. The eleven groups are the weapon skills of
 # crimson-steel-rules docs/core-rules/SKILLS.md (2026-03-20); which weapon is

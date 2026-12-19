@@ -19,11 +19,10 @@ A Feat's bonus to a roll is a **Focus** bonus. It stacks with your Prowess and T
 @implementation
 A Feat is a Catalog entry with a name, a description, an optional Prerequisite list, a Repeatable flag, an optional Feat Choice, and the Modifiers, Talents or Spells it grants. The power guideline is a review aid for authors; the engine never evaluates it.
 
-**Feat Competency.** Before a roll's Bonus/Penalty list goes to Dice Resolution, the highest Focus Bonus among the Feats that apply to the roll is added to the roll's own Competency entry (Proficiencies → *Competency Modifier*), and the sum is given as one Competency entry. A Feat's Focus bonus is the sum over every time it is held when it is `repeatable` (Skill Focus), its `add` otherwise. A roll with no Competency of its own (damage) carries the Feat's as its Competency entry. No Feat Modifier has a type outside the Bonus Types List.
+**Feat Competency.** Before a roll's Bonus/Penalty list goes to Dice Resolution, the highest Focus Bonus among the Feats that apply to the roll is added to the roll's own Competency entry (Proficiencies → *Competency Modifier*), and the sum is given as one Competency entry. A Feat's Focus bonus is the sum over every time it is held when it is `repeatable` (Skill Focus), or held for the same Choice when it has `stacks: tier` (Weapon Specialization, at most the Creature's Tier), its `add` otherwise. A roll with no Competency of its own (damage) carries the Feat's as its Competency entry. No Feat Modifier has a type outside the Bonus Types List.
 
 **Skill Feats in the dice.** Every roll with the Bound Skill applies them wherever it is rolled (a tablet's check, the DM's skill roll, a group check, an opposed check, a combat Roll):
 
-- **Fortune's Favor** is +1 Luck: a positive reroll of one die (Dice Resolution → *Reroll*). It does not stack with other Luck on the roll: the highest Luck counts, then any hampering Luck cancels it as usual.
 - **Methodical** sets the roll's Fumble Threshold to 3 in place of {{Default Fumble Threshold}}; the outcome label (Success / Failure / Fumble) is read with it.
 - A combat Roll checks a Skill as follows: an attack, a Block or a Parry the martial skill; Break Free athletics; a casting the Skill its dice name; a Performance its Perform skill; Dodging the Skill the Creature dodges with. Saves are not Skills.
 
@@ -34,7 +33,7 @@ You earn Feat Slots from three places:
 
 - **Race.** Most races give a Feat when you create your character. A race that gives no Feat says so by not granting one.
 - **Class.** Some classes give a Feat at set levels.
-- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in any skill, the martial skill included. Every skill's Slots offer the **Skill Feats** (Skill Focus, Fortune's Favor, Methodical, Multidisciplinary); the martial skill, the Magical Skills, healing, athletics, acrobatics, appraisal, craft and disguise offer their own lists as well.
+- **Skills.** You earn one Feat for every {{Skill Ranks Per Feat}} ranks you have in any skill, the martial skill included. Every skill's Slots offer the **Skill Feats** (Skill Focus, Methodical, Multidisciplinary; the martial skill's leave out Skill Focus, Weapon Specialization being its own); the martial skill, the Magical Skills, healing, athletics, acrobatics, appraisal, craft and disguise offer their own lists as well.
 
 Each Slot is filled from a list that depends on where the Slot came from, described next.
 
@@ -75,7 +74,7 @@ The Feats concept owns every list and every Feat Grant's definition; Race, Class
 Some Feats have Prerequisites. You must meet them to take the Feat. If you later stop meeting one, for example because an Attribute drops, the Feat is inactive until you meet it again. There are four kinds:
 
 - **Attribute.** "Requires {{Default Attribute Prerequisite}}+ Dexterity" means your Dexterity must be at least {{Default Attribute Prerequisite}}.
-- **Feat.** Another Feat you already have. Weapon Specialization requires Weapon Focus.
+- **Feat.** Another Feat you already have. Agile requires 14+ Dexterity.
 - **Race.** Some Feats are only for a subrace, such as Elven Study for high elves.
 - **Skill bonus.** Some Feats need a minimum total Competency bonus (Prowess + Training + Focus) in the Skill, for example +2. You need it to take the Feat, and again to use the Feat on a Spell: the Skill you cast the Spell with must give that bonus.
 
@@ -135,7 +134,7 @@ Metamagic Feats are Magical Feats. The Concentration Check they require, its thr
 ## Martial Feats
 
 @player
-Martial Feats are earned with ranks in the martial skill: Agile, Armor Training, Toughness, Weapon Focus, Weapon Specialization and Weapon Training. **Combat Feats** come only from a Class's combat Feat, which offers the Martial Feats too. Feats come in five groups: General, Active Attack, Passive Attack, Active Defense and Passive Defense. Active Feats are things you choose to do; Passive Feats are always on. Bonuses of the same type do not stack, and only the highest applies.
+Martial Feats are earned with ranks in the martial skill: Agile, Armor Proficiency, Toughness, Weapon Specialization and Weapon Proficiency. **Combat Feats** come only from a Class's combat Feat, which offers the Martial Feats too. Feats come in five groups: General, Active Attack, Passive Attack, Active Defense and Passive Defense. Active Feats are things you choose to do; Passive Feats are always on. Bonuses of the same type do not stack, and only the highest applies.
 
 @implementation
 The five groups are category labels. Martial Feats are `skill: martial`; Combat Feats are `skill: combat` and no Skill Grant offers them. A Class's `combat_feat` Slot chooses from the Combat Feats and the Martial Feats, bound to the martial skill.
@@ -170,7 +169,7 @@ The five groups are category labels. Martial Feats are `skill: martial`; Combat 
 
 Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
 
-The weapon groups Weapon Focus, Weapon Specialization and Weapon Training choose from are in [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*. The catalogued Feats are the Martial and Combat Feats, the Magical Feats (Metamagic Feats among them) and the Human, Dwarf and Elf Racial Feats.
+The weapon groups Weapon Specialization and Weapon Proficiency choose from are in [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*. The catalogued Feats are the Martial and Combat Feats, the Magical Feats (Metamagic Feats among them) and the Human, Dwarf and Elf Racial Feats.
 
 ## Effects
 
@@ -193,9 +192,9 @@ A Feat's `effects` list says what it changes. Each entry names a `target`; only 
 | `block` | `type`, `add` | A Bonus on the Creature's Block roll (Shield Focus). |
 | `attack_reroll` | `condition`, `scope` | The reroll that Condition lays on the Creature's own attack rolls takes `scope` instead: `criticals` is each Ace, the reroll of partial concealment (Blind Fight). |
 | `power_attack` | `damage_per_die` | On a melee attack the Creature may hold dice back: paid for like the others, not rolled, each adding this much to the weapon's base damage. Dice held back and dice rolled together stay within the Dice Cap (Power Attack). |
-| `weapon_damage` | `type`, `add`, `weapon_group` | A Bonus on the damage of a weapon of the group (`choice` is the Feat Choice) (Weapon Focus). |
-| `weapon_attack` | `type`, `add`, `weapon_group` | A Bonus on the attack roll made with a weapon of the group (Weapon Specialization). |
-| `weapon_proficiency` | | The Creature is proficient with the weapons of the Feat Choice: a weapon group, or one weapon (Weapon Training). |
+| `weapon_damage` | `type`, `add`, `weapon_group` | A Bonus on the damage of a weapon of the group (`choice` is the Feat Choice). No Feat uses it now. |
+| `weapon_attack` | `type`, `add`, `weapon_group` | A Bonus on every check made with a weapon of the group, its attacks and parries (Weapon Specialization). |
+| `weapon_proficiency` | | The Creature is proficient with the weapons of the Feat Choice: a weapon group, or one weapon (Weapon Proficiency). |
 | `armor_proficiency` | `add` | The Creature is proficient with that many more Armor categories, in the order light, medium, heavy, starting after the last one its Classes give it in full (Armor Training). |
 | `skill_check` | `type`, `add` | A Bonus on every roll made with the Feat's Bound Skill, part of its Competency entry; each time the Feat is held adds `add` (Skill Focus). |
 | `failed_block_resilience` | `type`, `add` | Damage Resilience against a hit the Creature's Block did not stop. As a typed Bonus it adds only what it exceeds the same Type the Creature's Conditions already give (Shield Focus). |

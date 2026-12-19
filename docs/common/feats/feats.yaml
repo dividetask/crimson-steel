@@ -8,7 +8,7 @@
 #                  Feat, for the Magical Skills), `ritual` (a Ritual Magic
 #                  Feat) or `any_skill` (a Skill Feat, for every Skill).
 #                  Omitted for a Generic Feat.
-#                  A Race's list may still name a Skill Feat (Armor Training).
+#                  A Race's list may still name a Skill Feat (Armor Proficiency).
 #   race           Race it is a Racial Feat of. Omitted otherwise.
 #   category       Grouping inside its Skill's list.
 #   prerequisites  All required. `race: <name>` asks for that Race or subrace.
@@ -63,12 +63,12 @@ Agile:
   effects: [{target: combat_pool, add: 2}]
   description: "Increase your Combat Pool by 2."
 
-Armor Training:
+Armor Proficiency:
   skill: martial
   category: General
   repeatable: true
   effects: [{target: armor_proficiency, add: 1}]
-  description: "Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor training. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency."
+  description: "Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor proficiency. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency."
 
 Dodge:
   skill: combat
@@ -105,24 +105,16 @@ Toughness:
   effects: [{target: damage_resilience, add: 1}]
   description: "Increase your racial damage resilience by 1."
 
-Weapon Focus:
-  skill: martial
-  category: General
-  repeatable: true
-  choice: weapon_group
-  effects: [{target: weapon_damage, type: Focus, add: 1, weapon_group: choice}]
-  description: "Choose one weapon group and gain a +1 Focus bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat."
-
 Weapon Specialization:
   skill: martial
   category: General
-  prerequisites: [{feat: Weapon Focus, same_choice: true}]
   repeatable: true
+  stacks: tier
   choice: weapon_group
   effects: [{target: weapon_attack, type: Focus, add: 1, weapon_group: choice}]
-  description: "The +1 Focus bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group."
+  description: "Choose a weapon group and gain a +1 Focus bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier."
 
-Weapon Training:
+Weapon Proficiency:
   skill: martial
   category: General
   repeatable: true
@@ -436,11 +428,6 @@ Skill Focus:
   repeatable: true
   effects: [{target: skill_check, type: Focus, add: 1}]
   description: "You gain a +1 Focus bonus on checks with this skill. Each time you take this feat for the same skill, the bonus increases by 1."
-
-Fortune's Favor:
-  skill: any_skill
-  category: Skill
-  description: "You gain a +1 Luck bonus on checks with this skill: reroll one die that is not a Success. It does not stack with other Luck bonuses."
 
 Methodical:
   skill: any_skill

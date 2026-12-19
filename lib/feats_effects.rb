@@ -80,10 +80,15 @@ module Feats
   # apply (Feat Competency). `context` is what the roll is made with or at —
   # { school:, weapon_groups: [] } — matched against each effect's own
   # `school` / `weapon_group` (`choice` stands for the Feat's Choice).
+  # A `stacks` Feat adds every time it is held for the Choice, up to its cap.
   def competency(accessor, target, skill: nil, **context)
-    effects(accessor, target, skill: skill).filter_map do |f, e|
-      next unless e['type'].to_s == 'Focus' && effect_matches?(f, e, context)
-      e['add'].to_i
+    matched = effects(accessor, target, skill: skill).select do |f, e|
+      e['type'].to_s == 'Focus' && effect_matches?(f, e, context)
+    end
+    matched.group_by { |f, _| f[:name] }.map do |name, list|
+      entry = feat(name) || {}
+      next list.map { |_, e| e['add'].to_i }.max unless entry['stacks']
+      [list.sum { |_, e| e['add'].to_i }, stack_max(accessor, entry)].min
     end.max.to_i
   end
 
@@ -107,11 +112,6 @@ module Feats
     return entry unless add.positive?
     entry ? [entry[0], entry[1].to_i + add, *entry[2..]] : ['Competency', add]
   end
-
-  # Fortune's Favor: the +1 Luck its Skill's checks carry (a positive reroll
-  # of one die), 0 without it. Luck does not stack: the caller takes the
-  # highest of it and any other Luck.
-  def fortune(accessor, key) = held_for_skill?(accessor, "Fortune's Favor", key) ? 1 : 0
 
   # Methodical: the Fumble Threshold of its Skill's checks; nil (the Default)
   # without it.

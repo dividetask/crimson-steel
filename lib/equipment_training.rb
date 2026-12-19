@@ -24,7 +24,7 @@ module EquipmentTraining
   # ---- Armor ------------------------------------------------------------------
 
   # [{ category:, metal: }] the Creature may wear; `metal: false` is non-metal
-  # only. Each Armor Training adds the next category it lacks.
+  # only. Each Armor Proficiency feat adds the next category it lacks.
   def armor_rules(accessor)
     texts = class_texts(accessor) or return nil
     rules = texts.flat_map { |t| Array(t['armor_proficiencies']) }.map do |r|
@@ -42,22 +42,31 @@ module EquipmentTraining
     rules.any? { |r| r[:category] == cat && (r[:metal].nil? || r[:metal] == !!definition['metal']) }
   end
 
-  # The Armor and shields the Creature wears without being proficient.
-  def untrained_armor(accessor)
-    return [] unless accessor.respond_to?(:id) && class_texts(accessor)
+  # The Armor (+shields+: the shields) the Creature wears without being
+  # proficient, as { item_type => Armor category }.
+  def untrained_armor(accessor, shields: false)
+    return {} unless accessor.respond_to?(:id) && class_texts(accessor)
     cat = Equipment.catalog
-    Equipment.instance.get_inventory("creature:#{accessor.id}").select(&:equipped).filter_map do |s|
+    Equipment.instance.get_inventory("creature:#{accessor.id}").select(&:equipped).each_with_object({}) do |s, out|
       type = cat.item_type(s.item_type)
       next unless type && type[:category] == 'Armor'
-      s.item_type unless armor_proficient?(accessor, type[:definition])
-    end.uniq
+      category = type[:definition]['category'].to_s
+      next unless (category == 'Shield') == shields
+      out[s.item_type] = category unless armor_proficient?(accessor, type[:definition])
+    end
   rescue StandardError
-    []
+    {}
   end
 
-  # 0, or the Competency penalty on every check and Saving Throw.
+  # 0, or the Circumstance penalty on every check and Saving Throw: the worst
+  # of the untrained Armor's categories.
   def armor_penalty(accessor)
-    untrained_armor(accessor).empty? ? 0 : Equipment.catalog.non_proficient_armor_penalty
+    untrained_armor(accessor).values.map { |c| Equipment.catalog.non_proficient_armor_penalty(c) }.min || 0
+  end
+
+  # 0, or the Focus penalty on a Block: a shield is treated as a weapon.
+  def shield_penalty(accessor)
+    untrained_armor(accessor, shields: true).empty? ? 0 : Equipment.catalog.non_proficient_weapon_penalty
   end
 
   # ---- Weapons ----------------------------------------------------------------

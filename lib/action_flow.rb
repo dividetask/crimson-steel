@@ -295,7 +295,7 @@ class ActionFlow
   # +player+: ->(combatant_id) { true when a player's phone rolls for them }:
   # those Rolls wait for the DM's Approve (#release).
   # +traits+: ->(combatant_id, skill_key) { { luck:, fumble_threshold: } }, the
-  # Skill Feats that change the dice (Fortune's Favor, Methodical).
+  # Skill Feats that change the dice (Methodical).
   def sync!(s, claimed:, player: ->(_) { false }, traits: nil)
     @player_check = player
     @traits = traits
@@ -969,18 +969,10 @@ class ActionFlow
     t
   end
 
-  # Fortune's Favor's +1 Luck does not stack with other Luck: the highest
-  # counts, then the hampering cancels it (ServerBuilder#recompute_luck).
   def apply_traits!(spec, r, owner)
     skill = roll_skill(r)
     tr = skill && owner && @traits && (@traits.call(owner, skill) rescue nil)
-    return unless tr
-    if tr[:luck].to_i.positive? && r.key?('luck_pos')
-      net = [r['luck_pos'].to_i, tr[:luck].to_i].max - r['luck_neg'].to_i
-      spec['positive_reroll'] = [net, 0].max
-      spec['negative_reroll'] = [-net, 0].max
-    end
-    spec['fumble_threshold'] = tr[:fumble_threshold].to_i if tr[:fumble_threshold]
+    spec['fumble_threshold'] = tr[:fumble_threshold].to_i if tr && tr[:fumble_threshold]
   end
 
   # The Skill a Roll checks, for its Skill Feats; :dodge for Dodging (its

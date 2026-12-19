@@ -149,14 +149,14 @@ helpers do
 
   # A Combatant whose Character is assigned to a phone: its choices and dice
   # go to that phone. Everyone else's are the DM's.
-  # ActionFlow#sync!'s +traits+: a Combatant's Fortune's Favor and Methodical
+  # ActionFlow#sync!'s +traits+: a Combatant's Methodical
   # for a Skill (feats.yaml → Skill Feats).
   def flow_traits
     lambda do |combatant_id, skill|
       c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i } or return nil
       acc = Creatures.lookup(c[:creature_id]) or return nil
       key = skill == :dodge ? Feats.dodge_proficiency(acc) : skill.to_s
-      { luck: Feats.fortune(acc, key), fumble_threshold: Feats.fumble_threshold(acc, key) }
+      { fumble_threshold: Feats.fumble_threshold(acc, key) }
     end
   end
 

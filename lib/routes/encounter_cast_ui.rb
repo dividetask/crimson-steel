@@ -714,7 +714,7 @@ helpers do
         tier: (tacc&.tier rescue nil),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
-        block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
+        block:   feat_competency_inputs(block_inputs(tacc), Feats.competency(tacc, 'block')),
         has_shield: equipped_shield?(c[:creature_id]),
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),

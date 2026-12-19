@@ -18,7 +18,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Generic Feat**: A Feat that is not tied to a Skill. Racial Feats are Generic Feats.
 
-**Racial Feat**: A Generic Feat belonging to a Race. A Slot that allows any Generic Feat may take another Race's Racial Feat. A Race's list may also name a Skill Feat, such as Armor Training.
+**Racial Feat**: A Generic Feat belonging to a Race. A Slot that allows any Generic Feat may take another Race's Racial Feat. A Race's list may also name a Skill Feat, such as Armor Proficiency.
 
 **Skill Feat**: A Feat tied to a Skill. A Skill's threshold offers it, and a Feat taken from that Slot is used only with that Skill.
 

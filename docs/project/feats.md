@@ -76,13 +76,13 @@ Feat is its text: the DM and the player apply it.
 | Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
 | Spell Specialization | Offers only Spells of a school held with Spell Focus. Its three benefits are still its text. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
-| Armor Training | One more Armor category worn without the −2 (below). |
+| Armor Proficiency | One more Armor category worn without its penalty (below). |
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
 | Quarter Blood, Magical Training, Dwarven Magic, Fey Magic, Arcane Training, Elven Study, Drow Heritage | The trait or Spell they give. |
 
-**Weapon Feats** (author, 2026-12-17) — Weapon Focus: +1 Competency on
-damage with the group. Weapon Specialization: +1 on the attack too. Weapon
-Training: proficiency with a group or one weapon. Its "weapons of a race"
+**Weapon Feats** (author, 2026-12-19) — Weapon Specialization: +1 Focus on
+every check with the group (attacks and parries), +1 more per copy up to the
+Tier. Weapon Proficiency: proficiency with a group or one weapon. Its "weapons of a race"
 and "one exotic weapon" are not defined yet.
 
 **Its text only**, with what each waits on:
@@ -112,13 +112,17 @@ and "one exotic weapon" are not defined yet.
 The rule is [equipment_design.md](../common/equipment/equipment_design.md) →
 *Armor and Weapon Proficiency* (author, 2026-12-10):
 
-- **Armor or a shield worn without proficiency:** −2 Competency on every
-  check and every Saving Throw, the Dodge included. It is part of the roll's
+- **Armor worn without proficiency** (author, 2026-12-19): a Circumstance
+  penalty by its category — Light −1, Medium −2, Heavy −4
+  (`equipment_config.yaml` → `Non-Proficient Armor Penalty`) — on every check
+  and every Saving Throw, the Dodge included. It is part of the roll's
   Competency wherever that is shown; the sheet's math names it `Armor without
   proficiency`.
-- **A weapon wielded without proficiency:** −2 Competency on attacks with it,
-  and — as the martial Competency is also the weapon's bonus damage — on its
-  damage.
+- **A weapon wielded without proficiency:** −2 Focus on its attacks and
+  parries, and — as the martial Competency is also the weapon's bonus damage —
+  on its damage.
+- **A shield** is treated as a weapon (author, 2026-12-19): without
+  proficiency, −2 Focus on its Blocks and nothing else.
 - What a Creature is proficient with is what its Classes list in
   [class_descriptions.yaml](../common/creatures/class_descriptions.yaml). A
   Creature with no Class, or with a Class that lists nothing (a monster, an
@@ -139,7 +143,7 @@ Groups`.
   are there; no such Feat is written.
 - **Power Attack in the app.** A player says how many dice to hold back; the
   DM picks it in the Attack builder.
-- **Weapon Training's other choices.** Its text also offers the weapons of a
+- **Weapon Proficiency's other choices.** Its text also offers the weapons of a
   Race and a single exotic weapon; neither is defined.
 - **A Skill's Feat applied to its Spells.** A Magical Feat that is computed
   (Spell Focus) counts only for Spells cast with its Skill. The Feats that

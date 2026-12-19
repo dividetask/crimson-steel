@@ -30,8 +30,8 @@ RSpec.describe Feats do
 
     it 'offers every Generic Feat, and the Feats it names, on a list with any_generic' do
       names = described_class.offered('Human Bonus Feats').map { |o| o[:name] }
-      expect(names).to include('Armor Training', 'Prodigy', 'Dwarven Magic', 'Elven Study')
-      expect(names).not_to include('Weapon Focus', 'Spell Focus')
+      expect(names).to include('Armor Proficiency', 'Prodigy', 'Dwarven Magic', 'Elven Study')
+      expect(names).not_to include('Weapon Specialization', 'Spell Focus', 'Saturation Resistance')
     end
 
     it 'offers a Skill list by Skill, and a fixed Choice as the list gives it' do
@@ -122,19 +122,19 @@ RSpec.describe Feats do
     end
 
     it 'does not offer a pending Feat, and gives nothing for one held' do
-      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Weapon Focus')
-      allow(described_class).to receive(:pending?).and_wrap_original { |m, n| n == 'Weapon Focus' || m.call(n) }
+      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Weapon Specialization')
+      allow(described_class).to receive(:pending?).and_wrap_original { |m, n| n == 'Weapon Specialization' || m.call(n) }
       names = described_class.offered('Martial Feats').map { |o| o[:name] }
-      expect(names).not_to include('Weapon Focus')
+      expect(names).not_to include('Weapon Specialization')
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      expect(described_class.refused(acc(fighter), 'martial_feat', 'Weapon Focus', 'Axes')).to match(/not on the Martial Feats and Skill Feats list/)
-      expect(described_class.active?(acc(fighter), feat('Weapon Focus', 'martial_feat', 'Axes'))).to be(false)
+      expect(described_class.refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Axes')).to match(/not on the Martial Feats and Skill Feats list/)
+      expect(described_class.active?(acc(fighter), feat('Weapon Specialization', 'martial_feat', 'Axes'))).to be(false)
     end
 
     it 'offers a Healing Slot the Ritual Magic Feats' do
       healer = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation healing] })))
       slot = described_class.pickable_slots(healer).find { |s| s[:grant] == 'healing_feat' }
-      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals', 'Skill Focus', "Fortune's Favor", 'Methodical', 'Multidisciplinary'])
+      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals', 'Skill Focus', 'Methodical', 'Multidisciplinary'])
     end
 
     it 'binds a Class Slot to the Skill of the Class that gives it' do
@@ -194,24 +194,25 @@ RSpec.describe Feats do
       expect(refused(acc(strong), 'martial_feat', 'Agile')).to be_nil
     end
 
-    it 'checks a Feat Prerequisite, with the same Choice where the Feat asks for it' do
+    it 'holds Weapon Specialization for one group as many times as its Tier' do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      expect(refused(acc(fighter), 'martial_feat', 'Weapon Specialization', 'Light Blades'))
-        .to eq('Weapon Specialization requires Weapon Focus (Light Blades).')
-      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'light blades'))
-      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Light Blades')).to be_nil
-      expect(refused(focused, 'martial_feat', 'Weapon Specialization', 'Axes'))
-        .to eq('Weapon Specialization requires Weapon Focus (Axes).')
+      tier = acc(fighter).tier
+      spec = Array.new(tier) { feat('Weapon Specialization', 'martial_feat', 'Light Blades') }
+      expect(refused(with(fighter, *spec[1..]), 'martial_feat', 'Weapon Specialization', 'Light Blades')).to be_nil
+      expect(refused(with(fighter, *spec), 'martial_feat', 'Weapon Specialization', 'light blades'))
+        .to match(/#{tier} times already, the most at Tier #{tier}/)
+      expect(refused(with(fighter, *spec), 'martial_feat', 'Weapon Specialization', 'Axes')).to be_nil
+      held = with(fighter, *spec, *spec)
+      expect(described_class.competency(held, 'weapon_attack', weapon_groups: ['Light Blades'])).to eq(tier)
+      expect(described_class.competency(with(fighter, spec.first), 'weapon_attack', weapon_groups: ['Light Blades'])).to eq(1)
     end
 
     it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      lucky = with(fighter, feat("Fortune's Favor", 'martial_feat'))
-      expect(refused(lucky, 'martial_feat', "Fortune's Favor")).to match(/has Fortune's Favor already/)
+      careful = with(fighter, feat('Methodical', 'martial_feat'))
+      expect(refused(careful, 'martial_feat', 'Methodical')).to match(/has Methodical already/)
       expect(refused(with(fighter), 'martial_feat', 'Dodge')).to match(/not on the/)
-      focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Light Blades'))
-      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'light blades')).to match(/already/)
-      expect(refused(focused, 'martial_feat', 'Weapon Focus', 'Axes')).to be_nil
+      expect(refused(with(fighter), 'martial_feat', 'Skill Focus')).to match(/not on the/)
     end
 
     it 'holds a Feat once for each Skill it is bound to' do
@@ -378,11 +379,11 @@ RSpec.describe Feats do
       done = walk(rec, 'Prodigy', 'str;con')
       expect(done[:ready]).to eq(grant: 'bonus_feat', feat: 'Prodigy', choice: %w[str con])
       fighter = F.record(race: 'humanoid', classes: { fighter: 6 })
-      asked = walk(fighter, 'Weapon Focus')[:question]
+      asked = walk(fighter, 'Weapon Specialization')[:question]
       expect(asked[:options].map { |o| o[:value] }).to eq(EquipmentTraining.group_names)
-      picked = walk(fighter, 'Weapon Focus', 'Axes')
+      picked = walk(fighter, 'Weapon Specialization', 'Axes')
       expect(picked[:ready][:choice]).to eq('Axes')
-      training = walk(fighter, 'Weapon Training')[:question][:options].map { |o| o[:value] }
+      training = walk(fighter, 'Weapon Proficiency')[:question][:options].map { |o| o[:value] }
       expect(training).to include('Axes', 'Whip')
       expect(training).not_to include('Claw')
     end

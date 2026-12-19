@@ -76,3 +76,45 @@ The author suspects some overlap with general feats.
 
 **Open:** Improved Initiative and Extended Health placement; the Armor
 Training overlap; which classes get Combat Feats.
+
+## 6. Armor penalty by weight (2026-12-19)
+
+**Asked:** being non-proficient with armor costs −1, −2 or −4 by its weight
+(light, medium, heavy), defined in a YAML. Asked back how shields and armor
+plus shield should work.
+
+## 7. The Martial Feat list (2026-12-19)
+
+**Asked:** the Martial list with descriptions. Given in chat.
+
+## 8. Shields, overlap, Weapon Specialization, removals (2026-12-19)
+
+**Decided:**
+- Shields are treated like weapons for proficiency: the penalty applies only to
+  Blocks made with them.
+- The overlap the author meant: Skill Focus and Weapon Specialization. Focus
+  bonuses should apply to a portion of a skill, as Weapon Specialization does
+  to a weapon group; Skill Focus is to be reworked per skill and is not
+  offered to martial.
+- Armor Training → **Armor Proficiency**, Weapon Training → **Weapon
+  Proficiency** (texts given).
+- **Weapon Specialization:** a weapon group, +1 Focus on all checks with those
+  weapons, +1 per copy up to the Tier.
+- Remove Weapon Focus. Remove Fortune's Favor from all skills.
+
+**Done:**
+- `equipment_config.yaml`: `Non-Proficient Armor Penalty` Light −1, Medium
+  −2, Heavy −4 (Circumstance, every check and save; the worst of several).
+  Shields leave the armor penalty; an untrained shield puts the Non-Proficient
+  Weapon Penalty (Focus) on its Blocks (`EquipmentTraining.shield_penalty`).
+- Parries now use the parrying weapon's own inputs: its non-proficiency
+  penalty and Weapon Specialization, as attacks do.
+- Feats: renames (data and pending-issue data too), Weapon Focus and Fortune's
+  Favor removed with the Luck plumbing built for it (server, web, app);
+  Weapon Specialization `stacks: tier` (held per group up to the Tier, at
+  least once; its bonus sums to that cap); `martial_feat` `except: [Skill
+  Focus]`.
+- Docs and specs updated.
+
+**Open:** Skill Focus subsections per skill; whether Focus penalties
+(untrained) are narrowed too; Tier 0 cap for Weapon Specialization.

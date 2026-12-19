@@ -436,27 +436,29 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 ## Armor and Weapon Proficiency
 
-With `Non-Proficient Armor Penalty = -2` and `Non-Proficient Weapon Penalty = -2`.
+With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `Non-Proficient Weapon Penalty = -2`.
 
-**Armor the Classes do not list.** A Wizard wearing Leather armor and Robes is not proficient with the Leather armor: Armor penalty −2. In Robes alone: 0. With a Light wooden shield: −2. A Fighter in Plate mail with a Tower shield: 0.
+**Armor the Classes do not list.** A Wizard wearing Leather armor and Robes is not proficient with the Leather armor: Armor penalty −1. In Chain mail −2, in Plate mail −4, in Robes alone 0. A Fighter in Plate mail with a Tower shield: 0.
+
+**A shield is a weapon.** A Wizard with a Light wooden shield: Armor penalty 0, shield penalty −2 (on its Blocks). A Fighter with a Tower shield: shield penalty 0.
 
 **Non-metal only.** A Druid in Hide armor: 0. In Chain mail: −2.
 
 **No list.** A Creature with no Class in Plate mail: 0, and no penalty with a Great axe.
 
-**Armor Training.** A Wizard with one Armor Training: Leather armor 0, Chain mail −2. With two: Chain mail 0, Plate mail −2.
+**Armor Proficiency.** A Wizard with one Armor Proficiency: Leather armor 0, Chain mail −2. With two: Chain mail 0, Plate mail −4.
 
 **Every check and Saving Throw.** A Wizard trained in `arcana`, in Chain mail: the Competency Modifier of `arcana` and of `dex_save` are each 2 lower than in Robes; the breakdown names the penalty's source as Armor without proficiency.
 
-**The worst Competency penalty.** The same Wizard's untrained `stealth` takes −2, not −4.
+**Untrained and Armor.** The same Wizard's untrained `stealth` takes −4: the untrained −2 (Focus) and the Armor −2 (Circumstance).
 
 **Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
 
-**Weapon Training.** A Wizard holding Weapon Training (Light Blades): Long sword 0, Great axe −2. Holding Weapon Training (Whip): Whip 0.
+**Weapon Proficiency.** A Wizard holding Weapon Proficiency (Light Blades): Long sword 0, Great axe −2. Holding Weapon Proficiency (Whip): Whip 0.
 
 **Weapon groups.** Hand axe is in Axes and Thrown Weapons, Javelin in Spears and Thrown Weapons, Claw in Natural, Long sword in Light Blades, Unarmed in Monk Weapons and Natural. Every weapon a group names is in the weapon catalog, and every weapon is in at least one group.
 
-**The sheet.** A Fighter 6 holding Weapon Focus (Axes) and Weapon Specialization (Axes): the Hand axe row of Actions shows 1 more attack and 1 more damage than without them; the Long sword row is unchanged. A Wizard with a Dagger and a Long sword: the Long sword row shows 2 less attack.
+**The sheet.** A Fighter 6 holding Weapon Specialization (Axes): the Hand axe row of Actions shows 1 more attack than without it, and the same damage; the Long sword row is unchanged. A Wizard with a Dagger and a Long sword: the Long sword row shows 2 less attack.
 
 ---
 

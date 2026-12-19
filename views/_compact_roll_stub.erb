@@ -24,7 +24,7 @@
 
   config = { tn: roll[:tn], dice_count: roll[:dice_count],
              die_size: roll[:die_size], starting_value: sv,
-             luck: roll[:luck].to_i, fumble_threshold: roll[:fumble_threshold] }
+             fumble_threshold: roll[:fumble_threshold] }
   # base_tn + bonus_penalty_list travel with the roll so the Log page can show
   # the TN math; ranks so the Log can show how trained the Skill was.
   meta   = { creature_id: creature_id, creature_name: roll[:creature_name],

@@ -173,7 +173,7 @@ An attack is an opposed Check (see **Check Resolution**): your attack is the Ini
 
 A defender's Roll carries its own Competency Modifier and Inherent Bonus. Only the largest Bonus and the largest Penalty of each Type count.
 
-**Without proficiency.** An attack with a weapon you are not proficient with takes the Non-Proficient Weapon Penalty ({{Non-Proficient Weapon Penalty}}) as a Competency penalty. Armor or a shield you are not proficient with puts the Non-Proficient Armor Penalty ({{Non-Proficient Armor Penalty}}) on every Check and every Saving Throw you make while you wear it, the Dodge included. Of the Competency penalties on one Roll only the worst counts (see **Equipment**).
+**Without proficiency.** An attack or parry with a weapon you are not proficient with takes the Non-Proficient Weapon Penalty ({{Non-Proficient Weapon Penalty}}) as a Focus penalty; so does a Block with a shield you are not proficient with. Armor you are not proficient with puts a Circumstance penalty by its category ({{Non-Proficient Armor Penalty > Light}} Light, {{Non-Proficient Armor Penalty > Medium}} Medium, {{Non-Proficient Armor Penalty > Heavy}} Heavy) on every Check and every Saving Throw you make while you wear it, the Dodge included (see **Equipment**).
 
 ### Blindness and concealment
 
@@ -1120,7 +1120,7 @@ A Defensive Action is a Reaction the defender declares on the attacker's turn ag
 | Block | Martial | Melee, ranged, and spell attack rolls. |
 | Dodge | `dex_save` proficiency (Dice Cap + Modifiers only) | Melee, ranged, and spell attack rolls. |
 
-Weapon-specific bonuses (e.g. Weapon Training for a particular weapon family) apply on top of Martial when the defender is using that weapon for Parry, or that shield for Block. Such bonuses are surfaced via the Abilities domain's Modifier system; Combat does not enumerate them.
+Weapon-specific bonuses and penalties (Weapon Specialization for the weapon's group, the Non-Proficient Weapon Penalty) apply on top of Martial when the defender is using that weapon for Parry; a shield's Non-Proficient Weapon Penalty applies to its Block. Such bonuses are surfaced via the Abilities domain's Modifier system; Combat does not enumerate them.
 
 **Cost:** All three Defensive Actions consume one Reaction allowance plus dice from the defender's Combat Pool. The defender chooses the dice count from Reaction Action Minimum up to Combat Pool Remaining (Dice Cap still applies as a per-Roll cap).
 - Parry costs that weapon's Speed + dice; Block and Dodge are Speed 0 + dice.

@@ -195,7 +195,7 @@ RSpec.describe 'Level Up stub', type: :request do
 
   let(:ash_all) do
     # The last three fill the Skill Feat Slots Bard 4 earns.
-    ash_answers + ['Armor Training', 'Familiar', 'Quicken Spell'] + ['Skill Focus'] * 3
+    ash_answers + ['Armor Proficiency', 'Familiar', 'Quicken Spell'] + ['Methodical'] * 3
   end
 
   # docs/project/level_up.md → The level the DM sets

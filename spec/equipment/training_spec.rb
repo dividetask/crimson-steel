@@ -37,12 +37,20 @@ RSpec.describe EquipmentTraining do
   end
 
   describe 'Armor' do
-    it 'takes the penalty for Armor or a shield the Classes do not list, and none for clothing' do
-      expect(described_class.untrained_armor(wear(wizard, 'Leather armor', 'Robes'))).to eq(['Leather armor'])
-      expect(wear(wizard, 'Leather armor').armor_penalty).to eq(-2)
+    it 'takes the penalty by the Armor category the Classes do not list, and none for clothing' do
+      expect(described_class.untrained_armor(wear(wizard, 'Leather armor', 'Robes'))).to eq('Leather armor' => 'Light')
+      expect(wear(wizard, 'Leather armor').armor_penalty).to eq(-1)
+      expect(wear(wizard, 'Chain mail').armor_penalty).to eq(-2)
+      expect(wear(wizard, 'Plate mail').armor_penalty).to eq(-4)
       expect(wear(wizard, 'Robes').armor_penalty).to eq(0)
       expect(wear(fighter, 'Plate mail', 'Tower shield').armor_penalty).to eq(0)
-      expect(wear(wizard, 'Light wooden shield').armor_penalty).to eq(-2)
+    end
+
+    it 'treats a shield as a weapon: its penalty falls on its Blocks only' do
+      shielded = wear(wizard, 'Light wooden shield')
+      expect(shielded.armor_penalty).to eq(0)
+      expect(described_class.shield_penalty(shielded)).to eq(Equipment.catalog.non_proficient_weapon_penalty)
+      expect(described_class.shield_penalty(wear(fighter, 'Tower shield'))).to eq(0)
     end
 
     it 'lets a Class listed for non-metal Armor only wear that' do
@@ -55,13 +63,13 @@ RSpec.describe EquipmentTraining do
       expect(described_class.weapon_penalty(monster, 'Great axe')).to eq(0)
     end
 
-    it 'adds one category with each Armor Training' do
-      one = wizard(held('Armor Training'))
+    it 'adds one category with each Armor Proficiency' do
+      one = wizard(held('Armor Proficiency'))
       expect(wear(one, 'Leather armor').armor_penalty).to eq(0)
       expect(wear(one, 'Chain mail').armor_penalty).to eq(-2)
-      two = wizard(held('Armor Training'), held('Armor Training'))
+      two = wizard(held('Armor Proficiency'), held('Armor Proficiency'))
       expect(wear(two, 'Chain mail').armor_penalty).to eq(0)
-      expect(wear(two, 'Plate mail').armor_penalty).to eq(-2)
+      expect(wear(two, 'Plate mail').armor_penalty).to eq(-4)
     end
 
     it 'lays the penalty on every check and Saving Throw as a Competency penalty' do
@@ -99,10 +107,10 @@ RSpec.describe EquipmentTraining do
       expect(described_class.weapon_penalty(wizard, 'Unarmed')).to eq(0)
     end
 
-    it 'gives Weapon Training its weapon group, or its one weapon' do
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Light Blades')), 'Long sword')).to eq(0)
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Light Blades')), 'Great axe')).to eq(-2)
-      expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Whip')), 'Whip')).to eq(0)
+    it 'gives Weapon Proficiency its weapon group, or its one weapon' do
+      expect(described_class.weapon_penalty(wizard(held('Weapon Proficiency', 'Light Blades')), 'Long sword')).to eq(0)
+      expect(described_class.weapon_penalty(wizard(held('Weapon Proficiency', 'Light Blades')), 'Great axe')).to eq(-2)
+      expect(described_class.weapon_penalty(wizard(held('Weapon Proficiency', 'Whip')), 'Whip')).to eq(0)
     end
 
     it 'counts the Race: every Elf is proficient with the Longbow and the Rapier (author, 2026-12-18)' do
@@ -117,12 +125,11 @@ RSpec.describe EquipmentTraining do
   describe 'the sheet' do
     def row(creature, weapon) = CreatureSheet.actions(creature).find { |r| r[:name] == weapon }
 
-    it 'shows the proficiency penalty and the weapon Feats on the attack row' do
+    it 'shows the proficiency penalty and Weapon Specialization on the attack row' do
       plain = wear(fighter, 'Hand axe', 'Long sword')
-      a = acc(FT.record(id: 9302, classes: { fighter: 6 },
-                        feats: [held('Weapon Focus', 'Axes'), held('Weapon Specialization', 'Axes')]))
+      a = acc(FT.record(id: 9302, classes: { fighter: 6 }, feats: [held('Weapon Specialization', 'Axes')]))
       expect(row(a, 'Hand axe')[:attack_bonus]).to eq(row(plain, 'Hand axe')[:attack_bonus] + 1)
-      expect(row(a, 'Hand axe')[:dmg_bonus]).to eq(row(plain, 'Hand axe')[:dmg_bonus] + 1)
+      expect(row(a, 'Hand axe')[:dmg_bonus]).to eq(row(plain, 'Hand axe')[:dmg_bonus])
       expect(row(a, 'Long sword')).to eq(row(plain, 'Long sword'))
       w = wear(wizard, 'Dagger', 'Long sword')
       expect(row(w, 'Long sword')[:attack_bonus]).to eq(row(w, 'Dagger')[:attack_bonus] - 2)
@@ -145,12 +152,10 @@ RSpec.describe EquipmentTraining do
       weapons.each { |w| expect(described_class.weapon_groups(w)).not_to be_empty, w }
     end
 
-    it 'gives Weapon Focus its damage and Weapon Specialization its attack, for the group chosen' do
-      a = acc(FT.record(id: 9306, classes: { fighter: 12 },
-                        feats: [held('Weapon Focus', 'Axes'), held('Weapon Specialization', 'Axes')]))
-      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Axes', 'Thrown Weapons'])).to eq(1)
-      expect(Feats.competency(a, 'weapon_attack', weapon_groups: ['Axes'])).to eq(1)
-      expect(Feats.competency(a, 'weapon_damage', weapon_groups: ['Light Blades'])).to eq(0)
+    it 'gives Weapon Specialization its checks, for the group chosen' do
+      a = acc(FT.record(id: 9306, classes: { fighter: 12 }, feats: [held('Weapon Specialization', 'Axes')]))
+      expect(Feats.competency(a, 'weapon_attack', weapon_groups: ['Axes', 'Thrown Weapons'])).to eq(1)
+      expect(Feats.competency(a, 'weapon_attack', weapon_groups: ['Light Blades'])).to eq(0)
       expect(Feats.competency(a, 'weapon_attack', weapon_groups: [])).to eq(0)
     end
   end

@@ -895,8 +895,7 @@ module CreatureSheet
       dice_count: ri[:dice_cap].to_i, die_size: cfg.die_size,
       tn: tn_info[:tn], starting_value: tn_info[:starting_value],
       base_tn: base_tn, bonus_penalty_list: bpl,
-      # Fortune's Favor and Methodical (feats.yaml → Skill Feats).
-      luck: Feats.fortune(accessor, key),
+      # Methodical (feats.yaml → Skill Feats).
       fumble_threshold: Feats.fumble_threshold(accessor, key) || cfg.default_fumble_threshold }
   rescue StandardError
     nil

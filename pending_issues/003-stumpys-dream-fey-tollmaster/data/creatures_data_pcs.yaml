@@ -39,7 +39,7 @@ characters:
     - wis
     - con
   feats:
-  - feat: Armor Training
+  - feat: Armor Proficiency
     grant: bonus_racial_feat_dwarf
   player: Jarett
   metadata:

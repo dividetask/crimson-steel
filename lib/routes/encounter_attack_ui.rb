@@ -168,11 +168,23 @@ helpers do
     favor = weapon_blessing(attacker[:creature_id])
     equipped_weapons(attacker[:creature_id]).map do |w|
       w = bless_weapon(w, favor) if favor && !w[:natural]
-      ri = weapon_roll_inputs(acc, w)
-      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i,
-              competency: Feats.raise_competency(ri[:competency_modifier],
-                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups]), ri[:focus]))
+      ri = weapon_check_inputs(acc, w)
+      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i, competency: ri[:competency_modifier])
     end
+  end
+
+  # Every check made with a weapon (its attacks and parries): Weapon
+  # Specialization for its groups, the penalty when wielded without proficiency.
+  def weapon_check_inputs(acc, w)
+    feat_competency_inputs(weapon_roll_inputs(acc, w), Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups]))
+  end
+
+  # A Block: Martial with Dexterity. A shield is treated as a weapon: one
+  # held without proficiency takes the weapon penalty on its Blocks.
+  def block_inputs(acc)
+    penalty = acc ? EquipmentTraining.shield_penalty(acc) : 0
+    roll_inputs_for(acc, 'martial', attribute_override: :dex,
+                                    extra_penalty: penalty.zero? ? nil : [penalty, 'Shield without proficiency'])
   end
 
   # Martial with this weapon: Dexterity, as for every Martial Roll (author,
@@ -339,9 +351,9 @@ helpers do
         tier: (tacc&.tier rescue 0) || 0,
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
         martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
-        block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
+        block:   feat_competency_inputs(block_inputs(tacc), Feats.competency(tacc, 'block')),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
-        parry_weapons: equipped_melee_weapons(c[:creature_id]),
+        parry_weapons: equipped_melee_weapons(c[:creature_id]).map { |w| w.merge(inputs: weapon_check_inputs(tacc, w)) },
         has_shield:    equipped_shield?(c[:creature_id]),
         ring_parry:    ring_parry_available?(c[:creature_id]),
         abilities: ((tacc&.granted_abilities rescue nil) || []).map { |g| g[:name] },
@@ -502,13 +514,13 @@ helpers do
           unless w[:ranged]
             t[:parry_weapons].each do |pw|
               branches << { key: "parry:#{pw[:item_type]}", group: "parry:#{pw[:item_type]}",
-                            name: "Parry with #{pw[:display_name]}", inputs: t[:martial],
+                            name: "Parry with #{pw[:display_name]}", inputs: pw[:inputs],
                             speed: [pw[:speed].to_i, 0].max }
             end
             if t[:ring_parry]
               t[:parry_weapons].each do |pw|
                 branches << { key: "ringparry:#{pw[:item_type]}", group: "ringparry:#{pw[:item_type]}",
-                              name: "Ring of Parry (#{pw[:display_name]})", inputs: t[:martial],
+                              name: "Ring of Parry (#{pw[:display_name]})", inputs: pw[:inputs],
                               speed: 0, free: true }
               end
             end

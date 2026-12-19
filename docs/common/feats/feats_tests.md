@@ -13,7 +13,7 @@ Tests use the values in `feats_config.yaml`:
 
 ## Feat Lists
 
-**Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Training, which it names. It does not offer Weapon Focus or Spell Focus.
+**Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Proficiency, which it names. It does not offer Weapon Specialization, Spell Focus or Saturation Resistance (`skill: unassigned`).
 
 **A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers none yet.
 
@@ -33,7 +33,9 @@ Tests use the values in `feats_config.yaml`:
 
 **A Bard's Class Feat.** Birch's `performance_feat` Feat is bound to `perform_`: it applies with `perform_sing` and `perform_dance`, not with `arcana`.
 
-**Pending.** With Weapon Focus marked `pending`, `Martial Feats` does not offer it and a held Weapon Focus is inactive.
+**Pending.** With Weapon Specialization marked `pending`, `Martial Feats` does not offer it and a held Weapon Specialization is inactive.
+
+**Except.** `martial_feat` offers the Skill Feats but Skill Focus.
 
 **Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` with nothing to choose: it is not offered.
 
@@ -51,13 +53,13 @@ Tests use the values in `feats_config.yaml`:
 
 **Attribute Prerequisite.** With `Default Attribute Prerequisite = 14`, a Fighter 6 with Dexterity 10 is refused Agile ("requires 14+ Dexterity"); with Dexterity 14 it takes it.
 
-**Feat Prerequisite, same Choice.** A Fighter 12 is refused Weapon Specialization (Light Blades) without Weapon Focus (Light Blades). Holding Weapon Focus (light blades) it takes it, and is refused Weapon Specialization (Axes).
+**Stacks to Tier.** A Fighter 12 holding Weapon Specialization (Light Blades) as many times as its Tier is refused it again for Light Blades ("… times already, the most at Tier …") and takes it for Axes; its `weapon_attack` Competency for Light Blades is its Tier, however many more it holds. Held once: 1.
 
-**Repeatable.** Dodge is held once. Weapon Focus (Light Blades) is refused a second time and taken for Axes.
+**Repeatable.** Methodical is held once for the martial skill. Dodge and Skill Focus are not on the `martial_feat` list.
 
 **Once for each Bound Skill.** A Cleric 6 trained in `invocation` and `arcana`, holding Silent Spell from `invocation_feat`, takes it again from `arcana_feat` and is refused it from `casting_feat`: "has Silent Spell for Invocation already." Holding Spell Focus (enchantment) from `invocation_feat` it takes Spell Focus (enchantment) from `arcana_feat`.
 
-**A weapon group.** Weapon Focus offers the weapon groups; Weapon Training the weapon groups and every weapon that is not natural.
+**A weapon group.** Weapon Specialization offers the weapon groups; Weapon Proficiency the weapon groups and every weapon that is not natural.
 
 **Choice.** Elven Study without a spell is refused; with Fireball it is refused; with Light it is taken. Envoy with a Choice is refused. Prodigy takes exactly two attributes.
 
@@ -95,7 +97,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Power Attack.** Without the Feat, dice held back change nothing. Holding it, an Unarmed attack of 4 dice offers holding back 0 to 3; holding back 2 rolls 2 dice at Speed + 2, deals 4 more damage and costs 2 more Combat Pool dice than the same 2 dice rolled alone.
 
-**Weapon groups** (the groups of [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*). A Fighter 12 holding Weapon Focus (Axes) and Weapon Specialization (Axes): `weapon_damage` Competency 1 for a weapon of Axes and Thrown Weapons, `weapon_attack` Competency 1 for one of Axes; 0 for Heavy Blades.
+**Weapon groups** (the groups of [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*). A Fighter 12 holding Weapon Specialization (Axes): `weapon_attack` Competency 1 for a weapon of Axes and Thrown Weapons; 0 for Light Blades.
 
 **Temporary hit points.** Holding Extended Health: factor 2; temporary hit points due to end in 5 rounds end in 10.
 

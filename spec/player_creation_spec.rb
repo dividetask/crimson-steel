@@ -18,7 +18,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       'attributes' => { 'str' => 14, 'dex' => 9, 'con' => 13, 'int' => 9, 'wis' => 9, 'cha' => 9 },
       'skills' => %w[athletics perception intimidate survival],
       'equipment' => { 'armor' => 'Chain mail', 'melee' => 'Long sword', 'ranged' => 'Longbow' },
-      'feats' => [{ 'feat' => 'Armor Training', 'grant' => 'bonus_feat' }]
+      'feats' => [{ 'feat' => 'Armor Proficiency', 'grant' => 'bonus_feat' }]
     }
   end
 
@@ -132,7 +132,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       items = Equipment.instance.get_inventory("character:#{id}").map(&:item_type)
       expect(items).to include('Chain mail', 'Long sword', 'Longbow', 'Arrow', 'Backpack')
       expect(Creatures.get(id)[:name]).to eq('Brenna')
-      expect(Creatures.lookup(id).record[:feats].map { |f| f[:name] }).to eq(['Armor Training'])
+      expect(Creatures.lookup(id).record[:feats].map { |f| f[:name] }).to eq(['Armor Proficiency'])
     end
 
     it 'builds a new character up to the party level, every level asked before Confirm' do
@@ -156,7 +156,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
     it 'offers the race’s Feat Slot and requires it filled' do
       j = post_json('/api/creation/preview', 'choices' => choices.merge('feats' => []))
       slot = j['feat_slots'].find { |s| s['grant'] == 'bonus_feat' }
-      expect(slot['options'].map { |o| o['name'] }).to include('Armor Training')
+      expect(slot['options'].map { |o| o['name'] }).to include('Armor Proficiency')
       expect(slot['title']).to eq('Human Bonus Feat')
       expect(j['errors']['feats']).not_to be_empty
     end
@@ -196,7 +196,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       elf = cat[:races].find { |r| r[:key] == 'wood_elf' }
       expect(elf[:abilities].flat_map { |a| a[:feats].to_a }).to include('Fey Magic', 'Envoy')
       combat = barbarian[:features].flat_map { |l| l[:abilities] }.find { |a| a[:key] == 'combat_feat' }
-      expect(combat[:feats]).to include('Armor Training')
+      expect(combat[:feats]).to include('Armor Proficiency')
     end
 
     it 'shows a Class’s Archetypes with their summaries and own abilities' do

@@ -132,7 +132,6 @@ fun rollSpecFrom(j: JSONObject?): RollSpec? {
         ranks = j.optInt("ranks"),
         prowess = if (j.has("prowess") && !j.isNull("prowess")) j.optInt("prowess") else null,
         loreAny = j.optBoolean("lore_any"),
-        luck = j.optInt("luck"),
         fumbleThreshold = if (j.has("fumble_threshold") && !j.isNull("fumble_threshold")) j.optInt("fumble_threshold") else DiceConfig.FUMBLE_THRESHOLD,
     )
 }

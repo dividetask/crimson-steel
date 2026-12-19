@@ -12,6 +12,7 @@
 #
 # Grant forms:
 #   list:   one list, or several; the Slot chooses from all of them
+#   except: Feats of those lists the Grant leaves out
 #   skill:  source skill — the Skill whose ranks earn the Slot, and the Skill
 #           its Feats are bound to. `any` is every trained Skill no other
 #           Skill Grant names. A Set Skill (`perform_`) is a category: each
@@ -45,9 +46,9 @@ Feat Lists:
     skill: disguise
   Human Bonus Feats:
     any_generic: true
-    feats: [Armor Training]
+    feats: [Armor Proficiency]
   Dwarven Feats:
-    feats: [Dwarven Magic, Armor Training, Superior Low Light, Rock Runner]
+    feats: [Dwarven Magic, Armor Proficiency, Superior Low Light, Rock Runner]
   Elven Feats:
     feats: [Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study]
   Gnomish Feats:
@@ -67,6 +68,8 @@ Feat Grants:
     source: skill
     skill: martial
     list: [Martial Feats, Skill Feats]
+    # Weapon Specialization is the martial skill's Skill Focus.
+    except: [Skill Focus]
   # The Magical Skills earn Magical Feats and Ritual Magic Feats. A Feat taken
   # from one of these Slots works only on Spells and Rituals cast with that
   # Skill. Invocation and Evocation are to get Feats of their own besides

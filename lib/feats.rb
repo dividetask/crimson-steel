@@ -81,9 +81,12 @@ module Feats
   def grant_lists(grant_entry) = Array(grant_entry['list']).map(&:to_s)
   def grant_offered(grant_entry) = live(kept_grant_offered(grant_entry)).map(&:dup)
 
+  # `except`: Feats of its lists the Grant leaves out (Skill Focus on the martial skill).
   def kept_grant_offered(grant_entry)
     names = grant_lists(grant_entry)
-    kept_lists[[:grant, names]] ||= names.flat_map { |l| kept_offered(l) }.uniq.freeze
+    except = Array(grant_entry['except']).map(&:to_s)
+    kept_lists[[:grant, names, except]] ||= names.flat_map { |l| kept_offered(l) }.uniq
+                                                 .reject { |o| except.include?(o[:name]) }.freeze
   end
 
   # The Grant's lists in words, leaving out one that has no Feat yet.
@@ -284,6 +287,7 @@ module Feats
     return nil if kind.empty?
     bound = slot_skill(grant_key, accessor)
     taken = held(accessor).select { |f| f[:name] == name.to_s && f[:skill] == bound }.map { |f| f[:choice] }
+    taken = taken.tally.select { |_, n| n >= stack_max(accessor, entry) }.keys if entry['stacks']
     case kind
     when 'spell'
       one(name, 'Spell', spell_options(entry, accessor, grant_key).reject { |o| taken.include?(o[:value]) }).merge(spells: true)
@@ -395,6 +399,12 @@ module Feats
     bad ? "#{name} cannot take #{bad}." : nil
   end
 
+  # How many times a `stacks: tier` Feat may be held for one Choice: the
+  # Creature's Tier, at least once.
+  def stack_max(accessor, entry)
+    entry['stacks'].to_s == 'tier' ? [accessor.tier.to_i, 1].max : Float::INFINITY
+  end
+
   def same_choice?(a, b)
     Array(a).map { |c| c.to_s.downcase }.sort == Array(b).map { |c| c.to_s.downcase }.sort
   end
@@ -445,7 +455,11 @@ module Feats
     return "#{accessor.name} has #{name}#{with} already." if have.any? && !entry['repeatable']
     return "#{accessor.name} has #{name} already." if entry['once'] && held(accessor).any? { |f| f[:name] == name.to_s }
     if check_choice
-      return "#{accessor.name} has #{name} (#{choice_label(choice)})#{with} already." if entry['choice'] && have.any? { |f| same_choice?(f[:choice], choice) }
+      same = entry['choice'] ? have.count { |f| same_choice?(f[:choice], choice) } : 0
+      if entry['stacks'] && same >= stack_max(accessor, entry)
+        return "#{accessor.name} has #{name} (#{choice_label(choice)}) #{same} times already, the most at Tier #{accessor.tier}."
+      end
+      return "#{accessor.name} has #{name} (#{choice_label(choice)})#{with} already." if !entry['stacks'] && same.positive?
       reason = choice_refused(accessor, name, choice, slot[:key]) and return reason
     end
 

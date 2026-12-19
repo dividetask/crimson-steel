@@ -1,7 +1,6 @@
 import { DiceConfig } from '../config.js';
 import { RandomRng } from '../randomRng.js';
 import { Scoring } from '../scoring.js';
-import { Reroll } from '../reroll.js';
 import { DiceRenderer } from './diceRenderer.js';
 
 // Drives the compact Skill-Roll stub (_compact_roll_stub.erb). It is rolled
@@ -24,13 +23,7 @@ export class CompactRoll {
     const tn = cfg.tn;
     const startingValue = parseInt(cfg.starting_value, 10) || 0;
 
-    const rng = new RandomRng();
-    let dice = rng.rollDice(cfg.dice_count, dieSize);
-    // Fortune's Favor: +1 Luck rerolls one die that is not a Success.
-    if (cfg.luck > 0) {
-      const changes = Reroll.applyWithTn(dice, { positiveReroll: { count: cfg.luck, max: false } }, tn, rng, config);
-      dice = dice.map((v, i) => (changes[i] === null ? v : changes[i]));
-    }
+    const dice = new RandomRng().rollDice(cfg.dice_count, dieSize);
 
     const diceEl = el.querySelector('.compact-roll-dice');
     if (diceEl) diceEl.innerHTML = DiceRenderer.renderDice(dice, tn, dieSize, startingValue);

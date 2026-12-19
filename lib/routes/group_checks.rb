@@ -66,13 +66,11 @@ helpers do
       'skill' => Proficiencies.pretty_name(key), 'dice_count' => spec[:dice_count].to_i,
       'tn' => tn[:tn], 'starting_value' => tn[:starting_value].to_i,
       'bonus' => DiceResolution.net_modifier(bpl), 'dice' => nil,
-      'luck' => spec[:luck].to_i, 'fumble_threshold' => spec[:fumble_threshold] }
+      'fumble_threshold' => spec[:fumble_threshold] }
   end
 
-  # Fortune's Favor's Luck rerolls one die that is not a Success.
   def group_check_throw!(r)
-    dice = Array.new(r['dice_count']) { rand(1..ActionFlow.die_size) }
-    r['dice'], = ActionFlow.apply_rerolls(dice, r['tn'], r['luck'].to_i, 0)
+    r['dice'] = Array.new(r['dice_count']) { rand(1..ActionFlow.die_size) }
     r['dois'] = ActionFlow.dois(r['dice'], r['tn'], r['starting_value'])
   end
 

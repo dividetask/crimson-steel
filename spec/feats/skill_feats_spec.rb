@@ -17,7 +17,7 @@ RSpec.describe 'Skill Feats' do
     expect(rows.map { |s| s[:skill] }).to include('stealth', 'game_chess')
     expect(rows.map { |s| s[:skill] }).not_to include('arcana')
     expect(Feats.grant_offered(Feats.grant('skill_feat')).map { |o| o[:name] })
-      .to contain_exactly('Skill Focus', "Fortune's Favor", 'Methodical', 'Multidisciplinary')
+      .to contain_exactly('Skill Focus', 'Methodical', 'Multidisciplinary')
     expect(Feats.grant_offered(Feats.grant('arcana_feat')).map { |o| o[:name] }).to include('Skill Focus')
   end
 

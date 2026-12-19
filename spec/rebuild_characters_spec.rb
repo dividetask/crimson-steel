@@ -17,7 +17,7 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
     pre = get_json('/api/creation/rebuild')['choices']
     pre.merge('attributes' => { 'str' => 14, 'dex' => 11, 'con' => 12, 'int' => 10, 'wis' => 10, 'cha' => 7 },
               'skills' => pre['skills'] + ['perception'],
-              'feats' => [{ 'feat' => 'Armor Training', 'grant' => 'bonus_feat' }])
+              'feats' => [{ 'feat' => 'Armor Proficiency', 'grant' => 'bonus_feat' }])
   end
 
   around(:each) do |ex|

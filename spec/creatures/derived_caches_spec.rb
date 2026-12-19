@@ -338,7 +338,8 @@ RSpec.describe 'Feats kept lists' do
     2.times do
       Feats.lists.each_key { |l| expect(Feats.offered(l)).to eq(read_each_time(l)), l }
       Feats.grants.each do |key, g|
-        expected = Feats.grant_lists(g).flat_map { |l| read_each_time(l) }.uniq
+        except = Array(g['except'])
+        expected = Feats.grant_lists(g).flat_map { |l| read_each_time(l) }.uniq.reject { |o| except.include?(o[:name]) }
         expect(Feats.grant_offered(g)).to eq(expected), key
         live = Feats.grant_lists(g).reject { |l| read_each_time(l).empty? }
         expect(Feats.list_label(g)).to eq((live.empty? ? Feats.grant_lists(g) : live).join(' and ')), key
@@ -358,11 +359,11 @@ RSpec.describe 'Feats kept lists' do
   end
 
   it 'leaves out a Feat as soon as it is pending' do
-    expect(Feats.offered('Martial Feats').map { |o| o[:name] }).to include('Weapon Focus')
-    allow(Feats).to receive(:pending?).and_wrap_original { |m, n| n == 'Weapon Focus' || m.call(n) }
+    expect(Feats.offered('Martial Feats').map { |o| o[:name] }).to include('Toughness')
+    allow(Feats).to receive(:pending?).and_wrap_original { |m, n| n == 'Toughness' || m.call(n) }
 
-    expect(Feats.offered('Martial Feats').map { |o| o[:name] }).not_to include('Weapon Focus')
-    expect(Feats.grant_offered(Feats.grant('martial_feat')).map { |o| o[:name] }).not_to include('Weapon Focus')
+    expect(Feats.offered('Martial Feats').map { |o| o[:name] }).not_to include('Toughness')
+    expect(Feats.grant_offered(Feats.grant('martial_feat')).map { |o| o[:name] }).not_to include('Toughness')
   end
 
   it 'looks the open Slot up once for a whole list, and picks the same Feats' do
@@ -380,7 +381,7 @@ RSpec.describe 'Feats kept lists' do
   it 'says the same of a Creature with no open Slot' do
     commoner = accessor(race: 'human', tier: 0, classes: {})
     expect(Feats.selectable(commoner, 'martial_feat')).to eq([])
-    expect(Feats.refused(commoner, 'martial_feat', 'Weapon Focus', 'Axes')).to match(/no open Feat Slot/)
+    expect(Feats.refused(commoner, 'martial_feat', 'Weapon Specialization', 'Axes')).to match(/no open Feat Slot/)
   end
 end
 

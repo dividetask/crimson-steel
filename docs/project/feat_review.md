@@ -13,8 +13,8 @@ A Race's Slot is taken at character creation.
 
 | Race | Slots | Feats offered |
 |---|---|---|
-| Human | 1 (*Human Bonus Feats*) | Armor Training, and every Generic Feat — all the Racial Feats below, other races' included: Quarter Blood, Magical Training, Skilled, Prodigy, Dwarven Magic, Rock Runner, Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot. (Superior Low Light and Elven Study are listed too, but need low light vision and a High Elf.) |
-| Dwarf (Hill, Mountain) | 1 (*Dwarven Feats*) | Dwarven Magic, Armor Training, Superior Low Light, Rock Runner |
+| Human | 1 (*Human Bonus Feats*) | Armor Proficiency, and every Generic Feat — all the Racial Feats below, other races' included: Quarter Blood, Magical Training, Skilled, Prodigy, Dwarven Magic, Rock Runner, Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot. (Superior Low Light and Elven Study are listed too, but need low light vision and a High Elf.) |
+| Dwarf (Hill, Mountain) | 1 (*Dwarven Feats*) | Dwarven Magic, Armor Proficiency, Superior Low Light, Rock Runner |
 | Elf (High, Wood, Eladrin) | 1 (*Elven Feats*) | Fey Magic, Arcane Training, Envoy, Drow Heritage, Fleet of Foot, Elven Study (High Elf only) |
 | Gnome (Forest, Rock) | 1 (*Gnomish Feats*) | none yet: the list is empty |
 | Halfling | 1 (*Halfling Feats*) | none yet: the list is empty |
@@ -26,7 +26,7 @@ A Skill gives one Slot per 5 ranks.
 
 | Skill | Feats offered | Bound to |
 |---|---|---|
-| Martial | Martial Feats (Agile, Armor Training, Toughness, Weapon Focus, Weapon Specialization, Weapon Training) | weapon and combat use |
+| Martial | Martial Feats (Agile, Armor Proficiency, Toughness, Weapon Specialization, Weapon Proficiency); Skill Feats but Skill Focus | weapon and combat use |
 | Athletics | Trip, Knock Back, Grab, Swift Climber | Athletics |
 | Acrobatics | Sure-Footed | Acrobatics |
 | Appraisal | Arcane Touch | Appraisal |
@@ -35,7 +35,7 @@ A Skill gives one Slot per 5 ranks.
 | Arcana, Restricted Magic, Evocation, Invocation, Druidic | Magical Feats (Magical, Metamagic) and Ritual Magic Feats | Spells cast with that Skill |
 | Each Perform skill (Sing, Dance, …) | Magical Feats and Ritual Magic Feats | Spells cast with that Perform |
 | Healing | Ritual Magic Feats | Rituals cast with Healing |
-| Every Skill | Skill Feats: Skill Focus, Fortune's Favor, Methodical, Multidisciplinary | that Skill |
+| Every Skill | Skill Feats: Skill Focus, Methodical, Multidisciplinary | that Skill |
 
 The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dodge and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
 
@@ -59,7 +59,9 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dod
 - **Elven Study** names Detect Overt Magic.
 - **Uncanny Concentration** lost "can only be taken once".
 - **Weapon Focus, Weapon Specialization, Weapon Training** are in play
-  (2026-12-17).
+  (2026-12-17). Weapon Focus and Fortune's Favor removed; Armor Training and
+  Weapon Training renamed Armor and Weapon Proficiency; Weapon Specialization
+  stacks to Tier on every check with the group (2026-12-19).
 - **Feat text rewritten** (2026-12-16): Dodge, Improved Initiative, Saturation
   Resistance, Toughness, Grab, Feint, Riposte, Trip, Blind Fight, Familiar,
   Spirit Trapper, Bridled Spirit, Fey Magic, Arcane Training.
@@ -84,11 +86,11 @@ Attribute prerequisite of 14+ is the default.
 
 Increase your Combat Pool by 2.
 
-#### Armor Training
+#### Armor Proficiency
 
 **Repeatable**
 
-Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor training. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency.
+Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor proficiency. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency.
 
 #### Dodge
 
@@ -116,19 +118,13 @@ Magic toxicity inflicted upon you is reduced by 1, down to the spell's or effect
 
 Increase your racial damage resilience by 1.
 
-#### Weapon Focus
-
-**Choice:** weapon group · **Repeatable**
-
-Choose one weapon group and gain a +1 Competency bonus to damage on all attacks made with weapons in that group. You must choose a different weapon group each time you take this feat.
-
 #### Weapon Specialization
 
-**Prerequisites:** Weapon Focus (same choice) · **Choice:** weapon group · **Repeatable**
+**Choice:** weapon group · **Repeatable** (to Tier per group)
 
-The +1 Competency bonus granted to damage by Weapon Focus now applies to weapon attacks as well. This bonus only applies to a single weapon group that you have taken Weapon Focus for. Each time you take this feat it applies to a single weapon group.
+Choose a weapon group and gain a +1 Focus bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier.
 
-#### Weapon Training
+#### Weapon Proficiency
 
 **Choice:** weapon group or weapon · **Repeatable**
 
