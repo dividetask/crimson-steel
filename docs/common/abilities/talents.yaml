@@ -161,7 +161,7 @@ Sneak Attack:
     effect:
       kind: bonus_damage
       damage: "1 + (level - 1) / 2"
-  description: "Your weapon attacks deal a +1 Training bonus to damage against flat-footed creatures within 30 feet. This bonus increases by 1 at 3rd level and every 2 levels thereafter. Before rolling, you may impose an additional effect by increasing the attack's success requirement from 2 to 3. This additional effect allows the target to make a Constitution save with a penalty equal to your sneak attack bonus to negate the additional effects. Effects: increase bleeding by 10 per point of sneak attack damage, decrease the target's movement speed by half until healed."
+  description: "Your weapon attacks deal a +1 Competency (Training) bonus to damage against flat-footed creatures within 30 feet. This bonus increases by 1 at 3rd level and every 2 levels thereafter. Before rolling, you may impose an additional effect by increasing the attack's success requirement from 2 to 3. This additional effect allows the target to make a Constitution save with a penalty equal to your sneak attack bonus to negate the additional effects. Effects: increase bleeding by 10 per point of sneak attack damage, decrease the target's movement speed by half until healed."
 
 Reckless Attacks:
   type: talent
@@ -215,7 +215,7 @@ Trapfinding:
   type: talent
   effects:
     - "trapfinding"
-  description: "Passively sense certain magical auras from traps and illusions, and gain a +1 Training bonus to perception against them. This increases by 1 at level 5 and every 5 class levels afterwards."
+  description: "Passively sense certain magical auras from traps and illusions, and gain a +1 Competency (Training) bonus to perception against them. This increases by 1 at level 5 and every 5 class levels afterwards."
   modifiers:
     - target: skill
       type: Training

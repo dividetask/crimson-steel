@@ -66,7 +66,7 @@ RSpec.describe 'Spot Check', type: :request do
 
       questions << j['question']
       q = j['question']
-      answers = j['answers'] + [q['suggested'] || q['options'].first['value']]
+      answers = j['answers'] + [q['suggested'] || (q['kind'] == 'text' ? 'hiding' : q['options'].first['value'])]
     end
     [answers, questions]
   end

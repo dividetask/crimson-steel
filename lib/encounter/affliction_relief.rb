@@ -99,7 +99,7 @@ module Encounter
       penalty = divisor.positive? ? potency.to_i / divisor : 0
       list = normalize_modifiers(save[:save_modifiers])
       list << ['Inherent', save[:creature_tier].to_i] if save[:creature_tier].to_i.positive?
-      list << ['Training', -penalty] if penalty.positive?
+      list << ['Focus', -penalty] if penalty.positive?
       list << ['Inherent', -save[:inflicter_tier].to_i]
       list
     end

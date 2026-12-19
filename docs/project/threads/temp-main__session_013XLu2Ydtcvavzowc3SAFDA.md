@@ -160,3 +160,28 @@ Specialization then applies to one game (poker, or a former Game skill).
 chess, draughts, tafl → board; knucklebones → dice). `game_chess` →
 `game_board` in data, pending-issue data, examples and specs. The Game row of
 *Skill Specialization (planned)* names one game.
+
+## 12. Penalty types, School Specialization, Skill Specialization (2026-12-19)
+
+**Asked:** weapon non-proficiency is Training too; the Affliction penalty is
+Focus (it applies to that Affliction only); descriptions say "Competency
+(Focus) bonus", since Focus is a kind of Competency, not a bonus of its own.
+Spell Focus → School Specialization; remove Spell Specialization; add
+Signature Spell (requires School Specialization; halves the mana cost of one
+spell of that school). Skill Specialization can be picked but does nothing
+yet. Remind the author of the unconfirmed parts.
+
+**Done:**
+- Weapon and shield without proficiency → Training penalty: with untrained,
+  only the worst counts; armor stays Circumstance and adds.
+- Affliction Potency penalty back to Focus.
+- `feats.yaml`: School Specialization (+1 Competency (Focus) for a school),
+  Signature Spell (choice of a spell of a specialized school; the halving is
+  its text: shown mana costs are not halved yet), Spell Specialization
+  removed. Bard Performance Feats offer School Specialization.
+- Skill Focus → Skill Specialization: a typed-in part, no effect; its bonus
+  code (`Feats.skill_focus`, the `skill_check` target, `focus_over`) removed.
+- Descriptions and docs reworded to Competency (Prowess/Training/Focus).
+
+**Open:** Signature Spell's halved cost in the mana-cost code; the Skill
+Specialization parts still to confirm (docs/project/feats.md).

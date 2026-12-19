@@ -13,13 +13,13 @@ Tests use the values in `feats_config.yaml`:
 
 ## Feat Lists
 
-**Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Proficiency, which it names. It does not offer Weapon Specialization, Spell Focus or Saturation Resistance (`skill: unassigned`).
+**Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Proficiency, which it names. It does not offer Weapon Specialization, School Specialization or Saturation Resistance (`skill: unassigned`).
 
 **A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers none yet.
 
 **Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `nature_feat`, `perform_feat`) names `Magical Feats` and `Ritual Magic Feats`; `healing_feat` names `Ritual Magic Feats` alone.
 
-**A fixed Choice.** `Bard Performance Feats` offers Spell Focus twice, for enchantment and for illusion, and for no other school.
+**A fixed Choice.** `Bard Performance Feats` offers School Specialization twice, for enchantment and for illusion, and for no other school.
 
 ## Slots
 
@@ -35,7 +35,7 @@ Tests use the values in `feats_config.yaml`:
 
 **Pending.** With Weapon Specialization marked `pending`, `Martial Feats` does not offer it and a held Weapon Specialization is inactive.
 
-**Except.** `martial_feat` offers the Skill Feats but Skill Focus.
+**Except.** `martial_feat` offers the Skill Feats but Skill Specialization.
 
 **Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` with nothing to choose: it is not offered.
 
@@ -55,9 +55,9 @@ Tests use the values in `feats_config.yaml`:
 
 **Stacks to Tier.** A Fighter 12 holding Weapon Specialization (Light Blades) as many times as its Tier is refused it again for Light Blades ("… times already, the most at Tier …") and takes it for Axes; its `weapon_attack` Competency for Light Blades is its Tier, however many more it holds. Held once: 1.
 
-**Repeatable.** Methodical is held once for the martial skill. Dodge and Skill Focus are not on the `martial_feat` list.
+**Repeatable.** Methodical is held once for the martial skill. Dodge and Skill Specialization are not on the `martial_feat` list.
 
-**Once for each Bound Skill.** A Cleric 6 trained in `invocation` and `arcana`, holding Silent Spell from `invocation_feat`, takes it again from `arcana_feat` and is refused it from `casting_feat`: "has Silent Spell for Invocation already." Holding Spell Focus (enchantment) from `invocation_feat` it takes Spell Focus (enchantment) from `arcana_feat`.
+**Once for each Bound Skill.** A Cleric 6 trained in `invocation` and `arcana`, holding Silent Spell from `invocation_feat`, takes it again from `arcana_feat` and is refused it from `casting_feat`: "has Silent Spell for Invocation already." Holding School Specialization (enchantment) from `invocation_feat` it takes School Specialization (enchantment) from `arcana_feat`.
 
 **A weapon group.** Weapon Specialization offers the weapon groups; Weapon Proficiency the weapon groups and every weapon that is not natural.
 
@@ -103,11 +103,11 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Draw.** Holding Rapid Shot with `Draw Cost = 1`: ammunition costs 0, a thrown weapon 1.
 
-**Feat Competency.** Korth holding Spell Focus (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding Spell Focus (illusion) from `performance_feat`: +1 for a Spell of subschool illusion cast with any Skill. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
+**Feat Competency.** Korth holding School Specialization (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding School Specialization (illusion) from `performance_feat`: +1 for a Spell of subschool illusion cast with any Skill. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
 
 **Failed Block.** Holding Shield Focus: +1 Damage Resilience against a hit a Block did not stop; +0 while a Condition already gives a Circumstance +1 or more to Damage Resilience.
 
-**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only Spells `invocation` casts, of a Tier up to half its Competency bonus. Spell Specialization with Spell Focus (illusion) offers Faint Illusion and not Fire Dart.
+**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only Spells `invocation` casts, of a Tier up to half its Competency bonus. Signature Spell with School Specialization (illusion) offers Faint Illusion and not Fire Dart.
 
 ## The record
 

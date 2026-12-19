@@ -31,8 +31,8 @@
 #                  `skill` (a casting Skill the Spell lists), `school` and
 #                  `names`, all optional. `skill: grant` is the Skill whose
 #                  Slot the Feat is taken from, `max_tier: half_competency`
-#                  half that Skill's total Competency bonus, `school: spell_focus`
-#                  the schools held with Spell Focus.
+#                  half that Skill's total Competency bonus, `school: school_specialization`
+#                  the schools held with School Specialization.
 #   grants         Abilities the Feat gives while it is active.
 #   grants_choice  true if the Choice itself is given as an Ability (a Spell
 #                  as a spell-like ability, a racial trait).
@@ -112,7 +112,7 @@ Weapon Specialization:
   stacks: tier
   choice: weapon_group
   effects: [{target: weapon_attack, type: Focus, add: 1, weapon_group: choice}]
-  description: "Choose a weapon group and gain a +1 Focus bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier."
+  description: "Choose a weapon group and gain a +1 Competency (Focus) bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier."
 
 Weapon Proficiency:
   skill: martial
@@ -211,7 +211,7 @@ Cleave:
 Duel Wielding:
   skill: combat
   category: Passive Attack
-  description: "When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Focus bonus to damage instead."
+  description: "When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Competency (Focus) bonus to damage instead."
 
 Longshot:
   skill: combat
@@ -221,7 +221,7 @@ Longshot:
 Multiattack:
   skill: combat
   category: Passive Attack
-  description: "When alternating attacks with natural weapons you gain a +1 Focus bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses."
+  description: "When alternating attacks with natural weapons you gain a +1 Competency (Focus) bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses."
 
 Precise Throw:
   skill: combat
@@ -273,13 +273,13 @@ Deflect Arrow:
   skill: combat
   category: Passive Defense
   prerequisites: [{feat: Dodge}]
-  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Focus bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
+  description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Competency (Focus) bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
 
 Shield Focus:
   skill: combat
   category: Passive Defense
   effects: [{target: block, type: Focus, add: 1}, {target: failed_block_resilience, type: Circumstance, add: 1}]
-  description: "Shields under your control gain a +1 Focus bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
+  description: "Shields under your control gain a +1 Competency (Focus) bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."
 
 # --- Magical -------------------------------------------------------------
 
@@ -289,13 +289,21 @@ Familiar:
   once: true
   description: "You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you."
 
-Spell Focus:
+School Specialization:
   skill: magical
   category: Magical
   repeatable: true
   choice: school
   effects: [{target: spell_check, type: Focus, add: 1, school: choice}]
-  description: "You gain a +1 Focus bonus when casting spells of the chosen school."
+  description: "You gain a +1 Competency (Focus) bonus when casting spells of the chosen school."
+
+Signature Spell:
+  skill: magical
+  category: Magical
+  prerequisites: [{feat: School Specialization}]
+  choice: spell
+  choice_filter: {school: school_specialization}
+  description: "Choose a single spell from a school you have School Specialization for. Its mana cost is halved."
 
 Spirit Trapper:
   skill: magical
@@ -342,18 +350,10 @@ Spell Perfection:
   choice: spell
   description: "Choose a single spell when taking this feat. Whenever you cast that spell you can apply any Metamagic Feat you possess without requiring a concentration action. If the Metamagic Feat increases the casting cost, that additional cost is reduced by your Competency bonus (minimum 0)."
 
-Spell Specialization:
-  skill: magical
-  category: Magical
-  prerequisites: [{feat: Spell Focus}]
-  choice: spell
-  choice_filter: {school: spell_focus}
-  description: "When taking this feat you must choose a single spell from a school that you have Spell Focus for. Whenever you cast that spell you can choose one of the following benefits: halve the mana cost, decrease the casting time as though applying Quicken Spell, or temporarily increase your Competency bonus to +2."
-
 Uncanny Concentration:
   skill: magical
   category: Magical
-  description: "You gain a +2 Focus bonus to Concentration Checks."
+  description: "You gain a +2 Competency (Focus) bonus to Concentration Checks."
 
 # --- Metamagic ----------------------------------------------------------
 # Taking more than one in a cast requires a Concentration Check; see
@@ -422,12 +422,14 @@ Memorized Rituals:
 # --- Skill Feats ---------------------------------------------------------
 # Offered by every Skill's Slots (`skill: any_skill`); bound to that Skill.
 
-Skill Focus:
+# Planned: a Competency (Focus) bonus on the chosen part of the skill
+# (docs/project/feats.md → Skill Specialization). Held for its choice only.
+Skill Specialization:
   skill: any_skill
   category: Skill
   repeatable: true
-  effects: [{target: skill_check, type: Focus, add: 1}]
-  description: "You gain a +1 Focus bonus on checks with this skill. Each time you take this feat for the same skill, the bonus increases by 1."
+  choice: part
+  description: "Choose one part of this skill, such as one game, one kind of item crafted or one spell school. You gain a +1 Competency (Focus) bonus on checks with that part of the skill."
 
 Methodical:
   skill: any_skill

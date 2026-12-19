@@ -38,7 +38,7 @@ module Feats
   # ---- Feat Lists -----------------------------------------------------------
 
   # The Feats a Feat List offers: [{ name:, choice: }], `choice` set where the
-  # list fixes it (Spell Focus: enchantment).
+  # list fixes it (School Specialization: enchantment).
   def offered(list_name) = live(kept_offered(list_name)).map(&:dup)
 
   # A list as the Feat files give it, before its pending Feats are left out
@@ -81,7 +81,7 @@ module Feats
   def grant_lists(grant_entry) = Array(grant_entry['list']).map(&:to_s)
   def grant_offered(grant_entry) = live(kept_grant_offered(grant_entry)).map(&:dup)
 
-  # `except`: Feats of its lists the Grant leaves out (Skill Focus on the martial skill).
+  # `except`: Feats of its lists the Grant leaves out (Skill Specialization on the martial skill).
   def kept_grant_offered(grant_entry)
     names = grant_lists(grant_entry)
     except = Array(grant_entry['except']).map(&:to_s)
@@ -320,14 +320,14 @@ module Feats
   # `choice_filter`: { tier:, skill:, names:, max_tier:, school: }.
   # `skill: grant` is the Skill whose Slot the Feat is taken from,
   # `max_tier: half_competency` half the Competency bonus of that Skill, and
-  # `school: spell_focus` the schools the Creature holds Spell Focus for.
+  # `school: school_specialization` the schools the Creature holds School Specialization for.
   def spell_options(entry, accessor = nil, grant_key = nil)
     filter = entry['choice_filter'] || {}
     names  = Array(filter['names']).map(&:to_s)
     bound  = slot_skill(grant_key, accessor)
     skill  = filter['skill'].to_s == 'grant' ? bound : filter['skill']
     max    = filter['max_tier'].to_s == 'half_competency' ? casting_competency(accessor, bound) / 2 : filter['max_tier']
-    focus  = filter['school'].to_s == 'spell_focus' ? focus_schools(accessor) : nil
+    focus  = filter['school'].to_s == 'school_specialization' ? focus_schools(accessor) : nil
     Abilities.list(type: 'spell').flat_map do |sp|
       next [] if sp['status'].to_s == 'draft'
       skills = Array(sp['skills']).map(&:to_s)
@@ -364,7 +364,7 @@ module Feats
 
   def focus_schools(accessor)
     return [] unless accessor
-    held(accessor).select { |f| f[:name] == 'Spell Focus' }.flat_map { |f| Array(f[:choice]).map { |c| normal(c) } }
+    held(accessor).select { |f| f[:name] == 'School Specialization' }.flat_map { |f| Array(f[:choice]).map { |c| normal(c) } }
   end
 
   def weapon_group_options

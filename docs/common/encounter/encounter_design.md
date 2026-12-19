@@ -173,7 +173,7 @@ An attack is an opposed Check (see **Check Resolution**): your attack is the Ini
 
 A defender's Roll carries its own Competency Modifier and Inherent Bonus. Only the largest Bonus and the largest Penalty of each Type count.
 
-**Without proficiency.** An attack or parry with a weapon you are not proficient with takes the Non-Proficient Weapon Penalty ({{Non-Proficient Weapon Penalty}}) as a Focus penalty; so does a Block with a shield you are not proficient with. Armor you are not proficient with puts a Circumstance penalty by its category ({{Non-Proficient Armor Penalty > Light}} Light, {{Non-Proficient Armor Penalty > Medium}} Medium, {{Non-Proficient Armor Penalty > Heavy}} Heavy) on every Check and every Saving Throw you make while you wear it, the Dodge included (see **Equipment**).
+**Without proficiency.** An attack or parry with a weapon you are not proficient with takes the Non-Proficient Weapon Penalty ({{Non-Proficient Weapon Penalty}}) as a Competency (Training) penalty; so does a Block with a shield you are not proficient with. Armor you are not proficient with puts a Circumstance penalty by its category ({{Non-Proficient Armor Penalty > Light}} Light, {{Non-Proficient Armor Penalty > Medium}} Medium, {{Non-Proficient Armor Penalty > Heavy}} Heavy) on every Check and every Saving Throw you make while you wear it, the Dodge included (see **Equipment**).
 
 ### Blindness and concealment
 

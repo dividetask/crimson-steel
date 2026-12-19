@@ -31,7 +31,7 @@ RSpec.describe Feats do
     it 'offers every Generic Feat, and the Feats it names, on a list with any_generic' do
       names = described_class.offered('Human Bonus Feats').map { |o| o[:name] }
       expect(names).to include('Armor Proficiency', 'Prodigy', 'Dwarven Magic', 'Elven Study')
-      expect(names).not_to include('Weapon Specialization', 'Spell Focus', 'Saturation Resistance')
+      expect(names).not_to include('Weapon Specialization', 'School Specialization', 'Saturation Resistance')
     end
 
     it 'offers a Skill list by Skill, and a fixed Choice as the list gives it' do
@@ -42,7 +42,7 @@ RSpec.describe Feats do
       expect(described_class.grant_offered(described_class.grant('combat_feat')).map { |o| o[:name] })
         .to include('Dodge', 'Shield Focus', 'Agile')
       expect(described_class.offered('Bard Performance Feats'))
-        .to include({ name: 'Spell Focus', choice: 'enchantment' }, { name: 'Spell Focus', choice: 'illusion' })
+        .to include({ name: 'School Specialization', choice: 'enchantment' }, { name: 'School Specialization', choice: 'illusion' })
     end
   end
 
@@ -134,7 +134,7 @@ RSpec.describe Feats do
     it 'offers a Healing Slot the Ritual Magic Feats' do
       healer = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation healing] })))
       slot = described_class.pickable_slots(healer).find { |s| s[:grant] == 'healing_feat' }
-      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals', 'Skill Focus', 'Methodical', 'Multidisciplinary'])
+      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals', 'Skill Specialization', 'Methodical', 'Multidisciplinary'])
     end
 
     it 'binds a Class Slot to the Skill of the Class that gives it' do
@@ -212,7 +212,7 @@ RSpec.describe Feats do
       careful = with(fighter, feat('Methodical', 'martial_feat'))
       expect(refused(careful, 'martial_feat', 'Methodical')).to match(/has Methodical already/)
       expect(refused(with(fighter), 'martial_feat', 'Dodge')).to match(/not on the/)
-      expect(refused(with(fighter), 'martial_feat', 'Skill Focus')).to match(/not on the/)
+      expect(refused(with(fighter), 'martial_feat', 'Skill Specialization')).to match(/not on the/)
     end
 
     it 'holds a Feat once for each Skill it is bound to' do
@@ -220,9 +220,9 @@ RSpec.describe Feats do
       silent = with(cleric, feat('Silent Spell', 'invocation_feat'))
       expect(refused(silent, 'arcana_feat', 'Silent Spell')).to be_nil
       expect(refused(silent, 'casting_feat', 'Silent Spell')).to eq("#{silent.name} has Silent Spell for Invocation already.")
-      both = with(cleric, feat('Spell Focus', 'invocation_feat', 'enchantment'))
-      expect(refused(both, 'arcana_feat', 'Spell Focus', 'enchantment')).to be_nil
-      expect(refused(both, 'casting_feat', 'Spell Focus', 'enchantment')).to match(/for Invocation already/)
+      both = with(cleric, feat('School Specialization', 'invocation_feat', 'enchantment'))
+      expect(refused(both, 'arcana_feat', 'School Specialization', 'enchantment')).to be_nil
+      expect(refused(both, 'casting_feat', 'School Specialization', 'enchantment')).to match(/for Invocation already/)
     end
 
     it 'holds a Feat marked once only once, whatever Skill it is bound to' do
@@ -241,9 +241,9 @@ RSpec.describe Feats do
     end
 
     it 'holds a list to the Choice it fixes' do
-      expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'enchantment')).to be_nil
-      expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'illusion')).to be_nil
-      expect(refused(acc(F.birch), 'performance_feat', 'Spell Focus', 'resonance')).to match(/only for enchantment or illusion/)
+      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'enchantment')).to be_nil
+      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'illusion')).to be_nil
+      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'resonance')).to match(/only for enchantment or illusion/)
     end
 
     it 'narrows a spell Choice by the Feat\'s filter' do
@@ -369,9 +369,9 @@ RSpec.describe Feats do
       rec = F.birch.merge(classes: F.normalize_classes(bard: { level: 2, skills: %w[perform_sing] }))
       first = walk(rec)
       expect(first[:question][:title]).to eq('Perform Feat (Bard)')
-      expect(first[:question][:options].map { |o| o[:label] }).to include('Spell Focus (Enchantment)')
-      done = walk(rec, 'Spell Focus|enchantment')
-      expect(done[:ready]).to eq(grant: 'performance_feat', feat: 'Spell Focus', choice: 'enchantment', skill: 'perform_')
+      expect(first[:question][:options].map { |o| o[:label] }).to include('School Specialization (Enchantment)')
+      done = walk(rec, 'School Specialization|enchantment')
+      expect(done[:ready]).to eq(grant: 'performance_feat', feat: 'School Specialization', choice: 'enchantment', skill: 'perform_')
     end
 
     it 'takes several picks as one answer, and a weapon group from the groups there are' do

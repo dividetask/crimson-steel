@@ -495,7 +495,7 @@ Effect Names:
 
   # Advanced / Superior Challenge on a critically failed Wisdom save.
   frenzied:
-    description: "Frenzied by a Glory caster's challenge: it deals +4 damage but takes a -2 Focus penalty."
+    description: "Frenzied by a Glory caster's challenge: it deals +4 damage but takes a -2 Competency (Focus) penalty."
     mechanics:
       - kind: modifier
         modifier_type: Morale
@@ -507,7 +507,7 @@ Effect Names:
         applies_to: [attack, ability_checks, spell_checks]
 
   frenzied_superior:
-    description: "Frenzied by a Superior Challenge: it deals +5 damage but takes a -3 Focus penalty."
+    description: "Frenzied by a Superior Challenge: it deals +5 damage but takes a -3 Competency (Focus) penalty."
     mechanics:
       - kind: modifier
         modifier_type: Morale

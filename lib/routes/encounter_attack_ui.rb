@@ -161,7 +161,7 @@ helpers do
   # Roll inputs with their Competency raised by a Feat's (Feat Competency).
   def feat_competency_inputs(inputs, bonus)
     return inputs if bonus.to_i.zero?
-    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus, inputs[:focus]))
+    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus))
   end
 
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
@@ -784,7 +784,7 @@ helpers do
     # damage (equipment_design.md → Enhancement and Enchantment).
     wri   = acc ? weapon_roll_inputs(acc, w) : {}
     mcomp = wri[:competency_modifier]
-    focus = acc ? Feats.focus_over(Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]), wri[:focus]) : 0
+    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
     focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],

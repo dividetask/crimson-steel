@@ -34,7 +34,7 @@ RSpec.describe 'Resolve Affliction' do
     expect(inst.state.hp_damage).to be_empty
   end
 
-  it 'appends the Potency Save Penalty as a Training entry alongside the Competency entry' do
+  it 'appends the Potency Save Penalty as a Focus entry alongside the Competency entry' do
     state = build_state(afflictions: { 'bleeding' => { potency: 25, inflicting_tier: 0 } })
     inst  = build_instance(state: state)
     r = inst.resolve_affliction(
@@ -42,7 +42,7 @@ RSpec.describe 'Resolve Affliction' do
       { dice_count: 1, modifiers: [['Competency', -1]] },
       dois: 0, creature_tier: 0
     )
-    expect(r[:modified_input][:modifiers]).to eq([['Competency', -1], ['Training', -2]])
+    expect(r[:modified_input][:modifiers]).to eq([['Competency', -1], ['Focus', -2]])
   end
 
   it 'reschedules a survivor when current_round is supplied' do

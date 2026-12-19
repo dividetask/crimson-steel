@@ -17,13 +17,13 @@ RSpec.describe 'Skill Feats' do
     expect(rows.map { |s| s[:skill] }).to include('stealth', 'game_board')
     expect(rows.map { |s| s[:skill] }).not_to include('arcana')
     expect(Feats.grant_offered(Feats.grant('skill_feat')).map { |o| o[:name] })
-      .to contain_exactly('Skill Focus', 'Methodical', 'Multidisciplinary')
-    expect(Feats.grant_offered(Feats.grant('arcana_feat')).map { |o| o[:name] }).to include('Skill Focus')
+      .to contain_exactly('Skill Specialization', 'Methodical', 'Multidisciplinary')
+    expect(Feats.grant_offered(Feats.grant('arcana_feat')).map { |o| o[:name] }).to include('Skill Specialization')
   end
 
   it 'a Skill with Feats of its own offers them with the Skill Feats' do
     names = ->(grant) { Feats.grant_offered(Feats.grant(grant)).map { |o| o[:name] } }
-    expect(names.call('athletics_feat')).to include('Trip', 'Knock Back', 'Grab', 'Swift Climber', 'Skill Focus')
+    expect(names.call('athletics_feat')).to include('Trip', 'Knock Back', 'Grab', 'Swift Climber', 'Skill Specialization')
     expect(names.call('martial_feat')).not_to include('Trip', 'Knock Back', 'Grab', 'Saturation Resistance')
     expect(names.call('acrobatics_feat')).to include('Sure-Footed')
     expect(names.call('appraisal_feat')).to include('Arcane Touch')
@@ -33,19 +33,11 @@ RSpec.describe 'Skill Feats' do
     expect(offered).not_to include('Saturation Resistance')
   end
 
-  it 'Skill Focus adds +1 Focus to its Skill for each time it is held' do
+  it 'Skill Specialization is held for a part and changes no roll' do
     base = comp(acc(vex), 'stealth')
-    one  = vex.merge(feats: [{ name: 'Skill Focus', grant: 'skill_feat', skill: 'stealth' }])
-    two  = vex.merge(feats: [{ name: 'Skill Focus', grant: 'skill_feat', skill: 'stealth' }] * 2)
-    expect(comp(acc(one), 'stealth')).to eq(base + 1)
-    expect(comp(acc(two), 'stealth')).to eq(base + 2)
-    expect(comp(acc(two), 'larceny')).to eq(comp(acc(vex), 'larceny'))
-  end
-
-  it 'a Focus Feat raises a roll only by what it beats Skill Focus by' do
-    entry = ['Competency', 3]
-    expect(Feats.raise_competency(entry, 1, 2)).to eq(entry)
-    expect(Feats.raise_competency(entry, 3, 2)).to eq(['Competency', 4])
+    held = vex.merge(feats: [{ name: 'Skill Specialization', grant: 'skill_feat', skill: 'stealth', choice: 'hiding' }])
+    expect(comp(acc(held), 'stealth')).to eq(base)
+    expect(Feats.choice_question(acc(vex), 'Skill Specialization')[:kind]).to eq('text')
   end
 
   it 'Multidisciplinary advances the Skill at the fastest rate among the Classes' do

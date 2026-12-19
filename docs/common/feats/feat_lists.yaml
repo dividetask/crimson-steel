@@ -59,8 +59,8 @@ Feat Lists:
     feats:
       - Familiar
       - Social Spell
-      - {feat: Spell Focus, choice: enchantment}
-      - {feat: Spell Focus, choice: illusion}
+      - {feat: School Specialization, choice: enchantment}
+      - {feat: School Specialization, choice: illusion}
 
 Feat Grants:
   # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.
@@ -68,8 +68,8 @@ Feat Grants:
     source: skill
     skill: martial
     list: [Martial Feats, Skill Feats]
-    # Weapon Specialization is the martial skill's Skill Focus.
-    except: [Skill Focus]
+    # Weapon Specialization is the martial skill's Skill Specialization.
+    except: [Skill Specialization]
   # The Magical Skills earn Magical Feats and Ritual Magic Feats. A Feat taken
   # from one of these Slots works only on Spells and Rituals cast with that
   # Skill. Invocation and Evocation are to get Feats of their own besides

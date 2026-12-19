@@ -10,7 +10,6 @@ module Proficiencies
       bonus_penalty = b[:bonus] + b[:penalty]
       modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
       out = { dice_cap: b[:dice_cap], competency_modifier: modifier }
-      out[:focus] = b[:focus] if b[:focus].positive?
       skill_mods = skill_modifiers_for(creature, b[:key])
       out[:skill_modifiers] = skill_mods unless skill_mods.empty?
       out
@@ -20,7 +19,7 @@ module Proficiencies
     # source's ranks and attribute, then the translation into dice and bonus.
     # `source_key` differs from `key` when the Substitution Ability's source
     # won. `penalty` (the Non-Proficiency Penalty, or 0) is kept apart from
-    # `bonus` (the Prowess bonus plus Skill Focus); roll_inputs' Competency
+    # `bonus` (the Prowess bonus); roll_inputs' Competency
     # Modifier is their sum. `penalty` is the worst Focus penalty (untrained,
     # or `extra_penalty`: [amount, source], a weapon wielded without
     # proficiency) plus the Circumstance penalty of Armor worn without
@@ -40,26 +39,18 @@ module Proficiencies
       used = substituted && substituted[:prowess] > direct[:prowess] ? substituted : direct
 
       dice_cap, bonus = DiceResolution.translate_prowess(used[:prowess])
-      # Untrained is a Training penalty, a weapon or shield without
-      # proficiency a Focus penalty, Armor without proficiency Circumstance:
-      # three types, so they add.
-      untrained = [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
-      focus = extra_penalty if extra_penalty && extra_penalty[0].to_i.negative?
+      # Untrained and a weapon or shield without proficiency are Training
+      # penalties: only the worst counts. Armor without proficiency is
+      # Circumstance and adds.
+      training = []
+      training << [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
+      training << extra_penalty if extra_penalty
+      worst = training.select { |amount, _| amount.to_i.negative? }.min_by { |amount, _| amount.to_i }
       armor = armor_penalty(creature)
-      parts = [untrained, focus, (armor.negative? ? [armor, 'Armor without proficiency'] : nil)].compact
-      parts = parts.select { |amount, _| amount.to_i.negative? }
+      parts = [worst, (armor.negative? ? [armor, 'Armor without proficiency'] : nil)].compact
       penalty = parts.sum { |amount, _| amount.to_i }
       source  = parts.empty? ? nil : parts.map(&:last).join(' + ')
-      used.merge(key: key, dice_cap: dice_cap, bonus: bonus + skill_focus(creature, key),
-                 prowess_bonus: bonus, focus: skill_focus(creature, key), penalty: penalty, penalty_source: source)
-    end
-
-    # Skill Focus (feats.yaml): +1 Focus for each time it is held for the Skill.
-    def skill_focus(creature, key)
-      return 0 unless defined?(::Feats) && creature.respond_to?(:record)
-      ::Feats.skill_focus(creature, key)
-    rescue StandardError
-      0
+      used.merge(key: key, dice_cap: dice_cap, bonus: bonus, penalty: penalty, penalty_source: source)
     end
 
     def armor_penalty(creature)

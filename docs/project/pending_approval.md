@@ -353,7 +353,7 @@ Bark Skin:
     - target: damage_reduction
       type: Training
       add: "1 + tier"
-  description: "The target's skin hardens like bark, granting a Training bonus to damage reduction for rank*10 minutes."
+  description: "The target's skin hardens like bark, granting a Competency (Training) bonus to damage reduction for rank*10 minutes."
 
 Regeneration:
   type: spell

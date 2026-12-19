@@ -208,8 +208,8 @@ Weapon Categories:
 
 # Armor worn without proficiency: a Circumstance penalty on every check and
 # Saving Throw, by the Armor's category. A weapon wielded without proficiency:
-# a Focus penalty on its checks, which adds to the untrained (Training)
-# penalty; a shield is treated as a weapon, its penalty on its Blocks only
+# a Competency (Training) penalty on its checks, which does not stack with
+# the untrained penalty; a shield is treated as a weapon, its penalty on its Blocks only
 # (equipment_design.md → Armor and Weapon Proficiency).
 Non-Proficient Armor Penalty:
   Light: -1

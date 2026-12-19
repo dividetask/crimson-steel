@@ -26,7 +26,7 @@ A Skill gives one Slot per 5 ranks.
 
 | Skill | Feats offered | Bound to |
 |---|---|---|
-| Martial | Martial Feats (Agile, Armor Proficiency, Toughness, Weapon Specialization, Weapon Proficiency); Skill Feats but Skill Focus | weapon and combat use |
+| Martial | Martial Feats (Agile, Armor Proficiency, Toughness, Weapon Specialization, Weapon Proficiency); Skill Feats but Skill Specialization | weapon and combat use |
 | Athletics | Trip, Knock Back, Grab, Swift Climber | Athletics |
 | Acrobatics | Sure-Footed | Acrobatics |
 | Appraisal | Arcane Touch | Appraisal |
@@ -35,7 +35,7 @@ A Skill gives one Slot per 5 ranks.
 | Arcana, Restricted Magic, Evocation, Invocation, Druidic | Magical Feats (Magical, Metamagic) and Ritual Magic Feats | Spells cast with that Skill |
 | Each Perform skill (Sing, Dance, …) | Magical Feats and Ritual Magic Feats | Spells cast with that Perform |
 | Healing | Ritual Magic Feats | Rituals cast with Healing |
-| Every Skill | Skill Feats: Skill Focus, Methodical, Multidisciplinary | that Skill |
+| Every Skill | Skill Feats: Skill Specialization, Methodical, Multidisciplinary | that Skill |
 
 The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dodge and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
 
@@ -44,7 +44,7 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dod
 | Class | Level | Slot | Feats offered |
 |---|---|---|---|
 | Barbarian | 2 | Combat Feat | Combat Feats and Martial Feats |
-| Bard | 2 | Performance Feat | Familiar, Social Spell, Spell Focus (Enchantment), Spell Focus (Illusion); works with every Perform |
+| Bard | 2 | Performance Feat | Familiar, Social Spell, School Specialization (Enchantment), School Specialization (Illusion); works with every Perform |
 | Cleric | 2 | Casting Feat | Magical Feats, bound to Invocation |
 
 ## Decisions (2026-12-16)
@@ -122,7 +122,7 @@ Increase your racial damage resilience by 1.
 
 **Choice:** weapon group · **Repeatable** (to Tier per group)
 
-Choose a weapon group and gain a +1 Focus bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier.
+Choose a weapon group and gain a +1 Competency (Focus) bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier.
 
 #### Weapon Proficiency
 
@@ -206,7 +206,7 @@ After downing an opponent with a slashing or bludgeoning melee attack you can re
 
 #### Duel Wielding
 
-When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Competency bonus to damage instead.
+When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Competency (Focus) bonus to damage instead.
 
 #### Longshot
 
@@ -214,7 +214,7 @@ The range of your bows and crossbows is increased by half its base range.
 
 #### Multiattack
 
-When alternating attacks with natural weapons you gain a +1 Competency bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses.
+When alternating attacks with natural weapons you gain a +1 Competency (Focus) bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses.
 
 #### Precise Throw
 
@@ -262,7 +262,7 @@ You can deflect arrows or bolts with your hands as long as you have at least one
 
 #### Shield Focus
 
-Shields under your control gain a +1 Competency bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block.
+Shields under your control gain a +1 Competency (Focus) bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block.
 
 ## Magical Feats
 
@@ -274,11 +274,17 @@ Shields under your control gain a +1 Competency bonus and grant a +1 Circumstanc
 
 You gain a familiar. This can be almost any natural creature no larger than small. The creature becomes a magical beast with an Intelligence score of half your primary casting stat, and the same Tier as you.
 
-#### Spell Focus
+#### School Specialization
 
 **Choice:** school · **Repeatable**
 
-You gain a +1 Competency bonus when casting spells of the chosen school.
+You gain a +1 Competency (Focus) bonus when casting spells of the chosen school.
+
+#### Signature Spell
+
+**Prerequisites:** School Specialization · **Choice:** spell (a school you have School Specialization for)
+
+Choose a single spell from a school you have School Specialization for. Its mana cost is halved.
 
 #### Spirit Trapper
 
@@ -320,15 +326,9 @@ You can attempt to disguise your spell casting as though you were casting a diff
 
 Choose a single spell when taking this feat. Whenever you cast that spell you can apply any Metamagic Feat you possess without requiring a concentration action. If the Metamagic Feat increases the casting cost, that additional cost is reduced by your Competency bonus (minimum 0).
 
-#### Spell Specialization
-
-**Prerequisites:** Spell Focus · **Choice:** spell (a school you have Spell Focus for)
-
-When taking this feat you must choose a single spell from a school that you have Spell Focus for. Whenever you cast that spell you can choose one of the following benefits: halve the mana cost, decrease the casting time as though applying Quicken Spell, or temporarily increase your Competency bonus to +2.
-
 #### Uncanny Concentration
 
-You gain a +2 Competency bonus to Concentration Checks.
+You gain a +2 Competency (Focus) bonus to Concentration Checks.
 
 ### Metamagic
 

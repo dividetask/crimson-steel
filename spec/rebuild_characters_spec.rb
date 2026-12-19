@@ -124,6 +124,7 @@ RSpec.describe 'Rebuilding every Player Character', type: :request do
         got += [q['options'].first['value']] * (q['count'] - got.size) if q['kind'] == 'attributes'
         answers << case q['kind']
                    when 'many', 'buy', 'attributes' then got.join(';')
+                   when 'text' then got.first || 'hiding'
                    else got.first || q['options'].first['value']
                    end
       end

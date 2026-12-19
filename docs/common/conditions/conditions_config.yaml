@@ -14,7 +14,7 @@
 # ---- Affliction magnitude / save penalty ----
 #
 # Used in both the Magnitude formula (`1 + floor(potency / Potency
-# Divisor)`) and the Potency Save Penalty (a Training Penalty of
+# Divisor)`) and the Potency Save Penalty (a Competency (Focus) penalty of
 # `floor(potency / Potency Divisor)`) injected into every Affliction
 # save. Global by design — Affliction Rules cannot override.
 #

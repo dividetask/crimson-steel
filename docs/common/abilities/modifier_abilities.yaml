@@ -98,7 +98,7 @@ scaled_hide:
 # --- Skill / save modifiers --------------------------------------------
 
 silver_tongue:
-  description: "You gain a +1 Training bonus to persuasion and deception checks. This bonus applies when using versatile performance."
+  description: "You gain a +1 Competency (Training) bonus to persuasion and deception checks. This bonus applies when using versatile performance."
   modifiers:
     - target: skill
       type: Training

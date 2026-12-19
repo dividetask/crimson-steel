@@ -71,10 +71,10 @@ Feat is its text: the DM and the player apply it.
 | Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. Spells impose no toxicity yet. |
 | Extended Health | Temporary hit points from a Spell last twice as long on the holder. |
 | Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
-| Spell Focus | +1 Competency on the casting roll and the Spell's damage, for the school or subschool chosen. |
+| School Specialization | +1 Competency (Focus) on the casting roll and the Spell's damage, for the school or subschool chosen. |
 | Shield Focus | +1 Competency on a Block; +1 Damage Resilience against a hit the Block did not stop. |
 | Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
-| Spell Specialization | Offers only Spells of a school held with Spell Focus. Its three benefits are still its text. |
+| Signature Spell | Offers only Spells of a school held with School Specialization. The halved mana cost is its text: the cost shown is not halved yet. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
 | Armor Proficiency | One more Armor category worn without its penalty (below). |
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
@@ -118,11 +118,11 @@ The rule is [equipment_design.md](../common/equipment/equipment_design.md) →
   and every Saving Throw, the Dodge included. It is part of the roll's
   Competency wherever that is shown; the sheet's math names it `Armor without
   proficiency`.
-- **A weapon wielded without proficiency:** −2 Focus on its attacks and
+- **A weapon wielded without proficiency:** −2 Competency (Training) on its attacks and
   parries, and — as the martial Competency is also the weapon's bonus damage —
   on its damage.
 - **A shield** is treated as a weapon (author, 2026-12-19): without
-  proficiency, −2 Focus on its Blocks and nothing else.
+  proficiency, −2 Competency (Training) on its Blocks and nothing else.
 - What a Creature is proficient with is what its Classes list in
   [class_descriptions.yaml](../common/creatures/class_descriptions.yaml). A
   Creature with no Class, or with a Class that lists nothing (a monster, an
@@ -146,16 +146,20 @@ Groups`.
 - **Weapon Proficiency's other choices.** Its text also offers the weapons of a
   Race and a single exotic weapon; neither is defined.
 - **A Skill's Feat applied to its Spells.** A Magical Feat that is computed
-  (Spell Focus) counts only for Spells cast with its Skill. The Feats that
+  (School Specialization) counts only for Spells cast with its Skill. The Feats that
   are their text are the DM's to hold to their Skill.
 
 ## Skill Specialization (planned, author 2026-12-19)
 
-Skill Focus is to become **Skill Specialization**: each copy names one part of
-its Skill and gives +1 Focus on checks with that part, as Weapon
-Specialization does for a weapon group. Martial has none (Weapon
-Specialization is its own). Focus bonuses and penalties apply to a part of a
-Skill only; a penalty on a whole Skill (untrained, an Affliction) is Training.
+**Skill Specialization** (was Skill Focus): each copy names one part of its
+Skill and is to give a +1 Competency (Focus) bonus on checks with that part,
+as Weapon Specialization does for a weapon group. Martial has none (Weapon
+Specialization is its own). Competency (Focus) bonuses and penalties apply to
+a part of a Skill only: an Affliction's penalty is Focus, as it counts only
+against that Affliction; a penalty on a whole Skill (untrained, a weapon or
+shield without proficiency) is Training.
+
+For now it can be taken, with its part typed in, and changes no roll.
 
 | Skill | Parts |
 |---|---|
@@ -172,7 +176,7 @@ Skill only; a penalty on a whole Skill (untrained, an Affliction) is Training.
 | Healing | First aid and stabilizing · Poisons · Diseases · Long-term care · Healing rituals and drinking potions |
 | Craft | One item, chosen: longswords, arrows, wagons, acid flasks… |
 | Game (dice, cards, board, verbal) | One game, chosen: poker, chess, draughts, tafl, knucklebones, riddles… |
-| Arcana, Restricted Magic, Druidic, Invocation | One spell school (Spell Focus) · Rituals |
+| Arcana, Restricted Magic, Druidic, Invocation | One spell school (School Specialization) · Rituals |
 | Evocation | One spell school · Wands · Scrolls · Other magic items |
 
 Proposed, not yet confirmed: Stealth (Hiding · Moving silently · Shadowing

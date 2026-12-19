@@ -204,7 +204,7 @@ helpers do
       cri   = cacc ? roll_inputs_for(cacc, spell['cast_skill']) : {}
       comp  = cri[:competency_modifier]
       spell['cast_competency'] = (comp ? comp[1].to_i : 0) +
-                                 Feats.focus_over(spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier'])), cri[:focus])
+                                 spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
   end

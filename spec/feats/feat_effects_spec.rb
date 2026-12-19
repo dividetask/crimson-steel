@@ -87,13 +87,13 @@ RSpec.describe 'Feat effects' do
   end
 
   describe 'Feat Competency' do
-    let(:korth) { with(FX.korth, feat('Spell Focus', 'invocation_feat', 'convergence'), feat('Shield Focus')) }
+    let(:korth) { with(FX.korth, feat('School Specialization', 'invocation_feat', 'convergence'), feat('Shield Focus')) }
 
-    it 'gives Spell Focus to its school, with the Skill it is bound to' do
+    it 'gives School Specialization to its school, with the Skill it is bound to' do
       expect(Feats.competency(korth, 'spell_check', skill: 'invocation', schools: ['convergence'])).to eq(1)
       expect(Feats.competency(korth, 'spell_check', skill: 'invocation', schools: %w[resonance illusion])).to eq(0)
       expect(Feats.competency(korth, 'spell_check', skill: 'arcana', schools: ['convergence'])).to eq(0)
-      bard = with(FX.birch, feat('Spell Focus', 'performance_feat', 'illusion'))
+      bard = with(FX.birch, feat('School Specialization', 'performance_feat', 'illusion'))
       expect(Feats.competency(bard, 'spell_check', skill: 'perform_sing', schools: %w[resonance illusion])).to eq(1)
     end
 
@@ -144,9 +144,9 @@ RSpec.describe 'Feat effects' do
       expect(names.map { |o| o[:value] } - invocation).to eq([])
     end
 
-    it 'offers Spell Specialization the Spells of a school held with Spell Focus' do
-      a = with(FX.vex, feat('Spell Focus', 'arcana_feat', 'illusion'))
-      names = Feats.choice_question(a, 'Spell Specialization', 'arcana_feat')[:options].map { |o| o[:value] }
+    it 'offers Signature Spell the Spells of a school held with School Specialization' do
+      a = with(FX.vex, feat('School Specialization', 'arcana_feat', 'illusion'))
+      names = Feats.choice_question(a, 'Signature Spell', 'arcana_feat')[:options].map { |o| o[:value] }
       expect(names).to include('Faint Illusion')
       expect(names).not_to include('Fire Dart')
     end
@@ -342,11 +342,11 @@ RSpec.describe 'Feat effects in the builders', type: :request do
     end
   end
 
-  it 'raises the casting Competency of a Spell of the Spell Focus school' do
+  it 'raises the casting Competency of a Spell of the School Specialization school' do
     before_focus = caster_competency('Fire Dart')
     expect(before_focus).not_to be_nil
-    reason = Creatures.take_feat(lira, grant: 'arcana_feat', feat: 'Spell Focus', choice: 'resonance')
-    expect(Creatures.lookup(lira).feats.map { |f| f[:name] }).to include('Spell Focus'), reason.inspect
+    reason = Creatures.take_feat(lira, grant: 'arcana_feat', feat: 'School Specialization', choice: 'resonance')
+    expect(Creatures.lookup(lira).feats.map { |f| f[:name] }).to include('School Specialization'), reason.inspect
     expect(caster_competency('Fire Dart')).to eq(before_focus + 1)
   end
 end

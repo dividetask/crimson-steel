@@ -382,7 +382,7 @@ helpers do
   # Blindspot is Tier 2, not the series' Tier 0). A Variant's own name
   # (Fireball) carries its place on the axis: it resolves to that Variant, not
   # the series' first (abilities_design.md → Variant resolution).
-  # Competency the caster's Feats add to a Spell cast with the Skill (Spell Focus).
+  # Competency the caster's Feats add to a Spell cast with the Skill (School Specialization).
   def spell_feat_competency(acc, skill, definition)
     return 0 unless acc && definition
     Feats.competency(acc, 'spell_check', skill: skill, schools: [definition['school'], definition['subschool']].compact)
@@ -488,7 +488,7 @@ helpers do
     candidate_skills = ['evocation'] if candidate_skills.empty?
     skopts = candidate_skills.uniq.map do |sk|
       r = roll_inputs_for(acc, sk)
-      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v), r[:focus])
+      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v))
       { skill: sk, label: Encounter::Special.pretty_skill(sk),
         dice_cap: r[:dice_cap].to_i, competency: comp, bonus: (comp ? comp[1].to_i : 0) }
     end
