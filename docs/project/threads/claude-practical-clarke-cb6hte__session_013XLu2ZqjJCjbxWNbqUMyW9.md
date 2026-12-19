@@ -167,3 +167,50 @@ answered.
 
 **Done:** the diff and a file list were made outside the repo and sent; the
 compare page on GitHub shows the same.
+
+## 7. Define each Skill's action categories (2026-12-19)
+
+**Asked:** define each Skill's action categories globally (Survival: tracking,
+making shelter…), so the Skill Specialization work of the `claude/temp-main`
+thread is one definition and later rules can use it. Draw on D&D 3.5 and 5e and
+Pathfinder 1e and 2e for the common checks; the 3.5 skills that the later games
+folded together simplify the work.
+
+**Answered back:** five questions (what "combined" means, how deep, whether
+every check must fall in one category, whether the confirmed parts stand, the
+Set Skills).
+
+## 8. The answers; Skill Uses written (2026-12-19)
+
+**Decided:**
+
+- Base attack bonus of the other games is the Martial skill here.
+- One Skill Specialization for most Skills and one School Specialization for
+  the magic Skills; a magic Skill, Perform among them, may offer both.
+- A name, a line and the common checks for each category; no rules per check
+  yet.
+- Every check in exactly one category where possible; report the outliers.
+- Redraw the confirmed parts freely.
+- The Set Skills keep a freely named choice; the author asked for an opinion.
+
+**Done:**
+
+- `docs/common/proficiencies/skill_uses.yaml`: the **Skill Uses** of all 26
+  Skills, each with a description and its common checks. Four Magical Uses
+  (spellcasting, concentration, rituals, reading magic) for every Magical
+  Skill. Craft, Game, Lore and Perform take a Use the player names. Every
+  Profession shares three (the opinion given). Martial has none: a weapon
+  group narrows it.
+- `proficiencies_design.md` → *Skill Uses* (player text, a table per Skill,
+  the rules, the catalog's shape); glossary and tests.
+- `docs/project/feats.md` → *Skill Specialization (planned)*: the parts table
+  gives way to the catalog. `feats.yaml`: the Feat's text says Use, and no
+  longer offers a spell school.
+- `docs/project/skill_uses.md`: which skills of the four games each Skill takes
+  in, what no Skill covers, and ten points to rule.
+- The category is called a **Use**: "Skill Category" and "Action" already
+  mean other things.
+
+**Open:** the ten rulings in `skill_uses.md`, the first being whether Combat
+Maneuvers are Athletics (as the rules have it) or Martial. Nothing reads the
+catalog; a Roll does not name its Use yet.

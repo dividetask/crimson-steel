@@ -151,39 +151,25 @@ Groups`.
 
 ## Skill Specialization (planned)
 
-**Skill Specialization** (was Skill Focus): each copy names one part of its
-Skill and is to give a +1 Competency (Focus) bonus on checks with that part,
-as Weapon Specialization does for a weapon group. Martial has none (Weapon
-Specialization is its own). Competency (Focus) bonuses and penalties apply to
-a part of a Skill only: an Affliction's penalty is Focus, as it counts only
-against that Affliction; a penalty on a whole Skill (untrained, a weapon or
-shield without proficiency) is Training.
+**Skill Specialization** (was Skill Focus): each copy names one **Skill Use**
+of its Skill and is to give a +1 Competency (Focus) bonus on Checks with that
+Use, as Weapon Specialization does for a weapon group. The Uses of every Skill
+are one catalog, `docs/common/proficiencies/skill_uses.yaml`
+([Proficiencies → Skill Uses](../common/proficiencies/proficiencies_design.md));
+where they came from and what is still to rule: [skill_uses.md](skill_uses.md).
 
-For now it can be taken, with its part typed in, and changes no roll. Like
-Weapon Specialization it is held up to the Tier (at least once) for one part.
+| Skill | Narrowed by | Through |
+|---|---|---|
+| Most Skills | One Use from the catalog | Skill Specialization |
+| Craft, Game, Lore, Perform | One Use the player names (one item, game, subject, instrument or act) | Skill Specialization |
+| Magical Skills, Perform among them | One spell school for spellcasting; any other Use as above | School Specialization; Skill Specialization |
+| Martial | One weapon group | Weapon Specialization |
 
-| Skill | Parts |
-|---|---|
-| Athletics | Jumping · Swimming · Climbing · Grappling · each combat maneuver |
-| Acrobatics | Balancing · Tumbling · Escaping bonds and grapples · Falling · Flying |
-| Larceny | Locks · Traps · Sleight of hand · Sabotage (rigging something to fail) |
-| Appraisal | Each Craft's goods · Forgeries |
-| Perception | Sight · Hearing · Smell · Taste · Feeling |
-| Sense Motive | Spotting lies · Reading mood · Spotting charm or compulsion · Anticipating feints · Sizing people up |
-| Survival | Tracking · Foraging and hunting · Navigation · Shelter and weather |
-| Deception | Lying · Feinting in combat · Hidden messages · Distraction and feigning weakness or strength |
-| Disguise | Impersonating a person · Hiding your identity · Posing as another race · Posing as another station or trade |
-| Handle Animal | Riding · Training · Calming wild animals |
-| Healing | First aid and stabilizing · Poisons · Diseases · Long-term care · Healing rituals and drinking potions |
-| Craft | One item, chosen: longswords, arrows, wagons, acid flasks… |
-| Game (dice, cards, board, verbal) | One game, chosen: poker, chess, draughts, tafl, knucklebones, riddles… |
-| Arcana, Restricted Magic, Druidic, Invocation | One spell school (School Specialization) · Rituals |
-| Evocation | One spell school · Wands · Scrolls · Other magic items |
-| Stealth | Hiding · Moving silently · Shadowing someone |
-| Investigation | Secret doors and mechanisms · Deduction · Finding clues · Interrogation |
-| Intimidate | Demoralizing foes · Coercion · Cowing crowds |
-| Persuasion | Haggling · Diplomacy · Rallying and inspiring · Gathering information |
-| Perform | One instrument, story, song or act, or one bardic performance |
-| Lore | One subject |
+Competency (Focus) bonuses and penalties apply to a Use of a Skill only: an
+Affliction's penalty is Focus, as it counts only against that Affliction; a
+penalty on a whole Skill (untrained, a weapon or shield without proficiency)
+is Training.
 
-Profession has no list here: each profession is to have its own parts.
+For now it can be taken, with its Use typed in, and changes no roll. Like
+Weapon Specialization it is held up to the Tier (at least once) for one Use.
+To build: the Use is picked from the catalog, and a Roll names its Use.

@@ -19,6 +19,20 @@ Test creatures are described by what their accessor returns. A `creature` named 
 
 ---
 
+## Skill Uses
+
+**Every Skill has an entry.** Each key under `skills.yaml > Skills` is a key under `skill_uses.yaml > Skill Uses`, and the reverse.
+
+**A fixed list.** `survival` has the Uses `tracking`, `foraging`, `navigation` and `shelter`, each with a `description` and at least one of `checks`.
+
+**A Set Skill's entry holds for its Skills.** `profession_sailor` has `plying`, `earning` and `trade_knowledge`; `craft_smithing` has no fixed Use and takes one that is named ("Longswords").
+
+**A Magical Skill.** `evocation` has `wands`, `scrolls`, `potions` and `other_items`, and the four `Magical Uses`. `arcana` has the four `Magical Uses` only. `spellcasting` is offered to no Skill Specialization.
+
+**Martial.** `martial` has no Use; it names what narrows it.
+
+---
+
 ## Compute Roll inputs for a Proficiency
 
 ### Catalog lookup and Prowess

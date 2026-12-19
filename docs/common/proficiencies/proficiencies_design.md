@@ -97,6 +97,104 @@ Some skills are used for casting spells in combat, or for casting spells as a ri
 @implementation
 A rule that names a family applies to every member of it. The members the catalog names and describes are a family's **Defined Skills**; a family takes any other member as well. A Class casts its own Spells with the one casting Skill the Class names; only a Spell that reaches a Creature another way — an item, a Race's spell-like ability — is cast with one of the Skills the Spell lists. Martial is rolled for weapon attacks, parries and blocks; it is never picked as a trained Skill — Classes give its ranks automatically.
 
+## Skill Uses
+
+@player
+A Skill covers several kinds of task. Each kind is a **Use** of the Skill: Survival's are tracking, foraging, navigation and shelter. Every Check with a Skill falls under exactly one of its Uses. Your dice and Competency are the Skill's, whichever Use you roll: a Use matters only to a rule that names it, such as **Skill Specialization** (see the **Feats** chapter), which makes you better at one Use.
+
+Three kinds of Skill differ:
+
+- **Craft, Game, Lore and Perform** have no fixed list. A Use is one thing within the Skill, which you name: one kind of item a Craft makes, one game, one subject of a Lore, one instrument, song, story or act of a Perform.
+- **Magical Skills** have four Uses besides their own. Spellcasting is never narrowed as a whole, only by spell school, through School Specialization.
+- **Martial** is narrowed by weapon group, through Weapon Specialization.
+
+A **Combat Maneuver** is a Use of Athletics of its own, for the one attempting it and the one resisting it.
+
+**Magical Skills**
+
+{{table: skill_uses.yaml > Magical Uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Athletics**
+
+{{table: skill_uses.yaml > Skill Uses > athletics > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Acrobatics**
+
+{{table: skill_uses.yaml > Skill Uses > acrobatics > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Larceny**
+
+{{table: skill_uses.yaml > Skill Uses > larceny > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Stealth**
+
+{{table: skill_uses.yaml > Skill Uses > stealth > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Appraisal**
+
+{{table: skill_uses.yaml > Skill Uses > appraisal > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Investigation**
+
+{{table: skill_uses.yaml > Skill Uses > investigation > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Healing**
+
+{{table: skill_uses.yaml > Skill Uses > healing > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Invocation**
+
+{{table: skill_uses.yaml > Skill Uses > invocation > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Perception**
+
+{{table: skill_uses.yaml > Skill Uses > perception > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Profession (any)**
+
+{{table: skill_uses.yaml > Skill Uses > profession_ > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Sense Motive**
+
+{{table: skill_uses.yaml > Skill Uses > sense_motive > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Survival**
+
+{{table: skill_uses.yaml > Skill Uses > survival > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Deception**
+
+{{table: skill_uses.yaml > Skill Uses > deception > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Disguise**
+
+{{table: skill_uses.yaml > Skill Uses > disguise > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Intimidate**
+
+{{table: skill_uses.yaml > Skill Uses > intimidate > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Persuasion**
+
+{{table: skill_uses.yaml > Skill Uses > persuasion > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Handle Animal**
+
+{{table: skill_uses.yaml > Skill Uses > handle_animal > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Evocation**
+
+{{table: skill_uses.yaml > Skill Uses > evocation > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+@implementation
+The catalog is `skill_uses.yaml` (*Common types → Skill Use catalog entry*). A Use is named by its Skill and its key (`survival` · `tracking`). A Set Skill's entry holds for each of its Skills: `profession_sailor` has `plying`.
+
+- **One Use per Check.** A Check with a Skill names one Use of it. A rule bound to a Use (a Competency (Focus) bonus or penalty) counts only on Checks that name that Use.
+- **Open Uses.** A Skill whose entry has `open` takes any Use the player names; the DM rules whether a Check falls under it. A Check falls under no more than one.
+- **Magical Skills** (`magical: true`) have the `Magical Uses` as well as their own. `spellcasting` cannot be chosen as a Use: a spell school narrows it.
+- **Martial** has no Use: a weapon group narrows it.
+- **Not built.** No Roll names its Use yet, so nothing bound to a Use changes a Roll.
+
 ## Abilities that change your ranks
 
 Two abilities bend the arithmetic above.
@@ -165,6 +263,17 @@ A **Defined Skill** is a Set Instance the catalog names. It differs from any oth
 A Defined Skill may share its name with another Skill (`lore_arcana`, `lore_nature`): it covers that Skill's knowledge and nothing else the Skill does. No `lore_` Skill is a casting skill.
 
 **Skills no longer in the catalog.** A Creature Record that lists a key the catalog no longer has (no Skill, and no Set Skill it is an instance of) is read without it: the key is ignored, never converted into another Skill. When a Skill is removed or merged, the campaign's data is updated by hand, and a Spot Check ([spot_check.md](../../project/spot_check.md)) asks a player to choose again where a count comes out wrong.
+
+### Skill Use catalog entry
+
+`skill_uses.yaml > Skill Uses` maps a Skill catalog key to:
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `uses` | map of Use key → `{ description, checks }` | `{}` | The Skill's Uses. `checks` lists the common Checks the Use covers; it is not exhaustive. |
+| `open` | string | none | What one freely named Use of the Skill is. With `examples` (list of string) and `checks`. |
+| `magical` | boolean | `false` | The Skill also has every Use under `Magical Uses`. |
+| `narrowed_by` | string | none | What narrows the Skill where it has no Use. |
 
 ### Creature accessor
 

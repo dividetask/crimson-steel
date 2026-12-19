@@ -424,15 +424,16 @@ Memorized Rituals:
 # --- Skill Feats ---------------------------------------------------------
 # Offered by every Skill's Slots (`skill: any_skill`); bound to that Skill.
 
-# Planned: a Competency (Focus) bonus on the chosen part of the skill
-# (docs/project/feats.md → Skill Specialization). Held for its choice only.
+# Planned: a Competency (Focus) bonus on the chosen Use of the skill
+# (../proficiencies/skill_uses.yaml; docs/project/feats.md → Skill
+# Specialization). Held for its choice only.
 Skill Specialization:
   skill: any_skill
   category: Skill
   repeatable: true
   stacks: tier
   choice: part
-  description: "Choose one part of this skill, such as one game, one kind of item crafted or one spell school. You gain a +1 Competency (Focus) bonus on checks with that part of the skill. Taking this feat again for the same part increases the bonus by 1, up to a maximum of your Tier (minimum 1)."
+  description: "Choose one Use of this skill, such as tracking for Survival, one game or one kind of item crafted. You gain a +1 Competency (Focus) bonus on checks with that Use. Taking this feat again for the same Use increases the bonus by 1, up to a maximum of your Tier (minimum 1)."
 
 Methodical:
   skill: any_skill
