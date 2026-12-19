@@ -1,0 +1,136 @@
+# Spells — Conventions
+
+How Spells are written. Companion to `abilities_design.md`, which defines the
+schema, and `abilities_config.yaml`, which holds tunable rule values. Conventions
+live here because nothing computes against them.
+
+## Entry format
+
+Each Spell is a stat block. Fields that repeat are pulled out of the description
+so the description only says what the Spell does.
+
+Descriptions describe the Spell, not the rules it uses. General mechanics live in
+their own domains and are not restated per Spell. If a Spell is silent on
+something — how to escape it, how it is removed, how many dice a block costs —
+the general rules cover it. Keep descriptions to a short paragraph.
+
+Not every Spell needs a range, a target, or a rank reference. Don't reach for
+`rank` just to have it there.
+
+## Power
+
+Tier 0 Spells are cantrips. Pathfinder 1e cantrips are the yardstick: around two
+points of damage, a +1 buff, one temporary hit point, trivial utility, or one
+action denied to a weak creature.
+
+Tier 0 durations measured in rounds are rank rounds, not a flat count. A flat
+duration makes a cantrip worse for a skilled caster than an unskilled one at the
+same moment, which is backwards.
+
+Rank must never scale a cost. A higher-ranked caster should not wait longer or
+pay more.
+
+Prefer effects that scale with dice spent or successes rolled. Fixed ladders are
+better where the progression should be legible — healing amounts are the clear
+case, where the amount healed is fixed per Tier and the bleed reduction scales.
+
+**Cantrip dice ratio.** A Tier 0 Spell that converts the caster's spent dice into
+dice on another Roll does so at one in three. Higher Tiers may improve the ratio.
+A caster may spend between six and ten dice on an action depending on skill, so a
+third yields two or three — meaningful at every level of skill, and self-limiting
+because the dice come out of the caster's own turn.
+
+Every Spell must be unique. Two Spells that solve the same problem the same way
+mean one of them is wrong.
+
+## Schools
+
+Flesh is Transmutation, soul is Pneumancy. Permanent damage is soul damage and
+only Pneumancy treats it. Undead cannot heal permanent damage.
+
+Resonance illusions exist in the world; Enchantment illusions exist in a mind. An
+illusion that targets a specific number of creatures with a save is Enchantment.
+
+Transmutation is physical transformation, not conferred effects. A Spell that
+grants a magical property to a weapon is Resonance.
+
+Augury is fate reading, detection, foresight, and communing.
+
+Convergence summoning and Pneumancy spirit binding are the same act pointed at
+different vessels. What separates them is the vessel and its danger — a summoned
+beast is dangerous, an animated clock is not.
+
+Shapecraft bonuses are always Racial, so a creature that already has the feature
+gains nothing. Humours bonuses are always Morale.
+
+## Casting skills
+
+A Spell any Cleric may pick lists `invocation` among its skills. A Spell only
+Clerics of certain domains may pick lists those domains in `domains:` instead;
+it needs one of them, whatever its skills. Clerics cast every Cleric Spell with
+Invocation.
+
+Evocation is never listed on a Spell. Which Spells an innate caster can reach is
+determined by their class, not by the Spell.
+
+## Naming
+
+A Spell with versions at other Tiers carries a Tier adjective, held in `prefix`
+or `suffix` rather than in the key. Spells with no other Tier need no adjective.
+
+Tier 0: Petty, Faint, Trivial, Fleeting, Meagre, Rough, Crude.
+Tier 1: Lesser, Minor, Passable, Modest, Coarse.
+
+## Dice effects
+
+A Spell that helps or hinders a Roll has more levers than a bonus.
+
+**Bonus / Penalty** — shifts the Target Number. Must be typed, and the same Type
+never stacks with itself. Overflow past the TN limits converts to Starting Value.
+All bonus / penalty types are already defined and only those types should ever 
+be used. The defined types are: Competency, Circumstance, Morale, Guidance, 
+Inherent, Ascendancy, and Racial. Ascendancy can not be granted by effects, only 
+reduced.
+
+Luck, and Providence are the two exceptions. They do not shift the Target Number.
+Luck Bonus/Penalties grant advantage or disadvantage, and Providence grants Nudge.
+
+**Starting Value** — free Successes or failures before the dice are thrown.
+
+**Dice** — extra or fewer dice in the pool. Ten is the normal maximum; a Spell
+that breaks it says so.
+
+**Advantage and Disadvantage** — rerolls. `+X` rerolls X dice; *Edge* rerolls the
+extremes — all 1s, or all Critical Successes; *Full* rerolls all non-Successes or
+all Successes.
+
+**Nudge** — shifts a die's face after it lands. *Single* shifts one die, *full*
+shifts every die.
+
+These never stack — only the highest applies, whatever its source. They fire
+after the dice land, which suits a Spell cast as a reaction. Full forms are
+strong and belong above Tier 0. No Tier 0 Spell grants a nudge; nudges read as
+interference by a spirit rather than as something a caster produces.
+
+## Spirits
+
+Spirits wander and have kinds — elemental, animal, humanoid. Town spirits are
+described by what they were in life.
+
+They attend on their own schedule, which is why the Spells that call them have
+random casting times. Unless otherwise stated in a spell / ability description,
+Spirits are never waiting for a caster's command or compelled to talk about
+anything they do not wish to discuss. They may answer questions, or may simply
+talk only about what is on their mind. Their knowledge is limited, as is their
+understanding about the physical world. Spirits are not always honest.
+
+Summoned creatures are condensed ambient magic that require a spirit to animate
+it. They dissolve into residue rather than leaving a corpse. Summoning never 
+requires concentration.
+
+## Restricted
+
+Restricted magic must be genuinely evil — bone sigils, soul theft, enslavement,
+permanent mutilation — not merely mundane control. There will include mundane
+spells that are shared with another school, but their primary focus is on the
+spells not accepted in civilized society.

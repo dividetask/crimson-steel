@@ -5,9 +5,7 @@ The DM's "New Character" wizard. Walks the DM through building a level-1
 Creature through the Creatures domain. Reached from the **New Character**
 button at the bottom of the Character Sheets roster sidebar (DM only).
 
-DM-only: a player (any non-loopback viewer) who navigates to
-`/character-creation` is redirected to the default landing page, and the
-create `POST` is refused.
+DM-only: the create `POST` is refused for anyone who is not the DM.
 
 The page is a thin shell. The server emits one JSON blob (every catalog
 the flow needs) into the page; the client controller
@@ -23,7 +21,8 @@ A step indicator runs across the top; a single **Back** / **Next**
 is disabled until the current step is valid.
 
 1. **Attribute Allocation (Point Buy).** The six attributes, each
-   starting at the configured `starting_value` (10). A `−` / value / `+`
+   starting at the configured `starting_value`
+   ({{character_creation.yaml > Attribute Allocation > starting_value}}). A `−` / value / `+`
    control per attribute, with a box showing the cost of the next point.
    Costs come from `creatures/character_creation.yaml`'s cumulative cost
    table; the marginal cost of raising an attribute from V to V+1 is
@@ -41,7 +40,7 @@ is disabled until the current step is valid.
    of its spell-selection rule).
 4. **Skill Selection.** Skills grouped into **Aligned**, **Unaligned**,
    and **Opposed** for the chosen Class (Proficiencies' Skill Rate
-   Resolution). The Skill Pick budget is `floor(int / 4) + bonus_skills`
+   Resolution). The Skill Pick budget is `{{Skill Pick Formula}}`
    (`creatures_config.yaml`'s Skill Pick Formula), evaluated on the
    Effective Intelligence (point-buy + racial + the Tier inherent bonus).
    A Set Skill (key ending `_`) carries an instance text box; its concrete
@@ -51,14 +50,18 @@ is disabled until the current step is valid.
    (see *Spell Selection* in `creatures_advancement.yaml`):
    - **count** — pick up to `budget` spells from the (skill-filtered)
      catalog, grouped by Tier.
-   - **points** — spend a `budget` point pool; each spell costs `cost`
-     (a formula in `tier`, floored — a Tier 0 spell costs 1).
-     Unaffordable spells disable.
-   - **domain** (Cleric) — pick a deity, then choose `CLERIC_DOMAIN_PICKS`
-     (3) domains instead of individual spells. Any domain may be chosen
-     except the deity's anathema; every chosen domain grants its spells,
-     and a favored domain additionally grants its Channel Divinity ability.
-   Classes with `mode: auto` (Druid) or no block (non-casters) skip this
+   - **tiered_count** — pick up to the creation-level number of spells
+     of each Tier.
+   - **spontaneous** (Sorcerer, Bard) — spend Spell Points on individual spell
+     versions, one row per spell series with a box per version the Class
+     can buy at creation. Each version is bought on its own.
+   - **prepared** (Wizard) — the same rows, spending Arcane Study
+     points; ticking a version ticks every lower version of its series,
+     and unticking it unticks every higher one.
+   - **divine** (Cleric) — pick a deity, the Class's number of domains
+     (any but the deity's anathema), then its number of spell series from
+     the candidates. A favored domain also grants its ability.
+   Classes with `mode: attuned` (Druid) or no block (non-casters) skip this
    step entirely.
 6. **Confirmation.** A character-name field (required) and an optional
    player-name field, plus a summary of every choice. **Create Character**

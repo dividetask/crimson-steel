@@ -10,6 +10,7 @@ Unless a test specifies otherwise, all tests use the values in `equipment_config
 - Innately Usable Price Multiplier: 2.0.
 - Tier Prefix Format: `"+{tier}"`, Tier Hidden For: `[Consumable]`, Default Property Position: `prefix`.
 - Consumable Saturation: `Base = [2, 4, 6, 8, 10, 12]`, `Minimum = [1, 2, 3, 4, 5, 6]`, `Lower Tier Multiplier = 2`.
+- Potion Minimum Rank: `"tier + 1"`.
 - Slots, Weapons, Armor, Weapon / Armor Properties, Materials, Items, Consumables, Books, Misc Items: as configured.
 
 Test Owners are referenced by Owner ID. `creature:42` denotes a Creature whose accessor returns the listed Inventory; `party`, `ground:<location>`, `shop:<id>`, `generic_shop:<id>` follow the conventions defined in `equipment_design.md`.
@@ -168,6 +169,8 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **A skipped row does not publish.** A row carrying both `when:` and `as:` whose `when:` fails does not publish its `as:` value — the variable retains whatever it held before.
 
+**`when:` against a list matches a member.** With the caller-seeded variable `spell = [Fireball, Fire]`, a row `when: {spell: Fireball}` rolls and a row `when: {spell: Web}` is skipped.
+
 **Multiple `when:` pairs are AND-ed.** `when: {hand: one_handed, armor: heavy}` skips the row unless both variables match.
 
 **Variables are scoped to one roll.** Two consecutive *Roll Loot Table* calls do not share Roll Variables; each starts with an empty variable set.
@@ -279,6 +282,38 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **Wand consumption imposes no Equipment-side saturation.** *Consume Item* on a Wand Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The Mana spend is delegated to Abilities.
 
+### Casting skill
+
+*Heal* lists the skills `healing` and `druidic`. A skill's bonus and Prowess are stated directly rather than derived from ranks.
+
+**An item's spell takes the best of the spell's own skills and evocation.** A user with 3 ranks in `evocation` and none in `healing` or `druidic` casts a Potion of Heal with `evocation`. A user with 6 ranks in `druidic`, 3 in `evocation` and none in `healing` casts a Potion of Heal, and a Scroll of Heal, with `druidic`.
+
+**Bonus first.** `healing` Prowess 4 at +0, `druidic` Prowess 5 at +1, `evocation` Prowess 3 at +0: `druidic` — though Prowess 5 rolls 6 dice and Prowess 4 rolls 10. All untrained but `evocation` — `healing` and `druidic` Prowess 4 at −2, `evocation` Prowess 1 at +0: `evocation`.
+
+**Then Prowess.** All three at +1; `healing` Prowess 5, `druidic` 7, `evocation` 6: `druidic`.
+
+**Then the order listed, evocation last.** All three Prowess 6 at +1: `healing`.
+
+**A family of skills is each one trained.** A spell listing `perform_` and `arcana`, for a user who has trained `perform_sing`, `perform_dance` and `arcana`: the skills are `perform_dance`, `perform_sing`, `arcana`, `evocation`. For a user with none trained, a spell listing `perform_` alone: `evocation`.
+
+**Nobody picks.** A Potion or a Scroll offers one skill. Cast with `evocation` sent in its place by a user who is best at `druidic`: the cast, and the Concentration it begins, carry `druidic`.
+
+**A Wand or a Ring is the same.** *Spark Shower* lists `druidic` and `arcana`. The wearer of a Ring that grants it, with 6 ranks in `arcana` and none in `druidic` or `evocation`, is offered it with `arcana` alone, and casts it with `arcana` whatever skill is sent. With 6 ranks in `evocation` and none in the others: `evocation`. With no ranks in any: `druidic`, the first listed.
+
+### Potion Minimum Rank
+
+**The Formula of the Potion's Tier.** `Potion Minimum Rank = "tier + 1"`: a Tier 0 Potion gives `floor(0.5 + 1) = 1`, a Tier 1 Potion 2, a Tier 2 Potion 3.
+
+**It lifts a lower rank.** A drinker with no ranks in the cast's skill drinks a Tier 0 and a Tier 1 Potion of Heal (held for `rank turns`): the first cast is held until 1 Round after it, the second until 2.
+
+**It leaves a higher one.** A drinker with 5 ranks in the cast's skill drinks a Tier 0 Potion of Heal: the cast is held until 5 Rounds after it.
+
+**It times a bonus.** A drinker with no ranks drinks a Tier 1 Potion of Expeditious Retreat (`rank minutes`): its speed bonus ends 2 minutes after the cast.
+
+**A Scroll has none.** A reader with no ranks reads a Tier 0 Scroll of Heal: `rank` is 0, and the cast is held no further than the Round it was made in.
+
+**The caller cannot set it.** The same Scroll read with a minimum rank of 9 sent with the cast: `rank` is still 0.
+
 ### Saturation Gate
 
 **Cure / mana Effects skip when target ≥ threshold.** Given `target_creature_id` whose Conditions reports `magic_toxicity = 7` and `toxicity_threshold: 6`, *Consume Item* of a cure Potion: the Cure Effect is skipped. The Potion's saturation is still imposed.
@@ -307,11 +342,11 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **Per-Weapon `threshold: null` propagates.** `Whip` declares `threshold: null`; *Get Weapon Details* returns `threshold: null` rather than the min over Damage Type defaults.
 
-**Damage Riders surface with sentinels resolved.** A `{Long sword, tier: 1, properties: [Elemental(Fire)]}` Stack returns `damage_riders: [{property: Elemental, subtype: Fire, label: "Flaming", dice: 4, kind: damage, damage_type: "fire", amount: 1, severity: null}]` — `from_subtype` expanded to `fire`. A `{Great sword, tier: 2, properties: [Vicious]}` Stack resolves `from_weapon` to `slashing`, carries `severity: major`, and a `self_damage: {severity: minor, amount: 1, minimum: 1}`. A mundane Stack returns `damage_riders: []`.
+**Enchantment surfaces with sentinels resolved.** A `{Long sword, tier: 1, properties: [Elemental(Fire)]}` Stack returns `enhancement: 1` and `enchantment: {property: Elemental, subtype: Fire, label: "Flaming", damage_type: fire, multiplier: 1}`. With two enchantments the newest wins.
 
 **Property `threshold_delta` raises the weapon Threshold.** A `{Mace, tier: 1, properties: [Subdual]}` Stack returns `threshold: 8` — the Bludgeoning default 3 plus Subdual's `weapon_modifiers.threshold_delta: 5`. A weapon whose Threshold is `null` (Whip) stays `null`.
 
-**Glory surfaces a Tier Advantage.** A `{Long sword, tier: 1, properties: [Glory]}` Stack returns `tier_advantage: 1` (the Property's `tier_advantage.amount`); a mundane weapon returns `tier_advantage: 0`.
+**Glorious doubles, only against higher Tiers.** A `{Long sword, tier: 1, properties: [Glory]}` Stack returns `enchantment: {damage_type: slashing, multiplier: 2, only_vs_higher_tier: true}`.
 
 **Get Armor Details computes Effective Hardness and Resilience.** For `{Chain mail, tier: 2, properties: []}`: `material: Metal`, `base_hardness: 10`, `effective_hardness: 14`, `damage_reduction: 3`, `resilience_increment: 2`, `resilience: 4`, `hit_points_formula: "30 * thickness"`, `thickness: 2`, `is_metal_armor: true` (Chain mail's catalog entry declares `metal: true`).
 
@@ -396,3 +431,131 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 **Runtime-created Owners go to the base file.** A Ground Pile created at runtime via *Collect Combat Loot* writes to `loot.yaml`.
 
 **Adding a Loot Table writes to the base.** *Add Loot Table* persists to `loot_tables.yaml`.
+
+---
+
+## Armor and Weapon Proficiency
+
+With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `Non-Proficient Weapon Penalty = -2`.
+
+**Armor the Classes do not list.** A Wizard wearing Leather armor and Robes is not proficient with the Leather armor: Armor penalty −1. In Chain mail −2, in Plate mail −4, in Robes alone 0. A Fighter in Plate mail with a Tower shield: 0.
+
+**A shield is a weapon.** A Wizard with a Light wooden shield: Armor penalty 0, shield penalty −2 (on its Blocks). A Fighter with a Tower shield: shield penalty 0.
+
+**Non-metal only.** A Druid in Hide armor: 0. In Chain mail: −2.
+
+**No list.** A Creature with no Class in Plate mail: 0, and no penalty with a Great axe.
+
+**Armor Proficiency.** A Wizard with one Armor Proficiency: Leather armor 0, Chain mail −2. With two: Chain mail 0, Plate mail −4.
+
+**Every check and Saving Throw.** A Wizard trained in `arcana`, in Chain mail: the Competency Modifier of `arcana` and of `dex_save` are each 2 lower than in Robes; the breakdown names the penalty's source as Armor without proficiency.
+
+**Untrained and Armor.** The same Wizard's untrained `stealth` takes −4: the untrained −2 (Training) and the Armor −2 (Circumstance). With an unproficient weapon besides, only the worst Training penalty counts.
+
+**Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
+
+**Weapon Proficiency.** A Wizard holding Weapon Proficiency (Light Blades): Long sword 0, Great axe −2. Holding Weapon Proficiency (Whip): Whip 0.
+
+**Weapon groups.** Hand axe is in Axes and Thrown Weapons, Javelin in Spears and Thrown Weapons, Claw in Natural, Long sword in Light Blades, Unarmed in Monk Weapons and Natural. Every weapon a group names is in the weapon catalog, and every weapon is in at least one group.
+
+**The sheet.** A Fighter 6 holding Weapon Specialization (Axes): the Hand axe row of Actions shows 1 more attack than without it, and the same damage; the Long sword row is unchanged. A Wizard with a Dagger and a Long sword: the Long sword row shows 2 less attack.
+
+---
+
+## Loot Economy
+
+Unless stated otherwise: Max Secondary Properties 1, Death Shatter Range 30, Death Shatter Dice `{1: 4, 2: 6, 3: 8, 4: 10, 5: 12}`, Mana Upkeep Price Fraction 0.125, Mana Upkeep Per Tier `{1: 3, 2: 6, 3: 12, 4: 18, 5: 24}`, Provenance Return Reward 0.1, Sentience Tier 3, Essence Shard Value `{1: 10, 2: 40, 3: 160, 4: 640, 5: 3200}`, Salvage Ratio 0.1, Reaping Minimum Intelligence 6. Long sword Base Price 35; Elemental cost 500; Vicious cost 2000; Oathbound cost 300; Death Shatter cost 750.
+
+### Property limit
+
+**A second primary Property is rejected.** *Add Item* of `{Long sword, tier: 1, properties: [Elemental(Fire), Glory]}` returns an error; the Inventory is unchanged.
+
+**One primary plus one Secondary is allowed.** `{Long sword, tier: 1, properties: [Elemental(Fire), Oathbound]}` is accepted.
+
+**Two Secondaries are rejected.** `{Long sword, tier: 1, properties: [Elemental(Fire), Oathbound, Death Shatter]}` returns an error.
+
+### Unit Price
+
+**Secondary Property cost is flat.** `+1 Flaming Oathbound Long sword` = `35 + 250 + 500 + 300 = 1085`.
+
+**Mana-Bound reduces only the Magic Portion.** `{Long sword, tier: 1, properties: [Elemental(Fire)], mana_upkeep: true}` = `35 + floor((250 + 500) × 0.125) = 35 + 93 = 128`.
+
+**Mana-Bound never reduces Secondary cost.** The same sword with Death Shatter added = `128 + 750 = 878`.
+
+**Essence Shard price is by Tier.** One Tier 3 `Essence shard` = 160.
+
+### Oathbound
+
+**Dormant for anyone but the sworn bearer.** A `+1 Flaming Oathbound Long sword` with `sworn_to: "17"` in the Inventory of `creature:42`: *Get Item Details* returns `dormant: true`, `dormant_reasons: [oathbound]`, and *Get Weapon Details* returns no `damage_riders`.
+
+**Works for the sworn bearer.** The same Stack in `creature:17`'s Inventory returns `dormant: false` and the Elemental Fire rider.
+
+### Death Shatter
+
+**Killer within range takes the damage.** Tier 2 Vengeful Long sword; the bearer dies; the killer is 10 ft away. 6 dice are rolled; 3 Successes → 3 Major force damage. The killer passes the Dexterity save → `floor(3 / 2) = 1`. The Stack is removed and is not in the Ground Pile after *Collect Combat Loot*.
+
+**Killer out of range is safe.** Same, killer 40 ft away: no dice rolled, no damage, the Stack is still removed.
+
+**Not carried, no shatter.** The sword lies in a Ground Pile when its former bearer dies: nothing happens.
+
+### Mana-Bound upkeep
+
+**Paid today, magical today.** Tier 2 Mana-Bound sword, `upkeep_paid_day: 5`, current Game Day 5 → `dormant: false`.
+
+**Unpaid, dormant.** Same Stack on Game Day 6 → `dormant: true`, `dormant_reasons: [upkeep_unpaid]`.
+
+**Paying spends Mana.** Paying on Game Day 6 spends 6 Mana and sets `upkeep_paid_day: 6`. Paying again on Game Day 6 is rejected.
+
+### Provenance Marks
+
+**Return reward.** A `+1 Flaming Oathbound Long sword` (Unit Price 1085) with `provenance: "House Varrow"` → reward `floor(1085 × 0.1) = 108`.
+
+**Provenance is an identity field.** Two otherwise identical Long swords, one with `provenance: "House Varrow"` and one with `null`, do not merge.
+
+### Semi-Sentient
+
+**Untrusted bearer gets penalties.** A Tier 3 weapon whose Property posts `+1 Guidance` to an attack key, carried by a bearer not in `trusted_by`: the effect is posted as `-1 Guidance`; its `damage_rider` is not returned.
+
+**Trusted bearer gets bonuses.** The same weapon with the bearer in `trusted_by` posts `+1 Guidance` and returns the rider.
+
+**Below Sentience Tier, trust is ignored.** A Tier 2 weapon with empty `trusted_by` works normally for anyone.
+
+### Charge Tattoos
+
+**Each activation spends a charge.** `Ironhide Glyph` (3 charges): activating posts `+1 Guidance` to `damage_resilience` for Charge Tattoo Duration turns and sets `charges_used: 1`.
+
+**Last charge fades the Tattoo.** Activating with `charges_used: 2` posts the effect, then removes the Tattoo Stack; the chest Tattoo Slot is free.
+
+### Essence Shards
+
+**Sunder yield, Tier 1.** `+1 Flaming Long sword` → `floor((250 + 500) × 0.1 / 10) = 7` Tier 1 shards. The sword becomes a Tier 0 Long sword with no Properties.
+
+**Sunder yield counts Secondary cost.** `+1 Flaming Oathbound Long sword` → `floor((250 + 500 + 300) × 0.1 / 10) = 10` Tier 1 shards; `sworn_to` is cleared.
+
+**Sunder yield, Tier 3.** `+3 Vicious Long sword` → `floor((4000 + 2000) × 0.1 / 160) = 3` Tier 3 shards.
+
+**Provenance survives sundering.** A sundered sword with `provenance: "House Varrow"` keeps it.
+
+**Reap yield.** Victim Tier 2, Intelligence 12 → 6 Tier 2 shards with `provenance: "reaped"`.
+
+**Tier 0 victim yields Tier 1 shards.** Victim Tier 0, Intelligence 10 → 5 Tier 1 shards.
+
+**Non-sentient victim is rejected.** Victim Intelligence 5 → the spell fails; no shards.
+
+Remnant and corpse tests use Reaping Corpse Minimum Tier 2 and Lingering Essence Window 60.
+
+**A destroyed magic item becomes a remnant.** A `+1 Flaming Long sword` destroyed at 14:00 stays in the Inventory with `remnant_at: 14:00`.
+
+**Remnant within the window sunders normally.** Sundering it at 14:45 yields 7 Tier 1 shards and removes the remnant.
+
+**Remnant past the window cannot be sundered.** At 15:01 the spell fails; the next *Cleanup* removes the remnant.
+
+**Death Shatter leaves no remnant.** A Vengeful item that shatters is removed outright.
+
+**Corpse reaping needs Tier 2.** Reap Essence Tier 1 on a corpse fails. Tier 2 on the corpse of a Tier 2, Intelligence 12 creature dead 30 minutes yields 6 Tier 2 shards.
+
+**Old corpse is rejected.** Tier 2 on a corpse dead 61 minutes fails.
+
+### Generated Display Name
+
+**Mana-Bound comes first.** `{Long sword, tier: 1, properties: [Elemental(Fire)], mana_upkeep: true}` → `Mana-Bound +1 Flaming Long sword`.

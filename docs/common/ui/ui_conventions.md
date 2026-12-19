@@ -21,7 +21,7 @@ In any spec that displays dice values, individual dice are highlighted by catego
 | Category | Color |
 |---|---|
 | Failure (value = 1) | red |
-| Critical Success (value = Die Size) | blue |
+| Ace (value = Die Size) | blue |
 | Success (value ≥ TN, not Critical) | green |
 | Neutral Result | unhighlighted |
 
@@ -55,7 +55,7 @@ A stub that uses localStorage names its key in its own spec; this section catalo
 
 ### Tier Colors
 
-Creatures have a Tier from 0 through 5. UI specs that color content based on Tier use this mapping:
+Creatures have a Tier, one of {{Tiers}}. UI specs that color content based on Tier use this mapping:
 
 | Tier | Color |
 |---|---|
@@ -78,7 +78,7 @@ A stub may render as either a standalone widget or as a row inside a parent stub
 
 ### Manual override fields
 
-When a stub displays a final result derived from dice (e.g., DoIS, Critical Count), it offers manual override input fields alongside the displayed result. The override is the user's authority — useful for unusual rulings, GM adjustments, or corrections.
+When a stub displays a final result derived from dice (e.g., DoIS, Ace Count), it offers manual override input fields alongside the displayed result. The override is the user's authority — useful for unusual rulings, GM adjustments, or corrections.
 
 ### Cross-stub composition
 

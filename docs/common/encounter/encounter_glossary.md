@@ -50,21 +50,45 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Action**: Anything a Combatant does during the active Combat. Every Action is categorized as Main, Bonus, or Free.
 
-**Main Action**: An Action with a minimum dice cost. A Combatant gets two Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
+**Main Action**: An Action with a minimum dice cost. A Combatant gets {{Main Actions Per Turn}} Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
+
+**Full Round Action**: An Action that uses both of a Combatant's Main Actions in one turn.
+
+**Light Attack**: An attack (weapon or spell) rolled with the minimum dice its skill allows, never fewer than the Main Action Minimum. *(configurable: Main Action Minimum)*
+
+**Heavy Attack**: An attack (weapon or spell) rolled with the maximum dice its skill allows (its Dice Cap).
+
+**Light Block** / **Heavy Block**: A block rolled with the minimum dice (the Main Action Minimum) / the maximum dice (the Dice Cap), like a Light / Heavy Attack. A spell's free block is one of these; its caster may supplement it with Combat Pool dice. *(configurable: Main Action Minimum)*
+
+**Direct Control**: A conjured shield or weapon under its caster's direct control blocks or attacks only when the caster spends their own Combat Pool dice, apart from any free blocks or attacks the spell grants.
+
+**Combat Save**: The defense a creature makes against a spell that strikes like a weapon attack (Sacred Dart, Fire Bolt): it defends as against any ranged attack, and its Successes reduce the damage. Contrast a Dexterity save for half, which can only halve it.
 
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 
-**Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*
+**Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Minimum)*
 
-**Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action.
+**Saving Throw**: A Free Action its roller takes against an effect that targets a Save Attribute. It costs nothing and spends no Reaction.
+
+**Reaction**: An action triggered during another Combatant's Main Action in response to that Main Action or another Combatant's Reaction to that Main Action. Each Main Action allows each Combatant only one Reaction during the resolution of that Main Action. A Combatant has none in the resolution of its own action — its Main Action, or a Saving Throw it rolls: it reacts neither to that action nor to a Reaction another Combatant makes to it. Its own turn is open to a Reaction; the chain its own action starts is not.
 
 **Move**: A Main Action where a Combatant moves to another square.
 
-**Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not take a Move Action.
+**Draw**: Taking a ranged weapon's ammunition, or a thrown weapon, in hand. Done as part of the attack, where its cost is added to the weapon's Speed, or in advance as a Free Action on the Combatant's own turn. *(configurable: Draw Cost)*
+
+**Held Ready**: Ammunition, or a thrown weapon, drawn in advance and not yet used. It stays ready across turns; a Combatant holds only one piece ready.
+
+**Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not Move.
 
 **Granted Action**: An Action made available to a Combatant by another domain (Spells, Abilities, Equipment), to be presented as part of that Combatant's action options.
 
 **Ended Concentration**: An maintained Ability that the Combatant stopped maintaining — either by a failed Concentration Save, by skipping the Channel Action on the Combatant's turn, or by direct end-of-ability.
+
+**Long Cast**: A Spell whose casting time is longer than the turn it is cast in. It is begun on one turn and finished once its time is up; its caster is casting in between, and maintains the cast on each turn.
+
+**Maintain**: Giving a turn to a Long Cast: every Main Action of the turn. A Long Cast that is not maintained ends with the turn.
+
+**Casting**: The Condition of a Combatant in the middle of a cast: it takes no action but to maintain the cast, to finish it or to stop it, and has no Reactions. A Long Cast lays it on its caster; the Game Master may lay it by hand.
 
 ## Attacker Bonuses
 
@@ -129,6 +153,8 @@ Modifiers granted to the attacker based on the defender's state. Despite the def
 **Threshold**: A value used by Runtime Bucketing.
 
 **Bleed Value**: A weapon property that drives bleed effects on physical damage.
+
+**Damage Reduction**: A flat amount taken off every hit's damage before its Severity is worked out. It comes from the Creature's equipped Armor and any active Damage Reduction Modifiers (Rage, for one); unlike Damage Resilience it does not include the Tier.
 
 **Damage Resilience**: A Creature property added to Threshold during Runtime Bucketing. It is the sum of the Creature's **Tier** (Tier 0 contributes 0), the Damage Resilience of its equipped Armor (`tier × increment`, so mundane Tier-0 Armor adds 0), and any active Damage Resilience Modifiers. (Distinct from **Damage Reduction**, which is a flat per-Armor value subtracted from incoming damage and does *not* include the Tier.)
 

@@ -10,7 +10,7 @@ A two-region card:
 
 1. **Filter row** — three dropdowns plus a Clear button.
    - **School** — every Spell School from `abilities_config.yaml`'s `Spell Schools`.
-   - **Tier** — `0` through `5` (the Tiers the Abilities domain recognizes).
+   - **Tier** — each of {{Tiers}} (`Tiers` in `creatures_config.yaml`).
    - **Skill** — every Casting Skill that appears on at least one Spell.
    - **Clear** — resets all three dropdowns.
 2. **Spell table** — one row per **individual Spell Variant**: a Tier-axis Spell is expanded to one row per Tier (Heal → Heal Petty Wounds, Heal Lesser Wounds, …), an aspect-axis Spell to one row per aspect (Elemental Dart → Fire / Acid / Electricity / Cold Dart); a single-Variant Spell is one row. Rows are **sorted by Tier, lowest first** — there is no Tier column. Clicking a spell name opens its detail popup (`abilities_spell_detail_stub`); clicking its **School** badge opens the School's description (from `abilities_config.yaml` → `Spell Schools`).
@@ -45,6 +45,8 @@ Rows are ordered by Tier (lowest first); the Tier is the ordering key and has no
 | Range | The named Range or feet from the Catalog Ability's `range` field. |
 | Duration | The `duration` field as a string. For Channeled Abilities the field is the maximum sustained duration. |
 | Activation Time | The resolved Activation Time (Action Alias, Real-Time Alias, turn count, or minutes). |
+
+Each row also carries `icon`: the web path of the Spell's icon from [spell_icons.yaml](../abilities/spell_icons.yaml) (the Variant's name first, then its catalog Spell name), or none. Not shown as a column.
 
 ## DM-only — Add Spell form
 

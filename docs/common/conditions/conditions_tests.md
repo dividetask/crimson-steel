@@ -5,13 +5,18 @@ Tests for the public entry points of the Conditions domain.
 Unless a test specifies otherwise, all tests use the values in `conditions_config.yaml`:
 - Potency Divisor: 10
 - Death Multiplier: 2.0
-- Toxicity Threshold: Attribute `cha`, Tier Scaled `true`
+- Toxicity Threshold: Attribute `cha`, Tier Scaled `true`, Minimum 1
 - Toxicity Damage Severity: `major`
 - Default Potency Per Success: 1
 - Default Potency Per Failure: 1
 - Default Potency Decay: `"tier"`
+- Base Affliction Magnitude: 1
+- Acid Counter Decay Divisor: 2
+- Regeneration Minor Per Turn Bonus: 1, Regeneration Moderate Interval Turns: 5
+- Attributes At Zero: `str`, `dex`, `con` → `prone`, `paralyzed`; `int`, `wis`, `cha` → `unconscious`
 - Frequency Rounds: `{round: 1, minute: 10, hour: 600, day: 14400, month: 432000, year: 5256000}`
-- Recovery Tick: 14400 rounds (one Day)
+- Recovery Tick: 14400 rounds (one Day); Mana Per Recovery Tick Divisor: 4; Magic Toxicity Per Recovery Tick Divisor: 4
+- Tier Zero Value: 0.5 (`creatures_config.yaml`)
 - Natural Recovery rates as configured (Slow/Fast tables for HP Heal Rate and Ability Heal Rate)
 
 And the catalogs in `conditions_afflictions.yaml` and `conditions_effect_names.yaml` as shipped.
@@ -107,6 +112,8 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 **Toxicity Threshold with Tier Scaled false uses the attribute alone.** Config override `Toxicity Threshold.Tier Scaled: false`. Given `charisma = 9, tier = 3`: threshold = `floor(9 × 1) = 9`, not `27`.
 
 **Tier 0 uses the 0.5 substitution.** Given `charisma = 8, tier = 0`, Tier Scaled true: threshold = `floor(8 × 0.5) = 4`.
+
+**The Threshold is never less than its Minimum.** Given `charisma = 1, tier = 0`: `floor(1 × 0.5) = 0`, so the threshold is the Minimum, 1. Config override `Toxicity Threshold.Minimum: 0`: the threshold is 0.
 
 **Magic Toxicity counter never goes negative.** Given `magic_toxicity = 2`, *Apply Magic Toxicity* with `amount = 0`: returns `{accepted: true, charisma_damage: 0}` and the counter stays at 2 (the call is structurally a no-op).
 
@@ -204,6 +211,20 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ---
 
+## Break Free Conditions
+
+**Only Effects the catalog marks.** A Creature carrying `prone` and `held` lists `held`, leaving nothing. One carrying `frozen` lists it, leaving `hampered`; `pinned` leaves `held`.
+
+**The one that leaves no other action comes first.** A Creature carrying `held` and `pinned` lists `pinned`, then `held`.
+
+**The turn count is reported.** `pinned` applied for 3 turns is listed with `turns_left = 3`; applied without turns, with none.
+
+## Rerolls
+
+**By scope tag.** A Creature carrying `full_concealment` and `partial_concealment` lists, for `attacks_against`, `full_concealment` reaching `successes` and `partial_concealment` reaching `criticals`; for `attack_checks` it lists nothing. A `blind` Creature lists `blind` reaching `successes` for `attack_checks`.
+
+**Other Mechanics are not rerolls.** A Creature carrying only `dazzled` (a Modifier on `attack_checks`) lists nothing for `attack_checks`.
+
 ## Acid Counter
 
 **Apply Acid Damage adds to the counter.** Given `acid_counter = 0`. *Apply Acid Damage* with `amount = 7`: counter becomes 7. Returns 7.
@@ -211,6 +232,8 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 **Zero-or-negative apply is a no-op.** Given `acid_counter = 5`. *Apply Acid Damage* with `amount = 0`: counter stays at 5; returns 5. With `amount = -3`: same — counter stays at 5.
 
 **Resolve Acid Turn Start halves then deals.** Given `acid_counter = 7`. *Resolve Acid Turn Start*: counter becomes `floor(7 / 2) = 3`; the Creature takes 3 Minor HP damage; the counter persists at 3. Returns 3.
+
+**Clear Acid Counter empties it and deals nothing.** Given `acid_counter = 7`. *Clear Acid Counter*: counter becomes 0; no HP damage is dealt. Returns 7. Called again: returns 0.
 
 **Counter dropping to zero is removed.** Given `acid_counter = 1`. *Resolve Acid Turn Start*: counter becomes `floor(1 / 2) = 0`; no Minor damage is dealt (zero is a no-op against the counters); counter is cleared.
 
@@ -227,6 +250,14 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 **Restore Mana floors at zero.** Given `mana_spent = 2`. *Restore Mana* with `amount = 5`: returns 2 (only 2 were spent and could be restored); `mana_spent` becomes 0.
 
 **Set Mana Spent clamps to `[0, mana_max]`.** Given `mana_spent = 5`. *Set Mana Spent* with `amount = 100, mana_max = 12`: `mana_spent` becomes 12. *Set Mana Spent* with `amount = -3, mana_max = 12`: `mana_spent` becomes 0.
+
+**Set Magic Toxicity sets the counter as written.** Given `magic_toxicity = 2` and a Toxicity Threshold of 5. *Set Magic Toxicity* with `amount = 9`: `magic_toxicity` becomes 9 and no Charisma Ability Damage is inflicted. With `amount = -4`: `magic_toxicity` becomes 0.
+
+**Set Hit Point Damage sets one Severity as written.** Given `hp_damage = {minor: 3, major: 1}` and a Temporary HP grant of 5. *Set Hit Point Damage* with `moderate, 2`: `hp_damage = {minor: 3, moderate: 2, major: 1}` and the grant still holds 5. With `minor, 0`: the Minor counter is gone. With `major, -2`: the Major counter is gone. An unknown Severity raises.
+
+**Set Affliction Potency changes an active Affliction and keeps its schedule.** Given `bleeding` at Potency 2, `inflicting_tier = 1`, `next_resolution_round = 7`. *Set Affliction Potency* with `bleeding, 5`, inflicter Tier 3: Potency 5, `inflicting_tier` still 1, `next_resolution_round` still 7. With `bleeding, 0`: the entry is removed.
+
+**Set Affliction Potency inflicts what was not there.** No `bleeding` entry. *Set Affliction Potency* with `bleeding, 3`, inflicter Tier 2, `current_round = 4`: an entry at Potency 3 with `inflicting_tier = 2`, scheduled as *Inflict Affliction* schedules it from Round 4.
 
 ---
 
@@ -266,6 +297,76 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Affliction-dispatched named effects use a deterministic Source ID.** When *Resolve Affliction* fires on `ghoul_paralysis` and dispatches to *Apply Named Effect*, the Source ID is `"affliction:ghoul_paralysis"`. A later re-resolution of the same Affliction overwrites the same slots.
 
+**Turns and metadata ride on every Mechanic.** *Apply Named Effect* with `name = "stunned", source_id = "spell:x:stunned", turns = 2`: both of `stunned`'s Mechanics (the `set_value` and the `flag`) are stored with `turns_left = 2`. *Apply Named Effect* with `name = "burning", source_id = "dm:burning", metadata = {burning: 3}`: the stored Mechanic carries `metadata.burning = 3`.
+
+---
+
+## End Turn
+
+**A Condition timed in turns lasts that many of the Creature's turns.** Given `stunned` applied with `turns = 2`. *End Turn*: nothing is removed, `turns_left` is 1, *Has Flag?* `no_main_actions` is still true. *End Turn* again: both Mechanics are returned as removed and the flag is gone.
+
+**Untimed entries are left alone.** Given `prone` applied without `turns` and `dazzled` applied with `ends_on_round = 9`. *End Turn* any number of times: both stay.
+
+---
+
+## Pass Time
+
+**An Effect on the clock ends when the clock reaches it.** Given Creature A with an Active Effect `ends_on_round = 110`. *Pass Time* with `current_round = 109, rounds = 9`: nothing is removed. *Pass Time* with `current_round = 110, rounds = 1`: the Effect is removed and returned under A.
+
+**Each Round is a turn.** Given `dazzled` applied to A with `turns = 3`. *Pass Time* with `rounds = 2`: `turns_left` is 1. *Pass Time* with `rounds = 1`: it is removed. Given `stunned` applied to B with `turns = 2`: one *Pass Time* with `rounds = 5` returns both of its Mechanics as removed.
+
+**No Rounds, no turns.** Given `dazzled` applied with `turns = 1`. *Pass Time* with `rounds = 0` (a fight ended and the clock did not move): it stays.
+
+**Untimed entries are left alone.** Given `prone` applied without `turns` or `ends_on_round`. *Pass Time* with any `current_round` and `rounds`: it stays, and nothing is returned.
+
+**Every Creature with recorded Conditions.** Given A and B, each with an Active Effect `ends_on_round = 5`. *Pass Time* with `current_round = 5, rounds = 1`: both are removed.
+
+**`except` waits for its own turns.** The same, A also carrying `dazzled` with `turns = 1`, and `except = [A]`: B's Effect is removed and returned; A keeps both of its own.
+
+---
+
+## Has Flag? / Adjust Value / Burning Amount
+
+**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
+
+**The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
+
+**Several fires burn as the highest.** With Burning 2 and Burning 3 applied under different Source IDs, *Burning Amount* is 3. With no Burning Effect it is 0.
+
+**Active Conditions.** With `stunned` applied for 2 turns and Burning 3 applied untimed, *Active Conditions* returns `{name: stunned, turns_left: 2}` and `{name: burning, turns_left: null, burning: 3}`.
+
+---
+
+## Regenerate Turn
+
+**Minor every turn, 1 Moderate on every fifth.** Given `hp_damage = {minor: 20, moderate: 3}`. *Regenerate Turn* with `minor_amount = 2`, four times: `minor` is 12, `moderate` is 3. A fifth time: `minor` is 10 and `moderate` is 2. The turn count is back at 0.
+
+**Each Severity mends only its own counter.** Given `hp_damage = {minor: 1, moderate: 4}`. *Regenerate Turn* with `minor_amount = 3`: `minor` is 0, `moderate` is still 4 — nothing cascades.
+
+**Suppressed turns bank nothing.** Given `hp_damage = {minor: 10, moderate: 2}` and an unhealed fire wound. *Regenerate Turn* five times: nothing mends. Once the wound is healed, the next *Regenerate Turn* mends Minor only — the Moderate of the suppressed interval is not owed.
+
+---
+
+## Regenerate Hourly Majors
+
+All with 600 Rounds in an hour.
+
+**The first call starts the count.** Given `hp_damage = {major: 3}` and no `regen_major_round`. *Regenerate Hourly Majors* at Round 1000: nothing mends and `regen_major_round` is 1600.
+
+**A whole hour mends 1 Major.** Given `hp_damage = {major: 3}` and `regen_major_round = 1600`. At Round 1599: nothing mends. At Round 1600: `major` is 2 and `regen_major_round` is 2200. Asked again at Round 1600: nothing more.
+
+**Several hours are caught up at once.** Given `hp_damage = {major: 5}` and `regen_major_round = 600`. At Round 1800: the hours due at 600, 1200 and 1800 mend 3, and `major` is 2.
+
+**The wait that starts the count is counted.** Given `hp_damage = {major: 3}` and no `regen_major_round`. At Round 2200 with `since = 1000`: the hours due at 1600 and 2200 mend 2, and `regen_major_round` is 2800.
+
+**A suppressed hour is not owed.** Given `hp_damage = {major: 3}`, `regen_major_round = 100` and an unhealed fire wound. At Round 700: nothing mends and `regen_major_round` is 1300.
+
+**A clock set back.** Given `regen_major_round = 90000`. At Round 1000: nothing mends and `regen_major_round` is 1600.
+
+**Every clock movement outside a fight.** A Troll (`regeneration`) and a Fighter each carry 5 Major Damage. A wait of an hour less a Round: the Troll's is 5. One Round more: 4. A wait of two hours: 2. A night's rest instead: 0. The Fighter's is 5 throughout.
+
+**A Combatant waits for its own turns.** The Troll is in a fight that is on while the clock passes its hour: its Major Damage is 5 until its next turn begins, then 4.
+
 ---
 
 ## Clear Expired Effects
@@ -288,13 +389,36 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **Toxicity track triggers death at the threshold.** Given a precomputed Toxicity Threshold of 4, Death Multiplier = 2.0, and `magic_toxicity = 8`. *Dead?*: returns `true`. At `magic_toxicity = 7`: returns `false`.
 
+**A cap of zero kills nobody.** Given a Toxicity Threshold of 0, an `attribute_score("str")` of 0 and no damage or toxicity at all. *Dead?*: returns `false`.
+
 **Death triggers on the first track to hit.** Given a Creature with HP track at 90% of its threshold and Toxicity at the threshold. *Dead?*: returns `true`. The check is a disjunction over the three tracks.
+
+
+---
+
+## Attributes at zero
+
+**Charisma at zero leaves a Creature unconscious.** Given `attribute_score("cha") = 3` and Ability Damage to `cha` of 2 Minor and 1 Major. *Attributes At Zero*: `[cha]`. *Zero Effects*: `cha → [unconscious]`. *Creature Can Act?*: `false`. *Dead?*: `false` (the cap is 6). With 2 Ability Damage in all: nothing is at zero and the Creature can act.
+
+**Any mental attribute at zero leaves a Creature unconscious.** Given `attribute_score("int") = 4` and 4 Ability Damage to `int`: *Zero Effects*: `int → [unconscious]`, and the Creature cannot act. The same for `wis`.
+
+**A physical attribute at zero leaves a Creature prone and paralyzed.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Zero Effects*: `str → [prone, paralyzed]`. The Creature cannot act. The same for `dex` and `con`. Config override `Attributes At Zero: { str: [prone] }`: `str → [prone]`, and it can act (prone carries no `cannot_act`).
+
+**Modifiers Against.** A Creature carrying `prone`: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`. Carrying `held`: `[Circumstance, +2, held]` for both. Carrying `frozen`, `pinned`, `paralyzed` or `unconscious` alone: nothing, for either kind (they are Helpless instead). A baseline Creature: nothing.
+
+**Modifiers Against, attribute at zero.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`, and no Effect applied: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`.
+
+**Helpless?** A baseline Creature: false. Carrying `paralyzed` or `unconscious`: true. Carrying `prone`, `held` or `stunned`: false. Dying: true. A physical attribute at zero: true.
+
+**Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 2` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
 
 ---
 
 ## Serialization
 
 **Round-trip preserves field shapes.** Given a populated Conditions State (some HP damage, two Active Afflictions with `next_resolution_round` set, one Temporary HP grant, three Active Effects, non-zero Acid Counter and Shock). *Save State* produces a dict; *Load State* on the dict restores an equivalent instance. Iteration order of `ability_damage`, `afflictions`, and `effects` is preserved.
+
+**Turn counts round-trip.** A state holding `regen_turns = 3` and a Named Effect Mechanic with `turns_left = 2` and `metadata = {burning: 3}` saves and loads to the same values. `regen_turns` is left out of the saved dict at 0.
 
 **Load State rejects malformed input.** Given a state dict with `hp_damage.minor = -1` or a Severity key not present in `Severities`: *Load State* raises rather than silently coercing. The previous in-memory state is left unchanged.
 

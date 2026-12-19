@@ -4,12 +4,14 @@ Tests for the public entry points of the check resolution domain. Single-Roll be
 
 Unless a test specifies a different config, all tests use the values in `dice_resolution_config.yaml`:
 - Die Size: 10
-- Base Target Number: 6
+- Base Target Number: 8
 - Minimum/Maximum Target Number: 3 / 9
 - Minimum Dice Count: 6, Dice Count Range: 5 (so Maximum Dice Count = 10)
 - Default Success Threshold: 2
 - Default Fumble Threshold: 2
-- Default `failure_modifier`: -1, `critical_modifier`: 2
+- Failure Modifier: -1, Critical Modifier: 2 (the defaults for a Roll's `failure_modifier` / `critical_modifier`)
+- Ascendancy Per Point: 2
+- Tier Zero Value: 0.5 (`creatures_config.yaml`)
 
 Tests that depend on randomness state the *rolled* dice as input; an implementation should expose a seam for deterministic injection.
 
@@ -17,19 +19,31 @@ Tests that depend on randomness state the *rolled* dice as input; an implementat
 
 ## Compute Check parameters
 
-**A solo Check has no propagation.** Given `supporting_roll_list = [Roll{ bonus_penalty_list: [('A', +2)] }]` and an empty `opposing_roll_list`: the supporting result is computed exactly as if the Roll had been passed to dice resolution directly. TN = 4, Starting Value = 0. No inversion applied (no opposing side to propagate from).
+**A solo Check has no propagation.** Given `supporting_roll_list = [Roll{ bonus_penalty_list: [('A', +2)] }]` and an empty `opposing_roll_list`: the supporting result is computed exactly as if the Roll had been passed to dice resolution directly. TN = 6, Starting Value = 0. No inversion applied (no opposing side to propagate from).
 
-**Initiating receives inversions from every Opposing Roll.** Given a Supporting Roll with `bonus_penalty_list = [('A', +1)]` and two Opposing Rolls with `[('B', +2)]` and `[('B', +1)]` respectively: the Initiating Roll's effective list is `[('A', +1), ('B', -2), ('B', -1)]`. Per-Type stacking on Type B keeps only the lowest negative (-2). TN Net Modifier = +1 − 2 = -1. TN = 6 − (−1) = 7.
+**Initiating receives inversions from every Opposing Roll.** Given a Supporting Roll with `bonus_penalty_list = [('A', +1)]` and two Opposing Rolls with `[('B', +2)]` and `[('B', +1)]` respectively: the Initiating Roll's effective list is `[('A', +1), ('B', -2), ('B', -1)]`. Per-Type stacking on Type B keeps only the lowest negative (-2). TN Net Modifier = +1 − 2 = -1. TN = 8 − (−1) = 9.
 
-**Defending receives inversions from every Supporting Roll.** Given two Supporting Rolls with `[('A', +3)]` and `[('A', +1)]`, plus a Defending Roll with `[('B', +2)]`: the Defending Roll's effective list is `[('B', +2), ('A', -3), ('A', -1)]`. Per-Type stacking on Type A keeps only the lowest negative (-3). TN Net Modifier = +2 − 3 = -1. TN = 6 − (−1) = 7.
+**Defending receives inversions from every Supporting Roll.** Given two Supporting Rolls with `[('A', +3)]` and `[('A', +1)]`, plus a Defending Roll with `[('B', +2)]`: the Defending Roll's effective list is `[('B', +2), ('A', -3), ('A', -1)]`. Per-Type stacking on Type A keeps only the lowest negative (-3). TN Net Modifier = +2 − 3 = -1. TN = 8 − (−1) = 9.
 
-**Non-lead Supporting Rolls receive only the Defender's inversion.** Given two Supporting Rolls (lead has `[('A', +5)]`, second has `[]`) and a Defending Roll with `[('B', +2)]`: the second Supporting Roll's effective list is `[('B', -2)]` — it receives the Defender's inversion but not the lead's. TN Net Modifier = −2. TN = 6 − (−2) = 8.
+**Non-lead Supporting Rolls receive only the Defender's inversion.** Given two Supporting Rolls (lead has `[('A', +5)]`, second has `[]`) and a Defending Roll with `[('B', +1)]`: the second Supporting Roll's effective list is `[('B', -1)]` — it receives the Defender's inversion but not the lead's. TN Net Modifier = −1. TN = 8 − (−1) = 9.
 
 **Non-lead Opposing Rolls receive only the Initiator's inversion.** Symmetric to the above: a non-Defending Opposing Roll's effective list contains only the inverted entries from the Initiating Roll.
 
-**Inherent crosses sides keeping its name, and drives the Ascendancy.** Given a Supporting Roll `[('Inherent', +1)]` and an Opposing Roll `[('Inherent', +2)]`: the Supporting Roll's effective list is `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]` — the opponent's Inherent is inverted (keeping its name) and the one-point deficit is amplified into an Ascendancy Penalty. TN Net Modifier = +1 − 2 − 2 = −4; TN = 6 − (−4) = 10, clamped to the Maximum TN 9, with the overflow as a Starting Failure (Starting Value −1). The Opposing Roll's effective list is `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]`; Net = +3; TN = 6 − 3 = 3 (the Minimum TN, no overflow). Every Bonus Type keeps its name when it crosses.
+**Inherent crosses sides keeping its name, and drives the Ascendancy.** Given a Supporting Roll `[('Inherent', +1)]` and an Opposing Roll `[('Inherent', +2)]`: the Supporting Roll's effective list is `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]` — the opponent's Inherent is inverted (keeping its name) and the one-point deficit is amplified into an Ascendancy Penalty. TN Net Modifier = +1 − 2 − 2 = −4; TN = 8 − (−4) = 12, clamped to the Maximum TN 9, with the overflow as Starting Failures (Starting Value −3). The Opposing Roll's effective list is `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]`; Net = +3; TN = 8 − 3 = 5 (no overflow). Every Bonus Type keeps its name when it crosses.
 
 ---
+
+## Primary rollers
+
+**A helper keeps no Starting Value.** Given an Initiating Roll `[('A', +1)]` and a Defending Roll `[('B', +2), ('C', -6)]`, no `primary` flags: the Defending Roll's list after propagation is `[('B', +2), ('C', -6), ('A', -1)]`, Net −5, TN 13, clamped to 9. It is not primary, so its Starting Value is 0, not −4.
+
+**The Initiating Roll keeps its own.** Given an Initiating Roll `[('A', +8)]` and no Opposing Roll: TN 0, clamped to 3, Starting Value +3.
+
+**A save is primary, the casting check is not.** Given a casting Roll `[('A', +6)]` with `primary: false` and a save `[('B', -6)]` with `primary: true`: the casting Roll's TN is clamped to 3 with Starting Value 0; the save's TN is clamped to 9 with its own overflow as Starting Failures.
+
+**A Spread Check: every save is primary, the caster is not.** Given `spread: true`, a casting Roll and two saves, none flagged: the casting Roll takes Starting Value 0 and each save keeps its own.
+
+**An Opposed Skill Check: both leads are primary.** Given an Initiating Roll and a Defending Roll with `primary: true`, each pushed past a TN limit: both keep their Starting Values; any further Roll on either side takes 0.
 
 ## Ascendancy
 

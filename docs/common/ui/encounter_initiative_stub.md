@@ -12,9 +12,9 @@ Columns, left to right:
 
 1. **Turn control** — a single-cell button.
    - The Acting Combatant row shows a `▶` indicator (read-only; advancing the turn happens via the page-level Advance Turn control).
-   - Every other row shows a `Set` button. Clicking it makes that Combatant the Acting Combatant (i.e. sets `acting_combatant_id` directly). This is the GM override for out-of-band turn changes.
+   - Every other row shows a `Set` button. Clicking it makes that Combatant the Acting Combatant (i.e. sets `acting_combatant_id` directly). This is the GM override for out-of-band turn changes. The turn it hands over waits to be started, like any other (`encounter_design.md` → *Start Turn*): its Combat Pool is not refilled by `Set`. Stepping back to a Combatant that has already acted in this Time Tick asks for no Start Turn: its turn goes on as it was left.
 2. **Initiative** — the Combatant's Initiative String. The acting row's value is bolded and tinted to make the current turn obvious.
-3. **Name** — the Combatant's display name. Looked up via `creature_lookup(creature_id)`; falls back to any stored `name` override, then to the Creature ID as a last resort.
+3. **Name** — the Combatant's display name. Looked up via `creature_lookup(creature_id)`; falls back to any stored `name` override, then to the Creature ID as a last resort. The name is bold and in the Creature's Tier Color (per `ui_conventions.md`), with the Tier as its tooltip, so each Combatant's Tier shows at a glance; a Combatant with no Creature keeps the plain color.
 4. **HP** — a horizontal HP bar plus a numeric breakdown line.
    - The bar has up to four colored segments rendered left-to-right: **green** (current HP), **light red** (Minor damage), **red** (Moderate damage), **dark red** (Major damage). Widths are proportional to the Creature's Max HP.
    - The numeric line reads `<current>/<max>` and, when non-zero, appends `<n> Mod` for Moderate damage and `<n> Maj` for Major damage. Minor damage is folded into the bar only — no numeric annotation — because it heals out fastest.
@@ -27,11 +27,28 @@ Columns, left to right:
    - **Bleed**: `Bleed: <potency>` — pink badge. (Bleeding is an Active Affliction; the badge reads the Affliction's Potency.)
    - **Poison**: `Poison: <potency>` — green badge. (Affliction badge — any catalog entry tagged as poison.)
    - **Major**: `Major: <n>` — dark red badge. (Appears when major HP damage is non-zero; mirrors the bar's dark-red segment textually for quick scanning.)
+   - **Condition** (a named Active Effect): its name — `Stunned`, `Prone` — in an orange badge. Burning shows its N (`Burning 3`), and a Condition timed in turns shows the turns it has left (`Stunned (2 turns)`). The list is Conditions' *Active Conditions*.
+   - **Casting**: `Casting <Spell>` — one per Long Cast the Combatant is in the middle of (`encounter_design.md` → *Long Cast*). They stand for the `casting` Condition the cast lays, which has no badge of its own beside them. A `casting` laid by hand is a Condition badge like any other (`Casting (3 turns)`).
+   - **Unconscious**: `Unconscious: Charisma 0` — orange, one per attribute at zero that leaves the Creature unconscious (`conditions_design.md` → *Attributes at zero*). It has no `×`: it lifts as the attribute mends.
    - Other Active Effects from Conditions may render as additional badges; color choice is documented per badge type in the project's CSS rather than hard-coded here.
-   - Each badge carries a small `×` dismiss affordance (DM-only). Clicking it emits a remove-effect event the parent handles by calling the appropriate Conditions entry point (e.g. *Remove Active Effect*, *Remove Active Affliction*, or the counter-clearing call).
+   - Each Condition, Shock, Pain, Affliction and Major badge carries a small `×` dismiss affordance (DM-only). A Condition's `×` removes it (Encounter's *Remove Condition*); a counter's `×` empties that counter (Encounter's *Clear Counter*) — Major heals all the Major damage. A Casting badge's `×` stops that cast (*Clear Counter* with `casting`); the `×` of a `casting` Condition stops every cast of the Combatant.
+   - **Add a Condition (DM-only).** After the badges, a small `+` opens a one-line form: the Condition (every Effect Name in the catalog), the turns it lasts (blank: until removed) and, while Burning is the Condition picked, its N. Submitting it calls Encounter's *Add Condition*.
 9. **Ability Damage** — a flat row of small chips, one per `(attribute, severity)` entry in the Creature's `ability_damage` map from Conditions. Each chip reads `<attr> <severity> <n>` (e.g. `Str Minor 2`). Chips for the same attribute across Severities render side by side. Empty when the Creature has no Ability Damage.
 
 A row whose Combatant returns false from *Creature Can Act?* is rendered with a red row background — the GM may need to act on their behalf.
+
+### Editing
+
+For the GM, a double-click on a row's **Initiative**, **Mana**, **Combat Pool** or **Magic Toxicity** cell swaps it for an input with **Set** / **Cancel** (Enter and Esc do the same). Initiative takes a Dice Result String (`POST /encounter/set_initiative`). The other three take a whole number (`POST /encounter/set_resource`, `field` = `mana`, `pool` or `toxicity`):
+
+- **Mana** and **Combat Pool** — what is left; held between 0 and the maximum.
+- **Magic Toxicity** — the counter itself; never below 0. It is set as written: nothing that crossing the Toxicity Threshold does is applied. The one exception is a value high enough to kill: the Creature is then dead of it, as it would be of any toxicity that high.
+
+`POST /encounter/set_resource` also takes the fields that have no cell on this page: `minor`, `moderate` and `major` (that Severity's damage — Conditions' *Set Hit Point Damage*), `main_actions` (Encounter's *Set Main Actions Remaining*: the Acting Combatant only, once its turn has been started) and `bleeding` (the Potency — Conditions' *Set Affliction Potency*; a Creature that was not bleeding bleeds at its own Tier). A project may offer all of them in one form ([device_assignment.md](../../project/device_assignment.md) → *DM tools*).
+
+Whatever is set this way lands as written. The one thing it does by itself: a Creature it leaves unable to act loses its channels and casts (Encounter's *End Channels And Casts Of Those Who Cannot Act*).
+
+Not offered to players or on the static demo.
 
 ### Killed combatants
 
@@ -41,9 +58,10 @@ A second table titled **Killed Combatants** renders directly beneath the main tr
 
 The page that hosts this stub places these controls below the table (they are page chrome, not part of the stub):
 
-- **Next Turn** — POSTs to `/encounter/advance_turn` (Combat's *Advance Turn*). Shown to the GM during Combat, rendered at the bottom of the Combat Tracker, directly above the turn-action panel. Advances to the next Combatant in turn order, rolling the Round over when the last (bottom-row) Combatant ends their turn.
-- **Reroll Initiative** — POSTs to `/encounter/reroll_initiative`.
-- **Start Combat** — POSTs to `/encounter/start_combat`. Shown only when Combat is not active.
+- **Next Turn** — POSTs to `/encounter/advance_turn` (Combat's *Advance Turn*). Shown to the GM during Combat once the Acting Combatant's turn has been started (before that the turn-action panel offers Start Turn and Automate Turn, and the route does nothing), rendered at the bottom of the Combat Tracker, directly above the turn-action panel. Advances to the next Combatant in turn order, rolling the Round over when the last (bottom-row) Combatant ends their turn.
+- **◀ Back to <name>'s turn** — POSTs to `/encounter/back_turn` (Combat's *Back A Turn*). Shown to the GM during Combat, under Next Turn, while there is a turn to give back; `<name>` is the Combatant the turn goes back to. One press: Next Turn returns from it, so nothing is asked first.
+- **Start Combat** — opens a pop-up listing every Combatant, each with a place in the turn order (*Roll*, the default, or 1st … Nth: the fudge, [encounter_design.md](../encounter/encounter_design.md) → *Fudged Initiative*). Its **Start Combat** POSTs them to `/encounter/start_combat` (`place_<combat id>`). Shown only when Combat is not active.
+- **Roll All** — POSTs to `/encounter/roll_all_initiative`: shows every Initiative still held back and hands the first turn over (*Rolling Initiative*). Shown while the players' tablets are still rolling.
 - **End Combat** — POSTs to `/encounter/end_combat`. Shown only when Combat is active.
 - **DM Luck Points** — a read-only display of the GM's current Luck Points pool (read from Combat State's `dm_luck_points`). Shown only to the GM. Spent via the Luck stage of the turn action panel; this control surfaces only the running total.
 
@@ -68,7 +86,7 @@ Optional:
 
 ## Cannot-act highlight
 
-A Combatant whose turn has been skipped by *Advance Turn* — i.e., one for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) — is shown with a red row background. The row is still listed in initiative order; the highlight signals to the GM that the Combatant's turn was skipped automatically and that they may need to act on the Combatant's behalf.
+A Combatant for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) is shown with a red row background. The row is still listed in initiative order. Its turn still comes up, to be started or automated by the GM (`turn_action_stub.md` → *Turn start*); only the Dead are passed over by *Advance Turn*.
 
 The stub queries *Creature Can Act?* for each Combatant when rendering. The result is presentation-only — the stub does not call *Advance Turn* or otherwise mutate Combat state.
 
@@ -80,13 +98,13 @@ This is distinct from the *Cannot-act highlight* above (Dead / Dying / a "cannot
 
 ## Placement and visibility
 
-Embedded by `views/encounter.erb` directly below the Timekeeping Stub. The stub is rendered for the DM at all times; player viewers see it only when Combat is active (`Encounter.state.combat_active?` is true). The Encounter page's host template guards rendering accordingly.
+Embedded by `views/encounter.erb` directly below the Timekeeping Stub, in the Combat Phase. The page is the DM's, so the stub shows every column of every row.
 
 ### Player visibility of non-player vitals
 
-Only the party's own Player Characters show full vitals to players — every other Combatant's vitals (enemy **or** NPC) are the DM's to see, matching the rest of the app where players never see non-PC creatures' details. When the viewer is a player, each non-Player-Character row has its **Mana** and **Conditions** columns blanked, and its cannot-act highlight suppressed so incapacitation is not leaked through row styling. Its **HP bar** stays visible as a rough health gauge, but the raw `current/max` numbers (and the tooltip that would reveal them) are withheld, and its **Magic Toxicity** is blanked outright — unless the viewer qualifies for the See Injury exception below. The **Combat Pool** column stays visible to players. Player-Character rows always render in full, and the DM always sees every column.
+A player reads the same rows in the consuming project's player surface (here the Android app's Initiative tab), redacted first. Only the party's own Player Characters show full vitals to players — every other Combatant's vitals (enemy **or** NPC) are the DM's to see. For a player, no non-Player-Character row carries its Tier, each has its **Mana** and **Conditions** blanked, and its cannot-act flag cleared so incapacitation is not leaked. Its **HP** stays as a rough health gauge, but the raw `current/max` numbers are withheld, and its **Magic Toxicity** is blanked outright — unless the viewer qualifies for the See Injury exception below. The **Combat Pool** stays visible to players. Player-Character rows are always sent in full, and the DM always sees every column.
 
-The one exception is the cleric ability **See Injury** (`see_injury`). When the viewing device's assigned Character has that ability, non-PC rows also show their **HP numbers** and **Magic Toxicity** — but still not Mana or Conditions (identifying an affliction requires a Heal check, per the ability's description). This reflects the assigned Character's sight, so it also applies when the DM previews via "View as Player" with their device assigned to a See Injury cleric. Redaction is applied by `Encounter::Visibility.redact_rows` after the row hashes are built in `build_tracker_row`, keyed off each row's `is_pc` flag and the viewer's `see_injury` status.
+The one exception is the cleric ability **See Injury** (`see_injury`). When the viewing device's assigned Character has that ability, non-PC rows also show their **HP numbers** and **Magic Toxicity** — but still not Mana or Conditions (identifying an affliction requires a Heal check, per the ability's description). Redaction is applied by `Encounter::Visibility.redact_rows` after the row hashes are built in `build_tracker_row`, keyed off each row's `is_pc` flag and the viewer's `see_injury` status.
 
 ## Embedded in a scene
 
@@ -104,6 +122,7 @@ The full layout above is the target. The shipped `views/_initiative_stub.erb` re
 
 - **Rendered now:** the **Combat Tracker** title; the **Name** column (resolved via `Creatures.lookup`, falling back to the Combatant's stored `name`, then `Creature #<id>`); the Acting Combatant row highlight; the DM-only **Start Combat** / **End Combat** control in the header; and the empty-roster message.
 - **Placeholder now:** the **Initiative** column renders `—` until Encounter's *Reroll Initiative* entry point lands.
+- **Conditions column:** the `×` posts to `POST /encounter/conditions/remove` — a Condition's with its `name` (Encounter's *Remove Condition*), a Shock, Pain, Affliction, Major or Casting badge's with its `kind` (*Clear Counter*) — and the `+` add form to `POST /encounter/conditions/add` (*Add Condition*). The `regenerating` badge has no `×` and is not on the add list: Combat lays it each turn from the Creature's own Ability. Concentration, Luck and ready-ammunition badges have no `×`. Neither control renders for players or on the static demo.
 - **Deferred:** the **Killed Combatants** table, the **PC roster panel**, and **DM Luck Points**. Each ships when its owning domain (Conditions vitals, Creatures Combat Pool, Encounter combat-mode turn tracking) exposes the needed reads. (The page-level **Next Turn** control and the **Set**/**▶** turn controls now ship; the HP / Mana / Combat Pool / Toxicity / Conditions columns render when their reads are available.)
 
 ## Mutations and the roster

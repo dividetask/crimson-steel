@@ -48,7 +48,7 @@ The parent page resolves the event by calling Equipment's *Consume Item* with a 
 
 ## DM-only
 
-The DM sees every PC card in a grid. Player viewers see only their own card; the parent page is responsible for filtering. The card itself does not gate on viewer role.
+The DM sees every PC card in a grid. The card itself does not gate on viewer role.
 
 ## Composition
 
