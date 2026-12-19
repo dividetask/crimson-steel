@@ -71,18 +71,18 @@ Armor Training:
   description: "Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor training. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency."
 
 Dodge:
-  skill: martial
+  skill: combat
   category: General
   description: "You gain proficiency with dodging attacks, no longer suffering the -2 Circumstance penalty when doing so. This does not change their modifiers like blocking or parrying does."
 
 Extended Health:
-  skill: martial
+  skill: combat
   category: General
   effects: [{target: temp_hp_duration, multiply: 2}]
   description: "Temporary hit points you gain last twice as long."
 
 Improved Initiative:
-  skill: martial
+  skill: combat
   category: General
   prerequisites: [{attribute: wis}]
   repeatable: true
@@ -133,7 +133,7 @@ Weapon Training:
 # --- Martial: Active Attack -----------------------------------
 
 Charged Strike:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, it ignores 3 points of the target's magical damage reduction (including from being a higher tier)."
 
@@ -143,23 +143,23 @@ Grab:
   description: "After hitting a creature with a natural attack you can reuse the same dice to make a free grapple check against that creature without provoking an attack of opportunity."
 
 Feint:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "You may make an attack roll with your weapon using your Deception skill rather than your martial skill for the check. They gain a free Sense Motive check against this check. If you succeed they are flatfooted against your next attack. This can be made as part of a full round attack. Feinting with ranged attacks is possible by pretending to aim at a different target, but targets may gain bonuses on their Sense Motive if your intentions become too obvious, such as repeatedly feinting towards the same target or feinting against poor choices of targets."
 
 Focused Shot:
-  skill: martial
+  skill: combat
   category: Active Attack
   prerequisites: [{attribute: wis}]
   description: "You can spend dice to add damage to your next ranged weapon attack. Each die spent adds 1 damage, up to a maximum of your quarter Wisdom modifier. Dice must be spent before making the attack roll."
 
 Follow Up Strike:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "Once per turn, after an opponent takes a 5 foot step away from you, you can take a 5 foot step towards them."
 
 Riposte:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "Whenever you parry an attack you can interrupt their attack with a riposte. In order to use this ability you must have at least 2 net successes on your parry check. You must spend dice as normal on your riposte but the target is unable to defend against it. Other creatures still get their reactions to the attack."
 
@@ -169,24 +169,24 @@ Knock Back:
   description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target gains a Strength save to resist the movement."
 
 Mage Slayer:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "You can take attacks of opportunity against adjacent creatures casting spells even if they are casting defensively. You can spend mana to regain dice for this attack at a 1 to 1 ratio."
 
 Power Attack:
-  skill: martial
+  skill: combat
   category: Active Attack
   prerequisites: [{attribute: str}]
   effects: [{target: power_attack, damage_per_die: 2}]
   description: "When making a melee attack you can choose to increase the damage dealt by reducing the number of dice you roll. Each die that you opt not to roll adds 2 damage. The dice you do not roll are still spent from your Combat Pool."
 
 Ranged Mobility:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "After each ranged attack you can take an additional 5 foot step even if you have already. This movement provokes attacks of opportunity. Each 5 foot step costs 1 die plus an additional die for each square of movement you have made this turn."
 
 Sunder:
-  skill: martial
+  skill: combat
   category: Active Attack
   prerequisites: [{attribute: str}]
   description: "You can attempt to sunder a creature's armor even if that armor is natural, such as a shell or tough hide. Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do deals 1 point of durability damage to their armor, reducing it by 1. Durability damage to natural armor is healed by 1 for every point of moderate healing the creature receives."
@@ -197,94 +197,94 @@ Trip:
   description: "After hitting an enemy with an attack you can attempt to knock them prone. To do so, you must spend dice on an Athletics check. They gain a free Athletics check to oppose you using the same number of dice they used to defend the attack, if any."
 
 Vicious Stomp:
-  skill: martial
+  skill: combat
   category: Active Attack
   description: "When a creature adjacent to you falls prone it provokes an attack of opportunity."
 
 # --- Martial: Passive Attack ----------------------------------
 
 Blind Fight:
-  skill: martial
+  skill: combat
   category: Passive Attack
   prerequisites: [{attribute: wis}]
   effects: [{target: attack_reroll, condition: blind, scope: criticals}]
   description: "While you are blind, creatures have only partial concealment against your attacks instead of full concealment."
 
 Cleave:
-  skill: martial
+  skill: combat
   category: Passive Attack
   prerequisites: [{attribute: str}]
   description: "After downing an opponent with a slashing or bludgeoning melee attack you can reuse half of the dice to make an additional attack against another target within reach. You cannot add dice to this attack."
 
 Duel Wielding:
-  skill: martial
+  skill: combat
   category: Passive Attack
   description: "When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Focus bonus to damage instead."
 
 Longshot:
-  skill: martial
+  skill: combat
   category: Passive Attack
   description: "The range of your bows and crossbows is increased by half its base range."
 
 Multiattack:
-  skill: martial
+  skill: combat
   category: Passive Attack
   description: "When alternating attacks with natural weapons you gain a +1 Focus bonus to damage. While alternating attacks against the same creature the bonus increases by 1 after every consecutive hit, up to a maximum of +5. This bonus resets to 1 at the end of the round, and whenever an attack misses."
 
 Precise Throw:
-  skill: martial
+  skill: combat
   category: Passive Attack
   repeatable: true
   description: "The range of thrown weapons is increased by 20 feet. Each additional time you take this feat the range is only increased by 5 feet."
 
 Rapid Shot:
-  skill: martial
+  skill: combat
   category: Passive Attack
   effects: [{target: draw, pieces: [ammunition], set: 0}]
   description: "You can draw ammunition as a free action."
 
 Reach Mastery:
-  skill: martial
+  skill: combat
   category: Passive Attack
   description: "Whenever you hit a creature with an attack of opportunity provoked by entering inside your reach, you have a chance to halt their movement. If your attack succeeded by 4 or more successes then they are prevented from moving inside your reach. If they have another main action remaining then they can attempt to move closer again but will provoke another attack of opportunity."
 
 Trap Weapon:
-  skill: martial
+  skill: combat
   category: Passive Attack
   description: "When parrying an attack you will sometimes trap their weapon, slowing down their next attack. This triggers whenever you beat their attack by 2, and increases the cost of using that weapon again by the number of successes you rolled. Whichever weapon you used to parry the attack is also trapped, and cannot be used to attack or parry unless you spend a free action releasing their weapon."
 
 # --- Martial: Active Defense ----------------------------------
 
 Close Quarters Archery:
-  skill: martial
+  skill: combat
   category: Active Defense
   description: "Despite the name this feat affects all ranged weapons. You do not provoke attacks of opportunity when making ranged weapon attacks."
 
 Defensive Fighting:
-  skill: martial
+  skill: combat
   category: Active Defense
   description: "You can choose to spend a main action entering a defensive stance granting you a +2 Circumstance bonus to any reaction you take dodging, parrying, or blocking attacks. This bonus lasts until the start of your next turn and, as a Circumstance bonus, it will stack with any Competency bonuses you gain from other feats or abilities. This bonus is increased to +3 if you use a full round action to enter this defensive stance."
 
 Parry Allies:
-  skill: martial
+  skill: combat
   category: Active Defense
   description: "You can use your reaction to parry attacks made against your allies, but you take a -1 Circumstance penalty when doing so."
 
 Shield Ally:
-  skill: martial
+  skill: combat
   category: Active Defense
   description: "You can spend two dice to jump in the way of an attack against an adjacent ally. This can be any type of attack including an area of effect. This does not count as a reaction, so you may attempt to block the attack as normal, but not parry or dodge it. If the attack hits then you take 2 more damage. Area of effect attacks will still hit your ally but do two points less damage to them."
 
 # --- Martial: Passive Defense ---------------------------------
 
 Deflect Arrow:
-  skill: martial
+  skill: combat
   category: Passive Defense
   prerequisites: [{feat: Dodge}]
   description: "You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Focus bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow."
 
 Shield Focus:
-  skill: martial
+  skill: combat
   category: Passive Defense
   effects: [{target: block, type: Focus, add: 1}, {target: failed_block_resilience, type: Circumstance, add: 1}]
   description: "Shields under your control gain a +1 Focus bonus and grant a +1 Circumstance bonus to damage resilience against attack damage they failed to block."

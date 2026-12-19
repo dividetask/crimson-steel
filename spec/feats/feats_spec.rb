@@ -37,7 +37,10 @@ RSpec.describe Feats do
     it 'offers a Skill list by Skill, and a fixed Choice as the list gives it' do
       expect(described_class.offered('Magical Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
       expect(described_class.offered('Ritual Magic Feats').map { |o| o[:name] }).to eq(['Spend Thrift', 'Memorized Rituals'])
-      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Shield Focus')
+      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Toughness')
+      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).not_to include('Dodge', 'Shield Focus')
+      expect(described_class.grant_offered(described_class.grant('combat_feat')).map { |o| o[:name] })
+        .to include('Dodge', 'Shield Focus', 'Agile')
       expect(described_class.offered('Bard Performance Feats'))
         .to include({ name: 'Spell Focus', choice: 'enchantment' }, { name: 'Spell Focus', choice: 'illusion' })
     end
@@ -203,8 +206,9 @@ RSpec.describe Feats do
 
     it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      dodge = with(fighter, feat('Dodge', 'martial_feat'))
-      expect(refused(dodge, 'martial_feat', 'Dodge')).to match(/has Dodge already/)
+      lucky = with(fighter, feat("Fortune's Favor", 'martial_feat'))
+      expect(refused(lucky, 'martial_feat', "Fortune's Favor")).to match(/has Fortune's Favor already/)
+      expect(refused(with(fighter), 'martial_feat', 'Dodge')).to match(/not on the/)
       focused = with(fighter, feat('Weapon Focus', 'martial_feat', 'Light Blades'))
       expect(refused(focused, 'martial_feat', 'Weapon Focus', 'light blades')).to match(/already/)
       expect(refused(focused, 'martial_feat', 'Weapon Focus', 'Axes')).to be_nil

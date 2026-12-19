@@ -24,6 +24,9 @@
 Feat Lists:
   Martial Feats:
     skill: martial
+  # Class feats only: a Class's combat Feat Slot (`combat_feat`).
+  Combat Feats:
+    skill: combat
   Magical Feats:
     skill: magical
   Ritual Magic Feats:
@@ -148,7 +151,7 @@ Feat Grants:
   combat_feat:
     source: class
     skill: martial
-    list: Martial Feats
+    list: [Combat Feats, Martial Feats]
   performance_feat:
     source: class
     skill: casting

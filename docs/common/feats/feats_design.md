@@ -135,10 +135,10 @@ Metamagic Feats are Magical Feats. The Concentration Check they require, its thr
 ## Martial Feats
 
 @player
-Martial Feats are earned with ranks in the martial skill. They come in five groups: General, Active Attack, Passive Attack, Active Defense and Passive Defense. Active Feats are things you choose to do; Passive Feats are always on. Bonuses of the same type do not stack, and only the highest applies.
+Martial Feats are earned with ranks in the martial skill: Agile, Armor Training, Toughness, Weapon Focus, Weapon Specialization and Weapon Training. **Combat Feats** come only from a Class's combat Feat, which offers the Martial Feats too. Feats come in five groups: General, Active Attack, Passive Attack, Active Defense and Passive Defense. Active Feats are things you choose to do; Passive Feats are always on. Bonuses of the same type do not stack, and only the highest applies.
 
 @implementation
-The five groups are labels used by the Feat List of the martial skill. A Class may grant additional Feats from one group by naming that group as a Feat List (a Class's combat Feat is a Martial Feat Slot).
+The five groups are category labels. Martial Feats are `skill: martial`; Combat Feats are `skill: combat` and no Skill Grant offers them. A Class's `combat_feat` Slot chooses from the Combat Feats and the Martial Feats, bound to the martial skill.
 
 ## The catalog
 
@@ -147,7 +147,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 
 | Field | Meaning |
 |---|---|
-| `skill` | The Skill whose ranks offer it: `martial`, `magical` (a Magical Feat), `ritual` (a Ritual Magic Feat), `any_skill` (a Skill Feat), a Skill's key (`athletics`, `craft_`: that Skill's own list), or `unassigned` (offered by no list until it is placed). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
+| `skill` | The Skill whose ranks offer it: `martial`, `combat` (a Combat Feat: Class Slots only), `magical` (a Magical Feat), `ritual` (a Ritual Magic Feat), `any_skill` (a Skill Feat), a Skill's key (`athletics`, `craft_`: that Skill's own list), or `unassigned` (offered by no list until it is placed). Absent for a Generic Feat. A Race's list may still name a Skill Feat. |
 | `race` | The Race it is a Racial Feat of. |
 | `category` | A grouping inside its Skill's list (General, Active Attack, Passive Attack, Active Defense, Passive Defense, Magical, Metamagic, Ritual). |
 | `prerequisites` | List, all required: `{attribute: <abbr>, minimum: n}` (minimum defaults to `Default Attribute Prerequisite`) or `{feat: <name>, same_choice: bool}` or `{race: <name>}` (a Race or subrace) or `{ability: <key>}` (an Ability from the Race, or from another held Feat's `grants`). |
@@ -170,7 +170,7 @@ The five groups are labels used by the Feat List of the martial skill. A Class m
 
 Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
 
-The weapon groups Weapon Focus, Weapon Specialization and Weapon Training choose from are in [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*. The catalogued Feats are the Martial Feats, the Magical Feats (Metamagic Feats among them) and the Human, Dwarf and Elf Racial Feats.
+The weapon groups Weapon Focus, Weapon Specialization and Weapon Training choose from are in [equipment_design.md](../equipment/equipment_design.md) → *Weapon groups*. The catalogued Feats are the Martial and Combat Feats, the Magical Feats (Metamagic Feats among them) and the Human, Dwarf and Elf Racial Feats.
 
 ## Effects
 

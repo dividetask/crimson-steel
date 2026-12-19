@@ -26,19 +26,24 @@ A Skill gives one Slot per 5 ranks.
 
 | Skill | Feats offered | Bound to |
 |---|---|---|
-| Martial | Martial Feats (General, Active Attack, Passive Attack, Active Defense, Passive Defense) | weapon and combat use |
+| Martial | Martial Feats (Agile, Armor Training, Toughness, Weapon Focus, Weapon Specialization, Weapon Training) | weapon and combat use |
+| Athletics | Trip, Knock Back, Grab, Swift Climber | Athletics |
+| Acrobatics | Sure-Footed | Acrobatics |
+| Appraisal | Arcane Touch | Appraisal |
+| Each Craft | Thrifty | that Craft |
+| Disguise | Quick Change, Mimic | Disguise |
 | Arcana, Restricted Magic, Evocation, Invocation, Druidic | Magical Feats (Magical, Metamagic) and Ritual Magic Feats | Spells cast with that Skill |
 | Each Perform skill (Sing, Dance, …) | Magical Feats and Ritual Magic Feats | Spells cast with that Perform |
-| Healing | Ritual Magic Feats only | Rituals cast with Healing |
-| Every other Skill | none yet | — |
+| Healing | Ritual Magic Feats | Rituals cast with Healing |
+| Every Skill | Skill Feats: Skill Focus, Fortune's Favor, Methodical, Multidisciplinary | that Skill |
 
-The Ritual Magic Feats are Spend Thrift and Memorized Rituals.
+The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dodge and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
 
 ### Classes
 
 | Class | Level | Slot | Feats offered |
 |---|---|---|---|
-| Barbarian | 2 | Combat Feat | Martial Feats |
+| Barbarian | 2 | Combat Feat | Combat Feats and Martial Feats |
 | Bard | 2 | Performance Feat | Familiar, Social Spell, Spell Focus (Enchantment), Spell Focus (Illusion); works with every Perform |
 | Cleric | 2 | Casting Feat | Magical Feats, bound to Invocation |
 

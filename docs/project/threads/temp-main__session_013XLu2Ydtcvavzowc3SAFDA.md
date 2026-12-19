@@ -57,3 +57,22 @@ other proposals later.
 
 **Open:** the Martial / class-feat split; which classes get class feats; the
 other proposals.
+
+## 5. Martial Feats and Combat (class) Feats (2026-12-19)
+
+**Decided:** Dodge is a class feat. The Martial Feats are Agile, Weapon
+Training, Armor Training, Weapon Focus, Weapon Specialization and Toughness.
+The author suspects some overlap with general feats.
+
+**Done:**
+- Every other former Martial Feat is now `skill: combat` on a new **Combat
+  Feats** list; no Skill offers it. A Class's `combat_feat` Slot offers the
+  Combat Feats and the Martial Feats. Improved Initiative and Extended Health,
+  not named, went with the Combat Feats.
+- Martial now offers 10: the six + the 4 Skill Feats.
+- feats_design.md, feat_review.md and the specs updated.
+- Overlap checked: the only feat on both the Martial list and a race list is
+  Armor Training (Human and Dwarven lists).
+
+**Open:** Improved Initiative and Extended Health placement; the Armor
+Training overlap; which classes get Combat Feats.
